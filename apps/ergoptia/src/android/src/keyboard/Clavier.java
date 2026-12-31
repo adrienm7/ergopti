@@ -211,6 +211,7 @@ public class Clavier
 	public void onDestroy() {
 		Languages.arrived = EmojiStyle.arrived = null;
 		Speller.ends(this);
+		DrawnKeys.up(false);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
@@ -701,6 +702,7 @@ public class Clavier
 	@Override
 	public void onWindowShown() {
 		super.onWindowShown();
+		DrawnKeys.up(true);
 		if (frame != null) frame.requestApplyInsets();
 	}
 
@@ -1445,6 +1447,7 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
+		DrawnKeys.up(false);
 		// What it would write next is not for the field that comes next.
 		stopped();
 		if (view != null) view.quiet = false;

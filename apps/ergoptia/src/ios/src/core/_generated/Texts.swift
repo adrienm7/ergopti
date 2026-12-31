@@ -71,6 +71,11 @@ public enum Texts {
 		public static let differs: String = "Appui long, touche par touche"
 	}
 
+	public enum Drawing {
+		public static let show: String = "Voir le clavier"
+		public static let hide: String = "Masquer l’aperçu du clavier"
+	}
+
 	public enum Keys {
 		public static let reset: String = "Remettre toutes les touches d’origine"
 		public static let resetOne: String = "Remettre la touche d’origine"

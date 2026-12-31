@@ -16,6 +16,7 @@ struct HomeView: View {
 		NavigationStack {
 			List {
 				if !asked.isEmpty { FoundRows(asked: asked) } else { menu }
+				PreviewRow()
 			}
 			.pageFrame()
 			.searchable(text: $asked, prompt: Texts.Finder.search)
@@ -137,6 +138,7 @@ struct PreviewView: UIViewRepresentable {
 		view.isUserInteractionEnabled = false
 		view.isAccessibilityElement = true
 		view.accessibilityLabel = "Aperçu du clavier"
+		view.accessibilityIdentifier = "preview-keys"
 		return view
 	}
 

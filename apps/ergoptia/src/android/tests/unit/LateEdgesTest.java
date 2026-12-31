@@ -47,7 +47,11 @@ public class LateEdgesTest extends Options {
 				ClassParameter.from(Rect.class, new Rect(0, 0, 0, bottom))
 			);
 			root.dispatchApplyWindowInsets(w);
-			assertEquals("" + bottom, bottom > 0, ReflectionHelpers.getField(a, "typing"));
+			assertEquals(
+				"" + bottom,
+				bottom > 0,
+				ReflectionHelpers.getField(ReflectionHelpers.getField(a, "drawn"), "covered")
+			);
 		}
 	}
 

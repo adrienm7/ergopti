@@ -45,6 +45,7 @@ private struct StatisticsView: View {
 					Text(Texts.Statistics.needsAccess)
 				}
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle("Statistiques")

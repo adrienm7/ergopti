@@ -22,6 +22,13 @@ import org.robolectric.shadows.*;
 @Config(sdk = 34)
 public abstract class Bench {
 
+	/** The test before may have left the keyboard on the screen, or a page of the settings that waits for it. */
+	@org.junit.Before
+	public void noKeyboard() {
+		org.robolectric.util.ReflectionHelpers.setStaticField(DrawnKeys.class, "seen", null);
+		DrawnKeys.up(false);
+	}
+
 	static class Fake extends BaseInputConnection {
 
 		final Editable e = Editable.Factory.getInstance().newEditable("");

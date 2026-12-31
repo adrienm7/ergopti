@@ -263,6 +263,7 @@
 		"value": 15
 	},
 	"pages": {
+		"leastRoom": 160,
 		"longestInMenu": 24,
 		"pointed": 2.5,
 		"pointedForce": 0.15

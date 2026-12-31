@@ -73,6 +73,8 @@ ColorPicker
 Content
 Context
 EdgeInsets
+EnvironmentKey
+EnvironmentValues
 FileDocument
 FileWrapper
 ForEach
@@ -148,6 +150,7 @@ UIListContentConfiguration
 UILongPressGestureRecognizer
 UINotificationFeedbackGenerator
 UIPasteboard
+UIResponder
 UIScreen
 UIScrollView
 UIStackView

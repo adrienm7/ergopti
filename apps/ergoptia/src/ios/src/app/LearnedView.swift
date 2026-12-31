@@ -114,6 +114,7 @@ private struct WordsView: View {
 			} footer: {
 				Text(Texts.Words.readHint).aroundRows()
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.searchable(text: $search, prompt: Texts.Words.search)
@@ -184,6 +185,7 @@ private struct AddressesView: View {
 			} footer: {
 				Text(Texts.Words.longPress).aroundRows()
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.searchable(text: $search, prompt: "Chercher")

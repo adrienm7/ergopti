@@ -55,6 +55,7 @@ struct RowView: View {
 				}
 				.accessibilityIdentifier("row-add")
 			}
+			PreviewRow()
 		}
 		.environment(\.editMode, .constant(.active))
 		.pageFrame()

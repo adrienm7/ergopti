@@ -541,6 +541,31 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(dark.frame.minY, light.frame.minY, accuracy: 0.5)
 	}
 
+	/// The preview and the real keyboard never stand together, whichever comes second.
+	func testShowsOneKeyboardAtATime() {
+		let field = open("try")
+		app.buttons["preview"].tap()
+		XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the real one is closed")
+		let preview = app.descendants(matching: .any).matching(identifier: "preview-keys").firstMatch
+		XCTAssertTrue(preview.waitForExistence(timeout: KeyboardUITests.patience), "the preview takes its place")
+		picture("preview-alone")
+		touch(field)
+		waitForTheKeys()
+		XCTAssertFalse(preview.exists, "a field that is touched closes it")
+	}
+
+	/// On a phone on its side the preview ends the page, whole.
+	func testKeepsRoomForThePageOnItsSide() {
+		launch()
+		XCUIDevice.shared.orientation = .landscapeLeft
+		defer { XCUIDevice.shared.orientation = .portrait }
+		app.buttons["preview"].tap()
+		let preview = app.descendants(matching: .any).matching(identifier: "preview-keys").firstMatch
+		XCTAssertTrue(preview.waitForExistence(timeout: KeyboardUITests.patience), "no preview")
+		picture("preview-on-its-side")
+		XCTAssertLessThanOrEqual(preview.frame.maxY, app.windows.firstMatch.frame.maxY + 0.5, "it is not cut")
+	}
+
 	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
 	func testNarrowsTheKeyboard() {
 		let page = app.descendants(matching: .any).matching(identifier: "page-size").firstMatch

@@ -61,6 +61,7 @@ struct SettingsPageView: View {
 			if !left.isEmpty {
 				Section { Button(Texts.Settings.more.with("count", left.count)) { isWhole = true }.accessibilityIdentifier("more") }
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(page.title)
@@ -165,18 +166,21 @@ private struct ChoicePage: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		List(row.choices(with: model.settings[id]), id: \.value) { choice in
-			let isChosen = model.settings[id] == choice.value
-			Button {
-				model.settings[id] = choice.value
-			} label: {
-				HStack {
-					Text(choice.name).foregroundStyle(Color.primary)
-					Spacer()
-					if isChosen { Image(systemName: "checkmark") }
+		List {
+			ForEach(row.choices(with: model.settings[id]), id: \.value) { choice in
+				let isChosen = model.settings[id] == choice.value
+				Button {
+					model.settings[id] = choice.value
+				} label: {
+					HStack {
+						Text(choice.name).foregroundStyle(Color.primary)
+						Spacer()
+						if isChosen { Image(systemName: "checkmark") }
+					}
 				}
+				.accessibilityAddTraits(isChosen ? .isSelected : [])
 			}
-			.accessibilityAddTraits(isChosen ? .isSelected : [])
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(row.label)

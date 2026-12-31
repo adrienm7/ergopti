@@ -150,11 +150,11 @@ public final class Reglages
 	/** The side of the floating button. */
 	private static final int PEEK = 56;
 	private KeyboardView picture;
-	/** Whether the real keyboard is open, which takes the place of the picture. */
-	private boolean typing;
 	/** Whether the keyboard is drawn under the settings: hidden until the button at the corner asks for it, then remembered. */
 	static final String PREVIEW = "preview";
 	private FrameLayout peek;
+	private LinearLayout root;
+	private DrawnKeys drawn;
 	/** What the last change of the words or of the whole settings can be taken back with. */
 	private UndoBar undo;
 	private TryField tried;
@@ -167,7 +167,7 @@ public final class Reglages
 	private final java.util.Set<Integer> whole = new java.util.HashSet<Integer>();
 	/** The line the search opened, until its page is drawn. */
 	private Finder.Aim aim;
-	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
+	/** What covers more than this at the bottom is a keyboard, whether Android names it or not. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
 
@@ -202,7 +202,7 @@ public final class Reglages
 		search = new SearchBox(ui, searched());
 		body = column(rest);
 		scroll = new ScrollView(this);
-		scroll.addView(body);
+		scroll.addView(whole(body));
 		header = new LinearLayout(this);
 		header.setGravity(Gravity.CENTER_VERTICAL);
 		header.setPadding(ui.px(wide ? 22 : 8), ui.px(8), ui.px(16), 0);
@@ -238,7 +238,7 @@ public final class Reglages
 		picture.setLayout(Store.layout(this));
 		frame.addView(ground, new ViewGroup.LayoutParams(-1, -1));
 		frame.addView(picture, new ViewGroup.LayoutParams(-1, -2));
-		LinearLayout root = new LinearLayout(this);
+		root = new LinearLayout(this);
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setBackgroundColor(ui.page);
 		root.setFitsSystemWindows(true);
@@ -252,15 +252,6 @@ public final class Reglages
 		);
 		ui.press(peek, ui.hot, ui.px(PEEK / 2));
 		peek.setElevation(ui.px(6));
-		Ui.tap(
-			peek,
-			new Act() {
-				void run() {
-					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();
-					picture();
-				}
-			}
-		);
 		undo = new UndoBar(ui);
 		tried = new TryField(ui);
 		words = new WordsPage(
@@ -280,14 +271,14 @@ public final class Reglages
 		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
+		drawn = new DrawnKeys(ui, root, frame, peek);
 		root.setOnApplyWindowInsetsListener(
 			new View.OnApplyWindowInsetsListener() {
 				public WindowInsets onApplyWindowInsets(View v, WindowInsets w) {
-					typing =
-						android.os.Build.VERSION.SDK_INT >= 30
-							? w.isVisible(WindowInsets.Type.ime())
-							: w.getSystemWindowInsetBottom() > w.getStableInsetBottom() + ui.px(KEYBOARD_DP);
-					picture();
+					drawn.covered(
+						(android.os.Build.VERSION.SDK_INT >= 30 && w.isVisible(WindowInsets.Type.ime())) ||
+							w.getSystemWindowInsetBottom() > w.getStableInsetBottom() + ui.px(KEYBOARD_DP)
+					);
 					return v.onApplyWindowInsets(w);
 				}
 			}
@@ -471,7 +462,8 @@ public final class Reglages
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
 		picture.pad(i == PAD ? sample : null);
 		redraw();
-		picture();
+		tried.setVisibility(prefs.getBoolean(TryField.ON, true) ? View.VISIBLE : View.GONE);
+		drawn.on(i == MENU ? menus : scroll);
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
@@ -685,13 +677,12 @@ public final class Reglages
 		}
 	}
 
-	private void picture() {
-		boolean shown = prefs.getBoolean(PREVIEW, false);
-		frame.setVisibility(shown && !typing ? View.VISIBLE : View.GONE);
-		peek.setVisibility(typing ? View.GONE : View.VISIBLE);
-		tried.setVisibility(prefs.getBoolean(TryField.ON, true) ? View.VISIBLE : View.GONE);
-		peek.setSelected(shown);
-		peek.setContentDescription(shown ? "Masquer l’aperçu du clavier" : "Afficher l’aperçu du clavier");
+	/** What scrolls as a whole: the page, then the drawing of the keyboard where it has no other room. */
+	private LinearLayout whole(View page) {
+		LinearLayout l = new LinearLayout(this);
+		l.setOrientation(LinearLayout.VERTICAL);
+		l.addView(page);
+		return l;
 	}
 
 	private void state(Mode mode) {
@@ -854,7 +845,7 @@ public final class Reglages
 			true,
 			new Act() {
 				void run() {
-					picture();
+					show(page);
 				}
 			}
 		);
@@ -2515,6 +2506,7 @@ public final class Reglages
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
+		drawn.live(true);
 		// The page was just made: making it again would double the opening.
 		if ((page == MENU || wide) && !fresh) show(page);
 		fresh = false;
@@ -2524,6 +2516,7 @@ public final class Reglages
 	protected void onPause() {
 		prefs.unregisterOnSharedPreferenceChangeListener(this);
 		ground.live(false);
+		drawn.live(false);
 		super.onPause();
 	}
 

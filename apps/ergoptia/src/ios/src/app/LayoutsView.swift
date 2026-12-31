@@ -59,6 +59,7 @@ struct LayoutsView: View {
 			}
 			if found.isEmpty { Text("Aucune disposition ne correspond.") }
 			ForEach(found, content: row)
+			PreviewRow()
 		}
 		.pageFrame()
 		.toolbar {

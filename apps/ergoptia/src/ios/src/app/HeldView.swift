@@ -40,6 +40,7 @@ struct HeldView: View {
 					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetHeld(of: id) }
 				}
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(Texts.Held.title)
@@ -77,6 +78,7 @@ private struct HeldKeyView: View {
 					dismiss()
 				}
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(Texts.Held.of.with("key", name))

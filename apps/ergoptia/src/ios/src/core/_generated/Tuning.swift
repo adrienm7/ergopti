@@ -314,6 +314,7 @@ public enum Tuning {
 	}
 
 	public enum Pages {
+		public static let leastRoom: Int = 160
 		public static let longestInMenu: Int = 24
 		public static let pointed: Double = 2.5
 		public static let pointedForce: Double = 0.15

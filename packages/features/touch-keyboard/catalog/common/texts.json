@@ -73,6 +73,10 @@
 		"of": "Appui long sur « {key} »",
 		"differs": "Appui long, touche par touche"
 	},
+	"drawing": {
+		"show": "Voir le clavier",
+		"hide": "Masquer l’aperçu du clavier"
+	},
 	"keys": {
 		"reset": "Remettre toutes les touches d’origine",
 		"resetOne": "Remettre la touche d’origine",

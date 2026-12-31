@@ -41,6 +41,7 @@ struct KeysView: View {
 					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetKeys(of: layout) }
 				}
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(model.layoutName)
@@ -105,6 +106,7 @@ private struct KeyView: View {
 					dismiss()
 				}
 			}
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle("Touche « \(name) »")

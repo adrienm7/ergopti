@@ -78,6 +78,7 @@ struct BackupView: View {
 				}
 			}
 			Section { Button(Texts.Backup.reset, role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
+			PreviewRow()
 		}
 		.pageFrame()
 		.navigationTitle(Place.backup.title)
