@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 18 files, {"killed":5092,"equivalent":135,"timeout":5,"survived":26}.
+Code measured: `d03c065f9b`. 18 files, {"killed":5101,"equivalent":135,"timeout":5,"survived":10}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 79, occurrence 1: `M.utf16_length(word) == nil` -> `true`: survived (older code: 23c61e35ff or before)
@@ -13,19 +13,3 @@ A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 82, occurrence 1: `true` -> `false`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 84, occurrence 1: `false` -> `true`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 200, occurrence 1: `append(0xDC00 + cp % 0x400)` -> `do end`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 99, occurrence ?: `"{}"` -> `""`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 104, occurrence 1: `File.is_device_folder(value.purge_due)` -> `true`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 210, occurrence 1: `or` -> `and`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 215, occurrence 1: `ports.log("Statistics copy still holds the history a purge erased: " .. reason .. ".")` -> `do end`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 225, occurrence 1: `#args == 2` -> `false`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 225, occurrence 1: `2` -> `3`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 225, occurrence 1: `failed(COPY_FAILED .. "no-ledger")` -> `nil`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 225, occurrence 1: `"no-ledger"` -> `""`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 229, occurrence 1: `job.refresh_at = nil` -> `do end`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 230, occurrence 1 or 2: `"none"` -> `""`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 241, occurrence 2: `true` -> `false`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 269, occurrence ?: `0` -> `1`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 287, occurrence 1: `assert(File.is_device_folder(device_id), "a purged ledger names its device folder")` -> `do end`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 287, occurrence 1: `"a purged ledger names its device folder"` -> `""`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 291, occurrence ?: `+` -> `-`: survived (older code: 23c61e35ff or before)
-- `packages/services/metrics/src/common/transfer/backup_job.lua` line 291, occurrence ?: `1` -> `2`: survived (older code: 23c61e35ff or before)
