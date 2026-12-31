@@ -8809,7 +8809,7 @@
 	"phone_widgets.text.time_saved": "{count} min gagnées",
 	"phone_widgets.text.before": "Avant : {value}",
 	"phone_widgets.text.versus_yesterday": "par rapport à hier",
-	"phone_widgets.text.versus_before": "par rapport à avant",
+	"phone_widgets.text.versus_before": "par rapport à la période d’avant",
 	"phone_widgets.text.average": "En moyenne : {count} mots",
 	"phone_widgets.text.best_hour": "Meilleure heure : {hour}",
 	"phone_widgets.text.busiest": "heure la plus active",

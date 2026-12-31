@@ -56,7 +56,7 @@ final class Figures {
 			d.get(GregorianCalendar.DAY_OF_MONTH)
 		);
 		// Calendar counts from Sunday, 1.
-		f.weekStart = ((new GregorianCalendar().getFirstDayOfWeek() + WEEK - 2) % WEEK) + 1;
+		f.weekStart = ((new GregorianCalendar(Say.of(c).locale).getFirstDayOfWeek() + WEEK - 2) % WEEK) + 1;
 		for (Map.Entry<String, Stats.Day> e : Stats.days(c, now).entrySet()) f.day(e.getKey(), e.getValue());
 		for (Map.Entry<String, Stats.Day[]> e : Stats.hours(c, now).entrySet()) f.hours(e.getKey(), e.getValue());
 		f.keys = Tally.read(c, Tally.KEYS, Store.layout(c).id);

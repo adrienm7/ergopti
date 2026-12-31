@@ -646,6 +646,19 @@ public class WidgetsTest {
 		}
 	}
 
+	@Test
+	public void theWeekBeginsAsTheCountryOfTheTextsSays() {
+		String[][] all = {
+			{ "fr-rFR", "1" },
+			{ "en-rUS", "7" },
+			{ "ar-rEG", "6" },
+		};
+		for (String[] of : all) {
+			RuntimeEnvironment.setQualifiers(of[0]);
+			Assert.assertEquals(of[0], Integer.parseInt(of[1]), Figures.of(c, now).weekStart);
+		}
+	}
+
 	/** Android 8: no list of sizes, no word of Android on a copy, and a picture for each way the phone is held. */
 	@Test
 	@Config(sdk = 26)
