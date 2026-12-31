@@ -28,6 +28,7 @@ Every session was told to push all its work with a file RESUME of ten lines on i
   GitHub: `shared-cases-rest` 48c8d26d30, `phone_feedback` a859060f7d, `local_ci` 4cdfaff12d (one red left: test_links_and_files_of_the_old_installer).
 - **`phone_accessibility` is on the branch `leftovers-rest`** (ce14c3d1f6); the fonts from the web (`phone-fonts-web`) are only in the bundle of its session.
 - **`phone-language-files`, languages** (local ee451bdac5, push refused at 00:49, being repaired; landing C; 125810372a is the commit of B): 242 texts in 21 languages; left: the pass that makes the phones show them, Android first.
+- **`phone_widgets_ios` 1a163e3349** (session archived; never compiled on a Mac since five repairs; joins `phone_widgets_android` 88549dc076 next).
 - **Long runs started alone, results to read on GitHub**: the main session's loop starts these one after the other (two at most, none while `dev` runs), as soon as a branch
   has a newer head than the one written. `ios` and `android` are ios-keyboard.yml and android-emulator.yml; `ci-*` is ci.yml. If the main session has stopped, start them by hand.
 
