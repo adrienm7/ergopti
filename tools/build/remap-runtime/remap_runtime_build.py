@@ -21,7 +21,7 @@ import traceback
 import uuid
 
 BASE_PATH = Path(__file__).resolve().parents[2] / "diagnostics/hs274/session/hs274_native_build.py"
-BASE_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
+BASE_SHA256 = "08ca92f0b9427a6c589eafadf92116f2c700a28a19dafb4d2ab2d72ddaaff11f"
 PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
 
 
@@ -1153,7 +1153,7 @@ def _current_build_inputs(source_snapshot, deadline, staged_image):
 
 # Artifact custody is opt-in and outside the original complete factory closure.
 ARTIFACT_RELATIVE = "tools/build/remap-runtime/artifact/remap_runtime_artifact.py"
-ARTIFACT_SHA256 = "8eab1546bd00f3cdca3c481ca06ec774b1739d6c3a2026619838f47a27f175e0"
+ARTIFACT_SHA256 = "34f3d96dc3dbcab0facba5096c621450f4f1a028b51f5691eede5e90e3faa4d7"
 
 
 @dataclass(frozen=True, slots=True)
@@ -1269,7 +1269,7 @@ class _PreparationSink:
 
 
 MACHO_RELATIVE = "tools/build/remap-runtime/source/remap_runtime_macho.py"
-MACHO_SHA256 = "2a695acf4c239d0746357a531cef542f9be0db4315f0b8fbaeaac0e98b013122"
+MACHO_SHA256 = "dd4f8461d366b732ce9ee4fbbc4fb07c5d12393493a10486f5b6e3bdc0776f90"
 _SIGNED_PRODUCTS = (
     ("Runtime/Ergoptia-Remap-Core.app", "fr.ergopti.ergoptia.remap.core", "Ergoptia-Remap-Core"),
     (
@@ -2008,7 +2008,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/remap-runtime/product/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "5b7476ded919b88b2c2feed657c41d10d6c0cd18b352edfaffe8f99128f5fba7"
+PRODUCTION_SHA256 = "1c477dc4a58f1eedec8b2c4a1e3cc1c8b14c7e710263ce735bde917c32040233"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2066,9 +2066,9 @@ class _ProductionSink(_SigningSink):
         self.control_source = snapshot_inputs(
             Path(repository),
             {
-                "tools/build/remap-runtime/tests/remap_runtime_idle_test.py": "3ebc1e39c0abbb55c08fe2466b2106a136fd9fd38c2476ab5652c5866e7f3c6d",
+                "tools/build/remap-runtime/tests/remap_runtime_idle_test.py": "f9e3507ccf9f09a54b89e7a1663ddff8cf3dbc347a8d9f2e0e13a23017a56240",
                 "tools/build/fixtures/owned_runtime_idle_test.cpp": "5e5b50a572b91fd48bd6f60bf681a019f6c9a6125fbc4c8e2d225fb6558b5a04",
-                "tools/build/remap-runtime/tests/remap_runtime_queue_test.py": "afdd012bee750b713d10665e28c35705318bc6f4ae1bb9a54f7e96105912b22a",
+                "tools/build/remap-runtime/tests/remap_runtime_queue_test.py": "90cc380d4c4d9a410fd69557caf5adea2221df217c76ab887e7fcbafc6d3f92b",
                 "tools/build/fixtures/owned_runtime_queue_test.cpp": "dc6961f81069b8b56c9e60aaea364d2075f82103a40b8162dd6df91090fa5801",
                 "tools/build/fixtures/owned_runtime_queue_ports.hpp": "387327aa76bbe59de82f18c7f55defdc5a15daff2739620215638e4d599dd029",
                 "tools/build/fixtures/owned_runtime_dispatcher_test.cpp": "df3e4bd5de28072479c57dac3b64387786dc44276effaa179d673cf9c4d51969",
@@ -2829,7 +2829,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+SDK_SOURCE_SUPPLIER_SHA256 = "54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"
 
 
 def validate_owned_record(record):
@@ -3160,7 +3160,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
+SOURCE_FACTORY_SHA256 = "0c174db3b883dc25db0b933a9cf3c016bed90e77534735986968d9de4de888c7"
 _SOURCE_FACTORY = None
 
 

@@ -46,7 +46,7 @@ const scenarioNames = [
 	'late-after-close',
 	'outer-interruption'
 ];
-const expectedHash = '61c3c73657e951f124477d6ba8f35b48ae2829595349c4383ead78815f3b996c';
+const expectedHash = '554233a581e2a130c23480aab032b3adff81d8990dadd08dd33a10086ee6c059';
 
 /** Install explicit stand-ins only in a fresh controlled child process. */
 function controlledChild() {
@@ -299,7 +299,7 @@ function main() {
 	const held = fs.readFileSync(
 		path.join(root, 'tools/diagnostics/macos/launch/tests/macos_release_stage_route_test.py')
 	);
-	assert.equal(sha(held), '5b512c2674a702e726e49db9c03886ab1e8836b4af36af8a1511aa1d8b49269e');
+	assert.equal(sha(held), '93d73a141f492ca76c9d0022a5a7ec060bc8b7b5bd018d87feda44341dd61362');
 	const directory = fs.mkdtempSync(
 		path.join(process.env.TMPDIR || require('node:os').tmpdir(), 'darwin50-controlled-refusals-')
 	);

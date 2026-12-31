@@ -1013,36 +1013,6 @@
 			"long_file": 3,
 			"long_function": 2
 		},
-		"packages/services/metrics/src/web/pages/metrics_apps/charts.js": {
-			"long_file": 4
-		},
-		"packages/services/metrics/src/web/pages/metrics_apps/state.js": {
-			"complex_function": 1,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"packages/services/metrics/src/web/pages/metrics_typing/charts.js": {
-			"duplicate_block": 4,
-			"long_file": 6
-		},
-		"packages/services/metrics/src/web/pages/metrics_typing/data.js": {
-			"complex_function": 11,
-			"duplicate_block": 2,
-			"long_file": 33,
-			"long_function": 13
-		},
-		"packages/services/metrics/src/web/pages/metrics_typing/main.js": {
-			"long_function": 1
-		},
-		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
-			"long_file": 3
-		},
-		"packages/services/metrics/src/web/pages/metrics_typing/table.js": {
-			"complex_function": 6,
-			"duplicate_block": 2,
-			"long_file": 15,
-			"long_function": 8
-		},
 		"apps/ergoptia/src/common/ui/model_browser/script.js": {
 			"complex_function": 3,
 			"long_file": 9,
@@ -1083,50 +1053,6 @@
 		"apps/ergoptia/src/common/ui/workflow_model.js": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"packages/services/ai/src/linux/ui/enable_refusal.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"packages/services/ai/src/linux/ui/menu/agent_rows.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
-		},
-		"packages/services/ai/src/linux/ui/menu/backend_rows.lua": {
-			"complex_function": 3,
-			"duplicate_block": 3,
-			"import_cycle": 1,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"packages/services/ai/src/linux/ui/menu/llm.lua": {
-			"complex_function": 4,
-			"duplicate_block": 3,
-			"long_file": 8,
-			"long_function": 5
-		},
-		"packages/services/ai/src/linux/ui/menu/local_server_rows.lua": {
-			"long_function": 1
-		},
-		"packages/services/ai/src/linux/ui/menu/parent.lua": {
-			"complex_function": 3
-		},
-		"packages/services/ai/src/linux/ui/model_browser/bridge.lua": {
-			"complex_function": 5,
-			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"packages/services/ai/src/linux/ui/prompt_editor/bridge.lua": {
-			"complex_function": 3
-		},
-		"packages/services/ai/src/linux/ui/vision_parameter_prompt.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"packages/features/apps/src/linux/ui/chooser.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/core/events/input_activity.lua": {
 			"import_cycle": 1
@@ -1449,51 +1375,6 @@
 			"long_file": 40,
 			"long_function": 5
 		},
-		"packages/features/gestures/src/linux/ui/conflicts.lua": {
-			"import_cycle": 1
-		},
-		"packages/features/gestures/src/linux/ui/menu/gestures.lua": {
-			"complex_function": 1,
-			"long_function": 2
-		},
-		"packages/features/hotstrings/src/linux/ui/hotstring_editor/bridge.lua": {
-			"complex_function": 5,
-			"duplicate_block": 2,
-			"long_file": 4,
-			"long_function": 3
-		},
-		"packages/features/hotstrings/src/linux/ui/hotstrings_config_window/bridge.lua": {
-			"complex_function": 4,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/linux/ui/menu/hotstrings.lua": {
-			"complex_function": 8,
-			"duplicate_block": 1,
-			"long_file": 16,
-			"long_function": 8
-		},
-		"packages/features/hotstrings/src/linux/ui/personal_info_editor/bridge.lua": {
-			"complex_function": 4,
-			"long_function": 1
-		},
-		"packages/features/keyboard/src/linux/ui/menu_key_combinations.lua": {
-			"long_function": 1
-		},
-		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_function": 2
-		},
-		"packages/layout/layouts/src/linux/ui/layout_manager/change.lua": {
-			"complex_function": 1
-		},
-		"packages/layout/layouts/src/linux/ui/layout_manager/tray_actions.lua": {
-			"import_cycle": 1
-		},
-		"packages/layout/layouts/src/linux/ui/menu/layouts.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/menu/engine/manifest_menu.lua": {
 			"import_cycle": 1
 		},
@@ -1522,29 +1403,6 @@
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"packages/services/metrics/src/linux/ui/flush_bridge.lua": {
-			"complex_function": 2,
-			"long_function": 2
-		},
-		"packages/services/metrics/src/linux/ui/menu/metrics.lua": {
-			"complex_function": 1,
-			"duplicate_block": 2,
-			"long_function": 1
-		},
-		"packages/services/metrics/src/linux/ui/metrics_apps/bridge.lua": {
-			"complex_function": 1
-		},
-		"packages/services/metrics/src/linux/ui/metrics_typing/bridge.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
-			"complex_function": 1
-		},
-		"packages/services/metrics/src/linux/ui/wpm/widget.lua": {
-			"complex_function": 1,
-			"long_file": 2
 		},
 		"apps/ergoptia/src/linux/onboarding/ui/bridge.lua": {
 			"complex_function": 3,
@@ -1702,24 +1560,6 @@
 		},
 		"apps/ergoptia/src/linux/settings/ui/paths_editor/bridge.lua": {
 			"complex_function": 3,
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/linux/ui/action_picker/bridge.lua": {
-			"complex_function": 3,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"packages/features/shortcuts/src/linux/ui/menu/shortcuts.lua": {
-			"complex_function": 4,
-			"duplicate_block": 1,
-			"long_file": 5,
-			"long_function": 3
-		},
-		"packages/features/shortcuts/src/linux/ui/user_action_editor.lua": {
-			"import_cycle": 1
-		},
-		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/e2e/daemon_keys_child.lua": {
@@ -3335,187 +3175,6 @@
 		"apps/ergoptia/src/linux/tray/adapters/status_notifier_host.lua": {
 			"duplicate_block": 2
 		},
-		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
-			"complex_function": 3,
-			"long_file": 4,
-			"long_function": 2
-		},
-		"packages/services/updater/src/linux/ui/download_window/bridge.lua": {
-			"complex_function": 7,
-			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"packages/services/updater/src/linux/ui/download_window/install_progress.lua": {
-			"import_cycle": 1
-		},
-		"packages/services/updater/src/linux/ui/menu_about.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"packages/services/updater/src/linux/ui/update_check.lua": {
-			"complex_function": 2,
-			"long_function": 3
-		},
-		"packages/services/ai/src/macos/ui/menu/activation_pause_owner.lua": {
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/init.lua": {
-			"complex_function": 7,
-			"import_cycle": 1,
-			"long_file": 17,
-			"long_function": 5
-		},
-		"packages/services/ai/src/macos/ui/menu/models/custom_models.lua": {
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
-			"complex_function": 6,
-			"import_cycle": 1,
-			"long_file": 7,
-			"long_function": 4
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager_mlx.lua": {
-			"complex_function": 4,
-			"duplicate_block": 3,
-			"import_cycle": 1,
-			"long_file": 3,
-			"long_function": 3
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_download.lua": {
-			"complex_function": 17,
-			"long_file": 25,
-			"long_function": 8
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_hf.lua": {
-			"complex_function": 8,
-			"long_file": 9,
-			"long_function": 7
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_server.lua": {
-			"complex_function": 5,
-			"duplicate_block": 1,
-			"long_file": 13,
-			"long_function": 3
-		},
-		"packages/services/ai/src/macos/ui/menu/models/manager_ollama.lua": {
-			"complex_function": 11,
-			"duplicate_block": 3,
-			"import_cycle": 1,
-			"long_file": 23,
-			"long_function": 13
-		},
-		"packages/services/ai/src/macos/ui/menu/models/mlx_repair_offer.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/models/selector_page.lua": {
-			"complex_function": 4,
-			"import_cycle": 1,
-			"long_file": 6,
-			"long_function": 2
-		},
-		"packages/services/ai/src/macos/ui/menu/models/switcher.lua": {
-			"complex_function": 6,
-			"long_file": 12,
-			"long_function": 7
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/agent_panel.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/api_panel.lua": {
-			"complex_function": 4,
-			"duplicate_block": 2,
-			"long_file": 8,
-			"long_function": 3
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/backend_panel.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/local_server_panel.lua": {
-			"complex_function": 1,
-			"long_file": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/streaming_panel.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/panels/trigger_panel.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/prediction_lock_registry.lua": {
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/profiles_manager.lua": {
-			"complex_function": 3,
-			"duplicate_block": 1,
-			"import_cycle": 1,
-			"long_file": 9,
-			"long_function": 6
-		},
-		"packages/services/ai/src/macos/ui/menu/requirement_operation_registry.lua": {
-			"duplicate_block": 2,
-			"long_function": 2
-		},
-		"packages/services/ai/src/macos/ui/menu/runtime_install_offer.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/scope.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/scope_runtime.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/settings_manager.lua": {
-			"complex_function": 2,
-			"long_file": 4,
-			"long_function": 2
-		},
-		"packages/services/ai/src/macos/ui/menu/startup_controller.lua": {
-			"complex_function": 7,
-			"long_file": 8,
-			"long_function": 6
-		},
-		"packages/services/ai/src/macos/ui/menu/trigger_orchestrator.lua": {
-			"complex_function": 5,
-			"import_cycle": 1,
-			"long_file": 5,
-			"long_function": 4
-		},
-		"packages/services/ai/src/macos/ui/menu/unreachable_backend_offer.lua": {
-			"import_cycle": 1
-		},
-		"packages/services/ai/src/macos/ui/menu/warmup_controller.lua": {
-			"duplicate_block": 2,
-			"import_cycle": 1
-		},
-		"packages/services/ai/src/macos/ui/model_browser/init.lua": {
-			"complex_function": 2,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"packages/services/ai/src/macos/ui/prompt_editor/init.lua": {
-			"complex_function": 3,
-			"long_function": 1
-		},
-		"packages/features/apps/src/macos/ui/menu/apps.lua": {
-			"complex_function": 2,
-			"long_file": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/macos/core/events/timer_scheduler.lua": {
 			"complex_function": 2,
 			"duplicate_block": 2,
@@ -3800,79 +3459,10 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/log_export.lua": {
 			"import_cycle": 1
 		},
-		"packages/features/gestures/src/macos/ui/menu/gestures.lua": {
-			"complex_function": 3,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"packages/features/gestures/src/macos/ui/menu/scope.lua": {
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
-			"complex_function": 4,
-			"duplicate_block": 1,
-			"long_file": 4,
-			"long_function": 3
-		},
-		"packages/features/hotstrings/src/macos/ui/hotstring_editor/save_validation.lua": {
-			"complex_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/hotstrings_config_window/init.lua": {
-			"complex_function": 6,
-			"duplicate_block": 1,
-			"long_file": 6,
-			"long_function": 3
-		},
-		"packages/features/hotstrings/src/macos/ui/menu/counter.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/menu/custom.lua": {
-			"complex_function": 2,
-			"long_file": 3,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/menu/hotstrings.lua": {
-			"complex_function": 3,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/menu/management.lua": {
-			"complex_function": 2,
-			"duplicate_block": 1,
-			"long_file": 5,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/menu/scope.lua": {
-			"complex_function": 3,
-			"import_cycle": 1,
-			"long_file": 1,
-			"long_function": 1
-		},
-		"packages/features/hotstrings/src/macos/ui/personal_info_editor/init.lua": {
-			"complex_function": 2,
-			"long_function": 1
-		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"complex_function": 3,
 			"long_file": 24,
 			"long_function": 3
-		},
-		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
-			"complex_function": 1,
-			"import_cycle": 1,
-			"long_file": 2,
-			"long_function": 3
-		},
-		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
-			"complex_function": 2,
-			"long_file": 5,
-			"long_function": 2
-		},
-		"packages/layout/layouts/src/macos/ui/menu/keyboard_slots.lua": {
-			"complex_function": 1,
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/menu/engine/badge_centre.lua": {
 			"complex_function": 1
@@ -3951,39 +3541,6 @@
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"packages/services/metrics/src/macos/ui/menu/metrics.lua": {
-			"complex_function": 3,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"packages/services/metrics/src/macos/ui/menu/scope.lua": {
-			"import_cycle": 1
-		},
-		"packages/services/metrics/src/macos/ui/metrics_apps/init.lua": {
-			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 2
-		},
-		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
-			"complex_function": 3,
-			"long_file": 6,
-			"long_function": 1
-		},
-		"packages/services/metrics/src/macos/ui/metrics_typing/projection.lua": {
-			"complex_function": 1,
-			"long_function": 2
-		},
-		"packages/services/metrics/src/macos/ui/metrics_typing/snapshot.lua": {
-			"complex_function": 1
-		},
-		"packages/services/metrics/src/macos/ui/wpm/menubar.lua": {
-			"complex_function": 1
-		},
-		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
-			"complex_function": 3,
-			"long_file": 5,
-			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_probe.lua": {
 			"import_cycle": 1
@@ -4113,39 +3670,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"import_cycle": 1
-		},
-		"packages/features/shortcuts/src/macos/ui/action_picker/init.lua": {
-			"complex_function": 4,
-			"long_function": 2
-		},
-		"packages/features/shortcuts/src/macos/ui/menu/scope.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"packages/features/shortcuts/src/macos/ui/menu/shortcuts.lua": {
-			"complex_function": 5,
-			"duplicate_block": 2,
-			"long_file": 5,
-			"long_function": 2
-		},
-		"packages/features/shortcuts/src/macos/ui/menu/user_workflows.lua": {
-			"duplicate_block": 1
-		},
-		"packages/features/shortcuts/src/macos/ui/menu/utils.lua": {
-			"complex_function": 6,
-			"duplicate_block": 1,
-			"import_cycle": 1,
-			"long_file": 3
-		},
-		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1,
-			"long_file": 12,
-			"long_function": 2
-		},
-		"packages/features/tap-hold/src/macos/ui/tap_holds_status.lua": {
-			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
 			"complex_function": 2,
@@ -6284,24 +5808,6 @@
 		"apps/ergoptia/src/macos/tray/adapters/menu_window.lua": {
 			"complex_function": 1
 		},
-		"packages/services/updater/src/macos/ui/changelog/init.lua": {
-			"complex_function": 5,
-			"long_file": 7,
-			"long_function": 1
-		},
-		"packages/services/updater/src/macos/ui/download_window/init.lua": {
-			"complex_function": 3,
-			"long_file": 5,
-			"long_function": 3
-		},
-		"packages/services/updater/src/macos/ui/menu_about.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"packages/services/updater/src/macos/ui/update_check.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"apps/ergotype/src/web/page.js": {
 			"complex_function": 2,
 			"long_file": 11,
@@ -6582,10 +6088,19 @@
 		"packages/features/apps/src/linux/encryptor_core.lua": {
 			"complex_function": 3
 		},
+		"packages/features/apps/src/linux/ui/chooser.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
 		"packages/features/apps/src/macos/engine/picker.lua": {
 			"complex_function": 2,
 			"long_file": 2,
 			"long_function": 4
+		},
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
+			"complex_function": 2,
+			"long_file": 1,
+			"long_function": 1
 		},
 		"packages/features/apps/tests/linux/unit/test_bundled_apps_launcher.lua": {
 			"long_function": 1
@@ -6689,6 +6204,13 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
+		"packages/features/gestures/src/linux/ui/conflicts.lua": {
+			"import_cycle": 1
+		},
+		"packages/features/gestures/src/linux/ui/menu/gestures.lua": {
+			"complex_function": 1,
+			"long_function": 2
+		},
 		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"complex_function": 2,
 			"long_file": 3,
@@ -6706,6 +6228,15 @@
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {
 			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/features/gestures/src/macos/ui/menu/gestures.lua": {
+			"complex_function": 3,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/features/gestures/src/macos/ui/menu/scope.lua": {
+			"import_cycle": 1,
 			"long_function": 1
 		},
 		"packages/features/gestures/tests/linux/unit/adapters/actions/test_workspace_switcher.lua": {
@@ -7208,6 +6739,27 @@
 			"complex_function": 1,
 			"long_file": 3
 		},
+		"packages/features/hotstrings/src/linux/ui/hotstring_editor/bridge.lua": {
+			"complex_function": 5,
+			"duplicate_block": 2,
+			"long_file": 4,
+			"long_function": 3
+		},
+		"packages/features/hotstrings/src/linux/ui/hotstrings_config_window/bridge.lua": {
+			"complex_function": 4,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/menu/hotstrings.lua": {
+			"complex_function": 8,
+			"duplicate_block": 1,
+			"long_file": 16,
+			"long_function": 8
+		},
+		"packages/features/hotstrings/src/linux/ui/personal_info_editor/bridge.lua": {
+			"complex_function": 4,
+			"long_function": 1
+		},
 		"packages/features/hotstrings/src/macos/adapters/template_desktop.lua": {
 			"import_cycle": 1
 		},
@@ -7311,6 +6863,51 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/template/runtime.lua": {
 			"import_cycle": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
+			"complex_function": 4,
+			"duplicate_block": 1,
+			"long_file": 4,
+			"long_function": 3
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/save_validation.lua": {
+			"complex_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstrings_config_window/init.lua": {
+			"complex_function": 6,
+			"duplicate_block": 1,
+			"long_file": 6,
+			"long_function": 3
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/counter.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/custom.lua": {
+			"complex_function": 2,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/hotstrings.lua": {
+			"complex_function": 3,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/management.lua": {
+			"complex_function": 2,
+			"duplicate_block": 1,
+			"long_file": 5,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/scope.lua": {
+			"complex_function": 3,
+			"import_cycle": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/personal_info_editor/init.lua": {
+			"complex_function": 2,
+			"long_function": 1
 		},
 		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_bulk_scope.lua": {
 			"duplicate_block": 1
@@ -8029,6 +7626,9 @@
 		"packages/features/keyboard/src/linux/shortcuts/wrap_symbol_settings.lua": {
 			"import_cycle": 1
 		},
+		"packages/features/keyboard/src/linux/ui/menu_key_combinations.lua": {
+			"long_function": 1
+		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/coexistence.lua": {
 			"dead_export": 1,
 			"import_cycle": 1,
@@ -8715,6 +8315,20 @@
 			"complex_function": 3,
 			"long_file": 1
 		},
+		"packages/features/shortcuts/src/linux/ui/action_picker/bridge.lua": {
+			"complex_function": 3,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/linux/ui/menu/shortcuts.lua": {
+			"complex_function": 4,
+			"duplicate_block": 1,
+			"long_file": 5,
+			"long_function": 3
+		},
+		"packages/features/shortcuts/src/linux/ui/user_action_editor.lua": {
+			"import_cycle": 1
+		},
 		"packages/features/shortcuts/src/macos/adapters/physical_history_context.lua": {
 			"complex_function": 1,
 			"long_function": 1
@@ -8762,6 +8376,30 @@
 		},
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"import_cycle": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/action_picker/init.lua": {
+			"complex_function": 4,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/scope.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/shortcuts.lua": {
+			"complex_function": 5,
+			"duplicate_block": 2,
+			"long_file": 5,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/user_workflows.lua": {
+			"duplicate_block": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/utils.lua": {
+			"complex_function": 6,
+			"duplicate_block": 1,
+			"import_cycle": 1,
+			"long_file": 3
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_catalogue_parity.lua": {
 			"long_file": 1,
@@ -9243,8 +8881,21 @@
 			"import_cycle": 1,
 			"long_file": 5
 		},
+		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
 		"packages/features/tap-hold/src/macos/engine/file.lua": {
 			"complex_function": 1
+		},
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
+			"complex_function": 1,
+			"duplicate_block": 1,
+			"long_file": 12,
+			"long_function": 2
+		},
+		"packages/features/tap-hold/src/macos/ui/tap_holds_status.lua": {
+			"dead_export": 2
 		},
 		"packages/features/workflows/src/common/engine/editor_host.lua": {
 			"long_function": 1
@@ -9592,6 +9243,20 @@
 		"packages/layout/layouts/src/linux/engine/xkb_keymap.lua": {
 			"dead_export": 1
 		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/change.lua": {
+			"complex_function": 1
+		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/tray_actions.lua": {
+			"import_cycle": 1
+		},
+		"packages/layout/layouts/src/linux/ui/menu/layouts.lua": {
+			"long_function": 1
+		},
 		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
 			"complex_function": 1,
 			"dead_export": 1,
@@ -9636,6 +9301,21 @@
 		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
 			"complex_function": 1,
 			"long_function": 2
+		},
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_file": 2,
+			"long_function": 3
+		},
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
+			"complex_function": 2,
+			"long_file": 5,
+			"long_function": 2
+		},
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_slots.lua": {
+			"complex_function": 1,
+			"long_function": 1
 		},
 		"packages/layout/layouts/tests/linux/unit/adapters/test_input_source_switch.lua": {
 			"long_file": 1,
@@ -10084,6 +9764,46 @@
 			"duplicate_block": 2,
 			"import_cycle": 1
 		},
+		"packages/services/ai/src/linux/ui/enable_refusal.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/agent_rows.lua": {
+			"complex_function": 1,
+			"duplicate_block": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/backend_rows.lua": {
+			"complex_function": 3,
+			"duplicate_block": 3,
+			"import_cycle": 1,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/services/ai/src/linux/ui/menu/llm.lua": {
+			"complex_function": 4,
+			"duplicate_block": 3,
+			"long_file": 8,
+			"long_function": 5
+		},
+		"packages/services/ai/src/linux/ui/menu/local_server_rows.lua": {
+			"long_function": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/parent.lua": {
+			"complex_function": 3
+		},
+		"packages/services/ai/src/linux/ui/model_browser/bridge.lua": {
+			"complex_function": 5,
+			"import_cycle": 1,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/services/ai/src/linux/ui/prompt_editor/bridge.lua": {
+			"complex_function": 3
+		},
+		"packages/services/ai/src/linux/ui/vision_parameter_prompt.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
 		"packages/services/ai/src/macos/adapters/managed_ollama_bootstrap.lua": {
 			"complex_function": 2,
 			"long_function": 1
@@ -10258,6 +9978,160 @@
 		"packages/services/ai/src/macos/engine/settings/profiles.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/activation_pause_owner.lua": {
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
+			"complex_function": 7,
+			"import_cycle": 1,
+			"long_file": 17,
+			"long_function": 5
+		},
+		"packages/services/ai/src/macos/ui/menu/models/custom_models.lua": {
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
+			"complex_function": 6,
+			"import_cycle": 1,
+			"long_file": 7,
+			"long_function": 4
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx.lua": {
+			"complex_function": 4,
+			"duplicate_block": 3,
+			"import_cycle": 1,
+			"long_file": 3,
+			"long_function": 3
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_download.lua": {
+			"complex_function": 17,
+			"long_file": 25,
+			"long_function": 8
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_hf.lua": {
+			"complex_function": 8,
+			"long_file": 9,
+			"long_function": 7
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_server.lua": {
+			"complex_function": 5,
+			"duplicate_block": 1,
+			"long_file": 13,
+			"long_function": 3
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_ollama.lua": {
+			"complex_function": 11,
+			"duplicate_block": 3,
+			"import_cycle": 1,
+			"long_file": 23,
+			"long_function": 13
+		},
+		"packages/services/ai/src/macos/ui/menu/models/mlx_repair_offer.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/models/selector_page.lua": {
+			"complex_function": 4,
+			"import_cycle": 1,
+			"long_file": 6,
+			"long_function": 2
+		},
+		"packages/services/ai/src/macos/ui/menu/models/switcher.lua": {
+			"complex_function": 6,
+			"long_file": 12,
+			"long_function": 7
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/agent_panel.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/api_panel.lua": {
+			"complex_function": 4,
+			"duplicate_block": 2,
+			"long_file": 8,
+			"long_function": 3
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/backend_panel.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_file": 3,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/local_server_panel.lua": {
+			"complex_function": 1,
+			"long_file": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/streaming_panel.lua": {
+			"complex_function": 1,
+			"duplicate_block": 1,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/trigger_panel.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/prediction_lock_registry.lua": {
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/profiles_manager.lua": {
+			"complex_function": 3,
+			"duplicate_block": 1,
+			"import_cycle": 1,
+			"long_file": 9,
+			"long_function": 6
+		},
+		"packages/services/ai/src/macos/ui/menu/requirement_operation_registry.lua": {
+			"duplicate_block": 2,
+			"long_function": 2
+		},
+		"packages/services/ai/src/macos/ui/menu/runtime_install_offer.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/scope.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/scope_runtime.lua": {
+			"complex_function": 1,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/settings_manager.lua": {
+			"complex_function": 2,
+			"long_file": 4,
+			"long_function": 2
+		},
+		"packages/services/ai/src/macos/ui/menu/startup_controller.lua": {
+			"complex_function": 7,
+			"long_file": 8,
+			"long_function": 6
+		},
+		"packages/services/ai/src/macos/ui/menu/trigger_orchestrator.lua": {
+			"complex_function": 5,
+			"import_cycle": 1,
+			"long_file": 5,
+			"long_function": 4
+		},
+		"packages/services/ai/src/macos/ui/menu/unreachable_backend_offer.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/warmup_controller.lua": {
+			"duplicate_block": 2,
+			"import_cycle": 1
+		},
+		"packages/services/ai/src/macos/ui/model_browser/init.lua": {
+			"complex_function": 2,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/services/ai/src/macos/ui/prompt_editor/init.lua": {
+			"complex_function": 3,
+			"long_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/agent/test_auto.lua": {
 			"long_file": 2,
@@ -11593,6 +11467,29 @@
 			"long_file": 2,
 			"long_function": 1
 		},
+		"packages/services/metrics/src/linux/ui/flush_bridge.lua": {
+			"complex_function": 2,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/linux/ui/menu/metrics.lua": {
+			"complex_function": 1,
+			"duplicate_block": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_apps/bridge.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_typing/bridge.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/wpm/widget.lua": {
+			"complex_function": 1,
+			"long_file": 2
+		},
 		"packages/services/metrics/src/macos/adapters/kc_bridge.lua": {
 			"long_file": 3
 		},
@@ -11694,11 +11591,74 @@
 			"long_file": 5,
 			"long_function": 3
 		},
+		"packages/services/metrics/src/macos/ui/menu/metrics.lua": {
+			"complex_function": 3,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/menu/scope.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/metrics/src/macos/ui/metrics_apps/init.lua": {
+			"complex_function": 1,
+			"long_file": 8,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
+			"complex_function": 3,
+			"long_file": 6,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/projection.lua": {
+			"complex_function": 1,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/snapshot.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/menubar.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
+			"complex_function": 3,
+			"long_file": 5,
+			"long_function": 2
+		},
 		"packages/services/metrics/src/web/metrics_freshness.js": {
 			"duplicate_block": 1
 		},
 		"packages/services/metrics/src/web/metrics_rebuild_banner.js": {
 			"duplicate_block": 1
+		},
+		"packages/services/metrics/src/web/pages/metrics_apps/charts.js": {
+			"long_file": 4
+		},
+		"packages/services/metrics/src/web/pages/metrics_apps/state.js": {
+			"complex_function": 1,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/charts.js": {
+			"duplicate_block": 4,
+			"long_file": 6
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/data.js": {
+			"complex_function": 11,
+			"duplicate_block": 2,
+			"long_file": 33,
+			"long_function": 13
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/main.js": {
+			"long_function": 1
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
+			"long_file": 3
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/table.js": {
+			"complex_function": 6,
+			"duplicate_block": 2,
+			"long_file": 15,
+			"long_function": 8
 		},
 		"packages/services/metrics/tests/linux/unit/engine/aggregation/test_aggregate_walker_ngram_nine_families.lua": {
 			"duplicate_block": 1,
@@ -12491,6 +12451,28 @@
 		"packages/services/updater/src/linux/engine/version.lua": {
 			"import_cycle": 1
 		},
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
+			"complex_function": 3,
+			"long_file": 4,
+			"long_function": 2
+		},
+		"packages/services/updater/src/linux/ui/download_window/bridge.lua": {
+			"complex_function": 7,
+			"import_cycle": 1,
+			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/services/updater/src/linux/ui/download_window/install_progress.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/updater/src/linux/ui/menu_about.lua": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"packages/services/updater/src/linux/ui/update_check.lua": {
+			"complex_function": 2,
+			"long_function": 3
+		},
 		"packages/services/updater/src/macos/engine/auto_check.lua": {
 			"complex_function": 3,
 			"long_file": 5,
@@ -12499,6 +12481,24 @@
 		"packages/services/updater/src/macos/engine/release_installer.lua": {
 			"complex_function": 1,
 			"long_file": 1,
+			"long_function": 1
+		},
+		"packages/services/updater/src/macos/ui/changelog/init.lua": {
+			"complex_function": 5,
+			"long_file": 7,
+			"long_function": 1
+		},
+		"packages/services/updater/src/macos/ui/download_window/init.lua": {
+			"complex_function": 3,
+			"long_file": 5,
+			"long_function": 3
+		},
+		"packages/services/updater/src/macos/ui/menu_about.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/updater/src/macos/ui/update_check.lua": {
+			"complex_function": 1,
 			"long_function": 1
 		},
 		"packages/services/updater/tests/linux/unit/engine/archive/test_capability_identity.lua": {
@@ -12809,15 +12809,11 @@
 			"long_file": 1,
 			"long_function": 1
 		},
-		"tools/build/linux/appimage/check-appimage-update.cjs": {
-			"complex_function": 2,
-			"long_function": 1
-		},
-		"tools/build/linux/check-elf-needed-closure.cjs": {
-			"complex_function": 2
-		},
 		"tools/build/generators/generators.cjs": {
 			"long_file": 3
+		},
+		"tools/build/generators/tag-hotstring-conflicts.cjs": {
+			"complex_function": 1
 		},
 		"tools/build/imports/import-corpus-texts.cjs": {
 			"complex_function": 1,
@@ -12844,6 +12840,19 @@
 			"complex_function": 2,
 			"long_file": 1
 		},
+		"tools/build/linux/appimage/check-appimage-update.cjs": {
+			"complex_function": 2,
+			"long_function": 1
+		},
+		"tools/build/linux/check-elf-needed-closure.cjs": {
+			"complex_function": 2
+		},
+		"tools/build/linux/publish-linux-rpm.cjs": {
+			"complex_function": 1
+		},
+		"tools/build/macos/managed-ollama/pin-ollama-release.cjs": {
+			"complex_function": 1
+		},
 		"tools/build/macos/release/macos-release-archives.cjs": {
 			"complex_function": 1,
 			"long_function": 1
@@ -12852,18 +12861,9 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/build/macos/managed-ollama/pin-ollama-release.cjs": {
-			"complex_function": 1
-		},
-		"tools/build/linux/publish-linux-rpm.cjs": {
-			"complex_function": 1
-		},
 		"tools/build/release/publish-verified-release.cjs": {
 			"complex_function": 1,
 			"long_function": 1
-		},
-		"tools/build/generators/tag-hotstring-conflicts.cjs": {
-			"complex_function": 1
 		},
 		"tools/ci/drills/rename-drill.cjs": {
 			"complex_function": 1
@@ -13085,20 +13085,15 @@
 			"complex_function": 2,
 			"long_function": 2
 		},
-		"tools/diagnostics/macos/xctest/item36_xctest_evidence.cjs": {
-			"complex_function": 1,
-			"duplicate_block": 2,
+		"tools/diagnostics/macos/launch/macos_cold_bootstrap.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs": {
-			"complex_function": 2,
-			"duplicate_block": 1
+		"tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs": {
+			"complex_function": 1,
+			"long_function": 1
 		},
 		"tools/diagnostics/macos/windows/macos_action_picker_pool.lua": {
 			"duplicate_block": 7,
-			"long_function": 1
-		},
-		"tools/diagnostics/macos/launch/macos_cold_bootstrap.lua": {
 			"long_function": 1
 		},
 		"tools/diagnostics/macos/windows/macos_layout_manager_pool.lua": {
@@ -13107,10 +13102,6 @@
 			"long_function": 1
 		},
 		"tools/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua": {
-			"duplicate_block": 3
-		},
-		"tools/diagnostics/macos/windows/tests/macos_layout_manager_pool_observer_test.lua": {
-			"complex_function": 1,
 			"duplicate_block": 3
 		},
 		"tools/diagnostics/macos/windows/macos_metrics_apps_page.lua": {
@@ -13125,20 +13116,29 @@
 			"complex_function": 1,
 			"duplicate_block": 3
 		},
-		"tools/diagnostics/macos/windows/tests/macos_permission_dialog_pool_observer_test.lua": {
-			"complex_function": 1,
-			"duplicate_block": 3
-		},
-		"tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"tools/diagnostics/macos/windows/macos_tooltip_canvas.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"tools/diagnostics/macos/windows/macos_webview_binding.lua": {
 			"long_function": 1
+		},
+		"tools/diagnostics/macos/windows/tests/macos_layout_manager_pool_observer_test.lua": {
+			"complex_function": 1,
+			"duplicate_block": 3
+		},
+		"tools/diagnostics/macos/windows/tests/macos_permission_dialog_pool_observer_test.lua": {
+			"complex_function": 1,
+			"duplicate_block": 3
+		},
+		"tools/diagnostics/macos/xctest/item36_xctest_evidence.cjs": {
+			"complex_function": 1,
+			"duplicate_block": 2,
+			"long_function": 1
+		},
+		"tools/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs": {
+			"complex_function": 2,
+			"duplicate_block": 1
 		},
 		"tools/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs": {
 			"complex_function": 2,
@@ -13150,20 +13150,6 @@
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"tools/diagnostics/native_global_switcher/global-switcher.lua": {
-			"complex_function": 3
-		},
-		"tools/diagnostics/native_global_switcher/test_probe_owner.lua": {
-			"complex_function": 3,
-			"long_function": 1
-		},
-		"tools/diagnostics/native_hs_program_providers/fixture.lua": {
-			"complex_function": 2,
-			"duplicate_block": 2
-		},
-		"tools/diagnostics/native_hs_program_providers/fixture_shim.lua": {
-			"duplicate_block": 2
-		},
 		"tools/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 3,
@@ -13173,9 +13159,6 @@
 			"complex_function": 1,
 			"duplicate_block": 3,
 			"long_function": 1
-		},
-		"tools/diagnostics/native_notification_constructors/fixture.lua": {
-			"duplicate_block": 1
 		},
 		"tools/diagnostics/macos/xctest/native_pac_source_evidence.cjs": {
 			"complex_function": 2,
@@ -13194,11 +13177,28 @@
 			"complex_function": 2,
 			"long_function": 2
 		},
-		"tools/diagnostics/windows/test_windows_group7_trace.cjs": {
-			"long_function": 1
-		},
 		"tools/diagnostics/macos/xctest/tis_evidence_transport.cjs": {
 			"complex_function": 3,
+			"long_function": 1
+		},
+		"tools/diagnostics/native_global_switcher/global-switcher.lua": {
+			"complex_function": 3
+		},
+		"tools/diagnostics/native_global_switcher/test_probe_owner.lua": {
+			"complex_function": 3,
+			"long_function": 1
+		},
+		"tools/diagnostics/native_hs_program_providers/fixture.lua": {
+			"complex_function": 2,
+			"duplicate_block": 2
+		},
+		"tools/diagnostics/native_hs_program_providers/fixture_shim.lua": {
+			"duplicate_block": 2
+		},
+		"tools/diagnostics/native_notification_constructors/fixture.lua": {
+			"duplicate_block": 1
+		},
+		"tools/diagnostics/windows/test_windows_group7_trace.cjs": {
 			"long_function": 1
 		},
 		"tools/diagnostics/windows/windows_group7_trace.cjs": {

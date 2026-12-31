@@ -33,7 +33,7 @@ prochaine étape (plan de restructuration, section 9.8).
 
 ## API publique
 
-<!-- translates: 4342434e6e04 -->
+<!-- translates: ca9bf5c27c79 -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte `windowsKeyboardLayout` (`buildModel`,
 `generate`, `encodeKlc` et les autres) et `kbdDll`. Celui-ci contient un objet par module d’écriture des DLL
@@ -79,7 +79,7 @@ complètes (octets des DLL, tables KLC, allers-retours) sont faites par les cont
 
 ## Comment ajouter…
 
-<!-- translates: 5ab6c076f82b -->
+<!-- translates: 1cde4ba45519 -->
 
 - Pour changer le contenu de la DLL Windows : modifier `src/common/kbd-dll/model.cjs` et `emit-c.cjs`, puis
   lancer `npm run codegen:layout-editor-kbd-dll:js` afin que la page de l’éditeur écrive les mêmes octets.

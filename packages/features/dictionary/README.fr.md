@@ -49,7 +49,7 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: fe2808f625dc -->
+<!-- translates: d8dd67b4ec44 -->
 
 - `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
   façon de les compter.
@@ -87,7 +87,7 @@ s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: ea5c5e395e55 -->
+<!-- translates: 51a6672095a6 -->
 
 - Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à
   `tools/build/generators/build-dictionaries.cjs` à la lire, puis reconstruire.

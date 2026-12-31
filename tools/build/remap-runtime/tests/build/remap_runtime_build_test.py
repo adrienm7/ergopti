@@ -1069,8 +1069,8 @@ class ProductionControlSourceControls(unittest.TestCase):
     """Exercise genuine protected capture without compiling or signing any product."""
 
     QUEUE = "tools/build/remap-runtime/tests/remap_runtime_queue_test.py"
-    CURRENT_QUEUE = "afdd012bee750b713d10665e28c35705318bc6f4ae1bb9a54f7e96105912b22a"
-    PREVIOUS_QUEUE = "ca54e61d19dd071fc23ce991efc1a9a2798304a6486872261a092019ad97ec58"
+    CURRENT_QUEUE = "90cc380d4c4d9a410fd69557caf5adea2221df217c76ab887e7fcbafc6d3f92b"
+    PREVIOUS_QUEUE = "ba32060cba317d143b8a11292fcd6a60b1a5b4ff7eddea1a1b3719705a71fa99"
     FIXTURES = (
         "tools/build/fixtures/owned_runtime_queue_test.cpp",
         "tools/build/fixtures/owned_runtime_queue_ports.hpp",

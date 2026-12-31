@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: a9d30c7cdeba -->
+<!-- translates: ca2631f0131a -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti
@@ -181,7 +181,7 @@ plateforme.
 
 ## Comment ajouter…
 
-<!-- translates: 086b605cef2e -->
+<!-- translates: 3f1cdb5e0593 -->
 
 - Pour ajouter une disposition : créer `catalog/common/<id>/` avec `<id>.keylayout`, `meta.toml` et `manifest.toml`
   (en copiant `ergol/`), puis lancer `npm run build:layouts-index`.

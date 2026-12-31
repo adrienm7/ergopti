@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 DEPENDENCIES = {
-    "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "inventory": "cc221827415d2401b15dbf9392e84a44854a3713197134e3c8b75017b10f5bd3",
+    "ownership": "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b",
+    "inventory": "156ee59b25d36952d8cfdfa648147ceb25afc2aafbeb6d69934300004ee2da2a",
 }
 PINS = (
     "apps/ergoptia/src/macos/platform/focus/application_notifier.lua",

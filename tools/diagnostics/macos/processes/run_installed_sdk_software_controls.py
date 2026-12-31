@@ -23,11 +23,11 @@ import unittest
 
 PROVENANCE_SHA256 = "0e354e63b8eb2fc97c6c1dc8b4e0c58cab70b8c7f58f6c8f965b1359f1b4a214"
 INPUTS = {
-    "tools/build/core_sdk/operational_core_source.py": "be2779a29f46a921be45f605203b5d13a038b5a43c2e2fb0e93c7d72ac0bf02f",
+    "tools/build/core_sdk/operational_core_source.py": "df6dd210228cddfa6fc62ace1dbb13e111f09f4d16f7437d9e1aa507e2fcd31c",
     "tools/build/core_sdk/installed_cli_frontend.py": "2196da7a6681dd7b89ba2a6da3f2c819389b4d9b02f133b1db22648e3fbd2b58",
-    "tools/diagnostics/macos/processes/tests/installed_cli_frontend_test.py": "bc29b7d9dffee160c5f70cbc87dffbfe3e315924068335c7c227b73167d5db26",
-    "tools/diagnostics/macos/processes/tests/installed_hid_stop_test.py": "acd95fb054ed1ddcf692f9dc77191e45f8b04f3dcc1b721a497642bb79af6244",
-    "tools/diagnostics/macos/processes/tests/installed_hid_startup_test.py": "90769154e812911c02b5d0a3a6742af7678c641ea265930d5f87d2dbb1c4d8d7",
+    "tools/diagnostics/macos/processes/tests/installed_cli_frontend_test.py": "bfc14ddd907d99a25011b55b6ae6fe859153cbdc9a02343c49f4c1763de313fd",
+    "tools/diagnostics/macos/processes/tests/installed_hid_stop_test.py": "b7ae7f82ab745f0deb90e08526b490a1cbeca50e4cdaf6ee940bc70ce212bb3b",
+    "tools/diagnostics/macos/processes/tests/installed_hid_startup_test.py": "95fb68d1fc2365758f1f194e47d05a18f211c88bb2734db71a50eedd2272886c",
 }
 PREFIX = "tools/build/core_sdk/source/vendor/vendor/include/pqrs/osx/"
 FIXTURE_PREFIX = "tools/diagnostics/fixtures/installed_sdk/"
