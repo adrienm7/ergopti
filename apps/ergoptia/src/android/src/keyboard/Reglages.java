@@ -1406,7 +1406,8 @@ public final class Reglages
 		for (int i = 0; i < ((all.size() + across - 1) / across) * across; i++) {
 			if (i % across == 0) rows.addView((r = new LinearLayout(this)));
 			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, height, 1);
-			p.setMargins(ui.px(4), ui.px(4), ui.px(4), ui.px(4));
+			int apart = ui.px(Shared.Tuning.ACCESS_APART);
+			p.setMargins(apart, apart, apart, apart);
 			r.addView(i < all.size() ? all.get(i) : new View(this), p);
 		}
 		ui.put(rows);
@@ -1434,6 +1435,8 @@ public final class Reglages
 			String[] signs = { "a", "★", "↵" };
 			for (int k = 0; k < looks.length; k++) {
 				TextView t = ui.text(signs[k], 13, looks[k][1], false);
+				// A drawing of a key, whose letter fills it whatever the size of the texts.
+				t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13);
 				t.setGravity(Gravity.CENTER);
 				t.setBackground(Ui.shape(looks[k][0], ui.px(5)));
 				LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ui.px(20), ui.px(26));
@@ -1457,7 +1460,7 @@ public final class Reglages
 			);
 			all.add(tile);
 		}
-		grid(all, 3, ui.px(76));
+		grid(all, 3, ui.px(76 * Ui.grown(this)));
 		ui.known("Thème", Palette.THEME_NAMES, ui.column());
 	}
 
@@ -1483,7 +1486,8 @@ public final class Reglages
 			);
 			all.add(b);
 		}
-		grid(all, 5, ui.px(48));
+		int fit = ui.fit(Ui.TARGET + 2 * Shared.Tuning.ACCESS_APART);
+		grid(all, Math.min(Shared.Tuning.ACCESS_ACCENTS, fit), ui.px(Ui.TARGET));
 		ui.known("Couleur d’accent", Palette.ACCENT_NAMES, ui.column());
 	}
 

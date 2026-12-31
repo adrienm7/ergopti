@@ -65,37 +65,177 @@ public class AccessTest extends Options {
 		);
 	}
 
+	/** Whether a part of this text is missing on the screen. */
+	private static boolean cut(TextView t) {
+		android.text.Layout l = t.getLayout();
+		if (l == null || t instanceof EditText) return false;
+		for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) return true;
+		return l.getHeight() > t.getHeight() - t.getPaddingTop() - t.getPaddingBottom() + 3;
+	}
+
+	/** Holds every text of this view to 7:1 on what is drawn behind it, and to be seen whole. */
+	void reads(String where, View all) {
+		if (all.getWidth() == 0 || all.getHeight() == 0) return;
+		reads(where, all, drawn(all), 0, 0);
+	}
+
+	private void reads(String where, View w, Bitmap all, int x, int y) {
+		if (w.getVisibility() != View.VISIBLE || w instanceof KeyboardView) return;
+		// A tile of a theme is drawn in the colors of that theme, which have their own test.
+		if (w instanceof TextView && ((TextView) w).length() > 0 && !(w instanceof ThemeTile)) {
+			TextView t = (TextView) w;
+			int ink = t.getCurrentTextColor(),
+				behind = behind(all, new Rect(x, y, x + w.getWidth(), y + w.getHeight()), ink);
+			double c = behind == 0 ? Palette.TEXT : Palette.contrast(ink, behind);
+			// A sign alone is no text: 3:1 is asked of it.
+			double least = t.getText().toString().matches(".*[\\p{L}\\p{N}].*") ? Palette.TEXT : Shared.Look.CONTRAST_EDGE;
+			if (cut(t)) faults.add(where + " « " + t.getText() + " » is cut");
+			if (c < least - .05) faults.add(where + " « " + t.getText() + " »" + String.format(Locale.ROOT, " %.1f:1", c));
+		}
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View c = ((ViewGroup) w).getChildAt(i);
+			reads(where, c, all, x + c.getLeft() - w.getScrollX(), y + c.getTop() - w.getScrollY());
+		}
+	}
+
+	/** The color seen most in this area apart from the text, or 0 when the area is not all in sight. */
+	private static int behind(Bitmap all, Rect r, int ink) {
+		if (r.isEmpty() || !new Rect(0, 0, all.getWidth(), all.getHeight()).contains(r)) return 0;
+		Map<Integer, Integer> seen = new HashMap<>();
+		for (int i = r.left; i < r.right; i += 3) for (int j = r.top; j < r.bottom; j += 3) seen.merge(
+			all.getPixel(i, j),
+			1,
+			Integer::sum
+		);
+		seen.remove(ink);
+		if (seen.isEmpty()) return 0;
+		int most = Collections.max(seen.entrySet(), Map.Entry.comparingByValue()).getKey();
+		return Color.alpha(most) == 255 ? most : 0;
+	}
+
 	void told() {
 		Assert.assertEquals("", String.join("\n", faults));
 	}
 
-	@Test
-	public void settings() throws Exception {
-		open(1170);
+	/** Every page of the settings, on a phone of this width. */
+	private void everyPage(int width) throws Exception {
+		open(width);
 		p.edit().putString("theme", "custom").putString("back", "image").putString("last", "ergopti,azerty").commit();
 		for (int i = Reglages.MENU; i < Reglages.PAGES.length; i++) {
 			a.show(i);
 			settle(a);
-			audit(i < 0 ? "Menu" : Reglages.PAGES[i], ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0));
+			String where = i < 0 ? "Menu" : Reglages.PAGES[i];
+			audit(where, ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0));
+			java.lang.reflect.Field body = Reglages.class.getDeclaredField("body");
+			body.setAccessible(true);
+			reads(where, (View) body.get(a));
 		}
 		told();
 	}
 
 	@Test
+	public void settings() throws Exception {
+		everyPage(1170);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void settingsByNight() throws Exception {
+		everyPage(1170);
+	}
+
+	/** The narrowest phone still sold: nothing a finger presses shrinks to fit. */
+	@Test
+	@Config(qualifiers = "w320dp-h560dp-notnight-xhdpi")
+	public void settingsOfANarrowPhone() throws Exception {
+		everyPage(640);
+	}
+
+	/** Letters twice as large leave every part its size. */
+	@Test
+	public void settingsInLargeText() throws Exception {
+		RuntimeEnvironment.setFontScale(2);
+		everyPage(1170);
+	}
+
+	/** Every window a line of the settings opens. */
+	@Test
+	public void windows() throws Exception {
+		open(1170);
+		int opened = 0;
+		for (int i = 0; i < Reglages.PAGES.length; i++) {
+			a.show(i);
+			settle(a);
+			for (int n = 0; n < body().size(); n++) {
+				View w = body().get(n);
+				if (w instanceof SeekBar || inside(w) != null) continue;
+				String where = Reglages.PAGES[i] + " / " + words(w);
+				w.performClick();
+				settle(a);
+				android.app.AlertDialog d = dialog();
+				if (d != null) {
+					opened++;
+					View all = d.getWindow().getDecorView();
+					all.measure(
+						View.MeasureSpec.makeMeasureSpec(WINDOW, View.MeasureSpec.EXACTLY),
+						View.MeasureSpec.makeMeasureSpec(2 * WINDOW, View.MeasureSpec.AT_MOST)
+					);
+					all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
+					audit(where, all);
+					reads(where, all);
+					d.dismiss();
+				}
+				a.show(i);
+				settle(a);
+			}
+		}
+		Assert.assertTrue("windows seen: " + opened, opened > 100);
+		told();
+	}
+
+	private static final int WINDOW = 1050;
+
+	@Test
 	public void pages() throws Exception {
+		everyPanel();
+	}
+
+	@Test
+	public void pagesInLargeText() throws Exception {
+		RuntimeEnvironment.setFontScale(2);
+		everyPanel();
+	}
+
+	/** One page of the keyboard: its parts, then its texts. */
+	private void panel(String where) {
+		settle();
+		audit(where, fr.getChildAt(2));
+		reads(where, fr.getChildAt(2));
+	}
+
+	private void everyPanel() throws Exception {
 		open(1170);
 		Clips c = (Clips) f(k, "clips");
 		c.add("un texte");
 		c.add("https://ergopti.fr");
 		k.clips();
-		settle();
-		audit("Copies", fr.getChildAt(2));
+		panel("Copies");
 		k.emojis();
-		settle();
-		audit("Emojis", fr.getChildAt(2));
+		panel("Emojis");
 		k.list();
-		settle();
-		audit("Dispositions", fr.getChildAt(2));
+		panel("Dispositions");
+		k.list();
+		Web.Net net = Web.net;
+		Web.net = (address, most) -> {
+			throw new java.io.IOException("no network in the tests");
+		};
+		p.edit()
+			.putBoolean(Web.ON, true)
+			.putString(Web.KEY + "giphy", "none")
+			.commit();
+		k.tool(9);
+		panel("GIF");
+		Web.net = net;
 		told();
 	}
 
@@ -191,7 +331,9 @@ public class AccessTest extends Options {
 	public void states() throws Exception {
 		open(1170);
 		p.edit().putBoolean("caps", false).commit();
-		for (String theme : Palette.THEMES)
+		List<String> themes = new ArrayList<>(Arrays.asList(Palette.THEMES));
+		themes.addAll(Arrays.asList(Palette.READY));
+		for (String theme : themes)
 			for (String style : Dress.STYLES) {
 				p.edit().putString("theme", theme).putString("style", style).commit();
 				settle();

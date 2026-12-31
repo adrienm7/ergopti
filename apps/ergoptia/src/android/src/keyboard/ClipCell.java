@@ -139,7 +139,7 @@ final class ClipCell extends LinearLayout {
 	}
 
 	int high() {
-		return Math.max((int) (Page.TOUCH * dp), (int) (HEIGHTS[style] * dp) + 2 * gap);
+		return Math.max((int) (Page.TOUCH * dp), (int) (HEIGHTS[style] * dp * Ui.grown(getContext())) + 2 * gap);
 	}
 
 	private TextView line(Context c, float size, int color) {
@@ -152,12 +152,13 @@ final class ClipCell extends LinearLayout {
 	}
 
 	private void place(Context c) {
-		int sign = (int) (24 * dp);
+		int sign = (int) (24 * dp),
+			line = (int) (sign * Ui.grown(c));
 		if (style == CARDS) {
 			setOrientation(VERTICAL);
 			LinearLayout head = new LinearLayout(c);
 			head.setGravity(Gravity.CENTER_VERTICAL);
-			head.addView(about, new LayoutParams(0, sign, 1));
+			head.addView(about, new LayoutParams(0, line, 1));
 			head.addView(kind, new LayoutParams(sign, sign));
 			head.addView(pin, new LayoutParams(sign, sign));
 			addView(text, new LayoutParams(-1, 0, 1));
@@ -167,7 +168,7 @@ final class ClipCell extends LinearLayout {
 			return;
 		}
 		setGravity(Gravity.CENTER_VERTICAL);
-		LayoutParams p = new LayoutParams((int) (56 * dp), (int) (HEIGHTS[style] * dp));
+		LayoutParams p = new LayoutParams((int) (56 * dp), (int) (HEIGHTS[style] * dp)); // A picture has no letters to make larger.
 		p.rightMargin = gap;
 		addView(picture, p);
 		if (style == LINES) {

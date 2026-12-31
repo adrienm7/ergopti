@@ -82,6 +82,16 @@ final class Ui {
 		onHot = p.strongInk;
 	}
 
+	/** How much taller what holds a text of the usual height must be for the letters the user asked for. */
+	static float grown(Context c) {
+		return Math.max(1, c.getResources().getConfiguration().fontScale);
+	}
+
+	/** How many parts of this width, in dp, a line of a card holds between its two margins. */
+	int fit(float each) {
+		return (int) ((a.getResources().getConfiguration().screenWidthDp - Shared.Tuning.ACCESS_AROUND) / each);
+	}
+
 	int px(float v) {
 		return Math.round(v * dp);
 	}
@@ -294,10 +304,8 @@ final class Ui {
 		l.setOrientation(LinearLayout.VERTICAL);
 		l.addView(text(name, 16, ink, on));
 		if (!now.isEmpty()) {
-			TextView n = text(now, 13.5f, dim, false);
-			n.setSingleLine();
-			n.setEllipsize(android.text.TextUtils.TruncateAt.END);
-			l.addView(n);
+			// Never cut: in large letters or on a narrow phone it takes the lines it needs.
+			l.addView(text(now, 13.5f, dim, false));
 		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
 		p.leftMargin = px(14);
@@ -517,7 +525,7 @@ final class Ui {
 		for (int i = 0; i < r.getChildCount(); i++) {
 			TextView t = (TextView) r.getChildAt(i);
 			t.setBackground(i == at ? shape(hot, px(11)) : null);
-			t.setTextColor(i == at ? onHot : dim);
+			t.setTextColor(i == at ? onHot : Palette.readable(dim, line, Palette.TEXT));
 			t.setSelected(i == at);
 		}
 	}

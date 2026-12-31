@@ -22,6 +22,16 @@
 		"most": 0.3,
 		"far": 1
 	},
+	"access": {
+		"around": 64,
+		"apart": 4,
+		"accents": 5,
+		"trial": 62,
+		"trials": 3,
+		"letter": 0.46,
+		"largest": 0.72,
+		"mostGrown": 1.5
+	},
 	"backup": {
 		"shown": 12
 	},

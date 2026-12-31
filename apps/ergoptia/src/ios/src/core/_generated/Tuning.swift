@@ -31,6 +31,17 @@ public enum Tuning {
 		public static let far: Int = 1
 	}
 
+	public enum Access {
+		public static let around: Int = 64
+		public static let apart: Int = 4
+		public static let accents: Int = 5
+		public static let trial: Int = 62
+		public static let trials: Int = 3
+		public static let letter: Double = 0.46
+		public static let largest: Double = 0.72
+		public static let mostGrown: Double = 1.5
+	}
+
 	public enum Backup {
 		public static let shown: Int = 12
 	}

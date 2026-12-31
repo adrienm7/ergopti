@@ -245,6 +245,19 @@ abstract class Page extends LinearLayout {
 			);
 		}
 
+		/** The hint is read whole: in very large letters it takes those that fit in the field. */
+		@Override
+		protected void onMeasure(int width, int height) {
+			setTextSize(16);
+			int room = MeasureSpec.getSize(width) - getPaddingLeft() - getPaddingRight();
+			float asked = getPaint().measureText(hint);
+			if (icon != null && input.length() == 0 && room > 0 && asked > room) setTextSize(
+				android.util.TypedValue.COMPLEX_UNIT_PX,
+				(getTextSize() * (room - dp)) / asked
+			);
+			super.onMeasure(width, height);
+		}
+
 		@Override
 		public boolean onTouchEvent(MotionEvent e) {
 			if (live && e.getAction() == MotionEvent.ACTION_UP && input.length() > 0) input.move(
