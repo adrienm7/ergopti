@@ -144,6 +144,25 @@ local function reader(data, at, step)
 	return self
 end
 
+--- Why the header of a model refuses it for these words, or nil and its sizes.
+local function refusal(data, words, count, step)
+	local numbers = #MAGIC + DIGEST_BYTES + 1
+	if #data < numbers + 4 * HEADER_NUMBERS - 1 or data:sub(1, #MAGIC) ~= MAGIC then
+		return "not a next-word model"
+	end
+	local size, embedding, hidden, version, hashed = u32(data, numbers), u32(data, numbers + 4), u32(data, numbers + 8),
+		u32(data, numbers + 12), u32(data, numbers + 16)
+	if version ~= M.FORMAT then
+		return ("a next-word model of format %d, this version reads format %d"):format(version, M.FORMAT)
+	end
+	local narrow = embedding >= 1 and embedding <= WIDEST and hidden >= 1 and hidden <= WIDEST
+	if not narrow or size ~= MARKS_COUNT + count or #data ~= size_of(size, embedding, hidden) then
+		return "a next-word model cut short or of other sizes"
+	end
+	if hashed ~= M.hash(words, count, step) then return "a next-word model of other words than this language's" end
+	return nil, { size = size, embedding = embedding, hidden = hidden, from = numbers + 4 * HEADER_NUMBERS }
+end
+
 --- Reads a model for the words of its language, or says why it is refused.
 --- @param data string The bytes of next_word.bin.
 --- @param words table The words of the language's context.txt, in order, from 1; more may follow.
@@ -158,23 +177,10 @@ function M.read(data, words, count, place_of, options)
 	end
 	local mixed = options.mixed
 	if type(mixed) ~= "number" or mixed < 0 or mixed > 1 then error("next word: a share mixed between 0 and 1", 2) end
-	local numbers = #MAGIC + DIGEST_BYTES + 1
-	if #data < numbers + 4 * HEADER_NUMBERS - 1 or data:sub(1, #MAGIC) ~= MAGIC then
-		return nil, "not a next-word model"
-	end
-	local size, embedding, hidden, version, hashed = u32(data, numbers), u32(data, numbers + 4), u32(data, numbers + 8),
-		u32(data, numbers + 12), u32(data, numbers + 16)
-	if version ~= M.FORMAT then
-		return nil, ("a next-word model of format %d, this version reads format %d"):format(version, M.FORMAT)
-	end
-	if embedding < 1 or embedding > WIDEST or hidden < 1 or hidden > WIDEST or size ~= MARKS_COUNT + count
-		or #data ~= size_of(size, embedding, hidden) then
-		return nil, "a next-word model cut short or of other sizes"
-	end
-	if hashed ~= M.hash(words, count, options.step) then
-		return nil, "a next-word model of other words than this language's"
-	end
-	local read = reader(data, numbers + 4 * HEADER_NUMBERS, options.step)
+	local why, sizes = refusal(data, words, count, options.step)
+	if why then return nil, why end
+	local size, embedding, hidden = sizes.size, sizes.embedding, sizes.hidden
+	local read = reader(data, sizes.from, options.step)
 	local done, model = pcall(function()
 		local scales, from = read.kept(size, embedding)
 		local self = setmetatable({ data = data, size = size, embedding = embedding, hidden = hidden,
