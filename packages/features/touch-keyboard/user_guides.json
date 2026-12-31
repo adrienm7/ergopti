@@ -1,0 +1,541 @@
+{
+	"schema": 1,
+	"guides": {
+		"swipe-typing": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:glideWords}.",
+						"fr": "Activer {phone:glideWords}."
+					},
+					{
+						"en": "Slide a finger from letter to letter without lifting it, then lift it at the end of the word.",
+						"fr": "Glisser un doigt de lettre en lettre sans le lever, puis le lever à la fin du mot."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Backspace right after takes the whole word back.",
+					"fr": "Effacer juste après retire tout le mot."
+				}
+			]
+		},
+		"number-pad": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:pad}: it opens by itself where only digits are expected.",
+						"fr": "Activer {phone:pad} : il s’ouvre seul là où seuls des chiffres sont attendus."
+					},
+					{
+						"en": "Choose the order of the digits with {phone:padOrder}.",
+						"fr": "Choisir l’ordre des chiffres avec {phone:padOrder}."
+					}
+				]
+			}
+		},
+		"touch-aim": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Set {phone:reach}.",
+						"fr": "Régler {phone:reach}."
+					},
+					{
+						"en": "Set the time of a long press with {phone:hold}.",
+						"fr": "Régler la durée d’un appui long avec {phone:hold}."
+					}
+				]
+			},
+			"related": ["learned-touches"]
+		},
+		"learned-touches": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:aims}.",
+						"fr": "Activer {phone:aims}."
+					},
+					{
+						"en": "Type as usual: the keys follow the fingers after 200 touches.",
+						"fr": "Taper comme d’habitude : les touches suivent les doigts après 200 appuis."
+					}
+				]
+			}
+		},
+		"key-slides": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:swipe}: up writes a capital, down the sign of AltGr.",
+						"fr": "Activer {phone:swipe} : vers le haut, une majuscule ; vers le bas, le signe d’AltGr."
+					},
+					{
+						"en": "Turn on {phone:glide}: a slide moves the cursor.",
+						"fr": "Activer {phone:glide} : un glissé déplace le curseur."
+					}
+				]
+			}
+		},
+		"erase-by-words": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:backWords}, then hold Backspace.",
+						"fr": "Activer {phone:backWords}, puis maintenir Effacer."
+					},
+					{
+						"en": "To erase by sliding to the left, turn on {phone:backSlide}.",
+						"fr": "Pour effacer en glissant vers la gauche, activer {phone:backSlide}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{phone:backSpeed} sets the speed.",
+					"fr": "{phone:backSpeed} règle la vitesse."
+				}
+			]
+		},
+		"field-keys": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:fieldKeys}.",
+						"fr": "Activer {phone:fieldKeys}."
+					},
+					{
+						"en": "Open the field of an address: its keys stand beside Space.",
+						"fr": "Ouvrir le champ d’une adresse : ses touches sont à côté d’Espace."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "A long press on the end of a site gives the others.",
+					"fr": "Un appui long sur la fin d’un site donne les autres."
+				}
+			]
+		},
+		"enter-key": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:enterSign}.",
+						"fr": "Activer {phone:enterSign}."
+					},
+					{
+						"en": "Look at the Enter key: it shows whether it sends, searches or goes on.",
+						"fr": "Regarder la touche Entrée : elle montre si elle envoie, cherche ou continue."
+					}
+				]
+			}
+		},
+		"layer-while-held": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:momentary}.",
+						"fr": "Activer {phone:momentary}."
+					},
+					{
+						"en": "Hold Shift or AltGr, type, then let go.",
+						"fr": "Maintenir Majuscule ou AltGr, taper, puis relâcher."
+					}
+				]
+			}
+		},
+		"key-feedback": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:vibrate}.",
+						"fr": "Activer {phone:vibrate}."
+					},
+					{
+						"en": "Turn on {phone:sound}: it stays silent when the phone is.",
+						"fr": "Activer {phone:sound} : il se tait quand le téléphone est silencieux."
+					}
+				]
+			}
+		},
+		"word-suggestions": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose how many words the bar offers with {phone:tips}.",
+						"fr": "Choisir combien de mots la barre propose avec {phone:tips}."
+					},
+					{
+						"en": "Tap a word to write it.",
+						"fr": "Toucher un mot pour l’écrire."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{phone:tipSpace} adds the space after it.",
+					"fr": "{phone:tipSpace} ajoute l’espace après."
+				}
+			]
+		},
+		"phone-wrap": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:wrap}.",
+						"fr": "Activer {phone:wrap}."
+					},
+					{
+						"en": "Select a text, then type a sign such as a parenthesis.",
+						"fr": "Sélectionner un texte, puis taper un signe comme une parenthèse."
+					}
+				]
+			}
+		},
+		"space-after-star": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:starSpace}.",
+						"fr": "Activer {phone:starSpace}."
+					},
+					{
+						"en": "Type an abbreviation, then ★: its space comes with it.",
+						"fr": "Taper une abréviation, puis ★ : son espace vient avec."
+					}
+				]
+			}
+		},
+		"change-case": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:shiftCase}.",
+						"fr": "Activer {phone:shiftCase}."
+					},
+					{
+						"en": "Put the cursor in a word, then hold Shift.",
+						"fr": "Placer le curseur dans un mot, puis maintenir Majuscule."
+					}
+				]
+			}
+		},
+		"automatic-capitals": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:caps}.",
+						"fr": "Activer {phone:caps}."
+					},
+					{
+						"en": "To write a period with two spaces, turn on {phone:point}.",
+						"fr": "Pour écrire un point avec deux espaces, activer {phone:point}."
+					}
+				]
+			}
+		},
+		"email-addresses": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:mail}.",
+						"fr": "Activer {phone:mail}."
+					},
+					{
+						"en": "To be offered those already typed, turn on {phone:mailLearn}.",
+						"fr": "Pour retrouver celles déjà tapées, activer {phone:mailLearn}."
+					}
+				]
+			}
+		},
+		"phone-correction": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose what is corrected with {phone:correct}.",
+						"fr": "Choisir ce qui est corrigé avec {phone:correct}."
+					},
+					{
+						"en": "Type a word, then Space: it is corrected.",
+						"fr": "Taper un mot, puis Espace : il est corrigé."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{phone:wordsBold} says how far the correction goes.",
+					"fr": "{phone:wordsBold} dit jusqu’où va la correction."
+				}
+			]
+		},
+		"unbroken-spaces": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:frenchSpace}.",
+						"fr": "Activer {phone:frenchSpace}."
+					},
+					{
+						"en": "For the units, turn on {phone:unitSpace}.",
+						"fr": "Pour les unités, activer {phone:unitSpace}."
+					}
+				]
+			}
+		},
+		"coarse-words": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Turn on {phone:wordsMild}.",
+						"fr": "Activer {phone:wordsMild}."
+					},
+					{
+						"en": "A coarse word typed in full stays as it is.",
+						"fr": "Un gros mot tapé en entier reste tel quel."
+					}
+				]
+			}
+		},
+		"words-of-a-country": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the English of the words with {phone:wordsEnglish}.",
+						"fr": "Choisir l’anglais des mots avec {phone:wordsEnglish}."
+					},
+					{
+						"en": "Choose their French with {phone:wordsFrench}.",
+						"fr": "Choisir leur français avec {phone:wordsFrench}."
+					}
+				]
+			}
+		},
+		"finger-writing": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the drawing area among the layouts.",
+						"fr": "Choisir la zone de dessin parmi les dispositions."
+					},
+					{
+						"en": "Draw one letter, large, with a finger.",
+						"fr": "Dessiner une lettre, en grand, avec un doigt."
+					},
+					{
+						"en": "Set the time that ends a letter with {phone:penPause}.",
+						"fr": "Régler la durée qui termine une lettre avec {phone:penPause}."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"morse-keyboard": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the Morse keyboard among the layouts.",
+						"fr": "Choisir le clavier morse parmi les dispositions."
+					},
+					{
+						"en": "Press for a dot, and longer for a dash.",
+						"fr": "Appuyer pour un point, et plus longtemps pour un trait."
+					},
+					{
+						"en": "Set the silence that ends a letter with {phone:morsePause}.",
+						"fr": "Régler le silence qui termine une lettre avec {phone:morsePause}."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"braille-keyboard": {
+			"steps": {
+				"phones": [
+					{
+						"en": "Choose the braille keyboard among the layouts.",
+						"fr": "Choisir le clavier braille parmi les dispositions."
+					},
+					{
+						"en": "Choose the code with {phone:brailleCode}.",
+						"fr": "Choisir le code avec {phone:brailleCode}."
+					},
+					{
+						"en": "Press the dots of a letter together.",
+						"fr": "Appuyer ensemble sur les points d’une lettre."
+					}
+				]
+			},
+			"related": ["phone-layouts"]
+		},
+		"phone-caps-word": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:capsWord}.",
+						"fr": "Activer {phone:capsWord}."
+					},
+					{
+						"en": "Tap Shift, then ★, and type the word.",
+						"fr": "Toucher Majuscule, puis ★, et taper le mot."
+					}
+				]
+			}
+		},
+		"android-spell-checker": {
+			"steps": {
+				"android": [
+					{
+						"en": "Turn on {phone:speller}.",
+						"fr": "Activer {phone:speller}."
+					},
+					{
+						"en": "Choose it in the settings of Android: the way is in {phone:slot:speller}.",
+						"fr": "Le choisir dans les réglages d’Android : le chemin est dans {phone:slot:speller}."
+					}
+				]
+			}
+		},
+		"real-keyboard": {
+			"steps": {
+				"android": [
+					{
+						"en": "Connect the keyboard by Bluetooth or USB.",
+						"fr": "Brancher le clavier en Bluetooth ou en USB."
+					},
+					{
+						"en": "Turn on {phone:physical}.",
+						"fr": "Activer {phone:physical}."
+					},
+					{
+						"en": "Turn on {phone:physicalBar}, then choose how a suggestion is taken with {phone:physicalPick}.",
+						"fr": "Activer {phone:physicalBar}, puis choisir comment prendre une suggestion avec {phone:physicalPick}."
+					}
+				]
+			}
+		},
+		"phone-sums": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:typed_sums}.",
+						"fr": "Activer {menu:typed_sums}."
+					},
+					{
+						"en": "Type a sum, then the equals sign.",
+						"fr": "Taper un calcul, puis le signe égal."
+					}
+				],
+				"phones": [
+					{
+						"en": "Turn on {phone:sums}.",
+						"fr": "Activer {phone:sums}."
+					},
+					{
+						"en": "Type a sum, then the equals sign: the bar offers the result.",
+						"fr": "Taper un calcul, puis le signe égal : la barre propose le résultat."
+					}
+				]
+			}
+		},
+		"leave-my-text": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Check {menu:leave_text_alone}: the corrections stop.",
+						"fr": "Cocher {menu:leave_text_alone} : les corrections s’arrêtent."
+					},
+					{
+						"en": "Uncheck it to have them back.",
+						"fr": "Le décocher pour les retrouver."
+					}
+				],
+				"phones": [
+					{
+						"en": "Show its button with {phone:quiet}.",
+						"fr": "Afficher son bouton avec {phone:quiet}."
+					},
+					{
+						"en": "Tap the button in the bar to stop the corrections, then again to have them back.",
+						"fr": "Toucher le bouton de la barre pour arrêter les corrections, puis encore pour les retrouver."
+					}
+				]
+			}
+		},
+		"learned-words": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:learned_words_open} to see the words, and forget one.",
+						"fr": "Ouvrir {menu:learned_words_open} pour voir les mots, et en oublier un."
+					},
+					{
+						"en": "Turn the learning on or off with {setting:hotstrings.dictionary.learn}.",
+						"fr": "Activer ou couper l’apprentissage avec {setting:hotstrings.dictionary.learn}."
+					}
+				],
+				"phones": [
+					{
+						"en": "Turn on {phone:learn}.",
+						"fr": "Activer {phone:learn}."
+					},
+					{
+						"en": "Choose when a word is offered with {phone:learnTimes}.",
+						"fr": "Choisir quand un mot est proposé avec {phone:learnTimes}."
+					}
+				]
+			},
+			"related": ["offline-dictionary"]
+		},
+		"clipboard-history": {
+			"steps": {
+				"computers": [
+					{
+						"en": "In {setting:clipboard.history_enabled}, turn the history on.",
+						"fr": "Dans {setting:clipboard.history_enabled}, activer l’historique."
+					},
+					{
+						"en": "Open {menu:clipboard_history_open}.",
+						"fr": "Ouvrir {menu:clipboard_history_open}."
+					},
+					{
+						"en": "Choose a copy to paste it.",
+						"fr": "Choisir une copie pour la coller."
+					}
+				],
+				"phones": [
+					{
+						"en": "Choose how long the copies are kept with {phone:clipDays}.",
+						"fr": "Choisir combien de temps les copies sont gardées avec {phone:clipDays}."
+					},
+					{
+						"en": "Open the clipboard from the bar, then tap a copy.",
+						"fr": "Ouvrir le presse-papiers depuis la barre, puis toucher une copie."
+					}
+				]
+			},
+			"related": ["sensitive-copies"]
+		},
+		"sensitive-copies": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Choose how long they are kept with {setting:clipboard.sensitive_minutes}.",
+						"fr": "Choisir combien de temps elles sont gardées avec {setting:clipboard.sensitive_minutes}."
+					}
+				],
+				"phones": [
+					{
+						"en": "Choose whether they are kept, and how long, with {phone:clipSensitive}.",
+						"fr": "Choisir si elles sont gardées, et combien de temps, avec {phone:clipSensitive}."
+					},
+					{
+						"en": "Hide them in the list with {phone:clipSensitiveMask}.",
+						"fr": "Les masquer dans la liste avec {phone:clipSensitiveMask}."
+					}
+				]
+			}
+		}
+	}
+}

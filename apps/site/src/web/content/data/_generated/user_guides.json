@@ -66,6 +66,112 @@
 				"local-models"
 			]
 		},
+		"android-spell-checker": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Underline the mistakes” (« Suggestions > Correcteur d’Android > Souligner les fautes »).",
+							"fr": "Activer « Suggestions > Correcteur d’Android > Souligner les fautes »."
+						},
+						{
+							"en": "Choose it in the settings of Android: the way is in « Suggestions > Correcteur d’Android ».",
+							"fr": "Le choisir dans les réglages d’Android : le chemin est dans « Suggestions > Correcteur d’Android »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"automatic-capitals": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Capital at the start of a sentence” (« Frappe > Majuscule et AltGr > Majuscule en début de phrase »).",
+							"fr": "Activer « Frappe > Majuscule et AltGr > Majuscule en début de phrase »."
+						},
+						{
+							"en": "To write a period with two spaces, turn on “Two spaces make a period” (« Frappe > Corrections > Deux espaces font un point »).",
+							"fr": "Pour écrire un point avec deux espaces, activer « Frappe > Corrections > Deux espaces font un point »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Capital at the start of a sentence” (« Frappe > Majuscule en début de phrase »).",
+							"fr": "Activer « Frappe > Majuscule en début de phrase »."
+						},
+						{
+							"en": "To write a period with two spaces, turn on “Two spaces make a period” (« Frappe > Deux espaces font un point »).",
+							"fr": "Pour écrire un point avec deux espaces, activer « Frappe > Deux espaces font un point »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"braille-keyboard": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the braille keyboard among the layouts.",
+							"fr": "Choisir le clavier braille parmi les dispositions."
+						},
+						{
+							"en": "Choose the code with “Code” (« Frappe > Braille > Code »).",
+							"fr": "Choisir le code avec « Frappe > Braille > Code »."
+						},
+						{
+							"en": "Press the dots of a letter together.",
+							"fr": "Appuyer ensemble sur les points d’une lettre."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the braille keyboard among the layouts.",
+							"fr": "Choisir le clavier braille parmi les dispositions."
+						},
+						{
+							"en": "Choose the code with “Code” (« Frappe > Code »).",
+							"fr": "Choisir le code avec « Frappe > Code »."
+						},
+						{
+							"en": "Press the dots of a letter together.",
+							"fr": "Appuyer ensemble sur les points d’une lettre."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
+			]
+		},
 		"caps-word": {
 			"ways": [
 				{
@@ -100,6 +206,270 @@
 				"keyboard-shortcuts",
 				"tap-hold-keys"
 			]
+		},
+		"change-case": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shift changes the case of the word” (« Frappe > Majuscule et AltGr > Majuscule change la casse du mot »).",
+							"fr": "Activer « Frappe > Majuscule et AltGr > Majuscule change la casse du mot »."
+						},
+						{
+							"en": "Put the cursor in a word, then hold Shift.",
+							"fr": "Placer le curseur dans un mot, puis maintenir Majuscule."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shift changes the case of the word” (« Frappe > Majuscule change la casse du mot »).",
+							"fr": "Activer « Frappe > Majuscule change la casse du mot »."
+						},
+						{
+							"en": "Put the cursor in a word, then hold Shift.",
+							"fr": "Placer le curseur dans un mot, puis maintenir Majuscule."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"clipboard-history": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "In “Shortcuts > Clipboard history”, turn the history on.",
+							"fr": "Dans « Raccourcis > Historique du presse-papiers », activer l’historique."
+						},
+						{
+							"en": "Open “Shortcuts > Clipboard history > Open the clipboard history”.",
+							"fr": "Ouvrir « Raccourcis > Historique du presse-papiers > Ouvrir l’historique du presse-papiers »."
+						},
+						{
+							"en": "Choose a copy to paste it.",
+							"fr": "Choisir une copie pour la coller."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose how long the copies are kept with “Keep the copied texts” (« Presse-papiers et captures > Captures et presse-papiers > Garder les textes copiés »).",
+							"fr": "Choisir combien de temps les copies sont gardées avec « Presse-papiers et captures > Captures et presse-papiers > Garder les textes copiés »."
+						},
+						{
+							"en": "Open the clipboard from the bar, then tap a copy.",
+							"fr": "Ouvrir le presse-papiers depuis la barre, puis toucher une copie."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose how long the copies are kept with “Keep the copied texts” (« Presse-papiers > Garder les textes copiés »).",
+							"fr": "Choisir combien de temps les copies sont gardées avec « Presse-papiers > Garder les textes copiés »."
+						},
+						{
+							"en": "Open the clipboard from the bar, then tap a copy.",
+							"fr": "Ouvrir le presse-papiers depuis la barre, puis toucher une copie."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"sensitive-copies"
+			]
+		},
+		"coarse-words": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hide coarse words” (« Suggestions > Mots et hotstrings > Masquer les gros mots »).",
+							"fr": "Activer « Suggestions > Mots et hotstrings > Masquer les gros mots »."
+						},
+						{
+							"en": "A coarse word typed in full stays as it is.",
+							"fr": "Un gros mot tapé en entier reste tel quel."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hide coarse words” (« Suggestions et correction > Masquer les gros mots »).",
+							"fr": "Activer « Suggestions et correction > Masquer les gros mots »."
+						},
+						{
+							"en": "A coarse word typed in full stays as it is.",
+							"fr": "Un gros mot tapé en entier reste tel quel."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"email-addresses": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Recognize an address” (« Suggestions > Adresses e-mail > Reconnaître une adresse »).",
+							"fr": "Activer « Suggestions > Adresses e-mail > Reconnaître une adresse »."
+						},
+						{
+							"en": "To be offered those already typed, turn on “Offer those already typed” (« Suggestions > Adresses e-mail > Proposer celles déjà tapées »).",
+							"fr": "Pour retrouver celles déjà tapées, activer « Suggestions > Adresses e-mail > Proposer celles déjà tapées »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Recognize an address” (« Suggestions et correction > Reconnaître une adresse »).",
+							"fr": "Activer « Suggestions et correction > Reconnaître une adresse »."
+						},
+						{
+							"en": "To be offered those already typed, turn on “Offer those already typed” (« Suggestions et correction > Proposer celles déjà tapées »).",
+							"fr": "Pour retrouver celles déjà tapées, activer « Suggestions et correction > Proposer celles déjà tapées »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"enter-key": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Enter shows what it does” (« Style des touches > Touches > Entrée montre ce qu’elle fait »).",
+							"fr": "Activer « Style des touches > Touches > Entrée montre ce qu’elle fait »."
+						},
+						{
+							"en": "Look at the Enter key: it shows whether it sends, searches or goes on.",
+							"fr": "Regarder la touche Entrée : elle montre si elle envoie, cherche ou continue."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Enter shows what it does” (« Thème et touches > Entrée montre ce qu’elle fait »).",
+							"fr": "Activer « Thème et touches > Entrée montre ce qu’elle fait »."
+						},
+						{
+							"en": "Look at the Enter key: it shows whether it sends, searches or goes on.",
+							"fr": "Regarder la touche Entrée : elle montre si elle envoie, cherche ou continue."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"erase-by-words": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Whole words after a while” (« Frappe > Touche Effacer > Mots entiers après un moment »), then hold Backspace.",
+							"fr": "Activer « Frappe > Touche Effacer > Mots entiers après un moment », puis maintenir Effacer."
+						},
+						{
+							"en": "To erase by sliding to the left, turn on “Slide from Backspace” (« Frappe > Touche Effacer > Glisser depuis Effacer »).",
+							"fr": "Pour effacer en glissant vers la gauche, activer « Frappe > Touche Effacer > Glisser depuis Effacer »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Whole words after a while” (« Frappe > Mots entiers après un moment »), then hold Backspace.",
+							"fr": "Activer « Frappe > Mots entiers après un moment », puis maintenir Effacer."
+						},
+						{
+							"en": "To erase by sliding to the left, turn on “Slide from Backspace” (« Frappe > Glisser depuis Effacer »).",
+							"fr": "Pour effacer en glissant vers la gauche, activer « Frappe > Glisser depuis Effacer »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Speed when it is held” (« Frappe > Touche Effacer > Vitesse quand elle reste appuyée ») sets the speed.",
+						"fr": "« Frappe > Touche Effacer > Vitesse quand elle reste appuyée » règle la vitesse."
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"words": {
+						"en": "“Speed when it is held” (« Frappe > Vitesse quand elle reste appuyée ») sets the speed.",
+						"fr": "« Frappe > Vitesse quand elle reste appuyée » règle la vitesse."
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"related": []
 		},
 		"error-reports": {
 			"ways": [
@@ -165,6 +535,98 @@
 			],
 			"related": [
 				"text-expansion"
+			]
+		},
+		"field-keys": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Keys of the field” (« Frappe > Champs d’adresse > Touches du champ »).",
+							"fr": "Activer « Frappe > Champs d’adresse > Touches du champ »."
+						},
+						{
+							"en": "Open the field of an address: its keys stand beside Space.",
+							"fr": "Ouvrir le champ d’une adresse : ses touches sont à côté d’Espace."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Keys of the field” (« Frappe > Touches du champ »).",
+							"fr": "Activer « Frappe > Touches du champ »."
+						},
+						{
+							"en": "Open the field of an address: its keys stand beside Space.",
+							"fr": "Ouvrir le champ d’une adresse : ses touches sont à côté d’Espace."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "A long press on the end of a site gives the others.",
+						"fr": "Un appui long sur la fin d’un site donne les autres."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"finger-writing": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the drawing area among the layouts.",
+							"fr": "Choisir la zone de dessin parmi les dispositions."
+						},
+						{
+							"en": "Draw one letter, large, with a finger.",
+							"fr": "Dessiner une lettre, en grand, avec un doigt."
+						},
+						{
+							"en": "Set the time that ends a letter with “End of a letter” (« Frappe > Écriture au doigt > Fin d’une lettre »).",
+							"fr": "Régler la durée qui termine une lettre avec « Frappe > Écriture au doigt > Fin d’une lettre »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the drawing area among the layouts.",
+							"fr": "Choisir la zone de dessin parmi les dispositions."
+						},
+						{
+							"en": "Draw one letter, large, with a finger.",
+							"fr": "Dessiner une lettre, en grand, avec un doigt."
+						},
+						{
+							"en": "Set the time that ends a letter with “End of a letter” (« Frappe > Fin d’une lettre »).",
+							"fr": "Régler la durée qui termine une lettre avec « Frappe > Fin d’une lettre »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
 			]
 		},
 		"guided-setup": {
@@ -391,6 +853,66 @@
 				"keyboard-shortcuts"
 			]
 		},
+		"key-feedback": {
+			"ways": [
+				{
+					"systems": [
+						"android",
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Vibration” (« Frappe > Vibration »).",
+							"fr": "Activer « Frappe > Vibration »."
+						},
+						{
+							"en": "Turn on “Sound of the keys” (« Frappe > Son des touches »): it stays silent when the phone is.",
+							"fr": "Activer « Frappe > Son des touches » : il se tait quand le téléphone est silencieux."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"key-slides": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Slide on a key” (« Frappe > Appui long et glissés d’un doigt > Glisser sur une touche »): up writes a capital, down the sign of AltGr.",
+							"fr": "Activer « Frappe > Appui long et glissés d’un doigt > Glisser sur une touche » : vers le haut, une majuscule ; vers le bas, le signe d’AltGr."
+						},
+						{
+							"en": "Turn on “Slide on Space” (« Frappe > Appui long et glissés d’un doigt > Glisser sur Espace »): a slide moves the cursor.",
+							"fr": "Activer « Frappe > Appui long et glissés d’un doigt > Glisser sur Espace » : un glissé déplace le curseur."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Slide on a key” (« Frappe > Glisser sur une touche »): up writes a capital, down the sign of AltGr.",
+							"fr": "Activer « Frappe > Glisser sur une touche » : vers le haut, une majuscule ; vers le bas, le signe d’AltGr."
+						},
+						{
+							"en": "Turn on “Slide on Space” (« Frappe > Glisser sur Espace »): a slide moves the cursor.",
+							"fr": "Activer « Frappe > Glisser sur Espace » : un glissé déplace le curseur."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"keyboard-map": {
 			"ways": [
 				{
@@ -485,6 +1007,43 @@
 				"tap-hold-keys"
 			]
 		},
+		"layer-while-held": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Layer only while the key is held” (« Frappe > Majuscule et AltGr > Couche tant que la touche est maintenue »).",
+							"fr": "Activer « Frappe > Majuscule et AltGr > Couche tant que la touche est maintenue »."
+						},
+						{
+							"en": "Hold Shift or AltGr, type, then let go.",
+							"fr": "Maintenir Majuscule ou AltGr, taper, puis relâcher."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Layer only while the key is held” (« Frappe > Couche tant que la touche est maintenue »).",
+							"fr": "Activer « Frappe > Couche tant que la touche est maintenue »."
+						},
+						{
+							"en": "Hold Shift or AltGr, type, then let go.",
+							"fr": "Maintenir Majuscule ou AltGr, taper, puis relâcher."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"layout-lab": {
 			"ways": [
 				{
@@ -523,6 +1082,202 @@
 				"layout-emulation"
 			]
 		},
+		"learned-touches": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Learn where the fingers land” (« Frappe > Zones apprises > Apprendre où se posent les doigts »).",
+							"fr": "Activer « Frappe > Zones apprises > Apprendre où se posent les doigts »."
+						},
+						{
+							"en": "Type as usual: the keys follow the fingers after 200 touches.",
+							"fr": "Taper comme d’habitude : les touches suivent les doigts après 200 appuis."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Learn where the fingers land” (« Frappe > Apprendre où se posent les doigts »).",
+							"fr": "Activer « Frappe > Apprendre où se posent les doigts »."
+						},
+						{
+							"en": "Type as usual: the keys follow the fingers after 200 touches.",
+							"fr": "Taper comme d’habitude : les touches suivent les doigts après 200 appuis."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"touch-aim"
+			]
+		},
+		"learned-words": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Hotstrings > Learned words” to see the words, and forget one.",
+							"fr": "Ouvrir « Hotstrings > Mots appris » pour voir les mots, et en oublier un."
+						},
+						{
+							"en": "Turn the learning on or off with “Hotstrings > Dictionary > Learn the words typed”.",
+							"fr": "Activer ou couper l’apprentissage avec « Hotstrings > Dictionnaire > Apprendre les mots tapés »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Learn my words” (« Suggestions > Ce que je tape souvent > Apprendre mes mots »).",
+							"fr": "Activer « Suggestions > Ce que je tape souvent > Apprendre mes mots »."
+						},
+						{
+							"en": "Choose when a word is offered with “Offer a word after” (« Suggestions > Ce que je tape souvent > Proposer un mot après »).",
+							"fr": "Choisir quand un mot est proposé avec « Suggestions > Ce que je tape souvent > Proposer un mot après »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Learn my words” (« Suggestions et correction > Apprendre mes mots »).",
+							"fr": "Activer « Suggestions et correction > Apprendre mes mots »."
+						},
+						{
+							"en": "Choose when a word is offered with “Offer a word after” (« Suggestions et correction > Proposer un mot après »).",
+							"fr": "Choisir quand un mot est proposé avec « Suggestions et correction > Proposer un mot après »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"offline-dictionary"
+			]
+		},
+		"leave-my-text": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Check “Hotstrings > Leave my text alone”: the corrections stop.",
+							"fr": "Cocher « Hotstrings > Laisser mon texte tranquille » : les corrections s’arrêtent."
+						},
+						{
+							"en": "Uncheck it to have them back.",
+							"fr": "Le décocher pour les retrouver."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Show its button with ““Leave my text alone” button” (« Barre du haut > Ses boutons > Bouton “Laisser mon texte tranquille” »).",
+							"fr": "Afficher son bouton avec « Barre du haut > Ses boutons > Bouton “Laisser mon texte tranquille” »."
+						},
+						{
+							"en": "Tap the button in the bar to stop the corrections, then again to have them back.",
+							"fr": "Toucher le bouton de la barre pour arrêter les corrections, puis encore pour les retrouver."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Show its button with ““Leave my text alone” button” (« Barre au-dessus des touches > Bouton “Laisser mon texte tranquille” »).",
+							"fr": "Afficher son bouton avec « Barre au-dessus des touches > Bouton “Laisser mon texte tranquille” »."
+						},
+						{
+							"en": "Tap the button in the bar to stop the corrections, then again to have them back.",
+							"fr": "Toucher le bouton de la barre pour arrêter les corrections, puis encore pour les retrouver."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"morse-keyboard": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the Morse keyboard among the layouts.",
+							"fr": "Choisir le clavier morse parmi les dispositions."
+						},
+						{
+							"en": "Press for a dot, and longer for a dash.",
+							"fr": "Appuyer pour un point, et plus longtemps pour un trait."
+						},
+						{
+							"en": "Set the silence that ends a letter with “Silence that ends a letter” (« Frappe > Morse > Silence qui termine une lettre »).",
+							"fr": "Régler le silence qui termine une lettre avec « Frappe > Morse > Silence qui termine une lettre »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the Morse keyboard among the layouts.",
+							"fr": "Choisir le clavier morse parmi les dispositions."
+						},
+						{
+							"en": "Press for a dot, and longer for a dash.",
+							"fr": "Appuyer pour un point, et plus longtemps pour un trait."
+						},
+						{
+							"en": "Set the silence that ends a letter with “Silence that ends a letter” (« Frappe > Silence qui termine une lettre »).",
+							"fr": "Régler le silence qui termine une lettre avec « Frappe > Silence qui termine une lettre »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"phone-layouts"
+			]
+		},
 		"navigation-layer": {
 			"ways": [
 				{
@@ -548,6 +1303,43 @@
 			"related": [
 				"tap-hold-keys"
 			]
+		},
+		"number-pad": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Open it for digits” (« Pavé numérique > L’ouvrir pour les chiffres »): it opens by itself where only digits are expected.",
+							"fr": "Activer « Pavé numérique > L’ouvrir pour les chiffres » : il s’ouvre seul là où seuls des chiffres sont attendus."
+						},
+						{
+							"en": "Choose the order of the digits with “Order of the digits” (« Pavé numérique > Ordre des chiffres »).",
+							"fr": "Choisir l’ordre des chiffres avec « Pavé numérique > Ordre des chiffres »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Open it for digits” (« Format et rangées > L’ouvrir pour les chiffres »): it opens by itself where only digits are expected.",
+							"fr": "Activer « Format et rangées > L’ouvrir pour les chiffres » : il s’ouvre seul là où seuls des chiffres sont attendus."
+						},
+						{
+							"en": "Choose the order of the digits with “Order of the digits” (« Format et rangées > Ordre des chiffres »).",
+							"fr": "Choisir l’ordre des chiffres avec « Format et rangées > Ordre des chiffres »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"offline-dictionary": {
 			"ways": [
@@ -575,7 +1367,9 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"learned-words"
+			]
 		},
 		"pause-everything": {
 			"ways": [
@@ -597,6 +1391,175 @@
 						{
 							"en": "Press the same keys again: everything comes back.",
 							"fr": "Appuyer à nouveau sur ces touches : tout revient."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"phone-caps-word": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shift then ★: CapsWord” (« Frappe > Majuscule et AltGr > Majuscule puis ★ : CapsWord »).",
+							"fr": "Activer « Frappe > Majuscule et AltGr > Majuscule puis ★ : CapsWord »."
+						},
+						{
+							"en": "Tap Shift, then ★, and type the word.",
+							"fr": "Toucher Majuscule, puis ★, et taper le mot."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"phone-correction": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose what is corrected with “Typing mistakes and accents” (« Suggestions > Correction automatique > Fautes de frappe et accents »).",
+							"fr": "Choisir ce qui est corrigé avec « Suggestions > Correction automatique > Fautes de frappe et accents »."
+						},
+						{
+							"en": "Type a word, then Space: it is corrected.",
+							"fr": "Taper un mot, puis Espace : il est corrigé."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose what is corrected with “Typing mistakes and accents” (« Suggestions et correction > Fautes de frappe et accents »).",
+							"fr": "Choisir ce qui est corrigé avec « Suggestions et correction > Fautes de frappe et accents »."
+						},
+						{
+							"en": "Type a word, then Space: it is corrected.",
+							"fr": "Taper un mot, puis Espace : il est corrigé."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Boldness” (« Suggestions > Correction automatique > Audace ») says how far the correction goes.",
+						"fr": "« Suggestions > Correction automatique > Audace » dit jusqu’où va la correction."
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"words": {
+						"en": "“Boldness” (« Suggestions et correction > Audace ») says how far the correction goes.",
+						"fr": "« Suggestions et correction > Audace » dit jusqu’où va la correction."
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"related": []
+		},
+		"phone-sums": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Hotstrings > Hotstring settings > Write the result of a sum after =”.",
+							"fr": "Activer « Hotstrings > Paramètres hotstrings > Écrire le résultat d’un calcul après “=” »."
+						},
+						{
+							"en": "Type a sum, then the equals sign.",
+							"fr": "Taper un calcul, puis le signe égal."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Result of a sum” (« Suggestions > Mots et hotstrings > Résultat d’un calcul »).",
+							"fr": "Activer « Suggestions > Mots et hotstrings > Résultat d’un calcul »."
+						},
+						{
+							"en": "Type a sum, then the equals sign: the bar offers the result.",
+							"fr": "Taper un calcul, puis le signe égal : la barre propose le résultat."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Result of a sum” (« Suggestions et correction > Résultat d’un calcul »).",
+							"fr": "Activer « Suggestions et correction > Résultat d’un calcul »."
+						},
+						{
+							"en": "Type a sum, then the equals sign: the bar offers the result.",
+							"fr": "Taper un calcul, puis le signe égal : la barre propose le résultat."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"phone-wrap": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Surround with a sign” (« Frappe > Texte sélectionné > Entourer avec un signe »).",
+							"fr": "Activer « Frappe > Texte sélectionné > Entourer avec un signe »."
+						},
+						{
+							"en": "Select a text, then type a sign such as a parenthesis.",
+							"fr": "Sélectionner un texte, puis taper un signe comme une parenthèse."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Surround with a sign” (« Frappe > Entourer avec un signe »).",
+							"fr": "Activer « Frappe > Entourer avec un signe »."
+						},
+						{
+							"en": "Select a text, then type a sign such as a parenthesis.",
+							"fr": "Sélectionner un texte, puis taper un signe comme une parenthèse."
 						}
 					]
 				}
@@ -643,6 +1606,32 @@
 			"tips": [],
 			"related": []
 		},
+		"real-keyboard": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Connect the keyboard by Bluetooth or USB.",
+							"fr": "Brancher le clavier en Bluetooth ou en USB."
+						},
+						{
+							"en": "Turn on “Same layout on its keys” (« Clavier physique > Bluetooth, USB ou étui > Même disposition sur ses touches »).",
+							"fr": "Activer « Clavier physique > Bluetooth, USB ou étui > Même disposition sur ses touches »."
+						},
+						{
+							"en": "Turn on “Only the bar of suggestions” (« Clavier physique > Bluetooth, USB ou étui > Barre de suggestions seule »), then choose how a suggestion is taken with “Choose a suggestion with” (« Clavier physique > Bluetooth, USB ou étui > Choisir une suggestion avec »).",
+							"fr": "Activer « Clavier physique > Bluetooth, USB ou étui > Barre de suggestions seule », puis choisir comment prendre une suggestion avec « Clavier physique > Bluetooth, USB ou étui > Choisir une suggestion avec »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"screen-time": {
 			"ways": [
 				{
@@ -667,6 +1656,58 @@
 			"tips": [],
 			"related": [
 				"typing-statistics"
+			]
+		},
+		"sensitive-copies": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Choose how long they are kept with “Shortcuts > Clipboard history > Keep the sensitive copies for”.",
+							"fr": "Choisir combien de temps elles sont gardées avec « Raccourcis > Historique du presse-papiers > Garder les copies sensibles pendant »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose whether they are kept, and how long, with “Keep the sensitive copies” (« Presse-papiers et captures > Copies sensibles > Garder les copies sensibles »).",
+							"fr": "Choisir si elles sont gardées, et combien de temps, avec « Presse-papiers et captures > Copies sensibles > Garder les copies sensibles »."
+						},
+						{
+							"en": "Hide them in the list with “Hide them” (« Presse-papiers et captures > Copies sensibles > Les masquer »).",
+							"fr": "Les masquer dans la liste avec « Presse-papiers et captures > Copies sensibles > Les masquer »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose whether they are kept, and how long, with “Keep the sensitive copies” (« Presse-papiers > Garder les copies sensibles »).",
+							"fr": "Choisir si elles sont gardées, et combien de temps, avec « Presse-papiers > Garder les copies sensibles »."
+						},
+						{
+							"en": "Hide them in the list with “Hide them” (« Presse-papiers > Les masquer »).",
+							"fr": "Les masquer dans la liste avec « Presse-papiers > Les masquer »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"clipboard-history"
 			]
 		},
 		"shortcut-sequences": {
@@ -706,6 +1747,88 @@
 			"related": [
 				"keyboard-shortcuts"
 			]
+		},
+		"space-after-star": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Space after the ★ key” (« Suggestions > Mots et hotstrings > Espace après la touche ★ »).",
+							"fr": "Activer « Suggestions > Mots et hotstrings > Espace après la touche ★ »."
+						},
+						{
+							"en": "Type an abbreviation, then ★: its space comes with it.",
+							"fr": "Taper une abréviation, puis ★ : son espace vient avec."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Space after the ★ key” (« Suggestions et correction > Espace après la touche ★ »).",
+							"fr": "Activer « Suggestions et correction > Espace après la touche ★ »."
+						},
+						{
+							"en": "Type an abbreviation, then ★: its space comes with it.",
+							"fr": "Taper une abréviation, puis ★ : son espace vient avec."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"swipe-typing": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Write a word by drawing it” (« Frappe > Appui long et glissés d’un doigt > Écrire un mot en le traçant »).",
+							"fr": "Activer « Frappe > Appui long et glissés d’un doigt > Écrire un mot en le traçant »."
+						},
+						{
+							"en": "Slide a finger from letter to letter without lifting it, then lift it at the end of the word.",
+							"fr": "Glisser un doigt de lettre en lettre sans le lever, puis le lever à la fin du mot."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Write a word by drawing it” (« Frappe > Écrire un mot en le traçant »).",
+							"fr": "Activer « Frappe > Écrire un mot en le traçant »."
+						},
+						{
+							"en": "Slide a finger from letter to letter without lifting it, then lift it at the end of the word.",
+							"fr": "Glisser un doigt de lettre en lettre sans le lever, puis le lever à la fin du mot."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Backspace right after takes the whole word back.",
+						"fr": "Effacer juste après retire tout le mot."
+					},
+					"systems": null
+				}
+			],
+			"related": []
 		},
 		"tap-hold-keys": {
 			"ways": [
@@ -789,6 +1912,45 @@
 				"hotstring-search",
 				"personal-hotstrings",
 				"word-start"
+			]
+		},
+		"touch-aim": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Set “Help with aiming” (« Frappe > Précision > Aide à la visée »).",
+							"fr": "Régler « Frappe > Précision > Aide à la visée »."
+						},
+						{
+							"en": "Set the time of a long press with “Time of a long press” (« Frappe > Appui long et glissés d’un doigt > Durée de l’appui long »).",
+							"fr": "Régler la durée d’un appui long avec « Frappe > Appui long et glissés d’un doigt > Durée de l’appui long »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Set “Help with aiming” (« Frappe > Aide à la visée »).",
+							"fr": "Régler « Frappe > Aide à la visée »."
+						},
+						{
+							"en": "Set the time of a long press with “Time of a long press” (« Frappe > Durée de l’appui long »).",
+							"fr": "Régler la durée d’un appui long avec « Frappe > Durée de l’appui long »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"learned-touches"
 			]
 		},
 		"touchpad-gestures": {
@@ -918,6 +2080,43 @@
 			"tips": [],
 			"related": []
 		},
+		"unbroken-spaces": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Turn on “No-break space before ? ! : ;” (« Suggestions > Mots et hotstrings > Espace insécable avant ? ! : ; »).",
+							"fr": "Activer « Suggestions > Mots et hotstrings > Espace insécable avant ? ! : ; »."
+						},
+						{
+							"en": "For the units, turn on “No-break space before a unit” (« Suggestions > Mots et hotstrings > Espace insécable avant une unité »).",
+							"fr": "Pour les unités, activer « Suggestions > Mots et hotstrings > Espace insécable avant une unité »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Turn on “No-break space before ? ! : ;” (« Suggestions et correction > Espace insécable avant ? ! : ; »).",
+							"fr": "Activer « Suggestions et correction > Espace insécable avant ? ! : ; »."
+						},
+						{
+							"en": "For the units, turn on “No-break space before a unit” (« Suggestions et correction > Espace insécable avant une unité »).",
+							"fr": "Pour les unités, activer « Suggestions et correction > Espace insécable avant une unité »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
 		"updates": {
 			"ways": [
 				{
@@ -983,6 +2182,99 @@
 			"related": [
 				"text-expansion"
 			]
+		},
+		"word-suggestions": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose how many words the bar offers with “Number of suggestions” (« Suggestions > Mots et hotstrings > Nombre de suggestions »).",
+							"fr": "Choisir combien de mots la barre propose avec « Suggestions > Mots et hotstrings > Nombre de suggestions »."
+						},
+						{
+							"en": "Tap a word to write it.",
+							"fr": "Toucher un mot pour l’écrire."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose how many words the bar offers with “Number of suggestions” (« Suggestions et correction > Nombre de suggestions »).",
+							"fr": "Choisir combien de mots la barre propose avec « Suggestions et correction > Nombre de suggestions »."
+						},
+						{
+							"en": "Tap a word to write it.",
+							"fr": "Toucher un mot pour l’écrire."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Space after a suggestion” (« Suggestions > Mots et hotstrings > Espace après une suggestion ») adds the space after it.",
+						"fr": "« Suggestions > Mots et hotstrings > Espace après une suggestion » ajoute l’espace après."
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"words": {
+						"en": "“Space after a suggestion” (« Suggestions et correction > Espace après une suggestion ») adds the space after it.",
+						"fr": "« Suggestions et correction > Espace après une suggestion » ajoute l’espace après."
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"related": []
+		},
+		"words-of-a-country": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Choose the English of the words with “English” (« Suggestions > Pays > Anglais »).",
+							"fr": "Choisir l’anglais des mots avec « Suggestions > Pays > Anglais »."
+						},
+						{
+							"en": "Choose their French with “French” (« Suggestions > Pays > Français »).",
+							"fr": "Choisir leur français avec « Suggestions > Pays > Français »."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Choose the English of the words with “English” (« Suggestions et correction > Anglais »).",
+							"fr": "Choisir l’anglais des mots avec « Suggestions et correction > Anglais »."
+						},
+						{
+							"en": "Choose their French with “French” (« Suggestions et correction > Français »).",
+							"fr": "Choisir leur français avec « Suggestions et correction > Français »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
 		},
 		"workflows": {
 			"ways": [

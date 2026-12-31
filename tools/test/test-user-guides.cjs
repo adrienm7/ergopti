@@ -177,14 +177,18 @@ assert.equal(
 assert.ok(shownOn('ios', '{phone:sums}').en.startsWith(`“${sources.phoneWords.sums.label}” (« `));
 assert.equal(shownOn('ios', '{panel:typing}').fr, `« ${sources.ios.panels.get('typing')} ».`);
 assert.equal(shownOn('android', '{panel:typing}').fr, `« ${sources.owned.panels.get('typing')} ».`);
+// A page and its only section often have the same name, and a name can hold marks of its own.
+assert.ok(!/« ([^>»]+) > \1/.test(shownOn('android', '{phone:vibrate}').fr));
+assert.equal(shownOn('android', '{phone:quiet}').fr.match(/«/g).length, 1);
 assert.match(phoneGuide('{panel:gone}').problems.join(), /android has no \{panel:gone\}/);
 // Every page of the shared data has the title its page shows; the home page is the list itself.
 const rows = [...sources.phonePlaces].filter(([, place]) => place.page !== 'home');
 const ways = phoneGuide(...rows.map(([id]) => `{phone:${id}}`)).guides['phone-sums'].systems
 	.android;
 assert.equal(ways.steps.length, rows.length);
+const titles = new Set(sources.owned.panels.values());
 for (const [i, step] of ways.steps.entries())
-	assert.match(step.fr, /^« [^>]+ > /, `${rows[i][0]} has no page`);
+	assert.ok(titles.has(/^« (.+?)(?: > .+)? »\.$/.exec(step.fr)[1]), `${rows[i][0]} has no page`);
 
 // The list of the guides to come only shrinks.
 assert.match(waitingProblems(['new'], []).join(), /the feature « new » has no guide/);

@@ -79,7 +79,9 @@ function readPlaces() {
 const linesFor = (lines, system) =>
 	lines?.[system] ?? lines?.[PHONES.includes(system) ? 'phones' : 'computers'] ?? null;
 
-const quoted = (words, language) => QUOTES[language][0] + words + QUOTES[language][1];
+/** A name between the marks of its language; the marks it holds itself become the inner ones. */
+const quoted = (words, language) =>
+	QUOTES[language][0] + words.replace(/«\s*/g, '“').replace(/\s*»/g, '”') + QUOTES[language][1];
 
 /** The page of Android that draws the rows of a page of data, where the two names differ. */
 const PANEL_OF = Object.freeze({ clipboard: 'clips' });
@@ -92,8 +94,8 @@ function phoneWay(id, system, sources) {
 	if (system === 'ios') return label ? [sources.ios.places.get(id), label] : null;
 	const { page, section } = sources.phonePlaces.get(id);
 	const panel = sources.owned.panels.get(PANEL_OF[page] ?? page);
-	// What only code draws has no label: its section leads to it.
-	return [panel, section, label].filter(Boolean);
+	// What only code draws has no label: its section leads to it. A name is never said twice.
+	return [...new Set([panel, section, label])].filter(Boolean);
 }
 
 /** What each kind of reference becomes. */
