@@ -13864,8 +13864,7 @@
 			"dead_export": 2
 		},
 		"tools/test/screen-reader/readers.cjs": {
-			"dead_export": 1,
-			"long_file": 1
+			"dead_export": 1
 		},
 		"tools/test/screen-reader/run.cjs": {
 			"complex_function": 1,

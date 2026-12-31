@@ -45,7 +45,8 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const phrases = require('./phrases.cjs');
-const { openReader, focusedControl } = require('./readers.cjs');
+const { focusedControl } = require('./dry-reader.cjs');
+const { openReader } = require('./readers.cjs');
 const {
 	APP_FOLDER,
 	APP_SERVE_ROOT,
@@ -157,7 +158,7 @@ async function walkTarget(reader, page, target) {
 		framed.landmarks += inner.landmarks.length;
 	}
 	const maxMoves = (kind) => 2 * (outline[kind].length + framed[kind]) + EXTRA_MOVES;
-	await reader.toContent(page);
+	const entered = await reader.toContent(page);
 	const problems = { headings: [], landmarks: [], controls: [], live: [] };
 	// What the reader said per check, kept in the report to read a mismatch.
 	const heard = { headings: [], landmarks: [], controls: [], live: [] };
@@ -168,6 +169,8 @@ async function walkTarget(reader, page, target) {
 	problems.headings = phrases.headingProblems(headings.phrases, outline.headings, reader.name);
 	heard.headings = headings.phrases;
 	heard.ends = { headings: headings.end };
+	// A first heading the walk missed was under the cursor before it began, or never said.
+	if (entered) heard.entered = entered;
 
 	if (reader.landmarks) {
 		await reader.toContent(page);

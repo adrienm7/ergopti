@@ -5,9 +5,10 @@
  * MODULE: Fake VoiceOver
  * DESCRIPTION:
  * Stands for VoiceOver and for a page that begins by its title, so that the walk's
- * entry into a page runs without a Mac. Its cursor enters on the page's first item;
- * when the item under it is removed it is on the next one, and « next heading » looks
- * after it, as heard on the hosted Macs (run 52797245577).
+ * entry into a page runs without a Mac. Its cursor enters on the page's first item, or
+ * on its title when asked; when the item under it is removed it is on the next one, and
+ * « next heading » looks after it, as heard on the hosted Macs (runs 52797245577 and
+ * 52838250533).
  * ==============================================================================
  */
 
@@ -46,12 +47,18 @@ async function replaced(modules, work) {
 /**
  * Enters a page with the walk's own VoiceOver reader, then asks for its headings.
  * @param {string[]} headings The page's items, from its top.
- * @returns {Promise<string[]>} What VoiceOver said at each « next heading ».
+ * @param {{ onTitle?: boolean }} [options] onTitle: its cursor enters on the title.
+ * @returns {Promise<{ entered: string[], heard: string[] }>} What VoiceOver said on
+ *   entering, then at each « next heading ».
  */
-function headingsHeard(headings) {
+function headingsHeard(headings, { onTitle = false } = {}) {
 	let said = 'VoiceOver on';
 	let cursor = null;
 	const items = headings.map((heading) => ({ heading }));
+	const land = (item) => {
+		cursor = item;
+		said = item.heading ?? item.textContent ?? 'a field';
+	};
 	const remove = (item) => {
 		if (cursor === item) cursor = items[items.indexOf(item) + 1];
 		items.splice(items.indexOf(item), 1);
@@ -82,9 +89,10 @@ function headingsHeard(headings) {
 		stop: async () => {},
 		perform: async (command) => {
 			if (command === 'chooser') said = 'Item chooser';
+			if (command === 'top') land(items[0]);
 		},
 		type: async () => (said = 'web content'),
-		interact: async () => (cursor = items[0]),
+		interact: async () => land(onTitle ? items.find((item) => item.heading) : items[0]),
 		nextHeading: async () => {
 			const next = items.slice(items.indexOf(cursor) + 1).find((item) => item.heading);
 			if (next) cursor = next;
@@ -94,7 +102,7 @@ function headingsHeard(headings) {
 	const modules = {
 		[GUIDEPUP]: {
 			voiceOver,
-			voiceOverKeyCodeCommands: { openItemChooser: 'chooser' },
+			voiceOverKeyCodeCommands: { openItemChooser: 'chooser', moveToAreaTop: 'top' },
 			MacOSKeyCodes: {},
 			macOSActivateId: async () => {}
 		},
@@ -105,11 +113,11 @@ function headingsHeard(headings) {
 		const { reader } = require('../screen-reader/readers.cjs').openReader('voiceover');
 		await reader.start();
 		try {
-			await reader.toContent(page);
+			const entered = await reader.toContent(page);
 			const heard = [];
 			for (let move = 0; move <= headings.length; move++)
 				heard.push((await reader.nextHeading()).join(' '));
-			return heard;
+			return { entered, heard };
 		} finally {
 			await reader.stop();
 		}
