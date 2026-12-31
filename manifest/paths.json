@@ -1523,6 +1523,18 @@
 		{
 			"to": "{ergoptia.windows}/layouts/ui",
 			"from": ["{layouts}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/ai/ui",
+			"from": ["{ai.package}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/ai/ui",
+			"from": ["{ai.package}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/ai/ui",
+			"from": ["{ai.package}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

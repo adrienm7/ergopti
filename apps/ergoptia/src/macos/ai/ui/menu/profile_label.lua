@@ -49,7 +49,7 @@ function M.format(label, num_preds)
 	local default_n = (llm_mod and llm_mod.DEFAULT_STATE and llm_mod.DEFAULT_STATE.llm_num_predictions) or 1
 	local n = tonumber(num_preds) or default_n
 	local s = (n > 1) and "s" or ""
-	-- Parenthesised so only the substituted string escapes (gsub also returns a count).
+	-- Parenthesized so only the substituted string escapes (gsub also returns a count).
 	return (label:gsub("{n}", text_utils.escape_gsub_replacement(tostring(n))):gsub("{s}", text_utils.escape_gsub_replacement(s)))
 end
 

@@ -335,7 +335,7 @@ function M.install(ctx)
 		else
 			acquisition.cancel_requested = true
 			-- Keep an otherwise-unreachable live candidate under its own opaque
-			-- cleanup slot. It is permanently cancelled and can only be removed by
+			-- cleanup slot. It is permanently canceled and can only be removed by
 			-- exact TimerScheduler settlement.
 			if type(candidate) == "table" and timer_handle_live(candidate) then
 				retained_slot = candidate
@@ -1333,7 +1333,7 @@ function M.install(ctx)
 			f:write("  echo 'Cache incomplet détecté, nettoyage...'\n")
 			f:write("  /bin/rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
 			f:write("fi\n")
-			-- huggingface_hub 2 never takes up the partial file of a cancelled download again: it
+			-- huggingface_hub 2 never takes up the partial file of a canceled download again: it
 			-- is lost space, which the size watcher would count as progress.
 			f:write("[ ! -d \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" ] || /usr/bin/find \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" -type f -name '*.incomplete' -delete\n")
 			f:write("echo 'Démarrage du téléchargement de " .. clean_repo .. "...'\n")
@@ -1507,7 +1507,7 @@ function M.install(ctx)
 				end
 			end
 
-			-- Called once the Python exit file appears — reads exit code and finalises UI
+			-- Called once the Python exit file appears — reads exit code and finalizes UI
 			local function handle_download_done()
 				if operation_closed or owner.download_completion_seen then return false end
 				owner.download_completion_seen = true
@@ -1674,7 +1674,7 @@ function M.install(ctx)
 						do_cancel(true, "stale")
 						return false
 					end
-					-- Tail exited (or was cancelled) — the detached process' exit file
+					-- Tail exited (or was canceled) — the detached process' exit file
 					-- remains the authority for download completion.
 					if not schedule_owner_timer(owner, "tail_done", 0.5, function()
 						if operation_closed or owner.revoked or download_owner ~= owner then return end
@@ -1894,7 +1894,7 @@ function M.install(ctx)
 			--- Adopts the download PID a launcher output names, once.
 			--- @param out string Launcher output.
 			--- @return boolean|nil adopted True when adopted, nil when absent or already
-			---   known, false when the operation was cancelled by its persistence.
+			---   known, false when the operation was canceled by its persistence.
 			local function adopt_launcher_pid(out)
 				if owner.partial.pid then return nil end
 				local pid_str = tostring(out or ""):match("__DLPID__:(%d+)")
