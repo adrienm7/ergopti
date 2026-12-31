@@ -11392,6 +11392,71 @@
 			"replacement": "",
 			"occurrence": 1,
 			"reason": "No task exists yet, so no answer can come that would read this reason: only the end of the session does, which does not, and nothing is returned either way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "events.append(pollfd(fd: ergopti_owned_listener_event_descriptor(channel), events: Int16(POLLIN), revents: 0))",
+			"original": "events.append(pollfd(fd: ergopti_owned_listener_event_descriptor(channel), events: Int16(POLLIN), revents: 0))",
+			"replacement": "",
+			"reason": "The wait lasts 20 ms at most and the channel is looked at after each one, awake or not: the word is taken at most 20 ms later."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "events.append(pollfd(fd: ergopti_owned_listener_event_descriptor(channel), events: Int16(POLLIN), revents: 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call that waits writes this field itself; nobody reads it before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "if let since, let now = monotonic(), now - since < LauncherTimings.listenerReleaseGrace.nanoseconds { return false }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a clock that gives exactly the limit, to the nanosecond, tells them apart, and then by one more try."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard error == 0, let channel = listenerChannel,",
+			"original": "error == 0",
+			"replacement": "true",
+			"reason": "A channel that was not opened whole has no path: its socket is not bound yet, so the next condition refuses with the same error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "guard remaining() != nil, sessionAdmitted(empty: false), bootstrapAdmitted(empty: false), outgoingAdmitted(), let budget = remaining() else {",
+			"original": "remaining() != nil",
+			"replacement": "true",
+			"reason": "The last condition of the same line asks for the time left again, and time does not go back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "cancelled = true; _ = ergopti_owned_program_cancel(retained); wait(); continue",
+			"original": "_ = ergopti_owned_program_cancel(retained)",
+			"replacement": "",
+			"reason": "The statement before already asks for the end: the next turn leaves this branch out and asks for the same end below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "cancelled = true; _ = ergopti_owned_program_cancel(retained); wait(); continue",
+			"original": "wait()",
+			"replacement": "",
+			"reason": "One wait of 20 ms before the next turn, which asks for the end of the engine and then waits itself."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The engine is gone here: what is left is its folder. Another word, another check or another request to end it changes nothing any more."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedSuspendedImageGuardian.swift",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The engine is gone here: what is left is its folder. Another word, another check or another request to end it changes nothing any more."
 		}
 	]
 }

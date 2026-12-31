@@ -124,6 +124,36 @@ final class SuspendedImageListenerBoundTests: XCTestCase {
 		}
 	}
 
+	/// Nobody hears that it listens: the engine is ended, for nobody would ever use it.
+	func testAnEngineWhoseWordReachesNobodyIsEnded() throws {
+		let guardian = try active("select(undef, undef, undef, 0.05) until -e 'go'; reach(); \(word) sleep 60;"), began = Date()
+		defer { guardian.end() }
+		guardian.stopListening()
+		try scene.write("", scene.home.path + "/go")
+		XCTAssertEqual(guardian.exit(), 74)
+		XCTAssertLessThan(Date().timeIntervalSince(began), 10)
+	}
+
+	/// An engine that listened and ended by itself, whose folder is no longer the guardian's: what is left is told
+	/// once, waited for without working, and makes the end a failure.
+	func testAnEndThatWaitsForItsFolderIsToldOnce() throws {
+		let change = "(my $folder = $path) =~ s{/notice$}{}; open(my $file, '>', 'folder') or exit 74; print $file $folder; close($file); chmod(0500, $folder) or exit 75;"
+		let guardian = try active("reach(); \(word) \(change) exit 0;")
+		defer { guardian.end() }
+		XCTAssertEqual(guardian.next(), bound)
+		var said: [String] = []
+		let worked = ProcessorTime.ofChildren {
+			said = guardian.rest()
+			XCTAssertEqual(guardian.exit(), 74)
+		}
+		XCTAssertEqual(said, ["V1 PENDING \(EIO)"] + suspendedImageRetired(0))
+		XCTAssertLessThan(worked, LauncherTimings.listenerReleaseGrace.seconds / 2)
+		let folder = try scene.text("folder")
+		XCTAssertEqual(chmod(folder, 0o700), 0)
+		XCTAssertEqual(unlink(folder + "/notice"), 0)
+		XCTAssertEqual(rmdir(folder), 0)
+	}
+
 	/// Until the engine listens, a file its guardian admitted may not change: it is ended long before its limit.
 	func testAnEngineWhoseFilesChangeBeforeItListensIsEndedAtOnce() throws {
 		let changes: [(String, () throws -> Void)] = [
