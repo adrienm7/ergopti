@@ -11,6 +11,7 @@
 
 local M = {}
 
+local Edges = require("tests.lua.clipboard_history_edges_contract")
 local History = require("clipboard.engine.history")
 local Json = require("core.text.engine.json")
 local PageSession = require("clipboard.engine.page_session")
@@ -19,6 +20,7 @@ local Paths = require("core.fs.engine.paths")
 local Service = require("clipboard.engine.service")
 local Settings = require("clipboard.engine.settings")
 local Stories = require("tests.lua.clipboard_history_stories")
+local Waits = require("tests.lua.clipboard_history_waits_contract")
 
 local NOON = Stories.NOON
 local MINUTE = 60000
@@ -453,6 +455,8 @@ function M.register(helpers)
 	register_oblivion(helpers)
 	register_page(helpers)
 	register_requests(helpers)
+	Waits.register(helpers, { world = world, started = started, opened = opened })
+	Edges.register(helpers)
 end
 
 return M

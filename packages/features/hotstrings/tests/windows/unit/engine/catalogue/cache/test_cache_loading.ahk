@@ -299,3 +299,27 @@ _CLD_Registers() {
 	} finally ScriptInformation := SavedInfo, _HS_CACHE_ROWS := SavedRows
 }
 Test("kept hotstrings: each one is registered with its section's options (kept-hotstrings)", _CLD_Registers)
+
+; Read before the boot knows where the shipped files are, or by two callers at once.
+_CLD_TooEarly() {
+	Body(Root) {
+		global _SharedDir, _HS_CACHE_LOADED, _HS_CACHE_ROWS
+		Shared := _SharedDir
+		_SharedDir := unset
+		try HotstringsCacheEnsure()
+		finally _SharedDir := Shared
+		AssertExact("0 0", _HS_CACHE_LOADED . " " . _HS_CACHE_ROWS.Count, "nothing is taken for loaded")
+		; Another thread loads them between the question and the lock.
+		Locked(This, Args*) {
+			global _HS_CACHE_LOADED := true
+			return (Func.Prototype.Call)(Critical, Args*)
+		}
+		Builds := []
+		_HUI_With([[_HotstringsCacheBuildRows, _HUI_Note(Builds, "build")]],
+			() => _EXP_WithPorts(Map(Critical, Locked), HotstringsCacheEnsure))
+		AssertExact(0, Builds.Length, "they are not loaded a second time")
+		AssertEqual(0, A_IsCritical)
+	}
+	_CLD_With(Body)
+}
+Test("kept hotstrings: nothing is loaded too early or twice (kept-hotstrings)", _CLD_TooEarly)

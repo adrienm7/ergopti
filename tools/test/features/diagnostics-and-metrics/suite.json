@@ -97,7 +97,7 @@
 		},
 		{
 			"id": "js-0090",
-			"ordinal": 101,
+			"ordinal": 100,
 			"name": "WPM divisor single source (Lua drivers use the shared constant; WebView copies frozen at 5)",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-chars-per-word-single-source.cjs"],
@@ -113,7 +113,7 @@
 		},
 		{
 			"id": "js-0136",
-			"ordinal": 147,
+			"ordinal": 146,
 			"name": "unified reporter parses TAP + Lua output (report.cjs)",
 			"cmd": "node",
 			"args": ["tools/test/test-report.cjs"],
@@ -193,7 +193,7 @@
 		},
 		{
 			"id": "js-0219",
-			"ordinal": 230,
+			"ordinal": 229,
 			"name": "the preview bubble is rendered from the shared masking corpus (ratchet: which drivers carry it)",
 			"cmd": "node",
 			"args": ["tools/test/test-preview-masking-cross-driver.cjs"],
@@ -911,7 +911,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-heatmap",
-			"ordinal": 1359,
+			"ordinal": 1360,
 			"name": "Typing Metrics Key Heatmap",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-heatmap.cjs"],

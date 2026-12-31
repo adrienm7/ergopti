@@ -22,6 +22,8 @@ const Evidence = require('../../lib/gate-evidence.cjs');
 const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
 
 const FILE = require.resolve('../../verify-change.cjs');
+/** What the planner reads Git with: the test's own programs answer it too. */
+const READER = require.resolve('../../lib/diff-text.cjs');
 const APP = Features.APP_ROOT;
 const own = (file) => path.relative(REPO_ROOT, file).split(path.sep).join('/');
 
@@ -93,17 +95,19 @@ function loadPlanner({ files = {}, installed = [], checks = [], domains = [], do
 	for (const name of ['node:child_process', './lib/change-features.cjs'])
 		if (doubles[name])
 			loads[name] = { ...(name.startsWith('.') ? Features : childProcess), ...doubles[name] };
-	delete require.cache[FILE];
+	const forget = () => [FILE, READER].forEach((file) => delete require.cache[file]);
+	forget();
 	const load = Module._load;
 	Module._load = function (request, parent, isMain) {
-		if (parent?.filename === FILE && Object.hasOwn(loads, request)) return loads[request];
+		if ([FILE, READER].includes(parent?.filename) && Object.hasOwn(loads, request))
+			return loads[request];
 		return load.call(this, request, parent, isMain);
 	};
 	try {
 		return require(FILE);
 	} finally {
 		Module._load = load;
-		delete require.cache[FILE];
+		forget();
 	}
 }
 

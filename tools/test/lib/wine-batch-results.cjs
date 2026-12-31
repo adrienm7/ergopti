@@ -71,9 +71,12 @@ function joinResults(plan, tap) {
  *   whose test ended the process.
  */
 function sortBatch(batch, result) {
+	// The error itself stands above its stack, often further up than the tail quoted here.
+	const fatal = /^not ok 0 - (.+)$/m.exec(result.output);
+	const said = (fatal ? `${fatal[1].trim()} … ` : '') + result.output.trim().slice(-OUTPUT_TAIL);
 	const reason = result.stopped
 		? `no progress for ${STALL_MS / 1000} s`
-		: `AutoHotkey exited ${result.status} before the end: ${result.output.trim().slice(-OUTPUT_TAIL)}`;
+		: `AutoHotkey exited ${result.status} before the end: ${said}`;
 	const key = (file) => file.toLowerCase();
 	const open = result.tests
 		.filter((test) => test.status === 'unfinished')

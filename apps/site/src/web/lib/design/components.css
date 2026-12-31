@@ -907,6 +907,14 @@
 		text-align: center;
 	}
 
+	/*
+	 * Its words change with the answer of GitHub and may take two lines: it keeps the height
+	 * of two lines and of the size, so that nothing moves.
+	 */
+	.button[data-found] {
+		min-block-size: calc(2 * 1.35em + 1.35 * var(--text-small) + 1.25rem);
+	}
+
 	/* A file looked for keeps its place, so that nothing moves when it is found. */
 	[data-pending] {
 		visibility: hidden;
@@ -1226,12 +1234,28 @@
 		/* Beside its button where the browser can, in the middle of the screen elsewhere. */
 		@supports (inset-block-start: anchor(end)) {
 			.reasons {
-				inset: anchor(end) auto auto
-					clamp(var(--gutter), anchor(start), 100vw - var(--gutter) - var(--note));
-				/* Under its button, but never past the edge of the screen, which may cut the button. */
+				inset: anchor(end) auto auto anchor(start);
 				margin: 0.25rem 0;
 				position-anchor: auto;
-				position-try-fallbacks: flip-block;
+				position-try-fallbacks:
+					flip-block,
+					--screen-edge,
+					flip-block --screen-edge;
+			}
+
+			/*
+			 * Never past the edge of the screen, which may cut the button. Not a clamp() of the
+			 * anchor: before Chromium 147, the scroll of the table was then taken away twice.
+			 */
+			@position-try --screen-edge {
+				inset-inline: auto var(--gutter);
+			}
+
+			/* A phone has no room beside the button: a place without the anchor is right in all. */
+			@media (max-width: 40rem) {
+				.reasons {
+					inset-inline: var(--gutter) auto;
+				}
 			}
 		}
 	}
@@ -1264,6 +1288,12 @@
 			max-block-size: calc(100vh - var(--header-stuck) - 2rem);
 			max-block-size: calc(100dvh - var(--header-stuck) - 2rem);
 			overflow-y: auto;
+			/*
+			 * A name that takes the focus comes out from under the head, which may take a third of
+			 * the screen: its height follows the font of the system and the spacing of the visitor.
+			 * On the box, not on the name: before Chromium 147, a focus ignored the name's margin.
+			 */
+			scroll-padding-block-start: max(var(--header-stuck) + 10rem, 100vh / 3);
 		}
 
 		.alt .stuck {
@@ -1303,11 +1333,6 @@
 			inset-inline-start: 0;
 			position: sticky;
 			z-index: 1;
-		}
-
-		/* A name that takes the focus comes out from under the head. */
-		.stuck tbody .title-link {
-			scroll-margin-block-start: calc(var(--header-stuck) + 10rem);
 		}
 	}
 

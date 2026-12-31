@@ -35,10 +35,12 @@ STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
 • Private moments left out: Passwords and private fields are not measured.
 
+LAYOUTS
+• Another layout with one key: A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance.
+
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window. On iOS, the floating window is that of the iPad.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "js-0030",
-			"ordinal": 41,
+			"ordinal": 40,
 			"name": "VS Code and Zed format on save with the repository Prettier only",
 			"cmd": "node",
 			"args": ["tools/test/test-editor-format-on-save.cjs"],
@@ -127,7 +127,7 @@
 		},
 		{
 			"id": "js-0035",
-			"ordinal": 46,
+			"ordinal": 45,
 			"name": "lint banner-marker safety (no hardcoded-prefix corruption of \"--\"-marker Lua banners)",
 			"cmd": "node",
 			"args": ["tools/test/test-lint-banner-marker-safety.cjs"],
@@ -271,7 +271,7 @@
 		},
 		{
 			"id": "js-0139",
-			"ordinal": 150,
+			"ordinal": 149,
 			"name": "Lua test fixtures stay out of the repository (no working-directory fallback)",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs"],
@@ -527,7 +527,7 @@
 		},
 		{
 			"id": "js-no-pinned-source-reads-linux",
-			"ordinal": 545,
+			"ordinal": 544,
 			"name": "no new location-pinned source reads in Linux tests (ratchet)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-no-pinned-source-reads-linux.cjs"],
@@ -559,7 +559,7 @@
 		},
 		{
 			"id": "js-0543",
-			"ordinal": 676,
+			"ordinal": 675,
 			"name": "startup benchmark fixture paths follow app_dirs.toml",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-bench-ahk-startup-paths.cjs"],
@@ -721,7 +721,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 887,
+			"ordinal": 886,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
@@ -811,7 +811,7 @@
 		},
 		{
 			"id": "ahk-reload-prepared",
-			"ordinal": 941,
+			"ordinal": 940,
 			"name": "a prepared Windows reload hands the keys over while typing, and every fallback ends with a driver",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
@@ -1768,7 +1768,7 @@
 		},
 		{
 			"id": "american-english-texts",
-			"ordinal": 1123,
+			"ordinal": 1122,
 			"name": "every English text a user reads is American",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/lint/check-american-english.cjs"],
@@ -2204,7 +2204,7 @@
 		},
 		{
 			"id": "audit-workflow-worktrees",
-			"ordinal": 1198,
+			"ordinal": 1197,
 			"name": "the audit workflow judges the fix worktree, its commits and their status",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-audit-workflow-worktrees.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1360,
+			"ordinal": 1359,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "ci-branch-run",
-			"ordinal": 1466,
+			"ordinal": 1465,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1468,
+			"ordinal": 1467,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2356,15 +2356,55 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1476,
+			"ordinal": 1475,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
 		},
 		{
+			"id": "ahk-written-hotkeys",
+			"ordinal": 1479,
+			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
+			"repro": "npm run test:ahk-written-hotkeys"
+		},
+		{
+			"id": "start-under-keys",
+			"ordinal": 1485,
+			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
+			"cmd": "node",
+			"args": ["tools/test/test-start-under-keys.cjs"],
+			"repro": "npm run test:start-under-keys"
+		},
+		{
+			"id": "ahk-key-struck-in-a-tap",
+			"ordinal": 1486,
+			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
+			"repro": "npm run test:ahk-key-struck-in-a-tap"
+		},
+		{
+			"id": "lib-own-side",
+			"ordinal": 1496,
+			"name": "our own answers in the comparisons are computed from what each product does",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-own-side.cjs"],
+			"repro": "npm run test:lib-own-side"
+		},
+		{
+			"id": "js-phone-coverage",
+			"ordinal": 1497,
+			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-coverage.cjs"],
+			"repro": "npm run test:phone-coverage"
+		},
+		{
 			"id": "coverage-measure",
-			"ordinal": 1484,
+			"ordinal": 1498,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2374,7 +2414,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1493,
+			"ordinal": 1499,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2385,7 +2425,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1495,
+			"ordinal": 1500,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2396,53 +2436,13 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1496,
+			"ordinal": 1501,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
-		},
-		{
-			"id": "ahk-written-hotkeys",
-			"ordinal": 1497,
-			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
-			"cmd": "node",
-			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
-			"repro": "npm run test:ahk-written-hotkeys"
-		},
-		{
-			"id": "start-under-keys",
-			"ordinal": 1498,
-			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
-			"cmd": "node",
-			"args": ["tools/test/test-start-under-keys.cjs"],
-			"repro": "npm run test:start-under-keys"
-		},
-		{
-			"id": "ahk-key-struck-in-a-tap",
-			"ordinal": 1499,
-			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
-			"cmd": "node",
-			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
-			"repro": "npm run test:ahk-key-struck-in-a-tap"
-		},
-		{
-			"id": "lib-own-side",
-			"ordinal": 1500,
-			"name": "our own answers in the comparisons are computed from what each product does",
-			"cmd": "node",
-			"args": ["tools/test/test-lib-own-side.cjs"],
-			"repro": "npm run test:lib-own-side"
-		},
-		{
-			"id": "js-phone-coverage",
-			"ordinal": 1501,
-			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
-			"cmd": "node",
-			"args": ["tools/test/test-phone-coverage.cjs"],
-			"repro": "npm run test:phone-coverage"
 		},
 		{
 			"id": "source-identities",

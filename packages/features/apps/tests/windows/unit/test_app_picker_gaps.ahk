@@ -256,3 +256,87 @@ TestAppPickerGaps_Show() {
 	_APK_With(Check)
 }
 Test("app picker gaps: the window opens only when admitted (bundled-apps)", TestAppPickerGaps_Show)
+
+TestAppPickerGaps_Superseded() {
+	Check() {
+		global _AppPickerOwnerEpochs, _AppPickerActiveReceipts
+		Receipt := AppPicker_IssueReceipt("o", ["a"])
+		_AppPickerOwnerEpochs["o"] += 1
+		AssertFalse(AppPicker_ClaimReceipt(Receipt, ["a"]), "an answer of an earlier opening is not saved")
+		AssertEqual("open", Receipt["state"], "and is not spent either")
+		Receipt := AppPicker_IssueReceipt("p", [])
+		Attempt := { receipt: Receipt, owner: "p", epoch: Receipt["epoch"] }
+		Newer := Map()
+		_AppPickerActiveReceipts["p"] := Newer
+		AssertFalse(_AppPicker_RearmReceipt(Receipt, Attempt))
+		AssertTrue(_AppPickerActiveReceipts["p"] == Newer, "a failed save never takes the place of a newer window")
+		_AppPickerActiveReceipts["p"] := 0
+		AssertTrue(_AppPicker_RearmReceipt(Receipt, Attempt), "control: an empty place is taken back")
+	}
+	_APK_With(Check)
+}
+Test("app picker gaps: an earlier window neither saves nor comes back over a newer one (bundled-apps)",
+	TestAppPickerGaps_Superseded)
+
+TestAppPickerGaps_Escape() {
+	Check() {
+		Saved := [], Seen := {}
+		Options := Map("on_save", (*) => Saved.Push(1), "owner", "o",
+			"on_open", (Window, *) => (Seen.window := Window, true))
+		Windows := WinGetCount("ahk_class AutoHotkeyGUI ahk_pid " . ProcessExist())
+		_LMDB_Watching(Map("AppPicker_IssueReceipt", (*) => 0), (Log) => AssertFalse(AppPicker_Show(Options)))
+		AssertEqual(Windows, WinGetCount("ahk_class AutoHotkeyGUI ahk_pid " . ProcessExist()),
+			"a window that could not be told apart is not left on the screen")
+		Receipt := AppPicker_Show(Options)
+		PreviousCritical := Critical("Off")
+		try {
+			; IDCANCEL is what a dialog sends for the Escape key.
+			SendMessage(0x111, 2, 0, , "ahk_id " . Seen.window.Hwnd)
+			Started := A_TickCount
+			while Receipt["state"] == "open" && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+				Sleep(5) ; host-bound: the Escape handler runs as its own thread
+		} finally Critical(PreviousCritical)
+		AssertEqual("retired", Receipt["state"], "Escape gives up the choice")
+		AssertThrows(() => Seen.window.Show("Hide"), "and closes the window")
+		AssertEqual(0, Saved.Length)
+	}
+	_APK_With(Check)
+}
+Test("app picker gaps: Escape closes the window and saves nothing (bundled-apps)", TestAppPickerGaps_Escape)
+
+TestAppPickerGaps_Untitled() {
+	Window := Gui("+ToolWindow", "")
+	try {
+		Window.Show("NA w50 h50")
+		Rows(Title) {
+			Found := []
+			_LMDB_Watching(Map("WinGetID", (*) => 0, "WinGetList", (*) => [Window.Hwnd], "WinGetTitle", (*) => Title),
+				(Log) => Found := AppPicker_BuildRows(Map()))
+			return Found.Length
+		}
+		AssertEqual(0, Rows(""), "a window with no title is no application to choose")
+		AssertEqual(1, Rows("Named"), "control: the same window with a title is one")
+		Window.Hide()
+		Previous := DetectHiddenWindows(true)
+		try AssertEqual(0, Rows("Named"), "a window nobody sees is not one either")
+		finally DetectHiddenWindows(Previous)
+	} finally Window.Destroy()
+}
+Test("app picker gaps: a window with no title is not offered (bundled-apps)", TestAppPickerGaps_Untitled)
+
+TestAppPickerGaps_Description() {
+	; The description of the interpreter, when Windows refuses the call numbered Refused.
+	Described(Refused) {
+		Calls := [], Found := ""
+		Answer(Args*) {
+			Calls.Push(1)
+			return Calls.Length == Refused ? 0 : (Func.Prototype.Call)(DllCall, Args*)
+		}
+		_LMDB_Watching(Map("DllCall", Answer), (Log) => Found := AppPicker_FileDescription(A_AhkPath))
+		return Found
+	}
+	AssertContains(Described(0), "AutoHotkey", "control: the interpreter names itself")
+	for Call in ["size", "resource", "language", "text"]
+		AssertEqual("", Described(A_Index), "no name is invented when Windows refuses the " . Call)
+}
+Test("app picker gaps: an unreadable version resource gives no name (bundled-apps)", TestAppPickerGaps_Description)

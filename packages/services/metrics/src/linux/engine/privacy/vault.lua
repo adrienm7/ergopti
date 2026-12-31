@@ -177,6 +177,12 @@ local function ask_store(on_answer)
 	end)
 end
 
+-- What the vault and the backup file are sealed with
+local CIPHER = { digest = Sha256.digest, random = Random.bytes, aes_encrypt = aes_encrypt, aes_decrypt = aes_decrypt }
+
+--- @return table ports { digest, random, aes_encrypt, aes_decrypt }
+function M.cipher() return CIPHER end
+
 --- Stores a new device key in the Secret Service, which holds none.
 --- @param callback function Receives (ok, reason).
 --- @param asked boolean|nil Whether a person started this.
@@ -215,13 +221,8 @@ end
 --- @param on_done function Receives (state, reason) once the vault settled, possibly before this returns.
 function M.open(metrics_dir, cipher, on_done)
 	assert(_keyring == nil, "the metrics vault is already open")
-	assert(type(metrics_dir) == "string" and metrics_dir ~= "", "the metrics vault needs its folder")
-	local path = metrics_dir:gsub("/+$", "") .. "/" .. Keyring.FILE_NAME
-	_keyring = Keyring.new({
-		digest = Sha256.digest,
-		random = Random.bytes,
-		aes_encrypt = aes_encrypt,
-		aes_decrypt = aes_decrypt,
+	local path = require("metrics.engine.privacy.vault_file").path_in(metrics_dir)
+	_keyring = Keyring.new(setmetatable({
 		store_get = store_get,
 		store_put = store_put,
 		read_file = function() return read_text(path) end,
@@ -229,7 +230,8 @@ function M.open(metrics_dir, cipher, on_done)
 		read_copy = function() return read_text(state_path(COPY_FILE)) end,
 		write_copy = function(text) return PrivateFile.replace(state_path(COPY_FILE), text) end,
 		warn = function(message) Logger.warn(LOG, "%s", message) end,
-	})
+	}, { __index = CIPHER }))
+
 	Logger.start(LOG, "Opening the metrics vault…")
 	local state = _keyring.load()
 	cipher.attach_vault(_keyring)

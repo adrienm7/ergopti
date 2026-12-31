@@ -16,9 +16,10 @@ M.ISO, M.STAMP = "2026-03-04T05:06:07Z", "20260304-050607"
 
 --- The shared block, with change applied to a fresh copy.
 function M.defaults(change)
-	local block = { folder = "backups", manifest = "manifest.json",
+	local block = { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 		kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
-		include_extensions = { ".toml", ".JSON" }, exclude_dirs = { "backups", "metrics" } }
+		include_extensions = { ".toml", ".JSON", ".lua" }, exclude_dirs = { "backups", "metrics" },
+		personal_code = { extensions = { linux = { ".lua" } }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } }
 	if change then change(block) end
 	return { config_backup = block }
 end
@@ -74,6 +75,7 @@ function M.tree(files)
 		end,
 		create = put,
 		replace = put,
+		remove = function(path) tree.files[path] = nil; return true end,
 	}
 	return tree
 end
@@ -84,7 +86,7 @@ function M.world(options)
 	options = options or {}
 	local w = { tree = options.tree or M.tree({ ["/cfg/a.toml"] = "one" }), logs = {} }
 	local logger = {}
-	for _, level in ipairs({ "start", "success", "warn", "error" }) do
+	for _, level in ipairs({ "start", "success", "info", "warn", "error" }) do
 		logger[level] = function(tag, message, ...)
 			w.logs[#w.logs + 1] = level .. " " .. tag .. " " .. string.format(message, ...)
 		end
@@ -94,7 +96,7 @@ function M.world(options)
 		w.tree.io[name] = function(...) return port(real, ...) end
 	end
 	w.owner = Core.new({
-		rules = assert(Core.rules(M.defaults(options.rules))),
+		rules = assert(Core.rules(M.defaults(options.rules), "linux")),
 		roots = options.roots or { { id = "config", dir = "/cfg" } },
 		io = w.tree.io,
 		json = options.json or { encode = Json.encode, decode = Json.decode },

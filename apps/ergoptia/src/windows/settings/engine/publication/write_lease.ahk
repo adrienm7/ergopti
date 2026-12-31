@@ -369,6 +369,9 @@ _ConfigWriteLeaseSelectOwner(OwnerOrBundle, Path) {
 			for Token in OwnerOrBundle.tokens {
 				if !(Token.key == Key)
 					continue
+				; Owns repeats the full native sibling receipt proof, not only this token.
+				if !OwnsOwner.Call(Token)
+					return false
 				return FastOwnersLive() ? Token : false
 			}
 			return false

@@ -1,9 +1,9 @@
 --- tests/unit/metrics/engine/privacy/transfer/test_dialogs.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Dialogs Tests (Linux)
+--- MODULE: Vault And Backup Dialogs Tests (Linux)
 --- DESCRIPTION:
---- Answers for the windows the vault commands show: their words, their buttons,
+--- Answers for the windows the vault and backup commands show: their words, their buttons,
 --- what each answer does, where a file chooser opens and what reaches the
 --- clipboard.
 --- ==============================================================================
@@ -20,7 +20,7 @@ local function dialogs_of(body)
 	end)
 end
 
-helpers.describe("statistics transfer: the vault windows", function()
+helpers.describe("vault and backup host: the vault windows", function()
 	helpers.it("asks and tells in the user's language with the right buttons", function()
 		dialogs_of(function(dialogs, world)
 			local answer = function() end
@@ -33,6 +33,14 @@ helpers.describe("statistics transfer: the vault windows", function()
 			helpers.assert_eq(world.shown.ask[3], "")
 			helpers.assert_eq(world.shown.ask[4], false)
 			helpers.assert_eq(world.shown.ask[6], answer)
+			dialogs.ask_secret("T", "Q", answer)
+			helpers.assert_eq({ world.shown.ask[4], world.shown.ask[6] }, { true, answer }, "what is typed is hidden")
+			dialogs.choose("T", "B", "Yes", "No", answer)
+			helpers.assert_eq(world.shown.confirm, { "T", "B", "Yes", "No", answer })
+			dialogs.choose_among("T", "B", { "One", "Two" }, "No", answer)
+			helpers.assert_eq(world.shown.choose_among, { "T", "B", { "One", "Two" }, "No", answer })
+			dialogs.busy("T", "B")
+			helpers.assert_eq(world.shown.notify, { "B", { title = "T", level = "info" } }, "nobody has to close it")
 			dialogs.inform("T", "B")
 			helpers.assert_eq(world.shown.message, { "info", "T", "B" })
 			dialogs.refuse("T", "B")
@@ -58,6 +66,27 @@ helpers.describe("statistics transfer: the vault windows", function()
 		end)
 	end)
 
+	helpers.it("starts the daemon again once the message of a restore is closed", function()
+		dialogs_of(function(dialogs, world, _, Host)
+			local refusals, reasons, answer = 0, {}, true
+			local function refused() refusals = refusals + 1 end
+			dialogs.restart("T", "B", refused)
+			helpers.assert_eq({ world.shown.message[1], world.shown.message[2], world.shown.message[3] }, { "info", "T", "B" })
+			world.shown.message[4]()
+			helpers.assert_eq(refusals, 1, "nothing can start it again")
+			Host.set_restart(function(reason) reasons[#reasons + 1] = reason return answer end)
+			dialogs.restart("T", "B", refused)
+			helpers.assert_eq(reasons, {}, "a restart could take the message away")
+			world.shown.message[4]()
+			helpers.assert_eq({ reasons, refusals }, { { "config_restore" }, 1 })
+			answer = false
+			world.shown.message[4]()
+			helpers.assert_eq(refusals, 2)
+		end)
+	end)
+end)
+
+helpers.describe("vault and backup host: what the windows reach", function()
 	helpers.it("opens each file chooser in the home folder", function()
 		dialogs_of(function(dialogs, world)
 			local answer = function() end

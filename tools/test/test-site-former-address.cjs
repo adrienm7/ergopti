@@ -107,6 +107,10 @@ async function main() {
 	const kept = [said(old), said('http://site.test/dev/help/'), `${old} HTTP 404`];
 	assert.deepEqual(forgetReopened([said(old), ...kept], reopened), kept, 'one line per opening');
 	assert.deepEqual(forgetReopened([said(old)], []), [said(old)], 'never opened again');
+	// The console line names the anchor, which no request has (run 52946359518).
+	const anchored = said(`${old}#input-text`);
+	assert.deepEqual(forgetReopened([anchored, anchored], reopened), [anchored]);
+	assert.deepEqual(forgetReopened([said(`${old}more#a`)], reopened), [said(`${old}more#a`)]);
 
 	const never = browserOf(stuck(), stuck(), stuck());
 	await assert.rejects(reach(never), /Former address \/old#faq never opened[^]*Timeout 15000ms/);

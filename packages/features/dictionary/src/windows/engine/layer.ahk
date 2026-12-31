@@ -42,6 +42,7 @@
 #Include %A_LineFile%\..\learned_words.ahk
 #Include %A_LineFile%\..\learned_words_window.ahk
 #Include %A_LineFile%\..\words.ahk
+#Include %A_LineFile%\..\statistics_words.ahk
 #Include %A_LineFile%\..\choices.ahk
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 
@@ -80,7 +81,7 @@ DictionaryLayer_Init(DataDir := "") {
 		DataDir: DataDir,
 		Excluded: Dictionary_ExcludedAppMatcher(DataDir, "windows"),
 		Constants: ParseTomlFile(DataDir . "\constants.toml"),
-		Words: 0, Suggested: 0, Coarse: 0,
+		Words: 0, Statistics: 0, Suggested: 0, Coarse: 0,
 		Choices: DictionaryChoices_Read(), Selected: [], DisabledApps: Map(),
 		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
@@ -101,6 +102,7 @@ DictionaryLayer_BootStart() {
 		_DictionaryLayer_StartLearned()
 		Layer := _DictionaryLayer_Require()
 		DictionaryLayer_UseWords(WordsOwner_ForDriver(Layer.DataDir, Layer.Constants["words.files"]))
+		Layer.Statistics := StatisticsWords_ForDriver(Layer.Words, Layer.Constants["statistics_words"])
 		; What the user forgets, the word engine forgets too.
 		LearnedWords_Follow((Word) => Layer.Words.Forget(Word))
 		DictionaryLayer_Sync()
@@ -125,6 +127,7 @@ DictionaryLayer_Shutdown() {
 	global _DictionaryLayer
 	if !IsObject(_DictionaryLayer)
 		return
+	_DictionaryLayer_ReadStatistics(_DictionaryLayer, false)
 	if IsObject(_DictionaryLayer.Words)
 		_DictionaryLayer.Words.Release()
 	_DictionaryLayer := 0
@@ -187,6 +190,7 @@ DictionaryLayer_Sync() {
 		Layer.Choices.Correct, Layer.Choices.Completion, Layer.Choices.Learn, _DictionaryLayer_Join(Layer.Selected), Layer.DisabledApps.Count)
 	Layer.Offer := 0, Layer.Suggested := 0
 	LearnedWords_Choose(Layer.Choices.LearnTimes, _DictionaryLayer_CoarseWords(Layer))
+	_DictionaryLayer_ReadStatistics(Layer, Layer.Choices.Completion)
 	if !DictionaryChoices_NeedsWords(Layer.Choices) {
 		if IsObject(Layer.Words)
 			Layer.Words.Release()
@@ -196,6 +200,12 @@ DictionaryLayer_Sync() {
 		Layer.Words.Configure(Layer.Choices)
 		Layer.Words.Follow(Layer.Selected, _DictionaryLayer_TypedLists())
 	}
+}
+
+; Reads the words of the statistics while endings are offered.
+_DictionaryLayer_ReadStatistics(Layer, IsWanted) {
+	if IsObject(Layer.Statistics)
+		Layer.Statistics.Follow(IsWanted)
 }
 
 ; The languages typed: the global list, then the one of each application.
@@ -591,6 +601,13 @@ _DictionaryLayer_Suggestion(Layer, Word, InputGeneration, OnAnswer) {
 	return Asked.Best
 }
 
+; Asks an ending. The words of statistics turned off or erased since are let go first.
+_DictionaryLayer_SuggestWord(Layer, Asked, OnBest) {
+	if IsObject(Layer.Statistics)
+		Layer.Statistics.Check()
+	Layer.Words.Suggest(Asked.Buffer, Layer.Choices.WordsBold, OnBest)
+}
+
 ; The word that completes or follows the text asked about: the user's own at once, else the word engine's later.
 _DictionaryLayer_AskWord(Layer, Asked, OnAnswer) {
 	Own := !Layer.Choices.Completion ? ""
@@ -604,7 +621,7 @@ _DictionaryLayer_AskWord(Layer, Asked, OnAnswer) {
 	} else if Asked.Word == ""
 		Layer.Words.Next(Asked.Buffer, Suggested)
 	else
-		Layer.Words.Suggest(Asked.Buffer, Layer.Choices.WordsBold, Suggested)
+		_DictionaryLayer_SuggestWord(Layer, Asked, Suggested)
 }
 
 ; What the word being typed could be corrected to comes first; without a correction, the word is completed. It may

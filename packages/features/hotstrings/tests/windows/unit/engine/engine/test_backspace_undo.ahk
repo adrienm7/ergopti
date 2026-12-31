@@ -544,7 +544,8 @@ _BSU_AssertMagicTriggerExpandsAgain() {
 Test("hotstrings: adn★, Backspace, ★ expands adn★ again (backspace-restore-again)",
 	_BSU_WithSettings.Bind(true, 500, _BSU_AssertMagicTriggerExpandsAgain))
 
-; The repeat key's undo leaves po in the buffer, so ★ repeats the o again.
+; The repeat key's undo leaves po in the buffer, so ★ repeats the o again. The repeat
+; answers at any time here: a busy machine typed past its window, and the test was red.
 _BSU_AssertRepeatAgain() {
 	global HSE_Buffer
 	HSE_FeedReset(true)
@@ -557,7 +558,7 @@ _BSU_AssertRepeatAgain() {
 	AssertEqual("poo", HSE_Buffer)
 }
 Test("hotstrings: po★, Backspace, ★ repeats the o again (backspace-restore-again)",
-	_BSU_WithSettings.Bind(true, 500, _BSU_AssertRepeatAgain))
+	_BSU_WithSettings.Bind(true, 500, () => _HUI_With([[HSE_RepeatWindowSeconds, () => 0]], _BSU_AssertRepeatAgain)))
 
 ; Deleting the restored Space leaves adn, which the next Space fires as typing
 ; it would; a word-only rule still fires after the restored Space.

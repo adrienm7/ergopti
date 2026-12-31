@@ -47,7 +47,7 @@
 		},
 		{
 			"id": "js-0184",
-			"ordinal": 194,
+			"ordinal": 193,
 			"name": "Linux bundle copies tracked bytes without per-file shell processes",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-tracked-copy.cjs"],
@@ -72,7 +72,7 @@
 		},
 		{
 			"id": "js-0206",
-			"ordinal": 217,
+			"ordinal": 216,
 			"name": "Linux launcher starts where install.sh leaves a machine (no hard dep the installer skips; every exported shared path exists)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-launcher-deps.cjs"],
@@ -80,7 +80,7 @@
 		},
 		{
 			"id": "js-0217",
-			"ordinal": 228,
+			"ordinal": 227,
 			"name": "Windows exe bundle ships every file the driver and its pages read, and no test, Lua, doc or dev-only group",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-bundle-manifest.cjs"],
@@ -157,7 +157,7 @@
 		},
 		{
 			"id": "js-linux-distro-native-prerequisites",
-			"ordinal": 469,
+			"ordinal": 468,
 			"name": "Distribution unit preparation installs native GLib and SQLite before executing unchanged groups",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-distro-native-prerequisites.cjs"],
@@ -166,7 +166,7 @@
 		},
 		{
 			"id": "js-0506",
-			"ordinal": 564,
+			"ordinal": 563,
 			"name": "startup smoke owns no session input and ends on any error",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-smoke-input-quarantine.cjs"],
@@ -545,15 +545,24 @@
 		},
 		{
 			"id": "js-corpus-tree-pack",
-			"ordinal": 1475,
+			"ordinal": 1474,
 			"name": "corpus characters, pairs and triples read back unchanged and in order",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-corpus-tree-pack.cjs"],
 			"repro": "npm run test:corpus-tree-pack"
 		},
 		{
+			"id": "js-windows-bundle-installation",
+			"ordinal": 1487,
+			"name": "every file of the Windows bundle installs as the build inventoried it",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-bundle-installation.cjs"],
+			"repro": "npm run test:windows-bundle-installation",
+			"requires": ["python3"]
+		},
+		{
 			"id": "js-bundle-texts",
-			"ordinal": 1479,
+			"ordinal": 1488,
 			"name": "each package leaves out only the texts none of its files names",
 			"cmd": "node",
 			"args": ["tools/test/test-bundle-texts.cjs"],

@@ -32,8 +32,8 @@ const { LANGUAGES, VIEWS, inFrame, settleView, showView, stillness } = require('
 
 // Longest a frame may stay busy (aria-busy="true") before the walk fails.
 const BUSY_TIMEOUT_MS = 60000;
-// Longest one page may take: ten times the slowest one here. A frozen page
-// answers nothing and has no limit of its own.
+// Longest one page may take: several times the slowest one on a CI machine. A
+// frozen page answers nothing and has no limit of its own.
 const JOB_TIMEOUT_MS = 600000;
 // Time a click is given to leave its page before the page is looked at.
 const LEAVE_MS = 200;
@@ -41,7 +41,7 @@ const LEAVE_MS = 200;
 // follow the browser, so a page without one is walked in one language.
 const PAGE_LANGUAGE = 'fr';
 // The Comparer lays out 800 layouts on each of its thirty views: its walk is
-// split between the workers, each looking at its share of the views, on the
+// split between the workers, each looking at the views no other one took, on the
 // page that owns it whichever page shows it first.
 const SPLIT = Object.freeze({
 	'/lab/comparer': Object.freeze({ screen: 'layout_analysis', shares: 4 })
@@ -221,11 +221,27 @@ async function stayed(page, frame) {
 }
 
 /**
+ * Deals out the views of one route in one language between the workers that walk it.
+ * They press the same controls in the same order, and each view goes to the first
+ * that reaches it: views dealt in turn gave one worker the two slowest, twice the
+ * time of another's.
+ * @returns {function(number, number): boolean} Whether the asker looks at a view:
+ *   the place of its document in the page, and its own in the document.
+ */
+function dealViews() {
+	const taken = new Set();
+	return (document, place) => {
+		const view = `${document} ${place}`;
+		return !taken.has(view) && Boolean(taken.add(view));
+	};
+}
+
+/**
  * Looks at a document on each of its views, then unfolded, then in each panel
  * it opens.
  * @param {object} page - The page that shows it.
  * @param {{frame: object, name: string|null}} document - The document.
- * @param {object} where - The route, the language and the share of the walk.
+ * @param {object} where - The route, the language and which views to look at.
  * @param {function(object): Promise<void>} look - Called on each rendering.
  * @param {function(): Promise<void>} reopen - Loads the page again.
  */
@@ -234,8 +250,7 @@ async function openEverything(page, document, where, look, reopen) {
 	let shown = document;
 	let states = 0;
 	const lookNow = async (state, opener) => {
-		if (states++ % share.of === share.part)
-			await lookAround(page, [shown], { ...context, state }, look, opener);
+		if (share.takes(states++)) await lookAround(page, [shown], { ...context, state }, look, opener);
 	};
 	// A tab can open another page (the Comparer's « Optimise »): that page has
 	// its own walk, and this one goes on from where it was.
@@ -289,10 +304,13 @@ async function walkPage(context, inflight, address, job, look) {
 			await inFrame(shown.frame, () => assertFrameLanguage(shown.frame));
 		if (share.part === 0)
 			await lookAround(page, documents, { route, language, state: 'loaded' }, look);
-		for (const shown of documents.filter(({ name }) => !name || firstShown(name, job)))
-			await openEverything(page, shown, { route, language, share }, look, () =>
+		for (const [place, shown] of documents.entries()) {
+			if (shown.name && !firstShown(shown.name, job)) continue;
+			const takes = (view) => share.takes(place, view);
+			await openEverything(page, shown, { route, language, share: { takes } }, look, () =>
 				loadSitePage(page, inflight, address)
 			);
+		}
 	} finally {
 		await page.close();
 	}
@@ -379,14 +397,15 @@ async function walkSite({ browser, languages, only, workers, site, basePath }, l
 		addressesIn(site, language).filter((route) => !only || only.includes(route));
 	const opened = new Map();
 	const jobs = languages.flatMap((language) =>
-		routesIn(language).flatMap((route) =>
-			Array.from({ length: sharesOf(route) }, (_, part) => ({
+		routesIn(language).flatMap((route) => {
+			const takes = dealViews();
+			return Array.from({ length: sharesOf(route) }, (_, part) => ({
 				route,
 				language,
 				opened,
-				share: { part, of: sharesOf(route) }
-			}))
-		)
+				share: { part, takes }
+			}));
+		})
 	);
 	return withSite(site, basePath, (origin) =>
 		together(jobs, workers, (job) =>
@@ -400,4 +419,4 @@ async function walkSite({ browser, languages, only, workers, site, basePath }, l
 	);
 }
 
-module.exports = { addressesIn, together, walkApp, walkSite };
+module.exports = { addressesIn, dealViews, together, walkApp, walkSite };

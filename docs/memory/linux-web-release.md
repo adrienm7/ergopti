@@ -749,6 +749,18 @@ predicate, and describe foreign error objects with `ErrorDescription`, never
 separately; a signal is a failure (SIGTERM is status 143), and ESRCH on a
 process group means already gone.
 
+### project-linux-screen-reader-hears-webkitgtk
+
+Measure what Orca says of a window in WebKitGTK 4.1, the engine of the Linux windows,
+never only in Firefox: the two differ (Orca 51.1, WebKitGTK 2.52.6, 2026-12-31). A
+search field (`type="search"`, or the role searchbox) never tells the active choice of
+the list it drives and crashes the page when it names that list with `aria-controls`; a
+combo box tells it. A count written while the user types is dropped behind the active
+choice: `common/ui/search_status.js` waits for the typing to stop. WebKitGTK sends no
+event when the text of a page changes, so Orca says no status line of our windows on
+Linux, whatever the page does; the ATK `notification` signal of the GTK window is said.
+2.52.0 crashed with Orca on any moving `aria-activedescendant`; Ubuntu's update repairs it.
+
 ### project-linux-webkit-takes-sigusr1
 
 WebKitGTK's JavaScriptCore suspends threads for its collector with SIGUSR1 and

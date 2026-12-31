@@ -85,7 +85,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Données
 
-<!-- translates: 88d4b56133a5 -->
+<!-- translates: e2aeff36421a -->
 
 - `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les
   requêtes keystats nommées que tous les pilotes exécutent.
@@ -93,8 +93,8 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
   métadonnées elle garde pour chaque frappe). Le script `tools/codegen/metrics/codegen-ledger-rows.cjs` en génère
   `_generated/journal/row_format_data.lua` et le `_generated/ledger_rows.ahk` du pilote Windows, et
   `src/common/journal/row_format.lua` l’applique.
-- `catalog/common/vault.json` : les constantes du coffre chiffré, du fichier de transfert des statistiques et de la
-  copie des statistiques. `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et
+- `catalog/common/vault.json` : les constantes du coffre chiffré et de la copie de chaque jour.
+  `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et
   le `_generated/metrics_vault.ahk` du pilote Windows.
 - `catalog/common/hotstring_families.json` : les familles de hotstrings et le texte qui nomme chacune. À partir de ce
   fichier et des packs de langue du catalogue livré, `tools/codegen/hotstrings/codegen-hotstring-families.cjs` génère

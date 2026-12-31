@@ -1,13 +1,11 @@
 ﻿; tests/unit/metrics/engine/privacy/test_transfer.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer, Backup and Vault Rows Tests (Windows)
+; MODULE: Archive Cipher, Daily Copy and Vault Rows Tests (Windows)
 ; DESCRIPTION:
-; Opens the transfer file of common/tests/corpus/keystats/vault_vectors.json,
-; made by Node, tar and gzip as macOS and Linux make theirs, then exports,
-; imports and copies real folders through CNG, DPAPI and the system's tar, and
-; plays the menu rows with scripted dialogs. The Lua drivers run the same cases
-; in transfer_job_contract.lua and vault_commands_contract.lua.
+; Encrypts files slice by slice, writes the copy each day through CNG, DPAPI and the
+; system's tar, and plays the vault rows with scripted dialogs. The Lua drivers run the
+; same cases in backup_refresh_contract.lua and vault_commands_contract.lua.
 ; ==============================================================================
 
 
@@ -38,7 +36,7 @@ _KLT_With(Body) {
 	} finally {
 		KL_Vault_ResetForTest()
 		KLVaultKeeper.ports := Map()
-		KLVaultMenu.ports := "", KLBackup.state := "", KLBackup.tried_at := 0
+		KLVaultMenu.ports := "", KLBackup.state := "", KLBackup.tried_at := 0, KLBackup.save := _KL_Backup_Save
 		KL_VAULT_RECOVERY_ITERATIONS := SavedIterations, _ConfigDir := SavedConfig
 		Keystats.by_device_dir := SavedDevice
 		EnvSet(AppDirsWindowsSupportBaseEnv(), SavedRoot)
@@ -59,7 +57,7 @@ _KLT_Computer(Root, Name) {
 	KLBackup.state := "", KLBackup.tried_at := 0
 	KL_Vault_ResetForTest()
 	KL_Vault_Init(Home . "\config\metrics", AppFoldersRoot())
-	KLVaultKeeper.next_attempt := 0, KLVaultKeeper.refused := "", KLVaultKeeper.noted := 0, KLVaultKeeper.reminded := false
+	KLVaultKeeper.next_attempt := 0, KLVaultKeeper.refused := "", KLVaultKeeper.noted := 0
 	KL_Vault_Load()
 	return Home . "\config\metrics"
 }
@@ -85,87 +83,11 @@ _KLT_Text(Path) {
 
 
 
-; =============================
-; =============================
-; ======= 2/ Transfer =========
-; =============================
-; =============================
-
-_KLT_Corpus() {
-	_KLT_With(_KLT_CorpusBody)
-}
-_KLT_CorpusBody(Root) {
-	Vector := _KLV_Vectors()["transfer"]
-	Path := Root . "\corpus file"
-	FSWriteBytesStrict(Path, CryptoBase64Decode(Vector["file_base64"]))
-	Opened := KL_Transfer_Open(Path, Vector["recovery_code"], &Reason)
-	AssertTrue(Opened is Map, "the corpus transfer opens (" . Reason . ")")
-	MetricsDir := _KLT_Computer(Root, "corpus")
-	Result := KL_Transfer_Import(MetricsDir, Opened, &Reason)
-	AssertTrue(Result is Map, "the corpus transfer is imported (" . Reason . ")")
-	AssertEqual(1, Result["added"])
-	AssertEqual(Vector["data_sql"], _KLT_Text(MetricsDir . "\by_device\" . Vector["device"] . "\data.sql"))
-}
-Test("Statistics transfer: a file made as macOS and Linux do is imported (vault-transfer)", _KLT_Corpus)
-
-_KLT_RoundTrip() {
-	_KLT_With(_KLT_RoundTripBody)
-}
-_KLT_RoundTripBody(Root) {
-	MetricsDir := Root . "\old\config\metrics", Path := Root . "\transfer file"
-	AssertEqual("", KL_Transfer_Export(MetricsDir, Path, &Reason))
-	AssertEqual("locked", Reason)
-	Code := KL_Vault_Create(&Reason)
-	AssertEqual("", KL_Transfer_Export(MetricsDir, Path, &Reason))
-	AssertEqual("nothing-to-transfer", Reason)
-	_KLT_AddDevice(MetricsDir, _KLT_DEVICE, _KLT_LEDGER, "old-host")
-	_KLT_AddDevice(MetricsDir, "linux-tour", _KLT_LEDGER, "other-host")
-	AssertEqual(2, KL_Transfer_Export(MetricsDir, Path, &Reason), Reason)
-	FolderId := KL_VAULT_FolderId
-	loop files AppFoldersRoot() . "transfer-*", "D"
-		AssertTrue(false, "no work folder is left")
-
-	New := _KLT_Computer(Root, "new")
-	Last := SubStr(Code, -1)
-	AssertEqual("", KL_Transfer_Open(Path, SubStr(Code, 1, -1) . (Last == "0" ? "1" : "0"), &Reason))
-	AssertEqual("check-mismatch", Reason)
-	Result := KL_Transfer_Import(New, KL_Transfer_Open(Path, Code, &Reason), &Reason)
-	AssertTrue(Result is Map, Reason)
-	AssertEqual(2, Result["added"])
-	AssertEqual(_KLT_LEDGER, _KLT_Text(New . "\by_device\" . _KLT_DEVICE . "\data.sql"))
-	Device := JsonParse(_KLT_Text(New . "\by_device\" . _KLT_DEVICE . "\device.json"))
-	AssertEqual("transferred:old-host", Device["host_signature"], "the folder claims no host any more")
-	AssertEqual("unlocked", KL_VAULT_State)
-	AssertEqual(FolderId, KL_VAULT_FolderId)
-	Result := KL_Transfer_Import(New, KL_Transfer_Open(Path, Code, &Reason), &Reason)
-	AssertEqual(0, Result["added"])
-	AssertEqual(2, Result["kept"], "what is there is never replaced")
-}
-Test("Statistics transfer: every ledger comes back on another computer with the code alone (vault-transfer)",
-	_KLT_RoundTrip)
-
-_KLT_Damaged() {
-	_KLT_With(_KLT_DamagedBody)
-}
-_KLT_DamagedBody(Root) {
-	Path := Root . "\file"
-	Code := KL_Vault_Create(&Reason)
-	_KLT_AddDevice(Root . "\old\config\metrics", _KLT_DEVICE, _KLT_LEDGER, "host")
-	KL_Transfer_Export(Root . "\old\config\metrics", Path, &Reason)
-	Bytes := FileRead(Path, "RAW")
-	NumPut("UChar", NumGet(Bytes, Bytes.Size - 1, "UChar") ^ 1, Bytes, Bytes.Size - 1)
-	FSWriteBytesStrict(Path, Bytes)
-	New := _KLT_Computer(Root, "new")
-	Opened := KL_Transfer_Open(Path, Code, &Reason)
-	AssertEqual("", KL_Transfer_Import(New, Opened, &Reason))
-	AssertEqual("damaged", Reason)
-	AssertEqual("absent", KL_VAULT_State, "nothing changed on the new computer")
-	AssertEqual(0, KL_TransferFiles_Names(New . "\by_device", "D").Length)
-	_KLV_Put(Path, "SQLite format 3")
-	AssertEqual("", KL_Transfer_Open(Path, Code, &Reason))
-	AssertEqual("not-a-transfer", Reason)
-}
-Test("Statistics transfer: a changed file is refused before anything is written (vault-transfer)", _KLT_Damaged)
+; ==========================
+; ==========================
+; ======= 2/ Archive =======
+; ==========================
+; ==========================
 
 ; The cipher works slice by slice; its slices must join as one message.
 _KLT_Slices() {
@@ -188,7 +110,7 @@ _KLT_SlicesBody(Root) {
 	AssertEqual("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
 		(_KLV_Put(Root . "\abc", "xabc"), KL_Vault_Hex(CryptoSha256File(Root . "\abc", 1, 2))))
 }
-Test("Statistics transfer: slices join into one encrypted file of any size (vault-transfer)", _KLT_Slices)
+Test("Backup archive: slices join into one encrypted file of any size (vault-transfer)", _KLT_Slices)
 
 
 
@@ -204,38 +126,32 @@ _KLT_Backup() {
 	_KLT_With(_KLT_BackupBody)
 }
 _KLT_BackupBody(Root) {
-	global _ConfigDir
-	MetricsDir := Root . "\old\config\metrics", Cloud := Root . "\cloud é"
-	Run := () => KL_Backup_Now(MetricsDir, _ConfigDir)
+	MetricsDir := Root . "\old\config\metrics", Cloud := Root . "\cloud é", Ports := _BkJ_Ports()
+	Run := () => KL_Backup_Now(MetricsDir)
 	AssertEqual("no-backup-folder", Run()["reason"])
-	AssertEqual('{"ok":false,"folder":"","copied":[],"reason":"no-backup-folder"}', KL_Backup_ResultJson(Run()))
 	AssertTrue(KL_Backup_SetFolder(Cloud . "\"))
 	AssertEqual("vault-locked", Run()["reason"])
-	KL_Vault_Create(&Reason)
+	Code := KL_Vault_Create(&Reason)
 	_KLT_AddDevice(MetricsDir, _KLT_DEVICE, _KLT_LEDGER, "host")
-	FileAppend("[a]`n", _ConfigDir . "hotstrings\perso é.toml", "UTF-8-RAW")
-	AssertEqual("copy-failed:ledger-not-sealed", Run()["reason"], "clear rows never leave")
 	_KLT_MarkSealed()
-	AssertEqual("copy-failed:folder", Run()["reason"], "a folder that is not there is not made")
 	DirCreate(Cloud)
+	KLBackup.save := (Dir, Path) =>
+		Backup_Save(Dir, Map("path", Path, "statistics", true, "password", ""), Ports, &Reason) is Map ? "" : Reason
 	Result := Run()
 	AssertTrue(Result["ok"], Result["reason"])
-	AssertEqual("metrics/vault.key|metrics/by_device/" . _KLT_DEVICE . "/data.sql|hotstrings/perso é.toml",
-		Result["copied"][1] . "|" . Result["copied"][2] . "|" . Result["copied"][3])
-	AssertEqual(_KLT_LEDGER, _KLT_Text(Cloud . "\metrics\by_device\" . _KLT_DEVICE . "\data.sql"))
+	Path := Cloud . "\" . _KL_Backup_State()["name"]
+	AssertFalse(InStr(FileRead(Path, "CP28591"), "sealed"), "nothing leaves in clear")
+	AssertEqual(1, Backup_Open(Path, Code, &Reason)["note"]["computers"], "the recovery code alone opens it")
 	; One copy a day, remembered across a restart
 	KLBackup.state := ""
-	FileDelete(Cloud . "\metrics\vault.key")
-	KL_Backup_Daily(MetricsDir, _ConfigDir)
-	AssertFalse(FileExist(Cloud . "\metrics\vault.key"), "today's copy is made")
+	FileDelete(Path)
+	KL_Backup_Daily(MetricsDir)
+	AssertFalse(FileExist(Path), "today's copy is made")
 	AssertTrue(KL_Backup_SetFolder(Cloud))
-	KL_Backup_Daily(MetricsDir, _ConfigDir)
-	AssertTrue(FileExist(Cloud . "\metrics\vault.key"), "a newly chosen folder is due")
-	; The live files are never replaced by their own copy
-	KL_Backup_SetFolder(_ConfigDir)
-	AssertEqual("copy-failed:same-folder", Run()["reason"])
+	KL_Backup_Daily(MetricsDir)
+	AssertTrue(FileExist(Path), "a newly chosen folder is due")
 }
-Test("Statistics backup: copies the key, the ledgers and the hotstrings, once a day (metrics-backup)", _KLT_Backup)
+Test("Daily copy: one encrypted file, once a day (metrics-backup)", _KLT_Backup)
 
 
 
@@ -249,7 +165,7 @@ Test("Statistics backup: copies the key, the ledgers and the hotstrings, once a 
 
 ; Scripts the dialogs: what they showed and what they answer.
 _KLT_Script(Answers) {
-	Seen := {shown: [], codes: [], clipboard: "", opened: 0, reminders: 0, now: 0, name: ""}
+	Seen := {shown: [], codes: [], clipboard: "", opened: 0, reminders: 0, now: 0, offers: 0}
 	Show(Title, Body) => Seen.shown.Push(Body)
 	ShowCode(Title, Body, CopyLabel, OnCopy, OnClosed) {
 		RegExMatch(Body, "[0-9A-Z]{4}(?:-[0-9A-Z]{4}){8}", &Found)
@@ -259,13 +175,11 @@ _KLT_Script(Answers) {
 		OnClosed.Call()
 	}
 	Copy(Text) => (Seen.clipboard := Text, true)
-	Save(Title, Name) => (Seen.name := Name, Answers.Get("path", ""))
 	KLVaultKeeper.ports := Map("opened", () => Seen.opened += 1, "remind", () => Seen.reminders += 1, "now", () => Seen.now)
 	KLVaultMenu.ports := Map(
 		"confirm", (Title, Body) => (Seen.shown.Push(Body), Answers.Get("confirm", false)),
 		"show_code", ShowCode, "copy", Copy, "ask", (*) => Answers.Get("code", ""),
-		"inform", Show, "refuse", Show, "choose_save", Save,
-		"choose_open", (*) => Answers.Get("path", ""), "choose_folder", (*) => Answers.Get("folder", ""),
+		"inform", Show, "refuse", Show, "choose", (*) => Seen.offers += 1,
 		"changed", () => 0, "opened", () => Seen.opened += 1)
 	return Seen
 }
@@ -289,42 +203,27 @@ _KLT_RowsBody(Root) {
 	AssertTrue(Seen.codes[1] != Seen.codes[2])
 	AssertEqual(Seen.codes[2], Seen.clipboard)
 	AssertEqual(0, KL_VaultMenu_NoticeRows().Length, "it is noted")
+	AssertEqual(1, Seen.offers, "the copy each day is offered to whoever has the code")
 	Answers["confirm"] := false
 	AssertFalse(KL_VaultMenu_ShowNewCode())
 	AssertEqual(2, Seen.codes.Length, "a refused question replaces nothing")
-
-	_KLT_AddDevice(Root . "\old\config\metrics", _KLT_DEVICE, _KLT_LEDGER, "host")
-	Answers["path"] := Root . "\file"
-	AssertFalse(KL_VaultMenu_Transfer())
-	AssertEqual(_KL_VaultMenu_Text("vault_sealing"), Seen.shown[Seen.shown.Length])
-	_KLT_MarkSealed()
-	AssertTrue(KL_VaultMenu_Transfer())
-	AssertTrue(RegExMatch(Seen.name, "\Astatistics-\d{4}-\d\d-\d\d\.metrics-transfer\z") > 0, Seen.name)
-	Answers["folder"] := Root . "\cloud"
-	DirCreate(Root . "\cloud")
-	AssertTrue(KL_VaultMenu_Backup())
-
-	_KLT_Computer(Root, "new")
-	KL_Vault_Load()
-	Answers["code"] := Seen.codes[1]
-	AssertFalse(KL_VaultMenu_Import())
-	AssertEqual(_KL_VaultMenu_Text("vault_code_wrong"), Seen.shown[Seen.shown.Length])
-	Answers["code"] := Seen.codes[2]
-	AssertTrue(KL_VaultMenu_Import())
-	AssertEqual(_KL_VaultMenu_Text("import_done", 1, 0), Seen.shown[Seen.shown.Length])
 
 	; The same folder synced to a third computer opens with the code alone
 	_KLT_Computer(Root, "third")
 	FileCopy(Root . "\old\config\metrics\vault.key", Root . "\third\config\metrics\vault.key")
 	KL_Vault_Load()
-	AssertFalse(KL_VaultMenu_Transfer())
+	AssertFalse(KL_VaultMenu_ShowNewCode())
 	AssertEqual(_KL_VaultMenu_Text("vault_needs_code"), Seen.shown[Seen.shown.Length])
 	AssertEqual("recovery", KL_VaultMenu_Notice())
+	Answers["code"] := Seen.codes[1]
+	AssertFalse(KL_VaultMenu_AnswerNotice())
+	AssertEqual(_KL_VaultMenu_Text("vault_code_wrong"), Seen.shown[Seen.shown.Length])
+	Answers["code"] := Seen.codes[2]
 	AssertTrue(KL_VaultMenu_AnswerNotice())
 	AssertEqual("unlocked", KL_VAULT_State)
 	AssertEqual("", KL_VaultMenu_Notice(), "whoever typed the code has it")
 }
-Test("Metrics vault rows: create, renew, transfer, copy and import through the menu (vault-commands)", _KLT_Rows)
+Test("Metrics vault rows: create, renew and open through the menu (vault-commands)", _KLT_Rows)
 
 ; The vault nobody has to ask for (vault_keeper.ahk).
 _KLT_Keeper() {
@@ -343,14 +242,10 @@ _KLT_KeeperBody(Root) {
 		AssertEqual("unlocked", KL_VAULT_State, "statistics on, the vault is there without a question")
 		AssertEqual("1 1 0 0", Seen.opened . " " . Seen.reminders . " " . Seen.codes.Length . " " . Seen.shown.Length)
 		KL_VaultKeeper_Tick()
-		AssertEqual(1, Seen.reminders, "once a start")
-		KLVaultKeeper.reminded := false, KLVaultKeeper.noted := 0
+		KLVaultKeeper.noted := 0
 		KL_VaultKeeper_Tick()
-		AssertEqual(2, Seen.reminders, "and again at the next one")
-		AssertTrue(KL_VaultKeeper_Note())
-		KLVaultKeeper.reminded := false, KLVaultKeeper.noted := 0
-		KL_VaultKeeper_Tick()
-		AssertEqual(2, Seen.reminders, "until the code is noted")
+		AssertEqual(1, Seen.reminders, "once, after a restart too")
+		AssertEqual("code", KL_VaultMenu_Notice(), "the menu goes on saying it")
 
 		; This account's key is damaged: recorded in clear, tried again a minute apart
 		Good := FileRead(KL_VAULT_DeviceKeyPath, "UTF-8")

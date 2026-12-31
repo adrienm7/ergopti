@@ -177,7 +177,7 @@
 		},
 		{
 			"id": "js-0311",
-			"ordinal": 325,
+			"ordinal": 324,
 			"name": "App Cloner Dock URLs remain canonical",
 			"cmd": "node",
 			"args": ["tools/test/test-app-cloner-dock-url.cjs"],
@@ -229,7 +229,7 @@
 		},
 		{
 			"id": "js-0377",
-			"ordinal": 386,
+			"ordinal": 385,
 			"name": "download actions retain their operation session across native reuse",
 			"cmd": "node",
 			"args": ["tools/test/test-download-window-session.cjs"],
@@ -254,7 +254,7 @@
 		},
 		{
 			"id": "js-0455",
-			"ordinal": 434,
+			"ordinal": 433,
 			"name": "layout composer model composes four layers and a shortcuts layer from registry layouts into one .keylayout the shared vectors read back",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-composer-model.cjs"],
@@ -303,7 +303,7 @@
 		},
 		{
 			"id": "paths-editor-initialization",
-			"ordinal": 585,
+			"ordinal": 584,
 			"name": "paths editor keeps typed and browsed folders across delayed initialization",
 			"cmd": "node",
 			"args": ["tools/test/test-paths-editor-initialization.cjs"],
@@ -352,7 +352,7 @@
 		},
 		{
 			"id": "layout-source",
-			"ordinal": 599,
+			"ordinal": 598,
 			"name": "versioned layout source preserves imported keylayout and refuses unimplemented exports",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-source.cjs"],
@@ -835,7 +835,7 @@
 		},
 		{
 			"id": "cognitive-checks",
-			"ordinal": 763,
+			"ordinal": 762,
 			"name": "the cognitive checks refuse a navigation link moved or renamed between pages, a control without a visible label or whose name drops it, a meta refresh, a notice hidden by a timer and an unreviewed hiding timer in the shared UI",
 			"cmd": "node",
 			"args": ["tools/test/test-cognitive-checks.cjs"],
@@ -1032,7 +1032,7 @@
 		},
 		{
 			"id": "js-hotstring-palette-page",
-			"ordinal": 879,
+			"ordinal": 878,
 			"name": "hotstring palette page (personal first, exact trigger first, Enter, actions, modifier digits and keycaps, history, category pills, pause, concealed clipboard, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-palette-page.cjs"],
@@ -1040,7 +1040,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-palette-intent",
-			"ordinal": 881,
+			"ordinal": 880,
 			"name": "the personal editor opens the palette's New prefilled in the default section and its Edit on the hotstring's trigger",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-palette-intent.cjs"],
@@ -1572,7 +1572,7 @@
 		},
 		{
 			"id": "mutation-import-readers-dates",
-			"ordinal": 1345,
+			"ordinal": 1346,
 			"name": "Each date format of another tool types the same text once imported, and what cannot be translated is reported.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-dates.cjs"],
@@ -1835,8 +1835,24 @@
 			"repro": "npm run test:site-reading-sources"
 		},
 		{
+			"id": "site-learn-one-collection",
+			"ordinal": 1491,
+			"name": "the texts of Learn are one collection, and no page of theirs shows a date",
+			"cmd": "node",
+			"args": ["tools/test/test-site-learn-one-collection.cjs"],
+			"repro": "npm run test:site-learn-one-collection"
+		},
+		{
+			"id": "site-unused-files",
+			"ordinal": 1492,
+			"name": "every file of the site's static folder and library is named by a source of a product, and each document kept without a page is listed",
+			"cmd": "node",
+			"args": ["tools/test/test-site-unused-files.cjs"],
+			"repro": "npm run test:site-unused-files"
+		},
+		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1487,
+			"ordinal": 1493,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
@@ -1845,7 +1861,7 @@
 		},
 		{
 			"id": "js-clipboard-history-rules",
-			"ordinal": 1488,
+			"ordinal": 1494,
 			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-rules.cjs"],
@@ -1853,27 +1869,11 @@
 		},
 		{
 			"id": "js-clipboard-history-page",
-			"ordinal": 1489,
+			"ordinal": 1495,
 			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
-		},
-		{
-			"id": "site-learn-one-collection",
-			"ordinal": 1492,
-			"name": "the texts of Learn are one collection, and no page of theirs shows a date",
-			"cmd": "node",
-			"args": ["tools/test/test-site-learn-one-collection.cjs"],
-			"repro": "npm run test:site-learn-one-collection"
-		},
-		{
-			"id": "site-unused-files",
-			"ordinal": 1494,
-			"name": "every file of the site's static folder and library is named by a source of a product, and each document kept without a page is listed",
-			"cmd": "node",
-			"args": ["tools/test/test-site-unused-files.cjs"],
-			"repro": "npm run test:site-unused-files"
 		}
 	]
 }

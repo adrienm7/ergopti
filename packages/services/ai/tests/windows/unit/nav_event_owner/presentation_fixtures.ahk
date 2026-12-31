@@ -57,8 +57,11 @@ _LNEO_AwaitTimers(Ready, QuietMs := 0) {
 	}
 }
 
+; A newer chord replaces an armed one: the number moves on, so that the chord of this
+; scenario neither inserts nor writes to the log of a later test.
 _LNEO_Teardown() {
-	global _TooltipActiveSurface
+	global _TooltipActiveSurface, _LLM_SlotAccept_Generation
+	_LLM_SlotAccept_Generation += 1
 	_LNEO_HoldTimers(false)
 	try LLM_NavEventOwner_Stop(false, true)
 	_TooltipActiveSurface := 0

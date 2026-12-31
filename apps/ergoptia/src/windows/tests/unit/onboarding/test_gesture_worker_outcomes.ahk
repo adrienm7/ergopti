@@ -167,3 +167,101 @@ _OGW_Reserves() {
 		"a running worker keeps the slot"))
 }
 Test("onboarding gesture: one worker at a time (onboarding-gesture-reservation)", _OGW_Reserves)
+
+
+
+
+
+; =================================
+; =================================
+; ======= 5/ A click ==============
+; =================================
+; =================================
+
+; A click on the gesture button with the registry, the elevation and the timers
+; answered by the test; Extra answers for other functions. Returns what ran.
+_OGW_Click(Job, Extra := Map(), OnDone := 0, Launch := 0) {
+	Ran := []
+	; Its second parameter is a variable, which only a replacement with that shape can fill.
+	Elevate(This, Script, &Pid) => (Launch ? Launch.Call(Script) : Ran.Push(FileRead(Script, "UTF-8")), Pid := 4321)
+	Answers := Map("TouchpadRegistryApply", (*) => true, "TouchpadRegistrySkipsDeviceRestart", (*) => false, "SetTimer", (*) => 0)
+	for Name, Answer in Extra
+		Answers[Name] := Answer
+	Result := { ran: Ran, lines: "", started: "", job: 0 }
+	Work() {
+		global _OnboardingGestureJob
+		GestureRestartRunElevated.DefineProp("Call", { Call: Elevate })
+		try Result.lines := CoreCapturedLog(() => _LMDB_Watching(Answers, (Log) => Result.started := _Onboarding_StartGestureAuto(OnDone)))
+		finally GestureRestartRunElevated.DeleteProp("Call")
+		Result.job := _OnboardingGestureJob
+		if Result.job["script"] != ""
+			FSDelete(Result.job["script"])
+	}
+	_OGW_With(Job, Work)
+	return Result
+}
+
+_OGW_ClickStarts() {
+	Click := _OGW_Click(_OGW_Job(3, 0))
+	AssertTrue(Click.started)
+	AssertEqual("4 4321 0", Click.job["epoch"] . " " . Click.job["pid"] . " " . Click.job["starting"])
+	AssertEqual(1, Click.ran.Length, "one elevated worker")
+	AssertContains(Click.ran[1], Click.job["result"], "which writes its result where the wizard looks for it")
+	; The worker of an earlier click ended: its result is told, then a new one starts.
+	for Written in [true, false] {
+		Told := []
+		Earlier := _OGW_Job(3, Written ? 1 : 999999, "done", (Ok) => Told.Push(Ok))
+		if Written
+			FileAppend("0", Earlier["result"], "UTF-8-RAW")
+		Click := _OGW_Click(Earlier)
+		AssertTrue(Click.started, "an ended worker frees the button")
+		AssertEqual(1, Told.Length)
+		AssertEqual(Written, Told[1], "a worker that left no result failed")
+	}
+	Paused := _OGW_Job(3, 999999)
+	try Click := (Suspend(true), _OGW_Click(Paused))
+	finally Suspend(false)
+	AssertFalse(Click.started, "a result still waiting for the end of a pause keeps the slot")
+	AssertEqual(0, Click.ran.Length)
+}
+Test("onboarding gesture: a click starts one worker and tells the end of the earlier one (onboarding-gesture-click)", _OGW_ClickStarts)
+
+_OGW_ClickRefused() {
+	Private := _OGW_Click(_OGW_Job(3, 0), Map("TouchpadRegistrySkipsDeviceRestart", (*) => true))
+	AssertTrue(Private.started, "an isolated profile is done without a worker")
+	AssertEqual(0, Private.ran.Length)
+	Reserve := _OGW_Click(_OGW_Job(3, 0), Map("_Onboarding_ReserveGestureAuto", (*) => _OGW_Raise("no timer")))
+	AssertFalse(Reserve.started)
+	AssertEqual(1, CoreCapturedLogCount(Reserve.lines, "[ERROR]", "Could not arm gesture auto-config completion: no timer"))
+	Taken := _OGW_Click(_OGW_Job(3, 0), Map("_Onboarding_ReserveGestureAuto", (*) => false))
+	AssertFalse(Taken.started, "a slot taken in between starts nothing")
+	Full := _OGW_Click(_OGW_Job(3, 0), Map("FSWrite", (*) => false))
+	AssertFalse(Full.started)
+	AssertEqual(1, CoreCapturedLogCount(Full.lines, "[ERROR]", "Could not write gesture PS script"))
+	AssertFalse(Full.job["starting"], "the next click can try again")
+	AssertEqual(0, Private.ran.Length + Reserve.ran.Length + Taken.ran.Length + Full.ran.Length, "no worker is ever launched")
+	; Another click took the slot while Windows asked for the elevation.
+	Lost := ""
+	try _OGW_Click(_OGW_Job(3, 0), , , (Script) => (FSDelete(Script), _OGW_LoseSlot()))
+	catch as Err
+		Lost := Err.Message
+	AssertContains(Lost, "reservation was lost")
+}
+_OGW_Raise(Why) {
+	throw Error(Why)
+}
+_OGW_LoseSlot() {
+	global _OnboardingGestureJob
+	_OnboardingGestureJob["starting"] := false
+}
+Test("onboarding gesture: a click that cannot start says why and frees the button (onboarding-gesture-click)", _OGW_ClickRefused)
+
+_OGW_PollWaits() {
+	Armed := []
+	Job := _OGW_Job(5, 1, "starting", true)
+	_OGW_With(Job, () => _LMDB_Watching(Map("SetTimer", (Fn, Period, *) => Armed.Push(Period)), (Log) => _Onboarding_PollGestureAuto(5)))
+	AssertEqual(1, Armed.Length, "a worker still being started is asked again later")
+	AssertEqual(-TimingsGet("gestures", "worker_result_poll_ms"), Armed[1])
+	AssertEqual(1, Job["pid"])
+}
+Test("onboarding gesture: a poll during the start only waits (onboarding-gesture-pending)", _OGW_PollWaits)

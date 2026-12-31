@@ -114,6 +114,8 @@ _FeatureLocateParts(Node, Parts, Prop) {
 
 	; Plain feature: terminal bool leaf. Section = path minus leaf, key = leaf,
 	; node = the parent Map that holds it.
+	if (Type(Parent) != "Map")
+		return false
 	Section := _FeatureJoin(Parts, 1, Parts.Length - 1)
 	return Map("section", Section, "key", LastKey, "v2_node", Parent, "is_alpha", false)
 }

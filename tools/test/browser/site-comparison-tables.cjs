@@ -13,7 +13,9 @@
  *
  * ROOT CAUSE ENCODED:
  * The maintainer saw, on 2026-12-29, a table without our app, whose names stood lower
- * than the rest of their row.
+ * than the rest of their row. On 2026-12-31 the names that took the focus went under the
+ * head on the CI machines: their browsers ignored the margin of the name in a focus. The
+ * room is the padding of the box since then.
  * ==============================================================================
  */
 
@@ -34,6 +36,8 @@ const COVERED = 1 / 3;
 /** How far two first lines of one row may stand apart, in pixels: a rounding. */
 const LEVEL = 1;
 const BOX = '.stuck';
+/** Words that take more lines, as with another font of the system or the spacing a visitor sets. */
+const WIDE_WORDS = '* { letter-spacing: 0.3em !important; }';
 
 /** Scrolls the box under the header, then its rows, and measures what stays. */
 const measure = (page) =>
@@ -103,6 +107,17 @@ async function exerciseStuck(page, route) {
 	assert.deepEqual(await hiddenNames(page), [], `no name under the head on ${route}`);
 }
 
+/** A head made taller by its words still hides no name that takes the focus. */
+async function exerciseWideWords(page, route) {
+	const style = await page.addStyleTag({ content: WIDE_WORDS });
+	await measure(page);
+	assert.deepEqual(await hiddenNames(page), [], `no name under a taller head on ${route}`);
+	await style.evaluate((element) => element.remove());
+}
+
+/** Two frames: before the first one, Chromium 143 still places a note without the scroll. */
+const drawn = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+
 /** Every « Partly » of ours says why, in a note that fits the screen and closes with Escape. */
 async function exerciseReasons(page, route) {
 	const asks = page.locator(`${BOX} .ours .ask`);
@@ -115,6 +130,7 @@ async function exerciseReasons(page, route) {
 		await ask.focus();
 		await page.keyboard.press('Enter');
 		assert.match((await note.innerText()).trim(), /\w/, `${route}: the note says why`);
+		await page.evaluate(drawn);
 		const box = await note.evaluate((element) => {
 			const { left, top, right, bottom } = element.getBoundingClientRect();
 			return { left, top, right: innerWidth - right, bottom: innerHeight - bottom };
@@ -158,6 +174,7 @@ async function exerciseComparisonTables(page, origin, basePath) {
 				await exerciseStuck(page, route);
 				reasons += await exerciseReasons(page, route);
 			}
+			await exerciseWideWords(page, route);
 			await exerciseFree(page, route);
 		}
 		assert.ok(reasons > 0, 'an answer of ours says why it is partly');

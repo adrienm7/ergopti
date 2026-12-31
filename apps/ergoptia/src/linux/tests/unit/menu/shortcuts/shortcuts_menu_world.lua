@@ -246,7 +246,10 @@ local function windows(w)
 		["menu.ui.builder.feature_notice"] = {
 			feature = function(label, enabled) w.notices[#w.notices + 1] = label .. "=" .. tostring(enabled) end,
 		},
-		["clipboard.ui.menu_history"] = { build = function() return { { label = "Copies" } } end },
+		["clipboard.ui.menu_history"] = { build = function(ctx, refused)
+			w.copies = { ctx = ctx, refused = refused }
+			return { { label = "Copies" } }
+		end },
 		["menu.ui.builder.keep_awake"] = { build = function() return { { title = "Presets" } } end },
 		["settings.engine.publication.save_failure"] = {
 			present = function(translate, show) show(translate("save.failed")); return true end,

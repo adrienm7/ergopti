@@ -98,6 +98,9 @@ helpers.describe("transfer host words", function()
 			dialogs.confirm("t", "b", nothing)
 			dialogs.show_code("t", "b", "copy it", nothing, nothing)
 			dialogs.ask("t", "q", nothing)
+			dialogs.ask_secret("t", "q", nothing)
+			dialogs.choose("t", "b", "yes", "no", nothing)
+			dialogs.busy("t", "b")
 			dialogs.inform("t", "b")
 			dialogs.refuse("t", "b")
 			dialogs.choose_open("t", nothing)
@@ -105,11 +108,40 @@ helpers.describe("transfer host words", function()
 				{ "notify", "dialog.metrics.vault_title", "dialog.metrics.vault_reminder", "warning" },
 				{ "alert", "t", "b", BUTTONS.ok, BUTTONS.cancel },
 				{ "alert", "t", "b", BUTTONS.close, "copy it" },
-				{ "prompt", "t", "q", "", BUTTONS.ok, BUTTONS.cancel },
+				{ "prompt", "t", "q", "", BUTTONS.ok, BUTTONS.cancel, false },
+				{ "prompt", "t", "q", "", BUTTONS.ok, BUTTONS.cancel, true },
+				{ "alert", "t", "b", "yes", "no" },
+				{ "notify", "t", "b", "info" },
 				{ "alert", "t", "b", BUTTONS.ok, nil, "informational" },
 				{ "alert", "t", "b", BUTTONS.ok, nil, "warning" },
-				{ "open", "t", "statistics" },
+				{ "open", "t", "backup" },
 			})
+		end)
+	end)
+
+	helpers.it("starts the app again after the message, and says when it cannot", function()
+		local COORDINATOR = "core.lifecycle.engine.shutdown.termination_coordinator"
+		with_host(function(ports, world)
+			helpers.with_fresh_modules({ COORDINATOR }, function()
+				local reasons, refusals, later, answer = {}, 0, nil, true
+				local function refused() refusals = refusals + 1 end
+				package.loaded[COORDINATOR] = { request_reload_owned = function(reason, on_refused)
+					reasons[#reasons + 1], later = reason, on_refused
+					if answer == "throws" then error("no owner") end
+					return answer
+				end }
+				ports.dialogs.restart("t", "b", refused)
+				helpers.assert_eq(world.asked, { { "alert", "t", "b", BUTTONS.ok, nil, "informational" } })
+				helpers.assert_eq({ reasons, refusals }, { { "config_restore" }, 0 })
+				later("the old one stayed")
+				helpers.assert_eq(refusals, 1, "refused during the handoff")
+				for index, value in ipairs({ false, "throws" }) do
+					answer = value
+					ports.dialogs.restart("t", "b", refused)
+					helpers.assert_eq(refusals, index + 1)
+				end
+				helpers.assert_eq(#world.errors, 3)
+			end)
 		end)
 	end)
 

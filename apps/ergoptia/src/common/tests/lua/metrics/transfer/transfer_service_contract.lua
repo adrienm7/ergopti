@@ -1,11 +1,11 @@
 --- common/tests/lua/metrics/transfer/transfer_service_contract.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Service Contract
+--- MODULE: Statistics Vault and Backup Service Contract
 --- DESCRIPTION:
---- Builds the shared service over a scripted driver: which folders and hotstring
---- files the copy takes, what an opened vault tells the driver, and which notice
---- row the menu gets. transfer_job_contract.lua runs the real programs.
+--- Builds the shared service over a scripted driver: what the backup file is asked for,
+--- the name of the daily copy, what an opened vault tells the driver, and which notice
+--- row the menu gets. tests/lua/backup/backup_job_contract.lua runs the real programs.
 --- ==============================================================================
 
 local M = {}
@@ -13,45 +13,9 @@ local M = {}
 local A = "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a"
 
 -- Set by register().
-local helpers, env, Service
+local helpers, env, Service, Scripted
 
---- A driver's ports, and what they were asked.
---- @param files table Sizes by path: what exists on this computer.
-local function host_of(files, names)
-	local seen = { runs = {}, opened = 0, changed = 0, log = {} }
-	local function nothing() end
-	local function never() return nil end
-	local dialogs = {
-		opened = function() seen.opened = seen.opened + 1 end,
-		changed = function() seen.changed = seen.changed + 1 end,
-		provision = function(on_done) on_done(true) end,
-		remind = nothing, text = function(key) return key end, confirm = nothing, show_code = nothing, copy = nothing,
-		ask = nothing, inform = nothing, refuse = nothing, warn = nothing, choose_save = nothing, choose_open = nothing,
-		choose_folder = nothing,
-	}
-	local host = {
-		dialogs = dialogs, json = env.json,
-		tool = function(name) return "/bin/" .. name end,
-		run = function(_, args, on_done) seen.runs[#seen.runs + 1] = args on_done(true, "") end,
-		work_folder = never, remove_work = nothing, write = never,
-		metrics_dir = function() return "home/metrics//" end,
-		config_dir = function() return "home/config//" end,
-		list = function(folder) return names[folder] or {} end,
-		size = function(path) return files[path] end,
-		log = function(message) seen.log[#seen.log + 1] = message end,
-		read_state = function() return env.json.encode({ folder = "/cloud" }) end,
-		write_state = function() return true end,
-		clock = function() return 1 end,
-		is_sealed = function() return true end,
-		is_sealing = function() return false end,
-		date = function() return "2026-01-01" end,
-		wanted = function() return true end,
-		reload = nothing, read_mark = never, write_mark = function() return true end,
-		now_ms = function() return 0 end,
-		keyring = never,
-	}
-	return host, seen
-end
+local function host_of(files, names) return Scripted.host(env, files, names) end
 
 --- A keyring in one state.
 local function ring(state, reason)
@@ -63,30 +27,52 @@ local function ring(state, reason)
 end
 
 local function copy_cases()
-	helpers.it("(vault-transfer) copies the device folders that hold a ledger and the user's own hotstrings", function()
-		local files = {
-			["home/metrics/by_device/" .. A .. "/data.sql"] = 12, ["home/metrics/by_device/" .. A .. "/device.json"] = 3,
-			["home/metrics/by_device/no-description/data.sql"] = 1,
-			["home/metrics/by_device/no-ledger/device.json"] = 1,
-		}
-		for _, name in ipairs({ "perso.toml", ".hidden.toml", "notes.txt", "line\nbreak.toml", "toml" }) do
-			files["home/config/hotstrings/" .. name] = 1
-		end
-		local host = host_of(files, {
-			["home/metrics/by_device"] = { A, "no-description", "no-ledger" },
-			["home/config/hotstrings"] = { "perso.toml", ".hidden.toml", "notes.txt", "line\nbreak.toml", "toml", "gone.toml" },
-		})
-		local seen_args
-		host.run = function(_, args, on_done) seen_args = args on_done(true, "") end
+	helpers.it("(vault-transfer) writes the daily copy with the statistics, under a name of this computer", function()
+		local host = host_of({}, {})
 		host.keyring = function() return ring("unlocked") end
-		local result
-		Service.new(host).backup.now(function(value) result = value end)
-		helpers.assert_true(result.ok, tostring(result.reason))
-		helpers.assert_eq(seen_args, {
-			"/cloud", "0", "home/metrics/vault.key", "metrics/vault.key", "-",
-			"home/metrics/by_device/" .. A .. "/data.sql", "metrics/by_device/" .. A .. "/data.sql", "12",
-			"home/config/hotstrings/perso.toml", "hotstrings/perso.toml", "-",
-		})
+		Scripted.with_backup_job(function(built)
+			local backup = Service.new(host).backup
+			helpers.assert_true(backup.set_folder("/cloud"))
+			local result
+			backup.now(function(value) result = value end)
+			helpers.assert_true(result.ok, tostring(result.reason))
+			local request = built.requests[1]
+			helpers.assert_true(request.path:find("^/cloud/app%-linux%-%x%x%x%x%x%x%x%x%.backup$") ~= nil, request.path)
+			helpers.assert_eq({ request.password, request.statistics }, { nil, true })
+		end)
+	end)
+
+	helpers.it("(vault-transfer) lists the device folders that hold a ledger, and their size", function()
+		local folder = "home/metrics/by_device/"
+		local host = host_of({
+			[folder .. A .. "/data.sql"] = 12, [folder .. A .. "/device.json"] = 3,
+			[folder .. "no-description/data.sql"] = 1, [folder .. "no-ledger/device.json"] = 1,
+		}, { ["home/metrics/by_device"] = { A, "no-description", "no-ledger" } })
+		Scripted.with_backup_job(function(built)
+			Service.new(host)
+			helpers.assert_eq({ built.ports.devices() }, { { { id = A, folder = folder .. A, bytes = 12 } }, true })
+			helpers.assert_eq(host.dialogs.statistics_bytes(), 12)
+		end)
+	end)
+
+	helpers.it("(vault-transfer) asks the dictionary for the learned words, and gives it those of a file", function()
+		Scripted.with_backup_job(function(built)
+			local given = {}
+			Scripted.with_learned({
+				is_ready = function() return true end, text = function() return "words" end,
+				bring = function(text)
+					given[#given + 1] = text
+					if text == "later" then return "newer" end
+					return "", { added = 2 }
+				end,
+			}, function()
+				Service.new((host_of({}, {})))
+				helpers.assert_eq({ built.ports.words_ready(), built.ports.words() }, { true, "words" })
+				helpers.assert_eq({ built.ports.bring_words("theirs") }, { { added = 2 } })
+				helpers.assert_eq({ built.ports.bring_words("later") }, { nil, "newer" })
+				helpers.assert_eq(given, { "theirs", "later" })
+			end)
+		end)
 	end)
 
 	helpers.it("(vault-transfer) tells the driver and the menu when the keeper opens a vault", function()
@@ -99,9 +85,9 @@ local function copy_cases()
 	end)
 
 	helpers.it("(vault-transfer) refuses to be built without one of its ports", function()
-		for _, name in ipairs({ "keyring", "tool", "run", "work_folder", "remove_work", "write", "metrics_dir", "log",
-			"config_dir", "list", "size", "read_state", "write_state", "clock", "is_sealed", "is_sealing", "date", "wanted",
-			"reload", "read_mark", "write_mark", "now_ms" }) do
+		for _, name in ipairs({ "keyring", "tool", "run", "work_folder", "remove_work", "make_folder", "write", "metrics_dir",
+			"log", "list", "size", "read_state", "write_state", "clock", "is_sealed", "is_sealing", "date", "now", "copy_out",
+			"holds_code", "bring_in", "wanted", "reload", "read_mark", "write_mark", "now_ms", "cipher", "app_version" }) do
 			local host = host_of({}, {})
 			host[name] = nil
 			local ok, failure = pcall(Service.new, host)
@@ -175,6 +161,24 @@ local function owner_cases()
 		local quiet = owner_of({ ring = ring("locked", Keyring.PENDING) })
 		helpers.assert_eq(quiet.notice_rows(function() error("no row is due") end), {})
 	end)
+end
+
+local function row_cases()
+	helpers.it("(vault-transfer) gives the backup rows what they run, and what ticks or grays them", function()
+		local owner, built = owner_of({ ring = ring("unlocked") })
+		local commands, asked = {}, {}
+		for _, name in ipairs({ "save", "restore", "keep_copy" }) do commands[name] = owner.backup_command(name) end
+		helpers.assert_eq(built.count, 0, "drawing the rows builds nothing")
+		local saves = owner.service().saves
+		for name, run in pairs(commands) do
+			saves[name] = function() asked[#asked + 1] = name end
+			run()
+			helpers.assert_eq(asked[#asked], name)
+		end
+		helpers.assert_eq(owner.keeps_copy(), false)
+		helpers.assert_true(owner.service().backup.set_folder("/cloud"))
+		helpers.assert_eq(owner.keeps_copy(), true)
+	end)
 
 	helpers.it("(vault-transfer) offers the former-key row while new rows are sealed", function()
 		local former = Service.owner(function()
@@ -193,9 +197,11 @@ end
 function M.register(test_helpers, test_env)
 	helpers, env = test_helpers, test_env
 	Service = require("metrics.engine.transfer.transfer_service")
+	Scripted = require("tests.lua.metrics.transfer.service_host")
 	helpers.describe("statistics transfer service (vault-transfer)", function()
 		copy_cases()
 		owner_cases()
+		row_cases()
 	end)
 end
 

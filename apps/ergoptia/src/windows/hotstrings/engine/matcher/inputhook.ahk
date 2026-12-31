@@ -941,20 +941,30 @@ _StartInputHook() {
 ; InputHook permanently disables one of its callbacks when an exception escapes
 ; that callback. Keep this boundary outside both the profiler and the workers so
 ; setup calls added before their narrower try regions cannot silence the hook.
+; Critical from the first line: on a busy machine the checks before _OnPrefixChar can
+; outlive the time a new thread is left alone, and the next character overtook this one.
 _OnPrefixCharGuarded(IH, Char) {
-	if !_PrefixHookStillCurrent(IH)
-		return
-	try _OnPrefixCharProfiled(IH, Char)
-	catch as Err
-		try LoggerError("PrefixWatcher", "OnChar callback failed: {1}.", Err.Message)
+	PreviousCritical := Critical("On")
+	try {
+		if !_PrefixHookStillCurrent(IH)
+			return
+		try _OnPrefixCharProfiled(IH, Char)
+		catch as Err
+			try LoggerError("PrefixWatcher", "OnChar callback failed: {1}.", Err.Message)
+	} finally Critical(PreviousCritical)
 }
 
+; Critical as for a character: a Backspace the next letter overtook erased that letter
+; from the buffers, and left on the screen the one it had erased there.
 _OnPrefixKeyDownGuarded(IH, VK, SC) {
-	if !_PrefixHookStillCurrent(IH)
-		return
-	try _OnPrefixKeyDown(IH, VK, SC)
-	catch as Err
-		try LoggerError("PrefixWatcher", "OnKeyDown callback failed: {1}.", Err.Message)
+	PreviousCritical := Critical("On")
+	try {
+		if !_PrefixHookStillCurrent(IH)
+			return
+		try _OnPrefixKeyDown(IH, VK, SC)
+		catch as Err
+			try LoggerError("PrefixWatcher", "OnKeyDown callback failed: {1}.", Err.Message)
+	} finally Critical(PreviousCritical)
 }
 
 ; Queued callbacks cannot acquire the replacement hook's input context.
@@ -1399,6 +1409,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
 	PreviousCritical := Critical("On")
+	; A hook's own callback began interruptible and its guard took Critical: the wrap of a
+	; selection must still give it back.
+	if IsObject(IH)
+		PreviousCritical := "Off"
 	; Every stretch of this callback is a segment of its own, so a slow OnChar line
 	; names the stretch that grew instead of leaving it unattributed own time.
 	WrapStarted := 0
@@ -1952,6 +1966,10 @@ _PrefixLeaveOnKey(VK, IsArrow := false) {
 		if LoggerIsDebugEnabled()
 			LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
 	}
+	; Tab may insert a whole prediction, which needs its own timers; the
+	; buffers already hold what this key did.
+	if (VK == 0x09)
+		Critical("Off")
 	if IsSet(LLM_Bridge_FeedKeyDownIfActive)
 		LLM_Bridge_FeedKeyDownIfActive(VK, true)
 }

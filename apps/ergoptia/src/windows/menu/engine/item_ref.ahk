@@ -147,6 +147,11 @@ MenuItemRef_Resolve(Root, Platform, Text, &Code := "") {
 				Item := Other
 	}
 	Kind := Item.Get("type", "")
+	; A switch that lets code run answers a click alone
+	if Item.Get("click_only", false) {
+		Code := "click_only"
+		return false
+	}
 	; A list has no row of its own: one of its entries is a switch or a command,
 	; which only the tray knows, so its mode is checked when it runs.
 	Listed := Kind == "list" && Ref["entry"] != ""

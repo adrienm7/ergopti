@@ -113,18 +113,28 @@
 		return line;
 	}
 
+	const countText = (words) => t(TEXT + 'count', { count: words.length });
+	const neverText = (never) => t(TEXT + 'never_count', { count: never.length });
+
+	/** Says what the search left of both lists, once the typing stops. */
+	function sayFound() {
+		const never = found(state.never.map((word) => ({ word })));
+		const counts = [countText(found(state.words)), ...(never.length > 0 ? [neverText(never)] : [])];
+		window.SearchStatus.tellFound($('found'), counts.join(BETWEEN_COUNTS));
+	}
+
 	function drawList() {
 		const words = found(state.words);
 		const never = found(state.never.map((word) => ({ word })));
 		const asked = $('search').value.trim();
-		$('count').textContent = t(TEXT + 'count', { count: words.length });
+		$('count').textContent = countText(words);
 		$('words').hidden = words.length === 0;
 		$('empty').hidden = words.length > 0 || state.state === 'loading';
 		$('empty').textContent =
 			asked === '' ? t(TEXT + 'empty') : t(TEXT + 'no_match', { word: asked });
 		$('list').replaceChildren(...words.slice(0, shown).map((entry) => row(entry, 'forget')));
 		$('never').hidden = never.length === 0;
-		$('never-count').textContent = t(TEXT + 'never_count', { count: never.length });
+		$('never-count').textContent = neverText(never);
 		$('never-list').replaceChildren(...never.slice(0, shown).map((entry) => row(entry, 'allow')));
 		$('more').hidden = Math.max(words.length, never.length) <= shown;
 	}
@@ -197,7 +207,9 @@
 	$('ban').addEventListener('click', () => sendWord('ban'));
 	$('search').addEventListener('input', () => {
 		shown = PAGE_ROWS;
-		if (state) drawList();
+		if (!state) return;
+		drawList();
+		sayFound();
 	});
 	$('more').addEventListener('click', () => {
 		const first = shown;

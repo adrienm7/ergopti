@@ -190,11 +190,33 @@ function measureReading(options) {
 		const text = (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 		return parts.join(' > ') + ' « ' + text + ' »';
 	};
+	// What a closed panel holds has no box, but reading its style makes the browser work
+	// it out each time: the Comparer keeps 100 000 such elements. They are walked past.
+	const drawn = { elements: [], texts: [] };
+	const walker = document.createTreeWalker(
+		document.documentElement,
+		NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
+		(node) =>
+			node.nodeType === Node.ELEMENT_NODE && getComputedStyle(node).display === 'none'
+				? NodeFilter.FILTER_REJECT
+				: NodeFilter.FILTER_ACCEPT
+	);
+	for (let node = walker.nextNode(); node; node = walker.nextNode())
+		(node.nodeType === Node.TEXT_NODE ? drawn.texts : drawn.elements).push(node);
+	/** Answers for an element from what its parent answered, each one asked once. */
+	const inherited = (answer) => {
+		const known = new Map();
+		const ask = (element) => {
+			if (!known.has(element)) known.set(element, answer(element, ask));
+			return known.get(element);
+		};
+		return ask;
+	};
 	// A row the browser leaves out while it is out of view (content-visibility:
 	// auto) keeps a placeholder's height: its text, measured there, ends past
 	// its row and the box around it, which no reader ever sees, since the row is
 	// laid out as it comes into view. Every such row is laid out for the measure.
-	const leftOut = Array.from(document.querySelectorAll('*'))
+	const leftOut = drawn.elements
 		.filter((element) => getComputedStyle(element).contentVisibility === 'auto')
 		.map((element) => ({ element, inline: element.style.contentVisibility }));
 	for (const { element } of leftOut) element.style.contentVisibility = 'visible';
@@ -204,21 +226,19 @@ function measureReading(options) {
 	// Elements read by screen readers only, clipped to one pixel on purpose
 	// (.visually-hidden). A 0×0 box alone proves nothing: a `display: contents`
 	// wrapper has one.
-	const screenReaderOnly = (element) => {
-		for (let node = element; node; node = node.parentElement) {
-			const box = node.getBoundingClientRect();
-			if (box.width > 2 || box.height > 2) continue;
+	const screenReaderOnly = inherited((node, ask) => {
+		const box = node.getBoundingClientRect();
+		if (box.width <= 2 && box.height <= 2) {
 			const style = getComputedStyle(node);
 			if (style.overflow !== 'visible' || style.clipPath !== 'none' || style.clip !== 'auto')
 				return true;
 		}
-		return false;
-	};
+		return node.parentElement ? ask(node.parentElement) : false;
+	});
 	// Elements holding text of their own, outside SVG drawings.
 	const textElements = [];
-	const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 	const seen = new Set();
-	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+	for (const node of drawn.texts) {
 		const parent = node.parentElement;
 		if (!parent || seen.has(parent) || !node.data.trim()) continue;
 		if (parent.closest('svg, script, style, noscript, template')) continue;
@@ -243,27 +263,26 @@ function measureReading(options) {
 	// box's own CSS pixels and its rectangle in the window's: under a CSS
 	// zoom (the shared theme's larger text zooms the body) they differ by the
 	// zoom, so the sizes are scaled by the box's rectangle over its own size.
-	const clippers = (element) => {
-		const found = [];
-		for (let box = element; box && box !== document.documentElement; box = box.parentElement) {
-			const style = getComputedStyle(box);
-			if (style.overflowX === 'visible' && style.overflowY === 'visible') continue;
-			const outer = box.getBoundingClientRect();
-			const scaleX = box.offsetWidth ? outer.width / box.offsetWidth : 1;
-			const scaleY = box.offsetHeight ? outer.height / box.offsetHeight : 1;
-			const left = outer.left + box.clientLeft * scaleX;
-			const top = outer.top + box.clientTop * scaleY;
-			found.push({
-				left,
-				top,
-				right: left + box.clientWidth * scaleX,
-				bottom: top + box.clientHeight * scaleY,
-				x: style.overflowX,
-				y: style.overflowY
-			});
-		}
-		return found;
-	};
+	const clippers = inherited((box, ask) => {
+		if (!box || box === document.documentElement) return [];
+		const outside = ask(box.parentElement);
+		const style = getComputedStyle(box);
+		if (style.overflowX === 'visible' && style.overflowY === 'visible') return outside;
+		const outer = box.getBoundingClientRect();
+		const scaleX = box.offsetWidth ? outer.width / box.offsetWidth : 1;
+		const scaleY = box.offsetHeight ? outer.height / box.offsetHeight : 1;
+		const left = outer.left + box.clientLeft * scaleX;
+		const top = outer.top + box.clientTop * scaleY;
+		const own = {
+			left,
+			top,
+			right: left + box.clientWidth * scaleX,
+			bottom: top + box.clientHeight * scaleY,
+			x: style.overflowX,
+			y: style.overflowY
+		};
+		return [own, ...outside];
+	});
 	const found = {};
 	if (options.checks.includes('text-clipped')) {
 		const clipped = [];
@@ -296,16 +315,14 @@ function measureReading(options) {
 		// A rotated line's client rect is its upright bounding box, far larger
 		// than the line (the site's corner banner is turned 40°): such text is
 		// left out rather than reported for overlapping its own box.
-		const rotated = (element) => {
-			for (let node = element; node; node = node.parentElement) {
-				const matrix = /^matrix\(([^)]+)\)$/.exec(getComputedStyle(node).transform);
-				if (matrix) {
-					const [, b, c] = matrix[1].split(',').map(Number);
-					if (b !== 0 || c !== 0) return true;
-				}
+		const rotated = inherited((node, ask) => {
+			const matrix = /^matrix\(([^)]+)\)$/.exec(getComputedStyle(node).transform);
+			if (matrix) {
+				const [, b, c] = matrix[1].split(',').map(Number);
+				if (b !== 0 || c !== 0) return true;
 			}
-			return false;
-		};
+			return node.parentElement ? ask(node.parentElement) : false;
+		});
 		// Only the part of each line its scrolling or clipping ancestors show.
 		const lines = [];
 		for (const element of textElements) {
@@ -586,7 +603,8 @@ function measureReading(options) {
 		// both ways as with the window. Reported are the outermost boxes ending
 		// past the scroller's right edge.
 		if (options.reflowScrollers)
-			for (const scroller of document.body.querySelectorAll('*')) {
+			for (const scroller of drawn.elements) {
+				if (!document.body.contains(scroller) || scroller === document.body) continue;
 				if (!/auto|scroll/.test(getComputedStyle(scroller).overflowX) || !visible(scroller))
 					continue;
 				if (scroller.scrollWidth <= scroller.clientWidth + options.clipTolerance) continue;

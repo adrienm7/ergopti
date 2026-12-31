@@ -107,3 +107,13 @@ helpers.describe("action parameter validation", function()
 	end)
 
 end)
+
+helpers.describe("action parameter validation: layouts", function()
+	helpers.it("parameter-validation: an emulated layout is named by its id, None included", function()
+		for value, verdict in pairs({ none = true, bepo = true, ergopti = true, ["Bépo"] = false, ["1a"] = false,
+			["../x"] = false, [""] = false }) do
+			helpers.assert_eq(valid("layout_choice", value), verdict, value)
+		end
+		helpers.assert_eq(valid("layout_choice", nil), false)
+	end)
+end)

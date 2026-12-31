@@ -34,6 +34,14 @@ _WMC_Lookups() {
 Test("window manager: a refused lookup answers its empty value, not an error (window-manager-calls)",
 	_WMC_Lookups)
 
+_WMC_ClosedInList() {
+	PlatformChildExpect("window_manager.ahk", "closedinlist", "WinGetList()",
+		"debug WindowManager: WMGetList: skipped a window during enumeration: This local variable has not been assigned a value..",
+		"-> list 31 32")
+}
+Test("window manager: a window gone from the list leaves the others in it (window-manager-calls)",
+	_WMC_ClosedInList)
+
 _WMC_Handles() {
 	PlatformChildExpect("window_manager.ahk", "handles", "IsWindow(Ptr 600 Int)", "-> <1>",
 		"IsWindowVisible(Ptr 600 Int)", "-> <1>", "IsWindow(Ptr 600 Int)",

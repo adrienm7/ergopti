@@ -204,7 +204,7 @@
 		},
 		{
 			"id": "js-0208",
-			"ordinal": 219,
+			"ordinal": 218,
 			"name": "Linux native network runtime is registered and refuses omitted receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-network-runtime-registration.cjs"],
@@ -245,7 +245,7 @@
 		},
 		{
 			"id": "js-0326",
-			"ordinal": 342,
+			"ordinal": 341,
 			"name": "Darwin receiver controlled refusal contracts; actual Darwin remains unexecuted",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-release-stage-native-receiving.cjs"],
@@ -494,7 +494,7 @@
 		},
 		{
 			"id": "dev-site-publication",
-			"ordinal": 976,
+			"ordinal": 975,
 			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],
@@ -634,7 +634,7 @@
 		},
 		{
 			"id": "android-tools-bundle",
-			"ordinal": 1474,
+			"ordinal": 1473,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1485,
+			"ordinal": 1489,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],
@@ -653,7 +653,7 @@
 		},
 		{
 			"id": "release-word-files",
-			"ordinal": 1486,
+			"ordinal": 1490,
 			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
 			"cmd": "node",
 			"args": ["tools/test/test-release-word-files.cjs"],

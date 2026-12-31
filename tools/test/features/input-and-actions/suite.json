@@ -160,7 +160,7 @@
 		},
 		{
 			"id": "js-0153",
-			"ordinal": 164,
+			"ordinal": 163,
 			"name": "hotstring buffer-cap parity (shared BUFFER_MAX_CHARS == both Windows mirrors; P0-F)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-buffer-cap-parity.cjs"],
@@ -168,7 +168,7 @@
 		},
 		{
 			"id": "js-0156",
-			"ordinal": 167,
+			"ordinal": 166,
 			"name": "the film counts each catalogue action on exactly its declared drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-showcase-action-platforms.cjs"],
@@ -371,7 +371,7 @@
 		},
 		{
 			"id": "js-0332",
-			"ordinal": 348,
+			"ordinal": 347,
 			"name": "hotstrings config window folds (hidden honoured, caret and title, fold kept across a host push)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-config-window-fold.cjs"],
@@ -403,7 +403,7 @@
 		},
 		{
 			"id": "js-0338",
-			"ordinal": 354,
+			"ordinal": 353,
 			"name": "the wrap_selection parameter rule is one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-pair-vectors-shared.cjs"],
@@ -435,7 +435,7 @@
 		},
 		{
 			"id": "js-0348",
-			"ordinal": 364,
+			"ordinal": 363,
 			"name": "the send_text, send_key and send_shortcut parameter rules are one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-send-input-vectors-shared.cjs"],
@@ -906,7 +906,7 @@
 		},
 		{
 			"id": "dictionaries",
-			"ordinal": 760,
+			"ordinal": 759,
 			"name": "the dictionary layer's data are current, attributed and pinned, and a changed dictionary fails the check",
 			"cmd": "node",
 			"args": ["tools/test/test-dictionaries.cjs"],
@@ -914,7 +914,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-template-tokens",
-			"ordinal": 769,
+			"ordinal": 768,
 			"name": "hotstring editor keeps template tokens in the template spelling",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
@@ -1580,7 +1580,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-gaps",
-			"ordinal": 1340,
+			"ordinal": 1339,
 			"name": "behavior of the editor tools gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-gaps.cjs"],
@@ -1812,7 +1812,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1462,
+			"ordinal": 1461,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1820,7 +1820,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1463,
+			"ordinal": 1462,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1828,7 +1828,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1464,
+			"ordinal": 1463,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1465,
+			"ordinal": 1464,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1844,7 +1844,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1467,
+			"ordinal": 1466,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1852,7 +1852,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1469,
+			"ordinal": 1468,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1860,7 +1860,7 @@
 		},
 		{
 			"id": "word-grammar",
-			"ordinal": 1470,
+			"ordinal": 1469,
 			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],
@@ -1868,7 +1868,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1471,
+			"ordinal": 1470,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1876,7 +1876,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1473,
+			"ordinal": 1471,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
@@ -1884,7 +1884,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1478,
+			"ordinal": 1477,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
@@ -1892,7 +1892,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1480,
+			"ordinal": 1478,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1900,7 +1900,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1482,
+			"ordinal": 1481,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],
@@ -1908,7 +1908,7 @@
 		},
 		{
 			"id": "word-settings-single-source",
-			"ordinal": 1483,
+			"ordinal": 1482,
 			"name": "the word settings of the computers have the ids, the answers and the defaults of the phone, and the Lua and AutoHotkey readings of them name the same ends of a word",
 			"cmd": "node",
 			"args": ["tools/test/test-word-settings-single-source.cjs"],
@@ -1916,7 +1916,7 @@
 		},
 		{
 			"id": "next-word-models",
-			"ordinal": 1490,
+			"ordinal": 1483,
 			"name": "each next-word model is the one its record names, numbers the words of the context.txt beside it, finds more next words than the counts alone and is attributed",
 			"cmd": "node",
 			"args": ["tools/test/test-next-word-models.cjs"],
@@ -1924,7 +1924,7 @@
 		},
 		{
 			"id": "word-two-mistakes-bench",
-			"ordinal": 1491,
+			"ordinal": 1484,
 			"name": "the speed measure of words with two mistakes draws the same words each run, answers as the replay of the tests, times only them and reports their median and 99th percentile",
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],

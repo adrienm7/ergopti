@@ -47,5 +47,6 @@
 	"changelog": "/changelog",
 	"compromises": "/learn/ergopti-known-compromises-in-key-placement",
 	"notFor": "/learn/what-ergopti-is-not-built-for",
+	"extension": "/learn/how-to-create-an-extension",
 	"scoring": "/learn/how-ergopti-scores-a-layout"
 }

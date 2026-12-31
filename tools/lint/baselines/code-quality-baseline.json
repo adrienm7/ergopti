@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4057,
-		"total": 17368,
-		"complex_function": 2978,
-		"dead_export": 364,
-		"long_function": 4857,
+		"files": 4056,
+		"total": 17366,
+		"complex_function": 2976,
+		"dead_export": 362,
+		"long_function": 4856,
 		"duplicate_block": 3279,
 		"long_file": 5583,
 		"import_cycle": 307
@@ -2233,9 +2233,6 @@
 		"apps/ergoptia/src/linux/tests/support/ai/engine/local_server_scan_fake.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/linux/tests/support/ai/engine/profile_preferences_canonical_fixture.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/runtime/engine_acquisition_fixture.lua": {
 			"duplicate_block": 4,
 			"long_function": 4
@@ -4148,10 +4145,10 @@
 			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {
-			"complex_function": 2,
+			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 4,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/empty_sqlite.lua": {
 			"complex_function": 1,
@@ -10351,7 +10348,6 @@
 			"long_function": 4
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_preferences_canonical.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_warmup.lua": {
@@ -11664,9 +11660,6 @@
 		},
 		"packages/services/metrics/src/macos/engine/perf/phase_stats.lua": {
 			"import_cycle": 1
-		},
-		"packages/services/metrics/src/macos/engine/privacy/context.lua": {
-			"complex_function": 1
 		},
 		"packages/services/metrics/src/macos/engine/reader/export.lua": {
 			"complex_function": 2,
@@ -13849,10 +13842,6 @@
 		},
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/screen-reader/phrases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
 		},
 		"tools/test/screen-reader/readers.cjs": {
 			"dead_export": 1

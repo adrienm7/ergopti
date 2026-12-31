@@ -17,21 +17,22 @@
 ;    has it, so nothing is tried again.
 ; 4. No dialog opens by itself: a code must not appear on a screen being shared.
 ;    The code of a new vault is dropped, and the menu shows a new one. A person is
-;    told so at the creation, then once a start, until the code is noted. It counts
-;    as noted for one folder key: the mark is a file of this device, never of the
+;    told so once for each vault; the menu goes on saying it until the code is noted.
+;    Both are kept for one folder key, in a file of this device, never of the
 ;    synced folder.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
 class KLVaultKeeper {
+	static TOLD := "told:"
 	; Tick of the next allowed attempt, 0 when none was made.
 	static next_attempt := 0
 	; The last refusal that was logged.
 	static refused := ""
-	; The folder key whose code was noted, 0 until the mark is read.
+	; What the mark holds of the folder key: its id once the code was noted, TOLD and its id
+	; once a person was told. 0 until it is read.
 	static noted := 0
-	static reminded := false
 	; Replaces what a test cannot do: "remind", "opened" and "now".
 	static ports := Map()
 }
@@ -65,9 +66,8 @@ KL_VaultKeeper_Create(&Reason := "") {
 		_KL_VaultKeeper_Refuse(Reason)
 		return false
 	}
-	KLVaultKeeper.reminded := true
 	_KL_VaultKeeper_Opened()
-	_KL_VaultKeeper_Port("remind", _KL_VaultKeeper_Remind)
+	_KL_VaultKeeper_RemindOnce()
 	return true
 }
 
@@ -90,9 +90,7 @@ KL_VaultKeeper_Tick() {
 	if !Keystats.initialized || KL_VAULT_State == ""
 		return
 	if KL_VAULT_State == "unlocked" {
-		if !KLVaultKeeper.reminded && !KL_VaultKeeper_IsNoted()
-			_KL_VaultKeeper_Port("remind", _KL_VaultKeeper_Remind)
-		KLVaultKeeper.reminded := true
+		_KL_VaultKeeper_RemindOnce()
 		return
 	}
 	if KL_VAULT_LockedReason == "needs-recovery" {
@@ -104,6 +102,26 @@ KL_VaultKeeper_Tick() {
 		return
 	KLVaultKeeper.next_attempt := Now + TimingsGet("keystats", "vault_retry_interval_ms")
 	KL_VaultKeeper_Retry()
+}
+
+; Says once for each vault that its code is to be noted. Told before it is recorded: a mark
+; that cannot be written repeats the notice at the next start, and never within this one.
+_KL_VaultKeeper_RemindOnce() {
+	Told := KLVaultKeeper.TOLD . KL_VAULT_FolderId
+	if KL_VaultKeeper_IsNoted() || KLVaultKeeper.noted == Told
+		return
+	KLVaultKeeper.noted := Told
+	_KL_VaultKeeper_Port("remind", _KL_VaultKeeper_Remind)
+	_KL_VaultKeeper_Mark(Told)
+}
+
+; Writes the mark of this device.
+; @returns {Boolean} Whether it is recorded.
+_KL_VaultKeeper_Mark(Text) {
+	if _KL_Vault_Replace(KL_VAULT_NotedPath, Text, &Detail)
+		return true
+	LoggerWarn("Keystats", "The note about the recovery code could not be written ({1}).", Detail)
+	return false
 }
 
 ; Whether the recovery code of the open vault was noted.
@@ -118,12 +136,8 @@ KL_VaultKeeper_IsNoted() {
 ; Records that the code of the open vault was noted.
 ; @returns {Boolean} Whether it is recorded.
 KL_VaultKeeper_Note() {
-	if KL_VAULT_State != "unlocked"
+	if KL_VAULT_State != "unlocked" || !_KL_VaultKeeper_Mark(KL_VAULT_FolderId)
 		return false
-	if !_KL_Vault_Replace(KL_VAULT_NotedPath, KL_VAULT_FolderId, &Detail) {
-		LoggerWarn("Keystats", "The note about the recovery code could not be written ({1}).", Detail)
-		return false
-	}
 	KLVaultKeeper.noted := KL_VAULT_FolderId
 	return true
 }

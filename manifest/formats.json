@@ -274,6 +274,11 @@
 			"version": 1
 		},
 		{
+			"id": "backup-file",
+			"files": ["{backup.package}/catalog/common/backup.json"],
+			"version": 1
+		},
+		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
 			"version": 2,
@@ -594,7 +599,10 @@
 		{
 			"id": "metrics-vault",
 			"files": ["{metrics}/catalog/common/vault.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "The header, the extension and the password length of the statistics transfer file are gone from transfer: no release ever wrote such a file, and the backup file (format backup-file) carries the statistics. What seals the values on disk did not change, so a reader ignores those fields of a file of version 1."
+			}
 		},
 		{
 			"id": "metrics-wpm-widget-constants",
@@ -866,7 +874,10 @@
 		{
 			"id": "updater-defaults",
 			"files": ["{updater.package}/catalog/common/defaults.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "config_backup.personal_code.extensions, one list of file extensions, becomes a table with the list of each system. A file of version 1 gives its one list to every system."
+			}
 		},
 		{
 			"id": "updater-linux-appimage-recipient-libraries",

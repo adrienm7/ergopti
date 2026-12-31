@@ -32,6 +32,11 @@ function M.count()
 	return Defaults.recent_count
 end
 
+--- Whether a value is spelled as a layout id (« None » is, too).
+--- @param value any
+--- @return boolean
+function M.is_id(value) return type(value) == "string" and value:match(ID_PATTERN) ~= nil end
+
 --- Validates a stored list: distinct layout ids, « None » excluded.
 --- @param value any The stored value.
 --- @return boolean valid
@@ -41,7 +46,7 @@ function M.valid(value)
 	local seen = {}
 	for index = 1, #value do
 		local id = value[index]
-		if type(id) ~= "string" or not id:match(ID_PATTERN) or id == "none" then
+		if not M.is_id(id) or id == "none" then
 			return false, "the list holds something other than a layout id"
 		end
 		if seen[id] then return false, "the list names a layout twice" end
@@ -69,6 +74,20 @@ function M.after(recents, choice, count)
 		if id ~= choice then result[#result + 1] = id end
 	end
 	return result
+end
+
+--- The list once a layout replaces the one in force. The one left is recorded
+--- too when another owner (the onboarding, a hand edit) chose it: nothing else
+--- would offer it again.
+--- @param recents table The stored list (M.valid).
+--- @param current string The choice in force ("none" when nothing is emulated).
+--- @param choice string The choice that replaces it.
+--- @param count number|nil The length; M.count() when omitted.
+--- @return table recents A new list.
+function M.replacing(recents, current, choice, count)
+	local known = false
+	for _, id in ipairs(recents) do known = known or id == current end
+	return M.after(known and recents or M.after(recents, current, count), choice, count)
 end
 
 --- The quick choices under « None »: the layout in force first, then the

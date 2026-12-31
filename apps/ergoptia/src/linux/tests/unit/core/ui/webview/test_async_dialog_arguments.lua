@@ -49,6 +49,24 @@ local function recorder()
 	return calls, function(...) calls[#calls + 1] = { n = select("#", ...), ... } end
 end
 
+h.describe("asynchronous dialogs: a question with two answers", function()
+	h.it("asks which of two things to do, the first being the default", function()
+		local function ask(on_answer) Dialog.choose_among("Caption", "How?", { "Safe", "All" }, "Cancel", on_answer) end
+		for _, row in ipairs({ { { ok = true, stdout = "" }, 1 }, { { ok = false, stdout = "All\n" }, 2 },
+			{ { ok = false, stdout = "" } }, { { ok = false, stdout = "All\nAll\n" } }, { false } }) do
+			with_runner(row[1], function(world)
+				local answers, on_answer = recorder()
+				ask(on_answer)
+				h.assert_eq(#answers, 1)
+				h.assert_eq(answers[1][1], row[2])
+				h.assert_eq(world.started[1].args, { "/host", TITLE, "--question", "--no-markup", "--text=How?", "--ok-label=Safe",
+					"--extra-button=All", "--cancel-label=Cancel" })
+			end)
+		end
+		h.assert_eq((pcall(Dialog.choose_among, "Caption", "How?", { "Same", "Same" }, "Cancel", function() end)), false)
+	end)
+end)
+
 h.describe("asynchronous dialogs: command line and answer", function()
 	h.it("asks a question that defaults to no and lives a day at most", function()
 		with_runner(nil, function(world)

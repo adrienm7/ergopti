@@ -10,9 +10,6 @@
 
 #Requires AutoHotkey v2.0
 
-; A boot that needs longer than this hangs on a window or a loop.
-global ENTRY_BOOT_LIMIT_S := 45
-
 ; The application's file stem: its entry file and its log folder.
 _EB_App() => RepoPaths.Products["app.file_stem"]
 
@@ -65,28 +62,17 @@ _EB_Restore(Saved) {
 		EnvSet(Name, Value)
 }
 
-; Two boots of one checkout would share the wrapper's folder and the forwarding stub,
-; and a Windows suite can run two test files at once: CreateDirectory admits one.
-_EB_Lock() {
-	Path := _EB_Driver() . "\_generated\entry_boot.lock"
-	Loop 2400 {
-		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0)
-			return () => DirDelete(Path)
-		; A boot that was killed leaves its folder behind.
-		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
-			DirDelete(Path)
-		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
-	}
-	throw Error("another boot of this checkout never ended: " . Path)
-}
+; AutoHotkey runs a script of any extension. This one lives for a boot only, in a folder
+; whose *.ahk files other tests list and read meanwhile.
+_EB_WrapperPath() => _EB_Driver() . "\.ergopti_entry_probe.script"
 
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
-_EB_Run(Root, Scenario, Options) {
+_EB_Run(Root, Scenario, Options) => TestWithEntryBootLock(_EB_RunAlone.Bind(Root, Scenario, Options))
+_EB_RunAlone(Root, Scenario, Options) {
 	Driver := _EB_Driver()
-	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
-	Stub := Driver . "\_generated\personal_shortcuts.ahk"
-	Unlock := _EB_Lock()
+	Wrapper := _EB_WrapperPath()
+	Stub := TestEntryStubPath()
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
@@ -109,12 +95,25 @@ _EB_Run(Root, Scenario, Options) {
 			FileOpen(Stub, "w").RawWrite(Kept)
 		else
 			try FileDelete(Stub)
-		Unlock.Call()
 	}
 	Assert(!TimedOut, "the boot did not end within " . ENTRY_BOOT_LIMIT_S . " s; its log ends: "
 		. SubStr(_EB_Logs(Root, false), -1500))
 	return Code
 }
+
+; Twenty tests list the sources of the driver, then read them: one listed the script of a
+; boot and found it gone (test_arrival_fifo.ahk, « File not found »).
+_EB_WrapperIsNoSource() {
+	Listed() {
+		_EB_Write(_EB_WrapperPath(), "; Private test script.`n")
+		try return _DriverProductionSourceCensus(_EB_Driver()).Paths
+		finally FileDelete(_EB_WrapperPath())
+	}
+	SplitPath(_EB_WrapperPath(), &Name)
+	for Path in TestWithEntryBootLock(Listed)
+		AssertFalse(InStr(Path, "\" . Name), "a script that lives for one boot is no source to read")
+}
+Test("entry boot: the script a boot adds is in no list of the driver's sources (entry-probe-listed)", _EB_WrapperIsNoSource)
 
 _EB_Logs(Root, Errors) {
 	Text := ""
@@ -125,16 +124,8 @@ _EB_Logs(Root, Errors) {
 	return Text
 }
 
-; Under load, a quarantined boot sometimes finds its staged tray menu refused and
-; the entry stops there. That boot says nothing about the scenario: one more is run.
-_EB_Boot(Scenario, Files, Options := "") {
-	Boot := _EB_BootOnce(Scenario, Files, Options)
-	Refused := Boot["facts"].Get("uncaught_first", "") == "the configured startup menu could not be published"
-	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options) : Boot
-}
-
 ; Boots one scenario and returns everything it left.
-_EB_BootOnce(Scenario, Files, Options) {
+_EB_Boot(Scenario, Files, Options := "") {
 	Root := _EB_Profile(Files)
 	Code := _EB_Run(Root, Scenario, Options)
 	Facts := Map()
