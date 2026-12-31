@@ -12,15 +12,16 @@ Add-Doubles @'
 using System.Collections.Generic; using System.IO;
 public static class Shared {
 	public static List<string> Open = new List<string>(), Told = new List<string>();
-	/// The end of a path whose reading, or whose closing, Windows refuses, and its number for the first.
-	public static string Unreadable, Unclosed, Unerasable; public static int Number = 32;
-	public static void Clear() { Open.Clear(); Told.Clear(); Unreadable = null; Unclosed = null; Unerasable = null; }
+	/// The end of a path whose reading, or whose closing, Windows refuses, and its number for the first; of one on a disk that is full.
+	public static string Unreadable, Unclosed, Unerasable, Full; public static int Number = 32;
+	public static void Clear() { Open.Clear(); Told.Clear(); Unreadable = null; Unclosed = null; Unerasable = null; Full = null; }
 	public static void Erase(string path) { if (Unerasable != null && System.Text.RegularExpressions.Regex.IsMatch(path, Unerasable)) throw new Unread(5); }
 	public static void Free(string path) { if (Open.Contains(path)) throw new IOException("The process cannot access " + System.IO.Path.GetFileName(path) + " because it is being used by another process."); }
 }
 public class SharedFile : FileStream {
 	string path;
 	public SharedFile(string path, FileMode mode, FileAccess access, FileShare share) : base(path, mode, access, share) { this.path = path; Shared.Open.Add(path); }
+	public override void Write(byte[] bytes, int from, int count) { if (Shared.Full != null && path.EndsWith(Shared.Full)) throw new Unread(112); base.Write(bytes, from, count); }
 	public override void Flush(bool toDisk) { if (toDisk) Shared.Told.Add("on disk " + System.IO.Path.GetFileName(path) + " " + Length); base.Flush(toDisk); }
 	protected override void Dispose(bool disposing) { var held = path; if (path != null) Shared.Open.Remove(path); path = null; base.Dispose(disposing); if (disposing && held != null && Shared.Unclosed != null && held.EndsWith(Shared.Unclosed)) throw new IOException("no close"); }
 }

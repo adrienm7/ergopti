@@ -107,4 +107,14 @@ Test-Case 'a journal that breaks as it is closed is told, unless something else 
 	Assert-Equal ($Said.Message -match 'It cannot be read') $true
 }
 
+Test-Case 'a machine that opens no more runspace has no bar, and is told why' {
+	$Shell = 'System.Management.Automation.PowerShell'
+	Update-TypeData -TypeName $Shell -MemberType ScriptMethod -MemberName BeginInvoke -Value { $World.Shell = $this; throw 'no runspace' }
+	$Said = 'started'
+	try { [void](Start-OllamaArchiveProgress 'C:\capture.bin' 1 1 ([System.IO.StringWriter]::new())) } catch { $Said = $_.Exception.InnerException.Message } finally { Remove-TypeData -TypeName $Shell }
+	Assert-Equal $Said 'no runspace'
+	$After = ''; try { [void]$World.Shell.AddScript('1') } catch { $After = $_.Exception.InnerException.GetType().Name }
+	Assert-Equal $After 'PSObjectDisposedException' 'what was made for it is let go'
+}
+
 Complete-Test

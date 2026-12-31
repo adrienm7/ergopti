@@ -1092,6 +1092,109 @@
 			"original": "'Only explicit pinned archive acquisition is admitted.'",
 			"replacement": "\"\"",
 			"reason": "This refusal comes before the code that writes the words of an error is loaded: only its type is told."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Selection.MaxRoutes -le 0 -or $Selection.MaxRoutes -gt [int]::MaxValue -or",
+			"original": "-le",
+			"replacement": "-lt",
+			"reason": "No route fits in none: the line that counts them refuses it with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "if ($null -ne $Selection -and $Selection.Receipt -is [hashtable]) {",
+			"original": "$null -ne $Selection -and $Selection.Receipt -is [hashtable]",
+			"replacement": "$true",
+			"reason": "A receipt that is no table is replaced by the handler below, which makes one."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "if ($null -ne $Selection -and $Selection.Receipt -is [hashtable]) {",
+			"original": "-and",
+			"replacement": "-or",
+			"reason": "A receipt that is no table is replaced by the handler below, which makes one."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "for ($RouteIndex = 0; $RouteIndex -lt $Selection.Routes.Count; $RouteIndex++) {",
+			"original": "-lt",
+			"replacement": "-le",
+			"reason": "The last route gives an answer or an error: the loop never comes back to its test."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$State.Receipt = Get-ErgoptiUpdaterFailureReceipt $Native $State",
+			"original": "$State.Receipt = Get-ErgoptiUpdaterFailureReceipt $Native $State",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "The handler below makes the same receipt from the same error at the same step."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "if ($Native -is [System.Net.WebException] -and $null -ne $Native.Response) {",
+			"original": "$Native -is [System.Net.WebException] -and $null -ne $Native.Response",
+			"replacement": "$true",
+			"reason": "Without an answer, the receipt is the one the handler below makes, and closing nothing does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "if ($Native -is [System.Net.WebException] -and $null -ne $Native.Response) {",
+			"original": "-and",
+			"replacement": "-or",
+			"reason": "Without an answer, the receipt is the one the handler below makes, and closing nothing does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$Output = $null",
+			"original": "$Output = $null",
+			"replacement": "[void]0",
+			"reason": "The file is closed, and closing it again does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$State.Stage = 'connect'",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "Add-ErgoptiUpdaterCleanupDebt $State 'request' 'connect' $_.Exception",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$State.Stage = 'connect'",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$State.Stage = 'connect'",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "$State.Stage = 'connect'",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_download.ps1",
+			"source": "Close-ErgoptiUpdaterResource $Input 'input' 'connect' $State",
+			"original": "'connect'",
+			"replacement": "\"\"",
+			"reason": "A step that is not in the list of the receipt is told as « connect »: the same word."
 		}
 	]
 }
