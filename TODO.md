@@ -66,7 +66,9 @@ session.
 
 Theme 1. Nothing here waits for the rename; land it first, since every other theme gains from it.
 
-- [ ] **Dependencies:** Vite 8.4.5 asked by the Dependabot pull request 121 (`dev` has 8.4.4).
+- [x] **Security alerts of the dependencies:** GitHub counts them on `main`, which is older. Compared on 31 December 2026,
+      `dev` holds the fixed version of every package they name, except Pillow, which waits for its publisher (next line).
+      They close when `dev` reaches `main`: do not start this work again.
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.1.0 asks for less than 5.23,
       which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open flaw has no fixed
       release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
