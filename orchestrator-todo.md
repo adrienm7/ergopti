@@ -65,8 +65,11 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **Theme « Image du fond d'écran »** (maintainer, 31 December, 23:25; phones and tablets; session of the themes): the wallpaper's picture behind the keys, continuous with
+      the screen; read by itself where Android allows it without the access to all files, else chosen once with the photo picker; iOS: photo picker.
 - [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
       fixed place (window « Dispositions »: session of `phone_keyboards`; all other lists of the settings: `phone_settings`). Grids only for themes, emojis, sounds.
+- [ ] **`dev` is 2b7effe7ee** (accepted 23:22). Next small push: 4f23e7feb8 + the two repairs of the site just below, then `round_mutation`.
 - [ ] **Site, two reds that hold the release** (job « Install and launch »): names of a comparison hidden under the head in browsers up to Chromium 143 to 146 and WebKit 26
       (reproduced with 143); button of /download that grows when the size comes.
 - [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
