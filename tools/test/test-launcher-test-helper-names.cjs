@@ -27,9 +27,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('#paths');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = 'apps/ergoptia/src/macos/launcher/Tests';
+const TESTS = repoPaths.rel('ergoptia.macos', 'launcher', 'Tests');
 const MIN_TEST_CASES = 100;
 
 /** The classes that stand on NSObject, from which the files' own classes derive. */
@@ -264,12 +264,14 @@ function selfTest() {
 function main() {
 	const errors = selfTest().map((failure) => `self-test: ${failure}`);
 	const files = fs
-		.readdirSync(path.join(ROOT, TESTS), { recursive: true })
+		.readdirSync(repoPaths.abs('ergoptia.macos', 'launcher', 'Tests'), { recursive: true })
 		.map((name) => `${TESTS}/${name.split(path.sep).join('/')}`)
 		.filter((name) => name.endsWith('.swift'))
 		.sort();
 	const { cases, hits } = judge(
-		Object.fromEntries(files.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]))
+		Object.fromEntries(
+			files.map((file) => [file, fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8')])
+		)
 	);
 	if (cases < MIN_TEST_CASES)
 		errors.push(`read only ${cases} test case(s) under ${TESTS}: the walk is broken`);
