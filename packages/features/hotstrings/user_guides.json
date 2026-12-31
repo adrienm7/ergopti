@@ -1,0 +1,23 @@
+{
+	"schema": 1,
+	"guides": {
+		"hotstring-search": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:hotstring_palette_open}, or press left Ctrl and left Shift together, then let go.",
+						"fr": "Ouvrir {menu:hotstring_palette_open}, ou appuyer sur Ctrl gauche et Majuscule gauche ensemble, puis relâcher."
+					},
+					{
+						"en": "Type a word of the text wanted.",
+						"fr": "Taper un mot du texte cherché."
+					},
+					{
+						"en": "Choose a line: its text is typed where the cursor was.",
+						"fr": "Choisir une ligne : son texte s’écrit là où était le curseur."
+					}
+				]
+			}
+		}
+	}
+}

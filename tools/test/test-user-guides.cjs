@@ -62,7 +62,14 @@ refuses(
 	step('Open {menu:permissions_assistant}.', FINE),
 	/linux has no \{menu:permissions_assistant\}/
 );
+refuses(
+	'an entry that several menus show',
+	step('Click {menu:scope_restore}.', FINE),
+	/has no \{menu:scope_restore\}/
+);
+assert.deepEqual(planted(step('Click {menu:gestures/scope_restore}.', FINE)).problems, []);
 refuses('a setting that is gone', step('Set {setting:a.b}.', FINE), /has no \{setting:a\.b\}/);
+refuses('a button that is gone', step('Click {text:gone.key}.', FINE), /has no \{text:gone\.key\}/);
 refuses('a kind nobody knows', step('Open {door:front}.', FINE), /has no \{door:front\}/);
 refuses('a window that is gone', step('Open {window:gone}.', FINE), /has no \{window:gone\}/);
 refuses('a phone row on a computer', step('Set {phone:caps}.', FINE), /has no \{phone:caps\}/);
@@ -92,7 +99,7 @@ const linked = planted((guide, own) => {
 	guide.related = ['keyboard-shortcuts'];
 	own['keyboard-shortcuts'] = { steps: guide.steps };
 }).guides;
-assert.deepEqual(linked['keyboard-shortcuts'].related, [TRIED]);
+assert.ok(linked['keyboard-shortcuts'].related.includes(TRIED));
 
 // The words are those of the app: a renamed entry renames the guide.
 const french = (sources) =>

@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"guides": {
+		"layout-lab": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:ergopti_studio}.",
+						"fr": "Ouvrir {menu:ergopti_studio}."
+					},
+					{
+						"en": "Start with {text:layout_editor.btn.new}, or take a layout with {text:layout_editor.btn.open}.",
+						"fr": "Commencer avec {text:layout_editor.btn.new}, ou prendre une disposition avec {text:layout_editor.btn.open}."
+					},
+					{
+						"en": "Change the keys, then read the score.",
+						"fr": "Changer les touches, puis lire le score."
+					},
+					{
+						"en": "Keep the result with {text:layout_editor.btn.save}.",
+						"fr": "Garder le résultat avec {text:layout_editor.btn.save}."
+					},
+					{
+						"en": "Use it with {text:layout_editor.btn.install}, or {text:layout_editor.btn.emulate}.",
+						"fr": "L’utiliser avec {text:layout_editor.btn.install}, ou {text:layout_editor.btn.emulate}."
+					}
+				]
+			},
+			"related": ["layout-emulation"]
+		}
+	}
+}

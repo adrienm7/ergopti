@@ -1,0 +1,35 @@
+{
+	"schema": 1,
+	"guides": {
+		"keyboard-map": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:keyboard_map}: the window draws every key and its roles.",
+						"fr": "Ouvrir {menu:keyboard_map} : la fenêtre dessine chaque touche et ses rôles."
+					},
+					{
+						"en": "Type an action in {text:keyboard_map.search.label}, such as copy, to see its key.",
+						"fr": "Écrire une action dans {text:keyboard_map.search.label}, comme copier, pour voir sa touche."
+					}
+				]
+			},
+			"related": ["tap-hold-keys", "keyboard-shortcuts"]
+		},
+		"navigation-layer": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:edit_nav_layer}.",
+						"fr": "Ouvrir {menu:edit_nav_layer}."
+					},
+					{
+						"en": "Choose what each letter does while the key of the layer is held.",
+						"fr": "Choisir ce que fait chaque lettre pendant que la touche de la couche est maintenue."
+					}
+				]
+			},
+			"related": ["tap-hold-keys"]
+		}
+	}
+}

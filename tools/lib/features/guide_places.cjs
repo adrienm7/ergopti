@@ -48,11 +48,24 @@ function rowsBelow(menu, row) {
 }
 
 /**
+ * Keeps the way to an entry. One that several menus show (« restore the recommended values »)
+ * has no way of its own: only « group/entry » says which.
+ */
+function addWay(ids, id, way) {
+	const above = way.at(-2);
+	if (above) ids.set(`${above.id}/${id}`, way);
+	const known = ids.get(id);
+	const isSame = known === undefined || known?.at(-2) === above;
+	ids.set(id, isSame ? (known ?? way) : null);
+}
+
+/**
  * Every place of the menus on one system.
  * @param {object} menu The menu manifest.
  * @param {string} driver The driver of the system.
  * @returns {{ids: Map<string, object[]>, settings: Map<string, object[]>}} The rows from the
- *   first menu to the entry, by its id and by the setting it writes: the shortest way first.
+ *   first menu to the entry, by its id, by « group/id » and by the setting it writes; null for
+ *   an id that several menus show.
  */
 function menuPlaces(menu, driver) {
 	const [ids, settings] = [new Map(), new Map()];
@@ -65,7 +78,7 @@ function menuPlaces(menu, driver) {
 		for (const given of rows.filter((one) => isDrawn(one, driver))) {
 			const row = TITLE_OF[given.id] ? { ...given, i18n: TITLE_OF[given.id] } : given;
 			const here = row.i18n ? [...way, row] : way;
-			if (row.id && row.i18n && !ids.has(row.id)) ids.set(row.id, here);
+			if (row.id && row.i18n) addWay(ids, row.id, here);
 			if (row.path && !settings.has(row.path)) settings.set(row.path, here);
 			queue.push({ rows: rowsBelow(menu, row), way: here });
 		}

@@ -97,6 +97,11 @@ const RESOLVERS = Object.freeze({
 		system === 'android' && sources.owned.panels.has(id)
 			? quoted(sources.owned.panels.get(id), 'fr')
 			: null,
+	// A button or a label inside a window of the computers, by its locale key.
+	text: (key, { system, language, sources }) => {
+		const words = PHONES.includes(system) ? undefined : sources.locales[language][key];
+		return words ? quoted(plainLabel(fillText(words)), language) : null;
+	},
 	feature: (id, { language, names }) => (names.has(id) ? names.get(id)[language] : null)
 });
 

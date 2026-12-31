@@ -1,0 +1,52 @@
+{
+	"schema": 1,
+	"guides": {
+		"tap-hold-keys": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:tapholds_toggle}.",
+						"fr": "Activer {menu:tapholds_toggle}."
+					},
+					{
+						"en": "In the same menu, choose a key.",
+						"fr": "Dans le même menu, choisir une touche."
+					},
+					{
+						"en": "Choose what it does when tapped, then when held.",
+						"fr": "Choisir ce qu’elle fait tapée, puis maintenue."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:tap_holds/scope_restore} brings the first settings back.",
+					"fr": "{menu:tap_holds/scope_restore} remet les premiers réglages."
+				}
+			]
+		},
+		"home-row-modifiers": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:home_row_open}.",
+						"fr": "Ouvrir {menu:home_row_open}."
+					},
+					{
+						"en": "Tick {text:home_row.enable}: it is off at first.",
+						"fr": "Cocher {text:home_row.enable} : l’option est coupée au départ."
+					},
+					{
+						"en": "Choose the order of the modifiers, from the little finger to the index.",
+						"fr": "Choisir l’ordre des modificateurs, de l’auriculaire à l’index."
+					},
+					{
+						"en": "Type in the test field: each letter says what it became.",
+						"fr": "Taper dans le champ d’essai : chaque lettre dit ce qu’elle est devenue."
+					}
+				]
+			},
+			"related": ["tap-hold-keys"]
+		}
+	}
+}

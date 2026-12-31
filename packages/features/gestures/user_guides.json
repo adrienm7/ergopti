@@ -1,0 +1,49 @@
+{
+	"schema": 1,
+	"guides": {
+		"touchpad-gestures": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:gestures_toggle}.",
+						"fr": "Activer {menu:gestures_toggle}."
+					},
+					{
+						"en": "In the same menu, choose a gesture, then its action.",
+						"fr": "Dans le même menu, choisir un geste, puis son action."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "{menu:gestures/scope_restore} brings the advised actions back.",
+					"fr": "{menu:gestures/scope_restore} remet les actions conseillées."
+				}
+			],
+			"limits": {
+				"windows": [
+					{
+						"en": "Windows only gives the gestures of three and four fingers: {menu:auto_configure} hands them to the app.",
+						"fr": "Windows ne confie que les gestes à trois et quatre doigts : {menu:auto_configure} les remet à l’application."
+					},
+					{
+						"en": "The computer may have to be restarted after it.",
+						"fr": "Un redémarrage de l’ordinateur peut être nécessaire ensuite."
+					}
+				],
+				"macos": [
+					{
+						"en": "The system may use the same gesture: see {menu:system_gesture_settings}.",
+						"fr": "Le système peut utiliser le même geste : voir {menu:system_gesture_settings}."
+					}
+				],
+				"linux": [
+					{
+						"en": "The system may use the same gesture: see {menu:system_gesture_settings}.",
+						"fr": "Le système peut utiliser le même geste : voir {menu:system_gesture_settings}."
+					}
+				]
+			}
+		}
+	}
+}

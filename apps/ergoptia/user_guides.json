@@ -1,0 +1,75 @@
+{
+	"schema": 1,
+	"guides": {
+		"guided-setup": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:setup_wizard}.",
+						"fr": "Ouvrir {menu:setup_wizard}."
+					},
+					{
+						"en": "Answer the questions one by one: each answer sets the app.",
+						"fr": "Répondre aux questions une à une : chaque réponse règle l’application."
+					}
+				],
+				"android": [
+					{
+						"en": "Open the app: its first page shows two steps.",
+						"fr": "Ouvrir l’application : sa première page montre deux étapes."
+					},
+					{
+						"en": "Turn the keyboard on in the settings of the phone.",
+						"fr": "Activer le clavier dans les réglages du téléphone."
+					},
+					{
+						"en": "Come back to the app, then choose the keyboard.",
+						"fr": "Revenir dans l’application, puis choisir le clavier."
+					}
+				],
+				"ios": [
+					{
+						"en": "Open the app, then its button to the settings of iOS.",
+						"fr": "Ouvrir l’application, puis son bouton vers les réglages d’iOS."
+					},
+					{
+						"en": "Turn the keyboard on among the keyboards.",
+						"fr": "Activer le clavier dans la liste des claviers."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "On a computer, the setup can be opened again at any time.",
+					"fr": "Sur ordinateur, l’assistant peut être rouvert à tout moment."
+				}
+			],
+			"limits": {
+				"macos": [
+					{
+						"en": "macOS asks for its own permissions: {menu:permissions_assistant} shows what is missing.",
+						"fr": "macOS demande ses propres autorisations : {menu:permissions_assistant} montre ce qui manque."
+					}
+				]
+			}
+		},
+		"pause-everything": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Turn on {menu:script_control_toggle}, if it is off.",
+						"fr": "Activer {menu:script_control_toggle}, si besoin."
+					},
+					{
+						"en": "Press AltGr and Enter together: everything stops.",
+						"fr": "Appuyer sur AltGr et Entrée ensemble : tout s’arrête."
+					},
+					{
+						"en": "Press the same keys again: everything comes back.",
+						"fr": "Appuyer à nouveau sur ces touches : tout revient."
+					}
+				]
+			}
+		}
+	}
+}

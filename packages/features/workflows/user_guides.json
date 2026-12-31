@@ -1,0 +1,34 @@
+{
+	"schema": 1,
+	"guides": {
+		"workflows": {
+			"steps": {
+				"computers": [
+					{
+						"en": "Open {menu:user_workflows_editor}, then choose {text:workflows.editor.new}.",
+						"fr": "Ouvrir {menu:user_workflows_editor}, puis choisir {text:workflows.editor.new}."
+					},
+					{
+						"en": "Give it a name, then add the steps in order with {text:workflows.editor.add}.",
+						"fr": "Lui donner un nom, puis ajouter les étapes dans l’ordre avec {text:workflows.editor.add}."
+					},
+					{
+						"en": "Try it with {text:workflows.editor.test_run}, then {text:workflows.editor.save}.",
+						"fr": "L’essayer avec {text:workflows.editor.test_run}, puis {text:workflows.editor.save}."
+					},
+					{
+						"en": "Give it to a shortcut, a gesture or a key: it is in their list of actions, under {text:dialog.action_picker.workflows_section}.",
+						"fr": "Le donner à un raccourci, un geste ou une touche : il est dans leur liste d’actions, sous {text:dialog.action_picker.workflows_section}."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "Escape stops a workflow that is running.",
+					"fr": "Échap arrête un workflow en cours."
+				}
+			],
+			"related": ["keyboard-shortcuts"]
+		}
+	}
+}

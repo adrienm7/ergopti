@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$comment": "The format of every user_guides.json: how a person uses each feature of the user-features.json beside it. It holds only what is written nowhere else: what a feature is for, its example, its switch and why a system lacks it come from the feature. The names of menus, settings and windows are references, {menu:id} {setting:path} {phone:id} {panel:id} {window:id} {feature:id}, filled with the exact words of the app. Reader: tools/lib/features/user_guides.cjs.",
+	"$comment": "The format of every user_guides.json: how a person uses each feature of the user-features.json beside it. It holds only what is written nowhere else: what a feature is for, its example, its switch and why a system lacks it come from the feature. The names of menus, settings and windows are references, {menu:id} {setting:path} {phone:id} {panel:id} {window:id} {text:locale.key} {feature:id}, filled with the exact words of the app. Reader: tools/lib/features/user_guides.cjs.",
 	"title": "User guides of a module",
 	"type": "object",
 	"additionalProperties": false,
