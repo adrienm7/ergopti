@@ -683,7 +683,7 @@ For example: recieve becomes “receive”.
 
 ### Typography
 
-Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French or English for example, and each has its own switch.
+Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.
 
 For example: Three dots become “…”.
 

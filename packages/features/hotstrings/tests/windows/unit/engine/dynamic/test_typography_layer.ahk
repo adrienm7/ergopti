@@ -198,7 +198,7 @@ TestTypographyLayer_SettingsAndMenu() {
 		AssertTrue(MenuFeatureRowChecked(ConfigKey.HOTSTRINGS_TYPOGRAPHY_ACTIVE))
 		Written := []
 		Row := TypographyMenuRows((Path, Value) => Written.Push(Path . "=" . Value))[1]
-		AssertEqual(21, Row["items"].Length, "every interface language, in the order of the menus")
+		AssertEqual(22, Row["items"].Length, "every interface language and the French of Canada, in the order of the menus")
 		AssertFalse(Row["items"][5]["checked"], "French is not the language in force")
 		AssertTrue(Row["items"][3]["checked"], "English is")
 		Row["items"][5]["action"].Call()

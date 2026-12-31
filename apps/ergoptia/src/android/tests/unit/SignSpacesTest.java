@@ -44,9 +44,9 @@ public class SignSpacesTest {
 		return text;
 	}
 
-	/** Whether a case has the spaces of French and nothing else of the typography. */
+	/** Whether a case has the spaces of French, of France or of Canada, and nothing else of the typography. */
 	private static boolean ours(JSONObject settings) throws JSONException {
-		if (settings == null || settings.has("language") || !settings.optBoolean("spaces")) return false;
+		if (settings == null || !settings.optBoolean("spaces")) return false;
 		for (String other : new String[] { "apostrophe", "quotes", "ellipsis", "dashes" }) {
 			if (settings.optBoolean(other, true)) return false;
 		}
@@ -58,14 +58,19 @@ public class SignSpacesTest {
 		File cases = new File(System.getProperty("ergopti.typing"), "typography.cases.json");
 		JSONObject all = new JSONObject(new String(Files.readAllBytes(cases.toPath()), "UTF-8"));
 		JSONArray told = all.getJSONArray("vectors");
-		int played = 0;
+		int played = 0,
+			canadian = 0;
 		for (int i = 0; i < told.length(); i++) {
 			JSONObject one = told.getJSONObject(i);
 			if (!ours(one.optJSONObject("settings"))) continue;
+			String country = one.getJSONObject("settings").optString("language", "fr");
+			String apart = country.equals("fr-CA") ? Apart.CANADIAN : Apart.FRENCH;
+			if (country.equals("fr-CA")) canadian++;
 			played++;
-			Assert.assertEquals(one.getString("name"), one.getString("screen"), typed(one.getString("typed"), Apart.FRENCH));
+			Assert.assertEquals(one.getString("name"), one.getString("screen"), typed(one.getString("typed"), apart));
 		}
 		Assert.assertTrue("" + played, played > 20);
+		Assert.assertTrue("" + canadian, canadian > 3);
 		for (String group : new String[] { "neutral", "correct" }) {
 			JSONArray texts = all.getJSONArray(group);
 			Assert.assertTrue(group, texts.length() > 0);
@@ -83,7 +88,7 @@ public class SignSpacesTest {
 		Assert.assertNull(signs.settles("non", "v"));
 	}
 
-	/** Only the phones know the country, and the language of each sentence. */
+	/** Only the phones know the language of each sentence. */
 	@Test
 	public void theSignsOfTheLanguageOnly() {
 		Assert.assertEquals("oui! non\u00a0: «\u00a0la\u00a0»", typed("oui! non : « la »", Apart.CANADIAN));

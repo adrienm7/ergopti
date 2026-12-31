@@ -472,7 +472,7 @@ _MagicSpaceReplay(Shared) {
 			AssertEqual(Step[2], Shown . "‸" . After, Shared["name"] . ", " . Step[1])
 		}
 	}
-	Options := Map("off", !Shared["enabled"], "language", Shared["french"] ? "fr" : "en", "app", APPS[Shared["field"]],
+	Options := Map("off", !Shared["enabled"], "language", Shared["language"], "app", APPS[Shared["field"]],
 		"repeat", Repeats)
 	Options["hotstring"] := Repeats ? ["zz★", "zz"] : [Shared["typed"] . "★", Shared["written"]]
 	_MagicSpaceWith(Play, Options)
