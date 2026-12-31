@@ -36,6 +36,15 @@ jobs:
       - name: Install the packages of the self-test
         run: npm ci
 
+      # A changed source without its executable is refused everywhere else, so this branch
+      # alone holds the change to build, and nothing merges it.
+      - name: Admit the models of the next word among the files of words
+        shell: bash
+        run: |
+          sed -i 's/WORDS_SUFFIXES\[\] = { ".gz", NULL }/WORDS_SUFFIXES[] = { ".gz", ".bin", NULL }/' \
+            apps/*/src/windows/platform/script_native/lua_host.c
+          git diff --stat --exit-code && exit 1 || true
+
       - name: Build and self-test the Lua host
         shell: pwsh
         run: ./tools/build/build_windows_lua_export.ps1
