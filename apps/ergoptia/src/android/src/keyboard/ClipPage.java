@@ -46,7 +46,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	/** What a search shows of the texts, and what an edit shows of the one it changes. */
 	private static final int FOUND = 128,
 		EDITED = 144;
-	private static final int UNDO_MS = 6000;
+	private static final int UNDO_MS = Shared.Tuning.CLIPS_UNDO_MS;
 
 	private final Host host;
 	private final Clips clips;
@@ -115,6 +115,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 			}
 		);
 		top.addView(around(field, clear));
+		top.addView(bin());
 		menu = picture(
 			Icons.CARDS,
 			"Présentation",
@@ -324,17 +325,61 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			}
 		);
-		m.add(
+		m.over(this, body);
+	}
+
+	/** Empties the clipboard at once; held, it offers to empty the pinned ones too. */
+	private Picture bin() {
+		final Picture p = picture(
 			Icons.TRASH,
-			"Tout effacer sauf les épinglés",
-			false,
-			new Runnable() {
-				public void run() {
-					removed(clips.clear());
+			Shared.Texts.CLIPS_EMPTY,
+			new OnClickListener() {
+				public void onClick(View v) {
+					empty(false);
 				}
 			}
 		);
-		m.over(this, body);
+		p.setOnLongClickListener(
+			new OnLongClickListener() {
+				public boolean onLongClick(View v) {
+					new ClipMenu(getContext(), colors, p)
+						.add(
+							Icons.TRASH,
+							Shared.Texts.CLIPS_EMPTY_ALL,
+							false,
+							new Runnable() {
+								public void run() {
+									empty(true);
+								}
+							}
+						)
+						.over(ClipPage.this, body);
+					return true;
+				}
+			}
+		);
+		return p;
+	}
+
+	/** Empties the history and the clipboard of Android together, and offers to take both back. */
+	private void empty(boolean pinned) {
+		final List<Clips.Clip> l = clips.clear(pinned);
+		final android.content.ClipData last = clips.leave();
+		if (several.removeAll(l)) chosen();
+		fill();
+		if (l.isEmpty() && last == null) {
+			offer(Shared.Texts.CLIPS_EMPTY_ALREADY, null);
+			return;
+		}
+		offer(
+			Shared.Texts.CLIPS_EMPTIED,
+			new Runnable() {
+				public void run() {
+					clips.restore(l);
+					if (last != null) clips.back(last);
+				}
+			}
+		);
 	}
 
 	private List<Clips.Clip> pinned() {

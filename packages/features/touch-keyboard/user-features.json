@@ -1346,13 +1346,13 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed; one touch on the bin empties all but the pinned ones, and can be undone. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé ; un toucher sur la corbeille efface tout sauf les épinglés, et s’annule. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
 				}
 			}

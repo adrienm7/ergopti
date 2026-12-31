@@ -5,6 +5,7 @@
 .bottomAnchor
 .bounds
 .button
+.didMoveToWindow
 .draw
 .font
 .foregroundColor

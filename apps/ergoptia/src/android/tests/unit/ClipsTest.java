@@ -373,9 +373,8 @@ public class ClipsTest extends Bench {
 		Assert.assertTrue("back at its place", c.all.get(0).text.startsWith("Liste"));
 		swipe(clipCells(p).get(1), .6f);
 		Assert.assertTrue(c.all.get(0).pinned);
-		named(p, "Présentation").performClick();
+		named(p, "Vider le presse-papiers").performClick();
 		settle();
-		press(p, "Tout effacer sauf les épinglés");
 		Assert.assertEquals(2, c.all.size());
 		press(p, "Annuler");
 		Assert.assertEquals(6, new Clips(k, k).all.size());

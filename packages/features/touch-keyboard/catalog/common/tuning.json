@@ -279,6 +279,7 @@
 		"leastCenter": 0.5
 	},
 	"clips": {
+		"undoMs": 6000,
 		"longestCode": 64,
 		"longestMessage": 1000,
 		"leastOfName": 2,

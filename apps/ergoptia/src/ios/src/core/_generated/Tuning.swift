@@ -332,6 +332,7 @@ public enum Tuning {
 	}
 
 	public enum Clips {
+		public static let undoMs: Int = 6000
 		public static let longestCode: Int = 64
 		public static let longestMessage: Int = 1000
 		public static let leastOfName: Int = 2

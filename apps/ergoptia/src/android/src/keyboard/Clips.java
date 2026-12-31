@@ -434,10 +434,10 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		);
 	}
 
-	/** Removes everything but the pinned ones, and gives what it removed. */
-	List<Clip> clear() {
+	/** Removes everything, the pinned ones too when `pinned` says so, and gives what it removed. */
+	List<Clip> clear(boolean pinned) {
 		List<Clip> l = new ArrayList<Clip>();
-		for (Clip k : all) if (!k.pinned) l.add(k);
+		for (Clip k : all) if (pinned || !k.pinned) l.add(k);
 		Damaged.forget(file(c));
 		remove(l);
 		return l;
@@ -452,21 +452,67 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Puts back what was removed, at its place in time. */
 	void restore(List<Clip> l) {
-		all.addAll(l);
+		for (Clip k : l) {
+			// Copied again meanwhile, it is one copy: what the user had made of it, at its new place in time.
+			for (int i = 0; !k.text.isEmpty() && i < all.size(); i++) if (all.get(i).text.equals(k.text)) k.at = all
+				.remove(i--)
+				.at;
+			all.add(k);
+		}
 		Collections.sort(all, LAST_FIRST);
 		save();
 	}
 
-	@Override
-	public void onPrimaryClipChanged() {
+	/** Empties the clipboard of Android itself, and gives what it held; null when it held nothing or lets no one look. */
+	ClipData leave() {
+		ClipData d = held();
+		if (d == null) return null;
+		if (android.os.Build.VERSION.SDK_INT >= 28) m.clearPrimaryClip();
+		else m.setPrimaryClip(ClipData.newPlainText("", ""));
+		return d;
+	}
+
+	/** Puts it back, unless something was copied since. It is no new copy: the history has it at its place. */
+	void back(ClipData d) {
+		if (held() != null) return;
+		returned = told(d);
+		try {
+			m.setPrimaryClip(d);
+		} catch (SecurityException e) {
+			// A picture whose application lent it once: the history still has its own.
+			returned = null;
+			Log.w("Clavier", "the last copy cannot be put back: " + e.getClass().getSimpleName());
+		}
+	}
+
+	/** What Android has as its last copy, or null for nothing. */
+	private ClipData held() {
 		ClipData d;
 		try {
 			d = m.getPrimaryClip();
 		} catch (SecurityException e) {
-			return;
+			return null;
 		}
-		// Android gives what a copy is with every copy, and one thing at least in it.
+		return d == null || told(d).isEmpty() ? null : d;
+	}
+
+	/** The copy just put back, until Android tells of it; null while none is. */
+	private String returned;
+
+	/** What tells one copy from another: its texts and its addresses. */
+	private static String told(ClipData d) {
+		StringBuilder b = new StringBuilder(texts(d));
+		for (int i = 0; i < d.getItemCount(); i++) if (d.getItemAt(i).getUri() != null) b.append(d.getItemAt(i).getUri());
+		return b.toString();
+	}
+
+	@Override
+	public void onPrimaryClipChanged() {
+		ClipData d = held();
 		if (d == null) return;
+		String same = returned;
+		returned = null;
+		if (told(d).equals(same)) return;
 		android.os.PersistableBundle said = d.getDescription().getExtras();
 		boolean marked = said != null && said.getBoolean(SENSITIVE);
 		String t = texts(d);

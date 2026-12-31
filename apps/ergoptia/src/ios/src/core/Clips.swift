@@ -9,7 +9,7 @@ public struct Clips: Sendable {
 		/// Empty for a picture.
 		public let text: String
 		/// When it was copied, in seconds since a fixed day.
-		public let at: Double
+		public fileprivate(set) var at: Double
 		public var isPinned = false
 		/// Whether its application marked it as private: it has a time of its own, and is only written encrypted.
 		public var isSensitive: Bool?
@@ -255,14 +255,38 @@ public struct Clips: Sendable {
 
 	public mutating func remove(_ id: String) { all.removeAll { $0.id == id } }
 
-	/// Forgets everything but what is pinned.
-	public mutating func clear() { all.removeAll { !$0.isPinned } }
+	/// What went last and may still come back: the files of its pictures stay until then.
+	private var gone: [Clip] = []
+
+	/// Forgets everything but what is pinned, or that too.
+	public mutating func clear(withPinned: Bool = false) { take { withPinned || !$0.isPinned } }
+
+	/// Forgets the pictures, but those that are pinned.
+	public mutating func clearPictures() { take { $0.picture != nil && !$0.isPinned } }
+
+	private mutating func take(_ goes: (Clip) -> Bool) {
+		gone = all.filter(goes)
+		all.removeAll(where: goes)
+	}
+
+	/// Puts back what went last, at its place in time. Copied again meanwhile, a text is one copy: what the user had made
+	/// of it, at its new place.
+	public mutating func restore() {
+		for var clip in gone {
+			if let i = all.firstIndex(where: { $0.id == clip.id }) { clip.at = all.remove(at: i).at }
+			all.insert(clip, at: all.firstIndex { $0.at < clip.at } ?? all.endIndex)
+		}
+		gone = []
+	}
+
+	/// What went comes back no more.
+	public mutating func settle() { gone = [] }
 
 	/// Forgets every private copy.
 	public mutating func clearSensitive() { all.removeAll { $0.isSensitive == true } }
 
 	/// The files of the pictures kept: any other one is of no use.
-	public var files: Set<String> { Set(all.compactMap { $0.picture?.file }) }
+	public var files: Set<String> { Set((all + gone).compactMap { $0.picture?.file }) }
 
 	/// What a copy is.
 	public func kind(_ clip: Clip) -> ClipRules.Kind { clip.picture == nil ? rules.kind(clip.text) : .image }

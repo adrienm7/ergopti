@@ -228,7 +228,7 @@ public class ClipVectorsTest {
 				clips.remove(removed);
 				break;
 			case "clear":
-				removed = clips.clear();
+				removed = clips.clear(false);
 				break;
 			case "restore":
 				clips.restore(removed);

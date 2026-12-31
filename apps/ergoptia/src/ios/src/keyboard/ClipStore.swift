@@ -117,6 +117,29 @@ enum ClipStore {
 		UserDefaults.standard.set(UIPasteboard.general.changeCount, forKey: counted)
 	}
 
+	/// Empties the clipboard of iOS itself.
+	/// - Parameter all: The copies kept: a picture comes back from there, never held in memory.
+	/// - Returns: What puts its content back, unless something was copied since; nil when it held nothing.
+	static func emptyBoard(_ all: [Clips.Clip]) -> (@MainActor () -> Void)? {
+		let board = UIPasteboard.general
+		guard board.numberOfItems > 0 else { return nil }
+		let picture = board.hasStrings || isNew ? nil : all.first?.picture
+		let items = !board.hasImages ? board.items : board.string.map { [[UTType.utf8PlainText.identifier: $0]] } ?? []
+		board.items = []
+		let count = board.changeCount
+		UserDefaults.standard.set(count, forKey: counted)
+		return {
+			guard UIPasteboard.general.changeCount == count else { return }
+			if let picture {
+				do { try copy(picture) } catch { Store.log.error("the last picture is not put back: \(error)") }
+			} else if !items.isEmpty {
+				// On this phone alone: how far the first copy could go is not known.
+				UIPasteboard.general.setItems(items, options: [.localOnly: true])
+				UserDefaults.standard.set(UIPasteboard.general.changeCount, forKey: counted)
+			}
+		}
+	}
+
 	/// A picture as small as its card.
 	static func small(_ picture: Clips.Picture, side: CGFloat) -> UIImage? {
 		guard let source = CGImageSourceCreateWithURL(file(picture) as CFURL, nil) else { return nil }
