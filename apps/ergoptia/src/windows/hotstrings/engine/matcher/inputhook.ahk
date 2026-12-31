@@ -940,12 +940,17 @@ _StartInputHook() {
 ; InputHook permanently disables one of its callbacks when an exception escapes
 ; that callback. Keep this boundary outside both the profiler and the workers so
 ; setup calls added before their narrower try regions cannot silence the hook.
+; Critical from the first line: on a busy machine the checks before _OnPrefixChar can
+; outlive the time a new thread is left alone, and the next character overtook this one.
 _OnPrefixCharGuarded(IH, Char) {
-	if !_PrefixHookStillCurrent(IH)
-		return
-	try _OnPrefixCharProfiled(IH, Char)
-	catch as Err
-		try LoggerError("PrefixWatcher", "OnChar callback failed: {1}.", Err.Message)
+	PreviousCritical := Critical("On")
+	try {
+		if !_PrefixHookStillCurrent(IH)
+			return
+		try _OnPrefixCharProfiled(IH, Char)
+		catch as Err
+			try LoggerError("PrefixWatcher", "OnChar callback failed: {1}.", Err.Message)
+	} finally Critical(PreviousCritical)
 }
 
 _OnPrefixKeyDownGuarded(IH, VK, SC) {
@@ -1400,6 +1405,10 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
 	PreviousCritical := Critical("On")
+	; A hook's own callback began interruptible and its guard took Critical: the wrap of a
+	; selection must still give it back.
+	if IsObject(IH)
+		PreviousCritical := "Off"
 	; Every stretch of this callback is a segment of its own, so a slow OnChar line
 	; names the stretch that grew instead of leaving it unattributed own time.
 	WrapStarted := 0
