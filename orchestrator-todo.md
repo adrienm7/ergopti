@@ -39,6 +39,11 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
       (phone_feedback repairs it; every phone branch takes the commit).
 - [ ] **Widgets are not metrics**: their own place in the menus and settings (computer_widgets, phone widgets).
 
+- [ ] **Handwriting has its own session** since 18:55 (`phone_handwriting`, session_01Xt8dDvUygDHgwu9L2Rkwxd): free projects and
+      small vision models tried first (maintainer, 19:00), Apple's own reader on iOS, a first area for 4 January.
+- [ ] **Tell every feature session to follow `feature-guides-format.md`** (this branch) as soon as `feature_guides` is on `dev`:
+      each writes the feature and the guide of what it adds.
+
 ## Requests and work under way
 
 - [ ] **Prerelease v2.0.0-dev.1:** published by the first fully green run of dev, meant to be the one of `batch-4` (dev run 52559641468 had two real reds, both tests, repaired in it). Then send the APK (SendUserFile, `ergoptia.apk`, display attach).
