@@ -276,13 +276,15 @@ _EB_Logged(Log, Lines*) {
 }
 
 _EB_HealthyFiles() {
-	Config := '[script]`nlocale = "fr"`n[hotstrings]`ntrigger_char = "§"`n'
+	Config := '[script]`nlocale = "de"`n[hotstrings]`ntrigger_char = "§"`n'
 		. '[hotstrings.distances_reduction.space_around_symbols]`nenabled = true`n'
 		. '[hotstrings.personal.mine]`nenabled = true`n[metrics]`nenabled = true`n'
 		. '[category_enabled]`nhotstrings = true`ndistances_reduction = true`n'
 	Hotstrings := '[_meta]`ndescription = "own"`nsections_order = ["mine", "-"]`n'
 		. '[_meta.sections]`nmine = "Mine"`n[[mine]]`n[[-]]`n'
-	return Map("config\autohotkey\config.toml", Config,
+	TapHolds := "[_meta]`nschema_version = " . TapHoldMigrationRegistry()["current"]
+		. '`n[tap_hold.keys.caps_lock]`ntap_action = "enter"`n'
+	return Map("config\autohotkey\config.toml", Config, "config\autohotkey\tap_hold.toml", TapHolds,
 		"config\hotstrings\personal_hotstrings.toml", Hotstrings,
 		"config\personal_info.toml", '[info]`nfirst_name = "Camille"`n[letters]`np = "first_name"`n')
 }
@@ -328,9 +330,9 @@ _EB_HealthyLog(Boot) {
 		"(pre-logger) Configuration schema source prepared:", "(pre-logger) Tray reset + onboarding:",
 		"(pre-logger) Configuration migration checked:", "(pre-logger) Configuration TOML snapshot parsed:",
 		"(pre-logger) Script preferences applied:", "(pre-logger) Config parsed (TOML + i18n):",
-		"(pre-logger) Hotstring engine ", "Boot stage 'i18n' done", ": locale fr.",
+		"(pre-logger) Hotstring engine ", "Boot stage 'i18n' done", ": locale de.",
 		"i18n locale preloaded:", "[AltGrDetect] HKL=0x", "Boot stage 'configuration'…")
-	RegExMatch(Log, "Boot stage 'configuration' done in \d+ ms: (\d+) config\.toml value\(s\) applied, 0 tap-hold key\(s\)\.", &Applied)
+	RegExMatch(Log, "Boot stage 'configuration' done in \d+ ms: (\d+) config\.toml value\(s\) applied, 1 tap-hold key\(s\)\.", &Applied)
 	Assert(Applied && Applied[1] > 0, "the configuration stage counts what it applied")
 	RegExMatch(Log, "Boot stage 'feature gates' done in \d+ ms: (\d+)/(\d+) feature switch\(es\) enabled, (\d+) forced off", &Gates)
 	Assert(Gates && Gates[1] > 0 && Gates[2] > Gates[1], "the feature gates stage counts the switches")
