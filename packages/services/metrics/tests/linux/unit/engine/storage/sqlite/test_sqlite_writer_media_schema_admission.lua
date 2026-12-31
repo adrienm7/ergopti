@@ -9,6 +9,7 @@
 
 package.loaded["tests.support.metrics.engine.storage.sqlite_writer_fixture"] = nil
 local Fixture = require("tests.support.metrics.engine.storage.sqlite_writer_fixture")
+local Rows = require("tests.support.metrics.engine.storage.writer_rows")
 local helpers, it, sw, is_media_schema_startup, with_writer_read_receipts, with_category_commands, with_ngram_sql, with_meta_value_output, with_burst_histogram_statement, with_local_day_clock =
 	Fixture.helpers, Fixture.it, Fixture.sw, Fixture.is_media_schema_startup, Fixture.with_writer_read_receipts, Fixture.with_category_commands, Fixture.with_ngram_sql, Fixture.with_meta_value_output, Fixture.with_burst_histogram_statement, Fixture.with_local_day_clock
 
@@ -147,7 +148,7 @@ end)
 helpers.describe("linux-sqlite-writer-receipts", function()
 	for _, status in ipairs({ 1, 7, 23, 127, 255 }) do
 		it("linux-sqlite-writer-receipts: silent status " .. status .. " cannot acknowledge a write", function()
-			local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+			local writer = Rows.over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 			local previous_execute, previous_popen = os.execute, io.popen
 			local path = os.tmpname()
 			local file = assert(io.open(path, "w"))
@@ -274,7 +275,7 @@ helpers.describe("sqlite_writer", function()
     it("uses persistent IDs and non-destructive inserts for raw events", function()
       -- modules/keystats/sqlite_writer, selected by a declaration unique to it.
       local src = assert(helpers.read_driver_unit("local function _check_sqlite3("))
-      helpers.assert_true(src:find("linux_next_event_id", 1, true) ~= nil,
+      helpers.assert_true(src:find("EventIdPolicy.LINUX_CURSOR_KEY", 1, true) ~= nil,
         "a restart-safe SQLite event sequence is required")
       helpers.assert_true(src:find('"events.typing"', 1, true) ~= nil,
         "raw typing rows must be rendered through the catalogue")
@@ -282,9 +283,9 @@ helpers.describe("sqlite_writer", function()
         device_id = "d", id = 1, ts = "t", date = "x", app = "a", is_fullscreen = 0, in_meeting = 0,
         mouse_clicks = 0, mouse_scrolls = 0, mouse_distance_px = 0, text = "", events_json = "[]",
       }), "INSERT OR IGNORE INTO events_typing", "raw typing rows must never be replaced on an ID collision")
-      helpers.assert_true(src:find("insert_hotstring_events", 1, true) ~= nil,
+      helpers.assert_true(src:find('"events.hotstring"', 1, true) ~= nil,
         "Linux must write canonical events_hotstring rows")
-      helpers.assert_true(src:find("insert_app_switch_events", 1, true) ~= nil,
+      helpers.assert_true(src:find('"events.app_switch"', 1, true) ~= nil,
         "Linux must write canonical events_app_switch rows")
     end)
 
@@ -300,7 +301,7 @@ helpers.describe("sqlite_writer", function()
         captured[#captured + 1] = sql
         return real_build(db_path, sql, opts)
       end
-      local sw2 = helpers.load_module("metrics.engine.journal.sqlite_writer")
+      local sw2 = Rows.over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 
       local real_execute, real_popen = os.execute, io.popen
       local tmp = os.tmpname()
@@ -647,11 +648,13 @@ helpers.describe("linux-sqlite-local-event-days", function()
 						local event = explicit and { date = "1999-12-31", ts = "1999-12-31 23:59:59" } or {}
 						local original = require("core.text.engine.json").encode(event)
 						local ok, err = xpcall(function()
-							helpers.assert_true(writer[method]("owned", { event }))
+							local composed = nil
+							if method == "insert_typing_events" then helpers.assert_true(writer[method]("owned", { event }))
+							else composed = assert(Rows.composed(writer, method, "owned", { event })) end
 							local ts = explicit and event.ts or "2026-01-01 23:59:59"
 							local date = explicit and event.date or "2026-01-02"
 							-- The typing batch writes its values list compact, the catalogue events with a space.
-                            local statement = commands[#commands]
+                            local statement = composed or commands[#commands]
                             helpers.assert_true(statement:find("'" .. ts .. "','" .. date .. "'", 1, true) ~= nil
                                 or statement:find("'" .. ts .. "', '" .. date .. "'", 1, true) ~= nil,
                                 "the event carries its own timestamp and local day")
@@ -672,9 +675,6 @@ end)
 helpers.describe("linux-sqlite-raw-batch-transactions", function()
 	for _, fixture in ipairs({
 		{ table_name = "events_typing", method = "insert_typing_events", event = { app = "owned", text = "owned", events_json = "[]" } },
-		{ table_name = "events_hotstring", method = "insert_hotstring_events", event = { app = "owned", replacement = "owned" } },
-		{ table_name = "events_shortcut", method = "insert_shortcut_events", event = { app = "owned", key = "owned" } },
-		{ table_name = "events_app_switch", method = "insert_app_switch_events", event = { prev_app = "owned", next_app = "owned" } },
 	}) do
 		for _, status in ipairs({ 0, 7 }) do
 			it("linux-sqlite-raw-batch-transactions: " .. fixture.table_name .. " owns one transaction and receipt " .. status, function()
@@ -740,7 +740,7 @@ it("SQLite device migration refuses an unreadable schema instead of rebuilding",
 		return { read = function() return "\nERGOPTI_SQL_EXIT_STATUS=" .. status .. "\n" end,
 			close = function() return true end }
 	end
-	local Writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+	local Writer = Rows.over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 	local called, opened = pcall(Writer.open_db, path)
 	command.build, os.execute, io.popen = build, execute, popen
 	require("core.process.engine.system_commands")._set_available(nil)
@@ -779,7 +779,7 @@ for _, fault in ipairs({ "seek_throw", "close_throw" }) do
 				and "CREATE TABLE devices (os CHECK (os IN ('linux')));\n" or ""
 			return { read = function() return content .. "\nERGOPTI_SQL_EXIT_STATUS=0\n" end, close = function() return true end }
 		end
-		local Writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local Writer = Rows.over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local called, opened = pcall(Writer.open_db, path)
 		failing = false
 		local retry = called and opened == false and Writer.open_db(path)
@@ -824,7 +824,7 @@ for _, receipt in ipairs({ "0", "1", "error", "extra_check" }) do
 			return { read = function() return body .. "\nERGOPTI_SQL_EXIT_STATUS=" .. status .. "\n" end,
 				close = function() return true end }
 		end
-		local Writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local Writer = Rows.over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local called, opened = pcall(Writer.open_db, path)
 		command.build, os.execute, io.popen = build, execute, popen
 		require("core.process.engine.system_commands")._set_available(nil)
@@ -850,7 +850,7 @@ it("SQLite open distinguishes absent executable from refused store", function()
 	package.loaded["settings.engine.preferences.owned_programs"] = { available = function() return false end, path = function() return "sqlite3" end }
 	package.loaded["metrics.engine.journal.sqlite_writer"] = nil
 	local ok, detail = pcall(function()
-		local writer = require("metrics.engine.journal.sqlite_writer")
+		local writer = Rows.over(require("metrics.engine.journal.sqlite_writer"))
 		local absent, why_absent = writer.open_db("/controlled/metrics.sqlite")
 		helpers.assert_eq(absent, false); helpers.assert_eq(why_absent, "sqlite_unavailable")
 		local rejected, why_rejected = writer.open_db("")

@@ -108,7 +108,6 @@ helpers.describe("Linux clipboard copy/paste bursts", function()
 		local seed = assert(io.open(path, "w"))
 		assert(seed:write("owned native fixture") and seed:close())
 		command.build = function(selected, sql, options)
-			if sql:find("INSERT OR IGNORE INTO events_clipboard", 1, true) then statement = sql end
 			body = ""
 			if sql:find("SELECT sql FROM sqlite_master", 1, true) then
 				body = "CREATE TABLE devices(os CHECK(os IN ('linux')));\n"
@@ -124,7 +123,7 @@ helpers.describe("Linux clipboard copy/paste bursts", function()
 		local ok, reason = xpcall(function()
 			writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
 			helpers.assert_true(writer.open_db(path))
-			writer.insert_clipboard_events("owned", {
+			statement = require("tests.support.metrics.engine.storage.writer_rows").composed(writer, "insert_clipboard_events", "owned", {
 				{ ts = "2026-11-10 10:00:00.000", date = "2026-11-10", kind = "clipboard_paste", app = "l'app",
 					meta = { copy_lag_ms = 12, source_app = "kate" } },
 				{ ts = "2026-11-10 10:00:01.000", date = "2026-11-10", kind = "paste_burst", app = "kate",

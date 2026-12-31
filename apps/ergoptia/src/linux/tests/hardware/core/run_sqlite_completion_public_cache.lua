@@ -17,7 +17,7 @@ local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the a
 assert(uv.fs_mkdir(root.."/config",448)); assert(uv.fs_mkdir(root.."/config/" .. APP_FOLDER,448))
 local config=assert(io.open(root.."/config/" .. APP_FOLDER .. "/config.toml","w")); assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local K=require("metrics.engine.keystats")
-local W=require("metrics.engine.journal.sqlite_writer")
+local W=require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 K.init({sqlite_path=root.."/metrics.sqlite",log_dir=root.."/logs"})
 assert(K.is_enabled() and W.is_available())
 K.record_synthetic_output("owned-cache","abc","llm",1000); require("tests.support.core.sqlite_flush_native").flush(K)

@@ -17,10 +17,13 @@ local DAY, DB = "2026-03-10", "/db/metrics.sqlite"
 local TAG = " [" .. Fixture.READER .. "]"
 local row = Fixture.row
 
+-- The queries of a manifest, then of the Studio's three n-gram families
+local READS = 16 + 3
+
 --- Reads through both a dated and an additive projection, neither of which may
 --- hold a row, and returns whether the second said it was complete.
 local function read_nothing(reader, path)
-	helpers.assert_eq(reader.read_system_days(path), {})
+	helpers.assert_eq(reader.read_manifest(path), {})
 	local studio, complete = reader.read_studio_ngrams(path)
 	helpers.assert_eq(studio, { c = {}, bg = {}, tg = {} })
 	return complete
@@ -55,7 +58,8 @@ helpers.describe("a store the reader cannot read", function()
 			{ name = "a process that says nothing", said = "SQLite read failed after acknowledged pipe retirement.",
 				output = { read = function() return nil end, close = function() return true end } },
 			{ name = "a process whose end is unknown", said = "SQLite read cleanup failed; result refused.",
-				output = lost_process() },
+				-- The first of the two media queries is never followed by the other
+				output = lost_process(), reads = READS - 1 },
 			{ name = "a journal the writer must recover", output = "Error: attempt to write a readonly database\nERGOPTI_SQL_EXIT_STATUS=8\n",
 				said = "SQLite read refused: SQLite CLI exited with status 8 (hot rollback journal awaiting the writer's recovery)." },
 			{ name = "a locked store", output = "Error: database is locked\nERGOPTI_SQL_EXIT_STATUS=5\n",
@@ -68,8 +72,9 @@ helpers.describe("a store the reader cannot read", function()
 					helpers.assert_eq(read_nothing(helpers.fresh_module(Fixture.READER), DB), false, case.name)
 				end)
 			end)
-			local line = "warn " .. case.said .. TAG
-			helpers.assert_eq(lines, { line, line, line, line }, case.name .. ": one line per read")
+			local expected = {}
+			for index = 1, case.reads or READS do expected[index] = "warn " .. case.said .. TAG end
+			helpers.assert_eq(lines, expected, case.name .. ": one line per read")
 		end
 	end)
 
@@ -85,14 +90,14 @@ helpers.describe("a store the reader cannot read", function()
 			helpers.assert_eq(read_nothing(reader, dir .. "/absent.sqlite"), false)
 		end)
 		RealStore.remove(dir)
-		helpers.assert_eq(RealStore.count(lines, "warn", "(SQLite command failed)."), 4)
-		helpers.assert_eq(RealStore.count(lines, "warn", "(unable to open database file)."), 4)
+		helpers.assert_eq(RealStore.count(lines, "warn", "(SQLite command failed)."), READS)
+		helpers.assert_eq(RealStore.count(lines, "warn", "(unable to open database file)."), READS)
 	end)
 
 	helpers.it("gives no row when no process can start", function()
 		Fixture.with_answers(function() return false end, function(commands)
 			helpers.assert_eq(read_nothing(helpers.fresh_module(Fixture.READER), DB), false)
-			helpers.assert_eq(#commands, 4)
+			helpers.assert_eq(#commands, READS)
 		end)
 		Fixture.with_answers(function() end, function(commands)
 			local reader = helpers.fresh_module(Fixture.READER)

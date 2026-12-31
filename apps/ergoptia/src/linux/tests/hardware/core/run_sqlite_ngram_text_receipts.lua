@@ -22,7 +22,7 @@ assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Reader = require("metrics.engine.reader.sqlite_reader")
 local database = root .. "/metrics.sqlite"
 local today = os.date("%Y-%m-%d")

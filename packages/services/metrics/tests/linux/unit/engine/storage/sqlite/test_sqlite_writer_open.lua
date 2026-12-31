@@ -131,7 +131,6 @@ helpers.describe("metrics writer: what an open refuses", function()
 			helpers.assert_nil(io.open(db, "rb"))
 		end)
 	end)
-
 end)
 
 helpers.describe("metrics writer: a store that is not one it can open", function()
@@ -204,8 +203,8 @@ helpers.describe("metrics writer: a closed store", function()
 			helpers.assert_eq(writer.set_meta("late", "1"), false)
 			helpers.assert_eq(writer.exec_sql("INSERT INTO meta VALUES('late','1');"), false)
 			helpers.assert_eq(writer.ensure_token_encoding(), false)
-			helpers.assert_eq(writer.insert_media_events(DEVICE, {}, 200), false)
-			helpers.assert_eq(writer.rebuild_media(DEVICE, 200), false)
+			helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {},
+				switches = {} }, upserts = {} }))
 			helpers.assert_eq(Store.value(db, "SELECT count(*) FROM meta WHERE key='late';"), "0")
 		end)
 	end)

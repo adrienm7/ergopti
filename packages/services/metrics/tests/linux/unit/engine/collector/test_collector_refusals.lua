@@ -72,13 +72,6 @@ helpers.describe("an empty key or name changes nothing", function()
 		helpers.assert_eq(w.kl.get_live_stats(w.now).wpm, before)
 	end)
 
-	World.it("names no character, while the key itself is counted", function(w)
-		w.kl.record_app_key(APP, "", w.advance(100))
-		w.kl.record_app_key(APP, nil, w.advance(100))
-		helpers.assert_eq(w.kl.get_app_stats()[APP].keystrokes, 2)
-		helpers.assert_eq(w.kl.get_range_payload(nil, nil, nil).today[APP].c, {})
-	end)
-
 	World.it("counts no suggestion for no application", function(w)
 		w.kl.record_suggestion("", "llm", w.now)
 		helpers.assert_eq(w.kl.get_app_stats(), {})

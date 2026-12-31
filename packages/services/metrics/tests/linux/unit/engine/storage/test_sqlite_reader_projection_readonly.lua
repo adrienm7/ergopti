@@ -39,7 +39,7 @@ local helpers, Json, EXPECTED, with_stubbed_sqlite, queried =
 
 
 helpers.describe("linux-sqlite-readonly", function()
-	for _, method in ipairs({ "read_system_days", "read_manifest", "read_ngrams", "read_range_split_today", "read_legacy_category_scores" }) do
+	for _, method in ipairs({ "read_manifest", "read_ngrams", "read_range_split_today", "read_legacy_category_scores" }) do
 		helpers.it("linux-sqlite-readonly: " .. method .. " opens every source through native readonly JSON", function()
 			local statements, commands = with_stubbed_sqlite(function() return "[]" end, function(reader)
 				local result = reader[method]("/db/metrics.sqlite", "2026-10-03", "2026-10-03", {})
@@ -216,20 +216,18 @@ end)
 helpers.describe("linux-sqlite-read-receipts", function()
 	for _, status in ipairs({ 1, 7, 127, 137, 255 }) do
 		helpers.it("linux-sqlite-read-receipts: dashboard rejects valid JSON with status " .. status, function()
-			with_stubbed_sqlite(function()
-				return { body = '[{"date":"2026-10-03","wifi_changes":42}]', status = status }
-			end, function(reader)
-				helpers.assert_nil(next(reader.read_system_days("/db/metrics.sqlite", nil, nil)),
+			with_stubbed_sqlite(Fixture.only_system_days(
+				{ body = '[{"date":"2026-10-03","wifi_changes":42}]', status = status }), function(reader)
+				helpers.assert_nil(next(Fixture.system_days(reader, "/db/metrics.sqlite", nil, nil)),
 					"valid rows cannot hide a failed query receipt")
 			end)
 		end)
 	end
 
 	helpers.it("linux-sqlite-read-receipts: successful dashboard JSON retains real values", function()
-		with_stubbed_sqlite(function()
-			return { body = '[{"date":"2026-10-03","wifi_changes":42}]', status = 0 }
-		end, function(reader)
-			local days = reader.read_system_days("/db/metrics.sqlite", nil, nil)
+		with_stubbed_sqlite(Fixture.only_system_days(
+			{ body = '[{"date":"2026-10-03","wifi_changes":42}]', status = 0 }), function(reader)
+			local days = Fixture.system_days(reader, "/db/metrics.sqlite", nil, nil)
 			helpers.assert_eq(days["2026-10-03"].wifi_changes, 42)
 		end)
 	end)
@@ -635,11 +633,10 @@ helpers.describe("linux-sqlite-null-boundary", function()
 
 	helpers.it("linux-sqlite-null-boundary: only the tagged null scalar is removed", function()
 		local Json = require("core.text.engine.json")
-		with_stubbed_sqlite(function()
+		with_stubbed_sqlite(Fixture.only_system_days(
 			-- Controlled JSON shape checks are units, not native SQLite output.
-			return '[{"date":"2026-10-03","battery_min":[],"battery_max":{},"battery_sum":{"keep":null},"battery_count":0}]'
-		end, function(reader)
-			local day = reader.read_system_days("/db/metrics.sqlite", nil, nil)["2026-10-03"]
+			'[{"date":"2026-10-03","battery_min":[],"battery_max":{},"battery_sum":{"keep":null},"battery_count":0}]'), function(reader)
+			local day = Fixture.system_days(reader, "/db/metrics.sqlite", nil, nil)["2026-10-03"]
 			helpers.assert_true(Json.is_array(day.battery_min), "typed empty array identity was removed")
 			helpers.assert_type(day.battery_max, "table", "ordinary empty objects must survive")
 			helpers.assert_true(not Json.is_array(day.battery_max))
@@ -649,10 +646,9 @@ helpers.describe("linux-sqlite-null-boundary", function()
 	end)
 
 	helpers.it("linux-sqlite-null-boundary: nullable system scalars retain absent extrema and zero totals", function()
-		with_stubbed_sqlite(function()
-			return '[{"date":"2026-10-03","wifi_changes":3,"battery_sum":null,"battery_count":null,"battery_min":null,"battery_max":null}]'
-		end, function(reader)
-			local day = reader.read_system_days("/db/metrics.sqlite", nil, nil)["2026-10-03"]
+		with_stubbed_sqlite(Fixture.only_system_days(
+			'[{"date":"2026-10-03","wifi_changes":3,"battery_sum":null,"battery_count":null,"battery_min":null,"battery_max":null}]'), function(reader)
+			local day = Fixture.system_days(reader, "/db/metrics.sqlite", nil, nil)["2026-10-03"]
 			helpers.assert_eq(day.wifi_changes, 3)
 			helpers.assert_eq(day.battery_sum, 0)
 			helpers.assert_eq(day.battery_count, 0)

@@ -13,7 +13,7 @@ require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json=require("core.text.engine.json")
 local root=assert(uv.fs_mkdtemp("/tmp/ergopti-source-reader-XXXXXX"))
-local W=require("metrics.engine.journal.sqlite_writer")
+local W=require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local R=require("metrics.engine.reader.sqlite_reader")
 local db=root.."/metrics.sqlite"
 assert(W.open_db(db) and W.is_available())
@@ -51,15 +51,15 @@ end)
 assert(W.upsert_system_day("owned-a",{date="2026-10-01",wifi_changes=2,space_switches=3,battery_sum=140,battery_count=2,battery_min=60,battery_max=80,sleep_ms=1000,awake_ms=4000}))
 assert(W.upsert_system_day("owned-b",{date="2026-10-01",wifi_changes=1,space_switches=4,battery_sum=40,battery_count=1,battery_min=40,battery_max=40,sleep_ms=2000,awake_ms=5000}))
 check("system sums and battery bounds aggregate independent devices",function()
- local v=R.read_system_days(db,"2026-10-01","2026-10-01")["2026-10-01"]
+ local v=require("tests.support.metrics.engine.storage.system_days")(R, db,"2026-10-01","2026-10-01")["2026-10-01"]
  assert(v.wifi_changes==3 and v.space_switches==7 and v.battery_sum==180 and v.battery_count==3)
  assert(v.battery_min==40 and v.battery_max==80 and v.sleep_ms==3000 and v.awake_ms==9000)
 end)
 assert(W.upsert_system_day("owned-a",{date="2026-10-02",wifi_changes=0}))
 check("nullable system battery and date filters preserve unknown vs zero",function()
- local v=R.read_system_days(db,"2026-10-02","2026-10-02")["2026-10-02"]
+ local v=require("tests.support.metrics.engine.storage.system_days")(R, db,"2026-10-02","2026-10-02")["2026-10-02"]
  assert(v.battery_sum==0 and v.battery_count==0 and v.battery_min==nil and v.battery_max==nil)
- assert(next(R.read_system_days(db,"2026-10-03","2026-10-03"))==nil)
+ assert(next(require("tests.support.metrics.engine.storage.system_days")(R, db,"2026-10-03","2026-10-03"))==nil)
 end)
 assert(checks==6,"all six bounded native Reader subjects must execute")
 W.close_db()

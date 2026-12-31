@@ -977,18 +977,8 @@ record_app_key = function(app_id, ch, timestamp_ms, clock)
 		local title = dated_title(clock.date, app_id, _current_title, timestamp_ms)
 		title.c = title.c + 1
 	end
-	if type(ch) == "string" and ch ~= "" then
-		local token = TokenEncoding.event_token(ch)
-		dated.ngrams[token] = (dated.ngrams[token] or 0) + 1
-	end
-end
-
---- Records one app key while retaining its capture date independently of flush.
---- @param app_id string
---- @param ch string
---- @param timestamp_ms number
-function M.record_app_key(app_id, ch, timestamp_ms)
-	return record_app_key(app_id, ch, timestamp_ms, observe_calendar())
+	local token = TokenEncoding.event_token(ch)
+	dated.ngrams[token] = (dated.ngrams[token] or 0) + 1
 end
 
 --- The admitted media policy, read once from the shared catalogue.
@@ -1131,7 +1121,6 @@ function M.end_typing_burst()
 end
 
 ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
-	assert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")
 	local pending = _pending_typing_events[app_id]
 	if not pending then pending = { runs = {} }; _pending_typing_events[app_id] = pending end
 	-- A key typed in another application closes the row left open there
@@ -1147,7 +1136,6 @@ ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
 		or RowFormat.cuts_before(#run.events, gap_ms) then
 		-- A run that follows an exclusion settles the walk before it, so its
 		-- first key continues no sequence typed before the hidden span.
-		if run then run.closed = true end
 		run = { date = clock.date, ts = clock.ts, layout = clock.layout, after_exclusion = after_exclusion == true,
 			opened_ms = clock.mono_ms, text = {}, events = {}, times = {}, wall_times = {} }
 		pending.runs[#pending.runs + 1] = run

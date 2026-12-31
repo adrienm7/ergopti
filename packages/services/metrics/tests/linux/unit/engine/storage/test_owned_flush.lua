@@ -899,7 +899,7 @@ require("tests.support.metrics.home_fixture").it("owned-flush-empty-ngram: nativ
 		end
 		helpers.assert_true(collector.stop(), "the native stop must retire")
 		helpers.assert_true(collector.get_flush_status().committed, "an empty n-gram group must not refuse the closing transaction")
-		local writer = require("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 		helpers.assert_nil(writer.upsert_ngrams("fixture", "2026-11-07", "Editor", {}, "ngram_chars"), "the public empty insertion remains a no-op")
 		helpers.assert_nil(writer.upsert_ngrams("fixture", "2026-11-07", "Editor", nil, "ngram_chars"), "malformed input remains refused")
 		helpers.assert_nil(writer.upsert_ngrams("fixture", "2026-11-07", "Editor", { word = 1 }, "not_a_table"), "an unknown table remains refused")
@@ -910,7 +910,7 @@ require("tests.support.metrics.home_fixture").it("owned-flush-empty-ngram: nativ
 	local Home = require("tests.support.metrics.home_fixture")
 	require("tests.support.metrics.native_fixture").with(function(collector)
 		helpers.assert_true(collector.init(Home.options({ sqlite_path = Home.fresh_db() })))
-		local writer = require("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 		local now = require("core.logger.engine.monotonic").now_ms
 		local uv = require("luv")
 		local groups = { { word = "bad" }, { word = -1 }, { word = 0 / 0 }, { word = {} },

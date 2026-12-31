@@ -15,7 +15,7 @@ local uv = require("luv")
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Shell = require("core.process.adapters.shell_runner")
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-sqlite-burst-keys-XXXXXX"))
 local database = root .. "/metrics.sqlite"
 local checks, failures = 0, 0

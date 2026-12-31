@@ -208,7 +208,7 @@ helpers.describe("Linux topology rows: the recorder and the writer", function()
 			print("  [topology writer not executed: sqlite3 unavailable]")
 			return
 		end
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()

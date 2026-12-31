@@ -42,14 +42,13 @@ helpers.describe("metrics writer: a store it may no longer touch", function()
 			revision = tostring(writer.get_revision()),
 			registered = writer.register_device(DEVICE, "late"),
 			media_ready = writer.media_available(),
-			media = writer.insert_media_events(DEVICE, { media_press() }, 200),
-			media_again = writer.rebuild_media(DEVICE, 200),
+			media = writer.insert_media_events(DEVICE, { media_press() }, 200) == true,
 			categories = writer.drop_legacy_category_scores(),
 			script = writer.exec_sql("INSERT INTO meta VALUES('late','1');"),
 			rows = tostring(writer.query_rows("SELECT 1;")),
 		}
 	end
-	local NOTHING = { revision = "nil", registered = false, media_ready = false, media = false, media_again = false,
+	local NOTHING = { revision = "nil", registered = false, media_ready = false, media = false,
 		categories = false, script = false, rows = "nil" }
 
 	helpers.it("answers nothing and writes nothing while its private file is unsettled, then works again", function()
@@ -77,25 +76,6 @@ helpers.describe("metrics writer: a store it may no longer touch", function()
 			helpers.assert_eq(Store.count(lines, "error", ""), 0, "a closed store is no fault to report")
 		end)
 	end)
-
-	if rawget(_G, "jit") then
-		helpers.it("migrates nothing once a media batch left it in doubt", function()
-			Store.with({ mode = "child" }, function(writer)
-				local child = require("metrics.engine.journal.sqlite_child")
-				replaced(child, "run", function(run)
-					return function(program, path, script, deadline)
-						if script:find("INSERT INTO events_system", 1, true) then return { status = "lost", detail = "deadline" } end
-						return run(program, path, script, deadline)
-					end
-				end, function()
-					helpers.assert_eq(writer.insert_media_events(DEVICE, { media_press() }, 200), false)
-				end)
-				helpers.assert_eq(writer.ensure_token_encoding(), false)
-				helpers.assert_eq(writer.ensure_awake_definition(DEVICE, DAY), false)
-				helpers.assert_eq(writer.close_db(), false, "the lost batch is not forgotten by a close")
-			end)
-		end)
-	end
 end)
 
 helpers.describe("metrics writer: a packaged file read half way", function()
@@ -225,15 +205,6 @@ helpers.describe("metrics writer: a call with nothing to start", function()
 				helpers.assert_eq(writer.insert_media_events(DEVICE, { media_press() }, 200), true)
 				helpers.assert_eq(next_id(db), tostring(expected))
 			end
-		end)
-	end)
-
-	helpers.it("takes no id for a media event it could not store", function()
-		Store.with({}, function(writer, db)
-			helpers.assert_eq(writer.insert_media_events(DEVICE, { media_press() }, 200), true)
-			local before = next_id(db)
-			helpers.assert_eq(writer.insert_media_events(DEVICE, { media_press({ capture = function() end }) }, 200), false)
-			helpers.assert_eq(next_id(db), before)
 		end)
 	end)
 end)

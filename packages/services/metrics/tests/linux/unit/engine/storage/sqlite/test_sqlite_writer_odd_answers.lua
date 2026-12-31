@@ -80,7 +80,8 @@ helpers.describe("metrics writer: a store whose open stopped half way", function
 			replaced(io, "popen", function() return function() return nil end end,
 				function() helpers.assert_eq((writer.open_db(db)), false) end)
 			helpers.assert_eq(writer.is_available(), false)
-			local lines = Store.logged(function() helpers.assert_eq(writer.insert_media_events(DEVICE, {}, 200), false) end)
+			local lines = Store.logged(function() helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {},
+				switches = {}, media = { press() } }, upserts = {}, media_threshold_ms = 200 })) end)
 			helpers.assert_eq(Store.count(lines, "error", ""), 0)
 		end)
 	end)
@@ -90,17 +91,10 @@ helpers.describe("metrics writer: a store whose open stopped half way", function
 			writer.close_db()
 			open_that_raises(writer, db)
 			local lines = Store.logged(function()
-				helpers.assert_eq(writer.insert_media_events(DEVICE, { press() }, 200), false)
+				helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {},
+				switches = {}, media = { press() } }, upserts = {}, media_threshold_ms = 200 }))
 			end)
 			helpers.assert_eq(Store.count(lines, "error", ""), 0)
-		end)
-	end)
-
-	helpers.it("rebuilds no media without its media policy", function()
-		Store.with({}, function(writer, db)
-			writer.close_db()
-			open_that_raises(writer, db)
-			helpers.assert_eq(writer.rebuild_media(DEVICE, 200), false)
 		end)
 	end)
 end)

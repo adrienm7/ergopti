@@ -34,7 +34,7 @@ local APP_FOLDER = require("core.fs.engine.app_dirs").linux.folder_name -- the a
 assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 write(root .. "/config/" .. APP_FOLDER .. "/config.toml", "[metrics]\nenabled = true\n")
 
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Bridge = require("metrics.ui.metrics_apps.bridge")
 -- The edit confirms the category and the score in two native prompts, a desktop
 -- dialog this storage receipt does not drive: each answers the value the page

@@ -16,7 +16,7 @@ local Clock = require("core.logger.engine.monotonic")
 local Calendar = require("metrics.engine.calendar")
 local K = require("metrics.engine.keystats")
 local Metrics = require("metrics.engine.system.metrics")
-local W = require("metrics.engine.journal.sqlite_writer")
+local W = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 -- Metrics flushes are asynchronous owned SQLite batches: a read must wait for
 -- the physical acknowledgement, as every native SQLite fixture does.
 local Drain = require("tests.support.core.sqlite_flush_native")

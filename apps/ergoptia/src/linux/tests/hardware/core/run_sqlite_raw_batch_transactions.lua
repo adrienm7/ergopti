@@ -23,7 +23,7 @@ local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml"
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 
 local Keystats = require("metrics.engine.keystats")
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Json = require("core.text.engine.json")
 local checks, failures = 0, 0
 

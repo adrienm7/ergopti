@@ -632,7 +632,7 @@ function M.sqlite_writer(opts)
 		chars_class = {}, errors = {}, hourly = {}, hourly_min5 = {},
 		app_buckets = {}, bursts = {}, sessions = {}, switches_to = {}, ergo = {},
 		titles = {}, layouts = {}, kc_hold = {}, system_days = {},
-		media_events = {}, media_rebuilds = {}, media_projections = {},
+		media_events = {}, media_projections = {},
 		devices = {}, meta = {}, revision = 0, executed = {}, path = nil,
 	}
 
@@ -665,20 +665,7 @@ function M.sqlite_writer(opts)
 		end
 	end
 	local record_typing = collect(fake.typing)
-	function fake.insert_typing_events(device_id, rows, derived)
-		if derived then
-			for _, group in ipairs(derived.ngrams) do
-				fake.upsert_ngrams(device_id, group.date, group.app, group.ngrams, group.table_name)
-			end
-			local methods = {
-				chars_class = "upsert_chars_class", errors = "upsert_errors", hourly = "upsert_hourly",
-				hourly_min5 = "upsert_hourly_min5", app_buckets = "upsert_app_bucket", bursts = "upsert_burst",
-				sessions = "upsert_session", ergo = "upsert_ergo", layouts = "upsert_layout",
-			}
-			for family, entries in pairs(derived.daily) do
-				for _, row in ipairs(entries) do fake[assert(methods[family])](device_id, row) end
-			end
-		end
+	function fake.insert_typing_events(device_id, rows)
 		return record_typing(device_id, rows)
 	end
 	fake.insert_hotstring_events = collect(fake.hotstrings)
@@ -827,22 +814,6 @@ function M.sqlite_writer(opts)
 		publish_media(device_id, history, batch)
 		return true
 	end
-	function fake.rebuild_media(device_id, threshold_ms)
-		if not media_ready() then return false end
-		local previous = media_history[fake.path] and media_history[fake.path][device_id]
-		local events = previous and previous.events or {}
-		local ok, batch = pcall(function()
-			media_store.rebuild_sql(device_id, threshold_ms)
-			local aggregate = { media_ngram = {}, media_hold = {} }
-			media_store.replay(media_policy, aggregate, events, threshold_ms)
-			return aggregate
-		end)
-		if not ok then return false end
-		publish_media(device_id, events, batch)
-		fake.media_rebuilds[#fake.media_rebuilds + 1] = { path = fake.path, device_id = device_id, threshold_ms = threshold_ms }
-		return true
-	end
-
 	function fake.exec_sql(sql) fake.executed[#fake.executed + 1] = sql ; return true end
 	-- Renders nothing: the fake keeps no derived formatter of its own.
 	function fake.derived_statement() return nil end
@@ -866,6 +837,13 @@ function M.sqlite_writer(opts)
 	end
 
 	require("tests.support.core.sqlite_flush_fake").attach(fake)
+	-- The real writer takes every row through start_flush: what models one family
+	-- alone is the test's own.
+	for name, call in pairs(fake) do
+		if (name:match("^insert_%w+") or name:match("^upsert_%w+") or name == "bump_rev")
+			and name ~= "insert_typing_events" and name ~= "upsert_open_walk" then fake.test[name] = call end
+	end
+	for name in pairs(fake.test) do fake[name] = nil end
 	return fake
 end
 

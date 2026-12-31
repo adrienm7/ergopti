@@ -26,7 +26,7 @@ assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled = true\n") and config:close())
 local Keystats = require("metrics.engine.keystats")
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Reader = require("metrics.engine.reader.sqlite_reader")
 local Json = require("core.text.engine.json")
 local Calendar = require("metrics.engine.calendar")
@@ -71,7 +71,7 @@ local function fresh_owners()
 	assert(settled, "the previous fixture's collector must retire")
 	for _, name in ipairs(OWNERS) do package.loaded[name] = nil end
 	Keystats = require("metrics.engine.keystats")
-	Writer = require("metrics.engine.journal.sqlite_writer")
+	Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 end
 for index, fixture in ipairs(fixtures) do
 	if index > 1 then fresh_owners() end

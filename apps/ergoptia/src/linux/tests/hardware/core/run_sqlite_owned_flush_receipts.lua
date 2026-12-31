@@ -34,7 +34,7 @@ if arg[1] == "--no-luv" then
 	require("tests.support.core.system_commands_init")
 	require("core.lifecycle.engine.compat.utf8").install()
 	local K = require("metrics.engine.keystats")
-	local W = require("metrics.engine.journal.sqlite_writer")
+	local W = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 	local initialized = K.init({ sqlite_path = arg[2] .. "/minimal.sqlite", log_dir = arg[2] .. "/logs" })
 	if not rawget(_G, "jit") then
 		-- Stock Lua has neither luv nor an FFI descriptor API, so the private
@@ -143,7 +143,7 @@ assert(uv.fs_mkdir(root .. "/config/" .. APP_FOLDER, 448))
 local config = assert(io.open(root .. "/config/" .. APP_FOLDER .. "/config.toml", "w"))
 assert(config:write("[metrics]\nenabled=true\n") and config:close())
 local K = require("metrics.engine.keystats")
-local W = require("metrics.engine.journal.sqlite_writer")
+local W = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Process = require("core.fs.engine.sqlite_batch_process")
 local Drain = require("tests.support.core.sqlite_flush_native")
 local Logger = require("core.logger.engine")

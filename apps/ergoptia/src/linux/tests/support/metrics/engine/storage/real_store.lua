@@ -107,7 +107,7 @@ function M.with(options, body)
 	options = options or {}
 	local dir = M.temp_dir()
 	local db = options.db or (dir .. "/metrics.sqlite")
-	local writer = helpers.fresh_module(M.WRITER)
+	local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.fresh_module(M.WRITER))
 	local ok, reason = xpcall(function()
 		if options.prepare then options.prepare(db) end
 		if options.open ~= false then

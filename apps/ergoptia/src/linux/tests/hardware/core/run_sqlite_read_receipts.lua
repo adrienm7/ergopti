@@ -73,7 +73,7 @@ for _, failure in ipairs({ "7", "127", "term", "kill" }) do
 	end)
 	check("real SQLite JSON with terminal " .. failure .. " is refused by the dashboard", function()
 		mode(failure)
-		assert(next(Reader.read_system_days(database, "2026-10-03", "2026-10-03")) == nil,
+		assert(next(require("tests.support.metrics.engine.storage.system_days")(Reader, database, "2026-10-03", "2026-10-03")) == nil,
 			"failed CLI published native rows as a successful projection")
 	end)
 end
@@ -92,9 +92,9 @@ check("ordinary native empty query remains an accepted empty table", function()
 end)
 
 check("ordinary native JSON projection remains byte-derived and complete", function()
-	local days = Reader.read_system_days(database, "2026-10-03", "2026-10-03")
+	local days = require("tests.support.metrics.engine.storage.system_days")(Reader, database, "2026-10-03", "2026-10-03")
 	assert(days["2026-10-03"] and days["2026-10-03"].wifi_changes == 42)
-	assert(next(Reader.read_system_days(database, "2026-10-04", "2026-10-04")) == nil)
+	assert(next(require("tests.support.metrics.engine.storage.system_days")(Reader, database, "2026-10-04", "2026-10-04")) == nil)
 end)
 
 check("native marker-looking row bytes remain ordinary user data", function()
@@ -108,7 +108,7 @@ check("large native query output stays complete without a receipt file", functio
 end)
 
 assert(uv.os_setenv("PATH", previous_path))
-for index, method in ipairs({ "read_system_days", "read_manifest", "read_ngrams", "read_range_split_today" }) do
+for index, method in ipairs({ "read_manifest", "read_ngrams", "read_range_split_today" }) do
 	for _, alias in ipairs({ false, true }) do
 		check("native " .. method .. " cannot create " .. (alias and "a dangling alias target" or "an absent database"), function()
 			local target = root .. "/absent-" .. index .. "-" .. tostring(alias) .. ".sqlite"

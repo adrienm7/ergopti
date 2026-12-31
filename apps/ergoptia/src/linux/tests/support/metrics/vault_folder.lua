@@ -57,7 +57,7 @@ return function(body)
 		local keystats = require("metrics.engine.keystats")
 		keystats.init({ sqlite_path = folder .. "/metrics.sqlite", log_dir = folder .. "/logs", metrics_dir = folder .. "/metrics" })
 		helpers.assert_eq(keystats.ledger_status().available, true, tostring(keystats.ledger_status().refusal))
-		return keystats, require("metrics.engine.journal.sqlite_writer"), require("metrics.engine.privacy.vault")
+		return keystats, require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer")), require("metrics.engine.privacy.vault")
 	end
 	local ok, failure = pcall(body, start, folder, create, function() return store end)
 	restore()

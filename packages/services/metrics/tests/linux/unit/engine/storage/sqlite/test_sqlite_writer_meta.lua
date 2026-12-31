@@ -109,7 +109,6 @@ helpers.describe("metrics writer: metadata", function()
 			helpers.assert_eq(writer.get_revision(), start + 2)
 			writer.close_db()
 			helpers.assert_nil(writer.get_revision())
-			helpers.assert_nil(writer.bump_rev())
 		end)
 	end)
 

@@ -34,6 +34,11 @@ local EXPECTED = {
 ---        have printed (or "" for no rows).
 --- @param body function Receives the freshly loaded reader module.
 --- @return table Every SQL statement the reader issued, in order.
+--- Answers the query of those days with `answer`, and every other one with no row.
+local function only_system_days(answer)
+	return function(sql) return sql:find("agg_system_day", 1, true) and answer or "[]" end
+end
+
 local function with_stubbed_sqlite(responder, body)
 	local command_name = "metrics.engine.journal.sqlite_command"
 	local reader_name = "metrics.engine.reader.sqlite_reader"
@@ -106,5 +111,7 @@ return {
 	Json = Json,
 	EXPECTED = EXPECTED,
 	with_stubbed_sqlite = with_stubbed_sqlite,
+	system_days = require("tests.support.metrics.engine.storage.system_days"),
+	only_system_days = only_system_days,
 	queried = queried,
 }

@@ -20,7 +20,7 @@ local PRODUCERS = {
 	{ "a typed key", function(w) w.kl.on_keydown("z", w.advance(50), APP, 30) end },
 	{ "a Backspace", function(w) w.kl.record_correction(APP, w.advance(50)) end },
 	{ "a key that types nothing", function(w) w.kl.record_marker(APP, "[ESC]", w.advance(50), 1) end },
-	{ "an application key", function(w) w.kl.record_app_key(APP, "z", w.advance(50)) end },
+	{ "an application key", function(w) w.kl.on_keydown("z", w.advance(50), APP) end },
 	{ "a physical key", function(w) w.kl.record_physical_key(APP, 30, w.advance(50)) end },
 	{ "a suggestion", function(w) w.kl.record_suggestion(APP, "hotstring", w.advance(50)) end },
 	{ "an expansion", function(w) w.kl.record_hotstring(APP, "zq", "zq secret", w.advance(50), "autocorrect", 2) end },

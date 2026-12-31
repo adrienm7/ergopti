@@ -3,8 +3,7 @@
 --- MODULE: Native SQLite NULL Projection Boundary
 --- DESCRIPTION:
 --- Exercises actual public writer/reader APIs against an owned SQLite database.
---- Optional manifest fields reach the runtime projection; read_system_days is
---- a public reader API currently without a Linux runtime caller. No CLI wrappers,
+--- Optional manifest fields reach the runtime projection. No CLI wrappers,
 --- forged rows, providers, or hardware are used.
 --- ==============================================================================
 
@@ -16,7 +15,7 @@ end
 
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Reader = require("metrics.engine.reader.sqlite_reader")
 local Json = require("core.text.engine.json")
 local Command = require("metrics.engine.journal.sqlite_command")
@@ -54,14 +53,14 @@ assert(Writer.upsert_system_day("desktop", { date = date, wifi_changes = 3, batt
 check("actual no-battery system sample retains zero counts and absent extrema", function()
 	local sql = assert(Writer.query_rows("SELECT typeof(battery_min),typeof(battery_max),battery_count FROM agg_system_day;"))
 	assert(sql[1] == "null|null|0")
-	local day = assert(Reader.read_system_days(database, date, date)[date])
+	local day = assert(require("tests.support.metrics.engine.storage.system_days")(Reader, database, date, date)[date])
 	assert(day.wifi_changes == 3 and day.battery_sum == 0 and day.battery_count == 0)
 	assert(day.battery_min == nil and day.battery_max == nil)
 end)
 
 check("actual nullable battery totals use the reader's zero defaults", function()
 	assert(Writer.upsert_system_day("desktop", { date = date, wifi_changes = 4 }))
-	local day = assert(Reader.read_system_days(database, date, date)[date])
+	local day = assert(require("tests.support.metrics.engine.storage.system_days")(Reader, database, date, date)[date])
 	assert(day.wifi_changes == 4 and day.battery_sum == 0 and day.battery_count == 0)
 	assert(day.battery_min == nil and day.battery_max == nil)
 end)
@@ -71,7 +70,7 @@ check("actual numeric extrema and sums survive mixed nullable devices", function
 		battery_min = 50, battery_max = 50 }))
 	assert(Writer.upsert_system_day("sample-high", { date = date, battery_sum = 90, battery_count = 1,
 		battery_min = 90, battery_max = 90 }))
-	local day = assert(Reader.read_system_days(database, date, date)[date])
+	local day = assert(require("tests.support.metrics.engine.storage.system_days")(Reader, database, date, date)[date])
 	assert(day.wifi_changes == 4 and day.battery_sum == 140 and day.battery_count == 2)
 	assert(day.battery_min == 50 and day.battery_max == 90)
 end)
@@ -95,17 +94,17 @@ check("native empty row lists and selected app filters keep their meaning", func
 	local absent = Reader.read_manifest(database, date, date, { "absent app" })
 	for key in pairs(absent[date] or {}) do assert(key == "_system", "absent app produced entry " .. key) end
 	assert(absent[date] and absent[date]._system.battery_count == 2)
-	assert(next(Reader.read_system_days(database, "2026-10-04", "2026-10-04")) == nil)
+	assert(next(require("tests.support.metrics.engine.storage.system_days")(Reader, database, "2026-10-04", "2026-10-04")) == nil)
 	assert(Reader.read_manifest(database, date, date, {})[date][app].char_letter == 5)
 end)
 
 check("actual failed SQLite read is refused and retry remains healthy", function()
 	local missing = root .. "/absent.sqlite"
-	assert(next(Reader.read_system_days(missing, date, date)) == nil and not uv.fs_lstat(missing))
+	assert(next(require("tests.support.metrics.engine.storage.system_days")(Reader, missing, date, date)) == nil and not uv.fs_lstat(missing))
 	assert(Writer.exec_sql("ALTER TABLE agg_system_day RENAME TO owned_hidden_system_day;"))
-	assert(next(Reader.read_system_days(database, date, date)) == nil)
+	assert(next(require("tests.support.metrics.engine.storage.system_days")(Reader, database, date, date)) == nil)
 	assert(Writer.exec_sql("ALTER TABLE owned_hidden_system_day RENAME TO agg_system_day;"))
-	assert(Reader.read_system_days(database, date, date)[date].battery_count == 2)
+	assert(require("tests.support.metrics.engine.storage.system_days")(Reader, database, date, date)[date].battery_count == 2)
 end)
 
 Writer.close_db()

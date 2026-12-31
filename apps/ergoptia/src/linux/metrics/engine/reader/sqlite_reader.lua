@@ -483,21 +483,6 @@ function M.read_manifest(sqlite_path, start_date, end_date, apps)
 	return manifest, complete
 end
 
---- Reads the machine's own state for a range: the rows read_manifest publishes
---- under the reserved `_system` pseudo-application, keyed by date alone.
---- @param sqlite_path string
---- @param start_date string|nil
---- @param end_date string|nil
---- @return table date → row
-function M.read_system_days(sqlite_path, start_date, end_date)
-	local out = {}
-	local sql = Queries.render("manifest.system_day", "cli_json", { where = filters(start_date, end_date, nil) })
-	for _, row in ipairs(read_rows(sqlite_path, sql)) do
-		out[row.date] = system_day(row)
-	end
-	return out
-end
-
 local function empty_ngrams()
 	local out = {}
 	for _, code in ipairs(EMPTY_NGRAMS) do out[code] = {} end

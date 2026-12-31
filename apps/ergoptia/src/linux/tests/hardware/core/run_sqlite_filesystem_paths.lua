@@ -42,7 +42,7 @@ local app_folder = require("core.fs.engine.app_dirs").linux.folder_name
 assert(uv.fs_mkdir(root .. "/config/" .. app_folder, 448))
 write(root .. "/config/" .. app_folder .. "/config.toml", "[metrics]\nenabled = true\n")
 
-local Writer = require("metrics.engine.journal.sqlite_writer")
+local Writer = require("tests.support.metrics.engine.storage.writer_rows").over(require("metrics.engine.journal.sqlite_writer"))
 local Reader = require("metrics.engine.reader.sqlite_reader")
 -- Resolve and load production owners before entering the owned database cwd.
 require("core.fs.engine.paths")

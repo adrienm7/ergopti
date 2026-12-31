@@ -46,7 +46,7 @@ local function use_everything(k)
 		k.record_physical_release(30)
 	end
 	k.record_correction("editor", now)
-	k.record_app_key("editor", "z", now)
+	k.on_keydown("z", now, "editor")
 	k.record_shortcut("editor", "Ctrl+S", now)
 	k.record_hotstring("editor", "zb", "zebraword", now, "text", 2, false)
 	k.record_suggestion("editor", "hotstring_suggested", now)

@@ -1014,55 +1014,6 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "assert(type(events) == \"table\" and #events > 0, \"Media batch requires events\")",
-			"original": "\"Media batch requires events\"",
-			"replacement": "\"\"",
-			"reason": "The protected call around this check drops its message; one fixed line is logged."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "assert(type(key) == \"number\" and key % 1 == 0 and key >= 1 and key <= #events, \"Media batch must be dense\")",
-			"original": "\"Media batch must be dense\"",
-			"replacement": "\"\"",
-			"reason": "The protected call around this check drops its message; one fixed line is logged."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "assert(type(source) == \"table\", \"Media event is missing\")",
-			"original": "assert(type(source) == \"table\", \"Media event is missing\")",
-			"replacement": "do end",
-			"reason": "Copying the fields of something that is not a table fails two lines below, inside the same protected call."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "assert(type(source) == \"table\", \"Media event is missing\")",
-			"original": "\"Media event is missing\"",
-			"replacement": "\"\"",
-			"reason": "The protected call around this check drops its message; one fixed line is logged."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "MediaStore.raw_sql(device_id, index, event, Json.encode)",
-			"original": "MediaStore.raw_sql(device_id, index, event, Json.encode)",
-			"replacement": "do end",
-			"reason": "A dry run: the replay and the derived rows built next, in the same protected call, check the action, the key, the source, the device, the application, the time and the duration as strictly."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "return _exec(\"BEGIN IMMEDIATE;\\n\" .. table.concat(statements, \"\\n\") .. \"\\nCOMMIT;\", true)",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": ".. \"\\n\" .. Queries.render(\"meta.rev_bump\", \"cli_json\") .. \"\\nCOMMIT;\", true)",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "The rebuild script ends with a semicolon, so the revision statement may follow it on the same line."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
 			"source": "if not text_id or not json_id then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -1305,27 +1256,6 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
-			"original": "state.phase == \"cleanup_retry\"",
-			"replacement": "false",
-			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
-			"original": "\"cleanup_retry\"",
-			"replacement": "\"\"",
-			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
-			"original": "cleanup()",
-			"replacement": "do end",
-			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
 			"source": "elseif state.phase == \"compose_retry\" then",
 			"original": "state.phase == \"compose_retry\"",
 			"replacement": "true",
@@ -1333,73 +1263,10 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "if state.committed then finish(true)",
-			"original": "state.committed",
-			"replacement": "false",
-			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "if state.committed then finish(true)",
-			"original": "finish(true)",
-			"replacement": "do end",
-			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
-			"source": "if state.committed then finish(true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
 			"source": "elseif state.phase == \"cleanup\" then",
 			"original": "state.phase == \"cleanup\"",
 			"replacement": "true",
 			"reason": "Only this phase is left: a child runs in one of four phases and the three others are answered above."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
-			"original": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
-			"replacement": "do end",
-			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so the check never fails."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so both halves are always true and either word gives true."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
-			"original": "\"Raw metrics require captured physical context\"",
-			"replacement": "\"\"",
-			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so the check never fails and its message is never shown."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "if run then run.closed = true end",
-			"original": "run",
-			"replacement": "false",
-			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "if run then run.closed = true end",
-			"original": "run.closed = true",
-			"replacement": "do end",
-			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/keystats.lua",
-			"source": "if run then run.closed = true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/keystats.lua",
@@ -1716,7 +1583,7 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "Queries.render(\"meta.set\", \"cli_json\", { key = M.PENDING_PREFIX .. device_id, value = \"1\" }),",
+			"source": "Queries.render(\"meta.set\", \"cli_json\", { key = mark_key(device_id), value = own and own.up_to or \"1\" }),",
 			"original": "\"1\"",
 			"replacement": "\"\"",
 			"reason": "Only the presence of the pending mark is ever read, never its value, and the query answers one line for an empty value too."
@@ -1727,20 +1594,6 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Every part of the script is empty or ends with its own semicolon and holds no comment, so SQLite runs the same statements without the line breaks."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "if not pending(device_id) then return \"idle\" end",
-			"original": "\"idle\"",
-			"replacement": "nil",
-			"reason": "The step only compares the answer of a rebuild with \"rebuilt\"."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/ledger_import.lua",
-			"source": "if not pending(device_id) then return \"idle\" end",
-			"original": "\"idle\"",
-			"replacement": "\"\"",
-			"reason": "The step only compares the answer of a rebuild with \"rebuilt\", which an empty text is not."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger_import.lua",

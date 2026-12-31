@@ -297,7 +297,7 @@ helpers.describe("linux-sqlite-media-startup-boundary", function()
 	end)
 
 	it("linux-sqlite-media-startup-boundary: actual first open commits both additive native tables", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local path = os.tmpname()
 		local available = os.execute("command -v sqlite3 >/dev/null 2>&1")
 		local ok, reason = xpcall(function()

@@ -53,7 +53,7 @@ helpers.describe("keystats exports the session", function()
 
 	World.it("writes numbers that are not finite as zero", function(w)
 		for app, stamp in pairs({ nan = 0 / 0, high = math.huge, low = -math.huge }) do
-			w.kl.record_app_key(app, "a", stamp)
+			w.kl.on_keydown("a", stamp, app)
 		end
 		local decoded = Json.decode(w.kl.export_json())
 		for _, app in ipairs({ "nan", "high", "low" }) do

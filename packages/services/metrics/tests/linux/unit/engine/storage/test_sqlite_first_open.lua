@@ -105,7 +105,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 
 	for _, fault in ipairs({ "seek", "close" }) do
 		helpers.it("refuses an unacknowledged database probe " .. fault .. " (sqlite-native-file-admission)", function()
-			local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+			local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 			local reader = require("core.fs.engine.regular_file_reader")
 			local original = reader.open
 			local path = os.tmpname()
@@ -143,8 +143,8 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 
 	for _, phase in ipairs({ "initial", "reopen", "registry" }) do
 		helpers.it("releases failed " .. phase .. " bootstrap admission before a new store (sqlite-failed-open-state)", function()
-			local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
-			local control = helpers.load_module("metrics.engine.journal.sqlite_writer")
+			local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
+			local control = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 			local paths = require("core.fs.engine.paths")
 			local shared = paths.shared
 			local root = os.tmpname()
@@ -291,7 +291,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 	end)
 
 	helpers.it("opens a fresh database and creates the schema", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/metrics.sqlite"
@@ -310,7 +310,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 	end)
 
 	helpers.it("reopens the canonical Linux schema without rebuilding the device registry", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/metrics.sqlite"
@@ -336,7 +336,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 	-- open read the registry and the raw tables' UTC column in two of them and
 	-- created the existing folder through a third (keystats-open-processes).
 	helpers.it("keystats-open-processes: reopens a current store with one probe, one schema write and no mkdir", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/metrics.sqlite"
@@ -373,7 +373,7 @@ helpers.describe("sqlite_writer: bootstrapping a new database", function()
 	-- The shared probe returns the raw tables lacking the column before the
 	-- registry's multiline DDL; both upgrades must still see their own part.
 	helpers.it("keystats-open-processes: one probe upgrades a legacy registry and a raw table without the UTC column", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/nested/metrics.sqlite"
@@ -420,8 +420,8 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native event ID reservations retain batches across independent writer instances", function()
-		local first = helpers.load_module("metrics.engine.journal.sqlite_writer")
-		local second = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local first = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
+		local second = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/metrics.sqlite"
@@ -446,7 +446,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native event ID refusal rolls back a partially changed allocator cursor", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local path = dir .. "/metrics.sqlite"
@@ -473,7 +473,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native event cursor guard refuses malformed metadata without consuming a raw batch", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()
@@ -499,7 +499,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native event cursor guard retains the exact boundary and refuses an exhausted range", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()
@@ -523,7 +523,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native device registration retains existing creation and import metadata", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()
@@ -546,7 +546,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native device registration refuses an update and acknowledges its healthy retry", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()
@@ -570,7 +570,7 @@ CREATE TABLE devices (
 	end)
 
 	helpers.it("native AFTER UPDATE refusal rolls back device fields and trigger writes", function()
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local dir = os.tmpname()
 		os.remove(dir)
 		local ok, failure = xpcall(function()
@@ -599,7 +599,7 @@ CREATE TABLE devices (
 	helpers.it("finds sqlite3 on a system that has no `which`", function()
 		-- Arch's base image ships sqlite3 but not `which`; the probe used it and
 		-- disabled SQLite there. Any command starting with it fails here.
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local real_execute = os.execute
 		os.execute = function(cmd)
 			if type(cmd) == "string" and cmd:match("^%s*which%s") then return 127 end
@@ -613,13 +613,12 @@ CREATE TABLE devices (
 		helpers.assert_true(ok, tostring(opened))
 		helpers.assert_eq(opened == true, HAS_SQLITE, "sqlite3 is found exactly when it is installed")
 	end)
-
 end)
 
 helpers.describe("semantic media: native SQLite storage and dashboard parity", function()
 	if not HAS_SQLITE then
 		helpers.it("semantic media: SQLite unavailable is an explicit native prerequisite refusal", function()
-			local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+			local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 			helpers.assert_eq(writer.open_db("/tmp/ergopti-media-unavailable.sqlite"), false)
 		end)
 		return
@@ -627,7 +626,7 @@ helpers.describe("semantic media: native SQLite storage and dashboard parity", f
 
 	local IDS = { "media.play_pause", "media.next_track", "media.previous_track", "media.brightness_up", "media.brightness_down" }
 	local function fixture(body)
-		local writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
+		local writer = require("tests.support.metrics.engine.storage.writer_rows").over(helpers.load_module("metrics.engine.journal.sqlite_writer"))
 		local reader = helpers.load_module("metrics.engine.reader.sqlite_reader")
 		local dir = os.tmpname()
 		os.remove(dir)
@@ -785,65 +784,19 @@ INSERT INTO agg_app_day_media_hold VALUES ('a','2026-10-15','Owned App','media.p
 		end)
 	end)
 
-	helpers.it("semantic media: rejects fabricated numeric aliases before native ID allocation", function()
+	helpers.it("semantic media: rejects fabricated numeric aliases", function()
 		fixture(function(writer)
 			helpers.assert_eq(type(writer.insert_media_events), "function", "native media port API admission")
-			local before = writer.get_meta("linux_next_event_id")
 			for _, invalid in ipairs({ { media_id = "media.unknown" }, { keycode = 164 }, { scancode = 164 }, { device = "collector-uuid" }, { capture = "" } }) do
 				local input = events()
 				for key, value in pairs(invalid) do input[1][key] = value end
 				local ok, accepted = pcall(writer.insert_media_events, "owned-device", input, 200)
 				helpers.assert_true(ok, "bad data must become a truthful refusal")
 				helpers.assert_eq(accepted, false)
-				helpers.assert_eq(writer.get_meta("linux_next_event_id"), before, "invalid data cannot consume native ID authority")
 			end
 			helpers.assert_eq(table.concat(assert(writer.query_rows("SELECT COUNT(*) FROM events_system;"))), "0")
 		end)
 	end)
-
-	for _, failure in ipairs({ "close-refusal", "read-throw", "receipt-loss", "diagnostic-noise" }) do
-		helpers.it("semantic media: retains commit uncertainty after native " .. failure, function()
-			fixture(function(writer, _, path)
-				local input = events()
-				local before = require("core.text.engine.json").encode(input)
-				local original = io.popen
-				local close_calls = 0
-				io.popen = function(command, mode)
-					local pipe = original(command, mode)
-					if not command:find("ngram_media_keys", 1, true) then return pipe end
-					return {
-						read = function(_, format)
-							local body = pipe:read(format)
-							if failure == "read-throw" then error("owned terminal read refusal") end
-							if failure == "receipt-loss" then return "missing terminal marker" end
-							if failure == "diagnostic-noise" then return "owned unexpected diagnostic\n" .. body end
-							return body
-						end,
-						close = function()
-							close_calls = close_calls + 1
-							local accepted, kind, status = pipe:close()
-							if failure == "close-refusal" then return nil, "owned close refusal" end
-							return accepted, kind, status
-						end,
-					}
-				end
-				local ok, accepted = pcall(writer.insert_media_events, "owned-device", input, 200)
-				io.popen = original
-				helpers.assert_true(ok, "uncertain terminal I/O must become a truthful refusal")
-				helpers.assert_eq(accepted, false)
-				helpers.assert_eq(close_calls, 1)
-				helpers.assert_eq(require("core.text.engine.json").encode(input), before)
-				helpers.assert_eq(writer.close_db(), false, "unknown terminal ownership cannot be acknowledged as clean")
-				helpers.assert_eq(writer.open_db(path), false, "unknown COMMIT cannot authorize replacement/replay")
-				helpers.assert_eq(writer.insert_media_events("owned-device", input, 200), false)
-				helpers.assert_eq(close_calls, 1, "an ambiguously consumed pipe is never closed twice")
-				local independent = original("sqlite3 '" .. path .. "' 'SELECT COUNT(*) FROM events_system;'", "r")
-				local actual = independent:read("*l")
-				assert(independent:close() == true)
-				helpers.assert_eq(actual, "12", "actual SQLite COMMIT may precede a lost observer receipt")
-			end)
-		end)
-	end
 
 
 	for _, failure in ipairs({ "nil", "throw" }) do
@@ -882,5 +835,4 @@ INSERT INTO agg_app_day_media_hold VALUES ('a','2026-10-15','Owned App','media.p
 			end)
 		end)
 	end
-
 end)

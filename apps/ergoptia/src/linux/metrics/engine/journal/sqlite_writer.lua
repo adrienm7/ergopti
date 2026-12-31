@@ -69,7 +69,6 @@ local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "metrics.engine.journal.sqlite_writer"
 
-
 -- =========================================
 -- =========================================
 -- ======= 1/ State ========================
@@ -102,7 +101,6 @@ local unpack_values = table.unpack or unpack
 -- (metrics/engine/journal/sqlite_child.lua) rather than one process each. Chosen by
 -- open_db's owner; false on stock Lua, which has no FFI to start the child.
 local _persistent_child = false
-
 
 -- =========================================
 -- =========================================
@@ -548,7 +546,6 @@ COMMIT;
 ]])
 end
 
-
 -- =========================================
 -- =========================================
 -- ======= 3/ Public API ===================
@@ -937,61 +934,6 @@ function M.media_available()
 	return M.is_available() and _media_policy ~= nil and _media_terminal_debt == nil
 end
 
---- Stores already admitted semantic media entries in one native transaction.
---- This port grants no native capture authority and never mutates pending input.
---- @param device_id string Persisted collector partition, not a fabricated source device.
---- @param events table Caller-owned admitted media press/release entries.
---- @param threshold_ms integer Shared inclusive tap threshold.
---- @return boolean committed Exact terminal COMMIT and pipe-close acknowledgement.
-function M.insert_media_events(device_id, events, threshold_ms)
-	if not M.is_available() or _media_policy == nil or _media_terminal_debt ~= nil then return false end
-	local ok, plan = pcall(function()
-		assert(type(events) == "table" and #events > 0, "Media batch requires events")
-		local captured = {}
-		for key in pairs(events) do
-			assert(type(key) == "number" and key % 1 == 0 and key >= 1 and key <= #events, "Media batch must be dense")
-		end
-		for index = 1, #events do
-			local source = events[index]
-			assert(type(source) == "table", "Media event is missing")
-			local event = {}
-			for key, value in pairs(source) do event[key] = value end
-			captured[index] = event
-			MediaStore.raw_sql(device_id, index, event, Json.encode)
-		end
-		local batch = { media_ngram = {}, media_hold = {} }
-		MediaStore.replay(_media_policy, batch, captured, threshold_ms)
-		local derived = {}
-		for _, row in pairs(batch.media_ngram) do derived[#derived + 1] = MediaStore.press_sql(device_id, row) end
-		for _, row in pairs(batch.media_hold) do derived[#derived + 1] = MediaStore.hold_sql(device_id, row) end
-		return { events = captured, derived = derived }
-	end)
-	if not ok then
-		Logger.error(LOG, "Semantic media input admission refused.")
-		return false
-	end
-	local first_id = _reserve_event_ids(#plan.events)
-	if not first_id then return false end
-	local statements = {}
-	for index, event in ipairs(plan.events) do
-		statements[#statements + 1] = MediaStore.raw_sql(device_id, first_id + index - 1, event, Json.encode)
-	end
-	for _, sql in ipairs(plan.derived) do statements[#statements + 1] = sql end
-	statements[#statements + 1] = Queries.render("meta.rev_bump", "cli_json")
-	return _exec("BEGIN IMMEDIATE;\n" .. table.concat(statements, "\n") .. "\nCOMMIT;", true)
-end
-
---- Rebuilds only one collector's semantic projections under the shared SQL lock.
---- @param device_id string Exact collector partition.
---- @param threshold_ms integer Shared inclusive tap threshold.
---- @return boolean committed
-function M.rebuild_media(device_id, threshold_ms)
-	if not M.is_available() or _media_policy == nil or _media_terminal_debt ~= nil then return false end
-	local ok, sql = pcall(MediaStore.rebuild_sql, device_id, threshold_ms)
-	if not ok then return false end
-	return _exec("BEGIN IMMEDIATE;\n" .. sql
-		.. "\n" .. Queries.render("meta.rev_bump", "cli_json") .. "\nCOMMIT;", true)
-end
 
 --- Inserts a batch of keystroke events into the events_typing table.
 --- Renders one raw batch through its builder, refusing a batch the statement
@@ -1088,16 +1030,6 @@ _raw_sql.hotstrings = function(device_id, events, first_id)
 	return table.concat(statements, "\n")
 end
 
---- Commits one canonical raw hotstrings batch and returns its native receipt.
-function M.insert_hotstring_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("hotstrings", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
-
 --- The nullable text, number and list values of an events_llm row. A column the event does
 --- not carry is NULL, exactly as the other two drivers write it: the dashboard tells a
 --- generation that reported no token count from one that reported zero.
@@ -1147,16 +1079,6 @@ _raw_sql.llm = function(device_id, events, first_id)
 	return table.concat(statements, "\n")
 end
 
---- Commits one canonical raw LLM batch and returns its native receipt.
-function M.insert_llm_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("llm", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
-
 --- Inserts shortcut firings — the actions a user triggers that type no text.
 ---
 --- macOS has written this table since its keystats existed; this driver wrote
@@ -1182,16 +1104,6 @@ _raw_sql.shortcuts = function(device_id, events, first_id)
 		})
 	end
 	return table.concat(statements, "\n")
-end
-
---- Commits one canonical raw shortcuts batch and returns its native receipt.
-function M.insert_shortcut_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("shortcuts", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
 end
 
 --- Inserts foreground transitions in the shared events_app_switch format.
@@ -1367,85 +1279,12 @@ _raw_sql.media = function(device_id, events, first_id, threshold_ms)
 	return table.concat(statements, "\n")
 end
 
---- Commits one canonical raw system-event batch and returns its native receipt.
-function M.insert_system_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("system", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw connectivity batch and returns its native receipt.
-function M.insert_network_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("network", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw clipboard batch and returns its native receipt.
-function M.insert_clipboard_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("clipboard", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw window-topology batch and returns its native receipt.
-function M.insert_window_topo_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("window_topo", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw capture-presence batch and returns its native receipt.
-function M.insert_av_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("av", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw session-event batch and returns its native receipt.
-function M.insert_session_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("sessions", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
---- Commits one canonical raw window-switch batch and returns its native receipt.
-function M.insert_window_switch_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("windows", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
-
---- Commits one canonical raw switches batch and returns its native receipt.
-function M.insert_app_switch_events(device_id, events)
-	if not M.is_available() or type(events) ~= "table" or #events == 0 then return end
-	local first_id = _reserve_event_ids(#events)
-	if not first_id then return false end
-	local sql = _compose_raw("switches", device_id, events, first_id)
-	if not sql then return false end
-	return _exec_raw_batch(sql)
-end
 
 --- Upserts per-app daily aggregate counters into agg_app_day.
 --- @param device_id string Device identifier.
@@ -1489,14 +1328,6 @@ _derived_sql.app_day = function(device_id, date, app, fields)
 	return sql
 end
 
---- Commits one canonical app day upsert and returns its native receipt.
-function M.upsert_app_day(device_id, date, app, fields)
-	if not M.is_available() then return end
-	local sql = _derived_sql.app_day(device_id, date, app, fields)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts the per-app-day character-class breakdown.
 ---
 --- The five counts are summed because a flush lands every few seconds and the
@@ -1522,14 +1353,6 @@ _derived_sql.chars_class = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical chars class upsert and returns its native receipt.
-function M.upsert_chars_class(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.chars_class(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts the per-app-day error analysis.
 ---
 --- `cascade_max_len` is a MAX and everything else a sum, for the same reason:
@@ -1549,14 +1372,6 @@ _derived_sql.errors = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical errors upsert and returns its native receipt.
-function M.upsert_errors(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.errors(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts one hour of the activity histogram.
 --- @param row table { date, app, hour, c, e, em, es, e_buckets? }
 _derived_sql.hourly = function(device_id, row)
@@ -1570,14 +1385,6 @@ _derived_sql.hourly = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical hourly upsert and returns its native receipt.
-function M.upsert_hourly(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.hourly(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts one five-minute slot of the fine-grained activity histogram.
 --- @param row table { date, app, slot, c, e, es, e_buckets? }
 _derived_sql.hourly_min5 = function(device_id, row)
@@ -1588,14 +1395,6 @@ _derived_sql.hourly_min5 = function(device_id, row)
 		es = math.floor(tonumber(row.es) or 0), e_buckets_json = Json.encode(row.e_buckets or {}),
 	})
 	return sql
-end
-
---- Commits one canonical hourly min5 upsert and returns its native receipt.
-function M.upsert_hourly_min5(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.hourly_min5(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Upserts one pause-threshold bucket for an application-day.
@@ -1618,14 +1417,6 @@ _derived_sql.app_bucket = function(device_id, row)
 		llm_input_credited = math.floor(tonumber(row.llm_in_c) or 0),
 	})
 	return sql
-end
-
---- Commits one canonical app bucket upsert and returns its native receipt.
-function M.upsert_app_bucket(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.app_bucket(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Upserts the per-app-day burst record.
@@ -1654,14 +1445,6 @@ _derived_sql.burst = function(device_id, row)
 		inter_delay_sumsq = math.floor(tonumber(row.inter_sumsq) or 0),
 	})
 	return sql
-end
-
---- Commits one canonical burst upsert and returns its native receipt.
-function M.upsert_burst(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.burst(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Deletes the scores the previous category store kept in `meta`, once the
@@ -1696,14 +1479,6 @@ _derived_sql.title = function(device_id, row)
 		device_id = device_id, date = row.date, app = row.app, cap = math.floor(TITLE_CAP_PER_APP_DAY),
 	})
 	return sql
-end
-
---- Commits one canonical title upsert and returns its native receipt.
-function M.upsert_title(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.title(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Reads the exact collector device/day baseline without aggregating devices.
@@ -1785,14 +1560,6 @@ _derived_sql.system_day = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical system day upsert and returns its native receipt.
-function M.upsert_system_day(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.system_day(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts one key's hold statistics for an application-day.
 ---
 --- The tap and hold counts are what make this table worth having on a keyboard
@@ -1812,14 +1579,6 @@ _derived_sql.kc_hold = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical kc hold upsert and returns its native receipt.
-function M.upsert_kc_hold(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.kc_hold(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts how many keystrokes an application-day saw under one layout.
 ---
 --- One row per (app, layout) rather than a single "current layout" column: a
@@ -1834,14 +1593,6 @@ _derived_sql.layout = function(device_id, row)
 		count = math.floor(tonumber(row.count) or 0),
 	})
 	return sql
-end
-
---- Commits one canonical layout upsert and returns its native receipt.
-function M.upsert_layout(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.layout(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Upserts the per-app-day ergonomic record.
@@ -1863,14 +1614,6 @@ _derived_sql.ergo = function(device_id, row)
 	return sql
 end
 
---- Commits one canonical ergo upsert and returns its native receipt.
-function M.upsert_ergo(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.ergo(device_id, row)
-	if not sql then return end
-	return _exec(sql)
-end
-
 --- Upserts one application-to-application transition count for a day.
 ---
 --- The pair is the key, not just the destination: the panel this feeds asks
@@ -1884,14 +1627,6 @@ _derived_sql.switch_to = function(device_id, row)
 		count = math.floor(tonumber(row.count) or 0),
 	})
 	return sql
-end
-
---- Commits one canonical switch to upsert and returns its native receipt.
-function M.upsert_switch_to(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.switch_to(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 --- Upserts the per-app-day typing-session record.
@@ -1917,14 +1652,6 @@ _derived_sql.session = function(device_id, row)
 		durations_json = durations_json, duration_cap = SESSION_DURATIONS_CAP,
 	})
 	return sql
-end
-
---- Commits one canonical session upsert and returns its native receipt.
-function M.upsert_session(device_id, row)
-	if not M.is_available() then return end
-	local sql = _derived_sql.session(device_id, row)
-	if not sql then return end
-	return _exec(sql)
 end
 
 -- Every n-gram family the shared schema declares, and the only names this
@@ -2013,13 +1740,6 @@ _derived_sql.ngrams = function(device_id, date, app, ngrams, table_name)
 	return table.concat(statements, "\n")
 end
 
-function M.upsert_ngrams(device_id, date, app, ngrams, table_name)
-	if not M.is_available() then return end
-	local sql = _derived_sql.ngrams(device_id, date, app, ngrams, table_name)
-	if not sql or sql == "" then return end
-	return _exec_raw_batch(sql)
-end
-
 --- Upserts physical Linux evdev scancodes. This is intentionally distinct
 --- from ngram_chars: one key may emit different glyphs by layout/modifier, but
 --- the scancode is the invariant physical location used by the heatmap.
@@ -2036,15 +1756,6 @@ _derived_sql.scancodes = function(device_id, date, app, scancodes)
 		end
 	end
 	return table.concat(statements, "\n")
-end
-
---- Commits one canonical scancodes upsert and returns its native receipt.
-function M.upsert_scancodes(device_id, date, app, scancodes)
-	if not M.is_available() then return end
-	local sql = _derived_sql.scancodes(device_id, date, app, scancodes)
-	if not sql then return end
-	if sql == "" then return true end
-	return _exec(sql)
 end
 
 --- The meta key holding one device's still-open sessions and bursts.
@@ -2226,7 +1937,6 @@ function M.start_flush(device_id, payload)
 		if state.phase == "reservation_retry" then dispatch("reservation", _reservation_sql(count))
 		elseif state.phase == "commit_retry" then dispatch("commit", sql)
 		elseif state.phase == "resolve_retry" then resolve()
-		elseif state.phase == "cleanup_retry" then cleanup()
 		elseif state.phase == "compose_retry" then
 			sql = composed_sql()
 			if sql then dispatch("commit", sql) end
@@ -2236,10 +1946,7 @@ function M.start_flush(device_id, payload)
 	function operation:pump()
 		if state.done or state.phase == "uncertain" then return state.done end
 		if not state.child then
-			if state.stopped then
-				if state.committed then finish(true)
-				else finish(false, "SQLite persistence stopped without a conclusive commit receipt") end
-			end
+			if state.stopped then finish(false, "SQLite persistence stopped without a conclusive commit receipt") end
 			return state.done
 		end
 		local result = state.child:poll()
@@ -2354,12 +2061,6 @@ end
 function M.set_meta(key, value)
 	if not M.is_available() or type(key) ~= "string" or key == "" then return false end
 	return _exec(Queries.render("meta.set", "cli_json", { key = key, value = tostring(value) }))
-end
-
---- Bumps the meta.rev counter so the view cache knows new data is available.
-function M.bump_rev()
-	if not M.is_available() then return end
-	return _exec(Queries.render("meta.rev_bump", "cli_json"))
 end
 
 return M

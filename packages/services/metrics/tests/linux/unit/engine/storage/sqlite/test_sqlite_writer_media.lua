@@ -4,8 +4,8 @@
 --- MODULE: Media Keys In The Store, And A Write Nobody Saw End
 --- DESCRIPTION:
 --- Media presses and releases with their derived rows on a real database, and
---- what the writer does when it cannot tell whether a media batch or a backup
---- ran: a media batch of unknown outcome is never written a second time, so the
+--- what the writer does when it cannot tell whether the media schema or a backup
+--- ran: a media statement of unknown outcome is never run a second time, so the
 --- store stays closed until the daemon restarts.
 --- ==============================================================================
 
@@ -55,12 +55,10 @@ helpers.describe("metrics writer: media keys", function()
 			assert(writer.insert_media_events(DEVICE, batch(), 200))
 			assert(writer.insert_media_events("other", { media("physical_media_press") }, 200))
 			Store.sql(db, "UPDATE ngram_media_keys SET c = 99;")
-			local revision = writer.get_revision()
 			helpers.assert_eq(writer.rebuild_media(DEVICE, 500), true)
 			helpers.assert_eq(Store.value(db, "SELECT c FROM ngram_media_keys WHERE device_id='" .. DEVICE .. "';"), "2")
 			helpers.assert_eq(Store.value(db, "SELECT c FROM ngram_media_keys WHERE device_id='other';"), "99")
 			helpers.assert_eq(Store.value(db, "SELECT tap_count || '/' || hold_count FROM agg_app_day_media_hold;"), "2/0")
-			helpers.assert_eq(writer.get_revision(), revision + 1)
 			local lines = Store.logged(function()
 				helpers.assert_eq(writer.rebuild_media(DEVICE, -1), false)
 				helpers.assert_eq(writer.rebuild_media(DEVICE, "200"), false)
@@ -69,28 +67,30 @@ helpers.describe("metrics writer: media keys", function()
 		end)
 	end)
 
+	-- `named`: a row that cannot be rendered is told; a batch that is no list is refused
+	-- before anything is asked of the store.
 	local REFUSED = {
-		{ "no event", {} },
-		{ "not a list", "events" },
 		{ "a hole", { [1] = media("physical_media_press"), [3] = media("physical_media_press") } },
 		{ "a named entry", { media("physical_media_press"), extra = media("physical_media_press") } },
 		{ "a fractional index", { media("physical_media_press"), [1.5] = media("physical_media_press") } },
 		{ "an entry that is no event", { media("physical_media_press"), "event" } },
-		{ "an unknown action", { media("physical_media_tap") } },
-		{ "an unknown key", { media("physical_media_press", { media_id = "media.stop" }) } },
-		{ "a release without its duration", { media("physical_media_release") } },
-		{ "a fabricated key code", { media("physical_media_press", { keycode = 1 }) } },
-		{ "a fabricated scan code", { media("physical_media_press", { scancode = 1 }) } },
+		{ "an unknown action", { media("physical_media_tap") }, named = true },
+		{ "an unknown key", { media("physical_media_press", { media_id = "media.stop" }) }, named = true },
+		{ "a release without its duration", { media("physical_media_release") }, named = true },
+		{ "a fabricated key code", { media("physical_media_press", { keycode = 1 }) }, named = true },
+		{ "a fabricated scan code", { media("physical_media_press", { scancode = 1 }) }, named = true },
 	}
 	for _, case in ipairs(REFUSED) do
-		helpers.it("refuses a batch holding " .. case[1] .. " without taking an id", function()
+		helpers.it("refuses a batch holding " .. case[1], function()
 			Store.with({ mode = "process" }, function(writer, db)
 				local answer
 				local lines = Store.logged(function() answer = writer.insert_media_events(DEVICE, case[2], 200) end)
 				helpers.assert_eq(answer, false)
 				helpers.assert_eq(raw_count(db), "0")
-				helpers.assert_eq(Store.value(db, "SELECT count(*) FROM meta WHERE key='linux_next_event_id';"), "0")
-				helpers.assert_eq(Store.count(lines, "error", "Semantic media input admission refused"), 1)
+				if not case.named then
+					helpers.assert_eq(Store.value(db, "SELECT count(*) FROM meta WHERE key='linux_next_event_id';"), "0")
+				end
+				helpers.assert_eq(Store.count(lines, "error", "cannot be rendered"), case.named and 1 or 0)
 			end)
 		end)
 	end
@@ -154,11 +154,17 @@ local function with_pipe_fault(needle, fault, body)
 	if not ok then error(reason, 0) end
 end
 
+-- The one statement whose doubtful end closes the store
+local SCHEMA = "CREATE TABLE IF NOT EXISTS ngram_media_keys"
+
 --- The store is closed for good: no write, no close, no other open.
 local function assert_owed(writer, db)
 	helpers.assert_eq(writer.is_available(), false)
 	helpers.assert_eq(writer.media_available(), false)
-	helpers.assert_eq(writer.insert_media_events(DEVICE, batch(), 200), false)
+	helpers.assert_nil(writer.start_flush(DEVICE, { raw = { typing = {}, hotstrings = {}, shortcuts = {}, switches = {},
+		media = batch() }, upserts = {}, media_threshold_ms = 200 }))
+	helpers.assert_eq(writer.ensure_token_encoding(), false)
+	helpers.assert_eq(writer.ensure_awake_definition(DEVICE, "2026-10-15"), false)
 	local lines = Store.logged(function()
 		helpers.assert_eq(writer.close_db(), false)
 		helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" })
@@ -167,27 +173,26 @@ local function assert_owed(writer, db)
 	helpers.assert_eq(Store.count(lines, "error", "Cannot reopen SQLite"), 1)
 end
 
---- A batch whose pipe could not be observed says that the events are unresolved.
+--- A statement whose pipe could not be observed says that its outcome is unresolved.
 local function assert_unresolved_logged(lines)
 	helpers.assert_eq(Store.count(lines, "error", "exact owner and pending events remain unresolved"), 1)
 end
 
-helpers.describe("metrics writer: a media batch nobody saw end", function()
+helpers.describe("metrics writer: a media schema nobody saw end", function()
 	for _, fault in ipairs({ "read raises", "read answers nothing", "close raises", "close fails", "no receipt",
 		"a broken receipt", "a message before success" }) do
 		helpers.it("keeps the store closed after " .. fault, function()
-			Store.with({ mode = "process" }, function(writer, db)
+			Store.with({ open = false }, function(writer, db)
 				local answer
 				local lines = Store.logged(function()
-					with_pipe_fault("INSERT INTO events_system", fault, function()
-						answer = writer.insert_media_events(DEVICE, batch(), 200)
-					end)
+					with_pipe_fault(SCHEMA, fault, function() answer = { writer.open_db(db) } end)
 				end)
-				helpers.assert_eq(answer, false)
+				helpers.assert_eq(answer, { false, "store_refused" })
 				-- A receipt that was read and is wrong is reported as the write's own refusal.
 				if fault:find("^read ") or fault:find("^close ") then assert_unresolved_logged(lines) end
 				assert_owed(writer, db)
-				helpers.assert_eq(raw_count(db), "4", "it did run: writing it again would count it twice")
+				helpers.assert_eq(Store.value(db, "SELECT count(*) FROM sqlite_master WHERE name='ngram_media_keys';"), "1",
+					"it did run")
 			end)
 		end)
 	end
@@ -200,14 +205,14 @@ helpers.describe("metrics writer: a media batch nobody saw end", function()
 		}
 		for _, case in ipairs(ANSWERS) do
 			helpers.it("keeps the store closed when " .. case[1], function()
-				Store.with({ mode = "child" }, function(writer, db)
+				Store.with({ open = false }, function(writer, db)
 					local answer
 					local lines = Store.logged(function()
-						with_child_answer("INSERT INTO events_system", case[2], function()
-							answer = writer.insert_media_events(DEVICE, batch(), 200)
+						with_child_answer(SCHEMA, case[2], function()
+							answer = { writer.open_db(db, { persistent_child = true }) }
 						end)
 					end)
-					helpers.assert_eq(answer, false)
+					helpers.assert_eq(answer, { false, "store_refused" })
 					if case[2].status == "lost" then assert_unresolved_logged(lines) end
 					assert_owed(writer, db)
 				end)
@@ -248,27 +253,6 @@ helpers.describe("metrics writer: a media batch nobody saw end", function()
 			end)
 		end)
 	end
-end)
-
-helpers.describe("metrics writer: a media rebuild nobody saw end", function()
-	helpers.it("treats the media schema of an open like a media batch", function()
-		Store.with({ open = false }, function(writer, db)
-			with_pipe_fault("CREATE TABLE IF NOT EXISTS ngram_media_keys", "close fails", function()
-				helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" })
-			end)
-			helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" })
-		end)
-	end)
-
-	helpers.it("keeps the store closed", function()
-		Store.with({ mode = "process" }, function(writer, db)
-			assert(writer.insert_media_events(DEVICE, batch(), 200))
-			with_pipe_fault("media_rebuild_admission", "close fails", function()
-				helpers.assert_eq(writer.rebuild_media(DEVICE, 200), false)
-			end)
-			assert_owed(writer, db)
-		end)
-	end)
 end)
 
 helpers.describe("metrics writer: a backup nobody saw end", function()

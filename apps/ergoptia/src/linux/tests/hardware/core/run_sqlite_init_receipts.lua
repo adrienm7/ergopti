@@ -64,7 +64,7 @@ check("native personal init cannot change JSON mode or prefix the wire body", fu
 end)
 
 check("native personal init cannot hide existing dashboard data", function()
-	local result = Reader.read_system_days(database, "2026-10-04", "2026-10-04")
+	local result = require("tests.support.metrics.engine.storage.system_days")(Reader, database, "2026-10-04", "2026-10-04")
 	assert(result["2026-10-04"] and result["2026-10-04"].wifi_changes == 42,
 		"valid native database projected empty after personal init")
 end)

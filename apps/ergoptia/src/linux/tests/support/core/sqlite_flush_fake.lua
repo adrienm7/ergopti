@@ -9,8 +9,10 @@ function M.attach(writer)
 	-- ROI is admitted through start_flush, not a standalone insertion API.
 	-- Keep its logical transaction receipts in the test-only namespace.
 	local test = rawget(writer, "test")
-	if test == nil then test = {}; writer.test = test end
-	test.roi_events = test.roi_events or {}
+	if test == nil then test = setmetatable({}, { __index = writer.test }); writer.test = test end
+	test.roi_events = rawget(test, "roi_events") or {}
+	--- What records one family: the test's own function on the writer, or its double's.
+	local function sink(name) return writer[name] or test[name] end
 	-- Logical flush ports own no native file descriptors. Do not let a broad
 	-- unknown-method metatable fabricate private cleanup debt, and preserve an
 	-- explicitly supplied debt port when a test models that refusal itself.
@@ -28,21 +30,21 @@ function M.attach(writer)
 			clipboard = "insert_clipboard_events",
 			window_topo = "insert_window_topo_events", av = "insert_av_events" }
 		for family, method in pairs(raw_methods) do
-			if #(payload.raw[family] or {}) > 0 and writer[method](device, payload.raw[family]) == false then ok = false end
+			if #(payload.raw[family] or {}) > 0 and sink(method)(device, payload.raw[family]) == false then ok = false end
 		end
 		for _, row in ipairs(payload.raw.roi or {}) do
 			test.roi_events[#test.roi_events + 1] = { device_id = device, row = row }
 		end
 		if #(payload.raw.media or {}) > 0
-			and writer.insert_media_events(device, payload.raw.media, payload.media_threshold_ms) == false then
+			and sink("insert_media_events")(device, payload.raw.media, payload.media_threshold_ms) == false then
 			ok = false
 		end
 		for _, entry in ipairs(payload.upserts) do
 			local args = { device }
 			for _, value in ipairs(entry.args) do args[#args + 1] = value end
-			if writer["upsert_" .. entry.kind](unpack_values(args)) == false then ok = false end
+			if sink("upsert_" .. entry.kind)(unpack_values(args)) == false then ok = false end
 		end
-		if ok and writer.bump_rev then writer.bump_rev() end
+		if ok and sink("bump_rev") then sink("bump_rev")() end
 		local operation = { result = { committed = ok } }
 		function operation:is_settled() return true end
 		function operation:pump() return true end

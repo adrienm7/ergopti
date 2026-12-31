@@ -14,7 +14,7 @@ local uv = require('luv')
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
-local Writer = require('metrics.engine.journal.sqlite_writer')
+local Writer = require('tests.support.metrics.engine.storage.writer_rows').over(require('metrics.engine.journal.sqlite_writer'))
 local Reader = require('metrics.engine.reader.sqlite_reader')
 local Json = require('core.text.engine.json')
 local root = assert(os.getenv('OWNED_READER_PROOF'))

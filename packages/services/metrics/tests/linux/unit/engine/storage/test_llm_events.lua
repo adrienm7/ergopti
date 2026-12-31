@@ -92,7 +92,6 @@ local function write(events)
 	local seed = assert(io.open(path, "w"))
 	assert(seed:write("owned native fixture") and seed:close())
 	command.build = function(selected, sql, options)
-		if sql:find("INSERT OR IGNORE INTO events_llm", 1, true) then statement = sql end
 		body = ""
 		if sql:find("SELECT sql FROM sqlite_master", 1, true) then
 			body = "CREATE TABLE devices(os CHECK(os IN ('linux')));\n"
@@ -106,11 +105,11 @@ local function write(events)
 		local output = body .. "\nERGOPTI_SQL_EXIT_STATUS=0\n"
 		return { read = function() return output end, close = function() return true end }
 	end
-	local writer, result
+	local writer
 	local ok, reason = xpcall(function()
 		writer = helpers.load_module("metrics.engine.journal.sqlite_writer")
 		helpers.assert_true(writer.open_db(path))
-		result = writer.insert_llm_events("owned", events)
+		statement = require("tests.support.metrics.engine.storage.writer_rows").composed(writer, "insert_llm_events", "owned", events)
 	end, debug.traceback)
 	command.build = previous_build
 	os.execute, io.popen = previous_execute, previous_popen
@@ -118,7 +117,7 @@ local function write(events)
 	if writer then writer.close_db() end
 	os.remove(path)
 	if not ok then error(reason, 0) end
-	if result == false or not statement then return nil end
+	if not statement then return nil end
 	local columns_text, values_text = statement:match("INSERT OR IGNORE INTO events_llm %((.-)%) VALUES (.-);")
 	assert(columns_text and values_text, "the INSERT could not be read: " .. statement)
 	local columns = {}

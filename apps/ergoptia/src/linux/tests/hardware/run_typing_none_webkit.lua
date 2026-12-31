@@ -45,7 +45,7 @@ for _, name in ipairs({ "CONFIG", "DATA", "CACHE", "STATE" }) do
 	assert(uv.os_setenv("XDG_" .. name .. "_HOME", directory))
 end
 print("OWNED_PROFILE " .. profile)
-local J=require('core.text.engine.json'); local K=require('metrics.engine.keystats'); local W=require('metrics.engine.journal.sqlite_writer')
+local J=require('core.text.engine.json'); local K=require('metrics.engine.keystats'); local W=require('tests.support.metrics.engine.storage.writer_rows').over(require('metrics.engine.journal.sqlite_writer'))
 -- Flushes are asynchronous owned SQLite batches; wait for their physical ACK.
 local Drain=require('tests.support.core.sqlite_flush_native')
 -- The application's XDG folder, as the driver resolves it.
