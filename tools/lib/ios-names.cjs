@@ -50,6 +50,24 @@ const FAULT = /^(.+\.swift):(\d+):\d+: error: cannot find (?:type )?'([^']+)' in
 /** What a type lacks: a name of ours that is elsewhere, or what the type has from Apple. */
 const LACKS = /^(.+\.swift):(\d+):\d+: error: (?:value of )?type '.+' has no member '([^']+)'/;
 
+/** The versions of Swift that read every screen; those before 6.2 lack TRIES. The newest says the most: 6.2.4
+ *  leaves an expression at its first unknown name, and 6.4.3, of the CI, goes on. */
+const TRIED = ['6.2.4', '6.3.1', '6.4.3'];
+const DOWNLOAD = 'https://www.swift.org/install/linux/';
+
+/**
+ * Refuses a Swift that cannot read the screens.
+ * @param {string} said What it said of them.
+ * @throws When it lacks an option it was given: it then read nothing.
+ */
+function checkSwift(said) {
+	const [refused] = /unknown argument: '[^']+'/.exec(said) ?? [];
+	if (refused)
+		throw new Error(
+			`this Swift cannot read the screens (${refused}); accepted: ${TRIED.join(', ')}, see ${DOWNLOAD}`
+		);
+}
+
 /** The modules the sources ask for. */
 const importsOf = (sources) =>
 	[
@@ -154,6 +172,7 @@ async function readScreens(modules) {
 async function checkNames(modules) {
 	const listed = new Set(fs.readFileSync(LISTED, 'utf8').split('\n').filter(Boolean));
 	const { said, held } = await readScreens(modules);
+	checkSwift(said);
 	const unknown = unknownOf(said).filter(({ name }) => !held.includes(name));
 	const names = new Set(unknown.map(({ name }) => name));
 	// Swift that read nothing would find no fault either.
@@ -169,11 +188,14 @@ async function checkNames(modules) {
 		);
 	console.log(`names of the screens: ${names.size} of Apple, none unknown`);
 	if (unread.length > 0)
-		console.log(`no longer used, to take out of the list: ${unread.join(', ')}`);
+		console.log(
+			`not asked for by this Swift, to take out if none of ${TRIED.join(', ')} asks: ${unread.join(', ')}`
+		);
 }
 
 module.exports = Object.freeze({
 	checkNames,
+	checkSwift,
 	heldOf,
 	importsOf,
 	readScreens,

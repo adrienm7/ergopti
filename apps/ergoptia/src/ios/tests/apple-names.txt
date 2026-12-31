@@ -24,6 +24,7 @@
 .isEditing
 .isHidden
 .isLowPowerModeEnabled
+.isSelected
 .isUserInteractionEnabled
 .item
 .keyboardKey
