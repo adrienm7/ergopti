@@ -55,7 +55,7 @@ final class KeyboardUITests: XCTestCase {
 	/// - Parameter layout: The layout of the library to type with, the usual one when nil.
 	private func launch(_ values: String = "", layout: String? = nil) {
 		let chosen = layout.map { "\"layout\": \"\($0)\", " } ?? ""
-		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}"]
+		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}", "-slower", "\(KeyboardUITests.slower)"]
 		app.launch()
 	}
 
@@ -186,8 +186,14 @@ final class KeyboardUITests: XCTestCase {
 	/// Opens a page from the bar, or from the key that takes its place there.
 	private func openPage(_ name: String) {
 		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
+		// The bar of a page leaves before the usual one is there: asked in between, none has a button (run 52933287235).
+		let limit = Date().addingTimeInterval(KeyboardUITests.patience)
+		while !inBar.exists, !more.exists, !inKeys.exists, Date() < limit { usleep(100_000) }
 		// The offers take the place of the buttons, which the arrow brings back.
-		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists { more.tap() }
+		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists {
+			more.tap()
+			_ = inBar.waitForExistence(timeout: KeyboardUITests.patience)
+		}
 		(inBar.exists ? inBar : inKeys).tap()
 	}
 
@@ -264,13 +270,16 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	/// Moves the page until a line is in sight, by its left margin. A swipe from the middle may fall on the thumb of a slider,
-	/// which takes the finger, and so does the next one: six of them left the page where it was in run 52904894077.
+	/// which takes the finger, and so does the next one: six of them left the page where it was in run 52904894077. The drag
+	/// stays above a keyboard that is open. A line under the search that floats at the bottom counts as touchable, and the
+	/// search then took the touch (run 52933287235): the line has to be above it.
 	private func reach(_ line: XCUIElement, isBelow: Bool = true) {
-		let (near, far) = (CGVector(dx: 0.02, dy: 0.25), CGVector(dx: 0.02, dy: 0.6))
+		let (near, far) = (CGVector(dx: 0.02, dy: 0.2), CGVector(dx: 0.02, dy: 0.5))
 		let (start, end) = isBelow ? (far, near) : (near, far)
 		let limit = Date().addingTimeInterval(2 * KeyboardUITests.patience)
+		let isInSight = { line.exists && line.isHittable && (!isBelow || line.frame.midY < 0.88 * self.app.frame.height) }
 		var drags = 0
-		while !line.exists || !line.isHittable, Date() < limit {
+		while !isInSight(), Date() < limit {
 			app.coordinate(withNormalizedOffset: start)
 				.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: end))
 			drags += 1
@@ -381,8 +390,9 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-twelve")
 	}
 
-	/// Presses keys that make one letter, whose silence is the longest there is: a busy Mac may still take longer between two
-	/// of them, which are then two letters. That try says nothing, and is made again.
+	/// Presses keys that make one letter, whose silence is the longest there is, and longer on a slow Mac (Silence.swift): one
+	/// took four seconds for each key. A busy Mac may still take longer between two of them, which are then two letters. That
+	/// try says nothing, and is made again.
 	private func signal(_ keys: String..., opened: () -> XCUIElement) -> XCUIElement {
 		for last in [false, false, true] {
 			let field = opened()
@@ -402,8 +412,8 @@ final class KeyboardUITests: XCTestCase {
 		preconditionFailure("the last try is given whatever it took")
 	}
 
-	/// The most the settings accept, in seconds.
-	private static let longestSilence = 3.0
+	/// The most the settings accept, in seconds, as the builds for the tests wait it.
+	private static let longestSilence = 3.0 * slower
 
 	func testWritesWithSignals() {
 		var field = signal("k0", "k1") {
