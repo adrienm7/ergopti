@@ -200,23 +200,22 @@ _GCG_FailedPoll() {
 }
 Test("gestures: a failed restart is never reported as completed (gesture-restart-poll)", _GCG_FailedPoll)
 
+; Its caller reports the failure when the restart answers no: an exception
+; would skip that report.
 _GCG_Lost() {
-	Caught := ""
+	Answer := "", Log := ""
 	Steal(Function, Path, &Pid) {
 		_GestureRestartAbortReservation(8)
 		Pid := 4242
 	}
-	Launch() {
-		try GestureRestartTouchpadDevice()
-		catch as Err
-			Caught := Err.Message
-	}
 	try {
 		GestureRestartRunElevated.DefineProp("Call", { Call: Steal })
-		_GCG_Restart(_GCG_Job(), () => UpdaterLog_Of(() => UpdaterDoubles_With(
+		_GCG_Restart(_GCG_Job(), () => Log := UpdaterLog_Of(() => UpdaterDoubles_With(
 			[[TouchpadRegistrySkipsDeviceRestart, (*) => false], [FSWrite, (*) => true], [FSDelete, (*) => true],
-			[SetTimer, (*) => 0]], Launch)))
+			[SetTimer, (*) => 0]], () => Answer := GestureRestartTouchpadDevice())))
 	} finally GestureRestartRunElevated.DeleteProp("Call")
-	AssertEqual("Touchpad restart reservation was lost before PID publication.", Caught)
+	AssertEqual(0, Answer, "refused like every other failed launch")
+	AssertContains(Log, "Touchpad restart lost its reservation while its worker started.")
+	AssertFalse(InStr(Log, "worker launched"))
 }
-Test("gestures: a lost restart reservation is named (gesture-restart-launch)", _GCG_Lost)
+Test("gestures: a lost restart reservation is refused and named (gesture-restart-launch)", _GCG_Lost)
