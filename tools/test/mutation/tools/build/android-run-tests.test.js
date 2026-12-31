@@ -141,6 +141,10 @@ test('the suites run over the build, the longest first, one worker for each core
 		assert.deepEqual(worker.slice(-4), ['HeirTest', 'LongTest', 'EqualTest', 'ShortTest']);
 		assert.ok(worker[1].includes(`destfile=${box.at('out', `coverage-suites-${i + 1}.exec`)},`));
 		assert.ok(worker.includes('-Drobolectric.offline=true'));
+		const folder = worker.find((word) => word.startsWith('-Djava.io.tmpdir=')).split('=')[1];
+		assert.equal(path.dirname(path.dirname(folder)), box.at(), 'under the temporary folder');
+		assert.equal(path.basename(folder), String(i + 1), 'a worker clears its own folder alone');
+		assert.ok(!fs.existsSync(path.dirname(folder)), 'and nothing of it outlives the run');
 	}
 	const report = calls.find((call) => call.includes('reporter.jar'));
 	assert.deepEqual(

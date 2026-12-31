@@ -21,7 +21,9 @@
  *    fails the run, since a change to that file would test nothing.
  * 6. One worker per core takes the suites one after the other from a shared queue
  *    (Suites.java), the longest file first; a suite nobody finished fails the run.
- * 7. --classes prints what is left to test in each class, the least tested first.
+ * 7. Each worker has a temporary folder of its own, which it clears after each suite and
+ *    which is gone after the run, even when a worker was killed.
+ * 8. --classes prints what is left to test in each class, the least tested first.
  *
  * USAGE:  npm run test:android [-- --raise | --classes]
  * ==============================================================================
@@ -353,12 +355,24 @@ async function runSuites(agent, engine, screens) {
 	};
 	const names = suiteNames();
 	const sdk = sdkFolder();
+	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-suites-'));
+	const ownFolder = (worker) => {
+		const folder = path.join(temporary, String(worker));
+		fs.mkdirSync(folder);
+		return `-Djava.io.tmpdir=${folder}`;
+	};
 	// The quick compiler alone: a worker ends before the slower one pays for itself (48 s against 64).
 	const workers = Array.from(
 		{ length: Math.min(os.availableParallelism(), names.length) },
 		(_, i) =>
 			beside(`Worker ${i + 1}`, [
-				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
+				...[
+					watch(`suites-${i + 1}`),
+					ownFolder(i + 1),
+					...QUICK,
+					...LEAN,
+					'-Drobolectric.offline=true'
+				],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
 				...[
 					`-Dergopti.dictionary=${DICTIONARY}`,
@@ -377,7 +391,12 @@ async function runSuites(agent, engine, screens) {
 		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
 		repoPaths.abs('layouts.registry')
 	]);
-	const failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
+	let failures;
+	try {
+		failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
+	} finally {
+		fs.rmSync(temporary, { recursive: true, force: true });
+	}
 	const { lines, problems } = readQueue(queue, names);
 	console.log(lines.join('\n'));
 	if (failures.length + problems.length > 0) throw new Error([...problems, ...failures].join('\n'));
