@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/system/test_idle_sources.lua
+--- tests/unit/metrics/adapters/test_idle_sources.lua
 
 --- ==============================================================================
 --- TEST MODULE: Presence Sources (macOS)
@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 --- Loads the module over a Mac whose clock, silence and assertions are scripted.
 local function with_sources(body)
 	local mac = { now = 0, input = 0, assertions = {} }
-	local sources = helpers.load_with_stubs("metrics.engine.system.idle_sources", {
+	local sources = helpers.load_with_stubs("metrics.adapters.idle_sources", {
 		timer = { absoluteTime = function() return mac.now * 1000000 end },
 		host = { idleTime = function() return (mac.now - mac.input) / 1000 end },
 		caffeinate = { currentAssertions = function()

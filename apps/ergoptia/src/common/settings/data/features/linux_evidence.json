@@ -506,7 +506,7 @@
 				"apps/ergoptia/src/linux/metrics/engine/collector.lua",
 				"packages/services/metrics/tests/linux/unit/engine/privacy/test_filters.lua",
 				"packages/services/metrics/tests/linux/unit/engine/keystats/test_toggles_persist.lua",
-				"packages/services/metrics/tests/linux/unit/engine/system/test_idle_sources.lua",
+				"{metrics}/tests/linux/unit/engine/system/test_idle_sources.lua",
 				"packages/services/metrics/tests/linux/unit/ui/test_wpm_readouts.lua",
 				"apps/ergoptia/src/linux/tests/hardware/metrics/run_wpm_readouts_live.lua"
 			]

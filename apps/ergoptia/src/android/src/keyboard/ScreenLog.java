@@ -381,7 +381,7 @@ final class ScreenLog extends SQLiteOpenHelper {
 				JSONObject day = in(days, q.getString(0));
 				if (q.getString(1).equals(ScreenTime.Mark.UNLOCK)) add(in(day, "_sys"), "unlock", 1);
 				if (!q.getString(1).equals(ScreenTime.Mark.AWAY)) continue;
-				add(in(day, "_system"), "locked_ms", new JSONObject(q.getString(2)).getLong("duration_ms"));
+				add(in(day, "_system"), "locked_ms", new JSONObject(q.getString(2)).getLong("duration_ms")); // local-state: a fact of a row, not a setting
 				add(in(day, "_system"), "passive_count", 1);
 			}
 		} finally {

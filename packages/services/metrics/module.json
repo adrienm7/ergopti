@@ -10,6 +10,7 @@
 		"windows": true,
 		"macos": true,
 		"linux": true,
+		"android": true,
 		"web": true
 	},
 	"where": [

@@ -150,6 +150,7 @@ graph TD
         MACOS_history_pasteboard["HistoryPasteboard.lua"]
         MACOS_host_system["HostSystem.lua"]
         MACOS_http_client["HttpClient.lua"]
+        MACOS_idle_sources["IdleSources.lua"]
         MACOS_info["Info.lua"]
         MACOS_input_source_broker["InputSourceBroker.lua"]
         MACOS_input_source_selector["InputSourceSelector.lua"]

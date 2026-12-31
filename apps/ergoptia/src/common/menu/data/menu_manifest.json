@@ -3234,6 +3234,9 @@
 			"readable_when_off": true
 		},
 		{
+			"type": "---"
+		},
+		{
 			"type": "choice",
 			"id": "metrics_idle",
 			"path": "metrics.idle_minutes",

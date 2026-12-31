@@ -1,4 +1,4 @@
---- metrics/engine/system/idle_sources.lua
+--- metrics/adapters/idle_sources.lua
 
 --- ==============================================================================
 --- MODULE: Presence Sources (macOS)
@@ -50,7 +50,8 @@ end
 
 --- One look at the last input.
 --- @param idle_minutes integer The pause the user chose, 0 for never.
---- @param on_absence function (boolean) Told when nobody is there any more, then when somebody is.
+--- @param on_absence function (boolean, integer) Told when nobody is there any more, then when somebody is, and the
+---   monotonic milliseconds of that look.
 function M.look(idle_minutes, on_absence)
 	if not _presence then M.start() end
 	local now = math.floor(hs.timer.absoluteTime() / 1000000)
@@ -58,7 +59,7 @@ function M.look(idle_minutes, on_absence)
 	local shown = Presence.must_ask(_presence, now, idle_minutes) and M.display_held()
 	if not Presence.settle(_presence, now, idle_minutes, shown) then return end
 	Logger.debug(LOG, _presence.away and "Nobody uses the computer; the time stops." or "Somebody is back; the time goes on.")
-	on_absence(_presence.away)
+	on_absence(_presence.away, now)
 end
 
 return M

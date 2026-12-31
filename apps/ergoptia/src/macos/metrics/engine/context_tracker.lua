@@ -938,9 +938,9 @@ end
 --- the computer, and starts it again after. Both stay named: the first key of
 --- whoever comes back belongs to them.
 --- @param absent boolean
-function M.on_absence(absent)
+--- @param now integer The monotonic milliseconds of the look that says so.
+function M.on_absence(absent, now)
 	if not require_state("on_absence") or absent == (_state.unattended == true) then return end
-	local now = hs.timer.absoluteTime() / 1000000
 	-- A paused driver closed the interval as it paused, and records nothing.
 	if absent and not _is_paused() and _state.active_app_name and not active_app_refused() then
 		local duration_ms = lived_ms(now)
