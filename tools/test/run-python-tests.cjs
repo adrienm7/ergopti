@@ -34,7 +34,8 @@ const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const paths = require('../lib/repo-paths.cjs');
 const { hostJobs, runPool } = require('./lib/job-slots.cjs');
 
-const NAME = /(?:^|\/)(?:test_[^/]*|[^/]*_test)\.py$/;
+/** Either spelling: a name with a hyphen, which Python cannot import, hid tests nothing started. */
+const NAME = /(?:^|\/)(?:test[-_][^/]*|[^/]*[-_]test)\.py$/;
 const BUILD = `${paths.expand('{tools.build}')}/`;
 const DIAGNOSTICS = `${paths.expand('{tools}/diagnostics')}/`;
 const GROUPS = {
@@ -51,6 +52,33 @@ const LEFT_OUT = [
 	['{tools.test}/python-network/**', 'run-python-network-tests.cjs starts it with its needs'],
 	['{tools}/diagnostics/hs274_*', 'run-hs274-diagnostics-tests.cjs starts it with its needs'],
 	['{ai.package}/src/macos/data/test_*', 'test:model-hw-calc starts the copy of the application'],
+	[
+		'{tools.test}/test-linux-archive-native-lifecycle.py',
+		'test-linux-source-toolchain.cjs starts it'
+	],
+	['{tools.test}/test-linux-metrics-aggregation-native.py', 'the Linux lane starts it'],
+	['{tools.test}/test-linux-native-dialog-titles.py', 'the Linux lane starts it with a desktop'],
+	[
+		'{tools.test}/test-linux-runtime-acceptance-diagnostics.py',
+		'test-linux-runtime-native-registration.cjs starts it with a source'
+	],
+	[
+		'{tools.test}/test-linux-runtime-boundary-diagnostics.py',
+		'is given the source of a Linux acceptance, by hand'
+	],
+	[
+		'{tools.test}/test-linux-runtime-checkpoint-flush.py',
+		'is given the sources of a Linux acceptance, by hand'
+	],
+	[
+		'{tools.test}/test-linux-updater-archive-snapshot.py',
+		'run-linux-archive-source-controls.cjs starts it with an archive'
+	],
+	[
+		'{tools.test}/test-linux-window-visible-search-diagnostics.py',
+		'is given the source of a Linux acceptance, by hand'
+	],
+	['{tools.test}/test-metrics-histogram-native.py', 'the Common lane starts it with its Lua'],
 	[
 		'{tools.test}/linux_uninstall_transaction_test.py',
 		'test-linux-uninstall-sandbox.cjs starts it'

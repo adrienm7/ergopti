@@ -55,6 +55,12 @@ test('a missing package names the file on a computer and is red in CI', (t) => {
 	assert.equal(ci.stdout, computer.stdout, 'the red run names the file too');
 });
 
+test('a test whose name Python cannot import is run too', () => {
+	const { status, stdout } = run(['rest', 'rebuild-sqlite-bridge']);
+	assert.match(stdout, /^1 of 1 Python test files pass \(rest\)\.$/m);
+	assert.equal(status, 0);
+});
+
 test('the pins given to pip are those of the lock file', () => {
 	const { status, stdout } = run(['--packages']);
 	assert.equal(status, 0);
