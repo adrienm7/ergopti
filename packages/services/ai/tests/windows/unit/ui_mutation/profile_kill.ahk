@@ -13,3 +13,4 @@
 #Include profile_kill/test_profkill_menu.ahk
 #Include profile_kill/test_profkill_hotkeys.ahk
 #Include profile_kill/test_profkill_panel.ahk
+#Include profile_kill/test_profile_refusals.ahk
