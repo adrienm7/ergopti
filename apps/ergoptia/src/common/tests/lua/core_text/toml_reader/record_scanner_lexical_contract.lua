@@ -13,6 +13,9 @@ local M = {}
 local BASIC, LITERAL = '"""', "'''"
 -- Long enough that one instruction a character would dwarf every fixed cost.
 local LONG_RUN = 20000
+local REPEATS = 1000
+-- A second reading of the line doubles the cost of each entry of a catalogue.
+local ONE_READING_MAX = 1.5
 
 -- Line, depth and quote before it; depth, quote and comment offset after it.
 local ADVANCES = {
@@ -150,6 +153,19 @@ local function register_lexical(helpers)
 				helpers.assert_eq(value, split_value, case[1] .. ": value")
 				helpers.assert_eq({ depth, quote or "none", comment or "none" }, { case[2], case[3] or "none", case[4] or "none" }, case[1])
 			end
+		end)
+
+		helpers.it("(toml-record-spans) looks for a comment again only when a value stays open", function()
+			local value = '{ output = "text", is_word = true, auto_expand = true }'
+			local line = '"trigger" = ' .. value
+			local function cost_of(read)
+				return Instructions.of(function()
+					for _ = 1, REPEATS do read() end
+				end)
+			end
+			local once = cost_of(function() Scanner.split_assignment(line); Scanner.open_value(value) end)
+			local opened = cost_of(function() Scanner.open_assignment(line) end)
+			helpers.assert_true(once > 0 and opened < once * ONE_READING_MAX, opened .. " instructions, " .. once .. " to read the line once")
 		end)
 
 		helpers.it("(toml-record-spans) jumps over the characters that change nothing", function()

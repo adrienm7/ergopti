@@ -88,13 +88,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/json.lua",
-			"source": "if val == math.floor(val) and math.abs(val) < 1e15 then return string.format(\"%.0f\", val) end",
-			"original": "val == math.floor(val) and math.abs(val) < 1e15",
-			"replacement": "false",
-			"reason": "A fast path for integers: below 1e15 the shortest round-trip text (%.15g) holds the same digits and the same sign."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/json.lua",
 			"source": "if k > max_idx then max_idx = k end",
 			"original": ">",
 			"replacement": ">=",

@@ -77,9 +77,25 @@ local function build()
 	return Slots.new({ scheduler = scheduler, logger = logger, log = "tests.owned_timers" }), scheduler, lines
 end
 
+--- What an owner reads of its slot while the scheduler starts the timer.
+--- @param helpers table Driver test API.
+local function register_acquisition(helpers)
+	helpers.describe("shared owned timer slots: a timer being started (owned-timer-slots)", function()
+		helpers.it("calls a timer acquired only once its scheduler has started it", function()
+			local timers, scheduler = build()
+			local during
+			scheduler.during_after = function() during = timers.slots.hide.acquisition_valid end
+			helpers.assert_eq(timers.arm("hide", 1, function() end, "Hide"), true)
+			helpers.assert_eq(during, false, "an owner asked during the start is not told the timer runs")
+			helpers.assert_eq(timers.slots.hide.acquisition_valid, true)
+		end)
+	end)
+end
+
 --- Registers the slot vectors in a driver suite.
 --- @param helpers table Driver test API.
 function M.register(helpers)
+	register_acquisition(helpers)
 	helpers.describe("shared owned timer slots (owned-timer-slots)", function()
 		helpers.it("refuses invalid options", function()
 			local logger = recording_logger()

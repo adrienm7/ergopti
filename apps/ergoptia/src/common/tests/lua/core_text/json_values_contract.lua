@@ -15,6 +15,9 @@ local M = {}
 local REPLACEMENT = "\239\191\189"
 -- More nested arrays than either interpreter's stack holds.
 local OVERFLOWING_DEPTH = 400000
+-- An integer takes 37 instructions on either runtime, 68 through the search of a
+-- fraction's shortest text.
+local INTEGERS, INSTRUCTIONS_PER_INTEGER_MAX = 1000, 50
 
 --- Loads a second codec from the same file, under a given global utf8.
 --- @param Json table The loaded codec, which names the file.
@@ -104,6 +107,20 @@ local function encoder(helpers, Json)
 			local keyed = Json.array({ 1 })
 			keyed.name = "x"
 			eq(Json.encode(keyed), nil)
+		end)
+	end)
+end
+
+--- What writing the most common number costs.
+local function integer_cost(helpers, Json)
+	helpers.describe("shared JSON encoder: cost", function()
+		helpers.it("writes an integer without the search a fraction needs", function()
+			local Instructions = require("tests.lua.core.instruction_count")
+			Json.encode(0.5)
+			local spent = Instructions.of(function()
+				for value = 1, INTEGERS do Json.encode(value) end
+			end) / INTEGERS
+			helpers.assert_true(spent > 0 and spent < INSTRUCTIONS_PER_INTEGER_MAX, spent .. " instructions an integer")
 		end)
 	end)
 end
@@ -337,6 +354,7 @@ end
 --- @param Json table The shared codec.
 function M.register(helpers, Json)
 	encoder(helpers, Json)
+	integer_cost(helpers, Json)
 	identities(helpers, Json)
 	accepted(helpers, Json)
 	tolerated(helpers, Json)

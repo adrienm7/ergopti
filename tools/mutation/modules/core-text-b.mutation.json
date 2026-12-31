@@ -449,13 +449,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
-			"source": "table.sort(additions, function(left, right) return left.path[1] < right.path[1] end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Two new members never share a name, a duplicate row being refused before."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/writer.lua",
 			"source": "if record_base and #record_base < #target then",
 			"original": "<",
 			"replacement": "<=",
@@ -496,13 +489,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The first line opens inside no value, so it sets the record line to its own number before that number is read."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
-			"source": "if (depth > 0 or multiline_quote ~= nil) and not M.split_assignment(M.without_comment(line)) then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A depth is never negative, so this one always holds. The test only spares the work: a value that opened nothing already holds the depth 0 and the nil quote the branch sets."
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",

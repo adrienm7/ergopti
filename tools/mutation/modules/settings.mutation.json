@@ -1514,13 +1514,6 @@
 			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
 		},
 		{
-			"file": "{i18n.package}/src/macos/i18n.lua",
-			"source": "_reload_deferred = nil",
-			"original": "_reload_deferred = nil",
-			"replacement": "do end",
-			"reason": "A kept record can never pass the guard again: resuming it replaces the reload timer with a new handle or nil, and the scheduler reports a refusal instead of raising."
-		},
-		{
 			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
 			"source": "if not known or cost < known then out[word] = cost end",
 			"original": "not known or cost < known",
