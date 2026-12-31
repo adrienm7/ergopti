@@ -82,7 +82,7 @@ final class Drawings {
 
 	private static boolean worn(Context c) {
 		SharedPreferences p = Store.prefs(c);
-		return drawn(Palette.theme(p)) || drawn(p.getString(Palette.NIGHT, ""));
+		return drawn(Palette.theme(p)) || drawn(p.getString(Palette.NIGHT, Shared.Defaults.THEME_NIGHT));
 	}
 
 	/** Whether a theme has a picture. */

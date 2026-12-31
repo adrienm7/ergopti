@@ -203,7 +203,7 @@ public final class Reglages
 		search = new SearchBox(ui, searched());
 		body = column(rest);
 		looks = new ThemePages(ui, Math.min(COLUMN_DP, (int) (rest / ui.dp)), this, dressed);
-		if (b != null) looks.kind = b.getString("looks", "");
+		if (b != null) looks.kind = b.getString("looks", ""); // local-state: the group of themes in sight
 		scroll = new ScrollView(this);
 		scroll.addView(body);
 		header = new LinearLayout(this);
@@ -378,7 +378,7 @@ public final class Reglages
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
 		b.putString("mode", mode.name());
-		b.putString("looks", looks.kind);
+		b.putString("looks", looks.kind); // local-state: the group of themes in sight
 	}
 
 	/** Before Android 13; later versions ask `Back` instead. */
