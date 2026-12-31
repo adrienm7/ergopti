@@ -29,7 +29,6 @@
 .keyboardKey
 .leadingAnchor
 .leftAnchor
-.location
 .orange
 .paragraphStyle
 .primary

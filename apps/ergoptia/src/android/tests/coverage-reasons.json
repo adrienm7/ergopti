@@ -235,10 +235,6 @@
 		],
 		"Fond.java": [
 			{
-				"at": "} catch (IOException e) { Log.e(\"Clavier\", \"no scene \" + name, e);",
-				"why": "shipped"
-			},
-			{
 				"at": "} catch (IllegalStateException e) { Log.w(\"Clavier\", \"background video\", e);",
 				"why": "moving-picture"
 			},
@@ -246,12 +242,6 @@
 				"at": "if (player == null || video == null || player.getVideoWidth() == 0 || getWidth() == 0) return;",
 				"missed": 1,
 				"why": "moving-picture"
-			}
-		],
-		"EmojiStyles.java": [
-			{
-				"at": "} catch (IOException e) { Log.e(\"Clavier\", \"no picture of the emojis\", e); return null;",
-				"why": "shipped"
 			}
 		],
 		"Gifs.java": [
@@ -489,12 +479,6 @@
 			{
 				"at": "public void onReceive(Context c, Intent i) {}",
 				"why": "asked-by-android"
-			}
-		],
-		"ThemeCards.java": [
-			{
-				"at": "} catch (IOException e) { Log.e(\"Clavier\", \"no scene \" + t.colors.scene, e);",
-				"why": "shipped"
 			}
 		],
 		"Ui.java": [
