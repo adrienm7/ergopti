@@ -98,6 +98,10 @@ function shortcuts() {
 			'My Folder_1.app\n'
 		);
 	});
+}
+
+/** The tools that draw may refuse: the shortcut is made all the same. */
+function drawings() {
 	check('a size that cannot be drawn is no obstacle to the shortcut', () => {
 		for (let size = 1; size <= 9; size++) {
 			const at = plantCloner();
@@ -189,6 +193,10 @@ function failures() {
 		7,
 		/^$/
 	);
+}
+
+/** What fails around the making: the announcement, the desktop, a stop. */
+function lateFailures() {
 	check('a shortcut that is made but cannot be announced is told by the status', () => {
 		const at = plantCloner();
 		at.stub(
@@ -355,7 +363,9 @@ function functions() {
 
 try {
 	shortcuts();
+	drawings();
 	failures();
+	lateFailures();
 	ownership();
 	leftovers();
 	functions();
