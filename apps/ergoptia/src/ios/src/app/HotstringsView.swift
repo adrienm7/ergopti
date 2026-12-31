@@ -27,7 +27,7 @@ struct HotstringsView: View {
 			// Adding a line or turning off a family changes what the next search finds.
 			if asked.isEmpty { return active = nil }
 			if active != nil { return }
-			do { active = try Store.hotstrings(model.settings) } catch { model.problem = error.localizedDescription }
+			active = Store.hotstrings(model.settings)
 		}
 	}
 

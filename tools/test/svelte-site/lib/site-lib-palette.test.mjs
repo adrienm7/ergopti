@@ -137,6 +137,7 @@ test('a chroma at the smallest step is kept, and the search runs its own steps',
 const TOKENS = {
 	hues: { accent: 300, neutral: 140 },
 	halo: { light: 0, dark: 0.5 },
+	stripe: { light: { strength: 0.2 }, dark: { strength: 0.3, of: 'bg' } },
 	themes: {
 		light: {
 			bg: { hue: 'neutral', lightness: 0.97, chroma: 0.01 },
@@ -211,6 +212,9 @@ test('the stylesheet declares light, dark by preference and the chosen themes', 
 			`${indent}${selector} {`,
 			`${indent}\tcolor-scheme: ${theme};`,
 			`${indent}\t--halo: ${TOKENS.halo[theme]};`,
+			// The light stripes are their finger's glow, whatever theme a block stands in.
+			`${indent}\t--stripe: ${theme === 'light' ? 'initial' : 'var(--bg)'};`,
+			`${indent}\t--stripe-strength: ${theme === 'light' ? 0.2 : 0.3};`,
 			// A picture made for one theme shows in that theme alone.
 			`${indent}\t--only-light: ${theme === 'light' ? 'block' : 'none'};`,
 			`${indent}\t--only-dark: ${theme === 'dark' ? 'block' : 'none'};`,

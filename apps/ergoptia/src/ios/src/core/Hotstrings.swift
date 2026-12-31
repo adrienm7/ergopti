@@ -91,19 +91,26 @@ public final class Hotstrings {
 		fill(self)
 	}
 
-	public var count: Int { entries.count }
+	public var count: Int {
+		read()
+		return entries.count
+	}
 	/// The most lines a search shows.
 	public static let mostFound = Tuning.Lessons.found
 
 	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
 	public func find(_ asked: String) -> [Entry] {
+		read()
 		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
 		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
 		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
 	}
 
 	/// Every active one, the first added first.
-	public var all: [Entry] { entries }
+	public var all: [Entry] {
+		read()
+		return entries
+	}
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {

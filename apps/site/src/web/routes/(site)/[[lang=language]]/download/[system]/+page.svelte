@@ -28,7 +28,8 @@
 			'deadkeys',
 			'uninstall'
 		],
-		android: ['source_android', 'missing_android', 'warning_android']
+		android: ['source_android', 'missing_android', 'warning_android'],
+		ios: ['week_ios', 'missing_ios', 'limit_ios']
 	};
 	const AFTER = ['first', 'update', 'remove'];
 </script>

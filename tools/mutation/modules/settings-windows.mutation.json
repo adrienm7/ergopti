@@ -123,13 +123,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _Config",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
 			"original": "||",
 			"replacement": "&&",
@@ -137,31 +130,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function references cannot be rebound, so every operand of the identity guard is false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
 			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLiv",
 			"replacement": "(false)",
 			"reason": "The slow path below answers the same, only with more walks."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssue",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
@@ -253,13 +225,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Neither is an object, and the request already carries callbacks, so it is never treated as plain."
-		},
-		{
-			"file": "{i18n.package}/src/windows/i18n.ahk",
-			"source": "HasFlag := false",
-			"original": "HasFlag := false",
-			"replacement": "",
-			"reason": "Both branches of the try assign HasFlag."
 		},
 		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
@@ -596,20 +561,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "every caller passes PublishOnFinalizeFailure explicitly, so the default is never used"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.request_owner == _ConfigFullSaveRequest",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",

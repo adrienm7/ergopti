@@ -120,7 +120,8 @@ check('both workflows run the same build and publication actions', () => {
 		// These prepare a runner or keep evidence; no package comes from them.
 		[
 			...Object.values(ACTIONS),
-			...['install-android-tools', 'install-wine', 'upload-artifact'].map(ACTION)
+			...['install-android-tools', 'install-wine', 'upload-artifact'].map(ACTION),
+			...['restore-ubuntu-archives', 'save-ubuntu-archives'].map(ACTION)
 		]
 			.map((action) => `${action.slice(2)}/action.yml`)
 			.sort()

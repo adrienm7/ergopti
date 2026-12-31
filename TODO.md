@@ -41,6 +41,48 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
 
+## Asked by the maintainer on 31 December 2026
+
+All for 2.0 unless said otherwise. Each has a branch and a full brief in `phone-feature-briefs.md` on the branch
+`coordination`, enough to start again from nothing. « Phones » means Android and iOS, with the same ids, texts and rules
+from the shared catalog.
+
+- [ ] **Keyboard modes on phones** (`phone_modes`): Standard, one hand, thumbs, floating, behind one « Mode » button with
+      a picture of each; kept for each posture. A true floating window is impossible on an iPhone: a small keyboard left,
+      center or right instead, and the row says why.
+- [ ] **Easy resizing on phones** (`phone_modes`): handles drawn on the keyboard, and buttons + and − beside them.
+- [ ] **Digits on the first row of letters** (`phone_modes`): an option, not the default; the digit small above the
+      letter, a slide up writes it. The signs above the two other rows are an option of their own.
+- [ ] **Several keyboards, each with its languages** (`phone_keyboards`): AZERTY for French and German, QWERTY for
+      English, as the user decides; a slide or a button changes; corrections, words and dictation follow.
+- [ ] **Sounds and vibrations by event on phones** (`phone_feedback`): key, correction, accepted word, magic key,
+      hotstring, change of keyboard and more. Strength, rhythm (two short, one long, or drawn by the user) and sound
+      style (typewriter and many others) all adjustable, with many ready-made ones.
+- [ ] **Many themes on phones** (`phone_themes`, on `ios-boards-rest`): at least one hundred, sorted by category, on a real
+      small keyboard each; drawn by our own code or free of rights, never copied from a competitor.
+- [ ] **Home-screen widgets, as many and as pretty as possible** (`phone_widgets_android`, which owns the shared model,
+      and `phone_widgets_ios`, lock screen included): speed of the day, metrics, goals, layout, shortcuts.
+- [ ] **Notifications and live typing speed on phones** (`phone_notifications`): the number in Android's status bar while
+      typing; useful notifications, all off at installation.
+- [ ] **Desktop widgets on Windows, macOS and Linux** (`computer_widgets`): the same ones as the phones.
+- [ ] **The most features in common on the five systems, both ways** (`common_features`): every gap checked in the code,
+      then built in lots; key sounds on computers are the first example.
+- [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
+      « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
+- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`, to start): few sections with obvious
+      names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
+      number of touches counted for real questions.
+- [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
+      today; the last pass comes once the features above are written.
+- [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
+      (`android-typing-rest`).
+- [ ] **The demonstration extension ships in no application** and becomes the example of a page « Create an extension »,
+      in French and English (`leftovers-rest`).
+- [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
+      by one command before a release (`words-languages-rest`).
+- [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
+      the menu of a user's own extension on Windows.
+
 ## Remaining code work
 
 Eleven themes, one session each, in the order advised. Two themes share no folder. The rename
@@ -141,8 +183,17 @@ learned from the touches, as Android shows them (`AimsPicture`): iOS has only th
 
 ## Site and user documentation
 
-Theme 3. Nothing is open here; what is being finished is on the branches `site-v2-rest`, `site-old-style` and
-`site-comparisons`.
+Theme 3.
+
+- [ ] **Film:** the scene of the menu shows the raw names `{@lab}` and `{@trainer}`.
+- [ ] **GitHub social preview:** still in the neon style; it is uploaded by hand
+      ([README](tools/social-preview/README.md)).
+- [ ] **Redraw the GIFs of the README and the phone pictures** in the site's look.
+- [ ] **Speed of the Lab:** requests and weight are within their limits. `/lab/comparer` and `/lab/optimiser` open in
+      several short tasks: 0 ms blocked in most runs, 34 ms at worst. `/lab` still blocks about 40 ms on a slow machine:
+      its `mount`, the reading of the first layout and the first measures are tasks just over 50 ms.
+- [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
+      point to what replaced them.
 
 ## Words
 
@@ -151,11 +202,14 @@ Theme 3. Nothing is open here; what is being finished is on the branches `site-v
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
-      them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
-- [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
-      language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
-      was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
+- [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides) and « sie » (« sie
+      kommt », « sie kommen »); Dutch « de het » and the adjective after them (needs a list of nouns with their gender).
+- [ ] **Train the next-word model of French** (`tools/build/train-next-word.py`, about 80 minutes on 4 free cores),
+      as the six other languages are, and commit `next_word.bin` and `next_word.json` beside its `context.txt`, with
+      its line in `NOTICE.txt`. Its reader waits for the shared core.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.25 ms on a Linux server (1.47 in English to 2.62
+      in Dutch, `npm run bench:word-two-mistakes`); measure a real Mac. LuaJIT, the engine interpreted as Linux runs
+      it, is at 1.91 ms, but 2.39 in Portuguese and 2.61 in Dutch.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.
@@ -194,8 +248,6 @@ Theme 6.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.
-- [ ] **A held Ctrl that is synthetic** (left Ctrl or Caps Lock as a tap-hold) is pressed only when its thread runs:
-      the V of a firmware macro struck within that delay finds no Ctrl and types « v ».
 - [ ] **Tests that read source instead of behavior:** the ones for lost settings, stuck keys and wrong text are
       converted, except tap-hold and the guards listed in `tools/test/source-read-baseline.json`; the others are for
       after 2.0.0. The file only shrinks.
@@ -329,9 +381,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
-  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
-        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
-        stop the daemon. No input that raises is known.
   - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
         starts and announces no move; a comment of the personal file survives a save from the editor.
   - [ ] **The start of the drivers, on real machines**: the trials listed in
@@ -339,8 +388,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         the tap-hold defaults renamed).
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
-  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
-        `epoch` of a direct capture. Remove them.
   - [ ] **Windows, on a real PC:** make the uninstall question fail, then click « Uninstall » again: it comes back;
         make the take-over question fail during a boot: the next boot asks again; run
         `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
@@ -348,9 +395,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
         `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
         the page background on a Windows older than 19041.
-  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
-        other languages until the next start, without a word; on the three systems, a words folder emptied but not
-        removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
@@ -446,6 +490,9 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       the middle of that screen. Then see whether its fold areas (`reservedRegions`) work in a keyboard, and run the UI
       tests on that simulator.
 - [ ] **The other Windows tests that read source.**
+- [ ] **Unused exports of the Windows navigation DLL:** `ErgoptiNav_PeekTerminalRoute` and the seven
+      `ErgoptiNav_*TerminalOutput*` functions have no caller in the driver. Drop them, with `terminal_output_plan.c`, at
+      the next rebuild of the DLL; until then its loader still requires them.
 - [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
       pass the same locale gates.
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »

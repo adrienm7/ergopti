@@ -24,12 +24,14 @@
  *    order, which keys type the layout's characters (the ones the registry
  *    sends by scan code, `ahk_send: null`), and the recommended layer as
  *    layers.recommended.toml writes it.
+ * 6. Names: each OS is named as the platforms manifest names it.
  * ==============================================================================
  */
 
 'use strict';
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
+const { manifest: stages } = require('../lib/platform-stages.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -191,6 +193,11 @@ if (!sameList(data.repeat_count.platforms, repeat.platforms))
 	fail(`repeat_count is offered on ${data.repeat_count.platforms}, exists on ${repeat.platforms}`);
 if (data.repeat_count.min !== repeat.min || data.repeat_count.max !== repeat.max)
 	fail('repeat_count bounds differ from [parameters.repeat_count]');
+for (const os of OSES)
+	if (data.platform_names[os] !== stages.systems[os].name)
+		fail(
+			`${os} is named « ${data.platform_names[os]} », the platforms manifest « ${stages.systems[os].name} »`
+		);
 if (JSON.stringify(data.modifier_order) !== JSON.stringify(vocabulary._meta.modifier_order))
 	fail('modifier_order differs from the vocabulary');
 if (JSON.stringify(data.primary_modifier) !== JSON.stringify(vocabulary.primary_modifier))

@@ -38,6 +38,17 @@ final class TypistLimitsTests: XCTestCase {
 		XCTAssertEqual(typist.nextLetters(), [:])
 	}
 
+	/// French parts its signs by a no-break space; without words, nothing tells that this is French.
+	func testASignIsTiedWhereFrenchIsKnownAlone() throws {
+		for (words, written) in [(try Fixtures.words(), "oui\u{202F}!"), (nil, "oui !")] {
+			let typist = try typist(words: words)
+			typist.options.tiesSigns = true
+			field.before = ""
+			type("oui !", typist)
+			XCTAssertEqual(field.before, written)
+		}
+	}
+
 	/// The application may take its field back between two touches.
 	func testAFieldThatIsGoneTakesNothing() throws {
 		var gone: Field? = Field()
@@ -52,6 +63,11 @@ final class TypistLimitsTests: XCTestCase {
 		type("bjr★", typist)
 		typist.backWord()
 		XCTAssertFalse(typist.recase(isHeld: true))
+		let counter = TypingCounter(Statistics(), rules: try StatisticsRules(json: Data(Fixtures.text("statistics.json").utf8)))
+		counter.listens = true
+		typist.counter = counter
+		for toEnd in [true, false] { typist.eraseLine(toEnd: toEnd) }
+		XCTAssertEqual(counter.statistics.sum(days: 1, until: Date()).keys, 0, "a line that is gone is not erased")
 		XCTAssertFalse(typist.isStarReady)
 		XCTAssertFalse(typist.tips().contains { $0.kind == .correction })
 	}
@@ -176,7 +192,7 @@ final class TypistLimitsTests: XCTestCase {
 		typist.options.isAddress = true
 		type("anne", typist)
 		let tip = try XCTUnwrap(typist.tips().first)
-		XCTAssertTrue(typist.answers(tip).contains(.forget(tip.label)))
+		XCTAssertEqual(typist.answers(tip), [.forget("anne@exemple.fr"), .keep])
 		typist.answer(.forget(tip.label), tip)
 		XCTAssertEqual(typist.addresses?.all, ["paul@exemple.fr"])
 		XCTAssertEqual(typist.tips(), [])
@@ -214,6 +230,8 @@ final class TypistLimitsTests: XCTestCase {
 		let tip = try XCTUnwrap(typist.tips().first { $0.kind == .word })
 		XCTAssertTrue(typist.answers(tip).contains(.forget(tip.label)))
 		XCTAssertEqual(typist.answers(Tip(label: "50", kind: .sum, removed: "")), [], "a sum is no word to forget")
+		typist.answer(.keep, tip)
+		XCTAssertTrue(typist.tips().contains { $0.label == tip.label }, "and nothing changes until it is asked")
 		typist.answer(.forget(tip.label), tip)
 		XCTAssertFalse(typist.tips().contains { $0.label == tip.label })
 		XCTAssertTrue(words.learned.contains("banned\t\(tip.label.lowercased())"), "for the next time too")

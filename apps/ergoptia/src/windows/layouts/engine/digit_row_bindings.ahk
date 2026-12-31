@@ -50,10 +50,14 @@ DigitRow_CaptureBinding(Source, Scan) {
 	return _DigitRowBindingOwner("capture", Source, Scan)
 }
 
+NumberRowTypesDigits(*) {
+	return NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()
+}
+
 /** One private initialization owner; there is deliberately no reset or issuer API. */
 _DigitRowBindingOwner(Request, Value := 0, Scan := 0) {
 	static Phase := "fresh", Factory := 0, Bindings := Map()
-	static Criterion := 'NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()'
+	static Criterion := NumberRowTypesDigits
 	static NativeCall := Func.Prototype.Call
 	static NativeBind := Func.Prototype.Bind
 	static Keys := [["SC002", "1"], ["SC003", "2"], ["SC004", "3"],

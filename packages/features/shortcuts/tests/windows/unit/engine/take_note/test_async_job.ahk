@@ -626,3 +626,22 @@ _TNAJ_TitleSeparatorsOfEveryNotepad() {
 }
 Test("take note async: the title matcher reads every Notepad separator (takenote-title-separator)",
 	_TNAJ_TitleSeparatorsOfEveryNotepad)
+
+; Notepad closes one window between the listing and the reading of its title.
+_TNAJ_ClosedWindow() {
+	Note := Gui(, "TakeNote closed window.txt - Notepad")
+	Gone := Gui(, "TakeNote closed window.txt - Notepad")
+	Listed := [Gone.Hwnd, Note.Hwnd]
+	Gone.Destroy()
+	WinGetList.DefineProp("Call", {call: (*) => Listed})
+	DetectHiddenWindows(true)
+	try {
+		AssertEqual(Note.Hwnd, _TakeNoteNative.FindWindow("TakeNote closed window.txt"), "the search goes on to the next window")
+		Listed.Pop()
+		AssertEqual(0, _TakeNoteNative.FindWindow("TakeNote closed window.txt"), "a closed window is no note")
+	} finally {
+		WinGetList.DeleteProp("Call")
+		Note.Destroy()
+	}
+}
+Test("TakeNote: a Notepad window that closes during the search is passed over", _TNAJ_ClosedWindow)

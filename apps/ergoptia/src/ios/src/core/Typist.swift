@@ -1239,6 +1239,8 @@ public final class Typist {
 		case .copied(let text): return put(0, text)
 		case .saved(let text): return put(tip.removed.utf16.count, text)
 		case .changed(let text):
+			// An empty text would write nothing, and leave what is selected where it is.
+			if text.isEmpty, target?.selected != nil { target?.deleteBackward() }
 			put(0, text)
 			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
 			recased = text

@@ -118,6 +118,10 @@ test('the AHK and Swift composers carry the policy as escaped literals', () => {
 	const bare = generator.render({ prefix: 'p', separator: 's' });
 	assert.ok(bare.ahk.includes('\tProductNames := Map()\n'));
 	assert.ok(bare.swift.includes('Set<String> = []\n'));
+	// Without a prefix the caption is the label alone, with no separator before it.
+	assert.ok(bare.ahk.includes('\treturn Prefix . Separator . Label\n}'), bare.ahk);
+	const plain = generator.render({ prefix: '', separator: 's' }).ahk;
+	assert.ok(plain.includes('\treturn Label\n}'), plain);
 });
 
 // =================================

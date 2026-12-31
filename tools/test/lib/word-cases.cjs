@@ -175,15 +175,24 @@ function storyLines(name, step) {
 }
 
 /**
+ * The lines that give ReplayContextCases the recorded keyboards, one of which every question names.
+ * @param {Record<string, [string, number, number, number, number][]>} keyboards The keyboards of context.cases.json.
+ * @returns {{line: string, where: string}[]} The lines.
+ */
+function keyboardLines(keyboards) {
+	return Object.entries(keyboards).map(([name, keys]) => ({
+		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
+		where: `keyboard ${name}`
+	}));
+}
+
+/**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @param {object} vectors The content of context.cases.json.
  * @returns {{line: string, expected?: string, where: string}[]} The lines.
  */
 function replayLines(vectors) {
-	const lines = Object.entries(vectors.keyboards).map(([name, keys]) => ({
-		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
-		where: `keyboard ${name}`
-	}));
+	const lines = keyboardLines(vectors.keyboards);
 	for (const c of vectors.context) {
 		lines.push({
 			line: ['context', c.language, c.before].join('\t'),
@@ -222,4 +231,4 @@ function replayLines(vectors) {
 	return lines;
 }
 
-module.exports = { coarseText, replayLines };
+module.exports = { coarseText, keyboardLines, replayLines };

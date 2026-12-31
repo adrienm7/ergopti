@@ -31,7 +31,6 @@ export function load({ params }) {
 			path: page.path,
 			title,
 			description,
-			modified: page.reviewed,
 			jsonld: [
 				breadcrumbList(seo, [
 					{ name: t('compare.subnav.label'), path: address(ROUTES.compare) },

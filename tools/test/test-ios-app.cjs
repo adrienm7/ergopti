@@ -40,7 +40,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
-const { backupFaults } = require('../lib/ios-backups.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -62,6 +62,7 @@ const {
 } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -187,7 +188,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -416,7 +417,12 @@ function checkBackups() {
 	assert.deepEqual(faults(...whole, said('apart', true, false)), [
 		'apart: taken is true, asked false'
 	]);
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
 	assert.match(
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
@@ -429,7 +435,6 @@ function checkBackups() {
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],

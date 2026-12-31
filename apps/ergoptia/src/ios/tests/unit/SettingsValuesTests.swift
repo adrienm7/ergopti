@@ -89,13 +89,17 @@ final class SettingsValuesTests: XCTestCase {
 		XCTAssertNil(settings.forgottenAddresses)
 		XCTAssertNil(settings.forgottenCopies)
 		XCTAssertNil(settings.forgottenStatistics)
+		XCTAssertNil(settings.forgottenTouches)
 		let (first, second) = (Date(timeIntervalSince1970: 1000), Date(timeIntervalSince1970: 2000))
 		(settings.forgottenAddresses, settings.forgottenCopies) = (first, second)
-		settings.forgottenStatistics = first
+		(settings.forgottenStatistics, settings.forgottenTouches) = (first, second)
 		settings.reset()
 		let read = try again(settings)
 		XCTAssertEqual(read.forgottenAddresses, first)
 		XCTAssertEqual(read.forgottenCopies, second)
 		XCTAssertEqual(read.forgottenStatistics, first)
+		XCTAssertEqual(read.forgottenTouches, second)
+		settings.replace(by: try Settings(catalog()))
+		XCTAssertEqual(settings.forgottenTouches, second, "nor do the choices of a file bring it back")
 	}
 }

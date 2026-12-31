@@ -132,8 +132,16 @@ public final class WordService {
 		try remember(learned)
 	}
 
-	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
 	public func remember(_ learned: String) throws {
+		do { try take(learned) } catch {
+			user.clear()
+			(parted, banned, days) = ([], [], [:])
+			throw error
+		}
+	}
+
+	private func take(_ learned: String) throws {
 		let lines = learned.split(separator: "\n")
 		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
 		var days: [String: Int] = [:]

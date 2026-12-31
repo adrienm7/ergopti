@@ -55,20 +55,24 @@ final class BrailleTests: XCTestCase {
 
 	private final class Known: KnownWords {
 		let isReady: Bool
-		private let scores: [String: Int]
+		private let score: (String) -> Int
 
-		init(_ scores: [String: Int], isReady: Bool) { (self.scores, self.isReady) = (scores, isReady) }
+		init(isReady: Bool, _ score: @escaping (String) -> Int) { (self.isReady, self.score) = (isReady, score) }
 
-		func likely(_ word: String) -> Int { scores[word] ?? 0 }
+		func likely(_ word: String) -> Int { score(word) }
 	}
 
-	/// Words by chance, the same for each reader: every doubt of a cell is met with and without a known word.
-	private final class Weighed: KnownWords {
-		let isReady: Bool
+	/// The cells of a line of these files.
+	private func read(_ dots: String) -> [BrailleCode.Cell] { dots.split(separator: " ").map { BrailleCode.cell(of: String($0))! } }
 
-		init(isReady: Bool) { self.isReady = isReady }
-
-		func likely(_ word: String) -> Int { word.utf16.reduce(0) { $0 + Int($1) } % 4 }
+	/// A code whose file was changed.
+	private func code(_ id: String, _ changed: String, _ change: (inout [String: Any]) -> Void) throws -> BrailleCode {
+		try BrailleCode(id) { name in
+			let data = Data(try Fixtures.text("braille/\(name).json").utf8)
+			guard name == changed, var file = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+			change(&file)
+			return try JSONSerialization.data(withJSONObject: file)
+		}
 	}
 
 	// ======= The codes =======
@@ -82,31 +86,45 @@ final class BrailleTests: XCTestCase {
 		for (id, rows) in Dictionary(grouping: cases, by: { $0[0] }) {
 			let code = try Fixtures.braille(id)
 			for (isReady, column) in [(true, 2), (false, 3)] {
-				let known = Known(likely[id] ?? [:], isReady: isReady)
+				let known = Known(isReady: isReady) { likely[id]?[$0] ?? 0 }
 				let words = try XCTUnwrap(BrailleWords(code, known: known), id)
 				for row in rows {
-					let cells = row[1].split(separator: " ").map { BrailleCode.cell(of: String($0))! }
-					XCTAssertEqual(words.read(cells) ?? "", row[column], "\(id) \(row[1]), words: \(isReady)")
+					XCTAssertEqual(words.read(read(row[1])) ?? "", row[column], "\(id) \(row[1]), words: \(isReady)")
 				}
 			}
 		}
 	}
 
-	/// Cells no hand would write: thousands of mixed ones, read as braille-words.cjs does.
-	func testMixedCellsAreReadAlike() throws {
-		let cases = try lines("braille-mixed.tsv")
-		XCTAssertGreaterThan(cases.count, 5000)
-		var wrong: [String] = []
+	/// Thousands of mixed cells no hand would write, which the build of Android reads with braille-words.cjs.
+	func testEveryMixedReadingIsTheSharedOne() throws {
+		let file = Fixtures.prepared.appendingPathComponent("braille-mixed.tsv")
+		let cases = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+			.map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+		var count = 0
 		for (id, rows) in Dictionary(grouping: cases, by: { $0[0] }) {
-			for (known, column) in [(Weighed(isReady: true), 2), (Weighed(isReady: false), 3)] {
-				let words = try XCTUnwrap(BrailleWords(Fixtures.braille(id), known: known), id)
+			let code = try Fixtures.braille(id)
+			for (isReady, column) in [(true, 2), (false, 3)] {
+				// Words by chance, the same for both readers: each doubt of a cell is met with and without a known word.
+				let known = Known(isReady: isReady) { $0.utf16.reduce(0) { $0 + Int($1) } % 4 }
+				let words = try XCTUnwrap(BrailleWords(code, known: known), id)
 				for row in rows {
-					let read = words.read(row[1].split(separator: " ").map { BrailleCode.cell(of: String($0))! }) ?? ""
-					if read != row[column] { wrong.append("\(id) \(row[1]), words: \(known.isReady): \(row[column]) / \(read)") }
+					let text = words.read(read(row[1]))
+					XCTAssertEqual(text ?? "", row[column], "\(id) \(row[1]), words: \(isReady)")
+					if text != nil { count += 1 }
 				}
 			}
 		}
-		XCTAssertEqual(wrong.count, 0, wrong.prefix(20).joined(separator: "\n"))
+		XCTAssertGreaterThan(count, 5000)
+	}
+
+	/// The words may leave before the keys do: what is read then is what is read without them.
+	func testTheReadingGoesOnWithoutItsWords() throws {
+		var known: Known? = Known(isReady: true) { $0 == "musicien" ? 1 : 0 }
+		let words = try XCTUnwrap(BrailleWords(Fixtures.braille("fr_contracted"), known: known!))
+		let cells = read("134 136 234 24 14 256")
+		XCTAssertEqual(words.read(cells), "musicien")
+		known = nil
+		XCTAssertEqual(words.read(cells), "music.")
 	}
 
 	func testEveryCellOfTheCodesIsWritten() throws {
@@ -134,10 +152,31 @@ final class BrailleTests: XCTestCase {
 		}
 	}
 
+	/// What a code says when its language has none of it, and what stops the build when a file is wrong.
+	func testACodeSaysWhatItHas() throws {
+		let letters = #"{"letters":[{"text":"a","dots":"1"}],"digits":[],"pairs":[],"opens":[],"capital":"6","number":"3456","letter":"56"}"#
+		func code(words: String = "[]", groups: String = "[]", after: String = "") throws -> BrailleCode {
+			let more = #"{"opens":[],"words":\#(words),"closes":[],"groups":\#(groups),"endings":[],"prefixes":[],"#
+				+ #""plural":"","emphasis":"","spelledNames":false,"apostrophe":{"elided":false,"after":[\#(after)],"short":[]}}"#
+			return try BrailleCode("xx_contracted") { Data(($0 == "xx" ? letters : more).utf8) }
+		}
+		XCTAssertEqual(try BrailleCode("xx") { _ in Data(letters.utf8) }.opens, [:])
+		let bare = try XCTUnwrap(code(words: #"[{"text":"and","dots":"1 2"}]"#).contractions)
+		XCTAssertEqual(bare.words, [[1, 2]: "and"])
+		XCTAssertEqual(bare.plural, "")
+		XCTAssertNil(bare.emphasis)
+		XCTAssertFalse(bare.spelledNames || bare.isElided)
+		XCTAssertTrue(bare.shorts.isEmpty && bare.owns.isEmpty)
+		XCTAssertThrowsError(try code(words: #"[{"text":"and","dots":"1 7"}]"#), "a cell has six dots")
+		XCTAssertThrowsError(try code(after: #""s""#), "nothing says where the apostrophe is")
+		XCTAssertThrowsError(try code(groups: #"[{"text":"an","dots":"1","left":"middle","right":"any"}]"#))
+		XCTAssertNil(BrailleCode.cell(of: ""), "no dot is no cell")
+	}
+
 	/// The words of the phone may go before the board does.
 	func testWordsThatWentAwayTellNothing() throws {
 		let code = try Fixtures.braille("fr_contracted")
-		var known: Known? = Known([:], isReady: true)
+		var known: Known? = Known(isReady: true) { _ in 0 }
 		let words = try XCTUnwrap(BrailleWords(code, known: XCTUnwrap(known)))
 		known = nil
 		XCTAssertEqual(words.read([0b11]), "bien")
@@ -172,6 +211,32 @@ final class BrailleTests: XCTestCase {
 				.contains("« s » has no apostrophe"))
 		XCTAssertTrue(
 			try code("fr_contracted") { $0["groups"] = [["text": "ch", "dots": "1", "left": "under", "right": "any"]] }.contains("« under »"))
+	}
+
+	/// A file with a mistake is refused, and the error names it.
+	func testAMistakeInACodeIsNamed() throws {
+		func refusal(_ changed: String, _ change: (inout [String: Any]) -> Void) -> String? {
+			var said: String?
+			XCTAssertThrowsError(try code("en_contracted", changed, change)) { said = ($0 as? KeyboardDataError)?.description }
+			return said
+		}
+		for dots in ["7", "", "1a"] { XCTAssertEqual(refusal("en") { $0["capital"] = dots }, "braille: « \(dots) » is no cell") }
+		XCTAssertEqual(
+			refusal("en_contracted") { $0["apostrophe"] = ["elided": false, "after": ["'s", "nt"], "short": []] as [String: Any] },
+			"braille: « nt » has no apostrophe")
+		XCTAssertEqual(
+			refusal("en_contracted") { $0["groups"] = [["text": "and", "dots": "12346", "left": "before", "right": "any"]] },
+			"braille: nothing is at the left « before »")
+	}
+
+	/// The last of two signs written with the same cells is meant, as on Android.
+	func testTheLastOfTwoSignsWithTheSameCellsIsMeant() throws {
+		let code = try code("en", "en") {
+			$0["letters"] = [["text": "a", "dots": "1"], ["text": "z", "dots": "1"]]
+			$0["pairs"] = [["text": "(", "dots": "5 126"], ["text": "[", "dots": "5 126"]]
+		}
+		XCTAssertEqual(code.letters, [1: "z"])
+		XCTAssertEqual(code.pairs, [read("5 126"): "["])
 	}
 
 	/// The application shows how each text is written, in the code of the settings.
@@ -252,6 +317,20 @@ final class BrailleTests: XCTestCase {
 		try press(.back)
 		XCTAssertEqual(field.before, "a'")
 		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
+	}
+
+	/// Taken back, such a cell leaves nothing: neither in the text nor in the bar.
+	func testACellThatMeansNothingIsTakenBackAlone() throws {
+		try open("fr_contracted")
+		field.before = "oui "
+		try cells("45")
+		XCTAssertEqual(model.tips().map(\.label), ["4 5"])
+		try press(.back)
+		XCTAssertEqual(field.before, "oui ")
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
+		try cells("12")
+		XCTAssertEqual(field.before, "oui bien")
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals }, "a word that stands in the text needs no other place")
 	}
 
 	/// A cell that makes nothing of a word leaves it as it was; taken back, the word is still there.
@@ -358,7 +437,7 @@ final class BrailleTests: XCTestCase {
 		XCTAssertGreaterThan(words.likely("bonjour"), words.likely("anticonstitutionnellement"))
 		XCTAssertGreaterThan(words.likely("anticonstitutionnellement"), 0)
 		XCTAssertEqual(words.likely("Bonjour"), words.likely("bonjour"))
-		XCTAssertGreaterThan(words.likely("cœur"), 0)
+		XCTAssertGreaterThan(words.likely("cœur"), words.likely("bonjxur"), "the dictionaries have it with its joined letter")
 		XCTAssertEqual(words.likely("coeur"), 0, "the dictionaries write it with its joined letters")
 		XCTAssertEqual(words.likely("bonjxur"), 0)
 	}

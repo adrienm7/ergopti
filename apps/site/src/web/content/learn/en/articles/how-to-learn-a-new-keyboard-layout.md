@@ -5,6 +5,7 @@ locale: en
 title: How long does it take to learn a new keyboard layout?
 summary: Expect weeks to a few months. Your speed drops sharply at first, then climbs back with short daily practice. Studies show the first hours are slow; switchers' own reports, which are only anecdotes, often mention one to two months to regain their old speed. You can keep your old layout too.
 description: How long learning a new keyboard layout takes, how to plan the switch, how much to practice, which tools to use, and how to keep QWERTY or AZERTY.
+category: typing
 sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines, Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747

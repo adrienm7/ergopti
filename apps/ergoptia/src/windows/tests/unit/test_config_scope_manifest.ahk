@@ -769,7 +769,7 @@ _ScopeObsoleteGlobal(Mode) {
 			Assert(Backups >= 4, "the genuine global file cohort crosses its coordinated backup boundary")
 			AssertEqual(1, Launches)
 			Expected := StrReplace(StrReplace(Source, _ScopeObsoleteSiblingRow(), ""), "[hotstrings]`n", "[hotstrings]`n" . _ScopePreviewOffRows())
-				. '[shortcuts.keyboard]`nmeta_star = "none"`n'
+				. '[shortcuts.keyboard]`nmeta_period = "none"`nmeta_star = "none"`n'
 				. '[shortcuts.script_control]`nscript_altgr_backspace = "none"`n'
 				. 'script_altgr_delete = "none"`nscript_altgr_enter = "none"`nscript_altgr_escape = "none"`n'
 				. '[shortcuts.sequences]`nrelease-left_ctrl-left_shift = "none"`n'

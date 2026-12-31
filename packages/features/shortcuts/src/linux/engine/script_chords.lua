@@ -92,6 +92,10 @@ local _dispatch_generation = 0
 -- active at pause time. { epoch, assignments, chords_on }, or nil.
 local _paused_live = nil
 
+-- What a restart carried of them, kept from the restored pause until init()
+-- knows that pause; nil otherwise.
+local _carried_text = nil
+
 --- Exclusively owns mutations and cancels previously queued actions.
 --- @param owner table Exact token retained through runtime compensation.
 --- @return boolean acquired
@@ -330,6 +334,38 @@ local function live_chords()
 	return _assignments, _chords_on
 end
 
+--- The chords this pause answers, as a restart carries them.
+--- @return string|nil text Nil while awake, and when config.toml could not be read:
+---   no chord answers then, and the restart is the way out.
+function M.pause_text()
+	if not _is_paused() or not pcall(load_assignments) then return nil end
+	return ScriptChords.pause_text(M.catalogue(), live_chords())
+end
+
+--- Keeps the chords of the pause a restart carried. Called when that pause is
+--- restored, before init(); the configuration may have moved them since.
+--- @param text string What pause_text() wrote.
+function M.carry_pause_text(text)
+	_carried_text = text
+end
+
+--- Makes the carried chords those of the pause in force.
+local function adopt_carried_chords()
+	local text = _carried_text
+	_carried_text = nil
+	if text == nil or not _is_paused() then return end
+	local ok, assignments, chords_on = pcall(function()
+		return ScriptChords.read_pause_text(M.catalogue(), text, assert(action_catalogue(), "no action catalogue").is_assignable)
+	end)
+	if not ok then
+		Logger.error(LOG, "The script chords of pause time could not be restored (%s); the configured chords answer.",
+			tostring(assignments))
+		return
+	end
+	_paused_live = { epoch = current_pause_epoch(), assignments = assignments, chords_on = chords_on }
+	Logger.info(LOG, "Script chords of pause time restored after a restart while paused.")
+end
+
 --- Persists one row, deleting it when it equals the manifest default.
 --- @param key string Slot id or the switch.
 --- @param value any
@@ -456,6 +492,7 @@ function M.init(opts)
 	-- Read at boot, not at the first AltGr chord: a malformed catalogue stops
 	-- the daemon instead of a key press.
 	M.catalogue()
+	adopt_carried_chords()
 	return true
 end
 
@@ -536,6 +573,7 @@ function M._reset()
 	_loader.clear()
 	_chords_on = nil
 	_paused_live = nil
+	_carried_text = nil
 	_is_paused = NEVER_PAUSED
 	_defer = nil
 	_pause_epoch = nil

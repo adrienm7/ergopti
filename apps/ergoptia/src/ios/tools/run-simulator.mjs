@@ -46,14 +46,12 @@ import { xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
-const { backupFaults } = lib('ios-backups.cjs');
+const { CHOOSES, backupFaults } = lib('ios-backups.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, readRun, shareOf, testsOf } = lib('ios-parts.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
-/** The test that leaves the backups of iOS, then has the keyboard follow. */
-const BACKUPS = 'testLeavesTheBackupsOfIOS';
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
@@ -428,7 +426,7 @@ async function warm(name, device) {
 
 /** Refuses a run whose log does not prove what iOS takes in its backups; only the part that asks it both ways can tell. */
 function checkBackups(name, tests, device, since) {
-	if (!tests.includes(BACKUPS)) return;
+	if (!tests.includes(CHOOSES)) return;
 	const faults = backupFaults(keyboardLog(`${name}-backups`, device, since));
 	if (faults.length > 0) throw new Error(`backups of iOS:\n${faults.join('\n')}`);
 }

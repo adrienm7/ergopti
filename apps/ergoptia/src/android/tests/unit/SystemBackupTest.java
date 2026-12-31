@@ -107,6 +107,7 @@ public class SystemBackupTest {
 
 	private void used() throws Exception {
 		p.edit()
+			.putLong("moment", 5)
 			.putString("theme", "dark")
 			.putInt("round", 11)
 			.putBoolean("stats", false)
@@ -119,6 +120,7 @@ public class SystemBackupTest {
 		c.getSharedPreferences(Stats.FILE, 0).edit().putString("2026-12-29", "100,2,60000,120,10").commit();
 		c.getSharedPreferences(Aims.FILE, 0).edit().putString("azerty", "4;q:4:0.1:-0.05").commit();
 		put("layouts/own-mine.json", "{}");
+		put("layouts/notes.txt", "no layout");
 		Learned l = new Learned(c);
 		l.add("Zorblax", 4);
 		l.save();

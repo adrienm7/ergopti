@@ -135,4 +135,18 @@ final class HotstringsTests: XCTestCase {
 		hotstrings.add("cd ", "gh", [.wordStart, .immediate], priority: 0)
 		XCTAssertEqual(hotstrings.press("ab", " ")?.insert, "cd ")
 	}
+
+	/// A hotstring that would swallow the space that ended the word stops the chain, unless the next one matters more.
+	func testAChainStopsAtAHotstringThatTakesTheSpace() throws {
+		for (trigger, priority, text) in [("deux ", 0, "deux "), ("eux ", 0, "deux "), ("eux ", 1, "trois ")] {
+			let hotstrings = Hotstrings()
+			hotstrings.links = 3
+			hotstrings.add("un", "deux", [], priority: 0)
+			hotstrings.add("deux", "trois", [], priority: priority)
+			hotstrings.add(trigger, "non", .immediate, priority: 0)
+			let edit = try XCTUnwrap(hotstrings.match("un", " "))
+			XCTAssertEqual([edit.insert, edit.restore], [text, "un "], trigger)
+			XCTAssertEqual(edit.remove, 2)
+		}
+	}
 }

@@ -46,9 +46,9 @@
 		{
 			"file": "js-yaml.min.js",
 			"package": "js-yaml",
-			"version": "4.3.2",
-			"source": "https://cdn.jsdelivr.net/npm/js-yaml@4.3.2/dist/js-yaml.min.js",
-			"sha256": "32391560601990bb6e0daabd8106a35a6a539de088532413931a70a4cb4f4769"
+			"version": "4.3.3",
+			"source": "https://cdn.jsdelivr.net/npm/js-yaml@4.3.3/dist/js-yaml.min.js",
+			"sha256": "51ab4b7f187cc9b410a061a2e28d5800cac6b43a69d4a5fa8f6ce6f02b2f83a1"
 		},
 		{
 			"file": "fflate.umd.js",

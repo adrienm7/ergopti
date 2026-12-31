@@ -46,7 +46,7 @@ helpers.describe("evdev_reader native binding", function()
 		}) do
 			with_keyboard(nil, function(reader, kernel)
 				require("platform.input.event").native_size()
-				assert(require("ffi")).cdef("int open(); int close(); int ioctl(); long read(); int poll(); struct pollfd {")
+				assert(require("ffi")).cdef("int open(); int close(); int ioctl(); long read(); long write(); int poll(); struct pollfd {")
 				kernel.cdef_error = case.error
 				helpers.assert_eq(reader.use_ffi_backend(), case.bound, case.error)
 				helpers.assert_eq(reader.open(PATH), case.bound, "a bound reader opens: " .. case.error)

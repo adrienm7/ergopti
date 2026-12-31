@@ -8,4 +8,4 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<CompareCatalogue id="trainers" features={data.features} entries={data.entries} />
+<CompareCatalogue id="trainers" features={data.features} ours={data.ours} entries={data.entries} />

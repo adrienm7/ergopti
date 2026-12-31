@@ -240,6 +240,12 @@ struct Conjugations {
 				found.words.insert(other)
 			}
 		}
+		// « yo esta aquí » is « estoy »: the endings read « esta » as « estar », and make it « esto », a word but no form
+		// of that verb; with its accent left out, « esta » is « está », whose own line tells the person.
+		if !found.agrees, found.isHeld, language.verbs[typed] == nil, !found.words.contains(where: { language.verbs[$0] != nil }) {
+			let accented = accentedForms(language, vocabulary, person, mood, typed)
+			if !accented.isEmpty { found.words = accented }
+		}
 		if !isElidedRight(language, context.second, typed), isCut(language, typed) { return .unknown }
 		if found.agrees {
 			let isSecond = mood == .second || (mood == .either && !forms(language, vocabulary, person, .first, typed).agrees)
@@ -259,7 +265,7 @@ struct Conjugations {
 		var isNounNear = true
 		for at in 0..<reach {
 			let word = context.back(at)
-			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1)) {
+			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1), context.back(at + 2)) {
 				return (at, person)
 			}
 			if language.between.contains(word) {
@@ -350,6 +356,24 @@ struct Conjugations {
 		mood != .either || (typed.count >= stem && slot.forms[0].starts(with: typed)) || slots.contains { $0.forms.contains(typed) }
 	}
 
+	/// The forms for a person on the lines of the verbs that differ from the typed word by their accents only; « wir
+	/// ware » is « waren », that the endings make, so a form of a verb's own line among those of the endings keeps them.
+	private func accentedForms(
+		_ language: Language, _ vocabulary: Vocabulary, _ person: Int, _ mood: Moods, _ typed: Units
+	) -> Set<Units> {
+		var forms: Set<Units> = []
+		for i in vocabulary.folds(equalTo: letters.fold(typed)) {
+			let other = vocabulary.word(vocabulary.placeAtFold(i))
+			// « ich wüssten » is no « wussten »: an accent typed is meant.
+			guard other != typed, let whole = language.verbs[other], letters.keepsAccents(typed, other) else { continue }
+			var found = Forms()
+			for line in whole { add(line, person, mood, other, [], to: &found) }
+			// « lui e » is « è », that the accent alone writes.
+			if !found.agrees { forms.formUnion(found.words) }
+		}
+		return forms
+	}
+
 	/// Whether a word is the form some person other than the openers asks for.
 	private func isOther(_ language: Language, _ vocabulary: Vocabulary, _ typed: Units) -> Bool {
 		language.persons.indices.contains { person in
@@ -358,11 +382,16 @@ struct Conjugations {
 		}
 	}
 
-	/// Whether a word is the subject of what follows it, after this word (`Context.start` at the start, empty when
-	/// unknown).
-	private func isSubject(_ language: Language, _ vocabulary: Vocabulary, _ word: Units, _ before: Units) -> Bool {
+	/// Whether a word is the subject of what follows it, after these two words (`Context.start` at the start, empty
+	/// when unknown): « tú » is not in « más que tú puede ».
+	private func isSubject(
+		_ language: Language, _ vocabulary: Vocabulary, _ word: Units, _ before: Units, _ further: Units
+	) -> Bool {
 		if language.openers.contains(word) { return before == Context.start || language.opensAfter.contains(before) }
-		return before.isEmpty || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before))
+		return before.isEmpty
+			|| (!language.notAfter.contains(before)
+				&& !language.notAfter.contains(further + [Subjects.joined] + before)
+				&& !isVerb(language, vocabulary, before))
 	}
 
 	/// Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ».

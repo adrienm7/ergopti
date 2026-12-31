@@ -65,7 +65,9 @@ test('an icon drawn at another size is not written', async () => {
 });
 
 test('more characters than chords a hand can make are refused, never given one twice', () => {
-	const { chords, table } = require(repoPaths.abs('tools.codegen', 'touch-keyboard', 'chords.cjs'));
+	const { chords, table } = load('touch-keyboard/chords.cjs', {
+		expose: ['chords', 'table']
+	}).internals;
 	const many = chords().map((_, i) => String.fromCodePoint(0x4e00 + i));
 	const given = table(many).map(({ fingers }) => fingers);
 	assert.equal(new Set(given).size, many.length);

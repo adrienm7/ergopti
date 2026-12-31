@@ -276,7 +276,10 @@
 		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
-			"version": 1,
+			"version": 2,
+			"migrations": {
+				"2": "The limits of the history before the user chooses one left: a reader takes the default of its setting (clipDays, clipLongest, clipMost, clipWeight, clipCodes, clipSensitive, clipPicturesDays, clipPicturesMost, clipPicturesEach and clipPicturesTotal) in the settings pages of the touch keyboard."
+			},
 			"data_keys": ["kinds"]
 		},
 		{
@@ -332,6 +335,11 @@
 			"migrations": {
 				"2": "input, one text, becomes inputs, a list of texts with a weight. A file of version 1 has one text, of weight 1."
 			}
+		},
+		{
+			"id": "dictionary-next-word-model",
+			"files": ["{dictionary.package}/catalog/languages/*/next_word.json"],
+			"version": 1
 		},
 		{
 			"id": "dictionary-dictionaries-sources",

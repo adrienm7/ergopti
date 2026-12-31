@@ -5,6 +5,7 @@ locale: en
 title: 'ISO, ANSI or JIS: which keyboard do you have?'
 summary: 'Look at the Enter key. If it is flat and one row high, the keyboard is ANSI, the American shape. If it is tall, look at the left Shift: a short one, with an extra key beside it, means ISO, the European shape. Two extra keys around a short space bar mean JIS, the Japanese one. The language has nothing to do with it.'
 description: How to tell an ISO, ANSI or JIS keyboard at a glance from its Enter and Shift keys, and what the shape changes for keycaps, layouts and Mac settings.
+category: hardware
 sources:
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout

@@ -727,4 +727,17 @@ public class ServiceLimitsTest extends Bench {
 		k.f = null;
 		ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS);
 	}
+
+	/** The files are put in order once for each keyboard: the wait and the first frame may both ask for it. */
+	@Test
+	public void theFilesAreTidiedOnce() throws Exception {
+		open();
+		Runnable tidying = (Runnable) f(k, "tidying");
+		tidying.run();
+		Assert.assertEquals(true, f(k, "tidied"));
+		java.io.File left = new java.io.File(k.getFilesDir(), "words-xx-test.gz");
+		Assert.assertTrue(left.createNewFile());
+		tidying.run();
+		Assert.assertTrue("not looked at again", left.exists());
+	}
 }

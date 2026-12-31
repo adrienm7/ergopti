@@ -424,6 +424,7 @@ body {
 .count {
 	color: var(--sub);
 	font-size: 0.71875rem;
+	order: -1;
 }
 
 .btn-cancel {

@@ -104,3 +104,13 @@ _FsRr_UnclosableStage(Folder) {
 }
 Test("file receipts: a stage whose close raises is reported as not closed",
 	() => CoreScratchFolder(_FsRr_UnclosableStage))
+
+; Both sides of a comparison are topped up in turn: the full one asks Windows nothing.
+_FSRR_FullSide() {
+	Block := Buffer(4, 7), Fill := 4, Context := 0
+	_FSBackupReadInto(0, Block, &Fill, &Context)
+	AssertEqual("4 0", Fill . " " . Context)
+	Fill := 2
+	AssertThrows(() => _FSBackupReadInto(0, Block, &Fill, &Context), "a side with room left reads, and says that it could not")
+}
+Test("restore copy: a side already full waits for the other (refusal-receipts)", _FSRR_FullSide)

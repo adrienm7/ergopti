@@ -47,4 +47,4 @@ pinkies. So compare an ErgoDox layout only with other ErgoDox layouts. See [Ergo
 benchmarks](page:ergopti-benchmarks).
 
 Some layouts go further and give a thumb a letter: [Thumbs that type
-letters](post:thumbs-that-type-letters) tells what it brings and what it costs.
+letters](article:thumbs-that-type-letters) tells what it brings and what it costs.
