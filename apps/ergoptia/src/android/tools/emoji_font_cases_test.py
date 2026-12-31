@@ -4,8 +4,8 @@
 MODULE: Emoji Font Cases
 DESCRIPTION:
 Runs emoji_font.py over stand-ins of fontTools and HarfBuzz, which no computer of
-the project needs otherwise: which drawing a sequence gets, what the tables of a
-font made here hold, and which fonts are changed when they are copied.
+the project needs otherwise: which drawing a sequence gets, which ones share it, and
+what the tables of a font made here hold.
 
 ROOT CAUSE ENCODED:
 A phone draws an empty square for a sequence the font does not join, and nothing
@@ -213,7 +213,7 @@ class EmojiFontCases(unittest.TestCase):
 
     def test_the_longest_sequences_are_joined_first(self):
         """A short rule before a longer one would leave its end alone on the screen."""
-        images = {(WAVE,): b"", (WAVE, LIGHT): b"", (WAVE, JOINER, HEART): b""}
+        images = {(WAVE,): b"w", (WAVE, LIGHT): b"t", (WAVE, JOINER, HEART): b"h"}
         singles = [SPACE, JOINER, HEART, LIGHT, WAVE, DRAWN]
         text = self.owner.joins(images, singles)
         rules = [line for line in text.splitlines() if line.startswith("sub ")]
@@ -292,24 +292,25 @@ class EmojiFontCases(unittest.TestCase):
         self.assertEqual((metrics.width, metrics.Advance, metrics.BearingY), (96, 96, 74))
         self.assertEqual((font["CBDT"].version, font["CBLC"].version), (3.0, 3.0))
 
-    def test_a_font_is_copied_as_it_is_unless_it_names_no_pair(self):
-        """A published font keeps its bytes; the pairs are added only where Android would miss them."""
-        source, target = self.folder / "from.ttf", self.folder / "to.ttf"
-        source.write_bytes(b"bytes")
-        letters = SimpleNamespace(format=12)
-        known = SimpleNamespace(format=14, uvsDict={DRAWN: [(HEART, None)]})
-        for tables in ([letters], [letters, known]):
-            self.fonts["from.ttf"] = Font(tables={"cmap": SimpleNamespace(tables=tables)})
-            self.owner.complete(str(source), str(target))
-            self.assertEqual(target.read_bytes(), b"bytes")
-        empty = SimpleNamespace(format=14, uvsDict={})
-        self.fonts["from.ttf"] = Font(
-            tables={"cmap": SimpleNamespace(tables=[letters, empty])},
-            letters=[SPACE, JOINER, HEART, DRAWN, WAVE],
+    def test_a_drawing_of_several_sequences_is_held_once(self):
+        """The rule of each still names it; a code point alone keeps its own glyph, which the rules read."""
+        wave, toned, hearted = (WAVE,), (WAVE, LIGHT), (WAVE, JOINER, HEART)
+        images = {hearted: b"same", toned: b"same", wave: b"wave", (HEART,): b"wave"}
+        self.assertEqual(
+            self.owner.twins(images),
+            {hearted: toned, toned: toned, wave: wave, (HEART,): (HEART,)},
         )
-        self.owner.complete(str(source), str(target))
-        self.assertEqual(empty.uvsDict, {DRAWN: [(HEART, None), (WAVE, None)]})
-        self.assertEqual(target.read_text(encoding="utf8"), "saved")
+        rules = self.owner.joins(images, [HEART, LIGHT, WAVE])
+        self.assertIn("sub u1F44B u200D u2764 by u1F44B_1F3FB;", rules)
+        self.assertIn("sub u1F44B u1F3FB by u1F44B_1F3FB;", rules)
+        head = b"\x89PNG" + bytes(12) + (96).to_bytes(4, "big")
+        same = {"1f44b-1f3fb": head + b"s", "1f44b-200d-2764": head + b"s"}
+        folder = self.drawn(**{"1f44b": head + b"w", "2764": head + b"w", **same})
+        self.owner.assemble(str(folder), str(self.folder / "made.ttf"), "A style", "A license")
+        (builder,) = Builder.made
+        (data,) = builder.font["CBDT"].strikeData
+        self.assertEqual(sorted(data), ["u1F44B", "u1F44B_1F3FB", "u2764"])
+        self.assertNotIn("u1F44B_200D_2764", builder.font.order)
 
     def test_the_command_gives_its_arguments_to_the_one_it_names(self):
         """make-emoji-fonts.mjs reads what this prints."""

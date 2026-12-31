@@ -103,8 +103,9 @@ const BRAILLE_WORDS = `module.exports = {
 	}
 };
 `;
-/** Two rows of cells, and how likely their words are. */
+/** One row for both codes, two more from their words, and how likely these are. */
 const BRAILLE_MIXED = `module.exports = {
+	swept: (base, more) => [base.id + ' ' + more.id],
 	mixed: (base, more, cells) => [base.id + ' ' + more.id + ' ' + cells.length, '0'],
 	weigh: (word) => word.length
 };

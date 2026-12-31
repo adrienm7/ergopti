@@ -111,6 +111,31 @@ final class HotstringsTests: XCTestCase {
 		}
 	}
 
+	/// A chain ends with the first final text, whichever link it is.
+	func testAFinalTextEndsAChain() {
+		let texts = ["ab", "cd", "ef", "gh"]
+		for last in 0..<3 {
+			let hotstrings = Hotstrings()
+			hotstrings.links = 4
+			for i in 0..<3 {
+				hotstrings.add(texts[i], texts[i + 1], i == last ? [.wordStart, .final] : [.wordStart], priority: 0)
+			}
+			let edit = hotstrings.press("ab", " ")
+			XCTAssertEqual(edit?.insert, texts[last + 1] + " ")
+			XCTAssertEqual(edit?.restore, "ab ")
+		}
+	}
+
+	/// A longer hotstring that would take the space of the user ends the chain before a shorter one.
+	func testALongerOneThatTakesTheSpaceEndsAChain() {
+		let hotstrings = Hotstrings()
+		hotstrings.links = 4
+		hotstrings.add("ab", "cd", [.wordStart], priority: 0)
+		hotstrings.add("cd", "ef", [.wordStart], priority: 0)
+		hotstrings.add("cd ", "gh", [.wordStart, .immediate], priority: 0)
+		XCTAssertEqual(hotstrings.press("ab", " ")?.insert, "cd ")
+	}
+
 	/// A hotstring that would swallow the space that ended the word stops the chain, unless the next one matters more.
 	func testAChainStopsAtAHotstringThatTakesTheSpace() throws {
 		for (trigger, priority, text) in [("deux ", 0, "deux "), ("eux ", 0, "deux "), ("eux ", 1, "trois ")] {

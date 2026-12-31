@@ -24,6 +24,14 @@ struct Opening {
 		#endif
 	}
 
+	/// Tells the tests that the keyboard is on the screen, by its own identifier: they need not question the application.
+	static func tell() {
+		#if DEBUG || MEASURED
+			let name = CFNotificationName(Bundle.main.bundleIdentifier! as CFString)
+			CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
+		#endif
+	}
+
 	#if DEBUG || MEASURED
 		/// How long ago iOS started this process; nil when it does not say.
 		private static func sinceTheProcess() -> Double? {

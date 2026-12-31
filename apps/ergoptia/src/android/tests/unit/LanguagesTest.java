@@ -3,11 +3,13 @@ package keyboard;
 import android.content.*;
 import android.net.ConnectivityManager;
 import android.view.*;
+import android.widget.TextView;
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.json.*;
 import org.junit.*;
 import org.robolectric.*;
 import org.robolectric.annotation.*;
@@ -700,6 +702,98 @@ public class LanguagesTest extends Bench {
 		a = opened();
 		Assert.assertNotNull(row(a, "Mettre à jour les mots automatiquement"));
 		Assert.assertNotNull(says(all(a), LOOK));
+	}
+
+	/** The settings and their page of privacy say what each application asks the Internet for, and no more. */
+	@Test
+	public void whatEachSaysOfTheInternet() throws Exception {
+		bare();
+		begun();
+		for (boolean complete : new boolean[] { false, true }) {
+			if (complete) carried("");
+			for (boolean gifs : new boolean[] { false, true }) {
+				Store.prefs(c).edit().putBoolean(Web.ON, gifs).commit();
+				String said = complete
+					? gifs
+						? "Internet : GIF"
+						: "Internet : jamais utilisé"
+					: gifs
+						? "Internet : mots des langues choisies et GIF"
+						: "Internet : mots des langues choisies";
+				Assert.assertTrue(said, texts(page()).contains(said + "\n"));
+			}
+			Intent i = new Intent().putExtra(Reglages.PAGE, Reglages.PRIVACY);
+			String privacy = texts(org.robolectric.Robolectric.buildActivity(Reglages.class, i).setup().get());
+			Assert.assertEquals(complete, privacy.contains(Shared.FreshWords.ANDROID_COMPLETE));
+			Assert.assertEquals(!complete, privacy.contains(Shared.FreshWords.PRIVACY));
+		}
+	}
+
+	private static String texts(Reglages a) {
+		StringBuilder b = new StringBuilder();
+		written(a.getWindow().getDecorView(), b);
+		return b.toString();
+	}
+
+	private static void written(View w, StringBuilder b) {
+		if (w instanceof TextView) b.append(((TextView) w).getText()).append('\n');
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) written(
+			((ViewGroup) w).getChildAt(i),
+			b
+		);
+	}
+
+	/** A complete application whose list names files it lacks, or that nobody can read, still asks nobody. */
+	@Test
+	public void aCompleteApplicationThatLacksSomething() throws Exception {
+		bare();
+		begun();
+		String before = Languages.stored(c, "fr").getName();
+		// Its list has newer words than the phone, and it carries none.
+		richer("quadrigelle");
+		site.asked.clear();
+		carried(CATALOG);
+		begun();
+		Assert.assertEquals(before, Languages.stored(c, "fr").getName());
+		Assert.assertEquals("", Languages.status(c, "fr"));
+		// Its list does not even name the words of a language.
+		JSONObject list = new JSONObject(new String(site.signed, "UTF-8").split("\n", 2)[1]);
+		JSONArray named = new JSONArray(),
+			all = list.getJSONArray("files");
+		for (int i = 0; i < all.length(); i++) if (!all.getJSONObject(i).getString("language").equals("de")) named.put(
+			all.get(i)
+		);
+		site.say("files", named);
+		site.number(list.getInt("sequence") + 1);
+		carried(CATALOG);
+		use("de", true);
+		begun();
+		Assert.assertEquals("Cette version de l’application n’a pas ces mots", Languages.status(c, "de"));
+		// Nobody can read its list.
+		bare();
+		site.signed = new byte[] { 1 };
+		carried(CATALOG);
+		begun();
+		later(1, TimeUnit.HOURS);
+		Assert.assertNull(Languages.stored(c, "fr"));
+		Assert.assertTrue(site.asked.toString(), site.asked.isEmpty());
+	}
+
+	/** An application whose own files cannot be listed stops at once. */
+	@Test
+	public void filesThatCannotBeListed() {
+		LanguageFiles.inside = new LanguageFiles.Inside() {
+			public String[] names() throws IOException {
+				throw new IOException("closed");
+			}
+
+			public InputStream open(String name) {
+				throw new AssertionError(name);
+			}
+		};
+		LanguageFiles.forget();
+		Exception e = Assert.assertThrows(IllegalStateException.class, () -> LanguageFiles.complete(c));
+		Assert.assertEquals("files of the application", e.getMessage());
 	}
 
 	/** One over the other, the newest words stay: the light one brought them, the complete one never puts older ones back. */

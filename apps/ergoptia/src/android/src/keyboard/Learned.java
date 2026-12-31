@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -104,14 +103,7 @@ final class Learned {
 		synchronized (DISK) {
 			last = writing;
 		}
-		if (last == null) return;
-		try {
-			last.get();
-		} catch (InterruptedException e) {
-			throw new IllegalStateException("learned words", e);
-		} catch (ExecutionException e) {
-			throw new IllegalStateException("learned words", e);
-		}
+		if (last != null) Store.waited(last);
 	}
 
 	private void load() {
@@ -133,8 +125,9 @@ final class Learned {
 	}
 
 	/**
-	 * A damaged file is set aside, never written over, and the keyboard starts without it: half of the words read from
-	 * it would replace them all at the next writing. The error is not logged, its message quotes the whole file.
+	 * A file that is damaged or does not open is set aside, never written over, and the keyboard starts without it: half of
+	 * the words read from it would replace them all at the next writing. The error is not logged, its message quotes the
+	 * whole file.
 	 */
 	private void startAfresh() {
 		core = LearnedCore.create();

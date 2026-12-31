@@ -98,7 +98,7 @@ runs:
         fi
         node tools/build/android.cjs check-key
 
-    # The three steps below are the only ones that download: a red one is the
+    # The steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
       uses: ./.github/actions/install-android-tools

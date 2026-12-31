@@ -173,7 +173,7 @@ public class LastPlacesTest extends Bench {
 		for (int edge = 0; edge < 2; edge++) {
 			prefs()
 				.edit()
-				.putString(Palette.EDGE, edge == 0 ? "none" : Shared.Defaults.EDGE)
+				.putString(Palette.EDGE, edge == 0 ? "none" : Shared.Choices.EDGE_ID[0])
 				.putInt(Palette.EDGE_WIDTH, 4)
 				.commit();
 			Page page = new Page(c, Palette.of(c), 600) {

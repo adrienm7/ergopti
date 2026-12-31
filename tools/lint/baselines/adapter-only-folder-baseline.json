@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 1533,
-		"total": 14632,
-		"number_constant": 2013,
-		"word_list": 680,
-		"text": 10879,
+		"total": 14628,
+		"number_constant": 2012,
+		"word_list": 679,
+		"text": 10877,
 		"regex": 1060
 	},
 	"files": {
@@ -104,8 +104,7 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Clips.java": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Dialogues.java": {
 			"text": 9,
@@ -425,7 +424,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/WordsPage.java": {
 			"number_constant": 2,
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/android/tools/bench.cjs": {
 			"number_constant": 3,
@@ -494,7 +493,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
-			"number_constant": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/tools/store-pictures.cjs": {
 			"number_constant": 2,
@@ -585,7 +584,7 @@
 			"number_constant": 5
 		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
-			"number_constant": 3
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Layout.swift": {
 			"number_constant": 2,
@@ -665,8 +664,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
-			"text": 1,
-			"word_list": 1
+			"text": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
 			"text": 1

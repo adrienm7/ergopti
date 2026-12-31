@@ -137,6 +137,18 @@ public class EmojiStyleTest extends Options {
 		Assert.assertEquals(2, opened.size());
 	}
 
+	/** A complete application built without its fonts, as those of the tests: the phone draws. */
+	@Test
+	public void aSetItLacks() throws Exception {
+		open(1170);
+		publish(new byte[] { 1 }, "none");
+		complete();
+		p.edit().putString(EmojiStyle.STYLE, "carres").commit();
+		EmojiStyle.open(k);
+		Assert.assertNull(EmojiStyle.of(FACE));
+		Assert.assertTrue(asked.toString(), asked.isEmpty());
+	}
+
 	/** Makes this application one that carries its files; the next test forgets it. */
 	private void complete() {
 		LanguageFiles.inside = new LanguageFiles.Inside() {

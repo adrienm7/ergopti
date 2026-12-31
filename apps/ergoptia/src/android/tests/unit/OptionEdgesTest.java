@@ -107,9 +107,8 @@ public class OptionEdgesTest extends Options {
 	/** Screenshots: the right is asked when the switch goes on, never when it goes off; a right taken back is told. */
 	@Test
 	public void theRightToThePictures() {
-		org.robolectric.Shadows.shadowOf(org.robolectric.RuntimeEnvironment.getApplication()).grantPermissions(
-			Captures.asked()
-		);
+		// The switch is on only while Android still gives the right.
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Captures.PERMISSION);
 		open(1170);
 		for (boolean on : new boolean[] { true, false }) {
 			p.edit().putBoolean("captures", on).commit();

@@ -80,7 +80,12 @@ async function pictures(t, names) {
 			},
 			'./run-tool.cjs': { OUT: box.at('out'), run },
 			'./run-tests.cjs': {
-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file, PICTURES: CLASSES_DRAWN },
+				...{
+					CLASSES: 'classes',
+					PLACES: ['-Dwords'],
+					asJar: (file) => file,
+					PICTURES: CLASSES_DRAWN
+				},
 				...{ classpath: (...entries) => entries.flat().join(':'), sdkFolder: () => 'sdk' },
 				describeApp: (folder) => calls.push(['describe', folder])
 			}

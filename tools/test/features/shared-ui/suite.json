@@ -1580,7 +1580,7 @@
 		},
 		{
 			"id": "mutation-import-readers-markup",
-			"ordinal": 1363,
+			"ordinal": 1364,
 			"name": "Property lists, character references and rich text import as written, and truncated lists are refused.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-markup.cjs"],
@@ -1588,7 +1588,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-circut",
-			"ordinal": 1367,
+			"ordinal": 1369,
 			"name": "Reading a Circut profile keeps each keyword and state, translates each variable and lists what is lost.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-circut.cjs"],
@@ -1596,7 +1596,7 @@
 		},
 		{
 			"id": "mutation-remap-karabiner",
-			"ordinal": 1371,
+			"ordinal": 1372,
 			"name": "A Karabiner-Elements file is read into taps and holds, or says why one cannot be reproduced.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-karabiner.cjs"],
@@ -1604,7 +1604,7 @@
 		},
 		{
 			"id": "mutation-remap-kanata",
-			"ordinal": 1373,
+			"ordinal": 1374,
 			"name": "A Kanata or KMonad configuration is read into its tap-holds, layers, remaps and chords.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-kanata.cjs"],
@@ -1636,7 +1636,7 @@
 		},
 		{
 			"id": "mutation-remap-firmware",
-			"ordinal": 1378,
+			"ordinal": 1379,
 			"name": "A QMK or ZMK keymap is read into its mod-taps, layer keys and combos, comments apart.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-firmware.cjs"],
@@ -1668,7 +1668,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-names",
-			"ordinal": 1383,
+			"ordinal": 1384,
 			"name": "A macro naming a key or filter that every object answers to is listed as lost and the rest of the file imports.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-names.cjs"],
@@ -1684,7 +1684,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-remaps",
-			"ordinal": 1386,
+			"ordinal": 1387,
 			"name": "The import dialog shows each remap with what the app can do or why not, and the settings to copy, changing nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-remaps.cjs"],
@@ -1692,7 +1692,7 @@
 		},
 		{
 			"id": "mutation-import-plan-report-privacy",
-			"ordinal": 1387,
+			"ordinal": 1388,
 			"name": "the report of a file nothing recognizes names only fixed structure words, never a key, element or extension the user chose",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-report-privacy.cjs"],
@@ -1700,7 +1700,7 @@
 		},
 		{
 			"id": "mutation-import-plan-order",
-			"ordinal": 1389,
+			"ordinal": 1390,
 			"name": "An import keeps the file order of a doubled trigger on any sort engine, files each row where it says and reads no punctuated trigger as a common word.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-order.cjs"],
@@ -1828,7 +1828,7 @@
 		},
 		{
 			"id": "site-reading-sources",
-			"ordinal": 1421,
+			"ordinal": 1422,
 			"name": "no text of the site holds a sentence of 30 words, and no title of a list is justified",
 			"cmd": "node",
 			"args": ["tools/test/test-site-reading-sources.cjs"],
@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1491,
+			"ordinal": 1487,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
@@ -1845,7 +1845,7 @@
 		},
 		{
 			"id": "js-clipboard-history-rules",
-			"ordinal": 1493,
+			"ordinal": 1488,
 			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-rules.cjs"],
@@ -1853,7 +1853,7 @@
 		},
 		{
 			"id": "js-clipboard-history-page",
-			"ordinal": 1494,
+			"ordinal": 1489,
 			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "site-learn-one-collection",
-			"ordinal": 1498,
+			"ordinal": 1492,
 			"name": "the texts of Learn are one collection, and no page of theirs shows a date",
 			"cmd": "node",
 			"args": ["tools/test/test-site-learn-one-collection.cjs"],
@@ -1869,7 +1869,7 @@
 		},
 		{
 			"id": "site-unused-files",
-			"ordinal": 1499,
+			"ordinal": 1494,
 			"name": "every file of the site's static folder and library is named by a source of a product, and each document kept without a page is listed",
 			"cmd": "node",
 			"args": ["tools/test/test-site-unused-files.cjs"],

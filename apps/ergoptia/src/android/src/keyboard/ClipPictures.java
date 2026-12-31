@@ -224,7 +224,7 @@ final class ClipPictures {
 			named(part, tiny, k, same, small, then);
 		} catch (IOException e) {
 			Log.w("Clavier", "copied picture not kept: " + e.getMessage());
-			if (part.exists() && !part.delete()) Log.w("Clavier", "part of a picture not deleted");
+			Store.drop(part);
 		} catch (SecurityException e) {
 			Log.w("Clavier", "copied picture out of reach");
 		}

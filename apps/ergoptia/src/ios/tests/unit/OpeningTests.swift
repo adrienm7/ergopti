@@ -32,7 +32,7 @@ final class OpeningTests: XCTestCase {
 		let typist = Typist(
 			layout: try carried.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try carried.spaces(),
 			rules: try carried.rules(), words: words, wraps: try carried.wraps(), target: field)
-		return (try KeyboardModel(settings: settings, typist: typist, boards: carried.boards(), target: field), hotstrings, field)
+		return (try KeyboardModel(settings: settings, typist: typist, boards: try carried.boards(), target: field), hotstrings, field)
 	}
 
 	/// Against the time to put the same hotstrings in a plain table: like ours it takes memory and hashes texts, so a
@@ -150,7 +150,7 @@ final class OpeningTests: XCTestCase {
 	/// The layout of the user's own file is read instead of one of the library.
 	func testALayoutOfTheUser() throws {
 		let settings = try Settings(carried.catalog())
-		let own = Data(#"{"name":"À moi","rows":{"KeyA":["a","A"]},"dead":{}}"#.utf8)
+		let own = try Layout(id: "own", json: Data(#"{"name":"À moi","rows":{"KeyA":["a","A"]},"dead":{}}"#.utf8))
 		XCTAssertEqual(try carried.layout("own", settings, own: own).name, "À moi")
 	}
 

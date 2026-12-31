@@ -645,7 +645,7 @@
 		},
 		{
 			"id": "word-context-quality",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "words predicted, completed and corrected in context: on sentences the data never learned from, the quality only rises",
 			"cmd": "node",
 			"args": ["tools/test/test-word-context.cjs", "--part=quality"],

@@ -57,11 +57,7 @@ final class Scores {
 		} catch (IOException e) {
 			Log.w("Clavier", "scores", e);
 		}
-		try {
-			return Store.asset(c, "scores.tsv");
-		} catch (IOException e) {
-			throw new IllegalStateException("scores", e);
-		}
+		return Store.asset(c, "scores.tsv");
 	}
 
 	private Scores(String tsv) {

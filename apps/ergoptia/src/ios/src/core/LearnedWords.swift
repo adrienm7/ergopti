@@ -189,9 +189,9 @@ extension LearnedFile.Change {
 
 	/// What it asks of the keyboard.
 	public var states: [String: Wish.State] {
-		var states = times.mapValues { Wish.State.known(times: $0, isKept: true) }
-		for word in never { states[word] = .banned }
-		return states
+		var all: [String: Wish.State] = times.mapValues { .known(times: $0, isKept: true) }
+		for word in never { all[word] = .banned }
+		return all
 	}
 }
 

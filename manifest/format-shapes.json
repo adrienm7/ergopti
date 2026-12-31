@@ -3241,7 +3241,7 @@
 			}
 		},
 		"hotstrings-magic-key-space": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"blanks": ["string"],
 				"description": ["string"],
@@ -3249,7 +3249,6 @@
 				"quote": ["string"],
 				"schema_version": ["number"],
 				"space": ["string"],
-				"spaced_language": ["string"],
 				"spaced_signs": ["string"],
 				"sticks": ["string"],
 				"word_goes_on": ["string"]
@@ -3647,7 +3646,12 @@
 				"locales": ["table"],
 				"locales.*": ["table"],
 				"locales.*.flag": ["string"],
-				"locales.*.name": ["string"]
+				"locales.*.name": ["string"],
+				"variants": ["table"],
+				"variants.*": ["table"],
+				"variants.*.flag": ["string"],
+				"variants.*.name": ["string"],
+				"variants.*.of": ["string"]
 			}
 		},
 		"i18n-locale-order": {
@@ -6645,6 +6649,7 @@
 				"held.most": ["number"],
 				"hotstrings": ["table"],
 				"hotstrings.ownPriority": ["number"],
+				"hotstrings.sealed": ["number"],
 				"hotstrings.shortest": ["number"],
 				"ink": ["table"],
 				"ink.near": ["number"],
@@ -6705,10 +6710,15 @@
 				"loops.ring": ["number"],
 				"loops.step": ["number"],
 				"macLayout": ["table"],
+				"macLayout.attribute": ["string"],
 				"macLayout.deepest": ["number"],
+				"macLayout.end": ["string"],
 				"macLayout.entity": ["string"],
 				"macLayout.known": ["string"],
+				"macLayout.modifiers": ["list"],
+				"macLayout.modifiers[]": ["string"],
 				"macLayout.name": ["string"],
+				"macLayout.number": ["string"],
 				"macLayout.shown": ["number"],
 				"morse": ["table"],
 				"morse.beep": ["number"],
@@ -6825,6 +6835,8 @@
 				"typist.stoppedMs": ["number"],
 				"typist.turnedMs": ["number"],
 				"typist.undoMs": ["number"],
+				"typography": ["table"],
+				"typography.placeMost": ["number"],
 				"waits": ["table"],
 				"waits.opening": ["number"],
 				"waits.sent": ["number"],

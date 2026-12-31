@@ -126,7 +126,7 @@ final class LanguageFiles {
 		for (File f : in(here)) {
 			if (FileCatalog.named(f.getName()) != null) k.held.add(f.getName());
 			else if (f.getName().equals(CATALOG)) k.looked(bytes(f));
-			else delete(f);
+			else Store.drop(f);
 		}
 		try {
 			Inside from = inside(c);
@@ -221,12 +221,8 @@ final class LanguageFiles {
 			// A full phone: the next start finds it again.
 			Log.w("Clavier", apart.getName() + " not kept", e);
 		} finally {
-			delete(part);
+			Store.drop(part);
 		}
-	}
-
-	static void delete(File f) {
-		if (f.exists() && !f.delete()) Log.w("Clavier", f + " not deleted");
 	}
 
 	/** Keeps the catalog, whole: without room for it, the next start looks again. */
@@ -243,7 +239,7 @@ final class LanguageFiles {
 		} catch (IOException e) {
 			Log.w("Clavier", "catalog not kept", e);
 		} finally {
-			delete(part);
+			Store.drop(part);
 		}
 	}
 
@@ -272,7 +268,7 @@ final class LanguageFiles {
 
 	/** Deletes the files the rules let go of, and what was made from them. */
 	private static void clean(Context c, FileKeeper k) {
-		for (File f : in(folder(c))) if (!f.getName().equals(CATALOG) && !k.held.contains(f.getName())) delete(f);
+		for (File f : in(folder(c))) if (!f.getName().equals(CATALOG) && !k.held.contains(f.getName())) Store.drop(f);
 		Languages.clean(c);
 		Packs.clean(c);
 	}
@@ -435,7 +431,7 @@ final class LanguageFiles {
 			Log.w("Clavier", e.file + " did not come", x);
 			return why(x);
 		} finally {
-			delete(part);
+			Store.drop(part);
 		}
 	}
 

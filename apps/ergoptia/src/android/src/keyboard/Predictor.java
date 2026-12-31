@@ -249,7 +249,7 @@ final class Predictor {
 			}
 			if (!part.renameTo(to)) throw new IOException(to + " not written");
 		} finally {
-			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+			Store.drop(part);
 		}
 	}
 
@@ -541,7 +541,7 @@ final class Predictor {
 		agreeing();
 		String text = before.substring(0, before.length() - word(before).length()) + typed,
 			last = context(text).typed;
-		Fell fell = earlier.containsKey(last) ? earlier.get(last) : Fell.UNKNOWN;
+		Fell fell = earlier.getOrDefault(last, Fell.UNKNOWN);
 		ergopti.dictionary.Context at = context(text.substring(0, text.length() - last.length()) + fell.meant(last));
 		WordEngine.Correction k = engine.correct(
 			at,

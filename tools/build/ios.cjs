@@ -18,7 +18,7 @@
  *   node {tools.build}/ios.cjs ipa                builds the complete app for a device, for anyone to sign (Mac only)
  *   node {tools.build}/ios.cjs ipa light          makes the light one of that same build
  *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
- *   node {tools.build}/ios.cjs simulator [part]…  builds the app and types with it (Mac only)
+ *   node {tools.build}/ios.cjs simulator [part]…  builds the app and types with it, or « build » alone (Mac only)
  * PHONE_DATA=light before « prepare --test-key » gives the simulator the light app; the files that --test-key makes are
  * signed with a throwaway key, and no package is made of them.
  * ==============================================================================

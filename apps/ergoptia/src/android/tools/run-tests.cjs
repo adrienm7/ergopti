@@ -63,16 +63,15 @@ const REPLAYS = [
 	// It says where the files of a language are.
 	['integration', 'Measure']
 ].map(([kind, name]) => path.join(DICTIONARY, 'tests', 'android', kind, `${name}.java`));
-/** Tells a test where the build wrote the files of the languages. */
-const WORDS = `-Dergopti.words=${path.join(OUT, carriedFiles.FOLDER)}`;
-/** Tells a test where the cases of typing are, which the iPhone replays too. */
-const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
-/** The same for a sign typed over a selection. */
-const TOUCH = `-Dergopti.touch=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'android', 'unit')}`;
-/** Tells a test where the shared packages are, whose vectors every system replays. */
-const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
-/** Tells a test where the shared cases of layouts and casing are, which the iPhone and the shared core replay too. */
-const CORPUS = `-Dergopti.corpus=${path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')}`;
+const PACKAGES = repoPaths.abs('packages');
+/** Tells the tests where what they read is: what the build wrote, then the cases that every system replays. */
+const PLACES = Object.entries({
+	words: path.join(OUT, carriedFiles.FOLDER),
+	typing: path.join(PACKAGES, 'features', 'hotstrings', 'tests', 'common', 'unit'),
+	touch: path.join(PACKAGES, 'features', 'touch-keyboard', 'tests', 'android', 'unit'),
+	packages: PACKAGES,
+	corpus: path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')
+}).map(([name, folder]) => `-Dergopti.${name}=${folder}`);
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -81,6 +80,9 @@ const PERCENT = 100;
 /** Reads the files of PHONE_FILES_FOLDER as the application that will download them, and does nothing else. */
 const PUBLISHED = '--published';
 const PUBLISHED_SUITE = 'PublishedFilesTest';
+const KEYS = ['lines', 'branches'];
+/** The lines or branches of one class that may run or not from one run to the next. */
+const VARYING = 2;
 /** The packages of the app: the keyboard, and the engines of the dictionary, tap-hold, shortcuts and workflows modules. */
 const OURS =
 	'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*:ergopti.shortcuts.*:ergopti.workflows.*';
@@ -380,17 +382,7 @@ async function runSuites(agent, screens, names, engine) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[
-					`-Dergopti.dictionary=${DICTIONARY}`,
-					WORDS,
-					TYPING,
-					TOUCH,
-					PACKAGES,
-					CORPUS,
-					'keyboard.Suites',
-					queue,
-					...names
-				]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, ...PLACES, 'keyboard.Suites', queue, ...names]
 			])
 	);
 	if (engine)
@@ -486,7 +478,7 @@ if (require.main === module) libraries.runTool(main);
 module.exports = Object.freeze({
 	CLASSES,
 	PICTURES,
-	WORDS,
+	PLACES,
 	asJar,
 	beside,
 	byClass,

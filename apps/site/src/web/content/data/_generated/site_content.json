@@ -5380,6 +5380,7 @@
 					"date": null,
 					"entries": [
 						"First version on npm: the web adapter and the catalog it reads, by family, with the license of each section that was built from data of others.",
+						"Typography while typing offers the French of Canada (`fr-CA`): a no-break space inside « » and before a colon, none before `? ! ;`. `matcher/automatic_space.lua` now takes the languages of `typography.json` as its second argument, instead of `spaced_language`.",
 						"Typography while typing still knows the text from before a pause once Backspace erased what was typed since, and forgets it at every caret move (`tests/common/unit/typography_pause.cases.json`).",
 						"`matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded, and what the next character does to it, on `tests/common/unit/automatic_space.cases.json`.",
 						"`matcher/sentence_language.lua`: a rule kept out because a word of another language fires it (`même`, kept out for English) fires again where the words before it show that the sentence is not in that language.",
@@ -13002,7 +13003,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the strings of 21 languages and their fallback cascade."
+						"First version: the strings of 21 languages and their fallback cascade.",
+						"`locale_names.json` names the `variants` of a language, which have rules of their own but no translation: French of Canada."
 					]
 				}
 			],
@@ -19902,6 +19904,7 @@
 						"en",
 						"es",
 						"fr",
+						"fr-CA",
 						"it",
 						"nl",
 						"no",

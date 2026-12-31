@@ -30,10 +30,10 @@ public struct Carried: Sendable {
 
 	/// - Parameters:
 	///   - settings: Those that hold the keys the user changed in it.
-	///   - own: The file of a layout the user imported; nil for one of the library.
+	///   - own: A layout the user imported, as its file has it; nil for one of the library.
 	///   - served: The folder of what came for each need, by « words.fr » (LanguageFiles.served).
-	public func layout(_ id: String, _ settings: Settings, own: Data? = nil, served: [String: URL] = [:]) throws -> Layout {
-		try (own.map { try Layout(id: id, json: $0) } ?? layout(id, served: served)).changed(settings.ownKeys(id))
+	public func layout(_ id: String, _ settings: Settings, own: Layout? = nil, served: [String: URL] = [:]) throws -> Layout {
+		try (own ?? layout(id, served: served)).changed(settings.ownKeys(id))
 			.braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
 	}
 

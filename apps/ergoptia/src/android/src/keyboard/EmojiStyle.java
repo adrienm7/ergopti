@@ -121,11 +121,7 @@ final class EmojiStyle {
 	};
 
 	private static String text(Context c) {
-		try {
-			return list == null ? Store.asset(c, "emoji-styles.tsv") : list;
-		} catch (IOException e) {
-			throw new IllegalStateException("emoji styles", e);
-		}
+		return list == null ? Store.asset(c, "emoji-styles.tsv") : list;
 	}
 
 	static List<Set> sets(Context c) {
@@ -171,12 +167,10 @@ final class EmojiStyle {
 
 	/** Deletes the fonts that came, but this one. */
 	private static void leave(Context c, File but) {
-		File[] all = c.getFilesDir().listFiles();
-		if (all == null) return;
-		for (File f : all)
-			if (
-				f.getName().startsWith("emojis-") && f.getName().endsWith(FONT) && !f.equals(but) && !f.equals(own(c))
-			) f.delete();
+		for (String n : c.fileList()) {
+			File f = new File(c.getFilesDir(), n);
+			if (n.startsWith("emojis-") && n.endsWith(FONT) && !f.equals(but) && !f.equals(own(c))) Store.drop(f);
+		}
 	}
 
 	/** Makes the font follow the choice: it starts to come, or the one that no longer serves leaves. */
@@ -203,10 +197,10 @@ final class EmojiStyle {
 
 	/** The font of a set on the phone, that of an earlier version until this one is there; null without any. */
 	private static File stored(Context c, String id) {
-		File[] all = c.getFilesDir().listFiles();
 		File former = null;
-		if (all != null) for (File f : all) {
-			if (!f.getName().startsWith(name(id)) || !f.getName().endsWith(FONT)) continue;
+		for (String n : c.fileList()) {
+			if (!n.startsWith(name(id)) || !n.endsWith(FONT)) continue;
+			File f = new File(c.getFilesDir(), n);
 			former = f;
 			for (Downloads.Offer o : FILES.offers(c)) if (o.code.equals(id) && f.equals(FILES.file(c, o))) return f;
 		}
@@ -285,7 +279,7 @@ final class EmojiStyle {
 			);
 			if (!part.renameTo(own(c))) throw new IOException("fichier non enregistré");
 		} finally {
-			if (part.exists()) part.delete();
+			Store.drop(part);
 		}
 		place = null; // The same name may now hold another font.
 		Store.prefs(c).edit().putString(STYLE, OWN).apply();

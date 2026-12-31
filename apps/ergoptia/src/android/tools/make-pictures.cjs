@@ -29,7 +29,7 @@ const libraries = require('./libraries.cjs');
 const {
 	CLASSES,
 	PICTURES,
-	WORDS,
+	PLACES,
 	asJar,
 	classpath,
 	describeApp,
@@ -77,7 +77,7 @@ async function main() {
 	]);
 	run('java', [
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
-		...[WORDS, '-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
+		...[...PLACES, '-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
 		...['org.junit.runner.JUnitCore', ...PICTURES.map(classOf)]
 	]);
 	const names = drawn();

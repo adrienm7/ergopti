@@ -104,6 +104,9 @@ final class KeyboardView extends View {
 		void enter();
 		void back();
 
+		/** A finger is on the big keys, or the last one left them. */
+		default void rests(boolean on) {}
+
 		/** A finger lands on Backspace, before its first letter goes. */
 		default void lands() {}
 
@@ -1202,7 +1205,10 @@ final class KeyboardView extends View {
 			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Shared.Defaults.PAD_PLACE));
 		}
 		String center = sym || padded ? "" : mode.center(s);
-		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + mode.row(s);
+		String row =
+			(s.getBoolean("even" + e, true) ? Bottom.EVEN : "") +
+			(Center.hasBack(center) ? Bottom.BETWEEN : "") +
+			mode.row(s);
 		third = s.getString("third", THIRDS[0]);
 		float all = w - 2 * side,
 			used = all * size,
@@ -2363,6 +2369,14 @@ final class KeyboardView extends View {
 	}
 
 	private long touched = SystemClock.uptimeMillis();
+	/** When the touch being handled happened, 0 while none is. */
+	private long dated;
+
+	/** When what is being handled happened: Android dates each touch, which a busy phone handles later. */
+	long moment() {
+		return dated == 0 ? SystemClock.uptimeMillis() : dated;
+	}
+
 	private boolean glowing;
 	private final Runnable glow = new Runnable() {
 		public void run() {
@@ -2826,6 +2840,16 @@ final class KeyboardView extends View {
 	}
 
 	@Override
+	public boolean dispatchTouchEvent(MotionEvent e) {
+		dated = e.getEventTime();
+		try {
+			return super.dispatchTouchEvent(e);
+		} finally {
+			dated = 0;
+		}
+	}
+
+	@Override
 	public boolean onTouchEvent(MotionEvent e) {
 		if (still) {
 			if (e.getActionMasked() == MotionEvent.ACTION_UP && board != null) {
@@ -2873,9 +2897,8 @@ final class KeyboardView extends View {
 			}
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
-				Finger lifts = fingers.get(id);
-				if (lifts != null && lifts.stroke != null) lifts.stroke.to(e.getX(i), e.getY(i));
 				if (Palm.takenBack(e)) drop(id);
+				else ends(fingers.get(id), e, i);
 				up(id);
 				break;
 			case MotionEvent.ACTION_CANCEL:
@@ -2886,6 +2909,13 @@ final class KeyboardView extends View {
 		}
 		invalidate();
 		return true;
+	}
+
+	/** Where a finger leaves is part of what it did: a slow phone gives no move for the end of a quick slide. */
+	private void ends(Finger f, MotionEvent e, int at) {
+		if (f == null) return;
+		if (f.stroke != null) f.stroke.to(e.getX(at), e.getY(at));
+		else if (!draw(f, e, at)) slide(f, e.getX(at), e.getY(at));
 	}
 
 	/** The layer a finger held is again that of before it. */
@@ -2908,6 +2938,7 @@ final class KeyboardView extends View {
 		if (group.remove(f)) flush();
 		// Those that landed after it on big keys no longer wait for it.
 		if (line.remove(f)) while (!line.isEmpty() && line.get(0).waits) fire(line.get(0));
+		rests();
 	}
 
 	void stop() {
@@ -2919,6 +2950,7 @@ final class KeyboardView extends View {
 		for (Finger f : fingers.values()) hand.removeCallbacks(f.hold);
 		fingers.clear();
 		line.clear();
+		rests();
 		if (scan != null) scan.stop();
 		if (ink != null) ink.dry();
 		if (layout != null && layout.big != null) layout.big.turns.save(prefs());
@@ -3031,11 +3063,12 @@ final class KeyboardView extends View {
 		f.key = find(x, y);
 		f.x = f.sx = x;
 		f.y = f.sy = y;
-		f.at0 = SystemClock.uptimeMillis();
+		f.at0 = moment();
 		if (f.key == null) return;
 		fingers.put(id, f);
 		if (big() != null && types(f)) {
 			line.add(f);
+			host.rests(true);
 			if (f.key.kind == Board.CHAR) f.stroke = new Stroke(x, y, slides());
 			if (drawnOn(f.key, level())) {
 				f.inks = true;
@@ -3169,14 +3202,14 @@ final class KeyboardView extends View {
 			(group.isEmpty() && fingers.size() > 1) ||
 			!Gestes.any(prefs())
 		) return false;
-		long t = SystemClock.uptimeMillis();
-		for (Finger o : fingers.values()) if (!types(o) || o.moved || o.swipe != 0 || t - o.at0 > TOGETHER_MS) return false;
+		for (Finger o : fingers.values())
+			if (!types(o) || o.moved || o.swipe != 0 || moment() - o.at0 > TOGETHER_MS) return false;
 		Finger f = new Finger();
 		f.key = find(x, y);
 		if (f.key == null || !types(f)) return false;
 		f.x = f.sx = x;
 		f.y = f.sy = y;
-		f.at0 = t;
+		f.at0 = moment();
 		for (Finger o : fingers.values()) {
 			hand.removeCallbacks(o.hold);
 			if (!group.contains(o)) group.add(o);
@@ -3242,7 +3275,7 @@ final class KeyboardView extends View {
 	}
 
 	private void lifted(Finger f) {
-		f.end = SystemClock.uptimeMillis();
+		f.end = moment();
 		long first = Long.MAX_VALUE,
 			start = Long.MAX_VALUE;
 		for (Finger o : group) {
@@ -3399,9 +3432,8 @@ final class KeyboardView extends View {
 		// What the finger drifts on one side is forgotten as soon as it goes on along the other.
 		f.x = lines == 0 ? f.x + letters * LETTER_DP * dp : x;
 		f.y = lines == 0 ? y : f.y + lines * LINE_DP * dp;
-		long now = SystemClock.uptimeMillis();
-		int by = far ? letters * hurried(Math.abs(letters) * LETTER_DP, now - f.step) : letters;
-		f.step = now;
+		int by = far ? letters * hurried(Math.abs(letters) * LETTER_DP, moment() - f.step) : letters;
+		f.step = moment();
 		if (!f.selects) {
 			if (by != 0) host.move(by);
 			for (int i = Math.abs(lines); i > 0; i--) host.act(lines < 0 ? "lineup" : "linedown");
@@ -3646,6 +3678,12 @@ final class KeyboardView extends View {
 		else if (f.draws) drew(f);
 		else if (line.contains(f)) lineUp(f);
 		else fire(f);
+		rests();
+	}
+
+	/** The silence that ends a letter begins once no finger is left, after what the last one wrote. */
+	private void rests() {
+		if (line.isEmpty()) host.rests(false);
 	}
 
 	/** Whether the last tap on Shift took away the capital the keyboard had raised by itself. */
@@ -3699,7 +3737,6 @@ final class KeyboardView extends View {
 
 	/** Does what a key is for, once its finger lifts. */
 	private void press(Finger f) {
-		long t = SystemClock.uptimeMillis();
 		if (f.inside) {
 			// Held as a layer: leaving it. Not used: an ordinary tap.
 			f.inside = false;
@@ -3728,7 +3765,7 @@ final class KeyboardView extends View {
 					}
 					String v = value(f, level());
 					if (Way.is(v)) {
-						host.value(Way.value(Way.signal(v, t - f.at0, prefs())));
+						host.value(Way.value(Way.signal(v, moment() - f.at0, prefs())));
 						break;
 					}
 					big().learn(f.key, big().meant(layout, f.key, f.stroke, level()), level() < 2 && aims.learns());
@@ -3770,11 +3807,11 @@ final class KeyboardView extends View {
 				break;
 			case Board.SHIFT:
 				beside(f);
-				tapped(t);
+				tapped(moment());
 				break;
 			case Board.ALT:
-				alt = alt == 0 ? 1 : alt == 1 && t - altAt < 400 ? 2 : 0;
-				altAt = t;
+				alt = alt == 0 ? 1 : alt == 1 && moment() - altAt < 400 ? 2 : 0;
+				altAt = moment();
 				break;
 			case Board.PAGE:
 				if (padded()) {

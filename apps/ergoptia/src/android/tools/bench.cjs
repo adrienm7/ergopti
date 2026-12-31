@@ -42,7 +42,7 @@ const libraries = require('./libraries.cjs');
 const { RAW_APK, withFiles } = require('./build-apk.cjs');
 const {
 	CLASSES,
-	WORDS,
+	PLACES,
 	asJar,
 	beside,
 	classpath,
@@ -98,7 +98,7 @@ async function runPart(part, entries, where) {
 		...COUNTED,
 		...recorder,
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${path.join(OUT, 'sdk')}`],
-		...[WORDS, `-Dbench.out=${result}`, '-cp', classpath(entries)],
+		...[...PLACES, `-Dbench.out=${result}`, '-cp', classpath(entries)],
 		...['org.junit.runner.JUnitCore', `keyboard.${part}`]
 	]);
 	if (failure) throw new Error(failure);

@@ -10,7 +10,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import java.io.IOException;
 import java.util.List;
 
 /** The choice of the style of the emojis: each is seen by six of its emojis, with who drew it. */
@@ -123,7 +122,7 @@ final class EmojiStyles {
 
 	/** Who drew each set, and the license that lets the keyboard use it. */
 	private void licenses() {
-		String said = new String(carried("emoji-styles-license.txt"), java.nio.charset.StandardCharsets.UTF_8);
+		String said = Store.asset(ui.a, "emoji-styles-license.txt");
 		TextView t = ui.text(said, 13.5f, ui.ink, false);
 		t.setPadding(ui.px(20), ui.px(12), ui.px(20), ui.px(12));
 		t.setTextIsSelectable(true);
@@ -142,16 +141,8 @@ final class EmojiStyles {
 	}
 
 	private Bitmap sheet() {
-		byte[] b = carried("emoji-styles.webp");
+		byte[] b = Store.carried(ui.a, "emoji-styles.webp");
 		return BitmapFactory.decodeByteArray(b, 0, b.length);
-	}
-
-	private byte[] carried(String file) {
-		try {
-			return Store.bytes(ui.a, file);
-		} catch (IOException e) {
-			throw new IllegalStateException(file, e);
-		}
 	}
 
 	private View line(final AlertDialog[] d, final String id, String name, String help, String now, View seen) {

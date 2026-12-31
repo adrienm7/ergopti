@@ -208,17 +208,17 @@ public class KeptEdgesTest extends Bench {
 			"[Zorblax, qwertz, Pierre]",
 			"[zorblax, qwertz, pierre]",
 		};
-		// Nothing is elided before any of them.
+		List<String> found = Arrays.asList("zorblax", "qwertz", "pierre"),
+			got = new ArrayList<>();
 		Map<String, Integer> whole = new HashMap<>();
-		for (String w : new String[] { "zorblax", "qwertz", "pierre" }) whole.put(w, 0);
-		List<String> got = new ArrayList<>();
+		for (String w : found) whole.put(w, 0);
 		for (int i = 0; i < 4; i++) {
 			d.own(often.get(i / 2), i == 0 || i == 3 ? none : some, Collections.<String>emptyList());
 			got.add(
 				ReflectionHelpers.callInstanceMethod(
 					d,
 					"written",
-					ReflectionHelpers.ClassParameter.from(List.class, Arrays.asList("zorblax", "qwertz", "pierre")),
+					ReflectionHelpers.ClassParameter.from(List.class, found),
 					ReflectionHelpers.ClassParameter.from(Map.class, whole),
 					ReflectionHelpers.ClassParameter.from(Predictor.class, p)
 				).toString()
@@ -317,6 +317,7 @@ public class KeptEdgesTest extends Bench {
 		} catch (IOException e) {
 			assertEquals("not https", e.getMessage());
 		}
+		assertEquals("without anyone to tell", 9, net.read("https://example.org/a", (bytes = 9)).length);
 	}
 
 	// ----- What the clean-up wakes -----

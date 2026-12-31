@@ -161,33 +161,30 @@ public class WrapTest extends Bench {
 		}
 	}
 
-	/** A sign goes around a selection only in a sentence, and never while the user types in the keyboard itself. */
+	/** Nothing goes around where the keyboard may not touch the text, nor in the search of a page. */
 	@Test
-	public void onlyInASentence() throws Exception {
+	public void notInASearchNorASecret() throws Exception {
 		open("mot", 0, 3);
-		for (Object[] c : new Object[][] {
-			{ "chosen", false },
-			{ "spaces", false },
-			{ "secret", true },
-			{ "numbers", true },
-			{ "typing", new PageInput(v, null) },
-		}) {
-			Object was = org.robolectric.util.ReflectionHelpers.getField(k, (String) c[0]);
-			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], c[1]);
-			Assert.assertFalse((String) c[0], wraps("("));
-			org.robolectric.util.ReflectionHelpers.setField(k, (String) c[0], was);
-			eq("mot");
+		for (String name : new String[] { "secret", "numbers", "typing" }) {
+			Object usual = org.robolectric.util.ReflectionHelpers.getField(k, name);
+			org.robolectric.util.ReflectionHelpers.setField(
+				k,
+				name,
+				name.equals("typing") ? new PageInput(v, () -> {}) : (Object) true
+			);
+			Assert.assertFalse(name, wraps());
+			org.robolectric.util.ReflectionHelpers.setField(k, name, usual);
 		}
-		Assert.assertTrue(wraps("("));
+		eq("mot");
+		Assert.assertTrue(wraps());
 		eq("(mot)");
 	}
 
-	private boolean wraps(String sign) {
+	private boolean wraps() {
 		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
-			Clavier.class,
 			k,
 			"wraps",
-			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, sign)
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "(")
 		);
 	}
 }

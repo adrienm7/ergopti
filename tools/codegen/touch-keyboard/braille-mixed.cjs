@@ -64,4 +64,28 @@ function mixed(base, more, cases) {
 	return [...rows];
 }
 
-module.exports = Object.freeze({ mixed, weigh });
+/** The dots of every cell. */
+const CELLS = Array.from({ length: 63 }, (_, cell) =>
+	[1, 2, 3, 4, 5, 6].filter((dot) => ((cell + 1) >> (dot - 1)) & 1).join('')
+);
+
+/** Every pair of cells, then every three of those that say how the others are read: a sign may stand anywhere. */
+function swept(base, more) {
+	const written = (texts) =>
+		base.letters.filter(({ text }) => texts.includes(text)).map(({ dots }) => dots);
+	const special = [
+		...[base.capital, base.number, base.letter, more.emphasis].filter(Boolean),
+		...written("'-,ab"),
+		...['€', '['].flatMap((sign) => base.pairs.find(({ text }) => text === sign).dots.split(' ')),
+		...more.closes.map(({ dots }) => dots).filter((dots) => !dots.includes(' '))
+	];
+	const cells = [...new Set(special)];
+	return [
+		...CELLS.flatMap((one) => CELLS.map((two) => `${one} ${two}`)),
+		...cells.flatMap((one) =>
+			cells.flatMap((two) => cells.map((three) => `${one} ${two} ${three}`))
+		)
+	];
+}
+
+module.exports = Object.freeze({ mixed, swept, weigh });

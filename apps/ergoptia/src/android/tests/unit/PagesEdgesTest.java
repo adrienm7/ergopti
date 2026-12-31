@@ -185,12 +185,7 @@ public class PagesEdgesTest extends Options {
 		a.onActivityResult(WordsPage.IMPORT, Activity.RESULT_OK, new Intent().setData(u));
 		settle();
 		Assert.assertNotNull(
-			says(
-				root(),
-				Shared.Texts.LEARNED_IMPORTED_ADDED.replace("{count}", "" + Learned.MOST_WORDS) +
-					"\n" +
-					Shared.Texts.LEARNED_IMPORTED_FULL.replace("{count}", "3")
-			)
+			says(root(), WordsPage.said(new ergopti.dictionary.LearnedShare.Brought(Learned.MOST_WORDS, 0, 0, 0, 3), 0))
 		);
 	}
 

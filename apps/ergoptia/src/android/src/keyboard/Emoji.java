@@ -204,7 +204,7 @@ final class Emoji {
 			catalog = came == null ? null : new Catalog(came, font);
 			// A list with other groups is for another application: its names then follow no list either.
 			named = catalog != null && Emojis.takes(catalog);
-			if (!named) catalog = new Catalog(read(c, "emoji-list.txt"), font);
+			if (!named) catalog = new Catalog(Store.asset(c, "emoji-list.txt"), font);
 		}
 		return catalog;
 	}
@@ -235,14 +235,6 @@ final class Emoji {
 			Log.w("Clavier", "list of the emojis", e);
 		}
 		return null;
-	}
-
-	private static String read(Context c, String file) {
-		try {
-			return Store.asset(c, file);
-		} catch (IOException e) {
-			throw new IllegalStateException(file, e);
-		}
 	}
 
 	boolean toned() {

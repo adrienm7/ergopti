@@ -305,6 +305,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
+		// Said first: a keyboard that is called and never shown would have stopped in what follows.
+		Memory.log("called")
 		if (Store.settingsDate, Store.wishesDate, Store.filesDate) != (settingsDate, wishesDate, filesDate) { load() }
 		start()
 		followSteps()
@@ -317,11 +319,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewDidAppear(_ animated: Bool) {
 		super.viewDidAppear(animated)
+		Opening.tell()
 		DispatchQueue.main.async { [weak self] in self?.readTheRest() }
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		Memory.log("hidden")
 		defer { RunLines.keep() }
 		Pace.log()
 		speech.stop()
@@ -434,6 +438,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Releases what a page can read again: over its limit, iOS ends a keyboard without a word.
 	override func didReceiveMemoryWarning() {
 		super.didReceiveMemoryWarning()
+		GroundView.forget()
 		guard model != nil else { return }
 		if model.page != .emojis {
 			Self.emojis = nil
@@ -603,7 +608,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, pressed key: Key, on level: Layout.Level?, touch: (x: Float, y: Float)?) {
-		if let action = model.press(key, on: level, touch: touch, time: ProcessInfo.processInfo.systemUptime) {
+		if let action = model.press(key, on: level, touch: touch, time: view.moment) {
 			run(action)
 		}
 		// A key led to another list: the search ends, and the keys write in the application again.
@@ -626,7 +631,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {
-		model.press(key, gesture, on: level, time: ProcessInfo.processInfo.systemUptime)
+		model.press(key, gesture, on: level, time: view.moment)
 		changed()
 	}
 
@@ -637,7 +642,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	func keyboardViewPressedAnywhere(_ view: KeyboardView) {
 		feel(.key)
-		guard let chosen = model.pressScan(time: ProcessInfo.processInfo.systemUptime) else { return }
+		guard let chosen = model.pressScan(time: view.moment) else { return }
 		switch chosen {
 		case .tip(let tip): take(tip)
 		case .key(let action):
@@ -662,7 +667,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	func keyboardView(_ view: KeyboardView, acts action: String) {
-		if let left = model.act(action, time: ProcessInfo.processInfo.systemUptime) { run(left) }
+		if let left = model.act(action, time: view.moment) { run(left) }
 		changed()
 	}
 

@@ -115,6 +115,9 @@ const INPUTS = Object.freeze(
 		'{packages}/features/dictionary/tests/android/integration/Measure.java',
 		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
+		// The spaces of French, and the cases of the computers that the phones replay.
+		'{ergoptia.shared}/hotstrings/data/typography.json',
+		'{packages}/features/hotstrings/tests/common/unit/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',

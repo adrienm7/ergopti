@@ -104,6 +104,10 @@ function checkMeasured() {
 		read('src', 'core', 'SystemBackup.swift'),
 		/case own\n[^}]*case group\n[^}]*case apart\n[^}]*case again\n/
 	);
+	assert.match(
+		read('src', 'keyboard', 'KeyboardViewController.swift'),
+		/log\("two seconds later"\)/
+	);
 	for (const swift of [opening, pace, memory]) {
 		const free = swift.replace(/^\t*#if DEBUG \|\| MEASURED\n[^]*?^\t*#endif$/gm, '');
 		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
@@ -122,7 +126,7 @@ function checkMeasured() {
 		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
 	}
 	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
-	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost.log`'])
+	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
 		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
 	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
 		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));

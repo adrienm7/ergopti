@@ -23,6 +23,7 @@
  * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
  *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
  * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
+ * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
  * ==============================================================================
  */
 
@@ -39,16 +40,30 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
-const { testsOf } = require('../lib/ios-parts.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 const { checkFigures, checkMeasured } = require('./lib/ios-figure-checks.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
-const { checkLines, checkOpenings, checkParts } = require('./lib/ios-simulator-checks.cjs');
+const {
+	checkBuild,
+	checkBusiest,
+	checkEarly,
+	checkHidden,
+	checkLines,
+	checkMemory,
+	checkNames,
+	checkOpenings,
+	checkParts,
+	checkQuiet,
+	checkTouchTimes,
+	checkTurned,
+	checkXcode
+} = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -140,7 +155,12 @@ function checkPackageJob() {
 	const { jobs, on } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'figures', 'ipa']);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, [
+		'simulator',
+		'build',
+		'figures',
+		'ipa'
+	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
@@ -236,7 +256,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -430,12 +450,7 @@ function checkBackups() {
 	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
 		'own: taken is false, asked true'
 	]);
-	const tried = fs.readFileSync(
-		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
-		'utf8'
-	);
-	assert.ok(testsOf(tried).includes(CHOOSES), CHOOSES);
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
 	assert.match(
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
@@ -447,7 +462,17 @@ checkBackups();
 checkMeasured();
 checkLines();
 checkOpenings();
+checkHidden();
+checkTurned();
+checkMemory();
+checkXcode();
+checkBusiest();
+checkEarly();
+checkQuiet();
+checkTouchTimes();
 checkParts();
+checkBuild();
+checkNames();
 checkScope();
 checkPlan();
 checkJob();

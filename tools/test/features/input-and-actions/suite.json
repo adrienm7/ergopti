@@ -1620,7 +1620,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-labels",
-			"ordinal": 1365,
+			"ordinal": 1363,
 			"name": "behavior of the editor page s1 labels",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-labels.cjs"],
@@ -1628,7 +1628,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-list",
-			"ordinal": 1368,
+			"ordinal": 1366,
 			"name": "behavior of the editor page s1 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-list.cjs"],
@@ -1636,7 +1636,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-tokens",
-			"ordinal": 1370,
+			"ordinal": 1368,
 			"name": "behavior of the editor page s1 tokens",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-tokens.cjs"],
@@ -1644,7 +1644,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-values",
-			"ordinal": 1372,
+			"ordinal": 1371,
 			"name": "behavior of the editor page s1 values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-values.cjs"],
@@ -1652,7 +1652,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-list",
-			"ordinal": 1423,
+			"ordinal": 1421,
 			"name": "behavior of the editor page s2 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-list.cjs"],
@@ -1660,7 +1660,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-templates",
-			"ordinal": 1425,
+			"ordinal": 1424,
 			"name": "behavior of the editor page s2 templates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-templates.cjs"],
@@ -1844,7 +1844,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1468,
+			"ordinal": 1467,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1868,7 +1868,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1472,
+			"ordinal": 1471,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1900,7 +1900,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1483,
+			"ordinal": 1482,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],
@@ -1908,7 +1908,7 @@
 		},
 		{
 			"id": "word-settings-single-source",
-			"ordinal": 1495,
+			"ordinal": 1483,
 			"name": "the word settings of the computers have the ids, the answers and the defaults of the phone, and the Lua and AutoHotkey readings of them name the same ends of a word",
 			"cmd": "node",
 			"args": ["tools/test/test-word-settings-single-source.cjs"],
@@ -1916,7 +1916,7 @@
 		},
 		{
 			"id": "next-word-models",
-			"ordinal": 1496,
+			"ordinal": 1490,
 			"name": "each next-word model is the one its record names, numbers the words of the context.txt beside it, finds more next words than the counts alone and is attributed",
 			"cmd": "node",
 			"args": ["tools/test/test-next-word-models.cjs"],
@@ -1924,7 +1924,7 @@
 		},
 		{
 			"id": "word-two-mistakes-bench",
-			"ordinal": 1497,
+			"ordinal": 1491,
 			"name": "the speed measure of words with two mistakes draws the same words each run, answers as the replay of the tests, times only them and reports their median and 99th percentile",
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],

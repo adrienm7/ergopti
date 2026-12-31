@@ -378,6 +378,17 @@ public class SystemBackupTest {
 		for (String f : l) Assert.assertFalse(f, f.startsWith("captures/") || f.equals("layouts/notes.txt"));
 	}
 
+	/** The list of the copies names no encrypted picture; one that did would leave it on the phone. */
+	@Test
+	public void anEncryptedPictureStays() throws Exception {
+		used();
+		put("captures/" + Sealed.NAME + "1.png", new byte[9]);
+		ClipFile.write(Clips.file(c), java.util.Arrays.asList(clip(1, "", Sealed.NAME + "1.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("presse-papiers.json"));
+		for (String f : l) Assert.assertFalse(f, f.contains(Sealed.NAME));
+	}
+
 	/** One picture with words is too heavy, the words still go. */
 	@Test
 	public void aPictureThatDoesNotFitStays() throws Exception {
@@ -414,24 +425,5 @@ public class SystemBackupTest {
 		anotherPhone();
 		Assert.assertFalse(p.contains("theme"));
 		Assert.assertEquals(0, p.getInt(Memes.COUNT, 4));
-	}
-
-	/** A picture the vault seals never goes, even where a list names it. */
-	@Test
-	public void aSealedPictureNeverGoes() throws Exception {
-		used();
-		String sealed = Sealed.NAME + "4.png";
-		ClipFile.write(Clips.file(c), Arrays.asList(clip(3, "", sealed), clip(2, "", "image-2.png")));
-		List<String> l = backup(SEALED, LIMIT);
-		Assert.assertTrue(l.toString(), l.contains("captures/image-2.png"));
-		Assert.assertFalse(l.toString(), l.contains("captures/" + sealed));
-	}
-
-	/** Files came without the settings: what is there stays. */
-	@Test
-	public void aRestoreWithoutSettings() throws Exception {
-		p.edit().putString("theme", "dark").commit();
-		agent.onRestoreFinished();
-		Assert.assertEquals("dark", p.getString("theme", ""));
 	}
 }

@@ -116,6 +116,24 @@
 				"shown": "L’important, c’est le « détail »… Non ?"
 			}
 		},
+		"fr-CA": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": " ",
+			"inner_open": "“",
+			"inner_close": "”",
+			"sign_spaces": {
+				":": " "
+			},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "L'important, c'est le \"détail\"... Non? Oui: bien.",
+				"shown": "L’important, c’est le « détail »… Non? Oui : bien."
+			}
+		},
 		"it": {
 			"quote_open": "«",
 			"quote_close": "»",

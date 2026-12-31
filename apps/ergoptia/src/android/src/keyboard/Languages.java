@@ -65,16 +65,14 @@ final class Languages {
 	static void clean(Context c) {
 		for (String[] l : ALL) {
 			File old = first(c.getFilesDir(), former(l[0]));
-			if (
-				old != null && (!Predictor.uses(c, l[0]) || LanguageFiles.stored(c, KIND, l[0]) != null)
-			) LanguageFiles.delete(old);
+			if (old != null && (!Predictor.uses(c, l[0]) || LanguageFiles.stored(c, KIND, l[0]) != null)) Store.drop(old);
 			File words = stored(c, l[0]);
 			String kept = words == null ? null : words.getName().replace(PACKED, "");
 			for (File f : LanguageFiles.in(c.getCodeCacheDir())) {
 				String name = f.getName();
 				boolean its = name.startsWith(KIND + "." + l[0] + ".") || name.startsWith(former(l[0]));
 				boolean ends = name.endsWith(PREPARED) || name.endsWith(REFUSED);
-				if (its && ends && (kept == null || !name.startsWith(kept))) LanguageFiles.delete(f);
+				if (its && ends && (kept == null || !name.startsWith(kept))) Store.drop(f);
 			}
 		}
 	}

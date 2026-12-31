@@ -919,7 +919,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-keyboard",
-			"ordinal": 1369,
+			"ordinal": 1370,
 			"name": "Typing Metrics Heatmap Keyboard Shape and Caps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-keyboard.cjs"],
@@ -927,7 +927,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-popups",
-			"ordinal": 1374,
+			"ordinal": 1373,
 			"name": "Typing Metrics Heatmap Popups",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-popups.cjs"],
@@ -935,7 +935,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-sfb",
-			"ordinal": 1379,
+			"ordinal": 1378,
 			"name": "Typing Metrics Same-Finger Heatmap",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-sfb.cjs"],
@@ -943,7 +943,7 @@
 		},
 		{
 			"id": "js-mutation-screen-time-state-drilldown",
-			"ordinal": 1384,
+			"ordinal": 1383,
 			"name": "Drill-Down of an Application",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-screen-time-state-drilldown.cjs"],
@@ -951,7 +951,7 @@
 		},
 		{
 			"id": "js-mutation-screen-time-state-helpers",
-			"ordinal": 1388,
+			"ordinal": 1386,
 			"name": "Screen-Time Types, Durations and Dates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-screen-time-state-helpers.cjs"],
@@ -959,7 +959,7 @@
 		},
 		{
 			"id": "js-mutation-screen-time-state-views",
-			"ordinal": 1390,
+			"ordinal": 1389,
 			"name": "Screen-Time Views",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-screen-time-state-views.cjs"],
@@ -1087,7 +1087,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-sfb-table",
-			"ordinal": 1422,
+			"ordinal": 1423,
 			"name": "Typing Metrics Same-Finger Table",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-cards-sfb-table.cjs"],
@@ -1095,7 +1095,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-sfb",
-			"ordinal": 1424,
+			"ordinal": 1425,
 			"name": "Typing Metrics Same-Finger Card",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-cards-sfb.cjs"],
@@ -1103,7 +1103,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-apps",
-			"ordinal": 1426,
+			"ordinal": 1427,
 			"name": "Typing Metrics Applications Card",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-insights-apps.cjs"],
@@ -1111,7 +1111,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-wellness",
-			"ordinal": 1428,
+			"ordinal": 1429,
 			"name": "Typing Metrics Wellness Card",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-insights-wellness.cjs"],
@@ -1119,7 +1119,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-rest-rows",
-			"ordinal": 1430,
+			"ordinal": 1431,
 			"name": "Typing Metrics Table Rows, Characters and Figures",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-rest-rows.cjs"],
@@ -1127,7 +1127,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-distance",
-			"ordinal": 1432,
+			"ordinal": 1433,
 			"name": "Typing Metrics Finger Distance Card",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-cards-distance.cjs"],
@@ -1135,7 +1135,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-cards-ergonomics",
-			"ordinal": 1434,
+			"ordinal": 1435,
 			"name": "Typing Metrics Ergonomic Bigrams",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-cards-ergonomics.cjs"],
@@ -1143,7 +1143,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-data-insights-request",
-			"ordinal": 1436,
+			"ordinal": 1437,
 			"name": "Typing Metrics Range Request Delay",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-insights-request.cjs"],

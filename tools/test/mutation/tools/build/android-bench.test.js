@@ -87,7 +87,7 @@ function bench(t, args, answers = {}) {
 			'./run-tool.cjs': { OUT: box.at('out'), run: (...call) => calls.push(call.flat()) },
 			'./carried-files.cjs': { TRIAL_KEY: 'trial-key.pem', refuse: () => calls.push(['refuse']) },
 			'./run-tests.cjs': {
-				...{ CLASSES: 'classes', WORDS: '-Dwords', asJar: (file) => file, beside },
+				...{ CLASSES: 'classes', PLACES: ['-Dwords'], asJar: (file) => file, beside },
 				classpath: (...entries) => entries.flat().join(':'),
 				describeApp: (folder) => calls.push(['describe', path.basename(folder)]),
 				sdkFolder: () => calls.push(['sdk'])

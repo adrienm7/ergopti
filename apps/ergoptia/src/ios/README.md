@@ -50,6 +50,8 @@ measures its openings, its keys and its memory: the short run, `what: figures` i
 Add `-- iphone-1-of-3` for one part of it: `tools/lib/ios-parts.cjs` has them, and
 `ios-keyboard.yml` gives each its own Mac. When ours was not shown for a field, the
 run says how far it went, and `out/results/<part>-lost.log` holds what iOS said then.
+Add `-- build` to only learn whether the app and its tests compile: `ios-keyboard.yml` does it with
+`what: build`, and for each push of dev that reaches the app.
 
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
 device and packs it in `out/ipa` with the published files of every language, or of those `PHONE_LANGUAGES` names

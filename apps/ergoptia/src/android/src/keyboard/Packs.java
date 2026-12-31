@@ -75,7 +75,7 @@ final class Packs {
 		File all = others(c);
 		for (File f : LanguageFiles.in(c.getCodeCacheDir())) {
 			boolean stays = all != null && f.getName().startsWith(KEPT + all.getName());
-			if (f.getName().startsWith(KEPT) && !stays) LanguageFiles.delete(f);
+			if (f.getName().startsWith(KEPT) && !stays) Store.drop(f);
 		}
 	}
 

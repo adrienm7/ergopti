@@ -46,6 +46,7 @@ const RECIPES = {
 		cleanup: [
 			'/sbin',
 			'/bin/kadmin',
+			'/bin/kinit',
 			'/bin/ktutil',
 			'/bin/sclient',
 			'/bin/sim_client',

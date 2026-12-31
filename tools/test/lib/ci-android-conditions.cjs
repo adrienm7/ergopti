@@ -15,6 +15,7 @@
 const CONDITIONS = [
 	['Require the signing key of a release', "inputs.release == 'true'"],
 	['Open the signing key of a release', "inputs.release == 'true'"],
+	// Kept also after a refused install: the next run resumes a slow mirror (2026-12-30).
 	['Keep the coverage report and the pictures of the screens', 'always()'],
 	['Sign the APK of the release', "inputs.release == 'true'"],
 	['Sign the light APK of the release', "inputs.release == 'true'"],

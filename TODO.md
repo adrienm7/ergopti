@@ -69,9 +69,25 @@ from the shared catalog.
       then built in lots; key sounds on computers are the first example.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
-- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`, to start): few sections with obvious
+- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
       names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
       number of touches counted for real questions.
+- [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
+      changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
+      setting, a page or everything, as on the computers.
+- [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
+      (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
+      is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Search of GIFs on iOS, as on Android**: off until the user turns it on, with the user's own free key for Klipy
+      or GIPHY. The privacy page then says that the keyboard never uses the Internet, except to search GIFs, that this
+      is off by default and what it needs; its text and the code land together.
+- [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
+      first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+- [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
+      the maintainer never saw it; its delay becomes a setting.
+- [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
+      the settings of the phones, then by those of the computers and by the site, and usable by other projects. Word
+      vectors prepared at build time are kept only if they find more on real questions; no AI model in the application.
 - [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
       today; the last pass comes once the features above are written.
 - [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
@@ -80,6 +96,9 @@ from the shared catalog.
       in French and English (`leftovers-rest`).
 - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
       by one command before a release (`words-languages-rest`).
+- [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
+      settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
+      it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
 
@@ -110,12 +129,6 @@ Theme 1. Land it first, since every other theme gains from it.
       whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
       5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
-- [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
-  - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
-  - [ ] confirm the comparison step, which ran out of its 12 minutes on Android 34 and 36 and left its page over the
-        others;
-  - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
-        « bonjour »).
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -165,13 +178,21 @@ it only shrinks.
       time, as on Android: `drawn.json`, and `elided` in `glide_vectors.json`.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
-      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
-      share was what each opening read again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon. Since then the
-      hotstrings and the emojis are read once the keys are drawn, and what was read is kept for the next opening: on Linux
-      a first one reads for 10 ms instead of 58 (`OpeningTests` holds it). Once, iOS did not ask for ours at all. Each run
-      now says how far a lost opening went and how long each part of ours took: see on the next one what is left.
-      It is also the first time Xcode builds the download of the language files (`apps/ergoptia/src/ios/src/app`).
+- [ ] **[CI] A keyboard that did not come on iOS.** Seen in runs 52839646389, 52839650263 and 52869358985. First, iOS
+      starts our process late, up to 14.6 s after the touch on a busy Mac, and shows its own keyboard before any code
+      of ours runs; on a calm one it takes 0.7 s of the 0.9 s of a first opening, and `OpeningTests` holds what is
+      ours. Second, ready and never shown: XCTest was questioning the application, whose main thread stood still for 5
+      to 17 s, and iOS stopped waiting. The tests now ask once the keyboard said it is there: close this when a run on
+      Intel loses none that way, otherwise read its `*-lost-*.log`. Run 52884016559 lost only those ready after 6.2 and
+      8.9 s: iOS seems to wait about 6 s in all, so what we take before the first drawing is what can be shortened.
+      Third, hidden by its own key, it did not come back the third time: `testComesBackEachTimeItWasHidden` does it ten
+      times. Try it on a real iPhone, twenty times. It came back ten times out of ten on a calm Mac (run 52869361115).
+      Run 52904877795 lost it so again: iOS called nothing of ours and said « isMinimized: YES », and the setting that
+      folds a keyboard beside that of a computer was on again. Each touch now turns it off and says what it was: read
+      « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
+      Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
+      of the next run that keeps one.
+      The run of 2026-12-31 is also the first where Xcode builds the download of the language files (`apps/ergoptia/src/ios/src/app`).
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.
@@ -180,7 +201,7 @@ it only shrinks.
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
       build machine, and the tests take an iPad for its inner screen.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+Dates, CapsWord and typography while typing on iOS are in 2.0 (`docs/plans/common_features.md`). After it comes the drawing of the areas
 learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation

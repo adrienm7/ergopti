@@ -76,3 +76,8 @@ export function pictures(result, shots) {
 		if (name) fs.copyFileSync(path.join(folder, exportedFileName), path.join(shots, `${name}.png`));
 	}
 }
+
+/** Adds to what GitHub shows on the page of the run. */
+export function summary(text) {
+	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+}

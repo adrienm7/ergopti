@@ -2324,7 +2324,7 @@
 		},
 		{
 			"id": "lib-locale-set",
-			"ordinal": 1364,
+			"ordinal": 1365,
 			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-locale-set.cjs"],
@@ -2332,7 +2332,7 @@
 		},
 		{
 			"id": "american-english-command",
-			"ordinal": 1366,
+			"ordinal": 1367,
 			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
 			"cmd": "node",
 			"args": ["tools/test/test-american-english-command.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2356,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1479,
+			"ordinal": 1476,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2364,7 +2364,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1482,
+			"ordinal": 1484,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2374,7 +2374,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1484,
+			"ordinal": 1493,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2385,7 +2385,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1485,
+			"ordinal": 1495,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2396,7 +2396,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1486,
+			"ordinal": 1496,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2406,7 +2406,7 @@
 		},
 		{
 			"id": "ahk-written-hotkeys",
-			"ordinal": 1487,
+			"ordinal": 1497,
 			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
@@ -2414,7 +2414,7 @@
 		},
 		{
 			"id": "start-under-keys",
-			"ordinal": 1489,
+			"ordinal": 1498,
 			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-start-under-keys.cjs"],
@@ -2422,7 +2422,7 @@
 		},
 		{
 			"id": "ahk-key-struck-in-a-tap",
-			"ordinal": 1492,
+			"ordinal": 1499,
 			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],

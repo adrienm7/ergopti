@@ -127,4 +127,20 @@ final class LearnedTests: XCTestCase {
 		XCTAssertEqual(why(Data([0xFF, 0xFE, 0x41])), Texts.Learned.importNotText)
 		XCTAssertEqual(why(Data(repeating: 0x61, count: Tuning.Learned.importMostBytes + 1)), Texts.Learned.importTooBig)
 	}
+
+	/// Words typed as often go by their letters, in the file and to the last places; a word never to offer that the memory
+	/// cannot write is refused like any other.
+	func testWordsTypedAsOftenGoByTheirLetters() throws {
+		let rules = try rules()
+		let words = ["plouf": 3, "broum": 3, "zorblax": 9]
+		XCTAssertEqual(LearnedFile.text(times: words, never: [], rules.limits).split(separator: "\n").dropFirst().map(String.init), ["zorblax\t9", "broum\t3", "plouf\t3"])
+		let file = try LearnedFile(Data("plouf\t3\nbroum\t3\n!splotch\n!grumf\n".utf8), rules.limits)
+		let change = file.change(.init(times: [:], never: [], room: 1, neverRoom: 1, least: 1))
+		XCTAssertEqual(change.times, ["broum": 3])
+		XCTAssertEqual(change.never, ["grumf"])
+		XCTAssertEqual(change.full, 2)
+		let kept = try file.kept { $0 == "splotch" ? nil : $0 }
+		XCTAssertEqual(kept.never, ["grumf"])
+		XCTAssertEqual(kept.refused, 1)
+	}
 }

@@ -235,7 +235,8 @@ function hotstrings() {
 				(h.wordStart ? 1 : 0) |
 					(h.expand === 'immediate' ? 2 : 0) |
 					(h.conformCase === false ? 4 : 0) |
-					(h.caseSensitive ? 8 : 0),
+					(h.caseSensitive ? 8 : 0) |
+					(h.finalResult ? 16 : 0),
 				h.priority
 			].join('\t');
 		fs.writeFileSync(
@@ -382,7 +383,7 @@ function brailleCases(codes) {
 			(words) =>
 				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
 		);
-		return cells.map(([dots]) =>
+		return [...cells.map(([dots]) => dots), ...brailleMixed.swept(base, more)].map((dots) =>
 			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
 		);
 	});

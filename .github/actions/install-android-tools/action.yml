@@ -4,7 +4,8 @@
 # all but stopped in the middle of an archive of 14 MB: the ten minutes of its
 # first try took those of the job, and nothing was tried on a phone. A try is
 # therefore short here, and the next one goes on from where it stopped. The
-# archives are kept between runs (restore-ubuntu-archives).
+# archives are kept between runs (restore-ubuntu-archives), as those of
+# install-wine are, and reused only when they match the signed index.
 # The caller checks out the source and sets Node up.
 
 name: Install the Android build tools
@@ -26,7 +27,7 @@ runs:
         read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
         sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" --download-attempt-seconds=150 -y --no-install-recommends "${packages[@]}"
 
-    # Kept also after a refused install: the next run resumes a slow mirror (2026-12-30).
+    # A try that was cut short keeps what it fetched, and the next run goes on from there.
     - name: Keep the Android tools' Ubuntu archives
       if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
       uses: ./.github/actions/save-ubuntu-archives

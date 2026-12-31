@@ -1520,7 +1520,7 @@
 		},
 		{
 			"id": "ahk-passed-functions",
-			"ordinal": 1471,
+			"ordinal": 1472,
 			"name": "a Windows function given as a value accepts the number of arguments it is called with",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-passed-functions.cjs"],

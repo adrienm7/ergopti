@@ -82,6 +82,8 @@ public class PublishedFilesTest extends Bench {
 					.putBoolean(Predictor.LANGUAGE + other[0], other == l)
 					.commit();
 			start(1170);
+			// Its words read as soon as they have their name, a moment before their download is told to be over.
+			came();
 			ready();
 			Assert.assertEquals("", Languages.status(c, l[0]));
 		}
