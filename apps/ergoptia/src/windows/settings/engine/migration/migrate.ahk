@@ -1015,12 +1015,12 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 _ConfigMigratePlainStamp(Source, Scan) {
 	for Record in Scan.Records {
 		Header := Record.Header
-		if !(Header is Object) || Header.Array || !(Header.Section == "_meta") || Record.Key == "schema_version"
+		if !(Header is Object) || Header.Array || !(Header.Section == "_meta")
 				|| !(TOML_DecodeKey(Record.Key) == "schema_version")
 			continue
 		Text := Scan.Bom
 		for Index, Line in Scan.Lines
-			Text .= (Index == Record.First ? StrReplace(Line.Text, Record.Key, "schema_version", true, , 1) : Line.Text)
+			Text .= (Index == Record.First ? StrReplace(Line.Text, Record.Key, "schema_version", , , 1) : Line.Text)
 				. Line.Eol
 		return Text
 	}
@@ -1054,9 +1054,8 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 		Plan["outcome"] := Outcome
 		return Plan
 	}
-	Plain := _ConfigMigratePlainStamp(Source, Scan)
-	if !(Plain == Source)
-		Source := Plain, Scan := _ConfigMigrateRecordScan(Source)
+	Source := _ConfigMigratePlainStamp(Source, Scan)
+	Scan := _ConfigMigrateRecordScan(Source)
 	; A hand-edited spelling of an addressed table (dotted keys, an inline
 	; table, quoted segments) is invisible to the flat model: without this the
 	; file was stamped current with the values the steps move still in place.
@@ -1106,10 +1105,9 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 	Updates := _ConfigMigrateWriterBatch(Before, After, &DropSections)
 	try {
 		if Updates.Length == 1 && DropSections.Length == 0
-				&& Updates[1].Section == "_meta" && Updates[1].Key == "schema_version" {
-			_ConfigMigrateRecordValidateTargets(Scan, Updates, DropSections)
+				&& Updates[1].Section == "_meta" && Updates[1].Key == "schema_version"
 			Built := Map("status", "ok", "content", _ConfigMigrateStampCandidate(Source, Registry["current"], Scan))
-		} else
+		else
 			Built := _ConfigMigrateRenderRecords(Source, Updates, DropSections, Scan)
 	} catch as Err {
 		Plan["detail"] := "the migration record renderer refused: " . Err.Message

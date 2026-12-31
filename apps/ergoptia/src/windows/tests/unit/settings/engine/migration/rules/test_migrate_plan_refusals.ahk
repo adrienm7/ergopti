@@ -82,7 +82,7 @@ Test("config migrate plan: the stamp changes one number wherever it sits (config
 _MPR_QuotedStamp() {
 	Mark := Chr(0xFEFF)
 	for Sample in [
-		['[_meta]`n"schema_version" = 1 # keep`n', "[_meta]`nschema_version = 2 # keep`n"],
+		['[_meta]`n"schema_version" = 1 # "schema_version"`n', '[_meta]`nschema_version = 2 # "schema_version"`n'],
 		["[_meta]`r`n  'schema_version'=1`r`n# end", "[_meta]`r`n  schema_version=2`r`n# end"],
 		[Mark . '[_meta]`nother = "x"`n"schema_version" = 1`n', Mark . '[_meta]`nother = "x"`nschema_version = 2`n'],
 		['[a]`n"schema_version" = 1`n[_meta]`n"schema_version" = 1`n', '[a]`n"schema_version" = 1`n[_meta]`nschema_version = 2`n']
@@ -111,6 +111,8 @@ _MPR_SourceRefusals() {
 	_MPR_Refused(_MPR_Plan("[a]`nold = " . _MPR_TRIPLE . "x" . _MPR_TRIPLE . "`n"), "the migration record owner refused: "
 		. "the native TOML reader cannot represent multiline string ownership", "multiline string")
 	_MPR_Refused(_MPR_Plan("[[a]]`nold = 1`n"), "the migration record source refused: " . Record, "table array")
+	_MPR_Refused(_MPR_Plan("_meta = { note = 1 }`n", _MPR_Registry()), "the migration record renderer refused: "
+		. "the migration target occupies a physical TOML value namespace", "inline stamp table")
 	_MPR_Refused(_MPR_Plan("_meta.schema_version = 1`n[a]`nold = 1`n"),
 		"legacy metadata is not addressable by this migration owner", "dotted stamp")
 	Newer := _MPR_Plan("[_meta]`nschema_version = 7`n")
