@@ -180,7 +180,7 @@ final class Ui {
 		if (lines != null) lines.line(name, "", android.text.TextUtils.join(" ", words), v);
 	}
 
-	/** A row: its name and help on the left, `control` on the right. */
+	/** A row: its name and help on the left, `control` on the right, or nothing there when null. */
 	LinearLayout row(String name, String help, View control) {
 		return row(name, help, new String[0], control);
 	}
@@ -195,9 +195,11 @@ final class Ui {
 		l.addView(text(name, 16, ink, false));
 		if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
 		r.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-		p.leftMargin = px(12);
-		r.addView(control, p);
+		if (control != null) {
+			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+			p.leftMargin = px(12);
+			r.addView(control, p);
+		}
 		put(r);
 		if (lines != null) lines.line(name, help, android.text.TextUtils.join(" ", words), r);
 		return r;
