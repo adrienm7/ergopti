@@ -1,11 +1,11 @@
 {
 	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
 	"totals": {
-		"files": 215,
-		"total": 2783,
-		"branches": 1498,
-		"functions": 195,
-		"lines": 1090
+		"files": 210,
+		"total": 1601,
+		"branches": 807,
+		"functions": 125,
+		"lines": 669
 	},
 	"files": {
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
@@ -390,25 +390,6 @@
 		},
 		"tools/audit/shared-core-inventory.cjs": {
 			"branches": 6
-		},
-		"tools/audit/structure/apply-step.cjs": {
-			"branches": 5
-		},
-		"tools/audit/structure/edits.cjs": {
-			"branches": 3
-		},
-		"tools/audit/structure/plan.cjs": {
-			"branches": 565,
-			"functions": 69,
-			"lines": 382
-		},
-		"tools/audit/structure/rules.cjs": {
-			"branches": 115,
-			"functions": 1,
-			"lines": 39
-		},
-		"tools/audit/structure/run-phase2.cjs": {
-			"branches": 3
 		},
 		"tools/audit/workflow.cjs": {
 			"branches": 2

@@ -49,10 +49,7 @@ const LEFT_OUT = [
 ];
 
 /** Files measured and shown apart, with the reason. */
-const KEPT_APART = [
-	['{tools}/prototypes/**', 'kept for after 2.0 (TODO.md)'],
-	['{tools}/audit/structure/**', 'retired after the last move of the restructuring']
-];
+const KEPT_APART = [['{tools}/prototypes/**', 'kept for after 2.0 (TODO.md)']];
 
 /** The copies the mounts make. */
 function mountRules() {
