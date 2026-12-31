@@ -147,7 +147,7 @@ check('the loader follows an action that runs another, and refuses one that runs
 		action('inner', 'run: echo inner');
 		assert.match(pipeline.open(root).job('a'), /From outer[^]*From inner[^]*echo inner/);
 		action('inner', `uses: ${ACTION('outer')}`);
-		assert.throws(() => pipeline.open(root).job('a'), /an action runs itself/);
+		assert.throws(() => pipeline.open(root).job('a'), /outer\/action\.yml runs itself/);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
