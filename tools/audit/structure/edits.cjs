@@ -23,7 +23,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { expand, findRepoRoot } = require('../../lib/repo-paths.cjs');
+const { expand, findRepoRoot, rel } = require('../../lib/repo-paths.cjs');
 const { readTables } = require('./migration.cjs');
 
 /** The entries of a table, with the {anchor} a file may start with spelled out. */
@@ -112,12 +112,14 @@ function relaySourcesPin(_goMod, holder, _lib, goModPath) {
 function navigationOwnerPin(builder, holder, _lib, builderPath) {
 	const root = findRepoRoot(path.dirname(builderPath));
 	const posix = (file) => path.relative(root, file).split(path.sep).join('/');
-	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
+	const folder = builder.match(
+		/^\$sourceDir = Join-Path \$repoRoot \(Get-RepoRel -Id '([^']+)' -Child '([^']+)'\)$/m
+	);
 	if (!folder) return null;
 	// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
 	// (tray_icon/) is a build input like the rest.
 	const files = fs
-		.readdirSync(path.join(root, folder[1].replaceAll('\\', '/')), {
+		.readdirSync(path.join(root, rel(folder[1], folder[2])), {
 			withFileTypes: true,
 			recursive: true
 		})

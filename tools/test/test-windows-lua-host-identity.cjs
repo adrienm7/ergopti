@@ -39,7 +39,10 @@ assert.equal(
 	sourceFingerprint(pin),
 	'the committed executable was built from the committed host source: rebuild it'
 );
-assert.equal(identity.license_sha256, sha256(path.join(repoPaths.REPO_ROOT, pin.license_file)));
+assert.equal(
+	identity.license_sha256,
+	sha256(path.join(repoPaths.REPO_ROOT, repoPaths.expand(pin.license_file)))
+);
 assert.equal(
 	identity.exe_sha256,
 	sha256(vendored('.exe')),

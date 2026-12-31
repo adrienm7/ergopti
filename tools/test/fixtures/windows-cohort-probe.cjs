@@ -20,6 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { MANIFEST_DEPENDENCIES } = require('../lib/manifest-fixture.cjs');
 
 const NAME = 'run-windows-key-combination-cohorts.cjs';
 const SCRIPT = `${repoPaths.rel('tools.ci')}/windows/${NAME}`;
@@ -68,7 +69,7 @@ function writeIn(directory, relative, bytes) {
 
 /** Copies the script and the reader of its receipts into a planted checkout. */
 function plantScript(directory, inputs) {
-	for (const relative of [SCRIPT, MANIFEST])
+	for (const relative of [SCRIPT, MANIFEST, ...MANIFEST_DEPENDENCIES])
 		writeIn(directory, relative, fs.readFileSync(path.join(repoPaths.REPO_ROOT, relative)));
 	writeIn(directory, INPUTS, JSON.stringify(inputs));
 	return path.join(directory, SCRIPT);

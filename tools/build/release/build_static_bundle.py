@@ -51,7 +51,7 @@ from pathlib import Path
 from bundle_key_template import TemplateError, without_keys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
+from repo_paths import IDS, rel  # noqa: E402  (the generated projection)
 
 # The executable name is declared once in common/core/text/data/identifiers.json.
 _IDENTIFIERS = Path(__file__).resolve().parent.parent.parent.parent / rel(
@@ -61,9 +61,6 @@ sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles
 from identifiers import APP  # noqa: E402
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "lib" / "_generated"))
-from repo_paths import IDS  # noqa: E402  (the generated projection of manifest/paths.json)
 
 sys.dont_write_bytecode = _bytecode_default
 
@@ -206,21 +203,16 @@ def _require_keys(entry: object, where: str, required: set[str], optional: set[s
 
 
 def _require_text(value: object, where: str) -> str:
-    """Returns a non-empty string or raises."""
+    """Returns a non-empty string; a ``{id}`` it holds is a root of manifest/paths.json."""
     if not isinstance(value, str) or not value.strip():
         raise BundleError(f"{where} must be a non-empty string")
-    return value
-
-
-def _require_source(value: object, where: str) -> str:
-    """Returns a repository path; a ``{id}`` it holds is a root of manifest/paths.json."""
 
     def root(match: re.Match[str]) -> str:
         if match[1] not in IDS:
             raise BundleError(f"{where} names no path of manifest/paths.json: {match[0]}")
         return IDS[match[1]]
 
-    return re.sub(r"\{([^{}]*)\}", root, _require_text(value, where)).rstrip("/")
+    return re.sub(r"\{([^{}]*)\}", root, value)
 
 
 def _require_patterns(value: object, where: str) -> tuple[re.Pattern[str], ...]:
@@ -238,7 +230,7 @@ def _parse_include(entry: object, where: str, *, may_be_built: bool = False) -> 
     if "why" in fields:
         _require_text(fields["why"], f"{where}.why")
     return Include(
-        source=_require_source(fields["source"], f"{where}.source"),
+        source=_require_text(fields["source"], f"{where}.source").rstrip("/"),
         dest=_require_text(fields["dest"], f"{where}.dest").rstrip("/"),
         built_by=_require_text(fields["built_by"], f"{where}.built_by")
         if "built_by" in fields
@@ -249,7 +241,7 @@ def _parse_include(entry: object, where: str, *, may_be_built: bool = False) -> 
 def load_manifest(path: Path) -> Manifest:
     """Reads and validates the bundle manifest."""
     try:
-        data = expand_data(json.loads(path.read_text(encoding="utf-8")))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise BundleError(f"cannot read the bundle manifest {path}: {exc}") from exc
     _require_keys(

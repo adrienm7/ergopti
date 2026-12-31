@@ -22,7 +22,7 @@ const [MENU, RELAY, OWNER] = DERIVED_PINS.map(({ file, source }) => ({
 	source: currentPath(source)
 }));
 const RELAY_FOLDER = RELAY.source.slice(0, -'/go.mod'.length);
-const OWNER_FOLDER = 'native/owner';
+const OWNER_FOLDER = rel('ergoptia.windows', 'platform/native');
 
 const ROW = '\n\t\t\t\tlocal row = 1';
 const PRODUCER =
@@ -45,7 +45,7 @@ const relayPin = (sources) =>
 			.join('')}`
 	);
 
-const BUILDER = `# build\n$sourceDir = Join-Path $repoRoot "${OWNER_FOLDER.replace('/', '\\')}"\n`;
+const BUILDER = `# build\n$sourceDir = Join-Path $repoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'platform/native')\n`;
 const RECIPE = { executable: 'cl.exe', arguments: ['/O2', '/Brepro'] };
 const OWNER_FILES = {
 	[`${OWNER_FOLDER}/CMakeLists.txt`]: 'project(x)\n',

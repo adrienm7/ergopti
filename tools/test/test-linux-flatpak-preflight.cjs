@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { rel, abs: repoAbs } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const APP_ID = 'fr.ergopti.Ergoptia';
 const PACKAGER = repoAbs('tools.build', 'linux/build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));

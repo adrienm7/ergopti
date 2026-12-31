@@ -50,7 +50,8 @@ const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-r
 
 const ROOT = repoPaths.REPO_ROOT;
 const BUILDER = repoPaths.abs('tools.build', 'release/build_static_bundle.py');
-const MANIFEST = repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json');
+const MANIFEST_REL = repoPaths.rel('tools.build', 'windows/windows_bundle_manifest.json');
+const MANIFEST = path.join(ROOT, MANIFEST_REL);
 const FIXTURE_BUILDER = repoPaths.expand('{tools.build}/build_fixture.ps1');
 const REQUIRED_RUNTIME_ASSETS = repoPaths.readData(MANIFEST).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
@@ -82,7 +83,6 @@ const PATH_TOKEN = new RegExp(
 
 // Licence notices ship even though they are Markdown.
 const LICENSE_NOTICES = new Set([`${SHARED_REL}/ui/vendor/LICENSES.md`]);
-
 const WORD_ENGINE_LUA = wordEngineLua(ROOT);
 
 // Categories no Windows code can need at run time, judged by what the file is,
@@ -255,10 +255,7 @@ function builderContract() {
 		])
 			write(rel, '{}');
 		const list = (manifest) => {
-			write(
-				repoPaths.expand('{tools.build}/windows/windows_bundle_manifest.json'),
-				JSON.stringify(manifest)
-			);
+			write(MANIFEST_REL, JSON.stringify(manifest));
 			return runBuilder(['--repo-root', fixture, '--list']);
 		};
 		const ok = list(manifestWith({}));
