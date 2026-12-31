@@ -147,6 +147,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Questions for the maintainer, when ready (multiple choice)
 
+- [ ] Korean on the phones (its letters join into blocks): in the 2.0 or after, with Japanese, already decided for after the 2.0? (advice: after the 2.0, first of the two.)
 - [ ] Copied texts: no time limit on the phones (decided 31 December), 30 days on the computers today: the same everywhere? (advice: no limit on computers too).
 - [ ] Label `module: app` of GitHub becomes `module: ergoptia` when `feature-packages` lands (advice: yes, only the name changes).
 - [ ] The four network files of the launcher (review approval), with the source change of `ManagedHTTPWorker` 272-277.
@@ -155,6 +156,8 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## To try on real machines
 
+- [ ] **Several keyboards** (`phone_keyboards` 899c94ec68, both phones): hold Space, go up one row, lift; with the cursor off, slide on Space both ways; TalkBack or VoiceOver
+      says the change; one keyboard by application; the first words after a change are of the new language; iPad and phone on its side.
 - [ ] **« À l'ouverture du clavier »** (Android, 328264dbc1): « Les emojis », then the letters if the same field is touched again at once; « La dictée » listens and the
       first letter stops it; passwords, numbers and addresses always open on the letters; long press on a button of the bar « Toujours commencer ici »; one choice by application.
 - [ ] **Chrome, Edge and one Electron program on Linux** (GNOME, KDE Wayland, with Orca): hotstrings and statistics work in a page and in the address bar.
