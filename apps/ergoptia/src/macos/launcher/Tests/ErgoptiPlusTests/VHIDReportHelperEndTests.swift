@@ -81,7 +81,13 @@ final class VHIDReportHelperEndTests: XCTestCase {
 		let (root, end) = try met()
 		end.send(fixture.word(1))
 		XCTAssertNotNil(root.receiveRequest())
+		#if os(Linux)
+		// The meeting still stands, and only what is said fails.
 		XCTAssertEqual(shutdown(end.descriptor, SHUT_RD), 0)
+		#else
+		// A Mac says nothing to who writes to an end that only stopped reading.
+		end.close()
+		#endif
 		XCTAssertFalse(root.send(observation: .unavailable(.stopped)))
 		XCTAssertFalse(root.current())
 	}
