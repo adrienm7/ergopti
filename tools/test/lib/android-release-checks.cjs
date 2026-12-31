@@ -49,9 +49,10 @@ function checkPackages(release) {
 	assert.ok(install.run.includes(names) && others.length === 0);
 	const [, seconds] = / --download-attempt-seconds=(\d+) /.exec(install.run);
 	const apt = fs.readFileSync(repoPaths.abs('tools.ci', 'runner/ubuntu_apt.py'), 'utf8');
-	const constant = (name) => Number(new RegExp(`^${name} = (\\d+)$`, 'm').exec(apt)[1]);
-	const index = constant('APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS');
-	const slowest = index + constant('APT_DOWNLOAD_ATTEMPTS') * Number(seconds);
+	const [, bounds] = /^APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS = \(([\d, ]+)\)$/m.exec(apt);
+	// The index keeps the usual tries, and the archives take as many of the length named here.
+	const tries = bounds.split(',').map(Number);
+	const slowest = tries.reduce((sum, bound) => sum + bound + Number(seconds), 0);
 	assert.ok(slowest < build['timeout-minutes'] * 60, 'the job outlives every try of a download');
 }
 

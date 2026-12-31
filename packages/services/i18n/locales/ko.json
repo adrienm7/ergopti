@@ -32,7 +32,6 @@
 	"app_category.weather": "날씨",
 	"app_picker.add_another_app": "+ 다른 앱 추가…",
 	"app_picker.exclude_current": "{app} 제외 (현재)",
-	"app_picker.no_app_excluded": "제외할 애플리케이션 없음",
 	"app_picker.search_placeholder": "애플리케이션 검색…",
 	"apps.cloner.btn_back": "뒤로",
 	"apps.cloner.btn_browse": "찾아보기…",

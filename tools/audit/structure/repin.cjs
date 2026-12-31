@@ -58,8 +58,12 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 // The plan's committed move map: old path, new path and step, by line.
 const MOVE_MAP = 'docs/design/structure-plan/move-map.tsv';
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PIN = /\b[0-9a-f]{64}\b/g;
+// One entry of `git diff --name-status -z`, and the header `git cat-file` gives a file.
+const STATUS_LINE = /([A-Z])\0([^\0]+)\0/g;
+const BLOB_HEADER = /^(?:[0-9a-f]{40}|[0-9a-f]{64}) blob (\d+)$/;
+const LINE_FEED = 0x0a;
 const MAX_ROUNDS = 10;
 
 function sha256(bytes) {
@@ -70,7 +74,7 @@ function git(root, args, input) {
 	return execFileSync('git', args, {
 		cwd: root,
 		input,
-		maxBuffer: 1024 * 1024 * 1024
+		maxBuffer: Infinity
 	});
 }
 
@@ -82,10 +86,8 @@ function git(root, args, input) {
  */
 function changedPairs(root, base, moves = new Map()) {
 	const out = git(root, ['diff', '--no-renames', '--name-status', '-z', base]).toString('utf8');
-	const fields = out.split('\0').filter((f) => f !== '');
 	const pairs = [];
-	for (let i = 0; i + 1 < fields.length; i += 2) {
-		const [status, file] = [fields[i], fields[i + 1]];
+	for (const [, status, file] of out.matchAll(STATUS_LINE)) {
 		if (status === 'M' || status === 'T') pairs.push([file, file]);
 		else if (status === 'D') pairs.push([file, moves.get(file) || null]);
 	}
@@ -94,21 +96,16 @@ function changedPairs(root, base, moves = new Map()) {
 
 /** The hash of each `base:path`, read in one git cat-file batch. */
 function baseHashes(root, base, paths) {
-	if (paths.length === 0) return new Map();
-	const out = git(
-		root,
-		['cat-file', '--batch'],
-		paths.map((p) => `${base}:${p}`).join('\n') + '\n'
-	);
+	const out = git(root, ['cat-file', '--batch'], paths.map((p) => `${base}:${p}`).join('\n'));
 	const hashes = new Map();
 	let at = 0;
 	for (const p of paths) {
-		const header = out.toString('utf8', at, out.indexOf(0x0a, at));
-		at += Buffer.byteLength(header) + 1;
-		const size = Number(header.split(' ')[2]);
-		if (!Number.isSafeInteger(size)) throw new Error(`repin: ${base}:${p} cannot be read`);
-		hashes.set(p, sha256(out.subarray(at, at + size)));
-		at += size + 1;
+		const start = out.indexOf(LINE_FEED, at) + 1;
+		const header = BLOB_HEADER.exec(out.toString('utf8', at, start - 1));
+		if (!header) throw new Error(`repin: ${base}:${p} cannot be read`);
+		const end = start + Number(header[1]);
+		hashes.set(p, sha256(out.subarray(start, end)));
+		at = end + 1;
 	}
 	return hashes;
 }
@@ -138,15 +135,12 @@ function deriveAll({
 	const located = (first) => {
 		const f = repoPaths.currentPath(first);
 		if (fs.existsSync(at(f))) return f;
-		if (!finals)
-			finals = new Map(
-				fs
-					.readFileSync(path.join(root, MOVE_MAP), 'utf8')
-					.split('\n')
-					.slice(1)
-					.filter(Boolean)
-					.map((line) => line.split('\t').map((f) => repoPaths.currentPath(f)))
-			);
+		finals ??= new Map(
+			fs
+				.readFileSync(path.join(root, MOVE_MAP), 'utf8')
+				.split('\n')
+				.map((line) => line.split('\t').map((f) => repoPaths.currentPath(f)))
+		);
 		const moved = finals.get(f);
 		if (moved && fs.existsSync(at(moved))) return moved;
 		throw new Error(`repin: derived pin names a missing file ${f}`);
@@ -170,7 +164,7 @@ function candidateFiles(root) {
 	return git(root, ['ls-files', '-co', '--exclude-standard', '-z'])
 		.toString('utf8')
 		.split('\0')
-		.filter((f) => f !== '' && !Plan.neverRewritten(f));
+		.filter((f) => f && !Plan.neverRewritten(f));
 }
 
 /**
@@ -190,17 +184,12 @@ function repin({
 	history = {}
 } = {}) {
 	const edits = new Map();
-	const contents = new Map();
+	/** A file's text, or null for what holds no pin: a link, a binary or a removed file. */
 	const read = (f) => {
-		if (!contents.has(f)) {
-			const abs = path.join(root, f);
-			const bytes = fs.existsSync(abs) && fs.lstatSync(abs).isFile() ? fs.readFileSync(abs) : null;
-			contents.set(
-				f,
-				bytes && !bytes.subarray(0, 8192).includes(0) ? bytes.toString('utf8') : null
-			);
-		}
-		return contents.get(f);
+		const abs = path.join(root, f);
+		const file = fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile();
+		const bytes = file ? fs.readFileSync(abs) : null;
+		return bytes && !bytes.subarray(0, 8192).includes(0) ? bytes.toString('utf8') : null;
 	};
 	const files = candidateFiles(root);
 	const requalified = new Set(requalify.map((e) => e.file));
@@ -228,10 +217,7 @@ function repin({
 			}
 			const abs = path.join(root, now);
 			const from = before.get(old);
-			const cached = contents.get(now);
-			const to = sha256(
-				typeof cached === 'string' ? Buffer.from(cached, 'utf8') : fs.readFileSync(abs)
-			);
+			const to = sha256(fs.readFileSync(abs));
 			if (from !== to) {
 				if (next.has(from) && next.get(from) !== to) ambiguous.add(from);
 				else {
@@ -254,8 +240,7 @@ function repin({
 		let changed = false;
 		for (const f of files) {
 			const text = read(f);
-			if (text === null || !PIN.test(text)) continue;
-			PIN.lastIndex = 0;
+			if (text === null) continue;
 			const pins = [];
 			const updated = text.replace(PIN, (h) => {
 				if (ambiguous.has(h))
@@ -276,7 +261,6 @@ function repin({
 				return to;
 			});
 			if (updated === text) continue;
-			contents.set(f, updated);
 			if (write) fs.writeFileSync(path.join(root, f), updated);
 			const entry = edits.get(f) || { file: f, pins: [] };
 			entry.pins.push(...pins);
@@ -289,19 +273,17 @@ function repin({
 			const from = derivedBefore[holder];
 			if (!from) throw new Error(`repin: no pre-step value of the derived pin ${holder}`);
 			const text = read(f);
-			if (from === to || text.includes(to)) continue;
+			if (text.includes(to)) continue;
 			if (!text.includes(from)) throw new Error(`repin: ${f} lost its pin ${from}`);
 			const updated = text.split(from).join(to);
-			contents.set(f, updated);
 			if (write) fs.writeFileSync(path.join(root, f), updated);
 			const entry = edits.get(f) || { file: f, pins: [] };
 			entry.pins.push([from, to]);
 			edits.set(f, entry);
 			changed = true;
 		}
-		if (!changed) return [...edits.values()];
 		// Without writing, the next round would read the old bytes again.
-		if (!write) return [...edits.values()];
+		if (!changed || !write) return [...edits.values()];
 	}
 	throw new Error(`repin: the pins do not settle after ${MAX_ROUNDS} rounds`);
 }
@@ -328,44 +310,47 @@ function requalificationSection(records) {
 	);
 }
 
+/** The value that follows an option of the command line, or null without it. */
+function optionValue(args, name) {
+	const at = args.indexOf(name);
+	return at < 0 ? null : args[at + 1];
+}
+
+/** The content of a JSON file, or what stands for it when no run wrote it yet. */
+const readJson = (file, absent) =>
+	file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : absent;
+/** The content of a file the caller names: one that is missing is an error. */
+const readInput = (file) => (file ? JSON.parse(fs.readFileSync(file)) : null);
+const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 1)}\n`);
+
 function main() {
 	const args = process.argv.slice(2);
-	const at = args.indexOf('--base');
-	const base = at >= 0 ? args[at + 1] : 'HEAD';
-	const check = args.includes('--check');
-	const movesAt = args.indexOf('--moves');
-	const moves = new Map(movesAt >= 0 ? JSON.parse(fs.readFileSync(args[movesAt + 1], 'utf8')) : []);
-	const deriveOut = args.indexOf('--derive-out');
-	if (deriveOut >= 0) {
-		fs.writeFileSync(
-			args[deriveOut + 1],
-			JSON.stringify(deriveAll({ pinned: true }), null, 1) + '\n'
-		);
+	const option = (name) => optionValue(args, name);
+	const deriveOut = option('--derive-out');
+	if (deriveOut) {
+		writeJson(deriveOut, deriveAll({ pinned: true }));
 		return;
 	}
-	const beforeAt = args.indexOf('--derived-before');
-	const derivedBefore =
-		beforeAt >= 0 ? JSON.parse(fs.readFileSync(args[beforeAt + 1], 'utf8')) : null;
-	const requalifications = [];
+	const check = args.includes('--check');
 	// The values each round of the runner wrote, per file, for the next round.
-	const historyAt = args.indexOf('--history');
-	const historyFile = historyAt >= 0 ? args[historyAt + 1] : null;
-	const history =
-		historyFile && fs.existsSync(historyFile)
-			? JSON.parse(fs.readFileSync(historyFile, 'utf8'))
-			: {};
-	const edits = repin({ base, write: !check, moves, derivedBefore, requalifications, history });
-	if (historyFile) fs.writeFileSync(historyFile, JSON.stringify(history, null, 1) + '\n');
+	const historyFile = option('--history');
+	const history = readJson(historyFile, {});
+	const requalifications = [];
+	const edits = repin({
+		base: option('--base') ?? 'HEAD',
+		write: !check,
+		moves: new Map(readInput(option('--moves'))),
+		derivedBefore: readInput(option('--derived-before')),
+		requalifications,
+		history
+	});
+	if (historyFile) writeJson(historyFile, history);
 	// Every round of the runner adds its requalified pins to the step's list.
-	const outAt = args.indexOf('--requalify-out');
-	if (outAt >= 0) {
-		const out = args[outAt + 1];
-		const earlier = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : [];
-		fs.writeFileSync(out, JSON.stringify([...earlier, ...requalifications], null, 1) + '\n');
-	}
+	const requalifyOut = option('--requalify-out');
+	if (requalifyOut) writeJson(requalifyOut, [...readJson(requalifyOut, []), ...requalifications]);
 	for (const e of edits) console.log(`${e.file}: ${e.pins.length} pin(s)`);
 	console.log(`[repin] ${edits.length} file(s) ${check ? 'hold stale pins' : 're-pinned'}.`);
-	if (check && edits.length > 0) process.exit(1);
+	if (check && edits.length > 0) process.exitCode = 1;
 }
 
 if (require.main === module) main();

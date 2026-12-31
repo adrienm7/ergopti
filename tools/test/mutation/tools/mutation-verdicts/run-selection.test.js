@@ -78,7 +78,8 @@ test('every option it knows is accepted', () => {
 		'--check-ceiling=5',
 		'--quick',
 		'--check-equivalents',
-		'--rejudge-unnamed'
+		'--rejudge-unnamed',
+		'--rejudge-doubtful=shop.py'
 	);
 });
 
@@ -94,6 +95,8 @@ test('an option unknown, incomplete or no whole number above zero is refused', (
 		'--file',
 		'--file=',
 		'--report=',
+		'--rejudge-doubtful',
+		'--rejudge-doubtful=',
 		'--sample=0',
 		'--sample=-1',
 		'--sample=1.5',

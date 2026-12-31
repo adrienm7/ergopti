@@ -98,7 +98,6 @@ function checkCell(cell, { sources, where, cache }) {
 		else if (!cache[file].includes(match[3]))
 			errors.push(`${where}: ${file} does not spell ${JSON.stringify(match[3])}`);
 		cell.file = file;
-		cell.text = match[3];
 	} else if (cell.evidence) errors.push(`${where}: a ${cell.status} cell takes no evidence`);
 	return errors;
 }

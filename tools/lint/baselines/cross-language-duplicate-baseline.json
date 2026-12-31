@@ -585,10 +585,6 @@
 			"sample": "destination is not a regular file",
 			"systems": ["linux", "macos"]
 		},
-		"text:94dda2e5eabb05a6": {
-			"sample": "Fermer la recherche",
-			"systems": ["android", "ios"]
-		},
 		"text:97bf21d2cd5cbbf0": {
 			"sample": "the signing policy file is invalid",
 			"systems": ["linux", "windows"]

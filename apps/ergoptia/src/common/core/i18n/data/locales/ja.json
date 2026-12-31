@@ -32,7 +32,6 @@
 	"app_category.weather": "天気",
 	"app_picker.add_another_app": "+ 別のアプリを追加…",
 	"app_picker.exclude_current": "{app} を除外（現在）",
-	"app_picker.no_app_excluded": "除外するアプリケーションなし",
 	"app_picker.search_placeholder": "アプリケーションを検索…",
 	"apps.cloner.btn_back": "戻る",
 	"apps.cloner.btn_browse": "参照…",

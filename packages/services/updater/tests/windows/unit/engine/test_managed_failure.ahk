@@ -217,7 +217,7 @@ _UMF_TerminalOwnerFences() {
 		Assert(!_Updater_ManagedFailureOwnerIsCurrent(Owner), "active recovery must refuse retry")
 		_UpdaterRecoveryPublishTarget := ""
 		_UpdaterPauseGeneration += 1
-		Assert(!_Updater_ManagedFailureOwnerIsCurrent(Owner), "pause and resume cannot revive old retry consent")
+		Assert(_Updater_ManagedFailureOwnerIsCurrent(Owner), "a pause and a resume leave the retry to the user")
 		_UpdaterPauseGeneration := Saved[7]
 		_UpdaterChannelEpoch += 1
 		Assert(!_Updater_ManagedFailureOwnerIsCurrent(Owner), "channel round trip must refuse old terminal owner")

@@ -33,7 +33,7 @@ _UUP_WithDriver(Fn) {
 	UpdaterDoubles_With([[_Updater_ActivateCachedRelease, Note("install")], [Changelog_Open, Note("changelog")],
 		[_Updater_OpenManualUrl, Note("open_url")], [Updater_SetChannel, Note("set_channel")],
 		[ErrorDialog_Report, Note("report")], [LogOpeners_OpenTodayLog, Note("open_log")],
-		[_Updater_RefuseInstallWhileSuspended, Note("refuse")], [Updater_OneClickUpdate, Note("check")]],
+		[Updater_OneClickUpdate, Note("check")]],
 		() => Fn.Call(Calls, Answers))
 }
 
@@ -196,7 +196,7 @@ _UUP_NotAnAction(State, Browser, Calls, Answers) {
 	_UpdateCheck_HandleMessage(_UC_WindowEpoch - 1, '{"action":"whats_new"}')
 	_UpdateCheck_HandleMessage(_UC_WindowEpoch - 1, "ready")
 	Held := {request: Request.RequestId, state: _UC_State.Clone(), release: 0}
-	_UpdateCheck_HandleMessage(_UC_WindowEpoch, '{"action":"whats_new"}', false, 0, Held)
+	_UpdateCheck_HandleMessage(_UC_WindowEpoch, '{"action":"whats_new"}', 0, Held)
 	Page.OnMessage.Call({}, UpdaterBrowserMessage(Page.Address, "ready", 0, _UUC_Refuse))
 	TestTimerTurn()
 	AssertEqual(Scripts, Page.Scripts.Length, "messages of another window or answer do nothing")
@@ -264,7 +264,6 @@ _UUP_Paused(State, Browser, Calls, Answers) {
 	Page := Browser.Page
 	WasSuspended := A_IsSuspended
 	try {
-		; The pause counts from the click, not from the moment it is handled.
 		Page.OnMessage.Call({}, UpdaterBrowserMessage(Page.Address, '{"action":"update"}', 0, () => Suspend(true)))
 		Suspend(false)
 		TestTimerTurn()
@@ -275,11 +274,13 @@ _UUP_Paused(State, Browser, Calls, Answers) {
 		Suspend(true)
 		Page.OnMessage.Call({}, UpdaterBrowserMessage(Page.Address, '{"action":"update"}', 0, () => Suspend(false)))
 		TestTimerTurn()
-		AssertEqual("refuse", Calls[2][1], "an install asked while paused is refused in words")
-		AssertEqual("update 0 0", _UUP_Answer(Page))
+		AssertEqual("install", Calls[2][1], "an install asked while paused starts too")
 		Suspend(true)
+		Request := _UUC_Open(Browser)
+		_UUC_Offer(Request)
+		Page := Browser.Page
 		Page.Post('{"action":"whats_new"}')
 		AssertEqual("changelog", Calls[3][1], "every other button works while paused")
 	} finally Suspend(WasSuspended)
 }
-_UUP_Test("only an install waits for the end of a pause", _UUP_Paused)
+_UUP_Test("every button works while paused, the install included", _UUP_Paused)

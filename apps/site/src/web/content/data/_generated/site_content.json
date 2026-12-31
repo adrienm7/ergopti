@@ -53860,10 +53860,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1484,
-			"windows_ahk_files": 3935,
-			"macos_lua_files": 5716,
-			"linux_lua_files": 3453,
+			"js_checks": 1488,
+			"windows_ahk_files": 3979,
+			"macos_lua_files": 5719,
+			"linux_lua_files": 3460,
 			"shared_lua_files": 4
 		}
 	},

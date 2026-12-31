@@ -167,7 +167,7 @@ _USTX_RecoveryPublishRetainsStageAcrossTargetLock() {
 Test("updater recovery: target lock retains stage and retry publishes atomically",
 	_USTX_RecoveryPublishRetainsStageAcrossTargetLock)
 
-_USTX_SuspendPulseInvalidatesQueuedStagingCompletion() {
+_USTX_CancellationInvalidatesQueuedStagingCompletion() {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadWorker
 	global _UpdaterSwapOwner, _UpdaterExitIntent, _UpdaterExitInvocation
 	global _UpdaterSelfUpdateEpoch
@@ -187,16 +187,16 @@ _USTX_SuspendPulseInvalidatesQueuedStagingCompletion() {
 		_UpdaterExitIntent := 0
 		_UpdaterExitInvocation := 0
 		StagingEpoch := ++_UpdaterSelfUpdateEpoch
-		Assert(_Updater_CancelSelfUpdateForSuspend(),
-			"Pause must synchronously claim a staging transaction before any poll")
-		Assert(!_Updater_CancelSelfUpdateForSuspend(),
-			"an immediate Resume/Pause follow-up must not reclaim a retired owner")
+		Assert(_Updater_CancelSelfUpdateTransaction("canceled by the test"),
+			"a cancellation must synchronously claim a staging transaction before any poll")
+		Assert(!_Updater_CancelSelfUpdateTransaction("canceled by the test"),
+			"a second cancellation must not reclaim a retired owner")
 		AssertEqual(1, State.TerminateCount,
-			"the exact staging owner must be terminated once across a rapid pulse")
+			"the exact staging owner must be terminated once")
 		Assert(!_Updater_SelfUpdateEpochIsCurrent(StagingEpoch),
-			"the queued pre-Pause READY callback must remain stale after Resume")
+			"the queued READY callback must remain stale")
 		Assert(!_UpdaterDownloadInProgress and !IsObject(_UpdaterDownloadWorker),
-			"suspend cancellation must release the transaction before returning")
+			"a cancellation must release the transaction before returning")
 	} finally {
 		SetTimer(_Updater_RebuildMenu, 0)
 		_UpdaterDownloadInProgress := SavedDownloadInProgress
@@ -208,8 +208,8 @@ _USTX_SuspendPulseInvalidatesQueuedStagingCompletion() {
 	}
 }
 
-Test("updater suspend: Pause-Resume pulse retires staging callback exactly once",
-	_USTX_SuspendPulseInvalidatesQueuedStagingCompletion)
+Test("updater cancellation: two in a row retire the staging callback exactly once",
+	_USTX_CancellationInvalidatesQueuedStagingCompletion)
 
 _USTX_TerminationRefusalRetainsExactSwapProcessHandle() {
 	global _UpdaterSwapCleanupDebt, UPDATER_SWAP_SYNCHRONIZE

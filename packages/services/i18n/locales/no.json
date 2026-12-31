@@ -32,7 +32,6 @@
 	"app_category.weather": "Vær",
 	"app_picker.add_another_app": "+ Legg til et annet program…",
 	"app_picker.exclude_current": "Utelat {app} (gjeldende)",
-	"app_picker.no_app_excluded": "Ingen apper å ekskludere",
 	"app_picker.search_placeholder": "Søk etter en app…",
 	"apps.cloner.btn_back": "Tilbake",
 	"apps.cloner.btn_browse": "Bla gjennom…",

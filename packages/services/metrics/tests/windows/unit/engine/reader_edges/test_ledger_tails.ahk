@@ -69,10 +69,11 @@ _RQT_Read(Home, Call, Steps*) {
 	Closing(Name) => (*) => Story .= " " . Name . " closed"
 	Open(Path, Mode, Encoding := "none") {
 		Story .= " open " . Mode . " " . Encoding
-		return {Handle: Path, Pos: 4, Close: Closing("guard"), Seek: (This, At, From) => Story .= " seek " . At}
+		return {Handle: Path, Pos: 4, Close: Closing("guard"), Seek: (This, At, From) => Story .= " seek " . At,
+			RawRead: (This, Bytes, Count) => (Story .= " last " . Count . " from " . This.Pos, Count)}
 	}
 	Reader := {Handle: "ledger", Pos: 4, Read: (This, Count := "all") => (Story .= " read " . Count, "text")}
-	Answers := [FSOpenStrict, Open, KLR_LedgerSnapshotFromHandle, (Handle) => _RQT_File(), Steps*]
+	Answers := [FSOpenStrict, Open, KLR_LedgerSnapshotFromHandle, (Handle) => _RQT_File(), CryptoSha256Bytes, (Bytes) => "digest" . Bytes.Size, Steps*]
 	Result := _WKB_Text(StandIns_Run(Answers, Call.Bind(Reader)))
 	for Line in ReaderLedger_Said(Home.Lines)
 		Story .= " // " . RegExReplace(Line, "^.*\[KLReader\] ")
@@ -80,21 +81,21 @@ _RQT_Read(Home, Call, Steps*) {
 }
 
 _RQT_Guarded(Home) {
-	Known := "{index_high:2 index_low:3 ok:1 size:4 volume:1 write_high:5 write_low:6}"
+	Known := "{index_high:2 index_low:3 ok:1 size:4 tail:digest4 volume:1 write_high:5 write_low:6}"
 	Stable := " // Stable ledger read failed; retaining the last-good projection: "
 	Whole(Reader) => KLR_ReadStableLedgerChunk(Reader, "ledger")
 	Part(Pos, Text, Reader) => (Reader.Pos := Pos, Reader.Read := (*) => Text, KLR_ReadStableLedgerChunk(Reader, "ledger", 7))
 	Short(Reader) => (Reader.Pos := 3, Whole(Reader))
-	AssertEqual("{ok:1 snapshot:" . Known . " text:text} open r-w UTF-8 read all guard closed", _RQT_Read(Home, Whole), "whole")
-	AssertEqual("{ok:1 snapshot:" . Known . " text:text} open r-w UTF-8 read 7 guard closed", _RQT_Read(Home, (Reader) => KLR_ReadStableLedgerChunk(Reader, "ledger", 7)), "count")
+	AssertEqual("{ok:1 snapshot:" . Known . " text:text} open r-w UTF-8 read all last 4 from 0 guard closed", _RQT_Read(Home, Whole), "whole")
+	AssertEqual("{ok:1 snapshot:" . Known . " text:text} open r-w UTF-8 read 7 last 4 from 0 guard closed", _RQT_Read(Home, (Reader) => KLR_ReadStableLedgerChunk(Reader, "ledger", 7)), "count")
 	AssertEqual("{ok:0}", _RQT_Read(Home, Whole, FSOpenStrict, (*) => 0), "no guard")
 	AssertEqual("{ok:0}" . Stable . "in use.", _RQT_Read(Home, Whole, FSOpenStrict, _RQT_Broken.Bind("in use")), "guard refused")
-	AssertEqual("{ok:0} open r-w UTF-8 read all guard closed" . Stable . "Metrics ledger read stopped before its observed end..", _RQT_Read(Home, Short), "short")
-	AssertEqual("{ok:1 snapshot:" . Known . " text:a} open r-w UTF-8 guard closed", _RQT_Read(Home, Part.Bind(3, "a")), "part")
-	AssertEqual("{ok:0} open r-w UTF-8 guard closed" . Stable . "Metrics ledger read stopped before its observed end..", _RQT_Read(Home, Part.Bind(3, "")), "part empty")
-	AssertEqual("{ok:1 snapshot:" . Known . " text:} open r-w UTF-8 guard closed", _RQT_Read(Home, Part.Bind(4, "")), "part end")
+	AssertEqual("{ok:0} open r-w UTF-8 read all last 4 from 0 guard closed" . Stable . "Metrics ledger read stopped before its observed end..", _RQT_Read(Home, Short), "short")
+	AssertEqual("{ok:1 snapshot:" . Known . " text:a} open r-w UTF-8 last 4 from 0 guard closed", _RQT_Read(Home, Part.Bind(3, "a")), "part")
+	AssertEqual("{ok:0} open r-w UTF-8 last 4 from 0 guard closed" . Stable . "Metrics ledger read stopped before its observed end..", _RQT_Read(Home, Part.Bind(3, "")), "part empty")
+	AssertEqual("{ok:1 snapshot:" . Known . " text:} open r-w UTF-8 last 4 from 0 guard closed", _RQT_Read(Home, Part.Bind(4, "")), "part end")
 	Snapshot(Reader) => KLR_LedgerSnapshot("ledger")
-	AssertEqual(Known . " open r none guard closed", _RQT_Read(Home, Snapshot), "snapshot")
+	AssertEqual(Known . " open r none last 4 from 0 guard closed", _RQT_Read(Home, Snapshot), "snapshot")
 	AssertEqual("{ok:0}", _RQT_Read(Home, Snapshot, FSOpenStrict, (*) => 0), "snapshot none")
 	AssertEqual("{ok:0} // Metrics ledger snapshot open failed: in use.", _RQT_Read(Home, Snapshot, FSOpenStrict, _RQT_Broken.Bind("in use")), "snapshot refused")
 	Tail(Reader) => KLR_ReadLedgerTail("ledger", 2)
@@ -123,7 +124,8 @@ _RQT_Plan(Home, Setup, Steps*) {
 	KLRCache.last_sizes := Map("one", 2), KLRCache.ledger_snapshots := Map("one", _RQT_File("size", 2))
 	Setup()
 	Tail := Map("ok", true, "sql", "x", "end_offset", 4, "snapshot", _RQT_File())
-	Answers := [KLR_ListLedgerPaths, (*) => ["one"], KLR_LedgerSnapshot, (*) => _RQT_File(), KLR_ReadLedgerTail, (*) => Tail, Steps*]
+	Answers := [KLR_ListLedgerPaths, (*) => ["one"], KLR_LedgerSnapshot, (*) => _RQT_File(), KLR_ReadLedgerTail, (*) => Tail,
+		KLR_LedgerContinues, (Path, Consumed) => Path = "one" && Consumed["size"] = 2, Steps*]
 	Story := _WKB_Text(StandIns_Run(Answers, KLR_PrepareIncremental.Bind(Home.Root, "log")))
 	for Line in ReaderLedger_Said(Home.Lines)
 		Story .= " // " . RegExReplace(Line, "^.*\[KLReader\] ")
@@ -136,6 +138,7 @@ _RQT_Plans(Home) {
 	Pass() => 0
 	Tail(Fields*) => [KLR_ReadLedgerTail, (*) => Map(Fields*)]
 	AssertEqual("{changed:1 ok:1 rebuild:0 tails:{one:{end_offset:4 ok:1 snapshot:" . Known . " sql:x}}}", _RQT_Plan(Home, Pass), "plan")
+	AssertEqual("{changed:1 ok:0 rebuild:1 tails:{}} // Metrics ledger was rewritten in place and grew; rebuilding from source.", _RQT_Plan(Home, Pass, KLR_LedgerContinues, (*) => false), "rewritten")
 	AssertEqual("{changed:0 ok:0 rebuild:0 tails:{}} // Incremental ledger snapshot failed for 'one'.", _RQT_Plan(Home, Pass, KLR_LedgerSnapshot, (*) => Map("size", 4)), "unknown")
 	AssertEqual("{changed:1 ok:0 rebuild:0 tails:{}}", _RQT_Plan(Home, Pass, Tail()*), "no tail")
 	AssertEqual("{changed:1 ok:0 rebuild:1 tails:{}}", _RQT_Plan(Home, Pass, Tail("ok", true, "sql", "x", "end_offset", 4, "snapshot", _RQT_File("volume", 9))*), "other")

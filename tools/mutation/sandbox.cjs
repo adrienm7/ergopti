@@ -151,6 +151,7 @@ module.exports = {
 	treeFiles,
 	openSandboxes,
 	openFolders,
+	removeOrTell,
 	removeTree,
 	temporaryFolder,
 	withTemporary,

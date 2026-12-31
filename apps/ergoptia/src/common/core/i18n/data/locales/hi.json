@@ -32,7 +32,6 @@
 	"app_category.weather": "मौसम",
 	"app_picker.add_another_app": "+ एक और एप जोड़ें…",
 	"app_picker.exclude_current": "{app} को हटाएं (वर्तमान)",
-	"app_picker.no_app_excluded": "बाहर करने के लिए कोई ऐप नहीं",
 	"app_picker.search_placeholder": "कोई ऐप खोजें…",
 	"apps.cloner.btn_back": "वापस",
 	"apps.cloner.btn_browse": "ब्राउज़ करें…",
