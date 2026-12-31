@@ -7039,7 +7039,7 @@
 			}
 		},
 		"updater-defaults": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_comment": ["string"],
 				"archive_transfer": ["table"],
@@ -7068,8 +7068,13 @@
 				"config_backup.kinds.pre_restore": ["string"],
 				"config_backup.manifest": ["string"],
 				"config_backup.personal_code": ["table"],
-				"config_backup.personal_code.extensions": ["list"],
-				"config_backup.personal_code.extensions[]": ["string"],
+				"config_backup.personal_code.extensions": ["table"],
+				"config_backup.personal_code.extensions.linux": ["list"],
+				"config_backup.personal_code.extensions.linux[]": ["string"],
+				"config_backup.personal_code.extensions.macos": ["list"],
+				"config_backup.personal_code.extensions.macos[]": ["string"],
+				"config_backup.personal_code.extensions.windows": ["list"],
+				"config_backup.personal_code.extensions.windows[]": ["string"],
 				"config_backup.personal_code.files": ["list"],
 				"config_backup.personal_code.files[]": ["string"],
 				"config_backup.personal_code.settings_file": ["string"],

@@ -845,7 +845,10 @@
 		{
 			"id": "updater-defaults",
 			"files": ["{updater.package}/catalog/common/defaults.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "config_backup.personal_code.extensions, one list of file extensions, becomes a table with the list of each system. A file of version 1 gives its one list to every system."
+			}
 		},
 		{
 			"id": "updater-linux-appimage-recipient-libraries",
