@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/dead_key_chains.lua
+--- common/layouts/engine/composer/dead_key_chains.lua
 
 --- ==============================================================================
 --- MODULE: Dead-Key Chains

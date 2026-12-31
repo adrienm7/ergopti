@@ -71,7 +71,7 @@ helpers.describe("Karabiner status fails closed on a broken controller", functio
 	end
 
 	helpers.it("when it cannot be loaded or offers no status", function()
-		local expected = "Lease controller unavailable — Ergopti remapping is fail-closed."
+		local expected = "Lease controller unavailable — the app's remapping is fail-closed."
 		local ok, failure = pcall(assert_logged_once, function()
 			package.loaded[LEASE] = nil
 			package.preload[LEASE] = function() error("broken controller", 0) end
@@ -84,7 +84,7 @@ helpers.describe("Karabiner status fails closed on a broken controller", functio
 	end)
 
 	helpers.it("when its status raises or names no phase", function()
-		local opening = "Lease status unavailable — Ergopti remapping is fail-closed: "
+		local opening = "Lease status unavailable — the app's remapping is fail-closed: "
 		assert_logged_once(function()
 			package.loaded[LEASE] = { status = function() error("status raised", 0) end }
 		end, opening .. "status raised.")

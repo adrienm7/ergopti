@@ -16,6 +16,8 @@ final class OwnedVirtualHIDDaemonReportObserver {
 		fileprivate init(_ values: OwnedVirtualHIDDaemonReportProtocol.Values) { self.values = values }
 	}
 	enum Observation { case historical(Historical), unavailable(Failure), cleanupPending(Failure) }
+	/// Where the vendor's daemon listens on a real Mac.
+	static let vendorEndpoint = "/Library/Application Support/org.pqrs/tmp/rootonly/karabiner_virtual_hid_device_service.sock"
 	private static let rootsLock = NSLock()
 	private static var roots: [OwnedVirtualHIDDaemonReportObserver] = []
 	private let operation = NSRecursiveLock(), state = NSLock()

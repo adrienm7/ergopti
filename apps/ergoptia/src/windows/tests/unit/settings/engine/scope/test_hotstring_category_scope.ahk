@@ -45,7 +45,7 @@ _HSCS_CheckVector(Vector) {
 }
 
 ; Registered individually so native CI names the exact cross-driver vector.
-for _HSCS_Vector in JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\bulk_scope_vectors.json", "UTF-8"))["vectors"]
+for _HSCS_Vector in JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\bulk_scope.cases.json", "UTF-8"))["vectors"]
 	Test("hotstring-category-scope: " . _HSCS_Vector["name"], _HSCS_CheckVector.Bind(_HSCS_Vector))
 
 ; Independent bound-leaf batches match the shared extension-selection contract.
@@ -601,4 +601,4 @@ _HSCS_DefaultMenuTargetsAreIndependent() {
 Test("hotstring-personal-menu: default rendering creates independent native menus", _HSCS_DefaultMenuTargetsAreIndependent)
 
 
-#Include %A_LineFile%\..\..\..\..\..\..\..\_shared\hotstrings\data\catalogue\personal_scope.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\..\common\hotstrings\data\catalogue\personal_scope.ahk

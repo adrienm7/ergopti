@@ -21,7 +21,7 @@
 ;      silently fall through to the "unknown row id" branch and vanish.
 ;   5. The retired second description has not come back.
 ;
-; MOVED 2026-08-07: this contract used to read _shared/ai/data/menu_layout.json,
+; MOVED 2026-08-07: this contract used to read common/ai/data/menu_layout.json,
 ; a spec file of its own. One menu therefore had TWO shared descriptions — that
 ; file and the manifest's ``llm_menu`` key, which described a two-row menu only
 ; Linux drew — and neither mentioned the other. The rows now live in the manifest
@@ -57,7 +57,7 @@ _LMLS_Canonical() {
 
 _LMLS_SharedDir() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	return WindowsDir . "\..\_shared"
+	return WindowsDir . "\..\common"
 }
 
 ; The manifest rows this platform renders: the llm_menu rows visible on "ahk" that
@@ -70,7 +70,7 @@ _LMLS_ManifestRows(Source := unset) {
 	content := IsSet(Source) ? Source : ""
 	if !IsSet(Source)
 		try content := FileRead(path, "UTF-8")
-	Assert(content != "", "_shared/menu/data/menu_manifest.json must be readable")
+	Assert(content != "", "common/menu/data/menu_manifest.json must be readable")
 	parsed := JsonParse(content)
 	Assert(parsed is Map && parsed.Has("llm_menu"), "menu_manifest.json must have an 'llm_menu' array")
 	Rows := []
@@ -212,7 +212,7 @@ Test("llm-menu-layout-shared: the health dot sits on the AI title", _LMLS_Health
 _LMLS_NoSecondDescription() {
 	path := _LMLS_SharedDir() . "\ai\data\menu_layout.json"
 	Assert(!FileExist(path),
-		"_shared/ai/data/menu_layout.json must not exist — the IA menu is described in the "
+		"common/ai/data/menu_layout.json must not exist — the IA menu is described in the "
 		. "menu manifest's llm_menu key, and a second shared description would drift from it")
 }
 Test("llm-menu-layout-shared: the retired second description has not come back", _LMLS_NoSecondDescription)
@@ -237,7 +237,7 @@ _LMLS_CurrentGroupSourceAndDataControls() {
 	_LMLS_CurrentRowTypesPolicy(_LMLS_ManifestRows())
 }
 
-; The five fixed parents are declared groups (Ergopti's Ollama joined them for
+; The five fixed parents are declared groups (the app's Ollama joined them for
 ; OLL-11); the model and profile rows are declared lists whose native providers
 ; supply row DATA.
 _LMLS_CurrentRowTypesPolicy(Rows) {
@@ -282,7 +282,7 @@ _LMLS_CurrentRowTypeWithdrawalControls() {
 Test("llm-menu-layout-shared: every current declared native route rejects its type withdrawal", _LMLS_CurrentRowTypeWithdrawalControls)
 
 ; The model selector page (2026-10-27) left six handwritten canonical rows:
-; the Backend row joined the page. Ergopti's Ollama (OLL-11) made it seven.
+; the Backend row joined the page. The app's Ollama (OLL-11) made it seven.
 ; Pin their complete inventory before withdrawing any genuine current route.
 _LMLS_CurrentInventoryPolicy(Rows) {
 	Canonical := _LMLS_Canonical()

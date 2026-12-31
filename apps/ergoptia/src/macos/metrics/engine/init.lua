@@ -44,7 +44,7 @@ local RowFormat      = require("metrics.engine.journal.row_format")
 local PrivacyContext = require("metrics.engine.privacy.context")
 local ClipboardTelemetry = require("metrics.adapters.clipboard_telemetry")
 -- The WPM formula lives once, in the shared metrics module. This file used to
--- divide by a literal 5 in two places while _shared/metrics/engine/metrics.lua
+-- divide by a literal 5 in two places while common/metrics/engine/metrics.lua
 -- already defined DEFAULT_CHARS_PER_WORD and the exact batch formula its own
 -- docstring says macOS uses — the shared copy existed only to be shadowed.
 local Metrics        = require("metrics.engine.metrics")
@@ -75,7 +75,7 @@ end)
 -- ============================
 
 -- Timing thresholds come from the shared cross-driver registry
--- (_shared/core/timing/data/constants.toml [keystats]) so the AHK and macOS keystatss
+-- (common/core/timing/data/constants.toml [keystats]) so the AHK and macOS keystatss
 -- stay in sync; the comment after each names the canonical value for reference.
 -- Typing session idle threshold before a "micro-idle" event is logged (30 s)
 local MICRO_IDLE_TIMEOUT_MS      = Timings.ms("keystats", "micro_idle_timeout_ms")
@@ -357,19 +357,19 @@ end
 
 -- Effective denial cancels a whole hold, even without a physical transition.
 -- A refused swap remains debt; ordinary focus cannot restore its old duration.
-local _modifier_context_allowed, _modifier_context_pending = true, false
+local _modifier_context_pending = false
 
 --- Settles the exact shared modifier owner on effective exclusion or retry.
 --- @return boolean settled True only after the owned in-memory swap succeeds.
 local function settle_context_modifiers()
-	local allowed = PrivacyContext.allows_logging(CoreState)
-	if _modifier_context_pending or (_modifier_context_allowed and not allowed) then
+	-- Settled at each denial, not at its beginning alone: the tracker can lift one
+	-- without a word, and the next would then look like the same one going on
+	if _modifier_context_pending or not PrivacyContext.allows_logging(CoreState) then
 		_modifier_context_pending = true
 		local called, settled = pcall(settle_physical_modifiers)
 		if not called or settled ~= true then return false end
 		_modifier_context_pending = false
 	end
-	_modifier_context_allowed = allowed
 	return true
 end
 
@@ -1440,9 +1440,6 @@ function M.set_system_auth_filter_enabled(v)
 			"System auth filter modifier settlement remains pending")
 		_system_auth_modifier_settlement_pending = false
 	end
-	-- Keep the shared policy cache current for the next private/secure/app writer.
-	-- Neither this successful observation nor publication clears context debt.
-	_modifier_context_allowed = allowed_after
 	publish_physical_configuration()
 	Logger.debug(LOG, "System auth filter: %s.", CoreState.system_auth_filter_enabled and "on" or "off")
 end
@@ -2141,12 +2138,8 @@ local function teardown_runtime(opts)
 		{
 			name = "ax-observer",
 			run = function()
-				local observer = CoreState.ax_observer
-				if not observer then return true end
-				if type(observer.stop) ~= "function" then return false end
-				if observer:stop() == false then return false end
-				if CoreState.ax_observer == observer then CoreState.ax_observer = nil end
-				return true
+				-- The tracker's own release: it also forgets the field and its text
+				return CoreState.ax_observer == nil or ContextTracker.update_ax_observer(nil) == true
 			end,
 		},
 		{
@@ -2545,11 +2538,6 @@ function M.start(script_control)
 	end, physical_lifecycle_snapshot)
 end
 
---- Re-synchronises the cached app/secure-field context with reality.
---- Called by script_control on resume: the context tracker's pause guard correctly
---- suppresses everything while paused, which also means an app switch made DURING
---- a pause never updated the cached context — and nothing else re-syncs it.
---- @return boolean True when the context was re-synchronised.
 --- Closes the foreground application's interval as the driver pauses: the
 --- time up to the pause is credited, the paused time never is, and the resume
 --- opens a new interval (resync_context). Left open, the resume dropped the
@@ -2565,7 +2553,15 @@ function M.close_app_interval_for_pause()
 	return true
 end
 
+--- Re-synchronizes the cached app/secure-field context with reality.
+--- Called by script_control on resume: the context tracker's pause guard correctly
+--- suppresses everything while paused, which also means an app switch made DURING
+--- a pause never updated the cached context — and nothing else re-syncs it.
+--- Metrics that never started keep no context, and M.start() reads a fresh one:
+--- there is then nothing to refresh, which is no failure.
+--- @return boolean settled True when no stale context is left.
 function M.resync_context()
+	if not _state then return true end
 	CoreState.foreground_refresh_pending = true
 	local results = table.pack(pcall(_physical_lifecycle.run, "resync", function()
 		-- Paused releases already retired their own timestamps. Only keys still

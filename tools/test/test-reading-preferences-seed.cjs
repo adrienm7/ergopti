@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The reader's font and spacing (`script.reading_font`, `script.reading_spacing`,
  * Configuration menu) must reach every WebView window of the three drivers
- * through the seed _shared/ui/a11y_prefs.js reads, window.__ergopti_reading.
+ * through the seed common/ui/a11y_prefs.js reads, window.__ergopti_reading.
  * This gate reads the sources, without a browser or a driver:
  * 1. the two features carry a11y_prefs.js's own value lists, default first,
  *    on Windows, macOS and Linux, and the Configuration menu offers both as
@@ -242,13 +242,13 @@ function windowsSources() {
 	return files;
 }
 
-const values = scriptValues(read('_shared/ui/a11y_prefs.js'));
-const manifest = parseToml(read('_shared/settings/data/features/manifest.toml'));
+const values = scriptValues(read('common/ui/a11y_prefs.js'));
+const manifest = parseToml(read('common/settings/data/features/manifest.toml'));
 const featureList = (manifest.features.script || []).map((entry) => ({
 	...entry,
 	path: `script.${entry.id}`
 }));
-const menu = JSON.parse(read('_shared/menu/data/menu_manifest.json'));
+const menu = JSON.parse(read('common/menu/data/menu_manifest.json'));
 const windows = windowsSources();
 const builders = LUA_BUILDERS.map((file) => [file, read(file)]);
 const scopes = LUA_SCOPES.map((file) => [file, read(file)]);

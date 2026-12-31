@@ -15,8 +15,11 @@
  * 2. The writers of its test part are never learned from, and chose nothing here.
  * 3. Drawn from a fixed seed: the same file gives the same weights.
  * 4. A capital is read as its small letter: the Shift key makes capitals.
+ * 5. With --scores it learns nothing: it writes what the kept weights say of each letter
+ *    of the twenty writers, one a line with its writer, for MeasurePen.java, which adds
+ *    the words of the phone.
  *
- * USAGE:  node train-pen.cjs <ujipenchars2.txt>
+ * USAGE:  node train-pen.cjs <ujipenchars2.txt> [--scores=<file to write>]
  * ==============================================================================
  */
 
@@ -62,7 +65,7 @@ function read(file) {
 		const strokes = lines
 			.slice(i + 2, i + 2 + count)
 			.map((stroke) => stroke.split('#')[1].trim().split(/\s+/).map(Number));
-		return [{ target, tests: writer.startsWith('tst'), strokes }];
+		return [{ target, writer, tests: writer.startsWith('tst'), strokes }];
 	});
 }
 
@@ -172,8 +175,26 @@ function judge(net, letters) {
 	return { letters: share(others, 1), amongThree: share(others, 3), digits: share(digits, 1) };
 }
 
-function main([file]) {
+/** What the kept weights say of each letter of the writers they did not learn from: writer, letter, a score for each. */
+function scored(letters) {
+	const net = Net.of(JSON.parse(fs.readFileSync(OUT, 'utf8')));
+	const lines = letters
+		.filter(({ tests, target }) => tests && target < LETTERS.length)
+		.map(({ target, writer, strokes }) => {
+			const scores = net.scores(net.middle(featuresOf(strokes))).subarray(0, LETTERS.length);
+			return [writer, LETTERS[target], ...scores].join('\t');
+		});
+	return `${LETTERS}\n${lines.join('\n')}\n`;
+}
+
+function main([file, option]) {
 	const letters = read(file);
+	if (option !== undefined) {
+		const to = /^--scores=(.+)$/.exec(option);
+		if (to === null) throw new Error(`unknown option ${option}`);
+		fs.writeFileSync(to[1], scored(letters));
+		return;
+	}
 	const net = train(letters.filter(({ tests }) => !tests));
 	const kept = { letters: LETTERS, digits: DIGITS, ...packed(net) };
 	const figures = judge(

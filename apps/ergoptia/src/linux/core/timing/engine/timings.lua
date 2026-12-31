@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Shared Timings Reader (Linux)
 --- DESCRIPTION:
---- Binds the shared timings reader (_shared/core/timing/engine/timings_core.lua) to this driver: its
+--- Binds the shared timings reader (common/core/timing/engine/timings_core.lua) to this driver: its
 --- logger, its shared-path resolver and the shared TOML parser. The registry,
---- `_shared/core/timing/data/constants.toml`, is the single authoritative source
+--- `common/core/timing/data/constants.toml`, is the single authoritative source
 --- for every tunable timing in the project (debounces, timeouts, poll
 --- intervals, ...).
 ---
@@ -28,7 +28,7 @@ local Paths = require("core.fs.engine.paths")
 -- A missing parser is a broken install: say so instead of a raw stack trace.
 local ok_reader, Reader = pcall(require, "core.text.engine.toml.reader")
 if not ok_reader then
-	error("[timings] core.text.engine.toml.reader not available — is _shared/ in package.path?")
+	error("[timings] core.text.engine.toml.reader not available — is common/ in package.path?")
 end
 
 return require("core.timing.engine.timings_core").new({

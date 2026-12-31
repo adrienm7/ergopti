@@ -122,24 +122,30 @@ CreateDeadkeyHotstring(MapKey, MappedValue, Delay) {
 ; the deadkey fires it has back-spaced 2 chars (the "ê" + the key) and sent
 ; MappedValue, so the net buffer change is { Bs: 2, Ins: MappedValue }; when it
 ; declines or the atomic send fails it returns Ok:false with no buffer effect.
+; The character before is read from HSE_Buffer, which sees every key: the ring of
+; the driver's own emits misses the letters typed while no layout is emulated, and
+; « même » after an expansion was judged on that expansion's text (« m✅e »).
 ShouldActivateDeadkey(Combination, MappedValue, Delay, PrepareOnly := false) {
-	if not IsTimeActivationExpired(GetLastSentCharacterAt(-2), Delay) {
+	global HSE_Buffer, HSE_StartIsWordBoundary
+	if !(SubStr(HSE_Buffer, -StrLen(Combination)) == Combination)
+		return { Prepared: PrepareOnly, Ok: false, Bs: 0, Ins: "" }
+	Ahead := SubStr(HSE_Buffer, 1, -StrLen(Combination))
+	if not IsTimeActivationExpired(SubStr(Combination, 1, 1), Delay) {
 		; We only activate the deadkey if it is the start of a new word, as symbols aren't put in words
 		; This condition corrects problems such as writing "même" that give "mê⁂e"
 		; We could simply have removed the "?" flag in the Hotstring definition, but we want to get the symbols also if we are typing numbers.
 		; For example to write 01/02 by using the / on the deadkey.
 		MK := (IsSet(ScriptInformation) and ScriptInformation.Has("MagicKey")) ? ScriptInformation["MagicKey"] : "★"
-		Ch3 := GetLastSentCharacterAt(-3)
+		Ch3 := SubStr(Ahead, -_TextTailCodeUnits(Ahead, 1))
 		; Non-regex membership check to avoid injecting the magic key into a character class —
 		; a configurable key like ] or \ would break the pattern if embedded directly.
-		if (Ch3 != "" and !RegExMatch(Ch3, "^[A-Za-z]$") and Ch3 != MK) { ; Everything except a letter or the configured magic key
-			; Character at -1 is the key in the deadkey, character at -2 is "ê", character at -3 is character before using the deadkey
+		if (Ch3 == "" ? HSE_StartIsWordBoundary : !RegExMatch(Ch3, "^[A-Za-z]$") and Ch3 != MK) { ; Everything except a letter or the configured magic key
 			if PrepareOnly
 				return { Prepared: true, Ok: true, Bs: 2, Ins: MappedValue }
 			if SendNewResult("{BackSpace 2}{Text}" . MappedValue, false, true, true)
 				return { Ok: true, Bs: 2, Ins: MappedValue }
 			return { Ok: false, Bs: 0, Ins: "" }
-		} else if (GetLastSentCharacterAt(-3) ~= "^[nN]$" and GetLastSentCharacterAt(-1) == "c") { ; Special case of the º symbol
+		} else if (Ch3 ~= "^[nN]$" and SubStr(Combination, 2) == "c") { ; Special case of the º symbol
 			if PrepareOnly
 				return { Prepared: true, Ok: true, Bs: 2, Ins: MappedValue }
 			if SendNewResult("{BackSpace 2}{Text}" . MappedValue, false, true, true)

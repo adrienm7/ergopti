@@ -14,7 +14,7 @@
  *    that calls it, and their tests are registered in run_all.ahk and replay the
  *    shared corpora.
  * 2. The driver's built-in profile order is exactly the id list of
- *    _shared/ai/data/profiles.json, since the llm_predict_<id> actions and
+ *    common/ai/data/profiles.json, since the llm_predict_<id> actions and
  *    the menu are built from it.
  * 3. The parser port carries the rewrite mode of the shared parser and refuses
  *    erasures without the exact deleted text and span; accepting erases in one SendInput
@@ -209,7 +209,7 @@ for (const [test, needle] of Object.entries(TESTS)) {
 
 // 2. The built-in order is the shared registry's id list.
 const profileIds = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'ai', 'data', 'profiles.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'ai', 'data', 'profiles.json'), 'utf8')
 ).map((profile) => profile.id);
 const validation = read('ai/engine/api/option_validation.ahk');
 const orderBlock =
@@ -586,14 +586,14 @@ check(
 	!languageInputWiring(''),
 	'a missing native language owner can never satisfy the input guard'
 );
-for (const field of ['languageChoices', 'languageLabel']) {
-	check(picker.includes(`"${field}"`), `the Windows action picker host must send ${field}`);
+// The page confirms a translation without a value and the InputBox above asks
+// for the language, so the picker sends no text or choice for it.
+for (const unread of ['languageChoices', 'languageLabel', '"llm_language"']) {
+	check(
+		!picker.includes(unread),
+		`the Windows action picker host sends ${unread}, which no page reads`
+	);
 }
-check(
-	picker.includes('_ActPickWeb_Kv("llm_language"') &&
-		bodyOf(picker, '_ActPickWeb_LanguageChoicesJson').includes('LLM_Translate_ShippedChoices()'),
-	'the picker host must send the llm_language prompt, refusal and the shipped choices'
-);
 
 // 9. The AI agent.
 for (const id of ['llm_agent_selection', 'llm_agent_command', 'llm_agent_auto_toggle']) {

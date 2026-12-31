@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Update Check Window Behavior
  * DESCRIPTION:
- * Pins what the update check window (_shared/ui/update_check/script.js) shows
+ * Pins what the update check window (common/ui/update_check/script.js) shows
  * and posts: each phase's two lines and buttons, the other channels, the
  * release notes, the withheld release, the health line of a failed check, the
  * results of its requests, Escape and the two ways a host's message reaches it.

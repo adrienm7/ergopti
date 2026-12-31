@@ -35,7 +35,7 @@ helpers.describe("ui.bridge_handlers", function()
     end)
 
     -- The shared page reads the version 2 snapshot of
-    -- _shared/diagnostics/data/schema.json by section and field id, and
+    -- common/diagnostics/data/schema.json by section and field id, and
     -- renders nothing for a field the schema does not declare.
     helpers.it("'ready' answers the page's configuration and a snapshot the schema declares", function()
       without_probes(function()

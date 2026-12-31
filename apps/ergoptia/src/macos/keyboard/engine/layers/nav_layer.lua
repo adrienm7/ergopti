@@ -4,7 +4,7 @@
 --- MODULE: Navigation Layer Rule (Karabiner)
 --- DESCRIPTION:
 --- Turns the navigation layer's bindings — the user's layers.toml, resolved for
---- macOS by the shared loader (_shared/layouts/engine/layers/layers.lua) — into the
+--- macOS by the shared loader (common/layouts/engine/layers/layers.lua) — into the
 --- Karabiner rule the generator deploys, in place of the hand-written
 --- data/layer_keys.json it used to append verbatim. That file survives as
 --- ../../data/legacy_layer_keys.json, the anchor that proves and removes the blocks
@@ -55,7 +55,7 @@ local TableUtil = require("core.text.engine.table_util")
 local LOG = "karabiner.nav_layer"
 
 -- The layer a tap-hold key's hold_layer "nav" enters
--- (_shared/tap_hold/data/defaults.toml [tap_hold.hold_picker].layers).
+-- (common/tap_hold/data/defaults.toml [tap_hold.hold_picker].layers).
 M.NAV_LAYER_ID = "nav"
 
 -- The tap-hold hold action (../../data/actions.json) that sets layer_active, the
@@ -127,7 +127,7 @@ local HS_MODIFIERS = { ctrl = "ctrl", alt = "alt", shift = "shift", meta = "cmd"
 -- ===================================
 -- ===================================
 
---- The Karabiner event of one physical key on Ergopti's board, as a fresh table.
+--- The Karabiner event of one physical key on the app's board, as a fresh table.
 --- @param code string A registry key code.
 --- @param registry table Decoded physical_keys.json.
 --- @return table event { key_code | consumer_key_code | pointing_button = name }
@@ -196,7 +196,7 @@ end
 -- =========================================
 -- =========================================
 
--- [call_handlers].macos in _shared/layouts/data/layer_actions.toml; each fills the
+-- [call_handlers].macos in common/layouts/data/layer_actions.toml; each fills the
 -- manipulator's outputs.
 local Brightness = require("shortcuts.engine.brightness_actions").load()
 local CALL_HANDLERS = {
@@ -504,7 +504,7 @@ function M.load(opts)
 	opts = opts or {}
 	local shared_root = opts.shared_root or require("core.fs.engine.paths").shared_root()
 	local config_dir = opts.config_dir or require("settings.engine.paths").get_config_dir()
-	if type(shared_root) ~= "string" then error("nav_layer: the _shared tree is unreachable", 2) end
+	if type(shared_root) ~= "string" then error("nav_layer: the common tree is unreachable", 2) end
 	if type(config_dir) ~= "string" then error("nav_layer: the configuration folder is unknown", 2) end
 	-- The shipped registry and vocabulary first: a broken copy raises before this
 	-- load has started, and the regeneration logs that failure.
@@ -666,7 +666,7 @@ function M.import_owned(opts)
 end
 
 --- Runs a hold setter with the layer its action enters. A hold on the
---- navigation layer creates the folder's layers.toml from Ergopti's
+--- navigation layer creates the folder's layers.toml from the app's
 --- recommended layer when there is none, before the setter saves: a key set
 --- to hold the layer in a folder without that file entered a layer that binds
 --- no key. An existing file is the user's and stays; a setter that does not

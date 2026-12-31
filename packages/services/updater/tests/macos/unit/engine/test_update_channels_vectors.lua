@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Update Channel Registry Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/updater/data/channel_vectors.json and
---- _shared/tests/corpus/updater/platform_pick_vectors.json through the shared Lua
+--- Replays common/updater/data/channel_vectors.json and
+--- common/tests/corpus/updater/platform_pick_vectors.json through the shared Lua
 --- port (updater.channels) loaded with the real channels.json, decoded with the
 --- shared decoder (hs.json maps a JSON null to an absent field the same way).
 --- The JavaScript matcher and the AHK port replay the same file, so the three

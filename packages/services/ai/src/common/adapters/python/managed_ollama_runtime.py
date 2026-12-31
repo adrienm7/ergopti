@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_runtime.py
+# common/ai/adapters/python/managed_ollama_runtime.py
 """Source-qualified optional runtime catalogue and installed-byte admission.
 
 Native signing, architecture, downloading and process checks are injected ports.

@@ -65,7 +65,7 @@ jobs:
       # module's go.mod names the floor, the runner never downloads a module.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
+          go-version-file: apps/ergoptia/src/common/core/network/native/go/native_http/go.mod
           check-latest: false
           cache: false
 

@@ -65,7 +65,7 @@ des autres analyseurs et les fonctionnalités qu’ils ont et qui nous manquent.
 
 ## Tests
 
-<!-- translates: 3a5bf1c372a6 -->
+<!-- translates: 03c6ae17b162 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -74,7 +74,7 @@ npm run test:layout-analysis-engine
 ```
 
 Les tests du moteur et leurs vecteurs calculés à la main se trouvent encore dans
-`tools/test/` et dans le dossier `_shared/tests/corpus/layout_analysis/` de
+`tools/test/` et dans le dossier `common/tests/corpus/layout_analysis/` de
 l’application. La page du comparateur a sa propre commande,
 `npm run test:layout-comparer-page`. Sur tous les systèmes, Node suffit.
 

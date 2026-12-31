@@ -74,7 +74,7 @@ function renderInclude() {
 	return (
 		'﻿; _generated/exe_version_info.ahk\n' +
 		'; AUTO-GENERATED from tools/lib/product/app-metadata.cjs (LICENSE, CNAME and\n' +
-		'; _shared/core/text/data/app_metadata.json).\n' +
+		'; common/core/text/data/app_metadata.json).\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:exe-version-info` to refresh.\n' +
 		';\n' +
 		'; The version resource of the compiled exe (file Properties > Details), as\n' +

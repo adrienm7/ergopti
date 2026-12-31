@@ -26,6 +26,7 @@ _PPSFT_ChildSource(Client) {
 	Code := SubStr(Code, 1, StrLen(Code) - StrLen(Suffix))
 	Code := _PPSFT_Replace(Code, "CB_RestoreAll(Saved) {", "_PPSFT_ActualRestoreAll(Saved) {")
 	Library := FileRead(_DriverDir . "\tests\fixtures\core\plain_paste_snapshot_owner_body.ahk", "UTF-8")
+	Library := _PPSFT_Replace(Library, "%A_LineFile%\..\..\..\support\", _DriverDir . "\tests\support\")
 	Entry := "`ntry {`n`t_PPSN_Require(A_Args.Length == 4"
 	Position := InStr(Library, Entry, true)
 	AssertTrue(Position > 0 && !InStr(Library, Entry, true, Position + 1), "Only the original fixture's final autoexecute entry may be removed")

@@ -37,7 +37,7 @@ local function renumbered(names)
 	local ok, why = xpcall(function()
 		Learning._reset_for_test({ path = path, scheduler = {
 			after = function() return { armed = true } end, cancel = function() return true end } })
-		local config = assert(Json.decode(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json")))
+		local config = assert(Json.decode(read(helpers.driver_root() .. "/../common/ai/data/agent.json")))
 		Learning.record(config, "new", "calendar", true)
 		assert(Learning.flush())
 		for name, app in pairs(Json.decode_lossless(read(path)).apps) do

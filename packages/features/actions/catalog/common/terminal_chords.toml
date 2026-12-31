@@ -1,4 +1,4 @@
-# _shared/shortcuts/data/actions/terminal_chords.toml
+# common/shortcuts/data/actions/terminal_chords.toml
 
 # ==============================================================================
 # The chords Copy, Cut and Paste send when a terminal has the focus.

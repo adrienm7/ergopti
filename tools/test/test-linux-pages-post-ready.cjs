@@ -8,7 +8,7 @@
  * the page, wherever it lives) that answers the page's
  * "ready" message pushes the page its first state only then: the WebKit host
  * routes no load-finished signal to it, while Windows and macOS also push on
- * navigation. A shared page (_shared/ui/<page>/) that never posts "ready"
+ * navigation. A shared page (common/ui/<page>/) that never posts "ready"
  * therefore opens empty on Linux only: the hotstrings settings window did
  * (WVH-001), while the hardware harness sent the message itself and stayed
  * green. This gate holds every such page to posting it.
@@ -23,7 +23,7 @@ const path = require('node:path');
 
 const plus = path.resolve(__dirname, '../../apps/ergoptia/src');
 const linux = path.join(plus, 'linux');
-const sharedUi = path.join(plus, '_shared/ui');
+const sharedUi = path.join(plus, 'common/ui');
 
 // A page no Linux caller opens, with the reason its bridge stays registered.
 // The token page's bridge was retired instead (PCK-18): keep this list empty

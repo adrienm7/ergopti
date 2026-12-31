@@ -79,7 +79,7 @@ final class LauncherRoleDispatchTests: XCTestCase {
 
 	func testTheFontsFolderIsAFolderAndAnUnnamedFaceIsRefused() {
 		let fonts = MenuFontRegistration.fontsDirectory(configDir: "/A/src/macos")
-		XCTAssertEqual(fonts.path, "/A/src/_shared/ui/fonts")
+		XCTAssertEqual(fonts.path, "/A/src/common/ui/fonts")
 		XCTAssertTrue(fonts.hasDirectoryPath)
 		XCTAssertThrowsError(try MenuFontRegistration.faceURLs(fontsDirectory: fonts, readData: { _ in
 			Data(#"{"faces": {"regular": {"file": ""}}}"#.utf8)

@@ -79,4 +79,21 @@ final class ScreenVisionRequestTests: XCTestCase {
 		XCTAssertEqual(twice, ScreenVisionHit(x: 0, y: 0, width: 8, height: 8, score: twice?.score ?? 0, scale: 2))
 		XCTAssertNil(hit([1_099_511_627_776]))
 	}
+
+	func testAPictureLargerThanTheScreenIsStillFoundOnceItIsShrunk() {
+		for (width, height) in [(18, 4), (4, 18), (18, 18)] {
+			let template = ScreenVisionGray(width: width, height: height, pixels: (0..<width * height).map { $0 / width / 2 * 90 + $0 % width / 2 * 7 })
+			let screen = ScreenVisionMatcher.halve(template).map { half -> ScreenVisionGray in
+				// The shrunk picture in the corner of a screen of nine by nine.
+				var pixels = [Int](repeating: 0, count: 81)
+				for row in 0..<half.height { for column in 0..<half.width { pixels[row * 9 + column] = half.pixels[row * half.width + column] } }
+				return ScreenVisionGray(width: 9, height: 9, pixels: pixels)
+			}
+			let hit = screen.flatMap {
+				ScreenVisionMatcher.find($0, template, ScreenVisionMatchOptions(threshold: 0.99, scales: [0.5], coarseMinPx: 100,
+					coarseMargin: 0.1, coarseCandidates: 1)).hit
+			}
+			XCTAssertEqual(hit.map { [$0.x, $0.y, $0.width, $0.height] }, [0, 0, width / 2, height / 2], "\(width) by \(height)")
+		}
+	}
 }

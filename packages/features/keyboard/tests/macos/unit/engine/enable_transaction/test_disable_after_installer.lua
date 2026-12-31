@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Disabling Karabiner Behind A Running Installer
 --- DESCRIPTION:
---- Turning « Ergopti uses Karabiner » off first settles the onboarding installer.
+--- Turning « The app uses Karabiner » off first settles the onboarding installer.
 --- Until it answers, nothing is stopped or saved; its refusal, its error and a
 --- quit in between each answer every waiting caller once and leave the switch on.
 --- ==============================================================================

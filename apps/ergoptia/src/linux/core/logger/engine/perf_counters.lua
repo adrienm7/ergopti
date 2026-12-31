@@ -8,7 +8,7 @@
 --- writers, the keystats writer and the tray. Counters aggregate in memory and
 --- one evidence line per interval reports them, so the cost stays flat however
 --- fast the user types. A span that belongs to the shared hot-path inventory
---- (_shared/metrics/engine/perf/hotpath_segments.lua) is also reported at WARNING the moment it
+--- (common/metrics/engine/perf/hotpath_segments.lua) is also reported at WARNING the moment it
 --- exceeds its threshold, the Linux counterpart of the Windows HotPath and the
 --- macOS hotpath_profiler.
 ---

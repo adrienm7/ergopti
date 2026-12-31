@@ -230,7 +230,7 @@ def main():
             raise RuntimeError("A fixture executable is already running")
     report = {"app": str(app), "samples": [], "full_functionality_validated": False}
     # launcher.log and, without a LogsDirPath override, the driver logs share
-    # the default logs folder (_shared/core/fs/data/paths/app_dirs.toml).
+    # the default logs folder (common/core/fs/data/paths/app_dirs.toml).
     logs = Path.home() / app_dirs.LOGS_RELATIVE
     launcher_log = logs / app_dirs.LAUNCHER_LOG_NAME
     if launcher_log.exists():

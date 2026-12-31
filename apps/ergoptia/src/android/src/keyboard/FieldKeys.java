@@ -24,9 +24,9 @@ final class FieldKeys {
 
 	static final String ON = "fieldKeys",
 		END = ".com";
-	private static final List<String> ENDS = Arrays.asList(".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca");
+	private static final List<String> ENDS = Arrays.asList(Shared.Tuning.FIELDS_ENDS);
 	/** How wide each one is, in keys and as a share of Space, which keeps the larger half; none on a Space too narrow. */
-	private static final float WIDE = 1.1f,
+	private static final float WIDE = Shared.Tuning.FIELDS_WIDE,
 		SHARE = .27f,
 		LEAST = 2;
 

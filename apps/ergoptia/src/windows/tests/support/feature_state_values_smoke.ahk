@@ -28,7 +28,7 @@ OnError(_FeatureStateSmokeFatal)
 global _ConfigDir := A_Temp . "\ergopti_feature_state_values\"
 global _AhkSubDir := ""
 global _DriverDir := A_ScriptDir . "\..\.."
-global _SharedDir := A_ScriptDir . "\..\..\..\_shared"
+global _SharedDir := A_ScriptDir . "\..\..\..\common"
 global HSE_RepeatEnabled := true
 
 ; This is the production boot dependency order: canonical config helpers,
@@ -46,6 +46,7 @@ global HSE_RepeatEnabled := true
 #Include ..\..\platform\input\key_state.ahk
 #Include ..\..\core\text\engine\toml\helpers.ahk
 #Include ..\..\menu\engine\manifest_reader.ahk
+#Include ..\..\menu\engine\manifest.ahk
 ; The getter consumes the actual configuration-owner binding policy.
 #Include ..\..\core\text\engine\toml\config_loader.ahk
 #Include ..\..\settings\engine\preferences\feature_state.ahk

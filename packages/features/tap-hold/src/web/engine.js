@@ -24,7 +24,7 @@
  *    and are replayed in order (memory entry
  *    project-a-typing-key-is-decided-by-the-order-of-the-releases).
  * 3. A modifier hold pressed alone still taps up to lone_tap_max_ms
- *    (_shared/tap_hold/engine/lone_tap.lua); the one-shot Shift spends itself
+ *    (common/tap_hold/engine/lone_tap.lua); the one-shot Shift spends itself
  *    as one_shot_shift_core.lua decides and expires after its timeout
  *    (one_shot_timeout.lua, 0 = no limit).
  * 4. A tap-hold key pressed while another key holds the layer is the layer's

@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/ergopti-core",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The engines the systems share, written once, in Rust.",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "src/web/index.mjs",
+	"scripts": {
+		"test": "cargo test --release --manifest-path Cargo.toml"
+	}
+}

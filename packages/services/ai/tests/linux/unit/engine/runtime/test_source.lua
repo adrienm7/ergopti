@@ -142,7 +142,7 @@ test('actual profile/preference/shared writer ACK produces exact private app pro
 end)
 -- (runtime-absent-config) config_migrate leaves an absent config.toml absent,
 -- and the writer's preimage of it carries "" where the preference read carries
--- nil: starting Ergopti's Ollama was refused (runtime_writer_unacknowledged_restored)
+-- nil: starting the app's Ollama was refused (runtime_writer_unacknowledged_restored)
 -- until an absent source compared by status alone (container proof 2026-11-10).
 test('(runtime-absent-config) an absent config.toml publishes the enable it creates',function()
 	local v=world();v.bytes=nil;v:capture();eq(v:publish(),true)

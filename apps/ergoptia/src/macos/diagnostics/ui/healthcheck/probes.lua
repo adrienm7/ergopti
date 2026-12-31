@@ -6,7 +6,7 @@
 --- The asynchronous half of the diagnostics snapshot: every fact that needs a
 --- subprocess or the network. Each probe runs off the main run loop (hs.task
 --- through adapters.shell_runner, hs.http through adapters.http_client), is
---- bounded by its timeout in _shared/diagnostics/data/schema.json, and
+--- bounded by its timeout in common/diagnostics/data/schema.json, and
 --- answers exactly once: its result, a timeout or an error.
 ---
 --- FEATURES & RATIONALE:

@@ -38,6 +38,7 @@ local function load_fixture()
 	package.loaded["hs"] = hs_stub
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["core.timing.engine.timings"] = {
+		count = function() return 1 end,
 		sec = function(_, key)
 			return key == "clipboard_restore_ms" and 0.15 or 0.08
 		end,

@@ -10,6 +10,7 @@ return {
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_flushes",
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_ports",
 	"tests.unit.metrics.engine.aggregation.test_phase_stats_interval",
+	"tests.unit.metrics.engine.storage.test_query_results",
 	"tests.unit.metrics.engine.aggregation.test_walker_rules",
 	"tests.unit.metrics.engine.aggregation.test_phase_stats_ports",
 	"tests.unit.metrics.engine.aggregation.test_proc_load",
@@ -159,4 +160,5 @@ return {
 	"tests.unit.metrics.ui.test_widget_painting",
 	"tests.unit.metrics.ui.test_widget_refresh",
 	"tests.unit.metrics.ui.test_widget_window",
+	"tests.unit.metrics.engine.storage.test_sqlite_reader_refused_values",
 }

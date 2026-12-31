@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -116,9 +118,18 @@ _HDB_AssertPlan(Effect, Ok, Bs, Ins, Message) {
 	AssertEqual(Ins, Effect.Ins, Message . ": insertion")
 }
 
+; What a real key leaves behind it: the ring of sent characters and the engine's text.
+_HDB_Typed(Chars) {
+	global HSE_Buffer
+	_LSCResetFrom(Chars)
+	HSE_Buffer := ""
+	for Char in Chars
+		HSE_Buffer .= Char
+}
+
 _HDB_RawCallbackCase(Name, Seed, Invoke, Bs, Ins, Burst) {
 	global _AHK04_SendCalls
-	_LSCResetFrom(Seed)
+	_HDB_Typed(Seed)
 	_AHK04_SetSendVerdict(true)
 	Prepared := Invoke(true)
 	_HDB_AssertPlan(Prepared, true, Bs, Ins, Name . " preparation")
@@ -129,7 +140,7 @@ _HDB_RawCallbackCase(Name, Seed, Invoke, Bs, Ins, Burst) {
 	_HDB_AssertPlan(Invoke(false), false, 0, "", Name . " after a refused send")
 	AssertEqual(1, _AHK04_SendCalls.Length, Name . " must attempt one burst")
 
-	_LSCResetFrom(Seed)
+	_HDB_Typed(Seed)
 	_AHK04_SetSendVerdict(true)
 	_HDB_AssertPlan(Invoke(false), true, Bs, Ins, Name . " after a successful send")
 	AssertEqual(1, _AHK04_SendCalls.Length, Name . " must remain one burst")
@@ -146,7 +157,7 @@ _HDB_RawCallbacksImpl() {
 		(PrepareOnly) => ShouldActivateDeadkey("êx", "★", 60, PrepareOnly), 2, "★", "{BackSpace 2}{Text}★")
 
 	; The guards refuse in the wrong context without any output.
-	_LSCResetFrom(["[", ".", ".", "."])
+	_HDB_Typed(["[", ".", ".", "."])
 	_AHK04_SetSendVerdict(true)
 	Declined := _RCF_DotsAfterALetter("", false)
 	_HDB_AssertPlan(Declined, false, 0, "", "ellipsis after a non-letter")
@@ -264,11 +275,11 @@ _HDB_RunFireLog(Body) {
 
 _HDB_FireLogDeferredImpl() {
 	global _HSE_FireLogQueue, _HSE_FireLogScheduled, _Stub_AppendLogRows, HSE_FIRE_LOG_DEFER_MS
-	Assert(_HSE_QueueFireLog("pex", "par exemple", "endchar", "magickey", "abbreviations"),
-		"the fire must enter the queue")
-	AssertEqual(1, _HSE_FireLogQueue.Length, "the record must wait in the queue")
-	AssertEqual(0, _Stub_AppendLogRows.Length, "no sink may run on the keystroke turn")
-	AssertTrue(_HSE_FireLogScheduled, "the queue must own a pending drain")
+	TestTimersHeld(() => (Assert(_HSE_QueueFireLog("pex", "par exemple", "endchar", "magickey", "abbreviations"),
+			"the fire must enter the queue"),
+		AssertEqual(1, _HSE_FireLogQueue.Length, "the record must wait in the queue"),
+		AssertEqual(0, _Stub_AppendLogRows.Length, "no sink may run on the keystroke turn"),
+		AssertTrue(_HSE_FireLogScheduled, "the queue must own a pending drain")))
 	; A synchronous fake timer would fail above; a timer that never reaches the OS fails here.
 	Sleep(HSE_FIRE_LOG_DEFER_MS + 250)
 	AssertEqual(0, _HSE_FireLogQueue.Length, "the real one-shot must drain the queue")
@@ -280,12 +291,15 @@ Test("meta fire-log-never-synchronous: the queue stays deferred",
 _HDB_FireLogFrozenOwnerImpl() {
 	global _HSE_FireLogQueue, _HSE_FireLogScheduledGeneration, _PrefixDeferredGeneration
 	global _Stub_AppendLogRows, HSE_FIRE_LOG_DEFER_MS
-	Assert(_HSE_QueueFireLog("brb", "be right back", "endchar", "magickey", "abbreviations"),
-		"the fire must enter the queue")
 	; A newer owner took over while the first timer was queued in the OS: that timer
 	; must keep answering for its own generation, never read the current owner's.
-	_PrefixDeferredGeneration += 1
-	_HSE_FireLogScheduledGeneration := _PrefixDeferredGeneration
+	TestTimersHeld(QueueThenTakeOver)
+	QueueThenTakeOver() {
+		Assert(_HSE_QueueFireLog("brb", "be right back", "endchar", "magickey", "abbreviations"),
+			"the fire must enter the queue")
+		_PrefixDeferredGeneration += 1
+		_HSE_FireLogScheduledGeneration := _PrefixDeferredGeneration
+	}
 	Sleep(HSE_FIRE_LOG_DEFER_MS + 250)
 	AssertEqual(1, _HSE_FireLogQueue.Length, "the stale timer must leave the record to its new owner")
 	AssertEqual(0, _Stub_AppendLogRows.Length, "the stale timer must publish nothing")

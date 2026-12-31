@@ -194,7 +194,7 @@ test('the character classes hold exactly their Unicode properties', () => {
 test('the Lua file declares its Unicode version and tells how to refresh it', () => {
 	const { tables, lua } = outputs();
 	assert.equal(tables.unicode_version, '17.0');
-	assert.ok(lua.startsWith('--- _shared/core/text/engine/unicode_case/data.lua\n'));
+	assert.ok(lua.startsWith('--- common/core/text/engine/unicode_case/data.lua\n'));
 	assert.ok(lua.includes('run `npm run codegen:unicode-case` to refresh'));
 	assert.ok(lua.endsWith('\t},\n}\n'));
 	assert.ok(lua.includes('["\\009"] = true'));

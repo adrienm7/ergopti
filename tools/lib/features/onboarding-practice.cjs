@@ -5,7 +5,7 @@
  * MODULE: Onboarding Practice Exercise
  * DESCRIPTION:
  * Resolves [onboarding.practice] of the features manifest into the hotstring the
- * first-run wizard has the user type (_shared/ui/onboarding/practice_step.js).
+ * first-run wizard has the user type (common/ui/onboarding/practice_step.js).
  *
  * FEATURES & RATIONALE:
  * 1. The output is read from the hotstring file the checklist item names, so

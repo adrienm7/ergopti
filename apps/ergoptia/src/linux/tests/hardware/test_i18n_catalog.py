@@ -13,7 +13,7 @@ import unittest
 PROBE = r"""
 local root, catalog, mode = arg[1], arg[2], arg[3]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
-  .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+  .. root .. '/../common/?.lua;' .. root .. '/../common/?/init.lua;' .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require('tests.support.core.system_commands_init')
 require('core.lifecycle.engine.compat.utf8').install()
@@ -114,9 +114,9 @@ class NativeLocaleCatalogTests(unittest.TestCase):
 
     def test_native_locale_catalog_authority(self):
         driver = Path(DRIVER).resolve()
-        order = json.loads(
-            (driver.parent / "_shared/core/i18n/data/locale_order.json").read_text()
-        )["order"]
+        order = json.loads((driver.parent / "common/core/i18n/data/locale_order.json").read_text())[
+            "order"
+        ]
         expected = sorted(["en", "fr", "de"], key=lambda code: order.index(code))
         self.assertNotEqual(os.geteuid(), 0, "native permission refusal requires an ordinary user")
         for mode in (

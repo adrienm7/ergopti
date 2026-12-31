@@ -49,11 +49,11 @@
 ;                 "hand" => "left"|"right", "combinations" => Boolean).
 ;
 ; Built from the shared key catalogue, the ``ahk`` column of [tap_hold.catalog]
-; in _shared/tap_hold/data/defaults.toml, in catalogue order. It was a hardcoded
+; in common/tap_hold/data/defaults.toml, in catalogue order. It was a hardcoded
 ; array here whose comment said it mirrored a menu-manifest
 ; ``tap_hold_keys_catalog`` that never existed, while the macOS and Linux trays
 ; kept lists of their own. Those read the same table through
-; _shared/tap_hold/engine/key_catalog.lua, and
+; common/tap_hold/engine/key_catalog.lua, and
 ; tools/test/test-tap-hold-key-catalog-single-source.cjs holds each column to
 ; the keys its engine arms.
 global _TH_KeyDefs := _TH_BuildKeyDefs()
@@ -106,12 +106,12 @@ _TH_BuildKeyDefs() {
 ; Each entry: Map("id" => storage_value, "kind" => "modifier"|"layer"|"none",
 ;                 "i18n" => label_i18n_key).
 ;
-; The ids come from _shared/tap_hold/data/defaults.toml's [tap_hold.hold_picker].
+; The ids come from common/tap_hold/data/defaults.toml's [tap_hold.hold_picker].
 ; They were a hardcoded array here until 2026-08-08, under a comment claiming it
-; "mirrors _shared/menu/data/menu_manifest.json hold_options" — a key that has
+; "mirrors common/menu/data/menu_manifest.json hold_options" — a key that has
 ; never existed in that file. So the canonical list was a copy pointing at
 ; nothing, and the two Lua drivers offered no hold picker at all. They read the
-; same table now through _shared/tap_hold/engine/hold_options.lua, and
+; same table now through common/tap_hold/engine/hold_options.lua, and
 ; tools/test/test-tap-hold-hold-options-parity.cjs holds the two enumerations
 ; together.
 global _TH_HoldOptions := _TH_BuildHoldOptions()
@@ -316,7 +316,7 @@ IsTapHoldHoldActive(KeyId, HoldOpt) {
 ; combination's: every hold option in its order, except the "none" sentinel,
 ; which the picker draws as its own row. A hold is never a gesture action, so
 ; the slot lists these options rather than the action catalogue: they are what
-; a hold can be. _shared/tap_hold/engine/hold_options.lua's picker_items builds
+; a hold can be. common/tap_hold/engine/hold_options.lua's picker_items builds
 ; the same list for Linux from the same [tap_hold.hold_picker].
 ; @returns {Array} Objects { Type: "action", Id, Label }.
 TapHoldHoldPickerItems() {
@@ -651,7 +651,7 @@ _TH_BuildTapCandidate(KeyId, ActionId, Candidate) {
 
 ; A key another driver switched off (enabled = false in the shared file) is
 ; switched back on when the user chooses what it does here, as on macOS and
-; Linux (_shared/tap_hold/data/SCHEMA.md).
+; Linux (common/tap_hold/data/SCHEMA.md).
 _TH_RebindEnables(Entry) {
 	if Entry.Has("enabled")
 		Entry.Delete("enabled")
@@ -1846,10 +1846,10 @@ TapHoldImportImage(Path, Defaults, KeyIds) {
 ; ===============================================
 ; ===============================================
 
-; Reads Ergopti's recommended layer file (_shared/layouts/data/layers.recommended.toml):
+; Reads Ergopti's recommended layer file (common/layouts/data/layers.recommended.toml):
 ; its exact bytes and the one layer it binds, the layer a recommended key's
 ; hold_layer names.
-; @param SharedDir string The _shared folder.
+; @param SharedDir string The common folder.
 ; @returns {Map} Map("text", String, "layer_id", String).
 ; Throws when the shipped file is missing, empty or does not bind one layer.
 TapHoldRecommendedLayer(SharedDir) {
@@ -1884,11 +1884,11 @@ TapHoldPresetEntersLayer(Defaults, KeyIds, LayerId) {
 	return false
 }
 
-; The image that brings Ergopti's recommended layer into a configuration
+; The image that brings the app's recommended layer into a configuration
 ; folder, in TOML_BuildUpdatedContent's shape: the preset's bytes over an
 ; absent layers.toml. An existing layers.toml is the user's: its image is
 ; unchanged (content equals source), so no transition writes it.
-; @param SharedDir string The _shared folder.
+; @param SharedDir string The common folder.
 ; @param LayersPath string The user's layers.toml.
 ; @returns {Map}
 ; Throws when the shipped layer file cannot be read.
@@ -1939,7 +1939,7 @@ TapHoldSetHold(KeyId, HoldOpt, LayersConfigDir, WriteFn := WriteTapHoldHold) {
 	return false
 }
 
-; Creates the configuration folder's layers.toml from Ergopti's recommended
+; Creates the configuration folder's layers.toml from the app's recommended
 ; layer when a hold option enters that layer and the folder has none. An
 ; existing file is the user's and is kept as it is; a hold that does not enter
 ; that layer, or no folder, brings nothing.

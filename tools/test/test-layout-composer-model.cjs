@@ -4,14 +4,14 @@
  * ==============================================================================
  * MODULE: Layout Composer Model Gate
  * DESCRIPTION:
- * _shared/ui/layout_composer/composer_model.js reads registry layouts, builds a
+ * common/ui/layout_composer/composer_model.js reads registry layouts, builds a
  * layout from four layers and a shortcuts layer, and writes it as one complete
  * .keylayout that the three drivers consume through the readers they already
  * have. This gate holds the model to the shared layout vectors and to the
  * composition contract of packages/layout/editor/docs/layout-composer.md.
  *
  * WHAT IS CHECKED:
- * 1. Reader: the model types what _shared/tests/corpus/layouts/keylayout_vectors.json
+ * 1. Reader: the model types what common/tests/corpus/layouts/keylayout_vectors.json
  *    says for every registry layout, the same answers the Windows reader and
  *    the Linux converter are pinned to.
  * 2. Identity: composing all four layers (and the shortcuts) from one layout,
@@ -776,7 +776,7 @@ for (const [id, reference] of Object.entries(REFERENCE)) {
 }
 
 // ---- The shared edge fixtures: single quotes read, a malformed tag refused ----
-// The two raw-grammar fixtures of _shared/tests/corpus/keylayout/edge_cases.json,
+// The two raw-grammar fixtures of common/tests/corpus/keylayout/edge_cases.json,
 // which the Lua and Python readers replay in full.
 {
 	const edge = JSON.parse(

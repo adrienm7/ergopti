@@ -34,7 +34,7 @@ enum OwnedVHDReportWire {
 struct OwnedVHDReportSystem {
 	/// The vendor's daemon: where it listens and the files it was installed from.
 	struct Vendor {
-		var folder = "", endpoint = "/Library/Application Support/org.pqrs/tmp/rootonly/karabiner_virtual_hid_device_service.sock"
+		var folder = "", endpoint = OwnedVirtualHIDDaemonReportObserver.vendorEndpoint
 		var executable = OwnedVirtualHIDDaemonReportReference.daemonExecutable
 		var information = OwnedVirtualHIDDaemonReportReference.daemon + "/Contents/Info.plist"
 		var entries = OwnedVirtualHIDDaemonReportReference.entries

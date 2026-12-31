@@ -353,3 +353,17 @@ helpers.describe("a cursor committed on a handle that can no longer be checked",
 		end)
 	end)
 end)
+
+helpers.describe("a copy given back by a cancellation", function()
+	helpers.it("is not touched again when the pause ends", function()
+		with_module(function(Snapshot)
+			local world = new_world({ pages_left = 3 })
+			world.pace = function() world.cleanup() end
+			local snapshot, reason = Snapshot.open(world.owner, world.sqlite, { "agg" }, function() return world.current end,
+				world.pace, function() return 0 end, function(cleanup) world.cleanup = cleanup end, world.lease)
+			helpers.assert_eq(snapshot, nil)
+			helpers.assert_true(type(reason) == "string")
+			helpers.assert_eq({ world.steps, world.finishes, world.closes }, { 1, 1, 1 })
+		end)
+	end)
+end)

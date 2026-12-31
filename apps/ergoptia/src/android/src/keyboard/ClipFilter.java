@@ -29,7 +29,7 @@ final class ClipFilter {
 
 	/** Asks the days from `ago` days before today, `count` of them. */
 	void days(int ago, int count) {
-		from = midnight(System.currentTimeMillis(), -ago);
+		from = midnight(ClipTimes.now(), -ago);
 		to = midnight(from, count);
 		hour = ALL;
 	}
@@ -48,7 +48,7 @@ final class ClipFilter {
 
 	/** Whether these are the days asked. */
 	boolean asks(int ago, int count) {
-		long first = midnight(System.currentTimeMillis(), -ago);
+		long first = midnight(ClipTimes.now(), -ago);
 		return to != 0 && from == first && to == midnight(first, count);
 	}
 

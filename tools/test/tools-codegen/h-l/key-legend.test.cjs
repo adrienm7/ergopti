@@ -50,7 +50,7 @@ test('the classic script defines KEY_LEGEND with the exported names only', () =>
 
 test('the module body is kept verbatim under a generated banner', () => {
 	const source = build(MODULE);
-	assert.ok(source.startsWith('// _shared/ui/_generated/key_legend.js\n\n'));
+	assert.ok(source.startsWith('// common/ui/_generated/key_legend.js\n\n'));
 	assert.match(source, /\/\/ AUTO-GENERATED — do not edit manually\n/);
 	assert.ok(
 		source.includes(

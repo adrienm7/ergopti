@@ -165,8 +165,8 @@ refuses(
 );
 refuses(
 	'there, and iOS has no such setting',
-	(copy, feature) => (feature('learned-touches').systems.ios = 'done'),
-	/learned-touches says « done » of ios, whose data say « planned »/
+	(copy, feature) => (feature('ai-suggestions').systems.ios = 'done'),
+	/ai-suggestions says « done » of ios, whose data say « planned »/
 );
 refuses(
 	'a system without a word',
@@ -347,6 +347,14 @@ assert.throws(
 	/81 characters, at most 80/
 );
 
+const long = structuredClone(all.registry);
+long.stores.texts.en.intro = 'x'.repeat(LIMITS['google-play']['full_description.txt']);
+assert.throws(
+	() => storeTexts(model, long),
+	/the features of importance 1 do not fit android in en/,
+	'what the page must say is never cut'
+);
+
 const PLAY = texts['google-play/en-US/full_description.txt'];
 const APPLE = texts['app-store/en-US/description.txt'];
 for (const { id, importance, states, text } of model.features) {
@@ -379,11 +387,12 @@ assert.equal(plainLabel('Mode: {1}'), 'Mode');
 assert.ok([...all.sources.ios.rows.keys()].every((id) => typeof id === 'string'));
 
 // The features say after how many touches the areas of the keys move.
-const aims = fs.readFileSync(
-	repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Aims.java'),
-	'utf8'
-);
-const [, least] = /\bLEAST = (\d+);/.exec(aims);
+const { least } = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+).turns;
 const learned = model.features.find(({ id }) => id === 'learned-touches');
 for (const language of all.registry.languages)
 	assert.ok(learned.text[language].summary.includes(` ${least} `), `${language}: ${least} touches`);

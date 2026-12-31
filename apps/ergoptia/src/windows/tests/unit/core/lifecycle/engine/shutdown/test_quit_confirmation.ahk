@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; `script.confirm_quit`: off unless the user turns it on, asked by the tray's
 ; Quit row alone, one question at a time. The Lua twin is
-; _shared/tests/lua/core_lifecycle/quit_confirmation_contract.lua, and
+; common/tests/lua/core_lifecycle/quit_confirmation_contract.lua, and
 ; test-ahk-startup-contract.cjs holds who calls it and when it is read.
 ; ==============================================================================
 

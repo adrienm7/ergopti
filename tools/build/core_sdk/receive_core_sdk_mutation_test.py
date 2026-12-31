@@ -3,6 +3,7 @@
 import hashlib
 import os
 import runpy
+import shutil
 import signal
 import sys
 import unittest
@@ -59,8 +60,12 @@ class OwnerLoad(unittest.TestCase):
 
 class SourceOwner(unittest.TestCase):
     def test_a_source_owner_replaced_while_read_is_not_executed(self):
+        # On a copy: the other suites compare the dates of the real source while they run.
+        copy = temporary(self)
+        for name in (Path(RECEIVE.__file__).name, RECEIVE._source_path.name):
+            shutil.copyfile(RECEIVE._source_path.with_name(name), copy / name)
         real = Path.read_bytes
-        owner = RECEIVE._source_path
+        owner = copy / RECEIVE._source_path.name
 
         def read(path):
             data = real(path)
@@ -68,11 +73,9 @@ class SourceOwner(unittest.TestCase):
                 os.utime(path, ns=(1, 1))
             return data
 
-        stat = owner.stat()
-        self.addCleanup(os.utime, owner, ns=(stat.st_atime_ns, stat.st_mtime_ns))
         with mock.patch.object(Path, "read_bytes", read):
             with self.assertRaisesRegex(RuntimeError, "^Fixed operational source owner changed$"):
-                runpy.run_path(RECEIVE.__file__)
+                runpy.run_path(str(copy / Path(RECEIVE.__file__).name))
 
 
 class Phase(AttemptCase):

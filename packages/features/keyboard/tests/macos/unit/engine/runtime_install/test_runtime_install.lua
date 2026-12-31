@@ -431,7 +431,7 @@ helpers.describe("owned runtime first install", function()
 		local Dialog = require("ai.ui.owned_runtime_install")
 		local own = { [Install.REASON.CANCELLED] = true, [Install.REASON.CLEANUP_PENDING] = true, [Install.REASON.BUSY] = true }
 		local locale = assert(require("tests.support.source_file").read(helpers.driver_root()
-			.. "../_shared/core/i18n/data/locales/en.json"))
+			.. "../common/core/i18n/data/locales/en.json"))
 		for name, reason in pairs(Install.REASON) do
 			if not own[reason] then
 				local key = Dialog.REASON_TEXT[reason]

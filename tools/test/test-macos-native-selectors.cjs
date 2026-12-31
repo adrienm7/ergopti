@@ -288,6 +288,7 @@ function admitItem36Selector(mac) {
 		run_id: '1',
 		event_name: 'workflow_dispatch',
 		release: false,
+		complete: true,
 		scenarios: ['clean']
 	});
 	const item36 = roles.filter((row) => row.role === 'item36-native');

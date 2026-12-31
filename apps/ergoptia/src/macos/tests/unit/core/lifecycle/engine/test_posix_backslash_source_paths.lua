@@ -58,7 +58,7 @@ describe("macOS source-located paths keep their backslashes (posix-backslash-pat
 		page:close()
 		local html = helpers.with_fresh_modules({ "core.ui.ui.builder", "core.fs.engine.paths", "core.i18n.engine.locale", "core.i18n.engine.i18n" }, function()
 			package.loaded["core.fs.engine.paths"] = setmetatable({
-				shared = function(rel) return '/x\\y "z"/_shared/' .. rel end,
+				shared = function(rel) return '/x\\y "z"/common/' .. rel end,
 			}, { __index = require("core.fs.engine.paths") })
 			package.loaded["core.i18n.engine.locale"] = { catalogue = function() return { probe = "P" } end }
 			package.loaded["core.i18n.engine.i18n"] = { get_locale = function() return "fr" end }
@@ -66,7 +66,7 @@ describe("macOS source-located paths keep their backslashes (posix-backslash-pat
 		end)
 		os.execute("rm -rf '" .. dir .. "'")
 		local base = html:match('window.__i18n_base="([^"]*)"')
-		assert_eq(base, "file:///x%5Cy%20%22z%22/_shared/core/i18n/data/locales/",
+		assert_eq(base, "file:///x%5Cy%20%22z%22/common/core/i18n/data/locales/",
 			"the backslash stays one filename byte and the quote cannot end the boot string")
 	end)
 

@@ -29,7 +29,7 @@
 ---    MTP pack (urls.mtplx), so one model reads under every runtime that can
 ---    run it and the user picks the runtime by its row. Its install needs the
 ---    MLX runtime first (it reuses MLX's pinned uv); its download pulls the
----    pack; selecting a row starts Ergopti's own MTPLX server
+---    pack; selecting a row starts the app's own MTPLX server
 ---    (ai/engine/runtimes/mtplx.lua) and makes it the local OpenAI server the
 ---    API backend serves, stopping the MTPLX server it replaces.
 --- ==============================================================================
@@ -402,7 +402,7 @@ function M.build_payload(ctx, probes, collected)
 		end
 		local default_model = backend == "mlx" and ctx.DEFAULT_STATE.llm_model_mlx or ctx.DEFAULT_STATE.llm_model_ollama
 		if backend == "mtplx" then
-			-- A pack is installed once pulled into Ergopti's own folder; MTPLX has
+			-- A pack is installed once pulled into the app's own folder; MTPLX has
 			-- no custom models and no default.
 			extra, default_model = {}, nil
 			is_installed = function(_, runtime_name) return probes.mtplx().model_installed(runtime_name) == true end
@@ -483,7 +483,7 @@ function M.build_payload(ctx, probes, collected)
 			row.progress = held.percent
 		end
 		if row.backend == "mtplx" then
-			-- Packs live in Ergopti's folder; the page deletes none.
+			-- Packs live in the app's folder; the page deletes none.
 			row.deletable = false
 			if _mtplx_starting == row.runtime_name then row.hint_key = "model_browser.hint_mtplx_starting" end
 		end
@@ -661,7 +661,7 @@ local function retire_mtplx(probes, reason)
 	probes.mtplx().stop(active.session)
 end
 
---- Starts Ergopti's MTPLX server for a pulled pack, then makes it the local
+--- Starts the app's MTPLX server for a pulled pack, then makes it the local
 --- OpenAI server the API backend serves. The server it replaces stops once
 --- the new one answers, so a failed start keeps the previous model running.
 --- @param ctx table The bound context.

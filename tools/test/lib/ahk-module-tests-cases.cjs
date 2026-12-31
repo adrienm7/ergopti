@@ -102,6 +102,9 @@ async function checkMoved({ file }) {
 	assert.equal(holdsNow(known('narrow')), true, 'its kill');
 	assert.equal(holdsNow(known('changed')), false, 'unless it changed on the way');
 	assert.equal(lane.killStateOf(`${before}.gone`), undefined);
+	lane.hashes.set(before, 'wide');
+	assert.equal(lane.killStateOf(before), 'another', 'one the driver has too is its own');
+	lane.hashes.delete(before);
 
 	const kept = new Map();
 	const measure = async (at) => {

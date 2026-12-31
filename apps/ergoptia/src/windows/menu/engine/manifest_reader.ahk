@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Thin runtime API on top of the codegen'd ``_generated/features_manifest.ahk``,
 ; which is produced by ``npm run build:manifest`` from the single source of
-; truth at ``_shared/settings/data/features/manifest.toml``.
+; truth at ``common/settings/data/features/manifest.toml``.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Defensive optional include: the generated manifest is committed and
@@ -255,7 +255,7 @@ ManifestDynamicEntry(V2Path, SemanticParts := unset) {
 ; declared feature row of the same identity recommends: the Lua spelling
 ; hotstrings.modules.<group>.<section> of a catalogue section takes the row
 ; hotstrings.<group>.<section>, group ids compared without underscores, as
-; _shared/settings/engine/publication/defaults.lua does. A leaf with no such row
+; common/settings/engine/publication/defaults.lua does. A leaf with no such row
 ; keeps the definition's own recommendation.
 ; @param Definition {Map} The matching dynamic default definition.
 ; @param V2Path {String} The leaf path.

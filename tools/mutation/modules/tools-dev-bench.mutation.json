@@ -774,27 +774,6 @@
 		},
 		{
 			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "local emitted = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The count of emitted events is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The count of emitted events is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The count of emitted events is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
 			"source": "local cpus, bytes, spawned = {}, {}, 0",
 			"original": "0",
 			"replacement": "1",

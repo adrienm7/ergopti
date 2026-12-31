@@ -118,7 +118,7 @@ helpers.describe("lease controller pause and resume refused", function()
 				local reason = "unexpected " .. case[3] .. " acknowledgement"
 				rig:expect(case[3] .. " does not answer " .. case[2], {
 					"cancel 4.5s", "cancel 5s", "lease.phase -> phase fencing A", "error | A | " .. reason,
-					"exposure a Karabiner lease fence that switched Ergopti's rules off", "counted " .. reason,
+					"exposure a Karabiner lease fence that switched the app's rules off", "counted " .. reason,
 					"memory of it", "warn | A | " .. reason,
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
 				})
@@ -382,7 +382,7 @@ helpers.describe("lease controller command writes", function()
 				rig:expect("a pause that never left", {
 					"lease.phase -> phase pausing A", "write 1 PAUSE\\n", "cancel 5s",
 					"lease.phase -> phase fencing A", "error | A | could not send PAUSE",
-					"exposure a Karabiner lease fence that switched Ergopti's rules off",
+					"exposure a Karabiner lease fence that switched the app's rules off",
 					"counted could not send PAUSE", "memory of it",
 					"warn | A | could not send PAUSE",
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A",
@@ -413,7 +413,7 @@ helpers.describe("lease controller command writes", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",

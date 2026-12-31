@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/test_prediction.lua
+--- common/ai/engine/prediction/test_prediction.lua
 
 --- ==============================================================================
 --- MODULE: Test Prediction

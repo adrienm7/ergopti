@@ -601,9 +601,9 @@ async function run({
 				'/?.lua;' +
 				driver +
 				'/?/init.lua;' +
-				path.join(driver, '../_shared/?.lua') +
+				path.join(driver, '../common/?.lua') +
 				';' +
-				path.join(driver, '../_shared/?/init.lua')
+				path.join(driver, '../common/?/init.lua')
 		};
 		phase = 'gio-native-build';
 		const compileEnv = { ...env };

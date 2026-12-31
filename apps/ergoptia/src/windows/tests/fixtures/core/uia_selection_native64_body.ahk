@@ -27,7 +27,7 @@ _US64_Require(Condition, Message) {
 }
 _US64_Main() {
 	global _US64, _UIA_SelectionCache
-	ReceiverGui := Gui(, "Ergopti owned UIA age receiver")
+	ReceiverGui := Gui(, "App-owned UIA age receiver")
 	Receiver := ReceiverGui.AddEdit("w320 r3", "selected")
 	try {
 		ReceiverGui.Show()

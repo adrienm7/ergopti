@@ -54,6 +54,8 @@ helpers.describe("set_override: refusals", function()
 	for _, case in ipairs({
 		{ "an unknown field", "glyph", "x", "set_override(): 'glyph' is not an overridable field." },
 		{ "a priority out of range", "priority", 101, "set_override(): priority '101' is refused" },
+		{ "a tooltip choice that is a text", "show_tooltip", "[", "set_override(): show_tooltip must be true or false" },
+		{ "a tooltip choice that is a number", "show_tooltip", 1, "set_override(): show_tooltip must be true or false" },
 		{ "a delay above the schema", "delay", 1000000, "set_override(): delay '1000000' is refused" },
 		{ "a delay that is not a number", "delay", "2", "set_override(): delay '2' is refused" },
 		{ "a negative delay", "delay", -1, "set_override(): delay '-1' is refused" },
@@ -66,6 +68,16 @@ helpers.describe("set_override: refusals", function()
 end)
 
 helpers.describe("set_override: what is stored", function()
+	helpers.it("changes a category whose header carries a note, and keeps the note", function()
+		for _, header in ipairs({ "[rolls] # mine", '[rolls.hc]  # a "note" [x]' }) do
+			booted(function(w, config)
+				local section = header:find("rolls.hc", 1, true) and "hc" or nil
+				helpers.assert_eq(config.set_override("rolls", section, "color", "#222222"), true, header)
+				helpers.assert_eq(World.read(w.override_path), header .. '\ncolor = "#222222"\n')
+			end, header .. '\ncolor = "#111111"\n')
+		end
+	end)
+
 	helpers.it("replaces an unlimited delay by an offset, and clears it", function()
 		booted(function(w, config)
 			local base = config.get_base_delay()

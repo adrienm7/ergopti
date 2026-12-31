@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/menu_commands.lua
+--- common/metrics/engine/view/menu_commands.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Menu Commands

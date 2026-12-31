@@ -432,7 +432,7 @@ helpers.describe("Actual macOS reserved program assignment availability", functi
 				parameter_prompt = function() return "Program" end, parameter_error = function() return "Invalid" end,
 				send_vocabulary = function() return {} end, llm_prompt_choices = function() return {} end,
 				llm_prompt_default_count = function() return 1 end, llm_vision_choices = function() return {} end,
-				llm_language_choices = function() return {} end, program_admission_available = function() return true end,
+				program_admission_available = function() return true end,
 				program_binding_supported = function() return true end,
 			}
 			local items = { { type = "action", id = "run_program" } }

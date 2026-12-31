@@ -106,7 +106,7 @@ PersonalInfoTagLetterIsUpper(Letter) {
 ; upper letter in capitals, one field per letter, the way a word hotstring
 ; follows mot / Mot / MOT. `@Np` types « NOM Prénom ». A named tag (`@iban`)
 ; types its value as stored. The twin of the shared tags.lua cased_value, both
-; pinned by _shared/tests/corpus/personal_info/tag_case_vectors.json.
+; pinned by common/tests/corpus/personal_info/tag_case_vectors.json.
 ; @param Letter The typed tag letter.
 ; @param Value The field's stored value.
 ; @return The value to type.

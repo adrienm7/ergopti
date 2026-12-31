@@ -58,6 +58,24 @@ helpers.describe("owned runtime ports", function()
 		helpers.assert_eq(answer(function(cb) timed_out.launchd.loaded("x", cb) end), nil)
 	end)
 
+	helpers.it("issue-122: tells a loaded job that runs from one that never started", function()
+		local function print_of(state_line)
+			return "system/x = {\n\tactive count = 1\n\tpath = /Library/LaunchDaemons/x.plist\n" .. state_line
+				.. "\n\tendpoints = {\n\t\tstate = running\n\t}\n}\n"
+		end
+		for text, running in pairs({ [print_of("\tstate = running")] = true, [print_of("\tstate = not running")] = false,
+			[print_of("\tstate = exited")] = false }) do
+			local ports, seen = load_ports(function() return 0, text end), nil
+			ports.launchd.loaded("x", function(loaded, is_running) seen = { loaded, is_running } end)
+			helpers.assert_eq(seen, { true, running }, text)
+		end
+		for _, text in ipairs({ "", print_of("\tpid = 4") }) do
+			local ports, seen = load_ports(function() return 0, text end), nil
+			ports.launchd.loaded("x", function(loaded, is_running) seen = { loaded = loaded, running = is_running } end)
+			helpers.assert_eq(seen, { loaded = true }, "a print without the job's own state says nothing of it")
+		end
+	end)
+
 	helpers.it("returns the extension listing only when the tool succeeded", function()
 		local ports, calls = load_ports(function() return 0, "listing" end)
 		helpers.assert_eq(answer(ports.system_extensions.listing), "listing")

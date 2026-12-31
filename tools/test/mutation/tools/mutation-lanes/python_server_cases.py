@@ -19,6 +19,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "mutation"))
 
@@ -253,6 +254,38 @@ class Processes(unittest.TestCase):
     def test_the_descendants_are_listed_and_not_the_root(self) -> None:
         pid, child = self.family()
         self.assertEqual(server.descendants(pid), [child])
+
+    def test_a_list_of_processes_that_fails_is_told(self) -> None:
+        folder = scratch(self)
+        listing = folder / "ps"
+        listing.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        listing.chmod(0o755)
+        found_first = mock.patch.dict(os.environ, PATH=f"{folder}{os.pathsep}{os.environ['PATH']}")
+        with found_first, self.assertRaises(subprocess.CalledProcessError):
+            server.descendants(os.getpid())
+
+    def test_a_process_that_keeps_starting_others_leaves_none_behind(self) -> None:
+        root, child = 100, 101
+        born, frozen, killed = [root, child], set(), set()
+        listings = iter(range(10))
+
+        def listed(_: int) -> list[int]:
+            next(listings)
+            found = born[1:]
+            # The root and its child start one more each time they are left running.
+            born.extend(
+                len(born) + root + turn
+                for turn, pid in enumerate((root, child))
+                if pid not in frozen
+            )
+            return found
+
+        def told(_, target: int, number: int) -> None:
+            (frozen if number == signal.SIGSTOP else killed).add(target)
+
+        with mock.patch.multiple(server, descendants=listed, send_signal=told):
+            server.end_session(root)
+        self.assertEqual(killed, set(born))
 
     def test_ending_a_session_ends_what_left_its_group_too(self) -> None:
         pid, child = self.family()

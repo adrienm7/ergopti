@@ -4,7 +4,7 @@
 --- MODULE: Parser Alignment Primitives Pins
 --- DESCRIPTION:
 --- Pins the edges of the text primitives and the alignment of
---- _shared/ai/engine/api/parser_diff.lua: empty, blank and malformed text, the
+--- common/ai/engine/api/parser_diff.lua: empty, blank and malformed text, the
 --- token classes a substitution may cross, and where a correction may start.
 --- ==============================================================================
 

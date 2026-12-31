@@ -10,6 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
 #Include test_screenshots_region.ahk
 
 ; A region capture whose selected image is being saved by a fake worker.
@@ -338,8 +339,7 @@ _GShot_TerminatedTask(World) {
 	Handle.requestTerminate()
 	AssertFalse(Handle.start(), "a terminated capture cannot start")
 	Handle := _GestureScreenshotSpawnNative(_GShotReleased(Released), (Exit, Out, Err) => Seen.Push(Err))
-	AssertTrue(Handle.start())
-	Handle.requestTerminate()
+	TestTimersHeld(() => (AssertTrue(Handle.start()), Handle.requestTerminate()))
 	_GShot_WaitFor(() => Seen.Length > 0)
 	AssertEqual("terminated before capture", Seen[1])
 	AssertTrue(Released.Length >= 1, "a finished task keeps no hold on its capture")

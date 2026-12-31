@@ -36,6 +36,22 @@ single place, which a test now kills, and found one that named nothing and 21 th
 named a change already listed: the 45 are gone. The engine was not run again after
 that, since neither its sources nor its configuration changed.
 
+## Last pass (30 December)
+
+Until 29 December the tool did not list the statements that share a line in Lua. Only those
+new mutants were judged here ([statement-hole.md](statement-hole.md)); every other verdict of
+this page is kept. « Killed before » includes the few that ran out of time. No configuration below holds a broad equivalent.
+
+| Configuration     | New | Killed before | Killed by a new test | Equivalent |
+| ----------------- | --- | ------------- | -------------------- | ---------- |
+| `ai-macos-api`    | 31  | 27            | 1                    | 3          |
+| `ai-macos-engine` | 36  | 35            | 1                    | 0          |
+| `ai-macos-menu`   | 25  | 24            | 0                    | 1          |
+
+The new tests hold: a stream stopped for its silence reports its failure from its own completion
+when its exit could not be observed; the file of the shared defaults is closed once read. A
+second reader told to refute them read the four equivalents.
+
 ## What the shared reasons had hidden
 
 - A generation counter that goes down at one of its steps gives an older callback its

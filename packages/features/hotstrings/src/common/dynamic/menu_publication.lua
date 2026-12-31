@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/menu_publication.lua
+--- common/hotstrings/engine/dynamic/menu_publication.lua
 
 --- ==============================================================================
 --- MODULE: Programmable Menu Publication

@@ -5,7 +5,7 @@
  * MODULE: Module Mounts
  * DESCRIPTION:
  * A package under packages/ can hold code the app tree still serves from its
- * old folder: the three WebView hosts open pages under _shared/ui, inline or
+ * old folder: the three WebView hosts open pages under common/ui, inline or
  * serve their scripts by relative path, the release ships that tree, and the
  * site publishes it (restructure plan section 9.12). manifest/paths.json lists
  * these places in `mounts`: each `to` folder receives an exact copy of the
@@ -30,6 +30,9 @@
  *    marked `generated` (a package's _generated/ folder) and runs last, after
  *    the generators that fill them.
  *
+ * 6. The command also writes the module roots table (build-module-roots.cjs),
+ *    the same mounts as the Lua resolver reads them.
+ *
  * USAGE:  npm run gen (the registry runs this file), or node this file
  * ==============================================================================
  */
@@ -40,6 +43,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const moduleRoots = require('./build-module-roots.cjs');
 
 /** Folder names a scratch walk never enters, besides dot folders. */
 const SKIPPED_DIRS = new Set(['node_modules']);
@@ -74,27 +78,48 @@ function mountList(manifest = repoPaths.manifest) {
 }
 
 /**
- * Lists the files under a folder that Git tracks or would track, as POSIX
- * paths relative to it. Ignored files (a runtime cache beside a mounted file,
- * a Python bytecode folder inside a package) are neither copied nor removed.
- * Outside a Git work tree (the gate's scratch runs) every file counts.
+ * Reads the folders of one checkout: the files under each that Git tracks or
+ * would track, as sorted POSIX paths relative to it. Ignored files (a runtime
+ * cache beside a mounted file, a Python bytecode folder inside a package) are
+ * neither copied nor removed. Outside a Git work tree (the gate's scratch runs)
+ * every file counts. Git answers once for the whole tree: asked for each of the
+ * hundreds of mounted folders, it took most of a pass, and every tool that reads
+ * the generator registry waited for it.
  * @param {string} root The repository root.
- * @param {string} dir Repository-relative POSIX folder.
- * @returns {string[]} Sorted relative paths.
+ * @returns {(dir: string) => string[]} The files of a repository-relative POSIX folder.
  */
-function listFiles(root, dir) {
-	const abs = path.join(root, dir);
-	const git = spawnSync(
-		'git',
-		['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', dir],
-		{ maxBuffer: 64 * 1024 * 1024, cwd: root, encoding: 'utf8' }
-	);
-	if (git.status === 0)
-		return git.stdout
-			.split('\0')
-			.filter((f) => f && fs.existsSync(path.join(root, f)))
-			.map((f) => f.slice(dir.length + 1))
-			.sort();
+function folderReader(root) {
+	const git = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+		maxBuffer: 256 * 1024 * 1024,
+		cwd: root,
+		encoding: 'utf8'
+	});
+	if (git.status !== 0) return (dir) => walkFolder(path.join(root, dir));
+	const known = [...new Set(git.stdout.split('\0'))].filter(Boolean).sort();
+	return (dir) => {
+		const prefix = `${dir}/`;
+		const files = [];
+		for (let index = firstAtOrAfter(known, prefix); known[index]?.startsWith(prefix); index += 1)
+			if (fs.existsSync(path.join(root, known[index])))
+				files.push(known[index].slice(prefix.length));
+		return files;
+	};
+}
+
+/** The index of the first sorted text that does not come before another. */
+function firstAtOrAfter(sorted, text) {
+	let low = 0;
+	let high = sorted.length;
+	while (low < high) {
+		const middle = (low + high) >> 1;
+		if (sorted[middle] < text) low = middle + 1;
+		else high = middle;
+	}
+	return low;
+}
+
+/** Every file under a folder no Git answers for, sorted. */
+function walkFolder(abs) {
 	const out = [];
 	const visit = (folder, prefix) => {
 		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
@@ -113,11 +138,16 @@ function listFiles(root, dir) {
  * Every mount file and the source file it copies.
  * @param {{to: string, from: string[]}[]} [mounts] The expanded mounts.
  * @param {string} [root] The repository root.
+ * @param {(dir: string) => string[]} [filesOf] The folders of that root, read once by a caller of several passes.
  * @returns {{source: string, mount: string}[]} Repository-relative POSIX paths.
  * @throws {Error} When a source is missing, lies inside a mount, or two sources
  * name the same mount file.
  */
-function mountFiles(mounts = mountList(), root = repoPaths.REPO_ROOT) {
+function mountFiles(
+	mounts = mountList(),
+	root = repoPaths.REPO_ROOT,
+	filesOf = folderReader(root)
+) {
 	const targets = mounts.map((m) => m.to);
 	const byMount = new Map();
 	for (const { to, from } of mounts)
@@ -130,7 +160,7 @@ function mountFiles(mounts = mountList(), root = repoPaths.REPO_ROOT) {
 			if (single && from.length !== 1)
 				throw new Error(`mounts: the file mount ${to} takes exactly one source file.`);
 			// A file source is mounted at `to` itself; a folder spreads under it.
-			for (const rel of single ? [''] : listFiles(root, source)) {
+			for (const rel of single ? [''] : filesOf(source)) {
 				const mount = single ? to : `${to}/${rel}`;
 				const file = single ? source : `${source}/${rel}`;
 				if (byMount.has(mount))
@@ -177,8 +207,9 @@ function mountOutputs(pass) {
  */
 function writeMounts(root = repoPaths.REPO_ROOT, all = mountList(), pass = undefined) {
 	const mounts = pass === undefined ? all : passMounts(all, pass);
-	const files = mountFiles(mounts, root);
-	const wanted = new Set(mountFiles(all, root).map((f) => f.mount));
+	const filesOf = folderReader(root);
+	const files = mountFiles(mounts, root, filesOf);
+	const wanted = new Set(mountFiles(all, root, filesOf).map((f) => f.mount));
 	const written = [];
 	const removed = [];
 	for (const { source, mount } of files) {
@@ -197,7 +228,7 @@ function writeMounts(root = repoPaths.REPO_ROOT, all = mountList(), pass = undef
 		const abs = path.join(root, to);
 		// A file mount owns its one file; only a folder mount owns its folder.
 		if (!fs.existsSync(abs) || !fs.statSync(path.join(root, from[0])).isDirectory()) continue;
-		for (const rel of listFiles(root, to)) {
+		for (const rel of filesOf(to)) {
 			const mount = `${to}/${rel}`;
 			if (wanted.has(mount)) continue;
 			fs.rmSync(path.join(root, mount));
@@ -221,6 +252,23 @@ function runPass(pass) {
 	);
 }
 
-if (require.main === module) runPass('sources');
+if (require.main === module) {
+	runPass('sources');
+	// The Lua resolver's table of the same mounts, so the two cannot disagree. Only
+	// the command writes it: a caller of runPass may run it on a scratch tree.
+	if (moduleRoots.write(mountList(), repoPaths.REPO_ROOT))
+		console.log(`wrote ${moduleRoots.OUTPUT}`);
+}
 
-module.exports = { mountList, mountFiles, mountOutputs, passMounts, writeMounts, runPass };
+/** The module roots table the sources pass writes beside the mounts. */
+const ROOTS_OUTPUT = moduleRoots.OUTPUT;
+
+module.exports = {
+	mountList,
+	mountFiles,
+	mountOutputs,
+	passMounts,
+	writeMounts,
+	runPass,
+	ROOTS_OUTPUT
+};

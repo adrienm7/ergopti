@@ -17,7 +17,7 @@ import hs_native_bootstrap_probe_test as model
 
 REGULAR = "A native bootstrap receipt is not its owned regular file"
 # The digest of the fixed tree below; a receipt taken earlier stays comparable.
-TREE_DIGEST = "8690db129e2b63e6e96da1e4842a855434b9c018b557d902e438b341d81eee78"
+TREE_DIGEST = "1c3e20a638ffe3d959d1ad452e0acbabca3435b7e2b33096f464673287af856e"
 
 
 class Case(unittest.TestCase):
@@ -117,7 +117,7 @@ class Product(Case):
 
     def test_the_two_module_roots(self):
         base = (self.root / "Contents/Resources" / rel("ergoptia.macos")).parent
-        self.assertEqual(probe.module_roots(self.root), (base / "macos", base / "_shared"))
+        self.assertEqual(probe.module_roots(self.root), (base / "macos", base / "common"))
 
     def test_the_installed_executable_and_its_signature_command(self):
         fixture = self.fixture()

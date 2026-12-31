@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Numbers in Words
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/number_words.lua: a
+; The AutoHotkey reader of common/hotstrings/engine/template/number_words.lua: a
 ; number or an amount in euros in words, in French (France, Belgium,
 ; Switzerland) and English.
 ;

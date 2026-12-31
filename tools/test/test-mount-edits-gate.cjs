@@ -83,6 +83,15 @@ function commitMove({ root, write, commit }) {
 	return moved;
 }
 
+/** Commits an image, then an edit of its copy only, whose commit is returned. */
+function commitImage({ root, write, commit }) {
+	write('pkg/catalog/icon.png', 'a\0');
+	writeMounts(root, MOUNTS);
+	commit('an image');
+	write('app/data/icon.png', 'b\0');
+	return commit('edit its copy');
+}
+
 withScratchRepository((repository) => {
 	const { root, git, write, remove } = repository;
 	commitMove(repository);
@@ -238,6 +247,91 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 		[[orphan, 'app/engine/core.lua']]
 	);
 });
+
+// Two copies of one added line are two lines to carry over, and a deleted copy is lost
+// even when the same commit edits the package file.
+withScratchRepository((repository) => {
+	const { root, write, remove, commit } = repository;
+	const pair = ['app/engine/core.lua', 'pkg/src/common/core.lua'];
+	commitMove(repository);
+	write('app/engine/core.lua', 'one\ntwice\ntwice\n');
+	const edited = commit('add a line twice, in the copy only');
+	const range = `${edited}^..HEAD`;
+	write('pkg/src/common/core.lua', 'one\ntwice\n');
+	writeMounts(root, MOUNTS);
+	commit('carry over one of them');
+	assert.deepEqual(files(rangeMismatches(root, range)), [pair]);
+	write('pkg/src/common/core.lua', 'one\n');
+	writeMounts(root, MOUNTS);
+	commit('and back');
+	write('pkg/src/common/core.lua', 'one\ntwice\ntwice\n');
+	writeMounts(root, MOUNTS);
+	commit('carry over both');
+	assert.deepEqual(rangeMismatches(root, range), []);
+
+	// A file that is no text has no line to compare: any edit of its package file carries it.
+	const image = commitImage(repository);
+	assert.deepEqual(files(rangeMismatches(root, `${image}^..HEAD`)), [
+		['app/data/icon.png', 'pkg/catalog/icon.png']
+	]);
+	write('pkg/catalog/icon.png', 'b\0');
+	commit('carry the image over');
+	assert.deepEqual(rangeMismatches(root, `${image}^..HEAD`), []);
+
+	remove('app/engine/core.lua');
+	write('pkg/src/common/core.lua', 'three\n');
+	const deleted = commit('delete the copy, edit the package file');
+	assert.deepEqual(files(rangeMismatches(root, `${deleted}^..HEAD`)), [pair]);
+});
+
+// What carries an edit over is the text itself: blank lines, binary files, file modes.
+withScratchRepository(({ root, git, write, remove, commit }) => {
+	const [copy, source] = ['app/engine/core.lua', 'pkg/src/common/core.lua'];
+	const lost = [[copy, source]];
+	const since = (start) => files(rangeMismatches(root, `${start}..HEAD`));
+	write(repoPaths.MANIFEST_REL, JSON.stringify(MANIFEST));
+	for (const file of [copy, source]) write(file, 'one\n');
+	let start = commit('the mount');
+
+	write(copy, 'one\nadded\n\n');
+	commit('a line and a blank one in the copy');
+	write(source, 'one\nadded\n');
+	commit('the line alone in the package');
+	assert.deepEqual(since(start), [], 'a blank line is no edit to carry over');
+
+	for (const file of [copy, source]) write(file, '\0one');
+	start = commit('both turn binary');
+	write(copy, '\0two');
+	commit('a binary edit of the copy');
+	git('update-index', '--chmod=+x', source);
+	git('commit', '-q', '-m', 'a mode of the package file');
+	assert.deepEqual(since(start), lost, 'a change of mode carries no bytes over');
+	write(source, '\0two');
+	git('commit', '-q', '-m', 'the binary edit', '--', source);
+	assert.deepEqual(since(start), []);
+
+	start = git('rev-parse', 'HEAD');
+	remove(copy);
+	write(source, '\0three');
+	commit('the copy goes while the package changes');
+	assert.deepEqual(since(start), lost, 'a copy that is gone equals no package file');
+});
+
+// Git is asked for English, whatever the user's language. The stand-in is a shell script.
+if (process.platform !== 'win32')
+	withScratchRepository(({ root, write }) => {
+		write('bin/git', '#!/bin/sh\necho "language $LC_ALL" >&2\nexit 9\n');
+		fs.chmodSync(path.join(root, 'bin', 'git'), 0o755);
+		const { PATH } = process.env;
+		process.env.PATH = `${path.join(root, 'bin')}${path.delimiter}${PATH}`;
+		try {
+			assert.throws(() => rangeMismatches(root, 'a..b'), {
+				message: 'git show failed: language C'
+			});
+		} finally {
+			process.env.PATH = PATH;
+		}
+	});
 
 // A refused command line, and git's own words when it fails.
 const usage = 'check-mount-edits: usage: check-mount-edits.cjs --staged | --range=<base>..<head>';

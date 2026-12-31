@@ -318,6 +318,9 @@ class Assembly(Base):
                 ),
             )
 
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "the standard library tells a loop of links another way"
+    )
     def test_redirected_root_and_leaf(self):
         root = self.scratch()
         (root / "loop").symlink_to("loop")

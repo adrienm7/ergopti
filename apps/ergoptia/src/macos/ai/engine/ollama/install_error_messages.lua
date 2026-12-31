@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed Ollama Install Error Messages (macOS)
 --- DESCRIPTION:
---- Reads _shared/ai/data/ollama_install_errors.json once and names the message
+--- Reads common/ai/data/ollama_install_errors.json once and names the message
 --- of a failed managed runtime install from the evidence line
 --- ai/engine/ollama/managed_ollama_runtime.py prints (OLLAMA_INSTALL_FAILURE):
 --- a full disk, an unreachable host and a corrupted download each show their

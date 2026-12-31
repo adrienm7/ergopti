@@ -16,7 +16,7 @@ if ($AssemblyPath -eq '') {
 	$AssemblyPath = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor\ergopti_screen_vision.dll'
 }
 if ($CorpusPath -eq '') {
-	$CorpusPath = Join-Path $RepoRoot 'apps\ergoptia\src\_shared\tests\corpus\keep_awake\auto_click_match_vectors.json'
+	$CorpusPath = Join-Path $RepoRoot 'apps\ergoptia\src\common\tests\corpus\keep_awake\auto_click_match_vectors.json'
 }
 foreach ($Path in @($AssemblyPath, $CorpusPath)) {
 	if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "The replay input is missing: $Path." }

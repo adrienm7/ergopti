@@ -1,4 +1,4 @@
---- _shared/updater/engine/release_install.lua
+--- common/updater/engine/release_install.lua
 
 --- ==============================================================================
 --- MODULE: Release Install From the Versions Window (Shared)
@@ -235,7 +235,7 @@ function M.new(ports)
 		if pending ~= held then return end
 		pending = nil
 		pending_changed()
-		Logger.warn(LOG, "Release %s was not installed: Ergopti did not restart before the installer stopped waiting.", held.tag)
+		Logger.warn(LOG, "Release %s was not installed: the app did not restart before the installer stopped waiting.", held.tag)
 		report_open_page({ tag = held.tag, phase = "failed", reason_key = M.REASON.restart_expired,
 			backup_path = held.backup_path })
 	end

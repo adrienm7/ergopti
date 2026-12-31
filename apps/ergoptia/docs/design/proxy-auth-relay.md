@@ -13,19 +13,19 @@ Environment-driven clients (the stock Ollama daemon, uv, curl without
 `--proxy-negotiate`) send only Basic proxy credentials. A proxy that demands
 the user's Windows or Kerberos sign-in refuses them with `407`, so a model pull
 fails. Windows WinHTTP downloads already answer the challenge through SSPI; the
-daemon Ergopti starts cannot, and today the pull refuses with
+daemon Ergoptia starts cannot, and today the pull refuses with
 `network.failure.proxy_windows_login`.
 
 ## Shape
 
 One Go program, `ergopti-proxy-relay`, in the standard-library-only
-`native_http` module (`_shared/core/network/native/go/native_http/proxyrelay` and
+`native_http` module (`common/core/network/native/go/native_http/proxyrelay` and
 `cmd/ergopti-proxy-relay`). It is not spliced into the Ollama build (the
 splice lists files in `managed_ollama_runtime.json`), and the module keeps no
 `require`.
 
 Three subcommands, all given every bound and deadline on the command line by the
-caller, which reads them from `_shared/core/timing/data/constants.toml`
+caller, which reads them from `common/core/timing/data/constants.toml`
 (`[adapters]` `proxy_relay_*`):
 
 - `probe --upstream URL --authority HOST:PORT`: sends one `CONNECT` through the
@@ -39,7 +39,7 @@ caller, which reads them from `_shared/core/timing/data/constants.toml`
   `127.0.0.1:0`, draws a 32-byte per-run token from `crypto/rand`, sets each
   named variable of the child to `http://ergopti:TOKEN@127.0.0.1:PORT`, starts the
   child with inherited standard streams and exits with its status. The relay is
-  the service Ergopti owns, so it stops with Ergopti exactly as the daemon did; a
+  the service Ergoptia owns, so it stops with Ergoptia exactly as the daemon did; a
   terminating signal is forwarded to the child, and on Linux the child also gets
   `Pdeathsig`. The token never leaves the relay and its child: it is not printed,
   logged or written to disk.
@@ -91,7 +91,7 @@ used, so there is no dependency to pin or license to record.
 
 ## Refusals
 
-The closed set is `_shared/core/network/data/proxy_auth_relay.json` `refusals`;
+The closed set is `common/core/network/data/proxy_auth_relay.json` `refusals`;
 each names its locale key under `network.relay.*`. The Go constants are pinned
 to it by `contract_test.go`, and the Lua policy (`network/proxy_auth_relay.lua`)
 reads the same file. A relay that ran but did not answer by contract (a crash,
@@ -131,7 +131,7 @@ names the closed reason; only the pull is refused, with that reason's message.
   `ollama serve` through `run_with_proxy_sign_in_relay` (`network-retry.sh`),
   which probes the relay the system settings named and, on `required`, starts
   the daemon under `run`. The receipt is a file each start removes first
-  (`ai/engine/api/proxy_relay_receipt.lua`), read by the pull of a daemon Ergopti
+  (`ai/engine/api/proxy_relay_receipt.lua`), read by the pull of a daemon Ergoptia
   started; the user's own Ollama has its own network settings and is not refused.
   The Debug network check reports the same probe (`proxy_relay`). The Swift-owned
   managed daemon asks the same probe for its captured route and runs the relay as
@@ -154,7 +154,7 @@ that one child. So the relay is the daemon's sibling, under the same owner.
   name, as an incomplete install.
 - **Probe.** `managed_ollama_serve.py` asks `probe` once it has captured the route and
   before it seals the bootstrap snapshot (`ai/engine/ollama/managed_ollama_proxy_relay.py`,
-  reading the probe line through `_shared/core/network/adapters/python_proxy_auth_relay.py`,
+  reading the probe line through `common/core/network/adapters/python_proxy_auth_relay.py`,
   which the shared probe vectors pin to the Go and Lua readers). Only the plain http
   proxy without credentials the snapshot selects for https is probed, with the relay
   beside the admitted launcher; the startup clock bounds the probe. Another route,

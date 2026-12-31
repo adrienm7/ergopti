@@ -7,8 +7,8 @@
 			"reason": "The Hammerspoon driver: MJConfigFile points at its init.lua, and every require, dofile and script path resolves inside it."
 		},
 		{
-			"source": "apps/ergoptia/src/_shared",
-			"target": "ergoptia/src/_shared",
+			"source": "apps/ergoptia/src/common",
+			"target": "ergoptia/src/common",
 			"reason": "Shared Lua modules, WebView applications, locales, hotstrings, database schema and defaults, resolved through core/fs/engine/paths.lua (Paths.shared)."
 		}
 	],
@@ -20,7 +20,7 @@
 			"reason": "The offline keyboard-layout registry, copied whole by tools/build/build_macos_app.sh."
 		},
 		{
-			"target": "ergoptia/src/_shared/build_stamp.txt",
+			"target": "ergoptia/src/common/build_stamp.txt",
 			"owner": "write_build_stamp.sh",
 			"reason": "The commit stamp the diagnostics read in a bundle without .git."
 		},
@@ -45,13 +45,21 @@
 			"reason": "The signed native module the owned runtime's capture loads (layouts/adapters/installed_physical_source.lua MODULE_RELATIVE); without it the capture is refused and the tap-holds stay off."
 		},
 		{
-			"target": "ergoptia/src/_shared/ai/data/managed_ollama_release.json",
+			"target": "ergoptia/src/common/ai/data/managed_ollama_release.json",
 			"owner": "tools/build/stage-macos-managed-ollama-inputs.py",
 			"reason": "Generated conditionally from both genuine native producer archives and provenance receipts through the source-qualified catalogue owner; never committed.",
 			"condition": "Only when ERGOPTI_MANAGED_OLLAMA_INPUTS names the producer inputs; a local build may omit this optional runtime."
 		}
 	],
 	"exclude": [
+		{
+			"group": "module-roots",
+			"reason": "The module roots resolver and its table of the module mounts name package files the bundle does not carry yet; no driver loads them until the bundles ship the packages (restructure-final plan, section 3.3).",
+			"patterns": [
+				"**/_generated/module_roots_data.lua",
+				"**/core/lifecycle/engine/module_roots.lua"
+			]
+		},
 		{
 			"group": "launcher-sources",
 			"reason": "The Swift launcher is compiled into Contents/MacOS; its sources, package manifest and XCTests are never read by the running app.",
@@ -62,14 +70,14 @@
 			"reason": "Unit, meta, E2E and conformance suites, their fixtures and corpora, and the shared test contracts only run under tests/run.lua and the JS gates.",
 			"patterns": [
 				"ergoptia/src/macos/tests/**",
-				"ergoptia/src/_shared/tests/**",
+				"ergoptia/src/common/tests/**",
 				"ergoptia/src/macos/ai/data/test_*.py"
 			]
 		},
 		{
 			"group": "documentation",
 			"reason": "READMEs, specifications and configuration examples document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
-			"patterns": ["**/*.md", "ergoptia/src/_shared/settings/data/config_schema/examples/**"],
+			"patterns": ["**/*.md", "ergoptia/src/common/settings/data/config_schema/examples/**"],
 			"except": ["**/LICENSES.md"]
 		},
 		{
@@ -81,14 +89,14 @@
 			"group": "developer-tooling",
 			"reason": "Maintainer scripts, source-review declarations and the parity, evidence and requirement tables consumed by code generators, and installer scripts no driver invokes.",
 			"patterns": [
-				"ergoptia/src/_shared/settings/data/features/behaviors.json",
-				"**/_shared/settings/data/features/linux_evidence.json",
-				"**/_shared/settings/data/features/phone_parity.toml",
-				"**/_shared/settings/data/features/platform_parity.toml",
-				"**/_shared/settings/data/features/requirements.toml",
+				"ergoptia/src/common/settings/data/features/behaviors.json",
+				"**/common/settings/data/features/linux_evidence.json",
+				"**/common/settings/data/features/phone_parity.toml",
+				"**/common/settings/data/features/platform_parity.toml",
+				"**/common/settings/data/features/requirements.toml",
 				"ergoptia/src/macos/ai/data/generate_models.py",
-				"ergoptia/src/_shared/ai/data/validate_*.py",
-				"ergoptia/src/_shared/core/network/native/**"
+				"ergoptia/src/common/ai/data/validate_*.py",
+				"ergoptia/src/common/core/network/native/**"
 			]
 		}
 	]

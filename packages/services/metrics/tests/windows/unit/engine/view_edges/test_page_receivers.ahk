@@ -83,7 +83,8 @@ Test("Page receivers: a window that closes leaves no question open (page-receive
 ; What was planned for a window is not done for the one opened after it.
 _VPR_Reopened(Home) {
 	Reopen() => Dashboard_Window(Home, "apps", 4, "first_paint_done", true, "pending_ingest_mode", "live", "full_build_done", true)
-	Dashboard_Window(Home, "apps", 3), KLWV_InjectI18n("apps"), Reopen()
+	; The strings are due at once: on a loaded host they came before the window reopened.
+	TestTimersHeld(() => (Dashboard_Window(Home, "apps", 3), KLWV_InjectI18n("apps"), Reopen()))
 	Dashboard_LetTimersRun()
 	AssertEqual(0, Home.Scripts.Length, "strings asked for by the one before")
 	Dashboard_Window(Home, "apps", 3, "pending_ingest_mode", "live"), KLWV_OnSuspendResume()

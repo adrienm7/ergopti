@@ -1,4 +1,4 @@
--- _shared/metrics/data/db/media_schema.sql
+-- common/metrics/data/db/media_schema.sql
 -- Additive projections for admitted semantic media events. Numeric keyboard
 -- tables and their historical virtual keycodes/scancodes remain unchanged.
 -- This closed set is an independent persistence boundary, checked against the

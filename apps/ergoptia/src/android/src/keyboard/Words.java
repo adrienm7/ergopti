@@ -1,5 +1,7 @@
 package keyboard;
 
+import android.icu.lang.UCharacter;
+import android.icu.util.ULocale;
 import java.text.Normalizer;
 import java.util.Locale;
 
@@ -86,25 +88,67 @@ final class Words {
 		);
 	}
 
-	/** A text in small letters without its accents. */
-	/** The next case of a text: small letters, then a capital to each word, then capitals alone, and small again. */
-	static String recased(String s) {
-		String small = Hotstrings.lower(s),
-			large = Hotstrings.upper(s);
-		StringBuilder b = new StringBuilder();
-		boolean inside = false;
-		for (int i = 0; i < small.length(); ) {
-			int n = Character.charCount(small.codePointAt(i));
-			String x = small.substring(i, i + n);
-			b.append(inside ? x : Hotstrings.upper(x));
-			i += n;
-			// « d’abord » has one capital, « jean-pierre » two.
-			inside = Character.isLetterOrDigit(x.codePointAt(0)) || x.equals("'") || x.equals("’");
-		}
-		String first = b.toString();
-		return s.equals(small) ? first : s.equals(first) && !first.equals(large) ? large : small;
+	// ----- Casing -----
+
+	/** Capitals with the complete rules of Unicode: « straße » gives « STRASSE ». */
+	static String capitals(String s) {
+		return UCharacter.toUpperCase(ULocale.ROOT, s);
 	}
 
+	/** Small letters with the complete rules of Unicode: the sigma that ends a word is « ς ». */
+	static String small(String s) {
+		return UCharacter.toLowerCase(ULocale.ROOT, s);
+	}
+
+	/**
+	 * A capital to each word, small letters after it. A word begins the text and follows a space or a dash; the signs before
+	 * it leave it its capital, and an apostrophe inside it begins no other: « d’abord » has one capital, « jean-pierre » two.
+	 */
+	static String titled(String s) {
+		String small = small(s);
+		StringBuilder b = new StringBuilder();
+		boolean waits = true;
+		for (int i = 0, n; i < small.length(); i += n) {
+			int c = small.codePointAt(i);
+			n = Character.charCount(c);
+			String x = small.substring(i, i + n);
+			boolean opens = UCharacter.isUWhiteSpace(c) || Character.getType(c) == Character.DASH_PUNCTUATION,
+				capital = waits && !opens && !sign(c);
+			b.append(capital ? UCharacter.toTitleCase(ULocale.ROOT, x, null) : x);
+			waits = opens || (waits && !capital);
+		}
+		return b.toString();
+	}
+
+	private static boolean sign(int c) {
+		switch (Character.getType(c)) {
+			case Character.CONNECTOR_PUNCTUATION:
+			case Character.START_PUNCTUATION:
+			case Character.END_PUNCTUATION:
+			case Character.INITIAL_QUOTE_PUNCTUATION:
+			case Character.FINAL_QUOTE_PUNCTUATION:
+			case Character.OTHER_PUNCTUATION:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	/** The next case of a text: small letters, then a capital to each word, then capitals alone, and small again. */
+	static String recased(String s) {
+		String title = titled(s);
+		if (s.equals(small(s))) return title;
+		return s.equals(title) && !title.equals(capitals(s)) ? capitals(s) : small(s);
+	}
+
+	/** Where a place of a text is once its case is the next one, which may be longer: « ß » gives « SS ». */
+	static int recased(String s, int at) {
+		String next = recased(s),
+			head = s.substring(0, at);
+		return (next.equals(titled(s)) ? titled(head) : next.equals(capitals(s)) ? capitals(head) : small(head)).length();
+	}
+
+	/** A text in small letters without its accents. */
 	static String fold(String s) {
 		boolean plain = true;
 		for (int i = 0; i < s.length(); i++) plain &= s.charAt(i) < 128;

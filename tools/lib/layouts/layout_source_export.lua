@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Layout Source Export Tool Adapter
 --- DESCRIPTION:
---- Runs one step of the shared export adapter (_shared/layouts/engine/
+--- Runs one step of the shared export adapter (common/layouts/engine/
 --- source_export.lua) on the JSON input read from stdin and writes its JSON
 --- result: `read` gives the canonical reading of a .keylayout, `xkb` the XKB
 --- conversion. It reads no layout, registry or converter assets from implicit

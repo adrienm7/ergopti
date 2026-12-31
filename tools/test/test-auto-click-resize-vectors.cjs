@@ -5,13 +5,13 @@
  * MODULE: Auto-Click Rational Resize Vectors
  * DESCRIPTION:
  * The anti-sleep auto-clicker matches a library button at the scales of
- * _shared/shortcuts/data/auto_click_defaults.json. A library image that records
+ * common/shortcuts/data/auto_click_defaults.json. A library image that records
  * the display scale it was captured at is resized by the exact ratio display /
  * capture of two known display scales (`display_scales`: 1, 1.25, 1.5, 1.75, 2,
  * 2.5, 3), so 125 % to 150 % is 6/5 and 150 % to 125 % is 5/6; an image of
  * unknown capture scale is tried at the fixed factors (powers of two, 1.25, 1.5).
  * This gate replays the
- * `resize_vectors` of _shared/tests/corpus/keep_awake/auto_click_match_vectors.json
+ * `resize_vectors` of common/tests/corpus/keep_awake/auto_click_match_vectors.json
  * through the reference arithmetic below, the one every driver must reproduce
  * (Windows AutoHotkey and C# here, Lua and Swift on macOS and Linux), and
  * pins the Windows sources to it.
@@ -46,7 +46,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath('_shared/tests/corpus/keep_awake/auto_click_match_vectors.json');
+const CORPUS = appPath('common/tests/corpus/keep_awake/auto_click_match_vectors.json');
 
 // Factor -> [p, q] of the legacy fractional scales; the powers of two are p/1 and 1/q.
 const FRACTIONAL = new Map([
@@ -54,7 +54,7 @@ const FRACTIONAL = new Map([
 	[1.5, [3, 2]]
 ]);
 
-const DEFAULTS = appPath('_shared/shortcuts/data/auto_click_defaults.json');
+const DEFAULTS = appPath('common/shortcuts/data/auto_click_defaults.json');
 
 /**
  * The reduced fraction of a display scale to another, or null when either is not
@@ -304,7 +304,7 @@ if (require.main === module) {
 
 	// Every driver ports the ratio rule and carries the capture scale of an image through its worker.
 	check(
-		/function M\.ratio\(/.test(read('_shared/shortcuts/engine/keep_awake/auto_click_matcher.lua')),
+		/function M\.ratio\(/.test(read('common/shortcuts/engine/keep_awake/auto_click_matcher.lua')),
 		'the shared matcher must define ratio'
 	);
 	check(
@@ -340,7 +340,7 @@ if (require.main === module) {
 	// The library window edits an image entry whole, so a threshold edit keeps its capture_scale.
 	check(
 		/const next = Object\.assign\(\{\}, image\);/.test(
-			read('_shared/ui/keep_awake_library/script.js')
+			read('common/ui/keep_awake_library/script.js')
 		),
 		'the library window must copy the whole image entry when it edits one field'
 	);

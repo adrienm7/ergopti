@@ -139,7 +139,7 @@ mkfifo -m 600 "${FIFO}"
 NODE_FILE="$(mktemp /tmp/ergopti-phys-node.XXXXXX)"
 PROBES="$(mktemp -d /tmp/ergopti-phys-probes.XXXXXX)"
 DRIVER="${SRC}/apps/ergoptia/src/linux"
-(cd "${DRIVER}" && LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;' \
+(cd "${DRIVER}" && LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' \
 	exec luajit tests/hardware/layouts/phys_keyboard.lua "${NODE_FILE}" "${FIFO}" "${PROBES}") \
 	> "${RECEIPTS}/keyboard.log" 2>&1 &
 KEYBOARD_PID=$!

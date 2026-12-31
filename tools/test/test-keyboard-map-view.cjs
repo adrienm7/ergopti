@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Map View Test
  * DESCRIPTION:
- * What « My keyboard » shows of its model (_shared/ui/keyboard_map/view.js) and
+ * What « My keyboard » shows of its model (common/ui/keyboard_map/view.js) and
  * the way its links take (routes.js): the kinds a key has, the entries of each
  * view, the links drawn when there are many, and, on the row-staggered
  * keyboards, no link over the middle of a key, where its label is.
@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
-const read = (...parts) => fs.readFileSync(appPath('_shared', 'ui', ...parts), 'utf8');
+const read = (...parts) => fs.readFileSync(appPath('common', 'ui', ...parts), 'utf8');
 const load = (name, value) => vm.runInNewContext(`${read(...name)};${value}`, { console });
 const model = load(['keyboard_map', 'model.js'], 'KeyboardMapModel');
 const view = vm.runInNewContext(

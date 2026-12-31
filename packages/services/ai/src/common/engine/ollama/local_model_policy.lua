@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/local_model_policy.lua
+--- common/ai/engine/ollama/local_model_policy.lua
 
 --- ==============================================================================
 --- MODULE: Local Model Presence Policy
@@ -113,7 +113,7 @@ end
 
 --- Whether an answer to a load request (a one-token /api/chat) says the
 --- installed weights cannot be loaded. The three drivers pull such a model once
---- more, then report the failure (_shared/tests/corpus/llm/local_model_presence.json
+--- more, then report the failure (common/tests/corpus/llm/local_model_presence.json
 --- `load_failures`).
 --- @param status any HTTP status of the answer.
 --- @param body any Raw answer body.

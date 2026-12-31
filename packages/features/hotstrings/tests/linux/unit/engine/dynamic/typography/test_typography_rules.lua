@@ -12,7 +12,7 @@ local Typography = require("hotstrings.engine.dynamic.typography")
 local Replay = require("tests.lua.hotstrings.typography.typography_replay")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.driver_root() .. "/../_shared/hotstrings/data/typography.json", "rb"))
+local handle = assert(io.open(helpers.driver_root() .. "/../common/hotstrings/data/typography.json", "rb"))
 local rules = Typography.compile(assert(Json.decode(handle:read("*a"))))
 handle:close()
 

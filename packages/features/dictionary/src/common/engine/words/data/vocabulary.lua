@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/vocabulary.lua
+--- common/dictionary/engine/words/data/vocabulary.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, One Language (Shared)
@@ -12,6 +12,8 @@
 
 local Text = require("dictionary.engine.words.text")
 local WordFile = require("dictionary.engine.words.data.word_file")
+local Folds = require("dictionary.engine.words.data.folds")
+local Triples = require("dictionary.engine.words.data.triples")
 
 local M = {}
 local Vocabulary = {}
@@ -28,7 +30,7 @@ local START_CLASS = 1
 local BREAK_CLASS = 2
 local NO_CLASS = 3
 --- The best score without context is kept for each block of this many words sorted by fold.
-local BLOCK = 64
+local BLOCK = Folds.BLOCK
 
 local byte, sub, find = string.byte, string.sub, string.find
 local floor = math.floor
@@ -74,8 +76,7 @@ local function number(self, word, score, display)
 	if display then self.shown[place] = display end
 end
 
---- How many words or places are handled between two calls of the step a caller gives: about a millisecond's work.
-local SLICE = 512
+local SLICE = Folds.SLICE
 
 --- Numbers the words of the lines « score, separator, words ».
 local function place_all(self, file, from, to, separator, step)
@@ -119,76 +120,42 @@ local function folds_of(self, step)
 	return plain, alphabet
 end
 
---- How many letters each fold shares with the next one, a byte each, and the least of each block of them: the words
---- that start alike are skipped together without comparing their letters (Distant).
-local function shared_of(folds, step)
-	local shared, least = {}, {}
-	for i = 1, #folds - 1 do
-		if i % SLICE == 0 then step() end
-		local a, b = folds[i], folds[i + 1]
-		local n = math.min(#a, #b, 255)
-		local same = 0
-		while same < n and byte(a, same + 1) == byte(b, same + 1) do same = same + 1 end
-		shared[i] = string.char(same)
-		local block = floor((i - 1) / BLOCK) + 1
-		if (least[block] or 255) > same then least[block] = same end
-	end
-	return table.concat(shared), least
-end
-
---- The places of the words in the order of their folds, those alike by their place: runs are merged two by two, as
---- Java's Vocabulary does, so that the order is the same and a pause can come between two slices.
-local function sorted(plain, count, step)
-	local from, to = {}, {}
-	for i = 1, count do from[i] = i - 1 end
-	local run = 1
-	while run < count do
-		local done = 0
-		for start = 1, count, 2 * run do
-			local middle = math.min(start + run, count + 1)
-			local stop = math.min(middle + run, count + 1)
-			local left, right = start, middle
-			for i = start, stop - 1 do
-				-- Folds hold a to z alone, which every locale and LuaJIT order as their bytes; the order is checked after.
-				if right == stop or (left < middle and plain[from[left] + 1] <= plain[from[right] + 1]) then
-					to[i] = from[left]
-					left = left + 1
-				else
-					to[i] = from[right]
-					right = right + 1
-				end
-			end
-			done = done + stop - start
-			if done >= SLICE then
-				step()
-				done = 0
-			end
-		end
-		from, to = to, from
-		run = run * 2
-	end
-	return from
+--- The number of the one letter a letter folds into (triples.lua), or false: « ’ » folds into none, « œ » into two.
+function Vocabulary:fold_number(letter)
+	local fold = self.letters:fold(letter)
+	return #fold == 1 and Triples.number_of(byte(fold))
 end
 
 --- Sorts the words by their folded spelling, those alike by their place.
 local function sort_by_fold(self, step)
 	local plain, alphabet = folds_of(self, step)
 	self.alphabet = alphabet
-	local order = sorted(plain, self.count, step)
-	local folds, by_fold, highest = {}, {}, {}
+	self.alphabet_folds = {}
+	for i, letter in ipairs(alphabet) do self.alphabet_folds[i] = Vocabulary.fold_number(self, letter) end
+	local order = Folds.order_of(plain, self.count, step)
+	local folds, by_fold, highest, positions = {}, {}, {}, {}
 	local alone = self.alone
 	for i = 1, #order do
 		if i % SLICE == 0 then step() end
 		local place = order[i]
 		folds[i] = plain[place + 1]
 		by_fold[i] = place
+		-- A fold that is its one word is found by the index of the words.
+		if folds[i] == folds[i - 1] then
+			positions[folds[i]] = positions[folds[i]] or i - 2
+		elseif self.words[place + 1] ~= folds[i] then
+			positions[folds[i]] = i - 1
+		end
 		local block = floor((i - 1) / BLOCK) + 1
 		highest[block] = math.max(highest[block] or 0, alone[place + 1])
 		if i > 1 and less(folds[i], folds[i - 1]) then error("the folds are out of order", 3) end
 	end
 	for block = 1, floor(#order / BLOCK) + 1 do highest[block] = highest[block] or 0 end
-	self.folds, self.by_fold, self.highest = folds, by_fold, highest
-	self.shared, self.shared_least = shared_of(folds, step)
+	self.folds, self.by_fold, self.highest, self.positions = folds, by_fold, highest, positions
+	self.shared, self.shared_least = Folds.shared_of(folds, step)
+	self.starts = Folds.starts_of(folds, step)
+	self.in_a_row = Triples.of(folds, step)
+	self.ends = Triples.ends_of(folds, step)
 end
 
 --- Reads one language.
@@ -474,6 +441,28 @@ function Vocabulary:next_reaching(position, least)
 	local count = self.count
 	while at < count and highest[floor(at / BLOCK) + 1] < least do at = (floor(at / BLOCK) + 1) * BLOCK end
 	return at
+end
+
+--- Whether some word has this folded spelling.
+function Vocabulary:has_fold(fold)
+	return self.positions[fold] ~= nil or self.index[fold] ~= nil
+end
+
+--- Goes through the places of the words with one folded spelling.
+--- @param visit function visit(place, cost)
+--- @param cost integer Given as it is.
+function Vocabulary:each_folded(fold, visit, cost)
+	local position = self.positions[fold]
+	if not position then
+		local place = self.index[fold]
+		if place then visit(place, cost) end
+		return
+	end
+	local folds = self.folds
+	while folds[position + 1] == fold do
+		visit(self.by_fold[position + 1], cost)
+		position = position + 1
+	end
 end
 
 --- Whether a position exists and its folded word is this one.

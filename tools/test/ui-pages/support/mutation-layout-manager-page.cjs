@@ -31,7 +31,7 @@ const UI = path.join(SHARED, 'ui');
 
 /**
  * Reads a file of the shared UI tree.
- * @param {...string} parts Path below _shared/ui.
+ * @param {...string} parts Path below common/ui.
  * @returns {string}
  */
 function readUi(...parts) {
@@ -156,7 +156,7 @@ function findAll(root, predicate, out = [], withRoot = false) {
 
 /**
  * Builds the document of a page from the ids and data-i18n of its index.html.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @returns {object}
  */
 function makeDocument(page) {
@@ -220,7 +220,7 @@ function makeDocument(page) {
 
 /**
  * Loads a page's script.js in a fresh context with the real host bridge.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @param {object} options
  * @param {string} options.bridge The only message handler the host registers.
  * @param {object} [options.globals] More globals, set before the script runs.

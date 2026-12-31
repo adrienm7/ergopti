@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Selection Translation Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/translate_vectors.json through the shared
---- translation helpers (_shared/ai/engine/prediction/translate.lua), which macOS and Linux
+--- Replays common/tests/corpus/llm/translate_vectors.json through the shared
+--- translation helpers (common/ai/engine/prediction/translate.lua), which macOS and Linux
 --- use and the AutoHotkey port replays too: the binding parameter, the target
 --- language it resolves to, the prompt, the user turn and the answer reading.
 --- ==============================================================================
@@ -80,20 +80,17 @@ end)
 
 
 -- ============================================
--- ======= 2/ Choices =========================
+-- ======= 2/ Shipped locales =================
 -- ============================================
 
-helpers.describe("the translation target choices follow the language menu", function()
-	helpers.it("offers the interface language first, then every shipped locale in menu order", function()
+helpers.describe("the translation accepts every shipped locale", function()
+	helpers.it("accepts and names each locale of the language menu", function()
 		local config = read_json("ai/data/translate.json")
 		local names = read_json("core/i18n/data/locale_names.json")
 		local order = read_json("core/i18n/data/locale_order.json")
-		local choices = Translate.choices(names, order, config, "Interface")
-		helpers.assert_eq(choices[1].value, config.ui_value)
-		helpers.assert_eq(choices[1].label, "Interface")
-		helpers.assert_eq(#choices, #order.order + 1)
-		for i, code in ipairs(order.order) do
-			helpers.assert_eq(choices[i + 1].value, code)
+		helpers.assert_true(#order.order > 0)
+		for _, code in ipairs(order.order) do
+			helpers.assert_not_nil(Translate.language_name(code, names), code .. " must have a native name")
 			helpers.assert_true(Translate.is_valid(code, config, names), code .. " must be accepted")
 		end
 	end)

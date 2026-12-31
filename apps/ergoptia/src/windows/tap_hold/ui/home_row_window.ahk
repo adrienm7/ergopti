@@ -4,9 +4,9 @@
 ; MODULE: Home Row Window (WebView2 host)
 ; DESCRIPTION:
 ; The window of the home row modifiers on Windows: the shared page
-; (_shared/ui/home_row) in a WebView2 window. Each message replaces the
+; (common/ui/home_row) in a WebView2 window. Each message replaces the
 ; [home_row] table of tap_hold.toml, which the driver then reads again. Port of
-; the session macOS and Linux share (_shared/tap_hold/engine/home_row_editor.lua,
+; the session macOS and Linux share (common/tap_hold/engine/home_row_editor.lua,
 ; whose header holds the rules).
 ;
 ; FEATURES & RATIONALE:
@@ -43,7 +43,7 @@ _HomeRowWindowSwitches() {
  * @returns {Map|String} "" for a table of another shape.
  */
 HomeRowWindowSections(Table) {
-	Sections := Map("home_row", Map())
+	Sections := Map("home_row", Map()), Switches := _HomeRowSetOf(_HomeRowWindowSwitches())
 	for Name, Value in Table {
 		if (Name == "keys" || Name == "hands") {
 			if !(Value is Map)
@@ -52,7 +52,9 @@ HomeRowWindowSections(Table) {
 		} else if IsObject(Value)
 			return ""
 		else
-			Sections["home_row"][Name] := Value
+			; The page's JSON reads true and false as 1 and 0.
+			Sections["home_row"][Name] := Switches.Has(Name) && (Value is Integer) && (Value == 0 || Value == 1)
+				? TOML_Bool(Value) : Value
 	}
 	return Sections
 }
@@ -70,14 +72,13 @@ HomeRowWindowChanges(Content, Sections) {
 	Root := Root is Map ? Root : Map()
 	if (Sections.Count == 1 && Sections["home_row"].Count == 0)
 		return Map("rows", [], "drops", ["home_row"])
-	Switches := _HomeRowSetOf(_HomeRowWindowSwitches()), Rows := []
+	Rows := []
 	for Section in ["home_row", "home_row.keys", "home_row.hands"] {
 		Name := StrReplace(Section, "home_row.")
 		Old := Section == "home_row" ? Root : Root.Get(Name, Map())
 		New := Sections.Get(Section, Map())
 		for Key, Value in New
-			Rows.Push({ Section: Section, Key: Key,
-				Value: Section == "home_row" && Switches.Has(Key) ? TOML_Bool(Value) : Value })
+			Rows.Push({ Section: Section, Key: Key, Value: Value })
 		; The two inner tables are leaves of the first pass: gone, they leave whole.
 		if !(Old is Map) || (Section != "home_row" && !Sections.Has(Section))
 			continue

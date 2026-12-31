@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Markdown Renderer Loader
  * DESCRIPTION:
- * Runs the shared renderer (_shared/ui/markdown.js) alone against the recording
+ * Runs the shared renderer (common/ui/markdown.js) alone against the recording
  * DOM of the changelog tests, and writes what it built as compact markup, for
  * the regression tests that compare a whole rendering.
  * ==============================================================================

@@ -215,7 +215,7 @@ _UpdaterTest_ResumeReplaysPendingMenuWithStrictTerminalAck() {
 			_UpdaterTest_ResetTrayRootState()
 			_UpdaterMenuRebuildPending := true
 			State := { CallCount: 0 }
-			Result := Updater_OnSuspendResume(0, false,
+			Result := Updater_OnSuspendResume(false,
 				_UpdaterTest_ResumeReplayOutcomeWorker.Bind(State, Scenario.Mode))
 
 			AssertEqual(Scenario.Expected, Result,

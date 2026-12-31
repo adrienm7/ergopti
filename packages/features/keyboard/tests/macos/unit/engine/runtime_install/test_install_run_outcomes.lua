@@ -62,7 +62,7 @@ local function shown(...)
 	return events
 end
 
-local START = "start " .. TAG .. ": Installing Ergopti's own Karabiner runtime on the user's request…"
+local START = "start " .. TAG .. ": Installing the app's own Karabiner runtime on the user's request…"
 
 
 
@@ -221,7 +221,7 @@ end)
 
 helpers.describe("owned runtime repair: its outcomes", function()
 	helpers.it("runs only its role and logs each outcome", function()
-		local start = "start " .. TAG .. ": Repairing the service of Ergopti's own Karabiner runtime on the user's request…"
+		local start = "start " .. TAG .. ": Repairing the service of the app's own Karabiner runtime on the user's request…"
 		local request = "OWNED_RUNTIME_REPAIR_REQUEST|1|"
 		local cases = {
 			{ { 0, REPAIRED }, { true }, "success " .. TAG .. ": Owned runtime service repaired." },

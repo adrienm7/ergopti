@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -1036,7 +1038,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
     AssertFalse(A_IsSuspended)
     AssertEqual(0, _LLM_Remote_Async.Count)
     State := {Directory: "", DirectoryOwned: false, StopPath: "", Peer: 0, Id: 0, Entry: 0, Http: 0}
-    Primary := 0
+    Primary := 0, TimersHeld := false
     try {
         State.Directory := A_Temp . "\ergopti_jev_owner_" . A_TickCount . "_" . Random(1, 1000000)
         Created := FSCreateDirectoryExclusiveStrict(State.Directory)
@@ -1074,6 +1076,8 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         Pause := _LAG_Type(Fx, LAG_TYPED)
         AssertTrue(HasMethod(Pause, "Call"), "real typing arms its genuine System1 pause callback")
         Before := _LLM_Remote_AsyncCounter
+        ; The worker publishes and answers by timers: none comes before the withdrawal.
+        TestTimersHold(SetTimer, TimersHeld := true)
         AssertTrue(Pause.Call(), "the real automatic triage selects the decisions producer")
         State.Id := Before + 1
         AssertEqual(State.Id, _LLM_Remote_AsyncCounter, "System1 creates exactly one actual remote reservation")
@@ -1093,6 +1097,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
                 LLM_Agent_InvalidateTyping()
             AssertEqual(!Withdraw, Current.Call(), "only the public withdrawal changes the original requester authority")
         } finally Critical(PreviousCritical)
+        TestTimersHold(SetTimer, TimersHeld := false)
         AssertFalse(A_IsCritical, "the short owner mutation must restore the open native loop")
         Started := A_TickCount
         while _LLM_Remote_Async.Has(State.Id) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
@@ -1140,6 +1145,8 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         Primary := Err
         _JRO_Diagnostic(State, Lines, "before-cleanup", IsSet(Current) ? Current : 0)
     } finally {
+        if TimersHeld
+            TestTimersHold(SetTimer, false)
         try _JRO_Cleanup(State)
         catch Any as Err {
             _JRO_Debt.Push(State)

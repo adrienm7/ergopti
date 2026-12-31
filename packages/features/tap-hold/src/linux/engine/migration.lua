@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Tap-Hold File Migration (Linux)
 --- DESCRIPTION:
---- Binds the shared tap-hold migrator (_shared/tap_hold/engine/migrate.lua) to this
---- driver: the registry is _shared/tap_hold/data/migrations.toml, the table dialect
+--- Binds the shared tap-hold migrator (common/tap_hold/engine/migrate.lua) to this
+--- driver: the registry is common/tap_hold/data/migrations.toml, the table dialect
 --- is tap_hold_shapes, and the retired delays are the Linux column of
 --- ``[tap_hold.retired_delays]`` in the shared defaults.
 ---

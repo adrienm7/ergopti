@@ -5,7 +5,7 @@
  * MODULE: Shared Config Template And Its Driver Projections
  * DESCRIPTION:
  * The default config.toml of the three drivers is written once, in
- * _shared/_generated/config_template.toml, and each driver's
+ * common/_generated/config_template.toml, and each driver's
  * _generated/config_template.toml is the projection of that file onto one
  * driver. This module renders both texts and projects the shared one, so the
  * generator, the packaging that copies a driver template to users and the
@@ -55,15 +55,15 @@ const HEADER_NAME = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/;
  */
 function driverBanner(platform) {
 	return `# _generated/config_template.toml
-# AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+# AUTO-GENERATED from common/settings/data/features/manifest.toml.
 # DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 # This is the default v2 config copied into config/ergopti_plus/${platform}/
 # on first boot. After that, the user owns the copy.
 `;
 }
 
-const SHARED_BANNER = `# _shared/_generated/config_template.toml
-# AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+const SHARED_BANNER = `# common/_generated/config_template.toml
+# AUTO-GENERATED from common/settings/data/features/manifest.toml.
 # DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 # The default v2 config of the three drivers (ahk, hs, linux), written once.
 # - \`key = value\` holds for every driver whose view contains the table.

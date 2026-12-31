@@ -224,7 +224,7 @@ local function run()
 	-- =======================================
 
 	--- Opens one app and checks that its entry point exists and can be driven.
-	--- @param app_name string Directory under _shared/ui/.
+	--- @param app_name string Directory under common/ui/.
 	--- @param bridge string The bridge name the page posts to.
 	--- @param entry string The global function the host pushes into.
 	--- @param probe string JavaScript reading something the push should have changed.

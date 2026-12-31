@@ -20,6 +20,28 @@ final class OwnedRuntimeServiceRepairTests: XCTestCase {
 		XCTAssertEqual(OwnedRuntimeInstallMainOperation.Mode.repair.requestKind, "OWNED_RUNTIME_REPAIR_REQUEST")
 	}
 
+	/// Issue 122: launchd loads the Core again when the Mac starts and starts nothing, and the published helper
+	/// leaves a loaded job alone, so the repair must start it from its own shell.
+	func testTheRepairStartsACoreThatLaunchdLoadedAndLeftStopped() throws {
+		let program = OwnedRuntimeUninstall.coreStartProgram()
+		let start = "/bin/launchctl kickstart system/\(Identifiers.ServiceLabels.macosCore)"
+		XCTAssertTrue(program.contains(start), program)
+		// The same shell options as the staged program: a start refused for a running job must not end it.
+		for (status, command, expected) in [("0", "echo started >&3; true", "started\nreached\n"),
+			("0", "false", "reached\n"), ("75", "echo started >&3; true", "reached\n")] {
+			let process = Process(), output = Pipe()
+			process.executableURL = URL(fileURLWithPath: "/bin/sh")
+			process.arguments = ["-c", "exec 3>&1; set -eu; task_status=\(status); stand_in() { \(command); }; "
+				+ program.replacingOccurrences(of: start, with: "stand_in") + "echo reached"]
+			process.standardOutput = output
+			try process.run()
+			let bytes = output.fileHandleForReading.readDataToEndOfFile()
+			process.waitUntilExit()
+			XCTAssertEqual(String(decoding: bytes, as: UTF8.self), expected, command)
+			XCTAssertEqual(process.terminationStatus, 0)
+		}
+	}
+
 	func testEachRoleRelaysOnlyItsOwnHelperResults() {
 		XCTAssertEqual(OwnedRuntimeInstallMainOperation.relayedLine("OWNED_RUNTIME_REPAIR|1|service-repaired-observed", mode: .repair),
 			"OWNED_RUNTIME_REPAIR|1|service-repaired-observed")

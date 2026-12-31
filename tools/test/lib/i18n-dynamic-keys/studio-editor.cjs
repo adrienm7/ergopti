@@ -24,7 +24,7 @@
 
 const ctx = require('./context.cjs');
 
-const UI = 'apps/ergoptia/src/_shared/ui/';
+const UI = 'apps/ergoptia/src/common/ui/';
 const PAGE = UI + 'layout_editor/editor_page.js';
 const START_LISTS = UI + 'layout_editor/start_lists.js';
 const BOARD_KEYS = UI + 'layout_editor/board_keys.js';

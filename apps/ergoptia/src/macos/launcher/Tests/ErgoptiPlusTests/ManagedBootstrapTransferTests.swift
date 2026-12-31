@@ -211,7 +211,7 @@ final class ManagedBootstrapTransferTests: XCTestCase {
 			"sha256": String(repeating: "0", count: 64), "output": "/o/f", "timeout_ms": 1000])
 		var shared = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { shared.deleteLastPathComponent() }
-		let policy = try Data(contentsOf: shared.appendingPathComponent("_shared/core/network/data/proxy_policy.json"))
+		let policy = try Data(contentsOf: shared.appendingPathComponent("common/core/network/data/proxy_policy.json"))
 		let answer = { (line: String) in
 			try JSONSerialization.jsonObject(with: Data(line.utf8)) as? NSDictionary
 		}

@@ -11,7 +11,9 @@
 ; FEATURES & RATIONALE:
 ; 1. No clock: the same keys give the same text at any typing speed.
 ; 2. Only a hotstring that fires pays: the longer ones that contain it are
-;    searched after its output left, then kept until the registry changes.
+;    searched after its output left, then kept until the registry changes. The text
+;    they are searched in is made ready between two keys (HSE_LongerIndexPrepare),
+;    as the first hotstring that fired paid for it with its key held.
 ; 3. The record holds only while HSE_Buffer reads what the last key left, so a
 ;    Backspace, an undo or any other edit ends it; the resets end it too.
 ; 4. A result that cannot be taken back (an action, a pressed key, a template) is not
@@ -45,17 +47,57 @@ global _HSE_LongerIndex := ""
 ; Every registered trigger, lower-cased, each before a line feed: no trigger holds one.
 ; @returns {Object} {Generation, Text, Starts, Specs, Found}
 _HSE_LongerIndexCurrent() {
-	global _HSE_LongerIndex, HSE_RegistryByLastChar, HSE_RegistryGeneration
+	global _HSE_LongerIndex, HSE_RegistryGeneration
 	if IsObject(_HSE_LongerIndex) and _HSE_LongerIndex.Generation == HSE_RegistryGeneration
 		return _HSE_LongerIndex
-	Text := "", Starts := [], Specs := []
+	return _HSE_LongerIndex := _HSE_LongerIndexBuild()
+}
+
+; The generation is read first: a change that interrupts the build leaves an index
+; that is already out of date, never one that looks current.
+; @returns {Object} A new index of the registry as it is.
+_HSE_LongerIndexBuild() {
+	global HSE_RegistryByLastChar, HSE_RegistryGeneration
+	Generation := HSE_RegistryGeneration, Text := "", Starts := [], Specs := []
 	for _, Bucket in HSE_RegistryByLastChar {
 		for _, Spec in Bucket {
 			Starts.Push(StrLen(Text) + 1), Specs.Push(Spec)
 			Text .= StrLower(Spec.Trigger) . "`n"
 		}
 	}
-	return _HSE_LongerIndex := { Generation: HSE_RegistryGeneration, Text: Text, Starts: Starts, Specs: Specs, Found: Map() }
+	return { Generation: Generation, Text: Text, Starts: Starts, Specs: Specs, Found: Map() }
+}
+
+; Asks for the index between two keys, once the registry holds its hotstrings.
+HSE_LongerIndexArm() {
+	TimerArmOneShotMs(HSE_LongerIndexPrepare, 1)
+}
+
+; Asks for it again after a change, if it had been made: the boot registers its
+; hotstrings one by one and asks once, at the end.
+HSE_LongerIndexRefresh() {
+	global _HSE_LongerIndex
+	if IsObject(_HSE_LongerIndex) and !HSE_DeferredRegistrationPending()
+		HSE_LongerIndexArm()
+}
+
+; Builds the index on a timer turn that any key interrupts.
+; @returns {Boolean} Whether a new one was kept.
+HSE_LongerIndexPrepare() {
+	global _HSE_LongerIndex, HSE_RegistryGeneration, HSE_RebuildInProgress, HSE_RegistryTransitionDepth
+	if HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0 {
+		TimerArmOneShotMs(HSE_LongerIndexPrepare, TimingsGet("hotstrings", "deferred_registration_gap_ms"))
+		return false
+	}
+	if IsObject(_HSE_LongerIndex) and _HSE_LongerIndex.Generation == HSE_RegistryGeneration
+		return false
+	PreviousCritical := Critical("Off")
+	try Index := _HSE_LongerIndexBuild()
+	finally Critical(PreviousCritical)
+	if Index.Generation != HSE_RegistryGeneration
+		return false
+	_HSE_LongerIndex := Index
+	return true
 }
 
 ; The longer hotstrings whose trigger contains another.

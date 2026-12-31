@@ -103,14 +103,14 @@ global _PrefixVisibleFireDecisions := []
 
 ; Configuration constants.
 global _MIN_PREFIX_LEN := 2
-; Mirrors the shared cap _shared/hotstrings/engine/matcher/init.lua BUFFER_MAX_CHARS
+; Mirrors the shared cap common/hotstrings/engine/matcher/init.lua BUFFER_MAX_CHARS
 ; (256) so a long trigger matches identically on all three drivers — Windows was
 ; 64, which silently failed to match triggers of 65-256 chars that macOS/Linux
 ; matched. Pinned equal by tools/test/test-hotstring-buffer-cap-parity.cjs.
 global _MAX_BUFFER_LEN := 256
 
 ; The coalescing window of the preview render is the shared
-; [tooltip] preview_render_throttle_ms (_shared/core/timing/data/constants.toml),
+; [tooltip] preview_render_throttle_ms (common/core/timing/data/constants.toml),
 ; the same on the three drivers. It separates two draws and never delays the first
 ; (maintainer decision 2026-12-22): a change draws on the next timer turn unless a
 ; preview was drawn less than a window ago, and then at the end of that window.
@@ -1204,10 +1204,8 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		if (!Unbound)
-			TypographyLayer_Forget()
 		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
-			Unbound ? "unsure" : "elsewhere")
+			Unbound ? "rebound" : "elsewhere")
 	}
 	return true
 }
@@ -1937,6 +1935,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 					VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
 			else {
 				HotstringReminder_CaretMoved()
+				TypographyLayer_Forget()
 				if LoggerIsDebugEnabled()
 					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
 			}
@@ -2087,8 +2086,8 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
-	TypographyLayer_Backspaced(SubStr(BufferBefore, -1))
 	HSE_FeedBackspace(true, true)
+	TypographyLayer_Backspaced(SubStr(BufferBefore, -1), HSE_Buffer == "")
 	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
 		; Empty does not always mean "nothing to step back over". Typing a

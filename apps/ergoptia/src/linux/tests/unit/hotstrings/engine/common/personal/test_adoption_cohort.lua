@@ -53,9 +53,21 @@ helpers.describe("common personal adoption: staging", function()
 		helpers.assert_eq({ out[1].admitted, out[1].exclusive, out[2].admitted, out[2].exclusive },
 			{ false, false, false, false })
 		local disk2, ports, stage2 = world()
-		disk2.a.content = "[[words\nbroken"
+		disk2.a.content = '[["a.b"]]\n'
 		ports.primary_physical = function() return nil, "unavailable" end
 		helpers.assert_eq(reasons(stage2()), { "unsupported-rule-identity", "unavailable-primary-identity" })
+	end)
+
+	helpers.it("admits a damaged file for its readable lines", function()
+		for _, content in ipairs({ '[[words]]\n"a" = { output = "b" }\n"cut" = { outp', "[[words\nbroken" }) do
+			local disk, _, stage = world()
+			disk.a.content = content
+			local out = stage()[1]
+			helpers.assert_eq({ out.admitted, out.exclusive, out.content }, { true, true, content })
+		end
+		local disk, _, stage = world()
+		disk.a.content = '[["a.b"]]\n"cut" = { outp'
+		helpers.assert_eq(stage()[1].reason, "unsupported-rule-identity", "damage hides no unsupported name")
 	end)
 
 	helpers.it("refuses a malformed request", function()

@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; A key that does one thing tapped once, others tapped several times, and other
 ; holds after some taps, up to TapDanceMaxCount() taps (loader.ahk, the shared
-; [tap_dance] max_tap_count). The decision machine is the port of _shared/tap_hold/engine/tap_dance.lua, which the Linux engine runs; both
-; replay _shared/tests/corpus/tap_dance/vectors.json
+; [tap_dance] max_tap_count). The decision machine is the port of common/tap_hold/engine/tap_dance.lua, which the Linux engine runs; both
+; replay common/tests/corpus/tap_dance/vectors.json
 ; (tests/meta/keyboard/tap_hold/test_corpus_tap_dance.ahk).
 ;
 ; FEATURES & RATIONALE:

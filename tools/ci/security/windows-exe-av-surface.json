@@ -15,6 +15,7 @@
 			"powershell_encoded_command": "-EncodedCommand",
 			"scriptblock_create": "\\[ScriptBlock\\]::Create",
 			"base64_decode": "FromBase64String",
+			"send_input_api": "SendInput",
 			"keylog_wording": "keylog",
 			"download_api": "URLDownloadToFile|DownloadFile|Invoke-WebRequest|Invoke-RestMethod"
 		},
@@ -36,7 +37,6 @@
 		},
 		"reported": {
 			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState",
-			"send_input_api": "SendInput",
 			"powershell_mentions": "powershell",
 			"injection_wording": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx|SetThreadContext|QueueUserAPC|NtCreateThreadEx|LoadLibrary"
 		}

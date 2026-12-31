@@ -39,12 +39,12 @@
 ; ===============================
 ; ===============================
 
-; Point the cache at the real shared hotstrings tree (apps/ergoptia/src/_shared)
+; Point the cache at the real shared hotstrings tree (apps/ergoptia/src/common)
 ; resolved relative to the tests directory, so the build reads the genuine TOMLs.
 _HsCacheTestSharedDir() {
 	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows
 	SplitPath(WindowsDir, , &DriversDir)    ; ...\ergoptia
-	return DriversDir . "\_shared"
+	return DriversDir . "\common"
 }
 
 ; The inline entries one section of a shared catalogue file holds, counted from

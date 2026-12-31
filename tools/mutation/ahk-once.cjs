@@ -27,19 +27,21 @@ const { tokenize } = require('./tokens.cjs');
 
 const STATIC = /^static$/i;
 
-/** The « name := value » parts of the declaration whose word stands at an index, as token ranges. */
+/**
+ * The « name := value » parts of the declaration whose word stands at an index, as token
+ * ranges. It is inside a function, so a token follows it and every bracket is closed.
+ */
 function declaredValues(tokens, index) {
 	const found = [];
 	let name = index + 1;
 	// A bare « static » makes every variable of its function static: the next line is no part of it.
-	if (tokens[name]?.line !== tokens[index].line) return found;
-	while (tokens[name]?.type === 'name') {
-		const assigned = tokens[name + 1]?.text === ':=';
+	let more = tokens[name].line === tokens[index].line;
+	while (more) {
+		const assigned = tokens[name + 1].text === ':=';
 		const first = assigned ? name + 2 : name;
 		const last = expressionEnd(tokens, first);
-		if (last === -1) return found;
 		if (assigned) found.push({ first, last });
-		if (tokens[last + 1]?.text !== ',') return found;
+		more = tokens[last + 1].text === ',';
 		name = last + 2;
 	}
 	return found;
@@ -127,7 +129,6 @@ class OnceCredit {
 		);
 		this.owners = sources
 			.map((from) => ({ from, values: onceValues(from.source, from.functions) }))
-			.filter(({ values }) => values.length > 0)
 			.map((entry) => ({
 				...entry,
 				ordinals: [...new Set(entry.values.map(({ owner }) => owner))]
@@ -147,7 +148,6 @@ class OnceCredit {
 	keep(noted) {
 		for (const { from, ordinals } of this.owners) {
 			const seen = ordinals.filter((ordinal) => noted.has(from.ids[ordinal]));
-			if (seen.length === 0) continue;
 			for (const to of this.sources) {
 				const kept = { ...this.cache.get(this.key(from, to)) };
 				const before = JSON.stringify(kept);

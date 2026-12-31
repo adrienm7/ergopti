@@ -68,6 +68,11 @@ helpers.describe("shutdown coordinator: whom it waits for", function()
 		helpers.assert_eq({ coordinator.poll(), lines[4] }, { true, DONE })
 	end)
 
+	helpers.it("(shutdown-named-wait) names a final owner before anyone asks it again", function()
+		local _, lines = shut_down({ final_wait = { owner("signals", false) } })
+		helpers.assert_eq(lines, { START, "info: Shutdown waits for: signals." })
+	end)
+
 	helpers.it("(shutdown-named-wait) does not name again an owner whose failure is in the log", function()
 		local _, lines = shut_down({ pre_wait = { owner("proxy", "raise", false), owner("focus", false) } })
 		helpers.assert_eq(lines, { START, "error: Shutdown owner 'proxy' failed: refused", "info: Shutdown waits for: focus." })

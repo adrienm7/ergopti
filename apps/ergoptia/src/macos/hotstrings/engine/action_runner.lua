@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Actions (macOS)
 --- DESCRIPTION:
 --- Runs the action of a hotstring action entry after its edit
---- (_shared/hotstrings/engine/matcher/action_entry.lua), on the next timer
+--- (common/hotstrings/engine/matcher/action_entry.lua), on the next timer
 --- turn so it never runs inside the event tap: a workflow through the macOS
 --- workflow owner, any other parameterless action through the gesture registry.
 --- ==============================================================================

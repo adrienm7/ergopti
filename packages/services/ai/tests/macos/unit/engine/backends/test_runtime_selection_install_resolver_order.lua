@@ -7,13 +7,13 @@
 --- startup, when the AI is enabled with another backend, or after an update.
 --- These cases drive the real resolver, both dependency checkers and the menu's
 --- selection router against a fake filesystem and recorded native tasks:
---- 1. The resolver names only Ergopti's own pinned runtime: a user's Ollama
+--- 1. The resolver names only the app's own pinned runtime: a user's Ollama
 ---    (Ollama.app, ~/Applications, Homebrew, PATH) never resolves, nor the former
 ---    Application Support copy or the retired ERGOPTI_OLLAMA_BIN.
 --- 2. Boot checks and non-selection checks settle "missing" without a task.
 --- 3. The first selection installs exactly once; a re-selection reuses it.
 --- 4. The stock download is retired: no checker entry downloads it, the
----    resolver names no stock location, and the verifier task of Ergopti's own
+---    resolver names no stock location, and the verifier task of the app's own
 ---    runtime surfaces its failures in localized words.
 --- 5. The typing path never reaches runtime detection.
 --- ==============================================================================
@@ -46,7 +46,7 @@ local with_environment = Fixture.with_environment
 -- =================================
 -- =================================
 
--- Ergopti always uses its own pinned Ollama (maintainer decision, issue #104):
+-- The app always uses its own pinned Ollama (maintainer decision, issue #104):
 -- no user location resolves, whatever is installed there.
 helpers.describe("Ollama resolver (ai-runtime-resolver, ollama-owned-runtime)", function()
 	for index, expected in ipairs(CANDIDATES) do
@@ -60,17 +60,17 @@ helpers.describe("Ollama resolver (ai-runtime-resolver, ollama-owned-runtime)", 
 			local path, err, source = Resolver.resolve()
 			helpers.assert_nil(path)
 			helpers.assert_nil(source)
-			helpers.assert_true(type(err) == "string" and err:find("Ergopti's own Ollama", 1, true) ~= nil)
+			helpers.assert_true(type(err) == "string" and err:find("The app's own Ollama", 1, true) ~= nil)
 		end))
 	end
 
-	helpers.it("reports a clear error when Ergopti's own Ollama is absent", scoped(function()
+	helpers.it("reports a clear error when the app's own Ollama is absent", scoped(function()
 		local Resolver = helpers.load_with_stubs("ai.engine.ollama.binary",
 			{ fs = fake_fs(new_state()) })
 		local path, err, source = Resolver.resolve()
 		helpers.assert_nil(path)
 		helpers.assert_nil(source)
-		helpers.assert_true(type(err) == "string" and err:find("Ergopti's own Ollama", 1, true) ~= nil)
+		helpers.assert_true(type(err) == "string" and err:find("The app's own Ollama", 1, true) ~= nil)
 	end))
 
 	helpers.it("ignores a non-executable file and the retired bundled path", function()

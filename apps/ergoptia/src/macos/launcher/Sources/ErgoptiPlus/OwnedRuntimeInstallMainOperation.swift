@@ -22,7 +22,8 @@ import Security
 /// `--request-owned-runtime-repair` runs the same staged helper's service repair (`--owned-repair-service`,
 /// OwnedRuntimeServiceRepairEntry) for an already published Runtime (MRT-004), with the same lines under the
 /// `OWNED_RUNTIME_REPAIR` and `OWNED_RUNTIME_REPAIR_REQUEST` kinds. It installs no driver package: a Mac without
-/// pqrs' daemon is refused before the prompt and keeps the first install's route.
+/// pqrs' daemon is refused before the prompt and keeps the first install's route. Once the helper has repaired
+/// the services, the same shell starts a Core that launchd loaded and left stopped (`OwnedRuntimeUninstall.coreStartProgram`).
 enum OwnedRuntimeInstallMainOperation {
 	/// The two transactions this role stages the helper for.
 	enum Mode {
@@ -103,7 +104,7 @@ enum OwnedRuntimeInstallMainOperation {
 		return hashes.isEmpty || Set(hashes).count != hashes.count ? nil : hashes
 	}
 
-	/// The staged helper's requirement: Ergopti's installer identifier, this launcher's leaf and one slice's cdhash.
+	/// The staged helper's requirement: the app's installer identifier, this launcher's leaf and one slice's cdhash.
 	/// - Parameters:
 	///   - leaf: The launcher's certificate leaf.
 	///   - slices: The helper's slice hashes (sliceCodeHashes).
@@ -281,6 +282,7 @@ enum OwnedRuntimeInstallMainOperation {
 		let directory = OwnedVirtualHIDDaemonReportMainOperation.quote(stage)
 		return "task_step=helper; task_status=0; task_line=$(/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "
 			+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; "
+			+ (mode == .repair ? OwnedRuntimeUninstall.coreStartProgram() : "")
 			+ "if [ -d \(directory) ] && [ ! -L \(directory) ]; then /bin/rm -rf \(directory); fi; "
 			+ "if [ \"$task_status\" = 0 ]; then printf '%s\\n' \"$task_line\"; else printf '%s\\n' \"$task_line\" >&2; fi; "
 			+ "exit \"$task_status\""

@@ -26,7 +26,8 @@ const SHORTCUT_GENERATORS = [
 		outputs: [
 			'{shortcuts}/_generated/common/sequences/sequences_data.lua',
 			'{ergoptia.windows}/_generated/shortcut_sequences.ahk',
-			'{ergoptia.shared}/ui/_generated/shortcut_sequences_data.js'
+			'{ergoptia.shared}/ui/_generated/shortcut_sequences_data.js',
+			'{shortcuts}/_generated/android/engine/SequenceData.java'
 		]
 	},
 	{

@@ -146,6 +146,13 @@ _LCXP_Resumed() {
 Test("resume: it starts what the pause stopped, and only that (lifecycle-pause)",
 	_LCXP_Resumed)
 
+; The pause always stops keep-awake: only the user who had it on finds it on again.
+_LCXP_KeepAwake() {
+	AssertLifecycleReport("KeepAwake", ["running: started 0 then 1", "off: started 0 then 0"])
+}
+Test("resume: keep-awake starts again only when it ran at the pause (lifecycle-pause)",
+	_LCXP_KeepAwake)
+
 _LCXP_ResumeDebts() {
 	Expected := _LCXP_Debts([
 			["_MagicKeyEditorStopOwned", "magic-key-editor-input-hook", 1],
@@ -199,6 +206,8 @@ _LCXP_Toggles() {
 		"resume: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,0) | " . StrReplace(Transition, "(1)", "(0)") . "» <I *Caller*>",
 		"cancel: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,0)» <I *Caller* | I *cancel*>",
 		"held: suspended=0 pending=1 since=1 «SetTimer(_SuspendPendingPoll,25)» <I *Caller* | W *SC138*>",
+		; A refused poller leaves no pending pause: the next press pauses instead of canceling.
+		"timer refused raises: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,25)» <I *Caller*>",
 		"refused: suspended=0 pending=0 since=0 «LLM_NavEventOwner_QuiesceForLifecycle(1)» <I *Caller*>",
 		"quarantined: suspended=0 pending=0 since=0 «» <I *quarantined*>",
 		"poll clear: suspended=1 pending=0 «SetTimer(_SuspendPendingPoll,0) | LLM_NavEventOwner_QuiesceForLifecycle(1) | " . Transition . "» <>",

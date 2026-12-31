@@ -113,6 +113,9 @@ function theReportIsWholeText() {
 	const short = timing.summarize(many(16));
 	assert.equal(short.jobs.length, 15);
 	assert.equal(short.steps.length, 15);
+	// GitHub leaves the steps out of a job it lost: the job still counts.
+	const lost = timing.summarize([job('Lost', [0, 0, 5], { steps: undefined })]);
+	assert.deepEqual([lost.jobs.length, lost.steps], [1, []]);
 	// A job without one of its two times was never executed.
 	for (const times of [
 		[0, null, 5],
@@ -164,6 +167,26 @@ function aSummaryNeedsItsRun() {
 		assert.throws(() => write({ GITHUB_REPOSITORY: value }), run, String(value));
 }
 
+/** The reader may refuse with a plain text: the summary still gives it. */
+function aReasonWithoutAnErrorIsTold() {
+	const written = [];
+	const told = timing.writeStepSummary({
+		env: { GITHUB_RUN_ID: '9', GITHUB_REPOSITORY: 'owner/repo', GITHUB_STEP_SUMMARY: '/s.md' },
+		top: 1,
+		readApi: () => {
+			throw 'no answer\nmore';
+		},
+		append: (...given) => written.push(given),
+		log: (line) => written.push([line])
+	});
+	const reason = "The run's job timings could not be read: no answer";
+	assert.equal(told, false);
+	assert.deepEqual(written, [
+		['/s.md', `## CI timing\n\n${reason}\n`],
+		[`::warning title=CI timing::${reason}`]
+	]);
+}
+
 /** Answers the command's `gh api` calls with one page read from a file. */
 const FAKE_GH = `require('node:child_process').execFileSync = (file, args, options) => {
 	const fs = require('node:fs');
@@ -205,6 +228,11 @@ function theCommandPrintsOrSummarizes(work) {
 	// An answer well past Node's default megabyte is read whole.
 	const long = run(['7'], [...RUN, job('pad', [0, 0, null], { note: 'x'.repeat(3 << 20) })]);
 	assert.deepEqual([long.status, long.stdout], [0, TEXT]);
+	// One past the sixteen megabytes it accepts is refused, never cut short.
+	const shell = Buffer.byteLength(JSON.stringify({ total_count: 1, jobs: [{ note: '' }] }));
+	const padded = (bytes) => [{ note: 'x'.repeat(bytes - shell) }];
+	assert.match(run(['7'], padded((16 << 20) + 1)).stderr, /ENOBUFS/);
+	assert.doesNotMatch(run(['7'], padded(16 << 20)).stderr, /ENOBUFS/);
 	const rows = (result) => result.stdout.split('Slowest jobs')[1].split('Slowest steps')[0];
 	const listed = (result) => rows(result).match(/queued  job/g).length;
 	assert.equal(listed(run(['7'], many(16))), 15);
@@ -241,6 +269,7 @@ try {
 	theReportIsWholeText();
 	theJobsAreReadToTheEnd();
 	aSummaryNeedsItsRun();
+	aReasonWithoutAnErrorIsTold();
 	theCommandPrintsOrSummarizes(work);
 	console.log('PASS run timing: the whole report, and the command in both modes');
 } finally {

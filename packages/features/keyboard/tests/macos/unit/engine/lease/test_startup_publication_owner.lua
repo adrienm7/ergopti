@@ -76,7 +76,7 @@ helpers.describe("startup configuration conditional publication ownership", func
 				package.loaded["core.fs.adapters.file_system"] = fs
 				package.loaded["keyboard.engine.runtime.config"] = nil
 				local actual = helpers.load_with_stubs("keyboard.engine.runtime.config")
-				-- A Mac on the shared runtime; Ergopti's own runtime is the product default.
+				-- A Mac on the shared runtime; the app's own runtime is the product default.
 				actual.RUNTIME_DEFAULT = "shared"
 				local receipts = {}
 				configured.load_user_config = actual.load_user_config
@@ -86,7 +86,7 @@ helpers.describe("startup configuration conditional publication ownership", func
 					return saved, detail, record
 				end
 				package.loaded["keyboard.engine.runtime.config"] = configured
-				-- The shared tap_hold.toml layout (_shared/tap_hold/data/SCHEMA.md).
+				-- The shared tap_hold.toml layout (common/tap_hold/data/SCHEMA.md).
 				local source = '# exact migration source\n[_meta]\nschema_version = 1\n[karabiner]\nintegration_enabled = false\n'
 					.. '[tap_hold.keys.tab]\ntap_action = "cmd_tab"\n'
 				body(remap, calls, fs, control, seed, path, source, receipts)

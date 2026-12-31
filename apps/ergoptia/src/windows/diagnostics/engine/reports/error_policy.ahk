@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Error Window Policy
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/reports/error_policy.lua: decides whether a
-; logged ERROR opens the error window (_shared/ui/error_dialog/), joins the one
+; AHK port of common/diagnostics/engine/reports/error_policy.lua: decides whether a
+; logged ERROR opens the error window (common/ui/error_dialog/), joins the one
 ; already open, or is only logged. The thresholds are data:
-; _shared/diagnostics/data/error_policy.json. Both ports replay
-; _shared/tests/corpus/diagnostics/error_policy_vectors.json.
+; common/diagnostics/data/error_policy.json. Both ports replay
+; common/tests/corpus/diagnostics/error_policy_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. An error's signature is its module and the message template the code

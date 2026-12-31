@@ -3,14 +3,14 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime Activation Rule
 --- DESCRIPTION:
---- The one place that decides whether Ergopti's own Karabiner runtime runs.
+--- The one place that decides whether the app's own Karabiner runtime runs.
 --- The maintainer's rule of 2026-10-31 (ADR 011 decision 3, as revised) ties it
---- to Ergopti running, not to any menu switch:
----   - Ergopti running and not paused: its own runtime is active, and a user
+--- to the app running, not to any menu switch:
+---   - The app running and not paused: its own runtime is active, and a user
 ---     Karabiner-Elements that runs is closed through Karabiner's own quit
 ---     while the user's consent (the Tap-Holds row, on by default) holds;
 ---     without it the owner reports `other_karabiner_running` and ours waits;
----   - Ergopti paused or quit: its runtime stops, and the user's Karabiner is
+---   - The app paused or quit: its runtime stops, and the user's Karabiner is
 ---     given back if, and only if, Ergopti closed it.
 ---
 --- FEATURES & RATIONALE:
@@ -19,9 +19,9 @@
 ---    that a successful close writes a persisted marker and tells the user;
 ---    the restore runs only when that marker exists and clears it once
 ---    Karabiner's own registration step succeeded. A user who never ran
----    Karabiner, or quit it themselves, never sees it started by Ergopti.
+---    Karabiner, or quit it themselves, never sees it started by the app.
 --- 3. Crash Safe: the marker is a file, so after a crash or a forced quit the
----    next start still knows that the user's Karabiner is Ergopti's to give
+---    next start still knows that the user's Karabiner is the app's to give
 ---    back, at the next pause or quit.
 --- 4. One Capture Per Lua VM: the launcher's capture session cannot start twice
 ---    in one Lua VM (ADR 011 decision 8), so a resume after a stop asks for a
@@ -69,7 +69,7 @@ function M.remembering_close(close, marker, announce)
 					Logger.error(LOG, "The user's Karabiner was closed but the marker could not be written; "
 						.. "it will not be restored automatically.")
 				else
-					Logger.info(LOG, "Recorded that Ergopti closed the user's Karabiner.")
+					Logger.info(LOG, "Recorded that the app closed the user's Karabiner.")
 				end
 				if announce then
 					local shown, failure = pcall(announce)
@@ -105,14 +105,14 @@ function M.new(ports)
 	local pending_admitted = nil
 	local reconcile_epoch = 0
 
-	--- Gives the user's Karabiner back when Ergopti closed it.
+	--- Gives the user's Karabiner back when the app closed it.
 	--- @param callback function|nil fn(restored|nil): true restored, false refused, nil nothing to do.
 	function activation.restore_if_closed(callback)
 		local done = callback or function() end
 		if ports.marker.get() ~= true or restoring then return done(nil) end
 		local owner = {}
 		restoring = owner
-		Logger.start(LOG, "Restoring the user's Karabiner, which Ergopti closed…")
+		Logger.start(LOG, "Restoring the user's Karabiner, which the app closed…")
 		ports.restore(function(ok)
 			if restoring ~= owner then return end
 			restoring = false
@@ -166,11 +166,11 @@ function M.new(ports)
 			if ACTIVE[state] then return "starting" end
 			if spent then
 				-- This VM already ran a capture: only a reloaded driver can start one.
-				Logger.info(LOG, "Ergopti resumes: reloading to start its own Karabiner runtime again.")
+				Logger.info(LOG, "The app resumes: reloading to start its own Karabiner runtime again.")
 				ports.reload()
 				return "reload"
 			end
-			Logger.info(LOG, "Ergopti runs: starting its own Karabiner runtime.")
+			Logger.info(LOG, "The app runs: starting its own Karabiner runtime.")
 			local accepted = ports.owner.start({ close_other_instances = ports.close_other_instances() == true },
 				function(admitted)
 					if admitted ~= true then return end
@@ -180,7 +180,7 @@ function M.new(ports)
 			return "start"
 		end
 		if MUST_STOP[state] then
-			Logger.info(LOG, "Ergopti pauses: stopping its own Karabiner runtime.")
+			Logger.info(LOG, "The app pauses: stopping its own Karabiner runtime.")
 			-- The owner calls this once its capture is observed retired, even when that is at once.
 			ports.owner.stop(on_stopped)
 			return "stop"

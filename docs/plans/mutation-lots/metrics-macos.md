@@ -1,59 +1,31 @@
-# Mutation lot metrics-macos: handover
+# Mutation lot metrics-macos
 
-Branch `mutation/metrics-macos-end`. Scope: `packages/services/metrics/src/macos`
+Branch `mutation/metrics-macos-fin`. Scope: `packages/services/metrics/src/macos`
 (except `adapters/clipboard_telemetry.lua`, measured elsewhere) and
 `apps/ergoptia/src/macos/metrics/ui`. Lane `macos`, configuration
 `tools/mutation/modules/metrics-macos.mutation.json`.
 
-Run one file at a time, so that each report is kept:
+The lot is finished; its page stays for its notes and its trials on a real Mac. To measure
+again, run one file or one group at a time, so that each report is kept:
 
 ```bash
 node tools/mutation/run.cjs tools/mutation/modules/metrics-macos.mutation.json \
-  --workers=4 --file=<source> --report=<json outside the checkout>
+  --workers=4 --check-equivalents --file=<source> --report=<json outside the checkout>
 ```
-
-`nearest-killers.cjs` of the `coordination` branch, loaded with `node -r`, plays the
-likeliest tests first; it changes no verdict and makes a file many times faster.
 
 ## State
 
-The 100 % goal is not reached. The lot stopped on 27 December for lack of quota.
+Finished on 30 December 2026: every mutant of the 74 files is killed by a test or listed
+as equivalent with its own reason, over the list of the repaired tool (`6ff898be1f`).
 
-- 56 of 69 files have a full run: 86.92 % of 10,937 mutants, 1,431 survivors, before a
-  part of the tests. 1,219 are left once the equivalents are taken out, and many of
-  these are killed since. The 13 other files, the biggest ones among them, have none.
-- The equivalents added on 27 December were proposed from reading and from single runs.
-  No run with `--check-equivalents` has judged them.
+- `broad-equivalents.cjs` lists nothing. A second reader tried to refute every reason: the
+  refuted ones became tests.
+- The run that judged the lot also found a test that failed one time in thirteen, and behind
+  it a fault of the driver: a repaired history file followed by a purge could keep the former
+  statistics. Its verdicts were thrown away and every file was judged again.
+- Coverage of a second Lua process is only written at `os.exit`: a test that runs one must end
+  it with `os.exit(true, true)`, or its lines look unplayed.
 - Nothing ran on a real Mac.
-- `test_text_migration_owner.lua` kills 24 of the 29 survivors of `text_migration.lua`,
-  each applied by hand. Left there: lines 77, 160 (three) and 228.
-- On 27 December the listed survivors were applied again to the newer tests: 302 are left
-  open. Nothing is left in `purge_copy.lua`, `purge_entries.lua`, `purge_sources.lua`,
-  `sql.lua`, `wpm/menubar.lua` and `physical_accounting_mode.lua`, and one row in `transfer_host.lua`. The
-  scores and counts of the table below are older: trust the TSV.
-- Lines have shifted since the list was made, and some tests load a module only through a
-  support fixture. A mutant that looks alive or gone must be looked for near its line and
-  played against all the tests of its folder.
-- The 10 rows left in `rebuild_snapshot.lua` and about half of those of `kc_bridge.lua`
-  look equivalent or only change a log: none is entered in the configuration yet.
-- Three bugs were fixed that day: two device keys stored by overlapping vault requests or
-  after a late Keychain answer, a refused history lease answered as started, and the cause
-  of an unreadable Karabiner ledger missing from the log.
-- To run one test file, list it by its driver path
-  (`tests/unit/metrics/engine/…`) and pass `--files=<list>` to `tests/run.lua`, from
-  `apps/ergoptia/src/macos`, with `lua5.4`, `lua-luv` and `lua-filesystem` installed.
-
-To go on: run the files of the TSV again one by one (fast with `nearest-killers.cjs`),
-then the 13 files without a run; kill what is left; end with one run of the whole lot
-with `--check-equivalents`. `dev` was merged for the last time at `a8492b5ee3`.
-
-`metrics-macos.survivors.tsv` lists the survivors of each file's last run, with
-the configuration's placeholders. States: `survived` (open),
-`survived-reason-noted` (an agent judged it equivalent or unreachable, not
-entered in the configuration), `equivalent-recorded` (proof in the
-configuration), `killed-by-later-test` (applied by hand against newer tests, not
-re-run through the tool), `survived-at-sample` (seen on a sample, many are
-killed by tests added since).
 
 ## Decisions taken
 
@@ -92,49 +64,42 @@ killed by tests added since).
 2. Test gap: the saved context stays in clear (times and counts only); n-gram
    aggregates stay in clear by design.
 
-## Ledgers whose ids restarted: not repaired
+## Ledgers whose ids restarted: repaired
 
-The maintainer decided on 29 December: repair them. Nothing below is done.
+Decided by the maintainer on 29 December: the file is written again once, by this Mac.
 
-**Facts.** Until `7c1baaf16d` a cache left empty or unfinished by a start that was
-stopped was taken for a full one, and the ids of its rows started again at 1. Older
-versions did the same when the temporary folder was emptied (`_scan_ledger` in
-`engine/reader/export.lua`). New cases no longer happen. A `data.sql` written
-meanwhile keeps two generations of rows under the same ids. Reproduced with real files
-and SQLite: 3 old rows, 2 of the day, the cache emptied, then 4 new rows.
+**What happened.** Until `7c1baaf16d` a cache left empty by a start that was stopped was
+taken for a full one, and its rows were numbered from 1 again. `data.sql` then holds two
+rows under one number, and every cache built from it hides the later one.
 
-- `data.sql` holds every row; those of `today.log` are there twice, the second time
-  under new ids.
-- As long as the damaged cache lives, the old days are missing from the statistics.
-- Once the cache is rebuilt, the old days are back and 3 of the 4 new rows are gone:
-  their ids are taken, and `INSERT OR IGNORE` drops them. Nothing is lost in the file.
-- An id is unique in one table only. By reading: a second copy whose id is free in its
-  table is counted twice, and another device that imports the file drops the same rows.
+**What is done** (`id_restarts.lua`, `id_repair.lua`, `kept_ledger.lua`). After an ingest
+that found nothing left to read, the file is read once in the background. The cache notes a
+sound file, so that it is not read again. In a damaged one, a generation starts with the
+first batch that goes back to a number already seen; its rows move above the highest number
+before it, in every table. A later row goes only when an earlier generation holds the same
+row in all but its number. The copy is read back whole, the next number is stored, then the
+copy replaces the file. The former file stays beside it (`data.sql.before-repair`, a hard
+link) until the new one was read back from the disk. The next start builds a new cache.
 
-**Recognizing one.** An id at or below one already seen, in a later batch of the same
-table. The rebuild already logs « Typing ids restart at ledger byte… », but only for
-typing rows, and only past a day rollover.
+**Other devices.** A Mac that finds a replaced file forgets that device's former rows and
+reads it from the start. The purges it had stay, under numbers no file gives, and a purge it
+knows is not applied twice. Linux needs the same rule (lot metrics-linux). Windows builds
+its image again when the file's identity changed or it shrank
+(`_KLR_CacheLedgerStillValid`; tests `klr-reader-durable-cache` and `build-cut-tail`).
 
-**Do not** just replay the ledger at a start: it hides the recent rows that the damaged
-cache still shows.
+**Limits.**
 
-**How to repair.**
-
-1. At the replay, open a new generation where the ids restart, and give its rows ids
-   above the highest one seen so far, in every table.
-2. Drop a row of the new generation only when the old one holds the same row in all
-   but its id: same instant, same values. Two equal rows of one generation are two rows.
-3. The replay runs in slices and resumes: its saved state must hold the generation and
-   its shift. The next id must follow the highest one given.
-4. Either write `data.sql` again once with the new ids, through the owner of the purge's
-   rewrite, or do the same shift in the importers of the three systems. The first is
-   one place, but the other devices then see a replaced file: check that each of them
-   reads it again from the start.
-5. A purge and the vault pass rewrite `data.sql` too: neither may run at that time.
-
-**Tests to write.** The scenario above; two restarts in one file; a restart before the
-first rollover; ids free in one table and taken in another; a stop at each step; a
-healthy ledger left byte for byte as it is; the import by the two other systems.
+- A volume without hard links (exFAT, some network folders) is never repaired: the refusal
+  is logged at each start.
+- A day counted once before and once after the version that added `utc_offset_min`, or in two
+  time zones, stays counted twice. No row is lost.
+- A purge that the repair numbers otherwise is new to a device that never had it: nothing to
+  do. A device that had it passes over it.
+- A sibling's file cut short by a synchronization tool leaves only the rows of its complete
+  batches in the statistics until the whole file is back.
+- Windows: a file rewritten in place (same file identity) and longer than what was read is
+  taken for an append. Test to write there: read a ledger, rewrite the same file in place
+  with other numbers and one more batch, refresh, and find every row once.
 
 ## To try on a real Mac
 
@@ -169,85 +134,53 @@ word first (for example `zyxomatic`), then look for it in the files.
     client reads the files. Expected: the message says a temporary copy is still
     in use, and that copy is gone soon after.
 11. **Signs.** Type `×` and `÷`. Expected: counted as signs, not as letters.
+12. **Repair of the row numbers.** On a Mac whose log says « Typing ids restart at ledger
+    byte… », keep a copy of the configuration folder, then start this version and wait for
+    « The history file has one number per row again ». Expected: no lost or late key while it
+    runs, a `data.sql.before-repair` that is gone a little later, then, after a restart, the
+    old days and the recent ones in the statistics, each once.
+13. **Repair interrupted.** Quit during « Repairing the history file… ». Expected: the next
+    start does it again, and `data.sql` was never missing or empty.
+14. **Repair and a second computer.** Let the repaired file synchronize. Expected: the same
+    totals on the other computer, and its own counts of the day unchanged.
+15. **Sound file.** On any other Mac, start this version. Expected: the file is read once in
+    the background, without a pause while typing, and stays as it is.
+16. **Purge question.** Open the purge of the statistics page. Expected: the question names
+    the files already exported and the copies left in a former folder, and stays readable in
+    a narrow window.
+17. **Metrics off then on in a text field.** Expected: autocorrections are still noticed, and
+    no accessibility error is logged at each change of field.
 
 ## Scores
 
-Full runs of 27 December, made before a part of the tests: many of the open survivors below are killed since.
-The equivalents recorded are taken out of the open ones, not of the score.
+Measured with `--check-equivalents`: the listed equivalents were played too. Paths are
+under `{metrics}/src/macos`, or `{ergoptia.macos}/metrics/ui` for « ui ».
 
-| File                                                              | Score           | Open survivors |
-| ----------------------------------------------------------------- | --------------- | -------------- |
-| `{ergoptia.macos}/metrics/ui/menu/metrics.lua`                    | 80.44 % of 588  | 115            |
-| `{ergoptia.macos}/metrics/ui/menu/scope.lua`                      | 99.16 % of 119  | 1              |
-| `{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua`       | 87.93 % of 232  | 24             |
-| `{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua`         | 81.38 % of 188  | 34             |
-| `{ergoptia.macos}/metrics/ui/wpm/menubar.lua`                     | 76.49 % of 336  | 57             |
-| `{ergoptia.macos}/metrics/ui/wpm/shared.lua`                      | 100.00 % of 51  | 0              |
-| `{metrics}/src/macos/adapters/dock_frame.lua`                     | 100.00 % of 111 | 0              |
-| `{metrics}/src/macos/adapters/kc_bridge.lua`                      | 72.64 % of 530  | 145            |
-| `{metrics}/src/macos/adapters/network_watcher.lua`                | 98.46 % of 65   | 0              |
-| `{metrics}/src/macos/adapters/private_copies.lua`                 | 99.25 % of 133  | 0              |
-| `{metrics}/src/macos/adapters/saved_context.lua`                  | 94.48 % of 145  | 1              |
-| `{metrics}/src/macos/adapters/topology_watcher.lua`               | 96.51 % of 86   | 0              |
-| `{metrics}/src/macos/adapters/transfer_host.lua`                  | 84.05 % of 163  | 26             |
-| `{metrics}/src/macos/engine/aggregator/aggregator.lua`            | 83.87 % of 31   | 5              |
-| `{metrics}/src/macos/engine/aggregator/core.lua`                  | 82.44 % of 336  | 58             |
-| `{metrics}/src/macos/engine/aggregator/events.lua`                | 93.92 % of 263  | 15             |
-| `{metrics}/src/macos/engine/aggregator/physical.lua`              | 82.93 % of 82   | 13             |
-| `{metrics}/src/macos/engine/aggregator/sql.lua`                   | 74.74 % of 194  | 45             |
-| `{metrics}/src/macos/engine/aggregator/state.lua`                 | 100.00 % of 2   | 0              |
-| `{metrics}/src/macos/engine/capture/host_signature.lua`           | 91.28 % of 149  | 0              |
-| `{metrics}/src/macos/engine/capture/physical_accounting_mode.lua` | 82.68 % of 179  | 25             |
-| `{metrics}/src/macos/engine/capture/physical_baseline.lua`        | 100.00 % of 329 | 0              |
-| `{metrics}/src/macos/engine/capture/physical_clock.lua`           | 90.52 % of 116  | 10             |
-| `{metrics}/src/macos/engine/capture/physical_context.lua`         | 90.45 % of 157  | 12             |
-| `{metrics}/src/macos/engine/capture/physical_delivery.lua`        | 85.03 % of 688  | 52             |
-| `{metrics}/src/macos/engine/capture/physical_history_session.lua` | 79.66 % of 1544 | 314            |
-| `{metrics}/src/macos/engine/capture/physical_key_identity.lua`    | 100.00 % of 30  | 0              |
-| `{metrics}/src/macos/engine/capture/physical_media_metrics.lua`   | 95.83 % of 24   | 1              |
-| `{metrics}/src/macos/engine/capture/physical_protocol.lua`        | 91.04 % of 67   | 3              |
-| `{metrics}/src/macos/engine/capture/physical_transport.lua`       | 98.40 % of 312  | 0              |
-| `{metrics}/src/macos/engine/capture/physical_wire.lua`            | 94.64 % of 112  | 6              |
-| `{metrics}/src/macos/engine/journal/ingest_trace.lua`             | 97.25 % of 109  | 3              |
-| `{metrics}/src/macos/engine/journal/ledger_cursor.lua`            | 87.14 % of 70   | 3              |
-| `{metrics}/src/macos/engine/journal/purge_copy.lua`               | 56.82 % of 44   | 18             |
-| `{metrics}/src/macos/engine/journal/purge_entries.lua`            | 75.36 % of 69   | 16             |
-| `{metrics}/src/macos/engine/journal/purge_ledger.lua`             | 97.84 % of 232  | 2              |
-| `{metrics}/src/macos/engine/journal/purge_offline.lua`            | 95.19 % of 187  | 0              |
-| `{metrics}/src/macos/engine/journal/purge_rewrite.lua`            | 94.62 % of 446  | 0              |
-| `{metrics}/src/macos/engine/journal/purge_rows.lua`               | 100.00 % of 32  | 0              |
-| `{metrics}/src/macos/engine/journal/purge_sources.lua`            | 62.50 % of 72   | 26             |
-| `{metrics}/src/macos/engine/journal/rotation.lua`                 | 100.00 % of 654 | 0              |
-| `{metrics}/src/macos/engine/journal/set_aside.lua`                | 100.00 % of 99  | 0              |
-| `{metrics}/src/macos/engine/journal/timestamp.lua`                | 100.00 % of 20  | 0              |
-| `{metrics}/src/macos/engine/perf/hotpath_profiler.lua`            | 96.88 % of 64   | 0              |
-| `{metrics}/src/macos/engine/perf/phase_stats.lua`                 | 70.59 % of 51   | 15             |
-| `{metrics}/src/macos/engine/privacy/context.lua`                  | 97.22 % of 36   | 0              |
-| `{metrics}/src/macos/engine/privacy/network_name_cleanup.lua`     | 95.08 % of 122  | 1              |
-| `{metrics}/src/macos/engine/privacy/text_cipher.lua`              | 98.36 % of 61   | 1              |
-| `{metrics}/src/macos/engine/privacy/text_migration.lua`           | 78.68 % of 136  | 5              |
-| `{metrics}/src/macos/engine/privacy/vault.lua`                    | 83.42 % of 199  | 33             |
-| `{metrics}/src/macos/engine/reader/ledger_replay.lua`             | 92.18 % of 358  | 0              |
-| `{metrics}/src/macos/engine/reader/rebuild_snapshot.lua`          | 73.85 % of 390  | 102            |
-| `{metrics}/src/macos/engine/save_admission.lua`                   | 78.57 % of 14   | 0              |
-| `{metrics}/src/macos/engine/session_machine.lua`                  | 94.67 % of 75   | 4              |
-| `{metrics}/src/macos/engine/state_keys.lua`                       | 81.82 % of 22   | 4              |
-| `{metrics}/src/macos/engine/studio_snapshot.lua`                  | 100.00 % of 13  | 0              |
-
-## Files without a full run
-
-Eleven older files and two written since. The TSV keeps the older verdicts it has of them.
-
-- `{ergoptia.macos}/metrics/ui/metrics_apps/init.lua`
-- `{ergoptia.macos}/metrics/ui/metrics_typing/init.lua`
-- `{ergoptia.macos}/metrics/ui/wpm/widget.lua`
-- `{metrics}/src/macos/adapters/cache_meta.lua`
-- `{metrics}/src/macos/engine/capture/physical_capture.lua`
-- `{metrics}/src/macos/engine/context_tracker.lua`
-- `{metrics}/src/macos/engine/init.lua`
-- `{metrics}/src/macos/engine/journal/log_manager.lua`
-- `{metrics}/src/macos/engine/journal/sqlite_writer.lua`
-- `{metrics}/src/macos/engine/privacy/ledger_seal.lua`
-- `{metrics}/src/macos/engine/reader/export.lua`
-- `{metrics}/src/macos/engine/reader/sqlite_reader.lua`
-- `{metrics}/src/macos/engine/system/watchers.lua`
+| Files                                                                          | Score | Mutants | Equivalents |
+| ------------------------------------------------------------------------------ | ----- | ------: | ----------: |
+| `engine/context_tracker.lua`                                                   | 100 % |   1,592 |         108 |
+| `engine/journal/log_manager.lua`                                               | 100 % |   3,588 |         113 |
+| `engine/reader/export.lua`                                                     | 100 % |   1,001 |          33 |
+| `engine/journal/{id_restarts,id_repair,ledger_statements}.lua`                 | 100 % |     776 |          13 |
+| `engine/journal/sqlite_writer.lua`                                             | 100 % |     987 |          14 |
+| `engine/reader/sqlite_reader.lua`                                              | 100 % |   1,488 |          41 |
+| `engine/system/watchers.lua`                                                   | 100 % |   1,065 |          46 |
+| `engine/capture/physical_capture.lua`                                          | 100 % |   1,546 |         108 |
+| `ui: metrics_typing/init.lua`                                                  | 100 % |   1,262 |          75 |
+| `ui: metrics_apps/init.lua`                                                    | 100 % |   1,367 |          95 |
+| `ui: wpm/widget.lua`                                                           | 100 % |     971 |          75 |
+| `adapters/*.lua`                                                               | 100 % |   1,315 |          39 |
+| `engine/journal/{ingest_trace,ledger_cursor,rotation,set_aside,timestamp}.lua` | 100 % |     962 |          16 |
+| `engine/journal/purge_*.lua`                                                   | 100 % |   1,041 |          36 |
+| `engine/privacy/*.lua`                                                         | 100 % |     713 |          13 |
+| `engine/reader/{ledger_replay,rebuild_snapshot}.lua`                           | 100 % |     749 |          35 |
+| `engine/aggregator/*.lua`                                                      | 100 % |     833 |           7 |
+| `engine/perf/*.lua`                                                            | 100 % |     117 |           2 |
+| `engine/{save_admission,session_machine,studio_snapshot,state_keys}.lua`       | 100 % |     127 |           3 |
+| `engine/capture/`, the eleven other files                                      | 100 % |   2,168 |          65 |
+| `engine/capture/physical_history_session.lua`                                  | 100 % |   1,550 |          73 |
+| `ui: menu/*.lua`                                                               | 100 % |     708 |          11 |
+| `ui: metrics_typing/{projection,snapshot}.lua`                                 | 100 % |     421 |           5 |
+| `ui: wpm/{menubar,shared}.lua`                                                 | 100 % |     386 |          17 |
+| `engine/init.lua`                                                              | 100 % |   2,427 |          69 |
+| Total                                                                          | 100 % |  29,160 |        1112 |

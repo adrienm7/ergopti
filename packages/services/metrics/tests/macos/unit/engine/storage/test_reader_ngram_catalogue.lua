@@ -4,7 +4,7 @@
 --- MODULE: macOS n-gram reads come from the shared query catalogue
 --- DESCRIPTION:
 --- read_ngrams and the today split run the catalogue's ngram.tokens and
---- ngram.tokens_by_app (_shared/metrics/data/db/queries.sql), the statements Linux
+--- ngram.tokens_by_app (common/metrics/data/db/queries.sql), the statements Linux
 --- runs. They used SUM, which overflows and sums a malformed counter as the
 --- number its text starts with; the catalogue form uses TOTAL and returns such
 --- a row raw, for the reader to read as zero (keystats SQL census, finding 7).

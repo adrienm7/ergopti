@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Choice List Tests
  * DESCRIPTION:
- * Executes the choice list of the palette page (_shared/ui/hotstring_palette/
+ * Executes the choice list of the palette page (common/ui/hotstring_palette/
  * page/choice_list.js) with a small DOM: the rows keep the written order and hide the
  * search, the arrows move and wrap, Enter, Tab, a click or a bare digit answers
  * once with the row's id, a digit past the list or with a modifier does nothing,

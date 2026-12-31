@@ -21,7 +21,7 @@
 ; =======================
 ; =======================
 
-; A _shared folder whose registry holds these keys.
+; A common folder whose registry holds these keys.
 _KLBU_Shared(Home) {
 	Folder := Home.Root . "\shared\layouts\data\keycodes"
 	DirCreate(Folder)

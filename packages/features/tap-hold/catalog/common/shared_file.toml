@@ -1,10 +1,10 @@
-# _shared/tap_hold/data/shared_file.toml
+# common/tap_hold/data/shared_file.toml
 # The layout of the user's tap_hold.toml, the one file every driver keeps its
 # tap-hold keys in; the manifest's rows live in config.toml (maintainer decision
 # of 2026-11-11). SCHEMA.md beside this file is the prose specification; this
 # file is the part a reader needs as data.
 #
-# READ AT RUNTIME BY THE macOS DRIVER through _shared/tap_hold/engine/shared_file.lua,
+# READ AT RUNTIME BY THE macOS DRIVER through common/tap_hold/engine/shared_file.lua,
 # which translates the file to and from the Karabiner model of
 # macos/keyboard/engine/runtime/config.lua. The Linux driver reads the same file
 # directly (tap_hold/engine/loader.lua); the Windows driver will read
@@ -13,7 +13,7 @@
 # Key ids are the catalogue ids of [tap_hold.catalog] in defaults.toml, never a
 # driver's own spelling (no `left_control`, no `spacebar`), and a key
 # combination is `<first>_then_<second>` over the same ids, the pair id of
-# _shared/tap_hold/engine/key_combinations.lua. A driver that has no such key
+# common/tap_hold/engine/key_combinations.lua. A driver that has no such key
 # leaves its entry untouched.
 
 
@@ -31,7 +31,7 @@
 # carried from one OS to another keeps the settings of both.
 [layout]
 file_name = "tap_hold.toml"
-# The version stamp, owned by _shared/tap_hold/data/migrations.toml.
+# The version stamp, owned by common/tap_hold/data/migrations.toml.
 meta_section = "_meta"
 # Keys and the global delay: every driver. The Tap-Holds switch and the sticky
 # and lone-tap timings are config.toml [tap_holds] rows since schema v22.
@@ -39,7 +39,7 @@ tap_hold_section = "tap_hold"
 # Key combinations: a config.toml section on every driver since config.toml
 # schema v22. Named here so a reader reports a copy left in tap_hold.toml.
 combos_section = "mod_combos"
-# « Ergopti uses Karabiner » and the runtime choice: macOS only.
+# « The app uses Karabiner » and the runtime choice: macOS only.
 karabiner_section = "karabiner"
 
 
@@ -113,7 +113,7 @@ right_option = "right_ctrl"
 # the hold starts. One tap stays tap_action, and a hold with no tap before it
 # hold_modifier / hold_layer. A key with none of these fields is an ordinary
 # tap-hold and never waits for a second tap. A field past the maximum is
-# refused when the file is read. _shared/tap_hold/engine/tap_dance_fields.lua
+# refused when the file is read. common/tap_hold/engine/tap_dance_fields.lua
 # derives the names, tap_dance.lua beside it is the decision machine, and
 # windows/tap_hold/engine/loader.ahk ports the derivation.
 [tap_dance]
@@ -126,7 +126,7 @@ hold_field = "hold_after_taps_{n}"
 # action, a word deletion for who chooses one. They ship with no double tap.
 at_once_keys = ["backspace", "delete"]
 # The keys often pressed several times in a row while typing (ids of
-# _shared/layouts/data/keycodes/key_names.json): an action of several taps there
+# common/layouts/data/keycodes/key_names.json): an action of several taps there
 # can run by accident. Setting one is allowed; the menu says so beside the
 # choice, and a file that holds one is told when it is read. The arrows and the
 # page keys are no tap-hold keys; they are listed for the other counters of taps.

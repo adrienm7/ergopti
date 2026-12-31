@@ -4,7 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0045",
-			"ordinal": 57,
+			"ordinal": 56,
 			"name": "native menu flags preserve authoritative PNG pixels",
 			"cmd": "node",
 			"args": ["tools/test/test-native-menu-flags.cjs"],
@@ -12,7 +12,7 @@
 		},
 		{
 			"id": "js-0050",
-			"ordinal": 62,
+			"ordinal": 61,
 			"name": "shared menu delegation follows reachable methods and refuses dormant or removed providers",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-shared-delegation.cjs"],
@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "js-0051",
-			"ordinal": 63,
+			"ordinal": 62,
 			"name": "menu reader captured line snapshot preserves lexical semantics and bounded work",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-reader-line-snapshot.cjs"],
@@ -28,7 +28,7 @@
 		},
 		{
 			"id": "js-0052",
-			"ordinal": 64,
+			"ordinal": 63,
 			"name": "menu lexical queries retain exact semantics and bounded per-unit repeat work",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-lex-unit-query-reuse.cjs"],
@@ -36,7 +36,7 @@
 		},
 		{
 			"id": "js-0053",
-			"ordinal": 65,
+			"ordinal": 64,
 			"name": "every menu-manifest field and section has a driver that reads it (no decorative declarations)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-manifest-keys-have-readers.cjs"],
@@ -44,7 +44,7 @@
 		},
 		{
 			"id": "js-0054",
-			"ordinal": 66,
+			"ordinal": 65,
 			"name": "no new menu row built outside the renderer (I3 ratchet — windows 220, macos 301, linux 3)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-rows-outside-renderer.cjs"],
@@ -52,7 +52,7 @@
 		},
 		{
 			"id": "js-0055",
-			"ordinal": 67,
+			"ordinal": 66,
 			"name": "every declared menu row has a handler in its driver (I3 ratchet — ahk 0, hs 5, linux 0)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-action-handler-bijection.cjs"],
@@ -60,7 +60,7 @@
 		},
 		{
 			"id": "js-0056",
-			"ordinal": 68,
+			"ordinal": 67,
 			"name": "every registered menu row matches its declared type (handler slot vs provider slot)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-provider-kind-matches-type.cjs"],
@@ -68,7 +68,7 @@
 		},
 		{
 			"id": "js-0057",
-			"ordinal": 69,
+			"ordinal": 68,
 			"name": "top-level menu shape agrees across the three drivers (I3 — the manifest finally has a Linux dimension)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-top-level-parity.cjs"],
@@ -76,7 +76,7 @@
 		},
 		{
 			"id": "js-0058",
-			"ordinal": 70,
+			"ordinal": 69,
 			"name": "the whole menu tree agrees across the three drivers, submenus included (I3 — no empty submenu, no orphaned header, no unread getter)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-parity.cjs"],
@@ -84,7 +84,7 @@
 		},
 		{
 			"id": "js-0059",
-			"ordinal": 71,
+			"ordinal": 70,
 			"name": "every top-level menu title reads ONE shared key on every driver that has it",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-titles-single-key.cjs"],
@@ -92,7 +92,7 @@
 		},
 		{
 			"id": "js-0060",
-			"ordinal": 72,
+			"ordinal": 71,
 			"name": "every declared menu is answered by every driver that shows it (per-category coverage)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-category-coverage.cjs"],
@@ -100,7 +100,7 @@
 		},
 		{
 			"id": "js-0061",
-			"ordinal": 73,
+			"ordinal": 72,
 			"name": "every feature submenu opens with its category switch, registered by every driver that shows it",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-toggle-registered.cjs"],
@@ -108,7 +108,7 @@
 		},
 		{
 			"id": "js-0062",
-			"ordinal": 74,
+			"ordinal": 73,
 			"name": "Enable all / Disable all stay retired on every driver (manifest rows, locale keys, handlers)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-enable-disable-all-retired.cjs"],
@@ -116,7 +116,7 @@
 		},
 		{
 			"id": "js-0063",
-			"ordinal": 75,
+			"ordinal": 74,
 			"name": "the circular Spaces toggle stays retired (no setting, row, label or handler; existing data survives until cleanup)",
 			"cmd": "node",
 			"args": ["tools/test/test-space-wrap-toggle-retired.cjs"],
@@ -124,7 +124,7 @@
 		},
 		{
 			"id": "js-0064",
-			"ordinal": 76,
+			"ordinal": 75,
 			"name": "every restore / clear row reads the two shared labels (restore recommended, clear to system)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-reset-terminology.cjs"],
@@ -132,7 +132,7 @@
 		},
 		{
 			"id": "js-0065",
-			"ordinal": 77,
+			"ordinal": 76,
 			"name": "every settings menu opens with its switch, restore and clear, then a separator (menu-first-group)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-first-group.cjs"],
@@ -140,7 +140,7 @@
 		},
 		{
 			"id": "js-0066",
-			"ordinal": 78,
+			"ordinal": 77,
 			"name": "the wrap toggle and its symbols form one group, named without AltGr (shortcuts-wrap-group)",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcuts-wrap-group.cjs"],
@@ -148,7 +148,7 @@
 		},
 		{
 			"id": "js-0067",
-			"ordinal": 79,
+			"ordinal": 78,
 			"name": "a row a platform lacks is declared hidden (not applicable) or greyed with its reason (not yet ported)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-unavailable-rows.cjs"],
@@ -156,7 +156,7 @@
 		},
 		{
 			"id": "js-0068",
-			"ordinal": 80,
+			"ordinal": 79,
 			"name": "no driver builds more menu rows outside the shared manifest than its baseline (native-menu-rows ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/test-native-menu-rows.cjs"],
@@ -164,7 +164,7 @@
 		},
 		{
 			"id": "js-0069",
-			"ordinal": 81,
+			"ordinal": 80,
 			"name": "native-menu census admits migration to zero only with intact legacy detection and complete source coverage",
 			"cmd": "node",
 			"args": ["tools/test/test-native-menu-census-admission.cjs"],
@@ -172,7 +172,7 @@
 		},
 		{
 			"id": "js-0070",
-			"ordinal": 82,
+			"ordinal": 81,
 			"name": "no restore or clear row asks a question on any driver (restore-recommended-no-confirm)",
 			"cmd": "node",
 			"args": ["tools/test/test-restore-recommended-no-confirm.cjs"],
@@ -180,7 +180,7 @@
 		},
 		{
 			"id": "js-0071",
-			"ordinal": 83,
+			"ordinal": 82,
 			"name": "approved menu labels keep their wording and are translated in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-approved-menu-labels.cjs"],
@@ -188,7 +188,7 @@
 		},
 		{
 			"id": "js-0075",
-			"ordinal": 87,
+			"ordinal": 86,
 			"name": "the hotstring category submenus agree across the three drivers (same controls, same order)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-category-submenu-order.cjs"],
@@ -196,7 +196,7 @@
 		},
 		{
 			"id": "js-0133",
-			"ordinal": 145,
+			"ordinal": 144,
 			"name": "Linux menu i18n keys exist (every i18n_safe key is defined in en.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-menu-keys-exist.cjs"],
@@ -204,7 +204,7 @@
 		},
 		{
 			"id": "js-0150",
-			"ordinal": 162,
+			"ordinal": 160,
 			"name": "menu labels single source (shared labels.lua consumed by macOS)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-labels-single-source.cjs"],
@@ -212,7 +212,7 @@
 		},
 		{
 			"id": "js-0225",
-			"ordinal": 237,
+			"ordinal": 236,
 			"name": "menu manifest drift (feature paths + i18n keys resolve against manifest.toml)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-manifest.cjs"],
@@ -220,7 +220,7 @@
 		},
 		{
 			"id": "js-0231",
-			"ordinal": 243,
+			"ordinal": 242,
 			"name": "one menu_manifest.json reader per driver (macOS parsed it three times, two of them caches of the same file)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-manifest-single-reader.cjs"],
@@ -228,7 +228,7 @@
 		},
 		{
 			"id": "js-0275",
-			"ordinal": 290,
+			"ordinal": 288,
 			"name": "dynamic hotstrings menu labels (resolver bridge + locale keys)",
 			"cmd": "node",
 			"args": ["tools/test/test-dynamic-hotstrings-menu-labels.cjs"],
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "js-0276",
-			"ordinal": 291,
+			"ordinal": 290,
 			"name": "manifest menu labels resolve (whole class, not a sample)",
 			"cmd": "node",
 			"args": ["tools/test/test-manifest-menu-labels-resolve.cjs"],
@@ -245,7 +245,7 @@
 		{
 			"id": "js-0278",
 			"always": true,
-			"ordinal": 293,
+			"ordinal": 292,
 			"name": "manifest menu labels (no driver-namespaced description_key; untranslated-label ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-labels-resolve.cjs"],
@@ -253,7 +253,7 @@
 		},
 		{
 			"id": "platform-reason-wording",
-			"ordinal": 443,
+			"ordinal": 442,
 			"name": "platform reasons describe the platform and never schedule work",
 			"cmd": "node",
 			"args": ["tools/test/test-platform-reason-wording.cjs"],
@@ -261,7 +261,7 @@
 		},
 		{
 			"id": "llm-prompt-keys-single-source",
-			"ordinal": 458,
+			"ordinal": 457,
 			"name": "AI numeric prompts and local-server port dialogs use one key set on every driver",
 			"cmd": "node",
 			"args": ["tools/test/test-llm-prompt-keys-single-source.cjs"],
@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "linux-menu-parts",
-			"ordinal": 540,
+			"ordinal": 539,
 			"name": "the Linux tray root is read with its split section modules, and every other wiring is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-menu-parts.cjs"],
@@ -277,7 +277,7 @@
 		},
 		{
 			"id": "menu-shown-rows-have-own-label",
-			"ordinal": 569,
+			"ordinal": 568,
 			"name": "every manifest row a driver shows has its own key in all 21 locales, and every key the menus name exists",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-shown-rows-have-own-label.cjs"],
@@ -285,7 +285,7 @@
 		},
 		{
 			"id": "french-punctuation",
-			"ordinal": 570,
+			"ordinal": 569,
 			"name": "no French string glues high punctuation to a word, and every label joins its value through common.label_value",
 			"cmd": "node",
 			"args": ["tools/test/test-french-punctuation.cjs"],
@@ -293,7 +293,7 @@
 		},
 		{
 			"id": "menu-category-off-rule",
-			"ordinal": 571,
+			"ordinal": 570,
 			"name": "a category off greys its submenu but the enable row and the rows declared readable_when_off",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-category-off-rule.cjs"],
@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "menu-no-duplicate-actions",
-			"ordinal": 696,
+			"ordinal": 694,
 			"name": "every tray action has one place, and Ergopti Studio precedes the layout menu (menu-no-duplicate-actions)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-no-duplicate-actions.cjs"],
@@ -309,7 +309,7 @@
 		},
 		{
 			"id": "menu-settings-help-review",
-			"ordinal": 723,
+			"ordinal": 721,
 			"name": "every tray setting row is reviewed for help text, self-explained or needing help with its reason (WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-settings-help-review.cjs"],
@@ -317,7 +317,7 @@
 		},
 		{
 			"id": "gesture-row-reason-length",
-			"ordinal": 758,
+			"ordinal": 757,
 			"name": "greyed gesture rows show a short reason head in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-gesture-row-reason-length.cjs"],
@@ -325,7 +325,7 @@
 		},
 		{
 			"id": "menu-capability-gating",
-			"ordinal": 831,
+			"ordinal": 830,
 			"name": "every feature driving the remap engine declares the capability, and each driver probes it (menu-capability-gating)",
 			"cmd": "node",
 			"args": ["tools/test/test-menu-capability-gating.cjs"],
@@ -333,7 +333,7 @@
 		},
 		{
 			"id": "wrap-symbol-i18n",
-			"ordinal": 832,
+			"ordinal": 831,
 			"name": "every wrap catalogue group is translated and French wrap text uses the typographic apostrophe",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-i18n.cjs"],
@@ -341,7 +341,7 @@
 		},
 		{
 			"id": "wrap-symbol-input",
-			"ordinal": 834,
+			"ordinal": 833,
 			"name": "the macOS wrap-symbol dialog enables OK for exactly one user-perceived character, as the Lua rule does",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-symbol-input.cjs"],
@@ -349,7 +349,7 @@
 		},
 		{
 			"id": "hotstrings-restore-recommended-ticks",
-			"ordinal": 838,
+			"ordinal": 837,
 			"name": "a hotstrings restore turns every recommended row and category gate on, and only all-off categories read unticked",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-restore-recommended-ticks.cjs"],

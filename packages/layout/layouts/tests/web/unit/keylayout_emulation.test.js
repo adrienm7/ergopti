@@ -5,7 +5,7 @@
  * MODULE: Web Keylayout Emulation Parity
  * DESCRIPTION:
  * Replays the cross-OS keystroke corpus against the browser emulation, the
- * same files the Lua contract (_shared/tests/lua/layouts/
+ * same files the Lua contract (common/tests/lua/layouts/
  * keylayout_emulation_contract.lua, macOS and Linux) and the Windows
  * emulation replay: keylayout_vectors.json (what every level types) and
  * emulation_vectors.json (the [layout] options around it). A difference

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Mutation Fixture
  * DESCRIPTION:
- * Runs _shared/ui/healthcheck/script.js alone over a hand-written DOM, with its
+ * Runs common/ui/healthcheck/script.js alone over a hand-written DOM, with its
  * model, redaction, check owner and host bridge replaced by recording doubles,
  * so each suite reads exactly what the page asked of them.
  * ==============================================================================

@@ -4,7 +4,7 @@
 --- MODULE: Field Run Network Hosts Probe
 --- DESCRIPTION:
 --- The field run's host reachability check over a scripted helper:
---- 1. every host of _shared/core/text/data/identifiers.json is its own step, named by
+--- 1. every host of common/core/text/data/identifiers.json is its own step, named by
 ---    its key, in key order, whatever order the helper printed;
 --- 2. a host the helper failed, or did not answer for, fails by its key while
 ---    the others keep their verdict;

@@ -53,7 +53,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Your own abbreviations**](../apps/ergoptia/docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
 | [**Abbreviations on the phone**](../apps/ergoptia/docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
 | [**Suggested words**](../apps/ergoptia/docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
-| [**Emojis with their search**](../apps/ergoptia/docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
+| [**Emojis with their search**](../apps/ergoptia/docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**What was copied before**](../apps/ergoptia/docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
 | [**Typos corrected offline**](../apps/ergoptia/docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
 | [**French accents and hyphens**](../apps/ergoptia/docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
@@ -61,21 +61,21 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Arrows under the fingers**](../apps/ergoptia/docs/features.md#navigation-layer)<br>While one key is held, the letters move the cursor, select text and arrange windows.         | Yes             | Yes             | Yes             | In another form | No              |
 | [**One key, two jobs**](../apps/ergoptia/docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
 | [**Move and arrange windows**](../apps/ergoptia/docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
-| [**Touchpad gestures**](../apps/ergoptia/docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
-| [**Shortcuts of your own**](../apps/ergoptia/docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**Touchpad gestures**](../apps/ergoptia/docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | In another form |
+| [**Shortcuts of your own**](../apps/ergoptia/docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | In another form | Not possible    |
 | [**AI that finishes the sentence**](../apps/ergoptia/docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
-| [**Typing statistics**](../apps/ergoptia/docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Typing statistics**](../apps/ergoptia/docs/features.md#typing-statistics)<br>The speed and the mistakes are measured, on the device only.                                       | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Any layout, without installing it**](../apps/ergoptia/docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
 | [**One half for each hand**](../apps/ergoptia/docs/features.md#split-keyboard)<br>On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.     | No              | No              | No              | Yes             | Yes             |
 | [**A real keyboard too**](../apps/ergoptia/docs/features.md#real-keyboard)<br>A Bluetooth or USB keyboard types with the same layout.                                              | In another form | In another form | In another form | Yes             | Not possible    |
 | [**Themes and colors**](../apps/ergoptia/docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](../apps/ergoptia/docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 132 features](../apps/ergoptia/docs/features.md), system by system.
+[All 134 features](../apps/ergoptia/docs/features.md), system by system.
 
 <!-- features:end -->
 
-The three drivers share a single source of truth (`apps/ergoptia/src/_shared/`)
+The three drivers share a single source of truth (`apps/ergoptia/src/common/`)
 for hotstrings, the LLM catalogue, locales, menus and webview UIs — so Windows,
 macOS and Linux behave the same by construction.
 

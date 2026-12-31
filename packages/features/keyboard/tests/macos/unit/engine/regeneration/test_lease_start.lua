@@ -284,7 +284,7 @@ end)
 -- ================================
 -- ================================
 
-helpers.describe("starting Ergopti's own runtime", function()
+helpers.describe("starting the app's own runtime", function()
 	--- Runs a scenario on the owned runtime.
 	--- @param options table|nil Options of the scenario.
 	--- @param body function Receives (remap, calls, ports, owner).

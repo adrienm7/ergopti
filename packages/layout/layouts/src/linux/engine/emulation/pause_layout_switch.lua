@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Switches the desktop's keyboard layout when the script starts, pauses,
 --- resumes or quits, to the layouts the user chose in Layout > « Layout on pause /
---- resume ». The shared policy (_shared/layouts/engine/layout/pause_switch_policy.lua)
+--- resume ». The shared policy (common/layouts/engine/layout/pause_switch_policy.lua)
 --- decides which layout each event selects; the input source adapter switches.
 ---
 --- FEATURES & RATIONALE:

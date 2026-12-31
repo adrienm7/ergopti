@@ -11,7 +11,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
-const SHARED_LUA_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED_LUA_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const PORT = 45678;
 
 function toBashPath(filePath) {
@@ -33,7 +33,7 @@ function luaTimings() {
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'core',
 			'timing',
 			'data',

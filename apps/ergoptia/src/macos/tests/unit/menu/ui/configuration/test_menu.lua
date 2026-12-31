@@ -225,8 +225,8 @@ end
 
 helpers.describe("configuration submenu (macOS): no row acts on the user's Karabiner", function()
 	helpers.it("draws no Karabiner switch or removal, whatever the remap owner reports", function()
-		-- Ergopti runs its own remapping runtime (ADR 011): « Ergopti uses
-		-- Karabiner » and « Remove Ergopti from Karabiner » acted on the user's
+		-- The app runs its own remapping runtime (ADR 011): « The app uses
+		-- Karabiner » and « Remove the app from Karabiner » acted on the user's
 		-- Karabiner-Elements and were deleted with the owned default.
 		for _, enabled in ipairs({ true, false }) do
 			local calls = {}

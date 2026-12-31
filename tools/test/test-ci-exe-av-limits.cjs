@@ -207,6 +207,11 @@ function sitesAreNamedByTheirOwner() {
 		() => Gate.bundlePatternSites([{ name: 'a.json', text: '"Send\\u0049nput" ' }], 'SendInput'),
 		/a\.json/
 	);
+	// The last line of a file has no next line that could open a body.
+	assert.deepEqual(Gate.ahkPatternSites([{ name: 'b.ahk', text: 'SendInput(x)' }], 'SendInput'), [
+		'b.ahk (top level)'
+	]);
+	assert.deepEqual(Gate.familySites(undefined), {}, 'a pattern no file holds lists nothing');
 	const files = [{ name: 'a.ahk', text: 'global x := "SendInput"\nSendInput\n' }];
 	assert.deepEqual(Gate.ahkPatternSites(files, 'SendInput'), [
 		'a.ahk global x',
@@ -376,15 +381,15 @@ function theCommandReportsAndRecords(work) {
 	assert.equal(written, `${JSON.stringify(value, null, '\t')}\n`);
 	const sources = path.join(work, 'windows');
 	fs.mkdirSync(path.join(sources, 'tests'), { recursive: true });
-	fs.writeFileSync(path.join(sources, 'x.AHK'), 'SendInput\n');
-	fs.writeFileSync(path.join(sources, 'tests', 't.ahk'), 'SendInput\n');
+	fs.writeFileSync(path.join(sources, 'x.AHK'), 'GetKeyState\n');
+	fs.writeFileSync(path.join(sources, 'tests', 't.ahk'), 'GetKeyState\n');
 	const detailed = run('--breakdown', '--sources', sources, '--sites', sites, target);
 	assert.equal(detailed.status, done.status);
 	assert.match(
 		detailed.stdout,
 		/^bundle breakdown powershell_mentions:\n {6}1 {2}vendor\/a\.ps1$/m
 	);
-	assert.match(detailed.stdout, /^sources breakdown send_input_api:\n {6}1 {2}x\.AHK\n/m);
+	assert.match(detailed.stdout, /^sources breakdown key_state_polling:\n {6}1 {2}x\.AHK\n/m);
 	assert.doesNotMatch(detailed.stdout, /t\.ahk/);
 	assert.doesNotMatch(run('--sites', sites, target).stdout, /breakdown/);
 	const unsourced = run('--breakdown', '--sites', sites, target);
@@ -392,6 +397,9 @@ function theCommandReportsAndRecords(work) {
 	assert.equal(unsourced.stderr, done.stderr);
 	assert.doesNotMatch(unsourced.stdout, /sources breakdown/);
 	assert.equal(run('--sites', sites, target).stderr, done.stderr);
+	// Without --sites the command judges by the tracked ledger.
+	const byTracked = Gate.scanExecutable(exe, undefined, tracked);
+	assert.equal(run(target).stderr, byTracked.errors.map((error) => `ERROR ${error}\n`).join(''));
 	for (const args of [[], [target, target]]) {
 		const usage = run(...args);
 		assert.equal(usage.status, 2);

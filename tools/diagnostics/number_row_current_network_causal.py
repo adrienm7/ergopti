@@ -13,14 +13,14 @@ COMPANION_PATH = "tools/diagnostics/number_row_current_network_causal.py"
 CORE_PATH = "tools/diagnostics/number_row_native_causal.py"
 POSITIVE_PATH = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
 FIXED_SOURCE_PINS = {
-    CORE_PATH: "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
+    CORE_PATH: "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/generate_number_row_source_composition.py": "1475d989c341b74fbce3874bde074560dc844463a2dde0c78ad0fd1c2f77aec8",
-    "tools/diagnostics/prepare_number_row_native_causal.py": "40c43ead836f8d6d39d9df7f560a0582ecc5bff9d5f97ea3937e4e3018c2ce7f",
-    "tools/diagnostics/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
-    "tools/diagnostics/test_number_row_source_composition.py": "c4db17ad866e9a6206ea5476185c05940aca5dac041395a3ba3b9d0ef8f08818",
-    "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
+    "tools/diagnostics/generate_number_row_source_composition.py": "33d3731498de41b749a46d189bac45e98ba156e3af60b5df9d4ba92c9f243296",
+    "tools/diagnostics/prepare_number_row_native_causal.py": "464d291f156d57fc74246492407688f16cd8f3810877c09e9cde2e5103d21610",
+    "tools/diagnostics/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    "tools/diagnostics/test_number_row_source_composition.py": "d14bd1a236f4aaec7f5f2c554d5440247ba0737bbd4d5f08ffdc69c6e61aac42",
+    "tools/diagnostics/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
+    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
     "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e",
 }
 

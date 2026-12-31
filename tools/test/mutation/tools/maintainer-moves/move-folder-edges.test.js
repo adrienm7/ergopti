@@ -72,6 +72,14 @@ test('a moved file keeps its own count over a stale one at its new place', (t) =
 	assert.deepEqual(repo.json(baseline).files, { 'pkg/app/main.js': { slash: 1 } });
 });
 
+test('a ratchet that counts by rule, not by file, is left as it is', (t) => {
+	const baseline = repoPaths.rel('tools.lint', 'baselines/cross-language-duplicate-baseline.json');
+	const rules = json({ keys: { 'constant:1': { sample: 'a=1', systems: ['android', 'ios'] } } });
+	const repo = repository(t, { files: { 'old/app/main.js': '\n', [baseline]: rules } });
+	applied(repo);
+	assert.equal(repo.read(baseline), rules);
+});
+
 test('a folder whose name starts with a dash is staged like another', (t) => {
 	const repo = repository(t, { files: { 'old/app/main.js': '\n' } });
 	applied(repo, ['--id', 'app', '--to', '-attic/app', ...APPLY.slice(MOVE.length)]);

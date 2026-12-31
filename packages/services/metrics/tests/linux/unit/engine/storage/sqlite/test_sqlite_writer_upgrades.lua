@@ -85,7 +85,7 @@ helpers.describe("metrics writer: a registry older than Linux", function()
 	end)
 
 	helpers.it("is rebuilt even after the purge triggers were installed on it", function()
-		local purge = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/purge_schema.sql", "rb"))
+		local purge = assert(io.open(helpers.driver_root() .. "/../common/metrics/data/db/purge_schema.sql", "rb"))
 		local triggers = purge:read("*a")
 		purge:close()
 		unopened(old_store(triggers), function(writer, db)
@@ -185,7 +185,7 @@ helpers.describe("metrics writer: raw tables without the UTC offset", function()
 		local function prepare(db)
 			store_without_offset(db)
 			for _, name in ipairs({ "media_schema.sql", "purge_schema.sql" }) do
-				local file = assert(io.open(helpers.driver_root() .. "/../_shared/metrics/data/db/" .. name, "rb"))
+				local file = assert(io.open(helpers.driver_root() .. "/../common/metrics/data/db/" .. name, "rb"))
 				Store.sql(db, file:read("*a"))
 				file:close()
 			end

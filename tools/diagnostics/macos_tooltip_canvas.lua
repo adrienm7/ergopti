@@ -87,7 +87,7 @@ guarded(function()
 	assert(hs.screen.mainScreen(), "no native GUI screen")
 	local root = config.source_root .. "/apps/ergoptia/src"
 	package.path = root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
-		.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;" .. package.path
+		.. root .. "/common/?.lua;" .. root .. "/common/?/init.lua;" .. package.path
 	-- Logging/locale and unrelated input-tag persistence are isolated. Constants,
 	-- APIs, shared line policy, anchor resolution and font metrics remain actual.
 	local logger = {}
@@ -140,7 +140,7 @@ guarded(function()
 	-- Linux's run_preview_bubble_pixels.lua draws them; the observer measures
 	-- each chip's ink on the captured pixels (7:1, WCAG 1.4.6).
 	local TomlCodec = require("core.text.engine.toml_codec.reader")
-	local catalogue = root .. "/_shared/hotstrings/data/catalogue/"
+	local catalogue = root .. "/common/hotstrings/data/catalogue/"
 	local function catalogue_value(file, section, key)
 		local parsed = TomlCodec.parse(catalogue .. file)
 		local tables = section == "_meta" and parsed and parsed.meta or (parsed and parsed.sections

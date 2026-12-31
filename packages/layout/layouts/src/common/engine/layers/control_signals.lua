@@ -1,4 +1,4 @@
---- _shared/layouts/engine/layers/control_signals.lua
+--- common/layouts/engine/layers/control_signals.lua
 
 --- ==============================================================================
 --- MODULE: Native Remap Control Signal Policy

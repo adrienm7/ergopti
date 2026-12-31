@@ -8,7 +8,7 @@
 --- override is moved, kept or dropped, and what a refused write leaves behind.
 ---
 --- ROOT CAUSE ENCODED:
---- Ergopti's daemon must never meet a user's own Ollama on the stock port, and
+--- The app's daemon must never meet a user's own Ollama on the stock port, and
 --- a refused storage write must not lose the user's chosen port.
 --- ==============================================================================
 

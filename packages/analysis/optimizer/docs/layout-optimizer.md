@@ -273,7 +273,7 @@ What the runs show:
 maintainer): late acceptance, the best by median score at equal CPU in the
 most cases. No method wins everywhere, so the choice follows the most common
 case, the page's defaults (letters only) on a French corpus: late acceptance
-wins all four starts on Nemolivier and both Ergopti cases, and loses to
+wins all four starts on Nemolivier and both Ergoptia cases, and loses to
 annealing on Don Quichotte from AZERTY, bépo and QWERTY (there by 0.08
 point). Annealing stays one choice away in the list. The page lists the
 methods best first.
@@ -530,7 +530,7 @@ and offers « Try again »; a refused constraint or a missing text is said
 without it.
 
 **In Ergopti+.** The Studio window of the app
-(`_shared/ui/layout_editor_window`, on Windows, macOS and Linux) mounts the page
+(`common/ui/layout_editor_window`, on Windows, macOS and Linux) mounts the page
 the first time the analyzer's « Optimiser » tab opens, with the window as host: « Open in the editor » opens the layout in a new tab of its
 « Éditer » (`openLayout`) and « Compare with other layouts » adds it in its
 « Comparer ». The keystats n-grams the window reads (`studio-ngrams`) become

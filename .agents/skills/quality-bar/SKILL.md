@@ -20,6 +20,16 @@ moves toward the rule, never away from it.
   a third-party service, tracker, or network dependency without the
   maintainer's decision.
 
+## Shared first (mandatory)
+
+Nothing is written twice. A system folder (`src/windows`, `src/macos`,
+`src/linux`, `src/android`, `src/ios`, the same in `packages/*/src`) holds
+only that system's adapters. Data (settings, defaults, lists, texts, limits,
+rule tables) lives once in its module's catalogue and is generated into
+each system; engines live once in the shared core (one Rust crate,
+`ergopti_core`); every port replays one shared case file. Follow skill
+`shared-first` before adding or porting any behavior.
+
 ## Engineering principles
 
 - SOLID, DRY (one source of truth for every value, string, token, route and

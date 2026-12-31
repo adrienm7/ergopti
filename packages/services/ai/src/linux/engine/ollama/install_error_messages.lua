@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed Ollama Install Error Messages (Linux)
 --- DESCRIPTION:
---- Reads _shared/ai/data/ollama_install_errors.json once and names the message
+--- Reads common/ai/data/ollama_install_errors.json once and names the message
 --- of a failed runtime repair: an install failure shows its class's own words
 --- (a full disk, an unreachable host, a corrupted download), any other repair
 --- failure the generic ollama.runtime_repair_failed (OLL-04, OLL-05). A model
@@ -96,7 +96,7 @@ end
 --- The locale key, presentation class and log level of a failed model pull
 --- whose class has its own presentation (a full disk, OLL-14; a missing
 --- network, logged at INFO since it is no fault).
---- @param pull_class string A class of _shared/ai/data/ollama_pull_errors.json.
+--- @param pull_class string A class of common/ai/data/ollama_pull_errors.json.
 --- @return string|nil key Its %s is the model tag; nil keeps the generic pull failure.
 --- @return string|nil class
 --- @return string|nil level "info" or "error".

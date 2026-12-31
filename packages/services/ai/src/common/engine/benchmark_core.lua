@@ -1,4 +1,4 @@
---- _shared/ai/engine/benchmark_core.lua
+--- common/ai/engine/benchmark_core.lua
 
 --- ==============================================================================
 --- MODULE: AI Runtime Benchmark Core

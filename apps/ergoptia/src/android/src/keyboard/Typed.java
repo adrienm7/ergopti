@@ -93,7 +93,7 @@ final class Typed {
 		text = app = "";
 		if (from.isEmpty() || t.length() < SHORTEST || !on()) return;
 		Clips.Clip k = new Clips.Clip();
-		k.at = System.currentTimeMillis();
+		k.at = ClipTimes.now();
 		k.app = from;
 		k.label = ClipApps.label(c, from);
 		k.text = t;
@@ -117,7 +117,7 @@ final class Typed {
 		if (all == null || app.isEmpty() || !on()) return Collections.emptyList();
 		ClipLimits limits = new ClipLimits(c);
 		List<Clips.Clip> l = new ArrayList<Clips.Clip>();
-		for (Clips.Clip k : known()) if (k.app.equals(app) && System.currentTimeMillis() < limits.typedEnd(k)) l.add(k);
+		for (Clips.Clip k : known()) if (k.app.equals(app) && ClipTimes.now() < limits.typedEnd(k)) l.add(k);
 		return l;
 	}
 

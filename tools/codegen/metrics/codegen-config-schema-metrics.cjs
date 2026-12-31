@@ -33,7 +33,7 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 const SCHEMA = path.join(SHARED, 'settings', 'data', 'config_schema', 'config.schema.json');
 

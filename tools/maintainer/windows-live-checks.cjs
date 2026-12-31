@@ -64,7 +64,7 @@ function runningAutoHotkeyScripts() {
 		.filter(Boolean)
 		.map((line) => {
 			const [pid, command] = line.split('\t');
-			const match = /([^\\"\s]+\.ahk)/i.exec(command || '');
+			const match = command?.match(/([^\\"\s]+\.ahk)/i);
 			return `${pid} ${match ? match[1] : command}`;
 		});
 }

@@ -247,7 +247,7 @@ end)
 
 -- A fresh install has no layers.toml, which binds no key: the imported
 -- left_command held an empty navigation layer. The key that enters the layer
--- now brings Ergopti's recommended layer into the configuration folder (the
+-- now brings the app's recommended layer into the configuration folder (the
 -- owner never replaces a layers.toml the user has).
 helpers.describe("the key holding the navigation layer brings the recommended layer", function()
 	helpers.it("retains cleanup when a navigation layer import fails", function()

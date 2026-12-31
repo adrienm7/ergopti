@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Anti-Sleep Presets (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/keep_awake/presets.lua: the presets of the
+; Port of common/shortcuts/engine/keep_awake/presets.lua: the presets of the
 ; anti-sleep mode (Ctrl+M), their edits and what Windows runs for the active
 ; one. shortcuts/engine/auto_click.ahk keeps the user's document through it.
 ;
@@ -13,7 +13,7 @@
 ;    reason of the shared vocabulary.
 ; 2. A document is the decoded JSON: Maps and Arrays, booleans as 1 and 0.
 ;
-; Pinned by _shared/tests/corpus/keep_awake/keep_awake_presets_vectors.json,
+; Pinned by common/tests/corpus/keep_awake/keep_awake_presets_vectors.json,
 ; which tests/unit/shortcuts/engine/test_keep_awake_presets.ahk replays.
 ; ==============================================================================
 

@@ -30,7 +30,7 @@ end
 
 local function schema_sql()
 	local root = helpers.driver_root()
-	local handle = assert(io.open(root .. "/../_shared/metrics/data/db/schema.sql", "rb"))
+	local handle = assert(io.open(root .. "/../common/metrics/data/db/schema.sql", "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return text

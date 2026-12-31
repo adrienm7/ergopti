@@ -40,7 +40,7 @@ const { expectedSeconds } = require('./lib/unit-durations.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
-const SHARED = path.join(REPO_ROOT, APP_ROOT, '_shared').replaceAll('\\', '/');
+const SHARED = path.join(REPO_ROOT, APP_ROOT, 'common').replaceAll('\\', '/');
 
 // ==================================================
 // ==================================================
@@ -132,6 +132,7 @@ for _, name in ipairs(selected) do
 	local log = assert(io.open("ran.log", "a"))
 	log:write(name .. "\\n")
 	log:close()
+	print("TEMPORARY=" .. tostring(os.getenv("TMPDIR")))
 	if name:find("dies") then os.exit(9) end
 	if name:find("hangs") then os.execute("sleep 60") end
 	if name:find("escapes") then unowned = true end
@@ -204,6 +205,13 @@ async function realProcesses() {
 		);
 		const green = await standIn(work, [[unit('a')], [unit('b'), unit('c')]]);
 		assert.deepEqual(green.red, [], 'a green suite has no red file');
+		// The window switch tests looked in /tmp and were red in the containers of CI alone.
+		const temporary = [...green.output.matchAll(/TEMPORARY=(.+)/g)].map((match) => match[1]);
+		assert.equal(new Set(temporary).size, 2, `each shard has its own folder: ${temporary}`);
+		for (const folder of temporary) {
+			assert.notEqual(path.resolve(folder), os.tmpdir());
+			assert.equal(fs.existsSync(folder), false, 'and it goes with the shard');
+		}
 		// A stress run, on Linux alone, gives each shard a limit: one hung there for five
 		// hours (2026-12-25), and the run of CI it belongs to with it.
 		if (process.platform === 'linux') {

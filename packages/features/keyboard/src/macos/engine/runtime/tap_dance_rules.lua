@@ -7,7 +7,7 @@
 --- its tap dance: one set for each press the dance counts. The key's actions,
 --- modifier variants and layer events stay those build_tap_hold_rule makes; this
 --- module only decides when each press runs its tap, with the rules of
---- _shared/tap_hold/engine/tap_dance.lua.
+--- common/tap_hold/engine/tap_dance.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Karabiner alone runs the dance: no keystroke waits for Hammerspoon, so a

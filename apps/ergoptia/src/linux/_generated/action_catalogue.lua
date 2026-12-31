@@ -1,12 +1,12 @@
 --- _generated/action_catalogue.lua
---- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.
+--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.
 --- DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.
 
 --- ==============================================================================
 --- MODULE: Action Catalogue (Linux)
 --- DESCRIPTION:
 --- Every action the Linux driver offers: the catalogue the two Lua drivers
---- share (_shared/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform
+--- share (common/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform
 --- when it loads, plus what only this driver declares. The driver loads this
 --- table instead of parsing the shared TOML at runtime.
 --- ==============================================================================

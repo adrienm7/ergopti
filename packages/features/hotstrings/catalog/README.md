@@ -49,11 +49,11 @@ The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says 
 The code and the hotstrings are under the MIT license, except these sections. The texts are in the `NOTICE.txt` of
 the package, and `listSections()` gives the credit of each.
 
-| Section                                                          | License      | Comes from                                                            |
-| ---------------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
-| `french_autocorrection.forgotten_accents` and its `_shared` twin | CC BY-SA 4.0 | Selected from [Lexique 4.10](https://www.lexique.org)                 |
-| `magic_key.text_expansion_symbols_typst`                         | Apache 2.0   | The names of [codex](https://github.com/typst/codex), Typst's symbols |
-| `magic_key.text_expansion_emoji_shortcodes`                      | MIT          | Most names are those of [gemoji](https://github.com/wooorm/gemoji)    |
+| Section                                                         | License      | Comes from                                                            |
+| --------------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
+| `french_autocorrection.forgotten_accents` and its `common` twin | CC BY-SA 4.0 | Selected from [Lexique 4.10](https://www.lexique.org)                 |
+| `magic_key.text_expansion_symbols_typst`                        | Apache 2.0   | The names of [codex](https://github.com/typst/codex), Typst's symbols |
+| `magic_key.text_expansion_emoji_shortcodes`                     | MIT          | Most names are those of [gemoji](https://github.com/wooorm/gemoji)    |
 
 CC BY-SA asks you to publish what you make of those two sections under the same license. Leave them out if you
 cannot: no other section depends on them.
@@ -67,9 +67,9 @@ drivers, the browser engine and the site all read it; the engines live in
 reverse.
 
 The drivers and the site still read it from the app's shared tree:
-`_shared/hotstrings/data/` is a generated mount of `common/` (with the
+`common/hotstrings/data/` is a generated mount of `common/` (with the
 Windows ports of `../src/windows/data/`), and
-`_shared/hotstrings/data/catalogue/<language>/` a mount of
+`common/hotstrings/data/catalogue/<language>/` a mount of
 `languages/<language>/` (manifest/paths.json `mounts`, restructure plan
 section 9.12). Edit the files here, never the mount; `npm run gen` and the
 pre-commit hook rewrite it.

@@ -418,11 +418,6 @@ end
 --- @return boolean committed True only when the exact watcher is running.
 local function create_watcher(deviceID)
 	Logger.info(LOG, "create_watcher: ENTRY deviceID=%s", tostring(deviceID))
-	if not touchdevice then
-		Logger.warn(LOG, "create_watcher: touchdevice unavailable, aborting")
-		return false
-	end
-
 	local existing = touch_watchers[deviceID]
 	if existing then
 		local observed, running = watcher_running(existing)
@@ -640,7 +635,6 @@ M.send_vocabulary    = Actions.send_vocabulary
 M.llm_prompt_choices = Actions.llm_prompt_choices
 M.llm_prompt_default_count = Actions.llm_prompt_default_count
 M.llm_vision_choices = Actions.llm_vision_choices
-M.llm_language_choices = Actions.llm_language_choices
 M.get_all_action_parameters = Actions.get_all_action_parameters
 M.configure_program_admission = Actions.configure_program_admission
 M.program_admission_available = Actions.program_admission_available
@@ -1613,9 +1607,6 @@ function M.start()
 	sleep_watcher_committed = true
 	Logger.info(LOG, "  wake-from-sleep watcher committed")
 
-	if not gesture_start_is_current(start_attempt) then
-		return reject_attempt("startup superseded before final commit")
-	end
 	gesture_start_attempt = nil
 	gesture_resume_start_required = false
 	runtime_live = true

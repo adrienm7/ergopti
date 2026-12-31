@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Delimiter Restoration and AI Row Corpus Consumers (Windows)
 ; DESCRIPTION:
-; Replays hotstrings/terminator_restoration_vectors.json through the real plan of
+; Replays hotstrings/terminator_restoration.cases.json through the real plan of
 ; a restoration, and keystats/llm_events_vectors.json through the real row builder
 ; into the real schema.
 ;
@@ -17,7 +17,7 @@
 #Requires AutoHotkey v2.0
 
 _CTLR_Read(Relative) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\" . Relative, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\" . Relative, "UTF-8"))
 }
 
 ; An owner holding what the vector stored, resolved over the shipped catalogue.
@@ -56,7 +56,7 @@ _CTLR_TerminatorVector(Vector) {
 }
 
 _CTLR_Terminators() {
-	Vectors := _CTLR_Read("hotstrings\terminator_restoration_vectors.json")
+	Vectors := _CTLR_Read("hotstrings\terminator_restoration.cases.json")
 	AssertEqual(4, Vectors.Length, "the restoration vectors changed")
 	Defaults := _HotstringsTerminatorDefaults()
 	AssertTrue(Defaults["space"].Enabled, "space ships enabled")

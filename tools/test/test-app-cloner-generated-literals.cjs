@@ -206,7 +206,7 @@ try {
 			[
 				path.join(ROOT, 'tools/test/lib/app-cloner-log-cleanup-probe.py'),
 				'--palette',
-				path.join(ROOT, 'apps/ergoptia/src/_shared/core/ui/data/native_theme.toml'),
+				path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/native_theme.toml'),
 				'--resources',
 				path.dirname(portedCloneScript),
 				'--shell',
@@ -416,7 +416,7 @@ try {
 				'--fixture',
 				path.join(fixtureRoot, 'identity'),
 				'--palette',
-				path.join(ROOT, 'apps/ergoptia/src/_shared/core/ui/data/native_theme.toml')
+				path.join(ROOT, 'apps/ergoptia/src/common/core/ui/data/native_theme.toml')
 			],
 			{ encoding: 'utf8', timeout: PHYSICAL_CLI_PROBE_TIMEOUT_MS }
 		);

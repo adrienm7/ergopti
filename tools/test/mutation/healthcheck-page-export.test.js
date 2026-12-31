@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Export Mutation Suite
  * DESCRIPTION:
- * Pins what leaves the diagnostics page (_shared/ui/healthcheck/script.js): the
+ * Pins what leaves the diagnostics page (common/ui/healthcheck/script.js): the
  * export request, every condition under which its answer is refused, the three
  * messages that carry the text to the host, and the day log opt-in.
  * ==============================================================================

@@ -5,9 +5,9 @@
  * MODULE: Log Export Contract
  * DESCRIPTION:
  * Holds the shared data behind « Export the logs (zip) » together: the
- * generated driver copies of _shared/core/logger/data/log_export.toml match it,
+ * generated driver copies of common/core/logger/data/log_export.toml match it,
  * every scrub rule is exercised by a vector of
- * _shared/tests/corpus/logger/log_export_vectors.json, and the field report's
+ * common/tests/corpus/logger/log_export_vectors.json, and the field report's
  * own scrubber (tools/dev/field-report/field-log-scrub.py) withholds every secret those
  * vectors list. The Lua and AutoHotkey suites replay the same vectors through
  * the runtime ports.
@@ -31,10 +31,10 @@ const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
-const VECTORS = appPath('_shared/tests/corpus/logger/log_export_vectors.json');
+const SOURCE = appPath('common/core/logger/data/log_export.toml');
+const VECTORS = appPath('common/tests/corpus/logger/log_export_vectors.json');
 const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
-const BUNDLED = appPath('_shared/hotstrings/data/catalogue');
+const BUNDLED = appPath('common/hotstrings/data/catalogue');
 
 const data = toml.parse(fs.readFileSync(SOURCE, 'utf8'));
 const vectors = JSON.parse(fs.readFileSync(VECTORS, 'utf8'));
@@ -47,7 +47,7 @@ function check(name, body) {
 }
 
 check('the generated Lua and AutoHotkey data carry every declared rule', () => {
-	const lua = fs.readFileSync(appPath('_shared/core/logger/engine/log_export_data.lua'), 'utf8');
+	const lua = fs.readFileSync(appPath('common/core/logger/engine/log_export_data.lua'), 'utf8');
 	const ahk = fs.readFileSync(appPath('windows/_generated/log_export_data.ahk'), 'utf8');
 	assert(lua.includes(`days = ${data.archive.days},`), 'Lua days');
 	assert(ahk.includes(`"days", ${data.archive.days},`), 'AHK days');
@@ -112,7 +112,7 @@ function driverSources() {
 			}
 		}
 	};
-	for (const driver of ['_shared', 'windows', 'macos', 'linux']) walk(appPath(driver));
+	for (const driver of ['common', 'windows', 'macos', 'linux']) walk(appPath(driver));
 	return texts;
 }
 
@@ -131,7 +131,7 @@ check('every scrub marker is still spelled by a log message', () => {
 
 check('the selection vectors never select a retired topical file', () => {
 	const appDirs = toml.parse(
-		fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
+		fs.readFileSync(appPath('common/core/fs/data/paths/app_dirs.toml'), 'utf8')
 	);
 	const retired = new Set(appDirs.logs.files.retired_topical_logs);
 	const offered = vectors.selection.flatMap((v) => v.logs).filter((n) => retired.has(n));

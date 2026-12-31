@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: TOML Integer Range (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/integer_range_vectors.json through the typed
+; Replays common/tests/corpus/toml/integer_range_vectors.json through the typed
 ; document reader, as the macOS and Linux suites do through their codec
-; (_shared/tests/lua/settings/toml_integer_range_vectors_contract.lua): a
+; (common/tests/lua/settings/toml_integer_range_vectors_contract.lua): a
 ; document with an integer past the signed 64-bit range is refused whole and the
 ; refusal names its line. A hotstring file is the exception on every OS: one bad
 ; number must not cost the user the other entries of the file.

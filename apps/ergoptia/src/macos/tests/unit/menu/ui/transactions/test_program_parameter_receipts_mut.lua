@@ -59,6 +59,16 @@ local function with_native(published, settled)
 	return world
 end
 
+--- Lets the next reading of the publication receipt find a foreign one, and the
+--- readings after it the edit's own again.
+local function flash_receipt(world)
+	local own = world.live.receipt.id
+	world.interrupt = { "receipt", (world.readings.receipt or 0) + 1, function(live)
+		Program.FOREIGN.receipt(live)
+		world.interrupt = { "checkpoint", world.readings.checkpoint + 1, function() live.receipt.id = own end }
+	end }
+end
+
 helpers.describe("private program removal receipt", function()
 	helpers.it("requires a complete receipt of this exact removal", function()
 		for _, spoil in ipairs(World.sequence(SPOILED_RECEIPTS, {
@@ -280,6 +290,21 @@ helpers.describe("private program inverse publication adoption", function()
 		world.clear()
 		helpers.assert_eq(world.owner.retry_restore(), true)
 		helpers.assert_eq(world.journal, { RECOVER, "publish", "replace-source", "checkpoint-restore" })
+	end)
+
+	helpers.it("stops at a foreign change the first reading after a release finds, even one that is undone", function()
+		for _, published in ipairs({ false, true }) do
+			local world = with_native(published, false)
+			world.script.publish = { act = published, value = published }
+			if not published then
+				helpers.assert_eq(world.owner.retry_restore(), false)
+				world.clear()
+			end
+			world.script["native-release"] = { act = true, value = true, hook = function() flash_receipt(world) end }
+			helpers.assert_eq(world.owner.retry_restore(), false)
+			helpers.assert_eq(world.journal[#world.journal], "native-release")
+			helpers.assert_eq(world.owner.pending(), true)
+		end
 	end)
 
 	helpers.it("never retires an unpublished native attempt that is still held", function()

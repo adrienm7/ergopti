@@ -10,8 +10,8 @@
 ; generated from the catalogue.
 ;
 ; FEATURES & RATIONALE:
-; 1. The zones are a port of _shared/shortcuts/engine/actions/window_zones.lua, pinned by
-;    _shared/tests/corpus/window_zones/vectors.json.
+; 1. The zones are a port of common/shortcuts/engine/actions/window_zones.lua, pinned by
+;    common/tests/corpus/window_zones/vectors.json.
 ; 2. The visible frame fills the zone. A window's rectangle counts an invisible
 ;    resize border on three sides, which left a gap between two snapped windows.
 ; 3. Native calls go through SystemControl (platform/system/control.ahk), and the

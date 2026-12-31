@@ -31,7 +31,7 @@ def load(name, path):
 
 NATIVE = load("receiving_native", NETWORK / "native_http.py")
 POLICY = load(
-    "receiving_policy", ROOT.parent / "_shared/core/network/adapters/python_network_proxy_policy.py"
+    "receiving_policy", ROOT.parent / "common/core/network/adapters/python_network_proxy_policy.py"
 )
 
 
@@ -122,6 +122,19 @@ class NativePipeReceiving(unittest.TestCase):
             self.assertEqual(response._process.poll(), 0)
             self.assertTrue(response._complete)
             self.assertEqual(response.read(), b"")
+
+    def test_a_pipe_emptied_since_it_was_ready_is_asked_again(self):
+        read, refused = os.read, []
+
+        def busy(descriptor, count):
+            if len(refused) < 3:
+                refused.append(count)
+                raise BlockingIOError
+            return read(descriptor, count)
+
+        with self.open("split") as response, mock.patch.object(NATIVE.os, "read", busy):
+            self.assertEqual(response.read(), b"N\x00LF")
+        self.assertEqual(len(refused), 3)
 
     def test_protocol_failures_cannot_be_successful_eof(self):
         for mode in (

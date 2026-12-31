@@ -189,13 +189,13 @@ _HWC_Focus() {
 		}
 		Found := 7, _PrefixFocusedControlToken := 7, HSE_StartIsLineStart := true
 		AssertExact("1 ", _PrefixEnsureInputContext() . " " . _HWX_Take(Calls), "the same field")
-		AssertExact("1 forget: context:8|1|0|elsewhere", _PrefixEnsureInputContext(8) . " " . _HWX_Take(Calls), "another field starts a word")
+		AssertExact("1 context:8|1|0|elsewhere", _PrefixEnsureInputContext(8) . " " . _HWX_Take(Calls), "another field starts a word")
 		_PrefixFocusedControlToken := 0, HSE_StartIsWordBoundary := false
-		AssertExact("1 context:7|0|1|unsure", _PrefixEnsureInputContext() . " " . _HWX_Take(Calls), "a field found again keeps what was known")
+		AssertExact("1 context:7|0|1|rebound", _PrefixEnsureInputContext() . " " . _HWX_Take(Calls), "a field found again keeps what was known")
 		HSE_StartIsWordBoundary := true, HSE_StartIsLineStart := false
-		AssertExact("1 context:7|1|0|unsure", _PrefixEnsureInputContext() . " " . _HWX_Take(Calls))
+		AssertExact("1 context:7|1|0|rebound", _PrefixEnsureInputContext() . " " . _HWX_Take(Calls))
 	}
-	_HWX_Scene([[WIGetFocusedControlToken, () => Found], [_PrefixInvalidateInputContext, _HUI_Note(Calls, "context")], [TypographyLayer_Forget, _HUI_Note(Calls, "forget")]], Body)
+	_HWX_Scene([[WIGetFocusedControlToken, () => Found], [_PrefixInvalidateInputContext, _HUI_Note(Calls, "context")]], Body)
 }
 Test("watcher context: a word never continues in another field (watcher-context)", _HWC_Focus)
 

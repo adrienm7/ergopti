@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/translate.lua
+--- common/ai/engine/prediction/translate.lua
 
 --- ==============================================================================
 --- MODULE: Selection Translation — Shared Lua Implementation
@@ -10,14 +10,14 @@
 --- FEATURES & RATIONALE:
 --- 1. The binding names the target language: "ui" (the interface language,
 ---    followed when the user changes it) or a locale code of
----    _shared/core/i18n/data/locale_names.json. A free language name is also accepted within the
+---    common/core/i18n/data/locale_names.json. A free language name is also accepted within the
 ---    shared byte bound; native input preserves the per-binding receipt.
 --- 2. The prompt names the language by its native name ("Deutsch", "日本語"),
 ---    which models understand, so no second table of names is kept.
---- 3. Prompt, tag and token budget live in _shared/ai/data/translate.json.
+--- 3. Prompt, tag and token budget live in common/ai/data/translate.json.
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/translate.ahk. Both are pinned by
---- _shared/tests/corpus/llm/translate_vectors.json.
+--- common/tests/corpus/llm/translate_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -85,22 +85,6 @@ end
 function M.language_name(code, names)
 	local entry = type(names.locales) == "table" and names.locales[code] or nil
 	return type(entry) == "table" and entry.name or nil
-end
-
---- Returns the choices a binding may take, in display order: the interface
---- language first, then every shipped locale.
---- @param names table Decoded locale_names.json.
---- @param order table Decoded locale_order.json.
---- @param config table Decoded translate.json.
---- @param ui_label string Localized label of the interface-language choice.
---- @return table choices Array of { value, label }.
-function M.choices(names, order, config, ui_label)
-	local choices = { { value = config.ui_value, label = ui_label } }
-	for _, code in ipairs(order.order) do
-		local entry = names.locales[code]
-		choices[#choices + 1] = { value = code, label = entry.flag .. " " .. entry.name }
-	end
-	return choices
 end
 
 

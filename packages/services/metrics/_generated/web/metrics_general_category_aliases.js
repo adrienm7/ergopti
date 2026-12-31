@@ -1,8 +1,8 @@
-// _shared/ui/_generated/metrics_general_category_aliases.js
+// common/ui/_generated/metrics_general_category_aliases.js
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json
+// Source: apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json
 // Run: node tools/build/gen-metrics-category-aliases.cjs
 // ==========================================
 

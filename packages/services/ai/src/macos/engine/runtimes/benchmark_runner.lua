@@ -4,16 +4,16 @@
 --- MODULE: AI Runtime Benchmark Runner (macOS)
 --- DESCRIPTION:
 --- Runs the in-app benchmark: every (runtime, model) pair of
---- _shared/ai/data/benchmark.json that this Mac can run is admitted (RAM,
+--- common/ai/data/benchmark.json that this Mac can run is admitted (RAM,
 --- disk), started through runtimes/control, measured by the shared core
---- (_shared/ai/engine/benchmark_core.lua) and stopped before the next one; the
+--- (common/ai/engine/benchmark_core.lua) and stopped before the next one; the
 --- report goes to <logs folder>/ai-benchmark/<local time>/ as report.md and
 --- report.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One pair at a time: two models in memory at once would measure the
 ---    memory pressure, not the runtime.
---- 2. Only what Ergopti started is stopped: each server is the session
+--- 2. Only what the app started is stopped: each server is the session
 ---    runtimes/control returned, stopped through it (the exact process it
 ---    spawned); nothing is killed by name.
 --- 3. Cancel: cancel() ends the pair after the request in flight, stops its

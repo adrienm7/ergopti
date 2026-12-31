@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Runtime Host Adapter (Hammerspoon)
 --- DESCRIPTION:
---- The operating-system boundary of the runtimes Ergopti starts on demand
+--- The operating-system boundary of the runtimes the app starts on demand
 --- (ai/engine/runtimes/mtplx.lua, ai/engine/runtimes/control.lua): the
 --- processor and macOS version, files, child processes, loopback HTTP and
 --- timers. The engine modules hold no hs.* call, and the tests replace this
@@ -139,8 +139,8 @@ function M.mode(path)
 	return ok and mode or nil
 end
 
---- Resolves a path inside the _shared/ tree (core/fs/engine/paths.lua).
---- @param relative string Path below _shared/.
+--- Resolves a path inside the common/ tree (core/fs/engine/paths.lua).
+--- @param relative string Path below common/.
 --- @return string|nil path
 function M.shared_path(relative)
 	return require("core.fs.engine.paths").shared(relative)

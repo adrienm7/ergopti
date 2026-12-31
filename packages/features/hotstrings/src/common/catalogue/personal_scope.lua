@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/personal_scope.lua
+--- common/hotstrings/engine/catalogue/personal_scope.lua
 
 --- ==============================================================================
 --- MODULE: Personal File Scope Admission (Shared)

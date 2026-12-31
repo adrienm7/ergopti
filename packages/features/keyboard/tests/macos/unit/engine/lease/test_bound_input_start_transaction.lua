@@ -94,7 +94,7 @@ local function load_remap(options)
 		KE_PHYSICAL_KC_LOG = nil,
 	}
 	package.loaded["keyboard.adapters.karabiner.ke_lifecycle"] = {
-		open_gui = function() return true end,
+		open_gui = function() calls.gui_openings = (calls.gui_openings or 0) + 1; return true end,
 		stop = noop,
 		notify_ready = noop,
 	}
@@ -344,6 +344,13 @@ helpers.describe("lease-bound input activation transaction", function()
 			helpers.assert_eq(calls.public_results[1].reason, "deploy-failed")
 		end)
 	end
+
+	helpers.it("opens the Karabiner window once, and only when it is asked for", function()
+		local remap, calls = load_remap()
+		helpers.assert_nil(calls.gui_openings)
+		remap.open_gui()
+		helpers.assert_eq(calls.gui_openings, 1)
+	end)
 
 	helpers.it("prepares every consumer under PAUSED and publishes only after RESUMED", function()
 		local _, calls = load_remap()

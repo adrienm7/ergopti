@@ -1,7 +1,7 @@
 # vendor/ergopti_crash_worker.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Crash Report Worker
+# MODULE: The app's Crash Report Worker
 # DESCRIPTION:
 # Reads one bounded JSON snapshot from a pagefile-backed named mapping, enriches
 # independent system fields without making the whole report contingent on CIM,
@@ -46,7 +46,7 @@ function Remove-CrashTransportFields {
 	$Snapshot.PSObject.Properties.Remove("_transport_reports_dir")
 }
 
-# The shared crash document (_shared/diagnostics/engine/reports/crash_report.lua): the fields in the order
+# The shared crash document (common/diagnostics/engine/reports/crash_report.lua): the fields in the order
 # the driver serialized them, two spaces deep, one line per field.
 function ConvertTo-CrashDocument {
 	param([Parameter(Mandatory = $true)]$Snapshot)
