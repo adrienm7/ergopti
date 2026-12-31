@@ -35,7 +35,12 @@ const CARRIED = `${OUT}/carried`;
 
 const choice = (id, name = id) => ({ id, name });
 const SHARED = {
-	look: { accents: ['blue'], sets: ['flat'], themes: [choice('dark'), choice('light')] },
+	look: {
+		orange: '#e08020',
+		accents: ['blue'],
+		sets: ['flat'],
+		themes: [choice('dark'), choice('light')]
+	},
 	shapes: { last: 'cut,copy' },
 	arrangements: {
 		...{ actions: [choice('enter', 'Entrée'), choice('droid')], androidOnly: ['droid'] },
@@ -61,6 +66,7 @@ const SHARED = {
 	themes: { groups: [choice('calm')], ready: [choice('night')] },
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
+	widgets: { limits: { clips: 12 } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	'settings/pages': {
@@ -173,14 +179,17 @@ async function made(t, options = {}) {
 			for (const [i, file] of args.slice(-2).entries()) fs.writeFileSync(file, `image ${i}`);
 		return '';
 	};
+	const widgets = [];
+	const writeWidgets = (...given) => widgets.push(given);
 	const said = await runModule(t, toolOf('ios', 'make-resources.mjs'), {
 		argv,
 		fakes: {
 			'node:child_process': { execFileSync },
-			'#paths': { default: box.paths }
+			'#paths': { default: box.paths },
+			'./make-widgets.mjs': { writeWidgets }
 		}
 	});
-	return { ...said, box, calls };
+	return { ...said, box, calls, widgets };
 }
 
 test('all that the keyboard carries is written, and what an earlier build left is gone', async (t) => {
@@ -193,7 +202,10 @@ test('all that the keyboard carries is written, and what an earlier build left i
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
-	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
+	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), {
+		days: 30,
+		widgets: SHARED.widgets.limits
+	});
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
@@ -229,6 +241,17 @@ test('all that the keyboard carries is written, and what an earlier build left i
 		...['never_en.txt', 'never_fr.txt']
 	]);
 	assert.equal(box.read(`${CARRIED}/words/never_fr.txt`), 'french');
+});
+
+test('the widgets are written once, from the shared data and in the folders of the build', async (t) => {
+	const { box, widgets } = await made(t, { argv: [] });
+	const [[{ common, shapes, warm }, ...folders], ...more] = widgets;
+	assert.deepEqual(more, []);
+	assert.deepEqual(common('widgets'), SHARED.widgets);
+	assert.deepEqual([shapes, warm], [SHARED.shapes, SHARED.look.orange]);
+	assert.deepEqual(folders, [box.at(CARRIED), box.at(OUT, 'widgets'), box.at(OUT, 'cases')]);
+	// The settings alone write nothing.
+	assert.deepEqual((await made(t)).widgets, []);
 });
 
 test('the tests get the cases of every system and the shared data', async (t) => {
