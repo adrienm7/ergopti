@@ -119,6 +119,14 @@ local function model_now(self)
 	return nil
 end
 
+--- The words a next-word model numbers, as context.txt writes them: the vocabulary keeps them in lower case and
+--- their written form beside, and the model hashes « Dieu » and « PR » as they are written.
+local function written_words(vocabulary)
+	local out = {}
+	for place = 0, vocabulary.predicted - 1 do out[place + 1] = vocabulary:shown_of(place) end
+	return out
+end
+
 --- Reads the next-word model of a language loaded (next_word.lua), the words then weighed again with it.
 --- @param code string A language loaded.
 --- @param bytes string The bytes of its next_word.bin.
@@ -128,7 +136,7 @@ end
 function Service:add_model(code, bytes, step)
 	local vocabulary = self.languages[code]
 	if not vocabulary then error("a next-word model for " .. code .. ", whose words are not loaded", 2) end
-	local model, why = NextWord.read(bytes, vocabulary.words, vocabulary.predicted,
+	local model, why = NextWord.read(bytes, written_words(vocabulary), vocabulary.predicted,
 		function(word) return vocabulary:place_of(word) end,
 		{ mixed = self.rules:number("next_word.mixed") / PERCENT, step = step })
 	if not model then return nil, why end

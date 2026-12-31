@@ -120,6 +120,8 @@ end
 -- The words of the cases as a language of their own, the likeliest first, so that the model fits it.
 local Language = require("tests.lua.dictionary.words_language")
 local BEFORE, STRENGTH, COUNT = "Le ", "eager", 5
+-- Where the header holds the hash of its words: after the magic, the pin of 32 bytes and four sizes.
+local HASH_AT = 4 + 32 + 4 * 4
 
 local function service()
 	local scored = {}
@@ -197,6 +199,22 @@ local function engine_cases(helpers)
 		helpers.assert_true(candidates[1][1] == "chienne", "the statistics put chienne first in the counts")
 		helpers.assert_eq(counted:match("^%S+"), "chat", "the model weighs last: what the statistics raised stays under it")
 		helpers.assert_eq(alone, counted, "the model read the sentence: the same words, in its order")
+	end)
+
+	helpers.it("next word: a model numbers the words as context.txt writes them, capitals included", function()
+		-- The words of a language are kept in lower case; the model hashes them as written, « Dieu » and « PR » too.
+		local written, scored = {}, {}
+		for i, word in ipairs(DOCUMENT.words) do
+			written[i] = word == "souris" and "Souris" or word
+			scored[i] = { 70 - i, written[i] }
+		end
+		local hash, field = NextWord.hash(written, #written), {}
+		for i = 1, 4 do field[i] = string.char(math.floor(hash / 256 ^ (i - 1)) % 256) end
+		local model = MODEL:sub(1, HASH_AT) .. table.concat(field) .. MODEL:sub(HASH_AT + 5)
+		helpers.assert_eq(Language.service(scored):add_model("fr", model), true, "the words as written")
+		local done, why = service():add_model("fr", model)
+		helpers.assert_eq({ done, why }, { nil, "a next-word model of other words than this language's" },
+			"the same words, one of them in lower case, are other words")
 	end)
 
 	helpers.it("next word: a model needs the words of its language loaded", function()
