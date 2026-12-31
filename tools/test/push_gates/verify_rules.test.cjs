@@ -25,6 +25,7 @@ const {
 const { loadInventory } = require('../lib/js-feature-inventory.cjs');
 const Android = require('../../lib/android-app.cjs');
 const Ios = require('../../lib/ios-app.cjs');
+const LauncherLinuxBuild = require('../run-linux-swift-launcher-build.cjs');
 const { REPO_ROOT, expand, rel } = require('../../lib/repo-paths.cjs');
 const { gates: FILES } = require('../fixtures/push_gates/rule_files.json');
 
@@ -141,6 +142,10 @@ const CASES = {
 		yes: ['{ergoptia.macos}/launcher/a.swift'],
 		no: ['{ergoptia.macos}/a.swift']
 	},
+	'swift-launcher-linux': {
+		yes: ['{ergoptia.macos}/launcher/a.swift', '{tools}/mutation/swift/a.cjs'],
+		no: ['{ergoptia.macos}/a.swift', '{tools}/mutation/a.cjs']
+	},
 	hs: {
 		yes: [
 			'{tools}/diagnostics/macos_action_picker_pool_observer.lua',
@@ -239,6 +244,7 @@ const NPM = {
 	js: 'test:js',
 	'macos-tooltip-canvas': 'test:macos-tooltip-canvas',
 	'swift-launcher': 'test:macos-swift-launcher',
+	'swift-launcher-linux': 'test:linux:swift-launcher-build',
 	'xkb-python': 'test:xkb',
 	hs: 'test:hs',
 	'hs-e2e': 'test:hs:e2e',
@@ -307,6 +313,7 @@ test('each gate has its command, the suite that covers it and the only system it
 	});
 	assert.deepEqual(of('platform'), {
 		'swift-launcher': 'darwin',
+		'swift-launcher-linux': 'linux',
 		...all(ON_WINDOWS, 'win32'),
 		...all(ON_LINUX, 'linux')
 	});
@@ -317,7 +324,11 @@ test('each gate has its command, the suite that covers it and the only system it
 	});
 	assert.deepEqual(of('ahk'), { 'ahk-suite': 'run_all.ahk', 'ahk-e2e': 'e2e/run_e2e.ahk' });
 	assert.deepEqual(of('checks'), { 'feature-js': true });
-	assert.deepEqual(of('unavailable'), { android: Android.unavailable, ios: Ios.unavailable });
+	assert.deepEqual(of('unavailable'), {
+		android: Android.unavailable,
+		ios: Ios.unavailable,
+		'swift-launcher-linux': LauncherLinuxBuild.unavailable
+	});
 	assert.deepEqual(of('deferral'), { android: Android.NETWORK_EXIT });
 	assert.deepEqual(Object.keys(of('windowsDeferral')), ['hs-e2e', 'linux-e2e']);
 	assert.deepEqual(FEATURE_DRIVER_GATES, ['ahk-suite', 'hs', 'linux']);
