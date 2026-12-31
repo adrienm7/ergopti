@@ -261,7 +261,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		setNeedsDisplay(frame.insetBy(dx: -look.space - Size.relief, dy: -look.lines - Size.relief))
 		if look.hasBubble { setNeedsDisplay(bubble(over: frame).insetBy(dx: -1, dy: -1)) }
 		if !press.signs.isEmpty { setNeedsDisplay(signsFrame(press).insetBy(dx: -1, dy: -1)) }
-		if let above = press.above { setNeedsDisplay(frame(of: above).insetBy(dx: -1, dy: -1)) }
+		if let above = press.above { setNeedsDisplay(self.frame(of: above).insetBy(dx: -1, dy: -1)) }
 	}
 
 	// ======= Places =======
