@@ -12,17 +12,20 @@ On 30 December a GitHub Mac (macOS 15) compiled the launcher and its administrat
 helpers with Apple's SDK, without error. The launcher tests then ran on macOS 26 for
 the first time: 1,371 passed, 46 failed and one crashed, which hid every test after
 it. All were read as wrong assumptions of the tests and repaired (see that day
-below); the repairs have run on Linux only, and the tests after the crash on no Mac.
-The version below also stops the tests from disturbing each other in one process.
+below). The second run (52809253041, on `5b554f510e`) passed 1,636 and failed 21, then
+was cut at its 15 minutes, with about 780 tests never started. The seven failures of
+the lease and the web configuration were wrong assumptions too and are repaired; the
+fourteen of the administrator helpers are treated on `mutation/swift-rights`. These
+repairs have run on Linux only.
 More than fifty launcher sources differ from dev, many run with administrator rights.
 Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `5b554f510ed3404c91d9fcd698676e23d7717a12`; the commit after
+The version to try is `95c7e4a2ace68799afe473013dd3746f020db4b6`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 5b554f510ed3404c91d9fcd698676e23d7717a12 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 95c7e4a2ace68799afe473013dd3746f020db4b6 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -151,6 +154,17 @@ confirms them or not.
 | A role's ignored SIGTERM reaches the children it starts (deduced)                   | a script of a test ends its own children with SIGKILL                                   |
 | `xctest` is not the program named by the first argument (deduced)                   | ask the Security framework for the running program                                      |
 | A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
+| `poll` with no event asked for reports nothing, not even a hang-up (deduced)        | ask for a read, then look for the hang-up                                               |
+| A lock on a named pipe is refused (deduced)                                         | remove the pipe before a wait for « no guardian left »                                  |
+
+One process needs about 20 minutes on a hosted Mac, and the step has 15. The suite is
+therefore built once and runs in three processes side by side
+(`swift_xctest_parts.cjs`, in the diagnostics folder of the tools): the lease, the
+owned runtime and its helpers, and all the rest, which holds what touches the desktop.
+A part that does not finish exactly its own tests leaves the run without its closing
+lines, so it is red. Tried with stand-in programs only: the time on a Mac, and that the
+parts do not disturb each other there, are for the next run to show. On a Mac of your
+own, `npm run test:macos-swift-launcher` still runs one process.
 
 `OwnedRuntimeBuildValidationEntry` refuses every artifact below `/private/var` or
 `/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
@@ -364,11 +378,13 @@ the 28 smaller files of this part 358 together.
 
 ## What is left, in three kinds
 
-- **Equivalents: 316**, 92 in `RemapLeaseGuardian.swift`, 126 in
-  `RemapLeaseWorker.swift`, 24 in `main.swift` and 74 in
-  `InstalledPhysicalSourceBridge.swift`. A second reader tried to refute each draft. Of the 114 of
+- **Equivalents: 385**, 92 in `RemapLeaseGuardian.swift`, 126 in
+  `RemapLeaseWorker.swift`, 24 in `main.swift`, 74 in
+  `InstalledPhysicalSourceBridge.swift` and 69 in twelve small files (declared after
+  the scores above, which do not count them yet). A second reader tried to refute each draft. Of the 114 of
   the guardian more than twenty were shaken and left the list; of the 129 of the worker
-  three were refuted and left it, ten got a corrected reason. One refusal showed a
+  three were refuted and left it, ten got a corrected reason; of the 77 of the small
+  files eight were refuted. One refusal showed a
   difference that is tested now: the error a caller reads after a socket was refused. Many survivors of the other files are one of several looks in a row at
   the same proof (file still the same, launcher still the same, lock taken): one is
   equivalent only while the other look stands, and its entry must name that look.
@@ -403,6 +419,9 @@ the 28 smaller files of this part 358 together.
 
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
+- `ScreenVisionMatcher.ratio` divides by zero, and the helper stops, when a picture
+  search asks for a display scale near zero with a scale that is no power of two. Read,
+  not run; only a malformed request does it, and nothing checks the scales.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
 - The report role is started by no menu. A menu that starts it must call
   `requestStop()` from its Cancel.
