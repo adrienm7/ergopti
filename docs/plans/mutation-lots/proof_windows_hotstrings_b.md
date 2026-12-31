@@ -24,7 +24,8 @@ Command, one run for each row, with every equivalent judged:
   address of the browser in front ») kills it. Its entry is removed from both configurations.
 - **26 kills name no single test:** the mutant ends the script before a test can report (a constant of the selection worker or a
   table of the insertion policy that cannot be built, for most). Each was red twice with the mutant and passed without it.
-- **No shipped line and no test changed.**
+- **No shipped line changed, nor any test of these files.** The push needed two repairs of other tests that `integration-23` already
+  holds: the fixed cycles of a deferred menu under Wine, and the descriptors of the Linux Encryptor.
 
 ## Tests that judge nothing on this host
 
