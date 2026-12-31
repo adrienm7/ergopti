@@ -1039,6 +1039,10 @@
 		},
 		"noticePhraseDays": {
 			"label": "Days"
+		},
+		"paused": {
+			"label": "Pause counting and learning",
+			"help": "Nothing typed is counted or learned while it lasts. Also in the quick settings of Android"
 		}
 	},
 	"texts": {

@@ -11954,6 +11954,107 @@
 			}
 		},
 		{
+			"id": "pause-learning",
+			"module": "packages/features/touch-keyboard",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "paused",
+					"name": {
+						"en": "Pause counting and learning",
+						"fr": "Pause du comptage et de l’apprentissage"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A pause for counting and learning",
+					"summary": "One switch, and nothing typed is counted or learned until it is turned off.",
+					"details": "The suggestions keep working with what the keyboard knew before. On Android, a tile of the quick settings does the same without leaving the app in use.",
+					"keywords": [
+						"pause",
+						"private",
+						"learning",
+						"statistics"
+					]
+				},
+				"fr": {
+					"name": "Une pause du comptage et de l’apprentissage",
+					"summary": "Un interrupteur, et rien de ce qui est tapé n’est compté ni appris jusqu’à ce qu’il soit coupé.",
+					"details": "Les suggestions continuent avec ce que le clavier savait déjà. Sur Android, une tuile des réglages rapides fait de même sans quitter l’application en cours.",
+					"keywords": [
+						"pause",
+						"privé",
+						"apprentissage",
+						"statistiques"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-notifications",
 			"module": "packages/features/touch-keyboard",
 			"category": "statistics",
@@ -17425,6 +17526,7 @@
 						"private-statistics",
 						"speed-display",
 						"phone-speed-outside",
+						"pause-learning",
 						"phone-notifications",
 						"unfolded-screen",
 						"phone-home-row",

@@ -3185,6 +3185,44 @@
 			}
 		},
 		{
+			"id": "pause-learning",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["paused"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A pause for counting and learning",
+					"summary": "One switch, and nothing typed is counted or learned until it is turned off.",
+					"details": "The suggestions keep working with what the keyboard knew before. On Android, a tile of the quick settings does the same without leaving the app in use.",
+					"keywords": ["pause", "private", "learning", "statistics"]
+				},
+				"fr": {
+					"name": "Une pause du comptage et de l’apprentissage",
+					"summary": "Un interrupteur, et rien de ce qui est tapé n’est compté ni appris jusqu’à ce qu’il soit coupé.",
+					"details": "Les suggestions continuent avec ce que le clavier savait déjà. Sur Android, une tuile des réglages rapides fait de même sans quitter l’application en cours.",
+					"keywords": ["pause", "privé", "apprentissage", "statistiques"]
+				}
+			}
+		},
+		{
 			"id": "phone-notifications",
 			"category": "statistics",
 			"importance": 3,

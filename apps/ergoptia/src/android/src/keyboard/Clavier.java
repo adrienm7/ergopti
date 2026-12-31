@@ -277,6 +277,11 @@ public class Clavier
 			}
 			if (key == null || key.equals(Stats.ON) || key.equals(Stats.BAR)) counting();
 			if (StatusSpeed.ON.equals(key) || Bubble.ON.equals(key)) counting();
+			if (key == null || PauseTile.ON.equals(key)) {
+				paused();
+				counting();
+				if (view != null && getCurrentInputEditorInfo() != null) aimed(getCurrentInputEditorInfo());
+			}
 			if (PhraseBook.ON.equals(key) && !PhraseBook.on(p)) phrases.forget();
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
@@ -914,7 +919,8 @@ public class Clavier
 		capitals.forget();
 		mended.clear();
 		ended.clear();
-		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
+		open = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
+		paused();
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
 		locked = ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
@@ -963,7 +969,7 @@ public class Clavier
 		view.discreet(password);
 		if (!restarting) view.fresh();
 		view.mods.clear();
-		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
+		aimed(a);
 		view.pad(Pad.of(a.inputType));
 		view.field(FieldKeys.of(a));
 		numbers = Pad.of(a.inputType) != null;
@@ -991,6 +997,18 @@ public class Clavier
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
+	/** Whether the application lets this field be learned; the user may have paused it all the same. */
+	private boolean open;
+
+	/** Whether the touches of this field move the areas of the keys. */
+	private void aimed(EditorInfo a) {
+		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
+	}
+
+	private void paused() {
+		learns = open && !Store.prefs(this).getBoolean(PauseTile.ON, Shared.Defaults.PAUSED);
+	}
+
 	/** Whether this field takes one address and nothing else. */
 	private boolean mailAlone;
 	/** Whether the screen is locked: whoever holds the phone sees nothing of what was copied, learned or photographed. */

@@ -50,7 +50,7 @@ const SHARED = {
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
 	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
-	texts: { stats: { empty: 'Rien' }, notices: { channelLive: 'Speed' } },
+	texts: { stats: { empty: 'Rien' }, notices: { channelLive: 'Speed', pause: 'Pause' } },
 	notices: { rules: { days: 7 }, kinds: [{ id: 'noticeDay', at: 'hour', title: 'Today' }] },
 	mail: { most: 1 },
 	phrases: { times: 5 },

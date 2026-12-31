@@ -106,6 +106,7 @@ function resources() {
 		version_code: String(VERSION.code),
 		version_name: VERSION_NAME,
 		app_label: manifest.products.app.current.display,
+		tile_pause: texts().notices.pause,
 		tile_speed: texts().notices.channelLive
 	};
 	const text = fs

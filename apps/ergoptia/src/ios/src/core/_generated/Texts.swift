@@ -95,6 +95,7 @@ public enum Texts {
 		public static let given: String = "Donné"
 		public static let waiting: String = "Demandé à la première activée"
 		public static let bubble: String = "Vitesse : {speed} mots par minute. Un appui change la bulle de côté."
+		public static let pause: String = "Pause d’apprentissage"
 	}
 
 	public enum Themes {

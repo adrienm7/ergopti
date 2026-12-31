@@ -95,7 +95,8 @@
 		"missing": "Il manque encore : rien ne s’affiche. Un appui le demande.",
 		"given": "Donné",
 		"waiting": "Demandé à la première activée",
-		"bubble": "Vitesse : {speed} mots par minute. Un appui change la bulle de côté."
+		"bubble": "Vitesse : {speed} mots par minute. Un appui change la bulle de côté.",
+		"pause": "Pause d’apprentissage"
 	},
 	"themes": {
 		"copy": "Copier le thème",

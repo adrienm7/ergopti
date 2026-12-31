@@ -6902,6 +6902,7 @@
 				"notices.later": ["string"],
 				"notices.missing": ["string"],
 				"notices.page": ["string"],
+				"notices.pause": ["string"],
 				"notices.refused": ["string"],
 				"notices.speed": ["string"],
 				"notices.stop": ["string"],

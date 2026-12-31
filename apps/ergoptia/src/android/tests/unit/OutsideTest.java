@@ -207,6 +207,34 @@ public class OutsideTest extends Bench {
 		Assert.assertFalse(Store.prefs(k).getBoolean(StatusSpeed.ON, true));
 	}
 
+	@Test
+	public void thePauseTileStopsTheCountAndTheWordsAtOnce() throws Exception {
+		PauseTile t = Robolectric.buildService(PauseTile.class).create().get();
+		int before = Stats.sum(k, 1, System.currentTimeMillis()).keys;
+		keys(10);
+		int counted = keysOfToday();
+		Assert.assertTrue("counted while nothing is paused", counted > before);
+		t.onClick();
+		ShadowLooper.idleMainLooper();
+		t.onStartListening();
+		Assert.assertEquals(android.service.quicksettings.Tile.STATE_ACTIVE, t.getQsTile().getState());
+		Assert.assertEquals("the field in use pauses too", false, f(k, "learns"));
+		keys(10);
+		Assert.assertEquals(counted, keysOfToday());
+		field(TEXT);
+		keys(10);
+		Assert.assertEquals("so does the next one", counted, keysOfToday());
+		t.onClick();
+		ShadowLooper.idleMainLooper();
+		keys(10);
+		Assert.assertTrue(keysOfToday() > counted);
+	}
+
+	private int keysOfToday() throws Exception {
+		((Stats) f(k, "stats")).save();
+		return Stats.sum(k, 1, System.currentTimeMillis()).keys;
+	}
+
 	/** Android alone can open a page from a tile. */
 	public static class Closed extends SpeedTile {
 
