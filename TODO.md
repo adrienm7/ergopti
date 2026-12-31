@@ -337,6 +337,23 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md), table « Lots to finish ». Started again on
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
       What is ready is joined on the `mutation/integration-` branches.
+  - [ ] **State on 31 December, 17:00 (Paris): what is really left.** The lots are all written; until the weekly quota is
+        renewed (5 January) the containers mostly measure, with small tests and repairs only.
+    - [ ] **To land on `dev`, in this order:** `integration-22` (ec22d34ff5), then `integration-23` (dev, the PowerShell,
+          updater, entry-point and AI menu repairs, the web tools, the DLL, the equivalents of Lua and Go), then
+          `integration-24`. An item below that one of them repairs leaves this list when it lands.
+    - [ ] **To join in `integration-24`:** `maintainer_decisions`, `ai-windows-engine-fin`, `repairs_updater`,
+          `lua_equivalents_macos_c`, `lua_equivalents_macos_d`, `lua_equivalents_linux_menu`, the Windows settings,
+          `coverage_windows_end`, and the last pushes of the `repairs_*`, `equivalents_*` and `proof_windows_*` branches.
+    - [ ] **Being measured again from nothing** with the tool that confirms each kill alone, about 100,000 Windows mutants:
+          hotstrings, gestures, shortcuts, keyboard, processes, core, menu, statistics, settings. Then `diagnostics-windows`,
+          not started. A survivor gets a test or a written reason.
+    - [ ] **Known survivors:** 4 in `manifest_menu.ahk` (parts 3 to 8 of 8 judged, parts 1 and 2 left).
+    - [ ] **Coverage:** Windows is at 99.92 %, 128 lines left (menu 76, AI 18, settings 8, updater 3, statistics 1, and 22
+          of the main list).
+    - [ ] **For the maintainer:** renew the reading seals of `remap_runtime_build.py` and of the files that depend on it, to
+          land its simplification? Without an answer the version of `dev` stays.
+    - [ ] **After the last landing:** measure once more what the coverage and the renames changed.
   - [ ] **Not chased to their last mutant,** since these engines move to Rust: the hotstring matcher, `tap-hold`,
         `tap-hold-windows`, `layouts-windows`, and the word engine (`dictionary/engine/words`, but for `packed.lua`). The 100 % the 2.0 waits for does not count them (decided on 30 December).
   - [ ] **Judge again the equivalents that cover several mutants** (`node tools/mutation/broad-equivalents.cjs` counts
