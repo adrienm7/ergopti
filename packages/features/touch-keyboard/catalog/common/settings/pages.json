@@ -944,6 +944,38 @@
 						"step": 1
 					}
 				]
+			},
+			{
+				"title": "Modification du texte",
+				"help": "Un bouton de la barre ouvre un bloc de flèches, de sélection, de copie et d’annulation à la place des lettres.",
+				"rows": [
+					{
+						"type": "choice",
+						"id": "editStyle",
+						"label": "Style du bloc",
+						"choices": "edit_block.styles",
+						"first": "Comme le thème",
+						"default": "strips"
+					},
+					{
+						"type": "switch",
+						"id": "editMirror",
+						"label": "Bloc en miroir",
+						"help": "Couper, Copier et Coller passent à droite, Effacer et Entrée à gauche",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "editBeside",
+						"label": "À côté des lettres sur un écran large",
+						"help": "Sinon le bloc prend toujours la place des lettres",
+						"default": true
+					},
+					{
+						"type": "slot",
+						"slot": "editKeys"
+					}
+				]
 			}
 		],
 		"pad": [

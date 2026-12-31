@@ -178,10 +178,29 @@ enum Store {
 
 	// ======= Layers =======
 
-	/// What the keys do while one of them is held.
-	static func layerBook() throws -> LayerBook {
-		let rules = try NavigationRules(json: data("navigation.json"))
-		let layer = HeldLayer(try text("layers/\(rules.file).toml"), rules: rules, words: try LayerVocabulary(json: data("layer_vocabulary.json")))
+	/// A layer of the library, by name.
+	private static func shippedLayer(_ id: String) -> String? { try? text("layers/\(id).toml") }
+
+	private static func layerRules() throws -> (NavigationRules, LayerVocabulary) {
+		(try NavigationRules(json: data("navigation.json")), try LayerVocabulary(json: data("layer_vocabulary.json")))
+	}
+
+	/// Whether a text is a file of a layer.
+	static func isLayer(_ file: String) -> Bool {
+		do {
+			let (rules, words) = try layerRules()
+			return LayerFile(file, platform: rules.reads, words: words).isWritable
+		} catch {
+			log.error("the layers cannot be judged: \(error)")
+			return false
+		}
+	}
+
+	/// What the keys do while one of them is held, in the layout of the settings.
+	static func layerBook(_ settings: Settings) throws -> LayerBook {
+		let (rules, words) = try layerRules()
+		let file = settings.layerFile(of: settings.layout, rules, shipped: shippedLayer)
+		let layer = HeldLayer(file, rules: rules, words: words)
 		return LayerBook(layer: layer, signs: try ActionSigns(json: data("action_icons.json")))
 	}
 

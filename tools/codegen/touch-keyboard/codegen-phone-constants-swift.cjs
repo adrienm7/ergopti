@@ -58,6 +58,13 @@ const FILES = Object.freeze([
 		says: 'The modes both phone keyboards offer, and how their handles size them.'
 	},
 	{
+		source: touch('edit_block.json'),
+		output: core('BlockData.swift'),
+		type: 'BlockData',
+		access: 'public ',
+		says: 'The block that edits a text: its keys, its places and its styles.'
+	},
+	{
 		source: LIMITS,
 		output: dictionary('src', 'ios', 'engine', '_generated', 'Limits.swift'),
 		type: 'Limits',
@@ -85,6 +92,7 @@ const textLiteral = (value) =>
 function listLiteral(value) {
 	if (typeof value === 'number' && Number.isFinite(value))
 		return { type: 'Double', text: String(value) };
+	if (typeof value === 'boolean') return { type: 'Bool', text: String(value) };
 	if (!Array.isArray(value)) return textLiteral(value);
 	const items = value.map(listLiteral);
 	if (!items[0] || items.some((item) => item?.type !== items[0].type)) return undefined;
@@ -100,16 +108,20 @@ function literal(value, where) {
 	throw new Error(`${where} is neither a number, a text nor a list of texts or of numbers`);
 }
 
+/** Whether what stands at the top of a file is one value, or a list of them, rather than a part with its own names. */
+const isAlone = (value) =>
+	typeof value !== 'object' || (Array.isArray(value) && typeof value[0] !== 'object');
+
 /** The parts of a file, without its comment, their names checked. */
 function partsOf(data, where) {
 	const parts = Object.entries(data)
 		.filter(([name]) => !name.startsWith('_'))
 		.map(([name, values]) => [
 			name,
-			Array.isArray(values) ? columnsOf(values, `${where}: ${name}`) : values
+			Array.isArray(values) && !isAlone(values) ? columnsOf(values, `${where}: ${name}`) : values
 		]);
 	for (const [part, values] of parts)
-		for (const name of [part, ...Object.keys(values)])
+		for (const name of [part, ...(isAlone(values) ? [] : Object.keys(values))])
 			if (!NAME.test(name))
 				throw new Error(`${where}: ${part}.${name} is not written in lowerCamelCase`);
 	return parts;
@@ -129,17 +141,26 @@ const header = (output, source) => `// ${rel(output)}
  * @throws {Error} When a value has another kind, or a name is not written like the others.
  */
 function render({ source, output, type, access, says }, data) {
-	const enums = partsOf(data, path.basename(source)).map(([part, values]) => {
-		const lines = Object.entries(values).map(([name, value]) => {
-			const { type: kind, text } = literal(value, `${path.basename(source)}: ${part}.${name}`);
-			return `\t\t${access}static let ${name}: ${kind} = ${text}`;
+	const parts = partsOf(data, path.basename(source));
+	const line = (name, value, where) => {
+		const { type: kind, text } = literal(value, `${path.basename(source)}: ${where}`);
+		return `${access}static let ${name}: ${kind} = ${text}`;
+	};
+	const alone = parts
+		.filter(([, value]) => isAlone(value))
+		.map(([name, value]) => `\t${line(name, value, name)}`);
+	const enums = parts
+		.filter(([, values]) => !isAlone(values))
+		.map(([part, values]) => {
+			const lines = Object.entries(values).map(
+				([name, value]) => `\t\t${line(name, value, `${part}.${name}`)}`
+			);
+			return `\t${access}enum ${part[0].toUpperCase()}${part.slice(1)} {\n${lines.join('\n')}\n\t}`;
 		});
-		return `\t${access}enum ${part[0].toUpperCase()}${part.slice(1)} {\n${lines.join('\n')}\n\t}`;
-	});
 	return `${header(output, source)}
 /// ${says}
 ${access}enum ${type} {
-${enums.join('\n\n')}
+${[...(alone.length ? [alone.join('\n')] : []), ...enums].join('\n\n')}
 }
 `;
 }

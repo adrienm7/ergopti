@@ -153,7 +153,7 @@ public class HeldTest extends Options {
 		Assert.assertEquals("let go by Android, nothing moves", usual, order());
 		drag(handle(0), row * 2.2f, MotionEvent.ACTION_UP);
 		settle(a);
-		Assert.assertEquals("[9, 10, 8, 0, 1, 2, 3, 4, 5, 6, 7]", order());
+		Assert.assertEquals("[9, 10, 8, 14, 0, 1, 2, 3, 4, 5, 6, 7]", order());
 		drag(handle(2), -row * 9f, MotionEvent.ACTION_UP);
 		settle(a);
 		Assert.assertEquals(usual, order());
@@ -169,7 +169,7 @@ public class HeldTest extends Options {
 		ListView l = dialog().getListView();
 		l.performItemClick(l.getAdapter().getView(3, null, l), 3, 3);
 		settle(a);
-		Assert.assertEquals("[9, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8]", order());
+		Assert.assertEquals("[9, 10, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8]", order());
 		AccessibilityNodeInfo n = handle(0).createAccessibilityNodeInfo();
 		List<String> said = new ArrayList<>();
 		int down = 0;
@@ -180,10 +180,14 @@ public class HeldTest extends Options {
 			}
 		Assert.assertEquals("the first one goes down only", "[Descendre]", said.toString());
 		Assert.assertTrue(handle(0).performAccessibilityAction(down, null));
-		Assert.assertEquals("[10, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8]", order());
-		// Without the button that leaves the text alone, the bar has room for all of them.
-		p.edit().putBoolean(KeyboardView.QUIET, false).putString(Tools.ORDER, "6,4,4,99,x").commit();
-		Assert.assertEquals("what is no button is skipped", "[6, 4, 8, 9, 10, 0, 1, 2, 3, 5, 7]", order());
+		Assert.assertEquals("[10, 9, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8]", order());
+		// Without the buttons that leave the text alone and that edit it, the bar has room for all of them.
+		p.edit()
+			.putBoolean(KeyboardView.QUIET, false)
+			.putBoolean("tool" + KeyboardView.EDIT_TOOL, false)
+			.putString(Tools.ORDER, "6,4,4,99,x")
+			.commit();
+		Assert.assertEquals("what is no button is skipped", "[6, 4, 8, 9, 10, 14, 0, 1, 2, 3, 5, 7]", order());
 		k.f.e.clear();
 		k.onStartInputView(k.i, false);
 		settle();

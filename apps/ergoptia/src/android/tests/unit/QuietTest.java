@@ -20,6 +20,7 @@ public class QuietTest extends Bench {
 		Store.prefs(k)
 			.edit()
 			.putBoolean("tool" + KeyboardView.STAND_TOOL, false)
+			.putBoolean("tool" + KeyboardView.EDIT_TOOL, false)
 			.commit();
 		field(SENTENCES);
 		shot(fr, "quiet");

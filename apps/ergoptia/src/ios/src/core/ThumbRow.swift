@@ -8,7 +8,7 @@ public enum KeyKind: String, Sendable, CaseIterable {
 	/// Writes what the layout puts there, or a text of its own.
 	case character, text
 	case space, back, word, shift, alt, page, emoji, star, enter, globe, left, right, hide, tab, clips, settings, layouts
-	case undo, redo, speak, copy, paste, delete, up, down, hands, caps, cut, stand
+	case undo, redo, speak, copy, paste, delete, up, down, hands, caps, cut, stand, edit
 	/// Leaves the text as it is typed, or not any more.
 	case quiet
 	case deleteWord = "deleteword"

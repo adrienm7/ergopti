@@ -292,6 +292,7 @@ final class Known {
 		BEGINNINGS.put("gesture_", ACTION);
 		BEGINNINGS.put(Strikes.KEY, ACTION);
 		BEGINNINGS.put("on_", ACTION);
+		BEGINNINGS.put(EditBlock.KEY, ACTION);
 	}
 
 	private Known() {}

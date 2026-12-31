@@ -225,6 +225,7 @@ const lists = {
 	choices,
 	look: JSON.parse(data('look.json')),
 	themes: JSON.parse(data('themes.json')),
+	edit_block: JSON.parse(data('edit_block.json')),
 	clipboard
 };
 /** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */

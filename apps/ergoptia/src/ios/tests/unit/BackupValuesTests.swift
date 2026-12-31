@@ -9,7 +9,7 @@ import XCTest
 final class BackupValuesTests: XCTestCase {
 	private func usual() throws -> Settings { try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))) }
 
-	private func read(_ file: String) throws -> Backup { try Backup(Data(file.utf8), usual: usual()) { $0 == "ergopti" } }
+	private func read(_ file: String) throws -> Backup { try Backup(Data(file.utf8), usual: usual()) { $0 == "ergopti" } reads: { _ in true } }
 
 	private func file(_ part: String) -> String {
 		var parts = ["booleans": "{}", "numbers": "{}", "texts": "{}", "layouts": "{}"]

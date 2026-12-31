@@ -69,6 +69,11 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space.cases.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
+		// What the layers of the computers may name, and the cases of their files.
+		'{tools.lib}/layouts/keymap-layers.cjs',
+		'{tools.lib}/layouts/layer-vocabulary.cjs',
+		'{ergoptia.shared}/layouts/data/layer_actions.toml',
+		'{packages}/features/keyboard/tests/common/unit/keymap_layers/',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
 		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
 		// The statistics count as the computers do: the same cases, and the times below.

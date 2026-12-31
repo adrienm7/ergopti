@@ -17,7 +17,7 @@ final class SmallEdgesTests: XCTestCase {
 		func read(_ held: String) throws -> Settings {
 			let texts = try String(decoding: JSONSerialization.data(withJSONObject: ["long_ergopti": held]), as: UTF8.self)
 			let file = #"{"format":1,"booleans":{},"numbers":{},"layouts":{},"texts":\#(texts)}"#
-			return try Backup(Data(file.utf8), usual: Fixtures.settings()) { $0 == "ergopti" }.settings
+			return try Backup(Data(file.utf8), usual: Fixtures.settings()) { $0 == "ergopti" } reads: { _ in true }.settings
 		}
 		XCTAssertThrowsError(try read("{broken")) { XCTAssertEqual("\($0)", "appuis longs illisibles : long_ergopti") }
 		XCTAssertEqual(try read(#"{"KeyA":"é è"}"#).held("ergopti"), ["KeyA": "é è"])

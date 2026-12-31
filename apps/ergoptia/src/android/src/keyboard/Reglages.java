@@ -2003,6 +2003,7 @@ public final class Reglages
 		else if (slot.equals("resetFlat")) apart("Comme écran debout", Lying.END);
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
+		else if (slot.equals("editKeys")) editKeys();
 		else if (slot.equals("themes")) themes();
 		else if (slot.equals("readyThemes")) new ThemePages(ui, dressed).ready();
 		else if (slot.equals("nightTheme")) new ThemePages(ui, dressed).night();
@@ -2062,6 +2063,16 @@ public final class Reglages
 					show(page);
 				}
 			}
+		);
+	}
+
+	/** What each key of the block that edits a text does. */
+	private void editKeys() {
+		for (int i = 0; i < Shared.EditBlock.PLACES_ID.length; i++) if (!Shared.EditBlock.PLACES_FIXED[i]) action(
+			Shared.EditBlock.PLACES_NAME[i],
+			Gestes.NAMES,
+			Shared.EditBlock.PLACES_DOES[i],
+			EditBlock.KEY + Shared.EditBlock.PLACES_ID[i]
 		);
 	}
 

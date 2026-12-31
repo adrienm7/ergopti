@@ -65,6 +65,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private let strip = HandStrip()
 	/// The modes over the keys, then the handles and the sizes they try, which nothing keeps before « Terminé ».
 	private var modes: ModesView?
+	/// The block that edits the text.
+	private var block: EditBlockView?
 	private var handles: ResizeView?
 	private var resizing: Resizing?
 	private var tried: Settings?
@@ -121,6 +123,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
+			layers = nil
 			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
 			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.words(settings) }
@@ -182,7 +185,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var layers: LayerBook?
 
 	private func readLayers() {
-		do { layers = try Store.layerBook() } catch { Store.log.error("the layers cannot be read: \(error)") }
+		do { layers = try Store.layerBook(model.settings) } catch { Store.log.error("the layers cannot be read: \(error)") }
 	}
 
 	func layerBook() -> LayerBook? { layers }
@@ -270,6 +273,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Shows the modes over the keys, or leaves them.
 	private func toggleModes() {
 		if modes != nil { return closeModes() }
+		closeBlock()
 		if handles != nil { return }
 		if pageView != nil {
 			closePage()
@@ -292,13 +296,65 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		UIAccessibility.post(notification: .layoutChanged, argument: keys)
 	}
 
+	/// Shows the block that edits the text in place of the keys, or beside them, or leaves it.
+	private func toggleBlock() {
+		if block != nil { return closeBlock() }
+		if handles != nil { return }
+		closeModes()
+		if pageView != nil {
+			closePage()
+			startField()
+			model.show(.letters)
+			changed()
+		}
+		if layers == nil { readLayers() }
+		guard let layers else { return }
+		let block = EditBlockView(look: look, settings: model.settings, book: layers, hasSelection: target.selected != nil)
+		block.onAct = { [weak self] action in
+			guard let self else { return }
+			keyboardView(keys, acts: action)
+			// The copies have a page of their own.
+			if model.page != .letters { closeBlock() }
+		}
+		block.onLetters = { [weak self] in self?.closeBlock() }
+		block.onRefused = { [weak self] why in
+			guard let self else { return }
+			keyboardView(keys, refuses: why)
+		}
+		block.onFeel = { [weak self] in
+			guard let self else { return }
+			keyboardViewFeels(keys, .key)
+		}
+		let width = blockWidth
+		if width > 0 { keys.keptHeight = keys.idealHeight }
+		cover(block, over: keys, width: width)
+		self.block = block
+		if width > 0 { changed() }
+	}
+
+	private func closeBlock() {
+		guard let block else { return }
+		(self.block, keys.keptHeight) = (nil, nil)
+		block.stop()
+		block.removeFromSuperview()
+		changed()
+		UIAccessibility.post(notification: .layoutChanged, argument: keys)
+	}
+
+	/// How wide the block is beside the letters, or 0 when it takes their place.
+	private var blockWidth: Double { stand.mode.isAcross ? EditBlock.beside(model.settings, width: Double(screenWidth)) : 0 }
+
 	/// Puts a view over the keys alone, or over the whole keyboard, from one side of the screen to the other.
-	private func cover(_ cover: UIView, over part: UIView) {
+	/// - Parameter width: What it takes of that, at the side the settings say; 0 for all of it.
+	private func cover(_ cover: UIView, over part: UIView, width: Double = 0) {
 		cover.translatesAutoresizingMaskIntoConstraints = false
 		view.addSubview(cover)
 		let safe = view.safeAreaLayoutGuide
-		NSLayoutConstraint.activate([
-			cover.leftAnchor.constraint(equalTo: safe.leftAnchor), cover.rightAnchor.constraint(equalTo: safe.rightAnchor),
+		let left = cover.leftAnchor.constraint(equalTo: safe.leftAnchor)
+		let right = cover.rightAnchor.constraint(equalTo: safe.rightAnchor)
+		let across = width == 0
+			? [left, right] : [EditBlock.isMirrored(model.settings) ? left : right, cover.widthAnchor.constraint(equalToConstant: CGFloat(width))]
+		NSLayoutConstraint.activate(across + [
 			cover.topAnchor.constraint(equalTo: part.topAnchor), cover.bottomAnchor.constraint(equalTo: part.bottomAnchor)
 		])
 		UIAccessibility.post(notification: .screenChanged, argument: cover)
@@ -309,6 +365,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Shows the handles of this mode over the letters, whose sizes they change.
 	private func resize() {
 		closeModes()
+		closeBlock()
 		if model.page != .letters {
 			model.show(.letters)
 			changed()
@@ -358,6 +415,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Another field, or a keyboard that closes, ends what covers the keys: sizes nobody confirmed are not kept.
 	private func leaveModes() {
 		closeModes()
+		closeBlock()
 		if resizing != nil { endResizing() }
 	}
 
@@ -381,6 +439,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		for view in view.subviews { view.removeFromSuperview() }
 		pageView = nil
 		(modes, handles, resizing, tried) = (nil, nil, nil, nil)
+		block = nil
 		target.search = nil
 		pagePlace = []
 		read = nil
@@ -534,6 +593,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		// Handles of another way to hold the screen would size the wrong one.
 		if let resizing, resizing.stand.posture != posture { endResizing() }
 		if modes != nil, strip.stand?.posture != posture { closeModes() }
+		if block != nil, strip.stand?.posture != posture { closeBlock() }
 		if keys.look.sizes != look.sizes || strip.stand != stand {
 			dress()
 			fit()
@@ -545,7 +605,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func fit() {
 		let screen = Double(screenWidth)
 		let stand = stand
-		let panel = stand.panel(in: screen)
+		// The block that edits the text takes its room beside the letters.
+		let beside = block == nil ? 0 : blockWidth
+		var panel = stand.panel(in: screen - beside)
+		if EditBlock.isMirrored(model.settings) { panel.left += beside }
 		let now = (isWide: panel.width >= KeyboardModel.wide, isCut: stand.mode == .thumbs)
 		if screen > 0, now != wasShown {
 			wasShown = now
@@ -564,13 +627,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let isWhole = model.page == .numbers || pageView != nil
 		func inset(_ free: Double) -> Double { isWhole ? 0 : max(0, free + sizes.space / 2 - TipsBar.inset) }
 		let right = screen - panel.left - panel.width
-		(insets.left[0].constant, insets.left[1].constant) = (panel.left + inset(ground.left), panel.left)
-		(insets.right[0].constant, insets.right[1].constant) = (right + inset(panel.width - ground.left - ground.width), right)
+		// The bar keeps the whole width over both.
+		(insets.left[0].constant, insets.left[1].constant) = (beside > 0 ? 0 : panel.left + inset(ground.left), panel.left)
+		(insets.right[0].constant, insets.right[1].constant) = (beside > 0 ? 0 : right + inset(panel.width - ground.left - ground.width), right)
 		// The buttons stand beside the keys: a wide screen leaves a room where no thumb goes.
 		let left = view.safeAreaLayoutGuide.layoutFrame.minX
-		let beside = stand.mode == .float ? Stand.target : Stand.beside
+		let buttons = stand.mode == .float ? Stand.target : Stand.beside
 		strip.frame = CGRect(
-			x: left + (panel.left > right ? panel.left - beside : panel.left + panel.width), y: 0, width: beside, height: view.bounds.height)
+			x: left + (panel.left > right ? panel.left - buttons : panel.left + panel.width), y: 0, width: buttons, height: view.bounds.height)
 	}
 
 	/// Whether the keyboard was wide, and in two halves.
@@ -686,6 +750,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		keys.ready(model.page == .letters && model.typist.isStarReady)
 		if let text = saying { bar.say(text) }
 		saying = nil
+		block?.hasSelection = target.selected != nil
 		if model.big?.scan != nil { model.offered = bar.inSight }
 	}
 
@@ -838,6 +903,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
 		case .speak: readAloud()
 		case .stand: toggleModes()
+		case .edit: toggleBlock()
 		case .hands: put(stand.mode == .thumbs ? .standard : .thumbs)
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: if copySelection(), model.settings.flag("copyDrops") { dropSelection() }
@@ -1011,6 +1077,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			choose(.text(id), for: "layout")
 			startField()
 			model.use(layout)
+			readLayers()
 		} catch {
 			Store.log.error("layout \(id) not read: \(error)")
 		}

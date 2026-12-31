@@ -191,7 +191,8 @@ function settingsPages() {
 	const lists = {
 		choices: readJson(touch('settings', 'choices.json')),
 		look: readJson(touch('look.json')),
-		clipboard: readJson(CLIPBOARD)
+		clipboard: readJson(CLIPBOARD),
+		edit_block: readJson(touch('edit_block.json'))
 	};
 	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
 	const pages = drawnPages(written);
@@ -201,6 +202,9 @@ function settingsPages() {
 		if (!lists[file]?.[name]) throw new Error(`settings: no list ${row.choices}`);
 		// The days of the history are counts, stored as they are.
 		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
+		// What the setting is while nothing is chosen has a name, and no id.
+		if (row.first) row.choices.unshift({ id: '', name: row.first });
+		delete row.first;
 	}
 	return { pages, declared: [...rowsOf(written), ...stored].filter((row) => 'default' in row) };
 }
@@ -330,6 +334,7 @@ function sharedClass() {
 		'mail',
 		'gestures',
 		'navigation',
+		'edit_block',
 		'action_icons',
 		'strikes',
 		'modes',

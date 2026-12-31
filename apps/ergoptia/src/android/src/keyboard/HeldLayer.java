@@ -107,6 +107,11 @@ final class HeldLayer {
 		return null;
 	}
 
+	/** What an action of the keyboard does by itself; while selecting, a move selects. */
+	static Deed deed(String action, boolean selecting) {
+		return deed(action, false, NO_KEYS, selecting);
+	}
+
 	private static Deed deed(String action, boolean repeats, List<String> chords, boolean selecting) {
 		int twin = selecting ? Arrays.asList(Shared.Navigation.SELECTING_ID).indexOf(action) : -1;
 		String done = twin < 0 ? action : Shared.Navigation.SELECTING_DOES[twin];

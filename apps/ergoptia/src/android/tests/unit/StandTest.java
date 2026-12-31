@@ -775,4 +775,97 @@ public class StandTest {
 		t.chars("r★");
 		t.eq("bonjour ");
 	}
+
+	// ----- The block that edits a text -----
+
+	private EditBlockView edits() throws Exception {
+		Object list = t.f(t.k, "list");
+		return list instanceof EditBlockView ? (EditBlockView) list : null;
+	}
+
+	private void tapOnBlock(String id) throws Exception {
+		EditBlockView v = edits();
+		for (EditBlock.Place k : new EditBlock(Store.prefs(t.k), v.getWidth() / dp, v.getHeight() / dp).places) {
+			if (!k.id.equals(id)) continue;
+			long now = SystemClock.uptimeMillis();
+			for (int what : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+				MotionEvent e = MotionEvent.obtain(now, now, what, k.box.centerX() * dp, k.box.centerY() * dp, 0);
+				v.onTouchEvent(e);
+				e.recycle();
+			}
+		}
+		lay();
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void theBlockTakesThePlaceOfTheLetters() throws Exception {
+		start(1170, 2580);
+		int high = t.v.getHeight();
+		t.k.tool(KeyboardView.EDIT_TOOL);
+		lay();
+		Rect at = place(edits());
+		Assert.assertEquals("no key moves", high, t.v.getHeight());
+		Assert.assertEquals(0, at.left);
+		Assert.assertEquals(1170, at.width());
+		Assert.assertEquals(place(t.v).bottom, at.bottom);
+		t.shot(stage, "edit_block");
+		t.k.f.e.append("un deux");
+		android.text.Selection.setSelection(t.k.f.e, 7);
+		tapOnBlock("select");
+		Assert.assertTrue(edits().isSelecting());
+		tapOnBlock("pad1");
+		// The application moves the cursor: here the test does.
+		android.text.Selection.setSelection(t.k.f.e, 3, 7);
+		t.k.onUpdateSelection(7, 7, 3, 7, -1, -1);
+		t.shot(stage, "edit_block_selecting");
+		tapOnBlock("right1");
+		Assert.assertNotEquals("un deux", t.k.f.e.toString());
+		Assert.assertNotNull("a key of the block keeps it open", edits());
+		t.k.onUpdateSelection(3, 3, 3, 3, -1, -1);
+		tapOnBlock("left1");
+		Assert.assertEquals(Shared.EditBlock.TEXTS_EMPTY, t.f(t.k, "notice"));
+		tapOnBlock("letters");
+		Assert.assertNull(edits());
+		t.k.act("edit");
+		Assert.assertNotNull(edits());
+		t.k.act("edit");
+		Assert.assertNull("the same button closes it", edits());
+	}
+
+	@Test
+	@Config(qualifiers = OPEN)
+	public void theBlockStandsBesideTheLettersOfAWideScreen() throws Exception {
+		wideBlock(false);
+		wideBlock(true);
+	}
+
+	private void wideBlock(boolean mirror) throws Exception {
+		SharedPreferences p = Store.prefs(org.robolectric.RuntimeEnvironment.getApplication());
+		p.edit().putBoolean(EditBlock.MIRROR, mirror).commit();
+		int wide = Math.round(720 * 2.625f);
+		start(wide, 2048);
+		float before = (Float) t.g("unit");
+		int high = t.v.getHeight();
+		t.k.tool(KeyboardView.EDIT_TOOL);
+		lay();
+		Rect at = place(edits());
+		Assert.assertEquals(Shared.EditBlock.BESIDE * dp, at.width(), 1);
+		Assert.assertEquals(mirror ? 0 : wide, mirror ? at.left : at.right);
+		Assert.assertEquals("no key moves", high, t.v.getHeight());
+		float each = (Float) t.g("unit") / dp;
+		Assert.assertTrue("a finger hits each letter: " + each, each >= Shared.Tuning.KEYBOARD_KEY_LEAST);
+		float from = (Float) t.g("side"),
+			to = from + ((Board) t.g("board")).width * (Float) t.g("unit");
+		Assert.assertTrue(from + " " + to + at, mirror ? from >= at.right : to <= at.left);
+		t.shot(stage, mirror ? "edit_block_wide_left" : "edit_block_wide");
+		t.k.tool(KeyboardView.EDIT_TOOL);
+		lay();
+		Assert.assertEquals("the letters take their room back", before, (Float) t.g("unit"), .01);
+		p.edit().putBoolean(EditBlock.BESIDE, false).commit();
+		t.k.tool(KeyboardView.EDIT_TOOL);
+		lay();
+		Assert.assertEquals(wide, edits().getWidth());
+		p.edit().remove(EditBlock.BESIDE).commit();
+	}
 }

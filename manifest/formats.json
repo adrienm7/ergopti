@@ -762,6 +762,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-edit-block",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/edit_block.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-modes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/modes.json"],
 			"version": 1
@@ -841,10 +846,11 @@
 		{
 			"id": "touch-keyboard-texts",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
-			"version": 3,
+			"version": 4,
 			"migrations": {
 				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares.",
-				"3": "The name of « select the line » left (actions.selectLine): a reader takes the name of the action selectline in gestures.json, with those of the other actions."
+				"3": "The name of « select the line » left (actions.selectLine): a reader takes the name of the action selectline in gestures.json, with those of the other actions.",
+				"4": "The names of the three actions of the sound left (actions.louder, actions.quieter and actions.mute): a reader takes those of volumeup, volumedown and mute in gestures.json."
 			}
 		},
 		{

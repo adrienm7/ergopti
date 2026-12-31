@@ -113,6 +113,7 @@ rows = [
 	{ id = "barName" },
 	{ id = "tool8", type = "switch", default = true, label = "Emojis" },
 	{ id = "tool10", type = "switch", default = true, label = "Mode du clavier" },
+	{ id = "tool14", type = "switch", default = true, label = "Modification du texte" },
 	{ id = "tool0", type = "switch", default = false, label = "Annuler" },
 	{ id = "tool2", type = "switch", default = false, needs = ["full_access"], label = "Copier", help = "iOS demande l’accès complet" },
 	{ id = "tool3", type = "switch", default = false, needs = ["full_access"], label = "Coller", help = "iOS demande l’accès complet" },
@@ -132,6 +133,10 @@ rows = [
 	{ id = "quiet" },
 	{ id = "tipGapAsKeys" },
 	{ id = "tipGap" },
+	{ id = "editStyle" },
+	{ id = "editMirror" },
+	{ id = "editBeside" },
+	{ each = "edit" },
 ]
 
 [[pages]]
@@ -416,7 +421,8 @@ typedSecrets = "iOS puts its own keyboard in the fields of passwords"
 # These have it in another form.
 "slot:clipStorage" = "the button that empties the page of the copied texts, which says the room they take"
 "slot:clipForget" = "slot:forgetCopies"
-"slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
+"slot:editKeys" = "a row for each key of the block, made from the same list"
+"slot:tools" = "the rows tool0 to tool14, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
 "slot:nightTheme" = "themeNight"

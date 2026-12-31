@@ -63,6 +63,13 @@ const SHARED = {
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	modes: { drawn: { faint: 50 } },
+	edit_block: {
+		places: [
+			{ id: 'left1', name: 'Left', does: 'droid', fixed: false },
+			{ id: 'select', name: '', does: 'select', fixed: true }
+		],
+		texts: { refused: '{name} (not on iOS)' }
+	},
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	'settings/pages': {
@@ -124,6 +131,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	box.plant(`${TOUCH}/tests/common/unit/modes_vectors.json`, 'modes');
+	box.plant(`${TOUCH}/tests/common/unit/edit_block_vectors.json`, 'edit block');
 	box.plant(`${TOUCH}/tests/common/unit/over_vectors.json`, 'over');
 	box.plant(`${TOUCH}/tests/common/unit/layer_hold_vectors.json`, 'layer hold');
 	box.plant(`${TOUCH}/tests/common/unit/line_edit_vectors.json`, 'line edit');
@@ -260,8 +268,9 @@ test('all that the keyboard carries is written, and what an earlier build left i
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
-		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
-		...['ergopti.keylayout', 'layer_hold_vectors.json', 'layer_keys_vectors.json'],
+		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'edit_block_vectors.json'],
+		...['ergol.keylayout', 'ergopti.keylayout'],
+		...['layer_hold_vectors.json', 'layer_keys_vectors.json'],
 		...['learned_vectors.json', 'line_edit_vectors.json', 'live_wpm_produced_text_vectors.json'],
 		...['modes_vectors.json', 'optimot.keylayout', 'over_vectors.json']
 	]);
@@ -337,6 +346,18 @@ test('« each » stands for every gesture and every key of a layer', async (t) =
 	);
 	assert.deepEqual(added[0].values, ['none', 'copy']);
 	assert.deepEqual([added[0].names[0], added[5].names[0]], ['Rien', 'Comme d’habitude']);
+});
+
+test('a key of the block stays, with what iOS does not let it do named so', async (t) => {
+	const { box } = await made(t, { argv: [], rows: [...ROWS, { each: 'edit' }] });
+	const added = box.json(`${CARRIED}/settings.json`).pages[0].rows.slice(ROWS.length);
+	assert.deepEqual(
+		added.map(({ id, default: usual, label }) => [id, usual, label]),
+		[['editKey_left1', 'droid', 'Left']],
+		'« Sélectionner » and the letters never change'
+	);
+	assert.deepEqual(added[0].values, ['none', 'copy', 'droid']);
+	assert.deepEqual(added[0].names, ['Rien', 'Copier', 'droid (not on iOS)']);
 });
 
 test('the settings alone are checked on a host without Swift, and nothing is written', async (t) => {

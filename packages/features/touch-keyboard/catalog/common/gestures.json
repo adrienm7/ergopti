@@ -178,6 +178,10 @@
 			"name": "Pouces ou standard"
 		},
 		{
+			"id": "edit",
+			"name": "Modification du texte"
+		},
+		{
 			"id": "stand",
 			"name": "Mode du clavier"
 		},

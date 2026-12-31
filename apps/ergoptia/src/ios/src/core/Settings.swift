@@ -225,6 +225,9 @@ public struct Settings: Equatable, Sendable {
 		var ownKeys: [String: Layout.Changes]?
 		/// The signs the user gave to a long press, by layout, then by key.
 		var held: [String: [String: String]]?
+		/// The layers of the user by name, and the name of the one each layout opens.
+		var ownLayers: [String: String]?
+		var layers: [String: String]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
 		var foreign: [String: SettingsCatalog.Value]?
 	}

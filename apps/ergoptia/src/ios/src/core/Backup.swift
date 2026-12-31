@@ -43,6 +43,8 @@ public struct Backup: Sendable {
 		var numbers: [String: Int]
 		var texts: [String: String]
 		var layouts: [String: Json]
+		/// The layers of the user: a file of a version before them has none.
+		var layers: [String: String]?
 	}
 
 	/// What Android calls the settings that iOS names otherwise.
@@ -60,6 +62,8 @@ public struct Backup: Sendable {
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
 	/// What begins the name of the keys changed in a layout, and that of the signs of their long press.
 	private static let (ownKeys, held) = ("own_", "long_")
+	/// The layer of every layout, and what begins the name of that of one.
+	private static let (layer, layerOf) = ("layer", "layer_")
 
 	/// What a file gives.
 	public let settings: Settings
@@ -96,6 +100,8 @@ public struct Backup: Sendable {
 		}
 		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty { file.texts[ownKeys + id] = try json(keys) }
 		for (id, keys) in saved.held ?? [:] where !keys.isEmpty { file.texts[held + id] = try json(keys) }
+		for (id, chosen) in saved.layers ?? [:] { file.texts[id == Settings.everywhere ? layer : layerOf + id] = chosen }
+		file.layers = settings.ownLayers
 		file.texts[layout] = settings.layout
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
@@ -113,7 +119,8 @@ public struct Backup: Sendable {
 	/// - Parameters:
 	///   - usual: The settings before, whose choices the file replaces: what counts them stays.
 	///   - known: Whether this phone has a layout of this name.
-	public init(_ data: Data, usual: Settings, known: (String) -> Bool) throws {
+	///   - reads: Whether a text is a file of a layer.
+	public init(_ data: Data, usual: Settings, known: (String) -> Bool, reads: (String) -> Bool) throws {
 		guard let file = try? JSONDecoder().decode(File.self, from: data) else {
 			throw KeyboardDataError("ce fichier n’est pas une sauvegarde du clavier")
 		}
@@ -125,17 +132,21 @@ public struct Backup: Sendable {
 			_ = try Layout(id: id, json: json)
 			return (id, json)
 		})
+		for (id, layer) in file.layers ?? [:] where !Settings.isOwn(layer: id) || !reads(layer) { throw KeyboardDataError("couche refusée : \(id)") }
 		var (settings, foreign) = (usual, [String: SettingsCatalog.Value]())
 		settings.reset()
 		let chosen = file.texts[Backup.layout] ?? Settings.usualLayout
 		guard known(chosen) || layouts[chosen] != nil else { throw KeyboardDataError("disposition absente : \(chosen)") }
 		settings.layout = chosen
+		settings.ownLayers = file.layers ?? [:]
 		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
 			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
 		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
 			switch (name, value) {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
+			case (Backup.layer, .text(let id)): settings.choose(layer: id, for: Settings.everywhere)
+			case (_, .text(let id)) where name.hasPrefix(Backup.layerOf): settings.choose(layer: id, for: String(name.dropFirst(Backup.layerOf.count)))
 			case (Backup.whole, .flag(let isWhole)): settings[Backup.split] = .flag(!isWhole)
 			case (_, .text(let json)) where name.hasPrefix(Backup.ownKeys):
 				guard let keys = try? JSONDecoder().decode(Layout.Changes.self, from: Data(json.utf8)) else {

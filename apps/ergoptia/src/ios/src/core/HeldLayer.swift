@@ -21,7 +21,9 @@ public struct NavigationRules: Decodable {
 		let id, name: String
 	}
 
-	let reads, layer: String
+	/// The system whose entries a phone reads, and the layer a held key opens.
+	public let reads: String
+	let layer: String
 	/// The layer the keyboard ships, by the name of its file.
 	public let file: String
 	/// The lines that begin the file of a layer changed here.
@@ -94,6 +96,9 @@ public struct HeldLayer {
 		guard let own = rules.chords.first(where: { $0.keys == sent }) else { return .refused(rules.keys, of: nil) }
 		return act(own.does, false, selecting)
 	}
+
+	/// What an action of the keyboard does by itself.
+	func deed(doing action: String) -> Deed { act(action, false, false) }
 
 	/// Every key the layer gives something to.
 	public var codes: Set<String> { Set(keys.keys).union(rules.borrows.map(\.code).filter { deed($0) != nil }) }

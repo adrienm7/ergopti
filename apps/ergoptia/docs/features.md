@@ -1197,6 +1197,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [One half for each hand](#split-keyboard) | No | No | No | Yes | Yes |
 | [A real keyboard too](#real-keyboard) | In another form | In another form | In another form | Yes | Not possible |
 | [Eight shapes](#keyboard-shapes) | No | No | No | Yes | Yes |
+| [A block to edit the text](#edit-block) | No | No | No | Yes | Yes |
 | [Modes: one hand, thumbs, small window](#one-hand) | No | No | No | Yes | Yes |
 | [Digits on the letters](#digits-on-the-letters) | No | No | No | Yes | Yes |
 | [The keys of a computer](#computer-keys) | No | No | No | Yes | Not possible |
@@ -1240,6 +1241,17 @@ From the keyboard of a computer to letters in columns. Columns are those of keyb
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
 Settings: Shape · Row of digits · Beside the 0 · Last column on the right · Middle key · Column of the left edge · Column of the right edge
+
+<a id="edit-block"></a>
+
+### A block to edit the text
+
+A button of the bar opens arrows, selection, copy, paste and undo in place of the letters, as high as they are. The arrows repeat faster and faster, and the middle is also a surface to slide on. Each key can do another action, five styles are offered, and on a wide screen the block stands beside the letters.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: iOS lets no keyboard select text: those keys are gray, at their place, and say why.
+
+Settings: Style of the block · Mirrored block · Beside the letters on a wide screen · Text editing
 
 <a id="one-hand"></a>
 
@@ -1421,7 +1433,7 @@ On at the start.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Show the bar · Button of the layout · Button of the settings · Keep the buttons while typing · Arrow and globe of Android under the keys · Height of the bar · Tools button while typing · Undo · Copy · Paste · Clipboard · Read aloud · Two halves or joined · Emojis · One hand · Hide the keyboard
+Settings: Show the bar · Button of the layout · Button of the settings · Keep the buttons while typing · Arrow and globe of Android under the keys · Height of the bar · Tools button while typing · Undo · Copy · Paste · Clipboard · Read aloud · Two halves or joined · Emojis · Keyboard mode · Hide the keyboard
 
 ## Small tools
 
@@ -1614,7 +1626,7 @@ Settings: Log level · Show a window for every error
 - **0.43.0**: [The result of a sum](#phone-sums), [Capitals changed at once](#change-case), [Names it knows](#known-names), [A spell checker for the other apps](#android-spell-checker), [A phone on its side](#screen-on-its-side), [A low battery](#low-battery)
 - **0.42.0**: [The words before](#earlier-words), [Letters near the thumbs](#letters-near-thumbs)
 - **0.37.0**: [Keys that follow your fingers](#learned-touches), [The keys of a computer](#computer-keys)
-- **0.36.0**: [Modes: one hand, thumbs, small window](#one-hand)
+- **0.36.0**: [A block to edit the text](#edit-block), [Modes: one hand, thumbs, small window](#one-hand)
 - **0.33.0**: [“qu” from one key](#write-qu), [Codes and passwords in the bar](#password-offers)
 - **0.30.0**: [GIFs and memes](#gif-search)
 - **0.28.1**: [A number pad](#number-pad)

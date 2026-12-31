@@ -147,6 +147,7 @@ UIEdgeInsets
 UIEvent
 UIFont
 UIFontDescriptor
+UIFontMetrics
 UIGraphicsGetCurrentContext
 UIGraphicsImageRenderer
 UIImage

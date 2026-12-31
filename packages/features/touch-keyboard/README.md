@@ -67,6 +67,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `emoji/license.txt`: the license of these files, which each application carries.
 - `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
 - `tuning.json`, `texts.json`: the numbers and the texts, outside of the settings, that both keyboards share.
+- `edit_block.json`: the block that edits a text in place of the letters: its keys, their places and their first actions, and the styles it is drawn in.
 - `modes.json`: the ways the keyboard may stand (one hand, thumbs, floating), their pictures, their limits and their handles.
 - `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
 - `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.

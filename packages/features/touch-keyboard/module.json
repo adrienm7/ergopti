@@ -50,6 +50,10 @@
 			"path": "catalog/common/modes.json"
 		},
 		{
+			"task": "Change a key, a place or a style of the block that edits a text on the phones",
+			"path": "catalog/common/edit_block.json"
+		},
+		{
 			"task": "Teach the dictation a sign or an order, in one of its languages",
 			"path": "catalog/common/dictation.json"
 		},

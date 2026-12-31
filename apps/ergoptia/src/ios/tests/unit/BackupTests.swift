@@ -9,7 +9,7 @@ final class BackupTests: XCTestCase {
 	private func usual() throws -> Settings { try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))) }
 
 	private func read(_ file: String) throws -> Backup {
-		try Backup(Data(file.utf8), usual: usual()) { ["ergopti", "bepo"].contains($0) }
+		try Backup(Data(file.utf8), usual: usual()) { ["ergopti", "bepo"].contains($0) } reads: { _ in true }
 	}
 
 	private func object(_ data: Data) throws -> [String: Any] { try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any]) }
@@ -70,7 +70,7 @@ final class BackupTests: XCTestCase {
 		settings.hotstrings = [.init(trigger: "a★", output: "b\nc")]
 		let own = Data(#"{"name":"À moi","rows":{"KeyA":["a","A"]},"dead":{}}"#.utf8)
 		settings.layout = "own-a-moi"
-		let backup = try Backup(Backup.write(settings, layouts: ["own-a-moi": own]), usual: usual()) { _ in false }
+		let backup = try Backup(Backup.write(settings, layouts: ["own-a-moi": own]), usual: usual()) { _ in false } reads: { _ in true }
 		XCTAssertEqual(backup.left, 0)
 		XCTAssertEqual(backup.settings.saved.values, settings.saved.values)
 		XCTAssertEqual(backup.settings.hotstrings, settings.hotstrings)

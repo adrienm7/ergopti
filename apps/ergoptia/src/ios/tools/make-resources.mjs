@@ -188,7 +188,8 @@ const FILES = {
 	gestures: common('gestures'),
 	choices: common('settings/choices'),
 	profiles: common('settings/profiles').profiles,
-	modes: common('modes')
+	modes: common('modes'),
+	edit_block: common('edit_block')
 };
 
 /** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
@@ -246,11 +247,19 @@ function wraps() {
 	);
 }
 
-/** A choice of what a gesture or a key does, without what iOS lets no keyboard do. */
-function action(id, usual, label, nothing) {
+/**
+ * A choice of what a gesture or a key does. What iOS lets no keyboard do is left out, or, for a key that stays at its place
+ * and says why, named with `refused`.
+ */
+function action(id, usual, label, nothing, refused) {
 	const { actions, androidOnly } = FILES.gestures;
 	// A text of the user's own is a key of the last row here, not an action.
-	const list = actions.filter((action) => ![...androidOnly, 'text'].includes(action.id));
+	const list = actions
+		.filter(({ id }) => id !== 'text' && (refused || !androidOnly.includes(id)))
+		.map(({ id, name }) => ({
+			id,
+			name: androidOnly.includes(id) ? refused.replace('{name}', name) : name
+		}));
 	return {
 		id,
 		type: 'choice',
@@ -297,7 +306,14 @@ const EACH = {
 					'Comme d’habitude'
 				)
 			)
-		)
+		),
+	/** The keys of the block that edits a text; two of them never change. */
+	edit: () =>
+		FILES.edit_block.places
+			.filter(({ fixed }) => !fixed)
+			.map(({ id, name, does }) =>
+				action(`editKey_${id}`, does, name, 'Rien', FILES.edit_block.texts.refused)
+			)
 };
 
 /** The rows that « each » stands for. */

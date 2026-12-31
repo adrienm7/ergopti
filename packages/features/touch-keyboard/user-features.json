@@ -1781,6 +1781,50 @@
 			}
 		},
 		{
+			"id": "edit-block",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.36.0"
+			},
+			"covers": {
+				"phone": ["editStyle", "editMirror", "editBeside", "slot:editKeys"],
+				"ios": ["tool14", "slot:edit"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"ios": {
+					"note": {
+						"en": "iOS lets no keyboard select text: those keys are gray, at their place, and say why.",
+						"fr": "iOS ne laisse aucun clavier sélectionner du texte : ces touches sont grises, à leur place, et disent pourquoi."
+					}
+				}
+			},
+			"picture": "hands",
+			"text": {
+				"en": {
+					"name": "A block to edit the text",
+					"summary": "A button of the bar opens arrows, selection, copy, paste and undo in place of the letters, as high as they are.",
+					"details": "The arrows repeat faster and faster, and the middle is also a surface to slide on. Each key can do another action, five styles are offered, and on a wide screen the block stands beside the letters.",
+					"keywords": ["arrows", "select", "copy", "cursor"]
+				},
+				"fr": {
+					"name": "Un bloc pour modifier le texte",
+					"summary": "Un bouton de la barre ouvre les flèches, la sélection, la copie et l’annulation à la place des lettres, à leur hauteur.",
+					"details": "Les flèches se répètent de plus en plus vite, et le centre est aussi une surface où glisser. Chaque touche peut faire une autre action, cinq styles sont proposés, et sur un écran large le bloc se place à côté des lettres.",
+					"keywords": ["flèches", "sélection", "copier", "curseur"]
+				}
+			}
+		},
+		{
 			"id": "one-hand",
 			"category": "hands",
 			"importance": 2,

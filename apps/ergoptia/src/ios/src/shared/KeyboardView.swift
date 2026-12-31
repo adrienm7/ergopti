@@ -101,7 +101,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private static let glowIn = 0.7
 	/// The glow rests this long after the last touch: nothing is drawn while nobody types.
 	private static let glowRest = 60.0
-	private static let repeatDelay = 0.4
+	static let repeatDelay = 0.4
 	/// How far past its edge the bar lends its corner to the nearest key.
 	static let reach: CGFloat = 8
 	/// A slide this long, in key heights, opens a layer.
@@ -211,6 +211,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
+	/// How high the keys stay while something is beside them: nothing moves when it comes.
+	var keptHeight: CGFloat?
 	var idealHeight: CGFloat { rowHeight * CGFloat(model.board.height) + look.sizes.below }
 
 	/// The most of the screen a keyboard takes with its bar, and what it always may: a phone on its side is not high.
@@ -224,6 +226,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private var rowHeight: CGFloat {
+		if let keptHeight { return (keptHeight - look.sizes.below) / CGFloat(model.board.height) }
 		let wanted = isPad ? look.sizes.padHeight : model.big.map { look.sizes.rowHeight(of: $0.board) } ?? look.sizes.keyHeight
 		return min(wanted, tallest)
 	}
@@ -396,36 +399,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let room = frame.width - Size.margin
 		let center = CGPoint(x: frame.midX, y: frame.midY + lowered)
 		if let sign = deed.sign {
-			drawSign(sign, center, min(room, symbolSize(frame)), ink)
+			sign.draw(center, min(room, symbolSize(frame)), ink)
 		} else if let text = deed.text {
 			drawText(text, center, Size.name, room, ink)
 		}
-	}
-
-	/// A sign of the shared data, its lines as thick as its size asks.
-	private func drawSign(_ sign: SignPath, _ center: CGPoint, _ side: CGFloat, _ ink: Tone) {
-		let unit = side / CGFloat(SignPath.side)
-		let from = CGPoint(x: center.x - side / 2, y: center.y - side / 2)
-		func point(_ at: SIMD2<Double>) -> CGPoint { CGPoint(x: from.x + CGFloat(at.x) * unit, y: from.y + CGFloat(at.y) * unit) }
-		let path = UIBezierPath()
-		for step in sign.steps {
-			switch step {
-			case .move(let to): path.move(to: point(to))
-			case .line(let to): path.addLine(to: point(to))
-			case .bend(let by, let to): path.addQuadCurve(to: point(to), controlPoint: point(by))
-			case .curve(let one, let two, let to): path.addCurve(to: point(to), controlPoint1: point(one), controlPoint2: point(two))
-			case .circle(let middle, let radius):
-				let side = CGFloat(2 * radius) * unit
-				path.append(UIBezierPath(ovalIn: CGRect(origin: point(middle - radius), size: CGSize(width: side, height: side))))
-			case .box(let start, let size, let corner):
-				let place = CGRect(origin: point(start), size: CGSize(width: CGFloat(size.x) * unit, height: CGFloat(size.y) * unit))
-				path.append(UIBezierPath(roundedRect: place, cornerRadius: CGFloat(corner) * unit))
-			case .close: path.close()
-			}
-		}
-		(path.lineWidth, path.lineCapStyle, path.lineJoinStyle) = (CGFloat(SignPath.line) * unit, .round, .round)
-		UIColor(ink).setStroke()
-		path.stroke()
 	}
 
 	/// The key that keeps a layer open: its name, the count that waits, and a lock when no finger holds it.

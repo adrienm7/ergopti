@@ -1197,6 +1197,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Une moitié pour chaque main](#split-keyboard) | Non | Non | Non | Oui | Oui |
 | [Un vrai clavier aussi](#real-keyboard) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Huit formes](#keyboard-shapes) | Non | Non | Non | Oui | Oui |
+| [Un bloc pour modifier le texte](#edit-block) | Non | Non | Non | Oui | Oui |
 | [Modes : une main, pouces, petite fenêtre](#one-hand) | Non | Non | Non | Oui | Oui |
 | [Les chiffres sur les lettres](#digits-on-the-letters) | Non | Non | Non | Oui | Oui |
 | [Les touches d’un ordinateur](#computer-keys) | Non | Non | Non | Oui | Impossible |
@@ -1240,6 +1241,17 @@ Du clavier d’ordinateur aux lettres en colonnes. Les colonnes sont celles de c
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
 Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonne à droite · Touche du milieu · Colonne du bord gauche · Colonne du bord droit
+
+<a id="edit-block"></a>
+
+### Un bloc pour modifier le texte
+
+Un bouton de la barre ouvre les flèches, la sélection, la copie et l’annulation à la place des lettres, à leur hauteur. Les flèches se répètent de plus en plus vite, et le centre est aussi une surface où glisser. Chaque touche peut faire une autre action, cinq styles sont proposés, et sur un écran large le bloc se place à côté des lettres.
+
+- Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : iOS ne laisse aucun clavier sélectionner du texte : ces touches sont grises, à leur place, et disent pourquoi.
+
+Réglages : Style du bloc · Bloc en miroir · À côté des lettres sur un écran large · Modification du texte
 
 <a id="one-hand"></a>
 
@@ -1614,7 +1626,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 - **0.43.0**: [Le résultat d’un calcul](#phone-sums), [Des majuscules changées d’un coup](#change-case), [Les noms connus](#known-names), [Un correcteur pour les autres applications](#android-spell-checker), [Un téléphone couché](#screen-on-its-side), [Une batterie faible](#low-battery)
 - **0.42.0**: [Les mots d’avant](#earlier-words), [Des lettres à hauteur des pouces](#letters-near-thumbs)
 - **0.37.0**: [Des touches qui suivent les doigts](#learned-touches), [Les touches d’un ordinateur](#computer-keys)
-- **0.36.0**: [Modes : une main, pouces, petite fenêtre](#one-hand)
+- **0.36.0**: [Un bloc pour modifier le texte](#edit-block), [Modes : une main, pouces, petite fenêtre](#one-hand)
 - **0.33.0**: [« qu » en une touche](#write-qu), [Codes et mots de passe dans la barre](#password-offers)
 - **0.30.0**: [GIF et mèmes](#gif-search)
 - **0.28.1**: [Un pavé numérique](#number-pad)

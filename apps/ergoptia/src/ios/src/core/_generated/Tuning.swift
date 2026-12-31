@@ -173,6 +173,10 @@ public enum Tuning {
 		public static let chosen: Double = 1.2
 		public static let lit: Int = 3
 		public static let letterDp: Int = 11
+		public static let firstDp: Int = 22
+		public static let lineDp: Int = 28
+		public static let calmSpeed: Double = 0.5
+		public static let hurriedSpeed: Double = 0.25
 		public static let mostLetters: Int = 5
 		public static let faint: Int = 90
 		public static let grouped: Int = 22

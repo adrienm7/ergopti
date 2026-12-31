@@ -52,6 +52,8 @@ public enum KeyAction: Equatable, Sendable {
 	case speak
 	/// Puts the keyboard at one side for one hand, or back across the screen.
 	case stand
+	/// Opens the block that edits the text, or puts it away.
+	case edit
 	/// The halves of the keyboard part, or join.
 	case hands
 	/// Moves the cursor by characters.
@@ -739,6 +741,7 @@ public final class KeyboardModel {
 		case .hide: return .hide
 		case .settings: return .settings
 		case .stand: return .stand
+		case .edit: return .edit
 		case .layouts:
 			show(page == .layouts ? .letters : .layouts)
 			return nil

@@ -134,7 +134,10 @@ public class BarTest extends Bench {
 		}
 	}
 
-	/** Every usual button fits an everyday phone, beside the layout, the globe, the settings; what leaves the text alone gives way. */
+	/**
+	 * The usual buttons fit an everyday phone, beside the layout, the globe and the settings; what leaves the text alone
+	 * gives way, and so do the modes, which a long press on the key of the signs opens too.
+	 */
 	@Test
 	public void noUsualButtonIsLostOnAPhone() throws Exception {
 		for (Object[] screen : new Object[][] {
@@ -149,7 +152,8 @@ public class BarTest extends Bench {
 			Assert.assertTrue(box("quietBox").isEmpty());
 			@SuppressWarnings("unchecked")
 			List<Integer> tools = (List<Integer>) g("tools");
-			Assert.assertTrue(tools.toString(), tools.contains(KeyboardView.STAND_TOOL));
+			Assert.assertTrue(tools.toString(), tools.contains(KeyboardView.EDIT_TOOL));
+			Assert.assertFalse(tools.toString(), tools.contains(KeyboardView.STAND_TOOL));
 			Assert.assertEquals(screen[2], !box("worldBox").isEmpty());
 			for (RectF r : boxes("toolBoxes")) Assert.assertTrue(r.width() >= 40 * dp && r.height() >= 38 * dp);
 			k.act(KeyboardView.QUIET);

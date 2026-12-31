@@ -1,0 +1,405 @@
+{
+	"_comment": "The block that edits a text, in place of the letters or beside them: its keys, where each stands, and the ways to draw it. Both phone keyboards draw and test it from here (EditBlock.java, EditBlock.swift). A zone is a column of the block or a row of its middle; row counts from the top, col from the left inside the zone. does is an action of gestures.json, that the user may change unless fixed; roles names what the grounds of a style are for, each the name of a color of the palette, pad, soft or none; mixes says how far pad goes from the back to a key, and soft from pad to the letters. named are the actions a key says by their name rather than by a sign. Lengths are in dp or points, shares are of the width. looks gives the style that goes with each way to draw the keys, for who lets the theme choose. selecting is the first action that « Sélectionner » turns a move into: a system that refuses it refuses the key.",
+	"side": 0.195,
+	"margin": 4,
+	"gap": 4,
+	"rows": 5,
+	"corner": 42,
+	"inset": 6,
+	"beside": 380,
+	"letters": 320,
+	"signs": {
+		"near": 26,
+		"far": 22,
+		"key": 24,
+		"strip": 25
+	},
+	"text": 15,
+	"least": 12,
+	"mixes": {
+		"pad": 0.6,
+		"soft": 0.08
+	},
+	"dots": {
+		"apart": 13,
+		"reach": 58,
+		"size": 1.5
+	},
+	"zones": [
+		{
+			"id": "left",
+			"cols": 1
+		},
+		{
+			"id": "top",
+			"cols": 4
+		},
+		{
+			"id": "pad",
+			"cols": 3
+		},
+		{
+			"id": "bottom",
+			"cols": 4
+		},
+		{
+			"id": "right",
+			"cols": 1
+		}
+	],
+	"roles": ["quiet", "key", "strip", "near", "far", "select", "go"],
+	"places": [
+		{
+			"id": "undo",
+			"name": "À gauche, en haut",
+			"zone": "left",
+			"row": 0,
+			"col": 0,
+			"does": "undo",
+			"role": "quiet",
+			"fixed": false
+		},
+		{
+			"id": "top1",
+			"name": "En haut, 1re touche",
+			"zone": "top",
+			"row": 0,
+			"col": 0,
+			"does": "selectword",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "top2",
+			"name": "En haut, 2e touche",
+			"zone": "top",
+			"row": 0,
+			"col": 1,
+			"does": "selectline",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "top3",
+			"name": "En haut, 3e touche",
+			"zone": "top",
+			"row": 0,
+			"col": 2,
+			"does": "selectpara",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "top4",
+			"name": "En haut, 4e touche",
+			"zone": "top",
+			"row": 0,
+			"col": 3,
+			"does": "all",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "redo",
+			"name": "À droite, en haut",
+			"zone": "right",
+			"row": 0,
+			"col": 0,
+			"does": "redo",
+			"role": "quiet",
+			"fixed": false
+		},
+		{
+			"id": "left1",
+			"name": "À gauche, 2e rangée",
+			"zone": "left",
+			"row": 1,
+			"col": 0,
+			"does": "cut",
+			"role": "key",
+			"fixed": false
+		},
+		{
+			"id": "left2",
+			"name": "À gauche, 3e rangée",
+			"zone": "left",
+			"row": 2,
+			"col": 0,
+			"does": "copy",
+			"role": "key",
+			"fixed": false
+		},
+		{
+			"id": "left3",
+			"name": "À gauche, 4e rangée",
+			"zone": "left",
+			"row": 3,
+			"col": 0,
+			"does": "paste",
+			"role": "key",
+			"fixed": false
+		},
+		{
+			"id": "pad1",
+			"name": "Au centre, en haut à gauche",
+			"zone": "pad",
+			"row": 1,
+			"col": 0,
+			"does": "wordleft",
+			"role": "far",
+			"fixed": false
+		},
+		{
+			"id": "pad2",
+			"name": "Au centre, en haut",
+			"zone": "pad",
+			"row": 1,
+			"col": 1,
+			"does": "lineup",
+			"role": "near",
+			"fixed": false
+		},
+		{
+			"id": "pad3",
+			"name": "Au centre, en haut à droite",
+			"zone": "pad",
+			"row": 1,
+			"col": 2,
+			"does": "wordright",
+			"role": "far",
+			"fixed": false
+		},
+		{
+			"id": "pad4",
+			"name": "Au centre, à gauche",
+			"zone": "pad",
+			"row": 2,
+			"col": 0,
+			"does": "left",
+			"role": "near",
+			"fixed": false
+		},
+		{
+			"id": "select",
+			"name": "",
+			"zone": "pad",
+			"row": 2,
+			"col": 1,
+			"does": "select",
+			"role": "select",
+			"fixed": true
+		},
+		{
+			"id": "pad5",
+			"name": "Au centre, à droite",
+			"zone": "pad",
+			"row": 2,
+			"col": 2,
+			"does": "right",
+			"role": "near",
+			"fixed": false
+		},
+		{
+			"id": "pad6",
+			"name": "Au centre, en bas à gauche",
+			"zone": "pad",
+			"row": 3,
+			"col": 0,
+			"does": "start",
+			"role": "far",
+			"fixed": false
+		},
+		{
+			"id": "pad7",
+			"name": "Au centre, en bas",
+			"zone": "pad",
+			"row": 3,
+			"col": 1,
+			"does": "linedown",
+			"role": "near",
+			"fixed": false
+		},
+		{
+			"id": "pad8",
+			"name": "Au centre, en bas à droite",
+			"zone": "pad",
+			"row": 3,
+			"col": 2,
+			"does": "end",
+			"role": "far",
+			"fixed": false
+		},
+		{
+			"id": "right1",
+			"name": "À droite, 2e rangée",
+			"zone": "right",
+			"row": 1,
+			"col": 0,
+			"does": "back",
+			"role": "quiet",
+			"fixed": false
+		},
+		{
+			"id": "right2",
+			"name": "À droite, 3e rangée",
+			"zone": "right",
+			"row": 2,
+			"col": 0,
+			"does": "delete",
+			"role": "quiet",
+			"fixed": false
+		},
+		{
+			"id": "right3",
+			"name": "À droite, 4e rangée",
+			"zone": "right",
+			"row": 3,
+			"col": 0,
+			"does": "enter",
+			"role": "go",
+			"fixed": false
+		},
+		{
+			"id": "letters",
+			"name": "",
+			"zone": "left",
+			"row": 4,
+			"col": 0,
+			"does": "letters",
+			"role": "quiet",
+			"fixed": true
+		},
+		{
+			"id": "bottom1",
+			"name": "En bas, 1re touche",
+			"zone": "bottom",
+			"row": 4,
+			"col": 0,
+			"does": "docstart",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "bottom2",
+			"name": "En bas, 2e touche",
+			"zone": "bottom",
+			"row": 4,
+			"col": 1,
+			"does": "docend",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "bottom3",
+			"name": "En bas, 3e touche",
+			"zone": "bottom",
+			"row": 4,
+			"col": 2,
+			"does": "clips",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "bottom4",
+			"name": "En bas, 4e touche",
+			"zone": "bottom",
+			"row": 4,
+			"col": 3,
+			"does": "tab",
+			"role": "strip",
+			"fixed": false
+		},
+		{
+			"id": "escape",
+			"name": "À droite, en bas",
+			"zone": "right",
+			"row": 4,
+			"col": 0,
+			"does": "escape",
+			"role": "quiet",
+			"fixed": false
+		}
+	],
+	"named": ["cut", "copy", "paste", "escape"],
+	"needsSelection": ["cut", "copy"],
+	"selecting": "selectleft",
+	"styles": [
+		{
+			"id": "strips",
+			"name": "Touches et bandes",
+			"air": 10,
+			"grounds": ["special", "key", "none", "soft", "none", "special", "enter"],
+			"pad": "pad",
+			"strips": true,
+			"slides": false
+		},
+		{
+			"id": "calm",
+			"name": "Touches calmes",
+			"air": 10,
+			"grounds": ["none", "key", "none", "soft", "none", "special", "enter"],
+			"pad": "pad",
+			"strips": false,
+			"slides": false
+		},
+		{
+			"id": "bare",
+			"name": "Sans bords",
+			"air": 6,
+			"grounds": ["none", "none", "none", "none", "none", "special", "enter"],
+			"pad": "pad",
+			"strips": false,
+			"slides": false
+		},
+		{
+			"id": "keys",
+			"name": "Comme les lettres",
+			"air": 6,
+			"grounds": ["special", "key", "special", "none", "none", "special", "enter"],
+			"pad": "key",
+			"strips": false,
+			"slides": false
+		},
+		{
+			"id": "slide",
+			"name": "Surface où glisser",
+			"air": 6,
+			"grounds": ["special", "key", "special", "none", "none", "special", "enter"],
+			"pad": "pad",
+			"strips": false,
+			"slides": true
+		}
+	],
+	"looks": [
+		{
+			"id": "relief",
+			"style": "keys"
+		},
+		{
+			"id": "swell",
+			"style": "keys"
+		},
+		{
+			"id": "flat",
+			"style": "strips"
+		},
+		{
+			"id": "outline",
+			"style": "calm"
+		},
+		{
+			"id": "bare",
+			"style": "bare"
+		}
+	],
+	"texts": {
+		"title": "Modification du texte",
+		"select": "Sélectionner",
+		"letters": "ABC",
+		"lettersSaid": "Revenir aux lettres",
+		"selecting": "Sélection en cours",
+		"empty": "Rien n’est sélectionné",
+		"places": "Touches du bloc",
+		"refused": "{name} — non disponible sur iOS"
+	}
+}

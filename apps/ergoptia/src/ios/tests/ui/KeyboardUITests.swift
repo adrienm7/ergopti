@@ -380,6 +380,28 @@ final class KeyboardUITests: XCTestCase {
 		}
 	}
 
+	/// The block moves and erases in the text without leaving it, says what iOS refuses, and gives the letters back.
+	func testEditsATextFromTheBlock() {
+		for theme in ["light", "dark"] {
+			launch("\"theme\": \"\(theme)\"")
+			let field = open("try")
+			press("KeyT", "KeyC")
+			expect(field, "Bj")
+			openPage("edit")
+			let left = app.buttons["edit-pad4"]
+			XCTAssertTrue(left.waitForExistence(timeout: KeyboardUITests.patience))
+			picture("edit-\(theme)")
+			XCTAssertFalse(app.buttons["edit-select"].isEnabled, "iOS lets no keyboard select")
+			left.tap()
+			app.buttons["edit-right2"].tap()
+			expect(field, "B", "the letter after the cursor left")
+			app.buttons["edit-letters"].tap()
+			XCTAssertFalse(app.buttons["edit-pad4"].exists)
+			press("KeyC")
+			expect(field, "Bj", "the letters are back")
+		}
+	}
+
 	/// The digits, then the signs, over the letters.
 	func testDrawsTheDigitsOverTheLetters() {
 		for theme in ["light", "dark"] {

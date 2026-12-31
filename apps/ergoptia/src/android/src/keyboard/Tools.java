@@ -9,7 +9,7 @@ final class Tools {
 
 	static final String ORDER = "toolOrder";
 	/** Emojis, GIF, one hand, then the others; the two signs of Android have places of their own at the ends. */
-	private static final int[] USUAL = { 8, 9, 10, 0, 1, 2, 3, 4, 5, 6, 7 };
+	private static final int[] USUAL = { 8, 9, 10, 14, 0, 1, 2, 3, 4, 5, 6, 7 };
 	private static String read = "";
 	private static int[] order = USUAL;
 

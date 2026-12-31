@@ -47,6 +47,7 @@ const SHARED = {
 	practice: { words: ['est'] },
 	themes: { groups: [{ id: 'light', name: 'Light' }] },
 	modes: { drawn: { faint: 50 } },
+	edit_block: { side: 0.2 },
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },

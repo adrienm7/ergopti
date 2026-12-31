@@ -9,7 +9,9 @@ import android.view.KeyEvent;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,9 +28,6 @@ final class Actions {
 		"playpause",
 		"nexttrack",
 		"previoustrack",
-		"volumeup",
-		"volumedown",
-		"mute",
 		"systemsettings",
 		"find",
 		"parens",
@@ -41,15 +40,14 @@ final class Actions {
 		Shared.Texts.ACTIONS_PLAY_PAUSE,
 		"Morceau suivant",
 		"Morceau précédent",
-		Shared.Texts.ACTIONS_LOUDER,
-		Shared.Texts.ACTIONS_QUIETER,
-		Shared.Texts.ACTIONS_MUTE,
 		Shared.Texts.ACTIONS_SYSTEM_SETTINGS,
 		Shared.Texts.ACTIONS_FIND,
 		Shared.Texts.ACTIONS_WRAP_LINE,
 		"Page précédente",
 		"Page suivante",
 	};
+	/** Those of the layers of the computers, whose names both phones share. */
+	private static final List<String> SOUNDS = Arrays.asList("volumeup", "volumedown", "mute");
 	/** How much of the text on each side of the cursor is read at most, to find the end of its line. */
 	private static final int LINE = 4000;
 
@@ -86,7 +84,7 @@ final class Actions {
 
 	/** Whether run() or keys() does it. */
 	static boolean has(String id) {
-		if (edits(id) || KEYS.containsKey(id) || reaches(id)) return true;
+		if (edits(id) || KEYS.containsKey(id) || reaches(id) || SOUNDS.contains(id)) return true;
 		for (String a : IDS) if (a.equals(id)) return true;
 		return false;
 	}

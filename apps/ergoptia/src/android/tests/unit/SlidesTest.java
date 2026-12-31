@@ -90,10 +90,10 @@ public class SlidesTest extends Bench {
 			fast = slide(16, 23, 0, 22, 0, 22, 0).length();
 		Assert.assertEquals(6, slow);
 		Assert.assertTrue("" + fast, fast > 2 * slow);
-		Assert.assertEquals(1, KeyboardView.hurried(11, 0));
-		Assert.assertEquals(1, KeyboardView.hurried(11, 1000));
-		Assert.assertEquals(3, KeyboardView.hurried(100, 100));
-		Assert.assertEquals("never lost in the text", 5, KeyboardView.hurried(1000, 1));
+		Assert.assertEquals(1, Trackpad.hurried(11, 0));
+		Assert.assertEquals(1, Trackpad.hurried(11, 1000));
+		Assert.assertEquals(3, Trackpad.hurried(100, 100));
+		Assert.assertEquals("never lost in the text", 5, Trackpad.hurried(1000, 1));
 	}
 
 	@Test

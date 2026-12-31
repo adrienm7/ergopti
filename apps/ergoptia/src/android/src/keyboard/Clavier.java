@@ -862,6 +862,52 @@ public class Clavier
 		over();
 	}
 
+	/** The block that edits the text, in place of the letters or beside them; the same button puts it away. */
+	private void edits() {
+		view.stop();
+		boolean open = list instanceof EditBlockView;
+		closeList();
+		if (open) return;
+		raise();
+		SharedPreferences p = Store.prefs(this);
+		float dp = getResources().getDisplayMetrics().density;
+		int beside = Math.round(EditBlock.beside(p, view.getWidth() / dp) * dp);
+		boolean left = p.getBoolean(EditBlock.MIRROR, Shared.Defaults.EDIT_MIRROR);
+		list = new EditBlockView(
+			this,
+			view.colors,
+			chosen,
+			new EditBlockView.Host() {
+				public void act(String action) {
+					Clavier.this.act(action);
+				}
+
+				public void chord(String keys) {
+					Clavier.this.chord(keys);
+				}
+
+				public void letters() {
+					closeList();
+				}
+
+				public void refused(String why) {
+					said(why);
+				}
+
+				public void buzz(int kind) {
+					view.buzz(kind);
+				}
+			}
+		);
+		over();
+		if (beside == 0) return;
+		FrameLayout.LayoutParams at = (FrameLayout.LayoutParams) list.getLayoutParams();
+		at.width = beside;
+		at.gravity = left ? android.view.Gravity.START : android.view.Gravity.END;
+		list.setLayoutParams(at);
+		view.aside(left ? -beside : beside);
+	}
+
 	/** The handles that size the keyboard, over its keys. */
 	void handles() {
 		if (stage == null) return;
@@ -1134,6 +1180,7 @@ public class Clavier
 	public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
 		chosen = s != e;
+		if (list instanceof EditBlockView) ((EditBlockView) list).selected(chosen);
 		read = null;
 		if (typed.listens()) heard();
 		if (leaving != null) {
@@ -2089,6 +2136,7 @@ public class Clavier
 		last = null;
 		if (i == 7) act("hands");
 		else if (i == 10) stands();
+		else if (i == KeyboardView.EDIT_TOOL) edits();
 		else if (i == KeyboardView.KEYBOARDS_TOOL) nextKeyboard();
 		else if (i == KeyboardView.HIDE_TOOL) hide();
 		else if (i == KeyboardView.PASSWORDS_TOOL) passwords(c);
@@ -2192,6 +2240,7 @@ public class Clavier
 		else if (a.equals("speak")) speak();
 		else if (a.equals("voice")) voice();
 		else if (a.equals("stand")) stands();
+		else if (a.equals("edit")) edits();
 		else if (a.equals(KeyboardView.QUIET)) quiet(!view.quiet);
 		else if (a.equals("hands")) {
 			Stand now = stand();
@@ -4168,6 +4217,7 @@ public class Clavier
 		if (list != null) {
 			frame.removeView(list);
 			if (list instanceof Handles) stage.tries(null);
+			view.aside(0);
 			hand.postDelayed(new Fading(list), Fading.MS);
 			list = null;
 			typing = null;

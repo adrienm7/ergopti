@@ -19,7 +19,7 @@ public struct BarChoices: Equatable, Sendable {
 
 	/// The buttons from left to right, each with its setting: the numbers are those of Android.
 	private static let tools: [(id: String, kind: KeyKind)] = [
-		("tool8", .emoji), ("tool10", .stand), ("tool0", .undo), ("tool2", .copy), ("tool3", .paste), ("tool4", .clips),
+		("tool8", .emoji), ("tool10", .stand), ("tool14", .edit), ("tool0", .undo), ("tool2", .copy), ("tool3", .paste), ("tool4", .clips),
 		("tool5", .speak), ("tool7", .hands)
 	]
 

@@ -853,7 +853,7 @@
 			"label": "Emojis"
 		},
 		"tool10": {
-			"label": "One hand"
+			"label": "Keyboard mode"
 		},
 		"tool0": {
 			"label": "Undo"
@@ -977,6 +977,20 @@
 		"statsBar": {
 			"label": "Speed in the bar",
 			"help": "Words per minute of the last seconds"
+		},
+		"editStyle": {
+			"label": "Style of the block"
+		},
+		"editMirror": {
+			"label": "Mirrored block",
+			"help": "Cut, Copy and Paste move to the right, Backspace and Enter to the left"
+		},
+		"editBeside": {
+			"label": "Beside the letters on a wide screen",
+			"help": "Otherwise the block always takes the place of the letters"
+		},
+		"tool14": {
+			"label": "Text editing"
 		}
 	},
 	"texts": {
@@ -1011,6 +1025,46 @@
 		"Terminé": "Done",
 		"Touches de moins de {least} de large : les fautes seront plus nombreuses. Elles sont plus larges quand la « Dernière colonne à droite » est masquée.": "Keys less than {least} wide: more mistakes. They are wider when the “Last column on the right” is hidden.",
 		"Pouces : cet écran est trop étroit pour les colonnes choisies. Les touches sont plus larges quand la « Dernière colonne à droite » est masquée.": "Thumbs: this screen is too narrow for the chosen columns. The keys are wider when the “Last column on the right” is hidden.",
-		"iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite.": "iOS keeps the keyboard in its area: nothing can float over the app. A small keyboard replaces it, on the left, in the center or on the right."
+		"iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite.": "iOS keeps the keyboard in its area: nothing can float over the app. A small keyboard replaces it, on the left, in the center or on the right.",
+		"À gauche, en haut": "Left, top",
+		"En haut, 1re touche": "Top, 1st key",
+		"En haut, 2e touche": "Top, 2nd key",
+		"En haut, 3e touche": "Top, 3rd key",
+		"En haut, 4e touche": "Top, 4th key",
+		"À droite, en haut": "Right, top",
+		"À gauche, 2e rangée": "Left, 2nd row",
+		"À gauche, 3e rangée": "Left, 3rd row",
+		"À gauche, 4e rangée": "Left, 4th row",
+		"Au centre, en haut à gauche": "Middle, top left",
+		"Au centre, en haut": "Middle, top",
+		"Au centre, en haut à droite": "Middle, top right",
+		"Au centre, à gauche": "Middle, left",
+		"Au centre, à droite": "Middle, right",
+		"Au centre, en bas à gauche": "Middle, bottom left",
+		"Au centre, en bas": "Middle, bottom",
+		"Au centre, en bas à droite": "Middle, bottom right",
+		"À droite, 2e rangée": "Right, 2nd row",
+		"À droite, 3e rangée": "Right, 3rd row",
+		"À droite, 4e rangée": "Right, 4th row",
+		"En bas, 1re touche": "Bottom, 1st key",
+		"En bas, 2e touche": "Bottom, 2nd key",
+		"En bas, 3e touche": "Bottom, 3rd key",
+		"En bas, 4e touche": "Bottom, 4th key",
+		"À droite, en bas": "Right, bottom",
+		"Touches et bandes": "Keys and strips",
+		"Touches calmes": "Quiet keys",
+		"Sans bords": "No edges",
+		"Comme les lettres": "Like the letters",
+		"Surface où glisser": "Surface to slide on",
+		"Modification du texte": "Text editing",
+		"Sélectionner": "Select",
+		"ABC": "ABC",
+		"Revenir aux lettres": "Back to the letters",
+		"Sélection en cours": "Selection in progress",
+		"Rien n’est sélectionné": "Nothing is selected",
+		"Touches du bloc": "Keys of the block",
+		"Comme le thème": "Like the theme",
+		"Un bouton de la barre ouvre un bloc de flèches, de sélection, de copie et d’annulation à la place des lettres.": "A button of the bar opens a block of arrows, selection, copy and undo in place of the letters.",
+		"{name} — non disponible sur iOS": "{name} — not available on iOS"
 	}
 }

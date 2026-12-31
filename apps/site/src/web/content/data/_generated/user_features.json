@@ -12921,6 +12921,143 @@
 			}
 		},
 		{
+			"id": "edit-block",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.36.0"
+			},
+			"page": null,
+			"picture": "hands",
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": {
+						"en": "iOS lets no keyboard select text: those keys are gray, at their place, and say why.",
+						"fr": "iOS ne laisse aucun clavier sélectionner du texte : ces touches sont grises, à leur place, et disent pourquoi."
+					}
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "editStyle",
+					"name": {
+						"en": "Style of the block",
+						"fr": "Style du bloc"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "editMirror",
+					"name": {
+						"en": "Mirrored block",
+						"fr": "Bloc en miroir"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "editBeside",
+					"name": {
+						"en": "Beside the letters on a wide screen",
+						"fr": "À côté des lettres sur un écran large"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "tool14",
+					"name": {
+						"en": "Text editing",
+						"fr": "Modification du texte"
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A block to edit the text",
+					"summary": "A button of the bar opens arrows, selection, copy, paste and undo in place of the letters, as high as they are.",
+					"details": "The arrows repeat faster and faster, and the middle is also a surface to slide on. Each key can do another action, five styles are offered, and on a wide screen the block stands beside the letters.",
+					"keywords": [
+						"arrows",
+						"select",
+						"copy",
+						"cursor"
+					]
+				},
+				"fr": {
+					"name": "Un bloc pour modifier le texte",
+					"summary": "Un bouton de la barre ouvre les flèches, la sélection, la copie et l’annulation à la place des lettres, à leur hauteur.",
+					"details": "Les flèches se répètent de plus en plus vite, et le centre est aussi une surface où glisser. Chaque touche peut faire une autre action, cinq styles sont proposés, et sur un écran large le bloc se place à côté des lettres.",
+					"keywords": [
+						"flèches",
+						"sélection",
+						"copier",
+						"curseur"
+					]
+				}
+			}
+		},
+		{
 			"id": "one-hand",
 			"module": "packages/features/touch-keyboard",
 			"category": "hands",
@@ -15423,7 +15560,7 @@
 				{
 					"id": "tool10",
 					"name": {
-						"en": "One hand",
+						"en": "Keyboard mode",
 						"fr": "Mode du clavier"
 					},
 					"systems": [
@@ -17199,6 +17336,7 @@
 				{
 					"version": "0.36.0",
 					"features": [
+						"edit-block",
 						"one-hand"
 					]
 				},

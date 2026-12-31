@@ -84,7 +84,7 @@ extension AppModel {
 	/// The settings of a file, read whole before anything is changed.
 	func ask(_ file: Data) {
 		do {
-			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
+			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } } reads: { Store.isLayer($0) }
 			replacement = Replacement(
 				title: Texts.Backup.readTitle, done: "Réglages importés", settings: backup.settings, layouts: backup.layouts, left: backup.left)
 		} catch {

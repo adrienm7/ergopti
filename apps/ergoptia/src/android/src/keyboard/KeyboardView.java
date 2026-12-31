@@ -296,12 +296,13 @@ final class KeyboardView extends View {
 
 		/** Whether a layer took it: it writes nothing. */
 		boolean layered;
+		/** The cursor under a finger that slides on Space, once it does. */
+		Trackpad slides;
 		Board.Key key;
 		float x, y;
 		boolean done, moved, inside;
-		/** Whether it came from ?123 to a sign; whether it selects while it slides on Space, and when it last stepped. */
+		/** Whether it came from ?123 to a sign; whether it selects while it slides on Space. */
 		boolean signs, selects;
-		long step;
 		/** Whether the user had asked for the capitals when it landed on Shift, held as a layer. */
 		boolean by;
 		float sx, sy;
@@ -411,6 +412,7 @@ final class KeyboardView extends View {
 			Icons.WORLD,
 			Icons.HIDE,
 			Icons.PASSWORDS,
+			Layers.sign("edit"),
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -427,6 +429,7 @@ final class KeyboardView extends View {
 			"Changer de clavier",
 			"Masquer le clavier",
 			"Gestionnaire de mots de passe",
+			Shared.EditBlock.TEXTS_TITLE,
 		};
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
@@ -437,7 +440,8 @@ final class KeyboardView extends View {
 	/** The two signs of Android, when they are here instead of under the keys. */
 	static final int KEYBOARDS_TOOL = 11,
 		HIDE_TOOL = 12,
-		PASSWORDS_TOOL = 13;
+		PASSWORDS_TOOL = 13,
+		EDIT_TOOL = 14;
 	boolean signs;
 	/** Whether the field is for a password: no letter shows over the finger, for whoever looks at the screen. */
 	boolean discreet;
@@ -480,6 +484,7 @@ final class KeyboardView extends View {
 		EMOJI_TOOL,
 		GIF_TOOL,
 		STAND_TOOL,
+		EDIT_TOOL,
 		KEYBOARDS_TOOL,
 		HIDE_TOOL
 	);
@@ -695,17 +700,19 @@ final class KeyboardView extends View {
 			)
 		);
 		if (!worldBox.isEmpty()) l.add(tool(KEYBOARDS_TOOL, worldBox));
-		if (!gearBox.isEmpty()) l.add(
-			part(
-				"Réglages du clavier",
-				gearBox,
-				new Runnable() {
-					public void run() {
-						host.settings();
+		if (!gearBox.isEmpty()) {
+			l.add(
+				part(
+					"Réglages du clavier",
+					gearBox,
+					new Runnable() {
+						public void run() {
+							host.settings();
+						}
 					}
-				}
-			)
-		);
+				)
+			);
+		}
 		if (!quietBox.isEmpty()) l.add(
 			part(
 				"Laisser mon texte tranquille, " + (quiet ? "activé" : "désactivé"),
@@ -1307,6 +1314,20 @@ final class KeyboardView extends View {
 	private static final int LEFT_HAND = 1,
 		RIGHT_HAND = 2;
 
+	/** The room that something beside the keys takes on their right, in pixels, or on their left below 0. */
+	private int aside;
+	/** How high the keys stay while something is beside them, or 0: nothing moves when it comes. */
+	private float keptHigh;
+
+	void aside(int room) {
+		if (aside == room) return;
+		keptHigh = room == 0 ? 0 : rows();
+		aside = room;
+		stale = true;
+		requestLayout();
+		invalidate();
+	}
+
 	/** Whether something the keys are made from changed since they were, their width aside. */
 	private boolean stale = true;
 	private int builtFor;
@@ -1328,7 +1349,7 @@ final class KeyboardView extends View {
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
-		Mode mode = shown == null ? Mode.now(s, Posture.of(getContext(), w / dp)) : shown;
+		Mode mode = shown == null ? Mode.now(s, Posture.of(getContext(), (w - Math.abs(aside)) / dp)) : shown;
 		String e = mode.key,
 			shape = mode.shape(s);
 		compact = shape.equals("compact");
@@ -1350,7 +1371,7 @@ final class KeyboardView extends View {
 			(Center.hasBack(center) ? Bottom.BETWEEN : "") +
 			mode.row(s);
 		third = s.getString("third", THIRDS[0]);
-		float all = w - 2 * side,
+		float all = w - 2 * side - Math.abs(aside),
 			used = all * size,
 			between = Center.width(center);
 		Big big = big();
@@ -1370,7 +1391,7 @@ final class KeyboardView extends View {
 			float gap = thumbs ? Modes.gap(used / dp, board.width, s.getInt("gap" + e, 0)) : 0;
 			if (gap > 0) board = board(s, mode, shape, digits, row, last, gap, gap);
 		} else if (between == 0) {
-			float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
+			float cut = mode == Mode.WHOLE || aside != 0 ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
 				gap = cut / (1 - cut);
 			board = board(s, mode, shape, digits, row, last, 15 * gap, 12 * gap);
 		} else {
@@ -1394,6 +1415,7 @@ final class KeyboardView extends View {
 			layout.id + "/" + mode.key + "/" + place + (size < 1 && hand > 0 && !padded ? "-" + hand : "") + Lying.end(s)
 		);
 		shiftX = hand == LEFT_HAND ? 0 : hand == RIGHT_HAND ? all - used : (all - used) / 2;
+		if (aside < 0) shiftX -= aside;
 		side += shiftX;
 		unit = used / board.width;
 		bar =
@@ -1420,6 +1442,7 @@ final class KeyboardView extends View {
 				tall,
 			most() / board.height()
 		);
+		if (keptHigh > 0) rowH = keptHigh / board.height();
 		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, Shared.Defaults.BAR_BELOW);
 		keysTop = under ? 3 * dp : bar;
 		barTop = under ? keysTop + board.height() * rowH : 0;
@@ -1428,7 +1451,7 @@ final class KeyboardView extends View {
 		layer.on(board);
 		lines = (s.getInt("lines", Shared.Defaults.LINES) * dp) / 2;
 		// The bar ends where the keys do, and its buttons stand over the columns at both ends.
-		boolean whole = padded || alone || big != null;
+		boolean whole = padded || alone || big != null || aside != 0;
 		barFrom = (whole ? side - shiftX : side) + space;
 		barTo = whole ? w - barFrom : side + board.width * unit - space;
 		barKey = whole ? 44 * dp : unit - 2 * space;
@@ -3745,32 +3768,20 @@ final class KeyboardView extends View {
 
 	/** Whether a slide on Space also changes of line, selects with Shift and follows the speed of the finger. */
 	static final String GLIDE_FAR = "glideFar";
-	/** How far the finger slides on Space for one letter, for the first one, and for one line, in dp. */
-	private static final int LETTER_DP = Shared.Tuning.KEYBOARD_LETTER_DP,
-		FIRST_DP = 22,
-		LINE_DP = 28;
-	/** The speed under which each step is one letter, what adds one more to it, in dp by millisecond, and the most of them. */
-	private static final float CALM = .5f,
-		HURRIED = .25f;
-	private static final int MOST_LETTERS = Shared.Tuning.KEYBOARD_MOST_LETTERS;
 
 	/** A finger slides on Space: the cursor follows it, letter by letter, then line by line. */
 	private void glide(Finger f, float x, float y) {
 		boolean far = prefs().getBoolean(GLIDE_FAR, Shared.Defaults.GLIDE_FAR);
-		int letters = f.moved || Math.abs(x - f.x) > FIRST_DP * dp ? (int) ((x - f.x) / (LETTER_DP * dp)) : 0,
-			lines = far && letters == 0 ? (int) ((y - f.y) / (LINE_DP * dp)) : 0;
-		if (letters == 0 && lines == 0) return;
+		if (f.slides == null) f.slides = new Trackpad(f.x, f.y, f.at0, dp, far);
+		if (!f.slides.goes(x, y)) return;
 		if (f == holder && layer.isHeld() && !layer.slides()) return;
 		if (!f.moved) {
 			f.moved = true;
 			f.selects = far && held();
-			f.step = f.at0;
 		}
-		// What the finger drifts on one side is forgotten as soon as it goes on along the other.
-		f.x = lines == 0 ? f.x + letters * LETTER_DP * dp : x;
-		f.y = lines == 0 ? y : f.y + lines * LINE_DP * dp;
-		int by = far ? letters * hurried(Math.abs(letters) * LETTER_DP, moment() - f.step) : letters;
-		f.step = moment();
+		f.slides.to(x, y, moment());
+		int by = f.slides.letters,
+			lines = f.slides.lines;
 		if (!f.selects) {
 			if (by != 0) host.move(by);
 			for (int i = Math.abs(lines); i > 0; i--) host.act(lines < 0 ? "lineup" : "linedown");
@@ -3778,12 +3789,6 @@ final class KeyboardView extends View {
 		}
 		String way = lines == 0 ? (by < 0 ? "selectleft" : "selectright") : lines < 0 ? "selectup" : "selectdown";
 		for (int i = Math.abs(by) + Math.abs(lines); i > 0; i--) host.act(way);
-	}
-
-	/** How many letters one step is worth, for a finger that went so many dp in so many milliseconds. */
-	static int hurried(int far, long ms) {
-		if (ms <= 0) return 1;
-		return Math.min(MOST_LETTERS, 1 + (int) (Math.max(0, (float) far / ms - CALM) / HURRIED));
 	}
 
 	/** Whether a finger may slide from ?123 to a sign. */

@@ -13,8 +13,8 @@ final class BarChoicesTests: XCTestCase {
 
 	func testTheUsualButtonsAreThoseOfAndroid() throws {
 		let bar = try choices()
-		XCTAssertEqual(bar.buttons(isCuttable: false, hasEmojis: false, needsGlobe: false), [.emoji, .stand, .clips, .layouts], "the name of the layout ends the bar")
-		XCTAssertEqual(bar.buttons(isCuttable: true, hasEmojis: true, needsGlobe: true), [.stand, .clips, .hands, .globe, .layouts])
+		XCTAssertEqual(bar.buttons(isCuttable: false, hasEmojis: false, needsGlobe: false), [.emoji, .stand, .edit, .clips, .layouts], "the name of the layout ends the bar")
+		XCTAssertEqual(bar.buttons(isCuttable: true, hasEmojis: true, needsGlobe: true), [.stand, .edit, .clips, .hands, .globe, .layouts])
 		XCTAssertTrue(bar.hasHide)
 		XCTAssertFalse(bar.stays)
 	}
@@ -22,7 +22,7 @@ final class BarChoicesTests: XCTestCase {
 	func testEachButtonIsChosen() throws {
 		let bar = try choices {
 			for id in ["tool0", "tool2", "tool3", "barGear", "barStay"] { $0[id] = .flag(true) }
-			for id in ["tool8", "tool10", "tool4", "tool12", "barName"] { $0[id] = .flag(false) }
+			for id in ["tool8", "tool10", "tool14", "tool4", "tool12", "barName"] { $0[id] = .flag(false) }
 		}
 		XCTAssertEqual(bar.buttons(isCuttable: false, hasEmojis: false, needsGlobe: false), [.undo, .copy, .paste, .settings])
 		XCTAssertEqual(bar.ends(needsGlobe: true), [.settings, .globe], "what stays beside the offers")

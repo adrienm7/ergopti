@@ -7,6 +7,34 @@ extension UIColor {
 	convenience init(_ tone: Tone) { self.init(red: tone.red, green: tone.green, blue: tone.blue, alpha: 1) }
 }
 
+extension SignPath {
+	/// A sign of the shared data, its lines as thick as its size asks.
+	func draw(_ center: CGPoint, _ side: CGFloat, _ ink: Tone) {
+		let unit = side / CGFloat(SignPath.side)
+		let from = CGPoint(x: center.x - side / 2, y: center.y - side / 2)
+		func point(_ at: SIMD2<Double>) -> CGPoint { CGPoint(x: from.x + CGFloat(at.x) * unit, y: from.y + CGFloat(at.y) * unit) }
+		let path = UIBezierPath()
+		for step in steps {
+			switch step {
+			case .move(let to): path.move(to: point(to))
+			case .line(let to): path.addLine(to: point(to))
+			case .bend(let by, let to): path.addQuadCurve(to: point(to), controlPoint: point(by))
+			case .curve(let one, let two, let to): path.addCurve(to: point(to), controlPoint1: point(one), controlPoint2: point(two))
+			case .circle(let middle, let radius):
+				let side = CGFloat(2 * radius) * unit
+				path.append(UIBezierPath(ovalIn: CGRect(origin: point(middle - radius), size: CGSize(width: side, height: side))))
+			case .box(let start, let size, let corner):
+				let place = CGRect(origin: point(start), size: CGSize(width: CGFloat(size.x) * unit, height: CGFloat(size.y) * unit))
+				path.append(UIBezierPath(roundedRect: place, cornerRadius: CGFloat(corner) * unit))
+			case .close: path.close()
+			}
+		}
+		(path.lineWidth, path.lineCapStyle, path.lineJoinStyle) = (CGFloat(SignPath.line) * unit, .round, .round)
+		UIColor(ink).setStroke()
+		path.stroke()
+	}
+}
+
 /// The colors and sizes of the screen, from the settings.
 struct Look {
 	/// The fonts both phones offer, by the name that Android gives them.
@@ -138,6 +166,7 @@ enum KeySign {
 		case .cut: return "scissors"
 		case .hands: return "rectangle.split.2x1"
 		case .stand: return "keyboard.onehanded.left"
+		case .edit: return "character.cursor.ibeam"
 		case .quiet: return isActive ? "hand.raised.fill" : "hand.raised"
 		case .character, .text, .space, .star, .alt, .page, .word, .deleteWord: return nil
 		}
@@ -194,6 +223,7 @@ enum KeySign {
 		case .down: return "Curseur en bas"
 		case .hands: return ModeData.Texts.hands
 		case .stand: return ModeData.Texts.title
+		case .edit: return BlockData.Texts.title
 		case .quiet: return "Laisser mon texte tranquille"
 		case .caps: return "Verrouiller les majuscules"
 		case .wordLeft: return "Mot précédent"
