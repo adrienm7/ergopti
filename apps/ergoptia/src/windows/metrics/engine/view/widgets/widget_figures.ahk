@@ -14,6 +14,7 @@
 global WIDGETFIGURES_SPEED_FACTOR := 12000
 global WIDGETFIGURES_WORD_LENGTH := 5
 global WIDGETFIGURES_PERCENT := 100
+global WIDGETFIGURES_WEEK := 7
 
 /**
  * A figure that does not exist, such as the speed of an empty day.
@@ -28,7 +29,7 @@ WidgetFigures_None() {
  * @returns {Object}
  */
 WidgetFigures_Nothing() {
-	Day := { Keys: 0, Errors: 0, Typing: 0, Time: 0, Credited: 0, Produced: 0, Replaced: 0, Expansions: 0, Shortcuts: 0, Taps: 0, Holds: 0 }
+	Day := { Keys: 0, Errors: 0, Typing: 0, Time: 0, Credited: 0, Produced: 0, Replaced: 0, Suggested: 0, Expansions: 0, Shortcuts: 0, Taps: 0, Holds: 0 }
 	return Day
 }
 
@@ -44,6 +45,7 @@ WidgetFigures_Add(All, Day) {
 	All.Credited := All.Credited + Day.Credited
 	All.Produced := All.Produced + Day.Produced
 	All.Replaced := All.Replaced + Day.Replaced
+	All.Suggested := All.Suggested + Day.Suggested
 	All.Expansions := All.Expansions + Day.Expansions
 	All.Shortcuts := All.Shortcuts + Day.Shortcuts
 	All.Taps := All.Taps + Day.Taps
@@ -60,6 +62,29 @@ _WidgetFigures_Saved(Day) {
 		return Day.Produced - Day.Replaced
 	}
 	return 0
+}
+
+/**
+ * A division whose half rounds up.
+ * @param {Integer} Amount Never below 0.
+ * @param {Integer} By
+ * @returns {Integer}
+ */
+_WidgetFigures_Rounded(Amount, By) {
+	return _WidgetHost_Divide(Amount + Amount + By, By + By)
+}
+
+/**
+ * The words of a day: what an erasing key took back is no text, nor is the key itself.
+ * @param {Object} Day
+ * @returns {Integer}
+ */
+_WidgetFigures_WordsOf(Day) {
+	Text := Day.Keys - Day.Errors - Day.Errors + Day.Produced - Day.Replaced
+	if Text <= 0 {
+		return 0
+	}
+	return _WidgetFigures_Rounded(Text, WIDGETFIGURES_WORD_LENGTH)
 }
 
 /**
@@ -89,19 +114,28 @@ WidgetFigures_Value(Day, Metric) {
 		if Day.Time <= 0 {
 			return WidgetFigures_None()
 		}
-		return _WidgetHost_Divide((Day.Credited + _WidgetFigures_Saved(Day)) * WIDGETFIGURES_SPEED_FACTOR, Day.Time)
+		return _WidgetFigures_Rounded((Day.Credited + _WidgetFigures_Saved(Day)) * WIDGETFIGURES_SPEED_FACTOR, Day.Time)
 	}
 	if Metric == "words" {
-		return _WidgetHost_Divide(Day.Keys + _WidgetFigures_Saved(Day), WIDGETFIGURES_WORD_LENGTH)
+		return _WidgetFigures_WordsOf(Day)
+	}
+	if Metric == "typed" {
+		if Day.Keys > 0 {
+			return 1
+		}
+		return 0
 	}
 	if Metric == "clean" {
 		if Day.Keys <= 0 {
 			return WidgetFigures_None()
 		}
-		return WidgetFigures_Share(Day.Keys - Day.Errors, Day.Keys)
+		if Day.Errors >= Day.Keys {
+			return 0
+		}
+		return WIDGETFIGURES_PERCENT - _WidgetFigures_Rounded(Day.Errors * WIDGETFIGURES_PERCENT, Day.Keys)
 	}
 	if Metric == "time" {
-		return _WidgetHost_Divide(Day.Typing, WIDGETFIGURES_SPEED_FACTOR * WIDGETFIGURES_WORD_LENGTH)
+		return _WidgetFigures_Rounded(Day.Typing, WIDGETFIGURES_SPEED_FACTOR * WIDGETFIGURES_WORD_LENGTH)
 	}
 	if Metric == "saved" {
 		return _WidgetFigures_Saved(Day)
@@ -163,22 +197,69 @@ WidgetFigures_Series(Days, Count, Metric) {
 }
 
 /**
- * How a period compares with the one before it, in percent; the text says nothing below one.
+ * The figures a record is chosen among: a few keys typed fast make no record of speed.
+ * @param {Array} Days
+ * @param {Integer} Count
+ * @param {String} Metric
+ * @returns {Array}
+ */
+WidgetFigures_Candidates(Days, Count, Metric) {
+	Out := WidgetFigures_Series(Days, Count, Metric)
+	if Metric !== "speed" {
+		return Out
+	}
+	Kept := []
+	I := 1 - 1
+	loop Count - I {
+		I += 1
+		At := Days.Length - Count + I
+		if At >= 1 && _WidgetHost_Item(Days, At).Typing >= WidgetCatalogue_RecordMs() {
+			_WidgetHost_Add(Kept, _WidgetHost_Item(Out, I))
+		} else {
+			_WidgetHost_Add(Kept, WidgetFigures_None())
+		}
+	}
+	return Kept
+}
+
+/**
+ * Whether something was typed on one of the first days, as many as given.
+ * @param {Array} Days
+ * @param {Integer} First
+ * @returns {Boolean}
+ */
+_WidgetFigures_BeganBy(Days, First) {
+	I := 1 - 1
+	loop First - I {
+		I += 1
+		if I <= Days.Length && _WidgetHost_Item(Days, I).Keys > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+/**
+ * How a period compares with the one before it, in percent. Nothing is said of a period
+ * the statistics only began in: it would seem a leap.
  * @param {Array} Days
  * @param {Integer} Count The days of the period.
  * @param {String} Metric
  * @returns {Integer} Positive when it rose; 0 when it did not move or nothing can be said.
  */
 WidgetFigures_Change(Days, Count, Metric) {
+	if !_WidgetFigures_BeganBy(Days, Days.Length - Count - Count + 1) {
+		return 0
+	}
 	Now := WidgetFigures_Value(WidgetFigures_Sum(Days, Count - 1, 0), Metric)
 	Before := WidgetFigures_Value(WidgetFigures_Sum(Days, Count + Count - 1, Count), Metric)
 	if Before <= 0 || Now < 0 {
 		return 0
 	}
 	if Now >= Before {
-		return _WidgetHost_Divide((Now - Before) * WIDGETFIGURES_PERCENT, Before)
+		return _WidgetFigures_Rounded((Now - Before) * WIDGETFIGURES_PERCENT, Before)
 	}
-	return 0 - _WidgetHost_Divide((Before - Now) * WIDGETFIGURES_PERCENT, Before)
+	return 0 - _WidgetFigures_Rounded((Before - Now) * WIDGETFIGURES_PERCENT, Before)
 }
 
 /**
@@ -259,4 +340,48 @@ WidgetFigures_PlaceOfLargest(Values) {
 		}
 	}
 	return Place
+}
+
+/**
+ * What each day of the week adds up to on average, Monday first, from the first day something was typed.
+ * @param {Array} Days
+ * @param {Integer} Count The days of the period.
+ * @param {String} Metric
+ * @param {Integer} Weekday Today: 1 is Monday.
+ * @returns {Array}
+ */
+WidgetFigures_ByWeekday(Days, Count, Metric, Weekday) {
+	Out := []
+	First := 0
+	I := 1 - 1
+	loop Days.Length - I {
+		I += 1
+		if First == 0 && I > Days.Length - Count && _WidgetHost_Item(Days, I).Keys > 0 {
+			First := I
+		}
+	}
+	Wanted := 1 - 1
+	loop WIDGETFIGURES_WEEK - Wanted {
+		Wanted += 1
+		All := 0
+		Met := 0
+		At := Days.Length - Weekday + Wanted
+		if Wanted > Weekday {
+			At := At - WIDGETFIGURES_WEEK
+		}
+		while First > 0 && At >= First {
+			Value := WidgetFigures_Value(_WidgetHost_Item(Days, At), Metric)
+			if Value > 0 {
+				All := All + Value
+			}
+			Met := Met + 1
+			At := At - WIDGETFIGURES_WEEK
+		}
+		if Met == 0 {
+			_WidgetHost_Add(Out, 0)
+		} else {
+			_WidgetHost_Add(Out, _WidgetHost_Divide(All, Met))
+		}
+	}
+	return Out
 }

@@ -1355,26 +1355,6 @@
 			"sql": "UPDATE events_system SET id=-rowid WHERE device_id='Mac d''été';"
 		},
 		{
-			"name": "widget.days",
-			"dialect": "native",
-			"values": {
-				"today": "2026-12-31",
-				"days": 400,
-				"pause_ms": 2000
-			},
-			"sql": "SELECT CAST(julianday('2026-12-31') - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors, SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced, SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts, SUM(taps) AS taps, SUM(holds) AS holds FROM ( SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced, hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions, 0 AS shortcuts, 0 AS taps, 0 AS holds FROM agg_app_day UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum, credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0 FROM agg_app_day_buckets WHERE bucket_ms = 2000 UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0 FROM ngram_shortcuts UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count FROM agg_app_day_kc_hold ) WHERE date <= '2026-12-31' AND date > date('2026-12-31', '-' || 400 || ' days') GROUP BY date ORDER BY date;"
-		},
-		{
-			"name": "widget.days",
-			"dialect": "cli_json",
-			"values": {
-				"today": "2026-12-31",
-				"days": 400,
-				"pause_ms": 2000
-			},
-			"sql": "SELECT CAST(julianday('2026-12-31') - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors, SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced, SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts, SUM(taps) AS taps, SUM(holds) AS holds FROM ( SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced, hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions, 0 AS shortcuts, 0 AS taps, 0 AS holds FROM agg_app_day UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum, credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0 FROM agg_app_day_buckets WHERE bucket_ms = 2000 UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0 FROM ngram_shortcuts UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count FROM agg_app_day_kc_hold ) WHERE date <= '2026-12-31' AND date > date('2026-12-31', '-' || 400 || ' days') GROUP BY date ORDER BY date;"
-		},
-		{
 			"name": "widget.hours",
 			"dialect": "native",
 			"values": {
@@ -1453,6 +1433,26 @@
 				"shortest": 3
 			},
 			"sql": "SELECT json_quote(token) AS name_json, SUM(c) AS count FROM ngram_words WHERE date <= '2026-12-31' AND date > date('2026-12-31', '-' || 30 || ' days') AND length(token) >= 3 GROUP BY token ORDER BY count DESC, token LIMIT 5;"
+		},
+		{
+			"name": "widget.days",
+			"dialect": "native",
+			"values": {
+				"today": "2026-12-31",
+				"days": 730,
+				"pause_ms": 5000
+			},
+			"sql": "SELECT CAST(julianday('2026-12-31') - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors, SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced, SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts, SUM(taps) AS taps, SUM(holds) AS holds, MAX(SUM(suggested), 0) AS suggested FROM ( SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced, hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions, 0 AS shortcuts, 0 AS taps, 0 AS holds, llm_chars - llm_input_chars AS suggested FROM agg_app_day UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum, credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_buckets WHERE bucket_ms = 5000 UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0, 0 FROM ngram_shortcuts UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count, 0 FROM agg_app_day_kc_hold ) WHERE date <= '2026-12-31' AND date > date('2026-12-31', '-' || 730 || ' days') GROUP BY date ORDER BY date;"
+		},
+		{
+			"name": "widget.days",
+			"dialect": "cli_json",
+			"values": {
+				"today": "2026-12-31",
+				"days": 730,
+				"pause_ms": 5000
+			},
+			"sql": "SELECT CAST(julianday('2026-12-31') - julianday(date) AS INTEGER) AS back, SUM(keys) AS keys, SUM(errors) AS errors, SUM(typing) AS typing, SUM(time) AS time, SUM(credited) AS credited, SUM(produced) AS produced, SUM(replaced) AS replaced, SUM(expansions) AS expansions, SUM(shortcuts) AS shortcuts, SUM(taps) AS taps, SUM(holds) AS holds, MAX(SUM(suggested), 0) AS suggested FROM ( SELECT date, chars AS keys, 0 AS errors, 0 AS typing, 0 AS time, 0 AS credited, hs_chars + llm_chars AS produced, hs_input_chars + llm_input_chars AS replaced, hs_triggers + llm_triggers AS expansions, 0 AS shortcuts, 0 AS taps, 0 AS holds, llm_chars - llm_input_chars AS suggested FROM agg_app_day UNION ALL SELECT date, 0, 0, time_sum, time_sum - hs_input_time_sum - llm_input_time_sum, credited - hs_input_credited - llm_input_credited, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_buckets WHERE bucket_ms = 5000 UNION ALL SELECT date, 0, bs_total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 FROM agg_app_day_errors UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, c, 0, 0, 0 FROM ngram_shortcuts UNION ALL SELECT date, 0, 0, 0, 0, 0, 0, 0, 0, 0, tap_count, hold_count, 0 FROM agg_app_day_kc_hold ) WHERE date <= '2026-12-31' AND date > date('2026-12-31', '-' || 730 || ' days') GROUP BY date ORDER BY date;"
 		}
 	]
 }

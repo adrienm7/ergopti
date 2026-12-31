@@ -32,7 +32,7 @@
 		live: 'widgets.name_live',
 		figure: 'widgets.name_figure',
 		goal: 'widgets.name_goal',
-		run: 'widgets.run',
+		streak: 'widgets.run',
 		bars: 'widgets.name_bars',
 		curve: 'widgets.name_curve',
 		calendar: 'widgets.name_calendar',
@@ -41,7 +41,13 @@
 		applications: 'widgets.ranking.applications',
 		shortcuts: 'widgets.ranking.shortcuts',
 		tap_hold: 'widgets.split',
-		words: 'widgets.ranking.words'
+		words: 'widgets.ranking.words',
+		best: 'widgets.best',
+		accuracy: 'widgets.name_accuracy',
+		saved: 'widgets.metric.saved',
+		compare: 'widgets.compare',
+		weekdays: 'widgets.weekdays',
+		dashboard: 'widgets.name_dashboard'
 	});
 	const HUES = Object.freeze({
 		red: 'hs_config.color_red',

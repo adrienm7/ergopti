@@ -15,6 +15,31 @@ global WIDGETDRAWING_FULL_TURN := 360
 global WIDGETDRAWING_NO_TEXT := ""
 
 /**
+ * The goal of the day as a bar, on one line of cells.
+ * @param {Object} Drawing
+ * @param {String} Name
+ * @param {String} Text
+ * @param {String} Percent
+ * @param {Integer} Reached
+ * @param {Integer} Goal
+ */
+_WidgetDrawing_GoalBar(Drawing, Name, Text, Percent, Reached, Goal) {
+	Room := Drawing.Room
+	WidgetShapes_Head(Drawing, Name, Percent)
+	WidgetShapes_Write(Drawing, Drawing.Pad, Drawing.Top, Room, 200, "ink", Text, "start", true)
+	Y := Drawing.H - Drawing.Pad - 130
+	WidgetShapes_Box(Drawing, Drawing.Pad, Y, Room, 130, "track", 65)
+	Wide := Room
+	if Reached < Goal {
+		Wide := _WidgetHost_Divide(Reached * Room, Goal)
+	}
+	if Wide > 0 && Wide < 130 {
+		Wide := 130
+	}
+	WidgetShapes_Box(Drawing, Drawing.Pad, Y, Wide, 130, "vivid", 65)
+}
+
+/**
  * The goal of the day, a ring that closes.
  * @param {Object} Drawing
  * @param {Object} Ask
@@ -26,6 +51,13 @@ _WidgetDrawing_DrawGoal(Drawing, Ask, Facts) {
 	if Reached < 0 {
 		Reached := 0
 	}
+	Percent := WidgetWords_Fill(_WidgetHost_Text("widgets.percent"), "n", _WidgetHost_Digits(_WidgetHost_Divide(Reached * 100, Ask.Goal)))
+	Goal := WidgetWords_Fill(_WidgetHost_Text("widgets.of_goal"), "goal", WidgetWords_Written(Ask.Metric, Ask.Goal))
+	Drawing.Said := WidgetWords_SaidFigure(Ask.Metric, Ask.Days, Value) . " " . WidgetWords_Fill(_WidgetHost_Text("widgets.said_goal"), "goal", WidgetWords_Written(Ask.Metric, Ask.Goal))
+	if Ask.Columns > 2 && Ask.Rows == 1 {
+		_WidgetDrawing_GoalBar(Drawing, WidgetWords_Name(Ask.Metric), WidgetWords_Written(Ask.Metric, Value) . " " . Goal, Percent, Reached, Ask.Goal)
+		return
+	}
 	Across := Drawing.H - Drawing.Pad - Drawing.Pad
 	Thick := _WidgetHost_Divide(Across, 9)
 	WidgetShapes_Ring(Drawing, Drawing.Pad, Drawing.Pad, Across, "track", Thick, 0, WIDGETDRAWING_FULL_TURN)
@@ -36,9 +68,12 @@ _WidgetDrawing_DrawGoal(Drawing, Ask, Facts) {
 	WidgetShapes_Ring(Drawing, Drawing.Pad, Drawing.Pad, Across, "vivid", Thick, 0, Sweep)
 	Inside := _WidgetHost_Divide(Across * 3, 5)
 	Left := Drawing.Pad + _WidgetHost_Divide(Across - Inside, 2)
-	Percent := WidgetWords_Fill(_WidgetHost_Text("widgets.percent"), "n", _WidgetHost_Digits(_WidgetHost_Divide(Reached * 100, Ask.Goal)))
-	Goal := WidgetWords_Fill(_WidgetHost_Text("widgets.of_goal"), "goal", WidgetWords_Written(Ask.Metric, Ask.Goal))
 	Text := _WidgetHost_Divide(Across, 5)
+	if Ask.Columns == 1 {
+		Text := _WidgetHost_Divide(Across, 3)
+		WidgetShapes_Write(Drawing, Left, Drawing.Pad + _WidgetHost_Divide(Across - Text, 2), Inside, Text, "ink", Percent, "center", true)
+		return
+	}
 	if Ask.Columns > Ask.Rows {
 		WidgetShapes_Write(Drawing, Left, Drawing.Pad + _WidgetHost_Divide(Across - Text, 2), Inside, Text, "ink", Percent, "center", true)
 		X := Drawing.Pad + Across + Drawing.Pad
@@ -51,7 +86,6 @@ _WidgetDrawing_DrawGoal(Drawing, Ask, Facts) {
 		WidgetShapes_Write(Drawing, Left, Drawing.Pad + _WidgetHost_Divide(Across - Text, 2) - 60, Inside, Text, "ink", WidgetWords_Written(Ask.Metric, Value), "center", true)
 		WidgetShapes_Write(Drawing, Left, Drawing.Pad + _WidgetHost_Divide(Across + Text, 2), Inside, Drawing.Small, "muted", Goal, "center", false)
 	}
-	Drawing.Said := WidgetWords_SaidFigure(Ask.Metric, Ask.Days, Value) . " " . WidgetWords_Fill(_WidgetHost_Text("widgets.said_goal"), "goal", WidgetWords_Written(Ask.Metric, Ask.Goal))
 }
 
 /**
@@ -147,7 +181,7 @@ _WidgetDrawing_DrawRecords(Drawing, Ask, Facts) {
 	Names := []
 	Values := []
 	_WidgetHost_Add(Names, WidgetWords_Name("speed"))
-	_WidgetHost_Add(Values, WidgetWords_Written("speed", WidgetFigures_Largest(WidgetFigures_Series(Facts.Days, Count, "speed"))))
+	_WidgetHost_Add(Values, WidgetWords_Written("speed", WidgetFigures_Largest(WidgetFigures_Candidates(Facts.Days, Count, "speed"))))
 	_WidgetHost_Add(Names, WidgetWords_Name("words"))
 	_WidgetHost_Add(Values, WidgetWords_Written("words", WidgetFigures_Largest(WidgetFigures_Series(Facts.Days, Count, "words"))))
 	_WidgetHost_Add(Names, _WidgetHost_Text("widgets.run"))
@@ -156,9 +190,19 @@ _WidgetDrawing_DrawRecords(Drawing, Ask, Facts) {
 	I := 1 - 1
 	loop 3 - I {
 		I += 1
-		Y := Top + (I - 1) * Step
-		WidgetShapes_Write(Drawing, Drawing.Pad, Y, Room, Drawing.Small, "muted", _WidgetHost_Item(Names, I), "start", false)
-		WidgetShapes_Write(Drawing, Drawing.Pad, Y + Drawing.Small + 30, Room, 200, "ink", _WidgetHost_Item(Values, I), "start", true)
+		if Ask.Columns > 2 {
+			Wide := _WidgetHost_Divide(Room, 3)
+			X := Drawing.Pad + (I - 1) * Wide
+			if I > 1 {
+				WidgetShapes_Box(Drawing, X - 60, Top, 12, Drawing.H - Drawing.Pad - Top, "track", 6)
+			}
+			WidgetShapes_Write(Drawing, X, Top + 240, Wide - 160, 360, "ink", _WidgetHost_Item(Values, I), "start", true)
+			WidgetShapes_Write(Drawing, X, Top + 680, Wide - 160, Drawing.Small, "muted", _WidgetHost_Item(Names, I), "start", false)
+		} else {
+			Y := Top + (I - 1) * Step
+			WidgetShapes_Write(Drawing, Drawing.Pad, Y, Room, Drawing.Small, "muted", _WidgetHost_Item(Names, I), "start", false)
+			WidgetShapes_Write(Drawing, Drawing.Pad, Y + Drawing.Small + 30, Room, 200, "ink", _WidgetHost_Item(Values, I), "start", true)
+		}
 		if I > 1 {
 			Said := Said . ", "
 		}
@@ -245,7 +289,45 @@ WidgetDrawing_Title(Ask) {
 	if Ask.Form == "dial" {
 		return _WidgetHost_Text("widgets.live")
 	}
+	if Ask.Form == "best" {
+		return _WidgetHost_Text("widgets.best")
+	}
+	if Ask.Form == "compare" {
+		return _WidgetHost_Text("widgets.compare")
+	}
+	if Ask.Form == "weekdays" {
+		return _WidgetHost_Text("widgets.weekdays")
+	}
+	if Ask.Form == "dashboard" {
+		return WidgetWords_Period(1)
+	}
 	return WidgetWords_Name(Ask.Metric)
+}
+
+/**
+ * Draws a form that puts several figures side by side.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Facts
+ * @returns {Boolean} Whether it is one.
+ */
+_WidgetDrawing_DrawSummary(Drawing, Ask, Facts) {
+	if Ask.Form == "best" {
+		WidgetSums_Best(Drawing, Ask, Facts)
+	} else if Ask.Form == "share" {
+		WidgetSums_Share(Drawing, Ask, Facts)
+	} else if Ask.Form == "origin" {
+		WidgetSums_Origin(Drawing, Ask, Facts)
+	} else if Ask.Form == "compare" {
+		WidgetSums_Compare(Drawing, Ask, Facts)
+	} else if Ask.Form == "weekdays" {
+		WidgetSums_Weekdays(Drawing, Ask, Facts)
+	} else if Ask.Form == "dashboard" {
+		WidgetSums_Dashboard(Drawing, Ask, Facts)
+	} else {
+		return false
+	}
+	return true
 }
 
 /**
@@ -277,7 +359,7 @@ WidgetDrawing_Draw(Ask, Facts) {
 		_WidgetDrawing_DrawRecords(Drawing, Ask, Facts)
 	} else if Ask.Form == "dial" {
 		_WidgetDrawing_DrawDial(Drawing, Ask, Facts)
-	} else {
+	} else if !_WidgetDrawing_DrawSummary(Drawing, Ask, Facts) {
 		WidgetCharts_Figure(Drawing, Ask, Facts)
 	}
 	if Ask.Mirrored {

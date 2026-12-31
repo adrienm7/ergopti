@@ -45,7 +45,10 @@ const PERCENT = 100;
 const ROLES = 'ground ink muted track wash soft series vivid heat1 heat2 heat3 heat4 heat5'.split(
 	' '
 );
-const FORMS = 'figure goal run bars curve calendar hours records ranking split dial'.split(' ');
+const FORMS =
+	'figure goal run bars curve calendar hours records ranking split dial best share origin compare weekdays dashboard'.split(
+		' '
+	);
 const NEEDS = 'days hours applications shortcuts words live'.split(' ');
 /** Each Lua module, after those it uses, and the prefix it takes. */
 const MODULES = [
@@ -62,6 +65,7 @@ const MODULES = [
 	},
 	{ name: 'widget_words', title: 'Desktop Widgets, Their Words', prefix: 'WidgetWords' },
 	{ name: 'widget_charts', title: 'Desktop Widgets, Those That Tell Days', prefix: 'WidgetCharts' },
+	{ name: 'widget_sums', title: 'Desktop Widgets, Those That Sum Up', prefix: 'WidgetSums' },
 	{ name: 'widget_drawing', title: 'Desktop Widgets, Their Drawing', prefix: 'WidgetDrawing' },
 	{ name: 'widget_places', title: 'Desktop Widgets, Their Places', prefix: 'WidgetPlaces' },
 	{ name: 'widget_facts', title: 'Desktop Widgets, What Is Read For Them', prefix: 'WidgetFacts' },
@@ -159,7 +163,8 @@ const LIMITS = {
 	grip: 'The side of the corner that resizes a widget, in logical pixels.',
 	ranks: 'How many applications, shortcuts or words are read.',
 	shortest_word: 'The letters a word needs to be counted.',
-	pause_ms: 'The pause after which the time is no longer typing.'
+	pause_ms: 'The pause after which the time is no longer typing.',
+	record_ms: 'The typing a day needs before its speed can be a record.'
 };
 
 const list = (text, type, name, values) =>

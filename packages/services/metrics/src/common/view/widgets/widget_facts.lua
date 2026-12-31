@@ -59,7 +59,7 @@ end
 --- @return string
 function M.columns(what)
 	if what == "days" then
-		return "back,keys,errors,typing,time,credited,produced,replaced,expansions,shortcuts,taps,holds"
+		return "back,keys,errors,typing,time,credited,produced,replaced,expansions,shortcuts,taps,holds,suggested"
 	end
 	if what == "hours" then return "hour,count" end
 	return "name,count"
@@ -123,6 +123,7 @@ local function days_of(rows)
 			day.shortcuts = number_of(row, 10)
 			day.taps = number_of(row, 11)
 			day.holds = number_of(row, 12)
+			day.suggested = number_of(row, 13)
 		end
 	end
 	return days

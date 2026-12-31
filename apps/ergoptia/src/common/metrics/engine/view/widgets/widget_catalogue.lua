@@ -99,20 +99,25 @@ function M.kinds()
 	Host.add(goal_metrics, "shortcuts")
 	local goal_sizes = {} --- @type list<Size>
 	add_size(goal_sizes, 2, 2)
+	add_size(goal_sizes, 1, 1)
+	add_size(goal_sizes, 4, 1)
 	add_size(goal_sizes, 4, 2)
 	local goal = { id = "goal", form = "goal", needs = "days", metrics = goal_metrics, sizes = goal_sizes, days = 1, hue = "green",
 		private = false } --- @type Kind
 	Host.add(out, goal)
-	local run_metrics = {} --- @type list<string>
-	Host.add(run_metrics, "words")
-	Host.add(run_metrics, "time")
-	Host.add(run_metrics, "keys")
-	local run_sizes = {} --- @type list<Size>
-	add_size(run_sizes, 2, 1)
-	add_size(run_sizes, 2, 2)
-	local run = { id = "run", form = "run", needs = "days", metrics = run_metrics, sizes = run_sizes, days = 365, hue = "orange",
+	local streak_metrics = {} --- @type list<string>
+	Host.add(streak_metrics, "typed")
+	Host.add(streak_metrics, "words")
+	Host.add(streak_metrics, "time")
+	Host.add(streak_metrics, "keys")
+	local streak_sizes = {} --- @type list<Size>
+	add_size(streak_sizes, 2, 1)
+	add_size(streak_sizes, 1, 1)
+	add_size(streak_sizes, 4, 1)
+	add_size(streak_sizes, 2, 2)
+	local streak = { id = "streak", form = "run", needs = "days", metrics = streak_metrics, sizes = streak_sizes, days = 365, hue = "orange",
 		private = false } --- @type Kind
-	Host.add(out, run)
+	Host.add(out, streak)
 	local bars_metrics = {} --- @type list<string>
 	Host.add(bars_metrics, "words")
 	Host.add(bars_metrics, "time")
@@ -154,6 +159,7 @@ function M.kinds()
 	Host.add(hours_metrics, "keys")
 	local hours_sizes = {} --- @type list<Size>
 	add_size(hours_sizes, 4, 2)
+	add_size(hours_sizes, 2, 2)
 	local hours = { id = "hours", form = "hours", needs = "hours", metrics = hours_metrics, sizes = hours_sizes, days = 30, hue = "amber",
 		private = false } --- @type Kind
 	Host.add(out, hours)
@@ -161,9 +167,67 @@ function M.kinds()
 	Host.add(records_metrics, "words")
 	local records_sizes = {} --- @type list<Size>
 	add_size(records_sizes, 2, 2)
+	add_size(records_sizes, 4, 2)
 	local records = { id = "records", form = "records", needs = "days", metrics = records_metrics, sizes = records_sizes, days = 365, hue = "pink",
 		private = false } --- @type Kind
 	Host.add(out, records)
+	local best_metrics = {} --- @type list<string>
+	Host.add(best_metrics, "speed")
+	Host.add(best_metrics, "words")
+	Host.add(best_metrics, "time")
+	Host.add(best_metrics, "saved")
+	local best_sizes = {} --- @type list<Size>
+	add_size(best_sizes, 2, 1)
+	add_size(best_sizes, 1, 1)
+	add_size(best_sizes, 2, 2)
+	local best = { id = "best", form = "best", needs = "days", metrics = best_metrics, sizes = best_sizes, days = 365, hue = "pink",
+		private = false } --- @type Kind
+	Host.add(out, best)
+	local accuracy_metrics = {} --- @type list<string>
+	Host.add(accuracy_metrics, "clean")
+	local accuracy_sizes = {} --- @type list<Size>
+	add_size(accuracy_sizes, 2, 2)
+	add_size(accuracy_sizes, 1, 1)
+	add_size(accuracy_sizes, 4, 2)
+	local accuracy = { id = "accuracy", form = "share", needs = "days", metrics = accuracy_metrics, sizes = accuracy_sizes, days = 7, hue = "sky",
+		private = false } --- @type Kind
+	Host.add(out, accuracy)
+	local saved_metrics = {} --- @type list<string>
+	Host.add(saved_metrics, "saved")
+	local saved_sizes = {} --- @type list<Size>
+	add_size(saved_sizes, 2, 2)
+	add_size(saved_sizes, 4, 2)
+	local saved = { id = "saved", form = "origin", needs = "days", metrics = saved_metrics, sizes = saved_sizes, days = 7, hue = "purple",
+		private = false } --- @type Kind
+	Host.add(out, saved)
+	local compare_metrics = {} --- @type list<string>
+	Host.add(compare_metrics, "speed")
+	local compare_sizes = {} --- @type list<Size>
+	add_size(compare_sizes, 2, 2)
+	add_size(compare_sizes, 4, 2)
+	local compare = { id = "compare", form = "compare", needs = "days", metrics = compare_metrics, sizes = compare_sizes, days = 7, hue = "blue",
+		private = false } --- @type Kind
+	Host.add(out, compare)
+	local weekdays_metrics = {} --- @type list<string>
+	Host.add(weekdays_metrics, "words")
+	Host.add(weekdays_metrics, "time")
+	Host.add(weekdays_metrics, "keys")
+	local weekdays_sizes = {} --- @type list<Size>
+	add_size(weekdays_sizes, 2, 2)
+	add_size(weekdays_sizes, 4, 2)
+	local weekdays = { id = "weekdays", form = "weekdays", needs = "days", metrics = weekdays_metrics, sizes = weekdays_sizes, days = 365, hue = "orange",
+		private = false } --- @type Kind
+	Host.add(out, weekdays)
+	local dashboard_metrics = {} --- @type list<string>
+	Host.add(dashboard_metrics, "words")
+	Host.add(dashboard_metrics, "time")
+	Host.add(dashboard_metrics, "keys")
+	local dashboard_sizes = {} --- @type list<Size>
+	add_size(dashboard_sizes, 4, 2)
+	add_size(dashboard_sizes, 4, 4)
+	local dashboard = { id = "dashboard", form = "dashboard", needs = "days", metrics = dashboard_metrics, sizes = dashboard_sizes, days = 1, hue = "teal",
+		private = false } --- @type Kind
+	Host.add(out, dashboard)
 	local applications_metrics = {} --- @type list<string>
 	Host.add(applications_metrics, "applications")
 	local applications_sizes = {} --- @type list<Size>
@@ -321,6 +385,12 @@ function M.pause_ms()
 	return 5000
 end
 
+--- The typing a day needs before its speed can be a record.
+--- @return integer
+function M.record_ms()
+	return 60000
+end
+
 --- Whether a language is written from right to left.
 --- @param language string
 --- @return boolean
@@ -360,13 +430,14 @@ end
 --- @return integer
 function M.goal(metric)
 	if metric == "speed" then return 60 end
-	if metric == "words" then return 1000 end
+	if metric == "words" then return 500 end
 	if metric == "clean" then return 95 end
 	if metric == "time" then return 60 end
 	if metric == "saved" then return 500 end
 	if metric == "expansions" then return 50 end
 	if metric == "shortcuts" then return 100 end
 	if metric == "keys" then return 5000 end
+	if metric == "typed" then return 1 end
 	return 1
 end
 
@@ -449,6 +520,9 @@ function M.goals(metric)
 		Host.add(out, 10000)
 		Host.add(out, 20000)
 		Host.add(out, 50000)
+	end
+	if metric == "typed" then
+		Host.add(out, 1)
 	end
 	return out
 end

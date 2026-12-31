@@ -6,7 +6,7 @@
 --- Turns what a widget is asked and what the statistics say into a list of shapes and
 --- one sentence. Written in the small shared Lua: codegen-widgets.cjs turns it into
 --- AutoHotkey for Windows. The shapes are those of widget_shapes.lua, the widgets that
---- tell days one by one are in widget_charts.lua.
+--- tell days one by one are in widget_charts.lua, those that sum up in widget_sums.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Statistics that are off, or hold nothing yet, are said in words: never a zero.
@@ -18,6 +18,7 @@ local Figures = require("metrics.engine.view.widgets.widget_figures")
 local Shapes = require("metrics.engine.view.widgets.widget_shapes")
 local Words = require("metrics.engine.view.widgets.widget_words")
 local Charts = require("metrics.engine.view.widgets.widget_charts")
+local Sums = require("metrics.engine.view.widgets.widget_sums")
 
 local M = {}
 
@@ -34,6 +35,25 @@ local NO_TEXT = ""
 -- =====================================
 -- =====================================
 
+--- The goal of the day as a bar, on one line of cells.
+--- @param drawing Drawing
+--- @param name string
+--- @param text string
+--- @param percent string
+--- @param reached integer
+--- @param goal integer
+local function goal_bar(drawing, name, text, percent, reached, goal)
+	local room = drawing.room
+	Shapes.head(drawing, name, percent)
+	Shapes.write(drawing, drawing.pad, drawing.top, room, 200, "ink", text, "start", true)
+	local y = drawing.h - drawing.pad - 130
+	Shapes.box(drawing, drawing.pad, y, room, 130, "track", 65)
+	local wide = room
+	if reached < goal then wide = Host.divide(reached * room, goal) end
+	if wide > 0 and wide < 130 then wide = 130 end
+	Shapes.box(drawing, drawing.pad, y, wide, 130, "vivid", 65)
+end
+
 --- The goal of the day, a ring that closes.
 --- @param drawing Drawing
 --- @param ask Ask
@@ -42,6 +62,14 @@ local function draw_goal(drawing, ask, facts)
 	local value = Figures.value(Figures.sum(facts.days, 0, 0), ask.metric)
 	local reached = value
 	if reached < 0 then reached = 0 end
+	local percent = Words.fill(Host.text("widgets.percent"), "n", Host.digits(Host.divide(reached * 100, ask.goal)))
+	local goal = Words.fill(Host.text("widgets.of_goal"), "goal", Words.written(ask.metric, ask.goal))
+	drawing.said = Words.said_figure(ask.metric, ask.days, value) .. " "
+		.. Words.fill(Host.text("widgets.said_goal"), "goal", Words.written(ask.metric, ask.goal))
+	if ask.columns > 2 and ask.rows == 1 then
+		goal_bar(drawing, Words.name(ask.metric), Words.written(ask.metric, value) .. " " .. goal, percent, reached, ask.goal)
+		return
+	end
 	local across = drawing.h - drawing.pad - drawing.pad
 	local thick = Host.divide(across, 9)
 	Shapes.ring(drawing, drawing.pad, drawing.pad, across, "track", thick, 0, FULL_TURN)
@@ -50,9 +78,12 @@ local function draw_goal(drawing, ask, facts)
 	Shapes.ring(drawing, drawing.pad, drawing.pad, across, "vivid", thick, 0, sweep)
 	local inside = Host.divide(across * 3, 5)
 	local left = drawing.pad + Host.divide(across - inside, 2)
-	local percent = Words.fill(Host.text("widgets.percent"), "n", Host.digits(Host.divide(reached * 100, ask.goal)))
-	local goal = Words.fill(Host.text("widgets.of_goal"), "goal", Words.written(ask.metric, ask.goal))
 	local text = Host.divide(across, 5)
+	if ask.columns == 1 then
+		text = Host.divide(across, 3)
+		Shapes.write(drawing, left, drawing.pad + Host.divide(across - text, 2), inside, text, "ink", percent, "center", true)
+		return
+	end
 	if ask.columns > ask.rows then
 		Shapes.write(drawing, left, drawing.pad + Host.divide(across - text, 2), inside, text, "ink", percent, "center", true)
 		local x = drawing.pad + across + drawing.pad
@@ -66,7 +97,6 @@ local function draw_goal(drawing, ask, facts)
 			"center", true)
 		Shapes.write(drawing, left, drawing.pad + Host.divide(across + text, 2), inside, drawing.small, "muted", goal, "center", false)
 	end
-	drawing.said = Words.said_figure(ask.metric, ask.days, value) .. " " .. Words.fill(Host.text("widgets.said_goal"), "goal", Words.written(ask.metric, ask.goal))
 end
 
 --- What came the most often: a name, a bar, a count.
@@ -146,16 +176,24 @@ local function draw_records(drawing, ask, facts)
 	local names = {} --- @type list<string>
 	local values = {} --- @type list<string>
 	Host.add(names, Words.name("speed"))
-	Host.add(values, Words.written("speed", Figures.largest(Figures.series(facts.days, count, "speed"))))
+	Host.add(values, Words.written("speed", Figures.largest(Figures.candidates(facts.days, count, "speed"))))
 	Host.add(names, Words.name("words"))
 	Host.add(values, Words.written("words", Figures.largest(Figures.series(facts.days, count, "words"))))
 	Host.add(names, Host.text("widgets.run"))
 	Host.add(values, Words.run_days(Figures.longest_run(facts.days, ask.metric, ask.goal)))
 	local said = NO_TEXT
 	for i = 1, 3 do
-		local y = top + (i - 1) * step
-		Shapes.write(drawing, drawing.pad, y, room, drawing.small, "muted", Host.item(names, i), "start", false)
-		Shapes.write(drawing, drawing.pad, y + drawing.small + 30, room, 200, "ink", Host.item(values, i), "start", true)
+		if ask.columns > 2 then
+			local wide = Host.divide(room, 3)
+			local x = drawing.pad + (i - 1) * wide
+			if i > 1 then Shapes.box(drawing, x - 60, top, 12, drawing.h - drawing.pad - top, "track", 6) end
+			Shapes.write(drawing, x, top + 240, wide - 160, 360, "ink", Host.item(values, i), "start", true)
+			Shapes.write(drawing, x, top + 680, wide - 160, drawing.small, "muted", Host.item(names, i), "start", false)
+		else
+			local y = top + (i - 1) * step
+			Shapes.write(drawing, drawing.pad, y, room, drawing.small, "muted", Host.item(names, i), "start", false)
+			Shapes.write(drawing, drawing.pad, y + drawing.small + 30, room, 200, "ink", Host.item(values, i), "start", true)
+		end
 		if i > 1 then said = said .. ", " end
 		said = said .. Host.item(names, i) .. " " .. Host.item(values, i)
 	end
@@ -225,7 +263,35 @@ function M.title(ask)
 	if ask.form == "split" then return Host.text("widgets.split") end
 	if ask.form == "records" then return Host.text("widgets.records") end
 	if ask.form == "dial" then return Host.text("widgets.live") end
+	if ask.form == "best" then return Host.text("widgets.best") end
+	if ask.form == "compare" then return Host.text("widgets.compare") end
+	if ask.form == "weekdays" then return Host.text("widgets.weekdays") end
+	if ask.form == "dashboard" then return Words.period(1) end
 	return Words.name(ask.metric)
+end
+
+--- Draws a form that puts several figures side by side.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param facts Facts
+--- @return boolean Whether it is one.
+local function draw_summary(drawing, ask, facts)
+	if ask.form == "best" then
+		Sums.best(drawing, ask, facts)
+	elseif ask.form == "share" then
+		Sums.share(drawing, ask, facts)
+	elseif ask.form == "origin" then
+		Sums.origin(drawing, ask, facts)
+	elseif ask.form == "compare" then
+		Sums.compare(drawing, ask, facts)
+	elseif ask.form == "weekdays" then
+		Sums.weekdays(drawing, ask, facts)
+	elseif ask.form == "dashboard" then
+		Sums.dashboard(drawing, ask, facts)
+	else
+		return false
+	end
+	return true
 end
 
 --- @param ask Ask
@@ -255,7 +321,7 @@ function M.draw(ask, facts)
 		draw_records(drawing, ask, facts)
 	elseif ask.form == "dial" then
 		draw_dial(drawing, ask, facts)
-	else
+	elseif not draw_summary(drawing, ask, facts) then
 		Charts.figure(drawing, ask, facts)
 	end
 	if ask.mirrored then Shapes.mirror(drawing) end

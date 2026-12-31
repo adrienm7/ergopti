@@ -105,6 +105,17 @@ Test_DesktopWidgets_Engine() {
 				Case_["metric"]), Name)
 			AssertEqual(Case_["change"], WidgetFigures_Change(Stats.Days, Case_["days"], Case_["metric"]), Name)
 		}
+		for Case_ in Document["weekdays"] {
+			Averages := ""
+			for Average in WidgetFigures_ByWeekday(Stats.Days, Case_["days"], Case_["metric"], Stats.Weekday)
+				Averages .= (A_Index > 1 ? " " : "") . Average
+			AssertEqual(Case_["averages"], Averages)
+		}
+		for Case_ in Document["records"] {
+			Values := WidgetFigures_Candidates(Stats.Days, Case_["days"], Case_["metric"])
+			AssertEqual(Case_["value"], WidgetFigures_Largest(Values), Case_["metric"])
+			AssertEqual(Case_["back"], Values.Length - WidgetFigures_PlaceOfLargest(Values), Case_["metric"])
+		}
 		for Case_ in Document["runs"] {
 			AssertEqual(Case_["run"], WidgetFigures_Run(Stats.Days, Case_["metric"], Case_["goal"]))
 			AssertEqual(Case_["longest"], WidgetFigures_LongestRun(Stats.Days, Case_["metric"], Case_["goal"]))

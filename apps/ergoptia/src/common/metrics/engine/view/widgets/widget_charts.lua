@@ -42,7 +42,7 @@ local NO_TEXT = ""
 --- @param h integer
 --- @param marked integer The place of the one that stands out; 0 for all of them.
 --- @param goal integer A bar that reaches it stands out too; 0 for no goal.
-local function draw_bars(drawing, values, x, y, w, h, marked, goal)
+function M.paint_bars(drawing, values, x, y, w, h, marked, goal)
 	local count = #values
 	if count == 0 then return end
 	local most = Figures.largest(values)
@@ -89,6 +89,49 @@ local function week_days(drawing, facts, x, y, step, w)
 	end
 end
 
+--- The last seven days as dots, full on those that reached the goal.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param facts Facts
+--- @param x integer
+--- @param w integer
+--- @param bottom integer Where they end.
+--- @param part integer What a dot takes of its share of the width, in percent.
+--- @param named boolean Whether the initial of each day is under it.
+function M.week_dots(drawing, ask, facts, x, w, bottom, part, named)
+	local step = Host.divide(w, WEEK)
+	local dot = Host.divide(step * part, 100)
+	local y = bottom - dot
+	if named then
+		y = y - drawing.small - 40
+		week_days(drawing, facts, x, y + dot + 40, step, dot)
+	end
+	local values = Figures.series(facts.days, WEEK, ask.metric)
+	for i = 1, WEEK do
+		local color = "track"
+		if Host.item(values, i) >= ask.goal then color = "vivid" end
+		Shapes.box(drawing, x + (i - 1) * step, y, dot, dot, color, Host.divide(dot, 2))
+	end
+end
+
+--- One figure in one cell: a short text or none, the figure, its name on two lines.
+--- @param drawing Drawing
+--- @param above string
+--- @param figure string
+--- @param name string
+function M.in_one_cell(drawing, above, figure, name)
+	local room = drawing.room
+	Shapes.write(drawing, drawing.pad, drawing.pad - 20, room, drawing.small, "muted", above, "start", false)
+	local top = drawing.pad + 135
+	local tall = 240
+	if above == NO_TEXT then
+		top = drawing.pad - 20
+		tall = 360
+	end
+	Shapes.write(drawing, drawing.pad, top, room, tall, "ink", figure, "start", true)
+	Shapes.note(drawing, drawing.pad, drawing.pad + 405, room, drawing.h - drawing.pad - drawing.pad - 345, "muted", name)
+end
+
 --- The smallest number of a list that is a figure.
 --- @param values list<integer>
 --- @return integer
@@ -108,7 +151,7 @@ end
 --- @param y integer
 --- @param w integer
 --- @param h integer
-local function draw_curve(drawing, values, x, y, w, h)
+function M.paint_curve(drawing, values, x, y, w, h)
 	local most = Figures.largest(values)
 	if most == 0 then
 		Shapes.box(drawing, x, y + h - 10, w, 10, "track", 5)
@@ -160,17 +203,6 @@ end
 -- =====================================
 -- =====================================
 
---- One figure in one cell: the period, the figure, its name on two lines.
---- @param drawing Drawing
---- @param ask Ask
---- @param value integer
-local function draw_one_cell(drawing, ask, value)
-	local room = drawing.room
-	Shapes.write(drawing, drawing.pad, drawing.pad - 20, room, drawing.small, "muted", Host.text("widgets.short_period." .. Host.digits(ask.days)), "start",
-		false)
-	Shapes.write(drawing, drawing.pad, drawing.pad + 135, room, 240, "ink", Words.written(ask.metric, value), "start", true)
-	Shapes.note(drawing, drawing.pad, drawing.pad + 405, room, drawing.h - drawing.pad - drawing.pad - 345, "muted", Words.name(ask.metric))
-end
 
 --- One figure, large; the days that led to it when there is room.
 --- @param drawing Drawing
@@ -180,7 +212,7 @@ function M.figure(drawing, ask, facts)
 	local value = Figures.value(Figures.sum(facts.days, ask.days - 1, 0), ask.metric)
 	drawing.said = Words.said_figure(ask.metric, ask.days, value)
 	if ask.columns == 1 then
-		draw_one_cell(drawing, ask, value)
+		M.in_one_cell(drawing, Host.text("widgets.short_period." .. Host.digits(ask.days)), Words.written(ask.metric, value), Words.name(ask.metric))
 		return
 	end
 	local room = drawing.room
@@ -196,7 +228,7 @@ function M.figure(drawing, ask, facts)
 		"end", false)
 	if ask.rows == 1 then return end
 	local y = below + drawing.small + 100
-	draw_bars(drawing, Figures.series(facts.days, WEEK, ask.metric), drawing.pad, y, room, drawing.h - drawing.pad - y, WEEK, 0)
+	M.paint_bars(drawing, Figures.series(facts.days, WEEK, ask.metric), drawing.pad, y, room, drawing.h - drawing.pad - y, WEEK, 0)
 end
 
 --- How many days in a row reached the goal, and the days of the week.
@@ -207,28 +239,30 @@ function M.run(drawing, ask, facts)
 	local count = Figures.run(facts.days, ask.metric, ask.goal)
 	local longest = Figures.longest_run(facts.days, ask.metric, ask.goal)
 	local room = drawing.room
-	Shapes.head(drawing, Host.text("widgets.run"), NO_TEXT)
 	local text = Words.run_days(count)
 	local best = Words.fill(Host.text("widgets.run_longest"), "n", Words.grouped(longest))
+	if ask.columns == 1 then
+		drawing.said = Words.said_list(Host.text("widgets.run"), text)
+		M.in_one_cell(drawing, NO_TEXT, Words.grouped(count), Host.text("widgets.run"))
+		return
+	end
+	Shapes.head(drawing, Host.text("widgets.run"), NO_TEXT)
 	local tall = 250
 	if ask.rows > 1 then tall = 380 end
 	local top = drawing.top
 	Shapes.write(drawing, drawing.pad, top, room, tall, "ink", text, "start", true)
 	drawing.said = Words.said_list(Host.text("widgets.run"), text) .. " " .. best .. "."
-	local step = Host.divide(room, WEEK)
-	local dot = Host.divide(step * 3, 4)
-	if ask.rows == 1 then dot = Host.divide(step, 2) end
-	local y = drawing.h - drawing.pad - dot + 20
+	if ask.rows == 1 and ask.columns > 2 then
+		local half = Host.divide(room, 2)
+		Shapes.write(drawing, drawing.pad, top + tall + 40, half, drawing.small, "muted", best, "start", false)
+		M.week_dots(drawing, ask, facts, drawing.pad + half, half, drawing.h - drawing.pad, 75, true)
+		return
+	end
 	if ask.rows > 1 then
 		Shapes.write(drawing, drawing.pad, top + tall + 40, room, drawing.small, "muted", best, "start", false)
-		y = drawing.h - drawing.pad - dot - drawing.small - 40
-		week_days(drawing, facts, drawing.pad, y + dot + 40, step, dot)
-	end
-	local values = Figures.series(facts.days, WEEK, ask.metric)
-	for i = 1, WEEK do
-		local color = "track"
-		if Host.item(values, i) >= ask.goal then color = "vivid" end
-		Shapes.box(drawing, drawing.pad + (i - 1) * step, y, dot, dot, color, Host.divide(dot, 2))
+		M.week_dots(drawing, ask, facts, drawing.pad, room, drawing.h - drawing.pad, 75, true)
+	else
+		M.week_dots(drawing, ask, facts, drawing.pad, room, drawing.h - drawing.pad + 20, 50, false)
 	end
 end
 
@@ -271,7 +305,7 @@ function M.bars(drawing, ask, facts)
 		local step = Host.divide(room, WEEK)
 		week_days(drawing, facts, drawing.pad, bottom + 50, step, step - Host.divide(step, 4))
 	end
-	draw_bars(drawing, values, drawing.pad, y, room, bottom - y, #values, ask.goal)
+	M.paint_bars(drawing, values, drawing.pad, y, room, bottom - y, #values, ask.goal)
 	drawing.said = Words.said_figure(ask.metric, ask.days, value) .. " " .. best .. "."
 end
 
@@ -283,7 +317,7 @@ function M.curve(drawing, ask, facts)
 	local values = Figures.series(facts.days, ask.days, ask.metric)
 	local value = Figures.value(Figures.sum(facts.days, ask.days - 1, 0), ask.metric)
 	local y = chart_head(drawing, ask, value, Words.moved(Figures.change(facts.days, ask.days, ask.metric)))
-	draw_curve(drawing, values, drawing.pad + 45, y, drawing.room - 90, drawing.h - drawing.pad - 10 - y)
+	M.paint_curve(drawing, values, drawing.pad + 45, y, drawing.room - 90, drawing.h - drawing.pad - 10 - y)
 	drawing.said = Words.said_figure(ask.metric, ask.days, value) .. " "
 		.. Words.fill(Host.text("widgets.best_day"), "value", Words.written(ask.metric, Figures.largest(values))) .. "."
 end
@@ -338,12 +372,14 @@ end
 --- @param ask Ask
 --- @param facts Facts
 function M.hours(drawing, ask, facts)
-	Shapes.head(drawing, Host.text("widgets.hours_title"), Words.period(ask.days))
+	local period = NO_TEXT
+	if ask.columns > 2 then period = Words.period(ask.days) end
+	Shapes.head(drawing, Host.text("widgets.hours_title"), period)
 	local room = drawing.room
 	local best = Figures.place_of_largest(facts.hours)
 	local y = drawing.top + 70
 	local bottom = drawing.h - drawing.pad - drawing.small - 60
-	draw_bars(drawing, facts.hours, drawing.pad, y, room, bottom - y, best, 0)
+	M.paint_bars(drawing, facts.hours, drawing.pad, y, room, bottom - y, best, 0)
 	local quarter = Host.divide(room, 4)
 	for i = 0, 3 do
 		Shapes.write(drawing, drawing.pad + i * quarter, bottom + 60, quarter, drawing.small, "muted", hour_text(i * 6), "start", false)

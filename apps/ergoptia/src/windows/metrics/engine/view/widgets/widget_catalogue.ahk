@@ -64,18 +64,23 @@ WidgetCatalogue_Kinds() {
 	_WidgetHost_Add(GoalMetrics, "shortcuts")
 	GoalSizes := []
 	_WidgetCatalogue_AddSize(GoalSizes, 2, 2)
+	_WidgetCatalogue_AddSize(GoalSizes, 1, 1)
+	_WidgetCatalogue_AddSize(GoalSizes, 4, 1)
 	_WidgetCatalogue_AddSize(GoalSizes, 4, 2)
 	Goal := { Id: "goal", Form: "goal", Needs: "days", Metrics: GoalMetrics, Sizes: GoalSizes, Days: 1, Hue: "green", Private: false }
 	_WidgetHost_Add(Out, Goal)
-	RunMetrics := []
-	_WidgetHost_Add(RunMetrics, "words")
-	_WidgetHost_Add(RunMetrics, "time")
-	_WidgetHost_Add(RunMetrics, "keys")
-	RunSizes := []
-	_WidgetCatalogue_AddSize(RunSizes, 2, 1)
-	_WidgetCatalogue_AddSize(RunSizes, 2, 2)
-	Run := { Id: "run", Form: "run", Needs: "days", Metrics: RunMetrics, Sizes: RunSizes, Days: 365, Hue: "orange", Private: false }
-	_WidgetHost_Add(Out, Run)
+	StreakMetrics := []
+	_WidgetHost_Add(StreakMetrics, "typed")
+	_WidgetHost_Add(StreakMetrics, "words")
+	_WidgetHost_Add(StreakMetrics, "time")
+	_WidgetHost_Add(StreakMetrics, "keys")
+	StreakSizes := []
+	_WidgetCatalogue_AddSize(StreakSizes, 2, 1)
+	_WidgetCatalogue_AddSize(StreakSizes, 1, 1)
+	_WidgetCatalogue_AddSize(StreakSizes, 4, 1)
+	_WidgetCatalogue_AddSize(StreakSizes, 2, 2)
+	Streak := { Id: "streak", Form: "run", Needs: "days", Metrics: StreakMetrics, Sizes: StreakSizes, Days: 365, Hue: "orange", Private: false }
+	_WidgetHost_Add(Out, Streak)
 	BarsMetrics := []
 	_WidgetHost_Add(BarsMetrics, "words")
 	_WidgetHost_Add(BarsMetrics, "time")
@@ -114,14 +119,67 @@ WidgetCatalogue_Kinds() {
 	_WidgetHost_Add(HoursMetrics, "keys")
 	HoursSizes := []
 	_WidgetCatalogue_AddSize(HoursSizes, 4, 2)
+	_WidgetCatalogue_AddSize(HoursSizes, 2, 2)
 	Hours := { Id: "hours", Form: "hours", Needs: "hours", Metrics: HoursMetrics, Sizes: HoursSizes, Days: 30, Hue: "amber", Private: false }
 	_WidgetHost_Add(Out, Hours)
 	RecordsMetrics := []
 	_WidgetHost_Add(RecordsMetrics, "words")
 	RecordsSizes := []
 	_WidgetCatalogue_AddSize(RecordsSizes, 2, 2)
+	_WidgetCatalogue_AddSize(RecordsSizes, 4, 2)
 	Records := { Id: "records", Form: "records", Needs: "days", Metrics: RecordsMetrics, Sizes: RecordsSizes, Days: 365, Hue: "pink", Private: false }
 	_WidgetHost_Add(Out, Records)
+	BestMetrics := []
+	_WidgetHost_Add(BestMetrics, "speed")
+	_WidgetHost_Add(BestMetrics, "words")
+	_WidgetHost_Add(BestMetrics, "time")
+	_WidgetHost_Add(BestMetrics, "saved")
+	BestSizes := []
+	_WidgetCatalogue_AddSize(BestSizes, 2, 1)
+	_WidgetCatalogue_AddSize(BestSizes, 1, 1)
+	_WidgetCatalogue_AddSize(BestSizes, 2, 2)
+	Best := { Id: "best", Form: "best", Needs: "days", Metrics: BestMetrics, Sizes: BestSizes, Days: 365, Hue: "pink", Private: false }
+	_WidgetHost_Add(Out, Best)
+	AccuracyMetrics := []
+	_WidgetHost_Add(AccuracyMetrics, "clean")
+	AccuracySizes := []
+	_WidgetCatalogue_AddSize(AccuracySizes, 2, 2)
+	_WidgetCatalogue_AddSize(AccuracySizes, 1, 1)
+	_WidgetCatalogue_AddSize(AccuracySizes, 4, 2)
+	Accuracy := { Id: "accuracy", Form: "share", Needs: "days", Metrics: AccuracyMetrics, Sizes: AccuracySizes, Days: 7, Hue: "sky", Private: false }
+	_WidgetHost_Add(Out, Accuracy)
+	SavedMetrics := []
+	_WidgetHost_Add(SavedMetrics, "saved")
+	SavedSizes := []
+	_WidgetCatalogue_AddSize(SavedSizes, 2, 2)
+	_WidgetCatalogue_AddSize(SavedSizes, 4, 2)
+	Saved := { Id: "saved", Form: "origin", Needs: "days", Metrics: SavedMetrics, Sizes: SavedSizes, Days: 7, Hue: "purple", Private: false }
+	_WidgetHost_Add(Out, Saved)
+	CompareMetrics := []
+	_WidgetHost_Add(CompareMetrics, "speed")
+	CompareSizes := []
+	_WidgetCatalogue_AddSize(CompareSizes, 2, 2)
+	_WidgetCatalogue_AddSize(CompareSizes, 4, 2)
+	Compare := { Id: "compare", Form: "compare", Needs: "days", Metrics: CompareMetrics, Sizes: CompareSizes, Days: 7, Hue: "blue", Private: false }
+	_WidgetHost_Add(Out, Compare)
+	WeekdaysMetrics := []
+	_WidgetHost_Add(WeekdaysMetrics, "words")
+	_WidgetHost_Add(WeekdaysMetrics, "time")
+	_WidgetHost_Add(WeekdaysMetrics, "keys")
+	WeekdaysSizes := []
+	_WidgetCatalogue_AddSize(WeekdaysSizes, 2, 2)
+	_WidgetCatalogue_AddSize(WeekdaysSizes, 4, 2)
+	Weekdays := { Id: "weekdays", Form: "weekdays", Needs: "days", Metrics: WeekdaysMetrics, Sizes: WeekdaysSizes, Days: 365, Hue: "orange", Private: false }
+	_WidgetHost_Add(Out, Weekdays)
+	DashboardMetrics := []
+	_WidgetHost_Add(DashboardMetrics, "words")
+	_WidgetHost_Add(DashboardMetrics, "time")
+	_WidgetHost_Add(DashboardMetrics, "keys")
+	DashboardSizes := []
+	_WidgetCatalogue_AddSize(DashboardSizes, 4, 2)
+	_WidgetCatalogue_AddSize(DashboardSizes, 4, 4)
+	Dashboard := { Id: "dashboard", Form: "dashboard", Needs: "days", Metrics: DashboardMetrics, Sizes: DashboardSizes, Days: 1, Hue: "teal", Private: false }
+	_WidgetHost_Add(Out, Dashboard)
 	ApplicationsMetrics := []
 	_WidgetHost_Add(ApplicationsMetrics, "applications")
 	ApplicationsSizes := []
@@ -300,6 +358,14 @@ WidgetCatalogue_PauseMs() {
 }
 
 /**
+ * The typing a day needs before its speed can be a record.
+ * @returns {Integer}
+ */
+WidgetCatalogue_RecordMs() {
+	return 60000
+}
+
+/**
  * Whether a language is written from right to left.
  * @param {String} Language
  * @returns {Boolean}
@@ -351,7 +417,7 @@ WidgetCatalogue_Goal(Metric) {
 		return 60
 	}
 	if Metric == "words" {
-		return 1000
+		return 500
 	}
 	if Metric == "clean" {
 		return 95
@@ -370,6 +436,9 @@ WidgetCatalogue_Goal(Metric) {
 	}
 	if Metric == "keys" {
 		return 5000
+	}
+	if Metric == "typed" {
+		return 1
 	}
 	return 1
 }
@@ -455,6 +524,9 @@ WidgetCatalogue_Goals(Metric) {
 		_WidgetHost_Add(Out, 10000)
 		_WidgetHost_Add(Out, 20000)
 		_WidgetHost_Add(Out, 50000)
+	}
+	if Metric == "typed" {
+		_WidgetHost_Add(Out, 1)
 	}
 	return Out
 }

@@ -26,7 +26,7 @@ global WIDGETCHARTS_NO_TEXT := ""
  * @param {Integer} Marked The place of the one that stands out; 0 for all of them.
  * @param {Integer} Goal A bar that reaches it stands out too; 0 for no goal.
  */
-_WidgetCharts_DrawBars(Drawing, Values, X, Y, W, H, Marked, Goal) {
+WidgetCharts_PaintBars(Drawing, Values, X, Y, W, H, Marked, Goal) {
 	Count := Values.Length
 	if Count == 0 {
 		return
@@ -95,6 +95,57 @@ _WidgetCharts_WeekDays(Drawing, Facts, X, Y, Step, W) {
 }
 
 /**
+ * The last seven days as dots, full on those that reached the goal.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Facts
+ * @param {Integer} X
+ * @param {Integer} W
+ * @param {Integer} Bottom Where they end.
+ * @param {Integer} Part What a dot takes of its share of the width, in percent.
+ * @param {Boolean} Named Whether the initial of each day is under it.
+ */
+WidgetCharts_WeekDots(Drawing, Ask, Facts, X, W, Bottom, Part, Named) {
+	Step := _WidgetHost_Divide(W, WIDGETCHARTS_WEEK)
+	Dot := _WidgetHost_Divide(Step * Part, 100)
+	Y := Bottom - Dot
+	if Named {
+		Y := Y - Drawing.Small - 40
+		_WidgetCharts_WeekDays(Drawing, Facts, X, Y + Dot + 40, Step, Dot)
+	}
+	Values := WidgetFigures_Series(Facts.Days, WIDGETCHARTS_WEEK, Ask.Metric)
+	I := 1 - 1
+	loop WIDGETCHARTS_WEEK - I {
+		I += 1
+		Color := "track"
+		if _WidgetHost_Item(Values, I) >= Ask.Goal {
+			Color := "vivid"
+		}
+		WidgetShapes_Box(Drawing, X + (I - 1) * Step, Y, Dot, Dot, Color, _WidgetHost_Divide(Dot, 2))
+	}
+}
+
+/**
+ * One figure in one cell: a short text or none, the figure, its name on two lines.
+ * @param {Object} Drawing
+ * @param {String} Above
+ * @param {String} Figure
+ * @param {String} Name
+ */
+WidgetCharts_InOneCell(Drawing, Above, Figure, Name) {
+	Room := Drawing.Room
+	WidgetShapes_Write(Drawing, Drawing.Pad, Drawing.Pad - 20, Room, Drawing.Small, "muted", Above, "start", false)
+	Top := Drawing.Pad + 135
+	Tall := 240
+	if Above == WIDGETCHARTS_NO_TEXT {
+		Top := Drawing.Pad - 20
+		Tall := 360
+	}
+	WidgetShapes_Write(Drawing, Drawing.Pad, Top, Room, Tall, "ink", Figure, "start", true)
+	WidgetShapes_Note(Drawing, Drawing.Pad, Drawing.Pad + 405, Room, Drawing.H - Drawing.Pad - Drawing.Pad - 345, "muted", Name)
+}
+
+/**
  * The smallest number of a list that is a figure.
  * @param {Array} Values
  * @returns {Integer}
@@ -119,7 +170,7 @@ _WidgetCharts_Smallest(Values) {
  * @param {Integer} W
  * @param {Integer} H
  */
-_WidgetCharts_DrawCurve(Drawing, Values, X, Y, W, H) {
+WidgetCharts_PaintCurve(Drawing, Values, X, Y, W, H) {
 	Most := WidgetFigures_Largest(Values)
 	if Most == 0 {
 		WidgetShapes_Box(Drawing, X, Y + H - 10, W, 10, "track", 5)
@@ -173,19 +224,6 @@ _WidgetCharts_DrawCurve(Drawing, Values, X, Y, W, H) {
 }
 
 /**
- * One figure in one cell: the period, the figure, its name on two lines.
- * @param {Object} Drawing
- * @param {Object} Ask
- * @param {Integer} Value
- */
-_WidgetCharts_DrawOneCell(Drawing, Ask, Value) {
-	Room := Drawing.Room
-	WidgetShapes_Write(Drawing, Drawing.Pad, Drawing.Pad - 20, Room, Drawing.Small, "muted", _WidgetHost_Text("widgets.short_period." . _WidgetHost_Digits(Ask.Days)), "start", false)
-	WidgetShapes_Write(Drawing, Drawing.Pad, Drawing.Pad + 135, Room, 240, "ink", WidgetWords_Written(Ask.Metric, Value), "start", true)
-	WidgetShapes_Note(Drawing, Drawing.Pad, Drawing.Pad + 405, Room, Drawing.H - Drawing.Pad - Drawing.Pad - 345, "muted", WidgetWords_Name(Ask.Metric))
-}
-
-/**
  * One figure, large; the days that led to it when there is room.
  * @param {Object} Drawing
  * @param {Object} Ask
@@ -195,7 +233,7 @@ WidgetCharts_Figure(Drawing, Ask, Facts) {
 	Value := WidgetFigures_Value(WidgetFigures_Sum(Facts.Days, Ask.Days - 1, 0), Ask.Metric)
 	Drawing.Said := WidgetWords_SaidFigure(Ask.Metric, Ask.Days, Value)
 	if Ask.Columns == 1 {
-		_WidgetCharts_DrawOneCell(Drawing, Ask, Value)
+		WidgetCharts_InOneCell(Drawing, _WidgetHost_Text("widgets.short_period." . _WidgetHost_Digits(Ask.Days)), WidgetWords_Written(Ask.Metric, Value), WidgetWords_Name(Ask.Metric))
 		return
 	}
 	Room := Drawing.Room
@@ -214,7 +252,7 @@ WidgetCharts_Figure(Drawing, Ask, Facts) {
 		return
 	}
 	Y := Below + Drawing.Small + 100
-	_WidgetCharts_DrawBars(Drawing, WidgetFigures_Series(Facts.Days, WIDGETCHARTS_WEEK, Ask.Metric), Drawing.Pad, Y, Room, Drawing.H - Drawing.Pad - Y, WIDGETCHARTS_WEEK, 0)
+	WidgetCharts_PaintBars(Drawing, WidgetFigures_Series(Facts.Days, WIDGETCHARTS_WEEK, Ask.Metric), Drawing.Pad, Y, Room, Drawing.H - Drawing.Pad - Y, WIDGETCHARTS_WEEK, 0)
 }
 
 /**
@@ -227,9 +265,14 @@ WidgetCharts_Run(Drawing, Ask, Facts) {
 	Count := WidgetFigures_Run(Facts.Days, Ask.Metric, Ask.Goal)
 	Longest := WidgetFigures_LongestRun(Facts.Days, Ask.Metric, Ask.Goal)
 	Room := Drawing.Room
-	WidgetShapes_Head(Drawing, _WidgetHost_Text("widgets.run"), WIDGETCHARTS_NO_TEXT)
 	Text := WidgetWords_RunDays(Count)
 	Best := WidgetWords_Fill(_WidgetHost_Text("widgets.run_longest"), "n", WidgetWords_Grouped(Longest))
+	if Ask.Columns == 1 {
+		Drawing.Said := WidgetWords_SaidList(_WidgetHost_Text("widgets.run"), Text)
+		WidgetCharts_InOneCell(Drawing, WIDGETCHARTS_NO_TEXT, WidgetWords_Grouped(Count), _WidgetHost_Text("widgets.run"))
+		return
+	}
+	WidgetShapes_Head(Drawing, _WidgetHost_Text("widgets.run"), WIDGETCHARTS_NO_TEXT)
 	Tall := 250
 	if Ask.Rows > 1 {
 		Tall := 380
@@ -237,26 +280,17 @@ WidgetCharts_Run(Drawing, Ask, Facts) {
 	Top := Drawing.Top
 	WidgetShapes_Write(Drawing, Drawing.Pad, Top, Room, Tall, "ink", Text, "start", true)
 	Drawing.Said := WidgetWords_SaidList(_WidgetHost_Text("widgets.run"), Text) . " " . Best . "."
-	Step := _WidgetHost_Divide(Room, WIDGETCHARTS_WEEK)
-	Dot := _WidgetHost_Divide(Step * 3, 4)
-	if Ask.Rows == 1 {
-		Dot := _WidgetHost_Divide(Step, 2)
+	if Ask.Rows == 1 && Ask.Columns > 2 {
+		Half := _WidgetHost_Divide(Room, 2)
+		WidgetShapes_Write(Drawing, Drawing.Pad, Top + Tall + 40, Half, Drawing.Small, "muted", Best, "start", false)
+		WidgetCharts_WeekDots(Drawing, Ask, Facts, Drawing.Pad + Half, Half, Drawing.H - Drawing.Pad, 75, true)
+		return
 	}
-	Y := Drawing.H - Drawing.Pad - Dot + 20
 	if Ask.Rows > 1 {
 		WidgetShapes_Write(Drawing, Drawing.Pad, Top + Tall + 40, Room, Drawing.Small, "muted", Best, "start", false)
-		Y := Drawing.H - Drawing.Pad - Dot - Drawing.Small - 40
-		_WidgetCharts_WeekDays(Drawing, Facts, Drawing.Pad, Y + Dot + 40, Step, Dot)
-	}
-	Values := WidgetFigures_Series(Facts.Days, WIDGETCHARTS_WEEK, Ask.Metric)
-	I := 1 - 1
-	loop WIDGETCHARTS_WEEK - I {
-		I += 1
-		Color := "track"
-		if _WidgetHost_Item(Values, I) >= Ask.Goal {
-			Color := "vivid"
-		}
-		WidgetShapes_Box(Drawing, Drawing.Pad + (I - 1) * Step, Y, Dot, Dot, Color, _WidgetHost_Divide(Dot, 2))
+		WidgetCharts_WeekDots(Drawing, Ask, Facts, Drawing.Pad, Room, Drawing.H - Drawing.Pad, 75, true)
+	} else {
+		WidgetCharts_WeekDots(Drawing, Ask, Facts, Drawing.Pad, Room, Drawing.H - Drawing.Pad + 20, 50, false)
 	}
 }
 
@@ -303,7 +337,7 @@ WidgetCharts_Bars(Drawing, Ask, Facts) {
 		Step := _WidgetHost_Divide(Room, WIDGETCHARTS_WEEK)
 		_WidgetCharts_WeekDays(Drawing, Facts, Drawing.Pad, Bottom + 50, Step, Step - _WidgetHost_Divide(Step, 4))
 	}
-	_WidgetCharts_DrawBars(Drawing, Values, Drawing.Pad, Y, Room, Bottom - Y, Values.Length, Ask.Goal)
+	WidgetCharts_PaintBars(Drawing, Values, Drawing.Pad, Y, Room, Bottom - Y, Values.Length, Ask.Goal)
 	Drawing.Said := WidgetWords_SaidFigure(Ask.Metric, Ask.Days, Value) . " " . Best . "."
 }
 
@@ -317,7 +351,7 @@ WidgetCharts_Curve(Drawing, Ask, Facts) {
 	Values := WidgetFigures_Series(Facts.Days, Ask.Days, Ask.Metric)
 	Value := WidgetFigures_Value(WidgetFigures_Sum(Facts.Days, Ask.Days - 1, 0), Ask.Metric)
 	Y := _WidgetCharts_ChartHead(Drawing, Ask, Value, WidgetWords_Moved(WidgetFigures_Change(Facts.Days, Ask.Days, Ask.Metric)))
-	_WidgetCharts_DrawCurve(Drawing, Values, Drawing.Pad + 45, Y, Drawing.Room - 90, Drawing.H - Drawing.Pad - 10 - Y)
+	WidgetCharts_PaintCurve(Drawing, Values, Drawing.Pad + 45, Y, Drawing.Room - 90, Drawing.H - Drawing.Pad - 10 - Y)
 	Drawing.Said := WidgetWords_SaidFigure(Ask.Metric, Ask.Days, Value) . " " . WidgetWords_Fill(_WidgetHost_Text("widgets.best_day"), "value", WidgetWords_Written(Ask.Metric, WidgetFigures_Largest(Values))) . "."
 }
 
@@ -378,12 +412,16 @@ _WidgetCharts_HourText(Hour) {
  * @param {Object} Facts
  */
 WidgetCharts_Hours(Drawing, Ask, Facts) {
-	WidgetShapes_Head(Drawing, _WidgetHost_Text("widgets.hours_title"), WidgetWords_Period(Ask.Days))
+	Period := WIDGETCHARTS_NO_TEXT
+	if Ask.Columns > 2 {
+		Period := WidgetWords_Period(Ask.Days)
+	}
+	WidgetShapes_Head(Drawing, _WidgetHost_Text("widgets.hours_title"), Period)
 	Room := Drawing.Room
 	Best := WidgetFigures_PlaceOfLargest(Facts.Hours)
 	Y := Drawing.Top + 70
 	Bottom := Drawing.H - Drawing.Pad - Drawing.Small - 60
-	_WidgetCharts_DrawBars(Drawing, Facts.Hours, Drawing.Pad, Y, Room, Bottom - Y, Best, 0)
+	WidgetCharts_PaintBars(Drawing, Facts.Hours, Drawing.Pad, Y, Room, Bottom - Y, Best, 0)
 	Quarter := _WidgetHost_Divide(Room, 4)
 	I := 0 - 1
 	loop 3 - I {

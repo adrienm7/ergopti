@@ -41,7 +41,7 @@ WidgetFacts_State(Stats) {
  */
 WidgetFacts_Columns(What) {
 	if What == "days" {
-		return "back,keys,errors,typing,time,credited,produced,replaced,expansions,shortcuts,taps,holds"
+		return "back,keys,errors,typing,time,credited,produced,replaced,expansions,shortcuts,taps,holds,suggested"
 	}
 	if What == "hours" {
 		return "hour,count"
@@ -130,6 +130,7 @@ _WidgetFacts_DaysOf(Rows) {
 			Day.Shortcuts := _WidgetFacts_NumberOf(Row, 10)
 			Day.Taps := _WidgetFacts_NumberOf(Row, 11)
 			Day.Holds := _WidgetFacts_NumberOf(Row, 12)
+			Day.Suggested := _WidgetFacts_NumberOf(Row, 13)
 		}
 	}
 	return Days

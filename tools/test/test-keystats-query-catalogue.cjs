@@ -217,6 +217,49 @@ check('collapsing whitespace keeps quoted literals byte for byte', () => {
 	assert.equal(Codegen.collapse("SELECT  'a  b'\n\tFROM t"), "SELECT 'a  b' FROM t");
 });
 
+/** What the widgets of the desktop read, with the values every system hands their queries. */
+const WIDGET_VALUES = { today: '2026-12-31', days: 30 };
+
+/** Two days of typing in two applications, on two computers, and one day out of the period. */
+function widgetDays() {
+	const store = new DatabaseSync(':memory:');
+	store.exec(fs.readFileSync(path.join(SHARED, 'metrics', 'data', 'db', 'schema.sql'), 'utf8'));
+	store.exec(`
+		INSERT INTO agg_app_day (device_id, date, app, chars, hs_chars, llm_chars, hs_input_chars, llm_input_chars, hs_triggers, llm_triggers)
+		VALUES ('a', '2026-12-31', 'Code', 900, 60, 40, 10, 5, 4, 2), ('b', '2026-12-31', 'Notes', 100, 0, 3, 0, 9, 0, 1),
+			('a', '2026-12-30', 'Unknown', 50, 0, 0, 0, 0, 0, 0), ('a', '2026-12-01', 'Code', 7, 0, 0, 0, 0, 0, 0);
+		INSERT INTO agg_app_day_buckets (device_id, date, app, bucket_ms, time_sum, credited, hs_input_time_sum, hs_input_credited, llm_input_time_sum, llm_input_credited)
+		VALUES ('a', '2026-12-31', 'Code', 5000, 90000, 850, 1000, 10, 500, 5), ('a', '2026-12-31', 'Code', 1000, 1, 1, 0, 0, 0, 0);
+		INSERT INTO agg_app_day_errors (device_id, date, app, bs_total) VALUES ('a', '2026-12-31', 'Code', 21);
+		INSERT INTO ngram_shortcuts (device_id, date, app, token, c) VALUES ('a', '2026-12-31', 'Code', 'cmd+c', 8), ('a', '2026-12-30', 'Code', 'cmd+c', 1);
+		INSERT INTO agg_app_day_kc_hold (device_id, date, app, keycode, tap_count, hold_count) VALUES ('a', '2026-12-31', 'Code', 57, 30, 12);`);
+	return store;
+}
+
+check('the queries of the widgets add up what a day holds', () => {
+	const store = widgetDays();
+	const read = (name, values) =>
+		store
+			.prepare(Codegen.render(queries, name, 'native', { ...WIDGET_VALUES, ...values }))
+			.all()
+			.map((row) => ({ ...row }));
+	const nothing = { errors: 0, typing: 0, time: 0, credited: 0, produced: 0, replaced: 0 };
+	assert.deepEqual(read('widget.days', { pause_ms: 5000 }), [
+		{ back: 1, keys: 50, ...nothing, expansions: 0, shortcuts: 1, taps: 0, holds: 0, suggested: 0 },
+		{
+			...{ back: 0, keys: 1000, errors: 21, typing: 90000, time: 88500, credited: 835 },
+			...{ produced: 103, replaced: 24, expansions: 7, shortcuts: 8, taps: 30, holds: 12 },
+			suggested: 29
+		}
+	]);
+	assert.deepEqual(read('widget.applications', { most: 5 }), [
+		{ name: 'Code', count: 900 },
+		{ name: 'Notes', count: 100 }
+	]);
+	assert.deepEqual(read('widget.shortcuts', { most: 5 }), [{ name: 'cmd+c', count: 9 }]);
+	store.close();
+});
+
 db.close();
 if (failures > 0) {
 	console.error(`\n${failures} keystats query catalogue check(s) failed.`);

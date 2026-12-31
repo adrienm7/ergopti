@@ -11467,8 +11467,8 @@
 			"text": {
 				"en": {
 					"name": "Widgets on the desktop",
-					"summary": "Speed, a goal of the day, days in a row or favorite shortcuts stay in view on the desktop.",
-					"details": "None is there at first: they are added from a gallery that shows each with its real figures. The mouse or the keyboard places them, and they line up with one another. Each has its size, period, goal, color and opacity, under the windows or above them. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Everything comes from the statistics the computer already keeps.",
+					"summary": "Speed, a goal of the day, days in a row, the best day or favorite shortcuts stay in view on the desktop.",
+					"details": "None is there at first: they are added from a gallery that shows each with its real figures. The mouse or the keyboard places them, and they line up with one another. Each has its size, period, goal, color and opacity, under the windows or above them. The choice covers the present speed, a goal, records, a comparison with the period before, the hours and days with the most typing, a calendar of the year, or a dashboard that brings several figures together. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Everything comes from the statistics the computer already keeps.",
 					"keywords": [
 						"widgets",
 						"desktop",
@@ -11478,8 +11478,8 @@
 				},
 				"fr": {
 					"name": "Des widgets sur le bureau",
-					"summary": "La vitesse, un objectif du jour, les jours de suite ou les raccourcis préférés restent visibles sur le bureau.",
-					"details": "Aucun n’est là au départ : ils s’ajoutent depuis une galerie qui montre chacun avec ses vrais chiffres. La souris ou le clavier les place, et ils s’alignent entre eux. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Tout vient des statistiques que l’ordinateur garde déjà.",
+					"summary": "La vitesse, un objectif du jour, les jours de suite, le meilleur jour ou les raccourcis préférés restent visibles sur le bureau.",
+					"details": "Aucun n’est là au départ : ils s’ajoutent depuis une galerie qui montre chacun avec ses vrais chiffres. La souris ou le clavier les place, et ils s’alignent entre eux. Chacun a sa taille, sa période, son objectif, sa couleur et son opacité, sous les fenêtres ou au-dessus. Le choix va de la vitesse du moment à un objectif, aux records, à une comparaison avec la période d’avant, aux heures et aux jours où l’on écrit le plus, au calendrier de l’année, ou à un tableau de bord qui réunit plusieurs chiffres. Ils peuvent être verrouillés, masqués d’un coup, ou se masquer seuls pendant un partage d’écran. Tout vient des statistiques que l’ordinateur garde déjà.",
 					"keywords": [
 						"widgets",
 						"bureau",

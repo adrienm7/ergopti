@@ -12,11 +12,13 @@
 --- 1. The definitions are those of the statistics windows and of the phones: a word
 ---    is five characters, a long pause is no typing time, and the text a hotstring or
 ---    a suggestion wrote counts less the keys it took the place of.
---- 2. Whole numbers only, so the systems never round differently.
+--- 2. Whole numbers only, a half rounded up, so the systems never round differently. A
+---    part of a goal is rounded down: 100 % is only said once it is reached.
 --- 3. A day nothing was typed is a zero, and no figure at all is none(): a widget never
 ---    shows a speed of 0 for a day without typing.
 --- ==============================================================================
 
+local Catalogue = require("metrics.engine.view.widgets.widget_catalogue")
 local Host = require("metrics.engine.view.widgets.widget_host")
 
 local M = {}
@@ -25,6 +27,7 @@ local M = {}
 local SPEED_FACTOR = 12000
 local WORD_LENGTH = 5
 local PERCENT = 100
+local WEEK = 7
 
 --- What one day, or several, add up to, all applications together.
 --- @class Day
@@ -35,6 +38,7 @@ local PERCENT = 100
 --- @field credited integer The characters those milliseconds went to.
 --- @field produced integer The characters a hotstring or a suggestion wrote.
 --- @field replaced integer The characters those took the place of.
+--- @field suggested integer Of what was produced, less what it replaced, the part of the suggestions.
 --- @field expansions integer
 --- @field shortcuts integer
 --- @field taps integer The keys tapped among those that do something else when held.
@@ -63,7 +67,7 @@ end
 --- A day, or a sum, with nothing in it.
 --- @return Day
 function M.nothing()
-	local day = { keys = 0, errors = 0, typing = 0, time = 0, credited = 0, produced = 0, replaced = 0, expansions = 0, shortcuts = 0,
+	local day = { keys = 0, errors = 0, typing = 0, time = 0, credited = 0, produced = 0, replaced = 0, suggested = 0, expansions = 0, shortcuts = 0,
 		taps = 0, holds = 0 } --- @type Day
 	return day
 end
@@ -78,6 +82,7 @@ function M.add(all, day)
 	all.credited = all.credited + day.credited
 	all.produced = all.produced + day.produced
 	all.replaced = all.replaced + day.replaced
+	all.suggested = all.suggested + day.suggested
 	all.expansions = all.expansions + day.expansions
 	all.shortcuts = all.shortcuts + day.shortcuts
 	all.taps = all.taps + day.taps
@@ -90,6 +95,23 @@ end
 local function saved(day)
 	if day.produced > day.replaced then return day.produced - day.replaced end
 	return 0
+end
+
+--- A division whose half rounds up.
+--- @param amount integer Never below 0.
+--- @param by integer
+--- @return integer
+local function rounded(amount, by)
+	return Host.divide(amount + amount + by, by + by)
+end
+
+--- The words of a day: what an erasing key took back is no text, nor is the key itself.
+--- @param day Day
+--- @return integer
+local function words_of(day)
+	local text = day.keys - day.errors - day.errors + day.produced - day.replaced
+	if text <= 0 then return 0 end
+	return rounded(text, WORD_LENGTH)
 end
 
 --- A part of a whole, in percent; none() of nothing.
@@ -109,14 +131,19 @@ end
 function M.value(day, metric)
 	if metric == "speed" then
 		if day.time <= 0 then return M.none() end
-		return Host.divide((day.credited + saved(day)) * SPEED_FACTOR, day.time)
+		return rounded((day.credited + saved(day)) * SPEED_FACTOR, day.time)
 	end
-	if metric == "words" then return Host.divide(day.keys + saved(day), WORD_LENGTH) end
+	if metric == "words" then return words_of(day) end
+	if metric == "typed" then
+		if day.keys > 0 then return 1 end
+		return 0
+	end
 	if metric == "clean" then
 		if day.keys <= 0 then return M.none() end
-		return M.share(day.keys - day.errors, day.keys)
+		if day.errors >= day.keys then return 0 end
+		return PERCENT - rounded(day.errors * PERCENT, day.keys)
 	end
-	if metric == "time" then return Host.divide(day.typing, SPEED_FACTOR * WORD_LENGTH) end
+	if metric == "time" then return rounded(day.typing, SPEED_FACTOR * WORD_LENGTH) end
 	if metric == "saved" then return saved(day) end
 	if metric == "expansions" then return day.expansions end
 	if metric == "shortcuts" then return day.shortcuts end
@@ -156,17 +183,50 @@ function M.series(days, count, metric)
 	return out
 end
 
---- How a period compares with the one before it, in percent; the text says nothing below one.
+--- The figures a record is chosen among: a few keys typed fast make no record of speed.
+--- @param days list<Day>
+--- @param count integer
+--- @param metric string
+--- @return list<integer>
+function M.candidates(days, count, metric)
+	local out = M.series(days, count, metric)
+	if metric ~= "speed" then return out end
+	local kept = {} --- @type list<integer>
+	for i = 1, count do
+		local at = #days - count + i
+		if at >= 1 and Host.item(days, at).typing >= Catalogue.record_ms() then
+			Host.add(kept, Host.item(out, i))
+		else
+			Host.add(kept, M.none())
+		end
+	end
+	return kept
+end
+
+--- Whether something was typed on one of the first days, as many as given.
+--- @param days list<Day>
+--- @param first integer
+--- @return boolean
+local function began_by(days, first)
+	for i = 1, first do
+		if i <= #days and Host.item(days, i).keys > 0 then return true end
+	end
+	return false
+end
+
+--- How a period compares with the one before it, in percent. Nothing is said of a period
+--- the statistics only began in: it would seem a leap.
 --- @param days list<Day>
 --- @param count integer The days of the period.
 --- @param metric string
 --- @return integer Positive when it rose; 0 when it did not move or nothing can be said.
 function M.change(days, count, metric)
+	if not began_by(days, #days - count - count + 1) then return 0 end
 	local now = M.value(M.sum(days, count - 1, 0), metric)
 	local before = M.value(M.sum(days, count + count - 1, count), metric)
 	if before <= 0 or now < 0 then return 0 end
-	if now >= before then return Host.divide((now - before) * PERCENT, before) end
-	return 0 - Host.divide((before - now) * PERCENT, before)
+	if now >= before then return rounded((now - before) * PERCENT, before) end
+	return 0 - rounded((before - now) * PERCENT, before)
 end
 
 --- The days in a row, up to today, that reached the goal. Today counts once it did, and breaks nothing before.
@@ -225,6 +285,34 @@ function M.place_of_largest(values)
 		end
 	end
 	return place
+end
+
+--- What each day of the week adds up to on average, Monday first, from the first day something was typed.
+--- @param days list<Day>
+--- @param count integer The days of the period.
+--- @param metric string
+--- @param weekday integer Today: 1 is Monday.
+--- @return list<integer>
+function M.by_weekday(days, count, metric, weekday)
+	local out = {} --- @type list<integer>
+	local first = 0
+	for i = 1, #days do
+		if first == 0 and i > #days - count and Host.item(days, i).keys > 0 then first = i end
+	end
+	for wanted = 1, WEEK do
+		local all = 0
+		local met = 0
+		local at = #days - weekday + wanted
+		if wanted > weekday then at = at - WEEK end
+		while first > 0 and at >= first do
+			local value = M.value(Host.item(days, at), metric)
+			if value > 0 then all = all + value end
+			met = met + 1
+			at = at - WEEK
+		end
+		if met == 0 then Host.add(out, 0) else Host.add(out, Host.divide(all, met)) end
+	end
+	return out
 end
 
 return M

@@ -697,6 +697,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_sums.ahk",
+			"from": ["{metrics}/_generated/widgets/widget_sums.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.windows}/metrics/engine/view/widgets/widget_drawing.ahk",
 			"from": ["{metrics}/_generated/widgets/widget_drawing.ahk"],
 			"generated": true

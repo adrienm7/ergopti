@@ -103,6 +103,16 @@ PLAYS["counts as the statistics windows do"] = function(helpers, document, stats
 		helpers.assert_eq(Figures.value(Figures.sum(stats.days, case.days - 1, 0), case.metric), case.value, name)
 		helpers.assert_eq(Figures.change(stats.days, case.days, case.metric), case.change, name .. ", compared")
 	end
+	helpers.assert_true(#document.weekdays > 0)
+	for _, case in ipairs(document.weekdays) do
+		helpers.assert_eq(table.concat(Figures.by_weekday(stats.days, case.days, case.metric, stats.weekday), " "), case.averages)
+	end
+	helpers.assert_true(#document.records > 0)
+	for _, case in ipairs(document.records) do
+		local values = Figures.candidates(stats.days, case.days, case.metric)
+		helpers.assert_eq(Figures.largest(values), case.value, case.metric .. ", its record")
+		helpers.assert_eq(#values - Figures.place_of_largest(values), case.back, case.metric .. ", when")
+	end
 	for _, case in ipairs(document.runs) do
 		helpers.assert_eq(Figures.run(stats.days, case.metric, case.goal), case.run)
 		helpers.assert_eq(Figures.longest_run(stats.days, case.metric, case.goal), case.longest)

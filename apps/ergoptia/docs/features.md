@@ -1108,7 +1108,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Widgets on the desktop
 
-Speed, a goal of the day, days in a row or favorite shortcuts stay in view on the desktop. None is there at first: they are added from a gallery that shows each with its real figures. The mouse or the keyboard places them, and they line up with one another. Each has its size, period, goal, color and opacity, under the windows or above them. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Everything comes from the statistics the computer already keeps.
+Speed, a goal of the day, days in a row, the best day or favorite shortcuts stay in view on the desktop. None is there at first: they are added from a gallery that shows each with its real figures. The mouse or the keyboard places them, and they line up with one another. Each has its size, period, goal, color and opacity, under the windows or above them. The choice covers the present speed, a goal, records, a comparison with the period before, the hours and days with the most typing, a calendar of the year, or a dashboard that brings several figures together. They can be locked, hidden all at once, or hidden by themselves while the screen is shared. Everything comes from the statistics the computer already keeps.
 
 <a id="private-statistics"></a>
 

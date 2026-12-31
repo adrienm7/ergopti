@@ -4355,6 +4355,7 @@
 				"limits.pause_ms": ["number"],
 				"limits.ranks": ["number"],
 				"limits.reach": ["number"],
+				"limits.record_ms": ["number"],
 				"limits.scales": ["list"],
 				"limits.scales[]": ["number"],
 				"limits.shortest_word": ["number"],
