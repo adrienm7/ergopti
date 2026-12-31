@@ -352,20 +352,21 @@ async function redSteps(run) {
 	assert.match(red.text, /^always$/m);
 }
 
-/** Every check of a job says what it finds; what prepares the next steps does not go on. */
+/** Every check of a job says what it finds, what prepares them runs, and no action follows a red one. */
 async function redChecks(run) {
 	const scripts = { 'test:bad': 'exit 1', 'test:good': 'echo checked' };
 	const steps = [
 		{ run: `echo '${JSON.stringify({ scripts })}' > package.json` },
 		{ name: 'Bad', run: 'npm run test:bad' },
 		{ name: 'Good', run: 'npm run test:good -- --shots="$RUNNER_TEMP"' },
-		{ run: 'echo prepared' }
+		{ run: 'echo prepared' },
+		{ uses: 'some/unknown@v1' }
 	];
 	const red = await run('checks', { steps: [...steps, { name: 'Last', run: 'npm run test:bad' }] });
 	assert.deepEqual(red.failed, ['Bad', 'Last']);
 	assert.equal(red.result, 'failure');
 	assert.match(red.text, /^checked /m);
-	assert.doesNotMatch(red.text, /^prepared$/m);
+	assert.match(red.text, /^prepared$/m);
 
 	const stopped = await run('stopped', {
 		steps: [steps[0], { run: 'exit 1', name: 'Build' }, steps[2]]

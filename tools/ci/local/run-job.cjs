@@ -12,7 +12,8 @@
  * 1. A step this host cannot run is recorded with its reason and the later ones
  *    go on. The job is then "partial", which nothing reports as green.
  * 2. A red check does not hide the checks after it: GitHub leaves them out, and each
- *    then waits for its own push. A step that prepares something still stops the job.
+ *    then waits for its own push. What prepares them still runs, and stops the job when
+ *    it is red itself; nothing is uploaded or published after a red check.
  * 3. Everything a step prints goes to the job's log, under the step's name.
  * ==============================================================================
  */
@@ -264,7 +265,7 @@ class JobRun {
 		scope.contexts.env = env;
 		try {
 			const functions =
-				isCheck(step) && !this.isStopped
+				step.run !== undefined && !this.isStopped
 					? { ...this.functions, success: () => true }
 					: this.functions;
 			if (!holds(step.if, scope.contexts, functions)) return null;
