@@ -457,8 +457,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **The convention lint stops when a file disappears during its scan** (a test's private runner): skip a file that is gone.
   - [ ] **`tray/adapters/README.md` of Windows says « not implemented »** though files are there.
   - [ ] **Give `wine-host.cjs`, `private-runners.cjs` and `run-python-tests.cjs` a mutation configuration.**
-  - [ ] **Coverage, one line left:** renew the review of `tools/diagnostics/number_row_current_network_causal.py` without its dead
-        `else` (line 325; the maintainer sealed its digest), then lower the coverage floor.
   - [ ] **A damaged settings line `x = a[`, where it is still misread, on Windows** (the shared readers end it with its line
         since c5504740d8): `migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts its bracket, and also knows an array by
         its plain name only; `personal_toml_preservation.ahk` refuses it when its row is deleted.
