@@ -6396,7 +6396,9 @@
 				"rows": ["table"],
 				"rows.*": ["table"],
 				"rows.*.help": ["string"],
-				"rows.*.label": ["string"]
+				"rows.*.label": ["string"],
+				"texts": ["table"],
+				"texts.*": ["string"]
 			}
 		},
 		"touch-keyboard-settings-pages": {
