@@ -132,6 +132,8 @@ class ClipboardHistoryService {
 		this.Started := false
 		this.Generation := 0
 		this.Saving := 0, this.Waiting := 0
+		; Whether the last write failed; and whether the file holds copies the user had forgotten.
+		this.Unwritten := false, this.Leftover := false
 		this._Lock("")
 		this.Lines := Map(), this.Bytes := Map()
 		this.History := ClipboardHistory(Rules, Settings, (Clip) => this._Forgotten(Clip))
@@ -172,7 +174,8 @@ class ClipboardHistoryService {
 			if !this.Ports.KeySet(Key)
 				Key := "", Reason := "refused"
 		}
-		Text := (Key is Buffer) ? this.Ports.Read() : ""
+		; What a deletion left behind is never read back: the next write takes its place.
+		Text := (Key is Buffer) && !this.Leftover ? this.Ports.Read() : ""
 		if !(Text is String)
 			Key := "", Reason := "unreadable"
 		if !(Key is Buffer) {
@@ -271,7 +274,10 @@ class ClipboardHistoryService {
 		for Clip in this.Undo
 			Named[Clip.id] := true
 		Written := this.Ports.Write(Text)
-		if !Written
+		this.Unwritten := !Written
+		if Written
+			this.Leftover := false
+		else
 			LoggerError("ClipboardHistory", "The history could not be written.")
 		; A picture no copy names is not kept, on the disk nor in memory.
 		for Id in this.Ports.PictureList() {
@@ -332,7 +338,7 @@ class ClipboardHistoryService {
 	/** Writes what is left and stops the timers. */
 	Stop() {
 		this.Ports.Finish()
-		if this.Saving
+		if this.Saving || this.Unwritten
 			this.Save()
 		this._Cancel("Waiting")
 		this.Started := false
@@ -480,7 +486,7 @@ class ClipboardHistoryService {
 		if this.Key is Buffer
 			CryptoWipe(this.Key)
 		this._Lock("")
-		Gone := this.Ports.Delete()
+		Gone := this.Ports.Delete(), this.Leftover := !Gone, this.Unwritten := false
 		for Id in this.Ports.PictureList()
 			Gone := this.Ports.PictureDelete(Id) && Gone
 		if !Gone

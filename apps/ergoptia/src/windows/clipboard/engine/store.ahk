@@ -72,8 +72,6 @@ class ClipboardCipher {
 		if !(Fields is Map)
 			return ""
 		Sealed := CryptoBase64Decode(Fields["ciphertext_b64"])
-		if !Sealed.Size
-			return ""
 		Plain := CryptoAesCbc(this.Key, KL_Vault_Unhex(Fields["iv_hex"]), Sealed.Ptr, Sealed.Size, false)
 		return (Plain is Buffer) && Plain.UsedSize ? StrGet(Plain.Ptr, Plain.UsedSize, "UTF-8") : ""
 	}
