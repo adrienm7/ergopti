@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import driverTests from '../../../../lib/drivers/driver-tests.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { childFile } from '../../../../mutation/ahk-child.cjs';
 import { AhkLane, capStages, stagesOf } from '../../../../mutation/ahk-lane.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
@@ -22,6 +24,8 @@ import { skip, withClock, withWine } from './lib/fake-wine.js';
 import { saying } from './lib/said.js';
 import { inFolder } from './lib/suite.js';
 
+const { runnerPath, testFolders } = driverTests;
+const { REPO_ROOT } = repoPaths;
 const named = (name, ms = 1) => ({ file: `s/unit/${name}.ahk`, test: name, ms });
 const names = (stages) => stages.map((stage) => stage.map(({ test: name }) => name).join('+'));
 
@@ -98,6 +102,40 @@ test('the lane loads every source, and names its killers', () => {
 	const lane = laneOver();
 	assert.deepEqual(lane.loads(['a.ahk', 'b.ahk']), [true, true]);
 	assert.equal(lane.namesKillers, true, 'a kill without a name can then be judged again');
+});
+
+test('a test file that killed is known where it is now, and nothing is said of one that is gone', () => {
+	const here = 's/unit/one.ahk';
+	// A test file of this repository that a module keeps, and where it was before.
+	const folder = testFolders(REPO_ROOT).find((name) => name.includes('/windows/'));
+	const [first] = fs
+		.readdirSync(path.join(REPO_ROOT, folder))
+		.filter((name) => name.endsWith('.ahk'));
+	const now = `${folder}/${first}`;
+	const before = runnerPath(now);
+	assert.notEqual(now, before);
+	const noted = [];
+	const lane = laneOver({
+		hashes: new Map([here, now].map((file) => [file, 'content'])),
+		killStates: (file) => `state of ${file}`,
+		states: { shared: () => ['shared'], own: (file) => [file] },
+		notes: (file) => noted.push(file)
+	});
+	const relative = path.posix.relative('s', now);
+	for (const [file, place, named] of [
+		[here, here, 'unit/one.ahk'],
+		[now, now, relative],
+		[before, now, relative]
+	]) {
+		assert.equal(lane.killStateOf(file), `state of ${place}`);
+		assert.deepEqual(lane.statementsOf(file), ['shared', named]);
+		lane.noteKiller(file);
+		assert.equal(noted.pop(), named);
+	}
+	lane.noteKiller('s/unit/gone.ahk');
+	assert.deepEqual(noted, []);
+	assert.equal(lane.killStateOf('s/unit/gone.ahk'), undefined);
+	assert.equal(lane.statementsOf('s/unit/gone.ahk'), undefined);
 });
 
 test('a batch verdict is told as it is, one out of time as not judged', async () => {

@@ -48,6 +48,7 @@ for (const [chars, ms] of [
 	[-5, 1000]
 ])
 	assert.equal(WPM.computeWpmFromEvents(chars, ms), 0, `${chars} characters in ${ms} ms`);
+assert.equal(WPM.computeWpmFromEvents(0, 1000, 0), 0, 'without a character no word is measured');
 assert.equal(WPM.computeWpmFromEvents(1, 1), 12000, 'one character in one millisecond');
 assert.equal(WPM.computeWpmFromEvents(10, 60000, 2), 5);
 assert.equal(WPM.computeWpmFromEvents(1, 60000, 0.5), 2);
