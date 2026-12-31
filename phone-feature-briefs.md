@@ -173,6 +173,38 @@ ALREADY TAKEN (do not redo): phones: modes and resizing (phone_modes), several k
 
 Do not start GitHub runs: ask me. Send SHAs once pushed.
 
+## Ergopti · phones: settings anyone finds, kept in one config.toml
+
+Started from `android-actions-rest`.
+
+You are a child session of the main orchestrator of adrienm7/ergopti. First read the brief: `git fetch origin coordination && git show origin/coordination:child-brief.md`, and follow it, except that your base is `origin/android-actions-rest` (3d7cd4e9da). A joint branch of all phone work, iOS included, is pushed there about 15:00: do not join ios-boards-rest yourself (35 conflicts being settled there); merge the joint SHA once when I send it, then do iOS. Branch: `phone_settings`. Skills: shared-first, quality-bar, android-keyboard, ios-keyboard, i18n, verify-change, commit-and-push. Names take underscores.
+
+THE MAINTAINER'S WORDS (31 December)
+12:00: « il faut que notre application de réglage pour tous ces trucs soit ultra claire. Que si la personne veut changer un truc, elle sache facilement où c'est. »
+12:15: « l'idée pour les réglages, c'est peut-être de s'inspirer de ce qu'on a fait pour les applications de bureau. C'est que tous les réglages sont dans un config.toml […]. Formaté exactement comme sur les versions bureau. Et que dans config.toml, on ne met que les réglages que l'utilisateur a modifiés. Comme ça, si on modifie […] le comportement par défaut, et que la personne ne l'a jamais modifié ce réglage, alors elle aura la nouvelle valeur par défaut si elle met à jour. Ah oui, et dans les réglages, il faut absolument aussi un bouton pour reset aux valeurs par défaut, etc. Bref, comme on a sur les applications bureau. »
+12:10, about erasing: held down, the key must go to whole words after a moment, on by default; in the last APK he had, it did not seem to work.
+
+PART 0, small, first, its own commit and push: `backWords` exists and is on by default, but it waits for 30 repeats (Eraser.java WORDS_AFTER, Eraser.swift wordsAfter): measure how many ms and how many letters that is; most people have lifted the finger by then. Bring the words sooner (about one second in all, few letters gone), add a setting for that delay (shared default and limits), and test it as a user would: a long text, the key held, what is gone after 1, 2 and 3 s, and in fields that give little text (a web page, a messaging application on the emulator).
+
+PART 1, WHERE THE SETTINGS LIVE
+Look first at how each phone keeps them (SharedPreferences, the shared group on iOS) and at the desktop: config.toml, its writer, its reader, sparse values, defaults in the shared catalogue, damaged file handling, backups, `docs/memory`. Goal: on both phones one `config.toml`, same names, sections and format as the desktop for every setting that exists on both, a phone section for the rest; only what the user changed is written; a value set back to its default leaves the file; an unchanged setting follows a new default after an update; a value that equals the default because the user CHOSE it: do as the desktop does and say which it is. Existing users lose nothing (one migration, tested with real files of the published APK, never run twice). The keyboard's opening does not pay for it (budgets measured: keep a fast compiled copy if needed, the file being the truth), two processes never write over one another (application and keyboard, above all on iOS), a damaged line costs that line only. A computer's config.toml opened on a phone, and the other way, takes what it knows and names what it does not. Private values (passwords, clips) never in it. The backups (Backup.java, Backup.swift) carry that file.
+
+PART 2, SETTINGS ANYONE FINDS
+1. First measure: write the thirty questions people really ask (from reviews, forums and the help pages of the competitors: « remove the noise », « bigger keys », « stop correcting », « add German », « put the digits on top », « change color », « erase what it learned »…), and count for each the touches and the wrong turns today. That table is redone at the end: it is the proof.
+2. Then the structure: few sections with obvious names (for example: Languages and keyboards; Appearance; Size and mode; Keys and gestures; Words and correction; Sounds and vibrations; Clipboard; Voice; Shortcuts and actions; Statistics and widgets; Privacy; Backup), one sentence under each setting, the common ones first, the rest under « Plus de réglages », no page longer than about two screens, the same order on both phones. pages.json has 13 pages and about 200 rows now, and other sessions add more: give each new thing its place and tell them.
+3. Search: exists already and forgives a typing mistake; make it know the words of the competitors and everyday words (« bruit » finds the sounds), show where the setting is, and let the switch be changed in the result.
+4. The keyboard in view: « Try » button that opens it over the page, effects seen at once.
+5. From the keyboard: a long press on a button or a key of the bar opens its own setting.
+6. RESET, as on the desktop: beside each changed setting a mark and « Valeur d'origine », for a page, and for everything, with what will change shown before, and an undo. « Mes changements »: the list of all that differs from the defaults (that is the file itself), each line leading to its setting.
+7. Wide screens (his is a tablet): two columns, sections on the left.
+8. Accessible (AAA, TalkBack, VoiceOver, large text, keyboard).
+
+OTHERS WRITE SETTINGS TODAY: phone_modes session_01Xt8dDwjxr9DxFccbGVdfmT, phone_keyboards session_01Xt8dDvgjMzsLEe5Kxdh3rD, phone_feedback session_01Xt8dDw8YdRFeSygbSGm6W8, phone_themes session_01Xt8dDvwnEJRQem2X9Sm5H6, phone_notifications session_01Xt8dDuu4UtagfuPt1kUg67, widgets session_01Xt8dDtnkhGRySCtaixgUq5 and session_01Xt8dDy8A8AVnqPAfdJUpbY, translations session_01Xt8dDwApZLhvAMKBukYFAF (it moves every text to the i18n package: agree on who changes pages.json when), competitors' table session_01Xt8dDyBEQyhSXpRVU9xznP. You own the structure of the pages; tell them it early, in ten lines, so that they put their rows at the right place.
+
+FORM OF THE TEXTS: no sentence in Java or Swift. French in texts.json (<part>.<name>) or in the data file; a whole sentence with {word}; a counted text as two entries, <name>One and <name>. English in settings/en.json under "rows", or under a "texts" object, "<exact French>": "<English>". French without « tu » nor « vous ». features.md, features.fr.md, parity table, shared cases in Java and Swift.
+
+FIRST REPORT within the hour: part 0 done or why not, how settings are kept today on both, your plan for the file, the structure drawn. Then go on without waiting unless I object. Do not start GitHub runs: ask me. Send SHAs once pushed.
+
 # Later messages that carry a request
 
 ## To session_01Xt8dDuGy63vVkoYuxKJjhx
