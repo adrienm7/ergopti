@@ -134,9 +134,10 @@ class StartupSmokeBoot {
 			Ports["full_save"].Call(Directory, Nonce)
 		if !Ports["flush_logs"].Call(&Refusal) {
 			; The phase comes first: the parent looks for it there.
-			Line := "startup-smoke-logger-refusal: phase=" . Refusal["phase"]
+			First := "phase"
+			Line := "startup-smoke-logger-refusal: " . First . "=" . Refusal[First]
 			for Field, Value in Refusal
-				if Field != "phase"
+				if Field != First
 					Line .= " " . Field . "=" . Value
 			; The parent keeps this output on failure; never queue another log line.
 			try Ports["print"].Call(Line . "`n")
