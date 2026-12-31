@@ -184,6 +184,10 @@ test('the share of the shortcuts and of the AI is over the text of each day', ()
 			}
 		});
 	}
+	// A day whose count is damaged has no share.
+	const shares = { hs_chars: 1, llm_chars: 0 };
+	given({ time_series: days({ chars: 4, ...shares }, { chars: -2, ...shares }) });
+	assert.deepEqual(answer('hotstrings').drawing.points, [['1 mars', 25]]);
 	given({ time_series: days({ chars: 5, hs_chars: 0, llm_chars: 0 }) });
 	assert.deepEqual(answer('ai'), NOTHING);
 });

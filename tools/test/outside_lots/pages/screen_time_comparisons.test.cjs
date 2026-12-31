@@ -429,6 +429,9 @@ test('the shortest session, the longest one and the name of each box are drawn',
 	assert.match(markup, /boxplot_scale max=1 h 00</, 'the scale ends at the longest');
 	assert.match(/<text[^>]*>Mail/.exec(markup)[0], /text-anchor="end"/);
 	assert.match(markup, /<\/rect><\/svg>/, 'nothing is written after the boxes');
+	const same = { time_ms: HOUR, session_durations: [1, 1, 1, 1] };
+	context.renderSessionBoxplots(rich({}, { Mail: same, Web: same }));
+	assert.match(html('session_boxplot_container'), /<\/rect><text[^>]*>Web</, 'nor between them');
 	// A page without the place draws nothing, whatever there is to draw.
 	open().context.renderSessionBoxplots(
 		rich({}, { Mail: { time_ms: HOUR, session_durations: [1, 1, 1, 1] } })
