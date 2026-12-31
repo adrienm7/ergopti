@@ -4,16 +4,17 @@ The shell scripts macOS users run that no other lot held: the installers of the 
 Encryptor. Branch `mutation/outside_lots_shell_macos`, configuration
 `tools/mutation/modules/outside_lots_shell_macos.mutation.json`. Rules: [README.md](README.md).
 
-## State (30 December)
+## State (31 December)
 
-99.47 % in the shell lane: 1,878 of 2,005 mutants killed, 110 proved equivalent one by one, 7 that do not load, and 10 the Lua
-tests kill. Nothing is left without a proof. The first run, with the checks that existed and the first new ones, left 376.
+99.49 % in the shell lane: 1,966 of 2,101 mutants killed, 118 proved equivalent one by one, 7 that do not load, and 10 the
+Lua tests kill. Nothing is left without a proof. The first run, with the checks that existed and the first new ones,
+left 376.
 
 | Script                         | Mutants | Killed | Equivalent | Killed by Lua only | Do not load |
 | ------------------------------ | ------: | -----: | ---------: | -----------------: | ----------: |
-| `ensure-mlx-deps.sh`           |     467 |    429 |         29 |                  9 |           0 |
-| `network-retry.sh`             |     369 |    356 |          9 |                  0 |           4 |
-| `ensure-mtplx-deps.sh`         |     185 |    165 |         20 |                  0 |           0 |
+| `ensure-mlx-deps.sh`           |     467 |    432 |         26 |                  9 |           0 |
+| `network-retry.sh`             |     369 |    359 |          6 |                  0 |           4 |
+| `ensure-mtplx-deps.sh`         |     185 |    167 |         18 |                  0 |           0 |
 | `native_python_bootstrap.sh`   |     177 |    174 |          2 |                  1 |           0 |
 | `ensure-managed-pyobjc.sh`     |      93 |     89 |          2 |                  0 |           2 |
 | `ensure-ollama-native-deps.sh` |      35 |     34 |          1 |                  0 |           0 |
@@ -25,9 +26,18 @@ tests kill. Nothing is left without a proof. The first run, with the checks that
 | `reserve_bundle.sh`            |      72 |     67 |          4 |                  0 |           1 |
 | App Cloner `make_icon.sh`      |      52 |     45 |          7 |                  0 |           0 |
 | Encryptor `make_icon.sh`       |      43 |     39 |          4 |                  0 |           0 |
+| `make_shortcut.sh`             |      96 |     80 |         16 |                  0 |           0 |
 
-A second reader tried to refute every equivalent and refuted 27 of the first 146; tests kill those now, save `stage=` of the
-Encryptor, whose reason says what it leaves out.
+A second reader tried to refute every equivalent and refuted 27 of the first 146. A second set of tests of the same
+scripts, written by the session of `outside_lots_shell`, refuted 6 more, and 2 of the same kind followed. Tests kill
+them all now, save `stage=` of the Encryptor, whose reason says what it leaves out.
+
+## One set of tests, made of two
+
+Two sessions had tested these scripts. This set was the measured one and stays. The other one, run alone over every
+mutant this set did not kill, killed the ten that belong to Lua and six this lot had called equivalent: a marker
+flushed on its own, a tool that answers and still fails, no attempt at all, a variable left behind. Those cases were
+taken over and its files removed, save `shipped_shell/apps_shortcut.test.cjs`, alone to run `make_shortcut.sh` whole.
 
 ## How the two sets of tests stand together
 
@@ -54,6 +64,7 @@ Their scenarios are not written a second time. The ten mutants only they kill ar
 | `test_macos_native_python_bootstrap.cjs`, `test_macos_managed_pyobjc_installer.cjs`              | the Ollama and PyObjC installers over the real bootstrap and policy  |
 | `test_macos_network_policy_script.cjs`, `test_macos_network_admission_script.cjs`                | downloads and retries; what a child receives                         |
 | `test_macos_runtime_pins.cjs`                                                                    | the shipped pins                                                     |
+| `shipped_shell/apps_shortcut.test.cjs`                                                           | `make_shortcut.sh`, and `reserve_bundle.sh` through it               |
 
 `lib/macos_script_host.cjs` gives a script a home, a temporary folder and doubles of the native commands. A
 double replaces an absolute path only where the script names it, and a path no script names any more is an error.
@@ -74,9 +85,6 @@ double replaces an absolute path only where the script names it, and a path no s
 
 ## Seen, not fixed
 
-- **The shell lane checks every mutant with `bash -n`**, which refuses the zsh patterns of `clone_app.sh`: all its
-  mutants would be « invalid » and none judged. Measured here with a loader outside the checkout that asks
-  `zsh -n` where the first line names zsh. `tools/mutation/shell-lane.cjs` needs the same choice.
 - **Linux, Encryptor:** `encryptor_core.lua` writes its clear stage beside the output as well, and a driver that is
   killed during a conversion leaves it.
 - **macOS, web clone:** the name is put as it is into a `PlistBuddy` command. A name with an apostrophe may be
@@ -84,11 +92,14 @@ double replaces an absolute path only where the script names it, and a path no s
 
 ## Scripts nothing calls
 
-`make_shortcut.sh` (96 mutants) is left out of the configuration. `ShortcutBuilder.applescript` stopped calling it
+`make_shortcut.sh`: `ShortcutBuilder.applescript` stopped calling it
 in `f08f7509b6`; outside the tests, no file of the repository names it. `extract_icon.py` and `builder.py`, beside
 it, are in the same case: a comment of the AppleScript says `clone_app.sh` runs the first, and it does not. They
-are candidates for removal with their tests, the Swift one included
-(`NativeAppClonerBundleOwnershipTests.swift`).
+are candidates for removal.
+
+It stays for now. The Swift test `NativeAppClonerBundleOwnershipTests.swift` and two Python probes use it, and
+without zsh it is the only script that shows two bundles made in the same second to be distinct. Its removal takes a
+change of its own, with the Swift tests run on a Mac.
 
 ## To try on a real machine
 
@@ -106,10 +117,9 @@ bash 3.2 of macOS.
 
 ## Resume
 
-As a normal user, one measurement at a time. `zsh` must be installed for `clone_app.sh`, whose check says so and
-stops where there is none, as on the Ubuntu runners.
+As a normal user, one measurement at a time, with `zsh` installed: `install-cloud-host.sh` and the CI bring it.
 
 ```sh
-node -r <zsh loader> tools/mutation/run.cjs tools/mutation/modules/outside_lots_shell_macos.mutation.json \
+ERGOPTI_PLANTED_FAIL_FAST=1 node tools/mutation/run.cjs tools/mutation/modules/outside_lots_shell_macos.mutation.json \
   --check-equivalents --workers=4 --report=<file outside the checkout>
 ```

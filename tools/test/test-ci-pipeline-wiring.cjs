@@ -3642,18 +3642,18 @@ errors.push(...commonProblems(pipeline.files()));
 for (const [label, from, to] of [
 	[
 		'Unit drops nsis',
-		'libxml2-utils luajit clang lld llvm nsis p7zip-full\n',
-		'libxml2-utils luajit clang lld llvm p7zip-full\n'
+		'libxml2-utils luajit clang lld llvm nsis p7zip-full zsh\n',
+		'libxml2-utils luajit clang lld llvm p7zip-full zsh\n'
 	],
 	[
 		'Unit drops LuaJIT',
-		'libxml2-utils luajit clang lld llvm nsis p7zip-full\n',
-		'libxml2-utils clang lld llvm nsis p7zip-full\n'
+		'libxml2-utils luajit clang lld llvm nsis p7zip-full zsh\n',
+		'libxml2-utils clang lld llvm nsis p7zip-full zsh\n'
 	],
 	[
 		'Integration drops nsis',
-		'libxml2-utils luajit sqlite3 nsis\n',
-		'libxml2-utils luajit sqlite3\n'
+		'libxml2-utils luajit sqlite3 nsis zsh\n',
+		'libxml2-utils luajit sqlite3 zsh\n'
 	]
 ])
 	mustCatch(label, COMMON_BOX, from, to, (files) =>

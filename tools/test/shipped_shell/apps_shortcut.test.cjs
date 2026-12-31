@@ -72,6 +72,7 @@ function shortcuts() {
 		['  spaced  ', 'Spaced'],
 		['project.app', 'Project'],
 		['project.APP', 'Project'],
+		['\t project.app \t', 'Project'],
 		['a/b', 'A-B'],
 		['a:b*c?d', 'A B C D'],
 		['two__words___here', 'Two Words Here'],
@@ -105,6 +106,18 @@ function shortcuts() {
 			assert.deepEqual([run.status, run.stderr], [0, '']);
 			assert.equal(at.calls('sips').length, 9);
 		}
+	});
+	check('a drawing that is there counts, whatever its tool answers', () => {
+		const at = plantCloner();
+		at.stub('qlmanage', 'echo "image" > "$5/drawn.png"; exit 1');
+		const run = at.make();
+		assert.deepEqual([run.status, run.stderr, at.found()], [0, '', ['My Folder.app']]);
+	});
+	check('the finished shortcut is touched last, so that the Finder reads its icon again', () => {
+		const at = plantCloner();
+		at.stub('touch');
+		assert.equal(at.make().status, 0);
+		assert.deepEqual(at.calls('touch'), [[path.join(at.desktop, 'My Folder.app')]]);
 	});
 	for (const program of ['iconutil', 'cp'])
 		check(`an icon that ${program} refuses is no obstacle either`, () => {
@@ -146,6 +159,12 @@ function failures() {
 			1,
 			new RegExp(`^Error: invalid native bundle identifier receipt\n${IDENTITY}`)
 		);
+	check('a call without its letters stops before the desktop', () => {
+		const at = plantCloner();
+		const run = at.run('make_shortcut.sh', ['name', '/the target', '/Apps/Code.app', '#123456']);
+		assert.notEqual(run.status, 0);
+		assert.deepEqual([run.stdout, fs.existsSync(at.desktop)], ['', false]);
+	});
 	failed(
 		'a drawing that fails removes the shortcut',
 		(at) => at.stub('qlmanage', 'exit 0'),

@@ -14,6 +14,11 @@
 				"{tools.test}/**/*test*.py",
 				"{tools}/diagnostics/*test*.py"
 			]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh"],
+			"tests": ["{tools.test}/shipped_shell/apps_*.test.cjs"]
 		}
 	],
 	"equivalents": [
@@ -47,13 +52,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "sync 2>/dev/null || true",
-			"original": "sync 2>/dev/null || true",
-			"replacement": ":",
-			"reason": "The printf of the shell writes the line at once; sync only asks the disks to write, which no reader of the output can see."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "if [ -x /usr/bin/xattr ] && [ -e \"$1\" ]; then",
 			"original": "[ -x /usr/bin/xattr ]",
 			"replacement": "true",
@@ -65,13 +63,6 @@
 			"original": "OPAQUE_NETWORK_PAC_PROBE_URLS=\"\"",
 			"replacement": ":",
 			"reason": "route_origins_for_client prints nothing when it fails, and the assignment that failed already stored that empty text."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "description=\"$(/usr/bin/file -bL \"$1\" 2>/dev/null)\" || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The function is only called in a condition, outside errexit: the description stays empty, names no Mach-O, and the case below returns the same 1."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
@@ -154,13 +145,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
-			"source": "python_path=\"$(\"$UV_BIN\" python find \"$MANAGED_PYTHON_REQUEST\" --offline)\" || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The path stays empty when uv finds nothing, and the test of the next line returns the same 1 for it."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
 			"source": "if ! native_offline_bootstrap; then use_uv_route_origins; apply_system_network opaque || exit $?; fi",
 			"original": " || exit",
 			"replacement": "",
@@ -239,20 +223,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "pipefail is known to every bash since 3.0, so this never fails: the guard covers a shell that no installer runs."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
-			"source": "sync 2>/dev/null || true",
-			"original": "sync 2>/dev/null || true",
-			"replacement": ":",
-			"reason": "The printf of the shell writes the line at once; sync only asks the disks to write, which no reader of the output can see."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
-			"source": "description=\"$(/usr/bin/file -bL \"$1\" 2>/dev/null)\" || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The function is only called in a condition, outside errexit: the description stays empty, names no Mach-O, and the case below returns the same 1."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
@@ -409,28 +379,6 @@
 			"original": " || return 1",
 			"replacement": "",
 			"reason": "An empty stage equals none of the listed ones, so the loop ends on the same status 1."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "return 1",
-			"original": "return 1",
-			"replacement": "return 0",
-			"occurrence": 2,
-			"reason": "The loop returns from inside on its last attempt: nothing reaches this line."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "identity=\"$(/usr/bin/stat -f '%d:%i' \"$launcher\" 2>/dev/null)\" || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The function is only called in a condition, outside errexit: the identity stays empty and never equals two numbers and a colon."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "unset ROUTE_ORIGINS_DIR",
-			"original": "unset ROUTE_ORIGINS_DIR",
-			"replacement": ":",
-			"reason": "The variable is not exported and nothing else reads that name."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
@@ -798,6 +746,118 @@
 			"original": "[ -n \"$stage\" ] || return 1",
 			"replacement": ":",
 			"reason": "An empty stage equals none of the listed ones, so the loop ends on the same status 1."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "qlmanage -t -s 1024 -o \"$TMPDIR_WORK\" \"$SVG\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 16 16 \"$PNG\" --out \"$ICONSET/icon_16x16.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 32 32 \"$PNG\" --out \"$ICONSET/icon_16x16@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 32 32 \"$PNG\" --out \"$ICONSET/icon_32x32.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 64 64 \"$PNG\" --out \"$ICONSET/icon_32x32@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 128 128 \"$PNG\" --out \"$ICONSET/icon_128x128.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 256 256 \"$PNG\" --out \"$ICONSET/icon_128x128@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 256 256 \"$PNG\" --out \"$ICONSET/icon_256x256.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 512 512 \"$PNG\" --out \"$ICONSET/icon_256x256@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 512 512 \"$PNG\" --out \"$ICONSET/icon_512x512.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "cp \"$PNG\" \"$ICONSET/icon_512x512@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "iconutil -c icns \"$ICONSET\" -o \"$ICONFILE\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "write_bundle_receipt \"$DEST\" || exit \"$?\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "It is the last line: a receipt that is written ends the script with 0 either way, and one that fails gives its own status to the list, which is that of the script."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "Each pipeline starts with the printf of the shell and its last program decides; the one that lists images ends with || true."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "raw_lc=\"$(printf '%s' \"$raw\" | tr '[:upper:]' '[:lower:]')\"",
+			"original": "raw_lc=\"$(printf '%s' \"$raw\" | tr '[:upper:]' '[:lower:]')\"",
+			"replacement": ":",
+			"reason": "Nothing reads raw_lc: the next line lowers the name again by itself."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "san=\"$base\"",
+			"original": "san=\"$base\"",
+			"replacement": ":",
+			"reason": "The title case above turns every « .app » into « .App », so no name still ends in .app and this branch is never taken."
 		}
 	]
 }

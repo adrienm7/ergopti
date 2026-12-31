@@ -124,9 +124,11 @@ const starting = (prepare) => [
 		'a program whose processor cannot be read is left to the command that starts it',
 		(host) => {
 			const mac = prepare(host);
-			host.write('file-refuses', '');
-			const run = mac.install();
-			assert.equal(run.status, 0, run.stderr);
+			for (const said of ['', 'Mach-O 64-bit executable x86_64\n']) {
+				host.write('file-refuses', said);
+				const run = mac.install();
+				assert.equal(run.status, 0, `« ${said} » ${run.stderr}`);
+			}
 		}
 	],
 	[

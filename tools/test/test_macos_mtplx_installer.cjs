@@ -81,6 +81,7 @@ runScenarios('MTPLX installer', [
 			const run = mac.install();
 			assert.equal(run.status, 0, run.stderr);
 			assert.deepEqual(mac.markers(run), FRESH);
+			assert.equal(host.calls('sync').length, FRESH.length, 'each marker is flushed on its own');
 			assert.equal(
 				fs.readFileSync(path.join(mac.venv, '.last_sync_hash'), 'utf8'),
 				mac.fingerprint(mac.project)

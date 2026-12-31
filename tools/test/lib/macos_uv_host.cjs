@@ -60,6 +60,8 @@ for refusal in ${quote(host.root)}/uv-"$1"-fails ${quote(host.root)}/uv-"$1-\${2
 	[ -f "$refusal" ] || continue
 	left=$(cat "$refusal")
 	if [ "$left" = 1 ]; then rm "$refusal"; else echo $((left - 1)) > "$refusal"; fi
+	# A command may answer and still fail: its status decides, not its words.
+	[ "$1 $2" != 'python find' ] || cat ${quote(host.root)}/uv-finds 2>/dev/null
 	echo 'error: connection reset' >&2
 	exit 2
 done
@@ -94,7 +96,7 @@ function nativeCommands(host, at) {
 		'/usr/bin/file': host.double(
 			'file',
 			`[ "$1" = -bL ] || exit 90
-[ ! -e ${quote(at('file-refuses'))} ] || exit 1
+[ ! -e ${quote(at('file-refuses'))} ] || { cat ${quote(at('file-refuses'))}; exit 1; }
 [ -e "$2" ] || { echo "cannot open '$2' (No such file or directory)"; exit 0; }
 built=$(sed -n 's/^# built for //p' "$2" | head -n 1)
 if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSIX shell script text'; fi`
@@ -111,11 +113,11 @@ if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSI
 			`import fnmatch, os, sys
 assert sys.argv[1:3] == ["-f", "%d:%i"]
 refused = ${JSON.stringify(at('stat-refuses'))}
-if os.path.exists(refused) and fnmatch.fnmatch(sys.argv[3], open(refused).read()): sys.exit(1)
 # A volume may give the number of a removed folder to what takes its name.
 if os.path.exists(${JSON.stringify(at('stat-reuses'))}): print("1:2"); sys.exit(0)
 seen = os.lstat(sys.argv[3])
 print(f"{seen.st_dev}:{seen.st_ino}")
+if os.path.exists(refused) and fnmatch.fnmatch(sys.argv[3], open(refused).read()): sys.exit(1)
 `
 		)
 	};

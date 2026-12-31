@@ -24,8 +24,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const products = require('../lib/product/products.cjs');
 const { ADDRESS, CONTENT, DIGEST, prepare, RELAY } = require('./lib/macos_network_policy_host.cjs');
 const { quote, runScenarios } = require('./lib/macos_script_host.cjs');
+
+const DISPLAY = products.name('app', 'display');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The network policy is a macOS shell script; not run on Windows.');
@@ -221,11 +224,11 @@ runScenarios('network policy', [
 				[RELAY, ''],
 				[
 					{ ERGOPTI_PROXY_OVERRIDE: chosen },
-					'INFO Downloads use the relay the proxy override in the Ergopti settings names.\n'
+					`INFO Downloads use the relay the proxy override in the ${DISPLAY} settings names.\n`
 				],
 				[
 					{ ERGOPTI_PROXY_OVERRIDE: 'direct' },
-					'INFO Downloads go direct: the proxy override in the Ergopti settings says so.\n'
+					`INFO Downloads go direct: the proxy override in the ${DISPLAY} settings says so.\n`
 				]
 			]) {
 				host.forget();
@@ -244,7 +247,9 @@ runScenarios('network policy', [
 			host.forget();
 			const refused = mac.download('"" resilient', { ERGOPTI_PROXY_OVERRIDE: 'ftp://odd' });
 			assert.equal(refused.status, 78);
-			assert.match(refused.stderr, /The proxy override in the Ergopti settings is not valid\./);
+			assert.ok(
+				refused.stderr.includes(`The proxy override in the ${DISPLAY} settings is not valid.`)
+			);
 			assert.deepEqual(host.calls('curl'), []);
 		}
 	],
@@ -281,6 +286,10 @@ retry_network step given && echo done || echo "gave up $?"`
 				/^ERROR Network attempt 2\/6 refused by the configured network route \(code 78\) -- not retrying\.$/m
 			);
 			assert.equal(host.calls('sleep').length, 1);
+			const none = mac.call(
+				'NETWORK_MAX_RETRIES=0; retry_network true && echo done || echo refused'
+			);
+			assert.equal(none.stdout, 'refused\n', 'a step that was never tried did not succeed');
 		}
 	],
 	[
