@@ -37,7 +37,9 @@ class RebuildSQLiteBridgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ergopti-rebuild-killed-") as temporary:
             script = Path(temporary) / "killed.lua"
             script.write_text("os.execute('kill -9 $(ps -o ppid= -p $$)')\n", encoding="utf-8")
-            with self.assertRaisesRegex(AssertionError, "did not finish.*exit -9"):
+            with self.assertRaisesRegex(
+                AssertionError, "ended by signal SIGKILL, without its last message"
+            ):
                 bridge.run_fixture(lua, script, ROOT, temporary)
 
     def test_busy_close_consumes_userdata_and_keeps_the_orphan_visible(self):
