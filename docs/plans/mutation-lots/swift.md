@@ -402,7 +402,8 @@ refuses and what is declared equivalent, one by one, with its reason.
 A timeout counted here only when it happened twice, as the lane of the repository does
 since. It took one before, and this machine stalled once: two mutants declared equivalent then came out as
 « timeout ». All 492 timeouts were judged again under that rule: 432 stayed, 58 became
-ordinary kills, and those two came out as equivalent again.
+ordinary kills, and those two came out as equivalent again. `OwnedRuntimeUserConsoleOwner.swift` was
+measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 
 | File                                              | Before | Survived | Never reached | Equivalent | Score       |
 | ------------------------------------------------- | ------ | -------- | ------------- | ---------- | ----------- |
@@ -424,7 +425,7 @@ ordinary kills, and those two came out as equivalent again.
 | `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
 | `OwnedRuntimeServiceLifecycleLock.swift`          | 118    | 0        | 18            | 16         | 94.30 %     |
 | `OwnedRuntimeServiceRepairEntry.swift`            | 1      | 0        | 0             | 0          | 100.00 %    |
-| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.76 %     |
+| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.78 %     |
 | `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 9      | 0        | 0             | 1          | 100.00 %    |
 | `OwnedVHDReportCapture.swift`                     | 15     | 0        | 0             | 4          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportClock.swift`          | 13     | 2        | 0             | 10         | 93.33 %     |
