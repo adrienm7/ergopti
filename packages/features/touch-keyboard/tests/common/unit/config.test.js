@@ -78,6 +78,20 @@ test('every shared path is a setting of the computers, with values both sides ta
 	}
 });
 
+test('a shared setting starts the same on a phone and on a computer, or says why not', () => {
+	for (const { id, path: dotted, differs } of config.desktop) {
+		const { row: feature } = onComputers(dotted);
+		if (!feature || id.startsWith('family_')) continue;
+		const usual = [feature.default ?? Object.values(feature.default_per_platform)[0]];
+		if (differs === undefined) {
+			assert.deepEqual([rows.get(id).default], usual, `${id} and ${dotted} start apart: say why`);
+			continue;
+		}
+		assert.ok(differs.length > 20, `${id} says why`);
+		assert.notDeepEqual([rows.get(id).default], usual, `${id} no longer differs from ${dotted}`);
+	}
+});
+
 test('no two names lead to one place', () => {
 	const places = [
 		...config.desktop.map((one) => one.path),
