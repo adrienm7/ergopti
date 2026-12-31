@@ -283,7 +283,9 @@ helpers.describe("per-application override rows", function()
 				"The stored application profile overrides are unreadable; the rows are withheld.")
 		end)
 	end)
+end)
 
+helpers.describe("per-application override rows (2)", function()
 	helpers.it("yields an empty submenu when a frame is refused", function()
 		for _, key in ipairs({ "llm_profile_lua_frame", "llm_profile_lua_app_overrides" }) do
 			run(nil, function(world)
@@ -292,9 +294,7 @@ helpers.describe("per-application override rows", function()
 			end)
 		end
 	end)
-end)
 
-helpers.describe("per-application override rows (2)", function()
 	helpers.it("survives a refused override frame", function()
 		run(nil, function(world)
 			world.withheld = "llm_profile_app_override_frame"

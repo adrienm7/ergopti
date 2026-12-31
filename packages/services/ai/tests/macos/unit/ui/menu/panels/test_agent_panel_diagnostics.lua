@@ -51,16 +51,6 @@ local function local_first()
 end
 
 helpers.describe("AI agent menu diagnostics", function()
-	helpers.it("names the notice that could not be shown", function()
-		recorded(base_state(), function(build, world)
-			world.refuse_write = true
-			local reports = {}
-			package.loaded["core.logger.engine.logger"].callback = function(name, label) reports[#reports + 1] = { name, label } end
-			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
-			helpers.assert_eq(reports, { { "menu_llm.save_notice", "Notice of a choice that was not saved" } })
-		end)
-	end)
-
 	helpers.it("reports a refused setting under the panel", function()
 		recorded(base_state(), function(build, world, lines)
 			world.refuse_write = true
@@ -139,6 +129,16 @@ helpers.describe("AI agent menu diagnostics", function()
 end)
 
 helpers.describe("AI agent menu diagnostics, part 2", function()
+	helpers.it("names the notice that could not be shown", function()
+		recorded(base_state(), function(build, world)
+			world.refuse_write = true
+			local reports = {}
+			package.loaded["core.logger.engine.logger"].callback = function(name, label) reports[#reports + 1] = { name, label } end
+			helpers.assert_eq(row_of(build, "🧠", "Cerebras").fn(), false)
+			helpers.assert_eq(reports, { { "menu_llm.save_notice", "Notice of a choice that was not saved" } })
+		end)
+	end)
+
 	helpers.it("warns about nothing once the server says the model is installed", function()
 		recorded(base_state(), function(build, world, lines)
 			helpers.assert_eq(row_of(build, "🧠", "Local").fn(), true)
