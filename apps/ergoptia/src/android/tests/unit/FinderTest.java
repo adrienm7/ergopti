@@ -271,13 +271,31 @@ public class FinderTest extends Options {
 	public void saidOtherwise() throws Exception {
 		simple();
 		look("recette de crêpes");
-		Assert.assertTrue(
-			says(root(), Shared.Texts.FINDER_UNSURE) != null || says(root(), Shared.Texts.FINDER_NONE) != null
-		);
+		Assert.assertNotNull(says(root(), Shared.Texts.FINDER_NONE));
+		look("la météo de demain");
+		Assert.assertNotNull(says(root(), Shared.Texts.FINDER_UNSURE));
 		look("vibration");
 		TextView name = (TextView) says(root(), "Vibration");
 		android.text.Spanned s = (android.text.Spanned) name.getText();
 		Assert.assertEquals(1, s.getSpans(0, 9, android.text.style.UnderlineSpan.class).length);
+	}
+
+	/** Names that cannot be read are a broken build, never a search that finds less without a word. */
+	@Test
+	public void namesMissing() {
+		android.content.Context bare = new android.content.ContextWrapper(null) {
+			@Override
+			public android.content.res.AssetManager getAssets() {
+				return android.content.res.Resources.getSystem().getAssets();
+			}
+		};
+		try {
+			SearchBox.names(bare);
+		} catch (IllegalStateException e) {
+			Assert.assertEquals(Finder.CALLED, e.getMessage());
+			return;
+		}
+		Assert.fail("the names are not there");
 	}
 
 	/** The letters around a key are those of the layout in use. */

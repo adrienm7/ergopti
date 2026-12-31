@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.Context;
 import android.graphics.Typeface;
 import android.text.InputType;
 import android.text.Spannable;
@@ -139,11 +140,7 @@ final class SearchBox {
 		work = new Thread("settings search") {
 			@Override
 			public void run() {
-				try {
-					now.prepare(new String(Store.bytes(ui.a, Finder.CALLED), "UTF-8"), near);
-				} catch (IOException e) {
-					throw new IllegalStateException(Finder.CALLED, e);
-				}
+				now.prepare(names(ui.a), near);
 				field.post(
 					new Runnable() {
 						public void run() {
@@ -154,6 +151,15 @@ final class SearchBox {
 			}
 		};
 		work.start();
+	}
+
+	/** What the settings are called, a file the application carries: without it the build is broken, and says so. */
+	static String names(Context c) {
+		try {
+			return new String(Store.bytes(c, Finder.CALLED), "UTF-8");
+		} catch (IOException e) {
+			throw new IllegalStateException(Finder.CALLED, e);
+		}
 	}
 
 	private void show() {
