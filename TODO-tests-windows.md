@@ -476,6 +476,12 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       after takes the answer back; `je pars dans 10 km =` shows nothing; nothing in a password field. The sums off and
       this row on: `12 + 30 =` shows nothing, the conversion still answers. « Write it by itself »: the answer comes
       without Tab. Off: nothing. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_currencies --> Currency conversion after « = » (hotstrings.quick_currencies, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in Word, Edge and Notepad:
+      after `25 USD en EUR =` the bubble shows an amount with two decimals and « (USD, ECB » with the day of the rates,
+      Narrator says it and Tab writes the amount and `EUR` alone; `en euros, 25 $ ça fait =` gives the same; `10k yens en
+      euros =` counts ten thousand yens; `100 € de courses =` shows nothing; nothing in a password field. With the network
+      off the answer is the same. Off: nothing, and the units still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr

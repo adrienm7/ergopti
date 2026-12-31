@@ -431,6 +431,12 @@
 			"not_testable": "A field run types no text: a person asks conversions in a real editor and a browser, and reads the answer and what Tab and Backspace leave."
 		},
 		{
+			"id": "quick_currencies",
+			"title": "Currency conversion after « = »: the amount with the day of its rates, typed by Tab or by itself, by its own setting",
+			"checks": [],
+			"not_testable": "A field run types no text: a person asks conversions in a real editor and a browser, and reads the amount, the day of the rates and what Tab writes."
+		},
+		{
 			"id": "small_native_units",
 			"title": "Daily note refusals logged and the Windows-only note settings’ reason (SNU-08, SNU-09)",
 			"checks": [],

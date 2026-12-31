@@ -36,6 +36,8 @@ local SETTINGS = {
 		{ ["0"] = "the magic key space is not a boolean" } },
 	{ "hotstrings", "quick_units", "quick_units", { ['"offer"'] = "offer", ['"off"'] = "off" },
 		{ ["true"] = "quick_units is none of its choices" } },
+	{ "hotstrings", "quick_currencies", "quick_currencies", { ['"offer"'] = "offer", ['"off"'] = "off" },
+		{ ["true"] = "quick_currencies is none of its choices" } },
 	{ "hotstrings", "typed_sums", "typed_sums", { ['"offer"'] = "offer", ['"write"'] = "write", ['"off"'] = "off" },
 		{ ["true"] = "typed_sums is none of its choices",
 			['"on"'] = "typed_sums is none of its choices" } },

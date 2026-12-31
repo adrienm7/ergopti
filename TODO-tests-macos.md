@@ -392,6 +392,12 @@ Hands needed:
       after takes the answer back; `je pars dans 10 km =` shows nothing; nothing in a password field. The sums off and
       this row on: `12 + 30 =` shows nothing, the conversion still answers. « Write it by itself »: the answer comes
       without Tab. Off: nothing. The setting is kept after a restart.
+- [ ] <!-- field-point: quick_currencies --> Currency conversion after « = » (hotstrings.quick_currencies, offered by
+      default, Hotstrings > Parameters > Quick answers), typography French, in TextEdit and a browser field:
+      after `25 USD en EUR =` the bubble shows an amount with two decimals and « (USD, ECB » with the day of the rates,
+      VoiceOver says it and Tab writes the amount and `EUR` alone; `en euros, 25 $ ça fait =` gives the same; `10k yens en
+      euros =` counts ten thousand yens; `100 € de courses =` shows nothing; nothing in a password field. With the network
+      off the answer is the same. Off: nothing, and the units still answer. The setting is kept after a restart.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

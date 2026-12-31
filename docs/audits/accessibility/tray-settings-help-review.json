@@ -231,6 +231,10 @@
 			"verdict": "self_explained",
 			"why": "holds an example of what to type; each choice says who writes the answer"
 		},
+		"hotstrings_params_group.quick_currencies": {
+			"verdict": "self_explained",
+			"why": "holds an example of what to type; each choice says who writes the answer"
+		},
 		"hotstrings_params_group.repeat_key": {
 			"verdict": "self_explained",
 			"why": "says what the key does"

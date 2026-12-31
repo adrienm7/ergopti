@@ -149,3 +149,12 @@ Except as contained in this notice, the name of a copyright holder shall
 not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
+
+## Euro foreign exchange reference rates (European Central Bank)
+
+`hotstrings/data/quick_answers/rates.json` holds the euro foreign exchange
+reference rates of the day it names. Source: European Central Bank, which lets
+them be used free of charge when the source is named. The rates are copied
+unchanged by `tools/codegen/hotstrings/fetch-currency-rates.cjs`; an amount
+between two currencies other than the euro is computed from both. They are
+published for information only.
