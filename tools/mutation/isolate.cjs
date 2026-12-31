@@ -26,7 +26,7 @@ const path = require('node:path');
 
 const SCRIPT = path.join(__dirname, 'isolate.lua');
 // Tells where LuaJIT is, once it could run a command behind the script: a run may have a PATH of its own.
-const PROBE = 'at=$(command -v luajit) && "$at" -E "$1" true && echo "$at"';
+const PROBE = 'at=$(command -v luajit) && "$at" -E "$0" true && echo "$at"';
 
 /**
  * Makes the function that puts commands behind the script; it tries the host once, when first asked.
@@ -37,7 +37,7 @@ function isolator({ platform = process.platform, attempt = spawnSync, say = cons
 	let guard;
 	const find = () => {
 		if (platform !== 'linux') return { why: `${platform} cannot refuse it` };
-		const { status, error, stdout, stderr } = attempt('sh', ['-c', PROBE, 'sh', SCRIPT], {
+		const { status, error, stdout, stderr } = attempt('sh', ['-c', PROBE, SCRIPT], {
 			encoding: 'utf8'
 		});
 		if (status === 0) return { before: [stdout.trim(), '-E', SCRIPT] };
