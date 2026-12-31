@@ -2121,14 +2121,16 @@ var LayoutEditorPage = (function () {
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
+		 * @param {object} mapping
+		 * @param {object} source - The document that holds the mapping: it names its dead key.
 		 */
-		function spokenMapping(mapping) {
+		function spokenMapping(mapping, source) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
+				const dead = (source.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, source);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2143,7 +2145,7 @@ var LayoutEditorPage = (function () {
 			return LayoutEditorModel.layers(doc())
 				.map((layer) => {
 					const found = LayoutEditorModel.mappingAt(doc(), layer.id, code, state.platform || null);
-					return found ? `${layerName(layer)} ${spokenMapping(found.mapping)}` : null;
+					return found ? `${layerName(layer)} ${spokenMapping(found.mapping, doc())}` : null;
 				})
 				.filter(Boolean);
 		}
@@ -2697,7 +2699,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -3408,7 +3410,7 @@ var LayoutEditorPage = (function () {
 							code,
 							state.platform || null
 						);
-						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
+						return el('td', { text: found ? spokenMapping(found.mapping, doc()) : '' });
 					})
 				])
 			);
@@ -5121,6 +5123,7 @@ var LayoutEditorPage = (function () {
 				})
 			];
 			if (current) {
+				const spoken = (mapping) => spokenMapping(mapping, doc());
 				const input = el('input', { type: 'text', id: 'le-rule-input', size: 4 });
 				const output = el('input', { type: 'text', id: 'le-rule-output', size: 6 });
 				const chain = select(
@@ -5135,7 +5138,7 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
+								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spoken) }),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
