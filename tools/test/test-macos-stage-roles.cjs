@@ -272,7 +272,7 @@ function checkManagedNativeSplit(workflow) {
 		.map((cell) => cell.scenario);
 	assert.deepEqual([...scenarios].sort(), ['', 'runtime', 'xctest']);
 	const xctest = steps.filter((step) =>
-		/\bswift test\b|run_logger_numeric_native\.sh/.test(step.run ?? '')
+		/\bswift test\b|swift_xctest_parts\.cjs|run_logger_numeric_native\.sh/.test(step.run ?? '')
 	);
 	assert.ok(xctest.length >= 6, 'every XCTest cohort is found');
 	for (const step of steps) {
@@ -1985,6 +1985,7 @@ const BUILD_TESTS = [
 	/\bmacos_cold(?:_ollama)?_bootstrap\.py\b/,
 	/\brecord-cold-macos\b/,
 	/\bswift test\b/,
+	/swift_xctest_parts\.cjs/,
 	/\bunittest\b/,
 	/\btools\/test\/test-[\w-]+\.(?:cjs|py)\b/,
 	/_test\.py\b/,

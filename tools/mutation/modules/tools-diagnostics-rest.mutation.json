@@ -9,6 +9,7 @@
 				"{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
 				"{tools}/diagnostics/tis_evidence_transport.cjs",
 				"{tools}/diagnostics/swift_xctest_evidence.cjs",
+				"{tools}/diagnostics/swift_xctest_parts.cjs",
 				"{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
 				"{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
 				"{tools}/diagnostics/apple_shortcuts_probe/discover.js",

@@ -344,7 +344,7 @@ function admitItem36Selector(mac) {
 		return null;
 	}
 	const fullRun =
-		'          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"\n';
+		'          script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" --transcripts "$RUNNER_TEMP/swift-launcher-evidence/parts" 2>&1 | tee "$xctest_log"\n';
 	if (launcher.split(fullRun).length !== 2 || mac.split(fullRun).length !== 2) return null;
 	const position = jobs[0].index + steps[0].index + step.indexOf(ITEM36_FILTER);
 	return admitPermissionObservationSelector(
@@ -457,7 +457,11 @@ function sourceProblems(pkg, mac, rootCaller) {
 	);
 	requireText(mac, 'node tools/diagnostics/apple_shortcuts_probe/test_probe.cjs', 'portable-jxa');
 	requireText(mac, SHORTCUTS_COMMAND, 'full-native-command');
-	requireText(mac, 'script -q /dev/null swift test --package-path', 'swift-unfiltered');
+	requireText(
+		mac,
+		'script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path',
+		'swift-unfiltered'
+	);
 	requireText(mac, "Test Suite 'All tests' passed", 'strict-all-tests');
 	requireText(mac, 'node tools/test/desktop-ci-evidence.cjs verify macos', 'desktop-verdict');
 	for (const name of [
@@ -581,7 +585,11 @@ function run({ includeLeafControls = true } = {}) {
 	check('declared-sdk-selector-keeps-full-package-unfiltered', () => {
 		assert.ok(admitNativeSdkSelector(workflow));
 		assert.ok(!/--skip|--filter|XCTSkip/.test(admitNativeSdkSelector(workflow)));
-		assert.ok(workflow.includes('script -q /dev/null swift test --package-path'));
+		assert.ok(
+			workflow.includes(
+				'script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path'
+			)
+		);
 	});
 	check('full-launcher-run-stays-in-the-launcher-cell', () => {
 		const guard = "env.MACOS_STAGE_ROLE == 'launcher-native'";
@@ -703,15 +711,15 @@ function run({ includeLeafControls = true } = {}) {
 		const moved = workflow
 			.replace(SDK_FILTER, '')
 			.replace(
-				'script -q /dev/null swift test --package-path',
-				`script -q /dev/null swift test ${SDK_FILTER} --package-path`
+				'script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path',
+				`script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs ${SDK_FILTER} --package-path`
 			);
 		assert.ok(sourceProblems(packageSource, moved, caller).length > 0);
 	});
 	check('second-selector-outside-sdk-is-red', () => {
 		const extra = workflow.replace(
-			'script -q /dev/null swift test --package-path',
-			`script -q /dev/null swift test ${SDK_FILTER} --package-path`
+			'script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path',
+			`script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs ${SDK_FILTER} --package-path`
 		);
 		assert.ok(sourceProblems(packageSource, extra, caller).includes('no-other-exclusion'));
 	});
@@ -1025,12 +1033,12 @@ function run({ includeLeafControls = true } = {}) {
 	}
 	numberRowSelectorCheck('selector-moved-to-full-package-is-refused', () => {
 		const packageCommand =
-			'script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci"';
+			'script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci"';
 		assert.equal(workflow.split(packageCommand).length, 2);
 		const changed = workflow
 			.replace(NUMBER_ROW_FILTER, '')
 			.replace(packageCommand, () =>
-				packageCommand.replace('swift test', 'swift test ' + NUMBER_ROW_FILTER)
+				packageCommand.replace('_parts.cjs', '_parts.cjs ' + NUMBER_ROW_FILTER)
 			);
 		assert.equal(admitNativeSdkSelector(changed), null);
 	});

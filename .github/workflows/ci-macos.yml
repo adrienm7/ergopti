@@ -1850,8 +1850,6 @@ jobs:
           tar -xJf /tmp/Sparkle.tar.xz -C /tmp/sparkle-dist
           echo "SIGN_UPDATE=/tmp/sparkle-dist/bin/sign_update" >> "$GITHUB_ENV"
 
-      # Keep XCTest serial: the lease tests install process-wide signal handlers
-      # and fork/reap real children, so parallel workers would race each other.
       - name: Receive actual managed HTTP native clients
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         run: |
@@ -1872,6 +1870,10 @@ jobs:
       # twice on 2026-10-28 while a real PAC trust test was running. A separate job
       # would add another cold build and take one of the five macOS runners, so the
       # step gets about 1.5 times the slowest green run instead.
+      # Run 52809253041 (2026-12-30) was cut at 15 minutes with 1,657 tests done of
+      # about 2,450: one process needs about 20 minutes. swift_xctest_parts.cjs runs
+      # them in three processes side by side. Within a process they stay serial: the
+      # lease tests install process-wide signal handlers and reap real children.
       - name: Run Swift launcher tests on macOS 26
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         id: swift-launcher-tests
@@ -1906,7 +1908,7 @@ jobs:
           # refusal here carries the text-input agents' state and a named receipt.
           bash tools/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" before
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"
+          script -q /dev/null node tools/diagnostics/swift_xctest_parts.cjs --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" --transcripts "$RUNNER_TEMP/swift-launcher-evidence/parts" 2>&1 | tee "$xctest_log"
           swift_pipeline_status=("${PIPESTATUS[@]}")
           node tools/diagnostics/swift_xctest_evidence.cjs "$xctest_log" "${swift_pipeline_status[0]}" "${swift_pipeline_status[1]}" "$RUNNER_TEMP/swift-launcher-evidence/verdict.json"
           xctest_evidence_status=$?
