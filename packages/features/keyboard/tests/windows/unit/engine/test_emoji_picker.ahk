@@ -141,3 +141,85 @@ _EPT_Window() {
 	AssertTrue(StrLen(_EmojiPicker_Names()) > 0, "the names of the emojis ship in the user's language")
 }
 Test("emoji picker: opens its window and closes it when the page asks", _EPT_Window)
+
+_EPT_Unknown() {
+	World := {}
+	Session := _EPT_Session(World)
+	Session.Handle("ready")
+	for Message in ["other", "Ready ", "", 7, [], Map(), Map("action", "other", "session", Session.Token)] {
+		Ignored := Session.Handle(Message)
+		AssertEqual("", Ignored["reply"], "message " . A_Index . " gets no answer")
+		AssertFalse(Ignored["close"], "message " . A_Index . " leaves the window open")
+	}
+	AssertEqual(0, World.Typed.Length + World.Written)
+	AssertTrue(_EPT_Pick(Session, "🐱", ["🐱"])["close"], "the picker still works after them")
+}
+Test("emoji picker: a message it does not know changes nothing", _EPT_Unknown)
+
+; The picker opened as the shortcut opens it, from window 77, with its state in
+; Folder. Body gets what the page would hold: the options of its window, the
+; window, what was done on the desktop and the timers left to run.
+_EPT_Opened(Folder, Overrides, Body) {
+	Calls := [], Timers := [], Asked := []
+	Host := _HPW_Host(Calls)
+	Fakes := _HPW_Desktop(Calls, Timers, Overrides)
+	Fakes.Push([AppFoldersRoot, () => Folder . "\"], [WebViewHost, "TryOpen", (App, Opts) => (Asked.Push(App, Opts), Host)])
+	_HUI_With(Fakes, Run)
+	Run() {
+		AssertTrue(EmojiPicker_Open())
+		AssertEqual("emoji_picker", Asked[1])
+		Asked[2]["OnReady"].Call(Host)
+		State := _EPT_Received(Calls)
+		Calls.Length := 0
+		Pick := Map("action", "pick", "session", State["session"], "emoji", "🐱", "recents", ["🐱"])
+		Body.Call(State, () => Asked[2]["OnMessage"].Call(Host, Pick), Calls, Timers)
+	}
+}
+
+; The state the page received last.
+_EPT_Received(Calls) {
+	AssertTrue(RegExMatch(Calls[Calls.Length], "s)^eval:window\.receiveEmojiPicker\((.*)\)$", &Sent) > 0, "the page gets its state")
+	return JsonParse(Sent[1])
+}
+
+_EPT_Typed(Folder) {
+	File := Folder . "\" . Identifiers.EmojiPicker.STATE_FILE
+	_EPT_Opened(Folder, 0, First)
+	_EPT_Opened(Folder, 0, Second)
+	First(State, Pick, Calls, Timers) {
+		AssertEqual(0, State["recents"].Length, "no emoji was picked yet")
+		Pick()
+		AssertEqual("close", Calls[Calls.Length - 1], "the picker closes")
+		AssertEqual(1, Timers.Length)
+		AssertFalse(InStr(_HUI_Join(Calls), "send:") > 0, "nothing is typed before it closed")
+		AssertEqual("🐱", _EPT_Join(EmojiPicker_DecodeState(FileRead(File, "UTF-8"))["recents"]))
+		Calls.Length := 0
+		Timers[1].Call()
+		AssertEqual("activate:77|wait:77|" . (_HPW_DELAY() / 1000) . "|info|send:🐱|1|1", _HUI_Join(Calls),
+			"the window the user came from is back, then gets the emoji")
+	}
+	Second(State, *) {
+		AssertEqual("🐱", _EPT_Join(State["recents"]), "the emoji picked is offered the next time")
+	}
+}
+Test("emoji picker: the emoji picked is typed in the window the user came from", CoreScratchFolder.Bind(_EPT_Typed))
+
+_EPT_WindowGone(Folder) {
+	for Gone in [Map("exists", (*) => false), Map("foreground", (*) => 0, "exists", (*) => true)]
+		_EPT_Opened(Folder, Gone, Refused)
+	_EPT_Opened(Folder, Map("wait", (*) => false), NotBack)
+	Refused(State, Pick, Calls, Timers) {
+		Pick()
+		AssertEqual("emoji_picker.refused", _EPT_Received(Calls)["notice"], "the user is told")
+		AssertEqual(0, Timers.Length, "nothing will be typed")
+		AssertFalse(InStr(_HUI_Join(Calls), "close") > 0, "the picker stays")
+		AssertFalse(FileExist(Folder . "\" . Identifiers.EmojiPicker.STATE_FILE) != "", "an emoji that was not typed is not a recent one")
+	}
+	NotBack(State, Pick, Calls, Timers) {
+		Pick()
+		Calls.Length := 0
+		Timers[1].Call()
+		AssertEqual("activate:77|warn", _HUI_Join(Calls), "nothing is typed in the window in front instead")
+	}
+}
+Test("emoji picker: nothing is typed when that window is gone or does not come back", CoreScratchFolder.Bind(_EPT_WindowGone))

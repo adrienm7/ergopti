@@ -219,7 +219,7 @@ ShortcutSequencesStart(Cache) {
 	Engine := ShortcutSequenceEngine(Bound)
 	for Problem in Engine.Problems()
 		LoggerWarn("Shortcuts", "Shortcut sequence {1} not bound: {2} {3}.", Problem["trigger"], Problem["kind"], Problem["other"])
-	Runtime := Map("engine", Engine, "options", Options, "on", On, "handles", [], "generation", 0, "capture", "",
+	Runtime := Map("engine", Engine, "options", Options, "on", On, "handles", [], "generation", _ShortcutSequencesNextGeneration(), "capture", "",
 		"watcher", "", "hints_shown", false, "modifier_down", "", "modifier_at", 0, "modifier_clean", false,
 		"held", Map(), "held_steps", Map(),
 		"chord", ReleaseChord(Engine.ReleasePairs(), Options["modifier_tap_max_ms"]),
@@ -246,13 +246,20 @@ ShortcutSequencesStart(Cache) {
 	LoggerInfo("Shortcuts", "Shortcut sequences started ({1} first step(s)).", Engine.FirstSteps().Length)
 }
 
+; The number of a new decision, never given twice: a timer the runtime before a reload
+; armed still comes, and must not pass for one of the runtime that took its place.
+_ShortcutSequencesNextGeneration() {
+	static Last := 0
+	return Last += 1
+}
+
 ; Stops the runtime; start may run again.
 ShortcutSequencesStop() {
 	global SHORTCUT_SEQUENCES_RUNTIME
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
 	if Runtime == ""
 		return
-	Runtime["generation"] += 1
+	Runtime["generation"] := _ShortcutSequencesNextGeneration()
 	_ShortcutSequencesCancel(Runtime)
 	if Runtime["watcher"] != "" {
 		Runtime["watcher"].Stop()
@@ -357,7 +364,7 @@ _ShortcutSequencesLeader(Runtime) => Runtime["options"]["leader"]
 
 ; Arms the engine's next deadline and the delayed which-key list.
 _ShortcutSequencesArm(Runtime) {
-	Runtime["generation"] += 1
+	Runtime["generation"] := _ShortcutSequencesNextGeneration()
 	Generation := Runtime["generation"]
 	Deadline := Runtime["engine"].NextDeadline()
 	if Deadline != ""

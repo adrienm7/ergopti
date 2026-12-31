@@ -1882,6 +1882,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/sequences/test_sequences_watch_pause.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_pause_during_lookup.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_document_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
@@ -1932,6 +1933,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_physical_press_altgr.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_shortcut_delivery.ahk"] := true
 		Names["unit/shortcuts/engine/test_physical_slots_model.ahk"] := true
+		Names["unit/shortcuts/engine/test_program_provider_policy.ahk"] := true
 		Names["unit/shortcuts/engine/test_program_providers.ahk"] := true
 		Names["unit/shortcuts/engine/test_restore_row.ahk"] := true
 		Names["unit/shortcuts/engine/test_run_program_actions.ahk"] := true
@@ -3992,6 +3994,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_watch_pause.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_pause_during_lookup.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
@@ -4042,6 +4045,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_press_altgr.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_shortcut_delivery.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_physical_slots_model.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_provider_policy.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_restore_row.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_run_program_actions.ahk

@@ -191,11 +191,6 @@ class EmojiPickerSession {
 		return true
 	}
 
-	/** Ends the session: later messages are refused. */
-	Close() {
-		this.Closed := true
-	}
-
 	/**
 	 * The state the page receives, as JSON.
 	 * @param {String} Notice A locale key the page announces, or "".

@@ -420,8 +420,6 @@ HotkeyRegistrarResolvedNativeDescriptor(Spec, KeyResolverFn := 0) {
 	if (Axis == "vk" && Code > 0xFF) || (Axis == "sc" && Code > 0x1FF)
 		return false
 	SourcePrefix := _HotkeyRegistrarDescriptorPrefix(Parsed)
-	if !(SourcePrefix is String)
-		return false
 	VariantPrefix := (Parsed["tilde"] ? "~" : "")
 		. (Parsed["dollar"] ? "$" : "")
 	LogicalSpec := VariantPrefix . SourcePrefix . Parsed["key"]
@@ -430,8 +428,6 @@ HotkeyRegistrarResolvedNativeDescriptor(Spec, KeyResolverFn := 0) {
 		Parsed["modifiers"][Symbol] := true
 	}
 	Prefix := _HotkeyRegistrarDescriptorPrefix(Parsed)
-	if !(Prefix is String)
-		return false
 	Identity := Prefix . Axis . Format("{:04X}", Code)
 	; AHK gives an explicitly numeric VK different semantics for named keys
 	; which share a virtual key (Enter/NumpadEnter and several numpad aliases).
@@ -511,14 +507,10 @@ HotkeyRegistrarResolvedDescriptorIsValid(Descriptor) {
 		"wildcard", LogicalParsed["wildcard"])
 	Loop StrLen(ImplicitModifiers) {
 		Symbol := SubStr(ImplicitModifiers, A_Index, 1)
-		if !(Symbol == "^" || Symbol == "!" || Symbol == "+")
-			return false
 		ExpectedParsed["modifiers"][Symbol] := true
 	}
 	ExpectedPrefix := _HotkeyRegistrarDescriptorPrefix(ExpectedParsed)
-	if !(NativePrefix is String) || !(LogicalPrefix is String)
-			|| !(ExpectedPrefix is String)
-			|| NativePrefix != IdentityMatch[1]
+	if NativePrefix != IdentityMatch[1]
 			|| ExpectedPrefix != IdentityMatch[1]
 			|| NativeSpec !== ExpectedNativeSpec
 			|| LogicalSpec !== ExpectedLogicalSpec

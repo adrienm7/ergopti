@@ -37,8 +37,7 @@ _NEP_FocusNamesTheFocusedControl() {
 	PreviousCritical := Critical("Off")
 	try {
 		Window.Show()
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
+		TestWindowInFront(Window.Hwnd)
 		Field.Focus()
 		Focus := _TextSenderNativeFocus()
 		AssertEqual(Window.Hwnd, Focus["hwnd"])
@@ -61,8 +60,7 @@ _NEP_StartReceiver(Peer) {
 	AssertTrue(Peer.Task.start(), "setup: the receiver starts")
 	Ready := StrSplit(_NECP_AwaitReceipt(Peer.State, Peer.Root . "\ready", "SETUP"), "|")
 	Window := Integer(Ready[2]), Control := Integer(Ready[3])
-	WinActivate("ahk_id " . Window)
-	AssertTrue(WinWaitActive("ahk_id " . Window, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
+	TestWindowInFront(Window)
 	ControlFocus(Control)
 	return Control
 }

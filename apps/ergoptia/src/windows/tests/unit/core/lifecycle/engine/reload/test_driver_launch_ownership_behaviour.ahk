@@ -29,7 +29,8 @@ global _DLO_LAUNCH_DEADLINE_MS := 60000
 ; @param Options {Map} "env" variables of the launch, "release" to end that copy
 ;     once the launch waits for it, "story" what the observer calls before the boot.
 ; @returns {Object} Lines, what the launch did in order, Log, its bootstrap log, and Code.
-_DLO_Launch(Held, Options := Map()) {
+_DLO_Launch(Held, Options := Map()) => TestWithEntryBootLock(_DLO_LaunchAlone.Bind(Held, Options))
+_DLO_LaunchAlone(Held, Options) {
 	global _DriverDir, _DLO_LAUNCH_DEADLINE_MS
 	static Sequence := 0
 	Sequence += 1
@@ -189,9 +190,9 @@ _DLO_LayoutPollTold() {
 }
 Test("driver launch: the layout poll looks at the window in front and reloads through the lifecycle", _DLO_LayoutPollTold)
 
-_DLO_PersonalFileTold() {
-	global _DriverDir
-	Stub := _DriverDir . "\_generated\personal_shortcuts.ahk"
+_DLO_PersonalFileTold() => TestWithEntryBootLock(_DLO_PersonalFileToldAlone)
+_DLO_PersonalFileToldAlone() {
+	Stub := TestEntryStubPath()
 	Before := _DLO_Read(Stub)
 	Told := _DLO_Told("personal")
 	AssertEqual(Before, _DLO_Read(Stub), "PRECONDITION: the test leaves the driver's own folder alone")
@@ -201,6 +202,30 @@ _DLO_PersonalFileTold() {
 	AssertContains(Told, "empty path 0")
 }
 Test("driver launch: the personal shortcuts file is created once, in a folder made for it", _DLO_PersonalFileTold)
+
+; Another test file boots the entry with a stub of its own and puts the former one back.
+_DLO_BesideAnotherBoot() {
+	Stub := TestEntryStubPath()
+	_TestEntryBootLockTake()
+	Former := FileExist(Stub) ? FileRead(Stub, "RAW") : "", Ended := false
+	FileOpen(Stub, "w").Write("; Another boot's stub.`n")
+	SetTimer(End, -200)
+	try _DLO_PersonalFileTold()
+	finally {
+		if !Ended
+			End()
+	}
+	End() {
+		SetTimer(End, 0)
+		Ended := true
+		if IsObject(Former)
+			FileOpen(Stub, "w").RawWrite(Former)
+		else
+			FileDelete(Stub)
+		DirDelete(TestEntryBootLockPath())
+	}
+}
+Test("driver launch: it waits for the boot another test file makes of the same checkout", _DLO_BesideAnotherBoot)
 
 _DLO_BootRefusals() {
 	AssertContains(_DLO_Told("save"), "ConfigReportPersistenceFailure the boot full-configuration save wake-up")

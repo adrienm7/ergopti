@@ -10,8 +10,10 @@
  * on any machine without a reader: the dry reader proves the walk and its
  * expectations locally, the real ones prove what a blind user hears in CI.
  *
- * Each reader answers: start, stop, toContent(page) (put its cursor at the top
- * of the page's content, the browser window in front), nextHeading,
+ * Each reader answers: start, stop, end (stop, by force when it does not),
+ * state(picture) (what the machine shows of a silent reader), toContent(page)
+ * (put its cursor at the top of the page's content, the browser window in
+ * front), nextHeading,
  * nextLandmark, tab, and during(action) (what it said while an action ran,
  * for live regions; the action is given settle(), which waits until the
  * reader has said what the page owes it so far). Each move returns every phrase said from its start
@@ -47,6 +49,8 @@ const TOP_MARKER_TEXT = 'Screen reader walk start';
 
 const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const { dryReader } = require('./dry-reader.cjs');
+const { silentMac } = require('./mac-reader-state.cjs');
+const { endReader } = require('./reader-proof.cjs');
 const { createTranscript, pollSpeech, tapClient } = require('./transcript.cjs');
 
 /** Folds a title the way the navigate helpers compare window titles. */
@@ -173,6 +177,8 @@ function transcribedReader(name, reader, transcript, hooks) {
 			if (hooks.recorder) await hooks.recorder.stop();
 			await reader.stop();
 		},
+		end: () => endReader(name, reader, hooks),
+		state: (picture) => hooks.state?.(picture) ?? {},
 		toContent: (page) => hooks.toContent(page),
 		async nextHeading() {
 			const said = await move(() => reader.nextHeading({ capture: false }));
@@ -374,6 +380,23 @@ const chooserClosed = (said) =>
 	new Error('VoiceOver did not open its item chooser, it said: ' + (said.join(' | ') || 'nothing'));
 
 /**
+ * Puts a named field first in the page: VoiceOver's cursor enters the content on it.
+ * @param {object} page
+ */
+async function insertFieldMarker(page) {
+	await page.evaluate(() => {
+		const marker = document.createElement('input');
+		marker.id = '__sr_marker__';
+		marker.readOnly = true;
+		marker.tabIndex = -1;
+		marker.setAttribute('aria-label', 'Guidepup Marker');
+		marker.style.cssText =
+			'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+		document.body.prepend(marker);
+	});
+}
+
+/**
  * VoiceOver on macOS. Its « next landmark » command is the auto web spot,
  * not the landmark rotor, so the landmark walk is left to the other readers
  * and to the outline gate (heading-landmarks.cjs). VoiceOver has no speech
@@ -400,6 +423,7 @@ function voiceOverReader(applicationId) {
 		// Chromium (2026-12-13). The walk calibrates it on each run.
 		liveUnheard: true,
 		recorder,
+		...silentMac,
 		async toContent(page) {
 			await macOSActivateId(applicationId);
 			await voiceOver.perform({ keyCode: MacOSKeyCodes.Control }, { capture: false });
@@ -410,16 +434,7 @@ function voiceOverReader(applicationId) {
 			// it: four windows that begin by their title had it « not announced ».
 			await insertTopMarker(page);
 			let entered = transcript.mark();
-			await page.evaluate(() => {
-				const marker = document.createElement('input');
-				marker.id = '__sr_marker__';
-				marker.readOnly = true;
-				marker.tabIndex = -1;
-				marker.setAttribute('aria-label', 'Guidepup Marker');
-				marker.style.cssText =
-					'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
-				document.body.prepend(marker);
-			});
+			await insertFieldMarker(page);
 			try {
 				let opened = false;
 				for (let attempt = 0; attempt < MAX_FOCUS_ATTEMPTS && !opened; attempt++) {

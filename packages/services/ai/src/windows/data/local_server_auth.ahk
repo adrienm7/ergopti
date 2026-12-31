@@ -113,9 +113,7 @@ _LocalServerAuthLoopbackIdentity(Url) {
 	Host := StrLower(Parts[2])
 	if !(Host == "localhost") && !(Host == "127.0.0.1") && !(Host == "[::1]")
 		return false
-	try Port := Parts[3] == "" ? (StrLower(Parts[1]) == "http" ? 80 : 443) : Integer(Parts[3])
-	catch
-		return false
+	Port := Parts[3] == "" ? (StrLower(Parts[1]) == "http" ? 80 : 443) : Integer(Parts[3])
 	if Port < 1 || Port > 65535
 		return false
 	return Map("scheme", StrLower(Parts[1]), "port", Port, "path", RTrim(Parts[4], "/"))

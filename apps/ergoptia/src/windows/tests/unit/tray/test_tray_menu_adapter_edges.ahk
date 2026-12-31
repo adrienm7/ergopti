@@ -143,3 +143,19 @@ _TME_PortMapNamesTheContract() {
 		AssertTrue(ADAPTER_TRAY_MENU.Has(Name) && ADAPTER_TRAY_MENU[Name] == Fn, Name . " is the port's own")
 }
 Test("tray menu adapter edges: the port map names the four TrayMenu operations", _TME_PortMapNamesTheContract)
+
+_MWT_CaptionChanged() {
+	M := Menu(), Reads := [], Said := 0
+	M.Add("first", (*) => 0)
+	Change(Args) {
+		if !_MSC_Is(Args, Text)
+			return 0
+		Reads.Push(1)
+		return Reads.Length == 2 ? { Value: 1 } : 0
+	}
+	Text := _MSC_Target("user32", "GetMenuStringW")
+	_MSC_Recorded(DllCall, () => Said := _MWT_Thrown(() => TrayMenuItemCaption(M, 0)), Change)
+	AssertEqual("Native menu caption changed while reading", Said.Message, "half a caption is not handed out")
+	AssertEqual("first", TrayMenuItemCaption(M, 0), "control")
+}
+Test("tray menu adapter: a caption that changes while it is read is refused (menu-frame)", _MWT_CaptionChanged)

@@ -177,3 +177,32 @@ _AMG_Submenu() {
 	AssertEqual("Encryptor — " . t("menu.apps.encrypt_desc"), Labels[2])
 }
 Test("apps menu: the Applications row opens the list of the bundled apps (bundled-apps)", _AMG_Submenu)
+
+_AMG_ShortcutRefused() {
+	Refuse(*) {
+		throw Error("the folder is read-only")
+	}
+	Started := [], Result := ""
+	Lines := _OBLOG_Capture(() => Result := BundledApps_Launch(BUNDLED_APPS[2], _AMG_Env("fr"),
+		(*) => Started.Push(1), Refuse))
+	AssertEqual(1, _OBLOG_Count(Lines,
+		"The Send To shortcut of 'Encryptor' could not be written: the folder is read-only"))
+	AssertEqual(1, Started.Length, "the app opens all the same")
+	AssertTrue(Result)
+}
+Test("apps menu: an app opens even without its Send To shortcut (bundled-apps)", _AMG_ShortcutRefused)
+
+_AMG_RowClick() {
+	Opened := []
+	_LMDB_Watching(Map("BundledApps_Launch", (Args*) => Opened.Push(Args)), (Log) => Click())
+	Click() {
+		for Index, Row in BundledApps_Rows()
+			Row["action"].Call("Row name", Index, Menu())
+	}
+	AssertEqual(BUNDLED_APPS.Length, Opened.Length)
+	for Index, Args in Opened {
+		AssertEqual(1, Args.Length, "what the menu passes is not taken for a launch option")
+		AssertEqual(BUNDLED_APPS[Index]["id"], Args[1]["id"], "each row opens its own app")
+	}
+}
+Test("apps menu: a row opens its own app (bundled-apps)", _AMG_RowClick)
