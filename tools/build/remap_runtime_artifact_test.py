@@ -543,6 +543,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
             # These owner ports model Apple native dispatch only.
             patch.object(self.builder, "_BEGIN_PHASE", side_effect=self.begin_phase),
             patch.object(self.builder, "_FINISH_PHASE", side_effect=self.finish_phase),
+            patch.object(self.builder, "_PHASE_READY", return_value=False),
             patch.object(self.builder.BASE, "acquire_xcodegen", side_effect=self.acquire),
             patch.object(self.builder, "materialize_owned_source", side_effect=self.materialize),
             patch.object(self.builder, "capture_generated_inputs", side_effect=self.generated),

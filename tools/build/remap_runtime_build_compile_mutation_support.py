@@ -39,6 +39,7 @@ class CompileCase(OwnedCase):
             put(path, b"tool", 0o755)
         self.events, self.commands, self.begun, self.plists = [], {}, [], []
         self.hooks = {}
+        self.ready = False
         self.project_recipe = lambda label: "name: Model_%s\n" % label
         self.lipo = {}
         self.sinks = []
@@ -62,6 +63,7 @@ class CompileCase(OwnedCase):
             patch.object(BUILD, "_RUN_PHASE", self.phase),
             patch.object(BUILD, "_BEGIN_PHASE", self.begin),
             patch.object(BUILD, "_FINISH_PHASE", self.finish),
+            patch.object(BUILD, "_PHASE_READY", lambda owner: self.ready),
             patch.object(BUILD.BASE, "acquire_xcodegen", self.acquire),
             patch.object(BUILD.BASE, "_take_tool_metadata_token", lambda: None),
             patch.object(BUILD, "materialize_owned_source", self.materialize),

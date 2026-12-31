@@ -762,6 +762,8 @@ def materialize_historical_controls(
                 "mode": mode,
             }
         )
+    if retained[producer] != inputs[producer] or retained[tests] != inputs[tests]:
+        raise ValueError("original NumberRow producer/test control identity refused")
     original = retained[producer]
     mutated = original.replace(NEEDLE, b"true", 1)
     verify_mutation(original, mutated, retained[tests])
