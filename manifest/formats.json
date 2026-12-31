@@ -586,6 +586,12 @@
 			"version": 1
 		},
 		{
+			"id": "metrics-widgets",
+			"files": ["{metrics}/catalog/common/widgets.toml"],
+			"version": 1,
+			"data_keys": ["metric", "sharing"]
+		},
+		{
 			"id": "metrics-wpm-widget-constants",
 			"files": ["{metrics}/catalog/common/wpm_widget/constants.toml"],
 			"version": 1
