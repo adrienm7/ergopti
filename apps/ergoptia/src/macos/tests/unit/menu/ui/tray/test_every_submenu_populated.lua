@@ -57,21 +57,6 @@ local LOSS_MARKERS = {
 	"carries both an `action`", "category switch",
 }
 
---- The remap double with a held modifier and a chord to draw.
---- @return table
-local function remap_double()
-	return EngineDoubles.remap({
-		AVAILABLE_ACTIONS = {
-			{ id = "none", label = "None", category = "Special", holdable = true, tappable = true },
-			{ id = "ctrl", label = "Ctrl", category = "Modifiers", holdable = true, tappable = false },
-		},
-		TAP_HOLD_KEYS = { { id = "left_shift", label = "Left Shift" }, { id = "return_or_enter", label = "Enter" } },
-		MOD_COMBOS = { { id = "shift_pair", label = "Shift pair", group = "Shift",
-			from = { simultaneous = { { key_code = "left_shift" }, { key_code = "right_shift" } } } } },
-		get_hold_action = function() return "ctrl" end,
-	})
-end
-
 --- Builds the real tray and records every WARNING/ERROR the build logs.
 --- @param observe_layout function|nil Layout observer.
 --- @param catalogue table|nil A real locale catalogue to draw the tray from.
@@ -142,7 +127,7 @@ local function build_tray(observe_layout, catalogue)
 		do_reload  = function() end,
 		notify_feature = function() end,
 		applyTriggerChar = function(text) return text end,
-		karabiner  = remap_double(),
+		karabiner  = EngineDoubles.drawn_remap(),
 		gestures   = EngineDoubles.gestures(),
 		shortcuts  = EngineDoubles.shortcuts(),
 		-- The delimiter catalogue always ships, and the consumption submenu lists it.

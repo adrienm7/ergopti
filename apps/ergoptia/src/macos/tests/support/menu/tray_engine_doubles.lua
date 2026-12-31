@@ -50,6 +50,21 @@ function M.remap(overrides)
 	return double(remap, overrides)
 end
 
+--- The remap double with a held modifier and a chord to draw.
+--- @return table
+function M.drawn_remap()
+	return M.remap({
+		AVAILABLE_ACTIONS = {
+			{ id = "none", label = "None", category = "Special", holdable = true, tappable = true },
+			{ id = "ctrl", label = "Ctrl", category = "Modifiers", holdable = true, tappable = false },
+		},
+		TAP_HOLD_KEYS = { { id = "left_shift", label = "Left Shift" }, { id = "return_or_enter", label = "Enter" } },
+		MOD_COMBOS = { { id = "shift_pair", label = "Shift pair", group = "Shift",
+			from = { simultaneous = { { key_code = "left_shift" }, { key_code = "right_shift" } } } } },
+		get_hold_action = function() return "ctrl" end,
+	})
+end
+
 --- The gesture engine surface the gestures submenu reads.
 --- @param overrides table|nil
 --- @return table
