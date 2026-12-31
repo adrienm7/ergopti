@@ -2703,7 +2703,7 @@ readable_when_off = true
 [[menu.metrics_menu]]
 type = "check"
 id = "desktop_widgets_shown"
-i18n = "menu.metrics.widgets_shown"
+i18n = "menu.metrics.show_widgets"
 checked_when = ["desktop_widgets_visible"]
 disabled_when = ["keystats_enabled"]
 

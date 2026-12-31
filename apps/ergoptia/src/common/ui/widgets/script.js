@@ -256,7 +256,8 @@
 		const preview = make('figure', { className: 'preview' });
 		const words = make('header', {}, make('h3', { textContent: name }));
 		if (kind.private)
-			words.append(make('p', { className: 'note', textContent: t('widgets.private_note') }));
+			for (const key of ['widgets.private_note', 'widgets.sharing_limit'])
+				words.append(make('p', { className: 'note', textContent: t(key) }));
 		const isWide = kind.drawing.w > WIDE;
 		const item = make('li', { className: isWide ? 'card wide' : 'card' }, preview, words, add);
 		return { item, preview, add };
@@ -287,6 +288,7 @@
 		const nothing = state.widgets.length === 0;
 		$('none').hidden = !nothing;
 		$('switches').hidden = nothing;
+		$('sharing-limit').hidden = nothing;
 		for (const id of ['hidden', 'locked', 'discreet']) $(id).checked = state[id];
 		$('full').hidden = !state.is_full;
 		$('full').textContent = t('widgets.full', { n: state.widgets.length });
