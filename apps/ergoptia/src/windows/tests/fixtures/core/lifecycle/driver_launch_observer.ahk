@@ -11,7 +11,14 @@
 ; the entry holds, their neighbors in the driver watched in their place.
 ; ==============================================================================
 
-_DLO_Say(Text) => FileAppend(Text . "`n", EnvGet("ERGOPTI_LAUNCH_TEST_OUT"), "UTF-8-RAW")
+; The test reads the file meanwhile: FileAppend is refused beside any reader, and refuses them.
+_DLO_Say(Text) => FileOpen(EnvGet("ERGOPTI_LAUNCH_TEST_OUT"), "a", "UTF-8-RAW").Write(Text . "`n")
+
+; AutoHotkey's own box would wait for a click until the test gives up, and say nothing to it.
+_DLO_Uncaught(Err, *) {
+	_DLO_Say("uncaught " . Err.Message)
+	ExitApp(1)
+}
 
 _DLO_Address(Name) => DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", "kernel32", "Ptr"), "AStr", Name, "Ptr")
 
@@ -52,6 +59,7 @@ _DLO_Watch() {
 				_DLO_Say("error " . Err.Message)
 		ExitApp(77)
 	}
+	OnError(_DLO_Uncaught)
 	DllCall.DefineProp("Call", { call: Native })
 	RegistryEarlyGet.DefineProp("Call", { call: Limit })
 	PLC_WaitServing.DefineProp("Call", { call: Serving })
@@ -73,6 +81,13 @@ _DLO_Neighbors(Answers) {
 		return HasMethod(Answer, "Call") ? Answer.Call(Args*) : Answer
 	}
 }
+
+_DLO_Crash() {
+	throw Error("the planted error")
+}
+
+; Called by Windows, where the story's catch does not reach.
+_DLO_CrashOutside() => DllCall(CallbackCreate(_DLO_Crash, , 0))
 
 _DLO_LayoutPoll() {
 	Port := 0
@@ -119,5 +134,11 @@ _DLO_HookRefused() {
 	_DLO_Say("the boot went on")
 }
 
-global _DLO_Stories := Map("poll", _DLO_LayoutPoll, "personal", _DLO_PersonalFile, "save", _DLO_SaveRefused, "hook", _DLO_HookRefused)
+; Long enough that its reader comes back many times.
+_DLO_Chatter() {
+	loop 4000
+		_DLO_Say("chatter")
+}
+
+global _DLO_Stories := Map("chatter", _DLO_Chatter, "crash", _DLO_CrashOutside, "poll", _DLO_LayoutPoll, "personal", _DLO_PersonalFile, "save", _DLO_SaveRefused, "hook", _DLO_HookRefused)
 _DLO_Watch()

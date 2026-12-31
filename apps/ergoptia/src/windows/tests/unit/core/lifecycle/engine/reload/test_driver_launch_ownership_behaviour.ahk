@@ -160,6 +160,24 @@ _DLO_LockFailures() {
 }
 Test("driver launch: without proof that it is alone, no driver starts", _DLO_LockFailures)
 
+; The launch writes its story while this process reads it.
+_DLO_ReadWhileWritten() {
+	Launch := _DLO_Launch([], Map("story", "chatter", "release", true))
+	AssertEqual(77, Launch.Code, "neither refuses the other the file")
+	Said := 0
+	for Line in Launch.Lines
+		Said += Line == "chatter"
+	AssertEqual(4000, Said, "and no line is lost")
+}
+Test("driver launch: its story is read while it is written", _DLO_ReadWhileWritten)
+
+_DLO_ErrorIsTold() {
+	Launch := _DLO_Launch([], Map("story", "crash"))
+	AssertEqual(1, Launch.Code, "an error nobody catches ends the launch: its box waited for a click")
+	AssertContains(_LCC_Join(Launch.Lines), "uncaught the planted error")
+}
+Test("driver launch: an error nobody catches is told at once", _DLO_ErrorIsTold)
+
 
 
 
