@@ -145,6 +145,7 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## Questions for the maintainer, when ready (multiple choice)
 
+- [ ] Copied texts: no time limit on the phones (decided 31 December), 30 days on the computers today: the same everywhere? (advice: no limit on computers too).
 - [ ] Label `module: app` of GitHub becomes `module: ergoptia` when `feature-packages` lands (advice: yes, only the name changes).
 - [ ] The four network files of the launcher (review approval), with the source change of `ManagedHTTPWorker` 272-277.
 - [ ] The rename of the launcher; the reading seals of `remap_runtime_build.py`, `core_sdk/*`, `number_row_native_causal.py`.
