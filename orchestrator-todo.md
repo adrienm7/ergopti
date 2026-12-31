@@ -76,9 +76,10 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       the screen; read by itself where Android allows it without the access to all files, else chosen once with the photo picker; iOS: photo picker.
 - [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
       fixed place (window « Dispositions »: session of `phone_keyboards`; all other lists of the settings: `phone_settings`). Grids only for themes, emojis, sounds.
-- [ ] **`dev` is 2b7effe7ee**; b4c43c9baea is in its hook since 23:32 (4f23e7feb8, both site repairs that held the release, the tablet remarks in TODO.md). Once
-      accepted: cancel the dev run 53014959808 (its reds: iOS, Lua coverage, Windows lines, stress Windows 1/4 and 2/4, Orca part 3, install and launch twice; all
-      repaired or given), then `round_mutation`.
+- [ ] **`dev` is b4c43c9baea** (accepted 23:53; site repaired, tablet remarks in TODO.md). Its run: 53051287821, the first that can publish v2.0.0-dev.1. Run
+      53014959808 cancelled, its nine reds repaired or given. Next on `dev`: `round_mutation`. Landing B goes without `coverage-phones`, whose author joins B
+      afterwards (landing C). A + B are pushed together on `batch-5` first: start one Mac compile and the emulators on that SHA. `feature-packages` pushes
+      its join as it is: start a complete CI on it.
 - [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
       « Ergopti (personnalisée) » in the list, selected and named everywhere, the original intact; rename, duplicate, edit, share, delete with Undo, reset;
       changes made before become one; computers: check that the layout editor does not lie in the same way.
