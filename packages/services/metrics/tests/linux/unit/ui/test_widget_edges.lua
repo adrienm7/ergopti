@@ -158,11 +158,10 @@ H.describe("panel readout after an unusual change", function()
 				local damaged = { running = true, use_colors = true }
 				damaged.itself = damaged
 				H.assert_eq((pcall(readout.apply_configuration, damaged)), false)
-				H.assert_eq(W.removed, { 1 })
-				H.assert_nil(readout.configuration_snapshot().presentation, "nothing is on the panel")
+				H.assert_eq(W.removed, {}, "the item stays on the panel")
 				H.assert_true(readout.tick(typing(40, 200), 200) ~= nil)
 				local last = W.updates[#W.updates]
-				H.assert_eq({ last.index, last.opts.active }, { 2, true }, "the speed is on the panel")
+				H.assert_eq({ last.index, last.opts.active }, { 1, true }, "the speed is on the panel")
 			end)
 		end
 	end)

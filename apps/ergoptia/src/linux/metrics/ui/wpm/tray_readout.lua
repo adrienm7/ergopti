@@ -310,7 +310,9 @@ end
 function M.apply_configuration(candidate)
 	if type(candidate) ~= "table" or type(candidate.running) ~= "boolean"
 		or type(candidate.use_colors) ~= "boolean" then return false end
-	local presentation = candidate.presentation
+	-- Copied before the panel changes: a state that cannot be copied touches nothing.
+	local adopted = clone(candidate)
+	local presentation = adopted.presentation
 	if presentation ~= nil then
 		if not candidate.running or type(presentation) ~= "table" or type(presentation.icon) ~= "string"
 			or type(presentation.title) ~= "string" or type(presentation.active) ~= "boolean" then return false end
@@ -323,7 +325,7 @@ function M.apply_configuration(candidate)
 		return false
 	end
 	local handle = _state.handle
-	_state = clone(candidate)
+	_state = adopted
 	_state.handle = handle
 	return true
 end
