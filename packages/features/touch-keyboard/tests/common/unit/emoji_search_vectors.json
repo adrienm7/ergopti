@@ -14,7 +14,7 @@
 		},
 		{
 			"id": "named",
-			"rule": "A word of at least 3 letters names an emoji when it is a whole name of it, or, from 4 letters on, one of its keywords; the vague words never do; the most used first, at most the number asked.",
+			"rule": "A word of at least 3 letters names an emoji when it is a whole name of it, or, from 4 letters on, one of its keywords; for who has several keyboards, only the names in the languages of the one in use count, and the keywords; the vague words never do; the most used first, at most the number asked.",
 			"was": "iOS on dev compared the unsplit word."
 		},
 		{
@@ -209,6 +209,36 @@
 			"word": "chat",
 			"most": 4,
 			"found": ["🐈"]
+		},
+		{
+			"word": "chat",
+			"most": 4,
+			"languages": ["en"],
+			"found": []
+		},
+		{
+			"word": "chat",
+			"most": 4,
+			"languages": ["de", "fr"],
+			"found": ["🐈"]
+		},
+		{
+			"word": "chat",
+			"most": 4,
+			"languages": ["ja"],
+			"found": []
+		},
+		{
+			"word": "gespenst",
+			"most": 4,
+			"languages": ["de"],
+			"found": ["👻"]
+		},
+		{
+			"word": "gespenst",
+			"most": 4,
+			"languages": ["nl", "fr"],
+			"found": []
 		},
 		{
 			"word": "café",

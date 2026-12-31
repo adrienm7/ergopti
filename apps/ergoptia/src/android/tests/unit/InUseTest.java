@@ -366,6 +366,45 @@ public class InUseTest extends Bench {
 		assertEquals("azerty", InUse.all(org.robolectric.RuntimeEnvironment.getApplication()).of("").layout);
 	}
 
+	/** Long-press accents, hotstrings and the emojis a word names are those of the keyboard in use. */
+	@Test
+	public void whatIsWrittenFollowsTheKeyboard() throws Exception {
+		three();
+		start(1080);
+		assertEquals("[u, ù, û, ü, ú]", letters(offered("u")));
+		write("bjr★ ");
+		eq("bonjour ");
+		k.act("nextkeyboard");
+		assertEquals("qwerty", layout());
+		k.f.e.clear();
+		write("bjr★ ");
+		// Without the abbreviations, the star repeats the last letter.
+		eq("bjrr ");
+		k.act("prevkeyboard");
+		k.f.e.clear();
+		write("bjr★ ");
+		eq("bonjour ");
+	}
+
+	private java.util.Collection<String> offered(String letter) throws Exception {
+		java.lang.reflect.Method m = KeyboardView.class.getDeclaredMethod("held", Board.Key.class);
+		m.setAccessible(true);
+		Layout l = (Layout) g("layout");
+		for (Board.Key key : v.placed())
+			if (key.kind == Board.CHAR && letter.equals(l.at(key.code, 0))) return (java.util.Collection<String>) m.invoke(
+				v,
+				key
+			);
+		throw new AssertionError(letter);
+	}
+
+	/** Only the letters of what is offered, each once and small. */
+	private static String letters(java.util.Collection<String> all) {
+		java.util.Set<String> r = new java.util.LinkedHashSet<String>();
+		for (String s : all) if (Layout.letter(s)) r.add(Hotstrings.lower(s));
+		return r.toString();
+	}
+
 	private void in(String app) {
 		k.i.packageName = app;
 		k.onStartInput(k.i, false);

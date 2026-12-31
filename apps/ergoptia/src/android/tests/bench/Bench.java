@@ -578,7 +578,7 @@ public class Bench {
 			for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 			return p;
 		});
-		kept("memory: hotstrings", () -> Store.hotstrings(service));
+		kept("memory: hotstrings", () -> Store.hotstrings(service, Store.families(service, null)));
 	}
 
 	private void print() throws Exception {

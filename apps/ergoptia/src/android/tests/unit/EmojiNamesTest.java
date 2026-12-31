@@ -96,7 +96,7 @@ public class EmojiNamesTest extends Bench {
 			Assert.assertEquals(start, expected(all, lines, start), texts(l.find(start, none)));
 			Assert.assertEquals(w + before, expected(all, lines, before, start), texts(l.find(before + " " + start, none)));
 			before = w;
-			Assert.assertEquals("named " + w, alone(all, lines, w), texts(l.named(w, none, Integer.MAX_VALUE)));
+			Assert.assertEquals("named " + w, alone(all, lines, w), texts(l.named(w, none, Integer.MAX_VALUE, null)));
 		}
 		Assert.assertTrue("" + turn, turn > 20000);
 		for (String w : new String[] { "zzzz", "\u4e2d", "coeurs" })
@@ -131,6 +131,6 @@ public class EmojiNamesTest extends Bench {
 	public void beforeTheNames() throws Exception {
 		start(1170);
 		Emoji.Catalog l = new Emoji.Catalog(Store.asset(k, "emoji-list.txt"), e -> true);
-		Assert.assertTrue(l.named("coeur", new EmojiUses(Store.prefs(k)), 1).isEmpty());
+		Assert.assertTrue(l.named("coeur", new EmojiUses(Store.prefs(k)), 1, null).isEmpty());
 	}
 }

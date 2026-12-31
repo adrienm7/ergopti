@@ -79,19 +79,31 @@ final class Emoji {
 			names = new EmojiNames(file, all.size());
 		}
 
-		/** The emojis a word names by itself, the usual ones first; none for a word that says too little. */
-		List<Emoji> named(String word, EmojiUses uses, int most) {
+		/**
+		 * The emojis a word names by itself, the usual ones first; none for a word that says too little.
+		 * @param languages Whose names count; null for all. A keyword is of no language, and always does.
+		 */
+		List<Emoji> named(String word, EmojiUses uses, int most, List<String> languages) {
 			List<Emoji> r = new ArrayList<Emoji>();
 			String w = Words.fold(word);
 			// A word of a longer name says too little; a keyword says enough from four letters on.
 			boolean keyword = w.length() >= KEYWORD;
 			if (names == null || w.length() < SHORTEST || !names.alone(w, keyword) || VAGUE.contains(" " + w + " ")) return r;
 			byte[] slots = names.found(w, true);
+			int counted = names(languages);
 			for (Emoji e : find(w, uses)) {
 				if (r.size() == most) break;
-				int own = slots[e.at] & 0xff;
+				int own = slots[e.at] & counted;
 				if (names.length(e.at, own) == 1 || (keyword && (own & EmojiNames.KEYWORDS) != 0)) r.add(e);
 			}
+			return r;
+		}
+
+		/** The slots of the names in these languages, and of the keywords. */
+		private static int names(List<String> languages) {
+			if (languages == null) return 2 * EmojiNames.KEYWORDS - 1;
+			int r = EmojiNames.KEYWORDS;
+			for (String l : languages) if (Languages.has(l)) r |= 1 << Languages.place(l);
 			return r;
 		}
 

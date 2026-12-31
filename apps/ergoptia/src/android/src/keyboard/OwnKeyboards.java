@@ -255,4 +255,28 @@ final class OwnKeyboards {
 		if (at < 0) throw new IllegalArgumentException(k.id);
 		all.set(at, k);
 	}
+
+	// ----- What follows its languages -----
+
+	/** Whether what is of one language, or of none, is of use there; `languages` is null for who has one keyboard. */
+	static boolean serves(String language, List<String> languages) {
+		return languages == null || language.isEmpty() || languages.contains(language);
+	}
+
+	/**
+	 * A letter with its accents, those of the languages of a keyboard first.
+	 *
+	 * @param usual The letter, then its accents in the order of who has one keyboard, which the others keep.
+	 */
+	static String accents(String usual, List<String> languages) {
+		StringBuilder r = new StringBuilder(usual.substring(0, 1));
+		List<String> known = java.util.Arrays.asList(Shared.Keyboards.LANGUAGES_ID);
+		for (String l : languages)
+			if (known.contains(l)) {
+				String own = Shared.Keyboards.LANGUAGES_ACCENTS[known.indexOf(l)];
+				for (char a : own.toCharArray()) if (usual.indexOf(a) > 0 && r.indexOf(String.valueOf(a)) < 0) r.append(a);
+			}
+		for (char a : usual.toCharArray()) if (r.indexOf(String.valueOf(a)) < 0) r.append(a);
+		return r.toString();
+	}
 }

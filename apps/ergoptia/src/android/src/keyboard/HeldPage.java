@@ -73,11 +73,17 @@ final class HeldPage {
 		);
 	}
 
+	/** What a key offers on the keyboard in use, its accents first. */
+	private List<String> usual(Layout l, String code, String now) {
+		List<String> languages = InUse.languages(ui.a, "");
+		return Held.usual(l, code, now, languages == null ? java.util.Collections.<String>emptyList() : languages);
+	}
+
 	/** The signs of a key, whatever the order of use. */
 	private String shown(Layout l, String code, String now) {
 		String own = Held.own(ui.prefs, l.id, code);
 		StringBuilder b = new StringBuilder();
-		for (String s : own == null ? Held.usual(l, code, now) : Held.parted(own))
+		for (String s : own == null ? usual(l, code, now) : Held.parted(own))
 			b.append(b.length() == 0 ? "" : " ").append(l.show(s));
 		return b.length() == 0 ? "Rien" : b.toString();
 	}
@@ -101,7 +107,7 @@ final class HeldPage {
 		ui.into(column);
 		t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		t.setContentDescription(Shared.Texts.HELD_SIGNS);
-		t.setText(own != null ? own : written(Held.usual(l, code, now)));
+		t.setText(own != null ? own : written(usual(l, code, now)));
 		new AlertDialog.Builder(ui.a)
 			.setTitle(Shared.Texts.HELD_OF.replace("{key}", l.show(now)))
 			.setView(v)

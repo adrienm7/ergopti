@@ -30,6 +30,20 @@ same layout may be there twice, with other languages. Both phones follow the rul
 A change takes no word away: what is typed stays, and the keys that follow go on with it. Nothing is corrected until the
 words of the new languages are read.
 
+## What follows the languages of the keyboard in use
+
+With a list, and only then:
+
+- Words: suggestions, corrections, the next word, grammar and glide typing. A word that one of the languages knows is
+  left alone.
+- Dictation and reading aloud: the first language is the main one.
+- Long presses: the accents of the languages of the keyboard come first, in the order `accents` gives in
+  `keyboards.json`; the others stay behind them. The signs a user chose for a key are never moved.
+- Hotstrings: a family that writes one language (`language` in `hotstrings.json`) waits while the keyboard has none of
+  it, and stays on in the settings. The others, and those of the user, are always there.
+- Emojis offered for a word: only their names in these languages count, and the keywords, which are of no language. The
+  search finds them in every language.
+
 ## What a language declares
 
 `languages` in `keyboards.json` says how each language is written:

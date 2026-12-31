@@ -1943,7 +1943,7 @@ public final class Reglages
 	private static final int FOUND = Shared.Tuning.LESSONS_FOUND;
 
 	private void search() {
-		final List<Hotstrings.Entry> all = Store.hotstrings(this).all;
+		final List<Hotstrings.Entry> all = Store.hotstrings(this, Store.families(this, null)).all;
 		LinearLayout v = new LinearLayout(this);
 		v.setOrientation(LinearLayout.VERTICAL);
 		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);

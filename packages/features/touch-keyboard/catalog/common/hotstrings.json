@@ -1,69 +1,80 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The families of hotstrings the phones offer, in this order, and whether each is on until the user chooses. An id is a family of the hotstrings catalog, or one of its sections (family.section), which then leaves its family.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The families of hotstrings the phones offer, in this order, and whether each is on until the user chooses. An id is a family of the hotstrings catalog, or one of its sections (family.section), which then leaves its family. language: the one a family writes, or nothing: it then waits, whatever the user chose, while the keyboard in use has other languages.",
 	"families": [
 		{
 			"id": "distances_reduction.qu",
 			"name": "Q écrit QU devant une voyelle",
+			"language": "",
 			"hint": "qa → qua, qe → que, q’ → qu’",
 			"on": true
 		},
 		{
 			"id": "french_autocorrection",
 			"name": "Accents français",
+			"language": "fr",
 			"hint": "etait → était",
 			"on": true
 		},
 		{
 			"id": "french_magickey",
 			"name": "Abréviations françaises avec ★",
+			"language": "fr",
 			"hint": "bjr★ → bonjour",
 			"on": true
 		},
 		{
 			"id": "autocorrection",
 			"name": "Marques et sigles",
+			"language": "",
 			"hint": "youtube → YouTube",
 			"on": true
 		},
 		{
 			"id": "magic_key",
 			"name": "Symboles et émojis avec ★",
+			"language": "",
 			"hint": "Flèches, exposants, git",
 			"on": true
 		},
 		{
 			"id": "english_autocorrection",
 			"name": "Corrections anglaises",
+			"language": "en",
 			"hint": "recieve → receive",
 			"on": false
 		},
 		{
 			"id": "english_magickey",
 			"name": "Abréviations anglaises avec ★",
+			"language": "en",
 			"hint": "asap★ → as soon as possible",
 			"on": false
 		},
 		{
 			"id": "rolls",
 			"name": "Rolls",
+			"language": "",
 			"hint": "Pensés pour Ergopti",
 			"on": false
 		},
 		{
 			"id": "sfbs_reduction",
 			"name": "Moins de doigts répétés",
+			"language": "",
 			"hint": "Pensé pour Ergopti",
 			"on": false
 		},
 		{
 			"id": "distances_reduction",
 			"name": "Moins de distance",
+			"language": "",
 			"hint": "Virgule et ê, pensés pour Ergopti",
 			"on": false
 		},
 		{
 			"id": "french_distancesreduction",
 			"name": "Suffixes français",
+			"language": "fr",
 			"hint": "Pensés pour Ergopti",
 			"on": false
 		}

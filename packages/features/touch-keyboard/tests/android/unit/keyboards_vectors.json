@@ -1,5 +1,5 @@
 {
-	"_comment": "The keyboards of a user, for every phone keyboard (catalog/common/keyboards.json). A keyboard is written « id layout languages name »: languages joined by +, - for none, the name last and only when there is one. texts: what is stored, and the keyboards it holds; null when it is refused. steps: from a list, what one act gives, with the keyboard in use before and after; a null list means the act is refused. used: the keyboard and the layout a field gets, from the keyboard in use and what its application remembers. titles: what the space bar says, and what a screen reader says. above: the keyboards shown over a held space bar, the nearest to the finger first, for the rows there is room for; all: whether one more row leads to the whole list. over: which of those rows a finger is on, by how far it went up in heights of a key; null while it is still on the space bar. inputs: the ways to write that one keyboard needs, with a language to come that converts.",
+	"_comment": "The keyboards of a user, for every phone keyboard (catalog/common/keyboards.json). A keyboard is written « id layout languages name »: languages joined by +, - for none, the name last and only when there is one. texts: what is stored, and the keyboards it holds; null when it is refused. steps: from a list, what one act gives, with the keyboard in use before and after; a null list means the act is refused. used: the keyboard and the layout a field gets, from the keyboard in use and what its application remembers. titles: what the space bar says, and what a screen reader says. above: the keyboards shown over a held space bar, the nearest to the finger first, for the rows there is room for; all: whether one more row leads to the whole list. over: which of those rows a finger is on, by how far it went up in heights of a key; null while it is still on the space bar. inputs: the ways to write that one keyboard needs, with a language to come that converts. accents: the letters a long press offers, a letter first, on a keyboard of these languages. serves: whether what is of one language, or of none, is of use on a keyboard; languages is null for who has a single one.",
 	"texts": [
 		{
 			"text": "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\",\"de\"]}]",
@@ -263,9 +263,9 @@
 		{ "up": -1, "rows": 3, "row": null }
 	],
 	"languages": [
-		{ "id": "fr", "input": "letters" },
-		{ "id": "en", "input": "letters" },
-		{ "id": "ja", "input": "conversion" }
+		{ "id": "fr", "input": "letters", "accents": "" },
+		{ "id": "en", "input": "letters", "accents": "" },
+		{ "id": "ja", "input": "conversion", "accents": "" }
 	],
 	"inputs": [
 		{ "keyboard": "k1 azerty fr", "inputs": ["letters"] },
@@ -274,5 +274,21 @@
 		{ "keyboard": "k1 qwerty ja", "inputs": ["ja"] },
 		{ "keyboard": "k1 qwerty en+xx", "inputs": ["letters"] },
 		{ "keyboard": "k1 qwerty -", "inputs": ["letters"] }
+	],
+	"accents": [
+		{ "languages": ["de"], "usual": "aàâäæáãå", "first": "aäàâæáãå" },
+		{ "languages": ["es"], "usual": "nñ", "first": "nñ" },
+		{ "languages": ["pt", "fr"], "usual": "aàâäæáãå", "first": "aãáâàæäå" },
+		{ "languages": ["fr", "pt"], "usual": "aàâäæáãå", "first": "aàâæãáäå" },
+		{ "languages": ["en"], "usual": "eéèêë", "first": "eéèêë" },
+		{ "languages": [], "usual": "oôöœóòõ", "first": "oôöœóòõ" },
+		{ "languages": ["ja", "it"], "usual": "oôöœóòõ", "first": "oòôöœóõ" }
+	],
+	"serves": [
+		{ "language": "fr", "languages": ["en"], "serves": false },
+		{ "language": "fr", "languages": ["en", "fr"], "serves": true },
+		{ "language": "", "languages": ["en"], "serves": true },
+		{ "language": "", "languages": [], "serves": true },
+		{ "language": "en", "languages": null, "serves": true }
 	]
 }

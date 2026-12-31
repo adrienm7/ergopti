@@ -105,7 +105,8 @@ public class Clavier
 		Opening.begins(Opening.SETTINGS);
 		Known.mend(this);
 		Opening.ends(Opening.SETTINGS);
-		hotstrings = Store.reading(this);
+		families = Store.families(this, InUse.languages(this, ""));
+		hotstrings = Store.reading(this, families);
 		captures = new Captures(this, this);
 		emojiUses = new EmojiUses(Store.prefs(this));
 		Opening.begins(Opening.CLIPS);
@@ -279,13 +280,17 @@ public class Clavier
 		SharedPreferences p = Store.prefs(this);
 		speaks();
 		String id = physical.layout(keyboards.layout(InUse.now(p), apart(p)));
+		// Those of another language wait for a keyboard that writes it.
+		List<String> served = Store.families(this, spoken());
+		dirty |= !served.equals(families);
+		families = served;
 		if (dirty || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
 			if (way != null) way.clear();
 			way = null;
 			boolean off = PerApp.off(p, app, PerApp.HOT);
-			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this);
+			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this, families);
 			hotless = off;
 			lessons = null;
 			dirty = false;
@@ -299,6 +304,7 @@ public class Clavier
 			several ? InUse.title(this, keyboard) : null,
 			several ? InUse.said(this, keyboard) : null,
 			keyboard.name == null ? layout.name : keyboard.name,
+			several ? keyboard.languages : java.util.Collections.<String>emptyList(),
 			several && p.getBoolean(InUse.ALWAYS, Shared.Defaults.KEYBOARD_TOLD)
 		);
 	}
@@ -308,6 +314,13 @@ public class Clavier
 	/** All of them, and the one in use here. */
 	private OwnKeyboards keyboards;
 	private OwnKeyboards.One keyboard;
+	/** The families of hotstrings read for it. */
+	private List<String> families;
+
+	/** The languages of the keyboard in use; null for who has a single one, whose settings tell them. */
+	private List<String> spoken() {
+		return InUse.listed(Store.prefs(this)) ? keyboard.languages : null;
+	}
 
 	/** What this application remembers of the keyboard, or nothing. */
 	private String apart(SharedPreferences p) {
@@ -319,7 +332,7 @@ public class Clavier
 		SharedPreferences p = Store.prefs(this);
 		keyboards = InUse.all(this);
 		keyboard = keyboards.used(InUse.now(p), apart(p));
-		if (!words.speak(InUse.listed(p) ? keyboard.languages : null) || drawing == null) return;
+		if (!words.speak(spoken()) || drawing == null) return;
 		read();
 		drawing.refresh(true);
 	}
@@ -2693,7 +2706,7 @@ public class Clavier
 			// One is enough, and a hotstring may offer it already.
 			boolean drawn = false;
 			for (Tip t : l) drawn |= EmojiStyle.is(t.label);
-			for (final Emoji e : emojis.named(named, emojiUses, drawn ? 0 : 1)) {
+			for (final Emoji e : emojis.named(named, emojiUses, drawn ? 0 : 1, spoken())) {
 				Tip t = new Tip("", e.text, null) {
 					public void run() {
 						last = null;

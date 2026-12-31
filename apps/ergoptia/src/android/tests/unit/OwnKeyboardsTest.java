@@ -157,4 +157,26 @@ public class OwnKeyboardsTest extends Bench {
 		Assert.assertEquals(Languages.ALL.length, ids.length);
 		for (int i = 0; i < ids.length; i++) Assert.assertEquals(Languages.ALL[i][0], ids[i]);
 	}
+
+	@Test
+	public void whatIsOfALanguageFollowsTheKeyboard() throws Exception {
+		JSONArray all = cases("accents", 7);
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject x = all.getJSONObject(i);
+			Assert.assertEquals(
+				x.getString("first"),
+				OwnKeyboards.accents(x.getString("usual"), texts(x.getJSONArray("languages")))
+			);
+		}
+		all = cases("serves", 5);
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject x = all.getJSONObject(i);
+			List<String> languages = x.isNull("languages") ? null : texts(x.getJSONArray("languages"));
+			Assert.assertEquals(
+				x.toString(),
+				x.getBoolean("serves"),
+				OwnKeyboards.serves(x.getString("language"), languages)
+			);
+		}
+	}
 }

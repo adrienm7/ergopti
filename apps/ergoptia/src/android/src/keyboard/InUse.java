@@ -73,6 +73,12 @@ final class InUse {
 		return OwnKeyboards.first(p.getString("layout", Shared.Defaults.LAYOUT), languages);
 	}
 
+	/** The languages of a keyboard of the list, the one in use when `id` is empty; null for who has no list. */
+	static List<String> languages(Context c, String id) {
+		SharedPreferences p = Store.prefs(c);
+		return listed(p) ? all(c).of(id.isEmpty() ? now(p) : id).languages : null;
+	}
+
 	/** Which one is in use, but in an application that remembers another. */
 	static String now(SharedPreferences p) {
 		return p.getString(NOW, "");

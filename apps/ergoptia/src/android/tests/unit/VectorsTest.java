@@ -78,7 +78,15 @@ public class VectorsTest {
 			Assert.assertEquals(
 				s.getString("word"),
 				strings(s.getJSONArray("found")),
-				texts(c.named(s.getString("word"), none, s.getInt("most")), s.getInt("most"))
+				texts(
+					c.named(
+						s.getString("word"),
+						none,
+						s.getInt("most"),
+						s.has("languages") ? strings(s.getJSONArray("languages")) : null
+					),
+					s.getInt("most")
+				)
 			);
 		}
 		EmojiUses u = new EmojiUses(x.getSharedPreferences("vectors-uses", 0));

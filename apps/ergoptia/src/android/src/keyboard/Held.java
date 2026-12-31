@@ -65,14 +65,17 @@ final class Held {
 		return new ArrayList<String>(s);
 	}
 
-	/** What a key offers before the user changes it. */
-	static List<String> usual(Layout layout, String code, String now) {
+	/**
+	 * What a key offers before the user changes it.
+	 * @param languages Those of the keyboard in use, whose accents come first; none for who has one keyboard.
+	 */
+	static List<String> usual(Layout layout, String code, String now, List<String> languages) {
 		Set<String> s = new LinkedHashSet<String>();
 		if (code != null) for (int l : LAYERS)
 			if (layout.at(code, l) != null && !Guess.is(layout.at(code, l))) s.add(layout.at(code, l));
 		if (now != null) for (String a : ACCENTS)
 			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
-				String q = a.substring(i, i + 1);
+				String q = OwnKeyboards.accents(a, languages).substring(i, i + 1);
 				s.add(now.equals(a.substring(0, 1)) ? q : Hotstrings.upper(q));
 			}
 		s.remove(now);
@@ -84,10 +87,10 @@ final class Held {
 	 * @param code Its physical key, or null for one that writes a text of the user's.
 	 * @param now What it writes on the layer in use, or null.
 	 */
-	static List<String> signs(SharedPreferences p, Layout layout, String code, String now) {
+	static List<String> signs(SharedPreferences p, Layout layout, String code, String now, List<String> languages) {
 		String own = code == null ? null : own(p, layout.id, code);
 		List<String> r = new ArrayList<String>();
-		if (own == null) r.addAll(usual(layout, code, now));
+		if (own == null) r.addAll(usual(layout, code, now, languages));
 		else {
 			boolean large = now != null && !now.equals(Hotstrings.lower(now));
 			for (String s : parted(own)) r.add(large && Layout.letter(s) ? Hotstrings.upper(s) : s);

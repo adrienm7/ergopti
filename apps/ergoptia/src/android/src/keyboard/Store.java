@@ -36,13 +36,16 @@ final class Store {
 	static final class Family {
 
 		String id, name, hint;
+		/** The one it writes, or nothing. */
+		String language;
 		/** Whether it is on until the user chooses. */
 		boolean on;
 
-		Family(String i, String n, String h, boolean on) {
+		Family(String i, String n, String h, String l, boolean on) {
 			id = i;
 			name = n;
 			hint = h;
+			language = l;
 			this.on = on;
 		}
 	}
@@ -55,6 +58,7 @@ final class Store {
 			Shared.Hotstrings.FAMILIES_ID[i],
 			Shared.Hotstrings.FAMILIES_NAME[i],
 			Shared.Hotstrings.FAMILIES_HINT[i],
+			Shared.Hotstrings.FAMILIES_LANGUAGE[i],
 			Shared.Hotstrings.FAMILIES_ON[i]
 		);
 		return l;
@@ -366,13 +370,20 @@ final class Store {
 		return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n");
 	}
 
+	/** The families of hotstrings that are on and of use for these languages, null for who has one keyboard. */
+	static List<String> families(Context c, List<String> languages) {
+		List<String> r = new ArrayList<String>();
+		for (Family f : FAMILIES) if (family(c, f.id) && OwnKeyboards.serves(f.language, languages)) r.add(f.id);
+		return r;
+	}
+
 	/** The hotstrings, read on a thread of their own: nothing needs them before the second letter of a word. */
-	static Future<Hotstrings> reading(final Context c) {
+	static Future<Hotstrings> reading(final Context c, final List<String> families) {
 		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
 			new Callable<Hotstrings>() {
 				public Hotstrings call() {
 					Opening.begins(Opening.HOTSTRINGS);
-					Hotstrings h = hotstrings(c);
+					Hotstrings h = hotstrings(c, families);
 					Opening.ends(Opening.HOTSTRINGS);
 					return h;
 				}
@@ -406,10 +417,10 @@ final class Store {
 		}
 	}
 
-	static Hotstrings hotstrings(Context c) {
+	static Hotstrings hotstrings(Context c, List<String> families) {
 		Hotstrings h = new Hotstrings();
 		try {
-			for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
+			for (String f : families) read(h, asset(c, "hotstrings/" + f + ".tsv"));
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}

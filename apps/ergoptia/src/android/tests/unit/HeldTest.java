@@ -52,7 +52,10 @@ public class HeldTest extends Options {
 		Assert.assertEquals("ñ", held("n", 0));
 		Assert.assertEquals(".com", held("n", 1));
 		Assert.assertEquals("№", held("n", 2));
-		Assert.assertEquals("[N, Ñ, .com, №]", Held.signs(p, layout(), key("n"), "N").toString());
+		Assert.assertEquals(
+			"[N, Ñ, .com, №]",
+			Held.signs(p, layout(), key("n"), "N", java.util.Collections.<String>emptyList()).toString()
+		);
 		ev(MotionEvent.ACTION_DOWN, at(0, key("n"))[0], at(0, key("n"))[1]);
 		ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS);
 		v.invalidate();
@@ -85,7 +88,10 @@ public class HeldTest extends Options {
 		settle(a);
 		Assert.assertEquals("ņ", held("n", 2));
 		Assert.assertEquals("ņ", held("n", 0));
-		Assert.assertEquals("[N, Ņ, Ñ, Ń]", HeldUses.sorted(p, Held.signs(p, layout(), key("n"), "N")).toString());
+		Assert.assertEquals(
+			"[N, Ņ, Ñ, Ń]",
+			HeldUses.sorted(p, Held.signs(p, layout(), key("n"), "N", java.util.Collections.<String>emptyList())).toString()
+		);
 	}
 
 	@Test

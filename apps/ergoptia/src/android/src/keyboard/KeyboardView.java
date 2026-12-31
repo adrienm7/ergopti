@@ -897,8 +897,12 @@ final class KeyboardView extends View {
 		}
 	};
 
+	/** Those of the keyboard in use, when there are several: their accents come first over a held key. */
+	private List<String> languages = java.util.Collections.emptyList();
+
 	/** Tells which keyboard of the user this is; no title when there is a single one. */
-	void several(String title, String said, String called, boolean always) {
+	void several(String title, String said, String called, List<String> languages, boolean always) {
+		this.languages = languages;
 		if (java.util.Objects.equals(this.title, title) && called.equals(this.called) && told == always) return;
 		this.title = title;
 		aloud = said;
@@ -3362,7 +3366,7 @@ final class KeyboardView extends View {
 		boolean group = Guess.is(now);
 		// Held, a group gives each of its letters for certain.
 		if (group) for (String letter : Guess.letters(now)) s.add(letter);
-		s.addAll(Held.signs(prefs(), layout, k.kind == Board.CHAR ? k.code : null, group ? null : now));
+		s.addAll(Held.signs(prefs(), layout, k.kind == Board.CHAR ? k.code : null, group ? null : now, languages));
 		if (k.kind == Board.TEXT) s.addAll(FieldKeys.more(k.code, padded() ? pad : null));
 		return s;
 	}
