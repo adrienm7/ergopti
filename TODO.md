@@ -96,6 +96,9 @@ from the shared catalog.
       in French and English (`leftovers-rest`).
 - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
       by one command before a release (`words-languages-rest`).
+- [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
+      settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
+      it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
 
@@ -192,7 +195,7 @@ it only shrinks.
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
       build machine, and the tests take an iPad for its inner screen.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+Dates, CapsWord and typography while typing on iOS are in 2.0 (`docs/plans/common_features.md`). After it comes the drawing of the areas
 learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation
