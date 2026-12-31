@@ -83,10 +83,10 @@ public class VerbEdgesTest {
 		WordEngine e = engine(
 			"conjugation_verbs = [",
 			"conjugation_verbs = [\"zza parlé zzb zzc zzd zze / zza parlé zzb zzc zzd zze\", " +
-				"\"zzf zzg zzh acheté zzi zzj / zzf zzg zzh acheté zzi zzj\", "
+				"\"zzf zzg zzh péché zzi zzj / zzf zzg zzh péché zzi zzj\", "
 		);
 		assertEquals("parles", corrected(e, Tiny.place("tu parle"), "fort"));
-		assertEquals("achètes", corrected(e, Tiny.place("tu achète"), "du"));
+		assertEquals("pêches", corrected(e, Tiny.place("tu pêche"), "du"));
 	}
 
 	/** What opens a sentence makes a correction sure; a verb that no line writes, or a word before the subject, does not. */
