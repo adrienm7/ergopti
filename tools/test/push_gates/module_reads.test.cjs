@@ -53,7 +53,7 @@ const loads = (...names) =>
 
 test('a script of the branch is asked for the modules it did not load on dev', (t) => {
 	outputs = {
-		'merge-base HEAD origin/dev': 'fork\n',
+		'merge-base --all HEAD origin/dev': 'fork\n',
 		'diff --name-only -z fork': list('t/old.cjs', 't/new.js', 't/gone.cjs', 't/doc.md'),
 		'show fork:t/old.cjs': loads('kept.cjs')
 	};
@@ -76,13 +76,13 @@ test('without origin/dev the branch is what is not committed', (t) => {
 	outputs = { 'diff --name-only -z HEAD': list('t/a.cjs') };
 	plantedCheckout(t, { 't/a.cjs': loads('b.cjs') });
 	assert.deepEqual(Modules.createAddedModules()('t/a.cjs'), ['t/b.cjs']);
-	outputs = { 'merge-base HEAD origin/dev': new Error('no git') };
+	outputs = { 'merge-base --all HEAD origin/dev': new Error('no git') };
 	assert.throws(() => Modules.createAddedModules(), { message: 'no git' });
 });
 
 test('the added files stand beside those of their kind already there', () => {
 	outputs = {
-		'merge-base HEAD origin/dev': 'fork\n',
+		'merge-base --all HEAD origin/dev': 'fork\n',
 		'diff --name-only --no-renames --diff-filter=A -z fork': list('a/new.lua', 'b/first.lua'),
 		'ls-files --others --exclude-standard -z': list('a/draft.toml'),
 		'ls-files -z': list('a/one.lua', 'a/two.lua', 'a/new.lua', 'a/x.toml', 'c/one.lua')
