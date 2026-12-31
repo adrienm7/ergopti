@@ -214,7 +214,9 @@ function checkAction() {
 		`\${{ runner.temp }}/android-apk/*${suffix}`,
 		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
 		// The languages the app downloads: the publication attaches every file it receives.
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
+		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`,
+		// The next-word models the computers download, published beside the words; the APK holds none.
+		'\${{ runner.temp }}/android-apk/*-next-word-*.bin'
 	]);
 }
 
