@@ -173,6 +173,20 @@ helpers.describe("hotstring editor: messages and native callbacks out of turn (2
 end)
 
 helpers.describe("hotstring editor: messages and native callbacks out of turn (3)", function()
+	helpers.it("does not say the import dialog opened when the window closed on its way to the front", function()
+		with_factory(function(world)
+			world.editor.open()
+			local builder = package.loaded["core.ui.ui.builder"]
+			local focus = builder.force_focus
+			builder.force_focus = function() world.editor.close() end
+			local opened = world.editor.open("import")
+			builder.force_focus = focus
+			helpers.assert_eq(world.editor.is_open(), false)
+			helpers.assert_eq(opened, false)
+			helpers.assert_eq(#world.scripts, 0, "no script reaches the closed window")
+		end)
+	end)
+
 	helpers.it("names the caller of a request that is not one", function()
 		with_factory(function(world)
 			local ok, err = pcall(function() world.editor.open_with_intent(nil) end)
