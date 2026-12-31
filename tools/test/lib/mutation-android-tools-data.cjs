@@ -95,6 +95,7 @@ const REAL = [
 	['i18n.package', 'locales/fr.json'],
 	['dictionary.package', 'catalog/common/constants.toml'],
 	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
+	['hotstrings.catalog', 'common/typed_sum.json'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
 	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
