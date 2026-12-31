@@ -424,8 +424,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		});
 		/** A shortcut choice changed: every measure and the ranking change. */
 		function changed() {
-			state.previous = null;
-			state.drawn = null;
+			forgetDrawn();
 			persist();
 			showShortcuts(null, null);
 			schedule();
@@ -1265,32 +1264,23 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			state.timer = timer;
 		}
 
-		corpusSelect.addEventListener('change', () => {
-			state.corpus = corpusSelect.value;
-			state.previous = null;
-			state.drawn = null;
-			persist();
-			schedule();
-		});
-		keyboardSelect.addEventListener('change', () => {
-			state.keyboard = keyboardSelect.value;
-			fingeringView.draw();
-			state.previous = null;
-			state.drawn = null;
-			persist();
-			schedule();
-		});
-		rankSelect.addEventListener('change', () => {
-			state.rank = rankSelect.value;
-			persist();
-			schedule();
-		});
-		heatSelect.addEventListener('change', () => {
-			state.heat = heatSelect.value;
-			persist();
-			if (state.heat === HEAT_OFF) tellHeat(null);
-			schedule();
-		});
+		/** What was compared and drawn no longer holds: the next analysis draws all again. */
+		const forgetDrawn = () => Object.assign(state, { previous: null, drawn: null });
+
+		/** Keeps the choice of a list under its name, then analyzes again. */
+		function follow(select, name, also = () => {}) {
+			select.addEventListener('change', () => {
+				state[name] = select.value;
+				also();
+				persist();
+				schedule();
+			});
+		}
+
+		follow(corpusSelect, 'corpus', forgetDrawn);
+		follow(keyboardSelect, 'keyboard', () => (fingeringView.draw(), forgetDrawn()));
+		follow(rankSelect, 'rank');
+		follow(heatSelect, 'heat', () => state.heat === HEAT_OFF && tellHeat(null));
 		node.addEventListener('toggle', () => {
 			persist();
 			// Folding cleared the board's colours and score: an unfolding draws again.
@@ -1309,8 +1299,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		});
 		// A new fingering profile changes every metric and the library's ranking.
 		window.LAYOUT_ANALYSIS_FINGERING.onChange(() => {
-			state.previous = null;
-			state.drawn = null;
+			forgetDrawn();
 			schedule();
 		});
 		/**
@@ -1334,8 +1323,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				state.corpus = MY_TYPING_ID;
 				fillControls();
 			}
-			state.previous = null;
-			state.drawn = null;
+			forgetDrawn();
 			state.ranking = null;
 			schedule();
 		}

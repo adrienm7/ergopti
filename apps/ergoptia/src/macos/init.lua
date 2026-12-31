@@ -438,10 +438,8 @@ if config_paths_ready ~= true then
 end
 -- A restore of the settings a power cut stopped is undone before any of them is read.
 require("updater.engine.config_backup").recover()
--- config.toml's [script] rows (locale, log level, error window) win over the
--- saved values at start, as on Windows. i18n started above from the saved
--- locale, before the config path existed, so it adopts the configured one now,
--- before any menu is built.
+-- config.toml's [script] rows win over the saved values at start, as on Windows. i18n started
+-- before the config path existed: it adopts the configured locale before any menu is built.
 require("settings.engine.scope.script_scope").adopt_configured()
 i18n.adopt_saved_locale()
 require("updater.engine.config_backup").tell_undone()
