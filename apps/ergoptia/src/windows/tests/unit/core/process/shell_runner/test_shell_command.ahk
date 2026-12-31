@@ -3,9 +3,8 @@
 ; ==============================================================================
 ; MODULE: Shell Command Tests
 ; DESCRIPTION:
-; A command run to its end and its text, the lines the log keeps of the programs
-; that ran, the command lines and environments children receive, and the private
-; folders their outputs go to.
+; The lines the log keeps of the programs that ran, the command lines and
+; environments children receive, and the private folders their outputs go to.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -18,66 +17,15 @@ _SRM_Log(Fn) => StrReplace(UpdaterLog_Of(Fn), "[adapters.shell_runner] ")
 
 
 
-; ===============================
-; ===============================
-; ======= 1/ The commands =======
-; ===============================
-; ===============================
+; ==========================
+; ==========================
+; ======= 1/ The log =======
+; ==========================
+; ==========================
 
-; Runs one command whose child is only written down. The first folder of a process
-; also cleans what dead processes left on this computer: no test here is about it.
-; @param Act {Func} What the child does, from its output path.
-; @returns {Object} Text, Log, Line, Options and Folder.
-_SRM_Exec(Command, Act := (Path) => 0, Doubles := []) {
-	Seen := {Text: "", Line: "", Options: "", Folder: ""}
-	Child(Line, WorkingDir := "", Options := "", *) {
-		Seen.Line := Line, Seen.Options := Options
-		RegExMatch(Line, '> "([^"]+)" 2>&1"$', &Path)
-		Seen.Folder := RegExReplace(Path[1], "\\[^\\]+$")
-		return Act(Path[1]) || 0
-	}
-	Seen.Log := _SRM_Log(() => UpdaterDoubles_With([[RunWait, Child], [_SR_RecordExit, (Args*) => Seen.Exit := Args], [_SR_CaptureSweepStale, (*) => 0], Doubles*],
-		() => Seen.Text := ShellRunner_Exec(Command)))
-	return Seen
-}
-
-_SRM_Commands() {
-	Seen := _SRM_Exec("tool.exe /a", (Path) => (FileAppend("`r`none`r`n`r`ntwo`r`n", Path), 4))
-	AssertEqual("one`r`n`r`ntwo", Seen.Text, "the text without the empty lines around it")
-	AssertEqual("", Seen.Log)
-	AssertTrue(RegExMatch(Seen.Line, 'i)^"[^"]+\\cmd\.exe" /c "tool\.exe /a > "[^"]+\\output\.tmp" 2>&1"$') > 0, Seen.Line)
-	AssertEqual("Hide", Seen.Options, "no window flashes")
-	AssertEqual("tool.exe 4", Seen.Exit[1] . " " . Seen.Exit[2])
-	AssertTrue(Seen.Exit[3] >= 0 && Seen.Exit[3] < A_TickCount)
-	AssertEqual("", DirExist(Seen.Folder))
-	AssertEqual("", _SRM_Exec("tool.exe").Text, "a command that says nothing")
-	for Bad in ["", 5, Map()]
-		AssertEqual("", UpdaterDoubles_With([[RunWait, (*) => Assert(false)]], ShellRunner_Exec.Bind(Bad)))
-}
-Test("shell command: its text and nothing else", _SRM_Commands)
-
-_SRM_Failures() {
-	Broken(Text) => (*) => _SRM_Raise(Text)
-	Seen := _SRM_Exec("tool.exe secret", Broken("no shell"))
-	AssertEqual("[ERROR] exec() failed for 'tool.exe': no shell`n", Seen.Log, "the program is named, not what it was given")
-	AssertEqual("", Seen.Text)
-	AssertEqual("", DirExist(Seen.Folder))
-	Seen := _SRM_Exec("tool.exe", (Path) => FileAppend("x", Path), [[FileRead, Broken("locked")]])
-	AssertEqual("[ERROR] exec() capture read failed: locked`n", Seen.Log)
-	Seen := _SRM_Exec("tool.exe", , [[_SR_AcquireCaptureDirectory, Broken("disk full")]])
-	AssertEqual("[ERROR] exec() capture allocation failed: disk full`n", Seen.Log)
-	AssertEqual("", Seen.Line . Seen.Text, "nothing runs without a place for its text")
-	Seen := _SRM_Exec("tool.exe", (Path) => FileAppend("x", Path), [[_SR_CaptureRemove, Broken("denied")]])
-	AssertEqual("x[ERROR] exec() capture cleanup failed: denied`n", Seen.Text . Seen.Log)
-	DirDelete(Seen.Folder, true)
-	Seen := _SRM_Exec("tool.exe", (Path) => FileAppend("x", Path), [[_SR_CaptureRemove, (*) => 32]])
-	AssertEqual("x[WARNING] exec() capture is still locked by another process (Win32 32); the next start's sweep removes it.`n", Seen.Text . Seen.Log)
-	DirDelete(Seen.Folder, true)
-}
 _SRM_Raise(Text) {
 	throw Error(Text)
 }
-Test("shell command: a failure is said and gives no text", _SRM_Failures)
 
 _SRM_Names() {
 	for Command, Name in Map("tool.exe /a b", "tool.exe", '  "C:\My Tools\a-b.exe" /x', "a-b.exe", "C:\x\y+z.cmd", "y+z.cmd",

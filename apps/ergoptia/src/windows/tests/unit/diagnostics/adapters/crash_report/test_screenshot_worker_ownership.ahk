@@ -866,11 +866,11 @@ _GSWO_ShortcutModuleSource() {
 ; @param {String} Source Driver source with full-line comments stripped.
 ; @returns {Boolean} Whether Source calls a process-starting ShellRunner entry.
 _GSWO_SpawnsShellWorker(Source) {
-	return RegExMatch(Source, "\bShellRunner_(?:Exec|Spawn\w*)\s*\(") > 0
+	return RegExMatch(Source, "\bShellRunner_Spawn\w*\s*\(") > 0
 }
 
 _GSWO_SpawnPredicateNamesOnlyLaunchers() {
-	for Launcher in ['ShellRunner_Exec("cmd")', "ShellRunner_Spawn(Exe, Args)",
+	for Launcher in ["ShellRunner_Spawn(Exe, Args)",
 			"ShellRunner_SpawnTreeOwned(Exe, Args)", "ShellRunner_SpawnTreeOwnedCommand(App, Line, Env)"]
 		AssertTrue(_GSWO_SpawnsShellWorker("x := " . Launcher), "a process launcher must count as a spawn: " . Launcher)
 	for Builder in ['RunFn.Call(ShellRunner_SystemProgramCommand("regedit.exe"))',

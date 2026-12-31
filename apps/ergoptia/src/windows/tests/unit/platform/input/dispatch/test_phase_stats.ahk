@@ -149,10 +149,6 @@ Test("boot profile: a stage step is timed only while its stage is open (boot-sta
 
 _TPS_ProcessesAreRecorded() {
 	Store := PhaseStats()
-	Before := Store.Figures("process.cmd.exe")
-	BeforeN := Before ? Before.N : 0
-	ShellRunner_Exec(A_ComSpec . " /c exit 0")
-	AssertEqual(BeforeN + 1, Store.Figures("process.cmd.exe").N, "a synchronous child is one occurrence of its program")
 	AssertEqual("curl.exe", _SR_ExecutableName("C:\Program Files\tools\curl.exe"), "a path with spaces names its program")
 	AssertEqual("unknown", _SR_ExecutableName(""), "no executable names no program")
 	Claim := Map("PhaseProgram", "phasetest.exe", "PhaseStartedTick", A_TickCount - 25, "ClaimIdentity", 0, "Finished", false,
