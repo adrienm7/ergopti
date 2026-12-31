@@ -21,6 +21,7 @@ const repoPaths = require('../../../lib/repo-paths.cjs');
 const PAGE = repoPaths.abs('ergoptia.shared', 'ui/onboarding');
 const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
 const SCRIPTS = [
+	'widgets_step.js',
 	'import_step_view.js',
 	'import_step.js',
 	'control_example.js',
@@ -248,12 +249,15 @@ function load(options = {}) {
 	const window = {
 		ONBOARDING_CATALOGUE: options.catalogue,
 		ErgoptiA11yPrefs: options.prefs || fakePrefs(),
+		matchMedia: () => ({ matches: false, addEventListener() {} }),
+		paintWidget: () => {},
 		setPageLocale: (code) => locales.push(code)
 	};
 	const context = vm.createContext({
 		process,
 		window,
 		document,
+		WIDGET_EXAMPLES: [],
 		HOTSTRING_IMPORT_SOURCES: { sources: options.sources || SOURCES },
 		makeHostBridge: (name) => {
 			bridges.push(name);
@@ -321,12 +325,16 @@ function hostData(extra) {
 }
 
 /**
- * Moves forward to the first configuration page, then `extra` steps further.
+ * Moves forward to the first configuration page, then `extra` steps further, the one
+ * that shows the widgets left out: it asks nothing the next ones depend on.
  * @param {object} page
  * @param {number} [extra]
  */
 function toPage(page, extra = 0) {
-	for (let i = 0; i < 2 + extra; i++) page.next();
+	for (let i = 0; i < 2 + extra; i++) {
+		page.next();
+		if (!page.hidden('step-widgets')) page.next();
+	}
 	page.taken();
 }
 

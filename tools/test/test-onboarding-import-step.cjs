@@ -179,7 +179,7 @@ assert.match(
 );
 assert.match(
 	read('windows', 'onboarding', 'engine', 'import_request.ahk'),
-	/SetFn\.Call\(Identifiers\.HotstringImport\.REQUEST_KEY, 1\)/,
+	/\{ Key: Identifiers\.HotstringImport\.REQUEST_KEY,/,
 	'Windows stores the request under the declared key'
 );
 const HOSTS = {

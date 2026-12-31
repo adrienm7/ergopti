@@ -597,6 +597,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/metrics/codegen-widget-examples.cjs',
+		outputs: ['{ergoptia.shared}/ui/_generated/widget_examples.js']
+	},
+	{
 		script: 'codegen/settings/codegen-feature-inventory.cjs',
 		outputs: ['{ergoptia.docs}/feature-inventory.md', '{ergoptia.docs}/behavior-inventory.md']
 	},

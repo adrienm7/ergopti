@@ -186,7 +186,7 @@ local function restart_cases()
 			helpers.assert_eq(bridge.on_message(message(), state), { done = true, restarted = false })
 		end)
 		helpers.assert_eq(log, { "success|Onboarding answers committed (1 configuration row(s)).",
-			"error|The import answer was not stored: the storage adapter is unavailable.", NOT_RESTARTED })
+			"error|The answers that open a window were not stored: the storage adapter is unavailable.", NOT_RESTARTED })
 		helpers.assert_eq(seen.errors, {})
 	end)
 

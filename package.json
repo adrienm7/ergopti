@@ -1246,6 +1246,7 @@
 		"test:model-selector-page": "node ./tools/test/test-model-selector-page.cjs",
 		"test:llm-backend-brands-single-source": "node ./tools/test/test-llm-backend-brands-single-source.cjs",
 		"test:onboarding-import-step": "node ./tools/test/test-onboarding-import-step.cjs",
+		"test:onboarding-widgets-step": "node ./tools/test/test-onboarding-widgets-step.cjs",
 		"test:onboarding-typed-english": "node ./tools/test/test-onboarding-typed-english.cjs",
 		"test:onboarding-practice-step": "node ./tools/test/test-onboarding-practice-step.cjs",
 		"test:onboarding-typography-page": "node ./tools/test/test-onboarding-typography-page.cjs",

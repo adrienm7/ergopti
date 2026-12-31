@@ -116,6 +116,20 @@
 				</details>
 			</section>
 
+			<!-- The widgets of the desktop, on a picture (widgets_step.js). -->
+			<section class="step hidden" id="step-widgets">
+				<h1 id="widgets-title"></h1>
+				<p class="desc" id="widgets-desc"></p>
+				<figure class="desk" id="widgets-desk" role="img"></figure>
+				<button
+					type="button"
+					class="secondary choose-widgets"
+					id="widgets-choose"
+					aria-pressed="false"
+				></button>
+				<p class="hint" id="widgets-then" role="status" aria-live="polite"></p>
+			</section>
+
 			<!-- The offer to import from another application (import_step.js). -->
 			<section class="step hidden" id="step-import">
 				<h1 id="import-title"></h1>
@@ -176,6 +190,10 @@
 			<button type="button" class="primary" id="btn-next"></button>
 		</footer>
 
+		<!-- The three widgets of the picture, drawn by the engine of the desktop. -->
+		<script src="../_generated/widget_examples.js"></script>
+		<script src="../widget_painter.js"></script>
+		<script src="widgets_step.js?v=1"></script>
 		<!-- The names of the applications the import step lists. -->
 		<script src="../_generated/hotstring_import_sources.js"></script>
 		<script src="import_step_view.js?v=1"></script>
@@ -183,6 +201,6 @@
 		<script src="control_example.js?v=2"></script>
 		<script src="practice_step_view.js?v=1"></script>
 		<script src="practice_step.js?v=1"></script>
-		<script src="script.js?v=20"></script>
+		<script src="script.js?v=21"></script>
 	</body>
 </html>

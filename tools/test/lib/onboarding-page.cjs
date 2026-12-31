@@ -139,6 +139,19 @@ class FakeElement {
 
 	focus() {}
 
+	append(...children) {
+		children.forEach((child) => this.appendChild(child));
+	}
+
+	replaceChildren(...children) {
+		this.children = children;
+	}
+
+	/** A text that always fits its box. */
+	getComputedTextLength() {
+		return 0;
+	}
+
 	setAttribute(name, value) {
 		this.attributes[name] = String(value);
 	}
@@ -179,6 +192,7 @@ function loadPage() {
 		title: '',
 		getElementById: (id) => elements.get(id) || null,
 		createElement: (tag) => new FakeElement(tag, ''),
+		createElementNS: (_, tag) => new FakeElement(tag, ''),
 		addEventListener() {},
 		documentElement: new FakeElement('html', '')
 	};
@@ -187,6 +201,7 @@ function loadPage() {
 	document.documentElement.ownerDocument = document;
 	const window = {
 		addEventListener() {},
+		matchMedia: () => ({ matches: false, addEventListener() {} }),
 		webkit: {
 			messageHandlers: {
 				hsOnboarding: { postMessage: (m) => messages.push(JSON.parse(JSON.stringify(m))) }

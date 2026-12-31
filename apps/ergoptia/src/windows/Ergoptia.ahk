@@ -653,7 +653,9 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 #Include updater/updater.ahk
 #Include core/lifecycle/engine/shutdown/uninstall.ahk
 #Include onboarding/engine/start_at_login.ahk
+#Include onboarding/engine/pending_window.ahk
 #Include onboarding/engine/import_request.ahk
+#Include onboarding/engine/widgets_request.ahk
 #Include hotstrings/engine/import_detection.ahk
 #Include updater/ui/changelog/init.ahk
 #Include diagnostics/ui/healthcheck/init.ahk
@@ -1963,6 +1965,8 @@ SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
 ; The setup wizard's last answer: the import dialog it asked for before the
 ; Reload that applied its answers.
 TimerSetCallback(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
+; And the gallery of the widgets, when it asked for it.
+TimerSetCallback(OnboardingWidgetsRequest_OpenPending.Bind(WidgetWindow_Open.Bind("gallery")), -MENU_BUILD_DEFER_MS)
 ; A configuration folder behind the network delays keystrokes; say so once.
 ConfigVolumeWarnIfRemote(_ConfigDir)
 if _LangMenuBuildPending

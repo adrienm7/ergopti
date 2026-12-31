@@ -44,7 +44,7 @@ local PLAIN = {
 	"hotstrings.engine.template.runtime", "hotstrings.ui.hotstring_editor", "hotstrings.ui.hotstring_editor.opening",
 	"hotstrings.ui.hotstrings_config_window", "hotstrings.ui.hotstring_palette", "keyboard.ui.legacy_rules_cleanup",
 	"layouts.engine.registry.install", "menu.engine.ui_restore", "menu.ui.builder.accessibility_rows",
-	"onboarding.engine.import_request", "onboarding.ui.permission_dialog", "onboarding.ui.permission_dialog.assistant",
+	"onboarding.engine.import_request", "onboarding.engine.widgets_request", "onboarding.ui.permission_dialog", "onboarding.ui.permission_dialog.assistant",
 	"onboarding.ui.permission_dialog.login_items_guide", "platform.input.keyboard_geometry",
 	"settings.engine.folder_locality", "settings.engine.registry_cache", "settings.engine.scope.script_scope",
 	"settings.ui.menu.unused_keys_cleanup", "tap_hold.ui.tap_holds_status", "updater.engine.boot_ready",

@@ -2755,6 +2755,16 @@ schedule_boot_deferral("setup wizard import", 0, function()
 		end)
 end)
 
+-- And the gallery of the widgets, when it asked for it.
+schedule_boot_deferral("setup wizard widgets", 0, function()
+	require("onboarding.engine.widgets_request").open_pending(Storage,
+		function() return require("metrics.ui.widgets.window").open("gallery") == true end,
+		function()
+			require("core.ui.engine.notifications").notify(i18n.get("common.error_title"),
+				i18n.format("notify.window_failed", i18n.get("widgets.title")), "error")
+		end)
+end)
+
 -- Name once each config.toml entry no reader of this build uses, as the
 -- Windows loader does at startup: the warning behind what « Nettoyer
 -- config.toml » offers. Off the boot critical path; a failure is logged with

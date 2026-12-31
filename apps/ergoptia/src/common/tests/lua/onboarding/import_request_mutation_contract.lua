@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local LOGGER = "core.logger.engine.shim"
+-- What every request is made of: it holds the logger too.
+local PENDING = "onboarding.engine.pending_window"
 local NAMES = require("core.text.engine.identifiers").product_names
 
 --- Loads a module bound to a recording logger, then restores the registry.
@@ -17,10 +19,10 @@ local function with_logger(name, body)
 	for _, level in ipairs({ "debug", "trace", "done", "info", "start", "success", "warn", "error", "evidence" }) do
 		logger[level] = function(...) records[#records + 1] = { level, ... } end
 	end
-	local saved_logger, saved_module = package.loaded[LOGGER], package.loaded[name]
-	package.loaded[LOGGER], package.loaded[name] = logger, nil
+	local saved_logger, saved_module, saved_pending = package.loaded[LOGGER], package.loaded[name], package.loaded[PENDING]
+	package.loaded[LOGGER], package.loaded[name], package.loaded[PENDING] = logger, nil, nil
 	local ok, failure = xpcall(function() body(require(name), records) end, debug.traceback)
-	package.loaded[LOGGER], package.loaded[name] = saved_logger, saved_module
+	package.loaded[LOGGER], package.loaded[name], package.loaded[PENDING] = saved_logger, saved_module, saved_pending
 	if not ok then error(failure, 0) end
 end
 
@@ -116,7 +118,7 @@ local function take_cases(helpers)
 				return Request.open_pending(port, open, function() failed = failed + 1 end), failed
 			end
 			helpers.assert_eq({ run(function() return true end) }, { true, 0 })
-			helpers.assert_eq(records, { start, { "success", LOG, "Import dialog opened." } })
+			helpers.assert_eq(records, { start, { "success", LOG, "The import dialog opened." } })
 			helpers.assert_eq({ run(function() return "yes" end) }, { false, 1 })
 			helpers.assert_eq(records, { start,
 				{ "error", LOG, "The import dialog could not be opened: %s.", "yes" } })

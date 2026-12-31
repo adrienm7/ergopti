@@ -76,10 +76,10 @@ const APPROVED_ORDER = [
 	'metrics'
 ];
 
-// The language and folder steps before the pages, the import offer after them.
+// The language and folder steps before the pages, the widgets and the import offer after them.
 // A fresh wizard answers No everywhere, so it has no practice step
 // (test-onboarding-practice-step.cjs).
-const STEP_COUNT = 2 + APPROVED_ORDER.length + 1;
+const STEP_COUNT = 2 + APPROVED_ORDER.length + 2;
 
 // Each driver's own generated manifest: the independent authority on which
 // paths exist for it.
@@ -379,7 +379,7 @@ function cataloguePaths(driver) {
 		assert.equal(
 			page.el('step-bar').children.length,
 			STEP_COUNT,
-			`${driver}: language, folder, one dot per page, then the import offer`
+			`${driver}: language, folder, one dot per page, the widgets, then the import offer`
 		);
 		// The dots told the step by hue alone: the bar says it in words (a11y-cvd-2026-11-18).
 		const bar = page.el('step-bar');
@@ -419,7 +419,7 @@ function cataloguePaths(driver) {
 			}
 			page.click('btn-next');
 		}
-		page.click('btn-next');
+		next(page, 2);
 		assert.ok(asked >= 5, `${driver}: most pages ask their question`);
 		const done = page.messages.find((m) => m.action === 'finish');
 		assert.ok(done, `${driver}: the last page finishes`);

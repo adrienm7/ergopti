@@ -72,13 +72,13 @@ test('a no-break space resolved by the driver is accepted as the trigger', () =>
 	const page = withTrigger('\u00a0');
 	page.next();
 	assert.equal(page.hidden('step-page'), true);
-	assert.equal(page.hidden('step-import'), false);
+	assert.equal(page.hidden('step-widgets'), false);
 });
 
 test('a last C1 control resolved by the driver keeps the page', () => {
 	const page = withTrigger('\u009f');
 	page.next();
 	assert.equal(page.hidden('step-page'), false);
-	assert.equal(page.hidden('step-import'), true);
+	assert.equal(page.hidden('step-widgets'), true);
 	assert.equal(page.text('page-magic-error'), 'onboarding.magic_key.invalid');
 });

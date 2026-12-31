@@ -343,6 +343,58 @@ legend {
 	margin: 0 0 var(--question-label-gap, 0.5rem);
 }
 
+/* The picture of the widgets step: a desktop, on which the widgets keep the sizes they
+   have between them. */
+.desk {
+	background: linear-gradient(135deg, var(--scale-accent-soft), var(--scale-raised));
+	border: 0.0625rem solid var(--scale-card-edge);
+	border-radius: 0.75rem;
+	box-sizing: border-box;
+	display: grid;
+	gap: 0.5rem;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	margin: 0 0 1rem;
+	max-width: 32rem;
+	padding: 1rem;
+}
+
+.desk-widget {
+	margin: 0;
+}
+
+.desk-widget svg {
+	display: block;
+	filter: drop-shadow(0 0.0625rem 0.125rem var(--scale-border));
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	height: auto;
+	width: 100%;
+}
+
+.desk-goal {
+	grid-column: 1 / span 2;
+	grid-row: 1 / span 2;
+}
+
+.desk-calendar {
+	grid-column: 3 / span 4;
+}
+
+.desk-speed {
+	grid-column: 5 / span 2;
+}
+
+.choose-widgets {
+	align-self: flex-start;
+}
+
+.choose-widgets[aria-pressed='true'] {
+	box-shadow: inset 0 0 0 0.125rem var(--scale-accent);
+}
+
+.choose-widgets[aria-pressed='true']::before {
+	content: '✓ ' / '';
+}
+
 .radio-row {
 	display: flex;
 	gap: 0.5rem;

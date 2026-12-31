@@ -80,7 +80,7 @@ Test('onboarding rollback: a foreign edit is kept, said, and the barrier retaine
 ; ================================
 
 _OBR_Answers(Locale, Import) {
-	return Map('locale', Locale, 'config_dir', '', 'operations', [], 'import_now', Import)
+	return Map('locale', Locale, 'config_dir', '', 'operations', [], 'import_now', Import, 'widgets_now', false)
 }
 
 ; Runs a Finish with the host globals saved: an accepted one retires the session.
@@ -159,10 +159,11 @@ _OBR_PlanReasons() {
 		['the language is not a shipped locale', _OBR_With(Base, 'locale', 'xx')],
 		['the configuration folder is not text', _OBR_With(Base, 'config_dir', 3)],
 		['the import answer is not true or false', _OBR_With(Base, 'import_now', 2)],
-		['the import answer is not true or false', _OBR_With(Base, 'import_now', 'yes')]]
+		['the import answer is not true or false', _OBR_With(Base, 'import_now', 'yes')],
+		['the widgets answer is not true or false', _OBR_With(Base, 'widgets_now', 'yes')]]
 	for Row in Cases
 		AssertEqual(Row[1], _OnbWeb_FinishPlan(Row[2]))
-	for Key in ['locale', 'operations', 'import_now'] {
+	for Key in ['locale', 'operations', 'import_now', 'widgets_now'] {
 		Missing := Base.Clone()
 		Missing.Delete(Key)
 		AssertTrue(_OnbWeb_FinishPlan(Missing) is String, 'a payload without ' . Key . ' is refused')

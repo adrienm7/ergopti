@@ -67,4 +67,17 @@ return function(helpers)
 			helpers.assert_eq(type(refusal), "string")
 		end
 	end)
+
+	helpers.it("(onboarding-widgets) asks for the gallery of the widgets under a request of its own", function()
+		local Widgets = require("onboarding.engine.widgets_request")
+		helpers.assert_eq(Widgets.wanted({ widgets_now = true }), true)
+		helpers.assert_eq(Widgets.wanted({ import_now = true }), nil)
+		local storage, opened = store(), 0
+		helpers.assert_true(Widgets.record(storage, true))
+		helpers.assert_eq(Request.take(storage), false, "it is not the import")
+		local function start() return Widgets.open_pending(storage, function() opened = opened + 1 return true end, function() end) end
+		helpers.assert_true(start())
+		helpers.assert_eq(start(), false, "the next start opens nothing")
+		helpers.assert_eq(opened, 1)
+	end)
 end

@@ -21,7 +21,7 @@ local FAKED = {
 	"onboarding.ui", "core.ui.adapters.webview_result", "core.i18n.engine.i18n", "core.text.engine.toml.writer",
 	"core.text.engine.toml.codec", "core.ui.engine.notifications", "core.fs.engine.paths",
 	"core.logger.engine.logger", "core.timing.engine.deferred_work", "menu.engine.manifest_reader",
-	"core.fs.adapters.file_system", "onboarding.engine.answers", "onboarding.engine.import_request",
+	"core.fs.adapters.file_system", "onboarding.engine.answers", "onboarding.engine.import_request", "onboarding.engine.widgets_request",
 	"onboarding.engine.publication", "onboarding.engine.locale_strings", "_generated.locale_table",
 	"settings.engine.paths", "settings.ui.menu.paths", "layouts.engine.emulation.number_row_live",
 	"hotstrings.engine.magic_key_display", "hotstrings.engine.catalogue.import_sources", "keyboard.engine",
@@ -180,6 +180,15 @@ local function install_contracts(ctx)
 		end,
 		record = function(storage, wanted)
 			push("record import " .. tostring(wanted) .. " " .. tostring(storage.name))
+		end,
+	}
+	loaded["onboarding.engine.widgets_request"] = {
+		wanted = function(given)
+			if given.widgets == "bad" then return nil, "the widgets answer is invalid" end
+			return given.widgets == true
+		end,
+		record = function(storage, wanted)
+			push("record widgets " .. tostring(wanted) .. " " .. tostring(storage.name))
 		end,
 	}
 	loaded["core.fs.adapters.storage"] = { name = "storage" }

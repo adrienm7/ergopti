@@ -1858,6 +1858,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
+		},
+		{
+			"id": "onboarding-widgets-step",
+			"ordinal": 1490,
+			"name": "the first-run wizard shows three widgets on a desktop on every platform, chooses nothing by itself, and each host keeps the answer across the restart and opens their gallery",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-widgets-step.cjs"],
+			"repro": "npm run test:onboarding-widgets-step"
 		}
 	]
 }

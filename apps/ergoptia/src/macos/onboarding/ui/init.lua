@@ -41,6 +41,7 @@ local ManifestReader = require("menu.engine.manifest_reader")
 local FileSystem    = require("core.fs.adapters.file_system")
 local Answers       = require("onboarding.engine.answers")
 local ImportRequest = require("onboarding.engine.import_request")
+local WidgetsRequest = require("onboarding.engine.widgets_request")
 local Json          = require("core.text.engine.json")
 local LOG          = "onboarding"
 
@@ -798,9 +799,10 @@ local function commit_owned(answers, publication)
 		refusal = index
 	end
 	local import_now, import_refusal = ImportRequest.wanted(answers)
-	if not rows or import_now == nil or not known_locale(answers.locale) or type(answers.config_dir) ~= "string" then
+	local widgets_now, widgets_refusal = WidgetsRequest.wanted(answers)
+	if not rows or import_now == nil or widgets_now == nil or not known_locale(answers.locale) or type(answers.config_dir) ~= "string" then
 		Logger.error(LOG, "Onboarding answers refused: %s.",
-			tostring(refusal or import_refusal or "the language or the folder is invalid"))
+			tostring(refusal or import_refusal or widgets_refusal or "the language or the folder is invalid"))
 		fail_commit("onboarding.error.title", wizard_text("onboarding.error.invalid_answers"))
 		return
 	end
@@ -917,9 +919,10 @@ local function commit_owned(answers, publication)
 	end
 
 	Logger.success(LOG, "Onboarding answers committed (%d configuration row(s)).", #rows)
-	-- The reloaded driver opens the import dialog. An answer that cannot be
+	-- The reloaded driver opens what was asked for. An answer that cannot be
 	-- stored (logged) never holds the finished setup back.
 	ImportRequest.record(require("core.fs.adapters.storage"), import_now)
+	WidgetsRequest.record(require("core.fs.adapters.storage"), widgets_now)
 	close_webview()
 
 	local function schedule_reload()

@@ -16,6 +16,7 @@ local PENDING = "layouts.engine.pending_layout_activation"
 local INSTALL = "layouts.engine.registry.install"
 local KEYMAP = "hotstrings.engine.expander"
 local IMPORT = "onboarding.engine.import_request"
+local GALLERY = "onboarding.engine.widgets_request"
 local FIELD = "diagnostics.engine.field_run.field_run"
 local WATCHERS = "core.fs.engine.file_watchers"
 local BUDGET = "core.logger.engine.perf_budget"
@@ -65,7 +66,7 @@ helpers.describe("deferred post-boot work", function()
 				return { fn = fn }, true
 			end },
 		} })
-		helpers.assert_eq(table.concat(delays, " "), "0 webkit_warmup_delay_ms 0 unused_keys_warning_delay_ms "
+		helpers.assert_eq(table.concat(delays, " "), "0 webkit_warmup_delay_ms 0 0 unused_keys_warning_delay_ms "
 			.. "collision_report_delay_ms pending_layout_activation_delay_ms")
 	end)
 
@@ -73,7 +74,7 @@ helpers.describe("deferred post-boot work", function()
 		local world = World.booted({ modules = { [SCHEDULER] = {
 			after = function() return nil, false end,
 		} } })
-		for _, label in ipairs({ "WebKit warm-up", "setup wizard import", "unused configuration check",
+		for _, label in ipairs({ "WebKit warm-up", "setup wizard import", "setup wizard widgets", "unused configuration check",
 			"hotstring collision report", "keyboard layout checks" }) do
 			helpers.assert_true(world:logged("error", "post-boot " .. label .. " could not be scheduled") ~= nil, label)
 		end
@@ -99,6 +100,29 @@ helpers.describe("deferred post-boot work", function()
 		ports.failed()
 		helpers.assert_eq(world.notifications[1].title, "i18n:common.error_title")
 		helpers.assert_eq(world.notifications[1].body, "i18n:import.onboarding.open_failed")
+		helpers.assert_eq(world.notifications[1].kind, "error")
+	end)
+end)
+
+helpers.describe("the gallery of the widgets the setup wizard asked for", function()
+	helpers.it("opens on the gallery, or says it could not", function()
+		local ports, opens = {}, true
+		local world = booted({ modules = {
+			[GALLERY] = { open_pending = function(storage, open, failed)
+				ports = { storage = storage, open = open, failed = failed }
+			end },
+			["metrics.ui.widgets.window"] = { open = function() return opens end },
+		} })
+		world:run_timers()
+		helpers.assert_true(ports.storage == world.loaded["core.fs.adapters.storage"])
+		helpers.assert_eq(ports.open(), true)
+		helpers.assert_eq(world:calls("metrics.ui.widgets.window.open")[1][1], "gallery")
+		opens = nil
+		helpers.assert_eq(ports.open(), false)
+		world.notifications = {}
+		ports.failed()
+		helpers.assert_eq(world.notifications[1].title, "i18n:common.error_title")
+		helpers.assert_eq(world:calls("core.i18n.engine.i18n.format")[1][1], "notify.window_failed")
 		helpers.assert_eq(world.notifications[1].kind, "error")
 	end)
 end)

@@ -164,6 +164,27 @@ helpers.describe("the services started once", function()
 		end
 	end)
 
+	helpers.it("open the gallery of the widgets the wizard was asked for, only in a visible run", function()
+		local function gallery(world)
+			package.loaded["onboarding.engine.widgets_request"] = { open_pending = function(storage, open)
+				world.gallery = { storage, open }
+			end }
+			package.loaded["metrics.ui.widgets.window"] = { open = function(target)
+				world.target = target
+				return world.gallery_answers
+			end }
+		end
+		tray({ "webview" }, gallery, function(world)
+			helpers.assert_eq(world.gallery[1], require("core.fs.adapters.storage"))
+			helpers.assert_eq(world.gallery[2](), false)
+			world.gallery_answers = true
+			helpers.assert_eq(world.gallery[2](), true)
+			helpers.assert_eq(world.target, "gallery")
+		end)
+		tray({ "webview" }, gallery, function(world) helpers.assert_eq(world.gallery, nil) end,
+			{ args = { "--device", "/d", "--config", "/c", "--tray", "--dry-run" } })
+	end)
+
 	helpers.it("run the personal source last, never in a dry run", function()
 		World.ready({}, function(world) helpers.assert_eq(world.count("personal_shortcuts.load"), 1) end)
 		World.ready({ args = { "--device", "/d", "--config", "/c", "--dry-run" } }, function(world)

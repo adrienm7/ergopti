@@ -129,15 +129,31 @@ _TOIR_Level(Lines, Level, Text) {
 _TOIR_OpeningIsTraced() {
 	Lines := _OBLOG_Capture(() => OnboardingImportRequest_OpenPending((*) => true, () => true))
 	AssertEqual(1, _TOIR_Level(Lines, "START", "Opening the import asked for in the setup wizard"))
-	AssertEqual(1, _TOIR_Level(Lines, "SUCCESS", "Import dialog opened."))
+	AssertEqual(1, _TOIR_Level(Lines, "SUCCESS", "The import dialog opened."))
 	AssertEqual(0, _TOIR_Level(Lines, "ERROR", "could not be opened"))
 	Lines := _OBLOG_Capture(() => OnboardingImportRequest_OpenPending((*) => false, () => true))
 	AssertEqual(1, _TOIR_Level(Lines, "ERROR",
 		"The import dialog asked for in the setup wizard could not be opened."))
-	AssertEqual(0, _TOIR_Level(Lines, "SUCCESS", "Import dialog opened."))
+	AssertEqual(0, _TOIR_Level(Lines, "SUCCESS", "The import dialog opened."))
 	Stuck := _TOIR_Store(false, true)
 	Stuck.Record(1)
 	Lines := _OBLOG_Capture(() => Stuck.Take())
 	AssertEqual(1, _TOIR_Level(Lines, "ERROR", "The pending import could not be cleared, so it is not opened."))
 }
 Test("onboarding import: the opening and its refusals are logged (onboarding-import)", _TOIR_OpeningIsTraced)
+
+; The gallery of the widgets is asked for the same way, under a request of its own.
+_TOIR_TheGalleryIsAnotherRequest() {
+	Store := _TOIR_Store(), State := { opened: 0 }
+	Set := ObjBindMethod(Store, "Set"), Get := ObjBindMethod(Store, "Get"), Delete := ObjBindMethod(Store, "Delete")
+	AssertTrue(OnboardingWidgetsRequest_Record(1, Set, Delete))
+	AssertFalse(Store.Take(), "it is not the import")
+	Open := (*) => (State.opened += 1, true), Take := () => OnboardingWidgetsRequest_Take(Get, Delete)
+	AssertTrue(OnboardingWidgetsRequest_OpenPending(Open, Take))
+	AssertFalse(OnboardingWidgetsRequest_OpenPending(Open, Take), "the next start opens nothing")
+	AssertEqual(1, State.opened)
+	OnboardingWidgetsRequest_AroundCommit(1, () => false, (Wanted) => OnboardingWidgetsRequest_Record(Wanted, Set, Delete))
+	AssertFalse(Take.Call(), "a refused setup leaves no request")
+}
+Test("onboarding widgets: the gallery is asked for under its own request (onboarding-widgets)",
+	_TOIR_TheGalleryIsAnotherRequest)

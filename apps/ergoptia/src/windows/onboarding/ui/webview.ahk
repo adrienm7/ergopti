@@ -598,8 +598,8 @@ _OnbWeb_LoadExistingConfig(Dir, Request, SessionEpoch := unset, ReadFn := Onboar
 
 ; Validates the page's finish payload before anything changes.
 ; @param Answers any The payload's "answers" value.
-; @returns {Map|String} "locale", "config_dir", "rows", "tap_hold_keys" and
-;   "import_now", or why it was refused.
+; @returns {Map|String} "locale", "config_dir", "rows", "tap_hold_keys", "import_now"
+;   and "widgets_now", or why it was refused.
 _OnbWeb_FinishPlan(Answers) {
 	if !(Answers is Map)
 		return "the answers are not an object"
@@ -621,8 +621,11 @@ _OnbWeb_FinishPlan(Answers) {
 	ImportNow := Answers.Get("import_now", "")
 	if !_OnboardingIsBoolean(ImportNow)
 		return "the import answer is not true or false"
+	WidgetsNow := Answers.Get("widgets_now", "")
+	if !_OnboardingIsBoolean(WidgetsNow)
+		return "the widgets answer is not true or false"
 	return Map("locale", Locale, "config_dir", ConfigDir, "rows", Rows,
-		"tap_hold_keys", TapHoldKeys, "import_now", ImportNow)
+		"tap_hold_keys", TapHoldKeys, "import_now", ImportNow, "widgets_now", WidgetsNow)
 }
 
 ; Commits the validated answers through _Onboarding_Commit (config.toml, the
@@ -663,8 +666,9 @@ _OnbWeb_Finish(Answers, SessionEpoch := unset) {
 	; config/path owners remain held until that callback, and a refused reload
 	; leaves this retry surface intact.
 	TapHoldKeys := Plan["tap_hold_keys"]
+	Commit := () => _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset)
 	return OnboardingImportRequest_AroundCommit(Plan["import_now"],
-		() => _Onboarding_Commit(Plan["locale"], Plan["config_dir"], Plan["rows"], TapHoldKeys, _OnbWeb_Reset))
+		() => OnboardingWidgetsRequest_AroundCommit(Plan["widgets_now"], Commit))
 }
 
 ; Starts the elevated touchpad-gesture configuration (registry value set + PnP

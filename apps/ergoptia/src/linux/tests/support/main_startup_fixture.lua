@@ -11,6 +11,7 @@ local Coordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local Gate = require("platform.input.capture_gate")
 local Onboarding = require("onboarding.ui.startup")
 local ImportRequest = require("onboarding.engine.import_request")
+local WidgetsRequest = require("onboarding.engine.widgets_request")
 
 --- Runs actual Main startup statements through its first real idle callback.
 --- @param options table|nil Controlled refusal and synchronous native callback.
@@ -342,6 +343,8 @@ function M.run(options)
 		elseif name == "onboarding.engine.import_request" then
 			-- The real request over that store (its own cases: test_import_request).
 			return ImportRequest
+		elseif name == "onboarding.engine.widgets_request" then
+			return WidgetsRequest
 		end
 		error("Unexpected startup dependency: " .. tostring(name), 0)
 	end

@@ -54,7 +54,7 @@ _TOAN_Op(Path, Value) => Map("path", Path, "value", Value)
 
 ; A finish payload in the shape the page sends.
 _TOAN_Answers(Operations, Locale := "fr", ConfigDir := "") {
-	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations, "import_now", 0)
+	return Map("locale", Locale, "config_dir", ConfigDir, "operations", Operations, "import_now", 0, "widgets_now", 0)
 }
 
 ; The row a batch writes for a path, or 0.

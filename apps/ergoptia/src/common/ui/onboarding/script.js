@@ -1,6 +1,6 @@
 // common/ui/onboarding/script.js
 
-/* global OnboardingControlExample, OnboardingImportStep, OnboardingPracticeStep */
+/* global OnboardingControlExample, OnboardingImportStep, OnboardingPracticeStep, OnboardingWidgetsStep */
 
 // =======================================
 // =======================================
@@ -580,7 +580,8 @@ function _refreshSteps() {
 		_pages.map(function (page) {
 			return page.id;
 		}),
-		// Every platform asks the import offer, whatever its pages.
+		// Every platform shows the widgets and asks the import offer, whatever its pages.
+		OnboardingWidgetsStep.STEP_ID,
 		OnboardingImportStep.STEP_ID,
 		OnboardingPracticeStep.offered(_pageState) ? [OnboardingPracticeStep.STEP_ID] : []
 	);
@@ -594,12 +595,15 @@ function _render() {
 	document.getElementById('step-config').classList.toggle('hidden', step !== STEP_CONFIG);
 	var page = _pageAt(_stepIndex);
 	document.getElementById('step-page').classList.toggle('hidden', !page);
+	var showing = step === OnboardingWidgetsStep.STEP_ID;
+	document.getElementById('step-widgets').classList.toggle('hidden', !showing);
 	var importing = step === OnboardingImportStep.STEP_ID;
 	document.getElementById('step-import').classList.toggle('hidden', !importing);
 	var practising = step === OnboardingPracticeStep.STEP_ID;
 	document.getElementById('step-practice').classList.toggle('hidden', !practising);
 	if (step === STEP_LANGUAGE) _renderLanguage();
 	else if (step === STEP_CONFIG) _renderConfig();
+	else if (showing) OnboardingWidgetsStep.render(_t);
 	else if (importing) OnboardingImportStep.render(_t, _hotstringsOff());
 	else if (practising) OnboardingPracticeStep.render(_t, _magicValue(_practisedPage()));
 	else _renderPage(page);
@@ -1174,6 +1178,7 @@ window.initData = function (data) {
 	_capabilities = Object.assign({}, data.capabilities);
 	_platform = data.platform;
 	_pages = platform.pages;
+	OnboardingWidgetsStep.reset();
 	OnboardingImportStep.reset(data.import_detected);
 	OnboardingPracticeStep.reset(platform.practice);
 	if (typeof data.locale === 'string') {
@@ -1337,7 +1342,8 @@ document.getElementById('btn-next').addEventListener('click', function () {
 			locale: _selectedLocale,
 			config_dir: _configDir,
 			operations: _operations(),
-			import_now: OnboardingImportStep.wanted()
+			import_now: OnboardingImportStep.wanted(),
+			widgets_now: OnboardingWidgetsStep.wanted()
 		}
 	});
 });

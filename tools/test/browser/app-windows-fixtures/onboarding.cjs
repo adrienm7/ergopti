@@ -69,7 +69,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 		// Language (filled), folder, then pages of the Windows catalogue:
 		// tap_holds shortcuts gestures keyboard_layout hotstrings
 		// typography llm metrics,
-		// the import offer, and the hotstring to try.
+		// the widgets, the import offer, and the hotstring to try.
 		states: [
 			{ name: 'folder', enter: onboardingStep(1) },
 			{ name: 'shortcuts-yes', enter: onboardingStep(3, true) },
@@ -79,10 +79,19 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 			{ name: 'typography-yes', enter: onboardingStep(7, true) },
 			{ name: 'metrics-yes', enter: onboardingStep(9, true) },
 			{
+				// The three widgets shown, their gallery asked for.
+				name: 'widgets',
+				enter: async (page) => {
+					await onboardingStep(10)(page);
+					await page.locator('#step-widgets').waitFor();
+					await page.click('#widgets-choose');
+				}
+			},
+			{
 				// The import offer, its supported tools listed open.
 				name: 'import',
 				enter: async (page) => {
-					await onboardingStep(10)(page);
+					await onboardingStep(11)(page);
 					await page.locator('#step-import').waitFor();
 					await page.click('#import-supported-summary');
 					await page.check('#import-yes');
@@ -94,7 +103,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				name: 'practice',
 				enter: async (page) => {
 					await onboardingStep(6, true)(page);
-					await onboardingStep(5)(page);
+					await onboardingStep(6)(page);
 					await page.locator('#step-practice').waitFor();
 					await page.fill('#practice-input', 'gg');
 					await page.click('#practice-insert');

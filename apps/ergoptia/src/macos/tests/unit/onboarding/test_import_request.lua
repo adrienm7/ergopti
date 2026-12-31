@@ -10,7 +10,7 @@ helpers.describe("onboarding.engine.import_request", function()
 	local function finish(import_now, options)
 		local with_finish = require("tests.support.onboarding.finish_fixture").with_finish
 		local stored, opts = {}, options or {}
-		opts.answers = { locale = "en", import_now = import_now, config_dir = "",
+		opts.answers = { locale = "en", import_now = import_now, widgets_now = opts.widgets_now == true, config_dir = "",
 			operations = { { path = "gestures.enabled", value = false } } }
 		local saved = package.loaded["core.fs.adapters.storage"]
 		package.loaded["core.fs.adapters.storage"] = {
@@ -22,7 +22,8 @@ helpers.describe("onboarding.engine.import_request", function()
 		local ok, detail = pcall(with_finish, opts, function(state) deferred, alerts = state.deferred, #state.alerts end)
 		package.loaded["core.fs.adapters.storage"] = saved
 		if not ok then error(detail, 0) end
-		return stored[require("onboarding.engine.import_request").STORAGE_KEY], deferred, alerts
+		return stored[require("onboarding.engine.import_request").STORAGE_KEY], deferred, alerts,
+			stored[require("onboarding.engine.widgets_request").STORAGE_KEY]
 	end
 
 	helpers.it("(onboarding-import) a saved setup leaves the request for the reloaded driver", function()
@@ -30,6 +31,13 @@ helpers.describe("onboarding.engine.import_request", function()
 		helpers.assert_eq(requested, true)
 		helpers.assert_eq(deferred, 1, "the reload that applies the answers is scheduled")
 		helpers.assert_eq((finish(false)), nil)
+	end)
+
+	helpers.it("(onboarding-widgets) a saved setup leaves the gallery for the reloaded driver", function()
+		local import, _, _, gallery = finish(false, { widgets_now = true })
+		helpers.assert_eq({ import == nil, gallery }, { true, true })
+		helpers.assert_nil((select(4, finish(true))))
+		helpers.assert_nil((select(4, finish(false, { widgets_now = true, write = "false" }))), "a refused setup asks for nothing")
 	end)
 
 	helpers.it("(onboarding-import) a refused setup asks for nothing", function()

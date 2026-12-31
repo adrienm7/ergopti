@@ -113,7 +113,7 @@ local function onboarding_finish_commit_cases_1()
 			finish(ctx, { import = true })
 			helpers.assert_eq(ctx.drain(), { ACTION, "begin", START, "switch locale fr", "persist locale fr",
 				"commit " .. CONFIG, "success Onboarding answers committed (1 configuration row(s)).",
-				"record import true storage", "delete", "release bridge",
+				"record import true storage", "record widgets false storage", "delete", "release bridge",
 				"notify fr:onboarding.done.title | fr:onboarding.done.body", "finish claim" })
 			local options = ctx.committed
 			helpers.assert_true(rawequal(options.index, ctx.index))
@@ -148,7 +148,7 @@ local function onboarding_finish_commit_cases_1()
 			helpers.assert_eq(ctx.drain(), { ACTION, "begin", START, "persist dir /new/",
 				"info Config write retargeted to '" .. NEW_CONFIG .. "' (was '" .. CONFIG .. "').",
 				"switch locale en", "persist locale en", "commit " .. NEW_CONFIG,
-				"success Onboarding answers committed (1 configuration row(s)).", "record import false storage",
+				"success Onboarding answers committed (1 configuration row(s)).", "record import false storage", "record widgets false storage",
 				"delete", "release bridge", "notify en:onboarding.done.title | en:onboarding.done.body",
 				"finish claim" })
 		end)

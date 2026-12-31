@@ -118,7 +118,7 @@ end
 --- A valid Finish message answering one plain setting.
 --- @param overrides table|nil Fields replaced in the answers.
 function M.finish_message(overrides)
-	local answers = { locale = "fr", import_now = true, config_dir = "/virtual/target",
+	local answers = { locale = "fr", import_now = true, widgets_now = false, config_dir = "/virtual/target",
 		operations = { { path = "gestures.enabled", value = true } } }
 	for key, value in pairs(overrides or {}) do answers[key] = value end
 	return { action = "finish", answers = answers }

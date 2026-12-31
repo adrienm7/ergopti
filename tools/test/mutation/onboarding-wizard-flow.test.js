@@ -31,7 +31,7 @@ const dots = (page) => snap(page.el('step-bar')).kids.map((dot) => dot.class);
 
 /** Which steps are shown. */
 const shown = (page) =>
-	['language', 'config', 'page', 'import', 'practice'].filter(
+	['language', 'config', 'page', 'widgets', 'import', 'practice'].filter(
 		(name) => !page.hidden('step-' + name)
 	);
 
@@ -181,9 +181,9 @@ test('the footer and the progress bar follow the step', () => {
 		role: 'progressbar',
 		'aria-label': 'Setup',
 		'aria-valuemin': '1',
-		'aria-valuemax': '4',
+		'aria-valuemax': '5',
 		'aria-valuenow': String(now),
-		'aria-valuetext': `Step ${now} of 4`
+		'aria-valuetext': `Step ${now} of 5`
 	});
 	assert.equal(page.document.title, 'Welcome');
 	assert.deepEqual(page.el('step-bar').attrs, bar(1));
@@ -192,7 +192,7 @@ test('the footer and the progress bar follow the step', () => {
 		class: 'step-dot active',
 		attrs: { 'aria-hidden': 'true' }
 	});
-	assert.deepEqual(dots(page), ['step-dot active', 'step-dot', 'step-dot', 'step-dot']);
+	assert.deepEqual(dots(page), ['step-dot active', 'step-dot', 'step-dot', 'step-dot', 'step-dot']);
 	assert.deepEqual(shown(page), ['language']);
 	assert.equal(page.hidden('btn-back'), true);
 	assert.equal(page.text('btn-back'), 'Back');
@@ -204,11 +204,19 @@ test('the footer and the progress bar follow the step', () => {
 	assert.equal(page.el('step-scroll').scrollTop, 0);
 	assert.deepEqual(shown(page), ['config']);
 	assert.equal(page.hidden('btn-back'), false);
-	assert.deepEqual(dots(page), ['step-dot done', 'step-dot active', 'step-dot', 'step-dot']);
+	assert.deepEqual(dots(page), [
+		'step-dot done',
+		'step-dot active',
+		'step-dot',
+		'step-dot',
+		'step-dot'
+	]);
 	assert.deepEqual(page.el('step-bar').attrs, bar(2));
 
 	page.next();
 	assert.deepEqual(shown(page), ['page']);
+	page.next();
+	assert.deepEqual(shown(page), ['widgets']);
 	page.next();
 	assert.deepEqual(shown(page), ['import']);
 	assert.equal(page.text('btn-next'), 'Finish');
@@ -222,7 +230,9 @@ test('the practice step closes the flow only when its hotstring is turned on', (
 	page.el('page-checklist-body').kids[0].kids[0].kids[0].checked = true;
 	page.el('page-checklist-body').kids[0].kids[0].kids[0].fire('change');
 	page.next();
-	assert.equal(page.el('step-bar').kids.length, 5);
+	assert.deepEqual(shown(page), ['widgets']);
+	assert.equal(page.el('step-bar').kids.length, 6);
+	page.next();
 	page.next();
 	assert.deepEqual(shown(page), ['practice']);
 	assert.equal(page.text('btn-next'), 'onboarding.finish');
@@ -289,7 +299,8 @@ test('finish carries the locale, folder, operations and import answer', () => {
 				locale: 'en',
 				config_dir: '/mine',
 				operations: [{ path: 'hs', value: false }],
-				import_now: true
+				import_now: true,
+				widgets_now: false
 			}
 		}
 	]);
