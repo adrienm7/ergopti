@@ -167,6 +167,16 @@ _LCXT_HandoverFaults() {
 Test("exit: a reload that cannot hand its keys or commands over still ends (lifecycle-exit-teardown)",
 	_LCXT_HandoverFaults)
 
+_LCXT_EarlyRequests() {
+	AssertLifecycleReport("EarlyRequests", [
+		"1 pending told= lease=0 unhook=0 exits=0",
+		"exits=1",
+		"0 told=commit success"
+	])
+}
+Test("exit: a successor that asks before its launch returned is served after it (reload-asked-while-launching)",
+	_LCXT_EarlyRequests)
+
 _LCXT_SupersedingExits() {
 	AssertLifecycleReport("SupersedingExits", [
 		"1 stopping told=terminate released=0 serve=1 cancel=1",

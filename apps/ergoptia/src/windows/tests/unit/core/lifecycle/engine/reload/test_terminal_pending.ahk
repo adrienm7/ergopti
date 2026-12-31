@@ -271,6 +271,65 @@ _RTP_InterruptedGateRetriesTheSameReload() {
 Test("reload terminal: a gate that interrupted a settling owner retries the same reload",
 	_RTP_InterruptedGateRetriesTheSameReload)
 
+; A successor that loads while a busy machine holds the launch call asks before that
+; call has returned. It asks once: dropped, it waited behind AutoHotkey's own « could
+; not close the previous instance » window until it was stopped, and no reload came.
+_RTP_RequestDuringTheLaunchIsKept() {
+	global _RTP_Events
+	for Ending in ["served", "launch failed", "no timer"] {
+		_RTP_Events := []
+		Bundle := _RTP_Acquire("early-request-" . StrReplace(Ending, " ", "-"))
+		Port := _RTP_NewPort()
+		State := {Runs: 0, Kept: 0, Seen: 0, Claimed: 1}
+		Retry := {Settled: () => true, Run: () => State.Runs += 1, BudgetMs: 1000, PollMs: 20}
+		if Ending == "no timer"
+			Port["arm"] := _RTP_ArmAllButTheRetry.Bind(Port["probe"], Retry.PollMs)
+		try {
+			Launched := ReloadTerminalInvoke(Bundle, _RTP_Record.Bind("success"),
+				_RTP_LaunchAskedMeanwhile.Bind(State, Retry, Ending), Port,
+				_RTP_Record.Bind("commit"), _RTP_Record.Bind("abort"),
+				_RTP_Record.Bind("refused"), _RTP_Record.Bind("release"))
+			AssertTrue(State.Seen, Ending . ": the launch is seen under way, for a Reload request alone")
+			AssertFalse(State.Claimed, Ending . ": a successor without its descriptor cannot be claimed")
+			AssertTrue(State.Kept, Ending . ": the request is kept for the end of the launch")
+			AssertFalse(ReloadTerminalHandoffLaunching("Reload"), Ending . ": the launch has ended")
+			AssertEqual(0, State.Runs, Ending . ": nothing exits inside the launch")
+			_RTP_RunArmed(Port)
+			if Ending != "served" {
+				AssertEqual(Ending == "no timer", !!Launched)
+				AssertEqual(0, State.Runs, Ending . ": no exit without a successor that waits")
+				AssertEqual(Ending == "no timer" ? 1 : 0, Port["probe"]["terminated"], Ending . ": no successor is left waiting")
+				AssertFalse(ReloadTerminalHandoffPending())
+				continue
+			}
+			AssertEqual(1, State.Runs, "the same request is asked again, once")
+			AssertEqual(0, Port["probe"]["terminated"], "the waiting successor is not stopped")
+			Record := ReloadTerminalHandoffClaim("Reload")
+			AssertTrue(Record is Map, "the retry claims the reload")
+			AssertTrue(ReloadTerminalHandoffCommit(Record))
+			AssertTrue(ReloadTerminalHandoffFinish(Record))
+			AssertEqual("launch,commit,success", _RTP_Join(_RTP_Events), "the reload ends as an ordinary one")
+		} finally _RTP_Cleanup(Bundle)
+	}
+}
+Test("reload terminal: a request that comes before the launch returned is kept (reload-asked-while-launching)",
+	_RTP_RequestDuringTheLaunchIsKept)
+
+; A launch whose successor asks this instance to close before it returns.
+_RTP_LaunchAskedMeanwhile(State, Retry, Ending) {
+	State.Seen := ReloadTerminalHandoffLaunching("Reload") && !ReloadTerminalHandoffLaunching("Exit")
+	State.Claimed := ReloadTerminalHandoffClaim("Reload")
+	State.Kept := ReloadTerminalHandoffDeferClaim("Reload", Retry)
+	return Ending == "launch failed" ? _RTP_LaunchRaises() : _RTP_LaunchReturnsAtOnce()
+}
+
+; A port that cannot arm the retry of a request.
+_RTP_ArmAllButTheRetry(Probe, RetryMs, Callback, DelayMs) {
+	if DelayMs == RetryMs
+		throw Error("Injected timer failure.")
+	_RTP_PortArm(Probe, Callback, DelayMs)
+}
+
 _RTP_DeferredReloadEndsWhenItCannotRetry() {
 	global _RTP_Events
 	for Ending in ["budget", "successor died", "commit gate"] {

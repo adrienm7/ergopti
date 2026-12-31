@@ -151,6 +151,26 @@ LCW_HandoverFaults() {
 	return Out
 }
 
+; The successor asks while the call that launched it has not returned.
+LCW_EarlyRequests() {
+	LCW_Reset()
+	World := {Armed: [], Told: "", Answer: ""}
+	Port := Map("alive", (*) => true, "terminate", (*) => (World.Told .= "terminate ", 1), "close", (*) => (World.Told .= "close ", 1),
+		"arm", (Callback, Ms) => World.Armed.Push({Run: Callback, Ms: Ms}), "now", () => 1000)
+	Launch(*) {
+		World.Answer := Ergopti_OnShutdown("Reload", 5)
+		return Map("pid", 31)
+	}
+	ReloadTerminalInvoke({Name: "pending"}, () => World.Told .= "success ", Launch, Port, () => (World.Told .= "commit ", 1))
+	Out := World.Answer . " " . ReloadTerminalHandoffPending()["state"] . " told=" . RTrim(World.Told) . " lease=" . LCW_Times("ConfigWriteAcquireLifecycleBundle")
+		. " unhook=" . LCW_Times("_GestureUnhook") . " exits=" . LCW_Times("ExitApp")
+	LCW_Lines()
+	Due := World.Armed, World.Armed := []
+	LCW_FireAll(Due)
+	Out .= "`nexits=" . LCW_Times("ExitApp")
+	return Out . "`n" . Ergopti_OnShutdown("Reload", 5) . " told=" . RTrim(World.Told)
+}
+
 ; An ordinary exit over a reload: the successor is stopped first, whatever the budget.
 LCW_SupersedingExits() {
 	global _LifecycleShutdownVetoAttempts
