@@ -32,6 +32,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { cliOption } = require('../../lib/host/cli-option.cjs');
@@ -47,6 +48,12 @@ const ENTRY = repoPaths.rel('github.workflows', 'ci.yml');
 const CACHE = path.join(
 	process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'),
 	'ergopti-ci-local'
+);
+/** A person's /tmp may be memory: a job writes gigabytes. */
+const JOB_FOLDERS = `/var/tmp/ergopti-ci-${os.userInfo().username}`;
+const JOB_NAME_LENGTH = 8;
+const { hosts: HOSTS } = require(
+	repoPaths.abs('ergoptia.shared', 'core/text/data/identifiers.json')
 );
 const EXIT = Object.freeze({ green: 0, red: 1, incomplete: 2 });
 const SHORT = 12;
@@ -114,11 +121,11 @@ function githubContext({ base, head, isComplete }) {
 	const ref = isComplete ? 'refs/heads/ci-local' : 'refs/pull/1/merge';
 	return {
 		actor: owner,
-		api_url: 'https://api.github.com',
+		api_url: `https://${HOSTS.github_api}`,
 		base_ref: isComplete ? '' : 'dev',
 		event: isComplete ? {} : { number: 1, pull_request: { base: { sha: base } } },
 		event_name: isComplete ? 'workflow_dispatch' : 'pull_request',
-		graphql_url: 'https://api.github.com/graphql',
+		graphql_url: `https://${HOSTS.github_api}/graphql`,
 		head_ref: isComplete ? '' : 'ci-local',
 		job: '',
 		ref,
@@ -129,7 +136,7 @@ function githubContext({ base, head, isComplete }) {
 		run_attempt: '1',
 		run_id: '1',
 		run_number: '1',
-		server_url: 'https://github.com',
+		server_url: `https://${HOSTS.github}`,
 		sha: head,
 		token: process.env.GH_TOKEN ?? ''
 	};
@@ -148,7 +155,7 @@ function layOut(asked, github) {
 	const name = `${asked.head.slice(0, SHORT)}-${key}`;
 	const at = (...parts) => path.join(CACHE, name, ...parts);
 	if (asked.isAgain) fs.rmSync(at(), { recursive: true, force: true });
-	for (const folder of ['results', 'logs', 'artifacts', 'jobs'])
+	for (const folder of ['results', 'logs', 'artifacts'])
 		fs.mkdirSync(at(folder), { recursive: true });
 	const shelf = path.join(CACHE, 'languages');
 	fs.mkdirSync(shelf, { recursive: true });
@@ -183,10 +190,20 @@ class Journal {
 	}
 }
 
+/**
+ * The folder of a job, short: the programs of its steps open sockets below it, and Linux
+ * takes 107 characters for the path of one.
+ */
+function jobFolder(run, job) {
+	const name = createHash('sha256').update(`${run}/${job}`).digest('hex');
+	return path.join(JOB_FOLDERS, name.slice(0, JOB_NAME_LENGTH));
+}
+
 /** Runs a job in a new folder and container, all its output in its log. */
 async function runInBox(task, { asked, place, name, file }) {
-	const folder = place.at('jobs', name);
+	const folder = jobFolder(place.name, name);
 	const log = fs.openSync(file, 'w');
+	fs.writeSync(log, `Folder of the job: ${folder}\n`);
 	const { shelf, mounts } = place;
 	const open = ({ container }) =>
 		openBox({ id: name, run: place.name, runner: task.runner, container, folder, mounts });
@@ -303,4 +320,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { CACHE, EXIT, summarize };
+module.exports = { CACHE, EXIT, jobFolder, summarize };

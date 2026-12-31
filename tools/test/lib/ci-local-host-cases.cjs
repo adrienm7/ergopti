@@ -20,7 +20,7 @@ const repoPaths = require('#paths');
 const { ACTIONS } = require('../../ci/local/actions.cjs');
 const { selectedFiles, storeArtifact, storedArtifacts } = require('../../ci/local/artifacts.cjs');
 const { openBox } = require('../../ci/local/job-box.cjs');
-const { CACHE } = require('../../ci/local/run.cjs');
+const { CACHE, jobFolder } = require('../../ci/local/run.cjs');
 
 function artifacts(work) {
 	const job = path.join(work, 'files');
@@ -51,6 +51,9 @@ function artifacts(work) {
 	);
 	assert.throws(() => storedArtifacts(store, { name: 'other' }), /not found/);
 }
+
+/** The longest path Linux takes for a socket: sun_path, less its last byte. */
+const SOCKET_PATH_LENGTH = 107;
 
 /** Runs a check with a planted `docker`, on a host without an authority of its own. */
 function withDocker(folder, script, check) {
@@ -149,6 +152,12 @@ async function checkout(work) {
 function workFolders() {
 	assert.ok(!CACHE.split(path.sep).includes('node_modules'), CACHE);
 	assert.ok(path.relative(repoPaths.REPO_ROOT, CACHE).startsWith('..'), CACHE);
+	// Chrome opens this socket in the temporary folder of a job.
+	const run = '0123456789ab-complete';
+	const temporary = path.join(jobFolder(run, 'core_shared-validation_12'), 'temp');
+	const socket = path.join(temporary, 'com.google.Chrome.AbCdEf', 'SingletonSocket');
+	assert.ok(socket.length <= SOCKET_PATH_LENGTH, socket);
+	assert.notEqual(jobFolder(run, 'a'), jobFolder(run, 'b'));
 }
 
 /** What the hosted runner has and a job uses without installing it. */
