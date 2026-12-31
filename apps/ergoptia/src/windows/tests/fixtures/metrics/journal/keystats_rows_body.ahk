@@ -107,6 +107,11 @@ Case_FilteredPayload() {
 		Map("type", "shortcut", "prev_app", "bank.exe", "prev_title", Private)]
 	for Row in Admitted
 		Same("in " . A_Index . " " . A_Index . " 7", Append(Row), "admitted " . A_Index)
+	; The rows that close an interval when the driver stops skip the focus, not this rule:
+	; the reload of 2026-12-12 had refused them all
+	Keystats._shutting_down := true
+	for Row in [Bank, Event("window_switch", "bank.exe"), Event("roi_snapshot", "bank.exe")]
+		Same("out 5 5 " . (7 + A_Index), Append(Row), "a closing row of a filtered window " . A_Index)
 }
 
 Case_BrokenFilter() {

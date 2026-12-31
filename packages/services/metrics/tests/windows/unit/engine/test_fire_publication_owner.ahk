@@ -13,14 +13,34 @@
 /**
  * Reads an owner whose text a child embeds. Embedded text runs from the child's
  * temporary directory, so an A_LineFile anchor must be rewritten to the owner it
- * was written against; any other relative import still has no faithful meaning.
+ * was written against. An absolute import means the same from any folder (the
+ * measure of the mutants adds one); a relative one has no faithful meaning.
  */
 _KFPO_EmbeddableOwnerSource(Owner) {
 	Source := FileRead(Owner, "UTF-8")
-	AssertFalse(RegExMatch(Source, "im)^#Include\s+(?!%A_LineFile%)"),
-		"Embedding an import not anchored on A_LineFile requires explicit source composition")
+	AssertFalse(RegExMatch(Source, "im)^#Include\s+(?!%A_LineFile%|[A-Z]:\\)"),
+		"Embedding a relative import not anchored on A_LineFile requires explicit source composition")
 	return StrReplace(Source, "#Include %A_LineFile%", "#Include " . Owner, true)
 }
+
+_KFPO_Imports() {
+	Owner := A_Temp . "\kfpo_owner_" . A_ScriptHwnd . ".ahk"
+	Text(Import) {
+		if FileExist(Owner)
+			FileDelete(Owner)
+		FileAppend("; owner`n#Include " . Import . "`nx := 1`n", Owner, "UTF-8")
+		return _KFPO_EmbeddableOwnerSource(Owner)
+	}
+	try {
+		AssertContains(Text("%A_LineFile%\..\other.ahk"), "#Include " . Owner . "\..\other.ahk`n")
+		AssertContains(Text("Z:\copy\told.ahk"), "#Include Z:\copy\told.ahk`n", "an absolute import stays as it is")
+		for Import in ["other.ahk", "..\other.ahk", "%A_ScriptDir%\other.ahk"] {
+			Relative := Import
+			AssertThrows(() => Text(Relative), Relative)
+		}
+	} finally FileDelete(Owner)
+}
+Test("Keystats fire: an embedded owner keeps the meaning of each import (keystats-fire-publication-owner)", _KFPO_Imports)
 
 _KFPO_ChildSource() {
 	global _DriverDir
