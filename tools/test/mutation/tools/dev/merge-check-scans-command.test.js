@@ -15,12 +15,14 @@
  */
 
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { REPO, fakeProcess, load, tool } from '../lib/load-source.js';
 
+const require = createRequire(import.meta.url);
 const SCRIPT = tool('dev', 'coordinator', 'merge-check-scans.cjs');
 const RECORD = repoPaths.rel('tools', 'data', 'check-scans.json');
 const FILE = path.join(REPO, RECORD);
@@ -30,7 +32,7 @@ const entry = (source, ...scans) => ({ source, scans });
 const recordOf = (checks, more = {}) => ({ description: 'd', known: ['a'], checks, ...more });
 
 /** Runs a command: `git` answers each Git call, `record` is the record on disk. */
-function run(args, { git = {}, record, recorder = { status: 0 } } = {}) {
+function run(args, { git = {}, record, recorder = { status: 0 }, files = {} } = {}) {
 	const calls = [];
 	const written = new Map();
 	const since = [];
@@ -42,7 +44,8 @@ function run(args, { git = {}, record, recorder = { status: 0 } } = {}) {
 			return recorder;
 		}
 		calls.push(argv);
-		const answer = git[argv[0]] ?? '';
+		const given = git[argv[0]] ?? '';
+		const answer = typeof given === 'function' ? given(argv) : given;
 		return { status: 0, stderr: '', stdout: answer, ...(answer.status && answer) };
 	};
 	const scans = {
@@ -60,7 +63,10 @@ function run(args, { git = {}, record, recorder = { status: 0 } } = {}) {
 		process,
 		fakes: {
 			child_process: { spawnSync },
-			fs: { writeFileSync: (file, text) => written.set(file, JSON.parse(text)) },
+			fs: {
+				readFileSync: (file) => files[file] ?? JSON.stringify(recordOf({})),
+				writeFileSync: (file, text) => written.set(file, JSON.parse(text))
+			},
 			'../../lib/host/cli-option.cjs': {
 				cliOption: (name) =>
 					args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3)
@@ -105,6 +111,82 @@ test('a conflict left in the index is merged by its three versions', () => {
 	assert.deepEqual(out.slice(1), [`Then: git add ${RECORD}`]);
 	assert.ok(!calls.some(([name]) => name === 'recorder'), 'the closing step waits for the merge');
 	assert.equal(code, undefined);
+});
+
+/** A common version Git made of two, where they changed one check differently. */
+const TORN = [
+	'{',
+	'\t"description": "d",',
+	'\t"known": [',
+	'<<<<<<<<< Temporary merge branch 1',
+	'\t\t"one/*.py",',
+	'||||||||| merged common ancestors',
+	'\t\t"gone/*.py",',
+	'=========',
+	'\t\t"two/*.py",',
+	'>>>>>>>>> Temporary merge branch 2',
+	'\t\t"a"',
+	'\t],',
+	'\t"checks": {',
+	'\t\t"calm: \\"a\\"": {"source":"0","scans":["a"]},',
+	'<<<<<<<<< Temporary merge branch 1',
+	'\t\t"beside": {"source":"5","scans":["a"]},',
+	'\t\t"one alone": {"source":"1","scans":["a"]},',
+	'\t\t"torn": {"source":"1","scans":["a"]}',
+	'||||||||| merged common ancestors',
+	'<<<<<<<<<<< Temporary merge branch 1',
+	'\t\t"older": {"source":"8","scans":["a"]},',
+	'===========',
+	'\t\t"older": {"source":"9","scans":["a"]},',
+	'>>>>>>>>>>> Temporary merge branch 2',
+	'\t\t"torn": {"source":"0","scans":["a"]}',
+	'=========',
+	'\t\t"beside": {"source":"5","scans":["a"]},',
+	'\t\t"torn": {"source":"2","scans":["a"]}',
+	'>>>>>>>>> Temporary merge branch 2',
+	'\t}',
+	'}',
+	''
+].join('\n');
+
+test('a common version with conflict marks is read: what is torn has no common entry', () => {
+	const { readCommon } = require(path.join(REPO, SCRIPT));
+	assert.deepEqual(readCommon(TORN), {
+		known: ['one/*.py', 'two/*.py', 'a'],
+		checks: { 'calm: "a"': entry('0', 'a'), beside: entry('5', 'a') }
+	});
+	const whole = recordOf({ '<<<<<<< x': entry('0', '=======') });
+	assert.deepEqual(readCommon(JSON.stringify(whole, null, '\t')), whole);
+});
+
+test('a conflict over a torn common version leaves the one every side shares', () => {
+	const side = (source) => recordOf({ torn: entry(source, 'a') }, { known: ['a', 'one/*.py'] });
+	const blobs = { base: TORN, ours: JSON.stringify(side('3')), theirs: JSON.stringify(side('4')) };
+	const asked = [];
+	const git = {
+		'ls-files': [stage(1, 'base'), stage(2, 'ours'), stage(3, 'theirs')].join('\n'),
+		'cat-file': (argv) => blobs[argv.at(-1)],
+		'merge-base': (argv) => asked.push(argv) && (argv[1] === '--all' ? 'b1\nb2\n' : 'root\n'),
+		'rev-parse': (argv) => asked.push(argv) && 'shared-blob\n'
+	};
+	const { written } = run([], { git });
+	assert.deepEqual(asked, [
+		['merge-base', '--all', 'HEAD', 'MERGE_HEAD'],
+		['merge-base', '--octopus', 'b1', 'b2'],
+		['rev-parse', `root:${RECORD}`]
+	]);
+	const { left, known, checks } = written.get(FILE);
+	assert.deepEqual(
+		[left, known, checks],
+		['shared-blob', ['a', 'one/*.py'], { torn: entry(null, 'a') }]
+	);
+});
+
+test("Git's own call refuses a torn common version, and says what to run", () => {
+	const git = { 'hash-object': 'blob\n' };
+	assert.throws(() => run(['--driver', 'base', 'ours', 'theirs'], { git, files: { base: TORN } }), {
+		message: `the common version of ${RECORD} holds conflict marks. Once Git has stopped: npm run merge:check-scans`
+	});
 });
 
 test('a record one side deleted is not merged', () => {

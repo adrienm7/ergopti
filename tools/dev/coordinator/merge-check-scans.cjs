@@ -20,6 +20,10 @@
  *    run for too many files, never for too few, and a gate refuses the record.
  * 4. The closing step alone reads the tree. Git calls the driver before it writes the
  *    merged files, once for each commit of a rebase.
+ * 5. Two branches that each merged the other have two common versions. Git merges those
+ *    first, and without the driver what they changed differently stays between conflict
+ *    marks: the tool stopped on such a file. Both sides have seen the two versions, so
+ *    their places are known, and a check they differ on has no common entry.
  *
  * USAGE:
  *     npm run merge:check-scans               in a conflict: merges the record from the
@@ -77,6 +81,40 @@ const coverageOf = (scans) => {
 	return held;
 };
 
+const MARKED = /^<{7,} /m;
+const MARK = /^(?:<{7,} |\|{7,} |={7,}$|>{7,} )/;
+// The recorder writes a place, or a check with its entry, alone on its line.
+const ROW = /^\t\t("(?:[^"\\]|\\.)*")(?:: (\{.*\}))?,?$/;
+
+/**
+ * Reads the common version of a merge, conflict marks and all.
+ * @param {string} text A record, or what Git made of two common versions.
+ * @returns {object} Its places and entries, less the entries the two versions differ on.
+ */
+function readCommon(text) {
+	if (!MARKED.test(text)) return JSON.parse(text);
+	const known = [];
+	const checks = {};
+	const between = new Map();
+	// One item for each open conflict: whether the lines are those of a still older version.
+	const open = [];
+	for (const line of text.split('\n')) {
+		const [mark] = MARK.exec(line) ?? [];
+		if (mark?.startsWith('<')) open.push(false);
+		else if (mark?.startsWith('>')) open.pop();
+		else if (mark) open[open.length - 1] = mark.startsWith('|');
+		if (mark || open.includes(true)) continue;
+		const [, name, entry] = ROW.exec(line) ?? [];
+		if (name && !entry) known.push(JSON.parse(name));
+		else if (entry && open.length === 0) checks[JSON.parse(name)] = JSON.parse(entry);
+		else if (entry) between.set(name, [...(between.get(name) ?? []), entry]);
+	}
+	// Git takes the lines around a change into its conflict: some are the same on both sides.
+	for (const [name, [one, other]] of between)
+		if (one === other) checks[JSON.parse(name)] = JSON.parse(one);
+	return { known, checks };
+}
+
 /** What an entry says, whether it waits for the closing step or not. */
 const meaningOf = (entry) =>
 	entry && JSON.stringify([entry.was ?? entry.source, [...entry.scans].sort()]);
@@ -131,8 +169,9 @@ function mergeRecords(base, ours, theirs, baseBlob) {
 		description: ours.description,
 		known: union(kept, [...added.ours, ...added.theirs]),
 		checks,
-		// The next commits of a rebase left a version of their own branch.
-		left: ours.left ?? baseBlob
+		// The next commits of a rebase left a version of their own branch, and a common
+		// version Git merged itself was never committed: it names the older one.
+		left: ours.left ?? base.left ?? baseBlob
 	};
 }
 
@@ -225,6 +264,10 @@ function writeMerge(file, merged) {
 
 /** Git's own call: it reads the result from the file of our side. */
 function drive([base, ours, theirs]) {
+	if (MARKED.test(fs.readFileSync(base, 'utf8')))
+		throw new Error(
+			`the common version of ${RECORD} holds conflict marks. Once Git has stopped: ${CLOSING}`
+		);
 	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 	const blob = git(['hash-object', '--no-filters', path.resolve(base)]).trim();
 	writeMerge(ours, mergeRecords(read(base), read(ours), read(theirs), blob));
@@ -241,13 +284,24 @@ function stagesOf() {
 	);
 }
 
+/** Git's name of the record every side of the merge under way comes from. */
+function sharedBlob() {
+	const versions = git(['merge-base', '--all', 'HEAD', 'MERGE_HEAD']).trim().split('\n');
+	const shared = git(['merge-base', '--octopus', ...versions]).trim();
+	return git(['rev-parse', `${shared}:${RECORD}`]).trim();
+}
+
 /** Merges the record of a conflict Git left in the index. */
 function mergeFromIndex(stages) {
 	const versions = [1, 2, 3].map((stage) => stages.get(stage));
 	if (versions.includes(undefined))
 		throw new Error(`${RECORD} was added or deleted on one side: keep the other one.`);
-	const [base, ours, theirs] = versions.map((blob) => JSON.parse(git(['cat-file', 'blob', blob])));
-	writeMerge(Scans.RECORD, mergeRecords(base, ours, theirs, versions[0]));
+	const [base, ours, theirs] = versions.map((blob) => git(['cat-file', 'blob', blob]));
+	const left = MARKED.test(base) ? sharedBlob() : versions[0];
+	writeMerge(
+		Scans.RECORD,
+		mergeRecords(readCommon(base), JSON.parse(ours), JSON.parse(theirs), left)
+	);
 	console.log(`Then: git add ${RECORD}`);
 }
 
@@ -283,6 +337,6 @@ function main(args) {
 	process.exitCode = close(cliOption('since'));
 }
 
-module.exports = { DRIVER, isWaiting, mergeRecords, settle };
+module.exports = { DRIVER, isWaiting, mergeRecords, readCommon, settle };
 
 if (require.main === module) main(process.argv.slice(2));

@@ -218,6 +218,61 @@ try {
 	assert.deepEqual(driven.checks['check-20'], wait('9', [], 'dev'));
 	assert.deepEqual(driven.checks['check-11'], entry('0', 'check-11'));
 	assert.equal(driven.left, blob, 'the version both sides left, over both commits');
+
+	// Two branches that each merged the other have two common versions. Git merges those
+	// first, and as text what they changed differently stays marked in the common version.
+	const crossed = (name, driver) => {
+		if (driver) git('config', `merge.${Merge.DRIVER}.driver`, driver);
+		else git('config', '--unset', `merge.${Merge.DRIVER}.driver`);
+		const [one, two] = [`${name}-one`, `${name}-two`];
+		const [ONE, TWO, LATER] = ['py', 'sh', 'json'].map((kind) => `${TESTS}/*.${kind}`);
+		const start = { 'check-12': entry('0', 'check-12') };
+		const at = (places, checks) => changed(first, places, { ...start, ...checks });
+		git('checkout', '-q', '-b', one, blobCommit);
+		commit(at([ONE], { 'check-12': entry('1', 'x'), 'check-14': entry('1', 'x') }), one);
+		git('checkout', '-q', '-b', two, blobCommit);
+		commit(at([TWO], { 'check-12': entry('2', 'y'), 'check-14': entry('2', 'y') }), two);
+		const heads = [git('rev-parse', one), git('rev-parse', two)];
+		const join = (branch, other, checks, places = []) => {
+			git('checkout', '-q', branch);
+			spawnSync('git', ['merge', '-q', other], { cwd: scratch });
+			commit(at([ONE, TWO, ...places], checks), `${branch} joined`);
+		};
+		const agreed = { 'check-14': entry('3', 'x', 'y') };
+		join(one, heads[1], { ...agreed, 'check-12': entry('3', 'x') });
+		join(two, heads[0], { ...agreed, 'check-12': entry('4', 'y'), 'check-20': entry('4', 'z') }, [
+			LATER
+		]);
+		const status = spawnSync('git', ['merge', '-q', one], { cwd: scratch }).status;
+		return { status, ONE, TWO, LATER };
+	};
+	const blobCommit = git('log', '--format=%H', `--find-object=${blob}`, 'trunk').split('\n').pop();
+	const expected = ({ ONE, TWO, LATER }, { left, known: places, checks }) => {
+		assert.deepEqual(places, [...OLD, ONE, TWO, LATER].sort());
+		assert.deepEqual(checks['check-12'], entry(null, 'x', 'y'), 'both changed it again');
+		assert.deepEqual(checks['check-14'], entry('3', 'x', 'y'), 'both agree on it');
+		assert.deepEqual(checks['check-20'], wait('4', [], 'z'), 'one side alone changed it');
+		assert.deepEqual(checks['check-11'], entry('0', 'check-11'));
+		return left;
+	};
+
+	const torn = crossed('torn', null);
+	assert.notEqual(torn.status, 0, 'as text, Git stops');
+	const [marked, mine, other] = [1, 2, 3].map((stage) => git('show', `:${stage}:${RECORD}`));
+	assert.match(marked, /^<{7,} /m, 'the common version Git made holds conflict marks');
+	const common = Merge.readCommon(marked);
+	assert.deepEqual(Object.keys(common.checks).length, names.length - 2, 'less the two in conflict');
+	expected(torn, Merge.mergeRecords(common, JSON.parse(mine), JSON.parse(other), 'x'));
+	assert.deepEqual(Merge.readCommon(mine), JSON.parse(mine), 'one without marks is read as it is');
+	git('merge', '--abort');
+
+	const whole = crossed('whole', `${program.join(' ')} --driver %O %A %B`);
+	assert.equal(whole.status, 0, 'with the driver, Git does not stop');
+	assert.equal(
+		expected(whole, JSON.parse(fs.readFileSync(file, 'utf8'))),
+		blob,
+		'what both sides left is older than the two common versions'
+	);
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
 }
