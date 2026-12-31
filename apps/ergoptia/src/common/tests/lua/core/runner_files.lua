@@ -60,6 +60,16 @@ function M.select(module_names, list_path)
 	return selected
 end
 
+-- What an observed run looks for among the files it opens (tools/optitest/src/opened_files.cjs).
+local MARK = "/optitest/mark/"
+
+--- Says that the files opened from now on are those of one test module.
+--- @param module_name string Dotted module name.
+function M.begin(module_name)
+	local handle = io.open(MARK .. module_name, "rb")
+	assert(handle == nil, "the mark of a test module is not a file: " .. module_name)
+end
+
 -- The Park-Miller generator the AutoHotkey runner uses too (_SelectShuffled):
 -- every product stays an exact integer in a Lua double.
 local SHUFFLE_MULTIPLIER = 16807

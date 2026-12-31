@@ -54,6 +54,9 @@ configuration, or a check no valid record speaks for. It never leaves one out in
 - `change_run`: runs them, first groups first, and judges the red ones.
 - `durations`: how long each check takes, and the lots cut by it.
 - `recorder`, `observer`: runs a check to write what it read.
+- `opened_files`, `kept_reads`: which files each part of a long run opened, and those of
+  each result, for a later commit to ask. On Linux, with a C compiler; elsewhere they say
+  nothing.
 - `unseen`: the checks that read the history or a copy of the tree.
 - `coverage`, `record_entries`: which files a check reads, said briefly.
 - `strace_reads`: the files any program of a check read, on Linux.

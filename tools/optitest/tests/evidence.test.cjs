@@ -185,13 +185,44 @@ test('the earlier commits of this host are handed over, the newest first', (t) =
 	assert.deepEqual([...evidence.carried('js', ['one'])], [['js one', 'commit']]);
 	evidence.carried('js', ['two']);
 	const files = ['a.txt', 'b.txt'];
-	assert.deepEqual(seen, [
+	const told = seen.map((list) => list.map(({ commit, units }) => ({ commit, units })));
+	assert.deepEqual(told, [
 		[
 			{ commit: newer, units: { js: [{ start: base, files, units: [newer.slice(0, 7)] }] } },
 			{ commit: head, units: { js: [{ start: base, files, units: ['one'] }] } }
 		]
 	]);
 	assert.ok(!JSON.stringify(seen).includes(old));
+});
+
+test('what a unit opened comes back with its commit, for the host that saw it', (t) => {
+	const { repo, head, open, store } = verified(t);
+	const opened = new Map([
+		['one', new Set(['x', 'y'])],
+		['red', ['z']]
+	]);
+	open().record('lua', ['one', 'two'], opened);
+	assert.ok(fs.readdirSync(store).includes(`${head}.reads`));
+	repo.commit({ 'c.txt': '1' });
+	const openedBy = (options) => {
+		let found = null;
+		const carrierOf = ([earlier]) => {
+			found = earlier.openedBy;
+			return () => new Map();
+		};
+		open({ carrierOf, ...options }).carried('lua', ['one']);
+		return found;
+	};
+	const known = openedBy();
+	assert.deepEqual([...known('lua', 'one')], ['x', 'y']);
+	assert.equal(known('lua', 'two'), null);
+	assert.equal(known('lua', 'red'), null, 'what did not pass is not kept');
+	const file = path.join(store, `${head}.reads`);
+	fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('"host"', '"hosts"'));
+	assert.equal(openedBy()('lua', 'one'), null);
+	open().record('js', ['one']);
+	const names = fs.readdirSync(store).filter((name) => name.endsWith('.reads'));
+	assert.deepEqual(names, [`${head}.reads`], 'nothing known, nothing written');
 });
 
 test('the commit under test is no earlier one, and an empty store is none', (t) => {
@@ -216,10 +247,12 @@ test('the store keeps the records written last', (t) => {
 		fs.utimesSync(file, 1000 + index, 1000 + index);
 	}
 	fs.writeFileSync(path.join(store, 'notes.txt'), '');
+	for (const name of ['000', '001']) fs.writeFileSync(path.join(store, `${name}.reads`), '');
 	assert.equal(Evidence.MAX_RECORDS, 50);
 	open().record('js', ['one']);
 	const names = fs.readdirSync(store).sort();
-	assert.equal(names.length, 51);
+	assert.equal(names.length, 52);
+	assert.ok(!names.includes('000.reads') && names.includes('001.reads'));
 	assert.ok(!names.includes('000.json') && names.includes('001.json'));
 	assert.ok(names.includes(`${head}.json`) && names.includes('notes.txt'));
 	assert.ok(repo.root);

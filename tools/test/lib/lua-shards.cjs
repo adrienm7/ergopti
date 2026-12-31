@@ -17,7 +17,9 @@
  * 3. Every listed file must be accounted for: a shard passes only when its
  *    receipt (runner_red_file.lua) names as many modules as it was given. A
  *    red shard without a receipt has every one of its files red.
- * 4. On Windows both suites run in WSL, which owns the POSIX layer they need.
+ * 4. When asked, a shard also says which files each test file opened, for a later
+ *    commit to know what it depends on (opened_files.cjs).
+ * 5. On Windows both suites run in WSL, which owns the POSIX layer they need.
  * ==============================================================================
  */
 
@@ -26,8 +28,15 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn, spawnSync } = require('node:child_process');
+const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const { findRuntime } = require('../run-linux-lua.cjs');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { isolatedGitEnvironment } = require('../../optitest/src/git_environment.cjs');
+const {
+	library,
+	observedEnvironment,
+	readJournal
+} = require('../../optitest/src/opened_files.cjs');
 const { runPool } = require('./job-slots.cjs');
 const { expectedSeconds } = require('./unit-durations.cjs');
 
@@ -202,6 +211,42 @@ function redNames(file, failures) {
 	return failures.get(moduleOf(file)) || [UNNAMED];
 }
 
+/** What notes the files opened below a checkout and in its history; null where nothing can. */
+function observerOf(root) {
+	const file = library();
+	if (!file) return null;
+	const history = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+		cwd: root,
+		env: isolatedGitEnvironment(),
+		encoding: 'utf8',
+		windowsHide: true
+	}).trim();
+	return { file, roots: [fs.realpathSync(root), fs.realpathSync(history)] };
+}
+
+/**
+ * What each test file of an observed shard opened.
+ * @param {string} journal Text of the journal.
+ * @param {string[]} files The shard's files.
+ * @param {string} root Real path of the checkout.
+ * @returns {Record<string, string[]>} Paths of the checkout by file. A file is left out when
+ *   its run cannot tell: it read the history, or started a program nothing follows.
+ */
+function openedByFile(journal, files, root) {
+	const { shared, parts } = readJournal(journal);
+	const opened = {};
+	for (const file of files) {
+		const part = parts.get(moduleOf(file));
+		if (!part?.isWhole) continue;
+		const inside = [...new Set([...shared, ...part.files])];
+		const names = inside.map((name) => path.relative(root, name));
+		// Below the Git folder, or in the one a worktree shares.
+		if (names.some((name) => /^\.\.?(?:\/|$)|^\.git(?:\/|$)/.test(name) && name !== '')) continue;
+		opened[file] = names;
+	}
+	return opened;
+}
+
 /**
  * Runs one shard.
  * @param {object} options
@@ -213,10 +258,20 @@ function redNames(file, failures) {
  * @param {number|null} [options.shuffle] Seed of the module order; null keeps the suite's.
  * @param {{env: object, wrap: string[], limitSeconds?: number}|null} [options.host]
  *   Conditions of a stress run, and how long a shard may take there (Linux only).
- * @returns {Promise<{files: string[], red: string[], names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
+ * @param {{file: string, roots: string[]}|null} [options.observer] The library that notes
+ *   what is opened, and the folders that count.
+ * @returns {Promise<{files: string[], red: string[], opened: Record<string, string[]>, names: Record<string, string[]>, status: number|null, signal: string|null, output: string, seconds: number}>}
  *   names holds what is red in each red file.
  */
-function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, host = null }) {
+function runShard({
+	runtime,
+	driverRoot,
+	files,
+	receipt = true,
+	shuffle = null,
+	host = null,
+	observer = null
+}) {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-shard-'));
 	const list = path.join(folder, 'files.txt');
 	const redFile = path.join(folder, 'red.txt');
@@ -245,11 +300,15 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 				runtime.command,
 				...args
 			];
+	const journal = path.join(folder, 'opened');
+	const environment = host?.env || { ...process.env, TMPDIR: temporary };
 	const started = Date.now();
 	return new Promise((resolve) => {
 		const child = spawn(command, argv, {
 			cwd: driverRoot,
-			env: host?.env || { ...process.env, TMPDIR: temporary },
+			env: observer
+				? observedEnvironment(observer.file, journal, observer.roots, environment)
+				: environment,
 			stdio: ['ignore', 'pipe', 'pipe'],
 			windowsHide: true
 		});
@@ -262,6 +321,9 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 		});
 		child.on('close', (status, signal) => {
 			const text = fs.existsSync(redFile) ? fs.readFileSync(redFile, 'utf8') : null;
+			const opened = fs.existsSync(journal)
+				? openedByFile(fs.readFileSync(journal, 'utf8'), files, observer.roots[0])
+				: {};
 			fs.rmSync(folder, { recursive: true, force: true });
 			const code = failure ? null : status;
 			const red = receipt ? redFiles(files, code, text) : code === 0 ? [] : [...files];
@@ -274,6 +336,7 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 			resolve({
 				files,
 				red,
+				opened,
 				names: Object.fromEntries(red.map((file) => [file, redNames(file, failures)])),
 				status: code,
 				signal,
@@ -295,6 +358,7 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
  * @param {boolean} [options.receipt] See runShard.
  * @param {number|null} [options.shuffle] See runShard.
  * @param {{env: object, wrap: string[]}|null} [options.host] See runShard.
+ * @param {boolean} [options.isObserved] Tell what each file opened, where the host can.
  * @param {(shard: object) => void} [options.onShard] Called with each finished shard.
  * @returns {Promise<{skipped: string}|{shards: object[]}>}
  */
@@ -307,10 +371,12 @@ async function runLuaShards({
 	receipt = true,
 	shuffle = null,
 	host = null,
+	isObserved = false,
 	onShard = () => {}
 }) {
 	const runtime = luaRuntime(driver);
 	if (runtime.skipped) return runtime;
+	const observer = isObserved && !runtime.wsl ? observerOf(REPO_ROOT) : null;
 	const planned = lists
 		? lists.map((list) => ({
 				files: list,
@@ -328,7 +394,8 @@ async function runLuaShards({
 					files: shard.files,
 					receipt,
 					shuffle,
-					host
+					host,
+					observer
 				});
 				onShard(result);
 				return result;
@@ -344,6 +411,7 @@ module.exports = {
 	linuxManifest,
 	luaRuntime,
 	moduleOf,
+	openedByFile,
 	planShards,
 	redFiles,
 	UNNAMED,

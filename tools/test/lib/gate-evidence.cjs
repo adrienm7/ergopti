@@ -139,6 +139,10 @@ function provenUnits(gate, info, res) {
 	return res.status === 0 ? info.files || [WHOLE] : [];
 }
 
+/** What each unit of a finished gate opened, for the gates that observe it. */
+const openedUnits = ({ shards = [] }) =>
+	new Map(shards.flatMap(({ opened }) => Object.entries(opened)));
+
 module.exports = {
 	MAX_AGE_MS,
 	MAX_RECORDS,
@@ -148,6 +152,7 @@ module.exports = {
 	hostFingerprint,
 	openBaseResults,
 	openEvidence,
+	openedUnits,
 	provenUnits,
 	splitByEvidence
 };

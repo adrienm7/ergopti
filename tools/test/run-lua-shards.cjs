@@ -12,7 +12,7 @@
  *     node run-lua-shards.cjs --driver=linux --all
  *
  * The list holds one path relative to the driver per line. --all runs every
- * tracked test file. --report=<json> receives { shards: [{ files, red }] }, or
+ * tracked test file. --report=<json> receives { shards: [{ files, red, opened }] }, or
  * { skipped } when the host cannot run the suite. --jobs=<n> bounds the shards
  * at once (the host's cores by default).
  * ==============================================================================
@@ -76,6 +76,7 @@ async function main(argv) {
 		driverRoot: path.join(REPO_ROOT, prefix),
 		files,
 		jobs: options.jobs,
+		isObserved: options.report !== null,
 		onShard(shard) {
 			done += shard.files.length;
 			const timings = shard.output.split('\n').filter((line) => line.startsWith(TIMING_PREFIX));
@@ -102,10 +103,11 @@ async function main(argv) {
 				outcome.skipped
 					? outcome
 					: {
-							shards: outcome.shards.map(({ files: list, red, names }) => ({
+							shards: outcome.shards.map(({ files: list, red, names, opened }) => ({
 								files: list,
 								red,
-								names
+								names,
+								opened
 							}))
 						}
 			),

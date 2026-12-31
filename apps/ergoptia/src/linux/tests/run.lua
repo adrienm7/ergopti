@@ -283,6 +283,7 @@ require("tests.support.core.luv_owners").bind()
 -- What is loaded here is what every test file finds, in any order.
 local restore_modules = require("tests.lua.core_lifecycle.module_isolation").capture(driver_root, shared_lua)
 local total_modules, load_errors = RunnerContract.load_modules(modules_to_run, function(mod_name)
+	RunnerFiles.begin(mod_name)
 	restore_modules()
 	print(string.format("\n>>> Loading %s", mod_name))
 	local ok, load_error = helpers.measure_module(mod_name, function() require(mod_name) end)

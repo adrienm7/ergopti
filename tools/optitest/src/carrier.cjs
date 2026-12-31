@@ -28,30 +28,33 @@ const MAX_CHANGED = 500;
  * Finds, for each unit, the newest earlier commit it passed on that nothing since
  * reaches.
  * @param {object} options
- * @param {{commit: string, units: object}[]} options.earlier Records, newest first.
+ * @param {{commit: string, units: object, openedBy?: (gate: string, unit: string) => Set<string>|null}[]} options.earlier
+ *   Records, newest first, with the files each unit opened when they are known.
  * @param {string[]} options.files Changed files of the range under test.
  * @param {(commit: string) => string[]|null} options.changedSince Files that differ
  *   from a commit, or null when this checkout does not have it.
- * @param {(commit: string, files: string[]) => (gate: string, unit: string) => boolean} options.reached
+ * @param {(commit: string, files: string[]) => (gate: string, unit: string, opened: Set<string>|null) => boolean} options.reached
  * @param {(gate: string, unit: string) => boolean} [options.isBound] Whether a unit looks at
  *   the changed files alone; every one does unless told otherwise.
  * @returns {(gate: string, units: string[]) => Map<string, string>} Unit to commit.
  */
 function createCarrier({ earlier, files, changedSince, reached, isBound = () => true }) {
-	const candidates = earlier.slice(0, MAX_EARLIER).map(({ commit, units }) => {
-		let judged = null;
-		const judge = () => {
-			if (judged) return judged;
-			const changed = changedSince(commit);
-			const isFar = changed === null || changed.length > MAX_CHANGED;
-			judged = { changed, isReached: isFar ? () => true : reached(commit, changed) };
-			return judged;
-		};
-		return { commit, units, judge };
-	});
+	const candidates = earlier
+		.slice(0, MAX_EARLIER)
+		.map(({ commit, units, openedBy = () => null }) => {
+			let judged = null;
+			const judge = () => {
+				if (judged) return judged;
+				const changed = changedSince(commit);
+				const isFar = changed === null || changed.length > MAX_CHANGED;
+				judged = { changed, isReached: isFar ? () => true : reached(commit, changed) };
+				return judged;
+			};
+			return { commit, units, openedBy, judge };
+		});
 	return (gate, wanted) => {
 		const found = new Map();
-		for (const { commit, units, judge } of candidates) {
+		for (const { commit, units, openedBy, judge } of candidates) {
 			const open = wanted.filter((unit) => !found.has(unit));
 			for (const entry of units[gate] || []) {
 				const kept = open.filter((unit) => entry.units.includes(unit));
@@ -62,7 +65,8 @@ function createCarrier({ earlier, files, changedSince, reached, isBound = () => 
 				const seen = new Set([...entry.files, ...(changed ?? [])]);
 				const isSeen = files.every((file) => seen.has(file));
 				for (const unit of kept)
-					if ((isSeen || !isBound(gate, unit)) && !isReached(gate, unit)) found.set(unit, commit);
+					if ((isSeen || !isBound(gate, unit)) && !isReached(gate, unit, openedBy(gate, unit)))
+						found.set(unit, commit);
 			}
 		}
 		return found;

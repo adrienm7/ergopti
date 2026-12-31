@@ -1547,10 +1547,13 @@ function startLuaFiles(gate, files) {
 			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
 			const inRepo = (names) =>
 				names.map((name) => keptPath(`${Features.APP_ROOT}/${driver}/${name}`));
-			const shards = outcome.shards?.map(({ files: ran, red, names }) => ({
+			const shards = outcome.shards?.map(({ files: ran, red, names, opened }) => ({
 				files: inRepo(ran),
 				red: inRepo(red),
-				names: Object.fromEntries(red.map((file) => [inRepo([file])[0], names[file]]))
+				names: Object.fromEntries(red.map((file) => [inRepo([file])[0], names[file]])),
+				opened: Object.fromEntries(
+					Object.entries(opened).map(([file, read]) => [inRepo([file])[0], read])
+				)
 			}));
 			resolve({
 				status,
@@ -2208,7 +2211,11 @@ function runGates(selected, changeGates, diagnose, baseline, evidence, vouched) 
 	/** Lets a red gate block only on what the change introduced. */
 	const judge = (gate, info, res) => {
 		const proven = (ran) =>
-			evidence?.record(Evidence.evidenceName(gate), Evidence.provenUnits(gate, info, ran));
+			evidence?.record(
+				Evidence.evidenceName(gate),
+				Evidence.provenUnits(gate, info, ran),
+				Evidence.openedUnits(ran)
+			);
 		proven(res);
 		if (!baseline || !isRed(res) || wasInterrupted(res)) return res;
 		return background.has(gate)

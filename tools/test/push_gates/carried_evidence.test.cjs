@@ -150,6 +150,16 @@ test('what is reached comes from the selection of those changes alone', () => {
 	assert.equal(isReached('hs', 'commits.lua'), true, 'another commit, another message');
 });
 
+test('a test file whose reads are known is reached by them alone', () => {
+	const { since } = planner();
+	const isReached = since.reached('abc', ['b.txt', 'c.txt']);
+	assert.equal(isReached('hs', 'one.lua', new Set(['a.txt', 'c.txt'])), true);
+	assert.equal(isReached('js', 'named', new Set(['a.txt'])), false, 'selected, but it reads none');
+	assert.equal(isReached('hs', 'commits.lua', new Set(['a.txt'])), true, 'it reads the history');
+	for (const file of ['package-lock.json', `${repoPaths.rel('tools.test')}/lib/lua-shards.cjs`])
+		assert.equal(since.reached('abc', [file])('hs', 'one.lua', new Set()), true, file);
+});
+
 test('a file that came or went reaches everything, whatever the selection says', () => {
 	const ranges = [];
 	const { since } = planner({
@@ -160,6 +170,7 @@ test('a file that came or went reaches everything, whatever the selection says',
 	});
 	const isReached = since.reached('abc', ['new.txt']);
 	assert.deepEqual([isReached('js', 'plain'), isReached('hs', 'one.lua')], [true, true]);
+	assert.equal(isReached('hs', 'one.lua', new Set()), true, 'it may be looked for');
 	assert.deepEqual(ranges, ['abc..HEAD']);
 });
 

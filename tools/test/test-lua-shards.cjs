@@ -29,6 +29,7 @@ const {
 	UNNAMED,
 	failuresOfLog,
 	luaRuntime,
+	openedByFile,
 	planShards,
 	redFiles,
 	redNames,
@@ -36,6 +37,7 @@ const {
 	suiteOrder,
 	linuxManifest
 } = require('./lib/lua-shards.cjs');
+const { MARK, library } = require('../optitest/src/opened_files.cjs');
 const { expectedSeconds } = require('./lib/unit-durations.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
@@ -109,12 +111,38 @@ assert.deepEqual(
 assert.deepEqual(redNames('tests/b.lua', failures), ['first', 'second']);
 assert.deepEqual(redNames('tests/e.lua', failures), [UNNAMED], 'a death still has a name');
 
+const journal = (...lines) => openedByFile(lines.join('\n'), pair, '/repo');
+assert.deepEqual(
+	journal('R 1 /repo/run.lua', 'M 1 tests.a', 'R 1 /repo/x/one', 'M 1 tests.b', 'R 1 /repo'),
+	{ 'tests/a.lua': ['run.lua', 'x/one'], 'tests/b.lua': ['run.lua', ''] },
+	'a file has what its runner opened before the first, and its own'
+);
+for (const [why, line] of [
+	['reads the history', 'R 1 /repo/.git/HEAD'],
+	['reads the history a worktree shares', 'R 1 /elsewhere/.git/refs/heads/dev'],
+	['starts a program nothing follows', '? 1 static /bin/busybox']
+])
+	assert.deepEqual(
+		journal('M 1 tests.a', line, 'M 1 tests.b', 'R 1 /repo/.gitignore'),
+		{ 'tests/b.lua': ['.gitignore'] },
+		`what a file opened is not known when it ${why}`
+	);
+assert.deepEqual(journal('R 1 /repo/run.lua', 'M 1 tests.a'), { 'tests/a.lua': ['run.lua'] });
+
+assert.ok(
+	fs
+		.readFileSync(path.join(SHARED, 'tests/lua/core/runner_files.lua'), 'utf8')
+		.includes(`local MARK = "${MARK}"`),
+	'the runners and the library name one mark'
+);
+
 // ==================================================
 // ==================================================
 // ======= 2/ Real runner processes =================
 // ==================================================
 // ==================================================
 
+const READ_BY_ONE = 'core/text/engine/table_util.lua';
 // The stand-in suite: a file's name says how it ends.
 const STAND_IN = `
 package.path = "${SHARED}/?.lua;" .. package.path
@@ -129,6 +157,8 @@ for line in io.lines("inventory.txt") do inventory[#inventory + 1] = line end
 local results, unowned = { failed = 0, failures = {} }, false
 local selected = Files.select(inventory, list)
 for _, name in ipairs(selected) do
+	Files.begin(name)
+	if name:find("reads") then io.open("${SHARED}/${READ_BY_ONE}"):close() end
 	local log = assert(io.open("ran.log", "a"))
 	log:write(name .. "\\n")
 	log:close()
@@ -146,7 +176,7 @@ os.exit((results.failed > 0 or unowned) and 1 or 0)
 `;
 
 /** Runs lists of the stand-in suite; returns the red files, those that ran and the logs. */
-async function standIn(work, lists, host = null) {
+async function standIn(work, lists, { host = null, isObserved = false } = {}) {
 	const log = path.join(work, 'ran.log');
 	fs.rmSync(log, { force: true });
 	fs.writeFileSync(
@@ -161,9 +191,11 @@ async function standIn(work, lists, host = null) {
 		driverRoot: work,
 		lists,
 		jobs: 3,
-		host
+		host,
+		isObserved
 	});
 	return {
+		opened: Object.assign({}, ...shards.map((shard) => shard.opened)),
 		output: shards.map((shard) => shard.output).join(''),
 		red: shards.flatMap((shard) => shard.red).sort(),
 		ran: fs.readFileSync(log, 'utf8').trim().split('\n').sort()
@@ -212,11 +244,22 @@ async function realProcesses() {
 			assert.notEqual(path.resolve(folder), os.tmpdir());
 			assert.equal(fs.existsSync(folder), false, 'and it goes with the shard');
 		}
+		assert.deepEqual(green.opened, {}, 'nothing is observed unless asked');
+		const seen = await standIn(work, [[unit('a'), unit('reads_b')]], { isObserved: true });
+		const shared = (file) => `${APP_ROOT}/common/${file}`;
+		const runner = ['files', 'red_file'].map((name) => shared(`tests/lua/core/runner_${name}.lua`));
+		assert.deepEqual(
+			seen.opened,
+			library() === null
+				? {}
+				: { [unit('a')]: runner, [unit('reads_b')]: [...runner, shared(READ_BY_ONE)] },
+			'a file has what it opened, where the host can tell'
+		);
 		// A stress run, on Linux alone, gives each shard a limit: one hung there for five
 		// hours (2026-12-25), and the run of CI it belongs to with it.
 		if (process.platform === 'linux') {
 			const host = { env: process.env, wrap: [], limitSeconds: 1 };
-			const hung = await standIn(work, [[unit('a')], [unit('b'), unit('hangs_c')]], host);
+			const hung = await standIn(work, [[unit('a')], [unit('b'), unit('hangs_c')]], { host });
 			assert.deepEqual(hung.red, [unit('b'), unit('hangs_c')], 'the shard that hangs is red');
 			assert.match(hung.output, /The shard hung: stopped after 1 s\./, 'and says why');
 		}

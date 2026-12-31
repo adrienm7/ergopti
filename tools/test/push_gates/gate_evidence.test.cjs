@@ -49,6 +49,20 @@ test('what a finished gate proved is what ran and passed', (t) => {
 	assert.deepEqual(provenUnits('hs', {}, { status: 1, signal: 'SIGKILL', shards }), []);
 });
 
+test('what a gate saw its units open is handed over by unit', () => {
+	const { openedUnits } = Evidence;
+	const shards = [{ opened: { a: ['x'], b: ['y'] } }, { opened: {} }, { opened: { c: [] } }];
+	assert.deepEqual(
+		[...openedUnits({ shards })],
+		[
+			['a', ['x']],
+			['b', ['y']],
+			['c', []]
+		]
+	);
+	assert.deepEqual([...openedUnits({ status: 0 })], []);
+});
+
 test('a pass is kept for the commit under test and the history from dev', (t) => {
 	const repo = privateRepository(t);
 	const base = repo.commit({ 'a.txt': 'a' });

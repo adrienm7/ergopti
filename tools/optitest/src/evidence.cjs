@@ -21,7 +21,9 @@
  *    value of an environment variable the runtimes read or the repository says its
  *    checks name. What Git and npm add around a hook or a script is no part of it.
  * 5. Records older than MAX_AGE_MS are ignored: some checks read the date.
- * 6. The store lives in the Git common directory, never in the tree.
+ * 6. What a unit opened is kept beside its result when the caller knows it: a later
+ *    commit then asks what the unit depends on, not what may depend on a change.
+ * 7. The store lives in the Git common directory, never in the tree.
  * ==============================================================================
  */
 
@@ -34,6 +36,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { isolatedGitEnvironment } = require('./git_environment.cjs');
 const { NAME } = require('./identity.cjs');
+const { keepReads, openReads } = require('./kept_reads.cjs');
 
 const STORE_NAME = `${NAME}-evidence`;
 const SCHEMA_VERSION = 2;
@@ -117,6 +120,9 @@ function hostFingerprint(environment = process.env, isNamed = () => false) {
 	return crypto.createHash('sha256').update(JSON.stringify(facts)).digest('hex');
 }
 
+// What the units of a commit opened, beside its record.
+const readsBeside = (record) => record.replace(/\.json$/, '.reads');
+
 /** The store folder of a checkout, shared by its worktrees. */
 function storeFolder(root) {
 	return path.join(
@@ -152,7 +158,7 @@ function readRecord(file, key, now) {
  * @param {string} commit Commit under test, left out.
  * @param {string} host hostFingerprint().
  * @param {number} now
- * @returns {{commit: string, units: object}[]}
+ * @returns {{commit: string, units: object, openedBy: (gate: string, unit: string) => Set<string>|null}[]}
  */
 function earlierRecords(root, commit, host, now) {
 	const folder = storeFolder(root);
@@ -163,11 +169,16 @@ function earlierRecords(root, commit, host, now) {
 		.map((name) => {
 			const file = path.join(folder, name);
 			const record = readRecord(file, undefined, now);
-			return { commit: name.slice(0, -'.json'.length), at: record.recorded_at, record };
+			return { commit: name.slice(0, -'.json'.length), at: record.recorded_at, file, record };
 		})
 		.filter(({ record }) => record.key?.host === host)
 		.sort((a, b) => b.at - a.at)
-		.map(({ commit: earlier, record }) => ({ commit: earlier, units: record.units }));
+		.map(({ commit: earlier, file, record }) => {
+			let reads = null;
+			const openedBy = (gate, unit) =>
+				(reads ??= openReads(readsBeside(file), record.key))(gate, unit);
+			return { commit: earlier, units: record.units, openedBy };
+		});
 }
 
 /** Writes a record atomically and drops the oldest beyond the bound. */
@@ -184,7 +195,8 @@ function writeRecord(file, record) {
 		.map((entry) => ({ name: entry, at: age(entry) }))
 		.sort((a, b) => b.at - a.at)
 		.slice(MAX_RECORDS))
-		fs.rmSync(path.join(folder, name), { force: true });
+		for (const kept of [name, readsBeside(name)])
+			fs.rmSync(path.join(folder, kept), { force: true });
 }
 
 /**
@@ -202,7 +214,7 @@ function writeRecord(file, record) {
  * @param {(earlier: object[]) => (gate: string, units: string[]) => Map<string, string>}
  *   [options.carrierOf] What of the earlier commits still holds (createCarrier).
  * @returns {{passed: (gate: string) => Set<string>,
- *   carried: (gate: string, units: string[]) => Map<string, string>, record: (gate: string, units: string[]) => void}|null}
+ *   carried: (gate: string, units: string[]) => Map<string, string>, record: (gate: string, units: string[], opened?: Map<string, Iterable<string>>) => void}|null}
  *   Null when the tree under test is not exactly one commit.
  */
 function openEvidence({
@@ -246,8 +258,11 @@ function openEvidence({
 			}
 			return units_;
 		},
-		/** Records units that ran and passed; a tree edited meanwhile proves nothing. */
-		record(gate, units) {
+		/**
+		 * Records units that ran and passed, with the files they opened when they are known;
+		 * a tree edited meanwhile proves nothing.
+		 */
+		record(gate, units, opened = new Map()) {
 			if (units.length === 0 || !isClean()) return;
 			const record = readRecord(file, key, now());
 			const entries = record.units[gate] || [];
@@ -258,6 +273,10 @@ function openEvidence({
 			else entries.push({ start, files: asked, units: [...new Set(units)].sort() });
 			record.units[gate] = entries;
 			writeRecord(file, record);
+			const reads = units
+				.filter((unit) => opened.has(unit))
+				.map((unit) => [unit, opened.get(unit)]);
+			if (reads.length > 0) keepReads(readsBeside(file), key, gate, new Map(reads));
 		}
 	};
 }

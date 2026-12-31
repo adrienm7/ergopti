@@ -18,7 +18,9 @@
  *    of every change and those that read the history always run.
  * 3. Nor does it trust the record where a record cannot say: a check that copies the
  *    tree always runs, and a file that comes or goes gives up everything.
- * 4. Only what gate-evidence.cjs records counts: a unit that ran and passed, on
+ * 4. A Lua test file whose run was observed is judged by the files it opened, itself
+ *    and in the programs it started (opened_files.cjs), not by its feature.
+ * 5. Only what gate-evidence.cjs records counts: a unit that ran and passed, on
  *    this very host, less than a day ago. The log names the commit it comes from.
  * ==============================================================================
  */
@@ -34,7 +36,8 @@ const { WHOLE } = require('./gate-evidence.cjs');
 const MOVES_EVERYTHING = ['package-lock.json', '.node-version'];
 const RUNNERS = [
 	`${repoPaths.rel('tools.test')}/run-`,
-	`${repoPaths.rel('tools', 'optitest', 'src')}/`
+	`${repoPaths.rel('tools', 'optitest', 'src')}/`,
+	`${repoPaths.rel('tools.test')}/lib/lua-shards.cjs`
 ];
 const movesEverything = (file) =>
 	MOVES_EVERYTHING.includes(file) || RUNNERS.some((start) => file.startsWith(start));
@@ -104,7 +107,13 @@ function selectionSince({ checks, sourcesOf, ownerOf, readFile, unrecordedChange
 				planner.changeCheckIds(changed, changedText),
 				{ isAlwaysRun, ownerOf }
 			);
-			return (gate, unit) => (gate !== 'js' && isHistorian(unit)) || isReached(gate, unit);
+			const movesAll = changed.some(movesEverything);
+			return (gate, unit, opened) => {
+				if (gate !== 'js' && isHistorian(unit)) return true;
+				// What the unit itself opened says more than what its feature may touch.
+				if (opened) return movesAll || changed.some((file) => opened.has(file));
+				return isReached(gate, unit);
+			};
 		}
 	};
 }

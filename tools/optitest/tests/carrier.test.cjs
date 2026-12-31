@@ -106,3 +106,29 @@ test('a unit that looks at the commit alone is kept whatever the files asked', (
 	const { kept } = carry(earlier, options);
 	assert.deepEqual(kept('js', ['free', 'bound', 'reached']), [['free', commit('a')]]);
 });
+
+test('what a unit opened is given to who judges it', () => {
+	const asked = [];
+	const opened = new Set(['x']);
+	const earlier = [
+		{
+			commit: commit('a'),
+			units: { js: entry(['one', 'two']) },
+			openedBy: (gate, unit) => (gate === 'js' && unit === 'one' ? opened : null)
+		},
+		{ commit: commit('b'), units: { js: entry(['two']) } }
+	];
+	const reached = (since) => (gate, unit, files) => {
+		asked.push([since[0], gate, unit, files]);
+		return since === commit('a') && unit === 'two';
+	};
+	assert.deepEqual(carry(earlier, { reached }).kept('js', ['one', 'two']), [
+		['one', commit('a')],
+		['two', commit('b')]
+	]);
+	assert.deepEqual(asked, [
+		['a', 'js', 'one', opened],
+		['a', 'js', 'two', null],
+		['b', 'js', 'two', null]
+	]);
+});

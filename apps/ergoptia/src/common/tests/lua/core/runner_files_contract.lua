@@ -52,6 +52,20 @@ function M.run(helpers)
 			os.remove(list)
 			helpers.assert_eq(ok, false, "an empty list must not run zero tests")
 		end)
+		helpers.it("(runner-files) marks where a module begins by asking for a file that is not there", function()
+			local genuine, asked = io.open, {}
+			io.open = function(path, mode)
+				asked[#asked + 1] = { path, mode }
+				return genuine(path, mode)
+			end
+			local ok, failure = pcall(RunnerFiles.begin, "tests.unit.menu.test_b")
+			io.open = function() return {} end
+			local accepted = pcall(RunnerFiles.begin, "tests.unit.menu.test_b")
+			io.open = genuine
+			helpers.assert_true(ok, tostring(failure))
+			helpers.assert_eq(asked, { { "/optitest/mark/tests.unit.menu.test_b", "rb" } })
+			helpers.assert_eq(accepted, false, "a mark that is a file would mark nothing")
+		end)
 		helpers.it("(runner-shuffle) one seed gives one order, of the same modules", function()
 			local names = { "a", "b", "c", "d", "e" }
 			-- The AutoHotkey runner pins the same order for the same seed.
