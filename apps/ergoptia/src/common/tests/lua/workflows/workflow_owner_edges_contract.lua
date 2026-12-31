@@ -313,21 +313,6 @@ local function register_nested(helpers, context)
 		helpers.assert_eq(#world.notices, 2)
 	end)
 
-	helpers.it("workflows: a notice that cannot be shown keeps no workflow waiting", function()
-		for _, port in ipairs({ "notify", "translate" }) do
-			local owner, world = harness(context, file_of({ call("wf_2") }, { nap(), typed("refused") }))
-			local ends = ends_of(owner)
-			world.options[port] = function() error("no screen", 0) end
-			wake(world, 5)
-			helpers.assert_eq(owner.is_running(), false, port)
-			helpers.assert_eq(#ends, 1, port)
-			helpers.assert_eq(ends[1].reason, "step_failed", port)
-			for _, id in ipairs({ "wf_2", "wf_1" }) do
-				helpers.assert_true(logged(world, "error: The end of workflow " .. id .. " could not be told: no screen."), id)
-			end
-		end
-	end)
-
 	helpers.it("workflows: a finished nested run may be run again by a later step", function()
 		local owner, world = harness(context, file_of({ call("wf_2"), call("wf_2"), typed("end") }, { typed("b") }))
 		helpers.assert_eq(ends_of(owner)[1].op, "done")
@@ -361,6 +346,25 @@ local function register_nested(helpers, context)
 		owner.start("wf_1")
 		owner.abort("wf_1")
 		for _, timer in ipairs(world.timers) do helpers.assert_eq(timer.live, false, timer.ms) end
+	end)
+end
+
+--- Registers the check of an end that cannot be told.
+local function register_untold_end(helpers, context)
+	helpers.it("workflows: a notice that cannot be shown keeps no workflow waiting", function()
+		for _, port in ipairs({ "notify", "translate" }) do
+			local owner, world = harness(context, file_of({ call("wf_2") }, { nap(), typed("refused") }))
+			local ends = {}
+			owner.start("wf_1", { on_end = function(outcome) ends[#ends + 1] = outcome end })
+			world.options[port] = function() error("no screen", 0) end
+			wake(world, 5)
+			helpers.assert_eq(owner.is_running(), false, port)
+			helpers.assert_eq(#ends, 1, port)
+			helpers.assert_eq(ends[1].reason, "step_failed", port)
+			for _, id in ipairs({ "wf_2", "wf_1" }) do
+				helpers.assert_true(logged(world, "error: The end of workflow " .. id .. " could not be told: no screen."), id)
+			end
+		end
 	end)
 end
 
@@ -442,6 +446,7 @@ function M.register(helpers, shared_path)
 		register_helpers_checks(helpers, context)
 		register_refusals(helpers, context)
 		register_nested(helpers, context)
+		register_untold_end(helpers, context)
 		register_leftovers(helpers, context)
 		register_module(helpers, context)
 	end)

@@ -455,10 +455,9 @@ _ConfigMigrateRenderRecords(Source, Updates, DropSections, Scan := 0) {
 				; A comment beside a changed setting explains the value that leaves. The one
 				; beside the version names the key: the stamp keeps it. The version is a
 				; whole number, so the first « # » of its line opens the comment.
-				Comment := ""
-				if Section == "_meta" && Record.Key == "schema_version"
-						&& RegExMatch(Scan.Lines[Record.First].Text, "\s*#.*$", &Beside)
-					Comment := Beside[0]
+				Written := Scan.Lines[Record.First].Text, Comment := ""
+				if Section == "_meta" && Record.Key == "schema_version" && InStr(Written, "#")
+					Comment := SubStr(Written, StrLen(RTrim(StrSplit(Written, "#")[1], " `t")) + 1)
 				Replaced[Record.First] := Indent[0] . Record.Key . " = " . TOML_RenderValue(Update.Value) . Comment
 					. Scan.Lines[Record.Last].Eol
 			}

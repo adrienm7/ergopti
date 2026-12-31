@@ -517,6 +517,16 @@ function M.mark_load_failed(model_name, notify)
 	end
 end
 
+--- Lets the endpoint discovery run again after a stop.
+--- @return boolean called False when it raised.
+--- @return any reopened True only when every owner of its own settled; else the reason.
+local function reopen_discovery()
+	return xpcall(function()
+		if type(ApiMlxDiscovery.resume) ~= "function" then return false end
+		return ApiMlxDiscovery.resume()
+	end, debug.traceback)
+end
+
 --- Joins the local warmup timers and exact HTTP owner after logical revocation.
 --- @return boolean settled True only when every local capability settled.
 local function settle_local_warmup_owners()
@@ -796,6 +806,21 @@ local function retain_warmup_settlement_recovery(snapshot, pause_epoch)
 	return false
 end
 
+--- Stops a warmup that did not start, and keeps its intention unless its model failed.
+--- @param snapshot table Pause intention that was being restored.
+--- @param pause_epoch integer|nil ScriptControl generation authorizing recovery.
+--- @return boolean settled True when it left no cleanup debt.
+local function settle_refused_activation(snapshot, pause_epoch)
+	local cleanup_settled = quiesce_warmup() == true
+	if _load_failed == true then
+		if _warmup_pause_snapshot == snapshot then _warmup_pause_snapshot = nil end
+	elseif cleanup_settled ~= true and type(pause_epoch) == "number"
+		and _warmup_pause_snapshot == snapshot and snapshot.was_stopped ~= true then
+		retain_warmup_settlement_recovery(snapshot, pause_epoch)
+	end
+	return cleanup_settled
+end
+
 --- Restores one retained intention after the global RESUMED fence is proven.
 --- The snapshot is consumed only after discovery admission and any native
 --- continuation have committed.
@@ -809,10 +834,7 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 		_warmup_settlement_recovery = nil
 	end
 	local generation = _warmup_gen
-	local discovery_ok, discovery_result = xpcall(function()
-		if type(ApiMlxDiscovery.resume) ~= "function" then return false end
-		return ApiMlxDiscovery.resume()
-	end, debug.traceback)
+	local discovery_ok, discovery_result = reopen_discovery()
 	if not discovery_ok or discovery_result ~= true then
 		Logger.error(LOG, "Warmup activation retained discovery cleanup debt: %s.",
 			tostring(discovery_result))
@@ -824,14 +846,7 @@ local function activate_warmup_snapshot(snapshot, pause_epoch)
 	_warmup_stopped = false
 	if snapshot and snapshot.was_active == true
 		and M.warmup(snapshot.model, snapshot.profile) ~= true then
-		local cleanup_settled = quiesce_warmup() == true
-		if _load_failed == true then
-			if _warmup_pause_snapshot == snapshot then _warmup_pause_snapshot = nil end
-		elseif cleanup_settled ~= true and type(pause_epoch) == "number"
-			and _warmup_pause_snapshot == snapshot and snapshot.was_stopped ~= true then
-			retain_warmup_settlement_recovery(snapshot, pause_epoch)
-		end
-		return false, cleanup_settled
+		return false, settle_refused_activation(snapshot, pause_epoch)
 	end
 	-- A pause that landed inside the warmup restores from this same snapshot.
 	if not _warmup_stopped then _warmup_pause_snapshot = nil end
@@ -1096,10 +1111,7 @@ function M.reset_endpoints(options)
 	end
 	if global_available == true and global_fence_error == nil
 		and global_paused == false and _warmup_stopped ~= true then
-		local resume_ok, resume_result = xpcall(function()
-			if type(ApiMlxDiscovery.resume) ~= "function" then return false end
-			return ApiMlxDiscovery.resume()
-		end, debug.traceback)
+		local resume_ok, resume_result = reopen_discovery()
 		if not resume_ok or resume_result ~= true then
 			Logger.error(LOG, "Endpoint reset could not reopen discovery admission: %s.",
 				tostring(resume_result))
@@ -1245,10 +1257,7 @@ function M.warmup(model_name, profile)
 	-- this preflight still forbids a successor until the whole graph settles.
 	if reoffered_snapshot and reoffered_snapshot.was_active == true then
 		local local_settled = settle_local_warmup_owners() == true
-		local discovery_ok, discovery_result = xpcall(function()
-			if type(ApiMlxDiscovery.resume) ~= "function" then return false end
-			return ApiMlxDiscovery.resume()
-		end, debug.traceback)
+		local discovery_ok, discovery_result = reopen_discovery()
 		if not local_settled or not discovery_ok or discovery_result ~= true then
 			_warmup_active = false
 			Logger.error(LOG,
