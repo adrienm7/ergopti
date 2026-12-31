@@ -11,12 +11,14 @@
 #Requires AutoHotkey v2.0
 
 ; Runs a case that builds deferred menus and is not about what a thread costs: where the
-; host counts no cycle, the performance counter answers for them.
+; host counts no cycle, the performance counter answers for them. A case that already
+; gives fixed numbers keeps them.
 ; @param {Func} Body
 ; @returns {Any} What Body returned.
 TestWithThreadCycles(Body) {
 	static ERROR_CALL_NOT_IMPLEMENTED := 120, CURRENT_THREAD := -2
-	if DllCall("QueryThreadCycleTime", "Ptr", CURRENT_THREAD, "Int64*", &Unused := 0)
+	if ProcessThreadCycles.HasOwnProp("Call")
+			|| DllCall("QueryThreadCycleTime", "Ptr", CURRENT_THREAD, "Int64*", &Unused := 0)
 			|| A_LastError != ERROR_CALL_NOT_IMPLEMENTED
 		return Body.Call()
 	Ticks(*) {
