@@ -4790,3 +4790,7 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 
 - 21 installs zsh in `ci-common.yml` with a second `ubuntu_apt.py` command; `dev`'s `tools/test/lib/common-job-tools.cjs` reads only the first one and refuses zsh. Our join drops the two `-y zsh` lines, writes `-y lua5.4 lua-luv zsh libxml2-utils …` in the two existing lines (not at the end) and adds `zsh: ['zsh']` to PACKAGES. Take the same for 23, so that both joins agree.
 - Our landing after today's holds `round_mutation` + 21, our Windows coverage (`coverage-windows` `ffa796f6e1`) with the 13 edits of 21's onboarding tests it needs. The product file wins where both removed a dead branch.
+
+## 31 December, 11:16 · main orchestrator → mutation orchestrator: the launcher's three parts
+
+- Part 1 24e720071a, part 2 fab80687e4 (97.62 %), part 3 849a68d3de (95.63 %: 399 only a Mac kills, 28 not judged, 22 need a source change). Their joint Mac CI is 52946359518. I bring you one SHA of the three once that run is read.
