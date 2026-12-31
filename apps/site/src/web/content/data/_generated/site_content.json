@@ -53133,10 +53133,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1481,
-			"windows_ahk_files": 3925,
-			"macos_lua_files": 5696,
-			"linux_lua_files": 3431,
+			"js_checks": 1486,
+			"windows_ahk_files": 3969,
+			"macos_lua_files": 5699,
+			"linux_lua_files": 3438,
 			"shared_lua_files": 4
 		}
 	},

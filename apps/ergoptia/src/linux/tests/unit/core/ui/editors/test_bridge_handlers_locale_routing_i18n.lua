@@ -912,16 +912,13 @@ helpers.it("download window refuses FIFO managed network policy without blocking
 		if relative == "core/network/data/managed_network.json" then return path end
 		return original_shared(relative)
 	end
-	local exited, code, process = false, nil, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function(result)
-		code, exited = result, true; process:close()
-	end))
+	local writer = require("tests.support.core.fs.fifo_writer").start(path, source)
 	local called = pcall(Bridge.show, { kind = "app_update", label = "Update" })
 	Paths.shared, package.loaded["updater.ui.download_window.bridge"], package.loaded["core.ui.ui.webview_manager"] =
 		original_shared, previous_bridge, previous_manager
 	os.remove(path); os.remove(dir)
-	while not exited do uv.run("once") end
-	helpers.assert_true(code ~= 0, "loading the policy opened the FIFO")
+	local opened = writer.stop()
+	helpers.assert_eq(opened, false, "loading the policy opened the FIFO")
 	helpers.assert_eq(called, false, "invalid policy must refuse admission")
 	helpers.assert_eq(shown, 0)
 end)

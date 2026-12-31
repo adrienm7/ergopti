@@ -260,12 +260,14 @@ _UpdOwn_Cancelled() {
 	Manual := _UpdOwn_Register(, Heard), Automatic := _UpdOwn_Register(, Heard, UPDATER_REQUEST_ORIGIN_BACKGROUND)
 	Install := _UpdOwn_Register(, Heard)
 	_UpdaterDownloadRequest := Install.Record["request"]
-	AssertEqual("[DEBUG] [Updater] Cancelled 2 in-flight async update request(s) (reason: suspend).`n", Cancel("suspend"))
+	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: suspend).`n", Cancel("suspend"))
 	AssertEqual(2, _UpdaterPauseGeneration)
-	AssertEqual(1, _UpdaterAsyncRequests.Count)
+	AssertEqual(2, _UpdaterAsyncRequests.Count)
 	AssertTrue(_Updater_AsyncRequestOwned(Manual), "a check the user asked for runs through the pause")
-	AssertEqual(3, Heard.Answers.Length)
-	AssertEqual("suspend", Heard.Answers[3].Terminal.Reason)
+	AssertTrue(_Updater_AsyncRequestOwned(Install), "and so does an install")
+	AssertFalse(_Updater_AsyncRequestOwned(Automatic))
+	AssertEqual(2, Heard.Answers.Length)
+	AssertEqual("suspend", Heard.Answers[2].Terminal.Reason)
 	AssertEqual(1, Timers.Length)
 }
 Test("Running request: a canceled one is stopped and heard once (async-request-owner)",

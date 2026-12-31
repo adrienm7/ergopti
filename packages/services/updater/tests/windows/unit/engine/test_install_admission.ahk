@@ -144,6 +144,9 @@ _TIAD_Refusals() {
 		AssertContains(Install.Log, "[WARNING] [Updater] Download already in progress")
 		AssertEqual("failed|changelog_window.install_error_busy", _TIAD_Try(Install, UpdaterInstall_Release(), true))
 		AssertEqual(false, Install.Result)
+		Over := _Updater_NewRequestContext("background", true)
+		Log := UpdaterLog_Of(() => AssertEqual(false, Updater_DownloadAndInstall(UpdaterInstall_Release(), Over, true)))
+		AssertFalse(InStr(Log, "already in progress"), "a request that is over is not looked at any further")
 		_UpdaterDownloadInProgress := false
 	}
 }
@@ -176,19 +179,19 @@ _TIAD_Pause() {
 	Check(Install) {
 		Said := []
 		Notify(Message, Options) => Said.Push(Message . "|" . Options["title"] . "|" . Options["level"])
-		Log := UpdaterLog_Of(() => AssertEqual(false,
-			Updater_DownloadAndInstall(UpdaterInstall_Release(), , true, 0, Notify)))
-		AssertContains(Log, "[WARNING] [Updater] Install refused while suspended")
-		AssertEqual(1, Said.Length)
-		AssertEqual(t("script_control.paused") . "|" . t("updater.title_update") . "|warning", Said[1])
-		AssertEqual(0, Install.Boxes.Length + Install.Workers.Length)
+		Suspend(1)
+		try AssertEqual(true, Updater_DownloadAndInstall(UpdaterInstall_Release(), , , 0, Notify))
+		finally Suspend(0)
+		AssertEqual(0, Said.Length + Install.Boxes.Length)
+		AssertEqual(1, Install.Workers.Length, "the download starts during the pause")
+		_Updater_CancelSelfUpdateTransaction("test", false)
 		Channel := _Updater_BeginAsyncAdmissionBoundary("channel switch")
 		AssertEqual(false, Updater_DownloadAndInstall(UpdaterInstall_Release(), , false, 0, Notify))
-		AssertEqual(2, Said.Length, "a channel being changed refuses the install in words")
+		AssertEqual(1, Said.Length, "a channel being changed refuses the install in words")
 		AssertTrue(_Updater_EndAsyncAdmissionBoundary(Channel))
 	}
 }
-Test("updater install: a paused driver installs nothing and says so", _TIAD_Pause)
+Test("updater install: a paused driver installs, a channel being changed does not", _TIAD_Pause)
 
 ; A channel changed while a refusal is being logged: the request is no longer
 ; the user's, so nothing is told for it.

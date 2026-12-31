@@ -18,6 +18,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
+const { load: loadScript } = require('../helpers/memory-sandbox.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-site-data-keys.cjs`;
@@ -311,4 +312,14 @@ test('the command writes the table and --check reports a stale or missing one', 
 
 	tree.write(OUTPUT, `${tree.read(OUTPUT)} `);
 	assert.equal(tree.run(SCRIPT, ['--check']).status, 1);
+});
+
+test('a module that loads it writes nothing', () => {
+	const written = [];
+	const writer = { writeOrCheck: (call) => written.push(call) };
+	const modules = { '../../lib/host/generated-file.cjs': writer };
+	loadScript('site/codegen-site-data-keys.cjs', { modules });
+	assert.deepEqual(written, []);
+	loadScript('site/codegen-site-data-keys.cjs', { modules, main: true });
+	assert.equal(written.length, 1);
 });

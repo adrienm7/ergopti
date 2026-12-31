@@ -32,7 +32,6 @@
 	"app_category.weather": "Hava durumu",
 	"app_picker.add_another_app": "+ Başka bir uygulama ekle…",
 	"app_picker.exclude_current": "{app} uygulamasını dışla (geçerli)",
-	"app_picker.no_app_excluded": "Hariç tutulacak uygulama yok",
 	"app_picker.search_placeholder": "Uygulama ara…",
 	"apps.cloner.btn_back": "Geri",
 	"apps.cloner.btn_browse": "Gözat…",

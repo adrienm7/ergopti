@@ -226,7 +226,7 @@ SuspendHandoffConsume(Path, IsSuspended, ExistsFn, MoveFn, DeleteFn, ToggleFn, B
 	if !Claimed {
 		if !SourceExists
 			return true
-		try Moved := MoveFn.Call(Path, ClaimPath, false)
+		try Moved := MoveFn.Call(Path, ClaimPath)
 		catch
 			return _SuspendHandoffConsumeFailure(FailureFn, "claim", Path)
 		if !Moved
