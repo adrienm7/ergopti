@@ -1453,13 +1453,13 @@ end
 --- @return table plan `{ outcome, version, candidate?, detail? }`; outcome is
 ---   "current", "migrated", "newer", "invalid", "unsupported" or "failed".
 function M.plan(source, registry, driver, context)
+	source = Respell.plain_key(source, M.META_SECTION, M.VERSION_KEY)
 	local before, scan = M.model_from_source(source)
 	if not before then return { outcome = "failed", detail = scan } end
 	local outcome, version = M.classify(before, registry)
 	if outcome ~= "migrate" then return { outcome = outcome, version = version } end
-	-- A hand-edited spelling of an addressed table (dotted keys, an inline
-	-- table, quoted segments) is invisible to the flat model: without this the
-	-- file was stamped current with the values the steps move still in place.
+	-- A hand-edited spelling of an addressed table (dotted keys, an inline table, quoted segments) is invisible to
+	-- the flat model: without this the file was stamped current with the values the steps move still in place.
 	local respelled, respell_err = Respell.respell(source, Respell.addressed(registry, driver, version))
 	if not respelled then return { outcome = "failed", version = version, detail = respell_err } end
 	if respelled ~= source then

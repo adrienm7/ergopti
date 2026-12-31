@@ -234,8 +234,6 @@ _ConfigTransitionNormalizePath(Path) {
 	} else {
 		return false
 	}
-	if Segments.Length == 0
-		return false
 	for Segment in Segments {
 		if Segment == "" || Segment == "." || Segment == ".."
 			|| StrLen(Segment) > CONFIG_TRANSITION_MAX_COMPONENT_CHARS

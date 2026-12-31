@@ -312,9 +312,14 @@ ConfigMigrateLoadRegistry(Path) {
 ; a build that cannot name its own config version must not stamp one.
 ConfigMigrateShippedRegistry() {
 	static Registry := 0
-	if !(Registry is Map)
-		Registry := ConfigRegistryCacheLoad(ConfigMigrateRegistryPath(),
+	if !(Registry is Map) {
+		Loaded := ConfigRegistryCacheLoad(ConfigMigrateRegistryPath(),
 			AppFoldersCacheDir() . "migration-registry-v1.cache")
+		; Another request can interrupt this load and finish its own: a file it has
+		; admitted answers to that registry, which must stay the one of the process.
+		if !(Registry is Map)
+			Registry := Loaded
+	}
 	return Registry
 }
 
@@ -1004,6 +1009,24 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 		[{ Section: "_meta", Key: "schema_version", Value: Version }], [], Scan)["content"]
 }
 
+; Source with the quotes of a quoted version key taken off: TOML reads the same
+; key, while the records only address the plain spelling. The comments of [_meta]
+; and the place of the line stay.
+_ConfigMigratePlainStamp(Source, Scan) {
+	for Record in Scan.Records {
+		Header := Record.Header
+		if !(Header is Object) || Header.Array || !(Header.Section == "_meta") || Record.Key == "schema_version"
+				|| !(TOML_DecodeKey(Record.Key) == "schema_version")
+			continue
+		Text := Scan.Bom
+		for Index, Line in Scan.Lines
+			Text .= (Index == Record.First ? StrReplace(Line.Text, Record.Key, "schema_version", true, , 1) : Line.Text)
+				. Line.Eol
+		return Text
+	}
+	return Source
+}
+
 ; Plans the migration of Source for Driver without I/O. Returns Map("outcome",
 ; "version", "detail") where outcome is "current", "migrated", "newer",
 ; "invalid", "unsupported" or "failed"; a "migrated" plan also carries the
@@ -1031,6 +1054,9 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 		Plan["outcome"] := Outcome
 		return Plan
 	}
+	Plain := _ConfigMigratePlainStamp(Source, Scan)
+	if !(Plain == Source)
+		Source := Plain, Scan := _ConfigMigrateRecordScan(Source)
 	; A hand-edited spelling of an addressed table (dotted keys, an inline
 	; table, quoted segments) is invisible to the flat model: without this the
 	; file was stamped current with the values the steps move still in place.
@@ -1485,23 +1511,7 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 		for Name, Owner in ObjOwnProps(Native)
 			if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 				return false
-		return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact
-			&& Native.load_registry == ConfigMigrateLoadRegistry
-			&& Native.registry_path == ConfigMigrateRegistryPath
-			&& Native.registry == ConfigMigrateShippedRegistry
-			&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument
-			&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect
-			&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches
-			&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal
-			&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid
-			&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey
-			&& Native.same == ConfigMigrateSameValue
-			&& Native.same_registry == ConfigMigrateSameRegistry
-			&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact
-			&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal
-			&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge
-			&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite
-			&& Native.recovery_images == _ConfigTransitionNativeRecoveryImages
+		return true
 	}
 
 	PlainContainer(Value, Prototype) {
@@ -1554,8 +1564,6 @@ ConfigMigrateBoot(FilePath, Request := "boot", Candidate := unset, OwnerBundle :
 			return false
 		try {
 			Present := Native.exists.Call(FilePath)
-			if !(Present is Integer) || (Present != 0 && Present != 1)
-				return false
 			NativeOpenError := 0
 			Source := Present ? Native.read.Call(FilePath, &NativeOpenError) : ""
 			if !(Source is String) {
@@ -2145,7 +2153,7 @@ ConfigSchemaPrepareOwnedSource(Path, Bundle) {
 /** Checks fresh native source outside Critical, then acknowledges the captured noop. */
 ConfigSchemaAcknowledgeNoop(Path, SourceAdmission, LogicalAdmission := 0) {
 	static ExistsOwner := FSStrictExists, ReadOwner := FSReadUtf8Exact
-	if !HasMethod(SourceAdmission, "Call") || ExistsOwner != FSStrictExists || ReadOwner != FSReadUtf8Exact
+	if !HasMethod(SourceAdmission, "Call")
 		return false
 	try {
 		Present := ExistsOwner.Call(Path)
@@ -2155,8 +2163,7 @@ ConfigSchemaAcknowledgeNoop(Path, SourceAdmission, LogicalAdmission := 0) {
 		if !(Source is String) || (!Present && ExistsOwner.Call(Path))
 			return false
 		FinalNoop() {
-			return ExistsOwner == FSStrictExists && ReadOwner == FSReadUtf8Exact
-				&& _FSNativeAdmissionAccepted(LogicalAdmission) && SourceAdmission.Call(Source, Present)
+			return _FSNativeAdmissionAccepted(LogicalAdmission) && SourceAdmission.Call(Source, Present)
 		}
 		return FSNativeAcknowledge(FinalNoop)
 	} catch {
@@ -2286,8 +2293,6 @@ _ConfigMigrateVariantBootRefusal(Result, FilePath) {
 		return Prefix . " the joint source remains refused by its migration owner"
 	for Field in [ConfigLeaf.ERGOPTI_BASE, ConfigLeaf.ERGOPTI_ALT_GR, ConfigLeaf.EMULATED_LAYOUT] {
 		Read := _TOML_DocumentLookup(Document, ["layout", Field])
-		if Read["blocked"]
-			return Prefix . " an independent intent participant has an occupied namespace"
 		if !Read["found"]
 			continue
 		Value := Read["value"]

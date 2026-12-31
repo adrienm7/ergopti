@@ -349,6 +349,17 @@ local function register_registry(h, driver)
 			h.assert_eq(plan.candidate, "\239\187\191" .. SCENARIO_CANDIDATE:gsub("\n", "\r\n"))
 		end)
 
+		h.it("reads a quoted version key as the version and rewrites it plain", function()
+			local quoted = "[_meta]\n\"schema_version\" = 1\n[a]\n\"schema_version\" = 1\n"
+			for _, source in ipairs({ quoted, quoted:gsub("\"", "'"), "\239\187\191" .. quoted:gsub("\n", "\r\n") }) do
+				local registry = registry_from(SCENARIO_REGISTRY)
+				local plan = Engine.plan(source, registry, driver)
+				h.assert_eq(plan.outcome, "migrated", tostring(plan.detail))
+				local expected = source:gsub("[\"']schema_version[\"'] = 1", "schema_version = " .. registry.current, 1)
+				h.assert_eq(plan.candidate, expected, "one line changed, a setting of the same name elsewhere did not")
+			end
+		end)
+
 		h.it("refuses to drop a section holding entries it cannot address", function()
 			local registry = registry_from(SCENARIO_REGISTRY:gsub(
 				"{ op = \"delete\", section = \"gestures\", key = \"space_wrap\" }",

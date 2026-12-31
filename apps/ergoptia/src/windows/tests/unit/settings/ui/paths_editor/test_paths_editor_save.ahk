@@ -159,6 +159,19 @@ _PES_KeepsLogs(Root, Seen) {
 }
 Test("paths save: a configuration change keeps the stored logs folder", _PES_World.Bind(_PES_KeepsLogs))
 
+_PES_WriteRefused(Root, Seen) {
+	global _PathsFile
+	Before := _PES_Reloads(), Kept := FileExist(_PathsFile) ? FileRead(_PathsFile, "UTF-8") : ""
+	Seams := _TXM_Seams()
+	try {
+		Seams.Stub(_PathsFile_Write, (*) => false)
+		AssertFalse(_PathsEdWeb_Save(Root . "\moved", 0))
+	} finally Seams.Restore()
+	AssertEqual(Before, _PES_Reloads(), "the driver does not restart on the old folder")
+	AssertEqual(Kept, FileExist(_PathsFile) ? FileRead(_PathsFile, "UTF-8") : "")
+}
+Test("paths save: a refused write leaves the driver running", _PES_World.Bind(_PES_WriteRefused))
+
 _PES_WriterDefaultKeepsLogs(Root, Seen) {
 	global _PathsFile, _LogsDir
 	_LogsDir := Root . "\kept\"

@@ -1117,6 +1117,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_migrate_respell.ahk
 #Include unit/settings/engine/migration/records/test_migrate_respell_edges.ahk
 #Include unit/settings/engine/migration/records/test_record_scan_bytes.ahk
+#Include unit/settings/engine/migration/records/test_record_broken_lines.ahk
 #Include unit/settings/engine/migration/records/test_record_refusals.ahk
 #Include unit/settings/engine/migration/test_migrate_op_rules.ahk
 #Include unit/settings/engine/migration/test_migrate_model_ops.ahk
@@ -1245,6 +1246,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/test_metrics_load_answers.ahk
 #Include unit/settings/engine/test_send_input_emission.ahk
 #Include unit/settings/engine/test_send_input_nothing.ahk
+#Include unit/settings/engine/test_rare_settings_answers.ahk
 #Include unit/settings/engine/test_review_send_input_points.ahk
 #Include unit/settings/engine/test_registry_values.ahk
 #Include unit/settings/engine/registry/test_registry_reports.ahk

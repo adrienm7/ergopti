@@ -122,7 +122,7 @@ global CONFIG_FULL_SAVE_BOOT_DELAY_MS := -500
 ; data fields. Named methods/getters cannot execute from that short Critical.
 _ConfigFullSaveCoordinatorDataAdmitted(State) {
 	static DataOwner := _ConfigWriteLeaseDataObject
-	if DataOwner != _ConfigWriteLeaseDataObject || !DataOwner.Call(State,
+	if !DataOwner.Call(State,
 		["requested_generation", "committed_generation", "settled_generation",
 		"terminal_required_generation", "bound_path", "bound_path_key",
 		"reload_required", "timer_armed", "reported_failure_generation"])

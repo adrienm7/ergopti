@@ -177,3 +177,20 @@ _BAW_DropWindow() {
 	AssertEqual(Ports, Processed[1][2], "with the run's own dialogs")
 }
 Test("bundled app windows: files dropped on the Encryptor are converted (bundled-apps)", _BAW_DropWindow)
+
+; Hidden only, a closed window would keep a run that detects hidden windows waiting.
+_BAW_DropWindowCloses() {
+	_BAW_Strings()
+	Alive := "unasked"
+	Act(Hwnd, Seen) {
+		WinClose("ahk_id " . Hwnd)
+		; This thread interrupts the opener, which can release nothing meanwhile.
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+		while DllCall("IsWindowVisible", "Ptr", Hwnd) && A_TickCount < Deadline
+			Sleep(10) ; host-bound: the close runs as its own thread
+		Alive := DllCall("IsWindow", "Ptr", Hwnd)
+	}
+	_BAW_While(WindowTitle(AppText("menu.apps.encrypt_desc")), () => Encryptor_ShowDropWindow(Map()), Act)
+	AssertEqual(0, Alive)
+}
+Test("bundled app windows: closing the drop window destroys it at once (bundled-apps)", _BAW_DropWindowCloses)

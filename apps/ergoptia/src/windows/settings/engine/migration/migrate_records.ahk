@@ -169,7 +169,11 @@ _ConfigMigrateRecordScan(Source) {
 			&& RegExMatch(Key, "^[A-Za-z0-9_-]+$") != 0
 		Open := { First: Index, Last: Index, Header: Header, Key: Key, KeyParts: TomlConfigSectionParts(Key), Addressable: Addressable }
 		Records.Push(Open)
-		Open.MultilineString := _ConfigMigrateRecordAdvance(Line.Text, &Depth, &Quote)
+		; A line that assigns nothing and a bare value both end with their line,
+		; whatever bracket or quote they hold, as every other reader takes them.
+		Delimiter := _TOML_AssignmentDelimiter(Text)
+		Open.MultilineString := Delimiter && !_TOML_DocumentBareValue(SubStr(Text, Delimiter + 1), &Raw)
+			? _ConfigMigrateRecordAdvance(Line.Text, &Depth, &Quote) : false
 	}
 	if Depth > 0 || Quote != ""
 		throw Error("unterminated TOML assignment in the migration source")
@@ -177,7 +181,8 @@ _ConfigMigrateRecordScan(Source) {
 		if !Record.Addressable
 			continue
 		for Owner in Headers {
-			if Owner.Array && Owner.Bare && _ConfigMigrateRecordUnder(Record.Header.Section, Owner.Section) {
+			; By its parts: the array may quote its name where the table does not.
+			if Owner.Array && _ConfigMigrateRecordPartsUnder(Record.Header.Parts, Owner.Parts) {
 				Record.Addressable := false
 				break
 			}

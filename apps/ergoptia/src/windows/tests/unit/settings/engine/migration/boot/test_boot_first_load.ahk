@@ -35,19 +35,18 @@ _MBL_CopyRegistry(Registry) {
 	FileCopy(ConfigMigrateRegistryPath(), Registry)
 }
 
-; The second file was admitted with a registry the first load then replaced: its
-; boot must not migrate it, and nothing may write it in this session.
+; Both requests own the registry loaded first, so both files boot and are written.
 _MBL_RequestDuringTheLoad() {
 	_MBL_Child("overlap", (*) => [
 		"second prepared", "current/1/",
 		"first prepared", "current/1/",
-		"second booted", "failed/1/the actual registry owner changed before native boot migration",
-		"second refusal", "the actual registry owner changed before native boot migration",
-		"second writes", "0",
+		"second booted", "current/0/",
+		"second refusal", "",
+		"second writes", "1",
 		"first booted", "current/0/",
 		"first writes", "1"])
 }
-Test("config boot first load: a file admitted while the registry loads is refused at its boot (boot-first-load-overlap)",
+Test("config boot first load: a file admitted while the registry loads boots like the first (boot-first-load-overlap)",
 	_MBL_RequestDuringTheLoad)
 
 ; A file refused for want of a registry has none to compare with, even once the
