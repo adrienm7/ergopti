@@ -936,7 +936,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let level: Layout.Level? = slide == .shift ? .shift : slide == .altgr ? .altgr : nil
 		guard level != press.level || over != press.over else { return }
 		timers.removeValue(forKey: touch)?.invalidate()
-		(presses[touch]?.level, presses[touch]?.over) = (level, over)
+		presses[touch]?.level = level
+		presses[touch]?.over = over
 		redraw(presses[touch])
 	}
 
