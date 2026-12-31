@@ -600,7 +600,7 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
-			"source": "child_group_for(\"llm_navigation\", ManifestMenu.render_rows(nav_rows, \"llm_navigation\"), MenuLayout.row_disabled(\"llm_navigation\", is_disabled, paused))",
+			"source": "child_group_for(\"llm_navigation\", ManifestMenu.render_rows(nav_rows, \"llm_navigation\"), MenuLayout.row_disabled(\"llm_navigation\", paused))",
 			"original": "\"llm_navigation\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
