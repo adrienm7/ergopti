@@ -191,9 +191,11 @@ TestDictionaryLayer_CompletionGivesWay() {
 		global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
 		return DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
 	}
-	Check() {
+	Check(Trial) {
 		global HSE_Buffer
 		_DLT_Type("bonj")
+		Offered()
+		Trial.Suggestions[1].OnBest.Call("bonjour")
 		_LMDB_Watching(Map("LLM_TooltipOwnsSurface", (*) => true),
 			(Log) => AssertEqual("", Offered(), "a prediction on the screen is not covered"))
 		Items := Offered()
@@ -211,8 +213,10 @@ Test("dictionary layer: a completion gives way to a prediction and to the start 
 	TestDictionaryLayer_CompletionGivesWay)
 
 TestDictionaryLayer_CompletionWaits() {
-	Check() {
+	Check(Trial) {
 		_DLT_Type("bonj")
+		DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
+		Trial.Suggestions[1].OnBest.Call("bonjour")
 		Told := ""
 		_LMDB_Watching(Map("HSE_DispatchMatch", (*) => Map("Pending", true), "_HSE_QueueFireLog", (*) => 0), Accept)
 		Accept(Log) {
