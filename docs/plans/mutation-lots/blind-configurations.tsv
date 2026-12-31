@@ -117,7 +117,7 @@ core-text-b	linux	{ergoptia.shared}/core/text/engine/toml_codec/leaf_rows.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/toml_codec/reader.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/toml_codec/writer.lua
-core-text-b	linux	{ergoptia.shared}/core/text/engine/unicode_case/init.lua
+core-text-b	linux	{ergoptia.shared}/core/text/engine/unicode_case.lua
 core-text-b	linux	{ergoptia.shared}/core/text/engine/utils_core.lua
 core-text-b	macos	{ergoptia.shared}/core/text/engine/number_policy.lua
 core-text-b	macos	{ergoptia.shared}/core/text/engine/repo_root.lua
@@ -133,7 +133,7 @@ core-text-b	macos	{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.l
 core-text-b	macos	{ergoptia.shared}/core/text/engine/toml_codec/source_memo.lua
 core-text-b	macos	{ergoptia.shared}/core/text/engine/toml_codec/source_open.lua
 core-text-b	macos	{ergoptia.shared}/core/text/engine/toml_codec/writer.lua
-core-text-b	macos	{ergoptia.shared}/core/text/engine/unicode_case/init.lua
+core-text-b	macos	{ergoptia.shared}/core/text/engine/unicode_case.lua
 core-text-b	macos	{ergoptia.shared}/core/text/engine/utils_core.lua
 core-windows	windows	{ergoptia.windows}/core/text/engine/toml/loader.ahk
 core-windows	windows	{ergoptia.windows}/core/timing/engine/config.ahk
@@ -273,7 +273,7 @@ settings	linux	{ergoptia.shared}/apps/engine/secure_apps.lua
 settings	linux	{ergoptia.shared}/dictionary/engine/word_files.lua
 settings	linux	{ergoptia.shared}/dictionary/engine/word_owner.lua
 settings	linux	{ergoptia.shared}/dictionary/engine/words/data/keys.lua
-settings	linux	{ergoptia.shared}/settings/engine/features/manifest.lua
+settings	linux	{ergoptia.shared}/settings/engine/features_manifest.lua
 settings	linux	{ergoptia.shared}/settings/engine/publication/binding_identity.lua
 settings	linux	{ergoptia.shared}/settings/engine/publication/binding_publication.lua
 settings	linux	{ergoptia.shared}/settings/engine/publication/save_failure.lua

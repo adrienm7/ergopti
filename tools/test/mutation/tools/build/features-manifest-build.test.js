@@ -197,7 +197,7 @@ const luaDriver = (platform) => `--- _generated/features_manifest.lua
 --- (common/settings/_generated/manifest_data.lua), projected for this driver when it
 --- loads. Nothing else is declared here.
 
-return require("settings.engine.features.manifest").for_platform("${platform}")
+return require("settings.engine.features_manifest").for_platform("${platform}")
 `;
 
 /** Each driver's template without its banner. */

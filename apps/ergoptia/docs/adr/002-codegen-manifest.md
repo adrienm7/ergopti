@@ -90,4 +90,4 @@ repository so drivers can boot without running the build step.
 - npm script: `package.json` → `"build:manifest"`
 - Generated AHK output: `static/ergopti_plus/windows/_generated/features_manifest.ahk`
 - Generated Lua output: `static/ergopti_plus/_shared/settings/_generated/manifest_data.lua`
-  (projected by `_shared/settings/engine/features/manifest.lua`)
+  (projected by `_shared/settings/engine/features_manifest.lua`)

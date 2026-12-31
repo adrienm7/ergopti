@@ -34,7 +34,7 @@ local OWNED = {
 	-- The real logger and timer scheduler describe failures through this pure owner.
 	"diagnostics.engine.reports.error_description",
 	-- The real manifest reader loads the shared features manifest through these owners.
-	"settings.engine.features.manifest",
+	"settings.engine.features_manifest",
 	"settings._generated.manifest_data",
 	-- Path splitting and timer delay admission go through these pure owners.
 	"core.fs.engine.native_path",

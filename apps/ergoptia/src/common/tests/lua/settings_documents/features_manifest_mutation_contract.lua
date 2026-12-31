@@ -8,7 +8,7 @@
 --- The real shared data is replayed by features_manifest_contract.lua.
 --- ==============================================================================
 
-local MODULE = "settings.engine.features.manifest"
+local MODULE = "settings.engine.features_manifest"
 local DATA = "settings._generated.manifest_data"
 
 --- Loads the projection over a hand-written shared table.
@@ -104,15 +104,15 @@ end
 local function register_refusal_cases(helpers)
 		helpers.it("refuses a driver the data does not describe, at the caller", function()
 			local module = projection_of(shared_data({}))
-			helpers.assert_eq(refusal(helpers, module, "ahk"), "settings.engine.features.manifest: unknown driver ahk")
-			helpers.assert_eq(refusal(helpers, module, 5), "settings.engine.features.manifest: unknown driver 5")
+			helpers.assert_eq(refusal(helpers, module, "ahk"), "settings.engine.features_manifest: unknown driver ahk")
+			helpers.assert_eq(refusal(helpers, module, 5), "settings.engine.features_manifest: unknown driver 5")
 		end)
 
 		helpers.it("refuses a row that names the driver without its full entry", function()
 			local module = projection_of(shared_data({ { path = "a.b", section = "a", platforms = { "hs" } } }))
-			helpers.assert_eq(refusal(helpers, module, "hs"), "settings.engine.features.manifest: a.b names hs but has no entry")
+			helpers.assert_eq(refusal(helpers, module, "hs"), "settings.engine.features_manifest: a.b names hs but has no entry")
 			module = projection_of(shared_data({ { section = "a", platforms = { "hs" } } }))
-			helpers.assert_eq(refusal(helpers, module, "hs"), "settings.engine.features.manifest: nil names hs but has no entry")
+			helpers.assert_eq(refusal(helpers, module, "hs"), "settings.engine.features_manifest: nil names hs but has no entry")
 			helpers.assert_eq(#module.for_platform("linux").unavailable, 1, "another driver never needs that entry")
 		end)
 
@@ -121,7 +121,7 @@ local function register_refusal_cases(helpers)
 				local module = projection_of(shared_data({ { id = "x", path = "a.b", section = "a",
 					platforms = { "hs", "linux" }, [field] = { hs = false } } }))
 				helpers.assert_eq(refusal(helpers, module, "linux"),
-					"settings.engine.features.manifest: a.b has no " .. field .. " for linux")
+					"settings.engine.features_manifest: a.b has no " .. field .. " for linux")
 				helpers.assert_eq(#module.for_platform("hs").features, 1, "a false value is a value")
 			end
 		end)

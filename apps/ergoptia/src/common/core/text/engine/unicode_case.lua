@@ -1,4 +1,4 @@
---- common/core/text/engine/unicode_case/init.lua
+--- common/core/text/engine/unicode_case.lua
 
 --- ==============================================================================
 --- MODULE: Unicode Case Conversion (shared)
