@@ -146,3 +146,18 @@ _PKO_NameNoKey() {
 		(Data) => _PSV_Section(Data, Name, "New"), "! Invalid TOML key path")
 }
 Test("personal save: a new section needs a name TOML can write (personal-rows-left-alone)", _PKO_NameNoKey)
+
+; A value damaged by hand, « b = a[ », is no hotstring: the editor lists its neighbors only,
+; and removing them leaves the line where it stands.
+_PKO_DamagedValue() {
+	for Damaged in ["b = a[", '"b" = a[ # note ]', "b = a{"] {
+		Head := _PSV_Meta() . "[[a]]`n"
+		Source := Head . _PSV_Line("x") . "`n" . Damaged . "`n" . _PSV_Line("z") . "`n"
+		AssertEqual(2, _PSV_Rows(ReadPersonalToml(true, 0, Source), "a").Length, "it is not listed: " . Damaged)
+		_PSV_AssertSaves(Damaged, Source, (Data) => _PSV_Rows(Data, "a").RemoveAt(1),
+			Head . Damaged . "`n" . _PSV_Line("z") . "`n")
+		_PSV_AssertSaves(Damaged, Source, (Data) => _PSV_Rows(Data, "a").Length := 0, Head . Damaged . "`n")
+		AssertExact("! unowned-personal-section", _PSV_Save(Source, (Data) => _PSV_Drop("a", Data)), "a section goes with its own rows only")
+	}
+}
+Test("personal save: the hotstrings beside a damaged value can be removed (personal-rows-left-alone)", _PKO_DamagedValue)
