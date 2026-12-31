@@ -21,7 +21,7 @@ const index = createIndex([
 	{ id: 'sound', language: 'en', title: 'Key sounds', synonyms: ['clicking noise', 'too loud'] },
 	{ id: 'size', language: 'en', title: 'Height of the keys', synonyms: ['keys too small'] }
 ]);
-for (const { id, sure, reasons } of index.search('stop the cliking noise'))
+for (const { id, sure, reasons } of index.search('the cliking noise'))
 	console.log(id, sure, reasons.map(({ word, kind }) => `${word}: ${kind}`).join(', '));
 ```
 
