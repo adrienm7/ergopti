@@ -11,6 +11,10 @@ in the macOS lane, 544 in the Linux one), 580 killed, 19 listed equivalents aliv
 test alone, five on `test_home_row_window.lua` and five on `test_encryptor_handles.lua` once repaired: by hand, red five times
 out of five with each mutant, green five out of five without.
 
+On the repaired tool, 69 of the 91 listed Lua equivalents were judged again against every test that reaches them: all alive.
+The 22 of `apps/ergoptia/src/macos/init.lua` belong to `mutation/repairs_entry_points`, which changes that file. The 8 mutants
+on lines changed since `a5048321d3` are killed.
+
 ## State (30 December)
 
 Branch `mutation/entry-points-fin`, on `dev` `acfc93334a` with the last repairs of the measuring tool. The figures, over its new list of mutants, are
