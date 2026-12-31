@@ -23,6 +23,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules, repositoryFiles } = require('../lib/modules/modules.cjs');
 const products = require('../lib/product/products.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
+const { served } = require('../build/phone-pages.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const template = require('../lib/modules/module-template.cjs');
 
@@ -39,7 +40,11 @@ const SLUG_TEMPLATE = '{app.slug}';
 function breaches() {
 	const files = repositoryFiles();
 	const outputs = new Set(allOutputs());
-	const mounted = new Set(mountFiles().map(({ source }) => source));
+	// What a phone page carries is served too, straight from where it lives.
+	const pages = served().map((file) =>
+		path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/')
+	);
+	const mounted = new Set([...mountFiles().map(({ source }) => source), ...pages]);
 	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
 	const modules = loadModules();
 	const found = { purity: [], parity: [], entry: [], generated: [] };

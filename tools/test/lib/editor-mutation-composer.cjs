@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Composer Test Harness
  * DESCRIPTION:
- * Loads composer_model.js from {editor} and builds the small .keylayout
+ * Loads composer_model.js and declaration_edits.js from {editor} and builds the small .keylayout
  * texts the composer mutation tests read.
  *
  * FEATURES & RATIONALE:
@@ -20,7 +20,9 @@ const assert = require('node:assert/strict');
 const { runScript, scriptPath } = require('./layout-editor-package.cjs');
 
 runScript(scriptPath(['src', 'common', 'layout_composer', 'composer_model.js']));
+runScript(scriptPath(['src', 'common', 'layout_composer', 'declaration_edits.js']));
 const Composer = globalThis.LayoutComposer;
+const Edits = globalThis.LayoutComposerEdits;
 
 /** Asserts that a call is refused with one stable code and message. */
 function refuses(call, code, message, label) {
@@ -67,4 +69,4 @@ const keysOf = (text, index = 0) =>
 		entry.value
 	]);
 
-module.exports = { Composer, refuses, LAYOUT_TAG, SHIFT_MAP, keylayout, oneMap, keysOf };
+module.exports = { Composer, Edits, refuses, LAYOUT_TAG, SHIFT_MAP, keylayout, oneMap, keysOf };

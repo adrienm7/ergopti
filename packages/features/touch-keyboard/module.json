@@ -10,7 +10,7 @@
 		"macos": true,
 		"linux": true,
 		"android": true,
-		"web": "The site shows the phone keyboard in pictures only; its own keyboard is keyboard-web."
+		"web": true
 	},
 	"where": [
 		{

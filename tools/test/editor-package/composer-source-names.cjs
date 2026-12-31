@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { Composer, keylayout, oneMap } = require('../lib/editor-mutation-composer.cjs');
+const { Composer, Edits, keylayout, oneMap } = require('../lib/editor-mutation-composer.cjs');
 
 const TABLE = {
 	keys: [
@@ -32,7 +32,7 @@ const source = (id, alone) =>
 		TABLE
 	);
 const sources = { a: source('a', '1'), a_: source('a_', '2') };
-const declaration = Composer.emptyDeclaration('Mix', 'iso', 'a');
+const declaration = Edits.emptyDeclaration('Mix', 'iso', 'a');
 declaration.overrides = { base: { KeyB: { copy: { source: 'a_', key: 'KeyA', layer: 'base' } } } };
 const { layout, problems } = Composer.build(declaration, sources, TABLE);
 assert.deepEqual(problems, []);

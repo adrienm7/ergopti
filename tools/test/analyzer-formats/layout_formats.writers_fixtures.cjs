@@ -19,6 +19,10 @@ const ANALYSIS = load('analysis_engine.js', 'LAYOUT_ANALYSIS', { LAYOUT_ANALYSIS
 /** The formats module, with the page globals a test may replace. */
 const formats = (globals = {}) => load('layout_formats.js', 'LAYOUT_FORMATS', globals);
 
+/** The module of the text levels, over a formats module. */
+const textLevels = (LAYOUT_FORMATS) =>
+	load('layout_text_levels.js', 'LAYOUT_TEXT_LEVELS', { LAYOUT_FORMATS });
+
 /** A plain copy, so that values of another realm compare. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -49,10 +53,52 @@ const layer = (id, required, keys, extra = {}) => ({
 const held = (id, keys = []) => ({ id, mode: 'held', keys });
 const A = { KeyA: { text: 'a' } };
 
+/** A source with a level of its own, shortcuts and dead keys. */
+function sourceDocument() {
+	return {
+		layout: { id: 'src', name: 'Source' },
+		modifiers: [held('mod3', ['CapsLock', 'Backslash'])],
+		layers: [
+			layer('base', [], {
+				KeyA: { text: 'a' },
+				KeyB: { dead_key: 'acute' },
+				KeyC: { magic: 'm', text: 'no' },
+				KeyE: { repeat: 1, text: 'no' },
+				KeyK: { action: 'undo' },
+				CapsLock: { text: 'ignored' },
+				AltRight: { text: 'ignored' }
+			}),
+			layer('sym', ['mod3'], { KeyA: { text: '' }, KeyB: { text: 'b' } }),
+			layer('ctrl', ['meta', 'shift'], { KeyA: { text: 'w' } }),
+			layer('shortcuts', ['meta'], {
+				KeyA: { text: 'q' },
+				KeyB: { text: 'z' },
+				KeyK: { text: 'k' },
+				KeyC: { dead_key: 'acute' }
+			}),
+			layer('greek', ['alt_right', 'mod3'], { KeyA: { text: 'g' } })
+		],
+		dead_keys: [
+			{
+				id: 'acute',
+				terminator: '´',
+				rules: [
+					{ input: 'a', text: 'á' },
+					{ input_dead_key: 'acute', text: '¨' },
+					{ input: 'b', next: 'other' }
+				]
+			},
+			{ id: 'other', terminator: '', rules: [] }
+		]
+	};
+}
+
 module.exports = {
+	sourceDocument,
 	DATA,
 	ANALYSIS,
 	formats,
+	textLevels,
 	plain,
 	NEO_LEVELS,
 	neo,

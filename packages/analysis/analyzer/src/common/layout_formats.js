@@ -1945,15 +1945,18 @@ var LAYOUT_FORMATS = (function () {
 		if (!tools.composer || !tools.table) fail('format_unknown', 'keylayout');
 		const codes = Array.from(new Set(Object.values(XKB_KEYS)));
 		let layout;
+		// Old files of Kalamine call actions they never define: their other keys are sound.
+		const missing = [];
 		try {
-			const source = tools.composer.parseSource(slug(id), text, convention, tools.table);
+			const source = tools.composer.parseSource(slug(id), text, convention, tools.table, missing);
 			layout = tools.composer.libraryLayout(source, codes);
 		} catch (error) {
-			// The reader's own refusal (an undefined action, an unknown state…).
+			// The reader's own refusal (an unknown state, a chain without an end…).
 			fail('format_invalid', `${error.code || 'keylayout'} ${error.message}`);
 		}
 		const result = start('keylayout', layout.id, layout.name || id);
 		Object.assign(result.layout, { rows: layout.rows, dead: layout.dead, command: layout.command });
+		result.unmapped.push(...missing.map((detail) => ({ what: 'keysym', detail })));
 		return result;
 	}
 
@@ -2619,85 +2622,6 @@ var LAYOUT_FORMATS = (function () {
 	// AltGr), in the analysis's level order: LayoutSource.TEXT_LEVELS.
 	const TEXT_LEVEL_SELECTORS = ['', 'shift', 'alt', 'alt+shift'];
 
-	/** The combinations a layer answers, « alt_right » as « alt »: a source for macOS says one, toSource the other. */
-	function selectorsOf(layer) {
-		const plain = (ids) => (ids || []).map((id) => (id === 'alt_right' ? 'alt' : id));
-		return [layer, ...(layer.alternatives || [])].map((selector) => ({
-			required: plain(selector.required),
-			optional: plain(selector.optional)
-		}));
-	}
-
-	/** Whether a layer is the one these held modifiers reach, whatever Caps Lock does. */
-	function answers(layer, held) {
-		return selectorsOf(layer).some(
-			({ required, optional }) =>
-				required.every((id) => held.includes(id)) &&
-				held.every((id) => required.includes(id) || optional.includes(id))
-		);
-	}
-
-	/**
-	 * Reads the four text levels of any Ergopti source into the library shape,
-	 * key by key as the source writes them: toSource's reverse for a layout
-	 * without levels of its own, and what a phone keyboard keeps of the others.
-	 * Unlike the compiled .keylayout, a level the source leaves empty stays
-	 * empty, and a key no Mac has (a thumb key) keeps its characters.
-	 * @param {object} doc - A structured source.
-	 * @returns {object} The layout: {id, name, rows, dead, command}.
-	 */
-	function fromTextLevels(doc) {
-		const rows = {};
-		TEXT_LEVEL_SELECTORS.forEach((selector, level) => {
-			const held = selector === '' ? [] : selector.split('+');
-			const layer = (doc.layers || []).find((candidate) => answers(candidate, held));
-			for (const [code, mapping] of Object.entries((layer && layer.keys) || {})) {
-				const cell = mappingCell(mapping);
-				if (cell === NONE) continue;
-				rows[code] = rows[code] || Array(LAYERS).fill(NONE);
-				rows[code][level] = cell;
-			}
-		});
-		return {
-			id: doc.layout.id,
-			name: doc.layout.name || doc.layout.id,
-			rows,
-			dead: sourceDeadKeys(doc),
-			command: sourceCommands(doc, rows)
-		};
-	}
-
-	/**
-	 * What fromTextLevels leaves out of a source: a layer no text level reaches,
-	 * and on the others each key that types no character of its own (a magic or
-	 * repeat key, an action, another key). The shortcut letters are no loss: a
-	 * level of text has no place for them.
-	 * @param {object} doc - A structured source.
-	 * @returns {{what: string, detail: string}[]} The losses, as the readers write them.
-	 */
-	function textLevelLosses(doc) {
-		const unmapped = new Map();
-		const lose = (what, detail) => unmapped.set(`${what} ${detail}`, { what, detail });
-		const levels = TEXT_LEVEL_SELECTORS.map((selector) =>
-			selector === '' ? [] : selector.split('+')
-		);
-		for (const layer of doc.layers || []) {
-			const keys = Object.entries(layer.keys);
-			const shortcuts = layer.required.length === 1 && layer.required[0] === 'meta';
-			if (shortcuts || keys.length === 0) continue;
-			if (!levels.some((held) => answers(layer, held))) {
-				lose('layer', layer.id);
-				continue;
-			}
-			for (const [code, mapping] of keys) {
-				if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number')
-					lose('rule', code);
-				else if (mapping.action !== undefined || mapping.key !== undefined) lose('special', code);
-			}
-		}
-		return Array.from(unmapped.values());
-	}
-
 	/**
 	 * A source's repeat and magic keys as the analysis reads them
 	 * (LAYOUT_ANALYSIS.layoutFromRows: context and magic), on the levels of the
@@ -2721,16 +2645,10 @@ var LAYOUT_FORMATS = (function () {
 		for (const layer of doc.layers || []) {
 			const level = levelOf(layer);
 			for (const [code, mapping] of Object.entries(layer.keys || {})) {
-				const action =
-					typeof mapping.repeat === 'number'
-						? typeof mapping.text === 'string'
-							? { repeat: mapping.repeat, text: mapping.text }
-							: { repeat: mapping.repeat }
-						: typeof mapping.magic === 'string'
-							? typeof mapping.text === 'string'
-								? { magic: mapping.magic, text: mapping.text }
-								: { magic: mapping.magic }
-							: null;
+				let action = null;
+				if (typeof mapping.repeat === 'number') action = { repeat: mapping.repeat };
+				else if (typeof mapping.magic === 'string') action = { magic: mapping.magic };
+				if (action && typeof mapping.text === 'string') action.text = mapping.text;
 				if (action === null || level < 0) continue;
 				if (!context[code]) context[code] = new Array(width).fill(NONE);
 				context[code][level] = action;
@@ -3457,8 +3375,10 @@ var LAYOUT_FORMATS = (function () {
 		toSource,
 		sourceHoldSets,
 		fromSource,
-		fromTextLevels,
-		textLevelLosses,
+		TEXT_LEVEL_SELECTORS,
+		mappingCell,
+		sourceDeadKeys,
+		sourceCommands,
 		withTapHolds,
 		contextFromSource,
 		levelLabels,

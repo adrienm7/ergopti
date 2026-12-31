@@ -238,4 +238,4 @@ function internetFact(internet, uses, rows, inLetters) {
 	);
 }
 
-module.exports = Object.freeze({ internetFact, phoneNetwork, readPhoneSources });
+module.exports = Object.freeze({ internetFact, phoneNetwork, readPhoneSources, unsealed });

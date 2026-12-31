@@ -8379,8 +8379,8 @@
 					"reason": null
 				},
 				"web": {
-					"available": false,
-					"reason": "The site shows the phone keyboard in pictures only; its own keyboard is keyboard-web."
+					"available": true,
+					"reason": null
 				}
 			},
 			"entry": "packages/features/touch-keyboard/catalog/common/emoji/list.txt",
@@ -40337,7 +40337,7 @@
 				"altgr",
 				"shift_altgr"
 			],
-			"dead_keys": 92,
+			"dead_keys": 94,
 			"keys": 49
 		},
 		{

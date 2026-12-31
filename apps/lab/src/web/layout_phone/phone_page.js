@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Brings a layout into the keyboard of a phone from any format of the Lab, and
  * changes one: its keys, its dead keys, its long presses. The application opens
- * the page and keeps what it gives (docs of the frame:
- * packages/features/touch-keyboard/docs/app_pages.md).
+ * the page and keeps what it gives (the frame:
+ * app_pages.md of the touch keyboard).
  *
  * FEATURES & RATIONALE:
  * 1. The words and the gestures are the Studio's: who knows one knows the other.
@@ -18,7 +18,8 @@
  * MESSAGES (beside those of the frame):
  *   open    view (« import » or « edit »), language, languages [[id, name]],
  *           names {name: id} of the user's own layouts, least (the fewest keys),
- *           and what to open: file {name, base64}, text, or layout with held and id
+ *           and what to open: file {name, base64}, text, or layout with held and id,
+ *           and export to begin with the formats of a file to save
  *   add     layout, held, id (the own layout it replaces, or null), use
  *   refused why: the application did not keep it
  *   try     layout, held; answered by trying {ours}; tried when the try ends
@@ -220,17 +221,13 @@
 	// ==========================
 
 	/**
-	 * Changes a layout.
-	 * @param {object} first - The layout to start from.
-	 * @param {string|null} id - The own layout it is, or null for a new one.
-	 * @param {boolean} [kept] - Whether `first` already holds changes nobody kept.
+	 * The layout being changed, with its board, as the sheets of a key and of the dead keys use it.
+	 * @param {object} history - The steps of the editor.
+	 * @param {function(): void} draw - Shows the layout again once it changed.
+	 * @returns {object} The desk.
 	 */
-	function edit(first, id, kept = false) {
-		const history = ERGOPTI_EDIT_HISTORY.create(first);
-		let level = 0;
+	function editing(history, draw) {
 		let swapping = null;
-		const changed = () => kept || history.canUndo();
-
 		const desk = {
 			get state() {
 				return history.current();
@@ -242,42 +239,45 @@
 			},
 			/** What an open sheet does once the layout changed. */
 			redraw: null,
+			/** An edit the layout's model refuses is said, and the sheet shows again what the layout holds. */
 			edit(change) {
-				history.push(change.state, change.label);
-				draw();
+				try {
+					history.push(change.state, change.label);
+					draw();
+				} catch (error) {
+					if (!error.code) throw error;
+					say(t('layout_editor.error.generic', { code: error.code }), true);
+					if (desk.redraw) desk.redraw();
+				}
 			},
 			swapFrom(code) {
 				swapping = code;
 				say(t('layout_phone.swap_with', { key: Desk.named(desk.state, code) }));
-				board.focus(code);
+				desk.focus(code);
 			},
-			focus: (code) => board.focus(code)
-		};
-		/** An edit the layout's model refuses is said, and the sheet shows again what the layout holds. */
-		const careful = (does) => (change) => {
-			try {
-				does(change);
-			} catch (error) {
-				if (!error.code) throw error;
-				say(t('layout_editor.error.generic', { code: error.code }), true);
-				if (desk.redraw) desk.redraw();
-			}
-		};
-		desk.edit = careful(desk.edit);
-
-		const board = LAYOUT_PHONE_BOARD.board({
-			pick(code) {
-				if (swapping === null) {
-					LAYOUT_PHONE_SHEETS.key(desk, code);
-					return;
-				}
-				const from = swapping;
+			/** Gives the swap begun up, and says whether there was one. */
+			forget() {
+				const begun = swapping;
+				if (begun !== null) say('');
 				swapping = null;
-				say('');
-				if (from !== code) desk.edit(Desk.swap(desk.state, from, code));
+				return begun;
 			},
-			swap: (from, to) => desk.edit(Desk.swap(desk.state, from, to))
+			focus: (code) => desk.board.focus(code)
+		};
+		const swap = (from, to) => desk.edit(Desk.swap(desk.state, from, to));
+		desk.board = LAYOUT_PHONE_BOARD.board({
+			pick(code) {
+				const from = desk.forget();
+				if (from === null) LAYOUT_PHONE_SHEETS.key(desk, code);
+				else if (from !== code) swap(from, code);
+			},
+			swap
 		});
+		return desk;
+	}
+
+	/** The name and the language of the layout being changed. */
+	function identity(desk) {
 		const named = el('input', {
 			type: 'text',
 			className: 'lp-input',
@@ -285,13 +285,60 @@
 			maxLength: 80,
 			onchange: () => {
 				const name = named.value.trim();
-				if (name === '') draw();
+				if (name === '') named.value = desk.state.doc.layout.name;
 				else desk.edit(Desk.rename(desk.state, name));
 			}
 		});
-		const language = select(given.languages, first.language, (chosen) =>
+		const language = select(given.languages, desk.state.language, (chosen) =>
 			desk.edit(Desk.speak(desk.state, chosen))
 		);
+		return {
+			nodes: [
+				labelled(t('layout_editor.meta.name'), named),
+				labelled(t('layout_analysis.filter.language'), language)
+			],
+			draw(state) {
+				named.value = state.doc.layout.name;
+				language.value = state.language;
+			}
+		};
+	}
+
+	/** The layout as a table, written once it is opened. */
+	function listing(desk) {
+		const table = el('div', { className: 'lp-wide' });
+		const draw = () =>
+			table.replaceChildren(...(node.open ? [LAYOUT_PHONE_BOARD.table(desk.state)] : []));
+		const node = el(
+			'details',
+			{ ontoggle: draw },
+			el('summary', { textContent: t('layout_editor.board.table') }),
+			table
+		);
+		return { node, draw };
+	}
+
+	/** Keeps the layout; one of the user's that has the same name is not replaced without a word. */
+	function keep(state, id, now) {
+		const { name } = state.doc.layout;
+		const other = given.names[name];
+		if (!other || other === id) add(state, id, now);
+		else ask(t('layout_phone.replaces', { name }), t('common.save'), () => add(state, other, now));
+	}
+
+	/**
+	 * Changes a layout.
+	 * @param {object} first - The layout to start from.
+	 * @param {string|null} id - The own layout it is, or null for a new one.
+	 * @param {boolean} [kept] - Whether `first` already holds changes nobody kept.
+	 */
+	function edit(first, id, kept = false) {
+		const history = ERGOPTI_EDIT_HISTORY.create(first);
+		const changed = () => kept || history.canUndo();
+		let level = 0;
+		const desk = editing(history, () => draw());
+		const fields = identity(desk);
+		const listed = listing(desk);
 		const moves = ERGOPTI_EDIT_HISTORY.controls(
 			{
 				...history,
@@ -301,33 +348,18 @@
 			t,
 			'lp'
 		);
-		const table = el('div', { className: 'lp-wide' });
-		const listed = el(
-			'details',
-			{ ontoggle: () => draw() },
-			el('summary', { textContent: t('layout_editor.board.table') }),
-			table
-		);
 		const few = el('div');
-		const use = button(t('layout_manager.btn_select'), () => keep(true), { main: true });
-		const save = button(t('common.save'), () => keep(false));
-
-		function keep(now) {
-			const { name } = desk.state.doc.layout;
-			const other = given.names[name];
-			// The layout of that name is another one of the user's: it is not replaced without a word.
-			if (!other || other === id) add(desk.state, id, now);
-			else
-				ask(t('layout_phone.replaces', { name }), t('common.save'), () => add(desk.state, id, now));
-		}
+		const use = button(t('layout_manager.btn_select'), () => keep(desk.state, id, true), {
+			main: true
+		});
+		const save = button(t('common.save'), () => keep(desk.state, id, false));
 
 		function draw() {
 			const { state } = desk;
-			board.draw(state, level);
-			named.value = state.doc.layout.name;
-			language.value = state.language;
+			desk.board.draw(state, level);
+			fields.draw(state);
 			moves.refresh();
-			table.replaceChildren(...(listed.open ? [LAYOUT_PHONE_BOARD.table(state)] : []));
+			listed.draw();
 			const written = Desk.count(state);
 			few.replaceChildren(...(written < given.least ? [tooFew(written)] : []));
 			use.disabled = save.disabled = written < given.least;
@@ -336,10 +368,8 @@
 		}
 
 		back = () => {
-			if (swapping !== null) {
-				swapping = null;
-				say('');
-			} else if (changed())
+			if (desk.forget() !== null) return;
+			if (changed())
 				ask(t('layout_editor.discard_confirm'), t('layout_phone.leave'), () => APP_PAGE.close());
 			else APP_PAGE.close();
 		};
@@ -347,14 +377,13 @@
 		const view = el('div', { className: 'lp-editor' });
 		ERGOPTI_EDIT_HISTORY.bindKeys(view, moves.run);
 		view.append(
-			labelled(t('layout_editor.meta.name'), named),
-			labelled(t('layout_analysis.filter.language'), language),
+			...fields.nodes,
 			moves.node,
 			levels((chosen) => {
 				level = chosen;
 				draw();
 			}),
-			board.node,
+			desk.board.node,
 			el('p', { className: 'lp-note', textContent: t('layout_phone.board_note') }),
 			few,
 			actions(
@@ -362,7 +391,7 @@
 				button(t('layout_editor.preview.title'), () => trying(desk.state)),
 				button(t('layout_editor.export.title'), () => exporting(desk.state))
 			),
-			listed,
+			listed.node,
 			actions(use, save)
 		);
 		show(t('layout_editor.heading'), view);
@@ -443,8 +472,10 @@
 		given = message;
 		const { view, kept, file, text, layout, held, id = null } = message;
 		if (kept && kept.layout) edit(Desk.open(kept.layout, kept.held), kept.id, kept.changed);
-		else if (view === 'edit') edit(Desk.open(layout, held), id);
-		else {
+		else if (view === 'edit') {
+			edit(Desk.open(layout, held), id);
+			if (message.export) exporting(Desk.open(layout, held));
+		} else {
 			importing();
 			if (file) take({ name: file.name, bytes: bytesOf(file.base64) });
 			else if (text) take({ text });

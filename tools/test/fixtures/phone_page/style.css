@@ -1,5 +1,7 @@
 /* tools/test/fixtures/phone_page/style.css */
 
-#said {
-	font-weight: 700;
+@layer page {
+	.said {
+		font-weight: 700;
+	}
 }

@@ -124,6 +124,21 @@ const convert = (parts, codes) =>
 	});
 }
 
+// What the layout gives to the space wins over the terminator, and a dead key
+// that composes nothing keeps its terminator; no other state gets one.
+{
+	const layout = convert({
+		cells: {},
+		compositions: { pound: { ' ': { output: '£' } }, ring: { ' ': { next: 'pound' } } },
+		terminators: { pound: '¤', ring: '°', single: '.', none: '!' }
+	});
+	assert.deepStrictEqual(layout.dead, {
+		pound: { ' ': '£' },
+		ring: { ' ': { dead: 'pound' } },
+		single: { ' ': '.' }
+	});
+}
+
 // ==============================================
 // ======= 4/ Dead keys in a dead state =========
 // ==============================================

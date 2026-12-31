@@ -19,7 +19,7 @@
  * ==============================================================================
  */
 
-/* global LAYOUT_COMPOSER_DATA, LAYOUT_FORMATS, LAYOUT_SCANCODES, LayoutComposer, LayoutEditorModel, LayoutSourceIO, PHONE_LAYOUT */
+/* global LAYOUT_COMPOSER_DATA, LAYOUT_FORMATS, LAYOUT_SCANCODES, LAYOUT_TEXT_LEVELS, LayoutComposer, LayoutEditorModel, LayoutSourceIO, PHONE_LAYOUT */
 /* exported LAYOUT_PHONE */
 var LAYOUT_PHONE = (function () {
 	'use strict';
@@ -126,10 +126,10 @@ var LAYOUT_PHONE = (function () {
 		if (LayoutSourceIO.isPreserved(doc)) ({ doc } = LayoutSourceIO.convertImport(doc));
 		const codes = TABLE.keys.map(({ code }) => code);
 		const own = LAYOUT_FORMATS.sourceHoldSets(doc) !== null;
-		if (!own) losses.push(...LAYOUT_FORMATS.textLevelLosses(doc));
+		if (!own) losses.push(...LAYOUT_TEXT_LEVELS.textLevelLosses(doc));
 		const layout = own
 			? LAYOUT_FORMATS.fromSource(doc, {}, codes)
-			: LAYOUT_FORMATS.fromTextLevels(doc);
+			: LAYOUT_TEXT_LEVELS.fromTextLevels(doc);
 		return [found('ergopti', layout, losses)];
 	}
 
@@ -328,7 +328,7 @@ var LAYOUT_PHONE = (function () {
 
 	/** What an accent makes of every letter the layout writes. */
 	function composed(state, id, accent) {
-		const layout = { ...LAYOUT_FORMATS.fromTextLevels(state.doc), dead: {} };
+		const layout = { ...LAYOUT_TEXT_LEVELS.fromTextLevels(state.doc), dead: {} };
 		return LAYOUT_FORMATS.composeAccent(layout, id, accent);
 	}
 
@@ -390,13 +390,16 @@ var LAYOUT_PHONE = (function () {
 
 	/** The layout as the keyboards of the phones keep it. */
 	const phone = (state) =>
-		PHONE_LAYOUT.from({ ...LAYOUT_FORMATS.fromTextLevels(state.doc), language: state.language });
+		PHONE_LAYOUT.from({
+			...LAYOUT_TEXT_LEVELS.fromTextLevels(state.doc),
+			language: state.language
+		});
 
 	/** The layout as a file for the Lab, or for Kalamine. */
 	function file(state, format) {
 		if (format === 'toml') return { text: LayoutSourceIO.serialize(state.doc), losses: [] };
 		const { text, unmapped } = LAYOUT_FORMATS.toKalamineToml(
-			LAYOUT_FORMATS.fromTextLevels(state.doc)
+			LAYOUT_TEXT_LEVELS.fromTextLevels(state.doc)
 		);
 		return { text, losses: unmapped };
 	}

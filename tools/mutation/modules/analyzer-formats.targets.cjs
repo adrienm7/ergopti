@@ -36,6 +36,7 @@ module.exports = {
 		'test-layout-editor-model.cjs',
 		'test-layout-jis-abnt.cjs'
 	),
+	layout_text_levels: target('layout_text_levels.js', 'test-layout-editor-levels.cjs'),
 	pdf_text: target('pdf_text.js', 'test-mutation-targets.cjs'),
 	corpus_files: target(
 		'corpus_files.js',

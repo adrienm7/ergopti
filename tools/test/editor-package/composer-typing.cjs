@@ -96,6 +96,25 @@ refuses(
 	'undefined action after a dead key'
 );
 
+// A reader that asks for the missing actions gets them, each once, and the other keys.
+{
+	const sets = `<keyMapSet id="s"><keyMap index="0"><key code="0" output="q"/><key code="1" action="gone"/><key code="2" action="gone"/></keyMap></keyMapSet>`;
+	const table = { keys: [0, 1, 2].map((mac) => ({ code: `Key${mac}`, mac })) };
+	const missing = [];
+	const source = Composer.parseSource('x', keylayout({ sets }), 'iso', table, missing);
+	assert.deepEqual(missing, ['gone']);
+	assert.deepEqual(source.cells.Key0.base, { text: 'q' });
+	assert.equal(source.cells.Key1.base, null);
+	assert.throws(() => Composer.parseSource('x', keylayout({ sets }), 'iso', table), {
+		code: 'keylayout_undefined_action',
+		detail: 'gone'
+	});
+	const wrong = '<key code="0" output="q"/>';
+	assert.throws(() => Composer.parseSource('x', wrong, 'iso', table, missing), {
+		name: 'ComposerError'
+	});
+}
+
 // ==========================
 // ======= 2/ Sources =======
 // ==========================

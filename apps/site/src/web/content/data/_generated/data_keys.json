@@ -27827,55 +27827,55 @@
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.code_javascript": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.code_python": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.code_rust": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.en_books_words": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.en_news_1m": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.en_subtitles_words": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.en_tatoeba_all": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.en_wikipedia_1m": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.fr_books_words": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.fr_news_1m": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.fr_subtitles_words": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.fr_tatoeba_all": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.coverage_bonus.fr_wikipedia_1m": {
-			"value": 55.7,
+			"value": 55.3,
 			"unit": "%"
 		},
 		"analysis.ergol.dead_key_usage.code_javascript": {
@@ -28035,55 +28035,55 @@
 			"unit": "mm"
 		},
 		"analysis.ergol.distinct_chars.code_javascript": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.code_python": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.code_rust": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.en_books_words": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.en_news_1m": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.en_subtitles_words": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.en_tatoeba_all": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.en_wikipedia_1m": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.fr_books_words": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.fr_news_1m": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.fr_subtitles_words": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.fr_tatoeba_all": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.distinct_chars.fr_wikipedia_1m": {
-			"value": 557,
+			"value": 553,
 			"unit": "chars"
 		},
 		"analysis.ergol.finger_imbalance.code_javascript": {
@@ -28447,7 +28447,7 @@
 			"unit": "%"
 		},
 		"analysis.ergol.finger_load_rm.fr_wikipedia_1m": {
-			"value": 11.28,
+			"value": 11.29,
 			"unit": "%"
 		},
 		"analysis.ergol.finger_load_rp.code_javascript": {
@@ -28867,7 +28867,7 @@
 			"unit": "%"
 		},
 		"analysis.ergol.mark.code_javascript": {
-			"value": 174.4,
+			"value": 174.3,
 			"unit": "index"
 		},
 		"analysis.ergol.mark.code_python": {
@@ -28883,15 +28883,15 @@
 			"unit": "index"
 		},
 		"analysis.ergol.mark.en_news_1m": {
-			"value": 169.2,
+			"value": 169.1,
 			"unit": "index"
 		},
 		"analysis.ergol.mark.en_subtitles_words": {
-			"value": 165.7,
+			"value": 165.6,
 			"unit": "index"
 		},
 		"analysis.ergol.mark.en_tatoeba_all": {
-			"value": 162.4,
+			"value": 162.3,
 			"unit": "index"
 		},
 		"analysis.ergol.mark.en_wikipedia_1m": {

@@ -94,10 +94,14 @@ const WEB_GENERATORS = [
 			'{analyzer}/src/common/analyser_scores.js',
 			// sourceText() reads each corpus file as the engine counts it.
 			'{analyzer}/src/common/shortcut_typing/shortcut_typing.js',
+			// Every registry layout goes through the composer's converter.
+			'{editor}/src/common/layout_composer/composer_model.js',
+			'{tools}/lib/layouts/scancodes-source.cjs',
 			'{tools}/codegen/layouts/codegen-layout-analysis-data-js.cjs'
 		],
 		outputs: [
 			'{analyzer}/_generated/analysis_data.js',
+			'{analyzer}/_generated/scancodes.js',
 			'{analyzer}/_generated/corpus_fr_don_quichotte.js',
 			'{analyzer}/_generated/corpus_fr_swann.js',
 			'{analyzer}/_generated/corpus_en_don_quixote.js',

@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { Composer, keylayout, oneMap } = require('../lib/editor-mutation-composer.cjs');
+const { Composer, Edits, keylayout, oneMap } = require('../lib/editor-mutation-composer.cjs');
 
 const TABLE = {
 	keys: [
@@ -29,7 +29,7 @@ const parse = (id, parts) => Composer.parseSource(id, keylayout(parts), 'iso', T
 /** Builds a declaration of base overrides over these sources. */
 function built(sources, overrides) {
 	const byId = Object.fromEntries(sources.map((source) => [source.id, source]));
-	const declaration = Composer.emptyDeclaration('Mix', 'iso', sources[0].id);
+	const declaration = Edits.emptyDeclaration('Mix', 'iso', sources[0].id);
 	declaration.overrides = { base: overrides };
 	const { layout, problems } = Composer.build(declaration, byId, TABLE);
 	assert.deepEqual(problems, []);

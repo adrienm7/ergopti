@@ -2507,7 +2507,7 @@
 						"lm": 18.52,
 						"li": 12.46,
 						"ri": 16.06,
-						"rm": 11.28,
+						"rm": 11.29,
 						"rr": 11.16,
 						"rp": 8.09
 					},
@@ -2548,8 +2548,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -4071,8 +4071,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -5594,8 +5594,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -7117,8 +7117,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -8640,8 +8640,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -10163,8 +10163,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -11637,7 +11637,7 @@
 				},
 				{
 					"layout": "ergol",
-					"mark": 169.2,
+					"mark": 169.1,
 					"incomplete": false,
 					"finger_shares": {
 						"lp": 10.12,
@@ -11686,8 +11686,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -13209,8 +13209,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -14683,7 +14683,7 @@
 				},
 				{
 					"layout": "ergol",
-					"mark": 165.7,
+					"mark": 165.6,
 					"incomplete": false,
 					"finger_shares": {
 						"lp": 7.63,
@@ -14732,8 +14732,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -16206,7 +16206,7 @@
 				},
 				{
 					"layout": "ergol",
-					"mark": 162.4,
+					"mark": 162.3,
 					"incomplete": false,
 					"finger_shares": {
 						"lp": 10.74,
@@ -16255,8 +16255,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -17729,7 +17729,7 @@
 				},
 				{
 					"layout": "ergol",
-					"mark": 174.4,
+					"mark": 174.3,
 					"incomplete": false,
 					"finger_shares": {
 						"lp": 16.17,
@@ -17778,8 +17778,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -19301,8 +19301,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},
@@ -20824,8 +20824,8 @@
 						"char_coverage": 100,
 						"direct_digits": 100,
 						"shortcut_left": 58.2,
-						"distinct_chars": 557,
-						"coverage_bonus": 55.7,
+						"distinct_chars": 553,
+						"coverage_bonus": 55.3,
 						"simplicity": 100
 					}
 				},

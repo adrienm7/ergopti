@@ -216,6 +216,8 @@ body {
 	display: flex;
 	justify-content: center;
 	min-block-size: 3rem;
+	outline: var(--lp-ring, none);
+	outline-offset: -0.1875rem;
 	overflow: hidden;
 	position: relative;
 }
@@ -255,13 +257,10 @@ body {
 	outline-offset: 0.0625rem;
 }
 
+/* The ring stands on the picture of the key, which is smaller than what a finger may touch. */
 .lp-key:focus-visible {
+	--lp-ring: 0.1875rem solid var(--scale-accent);
 	outline: none;
-}
-
-.lp-key:focus-visible .lp-cap {
-	outline: 0.1875rem solid var(--scale-accent);
-	outline-offset: -0.1875rem;
 }
 
 .lp-history {

@@ -47,6 +47,89 @@ var LAYOUT_PHONE_BOARD = (function () {
 		);
 	}
 
+	/** One key of the board. `first` is the one the Tab key reaches. */
+	function key(state, code, level, first, pick) {
+		const value = Desk.cell(state, code, level);
+		const { text, dead } = face(state, value);
+		const cap = el(
+			'span',
+			{ className: `lp-cap${dead ? ' lp-dead' : ''}` },
+			el('span', { className: 'lp-sign', textContent: text })
+		);
+		// The letter in the corner says which key this is, on a level that hides it.
+		if (level > 0)
+			cap.append(
+				el('span', {
+					className: 'lp-corner',
+					textContent: face(state, Desk.cell(state, code, 0)).text
+				})
+			);
+		const label = t('common.label_value', {
+			1: Desk.named(state, code),
+			2: spoken(state, value)
+		});
+		return el(
+			'button',
+			{
+				type: 'button',
+				className: code === 'Space' ? 'lp-key lp-space' : 'lp-key',
+				tabIndex: first ? 0 : -1,
+				attributes: { 'data-code': code, 'aria-label': label },
+				onclick: () => pick(code)
+			},
+			cap
+		);
+	}
+
+	/** A key held, then slid to another one, swaps the two. */
+	function slides(node, swap) {
+		let lifted = null;
+
+		function letGo() {
+			if (!lifted) return;
+			clearTimeout(lifted.timer);
+			for (const one of node.querySelectorAll('.lp-lifted, .lp-under'))
+				one.classList.remove('lp-lifted', 'lp-under');
+			lifted = null;
+		}
+		const under = ({ clientX, clientY }) => {
+			const found = document.elementFromPoint(clientX, clientY);
+			const target = found && found.closest('.lp-key');
+			return target && node.contains(target) ? target : null;
+		};
+		node.addEventListener('pointerdown', (event) => {
+			const from = under(event);
+			if (!from || !event.isPrimary) return;
+			lifted = { from, x: event.clientX, y: event.clientY, held: false };
+			lifted.timer = setTimeout(() => {
+				lifted.held = true;
+				from.classList.add('lp-lifted');
+			}, HOLD_MS);
+		});
+		node.addEventListener('pointermove', (event) => {
+			if (!lifted) return;
+			if (!lifted.held) {
+				if (Math.hypot(event.clientX - lifted.x, event.clientY - lifted.y) > STILL_PX) letGo();
+				return;
+			}
+			for (const one of node.querySelectorAll('.lp-under')) one.classList.remove('lp-under');
+			const target = under(event);
+			if (target && target !== lifted.from) target.classList.add('lp-under');
+		});
+		node.addEventListener('pointerup', (event) => {
+			const moved = lifted && lifted.held ? { from: lifted.from, to: under(event) } : null;
+			letGo();
+			if (!moved || !moved.to || moved.to === moved.from) return;
+			swap(moved.from.dataset.code, moved.to.dataset.code);
+		});
+		node.addEventListener('pointercancel', letGo);
+		// The page would scroll under a key that follows the finger, and the system select its text.
+		node.addEventListener('touchmove', (event) => lifted && lifted.held && event.preventDefault(), {
+			passive: false
+		});
+		node.addEventListener('contextmenu', (event) => event.preventDefault());
+	}
+
 	/**
 	 * The board, drawn again at each change.
 	 * @param {{pick: function(string): void, swap: function(string, string): void}} does - What a key
@@ -60,42 +143,8 @@ var LAYOUT_PHONE_BOARD = (function () {
 		});
 		let rows = [];
 		let current = '';
-		let lifted = null;
 
 		const keyOf = (code) => node.querySelector(`[data-code="${code}"]`);
-
-		function key(state, code, level) {
-			const value = Desk.cell(state, code, level);
-			const { text, dead } = face(state, value);
-			const cap = el(
-				'span',
-				{ className: `lp-cap${dead ? ' lp-dead' : ''}` },
-				el('span', { className: 'lp-sign', textContent: text })
-			);
-			// The letter in the corner says which key this is, on a level that hides it.
-			if (level > 0)
-				cap.append(
-					el('span', {
-						className: 'lp-corner',
-						textContent: face(state, Desk.cell(state, code, 0)).text
-					})
-				);
-			const label = t('common.label_value', {
-				1: Desk.named(state, code),
-				2: spoken(state, value)
-			});
-			return el(
-				'button',
-				{
-					type: 'button',
-					className: code === 'Space' ? 'lp-key lp-space' : 'lp-key',
-					tabIndex: code === current ? 0 : -1,
-					attributes: { 'data-code': code, 'aria-label': label },
-					onclick: () => does.pick(code)
-				},
-				cap
-			);
-		}
 
 		function draw(state, level) {
 			const { left, right, below } = Desk.board(state);
@@ -105,7 +154,11 @@ var LAYOUT_PHONE_BOARD = (function () {
 			if (!rows.some((row) => row.includes(current))) current = rows[0][0];
 			const focused = node.contains(document.activeElement);
 			const drawn = (list) =>
-				el('div', { className: 'lp-row' }, ...list.map((code) => key(state, code, level)));
+				el(
+					'div',
+					{ className: 'lp-row' },
+					...list.map((code) => key(state, code, level, code === current, does.pick))
+				);
 			const half = (name, list) =>
 				el(
 					'div',
@@ -149,52 +202,7 @@ var LAYOUT_PHONE_BOARD = (function () {
 			if (row[to]) focus(row[to]);
 		});
 
-		// ----- A key held, then slid to another one -----
-
-		function letGo() {
-			if (!lifted) return;
-			clearTimeout(lifted.timer);
-			for (const one of node.querySelectorAll('.lp-lifted, .lp-under'))
-				one.classList.remove('lp-lifted', 'lp-under');
-			lifted = null;
-		}
-		const under = ({ clientX, clientY }) => {
-			const found = document.elementFromPoint(clientX, clientY);
-			const target = found && found.closest('.lp-key');
-			return target && node.contains(target) ? target : null;
-		};
-		node.addEventListener('pointerdown', (event) => {
-			const from = under(event);
-			if (!from || !event.isPrimary) return;
-			lifted = { from, x: event.clientX, y: event.clientY, held: false };
-			lifted.timer = setTimeout(() => {
-				lifted.held = true;
-				from.classList.add('lp-lifted');
-			}, HOLD_MS);
-		});
-		node.addEventListener('pointermove', (event) => {
-			if (!lifted) return;
-			if (!lifted.held) {
-				if (Math.hypot(event.clientX - lifted.x, event.clientY - lifted.y) > STILL_PX) letGo();
-				return;
-			}
-			for (const one of node.querySelectorAll('.lp-under')) one.classList.remove('lp-under');
-			const target = under(event);
-			if (target && target !== lifted.from) target.classList.add('lp-under');
-		});
-		node.addEventListener('pointerup', (event) => {
-			const moved = lifted && lifted.held ? { from: lifted.from, to: under(event) } : null;
-			letGo();
-			if (!moved || !moved.to || moved.to === moved.from) return;
-			does.swap(moved.from.dataset.code, moved.to.dataset.code);
-		});
-		node.addEventListener('pointercancel', letGo);
-		// The page would scroll under a key that follows the finger, and the system select its text.
-		node.addEventListener('touchmove', (event) => lifted && lifted.held && event.preventDefault(), {
-			passive: false
-		});
-		node.addEventListener('contextmenu', (event) => event.preventDefault());
-
+		slides(node, does.swap);
 		return { node, draw, focus };
 	}
 

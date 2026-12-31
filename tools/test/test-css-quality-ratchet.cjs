@@ -87,6 +87,8 @@ function selfTest() {
 	const mounted = repoPaths.rel('ergotype', 'src', 'web', 'planted.css');
 	assert.deepEqual(count(page, '.a { top: 1px; }'), { px: 1 });
 	assert.deepEqual(count(mounted, '.a { top: 1px; }'), { px: 1 });
+	const phone = repoPaths.rel('lab', 'src', 'web', 'layout_phone', 'style.css');
+	assert.deepEqual(count(phone, '.a { top: 1px; }'), { px: 1 });
 	assert.deepEqual(count('site/style.css', '.a { top: 1px; }'), { px: 1, unlayered: 1 });
 	assert.equal(compare({ 'x.css': { px: 2 } }, { 'x.css': { px: 1 } }).rises.length, 1);
 }

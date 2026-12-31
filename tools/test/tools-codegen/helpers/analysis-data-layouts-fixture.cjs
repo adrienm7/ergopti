@@ -37,6 +37,8 @@ function codegen(files = {}, modules = {}) {
 }
 
 /** Values built inside the engine's sandbox, as plain objects of this realm. */
+const { Composer } = require('../../lib/editor-mutation-composer.cjs');
+
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 // ====================================
@@ -148,6 +150,7 @@ const model = {
 };
 
 const composer = () => ({
+	Composer,
 	INDEX: {
 		layouts: [
 			{ id: 'reg', name: 'Registry', family: 'fam', geometry: 'iso' },

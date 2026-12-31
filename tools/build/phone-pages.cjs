@@ -130,4 +130,11 @@ async function buildAll(out) {
 	for (const [name, page] of Object.entries(PAGES)) await build(page, path.join(out, name));
 }
 
-module.exports = Object.freeze({ PAGES, build, buildAll, found });
+/** The files the pages carry into the applications, the documents included. */
+const served = () =>
+	Object.values(PAGES).flatMap((page) => {
+		const { scripts, styles } = split(page);
+		return [page.index, ...scripts, ...styles];
+	});
+
+module.exports = Object.freeze({ PAGES, build, buildAll, found, served });

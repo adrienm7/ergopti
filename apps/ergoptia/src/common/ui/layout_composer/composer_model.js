@@ -73,6 +73,7 @@ var LayoutComposer = (function () {
 	const ROW_FIELDS = ['order', 'edges'];
 
 	const NEUTRAL_STATE = 'none';
+	const UNDEFINED_ACTION = 'keylayout_undefined_action';
 	// What stands before a dead key's state where it is typed in another dead key's.
 	const DEAD_TYPED = 'dead:';
 	const MAX_OUTPUT_CODE_POINTS = 8;
@@ -217,6 +218,7 @@ var LayoutComposer = (function () {
 			super(detail === undefined ? code : `${code}: ${detail}`);
 			this.name = 'ComposerError';
 			this.code = code;
+			this.detail = detail;
 		}
 	}
 
@@ -502,8 +504,7 @@ var LayoutComposer = (function () {
 			return isPrintable(entry.value)
 				? { kind: 'text', text: entry.value, state: '', action: '' }
 				: none;
-		if (!model.actions.has(entry.value))
-			throw new ComposerError('keylayout_undefined_action', entry.value);
+		if (!model.actions.has(entry.value)) throw new ComposerError(UNDEFINED_ACTION, entry.value);
 		const when = model.actions.get(entry.value).get(NEUTRAL_STATE);
 		if (!when) return Object.assign({}, none, { action: entry.value });
 		if (when.next !== '') {
@@ -592,21 +593,33 @@ var LayoutComposer = (function () {
 	 * @param {string} text - The .keylayout content.
 	 * @param {string} convention - Its keycode_convention ("iso" | "ansi").
 	 * @param {object} table - Parsed common/layouts/data/mac_keycodes.json.
+	 * @param {string[]} [missing] - Takes the names of the actions keys call and the
+	 *   layout never defines: such a key types nothing, as on macOS. Without it, the
+	 *   layout is refused.
 	 * @returns {object} The source.
 	 * @throws {ComposerError} On a malformed layout or an unknown convention.
 	 */
-	function parseSource(id, text, convention, table) {
+	function parseSource(id, text, convention, table, missing) {
 		if (!CONVENTIONS.includes(convention))
 			throw new ComposerError('unknown_convention', convention);
 		const model = parseModel(text);
 		const indexes = {};
 		for (const layer of SOURCE_LAYERS) indexes[layer] = keyMapIndex(model, PRESSED[layer]);
+		const types = (layer, code) => {
+			try {
+				return resolve(model, indexes[layer], code);
+			} catch (error) {
+				if (!missing || error.code !== UNDEFINED_ACTION) throw error;
+				if (!missing.includes(error.detail)) missing.push(error.detail);
+				return { kind: 'none' };
+			}
+		};
 		const cells = {};
 		for (const key of table.keys) {
 			const code = macCode(key, convention);
 			cells[key.code] = {};
 			for (const layer of SOURCE_LAYERS) {
-				const resolved = resolve(model, indexes[layer], code);
+				const resolved = types(layer, code);
 				let cell = null;
 				if (resolved.kind === 'text') cell = { text: resolved.text };
 				else if (resolved.kind === 'dead') cell = { dead: { action: resolved.action } };
@@ -720,13 +733,20 @@ var LayoutComposer = (function () {
 			});
 		}
 		const dead = {};
-		for (const state of Object.keys(source.compositions).sort()) {
+		// A dead key that composes nothing still types its own sign.
+		const alone = Object.keys(source.terminators).filter(
+			(state) => state !== NEUTRAL_STATE && source.terminators[state]
+		);
+		const states = new Set([...Object.keys(source.compositions), ...alone]);
+		for (const state of [...states].sort()) {
 			dead[state] = {};
-			for (const [typed, result] of Object.entries(source.compositions[state])) {
+			for (const [typed, result] of Object.entries(source.compositions[state] || {})) {
 				if (result.output) dead[state][typed] = result.output;
 				else if (result.next) dead[state][typed] = { dead: result.next };
 			}
-			if (source.terminators[state]) dead[state][' '] = source.terminators[state];
+			// What the layout itself gives to the space wins: macOS types the terminator only where no rule answers.
+			if (source.terminators[state] && dead[state][' '] === undefined)
+				dead[state][' '] = source.terminators[state];
 		}
 		for (const [state, rules] of Object.entries(chained))
 			dead[state] = Object.assign(dead[state] || {}, rules);
@@ -1306,109 +1326,6 @@ var LayoutComposer = (function () {
 		return lines.join('\n') + '\n';
 	}
 
-	// ====================================
-	// ======= 7/ Declaration edits =======
-	// ====================================
-
-	/** A new declaration: every layer from one source, no overrides, dormant until saved. */
-	function emptyDeclaration(name, convention, sourceId) {
-		const layers = {};
-		for (const layer of LAYER_IDS) layers[layer] = { source: sourceId };
-		return {
-			schema_version: SCHEMA_VERSION,
-			name,
-			keycode_convention: convention,
-			layers,
-			shortcuts: {},
-			overrides: {}
-		};
-	}
-
-	/** Takes a layer from a source (another layer of it when `from` is given). */
-	function setLayerSource(declaration, layer, sourceId, from) {
-		const spec = { source: sourceId };
-		if (from !== undefined && from !== layer) spec.layer = from;
-		declaration.layers[layer] = spec;
-	}
-
-	/** Sets the number-row options; "native" and false give the layout's own rows back. */
-	function setRowOptions(declaration, order, edges) {
-		declaration.rows = { order, edges };
-	}
-
-	/** Sets or, with null, removes the shortcuts entry of a modifier (or "default"). */
-	function setShortcutSource(declaration, modifier, spec) {
-		if (!declaration.shortcuts) declaration.shortcuts = {};
-		if (spec === null) delete declaration.shortcuts[modifier];
-		else declaration.shortcuts[modifier] = copy(spec);
-	}
-
-	/** Overrides one key of one layer (text, null, or {copy}). */
-	function setOverride(declaration, target, code, value) {
-		if (!declaration.overrides) declaration.overrides = {};
-		if (!hasOwn(declaration.overrides, target)) declaration.overrides[target] = {};
-		declaration.overrides[target][code] = copy(value);
-	}
-
-	/** Gives a key the layer's own cell back. */
-	function clearOverride(declaration, target, code) {
-		const entries = declaration.overrides && declaration.overrides[target];
-		if (!entries) return;
-		delete entries[code];
-		if (Object.keys(entries).length === 0) delete declaration.overrides[target];
-	}
-
-	/**
-	 * The declaration as the file stores it: fixed key order, tab indentation,
-	 * final newline, so the same composition is always the same bytes.
-	 */
-	function writeDeclaration(declaration) {
-		const ordered = {
-			schema_version: declaration.schema_version,
-			name: declaration.name,
-			keycode_convention: declaration.keycode_convention,
-			layers: {},
-			shortcuts: {},
-			overrides: {}
-		};
-		if (declaration.rows !== undefined) {
-			ordered.rows = {};
-			for (const field of ROW_FIELDS)
-				if (hasOwn(declaration.rows, field)) ordered.rows[field] = declaration.rows[field];
-		}
-		for (const layer of LAYER_IDS)
-			if (declaration.layers && hasOwn(declaration.layers, layer))
-				ordered.layers[layer] = declaration.layers[layer];
-		for (const modifier of ['default'].concat(SHORTCUT_MODIFIERS))
-			if (declaration.shortcuts && hasOwn(declaration.shortcuts, modifier))
-				ordered.shortcuts[modifier] = declaration.shortcuts[modifier];
-		for (const target of OVERRIDE_TARGETS) {
-			const entries = declaration.overrides && declaration.overrides[target];
-			if (!entries) continue;
-			ordered.overrides[target] = {};
-			for (const code of Object.keys(entries).sort())
-				ordered.overrides[target][code] = entries[code];
-		}
-		return JSON.stringify(ordered, null, '\t') + '\n';
-	}
-
-	/**
-	 * Reads a stored declaration.
-	 * @param {string|null} text - The file content, or null when there is none.
-	 * @returns {{declaration: object|null, problem: string|null}}
-	 */
-	function readDeclaration(text) {
-		if (text === null || text === undefined) return { declaration: null, problem: null };
-		let parsed;
-		try {
-			parsed = JSON.parse(text);
-		} catch (error) {
-			return { declaration: null, problem: 'declaration_not_json' };
-		}
-		if (!isTable(parsed)) return { declaration: null, problem: 'declaration_invalid' };
-		return { declaration: parsed, problem: null };
-	}
-
 	return {
 		SCHEMA_VERSION,
 		COMPOSED_ID,
@@ -1418,6 +1335,7 @@ var LayoutComposer = (function () {
 		SHORTCUT_MODIFIERS,
 		OVERRIDE_TARGETS,
 		CONVENTIONS,
+		ROW_FIELDS,
 		ROW_ORDERS,
 		ROW_DIGIT_CODES,
 		ROW_EDGE_CODES,
@@ -1442,16 +1360,8 @@ var LayoutComposer = (function () {
 		build,
 		serialize,
 		isLegalOutput,
-		emptyDeclaration,
-		setLayerSource,
-		setShortcutSource,
-		setRowOptions,
 		rowAvailability,
 		rowEffective,
-		rowEdgesAvailability,
-		setOverride,
-		clearOverride,
-		writeDeclaration,
-		readDeclaration
+		rowEdgesAvailability
 	};
 })();

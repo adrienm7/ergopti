@@ -48,12 +48,11 @@ const { derived } = require('../../lib/host/derived-cache.cjs');
 const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
 const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-table-pack.cjs');
 const { TREE_READER, treeText } = require('../../lib/layouts/analysis/corpus-tree-pack.cjs');
+const { SCANCODES_FILE, scancodesSource } = require('../../lib/layouts/scancodes-source.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../../lib/layouts/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
 const OUT_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');
-/** Beside it, the scan codes alone. */
-const SCANCODES_FILE = 'scancodes.js';
 const MODEL_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analysis_model.json');
 const WEIGHTS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'score_weights.json');
 const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
@@ -1652,28 +1651,6 @@ function buildSource(data) {
 }
 
 /**
- * The scan codes alone, for a page that reads a KLC without the analysis (the phone page of the Lab).
- * @param {object} data - buildData() output.
- * @returns {string} JS source with LF line ends and a final newline.
- */
-function scancodesSource(data) {
-	return [
-		`// ${ANALYZER_REL}/_generated/${SCANCODES_FILE}`,
-		'',
-		'// ==========================================',
-		'// AUTO-GENERATED — do not edit manually',
-		`// Source: ${sharedRel('layouts/data/keycodes/physical_keys.json')}`,
-		'// Run: npm run codegen:layout-analysis-data:js',
-		'// ==========================================',
-		'',
-		'// The key of each scan code, as LAYOUT_ANALYSIS_DATA.scancodes holds them.',
-		'// eslint-disable-next-line no-unused-vars',
-		`var LAYOUT_SCANCODES = ${JSON.stringify(data.scancodes)};`,
-		''
-	].join('\n');
-}
-
-/**
  * Writes the generated files.
  */
 function main() {
@@ -1681,7 +1658,10 @@ function main() {
 	fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
 	const data = buildData();
 	fs.writeFileSync(OUT_PATH, buildSource(data));
-	fs.writeFileSync(path.join(path.dirname(OUT_PATH), SCANCODES_FILE), scancodesSource(data));
+	fs.writeFileSync(
+		path.join(path.dirname(OUT_PATH), SCANCODES_FILE),
+		scancodesSource(data, ANALYZER_REL)
+	);
 	for (const [id, table] of Object.entries(data.corpusTables))
 		fs.writeFileSync(
 			path.join(CORPUS_OUT_DIR, `corpus_${id}.js`),

@@ -41,12 +41,10 @@ import org.json.JSONObject;
  */
 abstract class WebPage extends Activity {
 
-	private static final int PICK = 1,
-		SAVE = 2;
+	private static final int PICK = 1, // system-api: the number Android gives back with an answer
+		SAVE = 2; // system-api: the number Android gives back with an answer
 	/** Whether a page that is shown again must find what it asked to keep. */
 	private static final String BACK = "back";
-	/** The engine of the pages may stop once, for want of memory; a page that stops it again would do so for ever. */
-	private static final int CRASHES = 2;
 
 	/** Its name, a folder of the pages the application carries. */
 	abstract String page();
@@ -226,7 +224,7 @@ abstract class WebPage extends Activity {
 			if (v != web) return true;
 			stop();
 			again = true;
-			if (++crashes < CRASHES) begin();
+			if (++crashes < Shared.AppPages.CRASHES) begin();
 			else refuse();
 			return true;
 		}
@@ -260,7 +258,7 @@ abstract class WebPage extends Activity {
 			return;
 		}
 		try {
-			String what = m.getString("do");
+			String what = m.getString("do"); // local-state: what a message of a page asks
 			if (what.equals("ready")) open();
 			else if (what.equals("keep")) Store.write(kept(), m.getJSONObject("state").toString());
 			else if (what.equals("close")) finish();
@@ -273,7 +271,7 @@ abstract class WebPage extends Activity {
 				startActivityForResult(
 					new Intent(Intent.ACTION_CREATE_DOCUMENT)
 						.addCategory(Intent.CATEGORY_OPENABLE)
-						.setType(m.getString("mime"))
+						.setType(m.getString("mime")) // local-state: a field of that message
 						.putExtra(Intent.EXTRA_TITLE, m.getString("name")),
 					SAVE
 				);

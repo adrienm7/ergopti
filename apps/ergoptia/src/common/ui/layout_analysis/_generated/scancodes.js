@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/src/common/layouts/data/keycodes/physical_keys.json
+// Source: the physical keys of the shared layouts
 // Run: npm run codegen:layout-analysis-data:js
 // ==========================================
 

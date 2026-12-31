@@ -219,19 +219,15 @@ for (const [format, result] of Object.entries(read)) {
 	}
 }
 
-// Kalamine's own .keylayout of that layout names an action it never defines:
-// the reader refuses it with the reason instead of guessing.
+// Kalamine's own .keylayout of that layout names actions it never defines: a key
+// that calls one types nothing, as on macOS, and the reader says which.
 const keylayoutTools = { composer: Composer, table: TABLE };
 const kalamineKeylayout = fs.readFileSync(path.join(BUILT, 'ergo_1dk.keylayout'), 'utf8');
-let refusal = null;
-try {
-	F.fromKeylayout(kalamineKeylayout, 'ergo_1dk', 'iso', keylayoutTools);
-} catch (error) {
-	refusal = error;
-}
+const lenient = F.fromKeylayout(kalamineKeylayout, 'ergo_1dk', 'iso', keylayoutTools);
 check(
-	refusal && refusal.code === 'format_invalid' && /undefined_action/.test(refusal.detail),
-	'Kalamine .keylayout: no reasoned refusal'
+	lenient.unmapped.some(({ what, detail }) => what === 'keysym' && detail === 'spce_-') &&
+		Object.keys(lenient.layout.rows).length > 40,
+	'Kalamine .keylayout: its undefined actions are not said, or its keys are lost'
 );
 // A registry .keylayout reads to the library's own entry.
 const bepoFile = path.join(

@@ -36,6 +36,7 @@ const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MODEL_PATH = shared('ui', 'layout_composer', 'composer_model.js');
+const EDITS_PATH = shared('ui', 'layout_composer', 'declaration_edits.js');
 const REFERENCE_PATH = shared('ui', 'layout_composer', 'reference_layouts.js');
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const DATA_PATH = shared('ui', 'layout_composer', '_generated', 'composer_data.js');
@@ -57,7 +58,9 @@ const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(REFERENCE_PATH, 'utf8'), sandbox, { filename: REFERENCE_PATH });
 vm.runInContext(fs.readFileSync(MODEL_PATH, 'utf8'), sandbox, { filename: MODEL_PATH });
+vm.runInContext(fs.readFileSync(EDITS_PATH, 'utf8'), sandbox, { filename: EDITS_PATH });
 const Composer = vm.runInContext('LayoutComposer', sandbox);
+const Edits = vm.runInContext('LayoutComposerEdits', sandbox);
 const REFERENCE = vm.runInContext('LAYOUT_COMPOSER_REFERENCE', sandbox);
 const SHARED_TABLE = JSON.parse(fs.readFileSync(TABLE_PATH, 'utf8'));
 vm.runInContext(fs.readFileSync(DATA_PATH, 'utf8'), sandbox, { filename: DATA_PATH });
@@ -181,8 +184,8 @@ for (const vector of VECTORS) {
 
 /** A declaration taking every layer, and the Command level, from one source. */
 function identityOf(id) {
-	const declaration = Composer.emptyDeclaration(`Identity ${id}`, conventionOf(id), id);
-	Composer.setShortcutSource(declaration, 'default', { source: id, layer: 'command' });
+	const declaration = Edits.emptyDeclaration(`Identity ${id}`, conventionOf(id), id);
+	Edits.setShortcutSource(declaration, 'default', { source: id, layer: 'command' });
 	return declaration;
 }
 
@@ -219,7 +222,7 @@ for (const id of ['ergol', 'ergopti']) {
 // Every cell of every source layer survives identity composition and a round trip.
 let roundTripCells = 0;
 for (const id of ['ergol', 'ergopti', 'ergopti_plus', 'qwerty', 'azerty']) {
-	const declaration = Composer.emptyDeclaration(
+	const declaration = Edits.emptyDeclaration(
 		`Identity ${id}`,
 		conventionOf(id === 'qwerty' || id === 'azerty' ? 'ergol' : id),
 		id
@@ -304,7 +307,7 @@ const MIXED = {
 // with AltGr + 7, a dead grave accent, and Ñ with AltGr + 2, a dead tilde. Both read as plain
 // characters here, so our AZERTY could not type the accented capitals of French.
 {
-	const declaration = Composer.emptyDeclaration('Azerty accents', 'iso', 'azerty');
+	const declaration = Edits.emptyDeclaration('Azerty accents', 'iso', 'azerty');
 	const built = Composer.build(declaration, SOURCES, TABLE);
 	check(built.ok, `azerty: it builds (${JSON.stringify(built.problems)})`);
 	const azerty = Composer.serialize(built.layout, TABLE);
@@ -370,7 +373,7 @@ if (mixed) {
 
 // Shortcuts default to the composed base layer when nothing is declared.
 {
-	const declaration = Composer.emptyDeclaration('Plain', 'iso', 'ergol');
+	const declaration = Edits.emptyDeclaration('Plain', 'iso', 'ergol');
 	const layout = buildOrFail(declaration, 'plain shortcuts');
 	if (layout)
 		check(layout.keys.KeyQ.ctrl.output === 'q', 'shortcuts default to the composed base layer');
@@ -381,18 +384,18 @@ if (mixed) {
 // ==========================
 
 {
-	const declaration = Composer.emptyDeclaration('Tuned', 'iso', 'qwerty');
-	Composer.setOverride(declaration, 'base', 'KeyQ', 'x');
-	Composer.setOverride(declaration, 'base', 'KeyW', null);
-	Composer.setOverride(declaration, 'shift', 'KeyE', {
+	const declaration = Edits.emptyDeclaration('Tuned', 'iso', 'qwerty');
+	Edits.setOverride(declaration, 'base', 'KeyQ', 'x');
+	Edits.setOverride(declaration, 'base', 'KeyW', null);
+	Edits.setOverride(declaration, 'shift', 'KeyE', {
 		copy: { source: 'ergol', key: 'KeyA', layer: 'altgr' }
 	});
-	Composer.setOverride(declaration, 'base', 'KeyR', {
+	Edits.setOverride(declaration, 'base', 'KeyR', {
 		copy: { source: 'azerty', key: 'BracketLeft', layer: 'base' }
 	});
-	Composer.setOverride(declaration, 'altgr', 'KeyT', '……');
-	Composer.setOverride(declaration, 'caps', 'KeyY', '&<>"');
-	Composer.setOverride(declaration, 'ctrl', 'KeyZ', 'z');
+	Edits.setOverride(declaration, 'altgr', 'KeyT', '……');
+	Edits.setOverride(declaration, 'caps', 'KeyY', '&<>"');
+	Edits.setOverride(declaration, 'ctrl', 'KeyZ', 'z');
 	const layout = buildOrFail(declaration, 'tuned');
 	if (layout) {
 		const text = Composer.serialize(layout, TABLE);
@@ -418,7 +421,7 @@ if (mixed) {
 		);
 		check(shortcutOn(text, 'iso', 'SC02C', ['control']) === 'z', 'override: a Ctrl cell');
 		check(text.includes('maxout="4"'), 'override: maxout follows the longest output');
-		Composer.clearOverride(declaration, 'base', 'KeyQ');
+		Edits.clearOverride(declaration, 'base', 'KeyQ');
 		check(!('KeyQ' in declaration.overrides.base), 'clearOverride removes the key');
 	}
 }
@@ -529,9 +532,9 @@ check(
 	'validation: a copy names a real layer'
 );
 {
-	const empty = Composer.emptyDeclaration('Empty', 'iso', 'qwerty');
+	const empty = Edits.emptyDeclaration('Empty', 'iso', 'qwerty');
 	for (const code of Object.keys(SOURCES.qwerty.cells))
-		Composer.setOverride(empty, 'base', code, null);
+		Edits.setOverride(empty, 'base', code, null);
 	const built = Composer.build(empty, SOURCES, TABLE);
 	check(
 		!built.ok && built.problems[0].code === 'base_empty',
@@ -549,12 +552,12 @@ check(
 	);
 }
 {
-	const unread = Composer.readDeclaration('{ not json');
+	const unread = Edits.readDeclaration('{ not json');
 	check(
 		unread.problem === 'declaration_not_json',
 		'a stored declaration that is not JSON is reported'
 	);
-	check(Composer.readDeclaration(null).declaration === null, 'no stored declaration is no problem');
+	check(Edits.readDeclaration(null).declaration === null, 'no stored declaration is no problem');
 }
 
 // ==========================
@@ -574,10 +577,10 @@ if (mixed) {
 	const sizes = new Set([...sets.values()].map((keys) => keys.size));
 	check(sizes.size === 1, 'every keyMap defines the same keys');
 	check(model.name === 'Mixed', 'the keyboard name is written');
-	const written = Composer.writeDeclaration(MIXED);
-	const read = Composer.readDeclaration(written);
+	const written = Edits.writeDeclaration(MIXED);
+	const read = Edits.readDeclaration(written);
 	check(
-		read.problem === null && Composer.writeDeclaration(read.declaration) === written,
+		read.problem === null && Edits.writeDeclaration(read.declaration) === written,
 		'a declaration round-trips byte for byte'
 	);
 }
@@ -727,9 +730,9 @@ for (const [id, reference] of Object.entries(REFERENCE)) {
 	for (const entry of ROWS.cases) {
 		cases += 1;
 		const convention = 'iso';
-		const declaration = Composer.emptyDeclaration(`Rows ${entry.id}`, convention, entry.source);
-		Composer.setShortcutSource(declaration, 'default', { source: entry.source, layer: 'command' });
-		Composer.setRowOptions(declaration, entry.rows.order, entry.rows.edges);
+		const declaration = Edits.emptyDeclaration(`Rows ${entry.id}`, convention, entry.source);
+		Edits.setShortcutSource(declaration, 'default', { source: entry.source, layer: 'command' });
+		Edits.setRowOptions(declaration, entry.rows.order, entry.rows.edges);
 		if (entry.overrides) declaration.overrides = JSON.parse(JSON.stringify(entry.overrides));
 		const built = Composer.build(declaration, SOURCES, TABLE);
 		if (!built.ok) {
@@ -760,7 +763,7 @@ for (const [id, reference] of Object.entries(REFERENCE)) {
 			);
 		}
 		// Reading the saved declaration back keeps the options.
-		const reread = Composer.readDeclaration(Composer.writeDeclaration(declaration)).declaration;
+		const reread = Edits.readDeclaration(Edits.writeDeclaration(declaration)).declaration;
 		check(
 			JSON.stringify(reread.rows) === JSON.stringify(entry.rows),
 			`rows ${entry.id}: the declaration lost its options`

@@ -10,7 +10,7 @@
  * (layout_page_vectors.json).
  *
  * USAGE:
- *     node tools/test/analyzer-formats/layout_phone.desk.test.cjs --record
+ *     node layout_phone.desk.test.cjs --record
  * ==============================================================================
  */
 
@@ -25,7 +25,12 @@ const VECTORS = repoPaths.abs(
 	'packages',
 	'features/touch-keyboard/tests/android/unit/layout_page_vectors.json'
 );
-const { LAYOUT_PHONE: Desk, LAYOUT_FORMATS: Formats, PHONE_LAYOUT: Phone } = desk();
+const {
+	LAYOUT_PHONE: Desk,
+	LAYOUT_FORMATS: Formats,
+
+	PHONE_LAYOUT: Phone
+} = desk();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 /** Samples whose whole layout is recorded: one of each format, small ones. */
 const RECORDED = [
@@ -128,25 +133,6 @@ async function otherWays() {
 	});
 }
 
-/** What a phone cannot keep of a source is said: its own levels, its magic keys. */
-async function lost() {
-	const source = (await read('qwertyuiop\nasdfghjkl;\nzxcvbnm,./')).state.doc;
-	const doc = plain(source);
-	doc.layers.find(({ id }) => id === 'base').keys.KeyA = { repeat: 1 };
-	doc.layers.find(({ id }) => id === 'shift').keys.KeyB = { action: 'undo' };
-	doc.layers.push(
-		{ id: 'command', required: ['meta'], optional: [], keys: { KeyA: { text: 'q' } } },
-		{ id: 'greek', required: ['meta', 'shift'], optional: [], keys: { KeyA: { text: 'α' } } },
-		{ id: 'empty', required: ['meta', 'alt'], optional: [], keys: {} }
-	);
-	assert.deepEqual(plain(Formats.textLevelLosses(doc)), [
-		{ what: 'rule', detail: 'KeyA' },
-		{ what: 'special', detail: 'KeyB' },
-		{ what: 'layer', detail: 'greek' }
-	]);
-	assert.deepEqual(plain(Formats.textLevelLosses({})), []);
-}
-
 /** The editor: each change gives a new state and the name of its step. */
 async function edits() {
 	const { state: first } = await read('qwertyuiop\nasdfghjkl;\nzxcvbnm,./');
@@ -215,7 +201,7 @@ async function deadKeys() {
 
 module.exports = async () => {
 	await everyFormat();
-	await Promise.all([otherWays(), lost(), edits(), deadKeys()]);
+	await Promise.all([otherWays(), edits(), deadKeys()]);
 };
 
 if (require.main === module) module.exports();

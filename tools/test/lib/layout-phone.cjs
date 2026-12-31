@@ -19,7 +19,7 @@ const { PAGES, found } = require(repoPaths.abs('tools.build', 'phone-pages.cjs')
 
 const FIXTURES = repoPaths.abs('tools.test', 'fixtures');
 const THIRD_PARTY = path.join(FIXTURES, 'layout-formats', 'third-party');
-const LAYOUTS = repoPaths.abs('packages', 'layout', 'layouts', 'catalog', 'common');
+const LAYOUTS = repoPaths.abs('layouts.registry');
 /** The last script that touches no screen. */
 const LAST = 'phone_desk.js';
 
@@ -40,7 +40,10 @@ function desk() {
 		const file = found(PAGES.layout, name);
 		vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
 	}
-	return vm.runInContext('({ LAYOUT_PHONE, LAYOUT_FORMATS, PHONE_LAYOUT })', context);
+	return vm.runInContext(
+		'({ LAYOUT_PHONE, LAYOUT_FORMATS, LAYOUT_TEXT_LEVELS, PHONE_LAYOUT })',
+		context
+	);
 }
 
 /** One sample of each kind the Lab reads: its name, and its bytes. */

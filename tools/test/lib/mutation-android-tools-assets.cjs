@@ -198,6 +198,22 @@ module.exports = {
 };
 `;
 
+/** The words of each language, as the packages keep them. */
+function plantWords(plant) {
+	for (const [language, folder] of LANGUAGES) {
+		// The desktops ship the words of the first two; those of the others stay with their context.
+		const shipped = SHIPPED.includes(language);
+		plant(
+			shipped
+				? `${CATALOG}/common/dictionaries/${language}.txt`
+				: `${CATALOG}/languages/${folder}/words.txt`,
+			DICTIONARY(language).replaceAll('\\n', '\n')
+		);
+		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
+		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
+	}
+}
+
 /**
  * A sandbox with the data make-assets.mjs reads.
  * @param {object} input Families offered, catalogue presets and family files, layout data.
@@ -267,18 +283,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
 	);
 
-	for (const [language, folder] of LANGUAGES) {
-		// The desktops ship the words of the first two; those of the others stay with their context.
-		const shipped = SHIPPED.includes(language);
-		plant(
-			shipped
-				? `${CATALOG}/common/dictionaries/${language}.txt`
-				: `${CATALOG}/languages/${folder}/words.txt`,
-			DICTIONARY(language).replaceAll('\\n', '\n')
-		);
-		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
-		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
-	}
+	plantWords(plant);
 	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
 	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
 	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');

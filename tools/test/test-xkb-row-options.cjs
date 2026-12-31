@@ -59,10 +59,12 @@ const sandbox = vm.createContext({});
 for (const file of [
 	shared('ui', 'layout_composer', 'reference_layouts.js'),
 	shared('ui', 'layout_composer', 'composer_model.js'),
+	shared('ui', 'layout_composer', 'declaration_edits.js'),
 	shared('ui', 'layout_composer', '_generated', 'composer_data.js')
 ])
 	vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
 const Composer = vm.runInContext('LayoutComposer', sandbox);
+const Edits = vm.runInContext('LayoutComposerEdits', sandbox);
 const REFERENCE = vm.runInContext('LAYOUT_COMPOSER_REFERENCE', sandbox);
 const TABLE = vm.runInContext('LAYOUT_COMPOSER_DATA', sandbox);
 const SOURCES = {};
@@ -121,10 +123,10 @@ try {
 	let cases = 0;
 	for (const entry of CASES) {
 		cases += 1;
-		const plain = Composer.emptyDeclaration(`Rows ${entry.id}`, 'iso', entry.source);
+		const plain = Edits.emptyDeclaration(`Rows ${entry.id}`, 'iso', entry.source);
 		if (entry.overrides) plain.overrides = JSON.parse(JSON.stringify(entry.overrides));
 		const baked = JSON.parse(JSON.stringify(plain));
-		Composer.setRowOptions(baked, entry.rows.order, entry.rows.edges);
+		Edits.setRowOptions(baked, entry.rows.order, entry.rows.edges);
 		const compile = (declaration) => {
 			const built = Composer.build(declaration, SOURCES, TABLE);
 			if (!built.ok) {

@@ -16,14 +16,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('#paths');
 const AXE = require('axe-core').source;
 const { PAGES } = require('../../build/phone-pages.cjs');
 const { host } = require('../lib/phone-page-host.cjs');
 const { desk, samples } = require('../lib/layout-phone.cjs');
 
-const EN = JSON.parse(
-	fs.readFileSync(path.join(__dirname, '../../../packages/services/i18n/locales/en.json'), 'utf8')
-);
+const EN = JSON.parse(fs.readFileSync(repoPaths.abs('i18n.package', 'locales', 'en.json'), 'utf8'));
 const LEAST = 20;
 const TARGET_PX = 44;
 const OPEN = {
@@ -179,7 +178,7 @@ async function edits(phone) {
 	const { layout, id, use } = await page.heard('add');
 	assert.deepEqual(
 		[layout.name, layout.rows.KeyA[0], layout.rows.KeyE[2], id, use],
-		['Bépo', 'q', '€', 'own-mine', false]
+		['Bépo', 'q', '€', 'own-bepo', false]
 	);
 
 	await page.say('back');

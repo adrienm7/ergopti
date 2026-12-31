@@ -27,6 +27,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readPhoneSources, unsealed } = require('../lib/features/phone-network.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const android = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.android', ...parts), 'utf8');
@@ -84,9 +85,14 @@ const connects = (java) => /\bopenConnection\b|\bopenStream\b|\bWebView\b|Socket
 const classes = fs.readdirSync(repoPaths.abs('ergoptia.android', 'src', 'keyboard'));
 assert.deepEqual(
 	classes.filter((file) => connects(source(path.basename(file, '.java')))),
-	['Web.java'],
-	'the search of GIFs is the only code that reaches the network'
+	['Web.java', 'WebPage.java'],
+	'the search of GIFs is the only code that reaches the network, beside the view of the pages'
 );
+const sources = readPhoneSources();
+const locks = (classes) => unsealed(['WebPage'], classes, sources.policy);
+assert.deepEqual(locks(sources.android), [], 'the view of the pages gives every file itself');
+const opened = source('WebPage').replace('setAllowFileAccess(false)', 'setAllowFileAccess(true)');
+assert.equal(locks(new Map(sources.android).set('WebPage', opened)).length, 1, 'a lock that goes');
 assert.ok(!connects(source('Mails')), 'a class without a connection is told apart');
 const web = source('Web');
 assert.match(web, /p\.getBoolean\(ON, Shared\.Defaults\.GIFS\)/, 'the search reads its setting');
