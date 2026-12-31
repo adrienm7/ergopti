@@ -164,6 +164,19 @@ local function answer_cases(helpers)
 			helpers.assert_eq(corrected(service, before), "suis")
 		end
 	end)
+
+	helpers.it("answers a word asked again as the first time, and keeps no more answers than it may", function()
+		local listed = Language.service({ { 60, "je" }, { 50, "coeur" } }):engine_now()
+		for _ = 1, 2 do
+			helpers.assert_eq(listed:is_listed("cœur"), true, "« cœur » is « coeur » better written")
+			helpers.assert_eq(listed:is_listed("coeur"), true)
+			helpers.assert_eq(listed:is_listed("cxur"), false)
+		end
+		local kept = engine("engine").LISTED_KEPT
+		for i = 1, kept + 1 do listed:is_listed("x" .. i) end
+		helpers.assert_true(listed.listed_count <= kept, "answers kept: " .. listed.listed_count)
+		helpers.assert_eq(listed:is_listed("cœur"), true)
+	end)
 end
 
 --- Registers the cases in a driver suite.

@@ -156,9 +156,10 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 
 - [ ] **Grammar, other languages:** German « sie » (« sie kommt », « sie kommen »); Dutch « de » before an adjective
       and its noun of « het » (« de grote huis »), which needs the word after the next one.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.25 ms on a Linux server (1.47 in English to 2.62
-      in Dutch, `npm run bench:word-two-mistakes`); measure a real Mac. LuaJIT, the engine interpreted as Linux runs
-      it, is at 1.91 ms, but 2.39 in Portuguese and 2.61 in Dutch.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4, in every language:** 1.99 ms on a Linux server since
+      the answers of `Engine:is_listed` are kept, but 2.6 in Dutch (`npm run bench:word-two-mistakes -- --rounds=9`);
+      measure a real Mac. LuaJIT, the engine interpreted as Linux runs it, is at 1.80 ms, 2.76 in Dutch. What is left is
+      the walk of `distant.lua` (seven tenths of the slowest words), already a band of the distance.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.

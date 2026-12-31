@@ -29,6 +29,9 @@
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
+- On the computers, the words a correction weighs are looked up once in each language rather than for each candidate:
+  a word with two mistakes takes 0.67 ms instead of 0.86 in the middle, 1.99 ms instead of 2.17 at the slowest
+  hundredth, with the same answers.
 - French, English, German, Spanish, Italian, Portuguese and Dutch carry a model of the next word beside their words, for
   the engines to read once the shared core does: mixed with the counts, it finds the first word 24.4 % of the time
   instead of 21.4 % in French, 18.6 % instead of 15.7 % in German, 20.4 % instead of 19.3 % in English, 19.1 % instead of 17.7 % in Spanish, 23.0 % instead of

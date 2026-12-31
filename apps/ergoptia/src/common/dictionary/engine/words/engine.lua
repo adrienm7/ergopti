@@ -45,6 +45,9 @@ end
 
 local CERTAIN_SCORE = U.CERTAIN_SCORE
 local NEVER = U.NEVER
+--- The answers of is_listed kept at most: some thousand words, a few hundred kilobytes.
+local LISTED_KEPT = 4096
+M.LISTED_KEPT = LISTED_KEPT
 local START, BREAK = Context.START, Context.BREAK
 local length, idiv, wrap32 = Text.length, Text.idiv, Text.wrap32
 local max, has_apostrophe = U.max, U.has_apostrophe
@@ -86,6 +89,7 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors, user = user,
 	 names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
+		listed = {}, listed_count = 0,
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -173,16 +177,31 @@ end
 -- ===================================
 -- ===================================
 
---- Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
-function Engine:is_listed(word)
+--- Whether a language has a lower-case word, looked for in each of them.
+local function listed(self, word)
 	-- The word lists write « coeur »: « cœur » is the same word, better written.
 	local apart = word:gsub("œ", "oe"):gsub("æ", "ae")
 	for _, vocabulary in ipairs(self.guards) do
-		if vocabulary:knows(word) or vocabulary:knows(apart) or self:is_other_spelling(vocabulary, word) then
+		if vocabulary:knows(word) or (apart ~= word and vocabulary:knows(apart)) or self:is_other_spelling(vocabulary, word)
+		then
 			return true
 		end
 	end
 	return false
+end
+
+--- Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
+--- The languages never change once loaded, so an answer is kept: a word with two mistakes asks the same words of
+--- every language again for each candidate. The answers kept are forgotten all at once past LISTED_KEPT.
+function Engine:is_listed(word)
+	local known = self.listed[word]
+	if known == nil then
+		known = listed(self, word)
+		if self.listed_count == LISTED_KEPT then self.listed, self.listed_count = {}, 0 end
+		self.listed[word] = known
+		self.listed_count = self.listed_count + 1
+	end
+	return known
 end
 
 --- Whether a word is a known one as another country writes it: « realised », « colour ».
