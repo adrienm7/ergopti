@@ -8,6 +8,7 @@
 				"dictionary/word_host_vectors.json": ["windows", "macos", "linux"],
 				"hotstring_palette/search_vectors.json": ["windows", "macos", "linux"],
 				"hotstrings/catalogue_regression.cases.json": ["windows", "macos", "linux"],
+				"hotstrings/trigger_advice.cases.json": ["windows", "macos", "linux"],
 				"layout_analysis/analyser_vectors.json": ["windows", "macos", "linux"],
 				"layout_analysis/analysers/ergol_corpus_en_fr.json": ["windows", "macos", "linux"],
 				"layout_analysis/library_golden.json": ["windows", "macos", "linux"],

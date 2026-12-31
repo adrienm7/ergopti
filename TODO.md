@@ -256,6 +256,9 @@ Theme 6.
       ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Decided on
       2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
       `ahk-reload-prepared`.
+- [ ] **A hotstring line with a field Windows does not know is left out without a word:** its entry pattern
+      (`HS_EntryPattern`) holds a closed list, while macOS, Linux and the phones pass over the field. Then take the line of
+      `_PEX_LEFT_HERE` away (`test_phone_exchange.ahk`).
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
       declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
 - [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to

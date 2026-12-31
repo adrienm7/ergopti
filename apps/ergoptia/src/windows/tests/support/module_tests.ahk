@@ -982,6 +982,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/personal/test_info_unreadable_never_persisted.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_new_section_enabled.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_per_entry_priority_divergence_cache_vs_toml.ahk"] := true
+		Names["unit/hotstrings/engine/personal/test_phone_exchange.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_priority_missing_defaults_to_common.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_read_clears_unreadable_latch.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_reload_bakes_resolved_delay.ahk"] := true
@@ -3089,6 +3090,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_info_unreadable_never_persisted.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_new_section_enabled.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_per_entry_priority_divergence_cache_vs_toml.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_phone_exchange.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_priority_missing_defaults_to_common.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_read_clears_unreadable_latch.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_reload_bakes_resolved_delay.ahk
