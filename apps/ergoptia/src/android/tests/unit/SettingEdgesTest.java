@@ -246,6 +246,7 @@ public class SettingEdgesTest extends Options {
 			LinearLayout l = new LinearLayout(a);
 			Ui ui = page(l);
 			KeyboardView w = AimsPicture.shown(ui, Posture.UPRIGHT, a);
+			assertEquals("a preview shows the keyboard of its page", Mode.NARROW, w.mode());
 			w.aims.field(true);
 			for (int i = 0; i < n; i++) {
 				w.aims.touch(code, "x", 0, 0, .1f, .1f);

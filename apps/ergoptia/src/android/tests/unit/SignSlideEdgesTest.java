@@ -49,6 +49,27 @@ public class SignSlideEdgesTest extends KeysBench {
 		assertFalse(sym());
 	}
 
+	/** A finger that slid from ?123 and stays there opens nothing: it is after a sign. */
+	@Test
+	public void aLongSlideOpensNoMode() throws Exception {
+		ev(0, page);
+		ev(2, page[0], page[1] - rows(2));
+		org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		assertTrue("" + asked.all, asked.all.isEmpty());
+		assertTrue(sym());
+	}
+
+	/** The handles size the letters, also over the digits of a field of numbers. */
+	@Test
+	public void theHandlesSizeTheLetters() {
+		v.pad(Pad.of(android.text.InputType.TYPE_CLASS_NUMBER));
+		assertTrue(v.padded());
+		v.tries(Sizing.of(v.seen(), v.mode()));
+		assertFalse(v.padded());
+		v.tries(null);
+		assertTrue(v.padded());
+	}
+
 	/** The digits of a field of numbers have no signs to slide to. */
 	@Test
 	public void theDigitsHaveNoSlide() throws Exception {
