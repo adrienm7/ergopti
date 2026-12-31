@@ -1,5 +1,5 @@
 {
-	"_description": "The words of a window title that mark a private window, one list for Windows, macOS and Linux: what is typed there is never recorded. A title is private when it holds one of them, whatever its case. firefox: browser-main-private-window-title of each translation of Firefox (it has none in Hindi, so the English one shows). chrome: the names Chrome's help gives to the mode in each language. Chrome itself adds nothing to the title Windows and Linux read, only to the one read aloud. other: marks the drivers already knew, of browsers built on these. tests/common/unit/private_window_vectors.json holds a title for each word. Change this file, then run npm run gen.",
+	"_description": "The words of a window title that mark a private window, one list for Windows, macOS and Linux: what is typed there is never recorded. A title is private when it holds one of them, whatever its case. firefox: browser-main-private-window-title of each translation of Firefox (it has none in Hindi, so the English one shows). chrome: what a real Chromium 159 started with --incognito wrote in each language. Of a page, only the name it gives to screen readers is marked, not its title; of the blank new tab, the title says it. other: marks the drivers already knew, of browsers built on these. tests/common/unit/private_window_vectors.json holds a title for each word. Change this file, then run npm run gen.",
 	"markers": [
 		{
 			"text": "Private Browsing",
@@ -119,7 +119,17 @@
 		{
 			"text": "Inkognito",
 			"browsers": ["chrome"],
-			"languages": ["de", "da", "no", "sv"]
+			"languages": ["da", "no", "sv"]
+		},
+		{
+			"text": "Neuer Inkognitotab",
+			"browsers": ["chrome"],
+			"languages": ["de"]
+		},
+		{
+			"text": "(anonym)",
+			"browsers": ["chrome"],
+			"languages": ["de"]
 		},
 		{
 			"text": "Incógnito",
@@ -127,22 +137,47 @@
 			"languages": ["es"]
 		},
 		{
-			"text": "navegação anônima",
+			"text": "Modo anônimo",
 			"browsers": ["chrome"],
 			"languages": ["pt"]
 		},
 		{
-			"text": "janela anônima",
+			"text": "Nova guia anônima",
 			"browsers": ["chrome"],
 			"languages": ["pt"]
 		},
 		{
-			"text": "anonymní okno",
+			"text": "Navegação anónima",
+			"browsers": ["chrome"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "Novo separador anónimo",
+			"browsers": ["chrome"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "Nieuw incognitotabblad",
+			"browsers": ["chrome"],
+			"languages": ["nl"]
+		},
+		{
+			"text": "Ny inkognitofane",
+			"browsers": ["chrome"],
+			"languages": ["da", "no"]
+		},
+		{
+			"text": "Ny inkognitoflik",
+			"browsers": ["chrome"],
+			"languages": ["sv"]
+		},
+		{
+			"text": "Anonymní režim",
 			"browsers": ["chrome"],
 			"languages": ["cs"]
 		},
 		{
-			"text": "anonymní režim",
+			"text": "Nová anonymní karta",
 			"browsers": ["chrome"],
 			"languages": ["cs"]
 		},
@@ -152,19 +187,14 @@
 			"languages": ["ru"]
 		},
 		{
-			"text": "анонімне вікно",
+			"text": "Анонімний перегляд",
 			"browsers": ["chrome"],
 			"languages": ["uk"]
 		},
 		{
-			"text": "анонімний режим",
+			"text": "Нова анонімна вкладка",
 			"browsers": ["chrome"],
 			"languages": ["uk"]
-		},
-		{
-			"text": "Gizli pencere",
-			"browsers": ["chrome"],
-			"languages": ["tr"]
 		},
 		{
 			"text": "Gizli mod",
@@ -172,34 +202,39 @@
 			"languages": ["tr"]
 		},
 		{
-			"text": "التصفّح المتخفي",
+			"text": "Yeni Gizli Sekme",
+			"browsers": ["chrome"],
+			"languages": ["tr"]
+		},
+		{
+			"text": "التصفح المتخفي",
 			"browsers": ["chrome"],
 			"languages": ["ar"]
 		},
 		{
-			"text": "חלון פרטי",
+			"text": "للتصفح المتخفي",
+			"browsers": ["chrome"],
+			"languages": ["ar"]
+		},
+		{
+			"text": "גלישה בסתר",
 			"browsers": ["chrome"],
 			"languages": ["he"]
 		},
 		{
-			"text": "מצב פרטי",
+			"text": "כרטיסייה פרטית חדשה",
 			"browsers": ["chrome"],
 			"languages": ["he"]
 		},
 		{
-			"text": "गुप्त विंडो",
+			"text": "(गुप्त)",
 			"browsers": ["chrome"],
 			"languages": ["hi"]
 		},
 		{
-			"text": "गुप्त मोड",
+			"text": "नया गुप्त टैब",
 			"browsers": ["chrome"],
 			"languages": ["hi"]
-		},
-		{
-			"text": "シークレット ウインドウ",
-			"browsers": ["chrome"],
-			"languages": ["ja"]
 		},
 		{
 			"text": "シークレット モード",
@@ -207,9 +242,9 @@
 			"languages": ["ja"]
 		},
 		{
-			"text": "시크릿 창",
+			"text": "新しいシークレット タブ",
 			"browsers": ["chrome"],
-			"languages": ["ko"]
+			"languages": ["ja"]
 		},
 		{
 			"text": "시크릿 모드",
@@ -217,12 +252,17 @@
 			"languages": ["ko"]
 		},
 		{
-			"text": "无痕模式",
+			"text": "새 시크릿 탭",
+			"browsers": ["chrome"],
+			"languages": ["ko"]
+		},
+		{
+			"text": "（无痕）",
 			"browsers": ["chrome"],
 			"languages": ["zh"]
 		},
 		{
-			"text": "无痕式窗口",
+			"text": "新的无痕式标签页",
 			"browsers": ["chrome"],
 			"languages": ["zh"]
 		},
@@ -232,7 +272,7 @@
 			"languages": ["zh"]
 		},
 		{
-			"text": "無痕視窗",
+			"text": "新無痕分頁",
 			"browsers": ["chrome"],
 			"languages": ["zh"]
 		},

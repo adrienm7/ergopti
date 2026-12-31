@@ -55,9 +55,11 @@ if CoreState.private_filter_enabled and CoreState.is_private_window then return 
 
 **AHK driver:** `MF_ShouldFilter()` asks `MF_IsPrivateTitle()` about the title of the window.
 
-The three drivers read one list of words, `private_windows.json` of the metrics package: Firefox's own titles in each language, the names Chrome gives to the mode, and « InPrivate » of Edge.
+The three drivers read one list of words, `private_windows.json` of the metrics package: Firefox's own titles in each language, what Chrome writes in each language, and « InPrivate » of Edge.
 
-**Known limit:** Chrome adds no word to the title of an Incognito window that shows a page (`WindowMetadataController` of Chromium; seen with a real Chromium 159 on Linux, where only the blank « New Incognito Tab » says it). Windows and Linux therefore do not recognize it, and what is typed there is recorded.
+**Known limit (Windows):** Chrome adds no word to the title of an Incognito window that shows a page (`WindowMetadataController` of Chromium; seen with a real Chromium 159, where only the blank « New Incognito Tab » says it). Windows reads that title only, so what is typed there is recorded.
+
+The name Chrome gives such a window for screen readers does say it, in each language. Linux judges that name: `_privacy_context_from_snapshot()` keeps it when the title of the window manager differs. macOS asks accessibility for the title of the window, to be tried on a real Mac.
 
 ### 2.3 System Auth Dialog Filter (default: ON)
 

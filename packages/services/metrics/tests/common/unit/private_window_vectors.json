@@ -140,198 +140,6 @@
 			"private": true
 		},
 		{
-			"language": "fr",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Navigation privée)",
-			"private": true
-		},
-		{
-			"language": "en",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Incognito)",
-			"private": true
-		},
-		{
-			"language": "it",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Incognito)",
-			"private": true
-		},
-		{
-			"language": "nl",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Incognito)",
-			"private": true
-		},
-		{
-			"language": "pl",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Incognito)",
-			"private": true
-		},
-		{
-			"language": "de",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Inkognito)",
-			"private": true
-		},
-		{
-			"language": "da",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Inkognito)",
-			"private": true
-		},
-		{
-			"language": "no",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Inkognito)",
-			"private": true
-		},
-		{
-			"language": "sv",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Inkognito)",
-			"private": true
-		},
-		{
-			"language": "es",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Incógnito)",
-			"private": true
-		},
-		{
-			"language": "pt",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (navegação anônima)",
-			"private": true
-		},
-		{
-			"language": "pt",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (janela anônima)",
-			"private": true
-		},
-		{
-			"language": "cs",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (anonymní okno)",
-			"private": true
-		},
-		{
-			"language": "cs",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (anonymní režim)",
-			"private": true
-		},
-		{
-			"language": "ru",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (инкогнито)",
-			"private": true
-		},
-		{
-			"language": "uk",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (анонімне вікно)",
-			"private": true
-		},
-		{
-			"language": "uk",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (анонімний режим)",
-			"private": true
-		},
-		{
-			"language": "tr",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Gizli pencere)",
-			"private": true
-		},
-		{
-			"language": "tr",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (Gizli mod)",
-			"private": true
-		},
-		{
-			"language": "ar",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (التصفّح المتخفي)",
-			"private": true
-		},
-		{
-			"language": "he",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (חלון פרטי)",
-			"private": true
-		},
-		{
-			"language": "he",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (מצב פרטי)",
-			"private": true
-		},
-		{
-			"language": "hi",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (गुप्त विंडो)",
-			"private": true
-		},
-		{
-			"language": "hi",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (गुप्त मोड)",
-			"private": true
-		},
-		{
-			"language": "ja",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (シークレット ウインドウ)",
-			"private": true
-		},
-		{
-			"language": "ja",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (シークレット モード)",
-			"private": true
-		},
-		{
-			"language": "ko",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (시크릿 창)",
-			"private": true
-		},
-		{
-			"language": "ko",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (시크릿 모드)",
-			"private": true
-		},
-		{
-			"language": "zh",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (无痕模式)",
-			"private": true
-		},
-		{
-			"language": "zh",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (无痕式窗口)",
-			"private": true
-		},
-		{
-			"language": "zh",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (無痕模式)",
-			"private": true
-		},
-		{
-			"language": "zh",
-			"browser": "chrome",
-			"title": "Example - Google Chrome (無痕視窗)",
-			"private": true
-		},
-		{
 			"language": "en",
 			"browser": "edge",
 			"title": "Example - [InPrivate] - Microsoft Edge",
@@ -485,6 +293,306 @@
 			"language": "zh",
 			"browser": "firefox",
 			"title": "隐私政策 — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Navigation privée)",
+			"private": true
+		},
+		{
+			"language": "de",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (anonym)",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (incógnito)",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "chrome",
+			"title": "Example page: Google Chrome (Incógnito)",
+			"private": true
+		},
+		{
+			"language": "it",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (In incognito)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Example page: Google Chrome (Modo anônimo)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Example page: Google Chrome (Navegação anónima)",
+			"private": true
+		},
+		{
+			"language": "nl",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "da",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "no",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "sv",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "pl",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Anonymní režim)",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (инкогнито)",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"browser": "chrome",
+			"title": "Example page – Google Chrome (Анонімний перегляд)",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (Gizli mod)",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (गुप्त)",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome（シークレット モード）",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"browser": "chrome",
+			"title": "Example page - Chrome (시크릿 모드)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome（无痕）",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example page - Google Chrome (無痕模式)",
+			"private": true
+		},
+		{
+			"language": "ar",
+			"browser": "chrome",
+			"title": "‏‏‏صفحة \"Example page\": إصدار Google Chrome (التصفح المتخفي)",
+			"private": true
+		},
+		{
+			"language": "he",
+			"browser": "chrome",
+			"title": "‏‏‏Example page –‏ Google Chrome (גלישה בסתר)",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "chrome",
+			"title": "New Incognito Tab - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "chrome",
+			"title": "Nouvel onglet de navigation privée  – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "de",
+			"browser": "chrome",
+			"title": "Neuer Inkognitotab – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "chrome",
+			"title": "Nueva pestaña de Incógnito - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "chrome",
+			"title": "Nueva pestaña de incógnito: Google Chrome",
+			"private": true
+		},
+		{
+			"language": "it",
+			"browser": "chrome",
+			"title": "Nuova scheda Incognito - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Nova guia anônima: Google Chrome",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Novo separador anónimo: Google Chrome",
+			"private": true
+		},
+		{
+			"language": "nl",
+			"browser": "chrome",
+			"title": "Nieuw incognitotabblad - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "da",
+			"browser": "chrome",
+			"title": "Ny inkognitofane – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "no",
+			"browser": "chrome",
+			"title": "Ny inkognitofane – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "sv",
+			"browser": "chrome",
+			"title": "Ny inkognitoflik – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "pl",
+			"browser": "chrome",
+			"title": "Nowa karta incognito – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "chrome",
+			"title": "Nová anonymní karta – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"browser": "chrome",
+			"title": "Новая вкладка инкогнито – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"browser": "chrome",
+			"title": "Нова анонімна вкладка – Google Chrome",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"browser": "chrome",
+			"title": "Yeni Gizli Sekme - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "ar",
+			"browser": "chrome",
+			"title": "‏‫‏‏صفحة \"‏علامة تبويب للتصفح المتخفي\": إصدار Google Chrome‬‏",
+			"private": true
+		},
+		{
+			"language": "he",
+			"browser": "chrome",
+			"title": "‏‫‏‏‏כרטיסייה פרטית חדשה –‏ Google Chrome‬‏",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"browser": "chrome",
+			"title": "नया गुप्त टैब - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"browser": "chrome",
+			"title": "新しいシークレット タブ - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"browser": "chrome",
+			"title": "새 시크릿 탭 - Chrome",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "新的无痕式标签页 - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "新無痕分頁 - Google Chrome",
+			"private": true
+		},
+		{
+			"language": "de",
+			"browser": "firefox",
+			"title": "Beratung anonym und kostenlos — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "hi",
+			"browser": "chrome",
+			"title": "गुप्त काल - Google Chrome",
 			"private": false
 		}
 	]
