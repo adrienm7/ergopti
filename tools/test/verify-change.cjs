@@ -36,13 +36,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { requireCiEquivalentHost } = require('./lib/host-toolchain.cjs');
 const { ADDRESS_VARIABLE, hostJobs, startSlotServer } = require('./lib/job-slots.cjs');
-const { basePath, baselineContext, inDriver } = require('./lib/change-baseline.cjs');
+const { basePath, baselineContext, inDriver, scriptIn } = require('./lib/change-baseline.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst, thenRelease } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const { formerName } = require('../lib/text/former-name.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
@@ -1498,15 +1497,12 @@ let gateRoot = REPO_ROOT;
 
 function runNpm(script, extra = [], env = {}, stdio = 'inherit') {
 	const scope = changeScopeFile ? { VERIFY_CHANGE_SCOPE: changeScopeFile } : {};
-	const { scripts } = JSON.parse(fs.readFileSync(path.join(gateRoot, 'package.json'), 'utf8'));
-	const name = formerName(script, scripts);
+	const { name } = scriptIn(gateRoot, script);
 	return spawnSync('npm', ['run', name, ...(extra.length > 0 ? ['--', ...extra] : [])], {
 		cwd: gateRoot,
 		stdio,
 		shell: true,
-		...(changeScopeFile || Object.keys(env).length > 0
-			? { env: { ...process.env, ...scope, ...env } }
-			: {})
+		env: { ...process.env, ...scope, ...env }
 	});
 }
 

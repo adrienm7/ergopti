@@ -193,6 +193,18 @@ async function runBaseLuaLists(checkout, driver, lists) {
 }
 
 /**
+ * The npm scripts of a checkout, and how it spells one of them.
+ * @param {string} root The checkout, whose names may be older.
+ * @param {string} script The present name.
+ * @returns {{name: string, exists: boolean}}
+ */
+function scriptIn(root, script) {
+	const { scripts = {} } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+	const name = formerName(script, scripts);
+	return { name, exists: Boolean(scripts[name]) };
+}
+
+/**
  * Whether the base can run a whole gate of the change.
  * @param {object} checkout baseCheckout(), checked out.
  * @param {string|undefined} script The npm script the gate runs.
@@ -201,11 +213,7 @@ async function runBaseLuaLists(checkout, driver, lists) {
  */
 function baseHasGate(checkout, script, info) {
 	const baseRoot = checkout.root();
-	if (script) {
-		const manifest = JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8'));
-		const scripts = manifest.scripts ?? {};
-		if (!scripts[formerName(script, scripts)]) return false;
-	}
+	if (script && !scriptIn(baseRoot, script).exists) return false;
 	if (!Array.isArray(info.files)) return true;
 	// A listed AutoHotkey suite needs the files and a runner that takes a list.
 	const framework = checkout.place(`${Features.APP_ROOT}/windows/tests/test_framework.ahk`);
@@ -326,4 +334,4 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 	};
 }
 
-module.exports = { baselineContext, baseLuaPaths, basePath, inDriver };
+module.exports = { baselineContext, baseLuaPaths, basePath, inDriver, scriptIn };
