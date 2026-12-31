@@ -150,9 +150,12 @@ helpers.describe("the menu without the tap-hold engine", function()
 			started = true
 			helpers.assert_eq(Capabilities.read("remap_runtime"), true)
 			for _, manager in ipairs({ false, {} }) do
-				local called, refusal = pcall(RemapCapability.register,
-					{ isRunning = function() end, get_mode = function() end }, manager)
+				local called, refusal = pcall(function()
+					RemapCapability.register({ isRunning = function() end, get_mode = function() end }, manager)
+				end)
 				helpers.assert_eq(called, false)
+				helpers.assert_true(tostring(refusal):find("test_start_refused.lua:", 1, true) ~= nil,
+					"the refusal points at the caller: " .. tostring(refusal))
 				helpers.assert_true(tostring(refusal):find("needs the tap-hold manager", 1, true) ~= nil, tostring(refusal))
 			end
 		end)
