@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "managed_go_producer", ROOT / "tools/build/build-macos-managed-ollama.py"
+    "managed_go_producer", ROOT / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py"
 )
 PRODUCER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRODUCER)
@@ -522,7 +522,8 @@ class NativeGoPublisherPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         spec = importlib.util.spec_from_file_location(
-            "managed_go_publisher", ROOT / "tools/build/stage-macos-managed-ollama-catalogue.py"
+            "managed_go_publisher",
+            ROOT / "tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py",
         )
         cls.publisher = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.publisher)

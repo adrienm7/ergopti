@@ -27,10 +27,13 @@ def module(name, path):
     return owner
 
 
-STAGE = module("managed_inputs", ROOT / "tools/build/stage-macos-managed-ollama-inputs.py")
+STAGE = module(
+    "managed_inputs", ROOT / "tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py"
+)
 HOST = module("host_capabilities", ROOT / "tools/lib/host/host_capabilities.py")
 PUBLICATION = module(
-    "managed_publication", ROOT / "tools/build/verify-macos-managed-ollama-publication.py"
+    "managed_publication",
+    ROOT / "tools/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py",
 )
 
 

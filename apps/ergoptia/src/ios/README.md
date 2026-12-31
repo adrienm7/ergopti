@@ -39,7 +39,7 @@ run says how far it went, and `out/results/<part>-lost.log` holds what iOS said 
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
 device and packs it in `out/ipa`, for anyone to sign with their own account; no
 account is ours. By hand, `ios-keyboard.yml` does it with `what: ipa`. On any
-system, `node tools/build/ios.cjs check-ipa <file>` says what is wrong in such a file.
+system, `node tools/build/mobile/ios.cjs check-ipa <file>` says what is wrong in such a file.
 Its build number ends with that of the run which made it: elsewhere, give it as `GITHUB_RUN_NUMBER`.
 
 The texts are French only for now, like those of the Android keyboard.

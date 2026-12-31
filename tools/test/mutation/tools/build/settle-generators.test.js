@@ -20,7 +20,9 @@ import test from 'node:test';
 
 import { loadScript } from './lib/load-script.js';
 
-const { settle } = createRequire(import.meta.url)('../../../../build/settle-generators.cjs');
+const { settle } = createRequire(import.meta.url)(
+	'../../../../build/generators/settle-generators.cjs'
+);
 const turn = () => new Promise(setImmediate);
 
 /**
@@ -142,7 +144,7 @@ test('no more generators run at once than asked', async () => {
  */
 function asked(failure) {
 	const calls = [];
-	const { module } = loadScript('settle-generators.cjs', {
+	const { module } = loadScript('generators/settle-generators.cjs', {
 		modules: {
 			'node:fs': fs,
 			'node:os': os,
@@ -154,7 +156,7 @@ function asked(failure) {
 					if (failure) throw failure;
 				}
 			},
-			'../lib/repo-paths.cjs': { REPO_ROOT: '/repo' },
+			'../../lib/repo-paths.cjs': { REPO_ROOT: '/repo' },
 			'./generators.cjs': {},
 			'./run-generator.cjs': {}
 		},

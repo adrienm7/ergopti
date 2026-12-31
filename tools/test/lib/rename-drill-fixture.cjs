@@ -19,7 +19,7 @@ const { preloadPatch } = require('./preload-patch.cjs');
 
 const SCRIPT = require.resolve('../../ci/drills/rename-drill.cjs');
 const ROOT = repoPaths.REPO_ROOT;
-const GENERATORS = require.resolve('../../build/generators.cjs');
+const GENERATORS = require.resolve('../../build/generators/generators.cjs');
 
 /** Records every command and stands in for the archive and the extraction. */
 const FAKE_SPAWN = `(() => {

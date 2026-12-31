@@ -202,7 +202,7 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 
 - [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides) and « sie » (« sie
       kommt », « sie kommen »); Dutch « de het » and the adjective after them (needs a list of nouns with their gender).
-- [ ] **Train the next-word model of French** (`tools/build/train-next-word.py`, about 80 minutes on 4 free cores),
+- [ ] **Train the next-word model of French** (`tools/build/generators/train-next-word.py`, about 80 minutes on 4 free cores),
       as the six other languages are, and commit `next_word.bin` and `next_word.json` beside its `context.txt`, with
       its line in `NOTICE.txt`. Its reader waits for the shared core.
 - [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.25 ms on a Linux server (1.47 in English to 2.62
@@ -472,7 +472,7 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       on a real Mac.
 - [ ] **3.0, everything in Rust, decided system by system on measures:** first a study of the Windows and Linux shells
       with one small prototype each. Java and Swift stay as thin entries on the phones.
-- [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
+- [ ] **Legacy Linux updater probes:** `tools/build/linux/add-linux-legacy-update-probes.sh`, its call,
       `test-linux-legacy-update-probes.cjs` and the helpers of `tools/test/fixtures/linux-pre-move-ownership` let
       v1.0.9 and older update themselves. The Linux packages keep the folder name `_shared`, which the updaters of
       v1.0.10 to v1.2.0 require; it becomes `common` there too, and the probes go, once a release after 2.0.0 has been

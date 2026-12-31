@@ -34,7 +34,7 @@ const replayStep = 'Replay the auto-click corpus through the C# matcher';
 
 // 1/ Workflow wiring.
 const buildAt = workflow.indexOf(
-	'./tools/build/build_windows_screen_vision.ps1',
+	'./tools/build/windows/build_windows_screen_vision.ps1',
 	workflow.indexOf('package-windows:')
 );
 const replayAt = workflow.indexOf(`- name: ${replayStep}`);

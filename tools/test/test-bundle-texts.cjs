@@ -19,8 +19,8 @@ const path = require('node:path');
 const { abs, rel, REPO_ROOT } = require('#paths');
 const { fileLists } = require('../ci/security/shipped-av-surface.cjs');
 const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
-const { leftOut, SYSTEMS } = require('../build/compact-bundle-sources.cjs');
-const { families } = require('../build/bundle-texts.json');
+const { leftOut, SYSTEMS } = require('../build/release/compact-bundle-sources.cjs');
+const { families } = require('../build/release/bundle-texts.json');
 
 const LOCALES = rel('ergoptia.shared', 'core', 'i18n', 'data', 'locales') + '/';
 const KEYS = Object.keys(
@@ -63,7 +63,8 @@ assert.equal(namedBy('mlx.two', planted), undefined);
 const { packages } = fileLists();
 const common = `${rel('ergoptia.shared')}/`;
 const groups = compileExclusionGroups(
-	JSON.parse(fs.readFileSync(abs('tools.build', 'linux-bundle-manifest.json'), 'utf8')).exclude
+	JSON.parse(fs.readFileSync(abs('tools.build', 'linux/linux-bundle-manifest.json'), 'utf8'))
+		.exclude
 );
 const inLinuxBundle = (file) =>
 	file.startsWith(common)

@@ -26,7 +26,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/macos/build_macos_app.sh'), 'utf8');
 
 let checks = 0;
 function check(name, body) {

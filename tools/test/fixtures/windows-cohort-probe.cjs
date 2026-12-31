@@ -50,9 +50,9 @@ const PAC_SOURCES = [
 	`${NATIVE}_platform.c`,
 	`${NATIVE}_platform.h`,
 	`${NATIVE}.c`,
-	`${repoPaths.rel('tools.build')}/build_windows_nav_owner.ps1`,
-	`${repoPaths.rel('tools.build')}/build_windows_network_pac.ps1`,
-	`${repoPaths.rel('tools.build')}/prepare_network_pac_sources.py`
+	`${repoPaths.rel('tools.build')}/windows/build_windows_nav_owner.ps1`,
+	`${repoPaths.rel('tools.build')}/windows/build_windows_network_pac.ps1`,
+	`${repoPaths.rel('tools.build')}/release/prepare_network_pac_sources.py`
 ];
 
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

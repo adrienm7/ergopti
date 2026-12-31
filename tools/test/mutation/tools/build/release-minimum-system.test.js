@@ -23,7 +23,7 @@ fs.readFileSync = (file, ...rest) =>
 		? declared
 		: realRead(file, ...rest);
 
-const system = require(source('release-minimum-system.cjs'));
+const system = require(source('release/release-minimum-system.cjs'));
 
 const floors = (...list) => JSON.stringify({ label: 'L:', floors: list });
 
@@ -139,10 +139,10 @@ test('items indented with tabs and without a final newline are still items', () 
 });
 
 test('the command line prints the line and one floor', (t) => {
-	const printed = cli(t, 'release-minimum-system.cjs', ['line']);
+	const printed = cli(t, 'release/release-minimum-system.cjs', ['line']);
 	assert.equal(printed.stdout, `${system.line()}\n`);
 	assert.equal(printed.status, 0, printed.stderr);
-	const floor = cli(t, 'release-minimum-system.cjs', ['webkitgtk']);
+	const floor = cli(t, 'release/release-minimum-system.cjs', ['webkitgtk']);
 	assert.equal(floor.stdout, '2.32\n');
 });
 
@@ -155,7 +155,7 @@ test('merge writes the feed, with or without a published one', (t) => {
 		[published, feed(item('n', '12.0'), item('o', '11.0'))],
 		[path.join(directory, 'absent.xml'), feed(item('n', '12.0'))]
 	]) {
-		const result = cli(t, 'release-minimum-system.cjs', ['merge', fresh, previous, output]);
+		const result = cli(t, 'release/release-minimum-system.cjs', ['merge', fresh, previous, output]);
 		assert.equal(result.status, 0, result.stderr);
 		assert.equal(result.stdout, '');
 		assert.equal(fs.readFileSync(output, 'utf8'), expected);
@@ -171,7 +171,7 @@ test('any other invocation fails with the usage', (t) => {
 		['macos', 'x'],
 		['']
 	]) {
-		const result = cli(t, 'release-minimum-system.cjs', args);
+		const result = cli(t, 'release/release-minimum-system.cjs', args);
 		assert.notEqual(result.status, 0, args.join(' '));
 		assert.equal(result.stdout, '');
 		assert.match(

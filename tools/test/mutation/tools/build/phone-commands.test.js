@@ -45,7 +45,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	const process = fakeProcess({ argv: ['node', name, ...args], platform });
 	let loaded;
 	const code = exitCode(() => {
-		loaded = load(tool('build', name), {
+		loaded = load(tool('build', `mobile/${name}`), {
 			...{ process, main: true },
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});

@@ -183,7 +183,7 @@ async function main() {
 		});
 		fs.cpSync(path.join(root, 'build'), site, { recursive: true });
 		step('the search engine rules', process.execPath, [
-			path.join(abs('tools.build'), 'build-site-seo.cjs'),
+			path.join(abs('tools.build'), 'site/build-site-seo.cjs'),
 			'--check',
 			site
 		]);

@@ -19,7 +19,7 @@ rights. Full Xcode is needed, and the application must be quit.
 
     git fetch origin mutation/swift
     git worktree add --detach ../ergopti-swift e293f815dd && cd ../ergopti-swift
-    python3 tools/build/owned_runtime_helper_compile_check.py
+    python3 tools/build/remap-runtime/product/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
 
 Green: « owned runtime helper compile check: N commands passed », then

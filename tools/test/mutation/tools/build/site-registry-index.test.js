@@ -16,7 +16,7 @@ import { loadBuildTool, tableFs } from './lib/load-build-tool.cjs';
 
 const at = (file) => repoPaths.abs('layouts.registry', file);
 const load = (table = {}) =>
-	loadBuildTool('site-registry-index.cjs', { fs: tableFs(table) }).exports;
+	loadBuildTool('site/site-registry-index.cjs', { fs: tableFs(table) }).exports;
 
 test('each layout gains the text of its file and keeps the rest', () => {
 	const index = { version: 2, layouts: [{ id: 'a', file: 'a.keylayout', name: 'A' }] };

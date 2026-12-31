@@ -18,7 +18,7 @@ import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
-const SCRIPT = path.join(harness.BUILD, 'check-appimage-update.cjs');
+const SCRIPT = path.join(harness.BUILD, 'linux/appimage/check-appimage-update.cjs');
 const { APPIMAGE_ASSET, UPDATE_INFORMATION } = require(SCRIPT);
 
 /** What the command answers to these arguments. */

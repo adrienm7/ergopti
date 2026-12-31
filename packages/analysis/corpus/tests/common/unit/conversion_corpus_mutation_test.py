@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / _PATHS["roots"]["tools"] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402
 
 sys.path.insert(0, str(ROOT / rel("tools.build")))
+sys.path.insert(0, str(Path(__file__).resolve().parents[6] / "tools/build/tests"))
 from mutation_support import TempCase, load  # noqa: E402
 
 SCRIPT = ROOT / rel("corpus", "src", "common", "conversion_corpus.py")

@@ -2,7 +2,7 @@ Ergopti dictionaries: attribution and licences
 ==============================================
 
 The files of this folder, and the words.txt of a language in
-catalog/languages, are built by tools/build/build-dictionaries.cjs. The
+catalog/languages, are built by tools/build/generators/build-dictionaries.cjs. The
 sources.json of this folder, and catalog/languages/words_sources.json, record
 their inputs, SHA-256 pins and licences. The next_word.bin of a language is
 learned by train-next-word.py from the sentences its context.txt counts,

@@ -143,7 +143,10 @@ def main():
         raise RuntimeError("Build concurrency refused.")
     mark_setup_stage("pins-owner-admission")
     pins = json.loads(Path(__file__).with_name("PINS.json").read_text())
-    owner_path = args.repo.resolve(strict=True) / "tools/build/stage-linux-network-runtime.py"
+    owner_path = (
+        args.repo.resolve(strict=True)
+        / "tools/build/linux/network-runtime/stage-linux-network-runtime.py"
+    )
     checked(owner_path, pins["command_owner_sha256"])
     spec = importlib.util.spec_from_file_location("validation_curl_native_owner", owner_path)
     owner = importlib.util.module_from_spec(spec)

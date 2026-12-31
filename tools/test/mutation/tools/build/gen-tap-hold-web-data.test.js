@@ -19,7 +19,7 @@ const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 const { KEY, LEAF } = require('../../../../lib/_generated/config_keys.cjs');
 
-const NAME = 'gen-tap-hold-web-data.cjs';
+const NAME = 'site/gen-tap-hold-web-data.cjs';
 const P = {
 	defaults: '/repo/shared/tap_hold/data/defaults.toml',
 	timings: '/repo/shared/core/timing/data/constants.toml',
@@ -124,7 +124,7 @@ function generator(over, options = {}) {
 	const fs = fakeFs(options.files || sources(over));
 	const loaded = load(NAME, {
 		...options,
-		modules: { fs, '../lib/repo-paths.cjs': fakeRepoPaths, '../lib/paths.cjs': fakePaths }
+		modules: { fs, '../../lib/repo-paths.cjs': fakeRepoPaths, '../../lib/paths.cjs': fakePaths }
 	});
 	return { ...loaded, fs, api: loaded.exports };
 }

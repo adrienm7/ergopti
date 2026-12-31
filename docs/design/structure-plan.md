@@ -618,7 +618,7 @@ first segment. The risks are the same kinds, larger:
   module loader exports `ERGOPTI_LITERAL_SHARED_ROOT`, the bytecode package
   derives `<shared>/lua/`, and `test-shared-root-resolvers.cjs` pins the
   resolvers; S00 rewrites all of them in one commit, so they never disagree.
-- **Packaging manifests.** `tools/build/windows_bundle_manifest.json`,
+- **Packaging manifests.** `tools/build/windows/windows_bundle_manifest.json`,
   `macos-bundle-manifest.json`, `build-features-manifest.js` and
   `build-menu-manifest.js` name driver paths; their steps run G-packaging, and
   the bundle stamp changes with them.

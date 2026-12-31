@@ -13,7 +13,7 @@
  * shrink. The bare « Ergopti » is also the project brand and the layout's name,
  * so it is not counted; « Ergopti+ » still names both the app and the layout
  * variant, which rename phase 0b tells apart by hand.
- * Exempt: the manifests, generated outputs (tools/build/generators.cjs and the
+ * Exempt: the manifests, generated outputs (tools/build/generators/generators.cjs and the
  * native DLL's provenance manifest its builder writes), the
  * manifest's history globs, lockfiles and the Claude skill mirror, and the
  * literal holders of manifest/products.json: the files that must spell the
@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json');

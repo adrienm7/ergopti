@@ -422,7 +422,7 @@ for (const layout of sample) {
 // than one byte, a row of another length, an unknown geometry.
 {
 	const os = require('os');
-	const { readKlf, isReference } = require('../build/import-keycraft-layouts.cjs');
+	const { readKlf, isReference } = require('../build/imports/import-keycraft-layouts.cjs');
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'keycraft-klf-'));
 	const klf = (name, lines) => {
 		const file = path.join(dir, `${name}.klf`);

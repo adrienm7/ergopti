@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'gen-hotstrings-web-catalogue.cjs';
+const NAME = 'site/gen-hotstrings-web-catalogue.cjs';
 const MANIFEST = '/repo/shared/settings/data/features/manifest.toml';
 const SEND_KEYS = '/repo/shared/shortcuts/data/actions/send_keys.json';
 const TYPING = '/repo/analyzer/src/common/shortcut_typing/shortcut_typing.js';
@@ -100,9 +100,9 @@ function generator(over = {}, options = {}) {
 		...options,
 		modules: {
 			'node:fs': fs,
-			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/paths.cjs': fakePaths,
-			'../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs': {
+			'../../lib/repo-paths.cjs': fakeRepoPaths,
+			'../../lib/paths.cjs': fakePaths,
+			'../../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs': {
 				buildCatalogue: () => over.catalogue ?? CATALOGUE
 			}
 		}

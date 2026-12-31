@@ -160,7 +160,7 @@ const DERIVED_PINS = [
 		// reach the /Brepro DLL, and every Windows CI lane recompiles and tests the
 		// moved sources.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
-		source: 'tools/build/build_windows_nav_owner.ps1',
+		source: 'tools/build/windows/build_windows_nav_owner.ps1',
 		derive: navigationOwnerPin
 	}
 ];

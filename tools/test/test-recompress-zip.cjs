@@ -25,7 +25,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const TOOL = repoPaths.abs('tools.build', 'recompress_zip.py');
+const TOOL = repoPaths.abs('tools.build', 'release/recompress_zip.py');
 const PYTHON = pythonExecutable();
 
 // Writes the fixture archive, or prints the members of one as [name, method, hex] rows.

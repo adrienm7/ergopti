@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import compactor from '../../../../build/compact-bundle-sources.cjs';
+import compactor from '../../../../build/release/compact-bundle-sources.cjs';
 
 test('a refused source names its file and keeps the cause', () => {
 	assert.throws(

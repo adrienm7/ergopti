@@ -1,5 +1,5 @@
 {
-	"_comment": "A fixed public key, one signed record and the records that must NOT verify with that signature. The private key was discarded. Every verifier (tools/build/update-asset-signature.cjs, Linux OpenSSL, Windows CNG) must accept valid and refuse every tampered entry.",
+	"_comment": "A fixed public key, one signed record and the records that must NOT verify with that signature. The private key was discarded. Every verifier (tools/build/release/update-asset-signature.cjs, Linux OpenSSL, Windows CNG) must accept valid and refuse every tampered entry.",
 	"algorithm": "ecdsa-p256-sha256",
 	"public_key_spki_base64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfu1mkWVQvZLljcefM6lto6wBeecPAykYM9drd7IwqSvXgZvkTJ8UlEY8Xq7KhKBhnc5TqW/Xrw4BLcxL9sWhog==",
 	"record_header": "ergopti-update-asset-v1",

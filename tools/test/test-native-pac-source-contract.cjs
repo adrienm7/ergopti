@@ -756,7 +756,10 @@ if (process.platform !== 'win32') {
 // The policy admits an http PAC, but App Transport Security refuses plain http
 // from the launcher bundle unless its generated Info.plist opts out (issue #101).
 check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
-	const build = fs.readFileSync(path.join(root, 'tools', 'build', 'build_macos_app.sh'), 'utf8');
+	const build = fs.readFileSync(
+		path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'),
+		'utf8'
+	);
 	const policy = JSON.parse(
 		fs.readFileSync(
 			path.join(

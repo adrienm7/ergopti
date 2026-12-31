@@ -313,10 +313,10 @@ test('render refuses a luv source that is not a repository on the shared GitHub 
 test('render rewrites the Depends field, not a field ending in the same word', () => {
 	const inputs = {
 		...INPUTS,
-		[`${repoPath('{tools.build}')}/build-linux-deb.sh`]: 'Pre-Depends: keep\nDepends: old\n'
+		[`${repoPath('{tools.build}')}/linux/build-linux-deb.sh`]: 'Pre-Depends: keep\nDepends: old\n'
 	};
 	assert.match(
-		gen.render(fixture(), reader(inputs))[`${repoPath('{tools.build}')}/build-linux-deb.sh`],
+		gen.render(fixture(), reader(inputs))[`${repoPath('{tools.build}')}/linux/build-linux-deb.sh`],
 		/^Pre-Depends: keep\nDepends: base-deb, /
 	);
 });
@@ -327,7 +327,7 @@ test('render requires exactly one Debian Depends field', () => {
 			() =>
 				gen.render(
 					fixture(),
-					reader({ ...INPUTS, [`${repoPath('{tools.build}')}/build-linux-deb.sh`]: text })
+					reader({ ...INPUTS, [`${repoPath('{tools.build}')}/linux/build-linux-deb.sh`]: text })
 				),
 			{ message: 'Expected exactly one Debian control dependency field.' }
 		);

@@ -24,7 +24,7 @@ childProcess.spawnSync = (...args) => {
 	spawned.push(args);
 	return spawnAnswer(...args);
 };
-const publication = require(source('macos-release-publication.cjs'));
+const publication = require(source('macos/release/macos-release-publication.cjs'));
 const { RECEIPT, bindings, bytes, fragment, signArchives, validatePublication } = publication;
 
 const SIG = `${'A'.repeat(86)}==`;

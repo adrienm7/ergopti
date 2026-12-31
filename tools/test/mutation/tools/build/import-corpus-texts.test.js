@@ -46,7 +46,7 @@ function importer({ files = {}, curl = () => ({}), ...options } = {}) {
 		wait: (array, index, value, ms) =>
 			events.push([array.constructor.name, array.length, index, value, ms])
 	};
-	const tool = load('import-corpus-texts.cjs', {
+	const tool = load('imports/import-corpus-texts.cjs', {
 		modules: { 'node:fs': fs, 'node:child_process': { spawnSync } },
 		atomics,
 		expose: ['decodeEntities', 'revisionHtml', 'wikisourceWork', 'ebookOf', 'option', 'main'],

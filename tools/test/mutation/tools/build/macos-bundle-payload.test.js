@@ -24,7 +24,7 @@ const repoPaths = require('#paths');
 const { isolateProcessGitEnv } = require(
 	repoPaths.abs('tools.test', 'lib', 'isolated-git-env.cjs')
 );
-const payload = require(source('macos-bundle-payload.cjs'));
+const payload = require(source('macos/macos-bundle-payload.cjs'));
 
 // A hook's GIT_DIR must reach neither the fixtures nor the producer's own git.
 isolateProcessGitEnv();
@@ -204,7 +204,7 @@ test('only unconditional build outputs are required', (t) => {
 
 // ===== Command line =====
 
-const run = (t, ...args) => cli(t, 'macos-bundle-payload.cjs', args);
+const run = (t, ...args) => cli(t, 'macos/macos-bundle-payload.cjs', args);
 
 test('list prints one target per line', (t) => {
 	const root = repository(t);

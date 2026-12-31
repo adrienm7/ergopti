@@ -9,7 +9,7 @@
  * the website's (make-pictures.cjs), which shows the real keyboard and is checked
  * against what it says; only the words above it are added here.
  *
- * USAGE:  node {tools.build}/android.cjs store
+ * USAGE:  node {tools.build}/mobile/android.cjs store
  * ==============================================================================
  */
 

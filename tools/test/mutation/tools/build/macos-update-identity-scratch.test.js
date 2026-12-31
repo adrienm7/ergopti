@@ -27,7 +27,7 @@ test('a scratch folder removed by someone else does not fail the check', (t) => 
 			fs.rmSync(path.dirname(prefix), { recursive: true });
 			return { status: 0, stdout: '', stderr: '' };
 		};`;
-	const result = cli(t, 'macos-update-identity.cjs', ['app', '/a.app'], { preload });
+	const result = cli(t, 'macos/release/macos-update-identity.cjs', ['app', '/a.app'], { preload });
 	// The application is refused for what it lacks, never for the missing folder.
 	assert.equal(result.status, 1);
 	assert.match(result.stderr, /^::error title=macOS update identity::\/a\.app: the update key is/);

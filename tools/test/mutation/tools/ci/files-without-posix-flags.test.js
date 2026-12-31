@@ -51,7 +51,7 @@ const READERS = {
 		DIGEST
 	],
 	'the published assets': [
-		tool('build', 'publish-verified-release.cjs'),
+		tool('build', 'release/publish-verified-release.cjs'),
 		({ publishVerifiedRelease }, file) => {
 			let draft = true;
 			const asset = { name: path.basename(file), size: TEXT.length, state: 'uploaded' };

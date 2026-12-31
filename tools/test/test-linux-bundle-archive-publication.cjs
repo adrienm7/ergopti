@@ -10,15 +10,17 @@ process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 const root = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bundle-publication-'));
 try {
-	const scripts = path.join(scratch, 'scripts');
+	const scripts = path.join(scratch, 'builders/linux');
 	const build = path.join(scratch, 'build');
-	fs.mkdirSync(scripts);
+	const release = path.join(scratch, 'builders/release');
+	fs.mkdirSync(scripts, { recursive: true });
+	fs.mkdirSync(release);
 	fs.mkdirSync(build);
 	fs.copyFileSync(
-		path.join(root, 'tools/build/build-linux-bundle-archive.sh'),
+		path.join(root, 'tools/build/linux/build-linux-bundle-archive.sh'),
 		path.join(scripts, 'bundle.sh')
 	);
-	fs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\nexit 0\n');
+	fs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\nexit 0\n');
 	fs.writeFileSync(
 		path.join(scripts, 'add-linux-legacy-update-probes.sh'),
 		'#!/bin/bash\nexit 0\n'

@@ -497,7 +497,7 @@ async function run({
 		fs.mkdirSync(snapshot, { mode: 0o700 });
 		const inputs = [
 			'tools/test/run-linux-managed-http-phase.py',
-			'tools/build/stage-linux-network-runtime.py',
+			'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
 			'tools/lib/host/git_bash.py',
 			'tools/__init__.py',
 			PROBE,
@@ -549,7 +549,10 @@ async function run({
 				work,
 				label: String(++serial).padStart(2, '0'),
 				worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py'),
-				owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py'),
+				owner: path.join(
+					snapshot,
+					'tools/build/linux/network-runtime/stage-linux-network-runtime.py'
+				),
 				ownerSha: identities.owner,
 				kind: 'command',
 				budgetMs,
@@ -564,8 +567,9 @@ async function run({
 				nativeExecutableHash(nix) !== identities.nix ||
 				sha(bytes(path.join(root, 'tools/test/run-linux-managed-http-phase.py'))) !==
 					identities.worker ||
-				sha(bytes(path.join(root, 'tools/build/stage-linux-network-runtime.py'))) !==
-					identities.owner
+				sha(
+					bytes(path.join(root, 'tools/build/linux/network-runtime/stage-linux-network-runtime.py'))
+				) !== identities.owner
 			)
 				refuse();
 			phaseObservation.boundary = 'accepted';

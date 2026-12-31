@@ -76,7 +76,7 @@ for (const attribute of [
 
 /** The files the compiled Windows app embeds, from its bundle builder. */
 function windowsBundleFiles() {
-	const builder = path.join(REPO_ROOT, 'tools', 'build', 'build_static_bundle.py');
+	const builder = path.join(REPO_ROOT, 'tools', 'build', 'release/build_static_bundle.py');
 	for (const [command, prefix] of [
 		['python3', []],
 		['py', ['-3']],

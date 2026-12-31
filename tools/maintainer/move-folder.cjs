@@ -433,7 +433,7 @@ function main() {
 	if (!opts.allowRemoteBreak) {
 		const mirrors = spawnSync(
 			process.execPath,
-			[repoPaths.abs('tools.build', 'build-remote-mirrors.cjs')],
+			[repoPaths.abs('tools.build', 'mounts/build-remote-mirrors.cjs')],
 			{
 				cwd: ROOT,
 				stdio: 'inherit'
@@ -446,17 +446,15 @@ function main() {
 	}
 	if (opts.gen) {
 		// Children read the new manifest, so the generators write the new paths.
-		const gen = spawnSync(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')], {
-			cwd: ROOT,
-			stdio: 'inherit'
-		});
+		const all = repoPaths.abs('tools.build', 'generators/gen-all.cjs');
+		const gen = spawnSync(process.execPath, [all], { cwd: ROOT, stdio: 'inherit' });
 		if (gen.status !== 0) throw new Error('npm run gen failed.');
 		const outputs = spawnSync(
 			process.execPath,
 			[
 				'-e',
 				'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))',
-				repoPaths.abs('tools.build', 'generators.cjs')
+				repoPaths.abs('tools.build', 'generators/generators.cjs')
 			],
 			{ cwd: ROOT }
 		);

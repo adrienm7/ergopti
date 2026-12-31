@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeFs } = require('./lib/fake-tree.cjs');
 
-const NAME = 'build-site-static.cjs';
+const NAME = 'site/build-site-static.cjs';
 const IDS = { web: 'site/web', ui: 'lab/ui', odd: 'a+b (c)/d.e' };
 
 /**
@@ -44,8 +44,8 @@ function site(over = {}, options = {}) {
 		...options,
 		modules: {
 			'node:fs': over.fs || fakeFs(),
-			'../lib/repo-paths.cjs': repoPaths,
-			'../lib/host/git-paths.cjs': {
+			'../../lib/repo-paths.cjs': repoPaths,
+			'../../lib/host/git-paths.cjs': {
 				gitPaths: (...args) => {
 					calls.push(args);
 					return over.tracked || [];

@@ -27,14 +27,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { engineNameEdits } = require('../build/macos-engine-names.cjs');
+const { engineNameEdits } = require('../build/macos/macos-engine-names.cjs');
 const { bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const APP = app.display_name;
-const SCRIPT = fs.readFileSync(path.join(__dirname, '..', 'build', 'build_macos_app.sh'), 'utf8');
+const SCRIPT = fs.readFileSync(
+	path.join(__dirname, '..', 'build', 'macos/build_macos_app.sh'),
+	'utf8'
+);
 
 // 0. The texts that send the user to a macOS permission list name the entry it shows, in every language.
 const LOCALES = abs('i18n.package', 'locales');

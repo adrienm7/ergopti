@@ -35,7 +35,7 @@
  * a directory-scoped gate those three would be overwritten in the working tree
  * and never restored — the identical bug, one layer up.
  *
- * So the gate now reads tools/build/generators.cjs: every generator declares the
+ * So the gate now reads tools/build/generators/generators.cjs: every generator declares the
  * files it writes, `npm run gen` runs that same registry, and the two cannot
  * disagree about what exists. A generator that gains an output updates one list.
  *
@@ -69,9 +69,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // writes docs/architecture.md. Under a directory-scoped gate those three would
 // be overwritten in the working tree and never restored — the same bug this
 // guard was fixed for once already, one layer up.
-const { GENERATORS, allOutputs } = require('../build/generators.cjs');
-const { runGenerator } = require('../build/run-generator.cjs');
-const { settleGenerators } = require('../build/settle-generators.cjs');
+const { GENERATORS, allOutputs } = require('../build/generators/generators.cjs');
+const { runGenerator } = require('../build/generators/run-generator.cjs');
+const { settleGenerators } = require('../build/generators/settle-generators.cjs');
 
 // A caller that knows an output is stale: a run of all at once could prove nothing.
 const IN_ORDER = process.argv.includes('--in-order');
@@ -107,7 +107,7 @@ const setupErrors = [];
 for (const rel of EXPECTED_TARGETS) {
 	if (!DECLARED.includes(rel)) {
 		setupErrors.push(
-			`${rel} is not declared by any generator in tools/build/generators.cjs — it moved or its ` +
+			`${rel} is not declared by any generator in tools/build/generators/generators.cjs — it moved or its ` +
 				'generator stopped claiming it, and this guard would pass without ever comparing it'
 		);
 	}

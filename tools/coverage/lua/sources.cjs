@@ -23,7 +23,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { mountFiles } = require('../../build/build-module-mounts.cjs');
+const { mountFiles } = require('../../build/mounts/build-module-mounts.cjs');
 const { trackedUnder } = require('../../lib/drivers/driver-files.cjs');
 const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 

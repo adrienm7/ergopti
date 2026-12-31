@@ -54,24 +54,24 @@ judged. 6,943 killed, 63 timeouts, 1,249 survivors, 3,801 no test reaches,
 **2,183 not run** when the time budget ended. Survivors and unreached mutants are in
 [tools-build-python-a.survivors.tsv](tools-build-python-a.survivors.tsv); those not run are in neither.
 
-| File                                                  |   Score | Survivors | No test reaches | Not judged or run |
-| ----------------------------------------------------- | ------: | --------: | --------------: | ----------------: |
-| `tools/build/remap_runtime_build.py`                  |  18.2 % |       628 |            1734 |              1409 |
-| `tools/build/remap_runtime_auth_transport.py`         |   0.0 % |         0 |             939 |                 0 |
-| `tools/build/remap_runtime_patch.py`                  |   0.0 % |       107 |             792 |                 0 |
-| `tools/build/stage-macos-managed-ollama-catalogue.py` |  29.7 % |        32 |             252 |               674 |
-| `tools/build/stage-linux-network-runtime.py`          |  85.7 % |        99 |              83 |                 0 |
-| `tools/build/owned_runtime_product_build.py`          |  92.1 % |       136 |               0 |                 0 |
-| `tools/build/remap_runtime_source.py`                 |  88.5 % |       125 |               0 |                 0 |
-| `tools/build/remap_runtime_artifact.py`               |  88.1 % |        72 |               1 |                 0 |
-| `tools/build/remap_runtime_macho.py`                  |  97.7 % |        18 |               0 |                 0 |
-| `tools/build/remap_runtime_vhd_transport.py`          |  97.7 % |        15 |               0 |                 0 |
-| `tools/build/remap_runtime_publish.py`                |  95.0 % |        14 |               0 |                 0 |
-| `tools/build/owned_runtime_helper_compile_check.py`   |  97.1 % |         2 |               0 |                 0 |
-| `tools/build/remap_runtime_producer.py`               |  99.7 % |         1 |               0 |                 0 |
-| `tools/build/stage-macos-managed-ollama-inputs.py`    | 100.0 % |         0 |               0 |               100 |
+| File                                                                       |   Score | Survivors | No test reaches | Not judged or run |
+| -------------------------------------------------------------------------- | ------: | --------: | --------------: | ----------------: |
+| `tools/build/remap-runtime/remap_runtime_build.py`                         |  18.2 % |       628 |            1734 |              1409 |
+| `tools/build/remap-runtime/remap_runtime_auth_transport.py`                |   0.0 % |         0 |             939 |                 0 |
+| `tools/build/remap-runtime/remap_runtime_patch.py`                         |   0.0 % |       107 |             792 |                 0 |
+| `tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py` |  29.7 % |        32 |             252 |               674 |
+| `tools/build/linux/network-runtime/stage-linux-network-runtime.py`         |  85.7 % |        99 |              83 |                 0 |
+| `tools/build/remap-runtime/product/owned_runtime_product_build.py`         |  92.1 % |       136 |               0 |                 0 |
+| `tools/build/remap-runtime/source/remap_runtime_source.py`                 |  88.5 % |       125 |               0 |                 0 |
+| `tools/build/remap-runtime/artifact/remap_runtime_artifact.py`             |  88.1 % |        72 |               1 |                 0 |
+| `tools/build/remap-runtime/source/remap_runtime_macho.py`                  |  97.7 % |        18 |               0 |                 0 |
+| `tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py`  |  97.7 % |        15 |               0 |                 0 |
+| `tools/build/remap-runtime/artifact/remap_runtime_publish.py`              |  95.0 % |        14 |               0 |                 0 |
+| `tools/build/remap-runtime/product/owned_runtime_helper_compile_check.py`  |  97.1 % |         2 |               0 |                 0 |
+| `tools/build/remap-runtime/remap_runtime_producer.py`                      |  99.7 % |         1 |               0 |                 0 |
+| `tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py`    | 100.0 % |         0 |               0 |               100 |
 
-At 100 %: `tools/build/macos_background_bundles.py`.
+At 100 %: `tools/build/macos/macos_background_bundles.py`.
 
 A file at 100 % with mutants not run is only partly measured. The writing session measures the rest first.
 
@@ -116,27 +116,27 @@ No bug was found while measuring.
 The number of possible changes the tool lists in each file; nothing says yet how
 many the tests notice.
 
-| File                                                          | Mutants |
-| ------------------------------------------------------------- | ------: |
-| `tools/build/remap_runtime_build.py`                          |    4296 |
-| `tools/build/owned_runtime_product_build.py`                  |    1732 |
-| `tools/build/stage-linux-network-runtime.py`                  |    1271 |
-| `tools/build/remap_runtime_source.py`                         |    1091 |
-| `tools/build/stage-macos-managed-ollama-catalogue.py`         |    1078 |
-| `tools/build/remap_runtime_auth_transport.py`                 |     939 |
-| `tools/build/remap_runtime_patch.py`                          |     899 |
-| `tools/build/remap_runtime_macho.py`                          |     792 |
-| `tools/build/remap_runtime_vhd_transport.py`                  |     658 |
-| `tools/build/remap_runtime_artifact.py`                       |     611 |
-| `tools/build/owned_runtime_product_build_mutation_support.py` |     401 |
-| `tools/build/remap_runtime_source_mutation_support.py`        |     353 |
-| `tools/build/remap_runtime_macho_mutation_support.py`         |     303 |
-| `tools/build/remap_runtime_producer.py`                       |     302 |
-| `tools/build/remap_runtime_publish.py`                        |     279 |
-| `tools/build/remap_runtime_source_mutation_fixtures.py`       |     137 |
-| `tools/build/remap_runtime_vhd_transport_mutation_support.py` |     131 |
-| `tools/build/macos_background_bundles.py`                     |     119 |
-| `tools/build/remap_runtime_artifact_mutation_support.py`      |     118 |
-| `tools/build/stage-macos-managed-ollama-inputs.py`            |     102 |
-| `tools/build/owned_runtime_helper_compile_check.py`           |      70 |
-| `tools/build/stage_linux_network_runtime_mutation_support.py` |      53 |
+| File                                                                                             | Mutants |
+| ------------------------------------------------------------------------------------------------ | ------: |
+| `tools/build/remap-runtime/remap_runtime_build.py`                                               |    4296 |
+| `tools/build/remap-runtime/product/owned_runtime_product_build.py`                               |    1732 |
+| `tools/build/linux/network-runtime/stage-linux-network-runtime.py`                               |    1271 |
+| `tools/build/remap-runtime/source/remap_runtime_source.py`                                       |    1091 |
+| `tools/build/macos/managed-ollama/stage-macos-managed-ollama-catalogue.py`                       |    1078 |
+| `tools/build/remap-runtime/remap_runtime_auth_transport.py`                                      |     939 |
+| `tools/build/remap-runtime/remap_runtime_patch.py`                                               |     899 |
+| `tools/build/remap-runtime/source/remap_runtime_macho.py`                                        |     792 |
+| `tools/build/remap-runtime/virtual-device/remap_runtime_vhd_transport.py`                        |     658 |
+| `tools/build/remap-runtime/artifact/remap_runtime_artifact.py`                                   |     611 |
+| `tools/build/remap-runtime/product/tests/owned_runtime_product_build_mutation_support.py`        |     401 |
+| `tools/build/remap-runtime/source/tests/remap_runtime_source_mutation_support.py`                |     353 |
+| `tools/build/remap-runtime/source/tests/remap_runtime_macho_mutation_support.py`                 |     303 |
+| `tools/build/remap-runtime/remap_runtime_producer.py`                                            |     302 |
+| `tools/build/remap-runtime/artifact/remap_runtime_publish.py`                                    |     279 |
+| `tools/build/remap-runtime/source/tests/remap_runtime_source_mutation_fixtures.py`               |     137 |
+| `tools/build/remap-runtime/virtual-device/tests/remap_runtime_vhd_transport_mutation_support.py` |     131 |
+| `tools/build/macos/macos_background_bundles.py`                                                  |     119 |
+| `tools/build/remap-runtime/artifact/tests/remap_runtime_artifact_mutation_support.py`            |     118 |
+| `tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py`                          |     102 |
+| `tools/build/remap-runtime/product/owned_runtime_helper_compile_check.py`                        |      70 |
+| `tools/build/linux/network-runtime/tests/stage_linux_network_runtime_mutation_support.py`        |      53 |

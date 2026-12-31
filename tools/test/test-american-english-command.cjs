@@ -42,8 +42,8 @@ const inPlaceOf = (file, given) =>
 
 /** The preload that points the check at a planted repository, its own list of words kept. */
 const preloadOf = (root, list = '{}') =>
-	inPlaceOf(require.resolve('../build/build-module-mounts.cjs'), MOUNTS) +
-	inPlaceOf(require.resolve('../build/generators.cjs'), OUTPUTS) +
+	inPlaceOf(require.resolve('../build/mounts/build-module-mounts.cjs'), MOUNTS) +
+	inPlaceOf(require.resolve('../build/generators/generators.cjs'), OUTPUTS) +
 	preloadPatch([
 		[require.resolve('../lib/english-prose.cjs'), '{}'],
 		[LIST, `{ list: { ...require(${JSON.stringify(LIST)}).list, ...${list} } }`],

@@ -29,10 +29,10 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { mountFiles } = require('../build/build-module-mounts.cjs');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */

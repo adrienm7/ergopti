@@ -41,7 +41,7 @@ const {
 	validateRegistry,
 	validateKeylayout,
 	validateExtensionManifest
-} = require('../build/build-layouts-index.cjs');
+} = require('../build/generators/build-layouts-index.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUNDLES_DIR = repoPaths.abs('layouts.macos_bundles');
@@ -70,7 +70,7 @@ function sha256(buffer) {
 	return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-// The `conflicts` member is computed by tools/build/tag-hotstring-conflicts.cjs
+// The `conflicts` member is computed by tools/build/generators/tag-hotstring-conflicts.cjs
 // (whose --check gate owns it) and always written last: the historical pins
 // below compare the rules and flags the relocation captured, without it.
 const CONFLICTS_MEMBER = /, conflicts = \[[^\]\n]*\] \}$/gm;

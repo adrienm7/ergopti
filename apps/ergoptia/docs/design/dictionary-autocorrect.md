@@ -38,7 +38,7 @@ files gives the attribution CC BY-SA requires.
 
 ## The word lists
 
-`tools/build/build-dictionaries.cjs` writes one UTF-8 text file per language:
+`tools/build/generators/build-dictionaries.cjs` writes one UTF-8 text file per language:
 every word (`@lexicon`), the frequent ones by zipf10 (`@frequent`), the accents
 that are restored without doubt (`@accents`) and the frequent words by their
 first letters (`@completions`). They are sources: the word files a release

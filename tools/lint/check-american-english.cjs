@@ -33,8 +33,8 @@ const path = require('node:path');
 const { findBritish, list, mayHoldBritish } = require('../lib/american-english.cjs');
 const { englishSpans, withoutEscapes } = require('../lib/english-prose.cjs');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
-const { mountList } = require('../build/build-module-mounts.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { mountList } = require('../build/mounts/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const GIT_OUTPUT_BYTES = 64 * 1024 * 1024;

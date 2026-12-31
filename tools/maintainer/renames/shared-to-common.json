@@ -6,7 +6,7 @@
 	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
 	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
 	"_builds_comment": "Builders of committed products that record the size or sha256 of a rewritten file.",
-	"builds": ["{tools.build}/build-dictionaries.cjs"],
+	"builds": ["{tools.build}/generators/build-dictionaries.cjs"],
 	"_describes_comment": "Files about this move or about the generic renamer, whose examples name both folders on purpose: never rewritten.",
 	"describes": [
 		"{tools.maintainer}/renames/shared-to-common.json",
@@ -127,32 +127,32 @@
 			"reason": "Linux package builders write the package tree."
 		},
 		{
-			"file": "{tools.build}/PKGBUILD",
+			"file": "{tools.build}/linux/PKGBUILD",
 			"mode": "package-tree",
 			"reason": "Arch package layout."
 		},
 		{
-			"file": "{tools.build}/render-arch-pkgbuild.cjs",
+			"file": "{tools.build}/linux/render-arch-pkgbuild.cjs",
 			"mode": "package-tree",
 			"reason": "The stamp member of the tarball."
 		},
 		{
-			"file": "{tools.build}/add-linux-legacy-update-probes.sh",
+			"file": "{tools.build}/linux/add-linux-legacy-update-probes.sh",
 			"mode": "package-tree",
 			"reason": "Probes the 1.x updaters read in the package."
 		},
 		{
-			"file": "{tools.build}/linux-bundle-manifest.json",
+			"file": "{tools.build}/linux/linux-bundle-manifest.json",
 			"mode": "package-tree",
 			"reason": "Exclusions named by their package path."
 		},
 		{
-			"file": "{tools.build}/templates/linux-portable-runtime-env.sh",
+			"file": "{tools.build}/linux/templates/linux-portable-runtime-env.sh",
 			"mode": "package-tree",
 			"reason": "Runs inside an installed package."
 		},
 		{
-			"file": "{tools.build}/stage-linux-network-runtime.py",
+			"file": "{tools.build}/linux/network-runtime/stage-linux-network-runtime.py",
 			"mode": "package-tree",
 			"reason": "Stages the package runtime."
 		},

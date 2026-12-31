@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Dictionary Builder Mutation Suite
  * DESCRIPTION:
- * Pins {tools.build}/build-dictionaries.cjs on synthetic inputs held in memory:
+ * Pins {tools.build}/generators/build-dictionaries.cjs on synthetic inputs held in memory:
  * the charset and the French and English word readers.
  * ==============================================================================
  */

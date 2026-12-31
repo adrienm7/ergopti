@@ -30,8 +30,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
 const { repositoryFiles } = require('../lib/modules/modules.cjs');
-const { allOutputs } = require('../build/generators.cjs');
-const sbom = require('../build/build-sbom.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
+const sbom = require('../build/release/build-sbom.cjs');
 const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -209,7 +209,7 @@ assert.deepEqual(
 );
 const publish = read(PUBLISH_REL);
 if (
-	!/node tools\/build\/build-sbom\.cjs --version "\$VERSION" --out "release-assets\/\$SBOM_ASSET"/.test(
+	!/node tools\/build\/release\/build-sbom\.cjs --version "\$VERSION" --out "release-assets\/\$SBOM_ASSET"/.test(
 		publish
 	)
 )

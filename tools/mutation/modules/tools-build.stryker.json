@@ -363,7 +363,7 @@
 			"reason": "The folder was made by this run, so it exists when removed."
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 135,
 			"column": 45,
 			"mutator": "StringLiteral",
@@ -372,7 +372,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 151,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -381,7 +381,7 @@
 			"reason": "the fixture is full long before the longest trigger length"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 192,
 			"column": 44,
 			"mutator": "StringLiteral",
@@ -390,7 +390,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 196,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -399,7 +399,7 @@
 			"reason": "a buffer shorter than a trigger cannot end with it, so this only saves time"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 232,
 			"column": 18,
 			"mutator": "EqualityOperator",
@@ -408,7 +408,7 @@
 			"reason": "one extra random input is generated and never read"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 249,
 			"column": 22,
 			"mutator": "ArrayDeclaration",
@@ -417,7 +417,7 @@
 			"reason": "every slot is assigned by index before the array is read"
 		},
 		{
-			"file": "build/bench-hotstring.cjs",
+			"file": "build/generators/bench-hotstring.cjs",
 			"line": 282,
 			"column": 46,
 			"mutator": "StringLiteral",
@@ -426,7 +426,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 145,
 			"column": 21,
 			"mutator": "MethodExpression",
@@ -435,7 +435,7 @@
 			"reason": "the header cell of the word column holds a digit, which normalise refuses"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 151,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -444,7 +444,7 @@
 			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 180,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -453,7 +453,7 @@
 			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 180,
 			"column": 27,
 			"mutator": "ConditionalExpression",
@@ -462,7 +462,7 @@
 			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 180,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -471,7 +471,7 @@
 			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 180,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -480,7 +480,7 @@
 			"reason": "a word seen again gives the same frequency or one the comparison orders the same way"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 197,
 			"column": 47,
 			"mutator": "EqualityOperator",
@@ -489,7 +489,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 197,
 			"column": 66,
 			"mutator": "ConditionalExpression",
@@ -498,7 +498,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 197,
 			"column": 66,
 			"mutator": "ConditionalExpression",
@@ -507,7 +507,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 197,
 			"column": 66,
 			"mutator": "EqualityOperator",
@@ -516,7 +516,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 197,
 			"column": 66,
 			"mutator": "EqualityOperator",
@@ -525,7 +525,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 249,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -534,7 +534,7 @@
 			"reason": "a word equal to its folded key is itself in the word list, which the accent loop skips"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 254,
 			"column": 66,
 			"mutator": "EqualityOperator",
@@ -543,7 +543,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 256,
 			"column": 3,
 			"mutator": "MethodExpression",
@@ -552,7 +552,7 @@
 			"reason": "the entries are walked in frequency order, so each list is already sorted"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 277,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -561,7 +561,7 @@
 			"reason": "two entries never share a word or key"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 318,
 			"column": 61,
 			"mutator": "StringLiteral",
@@ -570,7 +570,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 321,
 			"column": 16,
 			"mutator": "ConditionalExpression",
@@ -579,7 +579,7 @@
 			"reason": "the charset holds only strings"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 380,
 			"column": 54,
 			"mutator": "StringLiteral",
@@ -588,7 +588,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 386,
 			"column": 42,
 			"mutator": "StringLiteral",
@@ -597,7 +597,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 425,
 			"column": 38,
 			"mutator": "StringLiteral",
@@ -606,7 +606,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 426,
 			"column": 36,
 			"mutator": "StringLiteral",
@@ -615,7 +615,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-dictionaries.cjs",
+			"file": "build/generators/build-dictionaries.cjs",
 			"line": 452,
 			"column": 54,
 			"mutator": "MethodExpression",
@@ -624,7 +624,7 @@
 			"reason": "the flags are searched by name, which the two extra entries are not"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 124,
 			"column": 31,
 			"mutator": "MethodExpression",
@@ -633,7 +633,7 @@
 			"reason": "triggers hold letters and punctuation below the letters, which sort the same in either case"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 126,
 			"column": 33,
 			"mutator": "ConditionalExpression",
@@ -642,7 +642,7 @@
 			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 126,
 			"column": 33,
 			"mutator": "ConditionalExpression",
@@ -651,7 +651,7 @@
 			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 126,
 			"column": 33,
 			"mutator": "EqualityOperator",
@@ -660,7 +660,7 @@
 			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 126,
 			"column": 33,
 			"mutator": "EqualityOperator",
@@ -669,7 +669,7 @@
 			"reason": "the sort only asks whether the comparison is negative, which the first branch decides alone"
 		},
 		{
-			"file": "build/build-english-roll-masks.cjs",
+			"file": "build/generators/build-english-roll-masks.cjs",
 			"line": 146,
 			"column": 49,
 			"mutator": "EqualityOperator",
@@ -678,7 +678,7 @@
 			"reason": "the search starts after the header, so it never answers column 0"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 278,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -687,7 +687,7 @@
 			"reason": "Number.isFinite already refuses every non-number"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 280,
 			"column": 8,
 			"mutator": "ConditionalExpression",
@@ -696,7 +696,7 @@
 			"reason": "the first value has no predecessor, and comparing with undefined is false"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 280,
 			"column": 8,
 			"mutator": "EqualityOperator",
@@ -705,7 +705,7 @@
 			"reason": "the first value has no predecessor, and comparing with undefined is false"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 686,
 			"column": 8,
 			"mutator": "ConditionalExpression",
@@ -714,7 +714,7 @@
 			"reason": "only the default and recommended values depend on the platform"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 766,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -723,7 +723,7 @@
 			"reason": "both branches give the same digits"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 766,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -732,7 +732,7 @@
 			"reason": "both branches give the same digits"
 		},
 		{
-			"file": "build/build-features-manifest.js",
+			"file": "build/generators/build-features-manifest.js",
 			"line": 825,
 			"column": 38,
 			"mutator": "ConditionalExpression",
@@ -741,7 +741,7 @@
 			"reason": "TOML has no null value"
 		},
 		{
-			"file": "build/build-layouts-index.cjs",
+			"file": "build/generators/build-layouts-index.cjs",
 			"line": 140,
 			"column": 10,
 			"mutator": "BlockStatement",
@@ -750,7 +750,7 @@
 			"reason": "the empty catch answers undefined, which is as false as false"
 		},
 		{
-			"file": "build/build-layouts-index.cjs",
+			"file": "build/generators/build-layouts-index.cjs",
 			"line": 324,
 			"column": 48,
 			"mutator": "ArrayDeclaration",
@@ -759,7 +759,7 @@
 			"reason": "no layout is named after the placeholder"
 		},
 		{
-			"file": "build/build-layouts-index.cjs",
+			"file": "build/generators/build-layouts-index.cjs",
 			"line": 449,
 			"column": 41,
 			"mutator": "StringLiteral",
@@ -768,7 +768,7 @@
 			"reason": "the version pattern refuses the placeholder as it refuses the empty text"
 		},
 		{
-			"file": "build/build-layouts-index.cjs",
+			"file": "build/generators/build-layouts-index.cjs",
 			"line": 627,
 			"column": 85,
 			"mutator": "StringLiteral",
@@ -777,7 +777,7 @@
 			"reason": "an absent file differs from the rendered text under either placeholder"
 		},
 		{
-			"file": "build/build-lua-export-host.cjs",
+			"file": "build/linux/build-lua-export-host.cjs",
 			"line": 90,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -786,7 +786,7 @@
 			"reason": "an index of -1 makes the first comparison fail and answer false as well"
 		},
 		{
-			"file": "build/build-lua-export-host.cjs",
+			"file": "build/linux/build-lua-export-host.cjs",
 			"line": 92,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -795,7 +795,7 @@
 			"reason": "for an empty line both branches compare the header line with the empty string"
 		},
 		{
-			"file": "build/build-lua-export-host.cjs",
+			"file": "build/linux/build-lua-export-host.cjs",
 			"line": 92,
 			"column": 16,
 			"mutator": "StringLiteral",
@@ -804,7 +804,7 @@
 			"reason": "for an empty line both branches compare the header line with the empty string"
 		},
 		{
-			"file": "build/build-lua-export-host.cjs",
+			"file": "build/linux/build-lua-export-host.cjs",
 			"line": 104,
 			"column": 51,
 			"mutator": "StringLiteral",
@@ -813,7 +813,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 218,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -822,7 +822,7 @@
 			"reason": "the numeric map holds number features only, so this test is already true"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 239,
 			"column": 39,
 			"mutator": "EqualityOperator",
@@ -831,7 +831,7 @@
 			"reason": "zero has already been given the empty prefix"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 247,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -840,7 +840,7 @@
 			"reason": "the numeric map holds number features only, so this test is already true"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 252,
 			"column": 32,
 			"mutator": "ConditionalExpression",
@@ -849,7 +849,7 @@
 			"reason": "the first value is pinned and the values ascend, so no value goes below it"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 252,
 			"column": 46,
 			"mutator": "ConditionalExpression",
@@ -858,7 +858,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 252,
 			"column": 46,
 			"mutator": "EqualityOperator",
@@ -867,7 +867,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 276,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -876,7 +876,7 @@
 			"reason": "the numeric map holds number features only, so this test is already true"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 281,
 			"column": 37,
 			"mutator": "ConditionalExpression",
@@ -885,7 +885,7 @@
 			"reason": "the first value is pinned and the values ascend, so no value goes below it"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 281,
 			"column": 51,
 			"mutator": "ConditionalExpression",
@@ -894,7 +894,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 281,
 			"column": 51,
 			"mutator": "EqualityOperator",
@@ -903,7 +903,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 304,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -912,7 +912,7 @@
 			"reason": "the numeric map holds number features only, so this test is already true"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 309,
 			"column": 37,
 			"mutator": "ConditionalExpression",
@@ -921,7 +921,7 @@
 			"reason": "the first value is pinned and the values ascend, so no value goes below it"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 309,
 			"column": 51,
 			"mutator": "ConditionalExpression",
@@ -930,7 +930,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 309,
 			"column": 51,
 			"mutator": "EqualityOperator",
@@ -939,7 +939,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 333,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -948,7 +948,7 @@
 			"reason": "the numeric map holds number features only, so this test is already true"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 338,
 			"column": 47,
 			"mutator": "ConditionalExpression",
@@ -957,7 +957,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 338,
 			"column": 47,
 			"mutator": "EqualityOperator",
@@ -966,7 +966,7 @@
 			"reason": "before the first value there is undefined, which no comparison matches"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 408,
 			"column": 43,
 			"mutator": "ArrayDeclaration",
@@ -975,7 +975,7 @@
 			"reason": "the placeholder has no type, so it enters neither map"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 410,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -984,7 +984,7 @@
 			"reason": "every projector refuses a feature that is not a number itself"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 488,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -993,7 +993,7 @@
 			"reason": "the typeof tests that follow refuse an absent command or label"
 		},
 		{
-			"file": "build/build-menu-manifest.js",
+			"file": "build/generators/build-menu-manifest.js",
 			"line": 488,
 			"column": 6,
 			"mutator": "LogicalOperator",
@@ -1002,7 +1002,7 @@
 			"reason": "the typeof tests that follow refuse an absent command or label"
 		},
 		{
-			"file": "build/build-module-mounts.cjs",
+			"file": "build/mounts/build-module-mounts.cjs",
 			"line": 133,
 			"column": 32,
 			"mutator": "StringLiteral",
@@ -1011,7 +1011,7 @@
 			"reason": "for a single file the relative name is never read"
 		},
 		{
-			"file": "build/build-module-mounts.cjs",
+			"file": "build/mounts/build-module-mounts.cjs",
 			"line": 145,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -1020,7 +1020,7 @@
 			"reason": "two entries never share a mount path"
 		},
 		{
-			"file": "build/build-sbom.cjs",
+			"file": "build/release/build-sbom.cjs",
 			"line": 244,
 			"column": 8,
 			"mutator": "MethodExpression",
@@ -1029,7 +1029,7 @@
 			"reason": "the two extra entries are the node and script paths, which match no option name"
 		},
 		{
-			"file": "build/build-site-static.cjs",
+			"file": "build/site/build-site-static.cjs",
 			"line": 121,
 			"column": 36,
 			"mutator": "ArrayDeclaration",
@@ -1038,7 +1038,7 @@
 			"reason": "no published file is named after the placeholder"
 		},
 		{
-			"file": "build/build-site-static.cjs",
+			"file": "build/site/build-site-static.cjs",
 			"line": 155,
 			"column": 4,
 			"mutator": "UpdateOperator",
@@ -1047,7 +1047,7 @@
 			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing matched"
 		},
 		{
-			"file": "build/build-site-static.cjs",
+			"file": "build/site/build-site-static.cjs",
 			"line": 157,
 			"column": 39,
 			"mutator": "StringLiteral",
@@ -1056,7 +1056,7 @@
 			"reason": "a segment holding \"*\" is the single character \"*\", so both splits find the same"
 		},
 		{
-			"file": "build/build-site-static.cjs",
+			"file": "build/site/build-site-static.cjs",
 			"line": 168,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -1065,7 +1065,7 @@
 			"reason": "two files never share a URL"
 		},
 		{
-			"file": "build/check-appimage-update.cjs",
+			"file": "build/linux/appimage/check-appimage-update.cjs",
 			"line": 126,
 			"column": 7,
 			"mutator": "EqualityOperator",
@@ -1074,7 +1074,7 @@
 			"reason": "a name starts past offset zero, so the found end is never zero"
 		},
 		{
-			"file": "build/check-appimage-update.cjs",
+			"file": "build/linux/appimage/check-appimage-update.cjs",
 			"line": 162,
 			"column": 4,
 			"mutator": "ConditionalExpression",
@@ -1083,7 +1083,7 @@
 			"reason": "padding a full block with nothing gives the same bytes"
 		},
 		{
-			"file": "build/check-appimage-update.cjs",
+			"file": "build/linux/appimage/check-appimage-update.cjs",
 			"line": 230,
 			"column": 51,
 			"mutator": "StringLiteral",
@@ -1092,7 +1092,7 @@
 			"reason": "neither placeholder matches the pattern that follows"
 		},
 		{
-			"file": "build/check-appimage-update.cjs",
+			"file": "build/linux/appimage/check-appimage-update.cjs",
 			"line": 252,
 			"column": 38,
 			"mutator": "StringLiteral",
@@ -1101,7 +1101,7 @@
 			"reason": "neither placeholder matches the pattern that follows"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 55,
 			"column": 69,
 			"mutator": "StringLiteral",
@@ -1110,7 +1110,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 99,
 			"column": 32,
 			"mutator": "Regex",
@@ -1119,7 +1119,7 @@
 			"reason": "only the file name group is read, and both patterns capture it"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 120,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -1128,7 +1128,7 @@
 			"reason": "the name then fails the version pattern and its prefix gives the same answer"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 120,
 			"column": 15,
 			"mutator": "StringLiteral",
@@ -1137,7 +1137,7 @@
 			"reason": "the name then fails the version pattern and its prefix gives the same answer"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 128,
 			"column": 22,
 			"mutator": "EqualityOperator",
@@ -1146,7 +1146,7 @@
 			"reason": "a fourth part is undefined on both sides"
 		},
 		{
-			"file": "build/check-elf-glibc-ceiling.cjs",
+			"file": "build/linux/check-elf-glibc-ceiling.cjs",
 			"line": 130,
 			"column": 40,
 			"mutator": "EqualityOperator",
@@ -1155,7 +1155,7 @@
 			"reason": "the two numbers differ on this line"
 		},
 		{
-			"file": "build/check-elf-needed-closure.cjs",
+			"file": "build/linux/check-elf-needed-closure.cjs",
 			"line": 95,
 			"column": 39,
 			"mutator": "ArrayDeclaration",
@@ -1164,7 +1164,7 @@
 			"reason": "no library is named after the placeholder"
 		},
 		{
-			"file": "build/check-elf-needed-closure.cjs",
+			"file": "build/linux/check-elf-needed-closure.cjs",
 			"line": 99,
 			"column": 42,
 			"mutator": "ArrayDeclaration",
@@ -1173,7 +1173,7 @@
 			"reason": "a prefix that is the placeholder text matches no library"
 		},
 		{
-			"file": "build/check-elf-needed-closure.cjs",
+			"file": "build/linux/check-elf-needed-closure.cjs",
 			"line": 208,
 			"column": 15,
 			"mutator": "ConditionalExpression",
@@ -1182,7 +1182,7 @@
 			"reason": "a regular file resolves to itself and its name is added by the later loop when it is bundled"
 		},
 		{
-			"file": "build/check-elf-needed-closure.cjs",
+			"file": "build/linux/check-elf-needed-closure.cjs",
 			"line": 248,
 			"column": 63,
 			"mutator": "StringLiteral",
@@ -1191,7 +1191,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/compact-bundle-sources.cjs",
+			"file": "build/release/compact-bundle-sources.cjs",
 			"line": 47,
 			"column": 51,
 			"mutator": "Regex",
@@ -1200,7 +1200,7 @@
 			"reason": "Removing runs or single characters other than newlines leaves the same newlines."
 		},
 		{
-			"file": "build/compact-bundle-sources.cjs",
+			"file": "build/release/compact-bundle-sources.cjs",
 			"line": 66,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -1209,7 +1209,7 @@
 			"reason": "The pattern does not match the word null."
 		},
 		{
-			"file": "build/compact-bundle-sources.cjs",
+			"file": "build/release/compact-bundle-sources.cjs",
 			"line": 95,
 			"column": 39,
 			"mutator": "Regex",
@@ -1218,7 +1218,7 @@
 			"reason": "The greedy dot already ends at the line end."
 		},
 		{
-			"file": "build/compact-bundle-sources.cjs",
+			"file": "build/release/compact-bundle-sources.cjs",
 			"line": 128,
 			"column": 46,
 			"mutator": "StringLiteral",
@@ -1227,7 +1227,7 @@
 			"reason": "An empty encoding returns a Buffer, which JSON.parse decodes as UTF-8."
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 36,
 			"column": 2,
 			"mutator": "Regex",
@@ -1236,7 +1236,7 @@
 			"reason": "blanks or code read one character at a time are written the same"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 36,
 			"column": 2,
 			"mutator": "Regex",
@@ -1245,7 +1245,7 @@
 			"reason": "blanks or code read one character at a time are written the same"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 38,
 			"column": 22,
 			"mutator": "Regex",
@@ -1254,7 +1254,7 @@
 			"reason": "an unclosed opener with equals signs also ends in an unclosed \"[[\", on the same line"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 60,
 			"column": 14,
 			"mutator": "EqualityOperator",
@@ -1263,7 +1263,7 @@
 			"reason": "the line starts with \"#\", so a line break is never at offset zero"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 67,
 			"column": 18,
 			"mutator": "EqualityOperator",
@@ -1272,7 +1272,7 @@
 			"reason": "no two-character token starts an opening bracket"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 78,
 			"column": 40,
 			"mutator": "MethodExpression",
@@ -1281,7 +1281,7 @@
 			"reason": "the only parts that hold a line break hold nothing else"
 		},
 		{
-			"file": "build/compact-lua-payload.cjs",
+			"file": "build/release/compact-lua-payload.cjs",
 			"line": 83,
 			"column": 33,
 			"mutator": "MethodExpression",
@@ -1290,7 +1290,7 @@
 			"reason": "the only parts that hold a line break hold nothing else"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 17,
 			"column": 20,
 			"mutator": "ArrayDeclaration",
@@ -1299,7 +1299,7 @@
 			"reason": "no tracked path equals or starts with the placeholder"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 41,
 			"column": 47,
 			"mutator": "StringLiteral",
@@ -1308,7 +1308,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 43,
 			"column": 4,
 			"mutator": "ArrayDeclaration",
@@ -1317,7 +1317,7 @@
 			"reason": "without a manifest the groups are never read"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 76,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -1326,7 +1326,7 @@
 			"reason": "a directory verified again gives the same verdict"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 77,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -1335,7 +1335,7 @@
 			"reason": "the destination is strictly inside its owner, which the walk up reaches first"
 		},
 		{
-			"file": "build/copy-tracked-tree.cjs",
+			"file": "build/mounts/copy-tracked-tree.cjs",
 			"line": 135,
 			"column": 2,
 			"mutator": "AssignmentOperator",
@@ -1344,7 +1344,7 @@
 			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was copied"
 		},
 		{
-			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"file": "build/site/gen-hotstrings-web-catalogue.cjs",
 			"line": 88,
 			"column": 56,
 			"mutator": "StringLiteral",
@@ -1353,7 +1353,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"file": "build/site/gen-hotstrings-web-catalogue.cjs",
 			"line": 116,
 			"column": 66,
 			"mutator": "ArrayDeclaration",
@@ -1362,7 +1362,7 @@
 			"reason": "the placeholder has no prefix, so the same row is found or missed"
 		},
 		{
-			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"file": "build/site/gen-hotstrings-web-catalogue.cjs",
 			"line": 129,
 			"column": 64,
 			"mutator": "StringLiteral",
@@ -1371,7 +1371,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"file": "build/site/gen-hotstrings-web-catalogue.cjs",
 			"line": 211,
 			"column": 38,
 			"mutator": "StringLiteral",
@@ -1380,7 +1380,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-hotstrings-web-catalogue.cjs",
+			"file": "build/site/gen-hotstrings-web-catalogue.cjs",
 			"line": 249,
 			"column": 39,
 			"mutator": "StringLiteral",
@@ -1389,7 +1389,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-keyboard-web-layers.cjs",
+			"file": "build/site/gen-keyboard-web-layers.cjs",
 			"line": 121,
 			"column": 56,
 			"mutator": "Regex",
@@ -1398,7 +1398,7 @@
 			"reason": "only the closing brace of the whole object starts a line without a tab"
 		},
 		{
-			"file": "build/gen-keyboard-web-rules.cjs",
+			"file": "build/site/gen-keyboard-web-rules.cjs",
 			"line": 115,
 			"column": 81,
 			"mutator": "StringLiteral",
@@ -1407,7 +1407,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-keyboard-web-rules.cjs",
+			"file": "build/site/gen-keyboard-web-rules.cjs",
 			"line": 140,
 			"column": 40,
 			"mutator": "ArrayDeclaration",
@@ -1416,7 +1416,7 @@
 			"reason": "the placeholder only adds an entry that no rule looks up"
 		},
 		{
-			"file": "build/gen-keyboard-web-rules.cjs",
+			"file": "build/site/gen-keyboard-web-rules.cjs",
 			"line": 190,
 			"column": 63,
 			"mutator": "StringLiteral",
@@ -1425,7 +1425,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-keyboard-web-rules.cjs",
+			"file": "build/site/gen-keyboard-web-rules.cjs",
 			"line": 214,
 			"column": 58,
 			"mutator": "StringLiteral",
@@ -1434,7 +1434,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-keyboard-web-rules.cjs",
+			"file": "build/site/gen-keyboard-web-rules.cjs",
 			"line": 257,
 			"column": 26,
 			"mutator": "StringLiteral",
@@ -1443,7 +1443,7 @@
 			"reason": "every declaration ends with a semicolon, so they need no line break between them"
 		},
 		{
-			"file": "build/gen-layouts-web-emulation-data.cjs",
+			"file": "build/site/gen-layouts-web-emulation-data.cjs",
 			"line": 98,
 			"column": 66,
 			"mutator": "ArrayDeclaration",
@@ -1452,7 +1452,7 @@
 			"reason": "with no layout rows every setting is refused with the same message"
 		},
 		{
-			"file": "build/gen-layouts-web-emulation-data.cjs",
+			"file": "build/site/gen-layouts-web-emulation-data.cjs",
 			"line": 118,
 			"column": 22,
 			"mutator": "MethodExpression",
@@ -1461,7 +1461,7 @@
 			"reason": "JSON.stringify drops the fields a layout does not hold"
 		},
 		{
-			"file": "build/gen-metrics-category-aliases.cjs",
+			"file": "build/generators/gen-metrics-category-aliases.cjs",
 			"line": 73,
 			"column": 76,
 			"mutator": "StringLiteral",
@@ -1470,7 +1470,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/gen-metrics-web-recorder-timings.cjs",
+			"file": "build/site/gen-metrics-web-recorder-timings.cjs",
 			"line": 35,
 			"column": 20,
 			"mutator": "Regex",
@@ -1479,7 +1479,7 @@
 			"reason": "the leftmost lazy match starts at the first character with or without the anchor"
 		},
 		{
-			"file": "build/gen-tap-hold-web-data.cjs",
+			"file": "build/site/gen-tap-hold-web-data.cjs",
 			"line": 158,
 			"column": 50,
 			"mutator": "ArrayDeclaration",
@@ -1488,7 +1488,7 @@
 			"reason": "A string entry has no id, so it never matches the feature looked up."
 		},
 		{
-			"file": "build/gen-tap-hold-web-data.cjs",
+			"file": "build/site/gen-tap-hold-web-data.cjs",
 			"line": 347,
 			"column": 52,
 			"mutator": "StringLiteral",
@@ -1497,7 +1497,7 @@
 			"reason": "Any fallback differs from the rendered module, so a missing output is reported stale either way."
 		},
 		{
-			"file": "build/generated-writes.cjs",
+			"file": "build/generators/generated-writes.cjs",
 			"line": 55,
 			"column": 90,
 			"mutator": "StringLiteral",
@@ -1506,7 +1506,7 @@
 			"reason": "Buffer.from takes an empty encoding as UTF-8"
 		},
 		{
-			"file": "build/homebrew-cask.cjs",
+			"file": "build/macos/release/homebrew-cask.cjs",
 			"line": 145,
 			"column": 61,
 			"mutator": "StringLiteral",
@@ -1515,7 +1515,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/homebrew-cask.cjs",
+			"file": "build/macos/release/homebrew-cask.cjs",
 			"line": 252,
 			"column": 61,
 			"mutator": "StringLiteral",
@@ -1524,7 +1524,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/homebrew-cask.cjs",
+			"file": "build/macos/release/homebrew-cask.cjs",
 			"line": 274,
 			"column": 78,
 			"mutator": "StringLiteral",
@@ -1533,7 +1533,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 111,
 			"column": 19,
 			"mutator": "EqualityOperator",
@@ -1542,7 +1542,7 @@
 			"reason": "the two markers cannot start at the same place"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 205,
 			"column": 49,
 			"mutator": "StringLiteral",
@@ -1551,7 +1551,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 224,
 			"column": 31,
 			"mutator": "StringLiteral",
@@ -1560,7 +1560,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 243,
 			"column": 35,
 			"mutator": "StringLiteral",
@@ -1569,7 +1569,7 @@
 			"reason": "neither placeholder holds the text searched for"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 250,
 			"column": 29,
 			"mutator": "StringLiteral",
@@ -1578,7 +1578,7 @@
 			"reason": "neither placeholder holds the text searched for"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 254,
 			"column": 69,
 			"mutator": "StringLiteral",
@@ -1587,7 +1587,7 @@
 			"reason": "neither placeholder holds the text searched for"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 284,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -1596,7 +1596,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-corpus-texts.cjs",
+			"file": "build/imports/import-corpus-texts.cjs",
 			"line": 291,
 			"column": 61,
 			"mutator": "StringLiteral",
@@ -1605,7 +1605,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 65,
 			"column": 23,
 			"mutator": "Regex",
@@ -1614,7 +1614,7 @@
 			"reason": "the pattern is tried on one whole opening tag, which ends at its only \">\""
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 188,
 			"column": 67,
 			"mutator": "Regex",
@@ -1623,7 +1623,7 @@
 			"reason": "a tar long name holds NULs only at its end"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 261,
 			"column": 23,
 			"mutator": "EqualityOperator",
@@ -1632,7 +1632,7 @@
 			"reason": "byte 0xFF is neither a lead nor a continuation of UTF-8, so no run using it decodes"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 269,
 			"column": 20,
 			"mutator": "Regex",
@@ -1641,7 +1641,7 @@
 			"reason": "a decode that starts with a repairable character is that one character, so the end anchor adds nothing"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 287,
 			"column": 16,
 			"mutator": "EqualityOperator",
@@ -1650,7 +1650,7 @@
 			"reason": "no other lead byte starts a sequence that decodes to a repairable character"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 287,
 			"column": 35,
 			"mutator": "ConditionalExpression",
@@ -1659,7 +1659,7 @@
 			"reason": "no other lead byte starts a sequence that decodes to a repairable character"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 287,
 			"column": 35,
 			"mutator": "EqualityOperator",
@@ -1668,7 +1668,7 @@
 			"reason": "no other lead byte starts a sequence that decodes to a repairable character"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 377,
 			"column": 43,
 			"mutator": "Regex",
@@ -1677,7 +1677,7 @@
 			"reason": "the greedy blanks around the break already take every following break"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 436,
 			"column": 86,
 			"mutator": "StringLiteral",
@@ -1686,7 +1686,7 @@
 			"reason": "neither placeholder is a count"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 460,
 			"column": 34,
 			"mutator": "Regex",
@@ -1695,7 +1695,7 @@
 			"reason": "a header line holds a carriage return only at its end"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 521,
 			"column": 12,
 			"mutator": "StringLiteral",
@@ -1704,7 +1704,7 @@
 			"reason": "readline rejects the loop with its input error, so the flag only repeats it"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 521,
 			"column": 32,
 			"mutator": "BlockStatement",
@@ -1713,7 +1713,7 @@
 			"reason": "readline rejects the loop with its input error, so the flag only repeats it"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 539,
 			"column": 22,
 			"mutator": "MethodExpression",
@@ -1722,7 +1722,7 @@
 			"reason": "the first cell is then the word, whose year is not a number"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 539,
 			"column": 33,
 			"mutator": "ArithmeticOperator",
@@ -1731,7 +1731,7 @@
 			"reason": "the first cell is then the word, whose year is not a number"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 548,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -1740,7 +1740,7 @@
 			"reason": "readline rejects the loop with its input error, so the flag only repeats it"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 576,
 			"column": 18,
 			"mutator": "StringLiteral",
@@ -1749,7 +1749,7 @@
 			"reason": "the hash is read only after a shard was streamed to its end"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 635,
 			"column": 36,
 			"mutator": "EqualityOperator",
@@ -1758,7 +1758,7 @@
 			"reason": "Object keys are unique, so two entries never compare equal."
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 648,
 			"column": 41,
 			"mutator": "StringLiteral",
@@ -1767,7 +1767,7 @@
 			"reason": "the script runner turns the bytes into the same text"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 799,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -1776,7 +1776,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-count-tables.cjs",
+			"file": "build/imports/import-count-tables.cjs",
 			"line": 802,
 			"column": 61,
 			"mutator": "StringLiteral",
@@ -1785,7 +1785,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-genkey-layouts.cjs",
+			"file": "build/imports/import-genkey-layouts.cjs",
 			"line": 83,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -1794,7 +1794,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 596,
 			"column": 42,
 			"mutator": "StringLiteral",
@@ -1803,7 +1803,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 668,
 			"column": 9,
 			"mutator": "ConditionalExpression",
@@ -1812,7 +1812,7 @@
 			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 668,
 			"column": 9,
 			"mutator": "LogicalOperator",
@@ -1821,7 +1821,7 @@
 			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 668,
 			"column": 19,
 			"mutator": "ConditionalExpression",
@@ -1830,7 +1830,7 @@
 			"reason": "a plain string output has no dead state, and the state \"undefined\" holds no rule"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 683,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -1839,7 +1839,7 @@
 			"reason": "the pruning that follows removes a state without rules"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 683,
 			"column": 7,
 			"mutator": "EqualityOperator",
@@ -1848,7 +1848,7 @@
 			"reason": "the pruning that follows removes a state without rules"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 27,
 			"mutator": "EqualityOperator",
@@ -1857,7 +1857,7 @@
 			"reason": "the two compared keys are never equal"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 46,
 			"mutator": "ConditionalExpression",
@@ -1866,7 +1866,7 @@
 			"reason": "the two compared keys are never equal"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 46,
 			"mutator": "ConditionalExpression",
@@ -1875,7 +1875,7 @@
 			"reason": "the two compared keys are never equal"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 46,
 			"mutator": "EqualityOperator",
@@ -1884,7 +1884,7 @@
 			"reason": "the two compared keys are never equal"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 726,
 			"column": 46,
 			"mutator": "EqualityOperator",
@@ -1893,7 +1893,7 @@
 			"reason": "the two compared keys are never equal"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 814,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -1902,7 +1902,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-kalamine-layouts.cjs",
+			"file": "build/imports/import-kalamine-layouts.cjs",
 			"line": 831,
 			"column": 60,
 			"mutator": "StringLiteral",
@@ -1911,7 +1911,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/import-keycraft-layouts.cjs",
+			"file": "build/imports/import-keycraft-layouts.cjs",
 			"line": 86,
 			"column": 47,
 			"mutator": "Regex",
@@ -1920,7 +1920,7 @@
 			"reason": "filter(Boolean) drops the empty pieces between blanks"
 		},
 		{
-			"file": "build/import-keycraft-layouts.cjs",
+			"file": "build/imports/import-keycraft-layouts.cjs",
 			"line": 90,
 			"column": 17,
 			"mutator": "MethodExpression",
@@ -1929,7 +1929,7 @@
 			"reason": "the escape names hold no letter"
 		},
 		{
-			"file": "build/import-keycraft-layouts.cjs",
+			"file": "build/imports/import-keycraft-layouts.cjs",
 			"line": 95,
 			"column": 58,
 			"mutator": "StringLiteral",
@@ -1938,7 +1938,7 @@
 			"reason": "Buffer.byteLength takes an empty encoding as UTF-8"
 		},
 		{
-			"file": "build/import-keycraft-layouts.cjs",
+			"file": "build/imports/import-keycraft-layouts.cjs",
 			"line": 105,
 			"column": 79,
 			"mutator": "Regex",
@@ -1947,7 +1947,7 @@
 			"reason": "the trimmed comment line starts with its hash"
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 169,
 			"column": 2,
 			"mutator": "StringLiteral",
@@ -1956,7 +1956,7 @@
 			"reason": "Library layouts are matched by id, so the earlier id equals the fresh one."
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 172,
 			"column": 2,
 			"mutator": "StringLiteral",
@@ -1965,7 +1965,7 @@
 			"reason": "Only entries whose source is this import's are replaced, so the earlier source equals the fresh one."
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 264,
 			"column": 12,
 			"mutator": "Regex",
@@ -1974,7 +1974,7 @@
 			"reason": "The previous replace collapses every run of other characters, underscores included, into one underscore, so there is never more than one at either end."
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 264,
 			"column": 12,
 			"mutator": "Regex",
@@ -1983,7 +1983,7 @@
 			"reason": "The previous replace collapses every run of other characters, underscores included, into one underscore, so there is never more than one at either end."
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 296,
 			"column": 30,
 			"mutator": "EqualityOperator",
@@ -1992,7 +1992,7 @@
 			"reason": "Two files of one directory never have the same name, so equality never reaches the comparison."
 		},
 		{
-			"file": "build/import-kla-layouts.cjs",
+			"file": "build/imports/import-kla-layouts.cjs",
 			"line": 369,
 			"column": 30,
 			"mutator": "MethodExpression",
@@ -2001,7 +2001,7 @@
 			"reason": "A file has at most one author and the list is checked non-empty first, so some and every agree."
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 138,
 			"column": 9,
 			"mutator": "ObjectLiteral",
@@ -2010,7 +2010,7 @@
 			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 138,
 			"column": 33,
 			"mutator": "StringLiteral",
@@ -2019,7 +2019,7 @@
 			"reason": "an absent field is as falsy as null or false, and any other beyond value reads the same"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 201,
 			"column": 22,
 			"mutator": "ConditionalExpression",
@@ -2028,7 +2028,7 @@
 			"reason": "a code point below U+0020 gives no character either way"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 203,
 			"column": 20,
 			"mutator": "ConditionalExpression",
@@ -2037,7 +2037,7 @@
 			"reason": "a code point below U+0020 gives no character either way"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 203,
 			"column": 20,
 			"mutator": "EqualityOperator",
@@ -2046,7 +2046,7 @@
 			"reason": "a code point below U+0020 gives no character either way"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 297,
 			"column": 19,
 			"mutator": "EqualityOperator",
@@ -2055,7 +2055,7 @@
 			"reason": "an extra level with no symbol types nothing: the row is padded to its width with the same empty cell"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 407,
 			"column": 8,
 			"mutator": "ConditionalExpression",
@@ -2064,7 +2064,7 @@
 			"reason": "a level written twice or for a keysym that types nothing is never read differently"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 407,
 			"column": 35,
 			"mutator": "EqualityOperator",
@@ -2073,7 +2073,7 @@
 			"reason": "a level written twice or for a keysym that types nothing is never read differently"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 457,
 			"column": 36,
 			"mutator": "ConditionalExpression",
@@ -2082,7 +2082,7 @@
 			"reason": "only single characters are ever looked up in the set"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 466,
 			"column": 19,
 			"mutator": "ConditionalExpression",
@@ -2091,7 +2091,7 @@
 			"reason": "lowest holds no keysym that types nothing"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 505,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2100,7 +2100,7 @@
 			"reason": "only a single-character string can equal a composed character"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 505,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2109,7 +2109,7 @@
 			"reason": "only a single-character string can equal a composed character"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 505,
 			"column": 7,
 			"mutator": "LogicalOperator",
@@ -2118,7 +2118,7 @@
 			"reason": "only a single-character string can equal a composed character"
 		},
 		{
-			"file": "build/import-xkb-layouts.cjs",
+			"file": "build/imports/import-xkb-layouts.cjs",
 			"line": 544,
 			"column": 68,
 			"mutator": "ArrayDeclaration",
@@ -2127,7 +2127,7 @@
 			"reason": "the Compose reader skips a line that is no rule"
 		},
 		{
-			"file": "build/linux-package-version.cjs",
+			"file": "build/linux/linux-package-version.cjs",
 			"line": 37,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -2136,7 +2136,7 @@
 			"reason": "channelForTag answers null for every non-string, so the second test refuses the same values"
 		},
 		{
-			"file": "build/linux-release-aliases.cjs",
+			"file": "build/linux/linux-release-aliases.cjs",
 			"line": 100,
 			"column": 8,
 			"mutator": "EqualityOperator",
@@ -2145,7 +2145,7 @@
 			"reason": "a colon in column 0 gives an empty field name, which the second test skips too"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 90,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -2154,7 +2154,7 @@
 			"reason": "splitting the value gives an empty part, which the last test refuses"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 90,
 			"column": 13,
 			"mutator": "StringLiteral",
@@ -2163,7 +2163,7 @@
 			"reason": "splitting the value gives an empty part, which the last test refuses"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 92,
 			"column": 3,
 			"mutator": "MethodExpression",
@@ -2172,7 +2172,7 @@
 			"reason": "splitting the value gives an empty part, which the last test refuses"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 93,
 			"column": 3,
 			"mutator": "MethodExpression",
@@ -2181,7 +2181,7 @@
 			"reason": "splitting the value gives an empty part, which the last test refuses"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 173,
 			"column": 70,
 			"mutator": "StringLiteral",
@@ -2190,7 +2190,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 206,
 			"column": 35,
 			"mutator": "ArrayDeclaration",
@@ -2199,7 +2199,7 @@
 			"reason": "an extra path that matches nothing adds no file to the listing"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 245,
 			"column": 8,
 			"mutator": "ConditionalExpression",
@@ -2208,7 +2208,7 @@
 			"reason": "the set is only read when the tree has an \"only\" list"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 256,
 			"column": 4,
 			"mutator": "AssignmentOperator",
@@ -2217,7 +2217,7 @@
 			"reason": "the count is only tested for zero, which a countdown also leaves only when nothing was staged"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 272,
 			"column": 3,
 			"mutator": "EqualityOperator",
@@ -2226,7 +2226,7 @@
 			"reason": "two files never share a target"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 272,
 			"column": 37,
 			"mutator": "ConditionalExpression",
@@ -2235,7 +2235,7 @@
 			"reason": "two files never share a target"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 272,
 			"column": 37,
 			"mutator": "ConditionalExpression",
@@ -2244,7 +2244,7 @@
 			"reason": "two files never share a target"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 272,
 			"column": 37,
 			"mutator": "EqualityOperator",
@@ -2253,7 +2253,7 @@
 			"reason": "two files never share a target"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 272,
 			"column": 37,
 			"mutator": "EqualityOperator",
@@ -2262,7 +2262,7 @@
 			"reason": "two files never share a target"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 316,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -2271,7 +2271,7 @@
 			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 318,
 			"column": 6,
 			"mutator": "ConditionalExpression",
@@ -2280,7 +2280,7 @@
 			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
 		},
 		{
-			"file": "build/macos-bundle-payload.cjs",
+			"file": "build/macos/macos-bundle-payload.cjs",
 			"line": 347,
 			"column": 24,
 			"mutator": "ArrayDeclaration",
@@ -2289,7 +2289,7 @@
 			"reason": "a directory verified again gives the same verdict, up to a root that is a plain directory"
 		},
 		{
-			"file": "build/macos-dev-source-guard.cjs",
+			"file": "build/macos/macos-dev-source-guard.cjs",
 			"line": 25,
 			"column": 84,
 			"mutator": "StringLiteral",
@@ -2298,7 +2298,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-engine-names.cjs",
+			"file": "build/macos/macos-engine-names.cjs",
 			"line": 76,
 			"column": 28,
 			"mutator": "StringLiteral",
@@ -2307,7 +2307,7 @@
 			"reason": "setEncoding takes an empty name as UTF-8"
 		},
 		{
-			"file": "build/macos-release-aliases.cjs",
+			"file": "build/macos/release/macos-release-aliases.cjs",
 			"line": 55,
 			"column": 80,
 			"mutator": "StringLiteral",
@@ -2316,7 +2316,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-release-aliases.cjs",
+			"file": "build/macos/release/macos-release-aliases.cjs",
 			"line": 100,
 			"column": 46,
 			"mutator": "BooleanLiteral",
@@ -2325,7 +2325,7 @@
 			"reason": "the staging folder exists when it is removed, so force changes nothing"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 45,
 			"column": 16,
 			"mutator": "OptionalChaining",
@@ -2334,7 +2334,7 @@
 			"reason": "the only caller passes a defaults object"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 82,
 			"column": 23,
 			"mutator": "MethodExpression",
@@ -2343,7 +2343,7 @@
 			"reason": "readdirSync answers sorted names, and at most one name is compared"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 145,
 			"column": 21,
 			"mutator": "MethodExpression",
@@ -2352,7 +2352,7 @@
 			"reason": "readdirSync answers sorted names, and at most one name is compared"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 164,
 			"column": 88,
 			"mutator": "StringLiteral",
@@ -2361,7 +2361,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 278,
 			"column": 88,
 			"mutator": "StringLiteral",
@@ -2370,7 +2370,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 367,
 			"column": 51,
 			"mutator": "OptionalChaining",
@@ -2379,7 +2379,7 @@
 			"reason": "an absent record fails the name comparison first"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 403,
 			"column": 10,
 			"mutator": "ConditionalExpression",
@@ -2388,7 +2388,7 @@
 			"reason": "each binding has its own name, and the name fixes the format"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 403,
 			"column": 10,
 			"mutator": "LogicalOperator",
@@ -2397,7 +2397,7 @@
 			"reason": "each binding has its own name, and the name fixes the format"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 403,
 			"column": 38,
 			"mutator": "ConditionalExpression",
@@ -2406,7 +2406,7 @@
 			"reason": "each binding has its own name, and the name fixes the format"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 413,
 			"column": 37,
 			"mutator": "ObjectLiteral",
@@ -2415,7 +2415,7 @@
 			"reason": "the folder was just made, so there is no file to protect"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 413,
 			"column": 45,
 			"mutator": "StringLiteral",
@@ -2424,7 +2424,7 @@
 			"reason": "the folder was just made, so there is no file to protect"
 		},
 		{
-			"file": "build/macos-release-archives.cjs",
+			"file": "build/macos/release/macos-release-archives.cjs",
 			"line": 460,
 			"column": 4,
 			"mutator": "ConditionalExpression",
@@ -2433,7 +2433,7 @@
 			"reason": "the missing fourth argument gives an undefined quarantine, as the empty object does"
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 26,
 			"column": 80,
 			"mutator": "StringLiteral",
@@ -2442,7 +2442,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 84,
 			"column": 31,
 			"mutator": "Regex",
@@ -2451,7 +2451,7 @@
 			"reason": "the fragment pattern admits one line break at most, at the very end"
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 94,
 			"column": 11,
 			"mutator": "ArrayDeclaration",
@@ -2460,7 +2460,7 @@
 			"reason": "removing the placeholder entry fails inside the cleanup, which keeps the first refusal"
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 318,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -2469,7 +2469,7 @@
 			"reason": "An empty date, or the placeholder, is refused by the Date.parse check of the same condition."
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 318,
 			"column": 17,
 			"mutator": "StringLiteral",
@@ -2478,7 +2478,7 @@
 			"reason": "An empty date, or the placeholder, is refused by the Date.parse check of the same condition."
 		},
 		{
-			"file": "build/macos-release-publication.cjs",
+			"file": "build/macos/release/macos-release-publication.cjs",
 			"line": 359,
 			"column": 24,
 			"mutator": "StringLiteral",
@@ -2487,7 +2487,7 @@
 			"reason": "the catch prints one fixed message whatever was thrown"
 		},
 		{
-			"file": "build/macos-update-identity.cjs",
+			"file": "build/macos/release/macos-update-identity.cjs",
 			"line": 81,
 			"column": 48,
 			"mutator": "BooleanLiteral",
@@ -2496,7 +2496,7 @@
 			"reason": "the scratch folder exists when it is removed, so force changes nothing"
 		},
 		{
-			"file": "build/macos-update-identity.cjs",
+			"file": "build/macos/release/macos-update-identity.cjs",
 			"line": 113,
 			"column": 58,
 			"mutator": "StringLiteral",
@@ -2505,7 +2505,7 @@
 			"reason": "neither placeholder is a build number"
 		},
 		{
-			"file": "build/macos-update-identity.cjs",
+			"file": "build/macos/release/macos-update-identity.cjs",
 			"line": 117,
 			"column": 6,
 			"mutator": "EqualityOperator",
@@ -2514,7 +2514,7 @@
 			"reason": "the compared parts are the first that differ, so they are never equal"
 		},
 		{
-			"file": "build/macos-update-identity.cjs",
+			"file": "build/macos/release/macos-update-identity.cjs",
 			"line": 140,
 			"column": 21,
 			"mutator": "MethodExpression",
@@ -2523,7 +2523,7 @@
 			"reason": "readdirSync answers sorted names"
 		},
 		{
-			"file": "build/macos-update-identity.cjs",
+			"file": "build/macos/release/macos-update-identity.cjs",
 			"line": 143,
 			"column": 80,
 			"mutator": "StringLiteral",
@@ -2532,7 +2532,7 @@
 			"reason": "the pattern reads the bytes as the same UTF-8 text"
 		},
 		{
-			"file": "build/pin-ollama-release.cjs",
+			"file": "build/macos/managed-ollama/pin-ollama-release.cjs",
 			"line": 127,
 			"column": 38,
 			"mutator": "ArithmeticOperator",
@@ -2541,7 +2541,7 @@
 			"reason": "only the end of the slice decides whether the name ends with a slash"
 		},
 		{
-			"file": "build/pin-ollama-release.cjs",
+			"file": "build/macos/managed-ollama/pin-ollama-release.cjs",
 			"line": 172,
 			"column": 47,
 			"mutator": "Regex",
@@ -2550,7 +2550,7 @@
 			"reason": "with the s flag the greedy match runs to the end with or without the anchor"
 		},
 		{
-			"file": "build/pin-ollama-release.cjs",
+			"file": "build/macos/managed-ollama/pin-ollama-release.cjs",
 			"line": 332,
 			"column": 9,
 			"mutator": "ConditionalExpression",
@@ -2559,7 +2559,7 @@
 			"reason": "the changed object is only written when write is set"
 		},
 		{
-			"file": "build/pin-ollama-release.cjs",
+			"file": "build/macos/managed-ollama/pin-ollama-release.cjs",
 			"line": 361,
 			"column": 7,
 			"mutator": "MethodExpression",
@@ -2568,7 +2568,7 @@
 			"reason": "the two extra entries are the node and script paths, which match no flag"
 		},
 		{
-			"file": "build/publish-linux-rpm.cjs",
+			"file": "build/linux/publish-linux-rpm.cjs",
 			"line": 69,
 			"column": 45,
 			"mutator": "ConditionalExpression",
@@ -2577,7 +2577,7 @@
 			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
 		},
 		{
-			"file": "build/publish-linux-rpm.cjs",
+			"file": "build/linux/publish-linux-rpm.cjs",
 			"line": 69,
 			"column": 45,
 			"mutator": "EqualityOperator",
@@ -2586,7 +2586,7 @@
 			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
 		},
 		{
-			"file": "build/publish-linux-rpm.cjs",
+			"file": "build/linux/publish-linux-rpm.cjs",
 			"line": 69,
 			"column": 58,
 			"mutator": "StringLiteral",
@@ -2595,7 +2595,7 @@
 			"reason": "its only caller tests both directions: a child that is the parent folder contains it, so the other call refuses it"
 		},
 		{
-			"file": "build/publish-linux-rpm.cjs",
+			"file": "build/linux/publish-linux-rpm.cjs",
 			"line": 157,
 			"column": 48,
 			"mutator": "BooleanLiteral",
@@ -2604,7 +2604,7 @@
 			"reason": "the staging folder exists when it is removed, so force changes nothing"
 		},
 		{
-			"file": "build/publish-verified-release.cjs",
+			"file": "build/release/publish-verified-release.cjs",
 			"line": 192,
 			"column": 74,
 			"mutator": "ConditionalExpression",
@@ -2613,7 +2613,7 @@
 			"reason": "findRelease keeps only the releases that carry the tag"
 		},
 		{
-			"file": "build/publish-verified-release.cjs",
+			"file": "build/release/publish-verified-release.cjs",
 			"line": 212,
 			"column": 24,
 			"mutator": "EqualityOperator",
@@ -2622,7 +2622,7 @@
 			"reason": "the third attempt throws, so a fourth is never reached"
 		},
 		{
-			"file": "build/release-channel.cjs",
+			"file": "build/release/release-channel.cjs",
 			"line": 55,
 			"column": 48,
 			"mutator": "StringLiteral",
@@ -2631,7 +2631,7 @@
 			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
 		},
 		{
-			"file": "build/release-channel.cjs",
+			"file": "build/release/release-channel.cjs",
 			"line": 55,
 			"column": 66,
 			"mutator": "ObjectLiteral",
@@ -2640,7 +2640,7 @@
 			"reason": "the script constructor turns the bytes into the same text, and the file name only shows in stack traces"
 		},
 		{
-			"file": "build/release-channel.cjs",
+			"file": "build/release/release-channel.cjs",
 			"line": 56,
 			"column": 80,
 			"mutator": "StringLiteral",
@@ -2649,7 +2649,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/release-channel.cjs",
+			"file": "build/release/release-channel.cjs",
 			"line": 89,
 			"column": 35,
 			"mutator": "MethodExpression",
@@ -2658,7 +2658,7 @@
 			"reason": "the two extra entries are no owned tag or repeat the released one, which wins its own tie"
 		},
 		{
-			"file": "build/release-minimum-system.cjs",
+			"file": "build/release/release-minimum-system.cjs",
 			"line": 43,
 			"column": 86,
 			"mutator": "StringLiteral",
@@ -2667,7 +2667,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/release-minimum-system.cjs",
+			"file": "build/release/release-minimum-system.cjs",
 			"line": 81,
 			"column": 22,
 			"mutator": "EqualityOperator",
@@ -2676,7 +2676,7 @@
 			"reason": "both missing parts count as zero and compare equal"
 		},
 		{
-			"file": "build/release-minimum-system.cjs",
+			"file": "build/release/release-minimum-system.cjs",
 			"line": 97,
 			"column": 35,
 			"mutator": "ArrayDeclaration",
@@ -2685,7 +2685,7 @@
 			"reason": "the placeholder is not part of the feed, so replacing it changes nothing"
 		},
 		{
-			"file": "build/release-minimum-system.cjs",
+			"file": "build/release/release-minimum-system.cjs",
 			"line": 114,
 			"column": 84,
 			"mutator": "StringLiteral",
@@ -2694,7 +2694,7 @@
 			"reason": "neither placeholder holds a feed item"
 		},
 		{
-			"file": "build/render-appimage-libc-preflight.cjs",
+			"file": "build/linux/appimage/render-appimage-libc-preflight.cjs",
 			"line": 85,
 			"column": 75,
 			"mutator": "StringLiteral",
@@ -2703,7 +2703,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/render-appimage-libc-preflight.cjs",
+			"file": "build/linux/appimage/render-appimage-libc-preflight.cjs",
 			"line": 94,
 			"column": 83,
 			"mutator": "StringLiteral",
@@ -2712,7 +2712,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/site-locale-packs.cjs",
+			"file": "build/site/site-locale-packs.cjs",
 			"line": 68,
 			"column": 40,
 			"mutator": "StringLiteral",
@@ -2721,7 +2721,7 @@
 			"reason": "join turns each buffer into the same UTF-8 text"
 		},
 		{
-			"file": "build/site-locale-packs.cjs",
+			"file": "build/site/site-locale-packs.cjs",
 			"line": 69,
 			"column": 9,
 			"mutator": "StringLiteral",
@@ -2730,7 +2730,7 @@
 			"reason": "every joined source ends with a newline, so no quoted key can span two files"
 		},
 		{
-			"file": "build/site-locale-packs.cjs",
+			"file": "build/site/site-locale-packs.cjs",
 			"line": 88,
 			"column": 68,
 			"mutator": "StringLiteral",
@@ -2739,7 +2739,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 76,
 			"column": 28,
 			"mutator": "Regex",
@@ -2748,7 +2748,7 @@
 			"reason": "the body always opens with a brace, so the line start never stands alone"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 83,
 			"column": 70,
 			"mutator": "StringLiteral",
@@ -2757,7 +2757,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 93,
 			"column": 59,
 			"mutator": "StringLiteral",
@@ -2766,7 +2766,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 139,
 			"column": 3,
 			"mutator": "ConditionalExpression",
@@ -2775,7 +2775,7 @@
 			"reason": "a first character without a case leaves a trigger already returned as all lower case"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 229,
 			"column": 7,
 			"mutator": "ConditionalExpression",
@@ -2784,7 +2784,7 @@
 			"reason": "with no mask the list is unchanged and the same test answers true again"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 244,
 			"column": 35,
 			"mutator": "ArrayDeclaration",
@@ -2793,7 +2793,7 @@
 			"reason": "no pack or section is named after the placeholder"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 296,
 			"column": 63,
 			"mutator": "ArrayDeclaration",
@@ -2802,7 +2802,7 @@
 			"reason": "no pack or section is named after the placeholder"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 297,
 			"column": 9,
 			"mutator": "OptionalChaining",
@@ -2811,7 +2811,7 @@
 			"reason": "a TOML section list holds no null"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 320,
 			"column": 76,
 			"mutator": "ArrowFunction",
@@ -2820,7 +2820,7 @@
 			"reason": "undefined is as false as false"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 331,
 			"column": 18,
 			"mutator": "EqualityOperator",
@@ -2829,7 +2829,7 @@
 			"reason": "the line past the end matches no header and no entry"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 355,
 			"column": 38,
 			"mutator": "ConditionalExpression",
@@ -2838,7 +2838,7 @@
 			"reason": "the language set holds only strings"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 359,
 			"column": 73,
 			"mutator": "StringLiteral",
@@ -2847,7 +2847,7 @@
 			"reason": "no valid entry puts a conflicts member right after a string without a comma"
 		},
 		{
-			"file": "build/tag-hotstring-conflicts.cjs",
+			"file": "build/generators/tag-hotstring-conflicts.cjs",
 			"line": 413,
 			"column": 18,
 			"mutator": "ObjectLiteral",
@@ -2856,7 +2856,7 @@
 			"reason": "an absent check is as false as false"
 		},
 		{
-			"file": "build/update-asset-signature.cjs",
+			"file": "build/release/update-asset-signature.cjs",
 			"line": 91,
 			"column": 64,
 			"mutator": "StringLiteral",
@@ -2865,7 +2865,7 @@
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
 		},
 		{
-			"file": "build/update-asset-signature.cjs",
+			"file": "build/release/update-asset-signature.cjs",
 			"line": 135,
 			"column": 62,
 			"mutator": "StringLiteral",
@@ -2874,7 +2874,7 @@
 			"reason": "Buffer.from takes an empty encoding as UTF-8"
 		},
 		{
-			"file": "build/update-asset-signature.cjs",
+			"file": "build/release/update-asset-signature.cjs",
 			"line": 159,
 			"column": 23,
 			"mutator": "StringLiteral",

@@ -29,9 +29,13 @@ const path = require('node:path').posix;
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
-const { LAB_PAGES } = require('../build/site-locale-packs.cjs');
-const { BUNDLE_MAX_BYTES, bundlePage, pageBundles } = require('../build/site-page-bundles.cjs');
-const { registryIndex, withTexts } = require('../build/site-registry-index.cjs');
+const { LAB_PAGES } = require('../build/site/site-locale-packs.cjs');
+const {
+	BUNDLE_MAX_BYTES,
+	bundlePage,
+	pageBundles
+} = require('../build/site/site-page-bundles.cjs');
+const { registryIndex, withTexts } = require('../build/site/site-registry-index.cjs');
 
 // The largest page names 59 scripts and 11 sheets in the repository, and the
 // limit of a whole page is 60 requests: its frame, strings and data need the rest.

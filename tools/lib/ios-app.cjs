@@ -38,7 +38,7 @@ const INPUTS = Object.freeze(
 		'{dictionary.package}/_generated/common/engine/words/',
 		'{dictionary.package}/tests/common/integration/replay_context_cases.lua',
 		'{tools.test}/lib/word-replay-lua.cjs',
-		'{tools.build}/ios.cjs',
+		'{tools.build}/mobile/ios.cjs',
 		'{tools.lib}/ios-app.cjs'
 	].map(expand)
 );

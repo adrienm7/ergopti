@@ -758,7 +758,10 @@ console.log(
 
 	// Exercise the compiler's actual wrappers with the real imported pure owner,
 	// without executing build() or writing generated metadata.
-	const compiler = fs.readFileSync(path.join(ROOT, 'tools/build/build-menu-manifest.js'), 'utf8');
+	const compiler = fs.readFileSync(
+		path.join(ROOT, 'tools/build/generators/build-menu-manifest.js'),
+		'utf8'
+	);
 	function compilerWrapper(source, name) {
 		const declarations = require('acorn')
 			.parse(source, { ecmaVersion: 'latest', sourceType: 'module' })

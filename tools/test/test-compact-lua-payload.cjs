@@ -26,7 +26,7 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { compactLua, compactTree } = require('../build/compact-lua-payload.cjs');
+const { compactLua, compactTree } = require('../build/release/compact-lua-payload.cjs');
 
 const LUA = 'lua5.4';
 
@@ -124,7 +124,10 @@ try {
 // The command line never edits the sources themselves.
 const refused = spawnSync(
 	process.execPath,
-	[repoPaths.abs('tools.build', 'compact-lua-payload.cjs'), repoPaths.abs('ergoptia.linux')],
+	[
+		repoPaths.abs('tools.build', 'release/compact-lua-payload.cjs'),
+		repoPaths.abs('ergoptia.linux')
+	],
 	{ encoding: 'utf8' }
 );
 assert.notEqual(refused.status, 0);

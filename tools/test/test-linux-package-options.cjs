@@ -40,7 +40,7 @@ function run(script, args = [], extraEnv = {}) {
 		maxBuffer: 4 * 1024 * 1024
 	});
 }
-const built = run('build-linux-driver.sh');
+const built = run('linux/build-linux-driver.sh');
 const stagingArgs = (format) => [`--skip-${format}`];
 assert.equal(built.status, 0, built.stderr || built.stdout || built.error?.message);
 assert.equal(
@@ -55,7 +55,7 @@ stageAppDir(BUILD);
 	const installer = path.join(BUILD, 'install.sh');
 	const before = fs.readFileSync(installer);
 	try {
-		const refused = run('build-linux-bundle-archive.sh', ['install.sh']);
+		const refused = run('linux/build-linux-bundle-archive.sh', ['install.sh']);
 		assert.notEqual(refused.status, 0, 'the bundle may not overwrite its own installer input');
 		assert.deepEqual(fs.readFileSync(installer), before);
 	} finally {
@@ -67,7 +67,7 @@ stageAppDir(BUILD);
 			const output = path.join(BUILD, `linked.tar.gz${suffix}`);
 			fs.writeFileSync(foreign, 'user data\n');
 			fs.symlinkSync(foreign, output);
-			const refused = run('build-linux-bundle-archive.sh', ['linked.tar.gz']);
+			const refused = run('linux/build-linux-bundle-archive.sh', ['linked.tar.gz']);
 			assert.notEqual(refused.status, 0, 'linked bundle outputs must be refused');
 			assert.equal(fs.readFileSync(foreign, 'utf8'), 'user data\n');
 			if (suffix) assert.equal(fs.existsSync(path.join(BUILD, 'linked.tar.gz')), false);
@@ -75,14 +75,14 @@ stageAppDir(BUILD);
 		}
 	}
 	const unusual = '--bundle.tar.gz';
-	const builtBundle = run('build-linux-bundle-archive.sh', [unusual]);
+	const builtBundle = run('linux/build-linux-bundle-archive.sh', [unusual]);
 	assert.equal(builtBundle.status, 0, builtBundle.stderr || builtBundle.stdout);
 	assert.ok(fs.statSync(path.join(BUILD, unusual)).size > 0);
 	assert.ok(fs.statSync(path.join(BUILD, `${unusual}.sha256`)).size > 0);
 }
 let refusals = 0;
 for (const format of ['deb', 'rpm']) {
-	const script = `build-linux-${format}.sh`;
+	const script = `linux/${format === 'appimage' ? 'appimage/' : ''}build-linux-${format}.sh`;
 	const skip = `--skip-${format}`;
 	const stage = path.join(BUILD, format);
 	const marker = path.join(stage, 'argument-validation-sentinel');
@@ -164,7 +164,7 @@ try {
 	for (const format of ['deb', 'rpm']) {
 		const staged = spawnSync(
 			bashExecutable(),
-			[path.join(alias, `tools/build/build-linux-${format}.sh`), ...stagingArgs(format)],
+			[path.join(alias, `tools/build/linux/build-linux-${format}.sh`), ...stagingArgs(format)],
 			{
 				cwd: ROOT,
 				env,

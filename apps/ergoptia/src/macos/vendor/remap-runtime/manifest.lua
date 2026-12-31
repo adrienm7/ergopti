@@ -3,7 +3,7 @@
 --- Reads the owned runtime artifact pin (ADR 011, WP5) from manifest.json, so
 --- the Lua owner and the build gate read the same bytes. The digest of the
 --- runtime exists only after the hosted runtime build has produced and signed
---- the artifact (tools/build/remap_runtime_publish.py writes it), and
+--- the artifact (tools/build/remap-runtime/artifact/remap_runtime_publish.py writes it), and
 --- keyboard/adapters/runtime/manifest.lua refuses a manifest with any field null.
 local JsonCodec = require("core.fs.adapters.json_codec")
 local NativePath = require("core.fs.engine.native_path")

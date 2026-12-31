@@ -50,11 +50,11 @@ install_from() { # tree log
 	. "$1/tools/lib/_generated/paths.env"
 	# The folder that holds the driver, the shared tree and the extensions side by side.
 	TREES="${P_ERGOPTIA_LINUX%/*}"
-	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"
+	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build/linux"
 	cp -r "$1/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
-	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+	cp "$1/tools/build/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/linux/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 	as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "$2" 2>&1
 }

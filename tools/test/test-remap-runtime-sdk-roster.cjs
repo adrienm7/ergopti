@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtime SDK Roster Gate
  * DESCRIPTION:
- * Runs {tools}/build/remap_runtime_sdk_test.py, which reads every pinned source of
+ * Runs {tools}/build/remap-runtime/tests/remap_runtime_sdk_test.py, which reads every pinned source of
  * the owned remap runtime through the build's own source factory, then
  * {tools}/diagnostics/macos/number-row/tests/repin_reviewed_sources_cases_test.py, which finds the stale
  * pins of the diagnostic receivers.
@@ -31,7 +31,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const TOOLS = path.dirname(__dirname);
-const ROSTER = path.join(TOOLS, 'build', 'remap_runtime_sdk_test.py');
+const ROSTER = path.join(TOOLS, 'build', 'remap-runtime/tests/remap_runtime_sdk_test.py');
 const RECEIVERS = path.join(
 	TOOLS,
 	'diagnostics',

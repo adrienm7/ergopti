@@ -27,7 +27,7 @@ const { BRAND } = require('./content.cjs');
 const { DEFAULT_LANGUAGE, LANGUAGES, contentIn } = require('./languages.cjs');
 const { escape } = require('./markup.cjs');
 const { SIZE } = require('./page.cjs');
-const { publicUrl } = require(paths.abs('tools.build', 'build-site-static.cjs'));
+const { publicUrl } = require(paths.abs('tools.build', 'site/build-site-static.cjs'));
 
 /**
  * The one picture, once per language: GitHub, the README and the English site show the

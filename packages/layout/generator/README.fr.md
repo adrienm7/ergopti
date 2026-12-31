@@ -52,7 +52,7 @@ listés dans `pyproject.toml`, son point d’entrée est `src/linux/xkb_package/
 
 Le générateur pour macOS est `src/macos/generate_keylayouts.py` : sa fonction `main()` prend le dossier des
 exports KbdEdit et le dossier où écrire le bundle. Dans ce dépôt,
-`python3 tools/build/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier
+`python3 tools/build/generators/generate_macos_keylayouts.py` lui passe les exports de `@ergopti/layouts` et le dossier
 de bundles vers lequel pointe le site.
 
 ## Données
@@ -84,7 +84,7 @@ complètes (octets des DLL, tables KLC, allers-retours) sont faites par les cont
 - Pour changer le contenu de la DLL Windows : modifier `src/common/kbd-dll/model.cjs` et `emit-c.cjs`, puis
   lancer `npm run codegen:layout-editor-kbd-dll:js` afin que la page de l’éditeur écrive les mêmes octets.
 - Pour changer le résultat sur macOS : modifier `src/macos/keylayout_generation/`, puis lancer
-  `python3 tools/build/generate_macos_keylayouts.py`. Ce script vérifie chaque fichier qu’il écrit avec
+  `python3 tools/build/generators/generate_macos_keylayouts.py`. Ce script vérifie chaque fichier qu’il écrit avec
   `src/macos/keylayout_generation/tests/` et réécrit le bundle (chaque exécution tire de nouveaux
   identifiants de clavier).
 - Pour changer le KLC produit : modifier `src/common/windows-keyboard-layout.cjs`, puis lancer

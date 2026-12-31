@@ -12,7 +12,7 @@
  * 1. Enforced twice: the pre-commit hook formats the staged files, and CI
  *    checks the whole tree with the Ruff release format.cjs pins, so a commit
  *    made without the hook still cannot land unformatted.
- * 2. Generated output stays out: every output tools/build/generators.cjs
+ * 2. Generated output stays out: every output tools/build/generators/generators.cjs
  *    declares with a Prettier extension is ignored, or reformatting it would
  *    break the generator drift gate.
  * 3. Stable output: formatting the staged files of a scratch repository twice
@@ -37,7 +37,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
 const Format = require(path.join(ROOT, 'tools', 'lint', 'format.cjs'));
-const { allOutputs } = require(path.join(ROOT, 'tools', 'build', 'generators.cjs'));
+const { allOutputs } = require(path.join(ROOT, 'tools', 'build', 'generators/generators.cjs'));
 
 let failures = 0;
 function check(name, fn) {

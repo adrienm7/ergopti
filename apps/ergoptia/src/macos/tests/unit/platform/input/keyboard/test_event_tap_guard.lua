@@ -44,7 +44,7 @@ end
 helpers.describe("event tap: bundled native contract", function()
 
 	helpers.it("pins the reviewed contract to the build's default runtime", function()
-		local build = read_text(repository_root() .. "/tools/build/build_macos_app.sh")
+		local build = read_text(repository_root() .. "/tools/build/macos/build_macos_app.sh")
 		local version = build:match(
 			'HAMMERSPOON_VERSION="%$%{HAMMERSPOON_VERSION:%-([^}]+)%}"')
 

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Answers whether this runtime belongs to a developer Ergoptia.app that runs
 --- the Lua of a repository clone (ERGOPTI_DEV_SOURCE=1 bash
---- tools/build/build_macos_app.sh), and resolves the few things such a runtime
+--- tools/build/macos/build_macos_app.sh), and resolves the few things such a runtime
 --- still reads from its own application bundle.
 ---
 --- FEATURES & RATIONALE:
@@ -16,7 +16,7 @@
 ---    root naming another tree is an invalid state and raises; the instance
 ---    admission then treats the process as foreign instead of guessing.
 --- 3. Bundle-only natives: LuaSocket is staged by the build into the payload
----    (tools/build/bundle-macos-luasocket.sh) and is never in a clone. A
+---    (tools/build/macos/bundle-macos-luasocket.sh) and is never in a clone. A
 ---    developer runtime loads exactly that module from its own payload; every
 ---    other module comes from the clone, so a deleted source file cannot be
 ---    silently replaced by a stale bundled copy.

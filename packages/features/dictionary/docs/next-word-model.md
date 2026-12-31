@@ -79,7 +79,7 @@ until an engine reads them.
 
 ```bash
 npm run word-context:build -- --inputs <downloads> --learned <folder>
-python3 tools/build/train-next-word.py --language fr --learned <folder>
+python3 tools/build/generators/train-next-word.py --language fr --learned <folder>
 ```
 
 The first writes the sentences the counts learn from, with what each counts

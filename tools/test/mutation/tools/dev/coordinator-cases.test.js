@@ -31,11 +31,11 @@ test('a single generated file with unstaged work stops the commit untouched', ()
 						return args[1] === '--cached' ? `${repoPaths.rel('tools.lib', 'a')}\0` : 'out/only\0';
 					}
 				},
-				'../build/generators.cjs': {
+				'../build/generators/generators.cjs': {
 					GENERATORS: [{ script: 'g' }],
 					allOutputs: () => ['out/only']
 				},
-				'../build/run-generator.cjs': { runGenerator: (script) => ran.push(script) },
+				'../build/generators/run-generator.cjs': { runGenerator: (script) => ran.push(script) },
 				'../lib/repo-paths.cjs': repoPaths
 			}
 		})

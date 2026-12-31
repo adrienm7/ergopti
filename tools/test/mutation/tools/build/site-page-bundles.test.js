@@ -14,7 +14,7 @@ import test from 'node:test';
 import { loadBuildTool } from './lib/load-build-tool.cjs';
 
 const { BUNDLE_MAX_BYTES, bundlePage, pageBundles } = loadBuildTool(
-	'site-page-bundles.cjs',
+	'site/site-page-bundles.cjs',
 	{}
 ).exports;
 const script = (file, defer = '') => `<script${defer} src="${file}"></script>`;

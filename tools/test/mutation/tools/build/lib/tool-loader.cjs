@@ -80,7 +80,7 @@ function loadTool(name, { stubs = {}, expose = [], argv = [], env = {}, main = f
 		requireStub,
 		module,
 		filename,
-		BUILD_DIR,
+		path.dirname(filename),
 		fakeProcess,
 		{ log: (line) => out.push(line), error: (line) => err.push(line) },
 		internals

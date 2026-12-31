@@ -9,5 +9,5 @@ the source lints, which would otherwise ask for a header that the published
 bytes do not have. `tools/test/test-linux-legacy-update-probes.cjs` pins their
 SHA-256 and runs them against the tarball this checkout packs.
 
-Delete this folder together with `tools/build/add-linux-legacy-update-probes.sh`
+Delete this folder together with `tools/build/linux/add-linux-legacy-update-probes.sh`
 (TODO.md « Legacy Linux updater probes »).

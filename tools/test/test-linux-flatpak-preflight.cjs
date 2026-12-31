@@ -10,7 +10,7 @@ const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 const APP_ID = 'fr.ergopti.Ergoptia';
 const root = path.resolve(__dirname, '../..');
-const PACKAGER = path.join(root, 'tools/build/build-linux-flatpak.sh');
+const PACKAGER = path.join(root, 'tools/build/linux/build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
 try {
 	const build = path.join(scratch, 'build');

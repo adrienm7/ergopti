@@ -18,7 +18,7 @@ const { rel } = require('../../../../../lib/repo-paths.cjs');
 const { REPO } = require('./lua-script.cjs');
 const { tmpTree } = require('./tmp-tree.cjs');
 
-const SCRIPT = rel('tools.build', 'gen-process-prediction-corpus.lua');
+const SCRIPT = rel('tools.build', 'generators/gen-process-prediction-corpus.lua');
 const SHARED = rel('ergoptia.shared');
 // The package holds the corpus; `npm run gen` copies it to the shared mount.
 const CORPUS = rel('ai.package', 'tests/common/unit/process_prediction_vectors.json');
