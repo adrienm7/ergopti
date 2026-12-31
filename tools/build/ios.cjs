@@ -13,7 +13,7 @@
  *                                                 (on Linux, measured: --places | --raise, see gate.cjs)
  *   node {tools.build}/ios.cjs ipa [variant]      builds the app for a device, for anyone to sign (Mac only)
  *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
- *   node {tools.build}/ios.cjs simulator [type]…  builds the app and types with it (Mac only)
+ *   node {tools.build}/ios.cjs simulator [part]…  builds the app and types with it (Mac only)
  * ==============================================================================
  */
 
@@ -54,5 +54,5 @@ else if (command === 'check-ipa' && args.length === 1) tool('check-ipa.mjs', arg
 else if (command === 'simulator') tool('run-simulator.mjs', args);
 else
 	throw new Error(
-		'usage: ios.cjs prepare | unit [--places | --raise] | ipa [variant] | check-ipa <file> | simulator [device type]…'
+		'usage: ios.cjs prepare | unit [--places | --raise] | ipa [variant] | check-ipa <file> | simulator [part]…'
 	);

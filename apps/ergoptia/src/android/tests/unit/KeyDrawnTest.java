@@ -244,7 +244,12 @@ public class KeyDrawnTest extends KeysBench {
 		whole.whole = true;
 		behind.behind = true;
 		v.tips = new ArrayList<>(
-			Arrays.asList(tip("anticonstitutionnellement"), whole, tip("incompréhensibilité"), behind)
+			Arrays.asList(
+				tip("anticonstitutionnellement, anticonstitutionnellement"),
+				whole,
+				tip("incompréhensibilité"),
+				behind
+			)
 		);
 		List<String> texts = bar().texts;
 		Assert.assertTrue(texts.toString(), texts.contains(whole.label));

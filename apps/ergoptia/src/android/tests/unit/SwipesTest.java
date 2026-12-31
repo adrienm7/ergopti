@@ -45,6 +45,27 @@ public class SwipesTest extends Bench {
 		eq("un droitehaut\n");
 	}
 
+	/** A slow phone gives no move for a quick slide: the place where the finger leaves says it all the same. */
+	@Test
+	public void theEndOfASlideCounts() throws Exception {
+		k.f.e.append("un mot long ");
+		android.text.Selection.setSelection(k.f.e, 12);
+		gives(Gestes.LEFT, "word");
+		float[] p = at(0, "KeyF");
+		ev(0, p[0], p[1]);
+		ev(1, p[0] - FAR, p[1]);
+		lay();
+		eq("un mot ");
+		Store.prefs(k).edit().putBoolean("swipe", true).putBoolean("caps", false).commit();
+		ev(0, p[0], p[1]);
+		ev(1, p[0], p[1] - FAR);
+		lay();
+		String capital = k.f.e.toString().substring(7);
+		Assert.assertEquals(1, capital.length());
+		Assert.assertEquals(Hotstrings.upper(capital), capital);
+		Assert.assertNotEquals(Hotstrings.lower(capital), capital);
+	}
+
 	@Test
 	public void withoutAnActionTheLetterIsWritten() throws Exception {
 		slide(-FAR, 0);

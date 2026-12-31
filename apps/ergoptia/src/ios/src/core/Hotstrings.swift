@@ -75,8 +75,21 @@ public final class Hotstrings {
 	private var longest = 0
 	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
 	public var links = 1
+	/// What adds them all, until it is done.
+	private var unread: ((Hotstrings) -> Void)?
 
 	public init() {}
+
+	/// - Parameter fill: Adds them all, when `read()` asks it or at the first key: the keyboard is drawn before.
+	public init(later fill: @escaping (Hotstrings) -> Void) { unread = fill }
+
+	public var isRead: Bool { unread == nil }
+
+	public func read() {
+		guard let fill = unread else { return }
+		unread = nil
+		fill(self)
+	}
 
 	public var count: Int { entries.count }
 	/// The most lines a search shows.
@@ -94,8 +107,10 @@ public final class Hotstrings {
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
-		for line in lines.split(separator: "\n") {
-			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(Hotstrings.unescape)
+		// Cut at bytes: finding where each character ends took half of the time.
+		for line in lines.utf8.split(separator: UInt8(ascii: "\n")).map(Substring.init) {
+			let fields = line.utf8.split(separator: UInt8(ascii: "\t"), omittingEmptySubsequences: false)
+				.map { Hotstrings.unescape(Substring($0)) }
 			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
 				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
 			}
@@ -104,7 +119,9 @@ public final class Hotstrings {
 	}
 
 	static func unescape(_ field: Substring) -> String {
-		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
+		// Almost none has one, and thousands are read before the keyboard is shown.
+		guard field.utf8.contains(UInt8(ascii: "\\")) else { return String(field) }
+		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}
 
 	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
@@ -165,7 +182,7 @@ public final class Hotstrings {
 
 	/// Both small sigmas are the same letter.
 	private static func key(_ lower: String) -> String {
-		lower.contains("ς") ? lower.replacing("ς", with: "σ") : lower
+		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
 	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
@@ -276,6 +293,7 @@ public final class Hotstrings {
 	}
 
 	private func decide(_ whole: String, _ key: String) -> Found? {
+		read()
 		let before = String(whole[open(whole)...])
 		let now = immediate(before + key)
 		var ended: Hit?
@@ -344,6 +362,7 @@ public final class Hotstrings {
 	/// The entries whose trigger begins with the word being typed, the most useful first.
 	public func suggest(_ word: String, max: Int) -> [Entry] {
 		guard word.utf16.count >= Hotstrings.shortest, max > 0 else { return [] }
+		read()
 		let start = Casing.lower(word)
 		let found = entries.filter {
 			$0.lower.hasPrefix(start) && Hotstrings.output($0, begun: word) != nil && !$0.output.contains("\n")

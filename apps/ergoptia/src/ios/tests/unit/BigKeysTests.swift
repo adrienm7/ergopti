@@ -176,6 +176,23 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(field.before, "e ", "another key ends the letter")
 	}
 
+	func testNoSilenceRunsUnderAFinger() throws {
+		let field = Field()
+		let model = try model("board-morse-two", field)
+		// A finger left before the board had a way to write: nothing waits.
+		model.bigKeysTouched(false)
+		stroke(model, try key(model, writing: "."))
+		clock.pass(899)
+		model.bigKeysTouched(true)
+		clock.pass(2000)
+		stroke(model, try key(model, writing: "-"), held: 2000)
+		model.bigKeysTouched(false)
+		clock.pass(899)
+		XCTAssertEqual(field.before, "")
+		clock.pass(1)
+		XCTAssertEqual(field.before, "a")
+	}
+
 	func testShiftWaitsForTheLetterOfTheSignals() throws {
 		let field = Field()
 		let model = try model("board-morse-two", field)

@@ -85,6 +85,12 @@ public struct Tip: Equatable, Sendable {
 		}
 	}
 
+	/// Whether it is never cut: half a code is no use.
+	public var isWhole: Bool {
+		if case .copied(let text) = kind { return Clips.code(in: text) == text }
+		return false
+	}
+
 	/// The label in two: what is typed already, then what the key adds, which the bar shows in gray. Nothing is left for the
 	/// second part unless a key ends the word, nor when the label is not the letters typed and more.
 	public var parts: (typed: String, left: String) { taker == nil ? (label, "") : Tip.split(label, typed: removed) }
@@ -1092,7 +1098,8 @@ public final class Typist {
 			offer([Tip(label: good, kind: isSure ? .correction : .word, removed: word)])
 			if isSure { offer([Tip(label: "« \(word) »", kind: .keep, removed: word)]) }
 		}
-		let hotstrings = hotstrings.suggest(token, max: options.tips).compactMap { entry in
+		// The keyboard is drawn first, and draws its bar again once they are read.
+		let hotstrings = (hotstrings.isRead ? hotstrings.suggest(token, max: options.tips) : []).compactMap { entry in
 			Hotstrings.output(entry, begun: token).map { text in
 				let left = String(entry.trigger.unicodeScalars.dropFirst(token.unicodeScalars.count))
 				return Tip(label: text, kind: .hotstring(left: left), removed: token)
@@ -1133,10 +1140,11 @@ public final class Typist {
 		return Sum.result(of: line, separator: options.decimalSeparator).map { Tip(label: $0, kind: .sum, removed: "") }
 	}
 
-	/// Whether the star would write a hotstring here.
+	/// Whether the star would write a hotstring here, as far as they are read.
 	public var isStarReady: Bool {
+		guard options.takesWords, deadKey == nil, hotstrings.isRead else { return false }
 		let line = line
-		return options.takesWords && deadKey == nil && !line.isEmpty && hotstrings.match(line, Hotstrings.magic) != nil
+		return !line.isEmpty && hotstrings.match(line, Hotstrings.magic) != nil
 	}
 
 	/// The last word of a text, whether it is finished or not.

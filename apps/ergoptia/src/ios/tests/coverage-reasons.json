@@ -20,10 +20,6 @@
 		"words": {
 			"kind": "unreachable",
 			"why": "The words of the keys are looked for only through the search of these same words, which is missing when they are."
-		},
-		"unread": {
-			"kind": "unreachable",
-			"why": "The likelihood of a word is asked for only once the words are read, which isReady says just before."
 		}
 	},
 	"files": {
@@ -189,11 +185,6 @@
 				"at": "case nil: precondition(board.way == nil || board.way == .scan, \"\\(String(describing: board.way)) has no signals\")",
 				"missed": 1,
 				"why": "caller"
-			},
-			{
-				"at": "func likely(_ word: String) -> Int { words?.likely(word) ?? 0 }",
-				"missed": 1,
-				"why": "unread"
 			}
 		],
 		"Chords.swift": [

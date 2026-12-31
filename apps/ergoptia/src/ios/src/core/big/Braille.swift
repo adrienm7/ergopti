@@ -114,17 +114,17 @@ final class Braille: Way {
 		if !line.before.hasSuffix(shown) { drops() }
 		if cells.isEmpty { shift = line.shift }
 		cells.append(cell)
-		shows(words)
+		shows(words, line)
 	}
 
 	/// Writes what the cells read so far; while they mean nothing, what they wrote before stays.
-	private func shows(_ words: BrailleWords) {
+	private func shows(_ words: BrailleWords, _ line: WayLine) {
 		meant = cells.isEmpty ? "" : words.read(cells)
 		guard var text = meant else { return }
 		if shift != .off { text = shift == .locked ? Casing.upper(text) : BrailleWords.title(text) }
 		if text == shown { return }
 		let same = zip(text, shown).prefix { $0 == $1 }.count
-		line?.rewrite(String(shown.dropFirst(same)), String(text.dropFirst(same)))
+		line.rewrite(String(shown.dropFirst(same)), String(text.dropFirst(same)))
 		shown = text
 	}
 
@@ -138,9 +138,9 @@ final class Braille: Way {
 			waiting = 0
 			return true
 		}
-		if let words, !cells.isEmpty, line?.before.hasSuffix(shown) == true {
+		if let words, let line, !cells.isEmpty, line.before.hasSuffix(shown) {
 			cells.removeLast()
-			shows(words)
+			shows(words, line)
 			return true
 		}
 		let isAny = !half.isEmpty || isCapital || isNumber

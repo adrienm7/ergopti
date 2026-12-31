@@ -22,6 +22,17 @@ final class HotstringsTests: XCTestCase {
 		XCTAssertEqual(wrong.count, 0, wrong.prefix(8).joined(separator: "\n"))
 	}
 
+	/// The letters of ASCII change without the tables of Unicode, and as these say.
+	func testChangesPlainLettersAsUnicodeDoes() {
+		for value in UInt8(0)..<128 {
+			let scalar = Unicode.Scalar(value)
+			XCTAssertEqual(Casing.lower(String(scalar)), scalar.properties.lowercaseMapping)
+			XCTAssertEqual(Casing.upper(String(scalar)), scalar.properties.uppercaseMapping)
+		}
+		XCTAssertEqual(Casing.lower("ÉTÉ Σ★ß"), "été σ★ß")
+		XCTAssertEqual(Casing.upper("été σς★ß"), "ÉTÉ ΣΣ★ß", "a letter that would become two stays")
+	}
+
 	func testSuggestsFromTheBeginningInTheCaseTyped() throws {
 		let hotstrings = try Fixtures.hotstrings(["french_magickey"])
 		let entry = try XCTUnwrap(hotstrings.suggest("Bj", max: 3).first { $0.trigger == "bjr★" })

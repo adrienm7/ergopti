@@ -135,6 +135,7 @@ public enum Tuning {
 		public static let togetherMs: Int = 70
 		public static let tipNarrow: Int = 40
 		public static let keyLeast: Int = 26
+		public static let nameLeast: Double = 0.7
 		public static let height: Int = 54
 		public static let mostRecorded: Int = 12
 		public static let speedWidth: Int = 40
@@ -179,6 +180,7 @@ public enum Tuning {
 		public static let text: Int = 16
 		public static let margin: Int = 12
 		public static let leastMargin: Int = 6
+		public static let leastOffer: Int = 56
 		public static let part: Int = 32
 		public static let sign: Int = 20
 		public static let capInset: Int = 4
@@ -314,6 +316,7 @@ public enum Tuning {
 		public static let gap: Int = 8
 		public static let accent: Int = 14
 		public static let ring: Int = 3
+		public static let line: Int = 1
 	}
 
 	public enum Board {

@@ -8,8 +8,14 @@ import XCTest
 final class KeyboardUITests: XCTestCase {
 	/// How many times longer than Apple silicon this Mac may take (run-simulator.mjs).
 	private static let slower = ProcessInfo.processInfo.environment["SLOWER"].flatMap(Double.init) ?? 1
+	/// What our keyboard says to the whole system once it is on the screen (Opening.swift).
+	private static let shown = ProcessInfo.processInfo.environment["KEYBOARD"]!
 	private static let patience = 20.0 * slower
 	private static let taps = 3
+	/// How many times a field may be opened. A loaded Intel Mac made ours ready after 3.5 s, when iOS had given up waiting: it
+	/// then keeps its own keyboard until the field is left, however long a test waits. Apple silicon, as fast as a phone,
+	/// has one try, and each opening lost is told by the run (ios-openings.cjs).
+	private static let openings = slower > 1 ? 3 : 1
 	private static let focusTime = 5.0 * slower
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
@@ -38,7 +44,7 @@ final class KeyboardUITests: XCTestCase {
 		if KeyboardUITests.isStarted { return }
 		KeyboardUITests.isStarted = true
 		launch()
-		app.descendants(matching: .any).matching(identifier: "try").firstMatch.tap()
+		bring(app.descendants(matching: .any).matching(identifier: "try").firstMatch, within: KeyboardUITests.patience)
 		if !key("back").waitForExistence(timeout: KeyboardUITests.patience) { picture("slow-start") }
 	}
 
@@ -52,13 +58,20 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	/// The tests connect the keyboard of the Mac, and iOS would then fold away the one on the screen.
-	/// No public setting prevents it in a simulator; the name is checked, so that a later iOS says so.
+	/// No public setting prevents it in a simulator; the name is checked, so that a later iOS says so. It is asked at each
+	/// touch, and what it was goes in the log: at the end of run 52904877795 it was on again, and iOS had left our keyboard
+	/// folded without calling it.
 	private static func keepTheScreenKeyboard() {
 		let name = "automaticMinimizationEnabled"
 		guard let kind = NSClassFromString("UIKeyboardImpl") as? NSObject.Type,
 			let keyboard = kind.perform(NSSelectorFromString("sharedInstance"))?.takeUnretainedValue() as? NSObject,
 			keyboard.responds(to: NSSelectorFromString("setAutomaticMinimizationEnabled:"))
 		else { return XCTFail("iOS no longer has \(name)") }
+		let (key, domain) = ("AutomaticMinimizationEnabled" as CFString, "com.apple.keyboard.preferences" as CFString)
+		CFPreferencesAppSynchronize(domain)
+		let written = CFPreferencesCopyAppValue(key, domain).map { "\($0)" } ?? "unknown"
+		let held = keyboard.responds(to: NSSelectorFromString(name)) ? "\(keyboard.value(forKey: name) ?? "nil")" : "unknown"
+		XCTContext.runActivity(named: "Folding of the keyboard: written \(written), held \(held)") { _ in }
 		keyboard.setValue(false, forKey: name)
 	}
 
@@ -73,17 +86,43 @@ final class KeyboardUITests: XCTestCase {
 	private func key(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
 
 	/// Opens a field, and waits for our keyboard rather than the one of iOS.
-	private func open(_ field: String) -> XCUIElement {
-		let field = app.descendants(matching: .any).matching(identifier: field).firstMatch
+	private func open(_ field: String) -> XCUIElement { open(app.descendants(matching: .any).matching(identifier: field).firstMatch) }
+
+	/// - Parameter again: What brings the field back in sight once the app was started again.
+	@discardableResult
+	private func open(_ field: XCUIElement, again: () -> Void = {}) -> XCUIElement {
+		for _ in 1..<KeyboardUITests.openings {
+			touch(field)
+			if key("back").waitForExistence(timeout: KeyboardUITests.patience / Double(KeyboardUITests.openings)) { return field }
+			picture("late-keyboard")
+			// Started again, with the same settings: the process of our keyboard is there now.
+			app.launch()
+			again()
+		}
+		touch(field)
+		waitForTheKeys()
+		return field
+	}
+
+	/// Touches a field, then asks nothing of the application until our keyboard says that it is there. XCTest has its
+	/// questions answered on the main thread of the application, the one that brings the keyboard: on a busy Mac one took
+	/// 5 to 17 s, iOS stopped waiting for ours meanwhile and showed its own (run 52869358985, four openings out of 19).
+	/// Nothing is decided here: whoever calls looks for the keys afterwards.
+	private func bring(_ field: XCUIElement, within seconds: Double = KeyboardUITests.focusTime) {
+		KeyboardUITests.keepTheScreenKeyboard()
+		let shown = XCTDarwinNotificationExpectation(notificationName: KeyboardUITests.shown)
+		field.tap()
+		_ = XCTWaiter().wait(for: [shown], timeout: seconds)
+	}
+
+	private func touch(_ field: XCUIElement) {
 		XCTAssertTrue(field.waitForExistence(timeout: KeyboardUITests.patience))
 		// A busy Mac loses a tap now and then: the field, not the keyboard, says whether it came.
 		for _ in 0..<KeyboardUITests.taps {
-			field.tap()
+			bring(field)
 			let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
 			if XCTWaiter().wait(for: [focus], timeout: KeyboardUITests.focusTime) == .completed { break }
 		}
-		waitForTheKeys()
-		return field
 	}
 
 	/// Every field touched waits for them, even one that needs no key: a test that ends while iOS starts our keyboard takes
@@ -179,6 +218,21 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
 		XCTAssertEqual(key("KeyQ").label.lowercased(), "a", "the keys are those of the layout chosen")
 		picture("azerty")
+	}
+
+	/// Its own key hides it, and the field, which was never left, calls it back: in run 52839650263 it did not come the third
+	/// time. The app is not started again here: a keyboard that does not come back is the fault looked for.
+	func testComesBackEachTimeItWasHidden() {
+		let field = open("try")
+		press("KeyT")
+		for time in 1...10 {
+			app.buttons["bar-hide"].tap()
+			XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+			bring(field)
+			let isBack = key("back").waitForExistence(timeout: KeyboardUITests.patience)
+			if !isBack { picture("not-back-\(time)") }
+			XCTAssertTrue(isBack, "the keyboard came back \(time - 1) times out of 10")
+		}
 	}
 
 	/// A slide to the left of Backspace removes a word at each step, here two steps and a half.
@@ -300,23 +354,49 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-twelve")
 	}
 
-	/// The signals wait as long as they may, since a test is slower than a finger.
+	/// Presses keys that make one letter, whose silence is the longest there is: a busy Mac may still take longer between two
+	/// of them, which are then two letters. That try says nothing, and is made again.
+	private func signal(_ keys: String..., opened: () -> XCUIElement) -> XCUIElement {
+		for last in [false, false, true] {
+			let field = opened()
+			// Found before the first press: looking for a key is what takes long.
+			let places = keys.map { id -> XCUICoordinate in
+				let frame = key(id).frame
+				return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+			}
+			let started = ProcessInfo.processInfo.systemUptime
+			for place in places { place.tap() }
+			let taken = ProcessInfo.processInfo.systemUptime - started
+			if taken < KeyboardUITests.longestSilence || last {
+				print("signals pressed in \(taken) s")
+				return field
+			}
+		}
+		preconditionFailure("the last try is given whatever it took")
+	}
+
+	/// The most the settings accept, in seconds.
+	private static let longestSilence = 3.0
+
 	func testWritesWithSignals() {
-		launch("\"morsePause\": 3000", layout: "board-morse-two")
-		var field = open("try")
-		press("k0", "k1")
+		var field = signal("k0", "k1") {
+			launch("\"morsePause\": 3000", layout: "board-morse-two")
+			return open("try")
+		}
 		picture("board-morse-two")
 		press("space")
 		XCTAssertEqual(text(field), "A ", "a dot and a dash")
-		launch("\"braillePause\": 3000", layout: "board-braille")
-		field = open("try")
-		press("k0", "k1")
+		field = signal("k0", "k1") {
+			launch("\"braillePause\": 3000", layout: "board-braille")
+			return open("try")
+		}
 		picture("board-braille")
 		press("space")
 		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
-		launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
-		field = open("try")
-		press("k0", "k1", "space")
+		field = signal("k0", "k1", "space") {
+			launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
+			return open("try")
+		}
 		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
 	}
 
@@ -378,6 +458,11 @@ final class KeyboardUITests: XCTestCase {
 		picture("look")
 		app.buttons["preview"].tap()
 		picture("preview")
+		app.buttons["preview"].tap()
+		// A name on two lines makes its tile longer: it is not to push the tile beside it down.
+		let (dark, light) = (app.buttons["theme-contrast_dark"], app.buttons["theme-contrast_light"])
+		for _ in 0..<6 where !dark.exists || !light.exists || !light.isHittable { app.swipeUp() }
+		XCTAssertEqual(dark.frame.minY, light.frame.minY, accuracy: 0.5)
 	}
 
 	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
@@ -426,9 +511,7 @@ final class KeyboardUITests: XCTestCase {
 	/// What the search finds opens its page on the row found.
 	func testFindsASetting() {
 		let search = app.searchFields.firstMatch
-		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
-		search.tap()
-		waitForTheKeys()
+		open(search)
 		// Found one letter after the other, as a finger writes it: the first ones find the most settings.
 		for letter in "largeur" { search.typeText(String(letter)) }
 		let found = app.descendants(matching: .any).matching(identifier: "found-width").firstMatch
@@ -531,10 +614,12 @@ final class KeyboardUITests: XCTestCase {
 
 	func testChangesTheLayout() {
 		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
-		layouts.tap()
-		app.searchFields.firstMatch.tap()
-		waitForTheKeys()
+		let choose = {
+			for _ in 0..<4 where !layouts.isHittable { self.app.swipeUp() }
+			layouts.tap()
+		}
+		choose()
+		open(app.searchFields.firstMatch, again: choose)
 		picture("search")
 		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
 	}

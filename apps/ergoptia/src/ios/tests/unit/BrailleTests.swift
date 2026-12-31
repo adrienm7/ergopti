@@ -62,6 +62,15 @@ final class BrailleTests: XCTestCase {
 		func likely(_ word: String) -> Int { scores[word] ?? 0 }
 	}
 
+	/// Words by chance, the same for each reader: every doubt of a cell is met with and without a known word.
+	private final class Weighed: KnownWords {
+		let isReady: Bool
+
+		init(isReady: Bool) { self.isReady = isReady }
+
+		func likely(_ word: String) -> Int { word.utf16.reduce(0) { $0 + Int($1) } % 4 }
+	}
+
 	// ======= The codes =======
 
 	func testEveryReadingIsTheSharedOne() throws {
@@ -81,6 +90,23 @@ final class BrailleTests: XCTestCase {
 				}
 			}
 		}
+	}
+
+	/// Cells no hand would write: thousands of mixed ones, read as braille-words.cjs does.
+	func testMixedCellsAreReadAlike() throws {
+		let cases = try lines("braille-mixed.tsv")
+		XCTAssertGreaterThan(cases.count, 5000)
+		var wrong: [String] = []
+		for (id, rows) in Dictionary(grouping: cases, by: { $0[0] }) {
+			for (known, column) in [(Weighed(isReady: true), 2), (Weighed(isReady: false), 3)] {
+				let words = try XCTUnwrap(BrailleWords(Fixtures.braille(id), known: known), id)
+				for row in rows {
+					let read = words.read(row[1].split(separator: " ").map { BrailleCode.cell(of: String($0))! }) ?? ""
+					if read != row[column] { wrong.append("\(id) \(row[1]), words: \(known.isReady): \(row[column]) / \(read)") }
+				}
+			}
+		}
+		XCTAssertEqual(wrong.count, 0, wrong.prefix(20).joined(separator: "\n"))
 	}
 
 	func testEveryCellOfTheCodesIsWritten() throws {
@@ -106,6 +132,15 @@ final class BrailleTests: XCTestCase {
 			_ = try Fixtures.braille(id)
 			XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - started, BrailleTests.mostReading, id)
 		}
+	}
+
+	/// The words of the phone may go before the board does.
+	func testWordsThatWentAwayTellNothing() throws {
+		let code = try Fixtures.braille("fr_contracted")
+		var known: Known? = Known([:], isReady: true)
+		let words = try XCTUnwrap(BrailleWords(code, known: XCTUnwrap(known)))
+		known = nil
+		XCTAssertEqual(words.read([0b11]), "bien")
 	}
 
 	func testAWrongCodeIsRefused() throws {
@@ -219,6 +254,21 @@ final class BrailleTests: XCTestCase {
 		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
 	}
 
+	/// A cell that makes nothing of a word leaves it as it was; taken back, the word is still there.
+	func testACellTakenBackLeavesTheWord() throws {
+		try open("fr_contracted")
+		try cells("236")
+		let word = field.before
+		XCTAssertFalse(word.isEmpty)
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals }, "it is in the text: the bar shows no cell")
+		try cells("56")
+		XCTAssertEqual(field.before, word)
+		XCTAssertEqual(model.tips().map(\.label), ["2 3 6", "5 6"])
+		try press(.back)
+		XCTAssertEqual(field.before, word)
+		XCTAssertFalse(model.tips().contains { $0.kind == .signals })
+	}
+
 	/// Shift stands for the sign of the capital: once for the first letter, twice for them all.
 	func testShiftHoldsForTheWord() throws {
 		try open("fr_contracted")
@@ -254,6 +304,32 @@ final class BrailleTests: XCTestCase {
 		XCTAssertEqual(field.before, "bi")
 	}
 
+	private struct Followed: Decodable {
+		struct Case: Decodable {
+			let code, cells: String
+			let fields: [[String]]
+		}
+
+		let cases: [Case]
+	}
+
+	/// One keyboard goes from field to field: what the one before took changes nothing in the next (braille_fields_vectors.json).
+	func testEachFieldTakesWhatItAsksFor() throws {
+		let all = try JSONDecoder().decode(Followed.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/braille_fields_vectors.json")))
+		XCTAssertGreaterThan(all.cases.count, 3)
+		for item in all.cases {
+			try open(item.code)
+			for (place, pair) in item.fields.enumerated() {
+				var manners = FieldManners()
+				manners.isCode = ["plain", "password"].contains(pair[0])
+				field.before = ""
+				model.start(pair[0] == "address" ? .address : .text, manners)
+				try cells(item.cells)
+				XCTAssertEqual(field.before, pair[1], "\(item.code), \(pair[0]) at \(place)")
+			}
+		}
+	}
+
 	/// Keys kept by a screen after their keyboard is gone hold no Shift.
 	func testTheKeysOutliveTheirKeyboard() throws {
 		try open("fr_contracted")
@@ -283,6 +359,18 @@ final class BrailleTests: XCTestCase {
 		XCTAssertGreaterThan(words.likely("anticonstitutionnellement"), 0)
 		XCTAssertEqual(words.likely("Bonjour"), words.likely("bonjour"))
 		XCTAssertGreaterThan(words.likely("cœur"), 0)
+		XCTAssertEqual(words.likely("coeur"), 0, "the dictionaries write it with its joined letters")
 		XCTAssertEqual(words.likely("bonjxur"), 0)
+	}
+
+	/// The words of a language that is not installed: every cell is read without them.
+	func testNoWordIsKnownWithoutADictionary() throws {
+		let model = try Fixtures.model(field, nil) {
+			$0.layout = "board-braille"
+			$0["brailleCode"] = .text("fr_contracted")
+		}
+		let keys = try XCTUnwrap(model.bigKeys)
+		XCTAssertFalse(keys.isReady)
+		XCTAssertEqual(keys.likely("bonjour"), 0)
 	}
 }

@@ -12,12 +12,13 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 		public init(from decoder: Decoder) throws {
 			let box = try decoder.singleValueContainer()
-			if let flag = try? box.decode(Bool.self) {
+			// Most are texts, and each wrong guess makes an error to throw away.
+			if let text = try? box.decode(String.self) {
+				self = .text(text)
+			} else if let flag = try? box.decode(Bool.self) {
 				self = .flag(flag)
-			} else if let number = try? box.decode(Int.self) {
-				self = .number(number)
 			} else {
-				self = .text(try box.decode(String.self))
+				self = .number(try box.decode(Int.self))
 			}
 		}
 
@@ -191,7 +192,7 @@ public enum Mode: String, CaseIterable, Sendable {
 }
 
 /// The settings in force: what the user chose, else the defaults of the catalog.
-public struct Settings: Sendable {
+public struct Settings: Equatable, Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
 	private static let mostRecent = 10
@@ -199,7 +200,7 @@ public struct Settings: Sendable {
 	/// The name of the choice of the layout, on which rows depend though no row holds it.
 	public static let layoutName = "layout"
 
-	struct Saved: Codable, Sendable {
+	struct Saved: Codable, Equatable, Sendable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
@@ -274,6 +275,9 @@ public struct Settings: Sendable {
 		encoder.outputFormatting = .sortedKeys
 		return try encoder.encode(saved)
 	}
+
+	/// Whether the user chose the same: every one comes from the catalog the app carries.
+	public static func == (a: Settings, b: Settings) -> Bool { a.saved == b.saved }
 
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {

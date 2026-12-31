@@ -106,7 +106,7 @@ public final class KeyboardModel {
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 	/// The big keys of the layout, or nil for the usual ones.
-	private var bigKeys: BigKeys?
+	private(set) var bigKeys: BigKeys?
 	/// The same while they are on the screen.
 	public var big: BigKeys? { page == .signs || page == .numbers ? nil : bigKeys }
 	/// Where each thumb goes on them.
@@ -905,6 +905,9 @@ public final class KeyboardModel {
 		let rows = Dictionary(grouping: board.keys.indices) { board.keys[$0].y }.sorted { $0.key < $1.key }.map(\.value)
 		return (offers.isEmpty ? [] : [offers]) + rows.map { $0.sorted { board.keys[$0].x < board.keys[$1].x }.map { .key($0) } }
 	}
+
+	/// A finger is on the big keys, or the last one left them.
+	public func bigKeysTouched(_ isTouched: Bool) { bigKeys?.touched(isTouched) }
 
 	/// The keyboard goes away: what waits is let go, and no light moves.
 	public func bigKeysLeave() {

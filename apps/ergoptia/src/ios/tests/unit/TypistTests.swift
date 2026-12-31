@@ -212,9 +212,10 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		let learned = words.learned
-		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+		func written(_ text: String, _ taker: Typist.Options.Taker, isQuiet: Bool = false) throws -> Typist {
 			let typist = try self.typist(learned: learned)
 			typist.options.taker = taker
+			typist.options.isQuiet = isQuiet
 			field.before = ""
 			type(text, typist)
 			return typist
@@ -229,6 +230,10 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
 		_ = try written("bjr★", .star)
 		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+		_ = try written("zor ", .space, isQuiet: true)
+		XCTAssertEqual(field.before, "zor ", "nothing changes by itself in an address")
+		_ = try written("zor★", .star, isQuiet: true)
+		XCTAssertEqual(field.before, "zorblax", "the star is asked for")
 	}
 
 	/// The bar shows which key would write the learned word, with what it adds to the letters typed.
@@ -236,6 +241,7 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		for _ in 0..<3 { words.learn("je vois étagerbo") }
+		for _ in 0..<3 { words.learn("je vois bjrolax") }
 		let learned = words.learned
 		func offers(_ text: String, _ taker: Typist.Options.Taker) throws -> (typist: Typist, tips: [Tip]) {
 			let typist = try self.typist(learned: learned)

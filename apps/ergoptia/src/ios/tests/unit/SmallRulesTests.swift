@@ -19,7 +19,7 @@ final class SmallRulesTests: XCTestCase {
 		XCTAssertEqual(TipWidths.most([10, 20, 90], room: 60), 30)
 		XCTAssertEqual(TipWidths.most([50, 50, 50], room: 60), 20)
 		XCTAssertNil(TipWidths.most([], room: 0))
-		XCTAssertEqual(TipWidths.all([10, 20, 90, 40], width: 80, gap: 10, fills: true), [10, 20, 30, 40])
+		XCTAssertEqual(TipWidths.all([60, 70, 270, 120], width: 230, gap: 10, fills: true), [60, 70, 80, 120])
 	}
 
 	func testANameWrittenMostOftenComesFirst() {
