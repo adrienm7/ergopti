@@ -66,12 +66,24 @@ const isAlleged = (lane, { state, confirmed }) =>
 	confirms(lane) && !confirmed && (lane.confirmations ? DEAD : ['killed']).includes(state);
 
 /**
+ * Whether a kept survivor may never have met some of the tests it names: a lane that runs
+ * several at once left out, until it marked its survivors, those behind one red by itself.
+ */
+const isUnsure = (lane, { state, confirmed }) =>
+	Boolean(lane.inRuns) && state === 'survived' && !confirmed;
+
+/** Whether a verdict is kept with a mark: a kill that was confirmed, a survivor that met every test. */
+const isMarked = (lane, state) =>
+	confirms(lane) && (DEAD.includes(state) || (state === 'survived' && Boolean(lane.inRuns)));
+
+/**
  * Reuses the verdicts still valid and returns the mutants left to run.
  * @param {boolean} [rejudgeUnnamed] Whether a kept kill never confirmed is run
  *   again, in a lane whose kills name their test.
  * @param {Set<string>} [unsteady] The tests whose kept kills are run again, with those of
  *   a time limit, in a lane that confirms its kills.
  * @param {KeptKills} [kept] Counts the kills an earlier run kept, and those that hold.
+ * @param {boolean} [rejudgeSurvivors] Whether the kept survivors that are unsure are run again.
  */
 function pending(
 	name,
@@ -80,14 +92,17 @@ function pending(
 	cache,
 	rejudgeUnnamed = false,
 	unsteady = null,
-	kept = new KeptKills()
+	kept = new KeptKills(),
+	rejudgeSurvivors = false
 ) {
 	const todo = [];
 	const unnamed = rejudgeUnnamed && lane.namesKillers;
 	const unproven = unsteady && lane.confirmations;
 	/** Whether the run was asked to judge a kept verdict again. */
 	const asked = (known, killStateOf) =>
-		(unnamed && unconfirmed(known, killStateOf)) || (unproven && doubtful(known, unsteady));
+		(unnamed && unconfirmed(known, killStateOf)) ||
+		(unproven && doubtful(known, unsteady)) ||
+		(rejudgeSurvivors && isUnsure(lane, known));
 	for (const mutant of mutants) {
 		const settled = mutant.settled || DEAD.includes(mutant.state);
 		if (!mutant.lanes.includes(name) || settled) continue;
@@ -104,7 +119,8 @@ function pending(
 				tests,
 				kept: true,
 				killer: known.killer,
-				alleged: isAlleged(lane, known)
+				alleged: isAlleged(lane, known),
+				unsure: isUnsure(lane, known)
 			});
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
@@ -133,4 +149,24 @@ function cappedByFile(mutants) {
 	];
 }
 
-module.exports = { cappedByFile, confirms, DEAD, holds, identify, OTHER_SYSTEM, pending };
+/** Counts the kept survivors that may never have met every test they name. */
+function sayUnsure(name, mutants) {
+	const { length } = mutants.filter(({ lanes, unsure }) => unsure && lanes.includes(name));
+	if (length > 0)
+		console.log(
+			`  ${name}: ${length} kept survivor(s), listed equivalents included, may not have met every ` +
+				'test: --rejudge-survivors judges them again'
+		);
+}
+
+module.exports = {
+	cappedByFile,
+	confirms,
+	DEAD,
+	holds,
+	identify,
+	isMarked,
+	OTHER_SYSTEM,
+	pending,
+	sayUnsure
+};
