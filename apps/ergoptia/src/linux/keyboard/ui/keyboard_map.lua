@@ -49,8 +49,9 @@ local function add_tap_holds(map, tap_holds, live)
 	map:layer(tap_holds.nav_layer(), on)
 end
 
--- The tap-dance fields of a keyboard without the tap-hold engine: no key has any.
-local NO_DANCE = { fields = { max_count = 1, taps = {}, holds = {} }, hold_of = function() return {} end }
+-- Without the tap-hold engine no key is given to the map with its taps, so nothing reads
+-- these: a use is a mistake, and it raises.
+local NO_DANCE = { fields = {}, hold_of = error }
 
 --- What a hold after some taps does: a layer, modifiers or an action.
 local function dance_hold_of(tap_holds)
