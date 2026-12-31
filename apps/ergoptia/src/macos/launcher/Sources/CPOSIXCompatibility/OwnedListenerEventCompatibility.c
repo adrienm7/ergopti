@@ -70,7 +70,8 @@ int ergopti_owned_listener_event_create(ergopti_owned_listener_event **out) {
   || (event->parent_identity.st_mode & S_ISVTX) == 0) { return EPERM; }
  strcpy(event->directory_path, "/private/tmp/ergopti-listener-XXXXXX");
  event->directory_possible = true;
- if (mkdtemp(event->directory_path) == NULL) { return event_error(); }
+ // A folder that was not made has no name to look for: kept as possible, it would hold the guardian forever.
+ if (mkdtemp(event->directory_path) == NULL) { event->directory_possible = false; return event_error(); }
  event->directory = open(event->directory_path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
  if (event->directory < 0 || fstat(event->directory, &event->directory_identity) != 0) { return event_error(); }
  event->directory_captured = true;
@@ -90,7 +91,8 @@ int ergopti_owned_listener_event_create(ergopti_owned_listener_event **out) {
  memcpy(address.sun_path, event->path, length + 1);
  address.sun_len = (uint8_t)(offsetof(struct sockaddr_un, sun_path) + length + 1);
  event->socket_possible = true;
- if (bind(event->listener, (struct sockaddr *)&address, address.sun_len) != 0) { return event_error(); }
+ // Were a name left all the same, removing its folder would fail and keep the debt.
+ if (bind(event->listener, (struct sockaddr *)&address, address.sun_len) != 0) { event->socket_possible = false; return event_error(); }
  if (fstatat(event->directory, "notice", &event->socket_identity, AT_SYMLINK_NOFOLLOW) != 0) { return event_error(); }
  event->socket_captured = true;
  if (!socket_bound(event)) { return ESTALE; }

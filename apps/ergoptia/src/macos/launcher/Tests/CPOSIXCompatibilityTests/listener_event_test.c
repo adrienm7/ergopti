@@ -622,11 +622,11 @@ typedef struct Expected {
 } Expected;
 static const Expected CALLS[] = {
 	{CREATE, CALL_OPEN, 2, ITSELF, 1u << 1, 1},
-	/* From here a folder may exist that nobody looked at: the channel holds it for possible,
-	 * even when none was made. */
-	{CREATE, CALL_MKDTEMP, 1, ITSELF, 1, 0},
+	/* A folder that was not made, or a socket that was not bound, is no debt: the launcher waits
+	 * for a debt without an end. */
+	{CREATE, CALL_MKDTEMP, 1, ITSELF, 0, 0},
 	{CREATE, CALL_SOCKET, 1, ITSELF, 0, 0}, {CREATE, CALL_FCNTL, 3, ITSELF, 0, 0},
-	{CREATE, CALL_BIND, 1, ITSELF, 1, 1}, {CREATE, CALL_LISTEN, 1, ITSELF, 0, 0},
+	{CREATE, CALL_BIND, 1, ITSELF, 0, 0}, {CREATE, CALL_LISTEN, 1, ITSELF, 0, 0},
 	{GREET, CALL_CLOCK, 2, ITSELF, 0, 0}, {GREET, CALL_ACCEPT, 1, ITSELF, 0, 0},
 	{GREET, CALL_FCNTL, 3, ITSELF, 0, 0}, {GREET, CALL_FSTAT, 4, UNPROVED, 0, 0},
 	{GREET, CALL_LSTAT, 4, UNPROVED, 0, 0}, {GREET, CALL_FSTATAT, 2, UNPROVED, 0, 0},
