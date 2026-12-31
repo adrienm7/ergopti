@@ -116,6 +116,13 @@ final class GroundView: UIView {
 		} catch { Store.log.error("the picture behind the keys is not read: \(error)") }
 	}
 
+	/// The picture of a theme for a small keyboard of this size, and what it is behind each key.
+	static func scene(_ name: String, size: CGSize, scale: CGFloat) async throws -> (picture: UIImage, behind: Behind)? {
+		let wanted = Wanted(scene: try Store.text("scenes/\(name).txt"), date: nil, veil: 0, size: size, scale: scale)
+		let file = Store.pictureFile
+		return try await Task.detached(priority: .userInitiated) { try GroundView.draw(wanted, file) }.value.map { ($0.picture, $0.behind) }
+	}
+
 	private nonisolated static func draw(_ wanted: Wanted, _ file: URL) throws -> Drawn? {
 		let size = CGSize(
 			width: (wanted.size.width * wanted.scale).rounded(.up), height: (wanted.size.height * wanted.scale).rounded(.up))

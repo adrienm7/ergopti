@@ -140,7 +140,8 @@ struct PreviewView: UIViewRepresentable {
 		return view
 	}
 
-	private func keys(_ target: TextTarget) -> KeyboardView {
+	/// A keyboard as these settings make it, which types nothing.
+	static func keys(_ settings: Settings, _ mode: Mode, _ screen: Screen, isDark: Bool, _ target: TextTarget) -> KeyboardView {
 		do {
 			var settings = settings
 			settings["split"] = .flag(mode == .split)
@@ -152,7 +153,7 @@ struct PreviewView: UIViewRepresentable {
 			let sizes = Sizes(settings, mode, screen: screen)
 			model.setHand(isLeft: sizes.isLeft)
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
-			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
+			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: isDark))
 		} catch {
 			fatalError("the preview cannot read its data: \(error)")
 		}
@@ -160,7 +161,7 @@ struct PreviewView: UIViewRepresentable {
 
 	func updateUIView(_ view: UIView, context: Context) {
 		for old in view.subviews { old.removeFromSuperview() }
-		let keys = keys(context.coordinator.target)
+		let keys = PreviewView.keys(settings, mode, screen, isDark: scheme == .dark, context.coordinator.target)
 		let ground = GroundView(frame: view.bounds)
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		ground.onDrawn = { [weak keys] in keys?.look.backdrop = $0 }

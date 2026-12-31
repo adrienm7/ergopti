@@ -44,6 +44,7 @@ CTFontGetGlyphsForCharacters
 CTL_KERN
 CTLineCreateWithAttributedString
 CTLineGetGlyphCount
+Capsule
 ChaChaPoly
 Circle
 Color
@@ -54,6 +55,7 @@ EdgeInsets
 FileDocument
 FileWrapper
 ForEach
+GeometryReader
 GridItem
 HStack
 Image
@@ -63,7 +65,6 @@ KERN_SUCCESS
 Label
 LabeledContent
 LazyVGrid
-LinearGradient
 List
 Logger
 Menu
@@ -80,6 +81,7 @@ ProposedViewSize
 ReadConfiguration
 RoundedRectangle
 Scene
+ScrollView
 ScrollViewReader
 SecItemAdd
 SecItemCopyMatching
@@ -155,7 +157,6 @@ View
 ViewModifier
 WindowGroup
 WriteConfiguration
-ZStack
 accessibilityCustomActions
 accessibilityHint
 accessibilityIdentifier

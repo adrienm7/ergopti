@@ -132,7 +132,7 @@ struct SettingsPageView: View {
 		case "slot:accents": AccentGrid(title: row.label)
 		case "slot:ownColors": SetGrid(title: row.label)
 		case "slot:background": PictureRow()
-		case "slot:readyThemes": ReadyThemes(title: row.label)
+		case "slot:readyThemes": ReadyThemes()
 		case "slot:shareTheme": ShareTheme()
 		case "slot:held":
 			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
