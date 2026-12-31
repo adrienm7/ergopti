@@ -12,5 +12,521 @@
 				"{tools.test}/test-crash-worker-partial-write.cjs"
 			]
 		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "throw 'Invalid screen brightness action policy.'",
+			"original": "'Invalid screen brightness action policy.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Monitors.Count -gt $Policy.max_displays) { throw 'Too many native backlight providers.' }",
+			"original": "'Too many native backlight providers.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Matching.Count -ne 1) { throw 'Ambiguous native backlight provider.' }",
+			"original": "'Ambiguous native backlight provider.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Before -lt 0 -or $Before -gt 100) { throw 'Invalid native backlight reading.' }",
+			"original": "'Invalid native backlight reading.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "if ($Result.ReturnValue -ne 0) { throw 'Native backlight write refused.' }",
+			"original": "'Native backlight write refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "throw 'Native backlight target was not acknowledged.'",
+			"original": "'Native backlight target was not acknowledged.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the worker's own catch reads only the type and the native code of the exception, then answers « refused » without them"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_brightness_worker.ps1",
+			"source": "$Receipt | ConvertTo-Json -Depth 5 -Compress",
+			"original": "5",
+			"replacement": "6",
+			"reason": "the receipt is two levels deep: a list of screens, each a flat table of three numbers; five levels already show it whole"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_fallback_worker.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false).GetBytes($Document)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "this argument only decides what GetPreamble() gives; GetBytes() never writes the mark, and nothing else is asked of this encoding"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_worker.ps1",
+			"source": "[string]$Faults = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the faults a test asks for are compared with six fixed names, and « mutated » is none of them: no fault is injected, as with the empty text"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_crash_worker.ps1",
+			"source": "$bytes = [Text.UTF8Encoding]::new($false).GetBytes($Document)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "this argument only decides what GetPreamble() gives; GetBytes() never writes the mark, and nothing else is asked of this encoding"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "try { return $taskReader.ReadToEnd() | ConvertFrom-Json } finally { $taskReader.Dispose() }",
+			"original": "$taskReader.Dispose()",
+			"replacement": "[void]0",
+			"reason": "the reader only holds the stream, which the finally around it closes in every case"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskSha.Dispose(); $taskHashStream.Dispose() }",
+			"original": "$taskSha.Dispose()",
+			"replacement": "[void]0",
+			"reason": "frees memory of an object nothing else holds: it opens no file and its result is already read"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$Value.captured_at_filetime -gt $taskStarted.ToFileTimeUtc()) { throw 'Resident observation identity refused.' }",
+			"original": "'Resident observation identity refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@($Value.rows).Count -ne $taskObservationIds.Count) { throw 'Resident observation census refused.' }",
+			"original": "'Resident observation census refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskRow.duration_ms -lt 0 -or $taskRow.duration_ms -gt $taskContract.deadline_ms) { throw 'Resident observation projection refused.' }",
+			"original": "'Resident observation projection refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskRow.status -ceq 'PASS' -and ($taskRow.scope -ceq 'unexecuted' -or",
+			"original": "'unexecuted'",
+			"replacement": "\"\"",
+			"reason": "a row that passes with this scope is refused all the same a few lines below: each of the four known features asks its own scope of a pass, a pass under any other id has no reason of its own in $taskPassReasons, and every refusal gives the same HRESULT"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -ceq 'native_readonly' -and $taskRequest.evidence_origin -cne 'resident_driver'))) { throw 'Unexecuted resident evidence cannot pass.' }",
+			"original": "'Unexecuted resident evidence cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.preconditions | Select-Object -Unique).Count -ne $taskContract.resident_observation_preconditions.Count) { throw 'Resident observation preconditions refused.' }",
+			"original": "'Resident observation preconditions refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.values.PSObject.Properties.Name | Where-Object {$taskFields -cnotcontains $_}).Count) { throw 'Private resident observation fields refused.' }",
+			"original": "'Private resident observation fields refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (($taskNumber -isnot [int] -and $taskNumber -isnot [long]) -or $taskNumber -lt -1) { throw 'Nontechnical resident observation value refused.' }",
+			"original": "'Nontechnical resident observation value refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@(-1,0,1) -notcontains $taskValues.live_identity)) { throw 'Invalid managed observation flag.' }",
+			"original": "'Invalid managed observation flag.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskContract.resident_native_abi.statuses -notcontains $taskValues.native_status) { throw 'Invalid native observation status.' }",
+			"original": "'Invalid native observation status.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.replayed -gt [uint32]::MaxValue -or $taskValues.last_os_error -gt [uint32]::MaxValue)) { throw 'Invalid native capture domain.' }",
+			"original": "'Invalid native capture domain.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.unknown_count -gt $taskValues.record_count + 1)))) { throw 'Invalid native drain census.' }",
+			"original": "'Invalid native drain census.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@($taskRow.errors).Count)) { throw 'Contradictory passing resident observation refused.' }",
+			"original": "'Contradictory passing resident observation refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -cne 'runtime_state' -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Unobserved resident generations cannot pass.' }",
+			"original": "'Unobserved resident generations cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskValues.identity_handle_debt -ne 0)) { throw 'Unobserved managed identity cannot pass.' }",
+			"original": "'Unobserved managed identity cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRow.scope -cne 'native_readonly' -or $Owner.native_started -ne $true -or $Owner.native_quarantined -ne $false -or $taskValues.native_status -ne 0)) { throw 'Inactive native owner cannot supply passing receipts.' }",
+			"original": "'Inactive native owner cannot supply passing receipts.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskValues.token -le 0 -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Incomplete native capture cannot pass.' }",
+			"original": "'Incomplete native capture cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "(@(0,1) -notcontains $taskValues.can_stop -or @($taskValues.Values | Where-Object {$_ -lt 0}).Count)) { throw 'Incomplete native drain observation cannot pass.' }",
+			"original": "'Incomplete native drain observation cannot pass.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@($taskRow.errors).Count -gt 1) { throw 'Resident observation errors exceeded their bound.' }",
+			"original": "'Resident observation errors exceeded their bound.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskErrorKeys.Count -ne 1) { throw 'Private resident error payload refused.' }",
+			"original": "'Private resident error payload refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} else { throw 'Resident observation error refused.' }",
+			"original": "'Resident observation error refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskObserved[$taskRow.id] = $true",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "only the keys of this table are ever read, by ContainsKey"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskParent.HasExited -or $taskParent.StartTime.ToUniversalTime().ToFileTimeUtc() -ne $taskTarget.created_filetime) { throw 'UIA owner changed.' }",
+			"original": "'UIA owner changed.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the window reader answers with the stage, the HRESULT and the exception type, none of which depends on the text"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskElement.Current.ProcessId -ne $taskTarget.owner_pid -or $taskElement.Current.IsPassword) { throw 'Foreign UIA target refused.' }",
+			"original": "'Foreign UIA target refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the window reader answers with the stage, the HRESULT and the exception type, none of which depends on the text"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskPatternId = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every branch below sets this number before it is read, and the last one throws"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} else { throw 'The owned receiver exposes no text-capable UIA pattern.' }",
+			"original": "throw 'The owned receiver exposes no text-capable UIA pattern.'",
+			"replacement": "[void]0",
+			"reason": "the next statement then reads $taskText, which no branch has set: strict mode throws the same exception type with the same HRESULT, at the same stage"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "} else { throw 'The owned receiver exposes no text-capable UIA pattern.' }",
+			"original": "'The owned receiver exposes no text-capable UIA pattern.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the window reader answers with the stage, the HRESULT and the exception type, none of which depends on the text"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "exit $(if($taskMatched){0}else{1})",
+			"original": "0",
+			"replacement": "$null",
+			"reason": "exit $null ends the process with status 0"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "try { return ([BitConverter]::ToString($taskSha.ComputeHash($Stream))).Replace('-', '').ToLowerInvariant() }",
+			"original": "''",
+			"replacement": "\"mutated\"",
+			"reason": "this digest is only compared with another one of the same function: the text put for each dash is the same on both sides and hides no difference between two digests"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskSha.Dispose() }",
+			"original": "$taskSha.Dispose()",
+			"replacement": "[void]0",
+			"reason": "frees memory of an object nothing else holds: it opens no file and its result is already read"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Position = 0",
+			"original": "$taskOutput.Position = 0",
+			"replacement": "[void]0",
+			"reason": "SetLength(0) on the next line moves a position that is past the end back to the end, which is then 0"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Position = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SetLength(0) on the next line moves a position that is past the end back to the end, which is then 0"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()",
+			"original": "$taskOutput.Flush()",
+			"replacement": "[void]0",
+			"occurrence": 1,
+			"reason": "the finally closes the stream at once, which writes what it still holds and raises the same failure when the disk refuses it; the file is not read in between"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()",
+			"original": "$taskOutput.Flush()",
+			"replacement": "[void]0",
+			"occurrence": 2,
+			"reason": "Capture asks for the handle of the stream, which writes what it still holds, and reads only the volume and the index of the file; the finally then closes the stream"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskExpected = [IO.MemoryStream]::new($taskBytes, $false)",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "the stream is only read, by the digest: whether it could be written changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "finally { $taskExpected.Dispose() }",
+			"original": "$taskExpected.Dispose()",
+			"replacement": "[void]0",
+			"reason": "a stream over an array in memory holds nothing to close"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskJson = ($Value | ConvertTo-Json -Depth 16 -Compress).Replace(\"`r`n\", \"`n\") + \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "-Compress writes one line, and a line break inside a text is escaped: there is no « \\r\\n » to replace"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (!$script:taskChild.WaitForExit(2000)) { throw 'Owned UIA query retirement was not acknowledged.' }",
+			"original": "'Owned UIA query retirement was not acknowledged.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch beside it notes only the HRESULT, which is the same for every thrown text"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskContract.evidence_classes -cnotcontains $Evidence -or $Reason -cnotmatch '^[a-z0-9_]+$') {",
+			"original": "'^[a-z0-9_]+$'",
+			"replacement": "\"\"",
+			"reason": "every reason given to this function is a constant of this file made of these characters, so neither pattern refuses one"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskRequest.redaction_verified -ne $true -or @('0','1') -cnotcontains [string]$taskRequest.compiled) { throw 'Host redaction admission is missing.' }",
+			"original": "'Host redaction admission is missing.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "($taskRequest.evidence_origin -ceq 'worker_control' -and $taskRequest.compiled -eq 1)) { throw 'Invalid collection evidence origin.' }",
+			"original": "'Invalid collection evidence origin.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "runtime=$taskRequest.runtime; components=@($taskComponents.ToArray())",
+			"original": "$taskComponents.ToArray()",
+			"replacement": "[void]0",
+			"reason": "the list was made just above and is still empty: both give an empty list"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskValue.Length -gt 100 -or $taskValue -cnotmatch $taskIdentityPatterns[$taskName]) { throw 'Nontechnical identity field refused.' }",
+			"original": "'Nontechnical identity field refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (Test-CollectionCancelled) { break }",
+			"original": "break",
+			"replacement": "continue",
+			"reason": "a cancellation is never taken back, since nobody removes its file before the end and the clock only advances: each next turn meets it too and does nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskContract.component_ids -cnotcontains $taskComponent.id -or $taskComponentPaths.ContainsKey($taskComponent.id)) { throw 'Invalid component identity.' }",
+			"original": "'Invalid component identity.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskActiveCheck = ''",
+			"original": "$taskActiveCheck = ''",
+			"replacement": "[void]0",
+			"reason": "the name kept is then « components », whose result has just been written: the catch adds a result only for a check that has none"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ([Text.Encoding]::UTF8.GetByteCount($taskTitle) -gt 512 -or $taskTitle -match '[\\x00-\\x1f]') { throw 'Invalid translated receiver title.' }",
+			"original": "'Invalid translated receiver title.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the window probe keeps only the HRESULT, which is the same for every thrown text, and writes « native_probe_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (!$taskChild.HasExited) { throw 'UIA child retirement remains pending.' }",
+			"original": "'UIA child retirement remains pending.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the window probe keeps only the HRESULT, which is the same for every thrown text, and writes « native_probe_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskImage.Flush(); $taskImage.Position = 0",
+			"original": "$taskImage.Flush()",
+			"replacement": "[void]0",
+			"reason": "moving the position on the same line writes what the stream still holds before the digest reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "@('acquired','exempt','unavailable') -cnotcontains $taskOwner.mutex) { throw 'Invalid input owner identity.' }",
+			"original": "'Invalid input owner identity.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@('0','1') -cnotcontains [string]$taskOwner.$taskFlag) { throw 'Invalid input owner custody flag.' }",
+			"original": "'Invalid input owner custody flag.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskHost.HasExited -or $taskHost.StartTime.ToUniversalTime().ToFileTimeUtc() -ne $taskOwner.created_filetime) { throw 'Diagnostic host identity changed.' }",
+			"original": "'Diagnostic host identity changed.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($taskPhysical.session_id -cne $taskId) { throw 'Foreign physical acknowledgment refused.' }",
+			"original": "'Foreign physical acknowledgment refused.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if (@('PASS','FAIL','SKIP') -cnotcontains $taskPhysicalStatus) { throw 'Invalid physical acknowledgment.' }",
+			"original": "'Invalid physical acknowledgment.'",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch of the collection keeps only the HRESULT, which is the same for every thrown text, and writes « collector_error »"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "$taskZip = New-Object IO.Compression.ZipArchive($taskStream, [IO.Compression.ZipArchiveMode]::Create, $true)",
+			"original": "$true",
+			"replacement": "$false",
+			"reason": "the archive then closes the file stream itself, after its last byte; the finally closes it again, which does nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_diagnostics.ps1",
+			"source": "if ($null -ne $taskResidentReceipt) { $taskEvidenceNames += 'resident-observations.json' }",
+			"original": "$null -ne $taskResidentReceipt",
+			"replacement": "$true",
+			"reason": "a name without a receipt is skipped by the loop below, and this file has one only when it was written"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "[System.IO.File]::WriteAllText($Partial, ($Answer | ConvertTo-Json -Depth 8 -Compress),",
+			"original": "8",
+			"replacement": "9",
+			"reason": "the deepest answer is a list of words or images, each a flat table: three levels, well under both limits"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "} | Select-Object -First 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "WindowsRuntimeSystemExtensions has one public AsTask with a single parameter of type IAsyncOperation`1; the others take a progress, a token or another type, so there is no second one to take"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "$Uniform = $false",
+			"original": "$false",
+			"replacement": "$true",
+			"reason": "Matcher.Find takes it as an out parameter, which C# obliges it to set before it returns; when it throws, the value is not read"
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "if ($Entry.Length -gt $MaxRequestBytes) { throw \"request too large\" }",
+			"original": "\"request too large\"",
+			"replacement": "\"\"",
+			"reason": "the words of this refusal go nowhere: the catch around it answers « ocr_failed » whatever was thrown"
+		},
+		{
+			"file": "{video}/src/windows/record-screen.ps1",
+			"source": "[IO.File]::WriteAllText($clipsPath, ((($manifest | ConvertTo-Json -Depth 5) -replace \"`r`n\", \"`n\") + \"`n\"), $Utf8)",
+			"original": "5",
+			"replacement": "6",
+			"reason": "the list is four levels deep: the clips, a clip, its segments, the two ends of one; both limits show it whole"
+		}
 	]
 }
