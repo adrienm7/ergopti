@@ -43,6 +43,7 @@ const feature = (more = {}) => ({
 	on: null,
 	since: null,
 	page: null,
+	guide: null,
 	picture: null,
 	settings: [],
 	repeated: 0,
@@ -87,6 +88,82 @@ async function fullEntry() {
 		t('features.system.repeated', { count: 2 })
 	]);
 	assert.equal(elements(html, 'img').length, 2);
+}
+
+/** One with a guide leads to it, by a link that names the feature. */
+async function guidedEntry() {
+	const guided = feature({ guide: '/how/star' });
+	const { html, t } = await rendered('fr', 'FeatureEntry', { feature: guided });
+	assert.deepEqual(links(html), [['/fr/how/star', t('features.guide.how', { name: 'Star key' })]]);
+}
+
+const GUIDE = {
+	id: 'star',
+	name: 'Star key',
+	summary: 'It repeats.',
+	details: 'More.',
+	example: 'such as',
+	pictures: [{ scene: 'star', width: 10, height: 20 }],
+	ways: [
+		{
+			systems: ['windows', 'linux'],
+			title: 'On Windows and Linux',
+			steps: ['Open.', 'Click.']
+		},
+		{ systems: ['android'], title: 'On Android', steps: ['Tap.'] }
+	],
+	tips: [{ systems: null, text: 'Quick.' }],
+	limits: [{ systems: 'Android', text: 'Slow.' }],
+	states: [
+		{ id: 'windows', name: 'Windows', word: 'Yes', since: '1.2', why: null },
+		{ id: 'ios', name: 'iOS', word: 'No', since: null, why: 'No room.' }
+	],
+	related: [{ id: 'theme', name: 'Theme', route: '/how/theme' }]
+};
+const GUIDE_ROUTE = `${APP_ROUTE}/features/[feature=feature]`;
+
+/** A guide: every way in full, each known by its systems, then where it exists. */
+async function guide() {
+	const { out, t, navigation } = await open(GUIDE_ROUTE, GUIDE, 'fr');
+	assert.deepEqual(given(out, 'PageTitle'), [
+		{ kicker: t('features.name'), title: 'Star key', lead: 'It repeats.' }
+	]);
+	assert.deepEqual(
+		elements(out, 'article').map(({ attributes, inner }) => [
+			attributes['data-systems'],
+			only(inner, 'h3').text,
+			texts(only(inner, 'ol').inner, 'li')
+		]),
+		[
+			['windows linux', 'On Windows and Linux', ['Open.', 'Click.']],
+			['android', 'On Android', ['Tap.']]
+		]
+	);
+	assert.deepEqual(texts(out, 'h3').slice(2), [
+		t('features.guide.tips'),
+		t('features.guide.limits')
+	]);
+	assert.deepEqual(texts(out, 'strong'), ['Android'], 'only what some systems share names them');
+	assert.deepEqual(
+		elements(out, 'dd').map(({ text }) => text.replace(/\s+/g, ' ').trim()),
+		[t('features.guide.where.since', { word: 'Yes', version: '1.2' }), 'No No room.']
+	);
+	assert.equal(elements(out, 'img').length, 2, 'one picture, in its two looks');
+	assert.deepEqual(links(out), [
+		[`/fr${navigation.ROUTES.features}`, t('features.guide.all')],
+		['/fr/how/theme', 'Theme']
+	]);
+	assert.equal(given(out, 'Section').length, 3);
+}
+
+/** One that has nothing more to say shows no empty title. */
+async function shortGuide() {
+	const short = { ...GUIDE, details: null, example: null, pictures: [], related: [] };
+	Object.assign(short, { tips: [], limits: [] });
+	const { out } = await open(GUIDE_ROUTE, short);
+	assert.equal(given(out, 'Section').length, 2);
+	assert.equal(elements(out, 'img').length, 0);
+	assert.equal(elements(out, 'h3').length, 2, 'the two ways alone');
 }
 
 /** A feature that is off says so, and a product's page goes by the name of the product. */
@@ -308,6 +385,9 @@ async function coming() {
 await run('feature pages', async () => {
 	await shortEntry();
 	await fullEntry();
+	await guidedEntry();
+	await guide();
+	await shortGuide();
 	await productEntry();
 	await matrix();
 	await systemLinks();

@@ -272,10 +272,14 @@ test('every page is prerendered, and those of the site boot no app', async () =>
 	assert.deepEqual({ ...(await loadSite('routes/(site)/+layout.js')) }, { csr: false });
 });
 
-test('only a translation is a language of an address', async () => {
+test('an address tells a language, a system and a feature apart', async () => {
 	const { params } = await loadSite('params.js', {
 		'@sveltejs/kit/params': { defineParams: (matchers) => matchers }
 	});
 	assert.equal(params.language('fr'), 'fr');
 	for (const value of ['en', 'de', '', 'toString']) assert.equal(params.language(value), undefined);
+	// Beside the page of a system, the address of a feature: never one for the other.
+	assert.equal(params.feature('keep-awake'), 'keep-awake');
+	for (const system of ['windows', 'macos', 'linux', 'android', 'ios'])
+		assert.equal(params.feature(system), undefined);
 });

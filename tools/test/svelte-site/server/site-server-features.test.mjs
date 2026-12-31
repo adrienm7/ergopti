@@ -113,19 +113,46 @@ const MODEL = {
 	]
 };
 
-const features = await loadServerModule('features.server.js', {
-	[`${up(2)}content/data/_generated/user_features.json`]: { default: MODEL },
-	[`${up(2)}content/learn/statuses.json`]: {
-		default: { en: { beta: 'Beta' }, fr: { beta: 'Bêta' } }
-	},
-	'../i18n/index.js': {
-		translator: (language) => ({ t: (key, { name }) => `${language}:${key}:${name}` })
-	},
-	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
-	'../navigation.js': {
-		FEATURE_PAGES: Object.fromEntries(MODEL.systems.map(({ id }) => [id, `/of/${id}`]))
+const line = (word) => both(word);
+/** « full » has its guide; the two systems that do the same thing are already together. */
+const GUIDES = {
+	guides: {
+		full: {
+			ways: [
+				{
+					systems: ['windows', 'macos'],
+					steps: [line('Open'), line('Click')]
+				},
+				{ systems: ['android'], steps: [line('Tap')] }
+			],
+			limits: [{ systems: ['windows', 'macos'], words: line('Slow') }],
+			tips: [{ systems: null, words: line('Quick') }],
+			related: ['desktop', 'full']
+		}
 	}
-});
+};
+
+/** The lists over a model and its guides. */
+const loadFeatures = (model, guides) =>
+	loadServerModule('features.server.js', {
+		[`${up(2)}content/data/_generated/user_features.json`]: { default: model },
+		[`${up(2)}content/data/_generated/user_guides.json`]: { default: guides },
+		[`${up(2)}content/learn/statuses.json`]: {
+			default: { en: { beta: 'Beta' }, fr: { beta: 'Bêta' } }
+		},
+		'../i18n/index.js': {
+			translator: (language) => ({
+				t: (key, { name, systems }) => `${language}:${key}:${name ?? systems}`,
+				locale: language
+			})
+		},
+		'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
+		'../navigation.js': {
+			ROUTES: { features: '/all' },
+			FEATURE_PAGES: Object.fromEntries(MODEL.systems.map(({ id }) => [id, `/of/${id}`]))
+		}
+	});
+const features = await loadFeatures(MODEL, GUIDES);
 
 test('each system has its stage in words and counts only what it has', () => {
 	const systems = features.featureSystems('fr');
@@ -150,7 +177,7 @@ test('each system has its stage in words and counts only what it has', () => {
 	assert.equal(features.featureSystems()[1].stage, 'Beta');
 });
 
-test('every feature is compared, and leads to the first system that has it', () => {
+test('every feature is compared, and leads to its guide or to the first system that has it', () => {
 	const { count, facts, parts } = features.comparedFeatures('fr');
 	assert.equal(count, 3);
 	// A fact of one system is not one of the application.
@@ -158,7 +185,7 @@ test('every feature is compared, and leads to the first system that has it', () 
 	assert.deepEqual(
 		parts.map(({ id, name, features: list }) => [id, name, list.map((one) => one.route)]),
 		[
-			['write', 'Write fr', ['/of/windows#full']],
+			['write', 'Write fr', ['/all/full']],
 			['look', 'Look fr', ['/of/macos#desktop', '/of/macos#twin']]
 		]
 	);
@@ -200,6 +227,7 @@ test('a system shows its own settings, note and version, never the phone picture
 					on: true,
 					since: '1.0',
 					page: 'keys',
+					guide: '/all/full',
 					picture: null,
 					settings: [{ id: 'a', name: 'set a fr' }],
 					repeated: 3
@@ -216,8 +244,10 @@ test('what a feature does not say is null, and only the phone keeps its picture'
 	const [, look] = features.systemFeatures('macos').parts;
 	const [desktop] = look.features;
 	assert.deepEqual(
-		['details', 'example', 'note', 'since', 'picture', 'repeated'].map((key) => desktop[key]),
-		[null, null, null, null, null, 0]
+		['details', 'example', 'note', 'since', 'picture', 'guide', 'repeated'].map(
+			(key) => desktop[key]
+		),
+		[null, null, null, null, null, null, 0]
 	);
 	const android = features.systemFeatures('android');
 	assert.equal(android.parts[0].features[0].picture, 'star');
@@ -248,6 +278,48 @@ test('a reason is written once, the one that explains the most first', () => {
 		{ why: 'later en.', features: [entry('twin')] }
 	]);
 	assert.deepEqual(features.systemFeatures('macos').lacks, []);
+});
+
+test('what is done otherwise says by which feature', async () => {
+	const other = structuredClone(GUIDES);
+	other.guides.desktop = other.guides.full;
+	const own = await loadFeatures(MODEL, other);
+	assert.equal(own.featureGuide('desktop').states[3].why, 'en:features.system.see:full en');
+	assert.equal(own.featureGuide('desktop').states[4].why, 'No screen en');
+});
+
+test('a guide says each way once, where the feature exists and what is beside it', () => {
+	assert.deepEqual(features.guidedFeatures(), ['full']);
+	const guide = features.featureGuide('full', 'fr');
+	assert.deepEqual(
+		[guide.id, guide.name, guide.summary, guide.details, guide.example, guide.picture],
+		['full', 'full fr', 'full does fr', 'more fr', 'such as fr', 'star']
+	);
+	assert.deepEqual(guide.ways, [
+		{
+			systems: ['windows', 'macos'],
+			title: 'fr:features.guide.on:Windows et macOS',
+			steps: ['Open fr', 'Click fr']
+		},
+		{
+			systems: ['android'],
+			title: 'fr:features.guide.on:Android',
+			steps: ['Tap fr']
+		}
+	]);
+	assert.deepEqual(guide.limits, [{ systems: 'Windows et macOS', text: 'Slow fr' }]);
+	assert.deepEqual(guide.tips, [{ systems: null, text: 'Quick fr' }]);
+	assert.deepEqual(guide.states.slice(0, 2), [
+		{ id: 'windows', name: 'Windows', word: 'trial fr', since: '1.0', why: 'young fr' },
+		{ id: 'macos', name: 'macOS', word: 'yes fr', since: '1.0', why: null }
+	]);
+	assert.equal(guide.states.at(-1).since, null);
+	// One that has no guide yet is still reached, on the page of a system.
+	assert.deepEqual(guide.related, [
+		{ id: 'desktop', name: 'desktop fr', route: '/of/macos#desktop' },
+		{ id: 'full', name: 'full fr', route: '/all/full' }
+	]);
+	assert.equal(features.featureGuide('full').name, 'full en');
 });
 
 /** The reader of the pictures, over PNG headers of the given sizes. */

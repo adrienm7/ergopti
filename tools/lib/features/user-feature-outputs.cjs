@@ -20,6 +20,8 @@ const repoPaths = require('../repo-paths.cjs');
 const APP_DIR = path.posix.dirname(repoPaths.rel('ergoptia.docs'));
 /** What the feature pages of the site read. */
 const MODEL = repoPaths.rel('site', 'content/data/_generated/user_features.json');
+/** The guides of the features, that the same pages read. */
+const GUIDES = path.posix.join(path.posix.dirname(MODEL), 'user_guides.json');
 /** The texts of the stores, one folder per store. */
 const STORE = path.posix.join(APP_DIR, 'store');
 /** The user documentation, by language. */
@@ -76,6 +78,7 @@ const storeFiles = () =>
  */
 const outputPaths = () => [
 	MODEL,
+	GUIDES,
 	...Object.values(DOCUMENTS),
 	...storeFiles().map((file) => path.posix.join(STORE, file))
 ];
@@ -84,6 +87,7 @@ module.exports = Object.freeze({
 	APP_DIR,
 	DOCUMENTS,
 	FOLDERS,
+	GUIDES,
 	LIMITS,
 	MODEL,
 	STORE,

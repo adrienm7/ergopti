@@ -2827,6 +2827,25 @@
 				"version": "Version {version}"
 			},
 			"plus": "{@layout_plus}"
+		},
+		"guide": {
+			"on": "On {systems}",
+			"how": "How to use it: {name}",
+			"title": "{name}: how to use it",
+			"kicker": "Step by step",
+			"steps": "How to do it.",
+			"tips": "Good to know",
+			"limits": "Limits",
+			"where": {
+				"kicker": "Where",
+				"title": "The systems that have it.",
+				"since": "{word}, since version {version}"
+			},
+			"related": {
+				"kicker": "To go further",
+				"title": "Features beside it."
+			},
+			"all": "All the features"
 		}
 	}
 }

@@ -1,0 +1,471 @@
+{
+	"generator": "tools/codegen/site/codegen-user-features.cjs",
+	"guides": {
+		"guided-setup": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Configuration > Setup wizard”.",
+							"fr": "Ouvrir « Configuration > Assistant de configuration »."
+						},
+						{
+							"en": "Answer the questions one by one: each answer sets the app.",
+							"fr": "Répondre aux questions une à une : chaque réponse règle l’application."
+						}
+					]
+				},
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Open the app: its first page shows two steps.",
+							"fr": "Ouvrir l’application : sa première page montre deux étapes."
+						},
+						{
+							"en": "Turn the keyboard on in the settings of the phone.",
+							"fr": "Activer le clavier dans les réglages du téléphone."
+						},
+						{
+							"en": "Come back to the app, then choose the keyboard.",
+							"fr": "Revenir dans l’application, puis choisir le clavier."
+						}
+					]
+				},
+				{
+					"systems": [
+						"ios"
+					],
+					"steps": [
+						{
+							"en": "Open the app, then its button to the settings of iOS.",
+							"fr": "Ouvrir l’application, puis son bouton vers les réglages d’iOS."
+						},
+						{
+							"en": "Turn the keyboard on among the keyboards.",
+							"fr": "Activer le clavier dans la liste des claviers."
+						}
+					]
+				}
+			],
+			"limits": [
+				{
+					"words": {
+						"en": "macOS asks for its own permissions: “Configuration > macOS permissions” shows what is missing.",
+						"fr": "macOS demande ses propres autorisations : « Configuration > Autorisations macOS » montre ce qui manque."
+					},
+					"systems": [
+						"macos"
+					]
+				}
+			],
+			"tips": [],
+			"related": []
+		},
+		"home-row-modifiers": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Tap-Holds > Home row modifiers”.",
+							"fr": "Ouvrir « Tap-Holds > Modificateurs sur la rangée de repos »."
+						},
+						{
+							"en": "Tick “Hold a letter of the home row for a modifier”: it is off at first.",
+							"fr": "Cocher « Maintenir une lettre de la rangée de repos pour un modificateur » : l’option est coupée au départ."
+						},
+						{
+							"en": "Choose the order of the modifiers, from the little finger to the index.",
+							"fr": "Choisir l’ordre des modificateurs, de l’auriculaire à l’index."
+						},
+						{
+							"en": "Type in the test field: each letter says what it became.",
+							"fr": "Taper dans le champ d’essai : chaque lettre dit ce qu’elle est devenue."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"tap-hold-keys"
+			]
+		},
+		"hotstring-search": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Hotstrings > Search hotstrings”, or press left Ctrl and left Shift together, then let go.",
+							"fr": "Ouvrir « Hotstrings > Rechercher un hotstring », ou appuyer sur Ctrl gauche et Majuscule gauche ensemble, puis relâcher."
+						},
+						{
+							"en": "Type a word of the text wanted.",
+							"fr": "Taper un mot du texte cherché."
+						},
+						{
+							"en": "Choose a line: its text is typed where the cursor was.",
+							"fr": "Choisir une ligne : son texte s’écrit là où était le curseur."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"keep-awake": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Shortcuts > Keep awake > Prevent sleep”: the computer no longer falls asleep.",
+							"fr": "Ouvrir « Raccourcis > Anti-veille > Empêcher la mise en veille » : l’ordinateur ne s’endort plus."
+						},
+						{
+							"en": "Click it again to let the computer sleep.",
+							"fr": "Cliquer à nouveau pour laisser l’ordinateur dormir."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Automatic clicks are apart: “Shortcuts > Keep awake > Automatic clicks”.",
+						"fr": "Les clics automatiques sont à part : « Raccourcis > Anti-veille > Clics automatiques »."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"keyboard-map": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “See my keyboard”: the window draws every key and its roles.",
+							"fr": "Ouvrir « Voir mon clavier » : la fenêtre dessine chaque touche et ses rôles."
+						},
+						{
+							"en": "Type an action in “What does”, such as copy, to see its key.",
+							"fr": "Écrire une action dans « Qu’est-ce qui fait », comme copier, pour voir sa touche."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"keyboard-shortcuts",
+				"tap-hold-keys"
+			]
+		},
+		"layout-lab": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Ergopti Lab”.",
+							"fr": "Ouvrir « Ergopti Lab »."
+						},
+						{
+							"en": "Start with “New”, or take a layout with “Open”.",
+							"fr": "Commencer avec « Nouvelle », ou prendre une disposition avec « Ouvrir »."
+						},
+						{
+							"en": "Change the keys, then read the score.",
+							"fr": "Changer les touches, puis lire le score."
+						},
+						{
+							"en": "Keep the result with “Save”.",
+							"fr": "Garder le résultat avec « Enregistrer »."
+						},
+						{
+							"en": "Use it with “Install on the system”, or “Emulate without installing”.",
+							"fr": "L’utiliser avec « Installer sur le système », ou « Émuler sans installer »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"layout-emulation"
+			]
+		},
+		"navigation-layer": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Tap-Holds > Edit the navigation layer”.",
+							"fr": "Ouvrir « Tap-Holds > Éditer la couche de navigation »."
+						},
+						{
+							"en": "Choose what each letter does while the key of the layer is held.",
+							"fr": "Choisir ce que fait chaque lettre pendant que la touche de la couche est maintenue."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": [
+				"tap-hold-keys"
+			]
+		},
+		"pause-everything": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Shortcuts > Script management shortcuts > Enable script management shortcuts”, if it is off.",
+							"fr": "Activer « Raccourcis > Raccourcis de gestion du script > Activer les raccourcis de gestion du script », si besoin."
+						},
+						{
+							"en": "Press AltGr and Enter together: everything stops.",
+							"fr": "Appuyer sur AltGr et Entrée ensemble : tout s’arrête."
+						},
+						{
+							"en": "Press the same keys again: everything comes back.",
+							"fr": "Appuyer à nouveau sur ces touches : tout revient."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [],
+			"related": []
+		},
+		"tap-hold-keys": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Tap-Holds > Enable tap-holds”.",
+							"fr": "Activer « Tap-Holds > Activer les tap-holds »."
+						},
+						{
+							"en": "In the same menu, choose a key.",
+							"fr": "Dans le même menu, choisir une touche."
+						},
+						{
+							"en": "Choose what it does when tapped, then when held.",
+							"fr": "Choisir ce qu’elle fait tapée, puis maintenue."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "“Tap-Holds > Restore recommended values” brings the first settings back.",
+						"fr": "« Tap-Holds > Restaurer les valeurs conseillées » remet les premiers réglages."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"home-row-modifiers",
+				"keyboard-map",
+				"navigation-layer"
+			]
+		},
+		"touchpad-gestures": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Turn on “Gestures > Enable gestures”.",
+							"fr": "Activer « Gestes > Activer les gestes »."
+						},
+						{
+							"en": "In the same menu, choose a gesture, then its action.",
+							"fr": "Dans le même menu, choisir un geste, puis son action."
+						}
+					]
+				}
+			],
+			"limits": [
+				{
+					"words": {
+						"en": "Windows only gives the gestures of three and four fingers: “Gestures > Auto-configure (registry)” hands them to the app.",
+						"fr": "Windows ne confie que les gestes à trois et quatre doigts : « Gestes > Configurer automatiquement (registre) » les remet à l’application."
+					},
+					"systems": [
+						"windows"
+					]
+				},
+				{
+					"words": {
+						"en": "The computer may have to be restarted after it.",
+						"fr": "Un redémarrage de l’ordinateur peut être nécessaire ensuite."
+					},
+					"systems": [
+						"windows"
+					]
+				},
+				{
+					"words": {
+						"en": "The system may use the same gesture: see “Gestures > System gesture settings”.",
+						"fr": "Le système peut utiliser le même geste : voir « Gestes > Réglages des gestes système »."
+					},
+					"systems": [
+						"macos",
+						"linux"
+					]
+				}
+			],
+			"tips": [
+				{
+					"words": {
+						"en": "“Gestures > Restore recommended values” brings the advised actions back.",
+						"fr": "« Gestes > Restaurer les valeurs conseillées » remet les actions conseillées."
+					},
+					"systems": null
+				}
+			],
+			"related": []
+		},
+		"typing-trainer": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Ergotype: typing practice”.",
+							"fr": "Ouvrir « Ergotype : entraînement à la frappe »."
+						},
+						{
+							"en": "Choose a “Layout”, then an “Exercise”.",
+							"fr": "Choisir une « Disposition », puis un « Exercice »."
+						},
+						{
+							"en": "Type the highlighted character, one after the other.",
+							"fr": "Taper le caractère mis en valeur, l’un après l’autre."
+						},
+						{
+							"en": "Read the list of missed keys at the end.",
+							"fr": "Lire la liste des touches ratées à la fin."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "The layout does not have to be installed.",
+						"fr": "La disposition n’a pas besoin d’être installée."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"layout-emulation"
+			]
+		},
+		"workflows": {
+			"ways": [
+				{
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"steps": [
+						{
+							"en": "Open “Shortcuts > Custom workflows”, then choose “New”.",
+							"fr": "Ouvrir « Raccourcis > Workflows personnalisés », puis choisir « Nouveau »."
+						},
+						{
+							"en": "Give it a name, then add the steps in order with “Add”.",
+							"fr": "Lui donner un nom, puis ajouter les étapes dans l’ordre avec « Ajouter »."
+						},
+						{
+							"en": "Try it with “Test run”, then “Save”.",
+							"fr": "L’essayer avec « Tester », puis « Enregistrer »."
+						},
+						{
+							"en": "Give it to a shortcut, a gesture or a key: it is in their list of actions, under “Custom workflows”.",
+							"fr": "Le donner à un raccourci, un geste ou une touche : il est dans leur liste d’actions, sous « Workflows personnalisés »."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "Escape stops a workflow that is running.",
+						"fr": "Échap arrête un workflow en cours."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"keyboard-shortcuts"
+			]
+		}
+	}
+}

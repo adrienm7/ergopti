@@ -38,12 +38,6 @@
 					}
 				]
 			},
-			"tips": [
-				{
-					"en": "On a computer, the setup can be opened again at any time.",
-					"fr": "Sur ordinateur, l’assistant peut être rouvert à tout moment."
-				}
-			],
 			"limits": {
 				"macos": [
 					{

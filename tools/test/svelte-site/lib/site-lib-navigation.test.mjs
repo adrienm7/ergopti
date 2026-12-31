@@ -30,6 +30,7 @@ function addresses(navigation) {
 	assert.equal(navigation.addressOf(null), '/');
 	assert.equal(navigation.addressOf('/a/[slug]/b', { slug: 'x' }), '/a/x/b');
 	assert.equal(navigation.addressOf('/a/[slug]'), '/a/[slug]');
+	assert.equal(navigation.addressOf('/a/[slug=matcher]', { slug: 'x' }), '/a/x');
 	assert.equal(navigation.isAt('/(site)/[[lang=language]]/ergopti', '/ergopti'), true);
 	assert.equal(navigation.isAt('/(site)/[[lang=language]]/ergopti/plus', '/ergopti'), false);
 	assert.equal(navigation.isUnder('/(site)/[[lang=language]]/ergopti/plus', '/ergopti'), true);

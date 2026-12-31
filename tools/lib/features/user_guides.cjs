@@ -250,6 +250,46 @@ function loadGuides(sources, files, model) {
 	};
 }
 
+/** What several systems say, once each, with the systems that say it. */
+function saidOnce(entries) {
+	const found = new Map();
+	for (const [system, words] of entries) {
+		const said = JSON.stringify(words);
+		found.set(said, { words, systems: [...(found.get(said)?.systems ?? []), system] });
+	}
+	return [...found.values()];
+}
+
+/**
+ * The guides as the site shows them: what several systems share is written once.
+ * @param {Record<string, object>} guides What loadGuides() gives.
+ * @returns {Record<string, {ways: {systems: string[], steps: object[]}[], limits: object[],
+ *   tips: object[], related: string[]}>} By feature. A limit and a tip have their words and
+ *   their systems, null when it is all those of the feature.
+ */
+function siteGuides(guides) {
+	const site = ({ systems, related }) => {
+		const all = Object.entries(systems);
+		const notes = (part) =>
+			saidOnce(all.flatMap(([system, parts]) => parts[part].map((words) => [system, words]))).map(
+				(note) => ({ ...note, systems: note.systems.length === all.length ? null : note.systems })
+			);
+		return {
+			ways: saidOnce(all.map(([system, { steps }]) => [system, steps])).map(
+				({ words, systems: same }) => ({ systems: same, steps: words })
+			),
+			limits: notes('limits'),
+			tips: notes('tips'),
+			related
+		};
+	};
+	return Object.fromEntries(
+		Object.entries(guides)
+			.sort(([one], [two]) => (one < two ? -1 : 1))
+			.map(([id, guide]) => [id, site(guide)])
+	);
+}
+
 /**
  * The features without a guide against the list of those that wait for one, which can only shrink.
  * @param {string[]} missing What loadGuides() gives.
@@ -270,4 +310,4 @@ function waitingProblems(missing, waiting = readJson(WAITING_REL).waiting) {
 	];
 }
 
-module.exports = Object.freeze({ loadGuides, readGuideFiles, waitingProblems });
+module.exports = Object.freeze({ loadGuides, readGuideFiles, siteGuides, waitingProblems });

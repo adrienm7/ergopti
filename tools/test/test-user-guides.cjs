@@ -24,7 +24,12 @@
 
 const assert = require('node:assert/strict');
 const { loadUserFeatures, readAll } = require('../lib/features/user-features.cjs');
-const { loadGuides, readGuideFiles, waitingProblems } = require('../lib/features/user_guides.cjs');
+const {
+	loadGuides,
+	readGuideFiles,
+	siteGuides,
+	waitingProblems
+} = require('../lib/features/user_guides.cjs');
 
 const all = readAll();
 const model = loadUserFeatures(all);
@@ -121,6 +126,28 @@ const renamed = {
 };
 assert.ok(!french(all.sources).includes(RENAMED));
 assert.ok(french(renamed).endsWith(`> ${RENAMED} ».`), french(renamed));
+
+// What several systems share is said once, and names them only when some do not say it.
+const [X, Y, BOTH, ONE] = ['x', 'y', 'both', 'one'].map((en) => ({ en }));
+const parts = (step, ...limits) => ({ steps: [step], limits, tips: [BOTH] });
+assert.deepEqual(
+	siteGuides({
+		b: { systems: { windows: parts(X), macos: parts(Y, ONE), linux: parts(X) }, related: ['a'] },
+		a: { systems: {}, related: [] }
+	}),
+	{
+		a: { ways: [], limits: [], tips: [], related: [] },
+		b: {
+			ways: [
+				{ systems: ['windows', 'linux'], steps: [X] },
+				{ systems: ['macos'], steps: [Y] }
+			],
+			limits: [{ words: ONE, systems: ['macos'] }],
+			tips: [{ words: BOTH, systems: null }],
+			related: ['a']
+		}
+	}
+);
 
 // The list of the guides to come only shrinks.
 assert.match(waitingProblems(['new'], []).join(), /the feature « new » has no guide/);

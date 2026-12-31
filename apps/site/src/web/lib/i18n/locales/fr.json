@@ -2827,6 +2827,25 @@
 				"version": "Version {version}"
 			},
 			"plus": "{@layout_plus}"
+		},
+		"guide": {
+			"on": "Sur {systems}",
+			"how": "Comment faire : {name}",
+			"title": "{name} : comment faire",
+			"kicker": "Pas à pas",
+			"steps": "Comment faire.",
+			"tips": "Bon à savoir",
+			"limits": "Limites",
+			"where": {
+				"kicker": "Où",
+				"title": "Les systèmes qui l’ont.",
+				"since": "{word}, depuis la version {version}"
+			},
+			"related": {
+				"kicker": "Pour aller plus loin",
+				"title": "Les fonctions voisines."
+			},
+			"all": "Toutes les fonctions"
 		}
 	}
 }

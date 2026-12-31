@@ -11,11 +11,12 @@
  */
 
 import written from '../../content/data/_generated/user_features.json';
+import writtenGuides from '../../content/data/_generated/user_guides.json';
 import statuses from '../../content/learn/statuses.json';
 import { withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
-import { FEATURE_PAGES } from '../navigation.js';
+import { FEATURE_PAGES, ROUTES } from '../navigation.js';
 
 const PRESENT = Object.freeze(['done', 'beta']);
 /** The model, with the spaces of its French texts as every page writes them. */
@@ -30,6 +31,7 @@ const typeset = (node) => {
 	);
 };
 const model = typeset(written);
+const { guides } = typeset(writtenGuides);
 /** The versions of a system, by the family that numbers it. */
 const FAMILY = Object.freeze({
 	windows: 'computers',
@@ -40,6 +42,9 @@ const FAMILY = Object.freeze({
 });
 
 const has = ({ states }, system) => PRESENT.includes(states[system].state);
+
+/** The page that says how a feature is used, null for one without a guide. */
+const guideRoute = (id) => (Object.hasOwn(guides, id) ? `${ROUTES.features}/${id}` : null);
 
 /** The facts of the project, on every system or on one. */
 const factsOf = (language, system) =>
@@ -69,7 +74,7 @@ export function featureSystems(lang = DEFAULT_LANGUAGE) {
  * @param {string} [lang] The language of the page's address.
  * @returns {{count: number, facts: object[], parts: {id: string, name: string,
  *   features: object[]}[]}} Each feature with its state in words, system by system, and the
- *   page of the first system that has it.
+ *   page of its guide, or of the first system that has it.
  */
 export function comparedFeatures(lang = DEFAULT_LANGUAGE) {
 	const compared = ({ id, text, states }) => {
@@ -80,7 +85,7 @@ export function comparedFeatures(lang = DEFAULT_LANGUAGE) {
 			name,
 			summary,
 			find: keywords.join(' '),
-			route: `${FEATURE_PAGES[home.id]}#${id}`,
+			route: guideRoute(id) ?? `${FEATURE_PAGES[home.id]}#${id}`,
 			states: model.systems.map((system) => {
 				const { state } = states[system.id];
 				return { system: system.id, has: PRESENT.includes(state), word: model.states[state][lang] };
@@ -159,6 +164,7 @@ export function systemFeatures(system, lang = DEFAULT_LANGUAGE) {
 			on: feature.on[system],
 			since: feature.since[family] ?? null,
 			page: feature.page,
+			guide: guideRoute(feature.id),
 			picture: system === 'android' ? feature.picture : null,
 			settings: feature.settings
 				.filter(({ systems }) => systems.includes(system))
@@ -186,5 +192,73 @@ export function systemFeatures(system, lang = DEFAULT_LANGUAGE) {
 				features: features.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id) }))
 			}))
 			.filter(({ features }) => features.length > 0)
+	};
+}
+
+/**
+ * The features that have a guide.
+ * @returns {string[]} Their ids.
+ */
+export const guidedFeatures = () => Object.keys(guides);
+
+/**
+ * How one feature is used.
+ * @param {string} id A feature of guidedFeatures().
+ * @param {string} [lang] The language of the page's address.
+ * @returns {{id: string, name: string, summary: string, details: string|null,
+ *   example: string|null, picture: string|null, ways: object[], limits: object[],
+ *   tips: object[], states: object[],
+ *   related: {id: string, name: string, route: string}[]}} Its words, the ways to use it (the
+ *   systems that share one are together), where it exists and the features beside it.
+ */
+export function featureGuide(id, lang = DEFAULT_LANGUAGE) {
+	const { t, locale } = translator(lang);
+	const together = new Intl.ListFormat(locale, { type: 'conjunction' });
+	const { ways, limits, tips, related } = guides[id];
+	const named = (other) => model.features.find((feature) => feature.id === other);
+	const feature = named(id);
+	const { name, summary, details = null, example = null } = feature.text[lang];
+	const nameOf = (system) => model.systems.find((one) => one.id === system).name;
+	const namesOf = (systems) => together.format(systems.map(nameOf));
+	const notes = (lines) =>
+		lines.map(({ systems, words }) => ({
+			systems: systems && namesOf(systems),
+			text: words[lang]
+		}));
+	return {
+		id,
+		name,
+		summary,
+		details,
+		example,
+		picture: feature.picture,
+		ways: ways.map(({ systems, steps }) => ({
+			systems,
+			title: t('features.guide.on', { systems: namesOf(systems) }),
+			steps: steps.map((step) => step[lang])
+		})),
+		limits: notes(limits),
+		tips: notes(tips),
+		states: model.systems.map((system) => {
+			const { state, reason, note, see } = feature.states[system.id];
+			return {
+				id: system.id,
+				name: system.name,
+				word: model.states[state][lang],
+				since: feature.since[FAMILY[system.id]] ?? null,
+				why: see
+					? t('features.system.see', { name: named(see).text[lang].name })
+					: ((reason ?? note)?.[lang] ?? null)
+			};
+		}),
+		related: related.map((other) => {
+			const { text, states } = named(other);
+			const home = model.systems.find((system) => PRESENT.includes(states[system.id].state));
+			return {
+				id: other,
+				name: text[lang].name,
+				route: guideRoute(other) ?? `${FEATURE_PAGES[home.id]}#${other}`
+			};
+		})
 	};
 }

@@ -5,7 +5,7 @@
  * MODULE: User Features Generator
  * DESCRIPTION:
  * Writes everything that says what the app does, from the user-features.json
- * beside each module: the model the feature pages of the site read, the user
+ * beside each module: the model and the guides the feature pages of the site read, the user
  * documentation in both languages and the texts of the application stores. The lists
  * inside hand-written README files are codegen-user-feature-lists.cjs's.
  *
@@ -29,7 +29,8 @@ const { fillText } = require('../../lib/product/products.cjs');
 const { loadUserFeatures, readAll } = require('../../lib/features/user-features.cjs');
 const { featureProblems } = require('../../lib/features/user-features-check.cjs');
 const { storeTexts } = require('../../lib/features/store-texts.cjs');
-const { DOCUMENTS, MODEL, STORE } = require('../../lib/features/user-feature-outputs.cjs');
+const { loadGuides, readGuideFiles, siteGuides } = require('../../lib/features/user_guides.cjs');
+const { DOCUMENTS, GUIDES, MODEL, STORE } = require('../../lib/features/user-feature-outputs.cjs');
 const { FAMILIES, userDocumentation, versionsOf } = require('../../lib/features/feature-docs.cjs');
 
 /** This generator, as its outputs and its messages name it. */
@@ -52,6 +53,16 @@ function siteModel(model, registry) {
 }
 
 /**
+ * The guides of the features, for the site.
+ * @throws {Error} When one names something the app does not have.
+ */
+function guidesText(all, model) {
+	const { guides, problems } = loadGuides(all.sources, readGuideFiles(all.files), model);
+	if (problems.length > 0) throw new Error(`user guides:\n  ${problems.join('\n  ')}`);
+	return `${JSON.stringify({ generator: SCRIPT, guides: siteGuides(guides) }, null, '\t')}\n`;
+}
+
+/**
  * Every file this generator owns.
  * @param {object} [all] What readAll() gives.
  * @returns {Record<string, string>} The texts by repository path.
@@ -62,7 +73,10 @@ function render(all = readAll()) {
 	if (problems.length > 0) throw new Error(`user features:\n  ${problems.join('\n  ')}`);
 	const { registry } = all;
 	const model = loadUserFeatures(all);
-	const out = { [MODEL]: `${JSON.stringify(siteModel(model, registry), null, '\t')}\n` };
+	const out = {
+		[MODEL]: `${JSON.stringify(siteModel(model, registry), null, '\t')}\n`,
+		[GUIDES]: guidesText(all, model)
+	};
 	for (const [language, file] of Object.entries(DOCUMENTS)) {
 		const other = Object.entries(DOCUMENTS).find(([one]) => one !== language)[1];
 		const text = userDocumentation(model, registry, {

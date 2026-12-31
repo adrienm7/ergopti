@@ -113,12 +113,13 @@ const GROUPS = /^\/\(site\)(?:\/\[\[lang=language\]\])?/;
 /**
  * The address of a route's file, without a language.
  * @param {string|null} id The page's `route.id`.
- * @param {Record<string, string>} [params] What stands for each [parameter] of the address.
+ * @param {Record<string, string>} [params] What stands for each [parameter] or
+ *   [parameter=matcher] of the address.
  * @returns {string} Such as « /ergopti ».
  */
 export function addressOf(id, params = {}) {
 	const address = id?.replace(GROUPS, '') || '/';
-	return address.replace(/\[(\w+)\]/g, (parameter, name) => params[name] ?? parameter);
+	return address.replace(/\[(\w+)(?:=\w+)?\]/g, (parameter, name) => params[name] ?? parameter);
 }
 
 /**

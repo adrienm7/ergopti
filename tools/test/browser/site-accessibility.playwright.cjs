@@ -68,12 +68,13 @@ const APP_ROUTE = products.name('app', 'route');
 const FEATURE_PAGES = SYSTEMS.map((system) => `/${APP_ROUTE}/features/${system}`);
 
 // Pages audited: every page of the site, named by its English address, plus the pages the
-// artifact smoke list does not carry (the Optimizer tab, the pages of the systems, an article).
+// artifact smoke list does not carry (the Optimizer tab, the pages of the systems, a guide, an article).
 const FRENCH_ADDRESS = /^\/fr(?:\/|$)/;
 const AUDITED_ROUTES = Object.freeze([
 	...SITE_ROUTES.filter((route) => !FRENCH_ADDRESS.test(route)),
 	`/${APP_ROUTE}/features`,
 	...FEATURE_PAGES,
+	`/${APP_ROUTE}/features/touchpad-gestures`,
 	'/lab/optimiser',
 	'/404',
 	'/download/windows',

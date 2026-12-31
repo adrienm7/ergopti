@@ -38,6 +38,11 @@
 	{/if}
 	{#if picture}<PhonePictures pictures={[picture]} />{/if}
 	{#if facts.length > 0}<p class="facts">{facts.join(' · ')}</p>{/if}
+	{#if feature.guide}
+		<p>
+			<a class="more" {...link(feature.guide)}>{t('features.guide.how', { name: feature.name })}</a>
+		</p>
+	{/if}
 	{#if feature.page}
 		<p>
 			<a class="more" {...link(ROUTES[feature.page])}
