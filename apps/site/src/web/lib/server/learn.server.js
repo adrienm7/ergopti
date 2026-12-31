@@ -15,7 +15,8 @@
  *    generator emits yet as a visible « pending » mark: never a dead link or
  *    an invented number.
  * 2. A demo and a figure are drawn at build time (learn-demos.server.js,
- *    learn-figures.server.js), without a script.
+ *    learn-figures.server.js), and a file of the repository is printed as it
+ *    stands (learn-files.server.js), without a script.
  * 3. A translation holds its words only: its sources, dates and relations are
  *    those of the English page, so the two cannot disagree on a fact. A page that
  *    says `translates: none` was written on its own and keeps its own facts.
@@ -34,6 +35,7 @@ import { DEFAULT_LANGUAGE, inLanguage } from '../i18n/languages.js';
 import { dataDigits, dataValue, isPercentage, requiredValue } from './data.server.js';
 import { learnDemo } from './learn-demos.server.js';
 import { learnFigure } from './learn-figures.server.js';
+import { learnFile } from './learn-files.server.js';
 import { tableRenderer } from './markdown-table.server.js';
 
 const files = import.meta.glob('../../content/learn/*/*/*.md', {
@@ -59,6 +61,7 @@ const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="([^"]+)"\}$/gm;
 const FIGURE_LINE = /^::figure\{.+\}$/gm;
+const FILE_LINE = /^::file\{name="([^"]+)"\}$/gm;
 /** What `translates` says of a page written for its language rather than from another one. */
 const WRITTEN_ALONE = 'none';
 /** The original of a quotation, after its translation; the README says how it is written. */
@@ -222,7 +225,9 @@ function render(language, source, slug) {
 		.replace(STAGE_VALUE, (_, key) => printStage(language, key))
 		.replace(DATA_VALUE, (_, key) => printValue(language, key))
 		.replace(FIGURE_LINE, (line) => learnFigure(line, nextId(), { language, t, number }))
-		.replace(DEMO_LINE, (_, demo) => learnDemo(demo, slug, { id: nextId(), language, t, number }));
+		.replace(DEMO_LINE, (_, demo) => learnDemo(demo, slug, { id: nextId(), language, t, number }))
+		// Last: what a file says is shown as it is, never read as one of the marks above.
+		.replace(FILE_LINE, (_, file) => learnFile(file));
 	return { html: marked.parse(text), contents, quotes };
 }
 

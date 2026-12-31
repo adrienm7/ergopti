@@ -1688,7 +1688,8 @@
 					"text": "A date, your name, the clipboard: worked out when you type."
 				}
 			},
-			"link": "All {count} variables and filters"
+			"link": "All {count} variables and filters",
+			"extension": "Create an extension to share"
 		},
 		"family": {
 			"title": "{name}: the full list in {@app}",

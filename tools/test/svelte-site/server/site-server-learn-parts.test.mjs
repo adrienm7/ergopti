@@ -51,6 +51,9 @@ const load = (files) =>
 					return `[demo ${demo}]`;
 				}
 			},
+			'./learn-files.server.js': {
+				learnFile: (name) => `<figure><pre>${name} {{data:two}} ::demo</pre></figure>\n`
+			},
 			'./data.server.js': {
 				dataDigits: (key) => (key === 'two' ? 2 : undefined),
 				dataValue: () => 3,
@@ -86,6 +89,14 @@ test('each figure and demo line is drawn once, with a name of its own', async ()
 	assert.match(html, /Text ::figure\{bc\} kept/);
 	assert.match(html, /::figure\{de\} kept too/);
 	assert.match(html, /Also ::figure\{hi\}/);
+});
+
+test('a file line shows the file as it is, and only alone on its line', async () => {
+	const body = '::file{name="x"}\n\nText ::file{name="y"} kept\n';
+	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
+	const { html } = readPage('en', 'articles', 'a');
+	assert.ok(html.startsWith('<figure><pre>x {{data:two}} ::demo</pre></figure>'), html);
+	assert.match(html, /Text ::file\{name=.*\} kept/);
 });
 
 test('a page’s own demo stands at its end unless its text places it', async () => {

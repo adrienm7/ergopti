@@ -230,6 +230,7 @@
 		border-radius: var(--radius-small);
 		overflow-wrap: anywhere;
 		padding: 1.25rem;
+		tab-size: 2;
 		white-space: pre-wrap;
 	}
 
