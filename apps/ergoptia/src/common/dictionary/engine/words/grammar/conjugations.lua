@@ -36,8 +36,6 @@ local EITHER = "|"
 local MOODS = " / "
 --- Which moods may stand somewhere: whether each one, the first then the second, is asked.
 local FIRST, SECOND, EITHER_MOOD = { true, false }, { false, true }, { true, true }
---- How many words back a subject is looked for.
-local REACH = 3
 
 --- How sure a form is, from what tells it: the names of the margins in context.toml.
 M.CONJUGATED, M.OPENED, M.NOUN, M.CALLED = "conjugated", "opened", "noun", "called"
@@ -50,7 +48,7 @@ local contains, ends_with, ends_with_any = U.contains, U.ends_with, U.ends_with_
 
 -- ===================================
 -- ===================================
--- ======= 1/ Endings ================
+-- ======= 1/ Reading ================
 -- ===================================
 -- ===================================
 
@@ -59,15 +57,6 @@ local function letters_of(form)
 	if form == BARE then return "" end
 	return form
 end
-
-
-
-
--- ===================================
--- ===================================
--- ======= 2/ Reading ================
--- ===================================
--- ===================================
 
 --- The forms one person may take, as a line of context.toml writes them.
 local function slot_of(text)
@@ -167,7 +156,8 @@ end
 --- @param homophones table Homophones.
 --- @return table
 function M.new(rules, vocabularies, letters, nouns, homophones)
-	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem") }, Conjugations)
+	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem"),
+		reach = rules:number("correction.subject_reach") }, Conjugations)
 	for _, vocabulary in ipairs(vocabularies) do
 		local prefix = "languages." .. vocabulary.language .. ".conjugation_"
 		if #rules:texts(prefix .. "persons") > 0 then self.languages[vocabulary.language] = language_of(rules, prefix) end
@@ -180,7 +170,7 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 3/ Questions ==============
+-- ======= 2/ Questions ==============
 -- ===================================
 -- ===================================
 
@@ -286,7 +276,7 @@ end
 function Conjugations:subject_at(language, vocabulary, context)
 	-- « les gars en joue » holds no verb, « les gars se joue » does.
 	local is_noun_near = true
-	for at = 0, REACH - 1 do
+	for at = 0, self.reach - 1 do
 		local word = context:back(at)
 		local person = person_of(language, word)
 		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1), context:back(at + 2)) then return at, person end
@@ -407,7 +397,9 @@ function Conjugations:only_form(language, vocabulary, context, asked, state, is_
 	local opens = asked.older == Context.START or contains(language.opens_after, asked.older)
 	local is_near = asked.at == 0 and opens and not asked.is_noun
 	local is_sure = asked.mood == SECOND or (is_near and not is_heard and state.is_written)
-	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure }
+	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure,
+		-- « il ai », but not « she aid » nor « une fois parent »: a pronoun asks it of a form that only verbs have.
+		is_firm = is_sure or (not asked.is_noun and not is_heard and state.is_written) }
 end
 
 --- What a verb should have been, and whether it is right as it is.
@@ -435,14 +427,15 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 4/ Answers ================
+-- ======= 3/ Answers ================
 -- ===================================
 -- ===================================
 
 --- The form of the typed verb that agrees with its subject, or nil when it agrees already or nothing is sure.
 --- @param typed string The word, in lower case.
 --- @param next_word string|nil The word after it, as Engine:correct() is told it.
---- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant }
+--- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant,
+---   is_firm = whether a pronoun asks it of a form that only verbs have }
 function Conjugations:agreeing(vocabulary, context, typed, next_word)
 	local _, agreement = self:judge(vocabulary, context, typed, next_word)
 	return agreement

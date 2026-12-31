@@ -26,6 +26,8 @@ const Pack = require('../ci/publishing/pack-package.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
 const SCRIPT = require.resolve('../ci/publishing/pack-package.cjs');
+/** Longer than the other build takes to fail on a busy machine. */
+const SLOWER_BUILD_MS = 5000;
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'pack-'));
 const license = path.join(work, 'LICENSE.source');
 const tree = { root: path.join(work, 'tree'), places: { shared: 'shared-data' } };
@@ -73,7 +75,8 @@ async function aScriptPackageCarriesWhatItsUsersLoad() {
 		}),
 		'code/index.js': '/** @returns {number} */\nexport const one = () => 1;\n',
 		'code/style.css': 'a {}\n',
-		'own.json': '1',
+		// Nothing but the spaces between the values may go: neither those of a text, nor an order, nor a « 1.0 ».
+		'own.json': '{\n\t"b": [1.0, "a  \\" : b"],\n\t"2": { "é": " " },\n\t"1": null\n}\n',
 		'README.md': 'read\n',
 		'README.fr.md': 'lis\n',
 		...Object.fromEntries(
@@ -98,6 +101,7 @@ async function aScriptPackageCarriesWhatItsUsersLoad() {
 		'package.json',
 		'types/code/index.d.ts'
 	]);
+	assert.equal(result.inside('extra/own.json'), '{"b":[1.0,"a  \\" : b"],"2":{"é":" "},"1":null}');
 	assert.equal(result.inside('LICENSE'), 'the licence\n');
 	assert.equal(result.inside('extra/deep/shared.json'), '2');
 	const text = result.inside('package.json');
@@ -227,6 +231,36 @@ async function whatItCannotPackIsRefused() {
 	);
 }
 
+/**
+ * Both builds write in the staged package: removed under the slower one, its folder filled
+ * again, and « directory not empty » hid what the first had said.
+ */
+async function aFailedBuildWaitsForTheOther() {
+	const ended = path.join(work, 'slow-build-ended');
+	const slow = path.join(work, 'slow-build.cjs');
+	fs.writeFileSync(
+		slow,
+		`if (process.argv.includes('--removeComments')) {
+			Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ${SLOWER_BUILD_MS});
+			process.on('exit', () => require('node:fs').writeFileSync(${JSON.stringify(ended)}, ''));
+		}`
+	);
+	const dir = plant('slow', {
+		'package.json': manifest('slow', { publishConfig: { exports: { '.': './i.ts' } } }),
+		'i.ts': 'export const a: number = "no";\n'
+	});
+	const kept = process.env.NODE_OPTIONS;
+	process.env.NODE_OPTIONS = `${kept ?? ''} --require ${JSON.stringify(slow)}`;
+	try {
+		const out = fs.mkdtempSync(path.join(work, 'slow-out-'));
+		await assert.rejects(Pack.packPackage(dir, out, { license, tree }), /error TS2322/);
+		assert.ok(fs.existsSync(ended), 'the package was removed while a build still wrote in it');
+	} finally {
+		if (kept === undefined) delete process.env.NODE_OPTIONS;
+		else process.env.NODE_OPTIONS = kept;
+	}
+}
+
 function itsSmallRulesHold() {
 	assert.deepEqual(Pack.exportTargets('./a'), ['./a']);
 	assert.deepEqual(Pack.exportTargets({ a: './a', b: { c: './c', d: null } }), ['./a', './c']);
@@ -301,6 +335,7 @@ process.exitCode = 1;
 	await aTypeScriptPackageIsCompiled();
 	await classicScriptsBecomeOneModule();
 	await whatItCannotPackIsRefused();
+	await aFailedBuildWaitsForTheOther();
 	theCommandPacksACleanTreeOnly();
 	console.log('PASS package packing: what an installer receives, and what is refused');
 	process.exitCode = 0;

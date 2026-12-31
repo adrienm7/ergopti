@@ -3,39 +3,23 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (macOS) — The Word Engine Shared With The Phones
 --- DESCRIPTION:
---- Once the words of every language written are on this Mac, the layer asks
---- the word engine shared with the phones instead of the shipped dictionaries:
---- the correction the keymap sends, the word it learns, the completion the
---- bubble shows, the word Backspace keeps, the languages it follows.
+--- What the layer hands the keymap and the bubble from the word engine shared
+--- with the phones: the correction, the word it learns, the completion, the word
+--- Backspace keeps, the languages it follows.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Recorder = require("tests.lua.dictionary.recorder")
 local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
 
---- A loaded layer whose word engine answers, and what that engine was asked.
---- @param answers table { corrections, endings, ready = false for words still on their way }
---- @param adjust function|nil Changes the world before the load.
-local function words_ready(answers, adjust)
-	local asked = {}
-	local function record(...) asked[#asked + 1] = table.pack(...) end
-	local words = {
-		is_ready = function() return answers.ready ~= false end,
-		follow = function(...) record("follow", ...) end,
-		release = function() record("release") end,
-		correct = function(...) record("correct", ...); return answers.corrections[(...)] end,
-		best_ending = function(...) record("best_ending", ...); return answers.endings[(...)] end,
-		learn = function(...) record("learn", ...) end,
-		keep = function(...) record("keep", ...) end,
-	}
-	local starts = { count = 0 }
-	local layer = Fixture.loaded(nil, function(world)
-		world.deps.start_words = function() starts.count = starts.count + 1; return words end
-		if adjust then adjust(world) end
+--- A started layer whose word engine answers as a case says, and what that engine was asked.
+--- @param private boolean|nil Whether the field in front may not teach.
+local function words_ready(answers, settings, private)
+	local layer, world = Fixture.started(settings, function(world)
+		world.learnable = not private
+		world.corrections, world.endings = answers.corrections, answers.endings
+		world.offers, world.following = answers.offers or {}, answers.following or {}
 	end)
-	starts.asked = {}
-	for i = #asked, 1, -1 do table.insert(starts.asked, 1, table.remove(asked)) end
-	return layer, asked, starts
+	return layer, world.asked
 end
 
 helpers.describe("dictionary layer (macOS) with the word engine shared with the phones", function()
@@ -43,16 +27,42 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		local layer, asked = words_ready({ corrections = {
 			["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" } }, endings = {} })
 		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 1,
-			{ word = "sius", output = "suis", erase = 4, kind = "edit", section = "dictionary", words = true } })
-		helpers.assert_eq(asked, { table.pack("correct", "je sius", "normal") })
+			{ word = "sius", output = "suis", erase = 4, kind = "edit", section = "dictionary" } })
+		helpers.assert_eq(asked, { table.pack("correct", "je sius", "normal", " ") })
 	end)
 
 	helpers.it("learns a word it leaves", function()
 		local layer, asked = words_ready({ corrections = {}, endings = {} })
 		helpers.assert_eq(Fixture.results(layer.correction_for("le zorblax", true, " ")), { n = 2, nil, "no_correction" })
-		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal"), table.pack("learn", "le zorblax") })
+		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal", " "),
+			table.pack("learn", "le zorblax", " ") })
 	end)
 
+	helpers.it("learns nothing in a field that may not teach", function()
+		local layer, asked = words_ready({ corrections = {}, endings = {} }, nil, true)
+		helpers.assert_eq(Fixture.results(layer.correction_for("le zorblax", true, " ")), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal", " ") })
+	end)
+
+	helpers.it("learns nothing new once the switch is off", function()
+		local layer, asked = words_ready({ corrections = {}, endings = {} }, { correct = "auto", learn = false })
+		helpers.assert_eq(Fixture.results(layer.correction_for("le zorblax", true, " ")), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal", " ") })
+	end)
+
+	helpers.it("learns without correcting while completion alone is on", function()
+		local answers = { corrections = { ["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" } },
+			endings = {} }
+		local layer, asked = words_ready(answers, { completion = true })
+		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 2, nil, "off" })
+		helpers.assert_eq(asked, { table.pack("learn", "je sius", " ") })
+		layer, asked = words_ready(answers, { completion = true, learn = false })
+		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 2, nil, "off" })
+		helpers.assert_eq(asked, {})
+	end)
+end)
+
+helpers.describe("what the dictionary layer (macOS) offers and tells the shared word engine", function()
 	helpers.it("offers the best ending of the word typed, and its missing letters", function()
 		local layer, asked = words_ready({ corrections = {}, endings = { pe = "peux" } })
 		helpers.assert_eq(Fixture.results(layer.completion_for("je pe", true)), { n = 1,
@@ -66,58 +76,63 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		helpers.assert_eq(asked, { table.pack("keep", "sius") })
 	end)
 
-	helpers.it("keeps no word while the words are on their way, nor before any was asked for", function()
-		local layer, asked = words_ready({ corrections = {}, endings = {}, ready = false })
-		layer.undone("sius")
-		helpers.assert_eq(asked, {})
-		Fixture.prepared().undone("sius")
+	helpers.it("offers a correction instead of making it, over the words it reads", function()
+		local made = { text = "l’homme", erase = 8, kind = "join", word = "la homme" }
+		local layer, asked = words_ready({ corrections = { ["la homme"] = made }, offers = { ["la homme"] = made },
+			endings = {} })
+		layer.configure({ correct = "offer", completion = false })
+		for i = #asked, 1, -1 do asked[i] = nil end
+		helpers.assert_eq(layer.completion_wanted(), true)
+		helpers.assert_eq(Fixture.results(layer.completion_for("la homme", true)), { n = 1,
+			{ word = "la homme", output = "l’homme", erase = 8, section = "dictionary" } })
+		helpers.assert_eq(Fixture.results(layer.correction_for("la homme", true, " ")), { n = 2, nil, "off" })
+		helpers.assert_eq(asked, { table.pack("offer", "la homme", "normal"), table.pack("learn", "la homme", " ") },
+			"the word left as typed is learned")
 	end)
 
-	helpers.it("gives its reason when no word ends the one typed", function()
-		local layer = words_ready({ corrections = {}, endings = {} })
-		helpers.assert_eq(Fixture.results(layer.completion_for("je pe", true)), { n = 2, nil, "no_completion" })
-	end)
-end)
-
-helpers.describe("dictionary layer (macOS) starting the word engine shared with the phones", function()
-	helpers.it("starts the word engine once, with the languages typed in every application", function()
-		local layer, _, starts = words_ready({ corrections = {}, endings = {} }, function(world)
-			world.filter = { languages = { "en" }, apps = { ["com.apple.Notes"] = { "de" } } }
-		end)
-		layer.configure({ autocorrect = true, completion = false })
-		helpers.assert_eq(starts.count, 1)
-		helpers.assert_eq(starts.asked, { table.pack("follow", { "fr" }, { { "en" }, { "de" } }, { "fr" }) })
+	helpers.it("offers the word that follows after a space, never after another end of word", function()
+		local layer = words_ready({ corrections = {}, endings = {}, following = { ["je "] = "suis", ["je,"] = "suis" } })
+		helpers.assert_eq(Fixture.results(layer.completion_for("je ", true)), { n = 1,
+			{ word = "", output = "suis", erase = 0, suffix = "suis", section = "dictionary_completion" } })
+		helpers.assert_eq(Fixture.results(layer.completion_for("je,", true)), { n = 2, nil, "no_word" })
+		helpers.assert_eq(Fixture.results(layer.completion_for("tu ", true)), { n = 2, nil, "no_completion" })
 	end)
 
-	helpers.it("keeps the shipped dictionaries when the word engine does not start", function()
-		local layer, world = Fixture.prepared(nil, function(world)
-			world.deps.start_words = function() error("no words", 0) end
-		end)
-		world.timers[#world.timers].fire()
-		helpers.assert_eq(layer.is_loaded(), true)
-		helpers.assert_eq(world.lines[#world.lines],
-			"error dictionary.layer The word engine shared with the phones was not started: no words")
-		helpers.assert_eq(layer.correction_for("tres", true, " ").output, "très")
+	helpers.it("judges the word before a dot that waited", function()
+		local layer = words_ready({ corrections = {
+			["je sius."] = { text = "suis.", erase = 5, kind = "edit", word = "sius." } }, endings = {} })
+		helpers.assert_eq(layer.correction_for("je sius.", true, " ").output, "suis.")
 	end)
 
-	helpers.it("starts the word engine of the running driver over the shared data of this Mac", function()
-		local given
-		local owner = { init = function(ports) given = ports end }
-		Recorder.with_modules({
-			["dictionary.engine.word_owner"] = owner,
-			["dictionary.engine.word_downloads"] = { ports = function(dir) return { "ports of", dir } end },
-		}, function()
-			helpers.assert_true(rawequal(Fixture.new_layer().production_deps().start_words(), owner))
-		end)
-		helpers.assert_eq(given, { "ports of", require("core.fs.engine.paths").shared("dictionary/data") })
+	helpers.it("tells the word engine each letter erased", function()
+		local layer, asked = words_ready({ corrections = {}, endings = {} })
+		layer.erased("je siu")
+		helpers.assert_eq(asked, { table.pack("erased", "je siu") })
 	end)
 
 	helpers.it("follows the languages of the settings, and lets them go when both switches are off", function()
 		local layer, asked = words_ready({ corrections = {}, endings = {} })
-		layer.configure({ autocorrect = true, completion = true, languages = { "fr", "en" } })
-		helpers.assert_eq(asked[1][1], "follow")
-		helpers.assert_eq(asked[1][2], { "fr", "en" })
-		layer.configure({ autocorrect = false, completion = false })
+		layer.configure({ correct = "auto", completion = true, languages = { "fr", "en" } })
+		helpers.assert_eq(asked[1], table.pack("configure", { grammar = true, words_mild = false, learn_times = 2 }))
+		helpers.assert_eq(asked[2][1], "follow")
+		helpers.assert_eq(asked[2][2], { "fr", "en" })
+		layer.configure({ correct = "off", completion = false })
 		helpers.assert_eq(asked[#asked], table.pack("release"))
+	end)
+end)
+
+helpers.describe("the words that come (macOS)", function()
+	helpers.it("have the menu that follows them drawn again, the last one that started", function()
+		local Downloads = require("dictionary.engine.word_downloads")
+		local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
+		local first, second = 0, 0
+		local changed = Downloads.ports(data_dir).changed
+		changed()
+		Downloads.follow(function() first = first + 1 end)
+		changed()
+		Downloads.follow(function() second = second + 1 end)
+		changed()
+		helpers.assert_eq({ first, second }, { 1, 1 })
+		helpers.assert_contains(helpers.assert_throws(function() Downloads.follow(nil) end), "needs the menu's redraw")
 	end)
 end)

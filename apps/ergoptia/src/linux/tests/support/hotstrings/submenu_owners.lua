@@ -241,11 +241,13 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_settings"] = {
-		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion" },
+		PATH = require("dictionary.engine.dictionary_settings").PATH,
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}
-	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages"), model_rows = rows("dictionary_next_word") }
+	-- Everything but the languages list and the next-word models draws for real, a function added later included.
+	modules["dictionary.engine.menu_rows"] = setmetatable({ rows = rows("dictionary_languages"),
+		model_rows = rows("dictionary_next_word") }, { __index = require("dictionary.engine.menu_rows") })
 	modules["dictionary.engine"] = {
 		available_languages = function(path, read)
 			record(world, "available_languages", path, read)
@@ -257,6 +259,7 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_layer"] = { on_config_changed = setter("layer_changed") }
+	modules["dictionary.engine.word_owner"] = { waiting = function() return world.words_waiting end }
 	modules["layouts.engine.emulation.game_keys"] = {
 		app_key = function(platform, app) return platform .. ":" .. tostring(app) end,
 	}
@@ -317,6 +320,12 @@ local function windows(world, modules)
 	}
 	modules["hotstrings.ui.hotstring_palette"] = {
 		open = function() record(world, "palette_open"); return "opened" end,
+	}
+	modules["dictionary.engine.learned_words_window"] = {
+		open = function() record(world, "learned_words_open"); return "opened" end,
+	}
+	modules["keyboard.engine.gifs.window"] = {
+		open = function() record(world, "gif_search_open"); return "opened" end,
 	}
 	modules["hotstrings.ui.menu.programmatic_hotstrings"] = {
 		build = function(ctx) record(world, "programmatic_build", ctx); return { { title = "native script" } } end,

@@ -113,7 +113,7 @@ final class Dialogues {
 	}
 
 	void key(final String code) {
-		final String id = ui.prefs.getString("layout", Store.LAYOUT);
+		final String id = ui.prefs.getString("layout", Shared.Defaults.LAYOUT);
 		final Layout l = Store.layout(ui.a);
 		final EditText[] t = new EditText[4];
 		final String[] was = l.rows.containsKey(code) ? l.rows.get(code) : new String[4];

@@ -74,7 +74,7 @@ _CPT_HandoffExists(Path) {
 	return (Path == "marker.claim") ? _CPT_ClaimExists : _CPT_MarkerExists
 }
 
-_CPT_HandoffMove(Source, Destination, Overwrite) {
+_CPT_HandoffMove(Source, Destination) {
 	global _CPT_HandoffMoveOk, _CPT_MarkerExists, _CPT_ClaimExists
 	global _CPT_HandoffMoveCalls
 	_CPT_HandoffMoveCalls += 1
@@ -400,6 +400,63 @@ _CPT_SuspendBootDiscardsPendingWithoutToggle() {
 Test("AHK-15-persistence: boot discards pending pause debris without toggling "
 	. "(suspend-handoff-boot-discard)",
 	_CPT_SuspendBootDiscardsPendingWithoutToggle)
+
+; The boot's own file functions, over real files: a stand-in that takes more than the
+; real one hid a call the driver could not make, and every reload dropped the pause.
+_CPT_SuspendBootRestoresThePauseOverRealFiles() {
+	global _CPT_ToggleCalls
+	Path := _CPT_SuspendTempMarker("boot-restore")
+	_CPT_SuspendTempCleanup(Path)
+	_CPT_ToggleCalls := 0
+	Failures := ""
+	try {
+		AssertTrue(SuspendHandoffPrepare(Path, FSWriteDurable, FSRead,
+			FSAtomicMoveReplace, FSDeleteStrict))
+		AssertTrue(SuspendHandoffCommit(Path, FSRead, FSAtomicMoveReplace))
+		SuspendHandoffConsume(Path, false, FSStrictExists, FSMove, FSDeleteStrict,
+			_CPT_Toggle, 0, (Stage, *) => Failures .= Stage . " ")
+		AssertEqual("", Failures, "no stage of the restored pause is refused")
+		AssertEqual(1, _CPT_ToggleCalls, "a driver reloaded while paused is paused again")
+		AssertFalse(FSExists(Path) || FSExists(Path . ".claim"),
+			"the pause is restored once, not at every later start")
+	} finally _CPT_SuspendTempCleanup(Path)
+}
+Test("AHK-15-persistence: a reload while paused is paused again "
+	. "(suspend-handoff-boot-restore)",
+	_CPT_SuspendBootRestoresThePauseOverRealFiles)
+
+; One case of the cases the three systems share, over the boot's own file functions.
+_CPT_ReloadPauseVector(Vector, Number) {
+	global _CPT_ToggleCalls
+	Path := _CPT_SuspendTempMarker("shared-" . Number)
+	_CPT_SuspendTempCleanup(Path)
+	try {
+		for Index, Step in Vector["steps"] {
+			Label := Vector["name"] . ", step " . Index
+			Intent := "intent-" . Index
+			; An awake driver writes no marker (AtomicReload).
+			if (Step["end"] != "stop" && Step["paused"]) {
+				AssertTrue(SuspendHandoffPrepare(Path, FSWriteDurable, FSRead,
+					FSAtomicMoveReplace, FSDeleteStrict, Intent), Label)
+				AssertTrue(SuspendHandoffCommit(Path, FSRead, FSAtomicMoveReplace, Intent), Label)
+			}
+			if (Step["end"] == "refused_reload") {
+				AssertTrue(SuspendHandoffRetract(Path, Intent, FSStrictExists, FSRead,
+					FSDeleteStrict), Label)
+				continue
+			}
+			_CPT_ToggleCalls := 0
+			Kept := Step.Has("record")
+			AssertEqual(!Kept, SuspendHandoffConsume(Path, false, FSStrictExists, FSMove,
+				Kept ? (*) => false : FSDeleteStrict, _CPT_Toggle), Label)
+			AssertEqual(Step["next_paused"] ? 1 : 0, _CPT_ToggleCalls, Label)
+		}
+	} finally _CPT_SuspendTempCleanup(Path)
+}
+for _CPT_VectorNumber, _CPT_Vector in JsonParse(FileRead(_SharedDir
+	. "\tests\corpus\control\reload_pause_vectors.json", "UTF-8"))["cases"]
+	Test("AHK-15-persistence: " . _CPT_Vector["name"] . " (reload-pause-vectors)",
+		_CPT_ReloadPauseVector.Bind(_CPT_Vector, _CPT_VectorNumber))
 
 _CPT_SuspendMarkerFollowsStableLocator() {
 	PathsFile := "D:\stable-locator\paths.toml"

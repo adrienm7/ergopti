@@ -6,7 +6,8 @@
 # worker's own host, after tools/build/build_windows_screen_vision.ps1.
 param(
 	[string]$AssemblyPath = '',
-	[string]$CorpusPath = ''
+	[string]$CorpusPath = '',
+	[string]$RefusalPath = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -18,7 +19,10 @@ if ($AssemblyPath -eq '') {
 if ($CorpusPath -eq '') {
 	$CorpusPath = Join-Path $RepoRoot 'apps\ergoptia\src\common\tests\corpus\keep_awake\auto_click_match_vectors.json'
 }
-foreach ($Path in @($AssemblyPath, $CorpusPath)) {
+if ($RefusalPath -eq '') {
+	$RefusalPath = Join-Path (Split-Path $CorpusPath -Parent) 'auto_click_refusal_vectors.json'
+}
+foreach ($Path in @($AssemblyPath, $CorpusPath, $RefusalPath)) {
 	if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "The replay input is missing: $Path." }
 }
 $null = [Reflection.Assembly]::LoadFrom($AssemblyPath)
@@ -190,3 +194,73 @@ foreach ($Vector in @($Corpus.ratio_vectors)) {
 }
 if ($Ratios -ne @($Corpus.ratio_vectors).Count -or $Ratios -eq 0) { throw "Replayed $Ratios ratio vectors." }
 Write-Output "PASS: the built C# matcher replayed $Fractional fractional, $Resized resize and $Ratios ratio vectors"
+
+# What the matcher refuses, with the reason the worker answers, and what it skips before it costs memory.
+$Refusals = Get-Content -LiteralPath $RefusalPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+function ConvertTo-GrayImage($Rows) {
+	$Rows = @($Rows)
+	$Width = @($Rows[0]).Count
+	$Pixels = [int[]]@($Rows | ForEach-Object { $_ })
+	return New-Object Ergopti.ScreenVision.GrayImage($Width, $Rows.Count, $Pixels)
+}
+
+# The base options of the refusal cases with those a case replaces.
+function New-RefusalOptions($Overrides) {
+	$Raw = @{}
+	foreach ($Property in $Refusals.options.PSObject.Properties) { $Raw[$Property.Name] = $Property.Value }
+	foreach ($Property in $Overrides.PSObject.Properties) { $Raw[$Property.Name] = $Property.Value }
+	$Options = New-Object Ergopti.ScreenVision.MatchOptions
+	$Options.Threshold = [double]$Raw.threshold
+	$Options.Scales = [double[]]@($Raw.scales)
+	$Options.DisplayScales = [double[]]@($Raw.display_scales)
+	$Options.CoarseMinPx = [int]$Raw.coarse_min_px
+	$Options.CoarseMargin = [double]$Raw.coarse_margin
+	$Options.CoarseCandidates = [int]$Raw.coarse_candidates
+	if ($Raw.ContainsKey('capture_scale')) { $Options.CaptureScale = [double]$Raw.capture_scale }
+	if ($Raw.ContainsKey('display_scale')) { $Options.DisplayScale = [double]$Raw.display_scale }
+	return $Options
+}
+
+$RefusedRatios = 0
+foreach ($Vector in @($Refusals.ratio_vectors)) {
+	[int]$P = 0
+	[int]$Q = 0
+	$Found = [Ergopti.ScreenVision.Matcher]::Ratio([double]$Vector.capture_scale, [double]$Vector.display_scale,
+		[double[]]@($Vector.known), [ref]$P, [ref]$Q)
+	Assert-Equal ($null -ne $Vector.expect) $Found "$($Vector.id) ratio"
+	if ($null -ne $Vector.expect) {
+		Assert-Equal ([int](@($Vector.expect)[0])) $P "$($Vector.id) p"
+		Assert-Equal ([int](@($Vector.expect)[1])) $Q "$($Vector.id) q"
+	}
+	$RefusedRatios++
+}
+
+$RefusedOptions = 0
+foreach ($Vector in @($Refusals.option_vectors)) {
+	$Reason = [Ergopti.ScreenVision.Matcher]::ScalesRefusal((New-RefusalOptions $Vector.options))
+	Assert-Equal $Vector.reason $Reason "$($Vector.id) reason"
+	$RefusedOptions++
+}
+
+$Image = ConvertTo-GrayImage $Refusals.image
+$Template = ConvertTo-GrayImage $Refusals.template
+$Skipped = 0
+foreach ($Vector in @($Refusals.size_vectors)) {
+	$Options = New-RefusalOptions $Vector.options
+	$Uniform = $false
+	# A huge factor that is resized overflows the size of its copy: the search raises instead of answering.
+	$Hit = [Ergopti.ScreenVision.Matcher]::Find($Image, $Template, $Options, [ref]$Uniform)
+	Assert-Equal $false $Uniform "$($Vector.id) uniform template"
+	Assert-Equal ($null -ne $Vector.expect) ($null -ne $Hit) "$($Vector.id) match"
+	if ($null -ne $Vector.expect) {
+		Assert-Equal $Vector.expect.x $Hit.X "$($Vector.id) x"
+		Assert-Equal $Vector.expect.y $Hit.Y "$($Vector.id) y"
+		Assert-Equal $Vector.expect.width $Hit.Width "$($Vector.id) width"
+		Assert-Equal $Vector.expect.height $Hit.Height "$($Vector.id) height"
+		Assert-Equal ([double]$Vector.expect.scale) $Hit.Scale "$($Vector.id) scale"
+	}
+	$Skipped++
+}
+if ($RefusedRatios -eq 0 -or $RefusedOptions -eq 0 -or $Skipped -eq 0) { throw 'A list of refusal cases is empty.' }
+Write-Output "PASS: the built C# matcher replayed $RefusedRatios refused ratios, $RefusedOptions refused options and $Skipped skipped factors"

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-remote-pictures>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="referrer" content="no-referrer" />
+		<title data-i18n="gif_search.title"></title>
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script src="../i18n.js"></script>
+	</head>
+	<body>
+		<header>
+			<h1 data-i18n="gif_search.title"></h1>
+			<p class="note" data-i18n="gif_search.intro"></p>
+		</header>
+		<main>
+			<p class="choice">
+				<input type="checkbox" id="on" />
+				<label for="on" data-i18n="gif_search.turn_on"></label>
+			</p>
+			<section role="region" id="choices" class="card" aria-labelledby="site-label" hidden>
+				<p class="field">
+					<label id="site-label" for="site" data-i18n="gif_search.site"></label>
+					<select id="site"></select>
+				</p>
+				<form id="key-form" class="bar" novalidate>
+					<p class="field">
+						<label id="key-label" for="key"></label>
+						<input
+							type="password"
+							id="key"
+							autocomplete="off"
+							spellcheck="false"
+							aria-describedby="key-help"
+						/>
+					</p>
+					<button type="submit" id="key-save" data-i18n="gif_search.key_save"></button>
+					<button type="button" id="key-get" data-i18n="gif_search.key_get"></button>
+					<p id="key-help" class="note"></p>
+				</form>
+				<p id="key-kept"><button type="button" id="key-forget"></button></p>
+				<p id="safe-choice" class="choice">
+					<input type="checkbox" id="safe" />
+					<label for="safe" data-i18n="gif_search.safe"></label>
+				</p>
+				<p class="choice">
+					<input type="checkbox" id="still" />
+					<label for="still" data-i18n="gif_search.still"></label>
+				</p>
+			</section>
+			<form
+				id="searching"
+				class="card search"
+				role="search"
+				aria-labelledby="words-label"
+				novalidate
+				hidden
+			>
+				<label id="words-label" for="words"></label>
+				<input type="search" id="words" autocomplete="off" spellcheck="false" />
+				<button type="submit" data-i18n="common.search"></button>
+			</form>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<ul id="pictures" class="pictures" hidden></ul>
+		</main>
+		<footer class="bar">
+			<button type="button" id="credit" hidden></button>
+			<button type="button" id="close" data-i18n="common.close"></button>
+		</footer>
+		<script src="script.js"></script>
+	</body>
+</html>

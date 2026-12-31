@@ -24,8 +24,9 @@
 ; 4. An image is an object { Width, Height, Pixels }, Pixels a row-major Array
 ;    of gray integers 0 to 255, index 1 at the top-left corner.
 ;
-; Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json,
-; which tests/unit/shortcuts/engine/test_auto_click_matcher.ahk replays.
+; Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json and, for
+; what it refuses, auto_click_refusal_vectors.json, which
+; tests/unit/shortcuts/engine/test_auto_click_matcher.ahk replays.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -158,12 +159,13 @@ AutoClickResizeRational(Image, P, Q) {
 	return { Width: W, Height: H, Pixels: Pixels }
 }
 
-; A display scale in whole percent, or "" when it is not a multiple of 1 %.
+; A display scale in whole percent, or "" when it is not a multiple of 1 % from
+; 1 % up: a scale that rounds to 0 % would divide the ratio by zero.
 _AutoClickPercent(Scale) {
 	if !IsNumber(Scale) || Scale <= 0 || Scale > 1000
 		return ""
 	Percent := Floor(Scale * 100 + 0.5)
-	if Abs(Scale * 100 - Percent) > 0.000001
+	if Percent < 1 || Abs(Scale * 100 - Percent) > 0.000001
 		return ""
 	return Percent
 }
@@ -372,12 +374,41 @@ _AutoClickPhaseVariants(Image, Levels, MinW, MinH) {
 ; ==================================
 ; ==================================
 
+; Why the scales of a search cannot be used: a factor that is not above zero,
+; none at all, or a known display scale that is no whole percent.
+; @param Options {Map} The options of AutoClickFind.
+; @returns {String} "invalid_request", as the macOS and Windows workers answer, or "".
+_AutoClickScalesRefusal(Options) {
+	if !(Options["scales"] is Array) || Options["scales"].Length < 1
+		return "invalid_request"
+	for Factor in Options["scales"] {
+		if !IsNumber(Factor) || Factor <= 0
+			return "invalid_request"
+	}
+	if !Options.Has("display_scales")
+		return ""
+	if !(Options["display_scales"] is Array)
+		return "invalid_request"
+	for Scale in Options["display_scales"] {
+		if _AutoClickPercent(Scale) = ""
+			return "invalid_request"
+	}
+	return ""
+}
+
+; Whether a template resized by a factor fits in an image, told without resizing
+; it: a huge factor would take the memory of the resized copy first.
+_AutoClickFits(Template, Factor, Image) {
+	return Template.Width * Factor < Image.Width + 1 && Template.Height * Factor < Image.Height + 1
+}
+
 ; Finds the best match of one template in an image, across scales.
 ; @param Options {Map} threshold, scales, display_scales, coarse_min_px, coarse_margin and
 ;   coarse_candidates, as in common/shortcuts/data/auto_click_defaults.json, and
 ;   optionally capture_scale and display_scale: a template captured at one known
 ;   display scale is tried at the exact ratio only, else at each fixed scale.
-; @param Reason {VarRef} Set to "template_uniform" when the template cannot match.
+; @param Reason {VarRef} Set to "template_uniform" when the template cannot match,
+;   "invalid_request" when the scales of the options cannot be used.
 ; @returns {Object|String} { X, Y, Width, Height, Score, Scale }, 0-based
 ;   top-left corner, or "" when no position reaches the threshold.
 AutoClickFind(Image, Template, Options, &Reason := "") {
@@ -386,11 +417,11 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 	Threshold := Options["threshold"]
 	if !IsNumber(Threshold) || Threshold <= 0 || Threshold > 1
 		throw ValueError("The threshold is a number in ]0, 1].")
-	if !(Options["scales"] is Array) || Options["scales"].Length < 1
-		throw ValueError("The matcher needs at least one scale.")
 	if Options["coarse_min_px"] < 2 || Options["coarse_margin"] < 0 || Options["coarse_candidates"] < 1
 		throw ValueError("The coarse search options are out of range.")
-	Reason := ""
+	Reason := _AutoClickScalesRefusal(Options)
+	if Reason != ""
+		return ""
 	Cache := { Variants: Map(), Sum: "", Sq: "" }
 	Best := "", Uniform := false
 	; A scale the coarse pass cannot see only condemns the template when no
@@ -409,6 +440,8 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 	}
 	for Attempt in Attempts {
 		Factor := Attempt.Factor
+		if !_AutoClickFits(Template, Factor, Image)
+			continue
 		try {
 			if Attempt.P > 0
 				Scaled := Attempt.P = Attempt.Q ? Template : AutoClickResizeRational(Template, Attempt.P, Attempt.Q)

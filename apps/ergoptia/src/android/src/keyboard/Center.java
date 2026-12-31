@@ -89,7 +89,7 @@ final class Center {
 			y = 0;
 		for (Row r : rows) all += r.h;
 		// Free rows at the top give way first, so that the others keep their place beside the letters.
-		while (all > b.height() + .01f && !rows.isEmpty() && rows.get(0).cells.isEmpty()) all -= rows.remove(0).h;
+		while (all > b.height() + .01f && rows.get(0).cells.isEmpty()) all -= rows.remove(0).h;
 		float scale = Math.min(1, b.height() / Math.max(all, 1));
 		List<Board.Key> halves = new ArrayList<Board.Key>(b.keys);
 		for (Row r : rows) {

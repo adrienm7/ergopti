@@ -346,7 +346,7 @@ KL_Watchers_OnKeystroke(AppendFn := 0, Now := unset, GuardFn := unset) {
 	if (last > 0 || KLWatch.is_session_active) {
 		gap := TickElapsed64(last, now)
 		if (gap >= KLWatchConst.SESSION_TIMEOUT_MS)
-			KL_Hook_AdvanceContextWatermarks(gap)
+			KL_Hook_AdvanceContextWatermarks(gap, now)
 		if KLWatch.is_session_active && gap > KLWatchConst.SESSION_TIMEOUT_MS {
 			if !_KL_Watchers_CloseSession(last, now, AppendFn, GuardFn?)
 				return false

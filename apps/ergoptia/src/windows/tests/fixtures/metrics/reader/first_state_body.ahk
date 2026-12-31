@@ -19,6 +19,10 @@ SQLite_CloneInto(Source, Open) => 9
 SQLite_CloseChecked(Handle) => 6
 SQLite_Query(Db, Sql) => [Map("n", 1)]
 
+; Named by a catch of the reader: without it the file does not load.
+class KLRLedgerSnapshotError extends Error {
+}
+
 class SQLiteConst {
 	static OK := 0
 }

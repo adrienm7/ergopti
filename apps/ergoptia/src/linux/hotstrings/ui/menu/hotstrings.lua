@@ -1122,17 +1122,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			set = function(name, value) return language_changed(TypographySettings.set(name, value)) end,
 		}
 	end
-	-- The dictionary rows (common/dictionary/engine/menu_rows.lua), written through their settings owner.
-	local function dictionary_source()
-		local DictionarySettings = require("dictionary.engine.dictionary_settings")
-		local Dictionary = require("dictionary.engine")
-		local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
-		local read = require("core.fs.adapters.file_system").read
-		return {
-			settings = DictionarySettings.current(), Dictionary = Dictionary, data_dir = data_dir, read = read,
-			available = Dictionary.available_languages(data_dir, read), leaf = require("settings.engine.keys").LEAF,
-			changed = function(name, list) return language_changed(DictionarySettings.set(name, list)) end,
-		}
+	-- What the dictionary lists (dictionary/engine/menu_lists.lua) take of this menu.
+	local function dictionary_menu()
+		return { t = i18n_safe, name = language_name, front = LanguageSettings.current_app(), changed = language_changed,
+			label = function(code) return Languages.label(code, LocaleTable) end }
 	end
 	local providers = {
 		["hotstring_typography_language"] = function()
@@ -1148,30 +1141,12 @@ local function _manifest_hotstring_rows(ctx, config)
 				set_app_languages = function(list) return language_changed(LanguageSettings.set_app_languages(app, list)) end,
 			})
 		end,
-		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the dictionary group.
+		-- « Langues du dictionnaire », « Désactiver dans <application> » and « Modèle du mot suivant ».
 		["hotstring_dictionary_languages"] = function()
-			local source = dictionary_source()
-			local front = LanguageSettings.current_app()
-			return require("dictionary.engine.menu_rows").rows({
-				t = i18n_safe, available = source.available, languages = source.settings.languages,
-				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
-				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
-				disabled_apps = source.settings.disabled_apps,
-				set_languages = function(list) return source.changed("languages", list) end,
-				set_disabled_apps = function(list) return source.changed(source.leaf.DISABLED_APPS, list) end,
-			})
+			return require("dictionary.engine.menu_lists").languages(dictionary_menu())
 		end,
-		-- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said.
 		["hotstring_dictionary_next_word"] = function()
-			local source = dictionary_source()
-			local sizes = source.Dictionary.model_sizes(source.data_dir, source.read)
-			return require("dictionary.engine.menu_rows").model_rows({
-				t = i18n_safe, available = source.available, languages = source.settings.languages,
-				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
-				next_word = source.settings.next_word,
-				model_bytes = function(code) return sizes[code] end,
-				set_next_word = function(list) return source.changed(source.leaf.NEXT_WORD, list) end,
-			})
+			return require("dictionary.engine.menu_lists").next_word(dictionary_menu())
 		end,
 		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and « Applications
 		-- limitées aux hotstrings personnels » (hotstrings.personal_only_apps).
@@ -1805,27 +1780,26 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
-		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
-		-- the manifest hangs its two `feature` rows, then the languages list.
+		-- « Dictionnaire »: its switches and its choices, drawn where the manifest
+		-- hangs their rows, then the languages list.
 		["hotstrings_dictionary"] = function(c)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
-			dictionary_ctx.feature_rows = {}
-			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
-			for _, name in ipairs({ "autocorrect", "completion" }) do
-				local path = DictionarySettings.PATH[name]
-				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
-				dictionary_ctx.feature_rows[path] = function()
-					local checked = DictionarySettings.current()[name] == true
-					return { label = label, checked = checked, action = function()
-						local committed = DictionarySettings.set(name, not checked)
-						if committed then require("menu.ui.builder.feature_notice").feature(label, not checked) end
-						-- Reports a refused write and has the layer follow a committed one.
-						return language_changed(committed)
-					end }
-				end
-			end
+			require("dictionary.engine.menu_rows").own_parts(dictionary_ctx, c)
+			require("dictionary.engine.menu_rows").build(dictionary_ctx, {
+				t = i18n_safe, paths = DictionarySettings.PATH,
+				value = function(name) return DictionarySettings.current()[name] end,
+				set = function(name, value)
+					local committed = DictionarySettings.set(name, value)
+					if committed and type(value) == "boolean" then
+						local entry = require("menu.engine.manifest_reader").find_entry_by_path(DictionarySettings.PATH[name])
+						require("menu.ui.builder.feature_notice").feature(i18n_safe(entry.description_key), value)
+					end
+					-- Reports a refused write and has the layer follow a committed one.
+					return language_changed(committed)
+				end,
+			})
 			return ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, dictionary_ctx, providers)
 		end,
 		["hotstrings_typography"] = function(c)
@@ -2036,10 +2010,22 @@ local function _manifest_hotstring_rows(ctx, config)
 		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
 			return require("hotstrings.ui.hotstring_palette").open()
 		end,
+		[require("settings.engine.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
+			return require("dictionary.engine.learned_words_window").open()
+		end,
+		[require("settings.engine.keys").COMMAND.GIF_SEARCH_OPEN]        = function()
+			return require("keyboard.engine.gifs.window").open()
+		end,
+		-- « Leave my text alone »: the daemon's listener redraws the menu.
+		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
+			require("hotstrings.engine.matcher.quiet_typing").toggle()
+			return true
+		end,
 	}
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end
 	hs_ctx.state_getters["hotstrings_enabled"] = hotstrings_on
+	hs_ctx.state_getters["leave_text_alone_on"] = function() return require("hotstrings.engine.matcher.quiet_typing").is_on() end
 
 	local rows = ManifestMenu.build("hotstrings_menu", "Hotstrings", nil, group_builders, hs_ctx, providers)
 	if not personal_choices_admitted then return nil end

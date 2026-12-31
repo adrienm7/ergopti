@@ -63,7 +63,7 @@ public abstract class BigBench extends Bench {
 	void slide(Board.Key q, double side, float far, boolean back) throws Exception {
 		float[] at = middle(q);
 		float least =
-			(Store.prefs(k).getInt(KeyboardView.SLIDES, KeyboardView.SLIDES_USUAL) / 100f) *
+			(Store.prefs(k).getInt(KeyboardView.SLIDES, Shared.Defaults.BIG_SLIDE) / 100f) *
 			Math.min((float) g("unit"), (float) g("rowH"));
 		float x = (float) (Math.sin((side * Math.PI) / 4) * least * far),
 			y = (float) (-Math.cos((side * Math.PI) / 4) * least * far);

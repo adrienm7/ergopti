@@ -18,7 +18,7 @@ local World = require("tests.support.core.lifecycle.termination_world")
 
 local ACCEPTED = { "reload:accepted", "schedule(30)", "reload:lease_fence_requested", "request_lease(menu)" }
 local FENCED = { "reload:lease_fenced", "reload:input_drain_started", "drain_input()" }
-local TORN_DOWN = { "reload:input_drained", "mark_reload()", "reload:reload_marked", "reload:teardown_attempt",
+local TORN_DOWN = { "reload:input_drained", "mark_reload(false)", "reload:reload_marked", "reload:teardown_attempt",
 	"teardown(reload)", "reload:teardown_completed", "reload:log_drain_started", "begin_drain()" }
 
 helpers.describe("termination transitions: reload", function()
@@ -50,6 +50,25 @@ helpers.describe("termination transitions: reload", function()
 			helpers.assert_eq(world.timers[1].stops, 1, "a settled reload disarms its deadline")
 			helpers.assert_eq(#world.log, 2, "nothing is logged once the log is drained")
 		end)
+	end)
+
+	helpers.it("hands the mark the pause of the request, not the one its own fence leaves (reload-pause)", function()
+		for label, case in pairs({
+			paused = { function() return true end, true }, awake = { function() return false end, false },
+			unreadable = { function() error("lost") end, false }, unknown = { function() return nil end, false },
+		}) do
+			World.run({ capture_pause = case[1] }, function(coordinator, world)
+				coordinator.request_reload("menu")
+				world.lease(true)
+				world.input()
+				local marked = {}
+				for _, step in ipairs(world.take()) do
+					if step:find("^mark_reload") then marked[#marked + 1] = step end
+				end
+				helpers.assert_eq(marked, { "mark_reload(" .. tostring(case[2]) .. ")" }, label)
+				helpers.assert_eq(#world.log > 2, label == "unreadable" or label == "unknown", label .. ": a lost state is logged")
+			end)
+		end
 	end)
 
 	helpers.it("ignores every callback that settles twice, and warns only while the log is live", function()
@@ -184,7 +203,7 @@ helpers.describe("termination transitions: the reload deadline", function()
 				world.take()
 				world.log = {}
 				world.timers[1].run()
-				helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload()", "reload:hs_reload_called", NATIVE })
+				helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload(false)", "reload:hs_reload_called", NATIVE })
 				World.assert_log(world, "error Controlled reload did not settle within 30.0 s (waiting on " .. case[3] .. ")")
 				helpers.assert_eq(world.timers[1].stops, 0, "a deadline being delivered is not stopped")
 				helpers.assert_eq(coordinator.is_pending(), false)
@@ -233,7 +252,7 @@ helpers.describe("termination transitions: the reload deadline after the fence",
 				coordinator.request_reload("menu")
 				world.take()
 				world.timers[1].run()
-				helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload()", "reload:hs_reload_called", "reload()" })
+				helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload(false)", "reload:hs_reload_called", "reload()" })
 			end)
 		end)
 	end
@@ -245,7 +264,7 @@ helpers.describe("termination transitions: the reload deadline after the fence",
 			coordinator.request_reload("menu")
 			world.take()
 			world.timers[1].run()
-			helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload()", "reload:hs_reload_called",
+			helpers.assert_eq(world.take(), { "reload:reload_deadline", "mark_reload(false)", "reload:hs_reload_called",
 				"reload()", "reload:hs_reload_raised", "fatal_exit(70)" })
 		end)
 	end)

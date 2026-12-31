@@ -16,6 +16,7 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
+import { reachedStates, stateDrawing, stateId } from './board-states.server.js';
 import { appText } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 import { HOME_KEYS, referenceLayout, stillBoard } from './layout-keys.server.js';
@@ -283,6 +284,12 @@ export function hotstring(trigger) {
 
 const model = parseKeylayout(keylayout, { convention: 'iso' });
 
+/**
+ * The layout the pages draw, as keyviz reads it.
+ * @returns {object} The keyviz model.
+ */
+export const layoutModel = () => model;
+
 /** The version of the layout the pages draw. */
 export const layoutVersion = byId(content.layouts, LAYOUT).version;
 
@@ -360,10 +367,10 @@ export function keyTexts() {
 	);
 }
 
-// A shortcut layer types no character of the layout.
-const UNDRAWN_LAYERS = ['command'];
 // The state of a dead key in the file: « s1_circumflex » is the circumflex.
 const DEAD_STATE = /^s\d+_(\w+)$/;
+/** The short name of a dead key of the layout. */
+const deadName = (state) => DEAD_STATE.exec(state)[1].toLowerCase();
 
 /**
  * Every layer the layout's file holds, in the order a list shows them: the key
@@ -372,12 +379,13 @@ const DEAD_STATE = /^s\d+_(\w+)$/;
  *   file, `dead` what a dead key makes, by the name the layout's file gives it.
  */
 export function boardLayers() {
-	const choices = layerStateChoices(model, mergeLabels(), {}, (terminator) => terminator)
-		.filter(({ id }) => !UNDRAWN_LAYERS.includes(id))
-		.map(({ id, state }) => {
-			const dead = state.deadKey === null ? null : DEAD_STATE.exec(state.deadKey)[1].toLowerCase();
-			return { id: dead === null ? id.replaceAll('_', '-') : `dead-${dead}`, dead, state };
-		});
+	const choices = layerStateChoices(model, mergeLabels(), {}, (terminator) => terminator).map(
+		({ state }) => ({
+			id: stateId(state, deadName),
+			dead: state.deadKey === null ? null : deadName(state.deadKey),
+			state
+		})
+	);
 	const [all, ...others] = choices;
 	// The file numbers its dead keys: that is their order.
 	const dead = others
@@ -386,16 +394,39 @@ export function boardLayers() {
 	return [...others.filter((choice) => !choice.dead), ...dead, all];
 }
 
+/** Every state a page draws, by the name of its file: the list's layers, then those the keys lead to. */
+const drawnStates = () =>
+	(statesRead ??= new Map(
+		[...boardLayers().map(({ state }) => state), ...reachedStates({ model })].map((state) => [
+			stateId(state, deadName),
+			state
+		])
+	));
+let statesRead;
+
 /**
- * The drawing of one of the layout's layers.
- * @param {string} id An id of boardLayers.
+ * The ids of every drawing layerBoard gives.
+ * @returns {string[]} The layers of the list, then what the drawn keys lead to besides.
+ */
+export const drawnLayers = () => [...drawnStates().keys()];
+
+/**
+ * The drawing of one of the layout's layers, whose keys say where a press leads.
+ * @param {string} id An id of drawnLayers.
  * @param {string} [name] The drawing's own name, when its page may hold the layer twice.
  * @returns {string|undefined} SVG, or nothing when the layout has no such layer.
  */
 export function layerBoard(id, name = `board-${id}`) {
-	const layer = boardLayers().find((candidate) => candidate.id === id);
-	return layer && board(layerStateOptions(layer.state), name);
+	const state = drawnStates().get(id);
+	return state && stateDrawing({ model, deadName }, state, name);
 }
+
+/**
+ * The dead keys of the layout, by their name in its file.
+ * @returns {Object<string, string>} The short name of each, as boardLayers gives it.
+ */
+export const deadKeyNames = () =>
+	Object.fromEntries(Object.keys(model.deadKeys).map((state) => [state, deadName(state)]));
 
 /**
  * One layer, the keys alone without a name, with marks of the page on some of them.

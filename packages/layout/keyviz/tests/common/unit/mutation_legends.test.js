@@ -2,20 +2,13 @@
 
 /**
  * The functional legends as a reader meets them: what each key prints, the word
- * assistive technology says for it, the classic spellings, chords, and the
- * refusal of an unknown id or look.
+ * assistive technology says for it, chords, and the
+ * refusal of an unknown id.
  */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-	LEGENDS,
-	LEGEND_IDS,
-	LOOKS,
-	checkLook,
-	legend,
-	mergeLabels
-} from '../../../src/common/index.js';
+import { LEGENDS, LEGEND_IDS, legend, mergeLabels } from '../../../src/common/index.js';
 import { legendEntry } from '../../../src/common/legends.js';
 
 // What each key prints and says, on a board in English.
@@ -74,25 +67,15 @@ test('every functional key prints its sign and says its name', () => {
 	);
 });
 
-test('only Win, Option and the padlock are spelled out by the classic look', () => {
-	const classic = { meta: 'Win', option: 'Option', caps_lock: '🔒' };
-	for (const [id, symbol, name] of PRINTED)
-		assert.deepEqual(legend(id, {}, 'classic'), { symbol: classic[id] ?? symbol, name }, id);
-});
-
 test('the tables a caller reads cannot be rewritten', () => {
 	assert.ok(Object.isFrozen(LEGENDS));
-	assert.ok(Object.isFrozen(LOOKS));
 	assert.ok(Object.isFrozen(LEGEND_IDS));
 	for (const id of LEGEND_IDS) assert.ok(Object.isFrozen(LEGENDS[id]), id);
 });
 
-test('an unknown legend or look is refused by its name', () => {
+test('an unknown legend is refused by its name', () => {
 	assert.throws(() => legend('toString'), /keyviz: unknown legend « toString »/);
 	assert.throws(() => legend('nope'), /unknown legend « nope »/);
-	assert.throws(() => checkLook('retro'), /keyviz: unknown look « retro »/);
-	assert.throws(() => legend('meta', {}, 'retro'), /unknown look/);
-	assert.equal(checkLook('classic'), 'classic');
 });
 
 test('a caller’s word replaces the English name, id by id', () => {
@@ -102,16 +85,15 @@ test('a caller’s word replaces the English name, id by id', () => {
 
 test('a key entry prints one legend, or a chord one after the other', () => {
 	const labels = mergeLabels({ legends: { command: 'Commande' } });
-	assert.deepEqual(legendEntry('command', labels, 'contrast'), {
+	assert.deepEqual(legendEntry('command', labels), {
 		text: '⌘',
 		name: 'Commande',
 		legend: 'command'
 	});
-	assert.deepEqual(legendEntry(['command', 'shift'], labels, 'contrast'), {
+	assert.deepEqual(legendEntry(['command', 'shift'], labels), {
 		text: '⌘ ⇧',
 		name: 'Commande + Shift',
 		legend: null
 	});
-	assert.equal(legendEntry(['meta', 'option'], labels, 'classic').text, 'Win Option');
-	assert.throws(() => legendEntry([], labels, 'contrast'), /a chord names at least one legend/);
+	assert.throws(() => legendEntry([], labels), /a chord names at least one legend/);
 });

@@ -39,6 +39,9 @@ const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-lib
 const { default: brailleWords } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-words.cjs')
 );
+const { default: brailleMixed } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-mixed.cjs')
+);
 const { default: penNet } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
 );
@@ -314,11 +317,15 @@ function styles() {
 
 /** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
-	for (const file of ['common/charset.txt', 'languages/context.toml'])
-		fs.copyFileSync(
-			feature('dictionary/catalog', file),
-			path.join(ASSETS, 'words', path.basename(file))
-		);
+	fs.copyFileSync(
+		feature('dictionary/catalog/common/charset.txt'),
+		path.join(ASSETS, 'words', 'charset.txt')
+	);
+	// The comments explain the rules to who writes them: the phone would only carry them.
+	fs.writeFileSync(
+		path.join(ASSETS, 'words', 'context.toml'),
+		read(feature('dictionary/catalog/languages/context.toml')).replace(/^(?:#.*)?\n/gm, '')
+	);
 	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
 		fs.copyFileSync(
 			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
@@ -405,6 +412,18 @@ function brailleCases(codes) {
 	);
 	fs.writeFileSync(path.join(OUT, 'braille.tsv'), lines.join('\n'));
 	fs.writeFileSync(path.join(OUT, 'braille-likely.tsv'), words.join('\n'));
+	const mixed = Object.entries(brailleWords.CASES).flatMap(([id, { cells }]) => {
+		const [base, more] = [codes[id.split('_')[0]], codes[id]];
+		const readers = [brailleMixed.weigh, null].map(
+			(weigh) => new brailleWords.BrailleWords(base, more, weigh)
+		);
+		return brailleMixed
+			.mixed(base, more, cells)
+			.map((dots) =>
+				[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
+			);
+	});
+	fs.writeFileSync(path.join(OUT, 'braille-mixed.tsv'), mixed.join('\n'));
 }
 
 /** The codes of braille, read by BrailleCode.java when a cell is first pressed. */
@@ -429,7 +448,10 @@ rules();
 scores();
 pen();
 braille();
-fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
+fs.writeFileSync(
+	path.join(ASSETS, 'settings.json'),
+	JSON.stringify(makeData.settingsPages().pages)
+);
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));

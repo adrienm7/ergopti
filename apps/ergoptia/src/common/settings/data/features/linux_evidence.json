@@ -627,8 +627,15 @@
 		},
 		"dictionary": {
 			"members": [
-				"hotstrings.dictionary.autocorrect",
+				"hotstrings.dictionary.correct",
+				"hotstrings.dictionary.correct_send",
+				"hotstrings.dictionary.grammar",
 				"hotstrings.dictionary.completion",
+				"hotstrings.dictionary.learn",
+				"hotstrings.dictionary.learn_times",
+				"hotstrings.dictionary.learn_next",
+				"hotstrings.dictionary.words_bold",
+				"hotstrings.dictionary.words_mild",
 				"hotstrings.dictionary.languages",
 				"hotstrings.dictionary.disabled_apps",
 				"hotstrings.dictionary.next_word"
@@ -693,6 +700,39 @@
 				"{ergoptia.linux}/ergopti_hotstrings.lua",
 				"{hotstrings}/tests/linux/unit/engine/dynamic/typography/test_typography_settings.lua",
 				"{hotstrings}/tests/linux/unit/engine/dynamic/typography/test_typography_daemon.lua"
+			]
+		},
+		"clipboard_history": {
+			"members": [
+				"clipboard.history_enabled",
+				"clipboard.days",
+				"clipboard.most",
+				"clipboard.longest",
+				"clipboard.heaviest",
+				"clipboard.code_minutes",
+				"clipboard.sensitive_minutes",
+				"clipboard.private_windows",
+				"clipboard.pictures_enabled",
+				"clipboard.pictures_most",
+				"clipboard.pictures_days",
+				"clipboard.picture_megabytes",
+				"clipboard.pictures_megabytes",
+				"clipboard.clean_links"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/clipboard/engine/clipboard_settings.lua",
+				"{ergoptia.linux}/clipboard/engine/history_owner.lua",
+				"{ergoptia.linux}/clipboard/ui/menu_history.lua",
+				"{ergoptia.linux}/ergopti_hotstrings.lua",
+				"{clipboard.package}/tests/linux/unit/engine/test_history_owner.lua",
+				"{clipboard.package}/tests/linux/unit/ui/test_history_menu.lua"
 			]
 		}
 	},
@@ -1288,6 +1328,20 @@
 				"apps/ergoptia/src/linux/gestures/engine/manager.lua",
 				"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua",
 				"packages/features/shortcuts/tests/linux/unit/test_ocr_capture_module.lua"
+			]
+		},
+		"shortcuts.keyboard.meta_period": {
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "unverified",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_emoji_combination.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_which_slots_exist.lua"
 			]
 		},
 		"shortcuts.keyboard.meta_star": {

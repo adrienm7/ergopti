@@ -98,6 +98,7 @@ helpers.describe("menu_keyboard_slots: complete declared group frame", function(
 			{ key = "ctrl_shift", names = { "key_name.ctrl", "key_name.shift" }, glyphs = "⌃⇧" },
 			{ key = "cmd", names = { "key_name.cmd" }, glyphs = "⌘" },
 			{ key = "cmd_shift", names = { "key_name.cmd", "key_name.shift" }, glyphs = "⌘⇧" },
+			{ key = "cmd_ctrl", names = { "key_name.cmd", "key_name.ctrl" }, glyphs = "⌘⌃" },
 		}
 		local previous_get = i18n.get
 		local ok, detail = xpcall(function()
@@ -105,7 +106,7 @@ helpers.describe("menu_keyboard_slots: complete declared group frame", function(
 				local catalogue = keyboard_frame_json("core/i18n/data/locales/" .. locale .. ".json")
 				i18n.get = function(key) return catalogue[key] or key end
 				local rows = physical_rows(ui.provide_rows(ctx, nil), shortcuts)
-				helpers.assert_eq(#rows, 5)
+				helpers.assert_eq(#rows, 6)
 				for index, group in ipairs(groups) do
 					local names = {}
 					for position, name in ipairs(group.names) do names[position] = catalogue[name] end

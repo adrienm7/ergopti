@@ -23,7 +23,6 @@ final class Pen extends Way {
 	static final String ID = "pen";
 	/** How long the next stroke of a letter is waited for. */
 	static final String PAUSE = "penPause";
-	static final int PAUSE_USUAL = Shared.Tuning.PEN_PAUSE_USUAL;
 	/** The two sets, as the board names them: letters, or digits once the key of the signs is on. */
 	private static final char LETTERS = '~',
 		DIGITS = '#';
@@ -77,11 +76,9 @@ final class Pen extends Way {
 
 		private static float[] through(float[] in, float[] bias, float[] weights) {
 			float[] r = bias.clone();
-			for (int i = 0; i < in.length; i++) if (in[i] > 0 || (in[i] < 0 && i >= CELLS)) for (
-				int o = 0, w = i * r.length;
-				o < r.length;
-				o++, w++
-			) r[o] += in[i] * weights[w];
+			for (int i = 0; i < in.length; i++) if (in[i] != 0) for (int o = 0, w = i * r.length; o < r.length; o++, w++) r[
+				o
+			] += in[i] * weights[w];
 			return r;
 		}
 
@@ -145,7 +142,7 @@ final class Pen extends Way {
 		if (signal.length() == 1) return;
 		strokes.add(signal.substring(1));
 		read = reads();
-		hand.postDelayed(silence, prefs.getInt(PAUSE, PAUSE_USUAL));
+		hand.postDelayed(silence, prefs.getInt(PAUSE, Shared.Defaults.PEN_PAUSE));
 		host.waits();
 	}
 

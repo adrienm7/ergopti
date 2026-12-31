@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2273,
-		"total": 10665,
-		"app": 10100,
-		"reverse_dns": 222,
-		"lab": 343
+		"files": 2268,
+		"total": 10559,
+		"app": 9995,
+		"reverse_dns": 221,
+		"lab": 342
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -2151,13 +2151,7 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
@@ -2766,9 +2760,6 @@
 			"app": 2
 		},
 		"apps/video/src/node/scripts/prepare.mjs": {
-			"app": 1
-		},
-		"apps/video/src/node/scripts/render-gifs.mjs": {
 			"app": 1
 		},
 		"package.json": {
@@ -3941,7 +3932,7 @@
 			"app": 2
 		},
 		"tools/audit/structure/edits.cjs": {
-			"app": 87
+			"app": 4
 		},
 		"tools/audit/structure/plan.cjs": {
 			"app": 17
@@ -3986,7 +3977,7 @@
 			"app": 4
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-domain.cjs": {
 			"app": 14
@@ -4008,7 +3999,7 @@
 			"app": 1
 		},
 		"tools/build/build-lua-export-host.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"app": 1
@@ -4227,7 +4218,7 @@
 			"app": 2
 		},
 		"tools/build/windows_bundle_manifest.json": {
-			"app": 119
+			"app": 116
 		},
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
@@ -5254,9 +5245,6 @@
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"app": 1
 		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"app": 1
-		},
 		"tools/test/scan-log-leaks.cjs": {
 			"app": 1
 		},
@@ -5276,7 +5264,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
 			"app": 1
@@ -5690,9 +5678,6 @@
 		"tools/test/test-healthcheck-page.cjs": {
 			"app": 4
 		},
-		"tools/test/test-heat-scale.cjs": {
-			"lab": 1
-		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"app": 13
 		},
@@ -5932,8 +5917,8 @@
 			"app": 1
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
-			"app": 2,
-			"reverse_dns": 2
+			"app": 1,
+			"reverse_dns": 1
 		},
 		"tools/test/test-linux-http-stream-registration.cjs": {
 			"app": 30
@@ -6857,9 +6842,6 @@
 		"tools/test/test-windows-hook-trace-source.cjs": {
 			"app": 4
 		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"app": 10
-		},
 		"tools/test/test-windows-keyboard-layout-codegen.cjs": {
 			"app": 2
 		},
@@ -6873,7 +6855,7 @@
 			"app": 2
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"app": 1

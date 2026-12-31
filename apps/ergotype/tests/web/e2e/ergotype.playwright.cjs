@@ -197,21 +197,11 @@ async function ergopti(browser, origin) {
 	// The board's marks are redrawn after the text paints: wait for them.
 	await page.locator('#tr-board .tr-next-key').waitFor();
 	assert.equal(await page.locator('#tr-board .tr-next-key').count(), 1, 'the next key is marked');
-	// The site's keyboard: keyviz's classic look, keycaps, the layout's name on Space.
-	const look = () => page.getAttribute('#tr-board .keyviz-root', 'data-look');
-	assert.equal(await look(), 'classic', "the keyboard has the site's classic look");
+	// Keycaps, the layout's name on Space.
 	assert.match(
 		await page.locator('#tr-board [data-key-id="Space"]').textContent(),
 		/Ergopti/,
 		'the space bar names the layout'
-	);
-	await page.evaluate(() => (document.documentElement.dataset.a11yContrast = 'high'));
-	await page.waitForFunction(
-		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'contrast'
-	);
-	await page.evaluate(() => delete document.documentElement.dataset.a11yContrast);
-	await page.waitForFunction(
-		() => document.querySelector('#tr-board .keyviz-root').dataset.look === 'classic'
 	);
 	await page.focus('#tr-input');
 

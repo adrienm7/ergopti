@@ -197,7 +197,7 @@ Test("updater download failure: the failure is told once, in the right place", _
 _TDFA_Overtaken() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterSelfUpdateEpoch, _UpdaterPauseGeneration, _UpdaterInstallObserverEpoch
+		global _UpdaterSelfUpdateEpoch, _UpdaterChannelEpoch, _UpdaterInstallObserverEpoch
 		Download := _TDFA_Parsed()
 		Real(Args*) {
 			_Updater_EndDownloadTransaction.DeleteProp("Call")
@@ -207,7 +207,7 @@ _TDFA_Overtaken() {
 			() => _TDFA_Publish(Install, Download))
 		AssertEqual("", After(() => _UpdaterSelfUpdateEpoch += 1))
 		AssertFalse(Install.Owner["terminal"], "an overtaken install cannot be tried again")
-		AssertEqual("", After(() => _UpdaterPauseGeneration += 1), "a pause ends the consent to retry")
+		AssertEqual("", After(() => _UpdaterChannelEpoch += 1), "another channel ends the consent to retry")
 		AssertEqual("", After(() => _UpdaterInstallObserverEpoch += 1))
 		AssertEqual("", UpdaterDoubles_With([[_Updater_EndDownloadTransaction, (*) => false]], () => _TDFA_Publish(Install, Download)))
 	}

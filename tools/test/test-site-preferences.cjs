@@ -45,7 +45,8 @@ function restored(script, getItem) {
 	vm.runInNewContext(source, {
 		document: { documentElement },
 		localStorage: { getItem },
-		navigator: { userAgent: '' }
+		navigator: { userAgent: '' },
+		window: { matchMedia: () => ({ matches: false }) }
 	});
 	return attributes;
 }

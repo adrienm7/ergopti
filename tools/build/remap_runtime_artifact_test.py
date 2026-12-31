@@ -2,6 +2,7 @@
 """Freeze portable custody controls before implementation; no native build proof."""
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import stat
@@ -766,7 +767,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
         with self.consumer_mutation(collide):
             result = self.invoke(preparation=True)
         receipt = self.owner / "owned-native-build-result.json"
-        self.assertEqual(self.builder.parse_json(receipt.read_bytes()), result.compilation)
+        self.assertEqual(json.loads(receipt.read_bytes()), result.compilation)
         self.assertEqual(result.preparation.status, "refused")
         self.assertEqual(result.preparation.code, "unsafe_path")
         self.assertEqual(
@@ -844,7 +845,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
         self.assertEqual(result.preparation.status, "refused")
         self.assertEqual(result.preparation.code, "source_identity")
         receipt = self.owner / "owned-native-build-result.json"
-        self.assertEqual(self.builder.parse_json(receipt.read_bytes()), result.compilation)
+        self.assertEqual(json.loads(receipt.read_bytes()), result.compilation)
         self.assertFalse((self.owner / "owned-build-refusal.json").exists())
 
 

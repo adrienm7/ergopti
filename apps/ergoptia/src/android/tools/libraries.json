@@ -1,5 +1,5 @@
 {
-	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what the suites need, coverage JaCoCo, lint the lint of Android, bundle the bundletool of Google Play with what it needs, aapt2 the packer of resources it runs (Ubuntu's is too old for it).",
+	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what the suites need, coverage JaCoCo, lint the lint of Android, bundle the bundletool of Google Play with what it needs, aapt2 the packer of resources it runs (Ubuntu's is too old for it), r8 the packer of the classes.",
 	"repositories": {
 		"central": "https://repo1.maven.org/maven2",
 		"google": "https://maven.google.com"
@@ -703,6 +703,12 @@
 			"repository": "central",
 			"path": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
 			"sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+		},
+		{
+			"use": "r8",
+			"repository": "google",
+			"path": "com/android/tools/r8/8.7.18/r8-8.7.18.jar",
+			"sha256": "58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903"
 		},
 		{
 			"use": "aapt2",

@@ -17,7 +17,7 @@
 ; first statement runs, so each worker looked like a second driver: an
 ; "ErgoptiPlus" tray icon (the default green H in source mode), the driver's
 ; exact window title, which Reload and #SingleInstance search to find the
-; instance they close, and every static hotkey armed in a second keyboard hook.
+; instance they close, and every hotkey armed in a second keyboard hook.
 ; Before any other statement a worker therefore releases those hotkeys and takes
 ; a title of its own. Every predicate reads only A_Args and is hoisted.
 global _DriverIsDetachedWorker := KLPF_IsWorkerInvocation() || UIASW_IsWorkerInvocation()
@@ -106,7 +106,7 @@ if A_IsCompiled {
 ; The launch tick of the reload this process completes (core/timing/engine/reload_timing.ahk),
 ; taken before any child can inherit it; judged once the boot completes.
 ; A driver started beside the one it replaces: it prepares, then asks for the keys.
-; First of all, since AutoHotkey armed the static hotkeys before this statement.
+; First of all, before any hotkey is created.
 global _ReloadIsPrepared := ReloadHandover_TakeInherited()
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
@@ -505,6 +505,8 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 ; that references adapter functions (e.g. NI_GetSsidHash in keystats_network).
 #Include core/crypto/crypto.ahk
 #Include clipboard/adapters/clipboard.ahk
+#Include clipboard/adapters/picture.ahk
+#Include clipboard/adapters/picture_codec.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
 if !ReloadTakeOver_IsDone() {
@@ -519,6 +521,7 @@ if !ReloadTakeOver_IsDone() {
 #Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
+#Include platform/input/created_hotkeys.ahk
 #Include ../common/shortcuts/data/star_slot.ahk
 #Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
@@ -554,6 +557,7 @@ if IsSet(UIA)
 #Include tray/adapters/notify_icon.ahk
 #Include core/ui/adapters/tooltip_renderer.ahk
 #Include core/process/adapters/shell_runner.ahk
+#Include core/process/adapters/vendor_program.ahk
 #Include ../common/shortcuts/data/actions/brightness.ahk
 #Include shortcuts/adapters/screen_brightness.ahk
 #Include diagnostics/adapters/crash_report_worker.ahk
@@ -684,6 +688,12 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstring_palette.ahk
 #Include hotstrings/ui/hotstring_choice.ahk
+#Include clipboard/engine/history.ahk
+#Include clipboard/engine/service.ahk
+#Include clipboard/engine/store.ahk
+#Include clipboard/engine/watcher.ahk
+#Include clipboard/engine/runtime.ahk
+#Include clipboard/ui/clipboard_history.ahk
 #Include shortcuts/ui/sequences_editor.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
@@ -1483,6 +1493,7 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include keyboard/engine/keyboard_map.ahk
 #Include keyboard/ui/keyboard_map_window.ahk
 #Include keyboard/ui/emoji_picker.ahk
+#Include keyboard/engine/gifs/window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk
@@ -1508,6 +1519,35 @@ BootProfile_StageBegin("layout and remaps")
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
 if !BootHotkeyWindowIsOpen()
 	BootHotkeyWindowOpen()
+; The hotkeys that need no setting, before every other: the first created variant wins.
+; Written with `::`, AutoHotkey would take the keyboard for them before it can judge
+; their criterion, and a key struck in between would end the driver.
+AiMenuHotkeys()
+TabAcceptHotkeys()
+GesturesHotkeys()
+TapKeysHotkeys()
+LayoutHotkeys()
+CapswordHotkeys()
+HomeRowHotkeys()
+CombinationKeysHotkeys()
+TapDanceKeysHotkeys()
+RollKeysHotkeys()
+CapslockHotkeys()
+LshiftLctrlHotkeys()
+LaltHotkeys()
+SpaceHotkeys()
+AltgrHotkeys()
+RctrlHotkeys()
+RshiftHotkeys()
+TabHotkeys()
+EnterHotkeys()
+BackspaceHotkeys()
+EscapeHotkeys()
+DeleteHotkeys()
+WinHotkeys()
+CopilotHotkeys()
+ContextMenuHotkeys()
+NavLayerHotkeys()
 ; The home row modifiers, before any other hotkey of a letter.
 HomeRowLoad(_ConfigDir . _AhkSubDir . "tap_hold.toml")
 HomeRowKeysCreate()
@@ -1796,6 +1836,11 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
+; The clipboard history serves no key either. After ready too: a driver prepared
+; by a reload would read the file the running one still writes.
+try ClipboardHistory_Start()
+catch as _ClipboardHistoryErr
+	LoggerError("ClipboardHistory", "The clipboard history could not start: {1}.", _ClipboardHistoryErr.Message)
 ; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {

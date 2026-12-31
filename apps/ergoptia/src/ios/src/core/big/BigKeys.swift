@@ -146,7 +146,7 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 		if Group.isOne(value) { return Group.letters(value).joined(separator: ", ") }
 		guard Signal.isOne(value) else { return nil }
 		if case .chords(let table) = board.signals, let finger = Signal.of(value).first {
-			return "\(table.text(String(finger)) ?? ""), \(Chords.name(finger))"
+			return [table.text(String(finger)), Chords.name(finger)].compactMap { $0 }.joined(separator: ", ")
 		}
 		return Signal.spoken(value)
 	}
@@ -199,7 +199,8 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 
 	// ======= The line of a way that reads whole words =======
 
-	var takesWords: Bool { typist.options.takesWords }
+	/// A field that asks for no correction, as one of a code or of a name, takes each cell as its letter.
+	var takesWords: Bool { typist.options.takesWords && typist.options.isProse }
 	var shift: LayerState { layer() }
 	var isReady: Bool { words != nil }
 	func likely(_ word: String) -> Int { words?.likely(word) ?? 0 }

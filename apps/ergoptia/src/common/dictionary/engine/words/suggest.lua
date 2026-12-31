@@ -221,7 +221,7 @@ function M:suggest(context, strength, count)
 	end
 	offer_learned(self, places, learned_after, typed, offers)
 	offers.best[typed] = nil
-	if typed == "" and context:starts_sentence() then shape = Letters.TITLE end
+	if typed == "" and context:takes_capital() then shape = Letters.TITLE end
 	local least = self.rules:number("suggestion.min_score", strength)
 	for _, entry in ipairs(weighed_again(self, context, Contest.ranked(offers), least)) do
 		if #chosen == count or entry.score < least then break end
@@ -231,26 +231,6 @@ function M:suggest(context, strength, count)
 		end
 	end
 	return chosen
-end
-
---- Some words from the likeliest to the least here, for keys that each write several letters. The kinds of the words
---- before count as they do for the ends of a word being typed.
---- @param candidates table In lower case; those no language offers are left out.
-function M:rank(context, candidates, count)
-	local offers = Contest.offers()
-	local learned_after = self.user:after(context.second)
-	for _, vocabulary in ipairs(self.languages) do
-		local place = Place.typed(self, vocabulary, context, learned_after, self.ending)
-		for _, word in ipairs(candidates) do
-			local known = vocabulary:place_of(word)
-			if known >= 0 then Contest.add(offers, word, vocabulary:shown_of(known), place:score(known)) end
-		end
-	end
-	local found = {}
-	for _, entry in ipairs(Contest.ranked(offers)) do
-		if #found < count then found[#found + 1] = { text = entry.text, score = entry.score } end
-	end
-	return found
 end
 
 
@@ -326,9 +306,14 @@ function M:next_letters(context)
 	return shares
 end
 
-
-
-
+--- A lower-case word as the languages write it: « paris » is « Paris ».
+function M:shown(word)
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then return vocabulary:shown_of(place) end
+	end
+	return word
+end
 
 
 

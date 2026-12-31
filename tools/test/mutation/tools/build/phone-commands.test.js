@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import zlib from 'node:zlib';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { exitCode, fakeProcess, load, tool } from '../lib/load-source.js';
@@ -45,7 +46,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(tool('build', name), {
-			process,
+			...{ process, main: true },
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
 	});
@@ -91,17 +92,22 @@ test('the exit code of a tool is given back', () => {
 	}
 });
 
-test('an Android release holds the signed file, its checksum, its languages and its bundle', (t) => {
+test('an Android release holds the signed file, its checksum, its languages, its bundle and the lines of its crashes', (t) => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'android-release-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const out = path.join(root, 'out');
 	const to = path.join(root, 'new', 'release');
 	fs.mkdirSync(path.join(out, 'languages'), { recursive: true });
-	const planted = { 'app.apk': 'signed', 'app.aab': 'bundle', 'languages/fr.gz': 'words' };
+	const planted = {
+		'app.apk': 'signed',
+		'app.aab': 'bundle',
+		'languages/fr.gz': 'words',
+		'map.txt': 'a -> b'
+	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	const fakes = {
 		fs,
-		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', VERSION_NAME: '1.2.3' },
+		[ANDROID('build-apk.cjs')]: { APK: 'app.apk', MAPPING: 'map.txt', VERSION_NAME: '1.2.3' },
 		[ANDROID('run-tool.cjs')]: { OUT: out },
 		[ANDROID('build-bundle.cjs')]: { BUNDLE: 'app.aab' }
 	};
@@ -113,8 +119,13 @@ test('an Android release holds the signed file, its checksum, its languages and 
 	const digest = crypto.createHash('sha256').update('signed').digest('hex');
 	const released = fs
 		.readdirSync(to)
-		.map((file) => [file, fs.readFileSync(path.join(to, file), 'utf8')]);
+		.map((file) => [file, fs.readFileSync(path.join(to, file))])
+		.map(([file, bytes]) => [
+			file,
+			(file.startsWith('app-') ? zlib.gunzipSync(bytes) : bytes).toString()
+		]);
 	assert.deepEqual(Object.fromEntries(released), {
+		'app-map.txt.gz': 'a -> b',
 		'app.aab': 'bundle',
 		'app.apk': 'signed',
 		'app.apk.sha256': `${digest}  app.apk\n`,
@@ -143,20 +154,27 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		script('make-resources.mjs'),
 		script('make-project.mjs')
 	]);
-	const [resources, swift, ...more] = run('ios.cjs', ['unit']).calls;
-	assert.deepEqual(resources, script('make-resources.mjs'));
-	assert.deepEqual(swift.slice(0, 6), [
-		...['swift', 'test', '--package-path', IOS, '--scratch-path'],
-		path.join(IOS, 'out', 'core')
-	]);
-	assert.ok(swift.includes('-enable-testing') && swift.includes('-assert-config'));
-	assert.deepEqual(more, []);
-	assert.deepEqual(run('ios.cjs', ['simulator', 'iPhone 16', 'iPad']).calls, [
-		[...script('run-simulator.mjs'), 'iPhone 16', 'iPad']
+	const asked = [];
+	const swift = {
+		measured: async (options) => asked.push(['measured', options]),
+		plain: () => asked.push(['plain'])
+	};
+	const fakes = { '../coverage/phones/swift.cjs': swift };
+	for (const [args, platform] of [
+		[['unit'], 'linux'],
+		[['unit', '--raise'], 'linux'],
+		[['unit'], 'darwin']
+	])
+		assert.deepEqual(run('ios.cjs', args, { platform, fakes }).calls, [
+			script('make-resources.mjs')
+		]);
+	assert.deepEqual(asked, [['measured', {}], ['measured', { raise: true }], ['plain']]);
+	assert.deepEqual(run('ios.cjs', ['simulator', 'iphone', 'figures']).calls, [
+		[...script('run-simulator.mjs'), 'iphone', 'figures']
 	]);
 	for (const args of [[], ['units'], ['prepare', 'x'], ['unit', 'x']])
 		assert.throws(
 			() => run('ios.cjs', args),
-			/^Error: usage: ios\.cjs prepare \| unit \| ipa \[variant\] \| check-ipa <file> \| simulator/
+			/^Error: usage: ios\.cjs prepare \| unit \[--places \| --raise\] \| ipa \[variant\] \| check-ipa <file> \| simulator/
 		);
 });

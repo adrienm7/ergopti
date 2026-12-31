@@ -237,8 +237,7 @@ ConfigScopeSettleInProcess(Locator, Bundle, Port, Paths) {
 	for Path in Paths {
 		_TOML_InvalidateParseCache(Path)
 		_ParseTomlGroupConfig_InvalidatePath(Path)
-		if _ConfigTomlSnapshots.Has(Path)
-			_ConfigTomlSnapshots.Delete(Path)
+		_TOML_ForgetSpellings(_ConfigTomlSnapshots, Path)
 	}
 	return Settled
 }

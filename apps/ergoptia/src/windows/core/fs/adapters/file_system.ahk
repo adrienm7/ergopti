@@ -1083,14 +1083,15 @@ FSAtomicMoveCreate(Source, Destination) {
 		return 0
 }
 
-; Atomically replaces Destination with Source when both are on the same volume.
-; Kept in the adapter so domain modules never call FileMove directly.
-FSMove(Source, Destination, Overwrite := false) {
+; Moves a file to a free name; FSAtomicMoveReplace takes the name of another one.
+; FileMove would delete Destination first, and a reader that holds it open would then
+; lose both contents. Kept in the adapter so domain modules never call it directly.
+FSMove(Source, Destination) {
         if !FSPathIsAdmissible(Source) or !FSPathIsAdmissible(Destination)
                 return false
         FSAdmitWrite(Destination)
         try {
-                FileMove(Source, Destination, Overwrite)
+                FileMove(Source, Destination, false)
                 return true
         } catch {
                 return false
@@ -1737,9 +1738,6 @@ FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {
 	static OriginalRead := FSReadUtf8Exact, HandleRead := _FSReadUtf8ExactHandle
 	static Enter := FileReadActivityEnter, Bind := FileReadActivityBind, Leave := FileReadActivityLeave
 	NativeOpenError := 0
-	if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle
-			|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave
-		return false
 	if !FSPathIsAdmissible(Path)
 		return false
 	static GENERIC_READ := 0x80000000
@@ -1768,9 +1766,6 @@ FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {
 		if Handle == -1
 			NativeOpenError := A_LastError ; Capture the actual failed CreateFileW before cleanup.
 		if Handle != -1 {
-			if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle
-					|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave
-				return false
 			for Owner in [OriginalRead, HandleRead, Enter, Bind, Leave]
 				if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 					return false

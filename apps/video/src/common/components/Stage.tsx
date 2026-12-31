@@ -1,6 +1,6 @@
 // apps/video/src/common/components/Stage.tsx
 //
-// The ground every scene stands on: the site's navy gradient, the app page's
+// The ground every scene stands on: the site's dark page, its design
 // tokens, and two slow light blooms that keep a still frame alive.
 
 import React from 'react';

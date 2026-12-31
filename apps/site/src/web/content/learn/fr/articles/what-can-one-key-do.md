@@ -6,6 +6,7 @@ translates: none
 title: Que peut faire une seule touche du clavier ?
 summary: 'Presque tout ce qui se fait à la souris : ranger une fenêtre, cliquer, défiler, faire lire un texte à voix haute, couper le Wi-Fi ou mettre l’ordinateur en veille. Le système a déjà des raccourcis pour une partie. Pour le reste, un outil comme Ergoptia attribue une action à une touche, à un raccourci ou à un geste.'
 description: 'Fenêtres, souris, son, Wi-Fi, veille : ce qu’une touche peut déclencher sous Windows, macOS et Linux, ce que chaque système refuse, et par où commencer.'
+category: input
 sources:
   - title: Les actions d’Ergoptia (catalogue)
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/features/actions/catalog/common/actions.toml

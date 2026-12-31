@@ -16,6 +16,8 @@
  * 2. The emulator ran on Android 14 alone.
  * 3. The phones install no package. A script of theirs came to load one through the
  *    build of the app, and stopped on every system before it did anything.
+ * 4. The link to a phone broke for less than a second as its log was read, and the run
+ *    said nothing of it: it looked like a fault of the keyboard (2026-12-30).
  * ==============================================================================
  */
 
@@ -36,12 +38,15 @@ const { frameTimes, memoryOf, processorOf, spread } = require(
 	path.join(TOOLS, 'measure-frames.cjs')
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
+const { localTransport } = require(path.join(TOOLS, 'restore-backup.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 const { emptied, groups, roles, typed, uinput } = require(
 	path.join(TOOLS, 'type-with-keyboard.cjs')
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
+const { checkPlaced } = require('./lib/android-fake-files.cjs');
+const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
 const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -298,7 +303,8 @@ function checkSystems() {
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
 		'measure-frames.cjs',
-		'measure-opening.cjs'
+		'measure-opening.cjs',
+		'restore-backup.cjs'
 	])
 		assert.ok(commands.includes(script), script);
 }
@@ -449,7 +455,22 @@ function checkSystemLayouts() {
 	assert.throws(() => map('ergol'), /ergol cannot write/);
 }
 
+/** The transport that keeps a backup on the phone itself, by its name of Android 8 and by the later one. */
+function checkLocalTransport() {
+	const google = '    com.google.android.gms/.backup.BackupTransportService\n';
+	for (const name of [
+		'android/com.android.internal.backup.LocalTransport',
+		'com.android.localtransport/.LocalTransport'
+	])
+		assert.equal(localTransport(`${google}  * ${name}\n`), name);
+	assert.throws(() => localTransport(google), /no local transport/);
+}
+
 checkStrokes();
+checkLink();
+checkPlaced();
+checkStart(yaml('github.workflows', 'android-emulator.yml').jobs.type.steps);
+checkLocalTransport();
 checkSystemLayouts();
 checkCovered();
 checkFloating();

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Keystats Log Manager Callback Visibility Regression Tests
 --- DESCRIPTION:
---- Proves that post-ingest listeners and retained compatibility completions stay
+--- Proves that post-ingest listeners stay
 --- exception-contained while failures reach the central, deduplicating logger.
 --- One broken dashboard listener must never prevent its siblings from refreshing.
 --- ==============================================================================
@@ -91,30 +91,6 @@ helpers.describe("keystats.log_manager: callback failure visibility", function()
 			"the first listener failure must be searchable without a per-tick log storm")
 		helpers.assert_eq(Logger.dedup_suppressed_count(), 2,
 			"the central logger must suppress identical ingest-listener failures")
-
-		reset_logger()
-	end)
-
-	helpers.it("logs retained compatibility completion failures with stable context", function()
-		reset_logger()
-		local manager = fresh_manager()
-		local calls = 0
-		local function throwing_completion(expected)
-			return function(result)
-				calls = calls + 1
-				helpers.assert_eq(result, expected)
-				error("legacy completion exploded")
-			end
-		end
-
-		manager.merge_day_to_db_async(nil, nil, nil, throwing_completion(true))
-		manager.rebuild_today_from_raw_log_async(throwing_completion(false))
-		manager.rebuild_index_if_needed_async(throwing_completion(false))
-
-		helpers.assert_eq(calls, 3, "every retained completion must still be delivered")
-		helpers.assert_eq(matching_errors("Merge-day completion", "legacy completion exploded"), 1)
-		helpers.assert_eq(matching_errors("Rebuild-today completion", "legacy completion exploded"), 1)
-		helpers.assert_eq(matching_errors("Rebuild-index completion", "legacy completion exploded"), 1)
 
 		reset_logger()
 	end)

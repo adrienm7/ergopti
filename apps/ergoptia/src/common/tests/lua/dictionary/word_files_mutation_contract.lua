@@ -14,7 +14,8 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local FILES = "dictionary.engine.word_files"
 local INFLATE = "dictionary.engine.words.data.inflate"
 local DIR = "/words"
-local EFFECTS = { "list", "ensure_dir", "fetch", "size", "sha256", "read", "write", "defer", "rename", "delete", "arrived" }
+local EFFECTS = { "list", "ensure_dir", "fetch", "size", "sha256", "read", "write", "defer", "later", "rename", "delete",
+	"arrived" }
 
 local function offer_of(code, kind)
 	return { code = code, url = "https://example.org/" .. code, bytes = 10, sha256 = code .. " digest",
@@ -51,6 +52,7 @@ local function files_over(codes, names, kind)
 		read = function() return world.packed end,
 		write = function(path, text) world.written[#world.written + 1] = { path, text }; return world.write_answer end,
 		defer = function(fn) world.deferred[#world.deferred + 1] = fn end,
+		later = function() end,
 		rename = function(from, to)
 			world.renamed[#world.renamed + 1] = { from, to }
 			if world.rename_answer[1] then world.names[#world.names + 1] = to:match("[^/]+$") end
@@ -231,6 +233,7 @@ local DIGEST = "ABCDEF0123456789" .. string.rep("0", 48)
 local function register_packed(helpers)
 	local eq = helpers.assert_eq
 	local Packed = require("dictionary.engine.words.packed")
+	local Written = require("dictionary.engine.written")
 
 	--- Asserts the end of the error a call raises: a position may come before it.
 	local function refuses(message, call, label)
@@ -241,9 +244,9 @@ local function register_packed(helpers)
 	helpers.it("names a file after its language and digest, and reads the name back", function()
 		eq(Packed.file_name("fr", DIGEST), "words-fr-abcdef0123456789.txt")
 		eq(Packed.file_name("fr", DIGEST:sub(1, 16)), "words-fr-abcdef0123456789.txt")
-		eq({ Packed.of_name("words-fr-abcdef0123456789.txt") }, { "fr", "abcdef0123456789" })
+		eq(Written.is_words_file("words-fr-abcdef0123456789.txt", "fr", Packed.UNPACKED), true)
 		for _, name in ipairs({ "words-fra-ab.txt", "words-fr-ab.txt.part", "my words-fr-ab.txt", "words-fr-xyz.txt" }) do
-			eq(Packed.of_name(name), nil, name)
+			eq(Written.is_words_file(name, "fr", Packed.UNPACKED), false, name)
 		end
 		for _, code in ipairs({ "f", "fra", "FR", "f1" }) do
 			refuses("packed words: a language code is two letters", function() Packed.file_name(code, DIGEST) end, code)

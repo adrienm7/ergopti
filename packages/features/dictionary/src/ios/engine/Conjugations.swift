@@ -18,8 +18,6 @@ struct Conjugations {
 	private static let either: Character = "|"
 	/// Between the forms of one mood and those of the other.
 	private static let moods = "/"
-	/// How many words back a subject is looked for.
-	private static let reach = Limits.Conjugation.reach
 
 	/// Which moods may stand somewhere.
 	private struct Moods: OptionSet {
@@ -43,6 +41,8 @@ struct Conjugations {
 		let reason: Reason
 		/// Whether nothing else can be meant: « il faut que tu fais », « je pense que tu a ».
 		let isSure: Bool
+		/// Whether a pronoun asks it of a form that only verbs have: « il ai », but not « she aid » nor « une fois parent ».
+		let isFirm: Bool
 	}
 
 	/// The forms one person may take, as a line of context.toml writes them.
@@ -134,6 +134,8 @@ struct Conjugations {
 	private let letters: Letters
 	/// The letters a stem keeps at least.
 	private let stem: Int
+	/// How many words back a subject is looked for.
+	private let reach: Int
 	private let nouns: Subjects
 	private let homophones: Homophones
 
@@ -144,6 +146,7 @@ struct Conjugations {
 		self.homophones = homophones
 		self.letters = letters
 		stem = try rules.number("correction.min_stem")
+		reach = try rules.number("correction.subject_reach")
 		var languages: [String: Language] = [:]
 		for vocabulary in vocabularies {
 			let prefix = "languages.\(vocabulary.language).conjugation_"
@@ -254,14 +257,14 @@ struct Conjugations {
 		let opens = older == Context.start || language.opensAfter.contains(older)
 		let isSure = mood == .second || (at == 0 && opens && !isNoun && !isHeard && found.isWritten)
 		let reason: Reason = mood == .second ? .called : isNoun ? .noun : isSure || isHeard ? .opened : .conjugated
-		return .wrong(Agreement(form: form, reason: reason, isSure: isSure))
+		return .wrong(Agreement(form: form, reason: reason, isSure: isSure, isFirm: isSure || (!isNoun && !isHeard && found.isWritten)))
 	}
 
 	/// How many words before the typed one its subject is, 0 for the previous one, and its person.
 	private func subject(_ language: Language, _ vocabulary: Vocabulary, _ context: Context) -> (at: Int, person: Int)? {
 		// « les gars en joue » holds no verb, « les gars se joue » does.
 		var isNounNear = true
-		for at in 0..<Conjugations.reach {
+		for at in 0..<reach {
 			let word = context.back(at)
 			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1), context.back(at + 2)) {
 				return (at, person)

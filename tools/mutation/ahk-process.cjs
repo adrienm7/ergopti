@@ -100,7 +100,7 @@ async function runScript(session, desktop, runner, { dir, args = [], env, stop }
 	// Nothing to one that ended by itself.
 	child.kill('SIGKILL');
 	await gone;
-	if (leftBehind(desktop)) session.stop(desktop);
+	if (leftBehind(desktop)) await session.stop(desktop);
 	return { end, ms, output: fs.readFileSync(file, 'utf8') };
 }
 

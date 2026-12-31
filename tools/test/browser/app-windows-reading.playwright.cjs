@@ -145,7 +145,11 @@ async function openWindow(browser, origin, target, preferences, delivery) {
 	context.setDefaultTimeout(30000);
 	await context.route(
 		(url) => !url.href.startsWith(origin + '/'),
-		(route) => route.abort()
+		(route) => {
+			const url = route.request().url();
+			const served = target.served || {};
+			return Object.hasOwn(served, url) ? route.fulfill(served[url]) : route.abort();
+		}
 	);
 	if (delivery === 'inline') {
 		// The page as the macOS and Linux builders hand it over: a11y_prefs.js

@@ -12,7 +12,13 @@
 --- A file of an earlier version stays usable until the new one is in place.
 --- ==============================================================================
 
+local Written = require("dictionary.engine.written")
+
 local M = {}
+
+--- How an unpacked file is named, and a file kept as it came.
+M.UNPACKED = ".txt"
+local PACKED = ".gz"
 
 --- The most an unpacked file may hold, as on the phone (Languages.UNPACKED_MOST).
 M.UNPACKED_MOST = 16 * 1024 * 1024
@@ -27,13 +33,13 @@ local NAMED = 16
 function M.file_name(code, digest)
 	assert(code:match("^%l%l$"), "packed words: a language code is two letters")
 	assert(digest:match("^%x+$") and #digest >= NAMED, "packed words: a digest in hexadecimal")
-	return "words-" .. code .. "-" .. digest:sub(1, NAMED):lower() .. ".txt"
+	return Written.words_file_start(code) .. digest:sub(1, NAMED):lower() .. M.UNPACKED
 end
 
---- The language of a file this module named, or nil for another file.
---- @return string|nil code, string|nil named digest
-function M.of_name(name)
-	return name:match("^words%-(%l%l)%-(%x+)%.txt$")
+--- What the packed file is named where it is kept as it came, unpacked each time it loads (Windows).
+--- @return string
+function M.packed_name(code, digest)
+	return M.file_name(code, digest):sub(1, -#M.UNPACKED - 1) .. PACKED
 end
 
 --- What a next-word model of a language is named once checked (next_word.lua reads it as it is).
@@ -86,9 +92,10 @@ end
 
 --- The two kinds of files a computer keeps for a language, as word_files.lua takes them: the words, packed, which
 --- come first, and the next-word model, kept as it comes.
-M.WORDS = { offers = M.offers, of_name = M.of_name, packed = true, what = "words", title = "Words", were = "were" }
-M.MODELS = { offers = model_offers, of_name = of_model_name, packed = false, what = "next-word model",
-	title = "The next-word model", were = "was" }
+M.WORDS = { offers = M.offers, packed = true, what = "words", title = "Words", are = "are", again = "they are", were = "were",
+	holds = function(name, code) return Written.is_words_file(name, code, M.UNPACKED) end }
+M.MODELS = { offers = model_offers, packed = false, what = "next-word model", title = "The next-word model",
+	are = "is", again = "it is", were = "was", holds = function(name, code) return of_model_name(name) == code end }
 
 --- The dictionary and the words in context of an unpacked file.
 --- @param text string

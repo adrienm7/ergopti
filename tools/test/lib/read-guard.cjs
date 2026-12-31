@@ -59,8 +59,7 @@ function watchedEnvironment(folder, environment = process.env) {
 function watchedReads(folder) {
 	const files = new Set();
 	for (const name of fs.readdirSync(folder).filter((entry) => entry.endsWith('.json')))
-		for (const file of JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')))
-			files.add(file);
+		for (const file of JSON.parse(fs.readFileSync(path.join(folder, name)))) files.add(file);
 	return [...files];
 }
 
@@ -72,7 +71,7 @@ function trackedFiles(kinds = []) {
 	const listed = execFileSync('git', ['ls-files', '-z', ...kinds], {
 		cwd: REPO_ROOT,
 		encoding: 'utf8',
-		maxBuffer: 1 << 28
+		maxBuffer: Number.POSITIVE_INFINITY
 	});
 	return new Set(listed.split('\0').filter(Boolean));
 }

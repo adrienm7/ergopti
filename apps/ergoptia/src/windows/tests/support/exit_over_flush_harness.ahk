@@ -54,6 +54,9 @@ LLM_NavEventOwner_PrepareShutdown(*) {
 ReloadTerminalHandoffClaim(*) {
 	return false
 }
+ReloadTerminalHandoffLaunching(*) {
+	return false
+}
 ReloadTerminalHandoffPending(*) {
 	return false
 }
@@ -193,6 +196,9 @@ _LifecycleForceReleaseHeldInput(*) {
 StopActivitySimulation(*) {
 	; Any step of a teardown may let a timer run, and the suspend watchdog ticks for ever.
 	_SuspendStateWatchdog()
+	return true
+}
+ClipboardHistory_Stop(*) {
 	return true
 }
 KL_Stop(*) {

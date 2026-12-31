@@ -4,11 +4,13 @@
 --- MODULE: Speech and File View Actions (macOS)
 --- DESCRIPTION:
 --- Reads the selected text aloud with the system voice, stopped by the same
---- action, and shows or hides the hidden files of the Finder.
+--- action, starts the dictation of macOS, and shows or hides the hidden files of
+--- the Finder.
 --- ==============================================================================
 
 local M = {}
 
+local Dictation = require("gestures.adapters.dictation")
 local HiddenFiles = require("gestures.adapters.hidden_files")
 local I18n = require("core.i18n.engine.i18n")
 local Logger = require("core.logger.engine.logger")
@@ -37,6 +39,18 @@ function M.speak_selection(parent)
 		if text:match("^%s*$") then return nothing_selected() end
 		if Speech.speak(text) then Logger.info(LOG, "speak_selection: reading %d byte(s).", #text) end
 	end, nothing_selected)
+end
+
+--- Starts the dictation of macOS where the user types, or ends it.
+--- @return boolean started
+function M.dictation()
+	local started = Dictation.start()
+	if started then
+		Logger.info(LOG, "dictation: the system's dictation was started or ended.")
+	else
+		Notifications.notify(I18n.get("system_actions.dictation_unavailable"))
+	end
+	return started
 end
 
 --- Shows the hidden files, or hides them again.

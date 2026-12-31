@@ -111,7 +111,7 @@ test('a system’s page offers its application, its pictures and the way to it',
 	assert.deepEqual([page.count, page.notice], [2, 'android fr']);
 });
 
-test('a system nobody can have yet is not offered to a search engine', async () => {
+test('a system nobody can have yet has its page, but no offer for a search engine', async () => {
 	const { load } = await loadRoute(`${PAGES}${FEATURES}/[system]/+page.server.js`, readers);
 	const { head, download } = load({ params: { system: 'ios' } });
 	assert.deepEqual(
@@ -119,7 +119,7 @@ test('a system nobody can have yet is not offered to a search engine', async () 
 		['crumbs']
 	);
 	assert.equal(head.jsonld[0].crumbs[0].path, `/${APP_ROUTE}`);
-	assert.equal(download, null);
+	assert.equal(download, '/download/ios');
 });
 
 test('the phone page has its file, its code and one picture per scene', async () => {

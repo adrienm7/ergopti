@@ -14,6 +14,8 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local MODULE = "dictionary.engine.word_downloads"
 local DIGEST = string.rep("ab", 32)
 local MODEL_DIGEST = string.rep("cd", 32)
+local KEYS_PATH = "/shared/layouts/data/keycodes/physical_keys.json"
+local KEYS = '{"keys":{"KeyA":{"hs":0},"F1":{"hs":122},"Space":{"hs":49}}}'
 local LIST = '{"release_download":"https://example.org/{tag}/{asset}","languages":[{"code":"fr","asset":"words-fr.gz",'
 	.. '"bytes":4,"sha256":"' .. DIGEST .. '","next_word":{"asset":"next-word-fr.bin","bytes":8,"sha256":"'
 	.. MODEL_DIGEST .. '"}}]}'
@@ -51,7 +53,9 @@ local function owners_of(world, logger)
 		["core.network.engine.failure"] = { canonical_loader = function(load, read)
 			world.contract = { load("contract"), read }
 			return function() return { classify = function(...) return { "class", ... } end } end
-		end },
+		end, is_offline = function(_, receipt) return receipt == "no network" end },
+		["layouts.engine.registry.emulation"] = { status = function() return world.emulation end },
+		["keyboard.adapters.system_layout"] = { key = function(code) return world.typed[code] end },
 		["core.fs.engine.paths"] = { shared = function(name) return "/shared/" .. name end },
 		["core.network.adapters.managed_http_worker"] = { new = function(options)
 			world.worker = options
@@ -61,7 +65,7 @@ local function owners_of(world, logger)
 			end }
 		end },
 		["core.timing.engine.timings"] = { ms = function(section, name)
-			return section == "adapters" and name == "word_files_timeout_ms" and 9000 or nil
+			return section == "adapters" and ({ word_files_timeout_ms = 9000, word_files_retry_ms = 60000 })[name] or nil
 		end },
 		["core.fs.engine.dir"] = { try_entries = function(dir) return { "in " .. dir }, "a second result" end },
 	}
@@ -73,8 +77,9 @@ end
 local function with_ports(identity, body)
 	local logger, lines = Recorder.logger()
 	local world = { lines = lines, identity = identity, writes = {}, deleted = {}, made = {}, asked = {}, statuses = {},
-		files = { ["/data/word_downloads.json"] = LIST }, write_answer = { true }, delete_answer = true, made_answer = true,
-		committed = true, digest = DIGEST }
+		files = { ["/data/word_downloads.json"] = LIST, [KEYS_PATH] = KEYS }, write_answer = { true }, delete_answer = true, made_answer = true,
+		committed = true, digest = DIGEST,
+		emulation = {}, typed = { [0] = "q", [122] = "f1", [49] = "space" } }
 	world.file_system = file_system_of(world)
 	Recorder.with_modules(owners_of(world, logger), function() body(require(MODULE).ports("/data"), world) end)
 end
@@ -108,11 +113,17 @@ end
 -- ==================================
 
 local function register_engine()
-	helpers.it("gives the word engine its data, its clock and the file of what typing taught", function()
+	helpers.it("gives the word engine its data, its clock and the keys in use", function()
 		with_ports(RELEASE, function(ports, world)
-			helpers.assert_eq({ ports.shared_dir, ports.learned_path }, { "/data", "/cfg/dictionary/learned_words.txt" })
+			helpers.assert_eq(ports.shared_dir, "/data")
 			helpers.assert_eq(ports.now_ms(), 7.5)
-			helpers.assert_eq(ports.keyboard(), nil)
+			for _, case in ipairs({ { { active = true, id = "ergopti" }, "ergopti" }, { { active = false, id = "ergopti" } },
+				{ { active = 1, id = "ergopti" } }, { { active = true, id = 3 } }, { {} } }) do
+				world.emulation = case[1]
+				helpers.assert_eq(ports.keyboard(), case[2])
+			end
+			helpers.assert_eq({ ports.key_text("KeyA"), ports.key_text("F1") == nil, ports.key_text("Space") == nil },
+				{ "q", true, true }, "a key that types nothing carries a name")
 			helpers.assert_eq(ports.decode_json("[1]"), { 1 })
 			helpers.assert_true(rawequal(ports.read, world.file_system.read))
 			helpers.assert_eq({ world.worker.timeout_sec, world.worker.classify("receipt") }, { 9, { "class", "receipt", {} } })
@@ -120,15 +131,14 @@ local function register_engine()
 		end)
 	end)
 
-	helpers.it("writes what typing taught in its folder, or says it could not", function()
-		with_ports(RELEASE, function(ports, world)
-			helpers.assert_eq(ports.write("/cfg/dictionary/learned_words.txt", "mots"), true)
-			helpers.assert_eq({ world.made, world.writes },
-				{ { "/cfg/dictionary/" }, { { "/cfg/dictionary/learned_words.txt", "mots" } } })
-			world.write_answer = { 1 }
-			helpers.assert_eq(ports.write("/a", "mots"), false)
-			world.made_answer, world.writes = false, {}
-			helpers.assert_eq({ ports.write("/a", "mots"), world.writes }, { false, {} })
+	helpers.it("asks again later for the words still missing, and says when it cannot", function()
+		with_files(function(files, world)
+			local function again() end
+			files.later(again)
+			helpers.assert_eq({ world.timer, world.lines }, { { 60, again }, {} })
+			world.committed = false
+			files.later(again)
+			helpers.assert_eq(world.lines, { "error dictionary.word_downloads The words still missing cannot be asked for again." })
 		end)
 	end)
 
@@ -256,17 +266,19 @@ local function register_download()
 	helpers.it("writes nothing of any other answer, and says what came", function()
 		with_files(function(files, world)
 			for _, case in ipairs({
-				{ { status = 404, body = "mots" }, "HTTP 404 " }, { { status = 0, error = "timeout" }, "HTTP 0 timeout" },
-				{ { status = 200 }, "HTTP 200 " }, { { status = 200, body = "mot" }, "the answer has 3 bytes, not 4" },
-				{ { status = 302, headers = "Location: /" }, "HTTP 302 " },
-				{ { status = 302, headers = { [1] = "https://b.org/", Location = 3, Server = "https://b.org/" } }, "HTTP 302 " },
-				{ { status = 299, headers = { Location = "https://b.org/" } }, "HTTP 299 " },
-				{ { status = 400, headers = { Location = "https://b.org/" } }, "HTTP 400 " },
+				{ { status = 404, body = "mots" }, "HTTP 404 ", false }, { { status = 0, error = "timeout" }, "HTTP 0 timeout", false },
+				{ { status = 0, error = "offline", failure_receipt = "no network" }, "HTTP 0 offline", true },
+				{ { status = 200 }, "HTTP 200 ", false }, { { status = 200, body = "mot" }, "the answer has 3 bytes, not 4" },
+				{ { status = 302, headers = "Location: /" }, "HTTP 302 ", false },
+				{ { status = 302, headers = { [1] = "https://b.org/", Location = 3, Server = "https://b.org/" } }, "HTTP 302 ", false },
+				{ { status = 299, headers = { Location = "https://b.org/" } }, "HTTP 299 ", false },
+				{ { status = 400, headers = { Location = "https://b.org/" } }, "HTTP 400 ", false },
 				{ { status = 302, headers = { Location = "http://b.org/https://" } }, "a redirect away from HTTPS" },
 			}) do
-				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = 2, false, case[2] } }, case[2])
+				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = case[3] == nil and 2 or 4, false, case[2],
+					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
 			end
-			helpers.assert_eq({ #world.asked, world.writes }, { 9, {} })
+			helpers.assert_eq({ #world.asked, world.writes }, { 10, {} })
 		end)
 	end)
 
@@ -278,7 +290,7 @@ local function register_download()
 			helpers.assert_eq(fetched(files, world, { hops[1], hops[2], hops[3], WHOLE }), { { n = 1, true } })
 			helpers.assert_eq(world.asked, { "https://example.org/a", "https://b.org/", "https://c.org/", "https://d.org/" })
 			world.asked = {}
-			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 2, false, "HTTP 302 " } })
+			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 4, false, "HTTP 302 ", false, 302 } })
 			helpers.assert_eq(#world.asked, 4)
 		end)
 	end)

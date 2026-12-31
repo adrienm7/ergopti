@@ -5,10 +5,10 @@
 ; DESCRIPTION:
 ; Names what the driver holds for the whole process and a later test refuses to
 ; share or reads as its own: the configuration write leases and barriers, the error
-; window, the pending timers, the child processes, the AI requests, the password
-; field observer, the interface language and what only the boot assigns. The suite
-; compares them before and after each test (test_framework.ahk), so the test that
-; leaves one behind is red itself, in every order.
+; window, the pending timers, the child processes, the AI requests, the loaded AI
+; menu, the password field observer, the interface language and what only the boot
+; assigns. The suite compares them before and after each test (test_framework.ahk), so
+; the test that leaves one behind is red itself, in every order.
 ;
 ; What nobody owns is simply put back before each test: the files the driver refuses to
 ; write until it restarts, the navigation layer, the submenus waiting for their rows,
@@ -33,7 +33,7 @@ ProcessResidueHeld() {
 	global _ED_Busy, _ED_PendingRecord, _TIMER_ADAPTER_REGISTRY, _I18nLocale, _I18nCache, _I18nCacheLoaded
 	global _LLM_Remote_Async, KeyboardShortcutAssignments, ScriptShortcutAssignments, ScriptShortcutChordsOn
 	global SCRIPT_SHORTCUT_SLOTS, KEYBOARD_SHORTCUT_DEFAULTS, _ConfigTransitionRetainedBarrier
-	global _SR_TreeOwnedTasks
+	global _SR_TreeOwnedTasks, _LLM_Menu_Loaded
 	static MIN_CATALOGUE := 1000
 	; The end of a command line names its script, which tells whose child it is.
 	static COMMAND_TAIL := 160
@@ -62,6 +62,9 @@ ProcessResidueHeld() {
 		Held["AI helper request owing its cleanup"] := true
 	if SFD_FIELD_CACHE.Get("focus_tracking_active", false) || SFD_FIELD_CACHE.Get("focus_hook", 0)
 		Held["password field observer"] := true
+	; Every full save then writes that menu too, and one of a few settings was refused.
+	if IsSet(_LLM_Menu_Loaded) && _LLM_Menu_Loaded
+		Held["loaded AI menu"] := true
 	Held["interface language " . _I18nLocale] := true
 	; The boot assigns these, and the driver takes that as the sign that it has run.
 	for Name in ["KeyboardShortcutAssignments", "ScriptShortcutAssignments", "ScriptShortcutChordsOn",
@@ -83,6 +86,8 @@ ProcessStatePutBack() {
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
 	global _PrefixModifierIsDown, _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed
+	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS
+	static Bindings := HOTKEY_REGISTRAR_BINDINGS, Specs := HOTKEY_REGISTRAR_SPECS
 	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -91,6 +96,9 @@ ProcessStatePutBack() {
 	_ConfigBootReadFailed := false
 	; A layer left on, or a modifier a tap-hold holds, makes the next shortcut theirs.
 	LayerEnabled := false, _TH_OwnedModifiers.Clear()
+	; The registrar's tests reserve chords in tables of their own, and the next test could
+	; not bind the same ones. The driver's know the hotkeys this process has made.
+	HOTKEY_REGISTRAR_BINDINGS := Bindings, HOTKEY_REGISTRAR_SPECS := Specs
 	; Submenus still waiting for their rows: a menu search builds every one of them.
 	_MenuDeferredChildren.Clear()
 	; Rows of menus that are gone: the first menu another test gives back sweeps them too,

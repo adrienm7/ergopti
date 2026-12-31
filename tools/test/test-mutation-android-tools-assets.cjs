@@ -178,6 +178,11 @@ assert.equal(
 	'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2\nxx_contracted\t0\t\t'
 );
 assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4');
+// The code, its contractions and its words are drawn from; both readers then say what each row is.
+assert.equal(
+	box.read(`${APP}/out/braille-mixed.tsv`),
+	'xx_contracted\tletters words 2\tletters words 7 3\tletters words unread 3\nxx_contracted\t0\t\t'
+);
 
 // ===============================
 // ======= 2/ The words ==========
@@ -214,7 +219,11 @@ const languages = box.at(APP, 'out', 'languages');
 checkWords(languages, '.gz', 'none');
 assert.equal(fs.readdirSync(languages).length, LANGUAGES.length);
 assert.equal(asset('words/charset.txt'), 'abc\n');
-assert.equal(asset('words/context.toml'), 'weight = 1\n');
+assert.equal(
+	asset('words/context.toml'),
+	'weight = 1\nsign = "#"\n',
+	'the comments of the rules stay out of the package'
+);
 for (const [language, folder] of LANGUAGES)
 	assert.equal(asset(`words/never_${language}.txt`), `coarse in ${folder}\n`);
 

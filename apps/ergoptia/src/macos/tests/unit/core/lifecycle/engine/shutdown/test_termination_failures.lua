@@ -122,7 +122,7 @@ helpers.describe("termination failures: between the fence and the teardown", fun
 				world.lease(true)
 				world.take()
 				world.input()
-				helpers.assert_eq(world.take(), { "reload:input_drained", "mark_reload()", "reload:teardown_attempt",
+				helpers.assert_eq(world.take(), { "reload:input_drained", "mark_reload(false)", "reload:teardown_attempt",
 					"teardown(reload)", "reload:teardown_completed", "reload:fatal_exit", "fatal_exit(70)" })
 				helpers.assert_eq(world.timers[1].stops, 1)
 			end)
@@ -159,7 +159,7 @@ helpers.describe("termination failures: local teardown", function()
 				world.take()
 				world.log = {}
 				world.input()
-				helpers.assert_eq(world.take(), { "reload:input_drained", "mark_reload()", "reload:reload_marked",
+				helpers.assert_eq(world.take(), { "reload:input_drained", "mark_reload(false)", "reload:reload_marked",
 					"reload:teardown_attempt", "teardown(reload)", "reload:teardown_failed",
 					"reload:reload_after_failed_teardown", "reload:hs_reload_called", "reload(argument)" })
 				World.assert_log(world, "error Controlled reload could not complete its teardown (local teardown failed: ")
@@ -344,7 +344,7 @@ helpers.describe("termination failures: an exit over a reload", function()
 			helpers.assert_eq(coordinator.pending_reason(), "quit")
 			local trace = world.settle()
 			helpers.assert_eq(counted(trace, "exit(9)"), 1)
-			helpers.assert_eq(counted(trace, "mark_reload()"), 0)
+			helpers.assert_eq(counted(trace, "mark_reload(false)"), 0)
 			helpers.assert_eq(world.timers[1].stops, 1, "the disarmed deadline is not stopped again")
 		end)
 	end)

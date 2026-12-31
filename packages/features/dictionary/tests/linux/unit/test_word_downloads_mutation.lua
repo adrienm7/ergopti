@@ -13,6 +13,7 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local MODULE = "dictionary.engine.word_downloads"
 local TAG = "dictionary.word_files"
+local UNFOLLOWED = "its end is not told"
 local DIGEST = string.rep("ab", 32)
 local MODEL_DIGEST = string.rep("cd", 32)
 local LISTED = { release_download = "https://example.org/{tag}/{asset}",
@@ -34,10 +35,11 @@ local function with_ports(version, body, kind)
 		delete = function(path) world.deleted[#world.deleted + 1] = path; return world.delete_answer end,
 	}
 	world.move = function() end
-	world.defer, world.arrived = function() end, function() end
+	world.defer, world.later, world.arrived = function() end, function() end, function() end
 	Recorder.with_modules({
 		[MODULE] = false, ["core.logger.engine.shim"] = logger, ["core.fs.adapters.file_system"] = world.file_system,
-		["dictionary.engine.word_files"] = { new = function(ports) world.ports = ports; return "word files" end },
+		["dictionary.engine.word_files"] = { UNFOLLOWED = UNFOLLOWED,
+			new = function(ports) world.ports = ports; return "word files" end },
 		["core.network.adapters.http_client"] = { download = function(...)
 			world.asked[#world.asked + 1] = { n = select("#", ...), ... }
 			return world.download()
@@ -56,7 +58,7 @@ local function with_ports(version, body, kind)
 		["core.fs.engine.native_directory"] = { entries = function(dir) return world.folder and world.folder[dir] end },
 		["core.fs.engine.no_replace_move"] = { move = world.move },
 	}, function()
-		world.answer = require(MODULE).files(LISTED, version, world.defer, world.arrived, kind or Packed.WORDS)
+		world.answer = require(MODULE).files(LISTED, version, world.defer, world.later, world.arrived, kind or Packed.WORDS)
 		body(world.ports, world)
 	end)
 end
@@ -97,7 +99,7 @@ local function register_computer()
 			helpers.assert_eq(ports.dir, "/data/dictionary/words")
 			helpers.assert_eq(ports.offers, { { code = "fr", url = "https://example.org/v1.2.3/words-fr.gz", bytes = 10,
 				sha256 = DIGEST, name = "words-fr-abababababababab.txt" } })
-			for name, owner in pairs({ defer = world.defer, arrived = world.arrived, rename = world.move,
+			for name, owner in pairs({ defer = world.defer, later = world.later, arrived = world.arrived, rename = world.move,
 				read = world.file_system.read, write = world.file_system.write }) do
 				helpers.assert_true(rawequal(ports[name], owner), name .. " must be its owner's")
 			end
@@ -173,15 +175,17 @@ local function register_download()
 			fetched(ports, world, operation_double(false))
 			local asked = world.asked[1]
 			helpers.assert_eq({ asked[1], asked[2], asked[3], asked[4], type(asked[5]), asked.n }, { "https://example.org/a", {},
-				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true }, "function", 5 })
+				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true,
+					failure_log_level = "caller" }, "function", 5 })
 		end)
 	end)
 
 	helpers.it("says why a download was not admitted", function()
 		with_ports("1.2.3", function(ports, world)
 			for _, case in ipairs({
-				{ function() error("no client", 0) end, "no client" }, { function() return false, {} end, "false" },
-				{ function() return 1, {} end, "1" }, { function() return true, nil end, "true" },
+				{ function() error("no client", 0) end, "no client" }, { function() return false, {} end, "no reason" },
+				{ function() return 1, {} end, "no reason" }, { function() return true, nil end, "no reason" },
+				{ function() return false, operation_double(true, { error = "too many downloads" }) end, "too many downloads" },
 			}) do
 				world.download = case[1]
 				local told = {}
@@ -214,11 +218,12 @@ local function register_download()
 	helpers.it("says why a settled transfer brought no file", function()
 		with_ports("1.2.3", function(ports, world)
 			for _, case in ipairs({
-				{ { ok = true, status = 404 }, "404" }, { { ok = false, status = 200 }, "200" },
-				{ { ok = 1, status = 200 }, "200" }, { { ok = false, status = 0, error = "timeout" }, "timeout" },
+				{ { ok = true, status = 404 }, "404", false }, { { ok = false, status = 200 }, "200", false },
+				{ { ok = 1, status = 200 }, "200", false }, { { ok = false, status = 0, error = "timeout" }, "timeout", false },
 				{ 3, "no result" }, { nil, "no result" },
 			}) do
-				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = 2, false, case[2] } }, case[2])
+				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = case[3] == nil and 2 or 4, false, case[2],
+					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
 			end
 			local mute = operation_double(true)
 			mute.settled_result = function() error({}, 0) end
@@ -226,15 +231,15 @@ local function register_download()
 		end)
 	end)
 
-	helpers.it("leaves the file of a transfer it cannot follow, and says so", function()
+	helpers.it("gives up a transfer it cannot follow, and says why", function()
 		with_ports("1.2.3", function(ports, world)
-			local said = "error dictionary.word_downloads A word download settlement could not be followed; its file is left."
 			for _, accepts in ipairs({ "raises", false, 1 }) do
 				local operation = operation_double(true, { ok = true, status = 200 })
-				operation.accepts = accepts
+				local cancelled = 0
+				operation.accepts, operation.cancel = accepts, function() cancelled = cancelled + 1 end
 				if accepts == "raises" then operation.on_settled = function() error("gone", 0) end end
-				helpers.assert_eq(fetched(ports, world, operation), {}, tostring(accepts))
-				helpers.assert_eq(Recorder.take(world.lines), { said }, tostring(accepts))
+				helpers.assert_eq(fetched(ports, world, operation), { { n = 2, false, UNFOLLOWED } }, tostring(accepts))
+				helpers.assert_eq(cancelled, 1, tostring(accepts))
 			end
 		end)
 	end)

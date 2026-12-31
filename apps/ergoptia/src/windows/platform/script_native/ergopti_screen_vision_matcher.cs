@@ -24,7 +24,8 @@
 // 3. C# 5 only: the builder uses the .NET Framework compiler every Windows
 //    has (the one Windows PowerShell 5.1 itself compiles with), which knows no
 //    interpolation, tuples or expression-bodied members.
-// 4. Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json.
+// 4. Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json and, for
+//    what it refuses, auto_click_refusal_vectors.json.
 // ==============================================================================
 
 using System;
@@ -158,12 +159,13 @@ namespace Ergopti.ScreenVision
 			return new GrayImage(w, h, outPixels);
 		}
 
-		// A display scale in whole percent, -1 when it is not a multiple of 1 %.
+		// A display scale in whole percent, -1 when it is not a multiple of 1 % from 1 % up:
+		// a scale that rounds to 0 % would divide the ratio by zero.
 		private static int Percent(double scale)
 		{
 			if (!(scale > 0) || scale > 1000) return -1;
 			double rounded = Math.Floor(scale * 100 + 0.5);
-			if (Math.Abs(scale * 100 - rounded) > 0.000001) return -1;
+			if (rounded < 1 || Math.Abs(scale * 100 - rounded) > 0.000001) return -1;
 			return (int)rounded;
 		}
 
@@ -427,10 +429,39 @@ namespace Ergopti.ScreenVision
 			return Prepare(template) == null;
 		}
 
+		/// <summary>
+		/// Why the scales of a search cannot be used: "invalid_request" for a factor that is not above
+		/// zero, none at all, or a known display scale that is no whole percent; null when they can.
+		/// </summary>
+		public static string ScalesRefusal(MatchOptions options)
+		{
+			if (options.Scales == null || options.Scales.Length == 0) return "invalid_request";
+			foreach (double factor in options.Scales)
+			{
+				if (!(factor > 0)) return "invalid_request";
+			}
+			if (options.DisplayScales == null) return null;
+			foreach (double scale in options.DisplayScales)
+			{
+				if (Percent(scale) < 0) return "invalid_request";
+			}
+			return null;
+		}
+
+		// Whether a template resized by a factor fits in an image, told without resizing it: a huge
+		// factor would take the memory of the resized copy first.
+		private static bool Fits(GrayImage template, double factor, GrayImage image)
+		{
+			return template.Width * factor < image.Width + 1.0 && template.Height * factor < image.Height + 1.0;
+		}
+
 		/// <summary>The best match across scales, or null; uniform tells a template that is flat, or that
-		/// the coarse pass sees as flat at every scale it could search.</summary>
+		/// the coarse pass sees as flat at every scale it could search. The caller answers
+		/// ScalesRefusal first: such options are an error here.</summary>
 		public static Hit Find(GrayImage image, GrayImage template, MatchOptions options, out bool uniform)
 		{
+			string refusal = ScalesRefusal(options);
+			if (refusal != null) throw new ArgumentException(refusal);
 			Integrals integrals = new Integrals(image);
 			Dictionary<string, List<Variant>> cache = new Dictionary<string, List<Variant>>();
 			Hit best = null;
@@ -449,6 +480,7 @@ namespace Ergopti.ScreenVision
 			if (exact) factors = new double[] { (double)ratioP / ratioQ };
 			foreach (double factor in factors)
 			{
+				if (!Fits(template, factor, image)) continue;
 				GrayImage scaled;
 				if (exact) scaled = ratioP == ratioQ ? template : ResizeRational(template, ratioP, ratioQ);
 				else scaled = Scale(template, factor, options.DisplayScales);

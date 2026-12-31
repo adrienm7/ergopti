@@ -88,7 +88,7 @@ end
 function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors, user = user,
-	 names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
+		names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
 		listed = {}, listed_count = 0,
 	}, Engine)
 	local heads, cut = {}, {}
@@ -182,8 +182,7 @@ local function listed(self, word)
 	-- The word lists write « coeur »: « cœur » is the same word, better written.
 	local apart = word:gsub("œ", "oe"):gsub("æ", "ae")
 	for _, vocabulary in ipairs(self.guards) do
-		if vocabulary:knows(word) or (apart ~= word and vocabulary:knows(apart)) or self:is_other_spelling(vocabulary, word)
-		then
+		if vocabulary:knows(word) or (apart ~= word and vocabulary:knows(apart)) or self:is_other_spelling(vocabulary, word) then
 			return true
 		end
 	end
@@ -390,7 +389,7 @@ end
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
-	local agreed = self:agreeing(context, next_word, beyond, strength)
+	local agreed = self:agreeing_accented(context, alone, next_word, beyond, strength)
 	local made = self:is_agreed(context.typed, alone, agreed) and agreed or alone
 	return self:unless_held(made, context.typed)
 end

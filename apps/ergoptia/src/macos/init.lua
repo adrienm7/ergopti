@@ -311,6 +311,7 @@ local i18n               = require("core.i18n.engine.i18n")
 local locale_mod         = require("core.i18n.engine.locale")
 local crash_reporter     = require("diagnostics.engine.reports.crash_reporter")
 local reload_guard       = require("core.lifecycle.engine.reload.guard")
+local pause_handoff      = require("core.lifecycle.engine.reload.pause_handoff")
 local EmergencyExit      = require("core.lifecycle.engine.shutdown.emergency_exit")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local TeardownTransaction = require("core.lifecycle.engine.shutdown.teardown_transaction")
@@ -1083,22 +1084,16 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 			}
 		end
 	end
-	steps[#steps + 1] = {
-		name = "report-shortcut",
-		run = function()
-			local module = package.loaded["diagnostics.ui.report_shortcut"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
-	steps[#steps + 1] = {
-		name = "driver-control",
-		run = function()
-			local module = package.loaded["core.lifecycle.engine.driver_control"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
+	for _, owner in ipairs({
+		{ name = "report-shortcut", module = "diagnostics.ui.report_shortcut" },
+		{ name = "clipboard-history", module = "clipboard.engine.history_owner" },
+		{ name = "driver-control", module = "core.lifecycle.engine.driver_control" },
+	}) do
+		steps[#steps + 1] = { name = owner.name, run = function()
+			local module = package.loaded[owner.module]
+			return module == nil or module.stop()
+		end }
+	end
 	steps[#steps + 1] = {
 		name = "field-run",
 		run = function()
@@ -1377,12 +1372,15 @@ do
 			report_update_quit = function(reason)
 				return require("updater.engine.boot_ready").report_quit(reason)
 			end,
-			mark_reload = function()
+			capture_pause = type(shortcuts) == "table" and shortcuts.is_pause_wanted or nil,
+			mark_reload = function(paused)
+				pause_handoff.publish(paused, paused and shortcuts.pause_chords_text() or nil)
 				reload_guard.mark_started(TimerScheduler.now() * 1000)
 				reload_guard.mark_reload()
 				return reload_guard.is_reloading() == true
 			end,
 			clear_reload = function()
+				pause_handoff.retract()
 				reload_guard.clear_silent()
 				return reload_guard.is_reloading() == false
 			end,
@@ -1752,6 +1750,10 @@ if monitored ~= true then
 end
 Boot.mark("Accessibility permission")
 Boot.stage("Shortcuts pre-start")
+
+-- Before the script-control tap, the menu and the Karabiner rules read any chord.
+local chords_held_ok, chords_held_err = pcall(pause_handoff.hold_chords, shortcuts)
+if not chords_held_ok then Logger.error(LOG, "The script chords of the pause could not be held: %s.", tostring(chords_held_err)) end
 
 local prestart_committed = StartupTransaction.run({
 	{
@@ -2470,14 +2472,8 @@ end
 -- The dictionary layer's ports; its dictionaries load only once the boot is
 -- complete (mark_ready below), on a timer turn of their own.
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
-DictionaryLayer.init(DictionaryLayer.production_deps())
-if keymap.set_dictionary_settings({
-	autocorrect = boot_saved_prefs.dictionary_autocorrect,
-	completion = boot_saved_prefs.dictionary_completion,
-	languages = boot_saved_prefs.dictionary_languages,
-	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
-	next_word = boot_saved_prefs.dictionary_next_word,
-}) ~= true then
+DictionaryLayer.init(require("dictionary.engine.layer_ports").production())
+if keymap.set_dictionary_settings(DictionaryLayer.of_state(boot_saved_prefs)) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
 -- Typography reads its rules now only when its switch is on; a refusal leaves it off.
@@ -2641,6 +2637,12 @@ Boot.stage("File watchers armed")
 -- Cmd+Shift+R in the application's own windows opens the bug report.
 require("diagnostics.ui.report_shortcut").start(function()
 	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
+
+-- The history of what the user copies, once the menu has applied its settings.
+-- Without it, everything else still works: a refusal is logged, not fatal.
+Logger.pcall(LOG, function()
+	return require("clipboard.engine.history_owner").start({ paused = require("shortcuts.engine.script_control").is_paused })
 end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
@@ -2815,7 +2817,7 @@ end)
 
 Boot.mark("Boot complete (post-init deferrals scheduled)")
 Boot.complete()
-require("dictionary.engine.dictionary_layer").mark_ready()
+require("dictionary.engine.layer_ports").mark_ready()
 -- A release swap that opened this build keeps it only once it reports ready.
 require("updater.engine.boot_ready").report("boot complete")
 -- The reload this boot follows, from its reload call to this boot's end.
@@ -2858,15 +2860,12 @@ end
 -- is told now, with the step it stopped at and its partial report's folder:
 -- its window died with the previous state.
 do
-	local told, told_error = pcall(function()
-		return require("diagnostics.ui.field_check").show_interrupted_run()
-	end)
+	local told, told_error = pcall(function() return require("diagnostics.ui.field_check").show_interrupted_run() end)
 	if not told then Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error)) end
 end
--- Trigger the first Karabiner deploy HERE, after init.lua fully completes.
--- hs.timer callbacks scheduled during module init do not fire reliably;
--- calling regenerate() from this top-level context guarantees the event loop
--- is active and subsequent async timers in prime_ke_for_session will fire.
+-- Trigger the first Karabiner deploy HERE, after init.lua fully completes: hs.timer callbacks
+-- scheduled during module init do not fire reliably, while from this top-level context the
+-- event loop is active and the later async timers of prime_ke_for_session fire.
 pcall(function()
 	if type(karabiner) == "table"
 		and type(karabiner.get_enabled) == "function"
@@ -2876,6 +2875,12 @@ pcall(function()
 		karabiner.regenerate()
 	end
 end)
+-- A reload while paused starts paused. After the deploy: script control and the lease
+-- settle a pause that arrives during one, and a refused one leaves the remaps deployed.
+do
+	local restored, restore_err = xpcall(pause_handoff.restore, debug.traceback, shortcuts)
+	if not restored then Logger.error(LOG, "The pause before the reload could not be restored: %s", tostring(restore_err)) end
+end
 pcall(function()
 	local ok_l, kl = pcall(require, "keyboard.adapters.karabiner.ke_lifecycle")
 	if ok_l and kl and type(kl.flush_pending_ready_notification) == "function" then

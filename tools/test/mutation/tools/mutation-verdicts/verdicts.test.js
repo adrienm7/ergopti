@@ -136,6 +136,22 @@ test('a lane with a narrower state keeps the verdict of an edited test', () => {
 	assert.equal(pending('linux', narrow, [mutant()], cache).length, 0);
 });
 
+test('a kept kill is in doubt for a time limit or an unsteady test, until confirmed', () => {
+	const steady = { ...lane(['t', 'm/a_test.go#TestOne']), confirms: true };
+	const left = (state, test, more = {}, asked = steady) => {
+		const cache = remember(mutant(), state, [[test, '1']]);
+		for (const verdict of cache.values()) Object.assign(verdict, more);
+		const unsteady = new Set(['t', 'm/a_test.go']);
+		return pending('linux', asked, [mutant()], cache, false, unsteady).length;
+	};
+	assert.equal(left('killed', 't'), 1);
+	assert.equal(left('killed', 'm/a_test.go#TestOne'), 1, 'a Go test goes with its file');
+	assert.equal(left('killed', 'other'), 0);
+	assert.equal(left('timeout', 'other'), 1);
+	assert.equal(left('timeout', 't', { confirmed: true }), 0);
+	assert.equal(left('killed', 't', {}, lane(['t'])), 0, 'a lane that confirms nothing');
+});
+
 test('a mutant of another lane, settled or already dead is not run', () => {
 	const elsewhere = mutant({ lanes: ['macos'] });
 	const settled = mutant({ settled: true, state: 'x' });

@@ -620,11 +620,6 @@
 				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
 				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "rename-by-handle"
 			},
-			"test_klr_ledger_listing_failure.ahk": {
-				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "access-control"
-			},
 			"test_klr_ledger_read_refusal.ahk": {
 				"KLR reader: native byte-lock refusal cannot become EOF cold=0 (klr-ledger-read-refusal)": "file-locks",
 				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "file-locks"
@@ -699,10 +694,6 @@
 			}
 		},
 		"unit/settings/engine/migration": {
-			"test_keystats_migration_read_refusal.ahk": {
-				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "file-locks",
-				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "file-locks"
-			},
 			"test_legacy_folder_migration.ahk": {
 				"legacy folder migration: a refused configuration move keeps paths.toml naming it (legacy-folder-migration-refused)": "file-locks",
 				"legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)": "file-locks",

@@ -222,6 +222,36 @@ local function register_lease_cases()
 	end)
 end
 
+local function register_settled_owner_cases()
+	helpers.it("gives its lease back after an earlier commit whose file changed since", function()
+		Fixture.run({ source = SOURCE, prefix = "tap_key__" }, function(world)
+			local owner = world.create("tap_key__slot_a")
+			helpers.assert_eq(owner.apply(), true)
+			-- Another writer edits the file, then the second acquisition of the next edit refuses.
+			world.disk[Fixture.PATH] = world.disk[Fixture.PATH] .. "[later]\nedit = 1\n"
+			world.on["acquire assignments"] = function() return false end
+			helpers.assert_eq(owner.apply(), false)
+			assert_settled(world, owner)
+			helpers.assert_eq(world.document().later, { edit = 1 }, "the other writer's edit stays")
+		end)
+	end)
+
+	helpers.it("owes nothing before its edit and after it, even when the file cannot be read", function()
+		Fixture.run({ source = SOURCE }, function(world)
+			local owner = world.create("tap_3")
+			local function retry_unreadable()
+				world.on.read = function() return nil, "error", "locked" end
+				local settled = owner.retry_restore()
+				world.on.read = nil
+				return settled
+			end
+			helpers.assert_eq(retry_unreadable(), true, "before the edit")
+			helpers.assert_eq(owner.apply(), true)
+			helpers.assert_eq(retry_unreadable(), true, "after the edit")
+		end)
+	end)
+end
+
 local function register_refused_map_cases()
 	helpers.it("refuses an edit whose live maps cannot be read", function()
 		for _, port in ipairs({ "values", "actions" }) do
@@ -303,5 +333,6 @@ end
 
 helpers.describe("program binding details: refused before publication", function()
 	register_lease_cases()
+	register_settled_owner_cases()
 	register_refused_map_cases()
 end)

@@ -5,8 +5,8 @@
  * MODULE: Home Row Hotkeys Generator Behavior Tests
  * DESCRIPTION:
  * Runs the generator over a planted board and reads the whole AutoHotkey file it
- * writes: which keys get a static hotkey, which wait for a dynamic one, which are
- * never held back, and which inputs are refused.
+ * writes: which keys get their hotkeys at the start, which wait for a dynamic one,
+ * which are never held back, and which inputs are refused.
  * ==============================================================================
  */
 
@@ -53,10 +53,9 @@ const run = (planted = keys(), rollover = ['key_a', 'intl_backslash']) =>
 		}
 	});
 
-test('the file holds the dynamic keys, the chords and the static hotkeys', () => {
+test('the file holds the dynamic keys, the chords and the created hotkeys', () => {
 	const { writes } = run();
 	assert.deepEqual([...writes.keys()], [OUTPUT]);
-	const chords = ['*', '', '+', '^', '^+', '!', '!+', '#', '#+'];
 	assert.equal(
 		writes.get(OUTPUT),
 		[
@@ -80,14 +79,19 @@ test('the file holds the dynamic keys, the chords and the static hotkeys', () =>
 			'\treturn Chords',
 			'}',
 			'',
-			'#HotIf HomeRowTakes(ThisHotkey)',
-			...['SC01E', 'SC056'].flatMap((code) => chords.map((chord) => `${chord}$${code}::`)),
-			'*$SC01E up::',
-			'*$SC056 up::',
-			'{',
-			'\tHomeRowKey(ThisHotkey)',
+			'; Creates the hotkeys of the typing keys. Called once by the entry script, before any',
+			'; other hotkey: the first created variant wins.',
+			'HomeRowHotkeys() {',
+			'\tKeys := CreatedHotkeys((ThisHotkey) => HomeRowTakes(ThisHotkey), 4)',
+			'\tfor Code in [',
+			'\t\t"SC01E",',
+			'\t\t"SC056"',
+			'\t] {',
+			'\t\tfor Chord in HomeRowHotkeyChords()',
+			'\t\t\tKeys.Create(Chord . "$" . Code, HomeRowKey)',
+			'\t\tKeys.Create("*$" . Code . " up", HomeRowKey)',
+			'\t}',
 			'}',
-			'#HotIf',
 			''
 		].join('\n')
 	);

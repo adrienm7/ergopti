@@ -43,9 +43,6 @@ Two limits of these runs:
   without any mutant: they judge nothing. For seven values of `rebuild.ahk` (lines 27 to 41) and one
   of `menu_init.ahk` (line 265), the entry rests on its written reason and on the tests that pass here.
 
-`MenuRenderer_AppendFrameData` and its `DeclaredFrames` path are in `menu/engine/manifest_menu.ahk`,
-which is not in this lot: none of their mutants is here.
-
 ## How the files are judged
 
 Six child processes load the shipped source with recorded doubles of its neighbors

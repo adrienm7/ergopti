@@ -6,6 +6,7 @@ translates: none
 title: 'Douleur au petit doigt : le clavier lui en demande-t-il trop ?'
 summary: Sur un AZERTY, les deux auriculaires reçoivent près d’une frappe sur cinq, et leurs lettres tombent rarement sous eux. S’y ajoutent Maj, Entrée, Ctrl et Retour arrière. Rien ne prouve qu’une disposition cause ou soigne une douleur, mais ce travail peut se mesurer, et souvent se déplacer.
 description: Ce que l’auriculaire tape vraiment, avec l’AZERTY et d’autres dispositions, les touches qui l’éloignent de sa place, et comment lui en retirer.
+category: ergonomics
 sources:
   - title: Repetitive strain injury (RSI)
     url: https://www.nhs.uk/conditions/repetitive-strain-injury-rsi/
@@ -25,7 +26,7 @@ related_terms:
 related:
   - article:which-finger-types-which-key
   - article:typing-ergonomics-and-rsi
-  - post:finger-strength-weights
+  - article:finger-strength-weights
   - article:what-are-home-row-mods
 keywords:
   - douleur petit doigt clavier

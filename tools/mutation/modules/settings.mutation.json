@@ -1059,55 +1059,6 @@
 			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so returning true after a projection failure changes nothing."
 		},
 		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if show_ok ~= true or webview == nil or webview == false or closed then",
-			"original": "false",
-			"replacement": "true",
-			"reason": "`webview == true` could only differ if the factory answered true; ui_builder.show_webview answers nil or the created window, since the wizard passes no on_webview_created."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if webview and not closed then",
-			"original": "webview and not closed",
-			"replacement": "false",
-			"reason": "Inside this branch a truthy webview implies `closed` is true (every other reason to enter leaves webview nil or false), so the condition is always false."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "local delete_ok, delete_err = xpcall(function() webview:delete() end, debug.traceback)",
-			"original": "webview:delete()",
-			"replacement": "do end",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not delete_ok then",
-			"original": "not delete_ok",
-			"replacement": "true",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not delete_ok then",
-			"original": "not delete_ok",
-			"replacement": "false",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not delete_ok then",
-			"original": "not",
-			"replacement": "",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "Logger.error(LOG, \"Onboarding refused candidate cleanup; exact owners retained: %s.\",",
-			"original": "Logger.error(LOG, \"Onboarding refused candidate cleanup; exact owners retained: %s.\",\n\t\t\t\t\ttostring(delete_err))",
-			"replacement": "do end",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
 			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
 			"source": "if type(target) ~= \"string\" or target == \"\" or target:find(\"\\0\", 1, true) then",
 			"original": "true",
@@ -1430,34 +1381,6 @@
 			"reason": "The stale-result debug line sits in a branch that no execution can enter, because every caller of present_result has just verified the request is active."
 		},
 		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "if #menu == 0 then",
-			"original": "#menu == 0",
-			"replacement": "false",
-			"reason": "The 'add another app' row is inserted unconditionally above, so #menu is never 0 and the branch is dead."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
-			"original": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
-			"replacement": "do end",
-			"reason": "#menu is at least 1 because of the unconditional 'add another app' row, so the placeholder row is never inserted."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
-			"original": "\"app_picker.no_app_excluded\"",
-			"replacement": "\"\"",
-			"reason": "The label key belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The disabled flag belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
-		},
-		{
 			"file": "{ergoptia.macos}/apps/ui/menu/apps.lua",
 			"source": "if _icon_canvas == canvas then _icon_canvas = nil end",
 			"original": "_icon_canvas == canvas",
@@ -1540,62 +1463,6 @@
 			"original": "_reload_deferred = nil",
 			"replacement": "do end",
 			"reason": "A kept record can never pass the guard again: resuming it replaces the reload timer with a new handle or nil, and the scheduler reports a refusal instead of raising."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "not known or cost < known",
-			"replacement": "true",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "-",
-			"replacement": "+",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if a.score ~= b.score then return a.score > b.score end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
 		},
 		{
 			"file": "{ergoptia.linux}/settings/engine/preferences/owned_programs.lua",
@@ -2037,35 +1904,6 @@
 			"original": "left, right = copy_entries(left), copy_entries(right)",
 			"replacement": "do end",
 			"reason": "Both sides come in already copied: sorted by path with canonical identities."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
-			"source": "if status == \"ok\" and observed.phase == next_phase",
-			"original": "status == \"ok\" and observed.phase == next_phase\n\t\t\tand same_entries(observed.entries, next_entries)",
-			"replacement": "false",
-			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
-			"source": "if status == \"ok\" and observed.phase == next_phase",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
-			"source": "if status == \"ok\" and observed.phase == next_phase",
-			"original": "\"ok\"",
-			"replacement": "\"\"",
-			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
-			"source": "owner.current_record = observed",
-			"original": "owner.current_record = observed",
-			"replacement": "do end",
-			"reason": "read_disk() already kept the record it read as the current one, so the assignment repeats it."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/scope/preferences_scope.lua",
@@ -2579,20 +2417,6 @@
 			"original": "\"empty\"",
 			"replacement": "\"\"",
 			"reason": "The state leaves the session only after a refresh, which writes its own status over this first one."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
-			"source": "scan = nil",
-			"original": "scan = nil",
-			"replacement": "do end",
-			"reason": "Every handler answers nothing once the session is closed, before it reads the preview, and a running removal already holds its own copy of the keys."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
-			"source": "result = { status = \"unreadable\", keys = {} }",
-			"original": "\"unreadable\"",
-			"replacement": "\"\"",
-			"reason": "Any status but ok reads as failed, and the reason shown is set for every preview alike."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/publication/keyboard_publication.lua",
@@ -3186,14 +3010,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 18,
-			"reason": "In the cleanup of a refused window, which never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test just above asks for `not closed`."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "if not publication_is_current(owner, view) then return end",
 			"original": "not publication_is_current(owner, view)",
 			"replacement": "false",
@@ -3223,22 +3039,6 @@
 			"replacement": "do end",
 			"occurrence": 1,
 			"reason": "The view put back after delete() raised: on_close returns at once for the closing view and M.run keeps a retained view, so nothing cleared or replaced _webview while delete() ran."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "_webview = webview",
-			"original": "_webview = webview",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The view kept after a refused cleanup, a line that never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test above asks for `not closed`."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "_usercontent = uc",
-			"original": "_usercontent = uc",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The controller kept after a refused cleanup, a line that never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test above asks for `not closed`."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -3447,14 +3247,6 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "The kind test of tap_hold_values: only a tap-hold entry has a `key`, and reading the report at nil gives nil, which passes the assertion and sets no value."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "The stand-in for a missing first letter: _read refuses a text without a character of the charset (an empty one, or stray continuation bytes), so every word that reaches _exists has one."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",

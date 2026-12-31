@@ -385,7 +385,11 @@ const { keyvizWebpack } = h.load(`${SCRIPTS}/keyviz-webpack.mjs`, {
 		'./repo-paths.mjs': { repoPaths: { abs } }
 	}
 });
-const aliases = { '@x/kv$': '/r/keyviz/entry.js', '@x/kv/keyviz.css$': '/r/keyviz/k.css' };
+const aliases = {
+	'@x/kv$': '/r/keyviz/entry.js',
+	'@x/kv/keyviz.css$': '/r/keyviz/k.css',
+	'@ergopti/site-tokens.css$': '/r/site/lib/design/_generated/tokens.css'
+};
 assert.deepEqual(keyvizWebpack({ mode: 'm' }), { mode: 'm', resolve: { alias: aliases } });
 assert.deepEqual(keyvizWebpack({ resolve: { extensions: [1], alias: { a: 'b' } } }), {
 	resolve: { extensions: [1], alias: { a: 'b', ...aliases } }
@@ -411,6 +415,7 @@ assert.deepEqual(settings, {
 	setJpegQuality: 92,
 	setOverwriteOutput: true,
 	setChromiumOpenGlRenderer: 'angle',
+	setChromiumDarkMode: true,
 	setDelayRenderTimeoutInMilliseconds: 60000,
 	overrideWebpackConfig: bundling
 });
@@ -425,7 +430,8 @@ const theme = './styles/theme.css';
 const styles = h.load('styles.ts', {
 	stubs: {
 		'@remotion/google-fonts/FiraCode': font('mono'),
-		'@remotion/google-fonts/NotoSans': font('sans'),
+		'@remotion/google-fonts/InterTight': font('sans'),
+		'@ergopti/site-tokens.css': {},
 		[theme]: {}
 	}
 });

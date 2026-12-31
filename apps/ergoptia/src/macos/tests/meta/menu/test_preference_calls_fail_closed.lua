@@ -293,7 +293,10 @@ local function assert_guards(source, helper_source, native_source, programmable_
 	-- refused save (2026-12-22): one call more.
 	-- The metrics encryption row left with the always-on vault (2026-12-24): one
 	-- call less.
-	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1 - 1 + 1 + 1 + 1 - 1,
+	-- The clipboard history rows (switches, limits) share one publisher in
+	-- clipboard/ui/menu_history that restores the previous value on a refused
+	-- save (2026-12-29): one call more.
+	helpers.assert_eq(calls, 59 + 3 - 1 + 1 + 1 + 1 + 1 + 2 + 1 + 1 - 2 + 1 - 1 + 1 + 1 + 1 - 1 + 1,
 		"the reviewed post-retirement census must enumerate every remaining save call")
 	helpers.assert_eq(guarded, calls,
 		"every menu preference writer must stop success-only effects on false, nil, or throw; unguarded: "

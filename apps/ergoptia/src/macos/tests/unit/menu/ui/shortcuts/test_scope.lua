@@ -28,8 +28,8 @@ helpers.describe("terminal macOS shortcut scopes", function()
 			local committed, detail = f.owner.apply("clear")
 			helpers.assert_eq(committed, true, detail)
 			local actions, claims = f.keyboard.get_configuration_intent()
-			helpers.assert_eq(actions, { secondary_star = "none" })
-			helpers.assert_eq(claims, { secondary_star = true })
+			helpers.assert_eq(actions, { secondary_star = "none", primary_secondary_space = "none" })
+			helpers.assert_eq(claims, { secondary_star = true, primary_secondary_space = true })
 			helpers.assert_eq(f.keyboard.get_action("secondary_space"), "none")
 			helpers.assert_eq(f.keyboard.get_action("secondary_star"), "none")
 		end)
@@ -364,9 +364,9 @@ end)
 helpers.describe("macOS ordinary obsolete shortcut parent policy", function()
 	for _, literal in ipairs({ '"legacy"', '["legacy"]', "[]" }) do
 		helpers.it("clears neutral tap intent while retaining exact obsolete source " .. literal, function()
-			local source = '[shortcuts]\nenabled = true\nkeyboard = { secondary_star = "none", future = "keep" } # keyboard retained\n'
+			local source = '[shortcuts]\nenabled = true\nkeyboard = { secondary_star = "none", primary_secondary_space = "none", future = "keep" } # keyboard retained\n'
 				.. 'tap_keys = ' .. literal .. ' # taps retained\n[future]\nkeep = 7\n'
-			local expected = '[shortcuts]\nkeyboard = { secondary_star = "none", future = "keep" } # keyboard retained\n'
+			local expected = '[shortcuts]\nkeyboard = { secondary_star = "none", primary_secondary_space = "none", future = "keep" } # keyboard retained\n'
 				.. 'tap_keys = ' .. literal .. ' # taps retained\n[future]\nkeep = 7\n\n[shortcuts.script_control]\n'
 				.. 'script_altgr_backspace = "none"\nscript_altgr_delete = "none"\nscript_altgr_enter = "none"\nscript_altgr_escape = "none"\n\n[shortcuts.sequences]\nrelease-left_ctrl-left_shift = "none"\n'
 			Fixture.run(function(f)

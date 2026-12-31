@@ -189,15 +189,15 @@ function hostStep(step, input) {
 	return JSON.parse(result.stdout);
 }
 
-// The Windows driver's export step (windows/platform/script_native/ergopti_lua_export.c): the
+// The Windows driver's export step (windows/platform/script_native/lua_host.c): the
 // committed executable on Windows once its identity is committed beside it, or a
 // local build named by ERGOPTI_LUA_EXPORT_HOST (tools/build/build-lua-export-host.cjs).
 const WINDOWS_VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
-const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'ergopti_lua_export.json');
+const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'lua_host.json');
 function windowsHostExecutable() {
 	if (process.env.ERGOPTI_LUA_EXPORT_HOST) return process.env.ERGOPTI_LUA_EXPORT_HOST;
 	if (process.platform === 'win32' && fs.existsSync(WINDOWS_HOST_IDENTITY))
-		return path.join(WINDOWS_VENDOR, 'ergopti_lua_export.exe');
+		return path.join(WINDOWS_VENDOR, 'lua_host.exe');
 	return null;
 }
 
@@ -215,7 +215,7 @@ function windowsHostStep(executable, step, input) {
 	try {
 		const inputFile = path.join(folder, 'input.json');
 		fs.writeFileSync(inputFile, JSON.stringify(input));
-		const result = spawnSync(executable, [shared(), step, inputFile], {
+		const result = spawnSync(executable, ['export', shared(), step, inputFile], {
 			encoding: 'utf8',
 			timeout: HANG_BOUND_MS,
 			maxBuffer: 32 * 1024 * 1024

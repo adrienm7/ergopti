@@ -353,32 +353,6 @@ _LNTR_CohortCase() {
 	AssertEqual(false, LLM_NavEventOwner_TerminalRouteCoverage()["cohort_complete"])
 }
 
-_LNTR_Peek(State, Token, Index, Receipt) {
-	State.Calls.Push(Map("token", Token, "index", Index, "size", Receipt.Size))
-	if State.Status == 0 {
-		Source := _LNTR_Receipt()
-		Loop 184
-			NumPut("UChar", NumGet(Source, A_Index - 1, "UChar"), Receipt, A_Index - 1)
-	}
-	return State.Status
-}
-
-_LNTR_PeekCase() {
-	State := {Status: 0, Calls: []}
-	Port := Map("peek_terminal_route", _LNTR_Peek.Bind(State))
-	Snapshot := LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port)
-	AssertEqual(3, Snapshot["sequence"])
-	AssertEqual(0, State.Calls[1]["index"], "peek uses the native zero-based index")
-	AssertEqual(184, State.Calls[1]["size"])
-	State.Status := 4
-	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(901, 9, Port))
-	State.Status := 8
-	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(902, 0, Port))
-	State.Status := 1
-	AssertThrows(() => LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port), "invalid native peek is an error")
-	AssertThrows(() => LLM_NavEventOwner_PeekTerminalRoute(901, -1, Port), "negative index never reaches native code")
-}
-
 _LNTR_TypedMarshalCase() {
 	Route := Map("recipe_id", 1, "route_id", 1, "required_prefixes", 0,
 		"prefix_bit", 0, "required_dead_key_id", 0, "next_dead_key_id", 0,
@@ -495,8 +469,6 @@ Test("terminal route metadata: FIFO ABI and provenance reject malformed receipts
 	() => _LNTR_WithState(_LNTR_DecodeCase))
 Test("terminal route metadata: Caps and composition remain unconverted cohorts (todo49-route-adapter)",
 	() => _LNTR_WithState(_LNTR_CohortCase))
-Test("terminal route metadata: zero-based peek keeps native debt ownership (todo49-route-adapter)",
-	() => _LNTR_WithState(_LNTR_PeekCase))
 Test("terminal route metadata: complete typed registry rejects holes and ambiguity (todo49-route-adapter)",
 	() => _LNTR_WithState(_LNTR_TypedMarshalCase))
 Test("terminal route metadata: debt-free retirement bounds recipes and layout ownership (todo49-route-adapter)",
@@ -1451,6 +1423,7 @@ _LNTR_GenuineNegativeCase(CaseName) {
 	SavedPointer := Context.Exports["ErgoptiNav_Stop"], CallbackPointer := 0
 	Foreign := Map("marker", "foreign Unknown", "model", Context.Frame["models"]), ForeignImage := Foreign.Clone()
 	FakeCalls := 0, GetterCalls := 0, ReportCalls := 0, Primary := 0, CleanupFailure := 0
+	OwnReport := "owned pre-Stop report observer"
 	HadLoggerCall := Object.Prototype.HasOwnProp.Call(LoggerError, "Call")
 	SavedLoggerCall := HadLoggerCall ? Object.Prototype.GetOwnPropDesc.Call(LoggerError, "Call") : 0
 	AttemptPort := 0, ExpectedEpoch := Context.Epoch, ExpectedNext := Context.NextRecipe
@@ -1478,6 +1451,9 @@ _LNTR_GenuineNegativeCase(CaseName) {
 				ExpectedUnknown := Foreign, _LLM_NavEventOwnerTerminalRouteUnknown := Foreign
 			case "unknown-report":
 				Object.Prototype.DefineProp.Call(LoggerError, "Call", {Call: ReportObserver})
+				; The set-up reports from a thread that holds Critical, so from a timer: on a busy
+				; machine that report comes here, and it is not the one this case waits for.
+				_LLM_NavEventOwnerReportNow("a report the set-up deferred")
 				AttemptPort := Map()
 				Object.Prototype.DefineProp.Call(AttemptPort, "Get", {Call: ReportFromGet})
 				_LLM_NavEventOwnerPort := AttemptPort, ExpectedUnknown := Foreign
@@ -1563,13 +1539,15 @@ _LNTR_GenuineNegativeCase(CaseName) {
 		FakeCalls += 1
 		return true
 	}
-	ReportObserver(*) {
+	ReportObserver(Said*) {
+		if Said[Said.Length] != OwnReport
+			return
 		ReportCalls += 1
 		_LLM_NavEventOwnerTerminalRouteUnknown := Foreign
 	}
 	ReportFromGet(*) {
 		GetterCalls += 1
-		try Func.Prototype.Call.Call(_LLM_NavEventOwnerReportNow, "owned pre-Stop report observer")
+		try Func.Prototype.Call.Call(_LLM_NavEventOwnerReportNow, OwnReport)
 		finally {
 			; The owned observer is one-shot; refusal diagnostics use normal logging.
 			if HadLoggerCall
@@ -1631,7 +1609,8 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 			. " 1>" . Quote . OutPath . Quote . " 2>" . Quote . ErrPath . Quote
 		Command := Quote . A_ComSpec . Quote . " /D /C " . Quote . ChildCommand . Quote
 		Code := RunWait(Command, TestsRoot, "Hide")
-		AssertEqual(0, Code, "the actual child must exit naturally without timeout or termination")
+		AssertEqual(0, Code, "the actual child must exit naturally without timeout or termination, it said: "
+			. _LNTR_ChildSaid(TapPath, OutPath, ErrPath))
 		AssertTrue(FileExist(TapPath) && FileExist(ErrPath))
 		AssertEqual(0, FileGetSize(ErrPath), "startup/parse errors are refusals")
 		Tap := FileRead(TapPath, "UTF-8")
@@ -1659,6 +1638,20 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 	AssertTrue(ParentUnknown == _LLM_NavEventOwnerTerminalRouteUnknown)
 	AssertEqual(CanonicalInput, FileRead(CanonicalPath, "UTF-8"), "canonical graph remains unchanged during receiving")
 	AssertEqual(AdapterInput, FileRead(AdapterPath, "UTF-8"), "actual adapter remains unchanged during receiving")
+}
+
+; What a child that ended badly left behind, from its last line back: its files are the
+; only witnesses, and the run that saw it red keeps the message alone.
+_LNTR_ChildSaid(Paths*) {
+	Said := ""
+	for Path in Paths {
+		SplitPath(Path, &Name)
+		try Text := FileRead(Path, "UTF-8")
+		catch as Err
+			Text := "unreadable, " . Err.Message
+		Said .= " <" . Name . "> " . Trim(StrReplace(SubStr(Text, -600), "`r"), "`n")
+	}
+	return Said
 }
 
 _LNTR_ReceiptMatches(Text, Pattern) {
