@@ -2399,7 +2399,7 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, your contacts, to know their names, and notifications, for the speed at the top of the screen, the summaries and the reminders. Each is asked only when you turn on what needs it, and you can refuse. Android grants four others without asking you: access to the Internet, the state of the network, the vibration of the keys and, from Android 16 on, the speed shown as a chip. The state of the network serves to wait for Wi-Fi when the data saver is on. {internet}"
+					"answer": "The microphone, for dictation, and your photos, to offer the last screenshot. Your contacts, to know their names, and notifications, for the speed at the top of the screen, the summaries and the reminders. Each is asked only when you turn on what needs it, and you can refuse. Android grants four others by itself: access to the Internet, the network state, the vibration of the keys and, from Android 16 on, the speed shown as a chip. The state of the network serves to wait for Wi-Fi when the data saver is on. {internet}"
 				},
 				"corrected": {
 					"question": "Which languages does it correct?",

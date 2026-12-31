@@ -2399,7 +2399,7 @@
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, les contacts, pour connaître leurs noms, et les notifications, pour la vitesse en haut de l’écran, les bilans et les rappels. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde quatre autres de lui-même : l’accès à Internet, l’état du réseau, la vibration des touches et, à partir d’Android 16, la vitesse affichée en pastille. L’état du réseau sert à attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
+					"answer": "Le micro, pour la dictée, et les photos, pour proposer la dernière capture. Les contacts, pour connaître leurs noms, et les notifications, pour la vitesse en haut de l’écran, les bilans et les rappels. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde quatre autres de lui-même : l’accès à Internet, l’état du réseau, la vibration des touches et, à partir d’Android 16, la vitesse affichée en pastille. L’état du réseau sert à attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
 				},
 				"corrected": {
 					"question": "Quelles langues corrige-t-il ?",
