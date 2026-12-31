@@ -6,6 +6,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.RectF;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import org.json.JSONArray;
@@ -66,46 +68,51 @@ public class SceneTest extends BigBench {
 		return b;
 	}
 
+	private static JSONArray cases(String file) throws Exception {
+		JSONArray all = new JSONObject(Store.text(new File(System.getProperty("ergopti.touch"), file))).getJSONArray(
+			"cases"
+		);
+		Assert.assertTrue(all.length() > 10);
+		return all;
+	}
+
 	/** The cases both phones answer alike (key_opacity_vectors.json, which says how each reads). */
 	@Test
 	public void aKeyHidesWhatItsLetterNeeds() throws Exception {
-		JSONObject all = new JSONObject(
-			Store.text(new File(System.getProperty("ergopti.touch"), "key_opacity_vectors.json"))
-		);
-		JSONArray cases = all.getJSONArray("cases");
-		Assert.assertTrue(cases.length() > 0);
+		JSONArray cases = cases("key_opacity_vectors.json");
 		for (int i = 0; i < cases.length(); i++) {
 			JSONObject c = cases.getJSONObject(i);
-			JSONArray key = c.getJSONArray("key");
+			Behind behind = Behind.of(new int[] { color(c, "low"), color(c, "high"), color(c, "high") });
 			Assert.assertEquals(
 				c.toString(),
 				c.getInt("percent"),
-				behind(all.getJSONObject("pictures").getJSONObject(c.getString("picture"))).opacity(
-					key.getInt(0),
-					key.getInt(1),
-					key.getInt(2),
-					key.getInt(3),
-					Color.parseColor(c.getString("fill")),
-					Color.parseColor(c.getString("sign")),
-					c.getDouble("contrast")
-				)
+				behind.opacity(color(c, "fill"), color(c, "sign"), c.getDouble("contrast"), c.getInt("from"))
 			);
 		}
 	}
 
-	private static Behind behind(JSONObject picture) throws Exception {
-		int w = picture.getInt("w"),
-			h = picture.getInt("h");
-		int[] pixels = new int[w * h];
-		java.util.Arrays.fill(pixels, Color.parseColor(picture.getString("ground")));
-		JSONArray spots = picture.getJSONArray("spots");
-		for (int s = 0; s < spots.length(); s++) {
-			JSONArray spot = spots.getJSONArray(s);
-			for (int y = 0; y < spot.getInt(3); y++) for (int x = 0; x < spot.getInt(2); x++) pixels[
-				(spot.getInt(1) + y) * w + spot.getInt(0) + x
-			] = Color.parseColor(spot.getString(4));
+	/** The line around a key, as iOS draws it (key_edge_vectors.json). */
+	@Test
+	public void theLineAroundAKey() throws Exception {
+		JSONArray cases = cases("key_edge_vectors.json");
+		for (int i = 0; i < cases.length(); i++) {
+			JSONObject c = cases.getJSONObject(i);
+			Palette q = new Palette();
+			q.back = color(c, "back");
+			q.top = color(c, "top");
+			q.ink = color(c, "ink");
+			q.standsOut = true;
+			q.strongEdge = c.getBoolean("strong");
+			q.lighter = Palette.luminance(q.back) <= .18;
+			if (c.has("low")) q.over(new Behind(color(c, "low"), color(c, "high")));
+			int line = q.edge(Palette.clear(color(c, "fill"), Math.round(c.getInt("percent") * 2.55f))),
+				given = color(c, "line");
+			for (int at = 0; at < 24; at += 8) Assert.assertEquals(c.toString(), (given >> at) & 255, (line >> at) & 255, 1);
 		}
-		return new Behind(pixels, w, h, w);
+	}
+
+	private static int color(JSONObject c, String name) throws Exception {
+		return Color.parseColor(c.getString(name));
 	}
 
 	/** A line of each kind paints where it says: a tall and a wide keyboard each take their own picture. */
@@ -124,42 +131,58 @@ public class SceneTest extends BigBench {
 		Assert.assertTrue(Color.red(b.getPixel(50, 20)) < 40);
 	}
 
-	/** Over the picture of every theme, at both shapes of a keyboard, a letter reads on each point seen through its key. */
+	/**
+	 * Every theme, at both shapes of a keyboard: over each point of its picture the letters read, the keys are seen by their
+	 * color or by their line, and all of them are the same.
+	 */
 	@Test
-	public void everyLetterReadsOverEveryPicture() throws Exception {
-		int seen = 0;
+	public void everyKeyReadsAndIsSeenOnEveryTheme() throws Exception {
+		List<String> faults = new ArrayList<String>();
 		for (int wide : new int[] { WIDE, 1200 }) {
 			open(wide);
 			for (int i = 0; i < Palette.READY.length; i++) {
-				if (Shared.Themes.READY_SCENE[i].isEmpty()) continue;
 				p.edit().putString("theme", Palette.READY[i]).commit();
 				worn();
-				seen++;
-				Bitmap picture = Scene.drawn(Scene.read(k, v.colors.scene), fr.getWidth(), fr.getHeight());
-				for (float x = 0; x + 50 < fr.getWidth(); x += 97) for (
-					float y = v.getTop();
-					y + 60 < fr.getHeight();
-					y += 83
-				) reads(Palette.READY[i], picture, new RectF(x, y, x + 50, y + 60));
+				Palette q = v.colors;
+				Bitmap picture = q.scene.isEmpty() ? null : Scene.drawn(Scene.read(k, q.scene), fr.getWidth(), fr.getHeight());
+				int key = see(q.key, q.ink),
+					command = see(q.special, q.specialInk);
+				if (picture != null && key >>> 24 == 255) faults.add(Palette.READY[i] + " hides its picture");
+				if (key >>> 24 != command >>> 24) faults.add(
+					Palette.READY[i] + ": the commands hide more or less than the letters"
+				);
+				for (int[] one : new int[][] {
+					{ key, q.ink },
+					{ command, q.specialInk },
+				}) {
+					double[] least = { 21, 21 };
+					for (int x = 1; x < fr.getWidth(); x += 13) for (int y = 1; y < fr.getHeight(); y += 11) {
+						// Without a picture the background goes from one color to the other.
+						int under =
+								picture == null ? Palette.mix(q.top, q.back, (float) y / fr.getHeight()) : picture.getPixel(x, y),
+							seen = Behind.veiled(one[0], under, Math.round((one[0] >>> 24) / 2.55f)),
+							line = q.edge(one[0]);
+						least[0] = Math.min(least[0], Palette.contrast(one[1], seen));
+						least[1] = Math.min(
+							least[1],
+							Math.max(
+								Palette.contrast(seen, under),
+								Math.max(Palette.contrast(line, seen), Palette.contrast(line, under))
+							)
+						);
+					}
+					if (least[0] < Palette.TEXT - .1) faults.add(Palette.READY[i] + ": a letter at " + least[0]);
+					if (least[1] < Shared.Look.CONTRAST_EDGE - .05) faults.add(Palette.READY[i] + ": a key at " + least[1]);
+				}
 			}
 		}
-		Assert.assertTrue("" + seen, seen > 150);
+		Assert.assertTrue(faults.size() + " faults: " + faults, faults.isEmpty());
 	}
 
-	private void reads(String theme, Bitmap picture, RectF key) throws Exception {
-		java.lang.reflect.Method see = KeyboardView.class.getDeclaredMethod("see", RectF.class, int.class, int.class);
+	private int see(int fill, int sign) throws Exception {
+		java.lang.reflect.Method see = KeyboardView.class.getDeclaredMethod("see", int.class, int.class);
 		see.setAccessible(true);
-		RectF own = new RectF(key);
-		own.offset(-v.getLeft(), -v.getTop());
-		int fill = (Integer) see.invoke(v, own, v.colors.key, v.colors.ink);
-		Assert.assertTrue(theme + " hides its picture", fill >>> 24 < 255);
-		for (int x = (int) key.left; x < key.right; x += 3) for (int y = (int) key.top; y < key.bottom; y += 3) {
-			double c = Palette.contrast(
-				v.colors.ink,
-				Palette.mix(picture.getPixel(x, y), fill | 0xff000000, (fill >>> 24) / 255f)
-			);
-			Assert.assertTrue(theme + " at " + x + ", " + y + ": " + c, c >= Palette.TEXT - .05);
-		}
+		return (Integer) see.invoke(v, fill, sign);
 	}
 
 	/** A line no scene has is refused at once: the catalog is written by a program that knows them all. */

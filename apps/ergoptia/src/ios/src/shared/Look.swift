@@ -24,7 +24,7 @@ struct Look {
 	/// A font of iOS that looks written by hand.
 	private static let handwritten = (plain: "Noteworthy-Light", bold: "Noteworthy-Bold")
 
-	let palette: Palette
+	private(set) var palette: Palette
 	let padShape: PadShape
 	private let face: Face
 	/// Whether each digit of the pad shows the letters of a telephone. Telephone fields themselves have the pad of iOS.
@@ -63,7 +63,14 @@ struct Look {
 	/// The least of a key that hides the picture, which the user chooses for a photo; 1 when every key is whole.
 	private let solid: CGFloat
 	/// The picture as it is drawn. Until then the keys stand on the colors of the theme.
-	var backdrop: Backdrop?
+	var backdrop: Behind? {
+		didSet {
+			palette.behind = backdrop
+			level = backdrop.map { palette.opacity(over: $0, from: Int(solid * 100)) } ?? 100
+		}
+	}
+	/// How opaque every key is over it, in percent.
+	private var level = 100
 
 	enum Ground: Equatable {
 		case colors, photo
@@ -81,7 +88,7 @@ struct Look {
 		let plain = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		let hasPhoto = !settings.text("back").isEmpty
 		ground = hasPhoto ? .photo : plain.scene.isEmpty ? .colors : .scene(plain.scene)
-		solid = isWhole || ground == .colors ? 1 : hasPhoto ? length("solid") / 100 : 0
+		solid = isWhole || ground == .colors ? 1 : length(hasPhoto ? "solid" : "solidScene") / 100
 		palette = solid == 1 ? plain : plain.overPicture()
 		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))
 		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
@@ -97,11 +104,10 @@ struct Look {
 		glowForce = Double(settings.number("glowForce")) / 100
 	}
 
-	/// How opaque a part of a view is over the picture: as little as what is written on it allows.
-	@MainActor
-	func opacity(of part: CGRect, in owner: UIView, fill: Tone, _ signs: [Tone]) -> CGFloat {
+	/// How opaque a part of a view is over the picture: that of the whole board, or more when what is written on it asks so.
+	func opacity(fill: Tone, _ signs: [Tone]) -> CGFloat {
 		guard solid < 1, let backdrop else { return 1 }
-		return max(solid, backdrop.opacity(of: part, in: owner, fill: fill, signs))
+		return CGFloat(backdrop.opacity(fill: fill, signs, from: level)) / 100
 	}
 
 	/// The colors of the theme alone need nothing under a sign that has no key; a picture does.

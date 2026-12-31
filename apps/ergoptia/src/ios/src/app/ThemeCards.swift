@@ -52,7 +52,7 @@ final class ThemeCards {
 				guard let made = try await GroundView.scene(scene, size: size, scale: scale), !Task.isCancelled, self.keys === keys
 				else { return nil }
 				picture = made.picture
-				look.backdrop = Backdrop(behind: made.behind, scale: scale * share, view: keys)
+				look.backdrop = made.behind
 			} catch { Store.log.error("no picture for the theme \(theme.id): \(error)") }
 		}
 		// Nothing waits from here on: another card would put its own theme on the same keys.

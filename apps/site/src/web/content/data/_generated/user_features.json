@@ -14011,6 +14011,17 @@
 					]
 				},
 				{
+					"id": "solidScene",
+					"name": {
+						"en": "Opacity of the keys over a drawing",
+						"fr": "Opacité des touches sur un dessin"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "vivid",
 					"name": {
 						"en": "Strength of the color of Enter",

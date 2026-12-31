@@ -96,7 +96,7 @@ final class TipsBar: UIView {
 
 	/// How opaque a part of the bar is over the picture, whatever its place in the row.
 	func opacity(_ dress: Palette.Dress) -> CGFloat {
-		look.opacity(of: bounds, in: self, fill: dress.fill, [dress.ink])
+		look.opacity(fill: dress.fill, [dress.ink])
 	}
 
 	private func fitBand() {

@@ -298,7 +298,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 		if isPressed || !(dress.isBare || isAlone) {
 			let signs = isWaiting ? [dress.ink, palette.mark] : [dress.ink]
-			let opacity = isStrong ? 1 : look.opacity(of: frame, in: self, fill: fill, signs)
+			let opacity = isStrong ? 1 : look.opacity(fill: fill, signs)
 			drawShape(frame, fill, isPill: isPill, isStrong: isStrong, opacity)
 		}
 		// Without a key around it, a sign stands on the background.
@@ -349,7 +349,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// The color of the background under a sign that has no key.
 	func fillPlate(_ path: UIBezierPath, _ tone: Tone, _ sign: Tone) {
-		UIColor(tone).withAlphaComponent(look.opacity(of: path.bounds, in: self, fill: tone, [sign])).setFill()
+		UIColor(tone).withAlphaComponent(look.opacity(fill: tone, [sign])).setFill()
 		path.fill()
 	}
 
@@ -410,7 +410,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			outline(frame.offsetBy(dx: 0, dy: Size.relief), isPill: isPill).fill()
 		}
 		fillShape(outline(frame, isPill: isPill), fill, opacity)
-		if let edge = look.palette.edge(of: fill) {
+		if let edge = look.palette.edge(of: fill, Int((opacity * 100).rounded())) {
 			let line = outline(frame, isPill: isPill, inset: look.edgeWidth / 2)
 			line.lineWidth = look.edgeWidth
 			UIColor(edge).setStroke()

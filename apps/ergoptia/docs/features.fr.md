@@ -1360,7 +1360,7 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Opacité des touches sur un dessin · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 

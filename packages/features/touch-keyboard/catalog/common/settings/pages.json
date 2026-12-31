@@ -2429,6 +2429,18 @@
 							"default": "",
 							"notIn": [""]
 						}
+					},
+					{
+						"type": "slider",
+						"id": "solidScene",
+						"more": true,
+						"label": "Opacité des touches sur un dessin",
+						"help": "Au moins ce qu’il faut pour lire chaque lettre.",
+						"unit": " %",
+						"default": 70,
+						"min": 30,
+						"max": 100,
+						"step": 5
 					}
 				]
 			}

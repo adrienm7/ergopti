@@ -50,6 +50,9 @@ const USUAL = Object.freeze({
 	wears: []
 });
 
+/** How much of black or of white a key over a picture takes. */
+const DEEPER = 0.35;
+
 const DRAWN = Object.assign(
 	{},
 	...['sky', 'nature', 'plants', 'materials', 'feasts', 'parties', 'sports', 'retro', 'shapes'].map(
@@ -145,7 +148,11 @@ function build() {
 	const pictured = PICTURES.map(([scene, , name, en, group, key, ink, accent, more]) => {
 		const [top, back] = groundOf(scenes.get(scene));
 		const id = taken.has(scene) ? `scene_${scene}` : scene;
-		return theme(id, name, en, group, { top, back, key, ink, accent }, { ...more, scene });
+		// Over a picture a key is told from it by its color: farther from the letters, it hides less for them to read.
+		const [dark, light] = ['#000000', '#ffffff'];
+		const away = contrast(ink, dark) > contrast(ink, light) ? dark : light;
+		const colors = { top, back, key: mix(key, away, DEEPER), ink, accent };
+		return theme(id, name, en, group, colors, { ...more, scene });
 	});
 	const ready = [...colored, ...pictured, ...HUES.flatMap(single)];
 	return {

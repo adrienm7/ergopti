@@ -43,8 +43,8 @@ final class GroundView: UIView {
 	private var wanted: Wanted?
 
 	/// The picture is drawn, or gone: the keys over it show as much of it as their letters allow.
-	var onDrawn: ((Backdrop?) -> Void)?
-	private(set) var backdrop: Backdrop?
+	var onDrawn: ((Behind?) -> Void)?
+	private(set) var backdrop: Behind?
 
 	override init(frame: CGRect) {
 		super.init(frame: frame)
@@ -82,7 +82,7 @@ final class GroundView: UIView {
 	private func put(_ drawn: Drawn?) {
 		wanted = drawn?.wanted
 		picture.image = drawn?.picture
-		backdrop = drawn.map { Backdrop(behind: $0.behind, scale: $0.wanted.scale, view: self) }
+		backdrop = drawn?.behind
 		onDrawn?(backdrop)
 	}
 

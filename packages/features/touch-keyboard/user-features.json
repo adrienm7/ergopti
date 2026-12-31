@@ -2012,6 +2012,7 @@
 					"slot:background",
 					"veil",
 					"solid",
+					"solidScene",
 					"vivid",
 					"commands",
 					"enterColor",

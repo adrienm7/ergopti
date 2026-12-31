@@ -78,7 +78,9 @@ final class Palette {
 	boolean strongEdge;
 	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
 	int edge;
-	private boolean lighter;
+	boolean lighter;
+	/** Whether the line is as visible as it takes, where the user chose none of their own. */
+	boolean standsOut;
 	static final int DARKER = -75;
 	/** How dark that shade is, on a dark background and on a light one. */
 	private static final float BELOW_DARK = .55f,
@@ -218,6 +220,8 @@ final class Palette {
 		}
 		if (!own && ready < 0) p.top = p.back;
 		int shade = s.getInt(COMMANDS, DARKER);
+		// Over a picture a command as far from the letters as usual would hide it whole to be read.
+		if (!p.scene.isEmpty()) shade = Math.round(shade * (float) Shared.Tuning.PALETTE_OVER_PICTURE);
 		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
 		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
 		// Halfway between the key and its letters no text reads well enough, dark or light: the shade stops before.
@@ -249,6 +253,7 @@ final class Palette {
 		String edge = s.getString(EDGE, EDGES[0]);
 		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
 		p.strongEdge = strongEdge(c) || (ready >= 0 && Shared.Themes.READY_STRONG[ready] && edge.equals(AUTO));
+		p.standsOut = p.strongEdge || edge.equals(AUTO);
 		p.lighter = edge.equals("lighter") || (edge.equals(AUTO) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
@@ -275,10 +280,46 @@ final class Palette {
 		);
 	}
 
-	/** The line around this fill, as see-through as it is, unless it must stand out against the background. */
+	/** The picture behind the keys, or null. */
+	private Behind behind;
+	private final java.util.Map<Integer, Integer> lines = new java.util.HashMap<Integer, Integer>();
+
+	/** Lays the keys over a picture, or over the background alone without any. */
+	void over(Behind picture) {
+		behind = picture;
+		lines.clear();
+	}
+
+	/** The line around this fill. */
 	int edge(int fill) {
-		int line = mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER);
-		return strongEdge ? readable(line, back, Shared.Look.CONTRAST_EDGE) : clear(line, fill >>> 24);
+		Integer known = lines.get(fill);
+		if (known == null) lines.put(fill, (known = line(fill)));
+		return known;
+	}
+
+	/**
+	 * A key is seen by its shape: unless its color stands out from the background by itself, the line around it goes towards
+	 * the letters until it stands out from one of the two. Over a picture, whose colors change from point to point, only the
+	 * key can be measured. The same cases judge it on iOS (key_edge_vectors.json).
+	 */
+	private int line(int fill) {
+		int line = mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER),
+			percent = Math.round((fill >>> 24) / 2.55f);
+		if (!standsOut) return clear(line, fill >>> 24);
+		int[] sides = behind == null ? new int[] { top, back } : new int[] { behind.low, behind.high },
+			seen = { Behind.veiled(fill, sides[0], percent), Behind.veiled(fill, sides[1], percent) };
+		double least = strongEdge ? Shared.Tuning.PALETTE_EDGE_STRONG : Shared.Look.CONTRAST_EDGE;
+		if (behind == null && !strongEdge && apart(seen[0], sides, least)) return clear(line, fill >>> 24);
+		int end = readable(ink, seen[0], TEXT);
+		for (int step = 1; step < Shared.Tuning.PALETTE_STEPS; step++) {
+			line = mix(fill, end, (float) step / Shared.Tuning.PALETTE_STEPS);
+			if ((behind == null && apart(line, sides, least)) || apart(line, seen, least)) return line;
+		}
+		return end;
+	}
+
+	private static boolean apart(int color, int[] others, double least) {
+		return contrast(color, others[0]) >= least && contrast(color, others[1]) >= least;
 	}
 
 	/** A rounded shape with its line. */

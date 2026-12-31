@@ -25,7 +25,7 @@ const GROUPS = [
 	['deep', 'Sombres', 'Dark'],
 	['black', 'Noirs, pour les écrans AMOLED', 'Black, for AMOLED screens'],
 	['contrast', 'Très contrastés', 'High contrast'],
-	['minimal', 'Sans contour', 'Without key borders'],
+	['minimal', 'Épurés', 'Minimal'],
 	['adaptive', 'De jour et de nuit', 'By day and by night'],
 	['single', 'Une seule couleur', 'One color'],
 	['gradient', 'Dégradés et formes', 'Gradients and shapes'],

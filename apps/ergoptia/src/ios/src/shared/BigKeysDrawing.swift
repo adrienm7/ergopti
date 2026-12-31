@@ -106,10 +106,10 @@ extension KeyboardView {
 			UIColor(look.palette.dimOnBack).setStroke()
 			return path.stroke()
 		}
-		let opacity = isPressed ? 1 : look.opacity(of: path.bounds, in: self, fill: fill, [ink])
+		let opacity = isPressed ? 1 : look.opacity(fill: fill, [ink])
 		UIColor(fill).withAlphaComponent(opacity).setFill()
 		path.fill()
-		if let edge = look.palette.edge(of: fill) {
+		if let edge = look.palette.edge(of: fill, Int((opacity * 100).rounded())) {
 			path.lineWidth = look.edgeWidth
 			UIColor(edge).setStroke()
 			path.stroke()

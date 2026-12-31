@@ -298,8 +298,6 @@
 		"radial": 3,
 		"placed": 4,
 		"wideFrom": 2,
-		"cells": 60,
-		"leastOpaque": 30,
 		"longest": 1600
 	},
 	"palette": {
@@ -308,11 +306,13 @@
 		"textContrast": 7,
 		"signContrast": 4.5,
 		"edgeContrast": 3,
+		"edgeStrong": 4.5,
 		"deepContrast": 5.5,
 		"ownSpecial": 0.45,
 		"belowDark": 0.55,
 		"belowLight": 0.16,
 		"lightest": 0.35,
+		"overPicture": 0.5,
 		"enterByDay": 0.66,
 		"shadowDark": 0.55,
 		"shadowLight": 0.28,

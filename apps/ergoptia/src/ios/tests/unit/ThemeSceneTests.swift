@@ -67,61 +67,68 @@ final class ThemeSceneTests: XCTestCase {
 		XCTAssertThrowsError(try ThemeScene("B", width: 10, height: 10), "one picture alone")
 	}
 
-	private struct Cases: Decodable {
-		struct Picture: Decodable {
-			let w, h: Int
-			let ground: Tone
-			let spots: [Spot]
-		}
-
-		struct Spot: Decodable {
-			let place: [Int]
-			let tone: Tone
-
-			init(from decoder: Decoder) throws {
-				var all = try decoder.unkeyedContainer()
-				place = try (0..<4).map { _ in try all.decode(Int.self) }
-				tone = try all.decode(Tone.self)
-			}
-		}
-
-		struct Case: Decodable {
-			let picture: String
-			let key: [Double]
-			let fill, sign: Tone
-			let contrast: Double
-			let percent: Int
-		}
-
-		let pictures: [String: Picture]
+	private struct Cases<Case: Decodable>: Decodable {
 		let cases: [Case]
+
+		static func read(_ file: String) throws -> [Case] {
+			let all = try JSONDecoder().decode(Self.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/\(file).json"))).cases
+			XCTAssertGreaterThan(all.count, 10)
+			return all
+		}
 	}
 
-	private func behind(_ picture: Cases.Picture) -> Behind {
-		func bytes(_ tone: Tone) -> [UInt8] { [tone.red, tone.green, tone.blue, 1].map { UInt8(($0 * 255).rounded()) } }
-		var pixels = (0..<picture.w * picture.h).flatMap { _ in bytes(picture.ground) }
-		for spot in picture.spots {
-			for y in spot.place[1]..<spot.place[1] + spot.place[3] {
-				for x in spot.place[0]..<spot.place[0] + spot.place[2] {
-					let at = (y * picture.w + x) * 4
-					pixels.replaceSubrange(at..<at + 4, with: bytes(spot.tone))
-				}
-			}
-		}
-		return pixels.withUnsafeBufferPointer { Behind($0, width: picture.w, height: picture.h, row: picture.w * 4) }
+	private struct Hidden: Decodable {
+		let low, high, fill, sign: Tone
+		let contrast: Double
+		let from, percent: Int
 	}
+
+	private struct Line: Decodable {
+		let back, top, fill, ink, line: Tone
+		let low, high: Tone?
+		let strong: Bool
+		let percent: Int
+	}
+
+	private func bytes(_ tone: Tone) -> [UInt8] { [tone.red, tone.green, tone.blue, 1].map { UInt8(($0 * 255).rounded()) } }
 
 	/// The cases both phones answer alike.
 	func testAKeyHidesWhatItsLetterNeeds() throws {
-		let all = try JSONDecoder().decode(
-			Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/key_opacity_vectors.json")))
-		XCTAssertGreaterThan(all.cases.count, 10)
-		for item in all.cases {
-			let picture = try XCTUnwrap(all.pictures[item.picture])
-			let percent = behind(picture).opacity(
-				left: item.key[0], top: item.key[1], right: item.key[2], bottom: item.key[3], fill: item.fill, sign: item.sign,
-				contrast: item.contrast)
+		for item in try Cases<Hidden>.read("key_opacity_vectors") {
+			// Two lines of one point, each with a point that belongs to no picture after it.
+			let pixels = [item.low, .white, item.high, .black].flatMap(bytes)
+			let behind = pixels.withUnsafeBufferPointer { Behind($0, width: 1, height: 2, row: 8) }
+			XCTAssertEqual(behind, Behind(low: item.low, high: item.high))
+			let percent = behind.opacity(fill: item.fill, sign: item.sign, contrast: item.contrast, from: item.from)
 			XCTAssertEqual(percent, item.percent, "\(item)")
 		}
+	}
+
+	/// The line around a key, as Android draws it.
+	func testTheLineAroundAKey() throws {
+		for item in try Cases<Line>.read("key_edge_vectors") {
+			var own = Palette.Own()
+			(own.back, own.top, own.key, own.ink) = (item.back, item.top, item.fill, item.ink)
+			var palette = Palette(.custom, .glow, edge: item.strong ? .strong : .auto, own: own, isDark: true)
+			if let low = item.low, let high = item.high { palette.behind = Behind(low: low, high: high) }
+			let line = try XCTUnwrap(palette.edge(of: item.fill, item.percent))
+			for (one, other) in zip(bytes(line), bytes(item.line)) { XCTAssertLessThanOrEqual(abs(Int(one) - Int(other)), 1, "\(item): \(line.hex)") }
+		}
+	}
+
+	/// The letters and the commands hide a picture alike, and enough for all of them.
+	func testEveryKeyOfABoardHidesThePictureAlike() {
+		let palette = Palette(.violet, .glow, isDark: true).overPicture()
+		let behind = Behind(low: .black, high: .white)
+		let percent = palette.opacity(over: behind, from: 30)
+		XCTAssertGreaterThan(percent, 30)
+		XCTAssertLessThan(percent, 100)
+		for (fill, ink) in [(palette.key, palette.ink), (palette.special, palette.dress(.hide).ink)] {
+			XCTAssertEqual(behind.opacity(fill: fill, [ink], from: percent), percent)
+		}
+		XCTAssertEqual(palette.opacity(over: behind, from: 100), 100)
+		// A sign in color asks for less than a letter of the same key would.
+		let sign = Tone(hex: "8a8a8a")!
+		XCTAssertLessThan(behind.opacity(fill: .black, [sign], from: 30), behind.opacity(fill: .black, sign: sign, contrast: 7, from: 30))
 	}
 }

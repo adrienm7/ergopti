@@ -1,127 +1,104 @@
 {
-	"_comment": "How opaque a key must be over a picture for its sign to read (themes.md): both phones answer these. A picture is a ground, then spots [left, top, width, height, color], in points. key is [left, top, right, bottom], and percent the answer.",
-	"pictures": {
-		"night": {
-			"w": 120,
-			"h": 84,
-			"ground": "#101020",
-			"spots": [
-				[40, 20, 10, 10, "#ffe9a8"],
-				[90, 60, 1, 1, "#ffffff"]
-			]
-		},
-		"day": {
-			"w": 120,
-			"h": 84,
-			"ground": "#f4f9ff",
-			"spots": [
-				[0, 50, 120, 34, "#2a6a4a"],
-				[70, 10, 4, 4, "#d8332f"]
-			]
-		},
-		"narrow": {
-			"w": 40,
-			"h": 28,
-			"ground": "#808080",
-			"spots": [[20, 0, 20, 28, "#404040"]]
-		}
-	},
+	"_comment": "How opaque a key must be over a picture for its sign to read wherever it is (themes.md): both phones answer these. low and high are the darkest and the brightest value of each channel of the picture, from is what the user asks for, and percent the answer.",
 	"cases": [
 		{
-			"picture": "night",
-			"key": [0, 0, 20, 20],
+			"low": "#101020",
+			"high": "#ffe9a8",
 			"fill": "#22194a",
 			"sign": "#f8f2ff",
 			"contrast": 7,
-			"percent": 30
-		},
-		{
-			"picture": "night",
-			"key": [36, 16, 54, 36],
-			"fill": "#22194a",
-			"sign": "#f8f2ff",
-			"contrast": 7,
+			"from": 30,
 			"percent": 75
 		},
 		{
-			"picture": "night",
-			"key": [36, 16, 54, 36],
-			"fill": "#22194a",
-			"sign": "#ffc98a",
-			"contrast": 4.5,
-			"percent": 70
-		},
-		{
-			"picture": "night",
-			"key": [80, 56, 100, 70],
+			"low": "#101020",
+			"high": "#101020",
 			"fill": "#22194a",
 			"sign": "#f8f2ff",
 			"contrast": 7,
-			"percent": 77
-		},
-		{
-			"picture": "day",
-			"key": [10, 4, 30, 24],
-			"fill": "#ffffff",
-			"sign": "#14171a",
-			"contrast": 7,
+			"from": 30,
 			"percent": 30
 		},
 		{
-			"picture": "day",
-			"key": [10, 40, 30, 60],
-			"fill": "#ffffff",
-			"sign": "#14171a",
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#22194a",
+			"sign": "#f8f2ff",
 			"contrast": 7,
-			"percent": 43
-		},
-		{
-			"picture": "day",
-			"key": [66, 6, 80, 20],
-			"fill": "#ffffff",
-			"sign": "#0f5fae",
-			"contrast": 4.5,
+			"from": 30,
 			"percent": 77
 		},
 		{
-			"picture": "day",
-			"key": [-5, 70, 8, 90],
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"sign": "#ffffff",
+			"contrast": 7,
+			"from": 30,
+			"percent": 70
+		},
+		{
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"sign": "#ffffff",
+			"contrast": 7,
+			"from": 85,
+			"percent": 85
+		},
+		{
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#22194a",
+			"sign": "#ffc98a",
+			"contrast": 4.5,
+			"from": 30,
+			"percent": 74
+		},
+		{
+			"low": "#2a6a4a",
+			"high": "#f4f9ff",
 			"fill": "#ffffff",
 			"sign": "#14171a",
 			"contrast": 7,
+			"from": 30,
 			"percent": 43
 		},
 		{
-			"picture": "day",
-			"key": [10, 60, 30, 80],
-			"fill": "#ffffff",
-			"sign": "#767676",
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"sign": "#2b2118",
+			"contrast": 7,
+			"from": 30,
+			"percent": 66
+		},
+		{
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"sign": "#8f3f17",
 			"contrast": 4.5,
+			"from": 30,
+			"percent": 79
+		},
+		{
+			"low": "#404040",
+			"high": "#808080",
+			"fill": "#707070",
+			"sign": "#ffffff",
+			"contrast": 7,
+			"from": 30,
 			"percent": 100
 		},
 		{
-			"picture": "day",
-			"key": [0, 0, 120, 84],
-			"fill": "#777777",
-			"sign": "#808080",
-			"contrast": 7,
+			"low": "#404040",
+			"high": "#808080",
+			"fill": "#0d3338",
+			"sign": "#6cb6ff",
+			"contrast": 4.5,
+			"from": 100,
 			"percent": 100
-		},
-		{
-			"picture": "narrow",
-			"key": [2, 2, 18, 20],
-			"fill": "#ffffff",
-			"sign": "#000000",
-			"contrast": 7,
-			"percent": 30
-		},
-		{
-			"picture": "narrow",
-			"key": [2, 2, 24, 20],
-			"fill": "#ffffff",
-			"sign": "#202020",
-			"contrast": 7,
-			"percent": 56
 		}
 	]
 }

@@ -48,6 +48,14 @@ public struct Tone: Equatable, Decodable, Sendable {
 		return Tone(red: part(\.red), green: part(\.green), blue: part(\.blue))
 	}
 
+	/// What is seen where a key of this color covers another one, as a screen shows it.
+	func veiling(_ under: Tone, _ percent: Int) -> Tone {
+		func part(_ path: KeyPath<Tone, Double>) -> Double {
+			((self[keyPath: path] * Double(percent) + under[keyPath: path] * Double(100 - percent)) / 100 * 255).rounded() / 255
+		}
+		return Tone(red: part(\.red), green: part(\.green), blue: part(\.blue))
+	}
+
 	/// The relative luminance of WCAG.
 	var luminance: Double {
 		zip(parts, [0.2126, 0.7152, 0.0722]).reduce(0) { sum, part in
@@ -189,6 +197,8 @@ public struct Palette: Sendable {
 	public static let signContrast = Tuning.Palette.signContrast
 	/// What a line needs to be seen by itself.
 	public static let edgeContrast = Double(Tuning.Palette.edgeContrast)
+	/// What the line has when the user asks for one that stands out.
+	private static let edgeStrong = Tuning.Palette.edgeStrong
 	private static let deepContrast = Tuning.Palette.deepContrast
 	/// The background and the keys of the user's own colors until they are chosen, and how far the other keys go to the first.
 	static let ownBack = Tone(hex: "0d3338")!
@@ -262,7 +272,9 @@ public struct Palette: Sendable {
 	) {
 		self.init(
 			Given(top: ready.top, back: ready.back, key: ready.key, ink: ready.ink, accent: accent ?? ready.accent), style, star: star,
-			enter: shade, edge: ready.strong && edge == .auto ? .strong : edge, commands: commands, vivid: share, own: nil)
+			enter: shade, edge: ready.strong && edge == .auto ? .strong : edge,
+			// Over a picture a command as far from the letters as usual would hide it whole to be read.
+			commands: ready.scene.isEmpty ? commands : Int((Double(commands) * Tuning.Palette.overPicture).rounded()), vivid: share, own: nil)
 		scene = ready.scene
 	}
 
@@ -354,13 +366,24 @@ public struct Palette: Sendable {
 		return (isDay ? back : key).shade(saturation: shade.saturation, value: shade.value * (isDay ? enterByDay : 1))
 	}
 
-	/// The line around a fill, or nil for none.
-	public func edge(of fill: Tone) -> Tone? {
+	/// The line around a fill as opaque as this, or nil for none.
+	///
+	/// A key is seen by its shape: unless its color stands out from the background by itself, the line around it goes towards
+	/// the letters until it stands out from one of the two. Over a picture, whose colors change from point to point, only the
+	/// key can be measured. The same cases judge it on Android (key_edge_vectors.json).
+	public func edge(of fill: Tone, _ percent: Int = 100) -> Tone? {
 		let isLighter = edge == .lighter || (edge == .auto && back.luminance <= Palette.lightFrom)
 		if edge == .none { return nil }
-		// One that must stand out is told from the background, whatever it surrounds.
-		if edge == .strong { return fill.mixed(with: ink, Palette.edgeLighter).readable(on: back, Palette.edgeContrast) }
-		return fill.mixed(with: isLighter ? .white : .black, isLighter ? Palette.edgeLighter : Palette.edgeDarker)
+		let usual = fill.mixed(with: isLighter ? .white : .black, isLighter ? Palette.edgeLighter : Palette.edgeDarker)
+		if edge == .lighter || edge == .darker { return usual }
+		let sides = behind.map { [$0.low, $0.high] } ?? [top, back]
+		let seen = sides.map { fill.veiling($0, percent) }
+		let least = edge == .strong ? Palette.edgeStrong : Palette.edgeContrast
+		func isApart(_ tone: Tone, from others: [Tone]) -> Bool { others.allSatisfy { tone.contrast(with: $0) >= least } }
+		if behind == nil, edge != .strong, isApart(seen[0], from: sides) { return usual }
+		let end = ink.readable(on: seen[0], Palette.textContrast)
+		return (1..<Tuning.Palette.steps).lazy.map { fill.mixed(with: end, Double($0) / Double(Tuning.Palette.steps)) }
+			.first { (behind == nil && isApart($0, from: sides)) || isApart($0, from: seen) } ?? end
 	}
 
 	/// What is written straight on the background, whatever the keys look like, and a fainter one.
@@ -371,6 +394,18 @@ public struct Palette: Sendable {
 	/// Whether the keys let a picture through. A gray that just reads on a key would then ask for one that hides it whole:
 	/// everything is written in the ink.
 	private var isClear = false
+
+	/// The picture behind the keys, once it is drawn.
+	public var behind: Behind?
+
+	/// How opaque every key of a board is over a picture, in percent: as much as the letters or the commands need, whichever
+	/// need it most, and never less than asked.
+	public func opacity(over behind: Behind, from least: Int) -> Int {
+		let ofLetters = behind.opacity(fill: key, sign: ink, contrast: Palette.textContrast, from: least)
+		let ofMarks = behind.opacity(fill: key, sign: mark, contrast: Palette.signContrast, from: ofLetters)
+		let ofCommands = ink.readable(on: special, Palette.textContrast)
+		return behind.opacity(fill: special, sign: ofCommands, contrast: Palette.textContrast, from: ofMarks)
+	}
 
 	/// The same colors over a picture.
 	public func overPicture() -> Palette {

@@ -1,0 +1,223 @@
+{
+	"_comment": "The line around a key (themes.md): both phones answer these, one step of a channel apart at most, since each rounds its own way. With low and high, a picture is behind; percent is how opaque the key is, and strong asks for a line that stands out more.",
+	"cases": [
+		{
+			"back": "#0d3338",
+			"top": "#0d3338",
+			"fill": "#1f4d53",
+			"ink": "#ffffff",
+			"strong": false,
+			"percent": 100,
+			"line": "#5e7f83"
+		},
+		{
+			"back": "#0d3338",
+			"top": "#0d3338",
+			"fill": "#1f4d53",
+			"ink": "#ffffff",
+			"strong": true,
+			"percent": 100,
+			"line": "#829b9f"
+		},
+		{
+			"back": "#dbe9f8",
+			"top": "#f4f9ff",
+			"fill": "#ffffff",
+			"ink": "#14171a",
+			"strong": false,
+			"percent": 100,
+			"line": "#8e9091"
+		},
+		{
+			"back": "#dbe9f8",
+			"top": "#f4f9ff",
+			"fill": "#ffffff",
+			"ink": "#14171a",
+			"strong": true,
+			"percent": 100,
+			"line": "#727476"
+		},
+		{
+			"back": "#ece2cf",
+			"top": "#faf5ea",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": false,
+			"percent": 100,
+			"line": "#918b84"
+		},
+		{
+			"back": "#ece2cf",
+			"top": "#faf5ea",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": true,
+			"percent": 100,
+			"line": "#777069"
+		},
+		{
+			"back": "#000000",
+			"top": "#000000",
+			"fill": "#ffffff",
+			"ink": "#14171a",
+			"strong": false,
+			"percent": 100,
+			"line": "#ffffff"
+		},
+		{
+			"back": "#000000",
+			"top": "#000000",
+			"fill": "#ffffff",
+			"ink": "#14171a",
+			"strong": true,
+			"percent": 100,
+			"line": "#f6f6f6"
+		},
+		{
+			"back": "#120c28",
+			"top": "#34205c",
+			"fill": "#22194a",
+			"ink": "#f8f2ff",
+			"strong": false,
+			"percent": 100,
+			"line": "#6f678b"
+		},
+		{
+			"back": "#120c28",
+			"top": "#34205c",
+			"fill": "#22194a",
+			"ink": "#f8f2ff",
+			"strong": true,
+			"percent": 100,
+			"line": "#918aa8"
+		},
+		{
+			"back": "#ffffff",
+			"top": "#ffffff",
+			"fill": "#ffffff",
+			"ink": "#000000",
+			"strong": false,
+			"percent": 100,
+			"line": "#8f8f8f"
+		},
+		{
+			"back": "#ffffff",
+			"top": "#ffffff",
+			"fill": "#ffffff",
+			"ink": "#000000",
+			"strong": true,
+			"percent": 100,
+			"line": "#707070"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"ink": "#ffffff",
+			"strong": false,
+			"percent": 70,
+			"line": "#aaa8b2"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"ink": "#ffffff",
+			"strong": true,
+			"percent": 70,
+			"line": "#d0ced4"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#101020",
+			"high": "#ffe9a8",
+			"fill": "#22194a",
+			"ink": "#f8f2ff",
+			"strong": false,
+			"percent": 78,
+			"line": "#a29bb7"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#101020",
+			"high": "#ffe9a8",
+			"fill": "#22194a",
+			"ink": "#f8f2ff",
+			"strong": true,
+			"percent": 78,
+			"line": "#c5bed4"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": false,
+			"percent": 80,
+			"line": "#777069"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": true,
+			"percent": 80,
+			"line": "#5e564e"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"ink": "#ffffff",
+			"strong": false,
+			"percent": 30,
+			"line": "#5e5a6d"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#000000",
+			"high": "#ffffff",
+			"fill": "#120c28",
+			"ink": "#ffffff",
+			"strong": true,
+			"percent": 30,
+			"line": "#ffffff"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": false,
+			"percent": 100,
+			"line": "#918b84"
+		},
+		{
+			"back": "#120c28",
+			"top": "#120c28",
+			"low": "#0a1420",
+			"high": "#f4f9ff",
+			"fill": "#fffdf8",
+			"ink": "#2b2118",
+			"strong": true,
+			"percent": 100,
+			"line": "#777069"
+		}
+	]
+}

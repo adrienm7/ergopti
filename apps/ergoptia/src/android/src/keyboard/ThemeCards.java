@@ -116,7 +116,7 @@ final class ThemeCards extends LinearLayout implements ViewTreeObserver.OnPreDra
 						Log.e("Clavier", "no scene " + t.colors.scene, e);
 					}
 					final Bitmap scene = b;
-					final Behind behind = b == null ? null : Behind.of(b, wide);
+					final Behind behind = b == null ? null : Behind.of(b);
 					main.post(
 						new Runnable() {
 							public void run() {

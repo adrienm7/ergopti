@@ -351,8 +351,6 @@ public enum Tuning {
 		public static let radial: Int = 3
 		public static let placed: Int = 4
 		public static let wideFrom: Int = 2
-		public static let cells: Int = 60
-		public static let leastOpaque: Int = 30
 		public static let longest: Int = 1600
 	}
 
@@ -362,11 +360,13 @@ public enum Tuning {
 		public static let textContrast: Int = 7
 		public static let signContrast: Double = 4.5
 		public static let edgeContrast: Int = 3
+		public static let edgeStrong: Double = 4.5
 		public static let deepContrast: Double = 5.5
 		public static let ownSpecial: Double = 0.45
 		public static let belowDark: Double = 0.55
 		public static let belowLight: Double = 0.16
 		public static let lightest: Double = 0.35
+		public static let overPicture: Double = 0.5
 		public static let enterByDay: Double = 0.66
 		public static let shadowDark: Double = 0.55
 		public static let shadowLight: Double = 0.28

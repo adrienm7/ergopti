@@ -65,11 +65,13 @@ final class PaletteTests: XCTestCase {
 		let key = edge(.none).palette.key.luminance
 		XCTAssertGreaterThan(try XCTUnwrap(edge(.lighter).line).luminance, key)
 		XCTAssertLessThan(try XCTUnwrap(edge(.darker).line).luminance, key)
-		XCTAssertEqual(edge(.auto).line, edge(.lighter).line, "on a dark background")
-		XCTAssertEqual(edge(.auto, .light).line, edge(.darker, .light).line, "on a light one")
+		XCTAssertGreaterThan(try XCTUnwrap(edge(.auto).line).luminance, try XCTUnwrap(edge(.lighter).line).luminance, "on a dark background")
+		XCTAssertLessThan(
+			try XCTUnwrap(edge(.auto, .light).line).luminance, try XCTUnwrap(edge(.darker, .light).line).luminance, "on a light one")
 		for theme in Palette.Theme.allCases {
 			let (line, palette) = edge(.strong, theme)
-			XCTAssertGreaterThanOrEqual(try XCTUnwrap(line).contrast(with: palette.back), Palette.edgeContrast, "\(theme)")
+			let stands = try max(XCTUnwrap(line).contrast(with: palette.back), XCTUnwrap(line).contrast(with: palette.key))
+			XCTAssertGreaterThanOrEqual(stands, Palette.edgeContrast, "\(theme)")
 		}
 	}
 

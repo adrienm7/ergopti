@@ -360,6 +360,10 @@
 		"veil": {
 			"label": "Darken the background"
 		},
+		"solidScene": {
+			"label": "Opacity of the keys over a drawing",
+			"help": "At least what each letter needs to be read."
+		},
 		"solid": {
 			"label": "Opacity of the keys"
 		},

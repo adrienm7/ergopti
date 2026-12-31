@@ -543,7 +543,7 @@ public class AccessTest extends Options {
 		}
 	}
 
-	/** The border that contrasts stands out at 3:1 from the background, around every part and on every theme. */
+	/** The border asked to contrast stands out at 4.5:1 from what is on one of its sides, whatever it surrounds. */
 	@Test
 	public void strongEdges() throws Exception {
 		open(1170);
@@ -558,8 +558,12 @@ public class AccessTest extends Options {
 			Palette q = Palette.of(k);
 			for (int fill : new int[] { q.key, q.special, q.enter, q.accent, q.pale, q.vivid, Palette.clear(q.key, 90) }) {
 				int line = q.edge(fill);
-				if (Palette.contrast(line, q.back) < 3) faults.add(
-					theme + " " + Integer.toHexString(fill) + String.format(Locale.ROOT, " %.2f", Palette.contrast(line, q.back))
+				double stands = Math.max(
+					Palette.contrast(line, q.back),
+					Palette.contrast(line, Behind.veiled(fill, q.back, Math.round((fill >>> 24) / 2.55f)))
+				);
+				if (stands < Shared.Tuning.PALETTE_EDGE_STRONG) faults.add(
+					theme + " " + Integer.toHexString(fill) + String.format(Locale.ROOT, " %.2f", stands)
 				);
 				if (line >>> 24 != 255) faults.add(theme + " is seen through");
 			}
@@ -576,8 +580,8 @@ public class AccessTest extends Options {
 		int usual = Palette.of(k).edge(v.colors.key);
 		android.provider.Settings.Secure.putInt(k.getContentResolver(), "high_text_contrast_enabled", 1);
 		int strong = Palette.of(k).edge(v.colors.key);
-		Assert.assertTrue(Palette.contrast(usual, v.colors.back) < 3);
-		Assert.assertTrue(Palette.contrast(strong, v.colors.back) >= 3);
+		Assert.assertTrue(Palette.contrast(usual, v.colors.back) < Shared.Tuning.PALETTE_EDGE_STRONG);
+		Assert.assertTrue(Palette.contrast(strong, v.colors.back) >= Shared.Tuning.PALETTE_EDGE_STRONG);
 		k.onFinishInputView(false);
 		k.onStartInputView(k.i, false);
 		Assert.assertEquals("the keyboard follows when it opens again", strong, v.colors.edge(v.colors.key));

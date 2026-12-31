@@ -1311,6 +1311,8 @@ final class KeyboardView extends View {
 		around = plain || read ? colors.contrastOnBack() : Palette.WHITE;
 		// A gray that just reads on a key would ask for a key that hides the whole picture.
 		if (read) colors.dim = colors.ink;
+		colors.over(plain || behind != null ? behind : Behind.ANY);
+		level = 0;
 	}
 
 	/** The theme this keyboard shows whatever the settings say, over its own background; null to follow them. */
@@ -1341,41 +1343,50 @@ final class KeyboardView extends View {
 	/** What the picture behind the keys is there, or null while there is none that can be read. */
 	private Behind behind;
 
+	/** How opaque every key is over it, in percent; 0 until one is drawn. */
+	private int level;
+
 	void behind(Behind picture) {
 		if (behind == picture) return;
 		behind = picture;
+		colors.over(plain || picture != null ? picture : Behind.ANY);
+		level = 0;
 		forgetDrawings();
 		invalidate();
 	}
 
-	/** This fill, as see-through as the user wants and no more than what is written on it needs to read. */
-	private int see(RectF r, int fill, int sign) {
+	/**
+	 * This fill, as see-through as the user wants and no more than what is written on it needs to read. The letters and the
+	 * commands hide the picture alike, as much as the one that needs it most.
+	 */
+	private int see(int fill, int sign) {
 		int alpha = solid;
 		if (behind != null) {
-			// The picture fills what holds the keyboard, which stands at its end.
-			float x = getLeft(),
-				y = getTop();
-			// The buttons of the bar are one row: they hide the picture alike, as much as the one that needs it most.
-			boolean row = bar > 0 && r.top >= barTop && r.bottom <= barTop + bar;
-			int need = behind.opacity(
-				(row ? 0 : r.left) + x,
-				r.top + y,
-				(row ? getWidth() : r.right) + x,
-				r.bottom + y,
-				fill,
-				sign,
-				// A sign in color is made for the contrast of signs: it would never reach that of a text.
-				Palette.contrast(sign, fill) >= Palette.TEXT ? Palette.TEXT : Palette.SIGN
-			);
-			alpha = Math.max(plain ? 0 : solid, (need * 255 + 99) / 100);
+			if (level == 0) {
+				level = plain ? prefs().getInt("solidScene", Shared.Defaults.SOLID_SCENE) : (solid * 100) / 255;
+				level = behind.opacity(colors.key, colors.ink, Palette.TEXT, level);
+				level = behind.opacity(colors.key, colors.mark, Palette.SIGN, level);
+				level = behind.opacity(colors.special, colors.specialInk, Palette.TEXT, level);
+			}
+			alpha = (need(fill, sign) * 255 + 99) / 100;
 		}
 		return Palette.clear(fill, ((fill >>> 24) * alpha) / 255);
+	}
+
+	private int need(int fill, int sign) {
+		// A sign in color is made for the contrast of signs: it would never reach that of a text.
+		return behind.opacity(
+			fill,
+			sign,
+			Palette.contrast(sign, fill) >= Palette.TEXT ? Palette.TEXT : Palette.SIGN,
+			level
+		);
 	}
 
 	/** Over a picture, what has no key of its own gets the color of the background, as faint as reading allows. */
 	private void ground(Canvas c, RectF r, int sign) {
 		if (behind == null) return;
-		p.setColor(see(r, colors.back, sign));
+		p.setColor(see(colors.back, sign));
 		float corner = Math.min(round, r.height() / 2);
 		c.drawRoundRect(r, corner, corner, p);
 	}
@@ -1492,7 +1503,7 @@ final class KeyboardView extends View {
 		boolean loose = look.equals("bare") || padShape.equals("bare"),
 			line = look.equals("outline");
 		if ((loose || line) && !on && !strong && behind != null) {
-			p.setColor(see(r, colors.back, around));
+			p.setColor(see(colors.back, around));
 			body(c, r.left, r.top, r.right, r.bottom, x, pill);
 		}
 		if (loose && !on && !strong) return;
@@ -1808,7 +1819,7 @@ final class KeyboardView extends View {
 				k,
 				r,
 				lv,
-				hit ? fill : see(r, plate ? colors.back : fill, plate ? around : ink),
+				hit ? fill : see(plate ? colors.back : fill, plate ? around : ink),
 				!hit && bare ? around : ink,
 				hit
 			);
@@ -1817,7 +1828,7 @@ final class KeyboardView extends View {
 		if (letter || !dress.bare || hit || behind != null) key(
 			c,
 			r,
-			on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(r, fill, ink),
+			on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill, ink),
 			on || hit,
 			strong,
 			!letter && dress.pill
@@ -2131,7 +2142,7 @@ final class KeyboardView extends View {
 			hideFirst = !first;
 		if (hides()) {
 			end(hideBox, HIDE_WIDTH * dp, top, bottom, hideFirst);
-			int seen = see(hideBox, colors.special, colors.specialInk);
+			int seen = see(colors.special, colors.specialInk);
 			p.setColor(seen);
 			c.drawRoundRect(hideBox, round, round, p);
 			edge(c, hideBox, seen, round);
@@ -2166,7 +2177,7 @@ final class KeyboardView extends View {
 		if (named && all) {
 			float nw = nameWidth();
 			end(nameBox, nw, top, bottom, first);
-			int seen = see(nameBox, colors.special, colors.specialInk);
+			int seen = see(colors.special, colors.specialInk);
 			p.setColor(seen);
 			c.drawRoundRect(nameBox, round, round, p);
 			edge(c, nameBox, seen, round);
@@ -2322,7 +2333,7 @@ final class KeyboardView extends View {
 				RectF r = made(pillsMade, pills.size());
 				r.set(x, middle - high / 2, x + sw, middle + high / 2);
 				float pill = Math.min(corner, r.height() / 2);
-				int fill = lit ? back : see(r, back, ink);
+				int fill = lit ? back : see(back, ink);
 				p.setColor(fill);
 				c.drawRoundRect(r, pill, pill, p);
 				edge(c, r, fill, pill);
