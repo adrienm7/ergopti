@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2190,
-		"total": 21460,
-		"number_constant": 2795,
+		"files": 2185,
+		"total": 21430,
+		"number_constant": 2794,
 		"word_list": 1040,
-		"text": 15963,
+		"text": 15934,
 		"regex": 1662
 	},
 	"files": {
@@ -2872,17 +2872,8 @@
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift": {
 			"word_list": 1
 		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreLaunchctl.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCorePlistCustody.swift": {
-			"text": 2
-		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreProvisionOwner.swift": {
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeCoreServiceOwner.swift": {
 			"number_constant": 1,
@@ -2890,23 +2881,15 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeDownloadedHelper.swift": {
-			"number_constant": 1,
 			"text": 6,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeFirstInstallOwner.swift": {
-			"text": 1
-		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallJournal.swift": {
-			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift": {
 			"number_constant": 3,
-			"text": 35
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift": {
-			"text": 1
+			"text": 25
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstalledPeerOwner.swift": {
 			"text": 1
@@ -2925,7 +2908,7 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift": {
-			"text": 9
+			"text": 8
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportObserver.swift": {
 			"text": 2
@@ -2969,7 +2952,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift": {
-			"text": 18
+			"text": 8
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"number_constant": 1,
