@@ -284,7 +284,7 @@
 			"source": "set -euo pipefail",
 			"original": "-euo pipefail",
 			"replacement": "-eo pipefail",
-			"reason": "Every variable has a value or a default when it is expanded, as long as bash runs the script as a file, the only way it is documented and started; without a file it has no source to install from."
+			"reason": "Every variable has a value or a default when it is expanded, as long as bash (4.4 or later) runs the script as a file, the only way it is documented and started."
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
@@ -435,20 +435,6 @@
 			"original": "/tmp",
 			"replacement": "",
 			"reason": "An empty root is not absolute, and the case below gives /tmp to every root that is not."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- \"${SRC_DRIVER}/../../../..\" && printf '%s\\0' \"$PWD\") || return 1",
-			"original": " || return 1",
-			"replacement": "",
-			"reason": "The folder is an ancestor of the one the script was just resolved in with cd -P, so entering it cannot fail; the function is called as a plain command, which errexit would end all the same."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- \"${SRC_DRIVER}/../../../..\" && printf '%s\\0' \"$PWD\") || return 1",
-			"original": "return 1",
-			"replacement": "return 0",
-			"reason": "The folder is an ancestor of the one the script was just resolved in with cd -P, so entering it cannot fail and this return is never reached."
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
@@ -700,7 +686,7 @@
 			"source": "prune_retired_payload \"${LIB_DIR}/.ergopti-owned-files\" || exit 1",
 			"original": " || exit 1",
 			"replacement": "",
-			"reason": "The function answers 0 or 1. The one command in it without a return of its own reads the receipt this run has just written, so it cannot fail, and errexit ends the script on 1 at this line with the same status."
+			"reason": "The function answers 0 or 1. Of its commands without a return of their own, two only write a refusal just before a return 1, and one reads the receipt this run has just written; errexit ends the script on 1 at this line as well."
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
@@ -723,13 +709,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "command) owned=\"${BIN_DIR}/ergoptia\" ;;",
-			"original": "command",
-			"replacement": "__never__",
-			"reason": "The turn before left the other launcher in the variable, and this run wrote the same bytes in both, so the digest listed is the same."
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
@@ -810,13 +789,6 @@
 		},
 		{
 			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "set -euo pipefail",
-			"original": "-euo pipefail",
-			"replacement": "-eu",
-			"reason": "Each pipeline that may fail before its last command ends with || true or is judged by the text it gives, and the others only lay out a text that was already written."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
 			"source": "TARGET_DIR=\"\"",
 			"original": "TARGET_DIR=\"\"",
 			"replacement": ":",
@@ -851,13 +823,6 @@
 			"replacement": ":",
 			"occurrence": 2,
 			"reason": "The title printed next does not use the indentation, and the line after the title assigns it."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "[ -r \"$OS_RELEASE_FILE\" ] && . \"$OS_RELEASE_FILE\" 2>/dev/null",
-			"original": "[ -r \"$OS_RELEASE_FILE\" ]",
-			"replacement": "true",
-			"reason": "Reading a file that is not there fails with its error hidden, in a subshell where errexit and the ERR trap are off, and the value asked for is then empty, as when the line is skipped."
 		},
 		{
 			"file": "{ergopti.linux.xkb_installation}/install.sh",

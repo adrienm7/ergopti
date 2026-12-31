@@ -175,6 +175,12 @@ function receipts() {
 		fs.rmSync(path.join(at.programs, 'basename'));
 		assert.equal(at.run(QUICK).status, 1);
 	});
+	check('a checkout whose folder cannot be entered builds nothing', () => {
+		const at = plantFedoraCheckout(cases);
+		const run = at.run(NO_SERVICE, failing('cd', '_prepare_source_network_runtime'));
+		assert.equal(run.status, 1);
+		assert.deepEqual(at.asked(), []);
+	});
 	check('a dangling stamp of the source is not written through', () => {
 		const at = plantInstaller(cases, { checkout: true });
 		at.stub('git', `echo ${quote(at.source)}`);

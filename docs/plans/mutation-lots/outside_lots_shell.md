@@ -35,14 +35,20 @@ machine:
 - Install, over an earlier one: gave the user's folders the default rights again.
 - Keyboard layout, stopped by a signal: ended with success.
 - Keyboard layout: a careless `os-release` hid the distribution; raw errors of the shell without a terminal or without a
-  writable log; a message for a layout without symbols that could never appear.
+  writable log; a message for a layout without symbols that could never appear; a branch without a
+  version first called a stop of the script.
 
 ## What stays open
 
 - `install.sh`: `SCRIPT_PARENT=/` needs the script at the root of the disk, and the empty folder of the GNOME search
   needs a `/gnome-shell` there. Three mutants.
-- `uninstall.sh`: the ` || return 1` after `ergopti_desktop_exec` in `remove_native_startup` is equivalent, for errexit
-  ends the script with the same status. It is not in the list, which may not spell the product's name.
+- Three equivalent mutants are not in the list, which may spell neither the product's name nor a climbing path:
+  - `uninstall.sh`, the ` || return 1` after `ergopti_desktop_exec` in `remove_native_startup`: errexit ends the script
+    with the same status.
+  - `install.sh`, the ` || return 1` after the `read` of the checkout's folder in `_prepare_source_network_runtime`: the
+    same.
+  - `install.sh`, the row `command)` of the last loop: the turn before left the other launcher in the variable, with the
+    same bytes.
 
 ## Seen in the files of other lots
 
