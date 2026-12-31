@@ -44,6 +44,17 @@ function previousBuilder(builder, test) {
 	return sha256(kept.replaceAll(digests[0], digests[1]));
 }
 
+/**
+ * The digest of one top-level Python function, as `ast.get_source_segment` reads it.
+ * @param {string} source
+ * @param {string} name
+ * @returns {string|null} Null when the source has no such function, or several.
+ */
+function pythonFunction(source, name) {
+	const found = source.split(/^(?=\S)/m).filter((text) => text.startsWith(`def ${name}(`));
+	return found.length === 1 ? sha256(found[0].trimEnd()) : null;
+}
+
 /** The pins, in the form of edits.cjs DERIVED_PINS. */
 const BUILT_SOURCE_PINS = [
 	{
@@ -63,6 +74,12 @@ const BUILT_SOURCE_PINS = [
 		source: rel('tools.build', 'remap_runtime_build.py'),
 		why: 'PREVIOUS_BUILD_SHA is the digest of the builder without its queue sources',
 		derive: previousBuilder
+	},
+	{
+		file: rel('tools.test', 'test-homebrew-cask.cjs'),
+		source: rel('tools', 'diagnostics', 'macos_brew_archive_acceptance.py'),
+		why: 'the recipe of the probe pair names the sources it compiles',
+		derive: (source) => pythonFunction(source, '_build_appleevent_pair')
 	}
 ];
 
