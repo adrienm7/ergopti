@@ -174,11 +174,13 @@ helpers.describe("publication admission", function()
 			is_reloading = function() return reloading end,
 		} } })
 		world.journal = {}
-		helpers.assert_eq(world.coordinator.mark_reload(), false)
+		helpers.assert_eq(world.coordinator.mark_reload(true), false)
+		helpers.assert_eq(world:calls("core.lifecycle.engine.reload.pause_handoff.publish")[1][1], true)
 		helpers.assert_eq(world:calls("core.lifecycle.engine.reload.guard.mark_started")[1][1], 500000)
 		reloading = true
 		helpers.assert_eq(world.coordinator.mark_reload(), true)
 		helpers.assert_eq(world.coordinator.clear_reload(), false)
+		helpers.assert_true(world:called("core.lifecycle.engine.reload.pause_handoff.retract"))
 		reloading = false
 		helpers.assert_eq(world.coordinator.clear_reload(), true)
 		helpers.assert_true(world:called("core.lifecycle.engine.reload.guard.clear_silent"))

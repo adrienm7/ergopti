@@ -266,6 +266,7 @@ local function lifecycle_specs(world)
 			take_started = function() return nil end,
 			is_reloading = function() return false end,
 		},
+		["core.lifecycle.engine.reload.pause_handoff"] = {},
 		["core.lifecycle.engine.launcher_environment"] = { presence = function() return { "PID" }, {} end },
 		["core.lifecycle.engine.launcher_guard"] = {
 			watch_quit_request = function(fn)

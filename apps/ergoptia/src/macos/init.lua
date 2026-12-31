@@ -1378,7 +1378,7 @@ do
 			report_update_quit = function(reason)
 				return require("updater.engine.boot_ready").report_quit(reason)
 			end,
-			capture_pause = shortcuts.is_pause_wanted,
+			capture_pause = type(shortcuts) == "table" and shortcuts.is_pause_wanted or nil,
 			mark_reload = function(paused)
 				pause_handoff.publish(paused)
 				reload_guard.mark_started(TimerScheduler.now() * 1000)
