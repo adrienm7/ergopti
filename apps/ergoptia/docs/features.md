@@ -449,12 +449,12 @@ Settings: Keep the sensitive copies for · Keep what is copied in a private wind
 
 ### Dictation
 
-What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
+What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
 
 - Linux: Linux desktops come with no dictation that a program can start.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
-Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
+Settings: Language · Go on after a pause · Stop after a silence · Signs said aloud · Orders said aloud · Sound at the start
 
 <a id="gif-search"></a>
 

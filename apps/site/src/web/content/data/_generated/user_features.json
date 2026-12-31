@@ -4711,6 +4711,16 @@
 					]
 				},
 				{
+					"id": "dictationSilence",
+					"name": {
+						"en": "Stop after a silence",
+						"fr": "Arrêter après un silence"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "dictationSigns",
 					"name": {
 						"en": "Signs said aloud",
@@ -4750,7 +4760,7 @@
 				"en": {
 					"name": "Dictation",
 					"summary": "What is said aloud is written.",
-					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, until a silence whose length can be set. It writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4761,7 +4771,7 @@
 				"fr": {
 					"name": "Dictée",
 					"summary": "Ce qui est dit à voix haute s’écrit.",
-					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": [
 						"dictée",
 						"voix",

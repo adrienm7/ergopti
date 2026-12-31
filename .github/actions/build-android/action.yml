@@ -68,11 +68,7 @@ runs:
     # The three steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
-      shell: bash
-      run: |
-        set -euo pipefail
-        read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+      uses: ./.github/actions/install-android-tools
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4

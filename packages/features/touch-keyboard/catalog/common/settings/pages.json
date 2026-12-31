@@ -1742,6 +1742,18 @@
 						"default": true
 					},
 					{
+						"type": "choice",
+						"id": "dictationSilence",
+						"label": "Arrêter après un silence",
+						"help": "Fermer le clavier arrête toujours la dictée",
+						"choices": "choices.dictationSilence",
+						"default": 30,
+						"when": {
+							"id": "dictationGoesOn",
+							"in": [true]
+						}
+					},
+					{
 						"type": "switch",
 						"id": "dictationSigns",
 						"label": "Signes dits à voix haute",

@@ -343,6 +343,10 @@ APT_DOWNLOAD_BACKOFF_SECONDS = (15, 30)
 # from inside keeps the archives already fetched for the cache, which a runner
 # that kills the step does not, so the next run resumes them.
 DEADLINE_ARGUMENT = re.compile(r"--deadline-seconds=([1-9][0-9]{0,4})")
+# A caller of a few small archives names a shorter try of their download: on
+# 2026-12-30 a mirror that all but stopped inside one of 14 MB kept the ten
+# minutes of the first, and the job ended before the second could resume it.
+ATTEMPT_ARGUMENT = re.compile(r"--download-attempt-seconds=([1-9][0-9]{0,4})")
 
 
 def command_prefix(directory):
@@ -505,13 +509,15 @@ def export_used_archives(plan, archives, used, *, downloaded_only=False):
             target.write_bytes(source.read_bytes())
 
 
-def run_network_call(execute, argv, label, sleep):
+def run_network_call(
+    execute, argv, label, sleep, attempt_seconds=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS
+):
     """Run one APT network call with bounded attempts; the last failure stands."""
     for attempt in range(1, APT_DOWNLOAD_ATTEMPTS):
         try:
-            return execute(argv, check=True, timeout=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS)
+            return execute(argv, check=True, timeout=attempt_seconds)
         except subprocess.TimeoutExpired as failure:
-            reason = "exceeded %d s" % APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS
+            reason = "exceeded %d s" % attempt_seconds
             stopped = failure
         except subprocess.CalledProcessError as failure:
             reason = "exited with status %d" % failure.returncode
@@ -530,7 +536,7 @@ def run_network_call(execute, argv, label, sleep):
             raise stopped from None
         sleep(delay)
     try:
-        return execute(argv, check=True, timeout=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS)
+        return execute(argv, check=True, timeout=attempt_seconds)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as failure:
         failure.add_note(
             "APT %s failed on each of its %d attempts" % (label, APT_DOWNLOAD_ATTEMPTS)
@@ -558,6 +564,7 @@ def acquire(
     deb_cache=None,
     capture=subprocess.run,
     sleep=time.sleep,
+    attempt_seconds=APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS,
 ):
     """Wait for each actual APT operation before disposing its private authorities."""
     raw = admitted_source(raw, mirrors)
@@ -610,7 +617,11 @@ def acquire(
             import_cached_archives(plan, digests, restored, archives)
         try:
             run_network_call(
-                execute, prefix + ["install", "--download-only", *arguments], "download", sleep
+                execute,
+                prefix + ["install", "--download-only", *arguments],
+                "download",
+                sleep,
+                attempt_seconds,
             )
             execute(
                 prefix + ["install", *arguments], check=True, timeout=APT_COMMAND_TIMEOUT_SECONDS
@@ -699,11 +710,14 @@ def main(arguments):
     if source_uses_mirrors(raw):
         mirrors = read_owned_origin(MIRRORS, "mirrors")
     keyring = read_pinned_keyring()
-    deb_cache = DEB_CACHE if DEB_CACHE.exists() else None
-    if deb_cache is None:
-        acquire(raw, arguments, keyring=keyring, mirrors=mirrors)
-    else:
-        acquire(raw, arguments, keyring=keyring, mirrors=mirrors, deb_cache=deb_cache)
+    named = {}
+    attempt = ATTEMPT_ARGUMENT.fullmatch(arguments[0]) if arguments else None
+    if attempt is not None:
+        named["attempt_seconds"] = int(attempt[1])
+        arguments = arguments[1:]
+    if DEB_CACHE.exists():
+        named["deb_cache"] = DEB_CACHE
+    acquire(raw, arguments, keyring=keyring, mirrors=mirrors, **named)
 
 
 if __name__ == "__main__":

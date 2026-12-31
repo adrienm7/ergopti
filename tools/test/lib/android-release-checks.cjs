@@ -31,11 +31,35 @@ const { APK: ANDROID_APK, MAPPING } = require(
 	repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs')
 );
 
+const actionPath = (name) => repoPaths.rel('github', `actions/${name}`);
+const readYaml = (file) =>
+	YAML.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8'));
+
+/** Both jobs that build the app take its packages from one action, whose tries all fit in the job. */
+function checkPackages(release) {
+	const { build } = readYaml(repoPaths.rel('github.workflows', 'android-emulator.yml')).jobs;
+	const TOOLS = actionPath('install-android-tools');
+	for (const steps of [release, build.steps]) {
+		assert.equal(steps.filter(({ uses }) => uses === `./${TOOLS}`).length, 1);
+		assert.ok(!steps.some(({ run }) => run?.includes('ubuntu_apt')), 'one way to install them');
+	}
+	const { steps } = readYaml(`${TOOLS}/action.yml`).runs;
+	const names = `node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`;
+	const [install, ...others] = steps.filter(({ run }) => run?.includes('ubuntu_apt.py'));
+	assert.ok(install.run.includes(names) && others.length === 0);
+	const [, seconds] = / --download-attempt-seconds=(\d+) /.exec(install.run);
+	const apt = fs.readFileSync(repoPaths.abs('tools.ci', 'runner/ubuntu_apt.py'), 'utf8');
+	const constant = (name) => Number(new RegExp(`^${name} = (\\d+)$`, 'm').exec(apt)[1]);
+	const index = constant('APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS');
+	const slowest = index + constant('APT_DOWNLOAD_ATTEMPTS') * Number(seconds);
+	assert.ok(slowest < build['timeout-minutes'] * 60, 'the job outlives every try of a download');
+}
+
 /** The key goes where it is needed, and every file of a release is uploaded. */
 function checkAction() {
 	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
-	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
 	const { steps } = YAML.parse(text).runs;
+	checkPackages(steps);
 	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
 	assert.deepEqual(
 		keyed.map(({ name }) => name),

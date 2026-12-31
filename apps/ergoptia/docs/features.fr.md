@@ -449,12 +449,12 @@ Réglages : Garder les copies sensibles pendant · Garder ce qui est copié dans
 
 ### Dictée
 
-Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
+Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, jusqu’à un silence dont la durée se règle. Elle écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
 
 - Linux : Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer.
 - iOS : iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste.
 
-Réglages : Langue · Continuer après une pause · Signes dits à voix haute · Ordres à voix haute · Son au départ
+Réglages : Langue · Continuer après une pause · Arrêter après un silence · Signes dits à voix haute · Ordres à voix haute · Son au départ
 
 <a id="gif-search"></a>
 

@@ -40,6 +40,7 @@ const INPUTS = Object.freeze(
 		'manifest/platforms.json',
 		'manifest/products.json',
 		'{github}/actions/build-android/',
+		'{github}/actions/install-android-tools/',
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/android.cjs',
 		'{tools.build}/site-library-ranking.cjs',
