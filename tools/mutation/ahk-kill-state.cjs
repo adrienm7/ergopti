@@ -26,7 +26,7 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
-const { opensLine } = require('./ahk-syntax.cjs');
+const { closing, opensLine } = require('./ahk-syntax.cjs');
 const { fixtureStates } = require('./fixtures.cjs');
 const { memo } = require('./memo.cjs');
 const { tokenize } = require('./tokens.cjs');
@@ -92,18 +92,6 @@ function openings(source, tokens) {
 	return found;
 }
 
-/** The index of the token that closes the bracket at an index; the last one when nothing does. */
-function closing(tokens, open) {
-	let depth = 0;
-	for (let index = open; index < tokens.length; index += 1) {
-		const { text, type } = tokens[index];
-		if (type === 'operator' && '([{'.includes(text)) depth += 1;
-		else if (type === 'operator' && ')]}'.includes(text)) depth -= 1;
-		if (depth === 0) return index;
-	}
-	return tokens.length - 1;
-}
-
 /** Whether the parentheses opening at an index are followed by a function body. */
 const isDefinition = (tokens, open) =>
 	['{', '=>'].includes(tokens[closing(tokens, open) + 1]?.text);
@@ -133,10 +121,11 @@ function isGiven(tokens, index) {
 /** The indexes of the names a « global » statement declares: its first word and those after its commas. */
 function declared(tokens, first, last) {
 	const found = new Set([first + 1]);
-	let index = first + 1;
-	while (index < last) {
+	let index = first;
+	// A bracket nothing closes leaves no token to go on from.
+	while (index >= first && index < last) {
 		if (tokens[index].text === ',') found.add(index + 1);
-		index = '([{'.includes(tokens[index].text) ? closing(tokens, index) + 1 : index + 1;
+		index = closing(tokens, index) + 1;
 	}
 	return found;
 }
@@ -197,7 +186,7 @@ function splitStatements(source, fixturesOf = () => '') {
 				if (tokens[use].type === 'name' && !isMember(tokens, use))
 					uses.add(tokens[use].text.toLowerCase());
 			const text = source.slice(at(first), at(last));
-			const label = text.split('\n', 1)[0].trim().slice(0, LABEL_LENGTH);
+			const label = text.split('\n')[0].trim().slice(0, LABEL_LENGTH);
 			return { ...readStatement(tokens, first, last), uses, state: stateOf(text), label };
 		})
 	];
@@ -223,9 +212,9 @@ function followNames(files, isDriver, runner, always, names) {
 	for (const statement of owned)
 		for (const name of statement[names])
 			if (!shipped.has(name)) owners.set(name, [...(owners.get(name) || []), statement]);
-	/** Every statement some of them need, themselves included, beside those known with all they need. */
+	/** The statements some of them need, themselves included, but for those known with all they need. */
 	const reach = (first, known = new Set()) => {
-		const wanted = new Set(first);
+		const wanted = new Set(first.filter((one) => !known.has(one)));
 		for (const { uses } of wanted)
 			for (const name of uses)
 				for (const other of owners.get(name) || []) if (!known.has(other)) wanted.add(other);
@@ -236,7 +225,7 @@ function followNames(files, isDriver, runner, always, names) {
 		[...uses].flatMap((name) => owners.get(name) || [])
 	);
 	const shared = reach([...loading, ...standing]);
-	const own = (file) => [...reach(files.get(file), shared)].filter((one) => !shared.has(one));
+	const own = (file) => [...reach(files.get(file), shared)];
 	return { shared: [...files.get(runner), ...shared], own };
 }
 

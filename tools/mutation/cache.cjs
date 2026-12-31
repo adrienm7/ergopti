@@ -100,14 +100,12 @@ class Judges {
 function carryOver(entries, moved) {
 	const pairs = memo((file) => memo((state) => [file, state]));
 	for (const [key, value] of [...entries]) {
-		if (key.startsWith(CARRIED)) continue;
 		const named = key.replace(STATE, (state) => moved.get(state) ?? state);
 		const tests = value?.tests?.some?.(([, state]) => moved.has(state))
 			? value.tests.map(([file, state]) => pairs(file)(moved.get(state) ?? state))
 			: null;
 		// Never over what a run kept under the new name since.
-		if (tests || (named !== key && !entries.has(named)))
-			entries.set(named, tests ? { ...value, tests } : value);
+		if (tests || !entries.has(named)) entries.set(named, tests ? { ...value, tests } : value);
 	}
 }
 
@@ -121,6 +119,8 @@ function openCache(folder, name) {
 	fs.mkdirSync(folder, { recursive: true });
 	const file = path.join(folder, `${digest(name).slice(0, 16)}.jsonl`);
 	const entries = new Map();
+	// Apart from the verdicts: a former name is not to be read as a new one.
+	const carried = new Map();
 	const judges = new Judges();
 	let unfinished = false;
 	if (fs.existsSync(file))
@@ -128,15 +128,14 @@ function openCache(folder, name) {
 			unfinished = line !== '';
 			const row = rowOf(line);
 			if (row?.judge) judges.identify(row.judge);
+			else if (row?.key.startsWith(CARRIED)) carried.set(row.key.slice(CARRIED.length), row.value);
 			else if (row) {
 				const value = judges.expand(row.value);
 				if (value) entries.set(row.key, value);
 			}
 		}
 	if (unfinished) fs.appendFileSync(file, '\n');
-	const carried = [...entries].filter(([key]) => key.startsWith(CARRIED));
-	if (carried.length > 0)
-		carryOver(entries, new Map(carried.map(([key, to]) => [key.slice(CARRIED.length), to])));
+	carryOver(entries, carried);
 	const write = (rows) =>
 		fs.appendFileSync(file, rows.map((row) => `${JSON.stringify(row)}\n`).join(''));
 	return {
@@ -146,12 +145,10 @@ function openCache(folder, name) {
 			write([{ key, value }]);
 		},
 		carry(moved) {
-			const fresh = [...moved].filter(([from, to]) => from !== to && !entries.has(CARRIED + from));
-			if (fresh.length === 0) return;
+			const fresh = [...moved].filter(([from, to]) => from !== to && !carried.has(from));
 			carryOver(entries, new Map(fresh));
-			const rows = fresh.map(([from, to]) => ({ key: CARRIED + from, value: to }));
-			rows.forEach(({ key, value }) => entries.set(key, value));
-			write(rows);
+			for (const [from, to] of fresh) carried.set(from, to);
+			write(fresh.map(([from, to]) => ({ key: CARRIED + from, value: to })));
 		},
 		judged(key, state, tests, killer, confirmed) {
 			const met = tests.map((pair) => ({ pair, ...judges.identify(pair) }));

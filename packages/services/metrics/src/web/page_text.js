@@ -58,16 +58,13 @@ export function createPageText(ngramsFromText) {
 		/** Erases up to `count` characters from the end. @param {number} count @returns {number} The characters erased. */
 		erase(count) {
 			let left = count;
-			for (let s = segments.length - 1; left > 0 && s >= 0; s--) {
-				const taken = Math.min(left, segments[s].length);
-				segments[s].length -= taken;
-				left -= taken;
-			}
+			for (const segment of [...segments].reverse())
+				left -= segment.splice(Math.max(0, segment.length - left)).length;
 			return count - left;
 		},
 		/** Breaks the n-gram chain here. */
 		cut() {
-			if (segments[segments.length - 1].length > 0) segments.push([]);
+			segments.push([]);
 		},
 		/** Every segment, joined. @returns {string} */
 		text: () => segments.map((segment) => segment.join('')).join(''),
