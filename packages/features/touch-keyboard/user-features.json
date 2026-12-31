@@ -1272,14 +1272,14 @@
 				"en": {
 					"name": "Emojis with their search",
 					"summary": "Every emoji is there, found by a word and ranked by use.",
-					"details": "The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.",
+					"details": "The skin tone chosen is kept. On a computer, the emoji shortcut of the system opens them in a window of their own, until its row is deleted. On a phone, the bar can also offer the emoji of the word being typed.",
 					"example": "“chat” also offers 🐱.",
 					"keywords": ["emoji", "smiley", "search"]
 				},
 				"fr": {
 					"name": "Des emojis avec leur recherche",
 					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
-					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
+					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, le raccourci d’emojis du système les ouvre dans une fenêtre, sauf si sa ligne est supprimée. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
 					"example": "« chat » propose aussi 🐱.",
 					"keywords": ["emoji", "smiley", "recherche"]
 				}

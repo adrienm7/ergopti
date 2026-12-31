@@ -29,7 +29,7 @@
  * flag means. They did not — `is_case_sensitive` was read as "compare exactly"
  * on the Lua side and as "register literally" on Windows — and no amount of
  * counting references would have shown it. That is the shared corpus's job, and
- * the case vectors in common/tests/corpus/hotstrings/vectors.json now pin it.
+ * the case vectors in common/tests/corpus/hotstrings/matcher.cases.json now pin it.
  * ==============================================================================
  */
 

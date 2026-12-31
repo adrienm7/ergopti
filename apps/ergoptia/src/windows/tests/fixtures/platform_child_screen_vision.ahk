@@ -13,7 +13,7 @@
 #Include %A_LineFile%\..\..\..\platform\system\vision\screen_vision.ahk
 
 global _VendorDir := CHILD_OUT . ".vendor"
-global Logged := "", PollPeriod := 0
+global Logged := "", PollPeriod := 0, Timers := ""
 EnvSet("SVF_CACHE", CHILD_OUT . ".cache")
 DirCreate(_VendorDir)
 for Path in _ScreenVisionWorkerFiles()
@@ -47,10 +47,10 @@ TimingsGet(Section, Key) {
 	return Values[Key]
 }
 SetTimer(Callback, Period) {
-	global PollPeriod
+	global PollPeriod, Timers
 	if Callback != _ScreenVisionPoll
 		throw Error("an unexpected timer")
-	PollPeriod := Period
+	PollPeriod := Period, Timers .= Period . " "
 }
 Log(Level, Source, Text, Args) {
 	global Logged

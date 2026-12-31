@@ -142,8 +142,8 @@ function plan(texts, request) {
 		(line) => /^\s*"#{1,2}([a-z0-9_]+)",$/.test(line) && line.includes(`#${group}"`)
 	);
 	if (heading === -1) throw new Error(`--group « ${group} »: not a heading of [sg_order]`);
-	let at = heading + 1;
-	while (at < items.length && !/^\s*"(?:#|--)/.test(items[at])) at++;
+	const following = items.findIndex((line, index) => index > heading && /^\s*"(?:#|--)/.test(line));
+	const at = following === -1 ? items.length : following;
 	const before = items.slice(heading + 1, at).map((line) => line.replace(/[\s",]/g, ''));
 	items.splice(at, 0, `    "${id}",`);
 	next = next.slice(0, itemsStart) + items.join('\n') + next.slice(itemsEnd);

@@ -22,7 +22,6 @@ local dialog        = require("core.ui.engine.dialog_util")
 local shortcuts_mod = require("shortcuts.engine")
 local text_acts     = require("shortcuts.engine.actions.text")
 local i18n          = require("core.i18n.engine.i18n")
-local LabelValue = require("core.i18n.engine.label_value")
 local MenuUtils     = require("menu.ui.builder.utils")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
@@ -79,33 +78,6 @@ M.DEFAULT_STATE = {
 -- ======= 2/ Menu Construction =======
 -- ====================================
 -- ====================================
-
---- Translates a shortcut identifier into a human-readable trigger label.
---- @param id string The shortcut identifier (e.g. "ctrl_a", "wrap_text_if_selected").
---- @param state table The current state table (used for trigger_char substitution).
---- @return string Display label for the trigger key(s).
-local function pretty_key(id, state)
-	-- Any symbol the layout types wraps the selection, AltGr or not: Ergopti puts
-	-- them on AltGr, other layouts elsewhere, so the trigger names no key.
-	if id == require("settings.engine.keys").LEAF.WRAP_TEXT_IF_SELECTED then return i18n.get("menu.shortcuts.selection_symbol") end
-
-	local parts = {}
-	for p in id:gmatch("[^_]+") do table.insert(parts, p) end
-	if #parts == 0 then return id end
-
-	local key = parts[#parts]
-	if key == "period"   then key = "." end
-	if key == "quote"    then key = "'" end
-	if key == "capslock" then key = "CapsLock" end
-
-	local mods = {}
-	for i = 1, #parts - 1 do
-		local p   = parts[i]
-		local lbl = ({ ctrl = "Ctrl", cmd = "Cmd", alt = "Alt", option = "Alt", shift = "Shift" })[p]
-		table.insert(mods, lbl or (p:sub(1, 1):upper() .. p:sub(2)))
-	end
-	return (#mods > 0 and table.concat(mods, " + ") .. " + " or "") .. key:upper()
-end
 
 --- Reads one shortcut's current preference without trusting the menu snapshot.
 --- `is_enabled` is the preference, not the native binding, so a row toggle
@@ -165,21 +137,18 @@ end
 --- @param shortcuts table Shortcut lifecycle owner.
 --- @param id string Shortcut identifier.
 --- @param enabled boolean Previously committed posture.
---- @return boolean restored
 local function rollback_shortcut_row(shortcuts, id, enabled)
-	if apply_shortcut_row_posture(shortcuts, id, enabled, "rollback") == true then
-		return true
+	if apply_shortcut_row_posture(shortcuts, id, enabled, "rollback") ~= true then
+		shortcut_row_debt[id] = { enabled = enabled }
 	end
-	shortcut_row_debt[id] = { enabled = enabled }
-	return false
 end
 
---- Builds a toggle menu item for a named shortcut.
---- @param s table Shortcut descriptor {id, label, enabled, bound}.
+--- Builds the toggle of the shortcut that wraps the selection.
+--- @param s table Its descriptor {id, label, enabled, bound}.
 --- @param shortcuts table The shortcuts module reference.
 --- @param ctx table The menu context.
 --- @return table hs.menubar-compatible item table.
-local function make_shortcut_item(s, shortcuts, ctx)
+local function make_wrap_item(s, shortcuts, ctx)
 	local state  = ctx.state
 	-- The checkmark is the preference: with the layer off or paused no hotkey is
 	-- bound, and a binding-based mark hid which shortcuts will come back. The row
@@ -187,16 +156,17 @@ local function make_shortcut_item(s, shortcuts, ctx)
 	-- preference, and the hotkey binds on resume.
 	local is_on  = s.enabled == true
 	local desc   = ctx.applyTriggerChar(TextUtils.trim(s.label or ""))
-	local pk     = pretty_key(s.id, state)
+	-- Any symbol the layout types wraps the selection, AltGr or not: Ergopti puts
+	-- them on AltGr, other layouts elsewhere, so the trigger names no key.
+	local trigger = i18n.get("menu.shortcuts.selection_symbol")
 	-- The wrap row reads as its behaviour alone, « Taper un symbole encadre la
 	-- sélection », as on Windows and Linux: its trigger is any typed symbol, so
 	-- a trigger prefix only repeated it (the maintainer's wording, 2026-09-30).
-	if s.id == require("settings.engine.keys").LEAF.WRAP_TEXT_IF_SELECTED and desc ~= "" then pk, desc = desc, "" end
 	-- Provider data since 2026-08-07: the shared renderer's `group` branch
 	-- materialises `items` the same way a `list` row's provider rows are, so a
 	-- group builder no longer has to assemble the driver's own tree.
 	return {
-		label    = desc ~= "" and LabelValue.compose(i18n.get, pk, desc) or pk,
+		label    = desc ~= "" and desc or trigger,
 		checked  = is_on or nil,
 		disabled = not state.shortcuts or nil,
 		action   = state.shortcuts and (function(id)
@@ -216,7 +186,7 @@ local function make_shortcut_item(s, shortcuts, ctx)
 						tostring(id), tostring(save_result))
 					return false
 				end
-				ctx.notify_feature(pretty_key(id, state), desired)
+				ctx.notify_feature(trigger, desired)
 				ctx.updateMenu()
 				return true
 			end
@@ -631,11 +601,8 @@ function M.build(ctx)
 		local ok, list = pcall(shortcuts.list_shortcuts)
 		if ok and type(list) == "table" then
 			for _, s in ipairs(list) do
-				if type(s) == "table" and s.id then
-					local mi = make_shortcut_item(s, shortcuts, ctx)
-					if s.id == require("settings.engine.keys").LEAF.WRAP_TEXT_IF_SELECTED then
-						wrap_item = mi
-					end
+				if type(s) == "table" and s.id == require("settings.engine.keys").LEAF.WRAP_TEXT_IF_SELECTED then
+					wrap_item = make_wrap_item(s, shortcuts, ctx)
 				end
 			end
 		end

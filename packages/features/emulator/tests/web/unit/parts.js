@@ -105,6 +105,7 @@ export function typography(table = {}, taken = undo()) {
 		asked: [],
 		held: [],
 		undoneWith: [],
+		erasures: [],
 		forgets: 0,
 		typed(char, buffer, startKnown) {
 			this.asked.push([char, buffer, startKnown]);
@@ -115,6 +116,9 @@ export function typography(table = {}, taken = undo()) {
 		},
 		forget() {
 			this.forgets += 1;
+		},
+		erased(char, leftEmpty) {
+			this.erasures.push([char, leftEmpty]);
 		},
 		undone(text) {
 			this.undoneWith.push(text);

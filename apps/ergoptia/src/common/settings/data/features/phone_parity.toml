@@ -1531,7 +1531,7 @@ linux = { status = "cannot", reason = "Neither GNOME nor KDE Plasma ships speech
 title = "Reading aloud"
 computer_path = "sg_actions.speak_selection"
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
-ios = { status = "have", evidence = "ios/keyboard/Speech.swift#AVSpeechSynthesizer" }
+ios = { status = "have", evidence = "ios/core/Voice.swift#selected" }
 windows = { status = "have", evidence = "windows/gestures/engine/speech_actions.ahk#speak_selection" }
 macos = { status = "have", evidence = "macos/gestures/engine/speech_actions.lua#speak_selection" }
 linux = { status = "have", evidence = "linux/gestures/engine/desktop_state_actions.lua#speak_selection" }

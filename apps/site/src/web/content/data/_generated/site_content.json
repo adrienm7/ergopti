@@ -4130,6 +4130,10 @@
 					"path": "src/common/engine/learned.lua"
 				},
 				{
+					"task": "Change which languages are corrected when the user chose none (the Windows file is generated)",
+					"path": "src/common/engine/system_languages.lua"
+				},
+				{
 					"task": "Add a case of learned words every system replays",
 					"path": "tests/common/unit/learned_vectors.json"
 				}
@@ -4140,7 +4144,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It corrects a finished\nword from the words before it, offers how the word being typed ends, and learns\nthe user's own words. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
+						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It corrects a finished\nword from the words before it, offers how the word being typed ends, and learns\nthe user's own words. It never changes a word that exists in a language\nthe user types. The correction is on by default, in the languages of the computer. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
 					},
 					{
 						"heading": "Public API",
@@ -4148,7 +4152,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/constants.toml`: the thresholds of the build, how much the\n  computers correct and how a correction is counted.\n- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices, which no computer ships: the word files of a release are built from\n  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;\n  never edit them by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
+						"markdown": "- `catalog/common/constants.toml`: the thresholds of the build, how much the\n  computers correct and how a correction is counted.\n- `catalog/common/limits.json`: the score of all the words of a language in the word engine of the phones; a generator\n  writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices, which no computer ships: the word files of a release are built from\n  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;\n  never edit them by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
 					},
 					{
 						"heading": "Tests",
@@ -4192,7 +4196,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du\nmot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
+							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du\nmot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape. La correction est activée par défaut, dans les langues de l’ordinateur. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
 						},
 						{
 							"heading": "API publique",
@@ -4200,7 +4204,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la\n  façon de les compter.\n- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et\n  Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les\n  reçoit : elles servent à construire les fichiers de mots d’une version. La commande\n  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
+							"markdown": "- `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la\n  façon de les compter.\n- `catalog/common/limits.json` : le score de tous les mots d’une langue dans le moteur de mots des téléphones ; un\n  générateur l’écrit pour Java et Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les\n  reçoit : elles servent à construire les fichiers de mots d’une version. La commande\n  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
 						},
 						{
 							"heading": "Tests",
@@ -5243,7 +5247,7 @@
 				},
 				{
 					"task": "Add a case every hotstring engine must replay",
-					"path": "tests/common/unit/vectors.json"
+					"path": "tests/common/unit/matcher.cases.json"
 				},
 				{
 					"task": "Change how the browser maps the shipped catalog onto hotstrings-web",
@@ -5276,15 +5280,15 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:linux\n```\n\nThe Linux suite runs the engine's unit tests and replays every vector; the\nmacOS suite (`npm run test:hs`) does the same through Hammerspoon's Lua, and\nthe Windows suite replays the vectors through its own engine.\n\nThe web adapter's tests run with Node alone on every platform:\n\n```sh\nnode --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"\n```\n\nThey check that the committed projection is what the generator writes, that\nevery section keeps its manifest state, replay `output_token_vectors.json`\nthrough the output grammar port, and type `catalogue_regression_vectors.json`\nand `family_samples.json` on the projection through hotstrings-web's own\nmatcher, imported from its TypeScript sources (Node strips the types)."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:linux\n```\n\nThe Linux suite runs the engine's unit tests and replays every vector; the\nmacOS suite (`npm run test:hs`) does the same through Hammerspoon's Lua, and\nthe Windows suite replays the vectors through its own engine.\n\nThe web adapter's tests run with Node alone on every platform:\n\n```sh\nnode --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"\n```\n\nThey check that the committed projection is what the generator writes, that\nevery section keeps its manifest state, replay `output_token.cases.json`\nthrough the output grammar port, and type `catalogue_regression.cases.json`\nand `family_samples.json` on the projection through hotstrings-web's own\nmatcher, imported from its TypeScript sources (Node strips the types)."
 					},
 					{
 						"heading": "What the browser cannot run",
-						"markdown": "- **Dynamic hotstrings** (`dynamic_hotstrings`: dates, personal-information\n  `@` prefixes) are computed at expansion time from system data and the\n  user's file; the projection ships none. A simulation shows them with fixed\n  example values the page passes (`expandOutput`'s `date` and `values`), from\n  the personal-info first-boot placeholders of\n  `catalog/common/personal_info/defaults.json`, never the visitor's own data.\n- **Rules the drivers apply in code** (`driverRule: true` in the index:\n  `distances_reduction.space_around_symbols`, `rolls.chevron_equal`,\n  `rolls.hashtag_quote`) have no entries; the page says they are not emulated.\n- **Cascades and `final_result`**: hotstrings-web matches the text before the\n  caret, so an output always chains with what follows, without the drivers'\n  `cascade_max_arrows` bound, and a `finalResult` entry's output is matched\n  again (`final_result_vectors.json`: 6 of 10 explicit vectors pass through\n  hotstrings-web; the four that fail need `final_result`).\n- **Time gates and delays** (`time_activation_seconds`, `delay`): the drivers\n  fire a section only within its typing window; the browser fires at once.\n- **Output keys** (`{Left}`, `{Enter}`, a line break): the drivers press real\n  keys; a text field cannot, so such an output is refused (none ships).\n- **The selection, the clipboard and LLM features** (`{selection}`, AI\n  previews and rewrites) read the OS; a page passes an example selection to\n  `expandOutput` or shows a recorded result."
+						"markdown": "- **Dynamic hotstrings** (`dynamic_hotstrings`: dates, personal-information\n  `@` prefixes) are computed at expansion time from system data and the\n  user's file; the projection ships none. A simulation shows them with fixed\n  example values the page passes (`expandOutput`'s `date` and `values`), from\n  the personal-info first-boot placeholders of\n  `catalog/common/personal_info/defaults.json`, never the visitor's own data.\n- **Rules the drivers apply in code** (`driverRule: true` in the index:\n  `distances_reduction.space_around_symbols`, `rolls.chevron_equal`,\n  `rolls.hashtag_quote`) have no entries; the page says they are not emulated.\n- **Cascades and `final_result`**: hotstrings-web matches the text before the\n  caret, so an output always chains with what follows, without the drivers'\n  `cascade_max_arrows` bound, and a `finalResult` entry's output is matched\n  again (`final_result.cases.json`: 6 of 10 explicit vectors pass through\n  hotstrings-web; the four that fail need `final_result`).\n- **Time gates and delays** (`time_activation_seconds`, `delay`): the drivers\n  fire a section only within its typing window; the browser fires at once.\n- **Output keys** (`{Left}`, `{Enter}`, a line break): the drivers press real\n  keys; a text field cannot, so such an output is refused (none ships).\n- **The selection, the clipboard and LLM features** (`{selection}`, AI\n  previews and rewrites) read the OS; a page passes an example selection to\n  `expandOutput` or shows a recorded result."
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A collision or expansion case: add it to `tests/common/unit/vectors.json`;\n  every engine replays it.\n- A template placeholder: add it to `src/common/template/registry.lua` and a\n  case to `tests/common/unit/template_vectors.json`.\n- A matcher rule: change `src/common/matcher/init.lua` and pin it with a\n  vector, since the Windows and browser engines must follow.\n- A hotstring the browser must type the drivers' way: nothing to do on the\n  web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or\n  `npm run gen`) after editing the catalog, and the drift test fails until\n  the projection is rewritten."
+						"markdown": "- A collision or expansion case: add it to `tests/common/unit/matcher.cases.json`;\n  every engine replays it.\n- A template placeholder: add it to `src/common/template/registry.lua` and a\n  case to `tests/common/unit/template.cases.json`.\n- A matcher rule: change `src/common/matcher/init.lua` and pin it with a\n  vector, since the Windows and browser engines must follow.\n- A hotstring the browser must type the drivers' way: nothing to do on the\n  web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or\n  `npm run gen`) after editing the catalog, and the drift test fails until\n  the projection is rewritten."
 					},
 					{
 						"heading": "Competitors",
@@ -5346,15 +5350,15 @@
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:linux\n```\n\nLa suite Linux lance les tests unitaires du moteur et rejoue tous les vecteurs. La suite macOS\n(`npm run test:hs`) fait de même avec le Lua de Hammerspoon, et la suite Windows rejoue les\nvecteurs avec son propre moteur.\n\nLes tests de l’adaptateur web n’ont besoin que de Node, sur tous les systèmes :\n\n```sh\nnode --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"\n```\n\nIls vérifient que la projection versionnée est bien celle qu’écrit le générateur et que chaque\nsection garde l’état prévu par le manifeste. Ils rejouent aussi `output_token_vectors.json` avec\nla grammaire de sortie portée. Enfin, ils tapent `catalogue_regression_vectors.json` et\n`family_samples.json` sur la projection avec le `HotstringMatcher` de hotstrings-web, importé de\nses sources TypeScript (Node en retire les types)."
+							"markdown": "Les tests du module se lancent depuis la racine du dépôt :\n\n```sh\nnpm run test:linux\n```\n\nLa suite Linux lance les tests unitaires du moteur et rejoue tous les vecteurs. La suite macOS\n(`npm run test:hs`) fait de même avec le Lua de Hammerspoon, et la suite Windows rejoue les\nvecteurs avec son propre moteur.\n\nLes tests de l’adaptateur web n’ont besoin que de Node, sur tous les systèmes :\n\n```sh\nnode --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"\n```\n\nIls vérifient que la projection versionnée est bien celle qu’écrit le générateur et que chaque\nsection garde l’état prévu par le manifeste. Ils rejouent aussi `output_token.cases.json` avec\nla grammaire de sortie portée. Enfin, ils tapent `catalogue_regression.cases.json` et\n`family_samples.json` sur la projection avec le `HotstringMatcher` de hotstrings-web, importé de\nses sources TypeScript (Node en retire les types)."
 						},
 						{
 							"heading": "Ce que le navigateur ne peut pas faire",
-							"markdown": "- **Les hotstrings dynamiques** (`dynamic_hotstrings` : dates, préfixes `@` des informations\n  personnelles) sont calculés au moment du développement, à partir de données du système et du\n  fichier de l’utilisateur. La projection n’en contient aucun. Une simulation les montre avec des\n  valeurs d’exemple fixes que fournit la page (`date` et `values` d’`expandOutput`). Ces valeurs\n  sont celles, provisoires, du premier démarrage dans\n  `catalog/common/personal_info/defaults.json`, et jamais les données du visiteur.\n- **Les règles que les pilotes appliquent dans leur code** (`driverRule: true` dans l’index :\n  `distances_reduction.space_around_symbols`, `rolls.chevron_equal`, `rolls.hashtag_quote`)\n  n’ont pas d’entrée ; la page dit qu’elles ne sont pas émulées.\n- **Les cascades et `final_result`** : hotstrings-web compare le texte qui précède le curseur. Un\n  texte développé s’enchaîne donc toujours avec la suite, sans la limite `cascade_max_arrows` des\n  pilotes. Le texte d’une entrée `finalResult` peut lui-même déclencher un hotstring. Dans\n  `final_result_vectors.json`, 6 des 10 vecteurs explicites passent avec hotstrings-web ; les\n  quatre qui échouent ont besoin de `final_result`.\n- **Les fenêtres de temps et les délais** (`time_activation_seconds`, `delay`) : les pilotes ne\n  déclenchent une section que dans sa fenêtre de frappe ; le navigateur la déclenche tout de\n  suite.\n- **Les touches de sortie** (`{Left}`, `{Enter}`, un saut de ligne) : les pilotes pressent de\n  vraies touches, ce qu’un champ de texte ne peut pas faire. Une telle sortie est donc refusée\n  (aucune n’est livrée).\n- **La sélection, le presse-papiers et les fonctionnalités de LLM** (`{selection}`, prédictions\n  et réécritures par IA) dépendent du système. Une page passe une sélection d’exemple à\n  `expandOutput` ou montre un résultat enregistré."
+							"markdown": "- **Les hotstrings dynamiques** (`dynamic_hotstrings` : dates, préfixes `@` des informations\n  personnelles) sont calculés au moment du développement, à partir de données du système et du\n  fichier de l’utilisateur. La projection n’en contient aucun. Une simulation les montre avec des\n  valeurs d’exemple fixes que fournit la page (`date` et `values` d’`expandOutput`). Ces valeurs\n  sont celles, provisoires, du premier démarrage dans\n  `catalog/common/personal_info/defaults.json`, et jamais les données du visiteur.\n- **Les règles que les pilotes appliquent dans leur code** (`driverRule: true` dans l’index :\n  `distances_reduction.space_around_symbols`, `rolls.chevron_equal`, `rolls.hashtag_quote`)\n  n’ont pas d’entrée ; la page dit qu’elles ne sont pas émulées.\n- **Les cascades et `final_result`** : hotstrings-web compare le texte qui précède le curseur. Un\n  texte développé s’enchaîne donc toujours avec la suite, sans la limite `cascade_max_arrows` des\n  pilotes. Le texte d’une entrée `finalResult` peut lui-même déclencher un hotstring. Dans\n  `final_result.cases.json`, 6 des 10 vecteurs explicites passent avec hotstrings-web ; les\n  quatre qui échouent ont besoin de `final_result`.\n- **Les fenêtres de temps et les délais** (`time_activation_seconds`, `delay`) : les pilotes ne\n  déclenchent une section que dans sa fenêtre de frappe ; le navigateur la déclenche tout de\n  suite.\n- **Les touches de sortie** (`{Left}`, `{Enter}`, un saut de ligne) : les pilotes pressent de\n  vraies touches, ce qu’un champ de texte ne peut pas faire. Une telle sortie est donc refusée\n  (aucune n’est livrée).\n- **La sélection, le presse-papiers et les fonctionnalités de LLM** (`{selection}`, prédictions\n  et réécritures par IA) dépendent du système. Une page passe une sélection d’exemple à\n  `expandOutput` ou montre un résultat enregistré."
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/vectors.json`, que\n  rejouent tous les moteurs.\n- Une variable de modèle : l’ajouter à `src/common/template/registry.lua`, avec un cas dans\n  `tests/common/unit/template_vectors.json`.\n- Une règle de reconnaissance : modifier `src/common/matcher/init.lua` et la fixer par un\n  vecteur, car les moteurs de Windows et du navigateur doivent suivre.\n- Un hotstring que le navigateur doit taper comme les pilotes : rien à faire côté web. Il suffit\n  de lancer `node tools/build/gen-hotstrings-web-catalogue.cjs` (ou `npm run gen`) après avoir\n  modifié le catalogue ; le test de dérive échoue tant que la projection n’est pas réécrite."
+							"markdown": "- Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/matcher.cases.json`, que\n  rejouent tous les moteurs.\n- Une variable de modèle : l’ajouter à `src/common/template/registry.lua`, avec un cas dans\n  `tests/common/unit/template.cases.json`.\n- Une règle de reconnaissance : modifier `src/common/matcher/init.lua` et la fixer par un\n  vecteur, car les moteurs de Windows et du navigateur doivent suivre.\n- Un hotstring que le navigateur doit taper comme les pilotes : rien à faire côté web. Il suffit\n  de lancer `node tools/build/gen-hotstrings-web-catalogue.cjs` (ou `npm run gen`) après avoir\n  modifié le catalogue ; le test de dérive échoue tant que la projection n’est pas réécrite."
 						},
 						{
 							"heading": "Concurrents",
@@ -5369,10 +5373,11 @@
 					"date": null,
 					"entries": [
 						"First version on npm: the web adapter and the catalog it reads, by family, with the license of each section that was built from data of others.",
-						"`matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded, and what the next character does to it, on `tests/common/unit/automatic_space_vectors.json`.",
+						"Typography while typing still knows the text from before a pause once Backspace erased what was typed since, and forgets it at every caret move (`tests/common/unit/typography_pause.cases.json`).",
+						"`matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded, and what the next character does to it, on `tests/common/unit/automatic_space.cases.json`.",
 						"`matcher/sentence_language.lua`: a rule kept out because a word of another language fires it (`même`, kept out for English) fires again where the words before it show that the sentence is not in that language.",
 						"Typography while typing follows the rules of each of the 21 interface languages.",
-						"Typography while typing: the rules in `src/common/dynamic/typography/`, their data in `catalog/common/typography.json` and `tests/common/unit/typography_vectors.json`.",
+						"Typography while typing: the rules in `src/common/dynamic/typography/`, their data in `catalog/common/typography.json` and `tests/common/unit/typography.cases.json`.",
 						"Created from the app's shared tree: the Lua engine in `src/common/`, its two generated tables in `_generated/engine/`, and the cross-driver vectors in `tests/common/unit/`. The app still reads them at their old paths through module mounts.",
 						"`matcher/opportunity.lua` and `matcher/reminder.lua`: recognize a text typed by hand that a hotstring produces, and decide between a reminder and an erase."
 					]
@@ -6951,7 +6956,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "```sh\nnpm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs\n```\n\n`tests/web/unit/` checks the sessions (CapsWord, layer repeat count, repeat\nrule) from the package alone, under Node on any OS. The two `tools/test/`\ngates replay the shared corpora (`caps_word/auto_off_vectors.json`,\n`hotstrings/repeat_key_vectors.json`, `hotstrings/magic_key_vectors.json`, the\nrecommended-file vectors of `keymap_layers/vectors.json`) and hold every\ngenerated file to its generator and sources."
+						"markdown": "```sh\nnpm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs\n```\n\n`tests/web/unit/` checks the sessions (CapsWord, layer repeat count, repeat\nrule) from the package alone, under Node on any OS. The two `tools/test/`\ngates replay the shared corpora (`caps_word/auto_off_vectors.json`,\n`hotstrings/repeat_key.cases.json`, `hotstrings/magic_key.cases.json`, the\nrecommended-file vectors of `keymap_layers/vectors.json`) and hold every\ngenerated file to its generator and sources."
 					},
 					{
 						"heading": "What the browser cannot run",
@@ -7008,7 +7013,7 @@
 						},
 						{
 							"heading": "Tests",
-							"markdown": "```sh\nnpm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs\n```\n\n`tests/web/unit/` vérifie les sessions (CapsWord, nombre de répétitions de la couche, règle de\nrépétition) avec le paquet seul, sous Node, sur n’importe quel système. Les deux contrôles de\n`tools/test/` rejouent les corpus communs : `caps_word/auto_off_vectors.json`,\n`hotstrings/repeat_key_vectors.json`, `hotstrings/magic_key_vectors.json` et les vecteurs du\nfichier recommandé dans `keymap_layers/vectors.json`. Ils vérifient aussi que chaque fichier\ngénéré correspond à son générateur et à ses sources."
+							"markdown": "```sh\nnpm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs\n```\n\n`tests/web/unit/` vérifie les sessions (CapsWord, nombre de répétitions de la couche, règle de\nrépétition) avec le paquet seul, sous Node, sur n’importe quel système. Les deux contrôles de\n`tools/test/` rejouent les corpus communs : `caps_word/auto_off_vectors.json`,\n`hotstrings/repeat_key.cases.json`, `hotstrings/magic_key.cases.json` et les vecteurs du\nfichier recommandé dans `keymap_layers/vectors.json`. Ils vérifient aussi que chaque fichier\ngénéré correspond à son générateur et à ses sources."
 						},
 						{
 							"heading": "Ce que le navigateur ne peut pas faire",
@@ -19339,8 +19344,8 @@
 					"id": "correct",
 					"family": "setting",
 					"type": "enum",
-					"default": "off",
-					"recommended": "off",
+					"default": "auto",
+					"recommended": "auto",
 					"enum_values": [
 						"auto",
 						"offer",
@@ -19647,10 +19652,10 @@
 					"family": "setting",
 					"type": "array",
 					"default": [
-						"fr"
+						"system"
 					],
 					"recommended": [
-						"fr"
+						"system"
 					],
 					"enum_values": [
 						"de",
@@ -19659,7 +19664,8 @@
 						"fr",
 						"it",
 						"nl",
-						"pt"
+						"pt",
+						"system"
 					],
 					"active_by_default": false,
 					"label": "Dictionary languages",
@@ -23534,6 +23540,66 @@
 						],
 						"windows": []
 					}
+				},
+				{
+					"path": "shortcuts.keyboard.meta_period",
+					"id": "meta_period",
+					"family": "feature",
+					"type": "action",
+					"default": "emoji_picker",
+					"recommended": "emoji_picker",
+					"active_by_default": true,
+					"label": "Open emoji picker",
+					"label_key": "shortcuts.label_ctrl_period",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.keyboard.primary_secondary_space",
+					"id": "primary_secondary_space",
+					"family": "feature",
+					"type": "action",
+					"default": "emoji_picker",
+					"recommended": "emoji_picker",
+					"active_by_default": true,
+					"label": "Open emoji picker",
+					"label_key": "shortcuts.label_ctrl_period",
+					"platforms": {
+						"windows": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						}
+					},
+					"requires": {
+						"macos": []
+					}
 				}
 			]
 		},
@@ -24746,7 +24812,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": true,
-					"label": "Keep a history of what is copied",
+					"label": "Keep a history of what is copied, here or on a device that shares this clipboard",
 					"label_key": "menu.clipboard_history.enable",
 					"platforms": {
 						"windows": {
@@ -53758,11 +53824,11 @@
 			"macos": 305,
 			"linux": 285
 		},
-		"settings": 430,
+		"settings": 432,
 		"settings_per_os": {
-			"windows": 317,
-			"macos": 393,
-			"linux": 373
+			"windows": 318,
+			"macos": 394,
+			"linux": 374
 		},
 		"settings_modules": 43,
 		"layouts": 7,
@@ -53794,10 +53860,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1475,
-			"windows_ahk_files": 3901,
-			"macos_lua_files": 5648,
-			"linux_lua_files": 3407,
+			"js_checks": 1484,
+			"windows_ahk_files": 3935,
+			"macos_lua_files": 5716,
+			"linux_lua_files": 3453,
 			"shared_lua_files": 4
 		}
 	},

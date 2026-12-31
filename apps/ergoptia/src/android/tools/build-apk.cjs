@@ -227,7 +227,10 @@ function main() {
 		path.join(OUT, 'gen', 'keyboard'),
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
-	compile([
+	run('javac', [
+		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8'],
+		// The last Java that dalvik-exchange reads.
+		...['--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);

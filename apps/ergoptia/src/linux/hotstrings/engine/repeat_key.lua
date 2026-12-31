@@ -6,7 +6,7 @@
 --- Doubles the character before the magic key when nothing else matched: typing
 --- `po★` gives `poo`. A word's first letter is never doubled (`a★` stays for the
 --- text expansions), the same rule as the Windows and macOS drivers; the shared
---- repeat_key_vectors.json corpus pins the three.
+--- repeat_key.cases.json corpus pins the three.
 ---
 --- WHY IT IS HERE AND NOT ONLY ON THE OTHER TWO DRIVERS:
 --- The manifest declared `hotstrings.repeat_key_enabled` and the `repeat_key`

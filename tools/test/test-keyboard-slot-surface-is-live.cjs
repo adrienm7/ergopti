@@ -196,12 +196,12 @@ if (moduleSrc) {
 		: [];
 	if (
 		!Array.isArray(canonicalGroups) ||
-		canonicalGroups.length !== 5 ||
-		new Set(slotMods).size !== 5 ||
+		canonicalGroups.length !== 6 ||
+		new Set(slotMods).size !== 6 ||
 		!Array.isArray(canonicalModifiers)
 	) {
 		errors.push(
-			'the role table must declare five unique macOS slot families and the catalogue its native modifier aliases'
+			'the role table must declare six unique macOS slot families and the catalogue its native modifier aliases'
 		);
 	}
 	const modifierIds = new Set((canonicalModifiers || []).map((modifier) => modifier.id));

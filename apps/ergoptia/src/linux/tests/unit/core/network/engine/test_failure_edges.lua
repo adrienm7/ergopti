@@ -254,6 +254,17 @@ helpers.describe("network failure contract: report of one receipt", function()
 		helpers.assert_eq({ loads, #lines }, { 0, 0 })
 	end)
 
+	helpers.it("says a computer is offline for that kind alone", function()
+		local contract = Failure.new(policy())
+		local logger = recorder()
+		local function is_offline(receipt)
+			return Failure.is_offline(function() return contract end, receipt, logger, "net", "registry")
+		end
+		helpers.assert_eq(is_offline({ stage = "resolve", exit = 5 }), true)
+		helpers.assert_eq(is_offline({ stage = "resolve", exit = 99 }), false)
+		helpers.assert_eq(is_offline(nil), false)
+	end)
+
 	helpers.it("logs whose receipt could not be classified, and why", function()
 		local logger, lines = recorder()
 		helpers.assert_nil(Failure.report(function() error("unreadable", 0) end, { exit = 5 }, logger, "net", "registry"))

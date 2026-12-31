@@ -549,6 +549,21 @@ local function owned_artifact_paths(args)
 	return paths > 0
 end
 
+-- What ManagedHTTPWorker.swift exits with when its session ended on a failure
+local OFFLINE_HTTP_EXIT = 74
+
+--- What the managed HTTP worker leaves on a Mac without a network: its terminal frame, then a refused exit.
+--- @param path string The file its output goes to.
+--- @return table answer { code, stdout, stderr }
+local function offline_http_answer(path)
+	local Protocol = require("core.network.engine.managed_http_protocol")
+	local payload = string.char(Protocol.TAG_TERMINAL) .. '{"version":1,"success":false,"reason":"offline","native_refusal_stage":"native_session_terminal"}'
+	local file = assert(io.open(path, "wb"))
+	assert(file:write(string.pack(">s4", payload)))
+	assert(file:close())
+	return { code = OFFLINE_HTTP_EXIT }
+end
+
 --- Answers one command of the set-up Mac.
 --- @param path string Executable.
 --- @param args table Arguments.
@@ -639,6 +654,11 @@ local function machine_answer(path, args, helper, environment, launcher_environm
 		local curl_args = {}
 		for index = 4, #args do curl_args[#curl_args + 1] = args[index] end
 		return machine_answer("/usr/bin/curl", curl_args, helper, environment, launcher_environment)
+	end
+	-- The managed HTTP worker of the launcher, whose frames the shell sends to a file
+	-- (core/network/adapters/managed_http_worker.lua): the E2E Mac is offline.
+	if path == "/bin/sh" and args[5] == "--managed-http-worker" then
+		return offline_http_answer(args[8])
 	end
 	if path == "/bin/sh" or path == "/bin/zsh" or path == "/bin/bash" then return { code = 0, stdout = "" } end
 	-- The app's own runtime artifact (keyboard/adapters/runtime/artifact_fetch.lua):

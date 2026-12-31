@@ -342,7 +342,7 @@ Settings: Number of suggestions · Fill the bar · Space after a suggestion · K
 
 ### Emojis with their search
 
-Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.
+Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, the emoji shortcut of the system opens them in a window of their own, until its row is deleted. On a phone, the bar can also offer the emoji of the word being typed.
 
 For example: “chat” also offers 🐱.
 
@@ -358,7 +358,7 @@ On at the start.
 
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
-Settings: Keep a history of what is copied · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -622,11 +622,11 @@ Pictures of the phone are found by the words given to them, on the same page as 
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It corrects from the start, in the languages of the computer. The end of a word is offered once that is turned on. Tab accepts it, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before and separates two glued words. It learns those typed, never a password, until that is turned off.
 
 For example: bonjuor becomes “bonjour”.
 
-Off until it is turned on.
+On at the start.
 
 Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Learn the words typed · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 

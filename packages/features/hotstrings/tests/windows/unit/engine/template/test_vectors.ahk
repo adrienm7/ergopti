@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Corpus (AutoHotkey port)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/template_vectors.json through the
+; Replays common/tests/corpus/hotstrings/template.cases.json through the
 ; AutoHotkey port of the template engine (hotstrings/engine/template/), as the
 ; Lua engine (common/tests/lua/hotstrings/template_vectors_contract.lua) and the
 ; JavaScript port (tools/test/test-hotstring-template-vectors.cjs) do, so the
@@ -38,7 +38,7 @@ _TTV_Corpus() {
 	static Corpus := ""
 	global _SharedDir
 	if !IsObject(Corpus)
-		Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\template_vectors.json", "UTF-8"))
+		Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\template.cases.json", "UTF-8"))
 	return Corpus
 }
 

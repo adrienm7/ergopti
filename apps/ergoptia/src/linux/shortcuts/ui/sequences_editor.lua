@@ -110,7 +110,4 @@ function M.on_message(payload, _state, context) window:on_message(payload, conte
 --- @param epoch number Closed native page epoch.
 function M.on_window_closed(epoch) window:on_window_closed(epoch) end
 
---- Test seam: forgets the session.
-function M._reset() window:reset() end
-
 return M

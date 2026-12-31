@@ -53,6 +53,17 @@ Never recorded, whatever the settings:
 - anything Ergoptia itself puts on the clipboard: a borrowed clipboard, what is
   put back after it, and what this window pastes.
 
+**A copy made on another device of the user is kept** (maintainer's choice of 30
+December 2026), under the same rules: the marks, the password managers, the limits,
+the lock and the switch. Universal Clipboard says so on macOS
+(`com.apple.is-remote-clipboard`): the content is brought by a child process, for the
+first read waits for the other device, and no application is named, since the one in
+front here is not where it was made. Windows (the clipboard synchronized between
+devices) and Linux (KDE Connect and others) put such a copy on the clipboard as any
+program does, with nothing that tells it apart: it is kept with the application then
+in front. A password manager of the other device is known only by the marks that
+come with its copy.
+
 A copy made in a password field or in a private window is **sensitive**: kept
 one hour by default (a setting, « never » included), shown as such, and found by
 its place and time only, never by its words. The setting « private windows » turns
@@ -125,6 +136,7 @@ or with shorter limits, the history would forget what the user copied.
 | Key            | DPAPI                                | Keychain                              | Secret Service               |
 | Pictures       | `PNG`, else a bitmap turned into PNG | PNG, else TIFF turned into PNG        | the first image type offered |
 | Password field | UI Automation                        | secure input and Accessibility        | AT-SPI                       |
+| Other device   | nothing tells it apart               | brought by a child process            | nothing tells it apart       |
 
 On Linux, a compositor without a data-control protocol tells no other program what
 is copied; the menu says so.

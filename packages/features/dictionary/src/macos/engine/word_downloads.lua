@@ -20,6 +20,7 @@ local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.logger")
+local NetworkFailure = require("core.network.engine.failure")
 local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
@@ -47,8 +48,11 @@ local function location_of(headers)
 	return nil
 end
 
---- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why) once.
-local function fetch(worker)
+--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline) once.
+local function fetch(worker, contract)
+	local function is_offline(receipt)
+		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
+	end
 	return function(url, path, bytes, done)
 		local function get(address, redirects)
 			local sent_ok, sent = pcall(worker.get, address, {}, function(result)
@@ -59,7 +63,8 @@ local function fetch(worker)
 					return
 				end
 				if result.status ~= 200 or type(result.body) ~= "string" then
-					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""))
+					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""),
+						is_offline(result.failure_receipt))
 				elseif #result.body ~= bytes then
 					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
 				else
@@ -98,7 +103,6 @@ function M.ports(data_dir)
 	local identity = Updater.build_identity()
 	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
 	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
-	local NetworkFailure = require("core.network.engine.failure")
 	local Paths = require("core.fs.engine.paths")
 	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
 	local worker = require("core.network.adapters.managed_http_worker").new({
@@ -123,7 +127,7 @@ function M.ports(data_dir)
 				return names
 			end,
 			ensure_dir = function(dir) return ConfigPaths.ensure_dir(dir .. "/") == true end,
-			fetch = fetch(worker),
+			fetch = fetch(worker, contract),
 			size = function(path)
 				local status, attributes = FileSystem.path_status(path)
 				return status == "present" and type(attributes) == "table" and attributes.size or nil
@@ -151,6 +155,7 @@ function M.ports(data_dir)
 		end,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
 		files = files,
+		locales = function() return require("core.i18n.engine.i18n").system_locales() end,
 		-- The layout the driver emulates, else what the keys of the input source in use type.
 		keyboard = function()
 			local status = require("layouts.engine.registry.emulation").status()

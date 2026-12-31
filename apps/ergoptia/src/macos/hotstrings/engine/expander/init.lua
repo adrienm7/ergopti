@@ -2081,6 +2081,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	CoreState.tap_hold_command_pending = false
 	if (flags.cmd or flags.ctrl) and not ARROW_KEYCODES[keyCode] then
 		Reminder.caret_moved()
+		TypographyLayer.forget()
 		-- The application's own undo brings an erased text back: the user keeps it.
 		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
 		local sent = (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not window_mode
@@ -2129,7 +2130,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				LlmContext.reset(CoreState)
 			end
 			Reminder.backspaced(before)
-			TypographyLayer.erased(ok and offset and before:sub(offset) or nil)
+			TypographyLayer.erased(ok and offset and before:sub(offset) or nil, CoreState.buffer == "")
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2168,9 +2169,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	if ARROW_KEYCODES[keyCode] then
 		Reminder.caret_moved()
-		if CoreState.arrow_resets_word == true then
-			TypedWordOwner.empty(CoreState, "unsure", true)
-		end
+		TypographyLayer.forget()
+		if CoreState.arrow_resets_word == true then TypedWordOwner.empty(CoreState, "unsure", true) end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
 		return false

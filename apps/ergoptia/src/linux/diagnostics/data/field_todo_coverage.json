@@ -159,7 +159,7 @@
 			"id": "address_bar_inline_completion",
 			"title": "Address bar inline completion: the whole trigger is erased",
 			"checks": [],
-			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase_vectors.json through the injector and the focus worker's selection request."
+			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase.cases.json through the injector and the focus worker's selection request."
 		},
 		{
 			"id": "tray_reading_font",
@@ -244,6 +244,18 @@
 			"title": "A pasted character releases the keyboard at once on GNOME's Wayland",
 			"checks": [],
 			"not_testable": "Needs a real GNOME session, whose compositor gives the clipboard to the focused window alone; the caret report is proven on a real GTK field (run_secure_focus_watch.py) and the paste's waits are unit-tested (paste-field-report)."
+		},
+		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another device (KDE Connect)",
+			"checks": [],
+			"not_testable": "Needs a paired phone and a person copying on it; the marks and the refusals are unit-tested (test_history_owner)."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Super+. opens our emoji picker, the desktop's once deleted",
+			"checks": [],
+			"not_testable": "Needs KDE Plasma and GNOME sessions and a person reading which panel opens; the default, the period typed with Shift and the deleted row are unit-tested (test_emoji_combination)."
 		},
 		{
 			"id": "clipboard_manager_hint",

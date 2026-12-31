@@ -343,6 +343,7 @@ test('render holds the managed Python pin to the shared release', () => {
 		(d) => (d.managed_python.version = '3.11.8'),
 		(d) => (d.managed_python.build = '20990102'),
 		(d) => delete d.managed_python.archives,
+		(d) => (d.managed_python.archives = null),
 		(d) => (d.managed_python.archives = reversed(d.managed_python.archives))
 	])
 		assert.throws(() => gen.render(changed(mutate), reader(INPUTS)), {

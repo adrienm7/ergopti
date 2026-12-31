@@ -222,7 +222,10 @@
 						"languages": {
 							"type": "array",
 							"uniqueItems": true,
-							"items": { "type": "string", "enum": ["de", "en", "es", "fr", "it", "nl", "pt"] }
+							"items": {
+								"type": "string",
+								"enum": ["system", "de", "en", "es", "fr", "it", "nl", "pt"]
+							}
 						},
 						"disabled_apps": {
 							"type": "array",

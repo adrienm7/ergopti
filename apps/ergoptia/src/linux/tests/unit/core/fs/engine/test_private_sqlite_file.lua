@@ -17,7 +17,8 @@ local uv = require("luv")
 local real_ffi = require("ffi")
 local bit = require("bit")
 local MODULE = "core.fs.engine.private_sqlite_file"
-local luv_with, ffi_with, with_folder, descriptors = Native.luv_with, Native.ffi_with, Native.with_folder, Native.descriptors
+local luv_with, ffi_with, with_folder = Native.luv_with, Native.ffi_with, Native.with_folder
+local Held = require("tests.support.core.fs.held_descriptors")
 local NAMES = { "fs_open", "fs_fstat", "fs_lstat", "fs_stat", "fs_fchmod", "fs_close", "fs_realpath" }
 
 --- Runs a body over a fresh module with native modules replaced.
@@ -54,7 +55,7 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 	helpers.describe("private SQLite file through " .. route, function()
 		helpers.it("creates the database private and invents no companion", function()
 			with_folder(function(dir)
-				local before = descriptors()
+				local before = Held.take()
 				local umask = uv.fs_open and require("core.fs.engine.sqlite_privacy_policy").creation_mask
 				helpers.assert_eq(umask, 63, "SQLite's own files are private from their creation")
 				with_module(doubles, function(Private)
@@ -64,7 +65,7 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 				end)
 				helpers.assert_eq(mode_of(dir .. "/db"), 384)
 				for _, suffix in ipairs({ "-journal", "-wal", "-shm" }) do helpers.assert_nil(mode_of(dir .. "/db" .. suffix)) end
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 			end)
 		end)
 
@@ -102,7 +103,7 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 				write(dir .. "/db", "rows", 384)
 				write(dir .. "/victim", "other", 420)
 				assert(uv.fs_symlink(dir .. "/victim", dir .. "/db-wal"))
-				local before = descriptors()
+				local before = Held.take()
 				with_module(doubles, function(Private)
 					for _, name in ipairs({ "folder", "pipe", "dangling", "none/db", "db" }) do
 						local admitted, failure = Private.admit(dir .. "/" .. name)
@@ -112,7 +113,7 @@ for route, doubles in pairs({ libuv = {}, ["C library"] = { luv = {}, ffi = ffi_
 				end)
 				helpers.assert_eq(mode_of(dir .. "/victim"), 420, "a link in a companion's place is never followed")
 				helpers.assert_nil(mode_of(dir .. "/none"))
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 			end)
 		end)
 

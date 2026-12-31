@@ -210,6 +210,13 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Layouts and Ergopti Studio
 
+- [ ] <!-- field-point: clipboard_other_device --> **Copies made on another device (cloud clipboard, maintainer,
+      2026-12-30):** with « Sync across your devices » on for two PCs (or a phone with SwiftKey), copy a text on the
+      other one: it shows in the clipboard history with the application then in front.
+- [ ] <!-- field-point: emoji_combination --> **Win+. opens our emoji picker (maintainer, 2026-12-30):** on a fresh
+      install, with a US keyboard then a French one, the combination opens the picker, and Win+; still opens the panel
+      of Windows. The action « open the system's emoji panel », put on another shortcut, opens the panel and not our
+      picker. Delete the row in the shortcuts menu: Win+. opens the panel of Windows again, also after a restart.
 - [ ] <!-- field-point: paste_woken_readers --> **Pastes beside clipboard history (2026-12-13):** with Win+V
       history on (and, if installed, Ditto or another clipboard manager), expand a pasting hotstring 50 times in
       Notepad and in the Run dialog (Win+R, a classic Edit), run « Coller sans mise en forme » and an LLM paste a few
@@ -353,7 +360,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
       before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
       languages, correction and completion on: type fast for a few minutes, no correction comes late, and
-      `lua_host.exe` stays around 35 to 45 MB in the Task Manager.
+      `lua_host.exe` stays around 35 to 45 MB in the Task Manager. (9) A new configuration, on a published
+      version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
+      languages of Windows and of its keyboards, which « Languages of this computer » names; gVim is left alone. With the network
+      off at first, nothing is said and the words come once it is back.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line

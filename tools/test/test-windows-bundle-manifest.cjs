@@ -116,7 +116,10 @@ const NEVER_RUNTIME = [
 	['Lua sources', (arc) => arc.endsWith('.lua') && !WORD_ENGINE_LUA.has(arc)],
 	['documentation', (arc) => arc.endsWith('.md') && !LICENSE_NOTICES.has(arc)],
 	['developer scripts', (arc) => /\.(?:py|sh)$/.test(arc)],
-	['test vectors', (arc) => /(?:^|\/)(?:test_vectors|[^/]*_vectors)\.(?:json|toml)$/.test(arc)],
+	[
+		'test vectors',
+		(arc) => /(?:^|\/)(?:test_vectors|[^/]*_vectors|[^/]*\.cases)\.(?:json|toml)$/.test(arc)
+	],
 	['JS specifications', (arc) => arc.endsWith('.spec.js')]
 ];
 

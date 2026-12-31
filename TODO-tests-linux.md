@@ -83,7 +83,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not typed again.
       (4) In a password field, in Konsole and in a code editor: Enter leaves the text as typed. (5) « Before sending »
       off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt before the line
-      breaks. (7) « Learn my words » off: a new word typed three times is not offered.
+      breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) A new configuration, on a published
+      version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
+      languages of the session, which « Languages of this computer » names; gVim is left alone. With the network
+      off at first, nothing is said and the words come once it is back.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings › « Typographie »: switch it on. In Kate, LibreOffice Writer and Firefox, on X11 and on Wayland, type `L'important, c'est le "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line never breaks before the ? or after the «). (2) Type `l'` then Backspace at once: `l'` comes back straight and `eau` after it stays straight. (3) Type fast for a minute: no letter is lost or swapped around a converted sign. (4) `12:30`, `https://example.org`, ` :)` and a password field keep what is typed. (5) In Konsole, VS Code and a remote desktop client: nothing converts. (6) Wait five seconds inside an open quotation, then close it: it closes with ` »`.
 - [ ] <!-- field-point: game_chat_mode --> **Game mode and chat mode (maintainer decision, 2026-12-07):** Arch KDE Plasma Wayland, the emulation over `fr`, `us` added to the layouts; list a QWERTY-only SDL game in « Touches de jeu », chat keys « T, Enter ». (1) Focus it: the session switches to `us`, WASD moves, digits are native, no hotstring fires, its tap-holds are skipped. (2) T: the chat opens with nothing typed, the « Chat : Ergopti » notification shows, the layout goes back to `fr`; type « é è ê ç » and a hotstring ending on Enter. (3) Enter: sent, game mode, `us`, WASD moves. (4) Enter then Escape: cancelled, WASD moves. (5) Open the chat, AltGr+`: game mode, the ` never reaches the game. (6) Open the chat, Alt+Tab away: that application types Ergopti on `fr`; back: game mode on `us`. (7) « physical » with the Ergopti XKB layout installed: chat mode switches to it and back. (8) No QWERTY layout listed: the submenu shows the no-QWERTY reason and nothing switches. (9) An application in « Applications sans hotstrings » expands nothing, the dictionary and AI still work there.
 - [ ] <!-- field-point: log_export_zip --> **« Exporter les logs (zip) » (maintainer, 2026-11-25):** Débogage › « Exporter les logs (zip) » writes one `Ergopti-logs_<date>_<time>.zip` to the Downloads folder (the Desktop without one), shows it in the file manager, puts its path on the clipboard and says so in a notification; `unzip -l` lists the day logs and errors files of the last three days, `bootstrap.log` and `crash_reports/*.json` when they exist and nothing else, and no expanded hotstring text appears in it (`unzip -p <zip> | grep -c "Auto-expand: '"` is 0). The old `ErgoptiPlus_<topic>.log` files are gone from `~/.local/state/ergoptia/logs` after the first start.
@@ -129,7 +132,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Bluetooth touchpad (the log says « lost … looking for a touchpad every 2000 ms » once and the gesture switch
       still commits), plug it back (« A touchpad is back » once) and a bound swipe fires.
 - [ ] <!-- field-point: item50_cascade --> Item 50 cascade on a physical keyboard (`fb` + Space, Enter and ★ at 1, 2
-      and 3 arrows, consumed and not, as `cascade_vectors.json` `fb_*`), and the composed layout typed on it.
+      and 3 arrows, consumed and not, as `cascade.cases.json` `fb_*`), and the composed layout typed on it.
 - [ ] <!-- field-point: reading_windows --> Reading font and spacing (field report of 2026-11-24): leave the typing
       dashboard open and choose Configuration > « Police des fenêtres » OpenDyslexic: the open dashboard turns to
       it at once, its title reads as a word (no « M é t r i q u e s ») and its toolbar keeps its rows;
@@ -178,6 +181,14 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       pause after each « é ». The driver sees the paste from the caret of the field instead of waiting 120 ms; in a
       field without accessibility (a terminal, a game) the pause stays and the text is still right. A Ctrl+V right
       after gives what was copied before.
+- [ ] <!-- field-point: clipboard_other_device --> **Copies made on another device (KDE Connect, maintainer, 2026-12-30):**
+      with KDE Connect (or GSConnect) sharing the clipboard, copy a text on the phone: it shows in the clipboard history
+      with the application then in front. Copy a password from the phone's password manager: note whether it arrives with
+      a secret mark; without one it is kept like any copy.
+- [ ] <!-- field-point: emoji_combination --> **Super+. opens our emoji picker (maintainer, 2026-12-30):** on KDE Plasma
+      (whose own selector has the same combination), then on GNOME, with a US keyboard then a French one (where the
+      period needs Shift): on a fresh install the combination opens the picker. Delete the row in the shortcuts menu:
+      on KDE its own selector opens again, also after a restart.
 - [ ] <!-- field-point: clipboard_manager_hint --> Pasted text kept out of clipboard managers (2026-11-24): on KDE
       Plasma with Klipper (X11, then Wayland) and on GNOME X11 with GPaste or CopyQ, expand a hotstring that pastes
       (a long one or one with emoji) and run an LLM paste: the manager's history does not list the payload, while a

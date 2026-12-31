@@ -492,8 +492,10 @@ helpers.describe("common autocorrection interleaved source order", function()
 			local category_info = result.categories[category]
 			helpers.assert_eq(category_info.count, #wanted)
 			if not selected then
-				helpers.assert_eq(category_info.sections.caps.count, 3)
-				helpers.assert_eq(category_info.sections.terms.count, 1)
+				for _, section in ipairs(expected.sections) do
+					local info = category_info.sections[section]
+					helpers.assert_eq(info and info.count, section ~= "unknown" and expected.counts[section] or nil, section)
+				end
 				helpers.assert_eq(category_info.sections.caps.delay, 0.2)
 				helpers.assert_eq(category_info.sections.terms.delay, 0.3)
 			end
@@ -501,6 +503,29 @@ helpers.describe("common autocorrection interleaved source order", function()
 		assert(os.remove(path))
 		if not ok then error(failure, 0) end
 	end
+	helpers.it("(source-ordered-autocorrection) an extension's own section takes the place of the bundled one", function()
+		local handle = assert(io.open(require("core.fs.engine.paths").shared("tests/corpus/hotstrings/source_order_entries.json"), "r"))
+		local expected = require("core.text.engine.json").decode(handle:read("*a")); assert(handle:close())
+		local bundled, bound = os.tmpname(), os.tmpname()
+		for path, text in pairs({ [bundled] = expected.source, [bound] = expected.bound_source }) do
+			handle = assert(io.open(path, "w")); assert(handle:write(text)); assert(handle:close())
+		end
+		local ok, failure = pcall(function()
+			local result = helpers.load_module("hotstrings.engine.loader").load_catalogue({
+				{ path = bundled, category = "autocorrection", skip_sections = { "caps", "unknown" } },
+				{ path = bound, category = "autocorrection", only_sections = { "caps" } },
+			})
+			local order = {}
+			for _, mapping in ipairs(result.mappings) do order[#order + 1] = mapping.trigger end
+			helpers.assert_eq(order, expected.bound_declared_order)
+			local counts = {}
+			for name, section in pairs(result.categories.autocorrection.sections) do counts[name] = section.count end
+			helpers.assert_eq(counts, { caps = #expected.bound_caps_order, terms = expected.counts.terms,
+				abbreviations = expected.counts.abbreviations })
+		end)
+		assert(os.remove(bundled)); assert(os.remove(bound))
+		if not ok then error(failure, 0) end
+	end)
 	helpers.it("(source-ordered-autocorrection) publishes interleaved common entries through the actual loader", function()
 		actual_catalogue("autocorrection")
 	end)

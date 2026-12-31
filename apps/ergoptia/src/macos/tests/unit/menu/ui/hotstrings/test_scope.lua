@@ -530,18 +530,18 @@ helpers.describe("macOS hotstrings scope", function()
 
 	helpers.it("resets the leaves of the dictionary layer and publishes them to the layer as one", function()
 		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
-			.. 'dictionary = { correct = "auto", completion = true, learn = false, learn_times = 4, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
+			.. 'dictionary = { correct = "off", completion = true, learn = false, learn_times = 4, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
 		local f = fixture({ config = config })
-		f.state.dictionary_correct, f.state.dictionary_completion = "auto", true
+		f.state.dictionary_correct, f.state.dictionary_completion = "off", true
 		f.state.dictionary_learn, f.state.dictionary_learn_times = false, 4
 		f.state.dictionary_languages, f.state.dictionary_disabled_apps = { "en", "fr" }, { "com.apple.Notes" }
 		helpers.assert_eq(f.owner.apply("recommended"), true)
-		helpers.assert_eq(f.km.dictionary_settings, { correct = "off", correct_send = true, grammar = true,
-			completion = false, learn = true, learn_times = 2, learn_next = true, words_bold = "normal", words_mild = false,
-			languages = { "fr" }, disabled_apps = {} }, "the layer runs the recommended leaves")
-		helpers.assert_eq(f.state.dictionary_correct, "off")
-		helpers.assert_eq(f.owner.revert(), true)
 		helpers.assert_eq(f.km.dictionary_settings, { correct = "auto", correct_send = true, grammar = true,
+			completion = false, learn = true, learn_times = 2, learn_next = true, words_bold = "normal", words_mild = false,
+			languages = { "system" }, disabled_apps = {} }, "the layer runs the recommended leaves")
+		helpers.assert_eq(f.state.dictionary_correct, "auto")
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_eq(f.km.dictionary_settings, { correct = "off", correct_send = true, grammar = true,
 			completion = true, learn = false, learn_times = 4, learn_next = true, words_bold = "normal", words_mild = false,
 			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
 		helpers.assert_eq(f.files.config, config)

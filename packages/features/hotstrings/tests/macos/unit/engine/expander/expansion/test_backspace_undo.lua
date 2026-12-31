@@ -579,4 +579,4 @@ local function replay(vector)
 end
 
 require("tests.lua.hotstrings.backspace_restore_contract").register(helpers,
-	helpers.shared("tests/corpus/hotstrings/backspace_restore_vectors.json"), "macOS", replay)
+	helpers.shared("tests/corpus/hotstrings/backspace_restore.cases.json"), "macOS", replay)

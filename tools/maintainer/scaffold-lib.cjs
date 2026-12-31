@@ -65,7 +65,7 @@ function readTexts(root, rels) {
  * @returns {string[]} The order file, every locale and the allowlist.
  */
 function localeInputs(root) {
-	const order = JSON.parse(fs.readFileSync(path.join(root, ORDER_REL), 'utf8')).order;
+	const order = JSON.parse(fs.readFileSync(path.join(root, ORDER_REL))).order;
 	return [ORDER_REL, ...order.map((code) => `${LOCALES_REL}/${code}.json`), ALLOWLIST_REL];
 }
 
@@ -79,7 +79,7 @@ function sharedSegments(a, b) {
 	const x = a.split('.');
 	const y = b.split('.');
 	let n = 0;
-	while (n < x.length && n < y.length && x[n] === y[n]) n++;
+	while (x[n] !== undefined && x[n] === y[n]) n++;
 	return n;
 }
 
@@ -93,10 +93,10 @@ function sharedSegments(a, b) {
  */
 function insertKey(catalogue, englishKeys, key, value) {
 	let anchor = null;
-	let best = 0;
+	let best = 1;
 	for (const existing of englishKeys) {
 		const shared = sharedSegments(existing, key);
-		if (shared >= best && shared > 0) {
+		if (shared >= best) {
 			best = shared;
 			anchor = existing;
 		}
@@ -106,8 +106,8 @@ function insertKey(catalogue, englishKeys, key, value) {
 		out[k] = v;
 		if (k === anchor) out[key] = value;
 	}
-	// A key of a new group, or of a catalogue without the sibling, goes last.
-	if (!Object.hasOwn(out, key)) out[key] = value;
+	// A key of a new group, or of a catalogue without the sibling, goes last; one in place stays there.
+	out[key] = value;
 	return out;
 }
 
@@ -171,7 +171,7 @@ async function writeFiles(root, files) {
 			out = await prettier.format(text, { ...options, filepath: file });
 		}
 		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, out, 'utf8');
+		fs.writeFileSync(file, out);
 	}
 }
 

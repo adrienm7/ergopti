@@ -20,6 +20,8 @@ const require = createRequire(import.meta.url);
 const { runFresh } = require('../../../../mutation/in-memory/fresh.cjs');
 
 const LIMIT_MS = 3000;
+// How long a hang lasts: a killed process always ends.
+const HANG_MS = 60000;
 const TEST = `const fs = require('node:fs');
 const path = require('node:path');
 require('node:test')('it ends', () => {
@@ -40,6 +42,17 @@ function runs(pid) {
 	}
 }
 
+/**
+ * Waits for a killed process to end. A kill only asks: the system still frees the
+ * memory of the process, which was found running at the moment its runner had ended.
+ */
+async function ends(pid) {
+	const started = performance.now();
+	while (runs(pid) && performance.now() - started < HANG_MS)
+		await new Promise((resolve) => setTimeout(resolve, 5));
+	return !runs(pid);
+}
+
 test('a run past its limit is red, and its test process has ended', async () => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-fresh-'));
 	try {
@@ -48,12 +61,14 @@ test('a run past its limit is red, and its test process has ended', async () => 
 		const source = { root, file: 'page.js' };
 		const green = await runFresh(source, 'let ended = true;', ['page.test.cjs'], LIMIT_MS);
 		assert.equal(green.red, false);
+		// Else the process of the run above could answer for the endless one.
+		fs.rmSync(path.join(root, 'pid'));
 		const { red, by } = await runFresh(source, 'for (;;);', ['page.test.cjs'], LIMIT_MS);
 		assert.equal(red, true);
 		assert.match(by, /^ended by SIGKILL/);
 		const pid = Number(fs.readFileSync(path.join(root, 'pid'), 'utf8'));
 		assert.ok(pid > 0);
-		assert.equal(runs(pid), false);
+		assert.ok(await ends(pid), `process ${pid} still runs`);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}

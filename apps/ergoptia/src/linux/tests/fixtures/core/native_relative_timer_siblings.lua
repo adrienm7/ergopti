@@ -7,6 +7,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local OwnChild = require("tests.support.core.own_child")
 local uv, ffi = require("luv"), require("ffi")
 ffi.cdef("int mkfifo(const char *pathname, unsigned int mode);")
 local Scheduler = require("core.events.timer_scheduler")
@@ -227,7 +228,7 @@ local function check(name, test)
 	await(function() return not uv.loop_alive() end)
 	local remaining = 0; uv.walk(function() remaining = remaining + 1 end)
 	assert(remaining == 0, "native sibling fixture retained a handle")
-	for pid in pairs(pids) do assert(not uv.fs_stat("/proc/" .. pid), "native child was not reaped") end
+	for pid in pairs(pids) do assert(OwnChild.reaped(pid), "native child was not reaped") end
 	for _, path in ipairs(paths) do assert(uv.fs_unlink(path)) end
 	handles, paths, tokens, pids = {}, {}, {}, {}
 	if ok then print("PASS " .. name) else

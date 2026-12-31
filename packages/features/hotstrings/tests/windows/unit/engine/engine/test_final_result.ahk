@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Final-result hotstrings (hotstring-final-result)
 ; DESCRIPTION:
-; Replays the shared final_result_vectors.json corpus through the real engine and
+; Replays the shared final_result.cases.json corpus through the real engine and
 ; dispatcher with a virtual screen: the output of a final entry is never matched
 ; again, a final entry that changes nothing still claims its text, and a final
 ; end-character entry of higher priority holds back a lower immediate one. The
@@ -99,7 +99,7 @@ _HFR_Replay(Rules, Text, MaxArrows) {
 }
 
 _HFR_Corpus() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\final_result_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\final_result.cases.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))

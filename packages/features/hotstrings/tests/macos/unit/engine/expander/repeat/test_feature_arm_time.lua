@@ -155,8 +155,8 @@ local function corpus_vectors(name)
 	return corpus.vectors
 end
 
-helpers.describe("keymap expander: the shared repeat_key_vectors.json corpus", function()
-	for _, vector in ipairs(corpus_vectors("repeat_key_vectors.json")) do
+helpers.describe("keymap expander: the shared repeat_key.cases.json corpus", function()
+	for _, vector in ipairs(corpus_vectors("repeat_key.cases.json")) do
 		helpers.it(vector.id .. " (repeat-key-corpus)", function()
 			local fixture = load_fixture({ buffer = vector.buffer, magic_key = vector.magic_key })
 			fixture.state.start_is_word_boundary = vector.start_is_word_boundary ~= false
@@ -173,4 +173,4 @@ helpers.describe("keymap expander: the shared repeat_key_vectors.json corpus", f
 	end
 end)
 
-require("tests.lua.hotstrings.idle_clock_contract").replay(helpers, corpus_vectors("idle_reset_vectors.json"))
+require("tests.lua.hotstrings.idle_clock_contract").replay(helpers, corpus_vectors("idle_reset.cases.json"))

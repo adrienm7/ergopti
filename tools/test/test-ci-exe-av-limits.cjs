@@ -207,6 +207,11 @@ function sitesAreNamedByTheirOwner() {
 		() => Gate.bundlePatternSites([{ name: 'a.json', text: '"Send\\u0049nput" ' }], 'SendInput'),
 		/a\.json/
 	);
+	// The last line of a file has no next line that could open a body.
+	assert.deepEqual(Gate.ahkPatternSites([{ name: 'b.ahk', text: 'SendInput(x)' }], 'SendInput'), [
+		'b.ahk (top level)'
+	]);
+	assert.deepEqual(Gate.familySites(undefined), {}, 'a pattern no file holds lists nothing');
 	const files = [{ name: 'a.ahk', text: 'global x := "SendInput"\nSendInput\n' }];
 	assert.deepEqual(Gate.ahkPatternSites(files, 'SendInput'), [
 		'a.ahk global x',
@@ -392,6 +397,9 @@ function theCommandReportsAndRecords(work) {
 	assert.equal(unsourced.stderr, done.stderr);
 	assert.doesNotMatch(unsourced.stdout, /sources breakdown/);
 	assert.equal(run('--sites', sites, target).stderr, done.stderr);
+	// Without --sites the command judges by the tracked ledger.
+	const byTracked = Gate.scanExecutable(exe, undefined, tracked);
+	assert.equal(run(target).stderr, byTracked.errors.map((error) => `ERROR ${error}\n`).join(''));
 	for (const args of [[], [target, target]]) {
 		const usage = run(...args);
 		assert.equal(usage.status, 2);

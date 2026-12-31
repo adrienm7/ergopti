@@ -68,6 +68,7 @@ function M.languages(ctx)
 		t = i18n.get,
 		available = DictionaryLayer.available_languages(),
 		languages = settings.languages,
+		locales = i18n.system_locales(),
 		label = function(code) return Languages.label(code, LocaleTable) end,
 		name = function(code) return Languages.name(code, LocaleTable) end,
 		app = front and front.bundle_id or nil,

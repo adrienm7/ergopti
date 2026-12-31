@@ -63,6 +63,10 @@
 			"path": "src/common/engine/learned.lua"
 		},
 		{
+			"task": "Change which languages are corrected when the user chose none (the Windows file is generated)",
+			"path": "src/common/engine/system_languages.lua"
+		},
+		{
 			"task": "Add a case of learned words every system replays",
 			"path": "tests/common/unit/learned_vectors.json"
 		}

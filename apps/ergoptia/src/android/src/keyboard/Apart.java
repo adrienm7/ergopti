@@ -2,7 +2,7 @@ package keyboard;
 
 /**
  * The space written by itself after a hotstring of the magic key and after a suggestion: when it is, and what the next key
- * does with it. The text alone decides. The rule is the same on every system, which replays automatic_space_vectors.json.
+ * does with it. The text alone decides. The rule is the same on every system, which replays automatic_space.cases.json.
  */
 final class Apart {
 

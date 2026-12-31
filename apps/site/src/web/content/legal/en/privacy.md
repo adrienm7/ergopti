@@ -47,6 +47,33 @@ It uses the network in these cases:
 
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
+## The clipboard history on a computer
+
+The app keeps what is copied, to find it and paste it later. The history is on by default. It stays on the computer and is sent to nobody.
+
+**What is kept**, with the name of the app and the time of the copy:
+
+- **Texts:** 30 days.
+- **Pictures:** 7 days, 50 at most.
+- **Short codes**, such as those received in a message: one hour.
+- **What is copied in a password field or a private window it recognizes:** one hour.
+
+The history holds 1,000 copies at most, not counting the pinned ones. A text of more than 100,000 characters or a picture of more than 16 MB does not enter it. All these limits can be changed in the menu. A pinned copy stays until it is removed.
+
+The history also keeps what is copied on another device that shares the clipboard, under the same rules.
+
+**What is never kept:**
+
+- a copy that its app marks as secret;
+- a copy made in a password manager that the app knows;
+- a copy made while the session is locked or the app is paused.
+
+Some Linux desktops do not tell which app is in use. A password copied in a manager that does not mark it as secret can then be kept. The menu says so when this is the case.
+
+**Encryption.** Everything written on the disk is encrypted. The key is protected by Windows, by the Keychain of macOS or by the keyring of Linux. Without a safe place for the key, the history stays in memory and disappears when the app closes.
+
+**Erasing everything.** In the menu, “Forget everything now” erases every copy, even a pinned one. Turning the history off erases everything too.
+
 ## What the {app} keyboard for Android does
 
 The keyboard has no account, no ads and no telemetry. By default, nothing you type leaves your phone, and we receive nothing.

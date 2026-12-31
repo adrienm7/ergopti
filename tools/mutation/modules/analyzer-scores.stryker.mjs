@@ -63,7 +63,7 @@ class EquivalentsReporter {
 	}
 
 	onMutationTestReportReady(report) {
-		const listed = JSON.parse(fs.readFileSync(EQUIVALENTS, 'utf8')).equivalents;
+		const listed = JSON.parse(fs.readFileSync(EQUIVALENTS)).equivalents;
 		const problems = [];
 		for (const [file, { source, mutants }] of Object.entries(report.files)) {
 			const left = new Map();
