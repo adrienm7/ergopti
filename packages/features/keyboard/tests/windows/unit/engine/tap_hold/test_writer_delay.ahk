@@ -184,7 +184,7 @@ _THWR_InitialImage(Target) {
 			["Duration persistence cannot serialize a non-string field", Map("keys", Map("tab", Map(5, "x")))],
 			[Switch_, Map("keys", Map("tab", Map("enabled", 2)))], [Switch_, Map("keys", Map("tab", Map("enabled", "1")))]]
 		AssertEqual(Row[1], _THWR_Listen(_TH_DurationInitialImage.Bind(Row[2])).thrown, "model " . A_Index)
-	Broken := _THWR_Listen(_TH_DurationInitialImage.Bind(Data), [[TOML_RenderValue, (*) => "= ["]])
+	Broken := _THWR_Listen(_TH_DurationInitialImage.Bind(Data), [[TOML_RenderValue, (*) => '"open']])
 	Assert(Broken.thrown != "", "an image that is no TOML never leaves the writer")
 }
 Test("tap-hold delay: the first file holds every key of the model, or is refused with the reason",
