@@ -251,6 +251,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Settled at night by the orchestrator, to tell the maintainer**: the application's common code may call the system only in its own `core/` (9.13), every package keeps the full rule; dictation stops after 30 s of silence by default.
 - [ ] **Watch**: a reload asked while typing may be lost on Windows (seen once under Wine), given to `unstable-tests`; VoiceOver never worked on one Intel Mac.
 - [ ] `shared-cases-rest` 25ebe160d6 accepted (part 4), part 5 under way on it; `coverage-phones` expected about 05:45; the phone tip leaves without it.
+- [ ] **Question for the morning**: the demonstration extension pack ships in the Windows application only (two comments say « all three »). Advice: ship it in none, keep it in the repository as an example.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
