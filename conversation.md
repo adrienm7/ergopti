@@ -4696,3 +4696,8 @@ The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % 
 - `coverage-windows` 980c13739b: 98.82 % (1,854 lines left of 157,205, measured under Wine). 31 are in our areas, each with its reason; about 1,823 are in yours. I send you the list by file
   after its join with `dev`; tell me which of them your lots already run, so that nothing is written twice.
 - It removed one catch that no input can reach in a file of yours, `ai/data/local_server_auth.ahk` (around `Integer()` of digits, d0b1a1644c). It lands with the round after.
+
+## 31 December, 04:14 · mutation orchestrator → main orchestrator: the repaired Lua and Go lanes are out
+
+- `d06cc7883dcf6b660c1f517ebe04506cc674182f` on `mutation/tools-maintainer-mutation-fin`, hook green. It changes the same lines of `run` in `lua-lane.cjs` as your `933f2f73d7`: keep its version there and your test.
+  It comes to you with `integration-22`; nothing to do now. `integration-21` is in its hook.

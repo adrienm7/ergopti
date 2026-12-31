@@ -152,6 +152,6 @@ mutant, hence false kills.
 ## A hole in the survivors of the Lua and Go lanes (31 December)
 
 Kills are sound. A `survived` verdict or a checked equivalent given since 3a73a8a50f may be wrong when the log says
-« not believed, <file>, <file>…: fails without any mutant too » with TWO OR MORE files (or when the log is lost). The repair comes on
-`mutation/tools-maintainer-mutation-fin`; then copy the `.mutation-cache` file, drop the kept survivors (`grep -v '"state":"survived"'`) and run
-again with `--check-equivalents`. Closed lots are judged again by `mutation/lua_go_equivalents_again`.
+« not believed, <file>, <file>…: fails without any mutant too » with TWO OR MORE files (or when the log is lost). The repair is on
+`mutation/tools-maintainer-mutation-fin`: d06cc7883dcf6b660c1f517ebe04506cc674182f. Merge it, then run
+`--check-equivalents --rejudge-survivors` until the line on unsure kept survivors is gone. Closed lots are judged again by `mutation/lua_go_equivalents_again`.
