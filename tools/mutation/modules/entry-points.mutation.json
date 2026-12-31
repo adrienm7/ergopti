@@ -869,10 +869,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
-			"source": "if !(Iso is Map) || !(Iso.Get(\"row\", 0) is Integer) || Iso[\"row\"] < 1 || Iso[\"row\"] > LAYOUT_ROWS_POLICY_IDS.Length",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Both numbers are integers, and the next operand then raises on the missing row in both cases."
+			"source": "Column := Iso.Get(\"col\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a number, so the key is refused by name either way."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
@@ -910,7 +910,6 @@
 			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 3,
 			"reason": "The text searched for has no letter, so its case means nothing."
 		},
 		{
@@ -930,7 +929,7 @@
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
-			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"source": "if !IsSet(Slot) || Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 1,
@@ -953,7 +952,7 @@
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
-			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"source": "if !IsSet(Slot) || Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 2,

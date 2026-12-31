@@ -19,11 +19,11 @@ class _SSB_World {
 		this.Paused := false, this.Deferred := false, this.Menu := true, this.Hidden := false, this.Resident := false
 		; The moment, on the clock, at which a paused driver changes state.
 		this.PausesAt := 0, this.ResumesAt := 0, this.ArmsAt := 0, this.Resumed := false
-		this.Refusal := 0, this.PrintRaises := false
+		this.Refusal := 0, this.PrintRaises := false, this.Step := 0
 		Say := (Text) => this.Calls.Push(Text)
 		this.Ports := Map(
 			"env", (Name) => this.Env.Get(Name, ""), "now", () => this.Clock,
-			"sleep", (Ms) => (this.Slept := Ms, this.Clock += Ms), "resident", () => this.Resident,
+			"sleep", (Ms) => (this.Clock += this.Step ? this.Step : Ms), "resident", () => this.Resident,
 			"pause", () => (Say.Call("pause"), this.Paused := true),
 			"paused", () => this.Resumed ? this.Clock < this.ResumesAt : this.Paused || (this.PausesAt && this.Clock >= this.PausesAt),
 			"resume", () => (Say.Call("resume"), this.Resumed := true),
@@ -72,6 +72,10 @@ _SSB_Pump() {
 		StartupSmokeBoot.PumpAsWizard(Row.Has(1) ? Row[1] : unset, World.Ports)
 		AssertEqual(Row[2], World.Clock, "the wizard's time, looked at every 20 ms, case " . A_Index)
 	}
+	; A sleep that ends early shows the exact limit.
+	World := _SSB_World(), World.Step := 10
+	StartupSmokeBoot.PumpAsWizard(, World.Ports)
+	AssertEqual(1650, World.Clock, "the wizard's time is 650 ms")
 }
 Test("startup smoke: the boot answers messages as long as the wizard's window would (startup-smoke-boot)", _SSB_Pump)
 
@@ -125,6 +129,9 @@ _SSB_Pauses() {
 	World := _SSB_PausedWorld(), World.PausesAt := 1761
 	_SSB_Refused(World, "suspend marker was not restored before ready", "")
 	AssertEqual(1760, World.Clock, "a lost pause is waited for 750 ms, every 20 ms")
+	World := _SSB_PausedWorld(), World.PausesAt := 2000, World.Step := 10
+	_SSB_Refused(World, "suspend marker was not restored before ready", "")
+	AssertEqual(1750, World.Clock, "a lost pause has 750 ms")
 	World := _SSB_PausedWorld()
 	World.Finish(true)
 	AssertEqual("flush|exit 0", World.Said(), "a probe kept away from the keys stays paused")
@@ -146,6 +153,9 @@ Test("startup smoke: a restored pause must be there, and must end when lifted (s
 _SSB_OwnPorts() {
 	global _DriverMenuReady, _LLM_Menu_FirstRestoreHotkeysDeferred
 	Ports := StartupSmokeBoot.Ports()
+	for Name, Owner in Map("resume", ToggleSuspend, "flush_logs", LoggerPrepareShutdown, "full_save", StartupSmokePublishFullSave,
+			"ready", StartupSmokePublishReady, "await", StartupSmokeAwaitObserver, "exit", PLC_ExitProcessNow, "sleep", Sleep)
+		Assert(Ports[Name] == Owner, "the driver's own " . Name)
 	Saved := [IsSet(_DriverMenuReady) ? _DriverMenuReady : unset, _LLM_Menu_FirstRestoreHotkeysDeferred, EnvGet("ERGOPTI_STARTUP_SMOKE_NONCE"),
 		A_IconHidden, A_IsSuspended]
 	try {
@@ -199,3 +209,16 @@ _SSB_InspectsNothing() {
 	AssertEqual(1, Called.Length)
 }
 Test("startup smoke: a boot without a wrapper has nothing to inspect (startup-smoke-boot)", _SSB_InspectsNothing)
+
+; The parent of a failed probe reads its reason on the standard output, in UTF-8.
+_SSB_Prints() {
+	global _DriverDir
+	Said := A_Temp . "\startup_smoke_print_" . ProcessExist() . "_" . A_TickCount . ".txt"
+	try {
+		RunWait(A_ComSpec . ' /D /S /C ""' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir
+			. '\tests\fixtures\diagnostics\startup_smoke_print_body.ahk" > "' . Said . '""', , "Hide")
+		AssertEqual("phase=é`n", FileRead(Said, "UTF-8-RAW"))
+	} finally
+		try FileDelete(Said)
+}
+Test("startup smoke: a refused log is told on the standard output (startup-smoke-boot)", _SSB_Prints)
