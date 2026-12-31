@@ -159,8 +159,11 @@
 			"version": 1,
 			"shape": {
 				"counts": ["table"],
+				"counts.arguments_bytes": ["number"],
 				"counts.choices": ["number"],
 				"counts.folder_entries": ["number"],
+				"counts.name_bytes": ["number"],
+				"counts.path_bytes": ["number"],
 				"counts.path_folders": ["number"],
 				"ports": ["list"],
 				"ports[]": ["string"],

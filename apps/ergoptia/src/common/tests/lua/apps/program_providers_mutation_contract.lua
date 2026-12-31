@@ -135,7 +135,7 @@ end
 local function limit_cases(helpers, F)
 	local Shared = F.Shared
 	helpers.it("keeps the declared bounds", function()
-		helpers.assert_eq({ Shared.MAX_SCAN, Shared.MAX_CHOICES, Shared.MAX_NAME_BYTES, Shared.MAX_ARGUMENT_BYTES,
+		helpers.assert_eq({ Shared.MAX_SCAN, Shared.MAX_CHOICES, Shared.MAX_SCRIPT_NAME_BYTES, Shared.MAX_ARGUMENT_BYTES,
 			Shared.MAX_CATALOGUE_BYTES, Shared.MAX_PATH_BYTES, Shared.MAX_PATH_DIRECTORIES, Shared.MAX_SAFE_INTEGER },
 			{ 256, 64, 4096, 1048576, 65536, 16384, 128, 9007199254740991 })
 	end)
@@ -172,7 +172,7 @@ local function shared_cases(helpers, F)
 		end
 		return f
 	end
-	local FIELDS = { folder_entries = "MAX_SCAN", choices = "MAX_CHOICES", name_bytes = "MAX_NAME_BYTES",
+	local FIELDS = { folder_entries = "MAX_SCAN", choices = "MAX_CHOICES", name_bytes = "MAX_SCRIPT_NAME_BYTES",
 		arguments_bytes = "MAX_ARGUMENT_BYTES", path_bytes = "MAX_PATH_BYTES", path_folders = "MAX_PATH_DIRECTORIES",
 		catalogue_bytes = "MAX_CATALOGUE_BYTES" }
 	local reached = {

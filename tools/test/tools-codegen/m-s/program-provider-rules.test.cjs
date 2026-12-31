@@ -29,7 +29,15 @@ const rules = ({ texts, counts, ...changes } = {}) => ({
 		extension: { first: 'x', rest: 'yz' },
 		...texts
 	},
-	counts: { folder_entries: 7, choices: 5, path_folders: 3, ...counts },
+	counts: {
+		folder_entries: 7,
+		choices: 5,
+		path_folders: 3,
+		name_bytes: 11,
+		arguments_bytes: 13,
+		path_bytes: 17,
+		...counts
+	},
 	ports: ['one', 'two'],
 	...changes
 });
@@ -44,6 +52,9 @@ test('both readers hold the rules, each with the anchors of its language', () =>
 		'folder_entries = 7',
 		'choices = 5',
 		'path_folders = 3',
+		'name_bytes = 11',
+		'arguments_bytes = 13',
+		'path_bytes = 17',
 		'ports = { "one", "two" }'
 	])
 		assert.ok(lua.content.includes(text), text);
@@ -53,7 +64,7 @@ test('both readers hold the rules, each with the anchors of its language', () =>
 		'"provider_id", "^[a-z][a-z_]*\\z"',
 		'"command", "^[A-Z.][0-9.-]*\\z"',
 		'"extension", "^[x][yz]*\\z"',
-		'Map("folder_entries", 7, "choices", 5, "path_folders", 3)',
+		'Map("folder_entries", 7, "choices", 5, "path_folders", 3, "name_bytes", 11, "arguments_bytes", 13, "path_bytes", 17)',
 		'["one", "two"]'
 	])
 		assert.ok(ahk.content.includes(text), text);

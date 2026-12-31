@@ -9,10 +9,10 @@ local Rules = require("apps.engine.program_provider_rules_data")
 local M = {
 	MAX_SCAN = Rules.counts.folder_entries,
 	MAX_CHOICES = Rules.counts.choices,
-	MAX_NAME_BYTES = Timings.count("limits", "program_name_bytes"),
-	MAX_ARGUMENT_BYTES = Timings.count("limits", "program_arguments_bytes"),
+	MAX_SCRIPT_NAME_BYTES = Rules.counts.name_bytes,
+	MAX_ARGUMENT_BYTES = Rules.counts.arguments_bytes,
 	MAX_CATALOGUE_BYTES = Timings.count("limits", "program_catalogue_bytes"),
-	MAX_PATH_BYTES = Timings.count("limits", "program_path_bytes"),
+	MAX_PATH_BYTES = Rules.counts.path_bytes,
 	MAX_PATH_DIRECTORIES = Rules.counts.path_folders,
 	MAX_SAFE_INTEGER = 9007199254740991,
 }
@@ -36,7 +36,7 @@ local function absolute(value)
 	return clean(value) and value:sub(1, 1) == "/"
 end
 local function basename(value)
-	return clean(value) and value ~= "" and #value <= M.MAX_NAME_BYTES and value ~= "." and value ~= ".."
+	return clean(value) and value ~= "" and #value <= M.MAX_SCRIPT_NAME_BYTES and value ~= "." and value ~= ".."
 		and not value:find("/")
 end
 local function receipt(value)

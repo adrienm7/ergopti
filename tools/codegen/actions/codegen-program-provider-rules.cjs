@@ -7,8 +7,8 @@
  * Projects program_provider_rules.json (actions catalog) onto the two readers of
  * the provider catalogue: program_providers.lua (macOS and Linux) and
  * program_providers.ahk (Windows). It holds the characters of each text of the
- * catalogue, how much a discovery counts and the ports it needs. The sizes in
- * bytes are in the timing registry, which both already read ([limits] program_*).
+ * catalogue, how much a discovery counts and admits and the ports it needs. The
+ * size of the catalogue file itself is in the timing registry ([limits]).
  *
  * WHY THIS EXISTS:
  * Each reader typed its own patterns, and they had drifted: the `$` of
@@ -37,7 +37,14 @@ const AHK_OUTPUT = repoPaths.abs('ergoptia.windows', '_generated', 'program_prov
 const RUN_HINT = 'npm run codegen:program-provider-rules';
 const VERSION = 1;
 const TEXTS = ['command', 'extension', 'provider_id'];
-const COUNTS = ['choices', 'folder_entries', 'path_folders'];
+const COUNTS = [
+	'arguments_bytes',
+	'choices',
+	'folder_entries',
+	'name_bytes',
+	'path_bytes',
+	'path_folders'
+];
 /** Characters both languages read alike inside brackets: ranges, then plain ones, a dash last. */
 const CHARACTERS = /^(?:a-z|A-Z|0-9)*[\w.]*-?$/;
 const PORT = /^[a-z]+$/;
@@ -116,7 +123,7 @@ ProgramProviderTextRules() {
 	return Rules
 }
 
-; @returns {Map} folder_entries, choices and path_folders.
+; @returns {Map} The largest number of each thing a discovery counts, and of bytes it admits.
 ProgramProviderCounts() {
 	static Counts := Map(${counted.join(', ')})
 	return Counts

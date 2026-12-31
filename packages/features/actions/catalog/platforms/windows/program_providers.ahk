@@ -15,10 +15,10 @@
 class ProgramProviderSession {
 	static MAX_SCAN := ProgramProviderCounts()["folder_entries"]
 	static MAX_CHOICES := ProgramProviderCounts()["choices"]
-	static MAX_NAME_BYTES := RegistryLimitsCount("limits", "program_name_bytes")
-	static MAX_PATH_BYTES := RegistryLimitsCount("limits", "program_path_bytes")
+	static MAX_SCRIPT_NAME_BYTES := ProgramProviderCounts()["name_bytes"]
+	static MAX_PATH_BYTES := ProgramProviderCounts()["path_bytes"]
 	static MAX_PATH_DIRECTORIES := ProgramProviderCounts()["path_folders"]
-	static MAX_ARGUMENT_BYTES := RegistryLimitsCount("limits", "program_arguments_bytes")
+	static MAX_ARGUMENT_BYTES := ProgramProviderCounts()["arguments_bytes"]
 	static MAX_CATALOGUE_BYTES := RegistryLimitsCount("limits", "program_catalogue_bytes")
 
 	__New(Raw, Ports) {
@@ -149,7 +149,7 @@ class ProgramProviderSession {
 		Seen.CaseSense := "On"
 		for Name in Listed["names"] {
 			if !ProgramProviderClean(Name) || Name == "" || Name == "." || Name == ".."
-					|| StrPut(Name, "UTF-8") - 1 > ProgramProviderSession.MAX_NAME_BYTES || Seen.Has(Name)
+					|| StrPut(Name, "UTF-8") - 1 > ProgramProviderSession.MAX_SCRIPT_NAME_BYTES || Seen.Has(Name)
 					|| RegExMatch(Name, "[\\/:*?]") ; system-api: what Windows refuses in a file name
 				return false
 			Seen[Name] := true

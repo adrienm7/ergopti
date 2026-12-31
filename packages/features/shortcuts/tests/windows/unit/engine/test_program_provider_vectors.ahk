@@ -71,7 +71,7 @@ _PPV_Arguments(Bytes) {
 }
 
 _PPV_Limits() {
-	Fields := Map("folder_entries", "MAX_SCAN", "choices", "MAX_CHOICES", "name_bytes", "MAX_NAME_BYTES",
+	Fields := Map("folder_entries", "MAX_SCAN", "choices", "MAX_CHOICES", "name_bytes", "MAX_SCRIPT_NAME_BYTES",
 		"arguments_bytes", "MAX_ARGUMENT_BYTES", "path_bytes", "MAX_PATH_BYTES", "path_folders", "MAX_PATH_DIRECTORIES",
 		"catalogue_bytes", "MAX_CATALOGUE_BYTES")
 	Reached := Map("folder_entries", (Count) => _PPV_Session(Count).Discover(),

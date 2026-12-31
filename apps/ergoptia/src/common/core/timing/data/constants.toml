@@ -2679,13 +2679,6 @@ network_check_body_bytes = 1048577
 # AHK: common/shortcuts/data/actions/program_providers.ahk.
 program_catalogue_bytes = 65536
 
-# Longest file name of the scripts folder, longest arguments of one call taken
-# together, and longest PATH in which an interpreter is looked for. Same readers;
-# what they count is in program_provider_rules.json (actions catalog).
-program_name_bytes = 4096
-program_arguments_bytes = 1048576
-program_path_bytes = 16384
-
 # Largest diagnostic file of one curl transfer (its JSON write-out and redirect
 # receipt) the Linux HTTP client reads back. LX: core/network/adapters/curl_http_client.lua.
 http_diagnostic_bytes = 65536
