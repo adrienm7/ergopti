@@ -68,12 +68,6 @@ Theme 1. Land it first, since every other theme gains from it.
       whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
       5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
-- [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
-  - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
-  - [ ] confirm the comparison step, which ran out of its 12 minutes on Android 34 and 36 and left its page over the
-        others;
-  - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
-        « bonjour »).
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
