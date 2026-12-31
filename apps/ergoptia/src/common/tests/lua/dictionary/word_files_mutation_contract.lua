@@ -273,6 +273,17 @@ local function register_packed(helpers)
 		end
 	end)
 
+	helpers.it("offers the next-word models of the languages that have one, and none for the others", function()
+		local listed = { release_download = "https://example.org/{tag}/{asset}", languages = {
+			{ code = "en", asset = "en.gz", bytes = 2, sha256 = DIGEST },
+			{ code = "fr", asset = "fr.gz", bytes = 1, sha256 = DIGEST,
+				next_word = { asset = "fr.bin", bytes = 3, sha256 = DIGEST } } } }
+		local offers = Packed.MODELS.offers(listed, "1.2.3")
+		eq(#offers, 1, "English has no model: its words are no model")
+		eq(offers[1], { code = "fr", url = "https://example.org/v1.2.3/fr.bin", bytes = 3, sha256 = DIGEST:lower(),
+			name = "next-word-fr-abcdef0123456789.bin" })
+	end)
+
 	helpers.it("refuses a list it cannot trust", function()
 		for _, listed in ipairs({ "list", {}, { languages = "fr" } }) do
 			refuses("packed words: the list of the downloads", function() Packed.offers(listed, nil) end)

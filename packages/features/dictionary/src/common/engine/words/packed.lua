@@ -63,7 +63,9 @@ local function offers_of(listed, version, key, name_of)
 	-- A release is tagged with its version after a v, as the updater reads it (updater/engine/channels.lua).
 	local tag = "v" .. version:gsub("^v", "")
 	for _, listed_entry in ipairs(listed.languages) do
-		local entry = key and listed_entry[key] or listed_entry
+		-- Not « key and listed_entry[key] or listed_entry »: an entry without the key would offer itself.
+		local entry = listed_entry
+		if key then entry = listed_entry[key] end
 		if entry ~= nil then
 			local code = listed_entry.code
 			assert(type(entry.bytes) == "number" and entry.bytes > 0, "packed words: the size of " .. tostring(code))
