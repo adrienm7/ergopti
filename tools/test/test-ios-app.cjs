@@ -55,6 +55,7 @@ const {
 	checkOpenings,
 	checkParts,
 	checkQuiet,
+	checkScreens,
 	checkTouchTimes,
 	checkTurned,
 	checkXcode
@@ -156,6 +157,7 @@ function checkPackageJob() {
 		'simulator',
 		'build',
 		'figures',
+		'screens',
 		'ipa'
 	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
@@ -450,6 +452,7 @@ checkXcode();
 checkBusiest();
 checkEarly();
 checkQuiet();
+checkScreens();
 checkTouchTimes();
 checkParts();
 checkBuild();

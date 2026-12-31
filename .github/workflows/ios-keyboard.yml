@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; build: whether it compiles; figures: its times and memory alone; ipa: the package to sign oneself'
+        description: 'simulator: build and type; build: whether it compiles; figures: its times and memory alone; screens: what each page shows, without typing; ipa: the package to sign oneself'
         type: choice
-        options: ['simulator', 'build', 'figures', 'ipa']
+        options: ['simulator', 'build', 'figures', 'screens', 'ipa']
         default: 'simulator'
       machine:
         description: 'The Mac of the simulator: apple when one is free, intel is slower and given at once'
@@ -126,13 +126,13 @@ jobs:
 
   simulator:
     name: 'Build and type on a simulator (${{ matrix.part }})'
-    if: inputs.what == 'simulator' || inputs.what == 'figures' || contains(github.event.head_commit.message, 'Run-Simulator:')
+    if: inputs.what == 'simulator' || inputs.what == 'figures' || inputs.what == 'screens' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
     # The parts of tools/lib/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-4","ipad-2-of-4","ipad-3-of-4","ipad-4-of-4","figures"]' || '["iphone","ipad","figures"]') }}
+        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.what == 'screens' && '["screens"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-4","ipad-2-of-4","ipad-3-of-4","ipad-4-of-4","screens","figures"]' || '["iphone","ipad","screens","figures"]') }}
     # A part is meant to take under an hour. Past it, each step ends at its own limit first, and leaves its log.
     timeout-minutes: 90
     steps:

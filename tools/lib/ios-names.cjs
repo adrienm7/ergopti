@@ -28,11 +28,14 @@ const path = require('node:path');
 const { abs } = require('./repo-paths.cjs');
 
 const APP = abs('ergoptia.ios');
-/** The files each program is made of: the application, then its keyboard. */
-const PROGRAMS = [
-	['app', 'shared'],
-	['keyboard', 'shared']
-];
+/** The folders each program is made of with the tests that show its screens: the application, then its keyboard. */
+const PROGRAMS = ['app', 'keyboard'].map((name) =>
+	[['src'], ['tests', 'screens']].flatMap((parent) =>
+		[name, 'shared'].map((folder) => path.join(APP, ...parent, folder))
+	)
+);
+/** The modules Linux has too. */
+const EVERYWHERE = ['Foundation', 'XCTest'];
 /** The names Apple gives, one on each line. */
 const LISTED = path.join(APP, 'tests', 'apple-names.txt');
 const IMPORT = /^(?:@\w+ )?import (\w+)$/gm;
@@ -91,9 +94,9 @@ const swift = (args) =>
 async function readScreens(modules) {
 	const filesOf = (folder) =>
 		fs
-			.readdirSync(path.join(APP, 'src', folder))
+			.readdirSync(folder)
 			.filter((file) => file.endsWith('.swift'))
-			.map((file) => path.join(APP, 'src', folder, file));
+			.map((file) => path.join(folder, file));
 	const programs = PROGRAMS.map((folders) => folders.flatMap(filesOf));
 	const texts = programs.flat().map((file) => fs.readFileSync(file, 'utf8'));
 	const own = fs.readdirSync(modules);
@@ -103,12 +106,12 @@ async function readScreens(modules) {
 		const empty = path.join(box, 'Empty.swift');
 		fs.writeFileSync(empty, '@_exported import Foundation\n');
 		const missing = importsOf(texts).filter(
-			(name) => name !== 'Foundation' && !own.includes(`${name}.swiftmodule`)
+			(name) => !EVERYWHERE.includes(name) && !own.includes(`${name}.swiftmodule`)
 		);
 		await Promise.all(
 			missing.map((name) =>
 				swift([
-					...['-emit-module', '-parse-as-library', '-module-name', name],
+					...['-emit-module', '-enable-testing', '-parse-as-library', '-module-name', name],
 					...['-o', path.join(box, `${name}.swiftmodule`), empty]
 				])
 			)

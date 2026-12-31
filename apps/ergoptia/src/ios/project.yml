@@ -106,14 +106,47 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.uitests
         GENERATE_INFOPLIST_FILE: YES
+  # The pages of the app, each shown alone within the app itself, whose code they read.
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/tests/screens/app
+      - path: ${APP_ROOT}/tests/screens/shared
+    dependencies:
+      - target: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.apptests
+        GENERATE_INFOPLIST_FILE: YES
+  # The pages over the keys. iOS starts no extension for a test: its code is built in this bundle, and shown in the app.
+  KeyboardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ${APP_ROOT}/src/keyboard
+      - path: ${APP_ROOT}/src/shared
+      - path: ${APP_ROOT}/tests/screens/keyboard
+      - path: ${APP_ROOT}/tests/screens/shared
+    dependencies:
+      - target: App
+      - package: KeyboardCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.keyboardtests
+        GENERATE_INFOPLIST_FILE: YES
+        # Nothing is taken from the app, which has its own copy of the shared code.
+        BUNDLE_LOADER: ''
 schemes:
   App:
     build:
       targets:
         App: all
         KeyboardUITests: [test]
+        AppTests: [test]
+        KeyboardTests: [test]
     test:
       config: Debug
-      targets: [KeyboardUITests]
+      targets: [KeyboardUITests, AppTests, KeyboardTests]
     archive:
       config: Release

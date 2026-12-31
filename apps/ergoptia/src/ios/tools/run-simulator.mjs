@@ -48,12 +48,15 @@ const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', 
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
-const { DEVICES, readRun, shareOf, testsOf } = lib('ios-parts.cjs');
+const { BUNDLES, DEVICES, SCREENS, readRun, screenTestsOf, shareOf, testsOf } =
+	lib('ios-parts.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
+/** Where Xcode builds, and where the measures go. */
+const PLACES = { build: BUILD, results: RESULTS };
 const MAX_OUTPUT = 1 << 28;
 /** How many are shown: the busiest programs, and the openings that were lost. */
 const SHOWN = { programs: 8, lost: 4 };
@@ -91,6 +94,7 @@ const TESTS = testsOf(
 	fs.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'), 'utf8')
 ).filter((test) => test !== TYPING);
 const only = (test) => `-only-testing:KeyboardUITests/KeyboardUITests/${test}`;
+const said = (test) => `KeyboardUITests ${test}`;
 /** The identifier of the app, as make-project.mjs gave it to the project. */
 const APP_ID = fs.readFileSync(path.join(OUT, 'app-id.txt'), 'utf8').trim();
 
@@ -400,7 +404,7 @@ async function onSimulator(type, work) {
 /** Refuses a run that did not pass every test it was asked: Xcode calls a name it does not know a success. */
 function checkRan(name, tests) {
 	const log = fs.readFileSync(path.join(RESULTS, `${name}.log`), 'utf8');
-	const missing = tests.filter((test) => !log.includes(`KeyboardUITests ${test}]' passed`));
+	const missing = tests.filter((test) => !log.includes(`${test}]' passed`));
 	if (missing.length > 0) throw new Error(`${name}: not run: ${missing.join(', ')}`);
 }
 
@@ -448,11 +452,11 @@ async function runPart(part, app) {
 				],
 				{ result, timeout: LIMITS.tests }
 			);
-			checkRan(name, tests);
+			checkRan(name, tests.map(said));
 		} finally {
 			const engines = measure(`${name}-tested`);
 			diagnose(name, device, since);
-			if (NOTED.length > 0) keepLines({ name, device, app, build: BUILD, results: RESULTS });
+			if (NOTED.length > 0) keepLines({ ...PLACES, name, device, app });
 			if (fs.existsSync(result)) pictures(result, SHOTS);
 			if (engines > 1) {
 				process.exitCode = 1;
@@ -462,10 +466,32 @@ async function runPart(part, app) {
 	});
 }
 
+/** Runs the tests that show one screen at a time: they open no keyboard. */
+async function runScreens({ name }, app) {
+	await onSimulator(DEVICES.iphone, async (device) => {
+		try {
+			simctl('bootstatus', device, '-b');
+			await runTests(
+				name,
+				[
+					...['test-without-building', ...project, '-destination', `id=${device}`, ...NOTED],
+					...Object.keys(BUNDLES).map((bundle) => `-only-testing:${bundle}`)
+				],
+				{ result: path.join(RESULTS, `${name}.xcresult`), timeout: LIMITS.tests }
+			);
+			checkRan(name, screenTestsOf(repoPaths.abs('ergoptia.ios', 'tests', 'screens')));
+		} finally {
+			crashes(name);
+			if (NOTED.length > 0) keepLines({ ...PLACES, name, device, app, bundle: 'KeyboardTests' });
+		}
+	});
+}
+
 if (builds) await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
 for (const part of parts) {
 	try {
-		if (part.device) await runPart(part, built('Debug'));
+		if (part.name === SCREENS) await runScreens(part, built('Debug'));
+		else if (part.device) await runPart(part, built('Debug'));
 		else await runFigures();
 	} catch (error) {
 		process.exitCode = 1;

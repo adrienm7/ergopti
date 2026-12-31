@@ -31,23 +31,25 @@ const found = (folder, name) =>
 /**
  * Keeps which lines of the application and of the keyboard the tests of a part ran, for screens.cjs to add the parts
  * together. Xcode writes those of the application; it does not start the keyboard, which writes its own.
- * @param {{name: string, device: string, app: string, build: string, results: string}} part What the measure is
- *   called, the simulator that ran the tests, the built app, where Xcode builds, and where the measure goes.
+ * @param {{name: string, device: string, app: string, build: string, results: string, bundle?: string}} part What the
+ *   measure is called, the simulator that ran the tests, the built app, where Xcode builds, where the measure goes, and
+ *   the bundle that holds the code of the keyboard when the tests opened none.
  */
-export function keepLines({ name, device, app, build, results }) {
+export function keepLines({ name, device, app, build, results, bundle }) {
 	try {
 		const devices = path.join(os.homedir(), 'Library', 'Developer', 'CoreSimulator', 'Devices');
 		const data = path.join(devices, device, 'data', 'Containers', 'Data', 'PluginKitPlugin');
 		const ofKeyboard = found(data, /^keyboard-\d+\.profraw$/);
 		const ofApp = found(path.join(build, 'Build', 'ProfileData', device), /^Coverage\.profdata$/);
-		if (ofKeyboard.length === 0 || ofApp.length === 0)
+		if ((!bundle && ofKeyboard.length === 0) || ofApp.length === 0)
 			throw new Error(`${ofKeyboard.length} of the keyboard, ${ofApp.length} of the application`);
 		const merged = path.join(results, `${name}.profdata`);
 		const run = (...args) =>
 			execFileSync('xcrun', args, { encoding: 'utf8', maxBuffer: MAX_OUTPUT, timeout: LONGEST });
 		run('llvm-profdata', 'merge', '-sparse', ...ofKeyboard, ...ofApp, '-o', merged);
 		// A debug build holds its code in a library beside the program.
-		const [first, second] = ['App', path.join('PlugIns', 'Keyboard.appex', 'Keyboard')]
+		const keyboard = bundle ? [`${bundle}.xctest`, bundle] : ['Keyboard.appex', 'Keyboard'];
+		const [first, second] = ['App', path.join('PlugIns', ...keyboard)]
 			.map((program) => path.join(app, program))
 			.map((program) => [`${program}.debug.dylib`, program].find((file) => fs.existsSync(file)));
 		const lines = run(

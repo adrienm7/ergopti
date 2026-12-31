@@ -44,8 +44,18 @@ const READERS = ['figures', 'memory', 'openings', 'parts', 'xcode'].map(
 );
 const TYPING = 'testTypesForTheMeasures';
 const TESTS = ['testOpens', 'testTypes', TYPING];
-const passed = (test) => `Test Case '-[KeyboardUITests.KeyboardUITests ${test}]' passed (1 s).`;
-const ALL_PASSED = `built\n${TESTS.map(passed).join('\n')}\n`;
+/** The tests that show one screen at a time, by the bundle that holds their class. */
+const SCREENS = [
+	['app', 'AppTests', 'HomeTests', 'testShowsTheMenu'],
+	['keyboard', 'KeyboardTests', 'ClipTests', 'testListsTheCopies']
+];
+const passed = (type, test) => `Test Case '-[${type} ${test}]' passed (1 s).`;
+const ALL_PASSED = [
+	'built',
+	...TESTS.map((test) => passed('KeyboardUITests.KeyboardUITests', test)),
+	...SCREENS.map(([, bundle, type, test]) => passed(`${bundle}.${type}`, test)),
+	''
+].join('\n');
 const PICTURES = [
 	{
 		attachments: [
@@ -69,6 +79,12 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	}
 	const source = TESTS.map((name) => `\tfunc ${name}() {}`).join('\n');
 	box.plant(`${IOS}/tests/ui/KeyboardUITests.swift`, source);
+	for (const [folder, , type, name] of SCREENS)
+		box.plant(
+			`${IOS}/tests/screens/${folder}/${type}.swift`,
+			`@MainActor\nfinal class ${type}: ScreenTests {\n\tfunc ${name}() {}\n}\n`
+		);
+	box.plant(`${IOS}/tests/screens/app/AppPages.swift`, 'class AppPages: ScreenTests {\n}\n');
 	for (const name of reports ?? [])
 		box.plant(`Library/Logs/DiagnosticReports/${name}`, `report ${name}`);
 	const calls = [];
@@ -127,7 +143,8 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	});
 	Object.defineProperty(process, 'arch', real);
 	// The figures come from a test of their own, after those of the keyboard.
-	const tests = () => about('test-without-building').filter((line) => !line.includes(TYPING));
+	const tests = () =>
+		about('test-without-building').filter((line) => line.includes('KeyboardUITests/testOpens'));
 	const about = (part) => calls.filter((line) => line.includes(part));
 	const read = (name) => box.read(`${OUT}/results/${name}`);
 	return { ...said, box, calls, about, tests, read };
@@ -155,7 +172,7 @@ test('the keyboard is tried on both devices, one after the other', async (t) => 
 		calls.flatMap(
 			(line) => /simctl (create|delete) (?:.* )?(\S*iP\S*)/.exec(line)?.slice(1, 2) ?? []
 		),
-		['create', 'delete', 'create', 'delete', 'create', 'delete'],
+		Array(4).fill(['create', 'delete']).flat(),
 		'two simulators at once overload a hosted Mac'
 	);
 	assert.match(calls.at(-1), /simctl delete ID-iPhone$/, 'the figures come last');
@@ -198,6 +215,30 @@ test('the build asks for the processor of the Mac, and slow steps say their time
 		assert.ok(out.includes('build: 9 s'));
 		assert.ok(!out.some((line) => line.startsWith('simctl launch:')), 'a quick one says nothing');
 	}
+});
+
+test('the screens are shown alone: no keyboard is prepared, and one that was not is red', async (t) => {
+	const argv = ['screens'];
+	const { error, code, about, calls } = await simulated(t, { argv });
+	assert.deepEqual([error, code], [undefined, undefined]);
+	assert.deepEqual(about('build-for-testing').length, 1);
+	const [tests, ...more] = about('test-without-building');
+	assert.deepEqual(more, []);
+	assert.deepEqual(tests.match(/-only-testing:\S+/g), [
+		'-only-testing:AppTests',
+		'-only-testing:KeyboardTests'
+	]);
+	assert.deepEqual([about('AppleKeyboards'), about('simctl launch')], [[], []]);
+	assert.equal(calls.at(-1), 'xcrun simctl delete ID-iPhone');
+	const lost = await simulated(t, {
+		argv,
+		answer: (line) =>
+			line.includes('test-without-building')
+				? ALL_PASSED.replace(/ClipTests testLists.* passed/, "ClipTests testLists]' failed")
+				: undefined
+	});
+	assert.equal(lost.code, 1);
+	assert.match(lost.err.at(-1), /^screens: screens: not run: ClipTests testListsTheCopies$/);
 });
 
 /** An error as a program gives it. */

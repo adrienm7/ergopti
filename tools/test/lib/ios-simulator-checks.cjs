@@ -17,6 +17,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const path = require('node:path');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
@@ -27,10 +28,13 @@ const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
 const {
 	BUILD,
+	BUNDLES,
 	FIGURES,
 	PARTS,
+	SCREENS,
 	readPart,
 	readRun,
+	screenTestsOf,
 	shareOf,
 	testsOf
 } = require('../../lib/ios-parts.cjs');
@@ -256,11 +260,12 @@ function checkParts() {
 	assert.match(concurrency.group, /inputs\.what && github\.ref \|\| github\.sha \}\}$/);
 	const { matrix, ...strategy } = jobs.simulator.strategy;
 	assert.deepEqual(strategy, { 'fail-fast': false }, 'a red part stops no other');
-	const [figures, intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(([, list]) =>
-		JSON.parse(list)
+	const [figures, screens, intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(
+		([, list]) => JSON.parse(list)
 	);
 	assert.deepEqual({ apple, intel }, PARTS);
 	assert.deepEqual(figures, [FIGURES], 'the figures can be asked for alone');
+	assert.deepEqual(screens, [SCREENS], 'and so can the screens');
 	const source = fs.readFileSync(
 		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
 		'utf8'
@@ -285,7 +290,11 @@ function checkParts() {
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
 		const parts = names.map(readPart);
-		assert.equal(parts.filter(({ device }) => !device).length, 1, 'the figures are taken once');
+		assert.deepEqual(
+			parts.filter(({ device }) => !device).map(({ name }) => name),
+			[SCREENS, FIGURES],
+			'each once'
+		);
 		for (const device of ['iphone', 'ipad']) {
 			const shares = parts.filter((part) => part.device === device).map((p) => shareOf(tests, p));
 			assert.deepEqual(shares.flat().toSorted(), tests.toSorted(), `${device}: each test, once`);
@@ -298,10 +307,37 @@ function checkParts() {
 		assert.ok(shareOf(tests, part).length <= 8, `${part.name} ends within the time of its job`);
 	assert.deepEqual(readRun([BUILD]), { parts: [], builds: true });
 	assert.deepEqual(readRun([FIGURES]), { parts: [readPart(FIGURES)], builds: false });
+	assert.deepEqual(readRun([SCREENS]), { parts: [readPart(SCREENS)], builds: true });
 	assert.deepEqual(readRun([]), { parts: apple.map(readPart), builds: true });
 	assert.throws(() => readRun([BUILD, 'ipad']), /no part « build »/);
 	for (const name of ['', 'watch', 'iphone-0-of-3', 'iphone-4-of-3', 'iphone-1', 'figures-1-of-2'])
 		assert.throws(() => readPart(name), /^Error: no part « /, name);
+}
+
+/** Every test that shows a screen is built in a bundle Xcode is asked for, and named as it writes it. */
+function checkScreens() {
+	const { targets, schemes } = YAML.parse(
+		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8')
+	);
+	for (const [bundle, folder] of Object.entries(BUNDLES)) {
+		const { type, sources } = targets[bundle];
+		assert.equal(type, 'bundle.unit-test');
+		assert.ok(sources.some((source) => source.path.endsWith(`/tests/screens/${folder}`)));
+		assert.ok(schemes.App.test.targets.includes(bundle), `${bundle} is run`);
+		assert.deepEqual(schemes.App.build.targets[bundle], ['test'], `${bundle} is built`);
+	}
+	const folder = repoPaths.abs('ergoptia.ios', 'tests', 'screens');
+	const said = screenTestsOf(folder);
+	assert.equal(new Set(said).size, said.length, 'each name says one test');
+	for (const name of fs.readdirSync(folder, { recursive: true })) {
+		if (!name.endsWith('.swift')) continue;
+		const swift = fs.readFileSync(path.join(folder, name), 'utf8');
+		const type = path.basename(name, '.swift');
+		for (const test of testsOf(swift)) {
+			assert.ok(said.includes(`${type} ${test}`), `${name}: ${test} is asked for`);
+			assert.match(swift, new RegExp(`^final class ${type}: `, 'm'), 'Xcode names the class');
+		}
+	}
 }
 
 /** A push that reaches the app has a Mac build it, or no one knows that it still can be: run 52920559020. */
@@ -398,22 +434,21 @@ function checkTouchTimes() {
 	const read = (...parts) =>
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
 	const clock = 'ProcessInfo.processInfo.systemUptime';
-	const fingers = read('shared', 'BigFingers.swift');
+	const fingers = read('shared', 'BigFingers.swift') + read('core', 'big', 'BigFingers.swift');
 	assert.ok(!fingers.includes(clock), 'the big keys read the date of the touch');
-	assert.match(fingers, /time: touch\.timestamp/);
-	assert.match(fingers, /\.lifted = touch\.timestamp/);
 	const view = read('shared', 'KeyboardView.swift');
+	assert.match(view, /fingers\.land\(touch, [^\n]*, time: touch\.timestamp\)/);
 	assert.equal(view.match(/^\t+moment = touch\.timestamp$/gm).length, 3, 'falls, moves and lifts');
 	// Where a finger leaves counts: in run 52884016559 the end of a quick slide had no move of its own.
 	assert.match(
 		view,
-		/if fingers\.lift\(touch\) \{ continue \}\n(?:\t+\/\/.*\n)*\t+track\(touch, event\)\n/
+		/if fingers\.lift\(touch, [^\n]*, time: touch\.timestamp\) \{ continue \}\n(?:\t+\/\/.*\n)*\t+track\(touch, event\)\n/
 	);
 	assert.doesNotMatch(view, /at: ProcessInfo[^)\n]*, in:|time: ProcessInfo|time: touched/);
 	const controller = read('keyboard', 'KeyboardViewController.swift');
 	// A button of the bar is no key: nothing dates it.
 	assert.equal(controller.split(`time: ${clock}`).length - 1, 1, 'a key is dated by its touch');
-	assert.equal(controller.match(/time: view\.moment\)/g).length, 4);
+	assert.equal(controller.match(/time: view\.moment\)/g).length, 5);
 }
 
 /** A Mac that never had a core to spare is not called calm: what run 52839650263 measured on it read as usual. */
@@ -449,5 +484,6 @@ module.exports = Object.freeze({
 	checkOpenings,
 	checkParts,
 	checkQuiet,
+	checkScreens,
 	checkTouchTimes
 });
