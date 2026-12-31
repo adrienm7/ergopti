@@ -67,7 +67,7 @@ test('a phone that refuses or is not there is an error that says why', () => {
 		'shell bad': { stderr: 'not ', stdout: 'allowed' },
 		'shell gone': { error: new Error('no adb') }
 	});
-	assert.throws(() => shell('bad', 'x'), { message: 'adb shell bad x failed: not allowed' });
+	assert.throws(() => shell('bad', 'x'), { message: 'adb shell bad x failed (1): not allowed' });
 	assert.throws(() => adb(['shell', 'gone']), { message: 'no adb' });
 	tap({ x: 3, y: 4 });
 	assert.equal(asked.at(-1), 'shell input tap 3 4');
@@ -140,7 +140,7 @@ test('what tells why a run is red is kept, also when one question is refused', (
 	keepStacks(folder);
 	assert.ok(asked.includes('shell kill -3 42'));
 	assert.match(read('stacks.txt'), /\$ debuggerd -b 42\nstack\n\n/);
-	assert.match(read('stacks.txt'), /\$ cat .*\nadb shell cat .* failed: no such file/);
+	assert.match(read('stacks.txt'), /\$ cat .*\nadb shell cat .* failed \(1\): no such file/);
 	assert.match(read('stacks.txt'), /\$ dumpsys activity services /, 'the next ones are asked');
 });
 

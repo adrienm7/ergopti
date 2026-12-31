@@ -65,7 +65,9 @@ const DEEDS = [
 	'leaves the Home screen free, on its side',
 	'opens again, on its side',
 	'stays with a page that turns',
-	'stays with a page made anew'
+	'stays with a page made anew',
+	'opens upright',
+	'opens anew'
 ];
 const all = Object.fromEntries(DEEDS.map((deed) => [deed, { good: 8, tried: 8 }]));
 
@@ -83,9 +85,9 @@ test('a keyboard as good as that of Android passes, and the phone is left uprigh
 	assert.deepEqual(JSON.parse(read('results.json')), {
 		...{ [OTHER]: all, [Phone.SERVICE]: all },
 		// The barest keyboard only tells what Android itself does to a page made anew.
-		[bare]: { [DEEDS[3]]: { good: 8, tried: 8 } }
+		[bare]: { [DEEDS[3]]: { good: 8, tried: 8 }, [DEEDS[5]]: { good: 8, tried: 8 } }
 	});
-	assert.equal(told.out.filter((line) => line.endsWith(': 8 of 8')).length, 9);
+	assert.equal(told.out.filter((line) => line.endsWith(': 8 of 8')).length, 14);
 	const believed = read('believed.txt').split('\n');
 	assert.deepEqual(believed.slice(0, 7), [
 		`==== ${OTHER}`,
@@ -118,7 +120,7 @@ test('a keyboard that never opened was not tried, which is no success', (t) => {
 	const { [Phone.SERVICE]: ours } = JSON.parse(read('results.json'));
 	assert.deepEqual(
 		DEEDS.map((deed) => ours[deed]),
-		[0, 8, 0, 0].map((tried) => ({ good: 0, tried }))
+		[0, 8, 0, 0, 8, 8].map((tried) => ({ good: 0, tried }))
 	);
 });
 
@@ -143,5 +145,5 @@ test('the windows of Android log what they decide where it can, and a refusal is
 	});
 	const { process, console: told } = refused.ran();
 	assert.equal(process.exitCode, undefined);
-	assert.match(told.out[0], /^Android 34 logs no more: adb .* failed: unknown$/);
+	assert.match(told.out[0], /^Android 34 logs no more: adb .* failed \(1\): unknown$/);
 });
