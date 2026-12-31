@@ -221,7 +221,7 @@ test('what was accepted is a small line, in the color of its source', () => {
 /** The options of a chart of one day. */
 const slots = (min, max, time, y) =>
 	options({ type: 'time', min: min.toJSON(), max: max.toJSON(), time, grid: GRID }, y);
-const PRECISE = { beginAtZero: false, min: 50, max: 100, ticks: {}, grid: PALE_GRID };
+const PRECISE = { beginAtZero: false, suggestedMin: 50, max: 100, ticks: {}, grid: PALE_GRID };
 
 test('one day is drawn hour by hour, from midnight to midnight', () => {
 	const { context, asked, labels, drawn, rgb } = open({

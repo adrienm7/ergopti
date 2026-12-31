@@ -176,7 +176,7 @@ test('a pause is a word and a time of a day at most', () => {
 		['15', null]
 	])
 		assert.equal(minutes(query), value, query);
-	assert.equal(pauseMinutes('pause 15', undefined), null);
+	assert.equal(pauseMinutes('pause 15', []), null);
 });
 
 test('the searches kept are the last twenty, each once', () => {
@@ -185,8 +185,8 @@ test('the searches kept are the last twenty, each once', () => {
 	const kept = (...given) => plain(remember(...given));
 	assert.deepEqual(kept(['a', 'b'], ' b '), ['b', 'a']);
 	assert.deepEqual(kept(['a', ' ', '', 7, null, 'c'], ''), ['a', 'c']);
-	assert.deepEqual(kept(undefined, undefined), []);
-	assert.deepEqual(kept(null, 'a'), ['a']);
+	assert.deepEqual(kept([], undefined), []);
+	assert.deepEqual(kept([], 'a'), ['a']);
 	const many = Array.from({ length: 25 }, (_, index) => `s${index}`);
 	assert.deepEqual(kept(many, 'new'), ['new', ...many.slice(0, 19)]);
 });

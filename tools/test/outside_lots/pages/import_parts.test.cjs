@@ -162,7 +162,7 @@ test('the import dialog builds its elements and fills its words', () => {
 	assert.deepEqual([made.text, made.className], ['words', 'c']);
 	assert.deepEqual(made.attributes, { hidden: '', title: 'T', d: 0 });
 	assert.deepEqual([made.children, made.listeners.click], [['one', 'two'], click]);
-	assert.deepEqual(el('p').children, []);
+	assert.deepEqual(el('p', {}).children, []);
 	const small = button('Go', click);
 	assert.deepEqual(
 		[small.tag, small.attributes, small.className, small.text, small.listeners.click],
