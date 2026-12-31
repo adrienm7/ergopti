@@ -4,10 +4,10 @@
 --- MODULE: Metrics Vault Commands
 --- DESCRIPTION:
 --- What the vault rows of the metrics menu do, on macOS and Linux: show a new
---- recovery code, transfer the statistics to a new computer, import them there,
---- keep a copy in a chosen folder, and answer the notice that stays while the
---- code is not noted or the statistics are not sealed. The vault itself is
---- created without a question (vault_keeper.lua). The Windows mirror is
+--- recovery code, and answer the notice that stays while the code is not noted
+--- or the statistics are not sealed. The vault itself is created without a
+--- question (vault_keeper.lua), and the backup file has its own commands
+--- (settings/engine/backup/backup_commands.lua). The Windows mirror is
 --- windows/metrics/ui/menu/vault.ahk.
 ---
 --- FEATURES & RATIONALE:
@@ -18,17 +18,15 @@
 ---    macOS Keychain too, so the flow is written once with callbacks.
 --- 3. A refusal is shown as a translated sentence and its reason logged: the
 ---    reasons are codes, and an English code is no message.
---- 4. « Import… » first opens the vault of a synced folder when this computer
----    cannot: the same code, and no file to choose.
---- 5. Closing the code asks whether it was noted. Until the answer is yes the
+--- 4. Closing the code asks whether it was noted. Until the answer is yes the
 ---    menu keeps its reminder: the code is never shown twice, a new one is.
+--- 5. The copy each day opens with that code alone: it is offered once the code is
+---    noted, and a person who asks for the copy gets a code first.
 --- ==============================================================================
 
 local M = {}
 
-local Data = require("metrics.engine.privacy.vault_data")
 local Keyring = require("metrics.engine.privacy.vault_keyring")
-local Transfer = require("metrics.engine.transfer.transfer_file")
 
 local DIALOG = "dialog.metrics."
 
@@ -37,9 +35,6 @@ local REASON_KEYS = {
 	malformed = "vault_code_typo",
 	["check-mismatch"] = "vault_code_typo",
 	["wrong-code"] = "vault_code_wrong",
-	["not-a-transfer"] = "import_not_transfer",
-	damaged = "import_damaged",
-	["nothing-to-transfer"] = "transfer_empty",
 }
 
 --- A translated sentence with its {1} and {2} filled.
@@ -92,22 +87,24 @@ local function usable(ports, ui)
 end
 
 --- Shows a code once, then asks whether it was noted.
-local function reveal(ports, ui, code)
+--- @param on_ready function|nil What follows; without one the copy each day is offered.
+local function reveal(ports, ui, code, on_ready)
 	ports.show_code(ui.title(), ui.text("vault_code", code), ui.text("vault_copy_code"),
 		function() ports.copy(code) end,
 		function()
 			ports.confirm(ui.title(), ui.text("vault_ask_noted"), function(noted)
 				if noted and ports.keeper.note() ~= true then ports.log("The noted recovery code could not be recorded.") end
 				ports.changed()
+				if on_ready then on_ready() elseif noted then ports.offer_copy() end
 			end)
 		end)
 end
 
 --- Replaces the recovery code and shows the new one.
-local function renew(ports, ui, keyring)
+local function renew(ports, ui, keyring, on_ready)
 	local code, reason = keyring.renew_recovery()
 	if not code then return ui.refuse(reason, "vault_unavailable") end
-	reveal(ports, ui, code)
+	reveal(ports, ui, code, on_ready)
 end
 
 --- What becomes of the statistics while there is no open vault.
@@ -116,10 +113,10 @@ local function unsealed(ports) return ports.is_sealing() and "former" or "clear"
 
 --- Creates the vault now, for a command that needs one before the keeper made it,
 --- and shows its code.
-local function create(ports, ui, keyring)
+local function create(ports, ui, keyring, on_ready)
 	ports.keeper.create(function(ok, reason)
 		if not ok then return ui.refuse(reason, "vault_" .. unsealed(ports)) end
-		renew(ports, ui, keyring)
+		renew(ports, ui, keyring, on_ready)
 	end, true)
 end
 
@@ -135,22 +132,13 @@ local function show_code(ports, ui)
 	end)
 end
 
---- « Transfer my statistics to a new computer… »
-local function transfer(ports, ui)
+--- Makes sure someone holds a recovery code before what only that code opens.
+local function with_code(ports, ui, on_ready)
 	local keyring, state = usable(ports, ui)
 	if not keyring then return end
-	-- Without a vault there is no code to open the file with: it is made first,
-	-- and the rows it seals take a while, so the transfer is asked for again
-	if state == "absent" then return create(ports, ui, keyring) end
-	if not ports.is_sealed() then return ui.refuse("not-sealed", "vault_sealing") end
-	local name = "statistics-" .. ports.today() .. "." .. Transfer.EXTENSION
-	ports.choose_save(ui.text("transfer_file"), name, function(path)
-		if not path then return end
-		ports.jobs.export(path, function(count, reason)
-			if not count then return ui.refuse(reason, "transfer_failed") end
-			ui.inform("transfer_done", path)
-		end)
-	end)
+	if state == "absent" then return create(ports, ui, keyring, on_ready) end
+	if not ports.keeper.is_noted() then return renew(ports, ui, keyring, on_ready) end
+	on_ready()
 end
 
 --- Asks for a recovery code.
@@ -176,50 +164,6 @@ local function unlock(ports, ui)
 	end)
 end
 
---- Brings an opened transfer in.
-local function import_opened(ports, ui, opened)
-	ports.provision(function(ready, reason)
-		if not ready then return ui.refuse(reason, "vault_unavailable") end
-		ports.jobs.import(opened, function(result, import_reason)
-			if not result then return ui.refuse(import_reason, "import_failed") end
-			ui.opened()
-			ui.inform("import_done", result.added, result.kept)
-		end)
-	end, true)
-end
-
---- « Import… »
-local function import(ports, ui)
-	local keyring = ports.keyring()
-	if not keyring then return ui.refuse("no-keyring", "vault_unavailable") end
-	local state, reason = keyring.state()
-	if state == "locked" and reason == Keyring.NEEDS_RECOVERY then return unlock(ports, ui) end
-	if state == "locked" then return ui.refuse("locked: " .. tostring(reason), "vault_unavailable") end
-	ports.choose_open(ui.text("transfer_file"), function(path)
-		if not path then return end
-		ask_code(ports, ui, function(code)
-			local opened, open_reason = ports.jobs.open(path, code)
-			if not opened then return ui.refuse(open_reason, "import_failed") end
-			import_opened(ports, ui, opened)
-		end)
-	end)
-end
-
---- « Keep a copy of my statistics in… »
-local function backup(ports, ui)
-	local keyring, state = usable(ports, ui)
-	if not keyring then return end
-	if state == "absent" then return create(ports, ui, keyring) end
-	ports.choose_folder(ui.title(), function(path)
-		if not path then return end
-		if ports.backup.set_folder(path) ~= true then return ui.refuse("folder-not-saved", "backup_failed") end
-		ports.backup.now(function(result)
-			if result.ok then return ui.inform("backup_done", result.folder) end
-			ui.refuse(result.reason, result.reason == Data.backup.not_sealed and "vault_sealing" or "backup_failed")
-		end)
-	end)
-end
-
 --- What a person still has to know or do about the vault.
 --- @return string|nil notice "code" (still to be noted), "recovery" (another computer
 ---   sealed this folder), "clear" (statistics recorded in clear), "former" (under the
@@ -239,7 +183,6 @@ end
 ---   keyring = function() -> the open keyring or nil,
 ---   provision = function(on_done(ok, reason), asked): makes sure this device has its key,
 ---   opened = function(): the vault was just created or opened: seal the stored rows,
----   is_sealed = function() -> boolean: no stored row is left in clear,
 ---   keeper = { create, retry, note, is_noted } of vault_keeper.lua,
 ---   confirm = function(title, body, on_answer(boolean)): a yes or no question,
 ---   show_code = function(title, body, copy_label, on_copy, on_closed): on_copy runs when that button is
@@ -247,26 +190,20 @@ end
 ---   copy = function(text): puts a text on the clipboard,
 ---   ask = function(title, question, on_answer(text|nil)),
 ---   inform = function(title, body), refuse = function(title, body),
----   choose_save = function(title, default_name, on_answer(path|nil)),
----   choose_open = function(title, on_answer(path|nil)),
----   choose_folder = function(title, on_answer(path|nil)),
----   jobs = { export, open, import } of transfer_job.lua, backup = { set_folder, now } of backup_job.lua,
----   today = function() -> "YYYY-MM-DD", changed = function(): the menu must be read again,
+---   offer_copy = function(): offers the copy each day, once,
+---   changed = function(): the menu must be read again,
 ---   log = function(message): a refusal's code }
---- @return table commands { show_code, transfer, import, backup, notice, answer_notice }
+--- @return table commands { show_code, with_code, notice, answer_notice }
 function M.new(ports)
-	for _, name in ipairs({ "text", "keyring", "provision", "opened", "is_sealed", "is_sealing", "confirm", "show_code", "copy", "ask",
-		"inform", "refuse", "choose_save", "choose_open", "choose_folder", "today", "changed", "log" }) do
+	for _, name in ipairs({ "text", "keyring", "provision", "opened", "is_sealing", "confirm", "show_code", "copy", "ask",
+		"inform", "refuse", "offer_copy", "changed", "log" }) do
 		assert(type(ports[name]) == "function", "the vault commands need the port " .. name)
 	end
-	assert(type(ports.jobs) == "table" and type(ports.backup) == "table" and type(ports.keeper) == "table",
-		"the vault commands need their jobs and the vault keeper")
+	assert(type(ports.keeper) == "table", "the vault commands need the vault keeper")
 	local ui = speaker(ports)
 	return {
 		show_code = function() show_code(ports, ui) end,
-		transfer = function() transfer(ports, ui) end,
-		import = function() import(ports, ui) end,
-		backup = function() backup(ports, ui) end,
+		with_code = function(on_ready) with_code(ports, ui, on_ready) end,
 		notice = function() return notice(ports) end,
 		--- What the notice's own row does.
 		answer_notice = function()

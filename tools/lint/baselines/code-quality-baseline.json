@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4060,
-		"total": 17390,
+		"files": 4059,
+		"total": 17388,
 		"complex_function": 2983,
 		"dead_export": 370,
 		"long_function": 4860,
-		"duplicate_block": 3282,
+		"duplicate_block": 3280,
 		"long_file": 5588,
 		"import_cycle": 307
 	},
@@ -2231,9 +2231,6 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/local_server_scan_fake.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/tests/support/ai/engine/profile_preferences_canonical_fixture.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/runtime/engine_acquisition_fixture.lua": {
@@ -10351,7 +10348,6 @@
 			"long_function": 4
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_preferences_canonical.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_warmup.lua": {

@@ -37,6 +37,7 @@ const {
 	GATE_COMMANDS,
 	FEATURE_DRIVER_GATES,
 	changeCheckIds,
+	driverTestScope,
 	selectGates
 } = require('./verify-change.cjs');
 
@@ -126,6 +127,18 @@ for (const domain of domains) {
 // ======= 3/ Feature changes reach every OS ========
 // ==================================================
 // ==================================================
+
+// The backup mount sits inside settings: its folder there must not hide its tests.
+for (const [driver, file] of [
+	['macos', 'common/settings/engine/backup/backup_job.lua'],
+	['windows', 'windows/settings/engine/backup/backup_job.ahk']
+]) {
+	const { tests } = driverTestScope([`${APP}/${file}`], () => '');
+	check(
+		[...tests.get(driver)].some((one) => /\/test_backup_job\.[a-z]+$/.test(one)),
+		`${file}: a change of the backup must run its own ${driver} tests`
+	);
+}
 
 const tapHoldSources = [
 	'windows/tap_hold/engine/tap_hold.ahk',

@@ -5,8 +5,8 @@
  * MODULE: Hotstring Editor Answers Nothing on Screen Reads
  * DESCRIPTION:
  * Three answers of the editor's modules that the page itself does not show:
- * what judging the other results again returns, the count a failed backup
- * reports, and an exported entry whose pick is empty.
+ * what judging the other results again returns, the names a backup's sentence
+ * is given, and an exported entry whose pick is empty.
  * ==============================================================================
  */
 
@@ -47,12 +47,16 @@ function load(file, globals) {
 	assert.equal(form.refresh(), 1);
 }
 
-// A failed copy counts no file, whatever the sentence of a translation says.
+// A folder named like a placeholder is said as it is, and a missing one as nothing.
 {
-	const { sandbox } = load('backup.js', { _t: () => '{count} in {folder}' });
+	const texts = {
+		'menu.configuration.title': 'Settings',
+		'menu.configuration.backup_copy': 'Copy'
+	};
+	const { sandbox } = load('backup.js', { _t: (key) => texts[key] || '{menu}: {folder}' });
 	const { describe } = sandbox.LIBRARY_BACKUP;
-	assert.equal(describe({ ok: false, folder: '/disk', copied: null, reason: 'x' }), '0 in /disk');
-	assert.equal(describe({ ok: true, folder: '/disk', copied: ['a', 'b'] }), '2 in /disk');
+	assert.equal(describe({ ok: true, folder: '/{menu}' }), 'Settings › Copy: /{menu}');
+	assert.equal(describe({ ok: false, folder: null, reason: 'x' }), 'Settings › Copy: ');
 }
 
 // An empty pick is not written to the exported file.

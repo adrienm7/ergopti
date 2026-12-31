@@ -48,7 +48,7 @@ local PLAIN = {
 	"onboarding.ui.permission_dialog.login_items_guide", "platform.input.keyboard_geometry",
 	"settings.engine.folder_locality", "settings.engine.registry_cache", "settings.engine.scope.script_scope",
 	"settings.ui.menu.unused_keys_cleanup", "tap_hold.ui.tap_holds_status", "updater.engine.boot_ready",
-	"updater.engine.relocation_leftover",
+	"updater.engine.config_backup", "updater.engine.relocation_leftover",
 }
 
 --- A native timer that can be stopped.

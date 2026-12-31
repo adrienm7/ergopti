@@ -242,6 +242,15 @@ holds(
 	`${AT}: a reader row cannot also gray on state`,
 	each('disabled_when', ['s'], [])
 );
+const CLICKED = { type: 'check', id: 'x', click_only: true };
+holds(among(), CLICKED, `${AT}: click_only is true on a switch`, [
+	{ type: 'command' },
+	{ type: 'choice' },
+	...each('click_only', false, 'yes', 1)
+]);
+assert.throws(() => validate({ m: [{ type: 'group', path: 'a.b', click_only: true }] }), {
+	message: 'menu.m row "a.b": click_only is true on a switch'
+});
 const FREE = { type: 'group', id: 'x', independent_of_category: true };
 const FREES = `${AT}: independent_of_category is true on a row of a gated menu`;
 among(SWITCH)({ ...FREE, type: 'command' });

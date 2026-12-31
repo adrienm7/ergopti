@@ -3027,7 +3027,7 @@
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
 			"number_constant": 3,
 			"regex": 3,
-			"text": 14
+			"text": 9
 		},
 		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
 			"regex": 1,

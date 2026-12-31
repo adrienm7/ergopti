@@ -109,29 +109,6 @@ local function file_cases()
 			helpers.assert_eq(keyring.key_hex_for(Vault.key_id(unhex(file.former_key), digest)), file.former_key)
 		end
 	end)
-
-	helpers.it("opens the corpus transfer file with its recovery code (vault-transfer)", function()
-		local Keyring = require("metrics.engine.privacy.vault_keyring")
-		local Transfer = require("metrics.engine.transfer.transfer_file")
-		local file = env.decode_base64(vectors.transfer.file_base64)
-		local head = assert(Transfer.parse_header(file:sub(1, Transfer.MAX_HEADER_BYTES)))
-		local nothing = function() return nil end
-		local keyring = Keyring.new({
-			digest = digest, random = function(count) return ("r"):rep(count) end,
-			aes_encrypt = env.aes.encrypt, aes_decrypt = env.aes.decrypt,
-			store_get = nothing, store_put = nothing, read_file = nothing, write_file = nothing,
-			read_copy = nothing, write_copy = nothing, warn = error,
-		})
-		local opened = assert(keyring.open_transfer(head.vault_text, vectors.transfer.recovery_code))
-		local note = assert(Transfer.parse_note(opened.open_text(head.envelope)))
-		local payload = file:sub(head.size + 1)
-		helpers.assert_eq(note.bytes, #payload)
-		helpers.assert_eq(note.sha256, hex(digest(payload)))
-		helpers.assert_eq(Transfer.build_header(head.vault_text, head.envelope), file:sub(1, head.size))
-		for _, damaged in ipairs({ "", "x", Transfer.HEADER .. "\n", file:sub(1, head.size - 2) }) do
-			helpers.assert_nil((Transfer.parse_header(damaged)))
-		end
-	end)
 end
 
 --- Recovery codes.
@@ -154,8 +131,7 @@ end
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
 --- @param test_env table { vectors = decoded vault_vectors.json, aes = the driver's
----   AES primitive { encrypt(key_hex, iv_hex, text) -> base64, decrypt },
----   decode_base64 = function(text) -> bytes }
+---   AES primitive { encrypt(key_hex, iv_hex, text) -> base64, decrypt } }
 function M.register(test_helpers, test_env)
 	helpers = test_helpers
 	env = test_env

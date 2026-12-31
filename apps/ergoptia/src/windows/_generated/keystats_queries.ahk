@@ -114,6 +114,16 @@ KeystatsQuery(Name, Params := Map()) {
 			["param", "conjunction"],
 			["literal", "NOT (typeof(c) IN ('integer','real') AND typeof(td) IN ('integer','real') AND typeof(e) IN ('integer','real'))`;"]
 		],
+		"words.days", [
+			["literal", "SELECT DISTINCT date FROM ngram_words WHERE date >= "],
+			["slot", "since", "s"],
+			["literal", " ORDER BY date DESC`;"]
+		],
+		"words.of_day", [
+			["literal", "SELECT token, TOTAL(c) AS c FROM ngram_words WHERE date = "],
+			["slot", "date", "s"],
+			["literal", " AND length(token) > 3 AND typeof(c) IN ('integer','real') GROUP BY token`;"]
+		],
 		"hotstring.fired", [
 			["literal", "SELECT rowid AS position, trigger, h_type, net_saved_chars FROM events_hotstring"],
 			["param", "where"],
