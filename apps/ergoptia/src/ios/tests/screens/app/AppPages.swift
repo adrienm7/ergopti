@@ -37,8 +37,9 @@ class AppPageTests: ScreenTests {
 	/// How long iOS takes to bring a page without its animation, in seconds.
 	private static let push = 0.3
 
-	/// Goes to the page of a row.
+	/// Goes to the page of a row, or leaves a page by its button.
 	func enter(_ id: String, file: StaticString = #filePath, line: UInt = #line) throws {
+		if !screen.has(id) { try screen.bring(id, file: file, line: line) }
 		try screen.tap(id, file: file, line: line)
 		screen.settle(Self.push)
 	}

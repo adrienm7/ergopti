@@ -107,6 +107,7 @@ UIFont
 UIFontDescriptor
 UIGraphicsGetCurrentContext
 UIGraphicsImageRenderer
+UIGraphicsImageRendererFormat
 UIHostingController
 UIImage
 UIImageView

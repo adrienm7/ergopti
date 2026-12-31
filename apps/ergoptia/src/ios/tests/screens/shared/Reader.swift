@@ -170,6 +170,20 @@ struct Reader {
 		throw NotFound("no card « \(name) » among \(names)", file: file, line: line)
 	}
 
+	/// Scrolls a list from its top until it shows this, as a finger would: what is further down is not drawn before.
+	func bring(_ id: String, file: StaticString = #filePath, line: UInt = #line) throws {
+		let list = list
+		var place = -list.adjustedContentInset.top
+		repeat {
+			list.contentOffset.y = place
+			settle()
+			if has(id) { return }
+			// By half a screen, so that nothing is left between two looks.
+			place += list.bounds.height / 2
+		} while place < list.contentSize.height
+		_ = try find(id, file: file, line: line)
+	}
+
 	/// Does what VoiceOver offers for a thing beside a tap.
 	func act(_ action: String, on name: String, file: StaticString = #filePath, line: UInt = #line) throws {
 		let actions = try find(name, file: file, line: line).object.accessibilityCustomActions ?? []
@@ -199,7 +213,7 @@ class ScreenTests: XCTestCase {
 
 	func show(_ controller: UIViewController) { show { Reader(controller) } }
 
-	private func show(_ make: () -> Reader) {
+	func show(_ make: () -> Reader) {
 		screen?.close()
 		screen = make()
 	}
