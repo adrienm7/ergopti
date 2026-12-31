@@ -18,7 +18,7 @@ DllCall(Name, Args*) {
 	global Native
 	switch Name {
 		case "Wtsapi32\WTSRegisterSessionNotification":
-			Out("register " . (Args[2] == A_ScriptHwnd ? "own" : "other") . " " . Args[4])
+			Out("register " . Args[1] . (Args[2] == A_ScriptHwnd ? " own " : " other ") . Args[3] . " " . Args[4] . " " . Args[5])
 			if !Native["register"]
 				A_LastError := 5
 			return Native["register"]
@@ -26,10 +26,10 @@ DllCall(Name, Args*) {
 			Out("map " . Args[1] . " " . Args[2] . " " . Args[3] . " " . Args[4] . " " . Args[5] . " " . Args[6] . " " . Args[7])
 			return 81
 		case "MonitorFromWindow":
-			Out("monitor " . Args[2] . " " . Args[4])
+			Out("monitor " . Args[1] . " " . Args[2] . " " . Args[3] . " " . Args[4] . " " . Args[5])
 			return Native["monitor"]
 		case "GetMonitorInfoW":
-			Out("info " . Args[2] . " " . NumGet(Args[4], 0, "UInt") . " " . Args[4].Size)
+			Out("info " . Args[1] . " " . Args[2] . " " . Args[3] . " " . NumGet(Args[4], 0, "UInt") . " " . Args[4].Size)
 			NumPut("Int", Native["left"], "Int", Native["top"], "Int", Native["right"], "Int", Native["bottom"], Args[4], 4)
 			return Native["info"]
 	}
@@ -48,7 +48,12 @@ Hotkey(Name, Callback, Options) {
 	if (Callback == "refused")
 		throw ValueError("refused")
 }
-_Window(Title) => Integer(StrReplace(Title, "ahk_id "))
+; A window is named by its handle: a bare number would be looked up as a title.
+_Window(Title) {
+	if (SubStr(Title, 1, 7) != "ahk_id ")
+		throw TargetError("no window is titled " . Title)
+	return Integer(SubStr(Title, 8))
+}
 WinExist(Title) => Windows.Has(_Window(Title)) ? _Window(Title) : 0
 WinGetMinMax(Title) => Windows[_Window(Title)]["minmax"]
 WinGetPos(&X?, &Y?, &W?, &H?, Title?) {
@@ -72,7 +77,7 @@ LockRefused() {
 	Native["register"] := 0
 	try GameChatPorts_WatchSessionLock(() => Out("callback"))
 	catch OSError as Err
-		Out("OSError " . Err.Number . " " . Err.Extra)
+		Out("OSError " . Err.Number . " in " . Err.What . " " . Err.Extra)
 }
 SessionEnd() {
 	SessionEnd_Watch(() => (Out("callback"), 1))

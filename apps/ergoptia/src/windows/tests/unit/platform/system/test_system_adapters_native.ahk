@@ -149,7 +149,7 @@ _SAN_VisionRefusals() {
 	try ScreenVisionAvailability()
 	catch Error as Err
 		Message := Err.Message
-	AssertTrue(!!InStr(Message, "not initialised"), "a stopped service says why: " . Message)
+	AssertTrue(!!InStr(Message, "is not initialized"), "a stopped service says why: " . Message)
 	ScreenVisionOwner.state := "starting"
 	AssertThrows(() => ScreenVisionInit(), "a second start is refused")
 	AssertEqual("starting", ScreenVisionOwner.state)

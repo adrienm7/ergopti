@@ -59,7 +59,7 @@ const SOURCES = [
 	'apps/ergoptia/src/linux/_generated/action_catalogue.lua',
 	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue.lua',
 	'apps/ergoptia/src/common/shortcuts/engine/actions/catalogue_data.lua',
-	'apps/ergoptia/src/linux/_generated/action_emit.lua',
+	'apps/ergoptia/src/linux/_generated/gesture_emit_actions.lua',
 	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py',
 	'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_operation.lua',
 	NATIVE,
@@ -653,7 +653,7 @@ async function main() {
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			NATIVE

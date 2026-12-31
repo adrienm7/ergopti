@@ -59,12 +59,18 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Observes which folders the checks read (npm run record:check-scans), a tool;
 	// the suite runs its own test, test-check-scans.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'record-check-scans.cjs'),
+	// Brings the recorded durations up to date from a CI run, a tool; the suite runs
+	// its own test, test-unit-durations-update.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'update-unit-durations.cjs'),
 	// The Windows layout-matrix shard's summary table: the CI step runs it after
 	// the AHK matrix, it reports results and checks nothing on its own.
 	path.posix.join(repoPaths.rel('tools.test'), 'layout-matrix-summary.cjs'),
 	// The stress runner repeats whole suites for hours at will; its plan has its
 	// own test, test-stress-plan.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
+	// Measures what every check executes, half an hour of work asked for by hand; its
+	// own test is test-coverage-measure.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'measure.cjs'),
 	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
 	// Gates of verify-change that take minutes: the build and the walk of the site, and the

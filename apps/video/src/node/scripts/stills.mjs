@@ -9,6 +9,7 @@ import { renderStill, selectComposition } from '@remotion/renderer';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoPaths } from './repo-paths.mjs';
+import { CHROMIUM_OPTIONS } from './chromium-options.mjs';
 import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
@@ -36,7 +37,7 @@ try {
 		const composition = await selectComposition({
 			serveUrl,
 			id: `Scene-${id}`,
-			chromiumOptions: { gl: 'angle' }
+			chromiumOptions: CHROMIUM_OPTIONS
 		});
 		for (const fraction of fractions) {
 			const frame = Math.min(
@@ -51,7 +52,7 @@ try {
 				output,
 				imageFormat: 'jpeg',
 				scale: 0.5,
-				chromiumOptions: { gl: 'angle' },
+				chromiumOptions: CHROMIUM_OPTIONS,
 				timeoutInMilliseconds: 60000
 			});
 			console.log(`stills: ${output}`);

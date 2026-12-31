@@ -16,6 +16,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local UserSlots = require("tests.support.shortcuts.user_slots")
 
 local MODULES = {
 	"core.fs.adapters.storage",
@@ -30,13 +31,14 @@ local MODULES = {
 }
 
 -- The only ids the stubbed catalogue offers; the manifest is the real one.
-local OFFERED = { lookup = true, none = true, llm_generate_prediction = true }
+local OFFERED = { lookup = true, none = true, llm_generate_prediction = true, emoji_picker = true }
 
 --- Runs `scenario` against the real keyboard-shortcut owner over stubbed
 --- settings, registrar and catalogue, then restores every displaced module.
 --- @param store table Initial canonical assignment map, mutated by conditional writes.
 --- @param scenario function(subject, observed)
---- @return table observed { bound = {chord...} }
+--- @return table observed { bound = {chord...}, emoji = boolean }: the emoji
+---   combination, which ships bound, is told apart from the user's chords.
 local function with_subject(store, scenario)
 	local prior = {}
 	for _, name in ipairs(MODULES) do prior[name] = package.loaded[name] end
@@ -44,6 +46,7 @@ local function with_subject(store, scenario)
 	local observed = { bound = {} }
 	package.loaded["platform.input.hotkey_registrar"] = {
 		bind = function(chord)
+			if chord == UserSlots.EMOJI_CHORD then observed.emoji = true; return { id = chord } end
 			observed.bound[#observed.bound + 1] = chord
 			return { id = #observed.bound }
 		end,
@@ -84,6 +87,7 @@ helpers.describe("keyboard shortcuts: the manifest's shipped bindings", function
 				"the neutral manifest default must be the live choice")
 		end)
 		helpers.assert_eq(#observed.bound, 0, "no absent shortcut may acquire a native owner")
+		helpers.assert_eq(observed.emoji, true, "the emoji combination of macOS is the one that ships bound")
 	end)
 
 	helpers.it("binds an explicitly saved Ctrl+Space action", function()

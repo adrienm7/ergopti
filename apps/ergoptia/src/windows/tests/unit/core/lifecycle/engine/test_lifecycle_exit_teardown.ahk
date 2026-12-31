@@ -24,7 +24,7 @@
 
 ; The owners an accepted exit stops once no gate can refuse, in no promised order.
 _LCXT_Teardown(Captures, WithArguments) {
-	return Captures . WithArguments . "HotstringPrefixWatcherStop | HotstringPrefixWatcherOnShutdown | KL_Stop | MF_StopFocusRefresh | SFD_Stop | "
+	return Captures . WithArguments . "HotstringPrefixWatcherStop | HotstringPrefixWatcherOnShutdown | ClipboardHistory_Stop | KL_Stop | MF_StopFocusRefresh | SFD_Stop | "
 		. "AltGrFamilyStopFollowing | LayoutRegistryWatch_Stop | KeyboardHookGuard_Stop | TooltipReleaseRenderResources | MenuPopulation_Shutdown | "
 		. "GestureSystemUnwatchMenu | TrayMenuFont_Uninstall | TrayMenuStyle_Shutdown | Updater_ShutdownTrayNotifyHandler | "
 		. "UiStyle_StopWatchingSystemAccessibility | WebView_StopWatchingAppearance | UIASW_ShutdownHandlers | WPMWidget_ShutdownHandlers | "
@@ -81,6 +81,7 @@ _LCXT_FailedTeardown() {
 			["ExitKeyRelease", "keys", 0],
 			["UninstallCommit", "emoval", 0],
 			["StopActivitySimulation", "eep-awake", 0],
+			["ClipboardHistory_Stop", "lipboard history", 0],
 			["KL_Stop", "eystats", 1],
 			["MF_StopFocusRefresh", "etrics focus", 1],
 			["SFD_Stop", "ecure-field", 1],
@@ -153,6 +154,18 @@ _LCXT_ReloadExits() {
 }
 Test("exit: a reload's exit commits, waits or hands the reload back (lifecycle-exit-teardown)",
 	_LCXT_ReloadExits)
+
+; The next driver may lose its first keys or the held menu commands; it never waits
+; for a driver that would not end.
+_LCXT_HandoverFaults() {
+	AssertLifecycleReport("HandoverFaults", [
+		"keys: 0 finished ended=1 <E *keys*prepared driver*broken*>",
+		"menu: 0 finished ended=1 <E *enu commands*reload successor*broken*>",
+		"request: 0 finished ended=1 <E *exit request*logged*>"
+	])
+}
+Test("exit: a reload that cannot hand its keys or commands over still ends (lifecycle-exit-teardown)",
+	_LCXT_HandoverFaults)
 
 _LCXT_EarlyRequests() {
 	AssertLifecycleReport("EarlyRequests", [

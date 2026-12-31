@@ -62,8 +62,9 @@ final class WordsPage {
 		Learned learned = new Learned(ui.a);
 		all = learned.all();
 		shown = SHOWN;
-		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone.");
-		if (!ui.prefs.getBoolean(Learned.ON, true)) ui.note(Shared.Texts.WORDS_OFF);
+		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone et dans ses sauvegardes.");
+		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);
+		if (Damaged.any(Learned.file(ui.a))) ui.note(Shared.Texts.WORDS_DAMAGED);
 		ui.card("Chercher");
 		EditText q = ui.field(Shared.Texts.WORDS_SEARCH, false);
 		quiet(q);
@@ -149,7 +150,7 @@ final class WordsPage {
 		// The words are not settings: the search of the settings leaves them alone.
 		Finder.Listener lines = ui.lines;
 		ui.lines = null;
-		int least = ui.prefs.getInt(Learned.TIMES, Learned.TWICE);
+		int least = ui.prefs.getInt(Learned.TIMES, Shared.Defaults.LEARN_TIMES);
 		for (int i = 0; i < Math.min(shown, l.size()); i++) word(l.get(i), least);
 		if (l.size() > shown) ui.button(
 			Shared.Texts.KEYBOARD_MORE_ROWS,
@@ -345,7 +346,7 @@ final class WordsPage {
 				}
 			}
 		);
-		if (!all.isEmpty()) ui.button(
+		if (!all.isEmpty() || Damaged.any(Learned.file(ui.a))) ui.button(
 			"Tout oublier",
 			false,
 			new Act() {
@@ -359,7 +360,7 @@ final class WordsPage {
 	/** Forgets every word, those sent away too. */
 	void forgetAll() {
 		String was = Learned.text(ui.a);
-		if (was.isEmpty()) {
+		if (was.isEmpty() && !Damaged.any(Learned.file(ui.a))) {
 			ui.say("Aucun mot appris pour l’instant");
 			return;
 		}

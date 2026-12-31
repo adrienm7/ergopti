@@ -86,14 +86,18 @@ App Cloner and Encryptor, and the way the application lists, chooses, opens and 
 
 ### clipboard
 
-Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. (package, `@ergopti/clipboard`)
+Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. Keeps the history of copies. (package, `@ergopti/clipboard`)
 
 - The module: [`packages/services/clipboard`](../packages/services/clipboard)
 - Change how the clipboard is read or given back on Windows: [`packages/services/clipboard/src/windows/adapters/clipboard.ahk`](../packages/services/clipboard/src/windows/adapters/clipboard.ahk)
 - Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
 - Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
 - Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
-- Change what the history of copies keeps on the phones: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
+- Change what the history of copies keeps, on the phones and the computers: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
+- Change how the computers keep the history of copies: [`packages/services/clipboard/src/common/history.lua`](../packages/services/clipboard/src/common/history.lua)
+- Change what macOS records in the history of copies: [`packages/services/clipboard/src/macos/engine/history_watcher.lua`](../packages/services/clipboard/src/macos/engine/history_watcher.lua)
+- Change where macOS keeps the history of copies and its key: [`packages/services/clipboard/src/macos/engine/history_owner.lua`](../packages/services/clipboard/src/macos/engine/history_owner.lua)
+- Change the window of the history of copies: [`packages/services/clipboard/src/web/clipboard_history/index.html`](../packages/services/clipboard/src/web/clipboard_history/index.html)
 
 ### corpus
 
@@ -107,20 +111,23 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 
 ### dictionary
 
-Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares. (package, `@ergopti/dictionary`)
+Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones. (package, `@ergopti/dictionary`)
 
 - The module: [`packages/features/dictionary`](../packages/features/dictionary)
-- Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
+- Tune how much is corrected by default, or how a correction is counted in the statistics: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
 - Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
 - Read a word list's source and license: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
-- Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
-- Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Change when a word is corrected or completed (macOS): [`packages/features/dictionary/src/macos/engine/dictionary_layer.lua`](../packages/features/dictionary/src/macos/engine/dictionary_layer.lua)
+- Change when a word is corrected or completed (Linux): [`packages/features/dictionary/src/linux/engine/dictionary_layer.lua`](../packages/features/dictionary/src/linux/engine/dictionary_layer.lua)
+- Change when a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine/layer.ahk`](../packages/features/dictionary/src/windows/engine/layer.ahk)
+- Change how words are corrected in context on the three computers, whose answers must stay those of Android: [`packages/features/dictionary/src/common/engine/words`](../packages/features/dictionary/src/common/engine/words)
 - Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
 - Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
 - Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
 - Change what is learned from the user (every system: the Windows and Android files are generated): [`packages/features/dictionary/src/common/engine/learned.lua`](../packages/features/dictionary/src/common/engine/learned.lua)
-- Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
+- Change which languages are corrected when the user chose none (the Windows file is generated): [`packages/features/dictionary/src/common/engine/system_languages.lua`](../packages/features/dictionary/src/common/engine/system_languages.lua)
+- Add a case of learned words every system replays: [`packages/features/dictionary/tests/common/unit/learned_vectors.json`](../packages/features/dictionary/tests/common/unit/learned_vectors.json)
 
 ### editor
 
@@ -195,7 +202,7 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a driver types an expansion: [`packages/features/hotstrings/src`](../packages/features/hotstrings/src)
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
-- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/matcher.cases.json`](../packages/features/hotstrings/tests/common/unit/matcher.cases.json)
 - Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
@@ -309,6 +316,7 @@ Runs an action from the keys the user chose: single shortcuts, double taps and s
 
 - The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
 - Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change a shortcut of a physical keyboard on Android: [`packages/features/shortcuts/src/android/engine/Session.java`](../packages/features/shortcuts/src/android/engine/Session.java)
 - Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
 - Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
 - Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
@@ -373,4 +381,6 @@ Runs the sequences of steps a user builds: keys, text, clicks, waits, screen che
 - Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
 - Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
 - Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Change which steps a phone runs, or why not: [`packages/features/workflows/catalog/common/phone.json`](../packages/features/workflows/catalog/common/phone.json)
+- Change how a workflow runs on Android: [`packages/features/workflows/src/android/engine/Run.java`](../packages/features/workflows/src/android/engine/Run.java)
 - Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

@@ -44,8 +44,8 @@ const TOOLS = sha(
 			path.join(ROOT, 'node_modules', name, 'package.json')
 		)
 	]
-		.map((file) => fs.readFileSync(file, 'utf8'))
-		.join('\0')
+		.map((file) => sha(fs.readFileSync(file)))
+		.join()
 );
 
 /**
@@ -61,7 +61,7 @@ export { sha };
  * @returns {string} An absolute path.
  */
 export function cacheFile(...parts) {
-	const name = sha([TOOLS, ...parts].join('\0'));
+	const name = sha([TOOLS, ...parts].map(sha).join());
 	return path.join(CACHE, name.slice(0, 2), name);
 }
 
@@ -81,13 +81,12 @@ export function writeCache(file, content) {
 function compileSvelte(source, file, client) {
 	const generate = client ? 'client' : 'server';
 	const filename = path.relative(ROOT, file).split(path.sep).join('/');
-	const cached = cacheFile('svelte', generate, filename, source);
+	const cached = cacheFile(generate, filename, source);
 	if (fs.existsSync(cached)) return fs.readFileSync(cached, 'utf8');
 	const { compile, compileModule } = require('svelte/compiler');
 	const options = { filename, generate, dev: false };
 	const { js } = file.endsWith('.svelte')
-		? // The image optimizer only adds sizes and formats: the plain image stands for it.
-			compile(source.replace(/<(\/?)enhanced:img\b/g, '<$1img'), {
+		? compile(source, {
 				...options,
 				css: client ? 'injected' : 'external',
 				cssHash: ({ filename: name }) => `svelte-${sha(name).slice(0, 8)}`
@@ -127,19 +126,19 @@ function jsonModule(text) {
 		`const value = JSON.parse(${JSON.stringify(text)});`,
 		'export default value;',
 		...kept.map((name) => `export const ${name} = value.${name};`)
-	].join('\n');
+	].join('');
 }
 
 /**
  * The JavaScript Vite would serve for a file.
  * @param {string} file Its absolute path.
- * @param {string} query The query it is imported with, or ''.
- * @param {{client: boolean, source?: string}} options `client` compiles for a
+ * @param {string} [query] The query it is imported with.
+ * @param {{client?: boolean, source?: string}} [options] `client` compiles for a
  *   browser. `source` stands for a file that is not on the disk.
  * @returns {{code: string, files: string[]} | null} The module and the files its
  *   globs match, or null for a file that runs as it is.
  */
-export function compileFile(file, query, { client, source }) {
+export function compileFile(file, query, { client, source } = {}) {
 	const read = () => source ?? fs.readFileSync(file, 'utf8');
 	const parameters = new URLSearchParams(query);
 	const plain = (code) => ({ code, files: [] });

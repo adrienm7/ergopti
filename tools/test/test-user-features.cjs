@@ -21,6 +21,7 @@
  * 3. The generated pages, documents and store texts are those of the features, and
  *    each store text is within its limit.
  * 4. The pages, the pictures and the numbers the features name exist.
+ * 5. The keys of one keyboard are said of the systems whose menu offers them.
  * ==============================================================================
  */
 
@@ -31,6 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { DRIVERS } = require('../lib/features/user-feature-sources.cjs');
 const { featureProblems } = require('../lib/features/user-features-check.cjs');
 const { loadUserFeatures, plainLabel, readAll } = require('../lib/features/user-features.cjs');
 const { internetFact } = require('../lib/features/phone-network.cjs');
@@ -87,7 +89,7 @@ assert.deepEqual(stale(), [], 'run npm run codegen:user-features');
 // ======= 2/ Something new, not told =======
 // ===========================================
 
-const setting = all.sources.settings.get('hotstrings.dictionary.autocorrect');
+const setting = all.sources.settings.get('hotstrings.dictionary.correct');
 refuses(
 	'a new setting',
 	({ sources }) => sources.settings.set('new.one', { ...setting, path: 'new.one' }),
@@ -165,8 +167,8 @@ refuses(
 );
 refuses(
 	'there, and iOS has no such setting',
-	(copy, feature) => (feature('learned-touches').systems.ios = 'done'),
-	/learned-touches says « done » of ios, whose data say « planned »/
+	(copy, feature) => (feature('ai-suggestions').systems.ios = 'done'),
+	/ai-suggestions says « done » of ios, whose data say « planned »/
 );
 refuses(
 	'a system without a word',
@@ -347,6 +349,14 @@ assert.throws(
 	/81 characters, at most 80/
 );
 
+const long = structuredClone(all.registry);
+long.stores.texts.en.intro = 'x'.repeat(LIMITS['google-play']['full_description.txt']);
+assert.throws(
+	() => storeTexts(model, long),
+	/the features of importance 1 do not fit android in en/,
+	'what the page must say is never cut'
+);
+
 const PLAY = texts['google-play/en-US/full_description.txt'];
 const APPLE = texts['app-store/en-US/description.txt'];
 for (const { id, importance, states, text } of model.features) {
@@ -388,6 +398,22 @@ const { least } = JSON.parse(
 const learned = model.features.find(({ id }) => id === 'learned-touches');
 for (const language of all.registry.languages)
 	assert.ok(learned.text[language].summary.includes(` ${least} `), `${language}: ${least} touches`);
+
+// 5/ Nothing but the menu says which systems can give one keyboard its own keys: they said
+// « done » on Windows, where the menu grays that row with its reason.
+const menuRows = (node) =>
+	node && typeof node === 'object' ? [node, ...Object.values(node).flatMap(menuRows)] : [];
+const menu = JSON.parse(
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
+);
+const { platforms: drivers } = menuRows(menu).find(({ id }) => id === 'keyboards_editor_open');
+const apart = model.features.find(({ id }) => id === 'keys-per-keyboard');
+for (const [system, driver] of Object.entries(DRIVERS))
+	assert.equal(
+		apart.states[system].state === 'done',
+		drivers.includes(driver),
+		`keys-per-keyboard on ${system}`
+	);
 
 /** The parts that only a module or the formatter, loaded later, can answer. */
 async function later() {

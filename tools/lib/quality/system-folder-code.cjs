@@ -20,7 +20,9 @@
  * 3. A line that says `system-api: <reason>` holds a value of that system's
  *    own API (a virtual key, an Android flag) and is never counted.
  * 4. Comments are blanked first, so an example in a comment is not data.
- * 5. What a Swift text interpolates is code: `"\(hours / 60) h"` holds no word a
+ * 5. A copy that the generator writes from a package (`mounts` of the paths
+ *    manifest) is no production code of its own: its source is read, once.
+ * 6. What a Swift text interpolates is code: `"\(hours / 60) h"` holds no word a
  *    person reads. It is read apart, so that a text inside it still counts.
  * ==============================================================================
  */
@@ -30,6 +32,7 @@
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { stripComments } = require('../drivers/script-source.cjs');
+const { mountFiles } = require('../../build/build-module-mounts.cjs');
 
 const SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios']);
 const EXTENSIONS = new Set(['.java', '.swift', '.lua', '.ahk', '.js', '.cjs', '.mjs', '.ts']);
@@ -45,10 +48,10 @@ const SET_MIN = 3;
 const TEXT_WORDS = 3;
 /**
  * A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. The AutoHotkey
- * loggers carry their level in their name (LoggerInfo), and Swift stops a program with fatalError.
+ * loggers carry their level in their name (LoggerInfo, KLR_PrefetchDebug), and Swift stops a program with fatalError.
  */
 const DEVELOPER_LINE =
-	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine|AppendBoundedDebug)|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
+	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine)|\w+Debug|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
 
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
 /** AutoHotkey escapes with a backtick: the text of a folder may end with a backslash. */
@@ -102,8 +105,17 @@ function familyOf(rel) {
 	return ['.cjs', '.mjs', '.ts'].includes(extension) ? '.js' : extension;
 }
 
+let mountCopies = null;
+
+/** Whether the generator writes this file as the copy of a package's file. */
+function isMountCopy(rel) {
+	mountCopies ??= new Set(mountFiles().map(({ mount }) => mount));
+	return mountCopies.has(rel);
+}
+
 /**
- * The system whose production folder holds this file, or null.
+ * The system whose production folder holds this file, or null: also for a copy
+ * that the generator writes, whose source answers for it.
  * @param {string} rel Repository-relative path.
  * @returns {string|null}
  */
@@ -114,7 +126,7 @@ function systemOf(rel) {
 	const parts = rel.split('/');
 	if (rel.startsWith(app)) {
 		const system = parts[app.split('/').length - 1];
-		return SYSTEMS.includes(system) ? system : null;
+		return SYSTEMS.includes(system) && !isMountCopy(rel) ? system : null;
 	}
 	if (!rel.startsWith(packages)) return null;
 	const src = parts.indexOf('src');

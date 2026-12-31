@@ -60,9 +60,8 @@ final class Store {
 		return l;
 	}
 
-	static final String LAYOUT = "ergopti";
 	/** From this width in dp the screen counts as open. */
-	static final int WIDE = 580;
+	static final int WIDE = Shared.Tuning.KEYBOARD_WIDE;
 	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
 	static final String[] SHAPE_NAMES = Shared.Shapes.KEYBOARDS_NAME;
 	private static JSONObject boards;
@@ -230,14 +229,15 @@ final class Store {
 	}
 
 	static Layout layout(Context c) {
-		return layout(c, prefs(c).getString("layout", LAYOUT));
+		return layout(c, prefs(c).getString("layout", Shared.Defaults.LAYOUT));
 	}
 
 	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
 	static boolean has(Context c, String id) {
 		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
 		try {
-			return Packs.layout(c, id) != null;
+			Packs.layout(c, id);
+			return true;
 		} catch (IOException e) {
 			return false;
 		}
@@ -274,9 +274,21 @@ final class Store {
 		}
 	}
 
+	/** The layouts used last, the newest first; those offered at first follow until enough are used. */
+	static List<String> recent(Context c) {
+		List<String> r = new ArrayList<String>();
+		for (String id : prefs(c).getString("last", Shared.Defaults.LAST).split(",")) if (!id.isEmpty()) r.add(id);
+		return r;
+	}
+
+	/** The same, or none before the user chose one. */
+	static List<String> used(Context c) {
+		return prefs(c).contains("last") ? recent(c) : new ArrayList<String>();
+	}
+
 	/** Every layout: the last ones used first, then French, then the others, by name. */
 	static List<Item> items(Context c) {
-		final List<String> last = Arrays.asList(prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","));
+		final List<String> last = recent(c);
 		List<Item> r = new ArrayList<Item>();
 		try {
 			JSONArray a = new JSONArray(asset(c, "index.json"));
@@ -327,8 +339,7 @@ final class Store {
 	static void choose(Context c, String id) {
 		StringBuilder l = new StringBuilder(id);
 		int n = 1;
-		for (String s : prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
-			if (!s.equals(id) && n++ < 10) l.append(',').append(s);
+		for (String s : recent(c)) if (!s.equals(id) && n++ < 10) l.append(',').append(s);
 		prefs(c).edit().putString("layout", id).putString("last", l.toString()).apply();
 	}
 
@@ -384,28 +395,8 @@ final class Store {
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}
-		for (String s : mine(c).split("\n")) {
-			int i = s.indexOf('=');
-			if (
-				i > 0 &&
-				!s.substring(0, i).trim().isEmpty() &&
-				!s
-					.substring(i + 1)
-					.trim()
-					.isEmpty()
-			) {
-				String t = s.substring(0, i).trim();
-				h.add(
-					t,
-					s
-						.substring(i + 1)
-						.trim()
-						.replace("\\n", "\n"),
-					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
-					50
-				);
-			}
-		}
+		for (String[] own : Mine.read(mine(c)))
+			h.add(own[0], own[1], Hotstrings.WORD | (own[0].endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
 		h.ready();
 		return h;
 	}

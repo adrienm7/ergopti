@@ -259,6 +259,22 @@ TestReminder_PersonalOnlyNamesNoPack() {
 	}
 	_HRT_With(Check, "reminder")
 }
+TestReminder_QuietTypingNamesNothing() {
+	Check(World) {
+		global HSE_QuietTyping
+		HSE_QuietTyping := true
+		try {
+			_HRT_Type(World, "c'était ")
+			AssertEqual(0, World.Notices.Length, "the text is left alone")
+			AssertEqual(0, _HRT_Bursts(), "and nothing is erased")
+		} finally HSE_QuietTyping := false
+		_HRT_Type(World, "c'était ")
+		AssertEqual(1, World.Notices.Length, "then it is reminded")
+	}
+	_HRT_With(Check, "reminder")
+}
+Test("hotstring reminder: nothing is named while the text is left alone (leave-text-alone)",
+	TestReminder_QuietTypingNamesNothing)
 Test("hotstring reminder: only the user's own triggers are named where only those run (hotstrings-personal-only-apps)",
 	TestReminder_PersonalOnlyNamesNoPack)
 

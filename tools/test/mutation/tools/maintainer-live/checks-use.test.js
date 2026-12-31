@@ -19,7 +19,7 @@ import { assertPass, assertVerdict, runCheck } from './lib/expect.cjs';
 
 const { vectors } = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'hotstrings', 'typography_vectors.json'),
+		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'hotstrings', 'typography.cases.json'),
 		'utf8'
 	)
 );
@@ -173,7 +173,7 @@ test('the archive is removed even when it cannot be read', async () => {
 test('a vector the check types but the shared file lost stops it', async () => {
 	const gone = JSON.stringify({ vectors: vectors.filter((one) => one.name !== 'smileys') });
 	const readFileSync = (file, encoding) =>
-		file.endsWith('typography_vectors.json') ? gone : fs.readFileSync(file, encoding);
+		file.endsWith('typography.cases.json') ? gone : fs.readFileSync(file, encoding);
 	await assert.rejects(
 		runCheck(TYPO, { ...typoWorld(SCREENS), stubs: { fs: { ...fs, readFileSync } } }),
 		/the vectors no longer hold « smileys »/

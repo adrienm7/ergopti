@@ -75,6 +75,24 @@ test('a script is ended as soon as it is told to stop', { skip }, () =>
 	)
 );
 
+test('a script is looked at every forty milliseconds', { skip }, (t) => {
+	t.mock.timers.enable({ apis: ['setInterval'] });
+	return withWine('wait();', async (session, folder) => {
+		let asked = 0;
+		const running = runScript(session, session.desktops[0], path.join(folder, 'a.ahk'), {
+			dir: session.root,
+			env: {},
+			stop: () => ((asked += 1) === 2 ? 'enough' : null)
+		});
+		t.mock.timers.tick(39);
+		assert.equal(asked, 0);
+		t.mock.timers.tick(1);
+		assert.equal(asked, 1);
+		t.mock.timers.tick(40);
+		assert.equal((await running).end, 'enough');
+	});
+});
+
 test('a host without Wine says so', { skip }, () =>
 	withWine('', async (session, folder) => {
 		fs.rmSync(path.join(folder, 'bin', 'wine'));
@@ -108,11 +126,15 @@ function starting(t, pid, looks) {
 const stops = (name, prefix, look = () => {}) =>
 	withWine('', async (session, folder) => {
 		const program = path.join(folder, name);
-		fs.copyFileSync('/bin/sleep', program);
+		// A shell, and not `sleep`: where one program is every command, it obeys its name.
+		fs.copyFileSync('/bin/sh', program);
 		fs.chmodSync(program, 0o755);
 		const [desktop] = session.desktops;
 		const env = { WINEPREFIX: prefix ?? desktop.env.WINEPREFIX, LAST: '1' };
-		const left = spawn(program, ['60'], { env, stdio: 'ignore' });
+		const left = spawn(program, ['-c', 'read line'], {
+			env,
+			stdio: ['pipe', 'ignore', 'ignore']
+		});
 		try {
 			await new Promise((resolve) => left.once('spawn', resolve));
 			look(left.pid);

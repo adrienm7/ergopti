@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const { rel, expand } = require('#paths');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { carriedNames } = require('../ci/scope/plan-summary.cjs');
 const PartPlan = require('../ci/scope/part-plan.cjs');
 const { lotsOf } = require('../ci/scope/common-lots.cjs');
 
@@ -53,6 +54,13 @@ function siblingsAreNotTheFolder() {
 		'a folder merely named like the documentation is not documentation'
 	);
 	assert.equal(Impact.classifySiteFile(`${rel('packages')}/a/index.js`, ports()).site, true);
+	// The hotstring packs are data of the drivers, but a page that shows them needs them.
+	const pack = `${rel('ergoptia.shared')}/hotstrings/data/a.toml`;
+	for (const siteRead of [() => true, () => false])
+		assert.deepEqual(Impact.classifySiteFile(pack, ports({ siteRead })), {
+			site: siteRead(),
+			reason: siteRead() ? 'read by a site source' : 'shared data no site page reads'
+		});
 	// A source every lane runs reads the file as much as a lane's own source.
 	const shared = ports({ named: (name, lane, ofShared) => ofShared === true });
 	assert.deepEqual(classify(`${rel('docs')}/a/b.json`, shared).lanes, Impact.LANES);
@@ -82,7 +90,7 @@ function siteJobsStopAtTheNextJob() {
 
 function redsPastTheBoundByOne() {
 	const first = 'x'.repeat(3000);
-	assert.equal(Impact.carriedNames([first, 'y'.repeat(600)]), first + ' and 1 more');
+	assert.equal(carriedNames([first, 'y'.repeat(600)]), first + ' and 1 more');
 }
 
 const LANES_ON = {

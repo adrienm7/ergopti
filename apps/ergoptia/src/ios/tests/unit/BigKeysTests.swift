@@ -342,12 +342,12 @@ final class BigKeysTests: XCTestCase {
 		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
 		var settings = try Settings(catalog)
 		func shown() -> [String] {
-			let ways = ["morsePause", "morseDash", "morseSound", "braillePause", "penPause", "loopSpace", "loopRest", "scanStep"]
+			let ways = ["morsePause", "morseDash", "morseSound", "brailleCode", "braillePause", "penPause", "loopSpace", "loopRest", "scanStep"]
 			return catalog.pages.flatMap(\.rows).filter { ways.contains($0.id) && settings.shows($0) }.map(\.id)
 		}
 		XCTAssertEqual(shown(), [])
 		for (layout, rows) in [
-			("board-morse-one", ["morsePause", "morseDash", "morseSound"]), ("board-braille", ["braillePause"]), ("board-pen", ["penPause"]),
+			("board-morse-one", ["morsePause", "morseDash", "morseSound"]), ("board-braille", ["brailleCode", "braillePause"]), ("board-pen", ["penPause"]),
 			("board-loops", ["loopSpace", "loopRest"]), ("board-scan", ["scanStep"])
 		] {
 			settings.layout = layout
@@ -371,5 +371,18 @@ final class BigKeysTests: XCTestCase {
 		XCTAssertEqual(sound.prefix(4), Data("RIFF".utf8))
 		XCTAssertEqual(sound.count, 44 + 2 * 960)
 		XCTAssertEqual(Array(sound[4..<8]), [UInt8](withUnsafeBytes(of: UInt32(sound.count - 8).littleEndian) { Array($0) }))
+	}
+
+	/// A pause may end after the keyboard closed: its keys then open no Shift, and know no word.
+	func testTheKeysMayOutliveTheirKeyboard() throws {
+		let field = Field()
+		var closing: KeyboardModel? = try model("board-braille", field)
+		let keys = try XCTUnwrap(closing?.big)
+		_ = closing?.press(try key(XCTUnwrap(closing), .shift), time: 1)
+		XCTAssertEqual(keys.shift, .once)
+		closing = nil
+		XCTAssertEqual(keys.shift, .off)
+		XCTAssertFalse(keys.isReady)
+		XCTAssertEqual(keys.likely("bien"), 0)
 	}
 }

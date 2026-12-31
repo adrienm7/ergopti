@@ -57,6 +57,7 @@ const { narrowing } = require('./run-level.cjs');
 const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { APP_REL } = require('../../lib/paths.cjs');
+const { nearestMergeBase } = require('../../lib/host/merge-bases.cjs');
 const {
 	CODE_FILE,
 	RELATIVE_REQUIRE,
@@ -64,7 +65,7 @@ const {
 	requiredFrom
 } = require('./script-requires.cjs');
 const { lotsOf } = require('./common-lots.cjs');
-const { summaryTable } = require('./plan-summary.cjs');
+const { carriedNames, summaryTable } = require('./plan-summary.cjs');
 const { idsByPath, manifestProjections } = require('./manifest-names.cjs');
 const Android = require('../../lib/android-app.cjs');
 const Ios = require('../../lib/ios-app.cjs');
@@ -94,8 +95,6 @@ const SITE_CHAIN_JOBS = Object.freeze([
 	'common-site-geometry',
 	'common-site-judge'
 ]);
-// The names a persisted plan field keeps, below publication-plan's bound.
-const MAX_CARRIED = 3500;
 // Past this many guarded files, the site chain counts as reading every one of them.
 const MAX_GUARDED_NAMES = 1500;
 
@@ -941,19 +940,25 @@ function siteReadPort(files, siteClosure) {
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
 }
 
-let closures = null;
 /**
- * The tools files each lane and the site jobs run. They depend on the checkout
- * alone, not on the changed files, so one process reads it once: a planner
- * check that plans forty pushes read every tool forty times.
- * @returns {{closure: Record<string, Set<string>>, siteClosure: Set<string>}}
+ * Reads the ports of several sets of changed files on one unchanged checkout.
+ * What the lanes and the site run depends on the checkout alone, so it is read once:
+ * a plan counts from up to one commit per part. A changed checkout needs a new reader.
+ * @returns {(files: string[], base?: string|null) => object}
  */
-function treeClosures() {
-	if (closures === null) {
-		const closeOver = toolCloser();
-		closures = { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
-	}
-	return closures;
+function repositoryPortsReader() {
+	let read = null;
+	return (files, base = null) => {
+		if (read === null) {
+			const closeOver = toolCloser();
+			read = {
+				domains: Features.featureDomains(REPO_ROOT),
+				siteClosure: siteToolClosure(closeOver),
+				closure: laneToolClosure(closeOver)
+			};
+		}
+		return portsOf(read, files, base);
+	};
 }
 
 /**
@@ -963,6 +968,18 @@ function treeClosures() {
  * @returns {object} classifyFile ports.
  */
 function repositoryPorts(files, base = null) {
+	return repositoryPortsReader()(files, base);
+}
+
+/**
+ * The ports of a set of changed files.
+ * @param {{domains: object, closure: object, siteClosure: Set<string>}} checkout
+ * @param {string[]} files Changed files.
+ * @param {string|null} base The commit they are counted from.
+ * @returns {object} classifyFile ports.
+ */
+function portsOf({ domains, closure, siteClosure }, files, base) {
+	if (base !== null) fetchOldFiles(base);
 	const docs = (file) => DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file);
 	const guarded = files.filter((file) =>
 		!file.startsWith(SHARED_TREE) && !file.startsWith(rel('tools') + '/') && file.includes('/')
@@ -978,9 +995,8 @@ function repositoryPorts(files, base = null) {
 			(NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/')) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
-	const { closure, siteClosure } = treeClosures();
 	return {
-		domains: Features.featureDomains(REPO_ROOT),
+		domains,
 		closure,
 		named: quotedReadPort(guarded),
 		siteClosure,
@@ -988,6 +1004,18 @@ function repositoryPorts(files, base = null) {
 		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {}),
 		testCounts: base === null ? [] : files.filter((file) => testCountsAlone(file, base))
 	};
+}
+
+/**
+ * Brings the files of a base into a partial clone in one request. The plan reads the
+ * changed lines file by file, and CI fetches without old file contents: each read was a
+ * download of its own, 9,956 of them on 2026-12-30, for 27 minutes.
+ * @param {string} base
+ */
+function fetchOldFiles(base) {
+	const partial = git(['config', '--default', 'false', '--get', 'remote.origin.promisor']);
+	// Git asks at once for all that one command misses, and this one reads every file.
+	if (partial.trim() === 'true') git(['diff', '--numstat', '--no-renames', '-z', base, 'HEAD']);
 }
 
 /** Whether a site data file differs from a base by the number of tests alone. */
@@ -1051,11 +1079,11 @@ const BRANCH_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 /**
  * Where HEAD left a branch of the remote.
  * @param {string} branch
- * @returns {string} The commit both hold.
+ * @returns {string} The commit both hold, the closest when they left each other twice.
  */
 function forkPoint(branch) {
 	if (!BRANCH_NAME.test(branch)) throw new Error('Invalid base branch: ' + branch);
-	return git(['merge-base', 'refs/remotes/origin/' + branch, 'HEAD']).trim();
+	return nearestMergeBase(git, 'refs/remotes/origin/' + branch, 'HEAD');
 }
 
 // ==================================================
@@ -1215,7 +1243,7 @@ function main(env, io) {
 	const repo = io.repo || {
 		changedSince,
 		forkPoint,
-		repositoryPorts,
+		repositoryPorts: repositoryPortsReader(),
 		unitScope: repositoryUnitScope,
 		commonChecks: repositoryChecks
 	};
@@ -1281,17 +1309,6 @@ function main(env, io) {
 	return Object.fromEntries(LANES.map((lane) => [lane, lanes[lane].runs]));
 }
 
-/** The older reds as one plan field: their names, cut with a count past its bound. */
-function carriedNames(reds) {
-	const kept = [];
-	for (const red of reds) {
-		if ([...kept, red].join(', ').length > MAX_CARRIED) break;
-		kept.push(red);
-	}
-	const more = reds.length - kept.length;
-	return kept.join(', ') + (more > 0 ? ' and ' + more + ' more' : '');
-}
-
 /**
  * The JS checks a set of changes needs: the pre-push hook's own selection.
  * @param {{files: object[]}} plan planImpact of the changes.
@@ -1333,7 +1350,6 @@ module.exports = {
 	classifyFile,
 	classifySiteFile,
 	WEB_ASSET,
-	treeClosures,
 	siteStringReads,
 	siteReadPort,
 	siteToolClosure,
@@ -1350,8 +1366,8 @@ module.exports = {
 	quotedReadPort,
 	toolsIndex,
 	repositoryPorts,
+	repositoryPortsReader,
 	summaryTable,
-	carriedNames,
 	main
 };
 

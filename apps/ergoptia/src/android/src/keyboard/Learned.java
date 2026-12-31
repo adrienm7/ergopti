@@ -32,10 +32,6 @@ final class Learned {
 		TIMES = "learnTimes",
 		NEXT = "learnNext",
 		TAKE = "learnTake";
-	static final int TWICE = 2;
-	/** What accepts the first suggestion besides a tap. */
-	static final String[] TAKES = Shared.Choices.LEARN_TAKE_ID,
-		TAKE_NAMES = Shared.Choices.LEARN_TAKE_NAME;
 	static final int MOST_WORDS = 3000,
 		MOST_PAIRS = 6000,
 		SHORTEST = 3,
@@ -47,7 +43,7 @@ final class Learned {
 
 	private final Context c;
 	private final Letters letters;
-	private final LearnedCore.Memory core = LearnedCore.create();
+	private LearnedCore.Memory core = LearnedCore.create();
 	/** The spellings whose correction was taken back. */
 	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
 	/** The words never offered again, in small letters. */
@@ -80,7 +76,7 @@ final class Learned {
 	}
 
 	private LearnedCore.Limits limits() {
-		return limits(prefs().getInt(TIMES, TWICE));
+		return limits(prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES));
 	}
 
 	static File file(Context c) {
@@ -131,11 +127,21 @@ final class Learned {
 			k = o.optJSONArray("banned");
 			for (int i = 0; k != null && i < k.length(); i++) banned.add(k.getString(i));
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			startAfresh();
 		} catch (JSONException e) {
-			// The message of this error quotes the whole file.
-			Log.w("Clavier", "learned words unreadable");
+			startAfresh();
 		}
+	}
+
+	/**
+	 * A damaged file is set aside, never written over, and the keyboard starts without it: half of the words read from
+	 * it would replace them all at the next writing. The error is not logged, its message quotes the whole file.
+	 */
+	private void startAfresh() {
+		core = LearnedCore.create();
+		kept.clear();
+		banned.clear();
+		Damaged.aside(file(c));
 	}
 
 	/** Words, or pairs « word next ». */
@@ -246,12 +252,12 @@ final class Learned {
 	/** Whether this very spelling was typed often enough to be the user's own. */
 	synchronized boolean owns(String word) {
 		LearnedCore.Entry e = core.words.get(word);
-		return e != null && e.times >= prefs().getInt(TIMES, TWICE) && offers(word);
+		return e != null && e.times >= prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES) && offers(word);
 	}
 
 	/** Whether a word may be learned: neither a code nor too long. */
 	boolean takes(String w) {
-		if (!prefs().getBoolean(ON, true) || w.length() < SHORTEST || w.length() > LONGEST) return false;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN) || w.length() < SHORTEST || w.length() > LONGEST) return false;
 		return !isCode(w);
 	}
 
@@ -266,7 +272,7 @@ final class Learned {
 	 */
 	synchronized String memory() {
 		StringBuilder b = new StringBuilder();
-		if (!prefs().getBoolean(ON, true)) return "";
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return "";
 		tell(words(), TOLD_WORDS, b);
 		tell(LearnedCore.bestPairs(core), TOLD_PAIRS, b);
 		return b.toString();
@@ -288,7 +294,7 @@ final class Learned {
 
 	/** A word has just ended: `before` is the text up to its last letter. */
 	synchronized void typed(String before) {
-		if (!prefs().getBoolean(ON, true)) return;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return;
 		String w = last(before);
 		if (w.isEmpty() || w.length() > LONGEST || isCode(w)) return;
 		String start = before.substring(0, before.length() - w.length());
@@ -307,7 +313,7 @@ final class Learned {
 
 	/** The user parted two words again that a correction had joined: they stay two. */
 	synchronized void part(String both) {
-		if (prefs().getBoolean(ON, true) && kept.add(Hotstrings.lower(both))) dirty = true;
+		if (prefs().getBoolean(ON, Shared.Defaults.LEARN) && kept.add(Hotstrings.lower(both))) dirty = true;
 	}
 
 	synchronized boolean parts(String both) {
@@ -316,7 +322,7 @@ final class Learned {
 
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
 	synchronized List<String> suggest(String typed, int max) {
-		if (!prefs().getBoolean(ON, true)) return new ArrayList<String>();
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return new ArrayList<String>();
 		return offered(LearnedCore.starting(core, limits(), letters, typed, Integer.MAX_VALUE), max);
 	}
 
@@ -330,9 +336,13 @@ final class Learned {
 	/** Words that often follow the last word of a text that ends with a space. */
 	synchronized List<String> next(String before, int max) {
 		List<String> r = new ArrayList<String>();
-		if (!before.endsWith(" ") || !prefs().getBoolean(ON, true) || !prefs().getBoolean(NEXT, true)) return r;
+		if (
+			!before.endsWith(" ") ||
+			!prefs().getBoolean(ON, Shared.Defaults.LEARN) ||
+			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
+		) return r;
 		String w = last(before.trim());
-		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
+		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
 	}
 
@@ -345,7 +355,7 @@ final class Learned {
 
 	/** The same for what is drawn over the keys: none once the user turned the learning off. */
 	List<String> often() {
-		return prefs().getBoolean(ON, true) ? known() : new ArrayList<String>();
+		return prefs().getBoolean(ON, Shared.Defaults.LEARN) ? known() : new ArrayList<String>();
 	}
 
 	/** Whether a word may be offered: the user has not sent it away. */
@@ -504,7 +514,7 @@ final class Learned {
 	static void put(Context c, String text) throws IOException {
 		settle();
 		if (text.isEmpty()) {
-			clear(c);
+			erase(c);
 			return;
 		}
 		File part = new File(c.getFilesDir(), "mots-appris.part");
@@ -512,8 +522,14 @@ final class Learned {
 		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
 	}
 
+	/** Forgets it all, a damaged list too: only the user asks for that. */
 	static void clear(Context c) {
 		settle();
+		erase(c);
+		Damaged.forget(file(c));
+	}
+
+	private static void erase(Context c) {
 		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
 	}
 }

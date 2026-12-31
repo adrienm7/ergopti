@@ -7,7 +7,7 @@
 ; (hotstrings/engine/expander/magic_key_space.ahk) through the watcher's real
 ; character callback and the hotstring dispatcher. A small screen applies every key
 ; and every recorded burst, so each case checks what the application shows. The
-; shared cases (automatic_space_vectors.json) are the ones macOS, Linux and the phone
+; shared cases (automatic_space.cases.json) are the ones macOS, Linux and the phone
 ; keyboard replay.
 ; ==============================================================================
 
@@ -217,6 +217,15 @@ TestMagicKeySpace_Off() {
 	AssertFalse(ManifestDefaultFor(ConfigKey.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED), "a computer starts without it")
 }
 Test("(magic-key-space) off, it changes nothing", TestMagicKeySpace_Off)
+
+TestMagicKeySpace_QuietTyping() {
+	global HSE_QuietTyping
+	Check(Screen) => AssertEqual("Facebook", Screen.Type("fb★"))
+	HSE_QuietTyping := true
+	try _MagicSpaceWith(Check)
+	finally HSE_QuietTyping := false
+}
+Test("(leave-text-alone) no space is added while the text is left alone", TestMagicKeySpace_QuietTyping)
 
 TestMagicKeySpace_None() {
 	AssertEqual("(", _MagicSpaceTyped("op★"), "none after an opening sign")
@@ -480,7 +489,7 @@ _MagicSpaceReplay(Shared) {
 
 TestMagicKeySpace_SharedCases() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space.cases.json", "UTF-8"))
 	LeftOut := Map("suggestion", 0, "field", 0, "after", 0)
 	Replayed := 0
 	for Vector in Corpus["vectors"] {

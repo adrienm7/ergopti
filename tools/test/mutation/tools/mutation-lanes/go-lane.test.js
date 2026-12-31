@@ -163,7 +163,8 @@ test('a file of no module, or built for no system, is refused', { skip }, () => 
 	);
 	const listed = listGoMutants(`m/elsewhere_${OTHER}.go`, root);
 	assert.ok(listed.length > 0);
-	for (const mutant of listed) assert.deepEqual([mutant.state, mutant.settled], ['not run', true]);
+	for (const mutant of listed)
+		assert.deepEqual([mutant.state, mutant.settled], ['not judged on this system', true]);
 });
 
 // Last: its module stays listed.

@@ -832,7 +832,7 @@ as pending and it should read `--header-offset`.
 The site has no `<video>` and no embedded player. Its demos (the Ergopti+
 hero, the live session, the WPM widget) are animated text in the page, so
 their words are in the DOM, and the hero has a pause button. The GIFs under
-`static/media/ergopti_plus/` are shown only by the repository README on
+`docs/media/` are shown only by the repository README on
 GitHub, not by the site; the promo video under `video/` is not published
 on it. Nothing needed captions. `tools/test/test-site-video-captions.cjs`
 guards the next video: each `<video>` under `src/` holds a default

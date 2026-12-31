@@ -10,10 +10,13 @@
 --- 2. host: the requests of host.lua, which test-word-engine-host.cjs gives to
 ---    the Windows word engine host too (word_host_vectors.json);
 --- 3. inflate: the bytes of the gzip file named after the catalog, unpacked by
----    data/inflate.lua, which test-word-engine-host.cjs holds to zlib's.
+---    data/inflate.lua, which test-word-engine-host.cjs holds to zlib's;
+--- 4. run: a test of one module (check_distant.lua), given the catalog's reader.
 ---
---- USAGE: lua replay_context_cases.lua cases|host <engine> <generated> <shared> <catalog> [fr=french …] < lines
+--- USAGE: lua replay_context_cases.lua cases <engine> <generated> <shared> <catalog> [fr=french …] < lines
+---        lua replay_context_cases.lua host <engine> <generated> <shared> <data> <words> < lines
 ---        lua replay_context_cases.lua inflate <engine> <generated> <shared> <catalog> <file.gz> > bytes
+---        lua replay_context_cases.lua run <engine> <generated> <shared> <catalog> <test.lua>
 --- ==============================================================================
 
 local mode = assert(arg[1], "cases or host")
@@ -40,13 +43,15 @@ local function searcher(name)
 end
 table.insert(package.searchers or package.loaders, 2, searcher)
 
---- The text of a file of the catalog, or nil and why, as the Windows host's read_data answers.
-local function read(name)
-	local file = io.open(catalog .. "/" .. name, "rb")
-	if not file then return nil, name .. " cannot be opened" end
-	local text = file:read("*a")
-	file:close()
-	return text
+--- Reads a file of a folder: its text, or nil and why, as the Windows host's read_data answers.
+local function reader(folder)
+	return function(name)
+		local file = io.open(folder .. "/" .. name, "rb")
+		if not file then return nil, name .. " cannot be opened" end
+		local text = file:read("*a")
+		file:close()
+		return text
+	end
 end
 
 if mode == "inflate" then
@@ -58,15 +63,20 @@ if mode == "inflate" then
 	return
 end
 
+if mode == "run" then
+	assert(loadfile(assert(arg[6], "the test")))(reader(catalog))
+	return
+end
+
 local answer
 if mode == "cases" then
 	local names = {}
 	for i = 6, #arg do names[#names + 1] = arg[i] end
-	answer = require("dictionary.engine.words.replay").new(read, names)
+	answer = require("dictionary.engine.words.replay").new(reader(catalog), names)
 elseif mode == "host" then
-	answer = require("dictionary.engine.words.host").new(read)
+	answer = require("dictionary.engine.words.host").new(reader(catalog), reader(assert(arg[6], "the words folder")))
 else
-	error("cases, host or inflate, not " .. mode)
+	error("cases, host, inflate or run, not " .. mode)
 end
 
 io.stdout:setvbuf("full")

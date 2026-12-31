@@ -25,7 +25,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { faqQuestions, validateJsonLd } from './jsonld.js';
+import { findAll } from './html.js';
+import { faqQuestions, isArticle, validateJsonLd } from './jsonld.js';
 import { buildLlmsTxt, llmsFullFile, llmsFullLocales } from './llms.js';
 import { fileForPath, resolveLink } from './site-pages.js';
 import { buildImageSitemap, buildRobots, buildSitemap } from './sitemap.js';
@@ -71,7 +72,7 @@ export function pageBudget(config, page, root, files) {
 		for (const child of node.children) {
 			if (child.type !== 'element') continue;
 			const { tag, attrs } = child;
-			const rel = (attrs.rel ?? '').toLowerCase();
+			const rel = attrs.rel?.toLowerCase();
 			if (tag === 'script' && attrs.src) add(attrs.src);
 			else if (tag === 'link' && /(^|\s)(stylesheet|modulepreload|preload|icon)(\s|$)/.test(rel))
 				add(attrs.href);
@@ -106,6 +107,17 @@ export function pageBudget(config, page, root, files) {
 		missing
 	};
 }
+
+/**
+ * Where a page gives a date: to its reader, or to the sites that share it.
+ * @param {{tree: object}} page A page of the build.
+ * @returns {string[]} The elements, as written.
+ */
+const articleDates = ({ tree }) =>
+	findAll(
+		tree,
+		({ tag, attrs }) => tag === 'time' || /^article:\w+_time$/.test(attrs.property)
+	).map(({ tag, attrs }) => `<${tag} ${attrs.datetime ?? attrs.property ?? ''}>`);
 
 /**
  * Runs every check over a build output.
@@ -177,6 +189,9 @@ export function runGate(config, site, root) {
 			}
 			for (const problem of validateJsonLd(parsed))
 				report(at, 'jsonld', `block ${index + 1}: ${problem}`);
+			if (isArticle(parsed))
+				for (const date of articleDates(page))
+					report(at, 'article-date', `${date} dates an article, and the site shows no such date`);
 			const visible = page.text.toLowerCase();
 			for (const question of faqQuestions(parsed))
 				if (!visible.includes(question.replace(/\s+/g, ' ').trim().toLowerCase()))
@@ -188,13 +203,15 @@ export function runGate(config, site, root) {
 		if (h1 !== 1) report(at, 'outline', `${h1} <h1>; a page has exactly one`);
 		if (levels.length && levels[0] !== 1)
 			report(at, 'outline', `the first heading is <h${levels[0]}>, not <h1>`);
-		for (let index = 1; index < levels.length; index++)
-			if (levels[index] > levels[index - 1] + 1)
+		levels.forEach((level, index) => {
+			const before = levels[index - 1];
+			if (level > before + 1)
 				report(
 					at,
 					'outline',
-					`<h${levels[index]}> "${page.headings[index].text}" skips a level after <h${levels[index - 1]}>`
+					`<h${level}> "${page.headings[index].text}" skips a level after <h${before}>`
 				);
+		});
 		for (const heading of page.headings)
 			if (!heading.text) report(at, 'outline', `an empty <h${heading.level}>`);
 
@@ -202,10 +219,7 @@ export function runGate(config, site, root) {
 			const label = image.attrs.src ?? '(no src)';
 			if (image.attrs.alt === undefined)
 				report(at, 'image-alt', `<img src="${label}"> has no alt (use alt="" when decorative)`);
-			if (
-				!(image.attrs.width && image.attrs.height) &&
-				!/aspect-ratio/.test(image.attrs.style ?? '')
-			)
+			if (!(image.attrs.width && image.attrs.height) && !/aspect-ratio/.test(image.attrs.style))
 				report(
 					at,
 					'image-dimensions',
@@ -276,7 +290,7 @@ export function runGate(config, site, root) {
 			);
 	}
 
-	const inbound = new Map(indexable.map((page) => [page.path, 0]));
+	const orphans = new Set(indexable.map((page) => page.path));
 	for (const page of pages) {
 		if (page.excluded) continue;
 		for (const link of page.links) {
@@ -299,13 +313,11 @@ export function runGate(config, site, root) {
 					'broken-anchor',
 					`link to ${link.href} names #${resolved.fragment}, which ${target.path} does not have`
 				);
-			if (target && target !== page && page.indexable && inbound.has(target.path))
-				inbound.set(target.path, inbound.get(target.path) + 1);
+			if (target && target !== page && page.indexable) orphans.delete(target.path);
 		}
 	}
-	for (const [sitePath, count] of inbound)
-		if (sitePath !== '/' && count === 0)
-			report(sitePath, 'orphan', 'no other indexable page links here');
+	for (const sitePath of orphans)
+		if (sitePath !== '/') report(sitePath, 'orphan', 'no other indexable page links here');
 
 	const duplicates = (key, rule) => {
 		const seen = new Map();

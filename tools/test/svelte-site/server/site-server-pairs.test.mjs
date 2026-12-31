@@ -28,7 +28,7 @@ test('the head of the page, its words and its layouts', async () => {
 	const { pairPage } = await loadPairs();
 	const page = pairPage(undefined, 'ours-vs-other');
 	assert.equal(page.path, '/compare/ours-vs-other');
-	assert.equal(page.reviewed, '2026-01-02');
+	assert.equal(page.reviewed, undefined, 'the day of a review stays in the file');
 	assert.equal(page.words.title, 'Title of Prod');
 	const [ours, other] = page.layouts;
 	const { svg: oursSvg, ...oursFacts } = ours;
@@ -55,6 +55,19 @@ test('the head of the page, its words and its layouts', async () => {
 	const marked = { single: 'base', keys: { R1: { classes: ['same-key'] } } };
 	assert.deepEqual(oursSvg, { model: 'mine', options: marked, id: 'board-ours' });
 	assert.deepEqual(otherSvg, { model: 'Measured Other', options: marked, id: 'board-other' });
+});
+
+test('a layout whose file is here is drawn with its keys to press', async () => {
+	const given = world();
+	given.pressed = ['m_mine'];
+	const { pairPage } = await loadPairs(given);
+	const [ours, other] = pairPage('fr', 'ours-vs-other').layouts;
+	assert.equal(ours.pressed, 'fr');
+	assert.deepEqual(
+		[ours.svg.name, ours.svg.keys],
+		['board-ours', { R1: { classes: ['same-key'] } }]
+	);
+	assert.ok(!('pressed' in other));
 });
 
 test('the scores by text, and every measure on each language', async () => {
@@ -290,10 +303,12 @@ test('a fact without a value, a layout without a license and a second file', asy
 	given.content.layouts.unshift({ id: 'another', name: 'Another' });
 	delete given.content.layouts[1].licence;
 	given.catalogue.layouts.ours.facts.homepage = null;
+	delete given.content.layouts[1].about;
 	const { pairPage } = await loadPairs(given);
 	const [ours] = pairPage('en', 'ours-vs-other').layouts;
 	assert.equal(ours.name, NAME);
 	assert.equal(ours.homepage, null);
+	assert.equal(ours.about, null);
 	assert.equal(ours.author, '');
 });
 

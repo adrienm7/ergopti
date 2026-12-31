@@ -70,6 +70,7 @@ private struct WordsView: View {
 		let learned = model.learned
 		let found = learned.found(search, order)
 		List {
+			if model.known?.known.isDamaged == true { Section { Text(Texts.Words.damaged) } }
 			if let done = model.done {
 				Section {
 					Text(done.what)

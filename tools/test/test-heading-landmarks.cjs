@@ -60,6 +60,15 @@ const cases = [
 		['two navigation landmarks are named « Tabs » (nav#a, nav#b)']
 	]
 ];
+cases.push([
+	{
+		landmarks: [
+			landmark('main'),
+			{ ...landmark('contentinfo', '', 'footer'), silentStart: 'p#status' }
+		]
+	},
+	['contentinfo landmark footer begins with the empty live region p#status']
+]);
 cases.push([{ footerStatus: 'status' }, ['the footer opens with its status line status']]);
 for (const role of NAMED_ROLES)
 	cases.push([

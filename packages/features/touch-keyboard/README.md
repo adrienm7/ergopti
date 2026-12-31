@@ -87,7 +87,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
-  number, and the words that a hyphen joins.
+  number and the words that a hyphen joins; also what begins an item of a list.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
@@ -101,7 +101,8 @@ npm run test:touch-keyboard-data
 ```
 
 It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
-sign typed over a selection: the suite of each phone keyboard answers them.
+sign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and
+`held_word_vectors.json` those of a long press on a word of the bar: the suite of each phone keyboard answers them.
 
 ## How to add…
 

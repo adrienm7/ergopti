@@ -22,12 +22,10 @@ const { fakeFs } = require('./lib/fake-tree.cjs');
 
 const NAME = 'build-lua-export-host.cjs';
 const NATIVE = `/repo/${repoPaths.rel('ergoptia.windows')}/platform/script_native`;
-const HOST_C = `${NATIVE}/ergopti_lua_export.c`;
+const HOST_C = `${NATIVE}/lua_host.c`;
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const ARCHIVE = 'archive bytes';
 const FINGERPRINT = sha(`${sha(ARCHIVE)}\n${sha('host source')}\n`);
-const WORDS_C = `${NATIVE}/words_host.c`;
-const WORDS_FINGERPRINT = sha(`${sha(ARCHIVE)}\n${sha('words source')}\n`);
 const WORDS_TEST = repoPaths.abs('tools.test', 'test-word-engine-host.cjs');
 const LICENSE = 'Title\n\nCopyright X\n\npermission\n';
 const LUA_H = '/*\n* Copyright X\n*\n* permission\n*/\n';
@@ -48,7 +46,6 @@ function host(over = {}) {
 	const fs = fakeFs({
 		[`${NATIVE}/ergopti_lua_export.pin.json`]: JSON.stringify(over.pin || PIN),
 		[HOST_C]: 'host source',
-		[WORDS_C]: 'words source',
 		'/in/lua.tar.gz': ARCHIVE,
 		'/repo/LICENSE': `${LICENSE}\n\n`,
 		'/out/lua-5.4.0/src/lua.h': LUA_H,
@@ -70,11 +67,10 @@ function host(over = {}) {
 		const answer = over.spawn && over.spawn(command, args);
 		if (answer) return answer;
 		if (args[0] === '--identity') {
-			const fingerprint = command === '/out/words_host' ? WORDS_FINGERPRINT : FINGERPRINT;
 			return {
 				status: 0,
 				stdout: JSON.stringify(
-					over.identity || { lua_release: PIN.lua_release, source_fingerprint: fingerprint }
+					over.identity || { lua_release: PIN.lua_release, source_fingerprint: FINGERPRINT }
 				)
 			};
 		}
@@ -142,13 +138,13 @@ test('loading the script builds nothing', () => {
 	assert.deepEqual(h.fs.ops, []);
 });
 
-test('the build runs tar, the compiler, both programs and the export test in order', () => {
+test('the build runs tar, the compiler, the host, its self-test and both uses in order', () => {
 	const h = host();
 	h.attempt();
 	const src = '/out/lua-5.4.0/src';
 	const objects = ['/out/objects/lapi.o', '/out/objects/x.c.o'];
 	const strict = ['-std=c99', '-O2', '-Wall', '-Wextra', '-Werror'];
-	const define = `-DERGOPTI_LUA_EXPORT_FINGERPRINT=${FINGERPRINT}`;
+	const define = `-DLUA_HOST_FINGERPRINT=${FINGERPRINT}`;
 	const compile = (source, object) => [
 		'gcc',
 		['-std=c99', '-O2', '-w', '-DLUA_USE_POSIX', '-c', `${src}/${source}`, '-o', object]
@@ -159,10 +155,7 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 			['tar', ['-xzf', '/in/lua.tar.gz', '-C', '/out']],
 			compile('lapi.c', objects[0]),
 			compile('x.c.c', objects[1]),
-			[
-				'gcc',
-				[...strict, define, `-I${src}`, HOST_C, ...objects, '-lm', '-o', '/out/ergopti_lua_export']
-			],
+			['gcc', [...strict, define, `-I${src}`, HOST_C, ...objects, '-lm', '-o', '/out/lua_host']],
 			[
 				'gcc',
 				[
@@ -170,31 +163,17 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 					define,
 					`-I${src}`,
 					`-I${NATIVE}`,
-					`${NATIVE}/ergopti_lua_export_test.c`,
+					`${NATIVE}/lua_host_test.c`,
 					...objects,
 					'-lm',
 					'-o',
-					'/out/ergopti_lua_export_test'
+					'/out/lua_host_test'
 				]
 			],
-			['/out/ergopti_lua_export_test', ['/repo/shared', '/out/scratch']],
-			['/out/ergopti_lua_export', ['--identity']],
+			['/out/lua_host_test', ['/repo/shared', '/out/scratch']],
+			['/out/lua_host', ['--identity']],
 			['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']],
-			[
-				'gcc',
-				[
-					...strict,
-					`-DWORDS_HOST_FINGERPRINT=${WORDS_FINGERPRINT}`,
-					`-I${src}`,
-					WORDS_C,
-					...objects,
-					'-lm',
-					'-o',
-					'/out/words_host'
-				]
-			],
-			['/out/words_host', ['--identity']],
-			['/fake/node', [WORDS_TEST, '--host', '/out/words_host']]
+			['/fake/node', [WORDS_TEST, '--host', '/out/lua_host']]
 		]
 	);
 	const exports = h.calls.findIndex(([command]) => command === '/fake/node');
@@ -202,7 +181,7 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 		if (at !== exports) assert.deepEqual(options, { encoding: 'utf8' });
 	assert.deepEqual(h.calls[exports][2], {
 		encoding: 'utf8',
-		env: { KEEP: '1', ERGOPTI_LUA_EXPORT_HOST: '/out/ergopti_lua_export' }
+		env: { KEEP: '1', ERGOPTI_LUA_EXPORT_HOST: '/out/lua_host' }
 	});
 	assert.deepEqual(h.fs.ops, [
 		['mkdir', '/out/objects', { recursive: true }],
@@ -210,8 +189,7 @@ test('the build runs tar, the compiler, both programs and the export test in ord
 	]);
 	assert.deepEqual(h.process.out, ['self-test ok\n', 'layout ok\n', 'layout ok\n']);
 	assert.deepEqual(h.console.logs, [
-		`build-lua-export-host: /out/ergopti_lua_export (Lua 5.4.0, fingerprint ${FINGERPRINT})`,
-		`build-lua-export-host: /out/words_host (Lua 5.4.0, fingerprint ${WORDS_FINGERPRINT})`
+		`build-lua-export-host: /out/lua_host (Lua 5.4.0, fingerprint ${FINGERPRINT})`
 	]);
 });
 
@@ -272,17 +250,4 @@ test('a built identity that differs is refused', () => {
 		{ lua_release: PIN.lua_release, source_fingerprint: 'no' }
 	])
 		refuses({ identity }, `the built identity is refused: ${JSON.stringify(identity)}`);
-});
-
-test('a built words host identity that differs is refused', () => {
-	const other = { lua_release: PIN.lua_release, source_fingerprint: FINGERPRINT };
-	refuses(
-		{
-			spawn: (command, args) =>
-				command === '/out/words_host' && args[0] === '--identity'
-					? { status: 0, stdout: JSON.stringify(other) }
-					: null
-		},
-		`the built words host identity is refused: ${JSON.stringify(other)}`
-	);
 });

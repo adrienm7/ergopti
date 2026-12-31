@@ -10,8 +10,8 @@ description: Where the Halmak layout comes from, how a program found it, what it
 related_terms: [layout-optimizer, effort-model, corpus, same-finger-bigram]
 related:
   [
-    post:generated-or-hand-made-layouts,
-    post:sfb-versus-effort,
+    article:generated-or-hand-made-layouts,
+    article:sfb-versus-effort,
     article:what-is-keyboard-layout-optimization
   ]
 sources:

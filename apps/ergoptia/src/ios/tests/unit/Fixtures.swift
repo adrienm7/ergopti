@@ -11,6 +11,8 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// What the build of Android prepared before this one, with the cases of the engines it shares.
+	static let prepared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/out")
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
@@ -18,9 +20,16 @@ enum Fixtures {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
 
-	static func layout(_ id: String) throws -> Layout {
-		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json")))
+	/// - Parameter braille: The code of the board of braille.
+	static func layout(_ id: String, braille: String = "fr") throws -> Layout {
+		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json"))).braille(braille, file: brailleFile)
 	}
+
+	private static func brailleFile(_ name: String) throws -> Data {
+		try Data(contentsOf: resources.appendingPathComponent("braille/\(name).json"))
+	}
+
+	static func braille(_ id: String) throws -> BrailleCode { try BrailleCode(id, file: brailleFile) }
 
 	static func hotstrings(_ families: [String]) throws -> Hotstrings {
 		let hotstrings = Hotstrings()
@@ -30,18 +39,21 @@ enum Fixtures {
 
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
 
+	static func rules() throws -> TypingRules { try TypingRules(json: Data(text("typing.json").utf8)) }
+
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(
-		_ field: Field, _ words: WordService?, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
+		_ field: Field, _ words: WordService?, families: [String] = ["french_magickey"], pause: Pause = NoPause(), touches: Data? = nil,
+		_ change: (inout Settings) -> Void = { _ in }
 	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
-			words: words, target: field)
+			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(families),
+			spaces: try spaces(), rules: try rules(), words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
-		return KeyboardModel(
-			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause)
+		return try KeyboardModel(
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause, touches: touches)
 	}
 
 	static func families() throws -> [SettingsCatalog.Family] {
@@ -106,7 +118,10 @@ final class Field: TextTarget {
 		selected = nil
 		before += text
 	}
-	func deleteBackward() { _ = before.popLast() }
+	func deleteBackward() {
+		if selected == nil { before.removeLast(before.isEmpty ? 0 : 1) }
+		selected = nil
+	}
 
 	func move(_ characters: Int) {
 		let text = before + after

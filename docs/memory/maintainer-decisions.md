@@ -199,7 +199,7 @@ languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ �
 in the four copies of decision-guillemet-and-no-break-space-open-a-word. These
 characters end no trigger. No shipped rule may damage a word that holds an
 apostrophe (« aujourd’hui », « quelqu’un », "don’t", "it’s"): `intact_words` in
-`catalogue_regression_vectors.json` types each one with both apostrophes against
+`catalogue_regression.cases.json` types each one with both apostrophes against
 every catalogue file and all of them together. The maintainer added » and › the
 same day: they open a quotation in Danish and in some German books, and a word
 glued to a closing French » is rare. Action: before
@@ -795,28 +795,6 @@ shared and the difference injected; a pair is never merged when its meaning
 differs, and keeping one apart needs the maintainer's agreement. Renaming a
 copy so the lexical detector stops matching it is not a deduplication.
 
-## The site's palette reads at 7:1 (2026-12-07)
-
-Approved by the maintainer on 2026-12-07, after the site gate's pixel
-contrast check (`tools/test/lib/htmlcs.cjs`, `measureOnPixels`) measured
-1,122 texts below WCAG 1.4.6: the page background's lightest end let white
-read only 7.02:1 and no color reach 7:1. The site keeps its identity (the
-same hues, gradients and shapes), with these values, which future colors
-must hold to:
-
-- The page background ends at hsl(207 100% 20%), not 32 % (`global.css`).
-- Text gradients are light: `--gradient-blue` #accff8 to #62dee9,
-  `--gradient-purple` #f2dfff to #f1b9ff, the brand name `.namecolor`
-  #a1d1ff, #4af0ff, #c1d6ff, #ffb3fe, #ffbbbb; any new text color on the
-  page needs a luminance of 0.57 or more. Where `--gradient-purple` fills a
-  current tab, its text is dark (#2a0a3a).
-- The cyan call-to-action buttons take dark ink (#00162b) on a lighter
-  gradient (#6cabf2 to #02c9db).
-- The keyboard drawings keep white labels and their finger hues; the bright
-  hues (orange, yellow, green, cyan) take a lower lightness (`Keyboard.css`).
-- The heat scale's ink is black and its red end #ff6e6e
-  (`test-heat-scale.cjs` holds every point of the scale to 7:1).
-
 ## The Encryptor container is authenticated (2026-12-07)
 
 Decided by the maintainer on 2026-12-07, after a flaky Encryptor test showed
@@ -866,8 +844,10 @@ agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-auto
   dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
   driver would have to expand. German, Spanish and Italian wait for a curated
   word list.
-- Off by default (`hotstrings.dictionary.autocorrect` and `.completion`), French
-  only by default (`languages = ["fr"]`). A word of any language typed in the
+- The correction is on by default since 2026-12-30, on the computers as on the
+  phones, in the languages of the computer (`languages = ["system"]`), and only once
+  their words are there; the completion stays off. A language the computer has and
+  no release has words for is silent. A written choice always wins. A word of any language typed in the
   window in front is never corrected, and a typed language without a dictionary
   turns autocorrection off in that window.
 - Lowest priority: a hotstring, a hotstring preview and an AI prediction all
@@ -1237,7 +1217,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
   is off, and the three drivers honor it from the shared vectors
-  (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
+  (`packages/features/hotstrings/tests/common/unit/action_entry.cases.json`).
 
 The step model, validator and interpreter contract are one shared definition
 (`packages/features/workflows/catalog/common/`) replayed by every driver from
@@ -1515,24 +1495,14 @@ re-confirmed decisions already recorded here (change penalty free, Undo with no
 timer, `/ergopti-plus-old` retired, site texts in English, a switch for the
 screen-reader notices).
 
-## Pending leaf rows are sealed; frame receipts keep every check (2026-11-22)
+## Pending leaf rows are sealed (2026-11-22)
 
-The maintainer chose sealed rows (QCM 2026-11-22) over a faster frame that
-took its pending receipts only after the provider ran: that version no longer
-refused a provider editing a nested row of an earlier pending leaf, and was
-dropped. The contract a later change must keep:
-
-- `MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
-  (`windows/menu/engine/population.ahk`): one store, keyed by the ticket's
-  identity, holds a deep copy no caller references and only hands out fresh
-  copies; `Complete` and `CompleteReplayIdentity` read through it;
-- `MenuRenderer_AppendFrameData` takes its pending receipts before the
-  provider and checks them after every foreign call. A receipt holds each
-  ticket's stamp, which changes when the store is dropped or written again
-  and falls to 0 when a callable or menu of its rows gains an own property;
-- speed comes from sealing, never from checking less: do not move the capture
-  after the provider or skip a check to save cycles. The startup smoke fails a
-  Shortcuts build whose probe moves `menu.frame_pending_open_rows`.
+The maintainer chose sealed rows (QCM 2026-11-22). The contract a later change must keep:
+`MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
+(`windows/menu/engine/population.ahk`): one store, keyed by the ticket's identity, holds a deep
+copy no caller references and only hands out fresh copies; `Complete` and
+`CompleteReplayIdentity` read through it. The data frames whose receipts stamped those rows had
+no user since 2026-12-20 and were removed on 2026-12-30.
 
 ## The Optimizer's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
 
@@ -2098,7 +2068,7 @@ Decided by the maintainer on 2026-11-21, from
   (`run_trigger_checks`) and its cascade (`pick_cascade_step`) filter the
   candidates on their group only and ask the delay of the winner
   (`delay_gate` of `try_auto_expand` / `try_terminator_expand`). Pinned by
-  `packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json` on the three OS.
+  `packages/features/hotstrings/tests/common/unit/expired_winner.cases.json` on the three OS.
 - HCD-2, a bare `:` or `;` ends a trigger on the three OS; the no-break space
   the Ergopti layout types before them is still looked past and replaced. Why:
   the user is responsible for the hotstrings they create. Windows
@@ -2109,7 +2079,7 @@ Decided by the maintainer on 2026-11-21, from
   digit or a colon, and the only ones a URL scheme or a drive letter reaches
   (`r`, `ssh`, `vscode`) only re-case it, which a case-insensitive URL scheme
   or drive letter tolerates; a new such rule fails the gate until reviewed.
-  Pinned by `packages/features/hotstrings/tests/common/unit/end_character_vectors.json`.
+  Pinned by `packages/features/hotstrings/tests/common/unit/end_character.cases.json`.
 - HCD-4, the personal `@` tags and combos wait the dynamic category's
   expansion delay on the three OS, as Linux did since `e64e7faa6`: Windows
   gives the registered tags and the fire-time combo `_DynamicHotstringDelay()`,
@@ -2206,6 +2176,11 @@ roster (`test-source-review.json.raw`, `test-source-approval.json.raw`). The
 complete local build approval (all 145 inputs) was not part of the decision
 and is not issued. Rejected: keeping the in-process selection and accepting
 its rare stale restores.
+
+Renewed by the maintainer on 2026-12-30: the shared tree's new name changed one
+line of the suite, the corpus path (`_shared/tests/…` became `common/tests/…`,
+056f3b2160). `CURRENT_TEST_BLOB` is 157fee6c27, `CURRENT_TEST_SHA`
+844bdfae...7c9bd2; assertions, methods and the causal line are unchanged.
 
 ## The agent's open choices up to 2026-11-21 are validated as built (2026-11-21)
 
@@ -2314,7 +2289,7 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   `packages/features/hotstrings/catalog/common/magic_key.json` (`layout_families`, probed on the
   base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
   and `packages/features/hotstrings/src/windows/data/magic_key.ahk`, replaying
-  `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
+  `packages/features/hotstrings/tests/common/unit/magic_key.cases.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the
   real ★; each driver replaces it by the configured character at runtime.
@@ -2359,7 +2334,7 @@ Completed by the maintainer on 2026-11-22 (QCM), on the three OS:
 Decided by the maintainer on 2026-11-19: undoing an expansion keeps the
 measured per-host Backspace count (`HSE_BackspaceSegments` with the family of
 the focused control: Win32 Edit, RichEdit, Chromium; vectors in
-`packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json`, see
+`packages/features/hotstrings/tests/common/unit/backspace_step.cases.json`, see
 `project-backspace-steps-per-host` in `text-input-and-config.md`), not the
 perceived-character (grapheme) count `dev` had: one Backspace erases a
 different span in each host, so a grapheme count leaves accents or emoji parts
@@ -4307,7 +4282,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
 - **Exports in the app.** The app windows keep a strict content policy (no
   `'unsafe-eval'`), so the hosts build XKB and KLC with the native Lua export
   step (`composer/export_step.lua`, `lua_export`): macOS and Linux in process,
-  Windows through the pinned, restricted Lua 5.4 exe `ergopti_lua_export`.
+  Windows through the pinned, restricted Lua 5.4 exe (`lua_host`, which also runs the word engine).
   fengari stays the site's runner.
 - **One format of record.** The Ergopti TOML source is saved and compiled to
   XKB, KLC and `.keylayout`; the export section has one « Format » drop-down and
@@ -4373,7 +4348,7 @@ user's own hotstrings, • any other category. Each category declares `glyph`
 and `glyph_name_key` in its `[_meta]`; `defaults.toml [glyphs]` holds the
 personal and shared defaults, resolved by
 `packages/features/hotstrings/src/common/category_glyph.lua` (AHK port `category_glyph.ahk`,
-both pinned by `category_glyph_vectors.json`) on the tint's rungs. The same
+both pinned by `category_glyph.cases.json`) on the tint's rungs. The same
 day the maintainer asked for the glyph on the left and visibly apart from the
 output (« les glyphes doivent être plutôt à gauche [...] avec une bordure »):
 it is the row's first cell, in a 1 px framed badge before the output, the
@@ -4755,7 +4730,7 @@ is never rewritten; an imperative with its pronoun is one written-out trigger
 rule (« Lois », laws, opens sentences); « RAG » is ★ only. Proper names are
 case-conformed and non-final, so « Dubai » that opens a sentence gives
 « Dubaï » and the cascade may continue from it, except a name some other rule
-could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.
+could fire on. `catalogue_regression.cases.json` pins the corrected misfires.
 
 ## Typed with the Ergopti+ shortcuts: settled scope (2026-12-09)
 
@@ -4975,6 +4950,8 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+Our own answers are computed, never typed (2026-12-29): the `ergopti` list ties each column to user features or
+project facts, and `own-side.cjs` answers yes, partly (with the systems) or no for the published systems.
 
 ## The source reorganization is a priority and does not wait for v1.3 (2026-12-22)
 
@@ -5149,6 +5126,16 @@ rights, naming that person is clearer. Action: write a French text of the site b
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
+## Learn is one collection of articles, and shows no date (2026-12-29)
+
+The blog of the site (34 texts with a publication date) and its articles (45 without) are one collection, listed by
+subject on `/learn`: the maintainer found the difference useless, and most of these texts need no regular update. No page
+of Learn shows a date, « updated on » included, nor gives one in its structured data or its social tags. The dates of a
+review and of a source stay in the files. The former addresses forward (`FORMER_POSTS` in `siteNavigation.js`).
+
+Action: add no second collection and no date there; a text that depends on its time names it (« in December 2026 »).
+`test-site-learn-one-collection.cjs`, the content check and the SEO gate (`article-date`) refuse the rest.
+
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
@@ -5235,7 +5222,7 @@ The maintainer asked for an option that types a space after the magic key ★ ex
 less on a computer, where it is offered too. So `hotstrings.magic_key_space_enabled` starts off on Windows, macOS and Linux
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
-Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+Action: keep one rule for every system in `automatic_space.cases.json`; do not turn it on for computers.
 
 ## Hide begins the phone bar, the layout name ends it (2026-12-29)
 
@@ -5277,6 +5264,28 @@ on every system, or `phone_parity.toml` says why it cannot.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
 
+## The first site's look is gone, and may not come back (2026-12-29)
+
+The maintainer clicked « Lab » and met the old style: « all of that must go: the CSS, the images, the assets ». Every
+keyboard has one look, the site's: keyviz's « classic » look, its blue-gray board and the rainbow heat scale are deleted.
+The windows of the applications draw the same boards, so they follow. A picture only a README shows lives in `docs/media`,
+never in the published site.
+
+Action: add no second look to keyviz; `test-site-unused-files.cjs` refuses a file of the site nothing uses,
+`test-site-design.cjs` a color outside the tokens.
+
+## The computers have one word engine, learn at first and wait for their words (2026-12-29)
+
+The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
+
+- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
+  waiting for trials on real machines.
+- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
+- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
+  (`hotstrings.dictionary.learn`).
+
+Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.
+
 ## Shared first: one Rust core, data generated, adapters only (2026-12-27)
 
 The maintainer decided (18:55 to 19:44 Paris): nothing is written twice. A system folder (`src/windows`, `src/macos`,
@@ -5290,3 +5299,10 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
+
+## A tap-hold delay is rounded to a whole millisecond (2026-12-30)
+
+Question 110, settled by the coordination. A `time_activation_seconds` with a fraction of a millisecond (`0.3005`) is
+applied as 301 ms on Windows, macOS and Linux, and the file keeps the number as written; refusing it was the other
+option. The rule is in `SCHEMA.md` of the tap-hold catalogue. Action: round where the delay is read for the engine,
+never in the file.

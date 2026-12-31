@@ -59,13 +59,15 @@ RegionSelect(Callback) {
 	Frame.BackColor := "3A7BD5"
 	RegionSelectOwner.overlay := Overlay, RegionSelectOwner.frame := Frame
 	RegionSelectOwner.callback := Callback, RegionSelectOwner.start := 0
+	RegionSelectOwner.timer := (*) => _RegionSelectEnd(0, "cancelled")
+	; Armed before the overlay shows: Escape may come while it does, and a timer armed
+	; after that end would cancel a later selection.
+	OnMessage(0x0201, _RegionSelectDown)
+	OnMessage(0x0204, _RegionSelectRightDown)
+	SetTimer(RegionSelectOwner.timer, -TimingsGet("screen_vision", "region_select_timeout_ms"))
 	Overlay.Show("x" . Left . " y" . Top . " w" . Width . " h" . Height . " NoActivate")
 	WinSetTransparent(70, Overlay)
 	WinActivate(Overlay)
-	OnMessage(0x0201, _RegionSelectDown)
-	OnMessage(0x0204, _RegionSelectRightDown)
-	RegionSelectOwner.timer := (*) => _RegionSelectEnd(0, "cancelled")
-	SetTimer(RegionSelectOwner.timer, -TimingsGet("screen_vision", "region_select_timeout_ms"))
 	return true
 }
 
@@ -127,8 +129,7 @@ _RegionSelectEnd(Rect, Reason) {
 	OnMessage(0x0201, _RegionSelectDown, 0)
 	OnMessage(0x0204, _RegionSelectRightDown, 0)
 	SetTimer(_RegionSelectTrack, 0)
-	if IsObject(RegionSelectOwner.timer)
-		SetTimer(RegionSelectOwner.timer, 0)
+	SetTimer(RegionSelectOwner.timer, 0)
 	Callback := RegionSelectOwner.callback
 	try RegionSelectOwner.frame.Destroy()
 	try RegionSelectOwner.overlay.Destroy()

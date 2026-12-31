@@ -1206,11 +1206,18 @@ HSE_FeedReset(KnownTerminatorBefore := false, IsPhysical := false, AtLineStart :
 }
 
 ; Forgets the text before the caret, no part of it private any more.
+; Typography keeps what precedes the caret only where the caret is still in it.
 ; @param WordCaret {String} Where the caret went (TypedWord_Leave).
 ; @param StartsWord {Boolean} Whether a word can start where it is now.
 _HSE_ForgetText(WordCaret, StartsWord) {
 		global HSE_Buffer, HSE_PrivateAncestry, HSE_StartIsWordBoundary, HSE_StartIsLineStart
 		TypedWord_Leave(WordCaret)
+		switch WordCaret {
+				case "here", "new_line", "rebound", "undone":
+				default:
+						if IsSet(TypographyLayer_Forget)
+								TypographyLayer_Forget()
+		}
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := StartsWord
@@ -1784,6 +1791,7 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
 #Include %A_LineFile%\..\..\catalogue\app_scope.ahk
+#Include %A_LineFile%\..\..\quiet_typing.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk

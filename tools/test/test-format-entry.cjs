@@ -290,6 +290,24 @@ async function wholeTree({ root, write, read, remove, git }) {
 	});
 }
 
+/** Java has its own formatter, for the folders that opted in and no other file of them. */
+async function javaTree({ root, write, read, git }) {
+	const run = (mode) => said([mode], { root, ruff });
+	write('app/.java-format.json', '{ "useTabs": true }\n');
+	write('app/A.java', 'class A {\n    int  x = 1;\n}\n');
+	write('app/notes.txt', MESSY);
+	git('add', '-A');
+	assert.equal((await run('--check')).status, 1, 'a messy Java file differs');
+	assert.equal((await run('--write')).status, 0);
+	assert.equal(read('app/A.java'), 'class A {\n\n\tint x = 1;\n}\n');
+	assert.equal(read('app/notes.txt'), MESSY);
+	assert.deepEqual(await run('--check'), { status: 0, lines: [] });
+	write('app/A.java', 'class {\n');
+	git('add', '-A');
+	assert.equal((await run('--staged')).status, 1, 'unreadable Java is refused');
+	ran();
+}
+
 /** A walk that finds nothing, and a Prettier that is stopped, are failures. */
 async function brokenRuns({ root, write }) {
 	await withScratchRepository((empty) =>
@@ -381,6 +399,7 @@ function sharing() {
 		await onCheckout(changedFiles);
 		await onCheckout(stagedFiles);
 		await onCheckout(wholeTree);
+		await onCheckout(javaTree);
 		await onCheckout(brokenRuns);
 		sharing();
 		console.log('format entry point: ok');

@@ -42,6 +42,7 @@ const { fillCatalogue } = require('../lib/product/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -242,7 +243,7 @@ const luaTable = (source, name) =>
 
 // 4. Windows.
 {
-	const tabAccept = read('windows/ai/ui/menu/tab_accept.ahk');
+	const tabAccept = hotkeysAsDeclared(read('windows/ai/ui/menu/tab_accept.ahk'));
 	const routes = new Map();
 	for (const route of tabAccept.matchAll(
 		/"(\w+)", Map\("index", \d+, "code", "sc[0-9a-f]{4}", "delta", (-?1)\)/gi

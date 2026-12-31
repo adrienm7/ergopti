@@ -114,3 +114,30 @@ _LPB_RefusedBody(Calls, Port) {
 	AssertFalse(InStr(_LPB_Take(Calls), "notify"), "told once")
 }
 Test("layout poll behavior: a refused reload waits, a late refusal or the last veto spends no attempt", _LPB_Refused)
+
+; The user pauses the driver while the poll is deciding: at every step the
+; reload is dropped, spends no attempt and is decided again after the pause.
+_LPB_PausedMeanwhile() => _LPB_WithPoll(_LPB_PausedMeanwhileBody)
+_LPB_PausedMeanwhileBody(Calls, Port) {
+	global _LAST_KEYBOARD_HKL, _LayoutPollRetry
+	for Step in ["", "pending", "now", "veto_honored"] {
+		_LAST_KEYBOARD_HKL := 512, _LayoutPollRetry := _LayoutPollNewRetry(512)
+		Paused := Port.Clone()
+		if Step == ""
+			Suspend(true)
+		else
+			Paused[Step] := _LPB_PauseThen.Bind(Port[Step])
+		try AssertFalse(_LayoutPollReload(512, 256, Paused), "no reload once paused: " . Step)
+		finally Suspend(false)
+		AssertEqual("", _LPB_Take(Calls), "none is asked for: " . Step)
+		AssertEqual("256 0", _LAST_KEYBOARD_HKL . " " . _LayoutPollRetry["attempts"], "the switch is decided again later: " . Step)
+	}
+	_LAST_KEYBOARD_HKL := 512, _LayoutPollRetry := _LayoutPollNewRetry(512)
+	_LayoutPollReload(512, 256, Port)
+	AssertEqual("reload", _LPB_Take(Calls), "control: without a pause it is tried")
+}
+_LPB_PauseThen(Answer) {
+	Suspend(true)
+	return Answer.Call()
+}
+Test("layout poll behavior: a pause that lands during the decision drops the reload", _LPB_PausedMeanwhile)

@@ -28,6 +28,7 @@ const { spawnSync } = require('node:child_process');
 const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
+const { withScratchRepository } = require('./lib/scratch-repository.cjs');
 const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
 
 const record = Scans.readRecord();
@@ -179,6 +180,31 @@ assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since 
 assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
+// A check of every text file names no extension: the first file of a new one is read all the same.
+const knownBefore = ['planted/one/*.ahk', 'planted/two/*.lua', 'planted/three/*.md'];
+const ofNewKind = ['planted/image/*.dockerfile'];
+const readsNew = (scans) =>
+	Recorder.mayReadUnseen({ scans }, [{ source: 'every file' }], ofNewKind, [
+		...knownBefore,
+		...ofNewKind
+	]);
+assert.ok(readsNew(knownBefore.slice(0, 2)), 'it reads all the tree');
+assert.ok(!readsNew(knownBefore.slice(0, 1)), 'it reads one folder');
+assert.ok(!readsNew([...knownBefore, 'planted/*.dockerfile']), 'held already');
+// Whoever reads files of most kinds sorts them by their content and not by their name, even
+// where most of the folders do not concern it.
+const manyFolders = ['a', 'b', 'c', 'd', 'e'].map((name) => `planted/${name}/*.ahk`);
+const readsOf = (scans, place) =>
+	Recorder.mayReadUnseen(
+		{ scans },
+		[{ source: 'every file' }],
+		[place],
+		[...manyFolders, ...knownBefore.slice(1), place]
+	);
+const twoKinds = [manyFolders[0], 'planted/two/notes.lua'];
+assert.ok(readsOf(twoKinds, ofNewKind[0]), 'it reads most kinds');
+assert.ok(!readsOf(twoKinds.slice(0, 1), ofNewKind[0]), 'it reads one kind');
+assert.ok(!readsOf(twoKinds, 'planted/new/*.ahk'), 'the kind is not a new one');
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);
@@ -272,6 +298,41 @@ assert.deepEqual(
 	[program, ...loaded],
 	'one record leaves nothing to a second'
 );
+// Two branches that took each other in have two merge bases: what either holds is not new, and
+// what neither holds still is.
+withScratchRepository(({ root, git, write, commit }) => {
+	const load = (...names) =>
+		names.map((name) => `const ${name} = require('./${name}.cjs');\n`).join('');
+	write('place/one.cjs', '');
+	write('place/two.cjs', '');
+	const start = commit('start');
+	const side = (script, name) => {
+		git('checkout', '-q', '--detach', start);
+		write(`place/${script}.cjs`, load(name));
+		write(`place/${name}.cjs`, '');
+		return commit(name);
+	};
+	const [left, right] = [side('one', 'a'), side('two', 'b')];
+	const join = (first, second) => {
+		git('checkout', '-q', '--detach', first);
+		git('merge', '-q', '--no-edit', second);
+		return git('rev-parse', 'HEAD');
+	};
+	git('update-ref', 'refs/remotes/origin/dev', join(left, right));
+	join(right, left);
+	assert.equal(git('merge-base', '--all', 'HEAD', 'origin/dev').split('\n').length, 2);
+	write('place/one.cjs', load('a', 'fresh'));
+	write('place/fresh.cjs', '');
+	commit('fresh');
+	write('place/untracked.cjs', '');
+	const held = ['a', 'b', 'one', 'two'].map((name) => `place/${name}.cjs`);
+	const beside = Modules.addedBeside(undefined, root);
+	assert.deepEqual([...beside.keys()], ['place/fresh.cjs', 'place/untracked.cjs']);
+	assert.deepEqual(beside.get('place/fresh.cjs'), held);
+	const added = Modules.createAddedModules(undefined, root);
+	assert.deepEqual(added('place/one.cjs'), ['place/fresh.cjs']);
+	assert.deepEqual(added('place/two.cjs'), []);
+});
 // So is no entry of this branch, or the guard of the whole suite says it much later.
 const branch = { addedModules: Modules.createAddedModules(), beside: Modules.addedBeside() };
 const lacking = checks.flatMap((check) =>

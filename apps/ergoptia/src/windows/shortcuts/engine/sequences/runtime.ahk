@@ -18,7 +18,9 @@
 ;    reaches the application once.
 ; 3. A modifier whose tap-hold types something (TapHoldTapAction) is never a
 ;    lone tap, and Right Alt, AltGr on most layouts, is never Alt.
-; 4. Every callback checks A_IsSuspended: Suspend() disarms the hotkeys only.
+; 4. Every callback checks A_IsSuspended: Suspend() disarms the hotkeys only. A
+;    sequence that waits when the pause comes ends at the first callback, so the
+;    capture never keeps the keyboard of a paused driver.
 ; 5. Explicit lifecycle: start once, reload after a configuration change, stop
 ;    at exit; a second start is refused.
 ; ==============================================================================
@@ -251,9 +253,7 @@ ShortcutSequencesStop() {
 	if Runtime == ""
 		return
 	Runtime["generation"] += 1
-	Runtime["engine"].Cancel()
-	_ShortcutSequencesStopCapture(Runtime)
-	_ShortcutSequencesHideHints(Runtime)
+	_ShortcutSequencesCancel(Runtime)
 	if Runtime["watcher"] != "" {
 		Runtime["watcher"].Stop()
 		Runtime["watcher"] := ""
@@ -262,6 +262,13 @@ ShortcutSequencesStop() {
 		HotkeyRegistrarUnbind(Handle)
 	SHORTCUT_SEQUENCES_RUNTIME := ""
 	LoggerInfo("Shortcuts", "Shortcut sequences stopped.")
+}
+
+; Ends what waits without running or typing anything: no key is captured, no list shown.
+_ShortcutSequencesCancel(Runtime) {
+	Runtime["engine"].Cancel()
+	_ShortcutSequencesStopCapture(Runtime)
+	_ShortcutSequencesHideHints(Runtime)
 }
 
 ; Rebuilds the runtime after a configuration change.
@@ -362,8 +369,13 @@ _ShortcutSequencesArm(Runtime) {
 _ShortcutSequencesOnTimer(Generation) {
 	global SHORTCUT_SEQUENCES_RUNTIME
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
-	if A_IsSuspended || Runtime == "" || Runtime["generation"] != Generation
+	if Runtime == "" || Runtime["generation"] != Generation
 		return
+	; This timer is the only one: a wait it left would last until a key after the resume.
+	if A_IsSuspended {
+		_ShortcutSequencesCancel(Runtime)
+		return
+	}
 	_ShortcutSequencesApply(Runtime, Runtime["engine"].Tick(A_TickCount))
 }
 
@@ -527,6 +539,8 @@ _ShortcutSequencesOnCaptureDown(Capture, VK, SC) {
 	Code := Format("vk{:x}sc{:x}", VK, SC)
 	if Runtime == "" || A_IsSuspended || Runtime["capture"] != Capture {
 		TextPressKey(Code, _ShortcutSequencesHeldModifiers())
+		if Runtime != "" && A_IsSuspended
+			_ShortcutSequencesCancel(Runtime)
 		return
 	}
 	IsRepeat := Runtime["held"].Has(Code)

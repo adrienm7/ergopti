@@ -1205,7 +1205,8 @@ local function create_menu(deps)
 				local profile_rows = { {
 					label = profiles_item.label,
 					disabled = profiles_item.disabled or blocked_reason ~= nil or nil,
-					disabled_reason_key = blocked_reason,
+					-- With the AI off the shared rule names that cause, as on Windows.
+					disabled_reason_key = not profiles_item.disabled and blocked_reason or nil,
 					submenu = profiles_item.menu,
 				} }
 				list_providers.llm_profile = function() return profile_rows end

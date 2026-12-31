@@ -698,7 +698,7 @@ local function native_artifact(basename, pinned)
  local create_target, seal_owned = rawget(Target, "create"), rawget(Target, "seal_owned")
  if type(create_target) ~= "function" or type(seal_owned) ~= "function" then return unavailable("owned_archive_sealing_unavailable") end
  local factory, records = {}, {}
- local install_readers_settled = function() return true end
+ local readers_settled
  local function current(record, phase, limit)
   if records[record.brand] ~= record or record.cancelled or record.constructing then return false end
   if record.master then
@@ -733,7 +733,7 @@ local function native_artifact(basename, pinned)
   local pointer, transaction, lease, install = record.pointer, record.transaction, record.lease, record.install
   local retry = record.cleanup_retry
   local checked, ready = pcall(function()
-   if not lease_settled(record) or not install_readers_settled(record) or record.constructing or record.unknown then return false end
+   if not lease_settled(record) or not readers_settled(record) or record.constructing or record.unknown then return false end
    if record.disposed then return true end
    if records[record.brand] ~= record or not record.cancelled then return false end
    if record.cleanup_attempted and (explicit_retry ~= true or not retry
@@ -742,7 +742,7 @@ local function native_artifact(basename, pinned)
     or retry.attempt ~= record.cleanup_attempt) then return false end
    -- Physical gates above reserve but do not spend the prior receipt. Repeat
    -- identities after every foreign probe before a new native call is admitted.
-   if not lease_settled(record) or not install_readers_settled(record)
+   if not lease_settled(record) or not readers_settled(record)
     or records[record.brand] ~= record or record.pointer ~= pointer or record.transaction ~= transaction
     or record.lease ~= lease or record.install ~= install or record.constructing or record.unknown
     or not record.cancelled or record.cleanup_retry ~= retry then return false end
@@ -1093,7 +1093,7 @@ local function native_artifact(basename, pinned)
   return checked and active == true and clocked and timed and valid == true and install_identity(work)
    and work.accepted and not work.finishing
  end
- local function readers_settled(record)
+ function readers_settled(record)
   if record.reader_unknown then return false end
   for _, child in ipairs(record.install_readers or {}) do
    if child.constructing or child.unknown then return false end
@@ -1102,7 +1102,6 @@ local function native_artifact(basename, pinned)
   end
   return not record.reader_unknown
  end
- install_readers_settled = readers_settled
  function factory.begin_install(brand, transaction, defaults, admission, execution)
   if pinned then return nil end
   local record = records[brand]

@@ -14,6 +14,8 @@
 const { testCommittedOutputs } = require('../helpers/committed-outputs.cjs');
 
 testCommittedOutputs({
+	'codegen-ai-tables-lua.cjs': 1,
+	'codegen-emulation-defaults-lua.cjs': 1,
 	'actions/codegen-action-catalogue.cjs': 6,
 	'app/codegen-adapter-errors.cjs': 1,
 	'app/codegen-app-dirs.cjs': 3,

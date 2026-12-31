@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { gitPaths } = require('../../lib/host/git-paths.cjs');
 const Impact = require('../../ci/scope/change-impact.cjs');
 const PartPlan = require('../../ci/scope/part-plan.cjs');
 const CommonLots = require('../../ci/scope/common-lots.cjs');
@@ -23,21 +23,16 @@ const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const DEV = 'refs/heads/dev';
 
 /** Every tracked file, which the plans below read as the repository. */
-const tracked = execFileSync('git', ['ls-files', '-z'], {
-	cwd: ROOT,
-	encoding: 'utf8',
-	maxBuffer: 1 << 28
-})
-	.split('\0')
-	.filter(Boolean);
+const tracked = gitPaths(ROOT, ['ls-files', '-z']);
 const PARTS = PartPlan.runParts(CommonLots.lotsOf(DEV));
 const sha = (letter) => letter.repeat(40);
 
 /** What the repository says of a set of files, asked once: the tree does not move here. */
 const answered = new Map();
+const readPorts = Impact.repositoryPortsReader();
 function portsOf(files) {
 	const key = files.join('\n');
-	if (!answered.has(key)) answered.set(key, Impact.repositoryPorts(files));
+	if (!answered.has(key)) answered.set(key, readPorts(files));
 	return answered.get(key);
 }
 

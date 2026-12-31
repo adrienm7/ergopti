@@ -120,6 +120,12 @@ ReaderHome_Ledger(Home, Device, Text := "-- ledger`n") {
 	return Path
 }
 
+; What a snapshot said of a ledger when it held only its first Size bytes.
+ReaderHome_Shorter(Path, Size) {
+	Bytes := FileRead(Path, "RAW m" . Size)
+	return Map("write_low", 1, "size", Size, "tail", CryptoSha256Bytes(Bytes))
+}
+
 ; What the reader consumed of every ledger: sizes and snapshots, both by path.
 ReaderHome_Consumed(Home) {
 	Consumed := {Sizes: Map(), Snapshots: Map()}

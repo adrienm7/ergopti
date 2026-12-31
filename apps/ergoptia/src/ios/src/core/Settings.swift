@@ -12,12 +12,13 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 		public init(from decoder: Decoder) throws {
 			let box = try decoder.singleValueContainer()
-			if let flag = try? box.decode(Bool.self) {
+			// Most are texts, and each wrong guess makes an error to throw away.
+			if let text = try? box.decode(String.self) {
+				self = .text(text)
+			} else if let flag = try? box.decode(Bool.self) {
 				self = .flag(flag)
-			} else if let number = try? box.decode(Int.self) {
-				self = .number(number)
 			} else {
-				self = .text(try box.decode(String.self))
+				self = .number(try box.decode(Int.self))
 			}
 		}
 
@@ -45,7 +46,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
 	public enum Kept: String, Decodable, Sendable {
-		case words, addresses, copies, statistics
+		case words, addresses, copies, touches, statistics
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -111,9 +112,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text), (.row, .text): return true
-			case (.choice, _): return values?.contains(value) ?? false || alsoValues?.contains(value) ?? false
+			case (.choice, _): return values!.contains(value) || alsoValues?.contains(value) ?? false
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
-			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
+			case (.slider, .number(let number)): return number >= min! && number <= max!
 			default: return false
 			}
 		}
@@ -191,7 +192,7 @@ public enum Mode: String, CaseIterable, Sendable {
 }
 
 /// The settings in force: what the user chose, else the defaults of the catalog.
-public struct Settings: Sendable {
+public struct Settings: Equatable, Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
 	private static let mostRecent = 10
@@ -199,7 +200,7 @@ public struct Settings: Sendable {
 	/// The name of the choice of the layout, on which rows depend though no row holds it.
 	public static let layoutName = "layout"
 
-	struct Saved: Codable, Sendable {
+	struct Saved: Codable, Equatable, Sendable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
@@ -209,6 +210,8 @@ public struct Settings: Sendable {
 		var forgottenAddresses: Date?
 		/// The same for the private copies.
 		var forgottenCopies: Date?
+		/// The same for where the fingers fall.
+		var forgottenTouches: Date?
 		/// The same for the typing statistics.
 		var forgottenStatistics: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
@@ -267,6 +270,9 @@ public struct Settings: Sendable {
 	}
 
 	public func encoded() throws -> Data { try JSONEncoder().encode(saved) }
+
+	/// Whether the user chose the same: every one comes from the catalog the app carries.
+	public static func == (a: Settings, b: Settings) -> Bool { a.saved == b.saved }
 
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {
@@ -415,7 +421,9 @@ public struct Settings: Sendable {
 	public mutating func change(_ code: String, of layout: String, to values: [String?]?) {
 		var keys = ownKeys(layout)
 		keys[code] = values
-		saved.ownKeys = (saved.ownKeys ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+		var all = saved.ownKeys ?? [:]
+		all[layout] = keys.isEmpty ? nil : keys
+		saved.ownKeys = all
 	}
 
 	/// Forgets every key changed in a layout.
@@ -428,7 +436,9 @@ public struct Settings: Sendable {
 	public mutating func hold(_ code: String, of layout: String, _ signs: String?) {
 		var keys = held(layout)
 		keys[code] = signs.map { Held.parted($0).joined(separator: " ") }
-		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+		var all = saved.held ?? [:]
+		all[layout] = keys.isEmpty ? nil : keys
+		saved.held = all
 	}
 
 	/// Gives back to the keys of a layout the first signs of their long press.
@@ -476,6 +486,12 @@ public struct Settings: Sendable {
 		set { saved.forgottenCopies = newValue }
 	}
 
+	/// The same for where the fingers fall.
+	public var forgottenTouches: Date? {
+		get { saved.forgottenTouches }
+		set { saved.forgottenTouches = newValue }
+	}
+
 	/// The same for the typing statistics.
 	public var forgottenStatistics: Date? {
 		get { saved.forgottenStatistics }
@@ -487,7 +503,7 @@ public struct Settings: Sendable {
 		let now = saved
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
-		saved.forgottenStatistics = now.forgottenStatistics
+		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
 		saved.turns = now.turns
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
@@ -496,7 +512,7 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

@@ -4,7 +4,8 @@
 // its own, outside the repository's workspaces, so the package is not in its
 // node_modules: each entry its package.json `exports` declares becomes a
 // webpack alias of its file, so the film imports keyviz by name, as the site
-// does, and a renamed entry needs no edit here. remotion.config.ts (the
+// does, and a renamed entry needs no edit here. The site's design tokens get a
+// name of the same kind. remotion.config.ts (the
 // studio) and every bundle() call (renders, stills, posters, GIFs) apply it.
 
 import { readFileSync } from 'node:fs';
@@ -20,6 +21,11 @@ const ALIASES = Object.fromEntries(
 		`${entry === '.' ? manifest.name : `${manifest.name}/${entry.slice(2)}`}$`,
 		join(PACKAGE, file)
 	])
+);
+/** The site's design tokens, the film's colors (styles.ts). */
+ALIASES['@ergopti/site-tokens.css$'] = join(
+	repoPaths.abs('site'),
+	...['lib', 'design', '_generated', 'tokens.css']
 );
 
 /**

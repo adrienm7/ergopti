@@ -276,7 +276,10 @@
 		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
-			"version": 1,
+			"version": 2,
+			"migrations": {
+				"2": "The limits of the history before the user chooses one left: a reader takes the default of its setting (clipDays, clipLongest, clipMost, clipWeight, clipCodes, clipSensitive, clipPicturesDays, clipPicturesMost, clipPicturesEach and clipPicturesTotal) in the settings pages of the touch keyboard."
+			},
 			"data_keys": ["kinds"]
 		},
 		{
@@ -305,7 +308,11 @@
 		{
 			"id": "dictionary-constants",
 			"files": ["{dictionary.package}/catalog/common/constants.toml"],
-			"version": 1
+			"version": 3,
+			"migrations": {
+				"2": "[words] strength is gone: how much the word engine dares is the setting hotstrings.dictionary.words_bold of the features manifest, whose default is the same value, normal. A reader ignores the field of a file of version 1.",
+				"3": "[correction] goes with the engine that read it, and [completion] keeps only when a word learned on the computer is offered. What the build of the word lists needs of it moves to [build]: of a file of version 2, completion_min_length is min_prefix_length plus min_extra_letters, completion_min_zipf10 is min_zipf10, and the rest is ignored."
+			}
 		},
 		{
 			"id": "dictionary-limits",
@@ -328,6 +335,11 @@
 			"migrations": {
 				"2": "input, one text, becomes inputs, a list of texts with a weight. A file of version 1 has one text, of weight 1."
 			}
+		},
+		{
+			"id": "dictionary-next-word-model",
+			"files": ["{dictionary.package}/catalog/languages/*/next_word.json"],
+			"version": 1
 		},
 		{
 			"id": "dictionary-dictionaries-sources",
@@ -495,6 +507,11 @@
 		{
 			"id": "keyboard-combos",
 			"files": ["{keyboard.package}/catalog/platforms/macos/combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-gif-sites",
+			"files": ["{keyboard.package}/catalog/common/gif_sites.json"],
 			"version": 1
 		},
 		{
@@ -702,6 +719,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-drawn",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/drawn.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-emoji",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
 			"version": 1
@@ -779,6 +801,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-strikes",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/strikes.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-themes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
 			"version": 1
@@ -786,7 +813,10 @@
 		{
 			"id": "touch-keyboard-tuning",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/tuning.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "The usual values of settings left: a reader takes the default of the setting (backSpeed, glowTurn, bigSlide, morsePause, penPause, scanStep and loopRest) in the settings pages of the touch keyboard."
+			}
 		},
 		{
 			"id": "touch-keyboard-texts",
@@ -834,6 +864,11 @@
 		{
 			"id": "updater-windows-release-toolchain",
 			"files": ["{updater.package}/catalog/common/windows_release_toolchain.json"],
+			"version": 1
+		},
+		{
+			"id": "workflows-phone",
+			"files": ["{workflows}/catalog/common/phone.json"],
 			"version": 1
 		},
 		{

@@ -61,6 +61,23 @@ class Bundle(RepoCase):
             inventory,
         )
 
+    def test_the_keys_are_those_of_the_template_that_ships(self):
+        """A compacted text loses lines, so its source's lines name other keys."""
+        self.declared({"a.json": TEMPLATE, "b.json": OTHER})
+        loaded = BUNDLE.load_manifest(self.tmp / BUNDLE.MANIFEST_REL)
+        selection = BUNDLE.resolve(self.tmp, loaded)
+        fewer = {"a.json": '{\n\t"b.c": "deux"\n}\n', "b.json": '{\n\t"b.c": "two"\n}\n'}
+        compacted = {self.tmp / "app" / name: text.encode() for name, text in fewer.items()}
+        keyless = BUNDLE.take_keys_out(selection, loaded.key_template, self.tmp, compacted)
+        self.assertEqual(keyless.files, {"shipped/b.json": b'{\n"two"\n}\n'})
+        output = self.tmp / "o.zip"
+        BUNDLE.write_bundle(selection, output, compacted, keyless)
+        with zipfile.ZipFile(output) as archive:
+            template, shipped = (
+                archive.read(f"shipped/{name}").decode() for name in ("a.json", "b.json")
+            )
+        self.assertEqual(with_keys(template, shipped), fewer["b.json"])
+
     def test_a_rule_that_cannot_hold_stops_the_build(self):
         texts = {"a.json": TEMPLATE, "b.json": OTHER}
         for files, rule, word in (
@@ -88,10 +105,11 @@ class Bundle(RepoCase):
         (template,) = [path for path in texts if rule.template.fullmatch(named(path))]
         others = [path for path in texts if rule.matches(named(path))]
         self.assertGreater(len(others), 1)
-        keys = template.read_bytes().decode("utf-8")
+        as_shipped = BUNDLE.compact_sources([template, *others])
+        keys = as_shipped[template].decode("utf-8")
         whole = shipped = 0
         for path in others:
-            text = path.read_bytes().decode("utf-8")
+            text = as_shipped[path].decode("utf-8")
             keyless = without_keys(keys, text)
             self.assertEqual(with_keys(keys, keyless), text, path.name)
             whole += text.count("\n\t")

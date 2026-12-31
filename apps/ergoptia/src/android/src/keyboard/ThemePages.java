@@ -96,7 +96,7 @@ final class ThemePages {
 			Palette.NIGHT,
 			ids.toArray(new String[0]),
 			names.toArray(new String[0]),
-			"",
+			Shared.Defaults.THEME_NIGHT,
 			worn
 		);
 	}
@@ -157,7 +157,7 @@ final class ThemePages {
 
 	private String copied() {
 		ClipData c = board().getPrimaryClip();
-		CharSequence s = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(ui.a);
+		CharSequence s = c == null ? null : c.getItemAt(0).coerceToText(ui.a);
 		return s == null ? "" : s.toString();
 	}
 }

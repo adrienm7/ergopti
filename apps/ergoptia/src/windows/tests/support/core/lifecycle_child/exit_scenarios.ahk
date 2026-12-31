@@ -66,7 +66,7 @@ LCW_AcceptedExit() {
 ; A teardown step that fails is logged and never keeps the process.
 LCW_FailedTeardown() {
 	Out := ""
-	for Name in ["GameKeys_ReleaseAll", "ExitKeyRelease", "UninstallCommit", "StopActivitySimulation", "KL_Stop", "MF_StopFocusRefresh", "SFD_Stop",
+	for Name in ["GameKeys_ReleaseAll", "ExitKeyRelease", "UninstallCommit", "StopActivitySimulation", "ClipboardHistory_Stop", "KL_Stop", "MF_StopFocusRefresh", "SFD_Stop",
 			"AltGrFamilyStopFollowing", "LayoutRegistryWatch_Stop", "KeyboardHookGuard_Stop", "MenuPopulation_Shutdown", "GestureSystemUnwatchMenu",
 			"TrayMenuFont_Uninstall", "TrayMenuStyle_Shutdown", "Updater_ShutdownTrayNotifyHandler", "UiStyle_StopWatchingSystemAccessibility",
 			"WebView_StopWatchingAppearance", "UIASW_ShutdownHandlers", "WPMWidget_ShutdownHandlers", "MenuStartupCommands_Shutdown", "DriverControl_Stop",
@@ -125,6 +125,27 @@ LCW_ReloadExits() {
 			. " unhook=" . LCW_Times("_GestureUnhook")
 		for Line in LCW.Lines
 			if SubStr(Line, 1, 1) != "S" && !InStr(Line, "Exit requested:") && !InStr(Line, "Exit accepted:") && !InStr(Line, "asked this instance")
+				Out .= " <" . Line . ">"
+	}
+	return Out
+}
+
+; What an accepted reload hands over, or says of itself, and could not: it still ends.
+LCW_HandoverFaults() {
+	global _LifecycleExitRequester
+	Out := ""
+	for Row in [["keys", "PLC_SetEventHandle"], ["menu", "MenuReloadReplay_Publish"], ["request", ""]] {
+		LCW_Reset()
+		World := LCW_Pending()
+		if Row[2] != ""
+			LCW_Set(Row[2], "raise")
+		ReloadHandoverOffered.Event := Row[1] == "keys" ? 66 : 0
+		_LifecycleExitRequester := Row[1] == "request" ? {} : ""
+		try Result := Ergopti_OnShutdown("Reload", 0)
+		finally ReloadHandoverOffered.Event := 0, _LifecycleExitRequester := ""
+		Out .= (Out == "" ? "" : "`n") . Row[1] . ": " . Result . " " . World.Record["state"] . " ended=" . LCW_Did("Gui_DestroyAll")
+		for Line in LCW.Lines
+			if SubStr(Line, 1, 1) ~= "[EW]"
 				Out .= " <" . Line . ">"
 	}
 	return Out

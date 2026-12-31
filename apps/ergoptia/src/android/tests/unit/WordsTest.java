@@ -42,7 +42,7 @@ public class WordsTest extends Bench {
 	public void tipKeys() throws Exception {
 		start(1170);
 		ready();
-		for (String s : KeyboardView.TIP_KEYS) {
+		for (String s : Shared.Choices.TIP_KEY_ID) {
 			Store.prefs(k).edit().putString(KeyboardView.TIP_KEY, s).commit();
 			after("ct");
 			lay();
@@ -306,6 +306,62 @@ public class WordsTest extends Bench {
 		Assert.assertFalse(Mails.field(hint));
 	}
 
+	/** What a long press on a word offers, as on iOS. */
+	@Test
+	public void aHeldWordIsLearnedOrForgotten() throws Exception {
+		start(1170);
+		ready();
+		org.json.JSONArray cases = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "held_word_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("cases");
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			String word = x.getString("word"),
+				label = x.getString("offered").equals("typed") ? "« " + word + " »" : word;
+			if (x.optBoolean("again")) learn(word);
+			Store.prefs(k).edit().putBoolean(Learned.ON, x.getBoolean("learns")).commit();
+			k.f.e.clear();
+			write(x.getString("offered").equals("typed") || x.optBoolean("again") ? word : word.substring(0, 5));
+			if (x.optBoolean("again")) k.back();
+			Tip held = null;
+			for (Tip t : v.tips) if (t.label.equals(label)) held = t;
+			Assert.assertNotNull(x + " in " + bar(), held);
+			StringBuilder expected = new StringBuilder();
+			for (int j = 0; j < x.getJSONArray("answers").length(); j++) {
+				String answer = x.getJSONArray("answers").getString(j);
+				expected.append(
+					answer.equals("keep") ? ":Garder;" : (answer.equals("learn") ? ":Apprendre « " : ":Oublier « ") + word + " »;"
+				);
+			}
+			Assert.assertEquals(x.toString(), expected.length() > 0, held.held != null);
+			if (held.held == null) continue;
+			held.held.run();
+			Assert.assertEquals(x.toString(), expected.toString(), bar());
+			v.tips.get(v.tips.size() - 1).run();
+			Assert.assertTrue(x + " in " + bar(), bar().contains(label));
+		}
+		k.f.e.clear();
+		write("bonjuor ");
+		eq("bonjuor ");
+		Assert.assertTrue(new Learned(k).owns("bonjuor"));
+	}
+
+	/** Learns a word from the bar. */
+	private void learn(String word) throws Exception {
+		Store.prefs(k).edit().putBoolean(Learned.ON, true).commit();
+		k.f.e.clear();
+		write(word);
+		for (Tip t : v.tips) if (t.label.equals("« " + word + " »")) t.held.run();
+		Assert.assertEquals("Apprendre « " + word + " »", v.tips.get(0).label);
+		v.tips.get(0).run();
+		Assert.assertFalse("no correction any more: " + bar(), bar().contains("« "));
+	}
+
 	/** A long press on a suggestion asks, then sends the word away for good; the settings give it back. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -347,6 +403,143 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(new Learned(k).banned().isEmpty());
 	}
 
+	private Tip first() {
+		return v.tips.isEmpty() ? null : v.tips.get(0);
+	}
+
+	/** The bar says first what a key will write, once, and how much of it is typed. */
+	private void offers(String key, String word, int stands) throws Exception {
+		Assert.assertEquals(bar(), word, first().label);
+		Assert.assertEquals(key, first().taker);
+		Assert.assertEquals(stands, first().stands);
+		int same = 0;
+		for (Tip t : v.tips) {
+			if (t.label.equals(word)) same++;
+			Assert.assertTrue("one key writes one offer", t == first() || !key.equals(" ") || !t.bySpace());
+		}
+		Assert.assertEquals(bar(), 1, same);
+		lay();
+		shot(fr, "taken_" + (key.equals(" ") ? "space" : "star"));
+	}
+
+	private String said(Tip t) {
+		return org.robolectric.util.ReflectionHelpers.callStaticMethod(
+			KeyboardView.class,
+			"spoken",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(Tip.class, t)
+		);
+	}
+
+	/** A learned word that is the correction too is offered once, and a tap or its key writes it. */
+	@Test
+	public void theWordOfAKeyIsOfferedOnce() throws Exception {
+		start(1170);
+		ready();
+		k.learned().add("bonjour", 20);
+		for (String how : new String[] { "star", "space" }) {
+			String key = how.equals("star") ? Hotstrings.MAGIC : " ";
+			Store.prefs(k).edit().putString(Learned.TAKE, how).commit();
+			ShadowLooper.idleMainLooper();
+			after("un bonjou");
+			offers(key, "bonjour", 6);
+			Assert.assertEquals(
+				how.equals("star") ? "Suggestion : bonjour, touche ★" : "Suggestion, avec Espace : bonjour",
+				said(first())
+			);
+			Assert.assertFalse("the correction is not said again", v.tips.stream().anyMatch(t -> t.sure));
+			first().run();
+			Assert.assertEquals("un bonjour", k.f.e.toString().trim());
+		}
+		Assert.assertEquals("un ", after("un "));
+		Assert.assertTrue("nothing is typed", first() == null || first().taker == null);
+		// Another learned word than the correction: both are offered.
+		k.learned().add("bonjouxel", 40);
+		after("un bonjou");
+		offers(" ", "bonjouxel", 6);
+		Assert.assertTrue(bar(), v.tips.stream().anyMatch(t -> t.label.equals("bonjour")));
+		// Left alone, the text changes only for the star, which is asked for.
+		v.quiet = true;
+		after("un bonjou");
+		Assert.assertTrue(bar(), v.tips.stream().noneMatch(Tip::bySpace));
+		Assert.assertEquals("un bonjou ", after("un bonjou "));
+		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
+		ShadowLooper.idleMainLooper();
+		after("un bonjou");
+		offers(Hotstrings.MAGIC, "bonjouxel", 6);
+		v.quiet = false;
+		// A hotstring of that key comes before the learned word.
+		k.learned().add("bjrolax", 40);
+		after("bjr");
+		Assert.assertTrue(bar(), first().starred() && first().taker == null);
+		Assert.assertTrue(bar(), v.tips.stream().noneMatch(t -> t.taker != null));
+	}
+
+	/** What an offer shows of the letters typed, as the other phone shows it (offer_vectors.json). */
+	@Test
+	public void anOfferShowsWhatItsKeyAdds() throws Exception {
+		java.nio.file.Path file = java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "offer_vectors.json");
+		org.json.JSONArray all = new org.json.JSONObject(
+			new String(java.nio.file.Files.readAllBytes(file), "UTF-8")
+		).getJSONArray("cases");
+		Assert.assertTrue(all.length() > 10);
+		for (int i = 0; i < all.length(); i++) {
+			org.json.JSONObject x = all.getJSONObject(i);
+			String word = x.getString("word");
+			int at = Tip.stands(word, x.getString("typed"));
+			Assert.assertEquals(x.getString("stands"), word.substring(0, at));
+			Assert.assertEquals(x.getString("left"), word.substring(at));
+		}
+		for (int ink : new int[] { Palette.WHITE, Palette.BLACK })
+			for (int back : new int[] { 0xff202020, 0xfff0f0f0, 0xff102a60 }) {
+				int read = Palette.readable(ink, back, Palette.TEXT);
+				Assert.assertTrue(Palette.contrast(Palette.added(read, back), back) >= Palette.TEXT);
+			}
+	}
+
+	/** The last offers and the long names give way as on the other phone (room_vectors.json). */
+	@Test
+	public void theLastOffersAndTheLongNamesGiveWay() throws Exception {
+		java.nio.file.Path file = java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "room_vectors.json");
+		org.json.JSONObject all = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(file), "UTF-8"));
+		org.json.JSONArray offers = all.getJSONArray("offers"),
+			names = all.getJSONArray("names");
+		Assert.assertTrue(offers.length() > 8 && names.length() > 3);
+		for (int i = 0; i < offers.length(); i++) {
+			org.json.JSONObject x = offers.getJSONObject(i);
+			float[] natural = floats(x.getJSONArray("natural"));
+			boolean[] whole = new boolean[natural.length];
+			org.json.JSONArray places = x.optJSONArray("whole");
+			for (int j = 0; places != null && j < places.length(); j++) whole[places.getInt(j)] = true;
+			float[] seen = new float[natural.length];
+			int count = Tip.share(
+				natural,
+				whole,
+				Math.min(natural.length, Shared.Tuning.KEYBOARD_SHOWN),
+				(float) x.getDouble("room"),
+				(float) x.getDouble("gap"),
+				Shared.Tuning.BAR_LEAST_OFFER,
+				seen
+			);
+			Assert.assertArrayEquals(
+				x.toString(),
+				floats(x.getJSONArray("widths")),
+				java.util.Arrays.copyOf(seen, count),
+				.001f
+			);
+		}
+		for (int i = 0; i < names.length(); i++) {
+			org.json.JSONObject x = names.getJSONObject(i);
+			boolean read = Tip.reads((float) x.getDouble("width"), (float) x.getDouble("room"));
+			Assert.assertEquals(x.toString(), x.getBoolean("written"), read);
+		}
+	}
+
+	private static float[] floats(org.json.JSONArray given) throws Exception {
+		float[] all = new float[given.length()];
+		for (int i = 0; i < all.length; i++) all[i] = (float) given.getDouble(i);
+		return all;
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {
@@ -377,8 +570,16 @@ public class WordsTest extends Bench {
 		k.f.e.clear();
 		write("zor★");
 		eq("zorr");
+		k.f.e.clear();
+		write("zor");
+		Assert.assertNull("only a tap writes it", first().taker);
 		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
 		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zor");
+		offers("★", "Zorblax", 3);
+		first().run();
+		eq("Zorblax ");
 		k.f.e.clear();
 		write("zor★");
 		eq("Zorblax ");
@@ -389,7 +590,11 @@ public class WordsTest extends Bench {
 		Store.prefs(k).edit().putString(Learned.TAKE, "space").commit();
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
-		write("zor vert ");
+		write("zor");
+		offers(" ", "Zorblax", 3);
+		write(" vert");
+		Assert.assertFalse("Space leaves a whole word alone", first() != null && first().bySpace());
+		write(" ");
 		eq("Zorblax vert ");
 		// Codes, passwords and fields without learning teach nothing.
 		k.f.e.clear();

@@ -55,7 +55,7 @@ final class CountryTests: XCTestCase {
 		func typed(_ text: String, _ words: WordService) throws -> String {
 			field.before = ""
 			let typist = Typist(
-				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: words, target: field)
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: words, target: field)
 			for scalar in text.unicodeScalars { typist.type(String(scalar)) }
 			return field.before
 		}

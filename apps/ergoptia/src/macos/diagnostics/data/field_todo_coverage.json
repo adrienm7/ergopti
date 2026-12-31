@@ -152,6 +152,18 @@
 			"condition": "Two pairs sharing Tab as second key, CapsLock and Left Shift as first keys, on distinct tap actions."
 		},
 		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another Apple device (Universal Clipboard)",
+			"checks": [],
+			"not_testable": "Needs a second Apple device signed in to the same account, and a person copying on it; the marks, the wait and the change count are unit-tested (test_history_watching)."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Ctrl+Cmd+Space opens our emoji picker, the system's once deleted",
+			"checks": [],
+			"not_testable": "Needs a person pressing the combination and reading which panel opens; the default, the loan and the deleted row are unit-tested (test_keyboard_shortcuts_binding, test_hotkey_registrar_loan)."
+		},
+		{
 			"id": "clipboard_manager_hint",
 			"title": "Pasted text kept out of clipboard managers (nspasteboard.org markers)",
 			"checks": [],
@@ -1253,7 +1265,7 @@
 			"id": "address_bar_inline_completion",
 			"title": "Address bar inline completion: the whole trigger is erased",
 			"checks": [],
-			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase_vectors.json (test_inline_completion_erase)."
+			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase.cases.json (test_inline_completion_erase)."
 		},
 		{
 			"id": "keep_awake_start_notice",
@@ -1325,6 +1337,12 @@
 			"title": "AI runtimes benchmark from the Tests menu",
 			"checks": [],
 			"not_testable": "Runs for many minutes over installed runtimes and models behind its own consent dialog, which the field run does not start. The sweep is unit-tested (test_benchmark)."
+		},
+		{
+			"id": "words_before_sending",
+			"title": "The last word corrected before Enter, Tab or the shortcut that sends",
+			"checks": [],
+			"not_testable": "A person types in real applications and reads what they received, and the log withholds typed text; the order of the correction and of the key, the undo and the fields left alone are unit-tested (test_last_word, test_dictionary_words_in_context)."
 		},
 		{
 			"id": "typography_while_typing",

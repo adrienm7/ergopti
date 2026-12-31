@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Where this user touches each key, and the areas moved there; the drawing never moves. Only two numbers and a count are
- * kept per key, never what was typed, in a file of their own that no backup and no copy of the settings takes.
+ * kept per key, never what was typed, in a file of their own that no exported copy of the settings takes.
  */
 final class Aims {
 
@@ -27,8 +27,8 @@ final class Aims {
 	 */
 	private static final float SHARED = Shared.Tuning.TURNS_SHARED;
 	/** An area moves by at most this, in keys, and a touch further than FAR from a key says nothing about it. */
-	static final float MOST = .3f,
-		FAR = 1;
+	static final float MOST = (float) Shared.Tuning.AIMS_MOST,
+		FAR = Shared.Tuning.AIMS_FAR;
 	private static final int PENDING = Shared.Tuning.TURNS_PENDING;
 
 	/** The mean of the touches of a key, from its center, in key widths and in row heights. */
@@ -128,7 +128,7 @@ final class Aims {
 
 	/** The keyboard is now this one, in this place. */
 	void at(String name) {
-		on = Store.prefs(c).getBoolean(ON, true);
+		on = Store.prefs(c).getBoolean(ON, Shared.Defaults.AIMS);
 		if (!name.equals(this.name)) {
 			save();
 			this.name = name;
@@ -146,7 +146,7 @@ final class Aims {
 	void field(boolean learns) {
 		settle();
 		listens = learns;
-		on = Store.prefs(c).getBoolean(ON, true);
+		on = Store.prefs(c).getBoolean(ON, Shared.Defaults.AIMS);
 		if (measured != place.touches) measure();
 	}
 

@@ -23,6 +23,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const { sequences } = require('./sequence-texts.cjs');
+const { texts: workflows } = require('./workflow-texts.cjs');
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -110,8 +112,7 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
-/** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
-const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
+/** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
@@ -124,19 +125,6 @@ function wrapSymbols() {
 		pairs: groups.flatMap((group) =>
 			group.pairs.map(({ left, right }) => ({ left, right, group: name(group) }))
 		)
-	};
-}
-
-/** What the phone keeps of the model of a workflow. */
-function workflowModel() {
-	const { schema_version, limits } = readJson(STEPS);
-	const { workflows } = parse(fs.readFileSync(TIMING, 'utf8'));
-	return {
-		schema_version,
-		workflows_max: limits.workflows_max,
-		steps_max: limits.steps_max,
-		name_bytes: limits.name_bytes,
-		wait_max_ms: workflows.wait_max_ms
 	};
 }
 
@@ -155,14 +143,19 @@ function drawnPages(pages) {
 	);
 }
 
-/** The pages of settings, each choice with its list in place of the name of the list. */
+/**
+ * The pages of settings, each choice with its list in place of the name of the list, and every setting that has a
+ * default: those of the pages, the ones this keyboard draws by code included, and those stored without a row.
+ * @returns {{pages: object, declared: object[]}}
+ */
 function settingsPages() {
 	const lists = {
 		choices: readJson(touch('settings', 'choices.json')),
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const pages = drawnPages(readJson(touch('settings', 'pages.json')).pages);
+	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
+	const pages = drawnPages(written);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
 		const [file, name] = row.choices.split('.');
@@ -170,7 +163,7 @@ function settingsPages() {
 		// The days of the history are counts, stored as they are.
 		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
 	}
-	return pages;
+	return { pages, declared: [...rowsOf(written), ...stored].filter((row) => 'default' in row) };
 }
 
 /** The times of the statistics, by the name they have on the computers. */
@@ -232,9 +225,9 @@ function settingsTable(pages) {
  * (`prefs.getBoolean("caps", Shared.Defaults.CAPS)`): test-phone-setting-defaults.cjs
  * refuses a default typed again in Java.
  */
-function defaultsTable(pages) {
+function defaultsTable(declared) {
 	const defaults = {};
-	for (const row of rowsOf(pages).filter((item) => 'default' in item)) {
+	for (const row of declared) {
 		if (row.id in defaults && defaults[row.id] !== row.default)
 			throw new Error(
 				`settings: ${row.id} has the defaults ${defaults[row.id]} and ${row.default}`
@@ -269,16 +262,19 @@ function sharedClass() {
 		'emoji',
 		'mail',
 		'gestures',
+		'strikes',
+		'drawn',
 		'dictation'
 	].map((name) => touch(`${name}.json`));
 	return javaClass(
 		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
 		{
-			Settings: settingsTable(settingsPages()),
+			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
-			Workflows: workflowModel(),
+			Workflows: workflows(),
+			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
-			Defaults: defaultsTable(settingsPages()),
+			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
 			Texts: readJson(touch('texts.json'))
 		}

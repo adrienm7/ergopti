@@ -72,3 +72,17 @@ helpers.describe("webview binding probe message ordering", function()
 			receipt.error)
 	end)
 end)
+
+helpers.describe("webview binding probe console reading", function()
+	helpers.it("fails the run itself on an error the console no longer shows when the receipt is written", function()
+		local readings = 0
+		local receipt = outcome({ console = function()
+			readings = readings + 1
+			return readings == 1 and "NOREF/REFNIL\n" or nil
+		end })
+		helpers.assert_eq(receipt.status, "error", "a console error seen once was forgotten")
+		helpers.assert_eq(receipt.console_error, nil, "the second reading was not the clean one")
+		helpers.assert_true(tostring(receipt.error):find("native console reported NOREF/REFNIL", 1, true) ~= nil,
+			tostring(receipt.error))
+	end)
+end)

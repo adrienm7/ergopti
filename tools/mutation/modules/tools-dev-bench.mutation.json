@@ -608,14 +608,6 @@
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
 		},
 		{
-			"file": "{tools}/dev/field-report/field-report-tidy.py",
-			"source": "(folder / MAIN / \"README.md\").write_text(\"\\n\".join(lines), encoding=\"utf-8\", newline=\"\\n\")",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
-		},
-		{
 			"file": "{tools}/dev/scrub-release-notes.py",
 			"source": "body = release.get(\"body\") or \"\"",
 			"original": "\"\"",
@@ -661,13 +653,6 @@
 		{
 			"file": "{tools}/dev/field-report/field-report-facts.py",
 			"source": "with (folder / name).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
-		},
-		{
-			"file": "{tools}/dev/field-report/field-report-facts.py",
-			"source": "(folder / TIMELINE_TXT).write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
@@ -771,27 +756,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The fork count is only read as a difference between two points, so where it starts changes nothing."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "local emitted = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The count of emitted events is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The count of emitted events is never read."
-		},
-		{
-			"file": "{tools}/bench/linux-hot-path.lua",
-			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The count of emitted events is never read."
 		},
 		{
 			"file": "{tools}/bench/linux-hot-path.lua",

@@ -336,6 +336,8 @@ class CallerPipe(ServeCase):
         second = selectors.DefaultSelector()
         self.addCleanup(second.close)
         selector = self.attached()
+        second = selectors.DefaultSelector()
+        self.addCleanup(second.close)
         with self.refuses("state"):
             self.caller.attach(second)
         self.assertIs(self.caller.selector, selector)

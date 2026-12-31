@@ -150,7 +150,7 @@ final class Predictor {
 				Region own = Region.of(c, g[0], r);
 				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
-				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(g[0]));
+				if (Store.prefs(c).getBoolean(MILD, Shared.Defaults.WORDS_MILD)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -297,7 +297,7 @@ final class Predictor {
 	}
 
 	private ergopti.dictionary.Context fresh(String before) {
-		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), shortened, letters);
+		return ergopti.dictionary.Context.of(before, elisions.toArray(new String[0]), shortened, letters);
 	}
 
 	/** What a dot shortens without ending the sentence, in lower case and without its last dot; none until it is read. */
@@ -351,7 +351,7 @@ final class Predictor {
 	}
 
 	private Rules.Strength strength() {
-		String s = Store.prefs(c).getString(BOLD, BOLDS[1]);
+		String s = Store.prefs(c).getString(BOLD, Shared.Defaults.WORDS_BOLD);
 		return s.equals(BOLDS[0])
 			? Rules.Strength.QUIET
 			: s.equals(BOLDS[2])
@@ -365,10 +365,7 @@ final class Predictor {
 	}
 
 	private static String word(String before, ergopti.dictionary.Context at) {
-		int n = at.typed.length(),
-			i = before.length();
-		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
-		return before.substring(i);
+		return before.substring(before.length() - at.typed.length());
 	}
 
 	/** Whether the next word starts a sentence, so that its capital is not its own. */
@@ -389,7 +386,7 @@ final class Predictor {
 
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
-		String l = engine == null ? null : letters.toLower(apart(word));
+		String l = engine == null ? null : letters.toLower(word);
 		return l != null && engine.isListed(l);
 	}
 
@@ -425,6 +422,11 @@ final class Predictor {
 		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
 		for (KeySearch.Found f : search.words(context(before), count, engine)) r.add(f.written(mark(f.text, before)));
 		return r;
+	}
+
+	/** What the languages in use elide before a vowel: « c », « qu ». */
+	List<String> elisions() {
+		return elisions;
 	}
 
 	/** The words expected after this text, in small letters, each with its score. */
@@ -499,7 +501,7 @@ final class Predictor {
 
 	/** Whether the user lets the words be made to agree, as the settings say now. */
 	private void agreeing() {
-		engine.grammar(Store.prefs(c).getBoolean(GRAMMAR, true));
+		engine.grammar(Store.prefs(c).getBoolean(GRAMMAR, Shared.Defaults.GRAMMAR));
 	}
 
 	/** What a finished word should have been, or null; `next` is what the sign after it tells: OPEN, END or CUT. */
@@ -530,7 +532,7 @@ final class Predictor {
 	 */
 	String correctBefore(String before, String typed, String next, String beyond) {
 		boolean sign = END.equals(next) || CUT.equals(next);
-		String lower = sign ? next : letters.toLower(apart(next));
+		String lower = sign ? next : letters.toLower(next);
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
 		agreeing();
 		String text = before.substring(0, before.length() - word(before).length()) + typed,
@@ -540,7 +542,7 @@ final class Predictor {
 		WordEngine.Correction k = engine.correct(
 			at,
 			lower,
-			beyond == null ? null : letters.toLower(apart(beyond)),
+			beyond == null ? null : letters.toLower(beyond),
 			strength(),
 			fell.places,
 			fell.strays
@@ -557,11 +559,11 @@ final class Predictor {
 	 * @param next As correct() is told it, or the word after these.
 	 */
 	String unsigned(String before, String typed, String next) {
-		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(apart(next));
+		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(next);
 		if (engine == null || ligated(typed)) return null;
 		Fell fell = fell(typed);
 		if (fell.places == null && earlier.containsKey(typed)) fell = earlier.get(typed);
-		WordEngine.Correction k = engine.mend(apart(before) + typed, lower, strength(), fell.places);
+		WordEngine.Correction k = engine.mend(before + typed, lower, strength(), fell.places);
 		return k == null ? null : mark(k.text, before + typed);
 	}
 
@@ -601,7 +603,7 @@ final class Predictor {
 		// The capital of a line that begins came by itself.
 		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);
 		if (lower == null) return null;
-		WordEngine.Correction k = engine.mend(apart(before) + left + BREAK + lower, next, strength(), all);
+		WordEngine.Correction k = engine.mend(before + left + BREAK + lower, next, strength(), all);
 		return k == null ? null : mark(k.text, before + left);
 	}
 
@@ -633,20 +635,25 @@ final class Predictor {
 		return !sorted.equals(word) && knows(sorted) ? sorted : null;
 	}
 
-	/** As the dictionaries write it: « coeur ». */
-	private static String apart(String text) {
-		return text.replace("œ", "oe").replace("Œ", "Oe");
-	}
-
 	/** A word as it is written: « cœur » in French, and with the apostrophe the user types. */
 	private String mark(String word, String before) {
 		String text = french
 			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
 			: word;
-		for (Region r : regions) if (isWrittenIn(r.language, word, before)) text = r.write(text, letters);
+		for (Region r : regions) text = written(r, text, before);
 		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
 			? text.replace(Letters.APOSTROPHE, '\'')
 			: text;
+	}
+
+	/** Each word of a text as a country writes it: « the center », two words that lost their space, « color, » too. */
+	private String written(Region region, String text, String before) {
+		StringBuilder all = new StringBuilder();
+		for (java.util.StringTokenizer pieces = new java.util.StringTokenizer(text, " ,", true); pieces.hasMoreTokens(); ) {
+			String piece = pieces.nextToken();
+			all.append(isWrittenIn(region.language, piece, before) ? region.write(piece, letters) : piece);
+		}
+		return all.toString();
 	}
 
 	/** Whether a word is written here as one of this language: « color » is Spanish too. */

@@ -1731,11 +1731,10 @@ cell, named by its heading), and every figure has a table: the themed tabs'
 sortable tables, the stacked figures' and boards' folded tables. The user's
 own layouts take the accent color in the bars and an accent edge in the tables
 and tiles. In the Comparer every figure is drawn in its tab's hue: a heat
-scale runs from the card's color to that hue (`--la-heat-1` to `5`), the parts
+scale runs from the card's color to that hue (`--subject-heat-*`), the parts
 of a stacked figure are shades of it, each named by its legend, and a loss is
-gray with its sign. The editor's key colors keep the heat scale of theme.css
-(`--theme-chart-heat-*`, the maintainer's request of 2026-11-18), from blue for
-the least through green, yellow and orange to red for the most. Each scale
+gray with its sign. The editor's key colors
+read the same scale in blue, a deeper shade for a costlier key. Each scale
 keeps its legend, tooltips and table (`tools/test/test-heat-scale.cjs`). At phone width a bar takes the whole width under its label
 and the page never scrolls sideways (`layout-editor.playwright.cjs`
 `exerciseComparerPicker`, every tab in light and dark).
@@ -2064,7 +2063,7 @@ pasted or opened text keeps the page's size limits.
 **The magic key on each layout.** The stream writes ★. Each layout types it
 with the character its drivers give the magic key (`layoutMagicChar`, the
 `magic_key.json` rule: ù on an AZERTY base, ; on a QWERTY one, ★ elsewhere,
-replayed against `magic_key_vectors.json`), so the tables are renamed per
+replayed against `magic_key.cases.json`), so the tables are renamed per
 character (`withMagicChar`) before that layout is analyzed. A layout that
 cannot type that character is named in the report with its count
 (`trigger_not_typeable`): the engine leaves those presses out of its measures

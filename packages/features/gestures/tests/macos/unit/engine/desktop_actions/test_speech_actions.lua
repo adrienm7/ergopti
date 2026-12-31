@@ -4,7 +4,8 @@
 --- MODULE: Speech and File View Actions (macOS)
 --- DESCRIPTION:
 --- Replays the reading of a selection over a recording synthesizer, and checks
---- the key of the Finder's shortcut on two keyboard layouts.
+--- the key of the Finder's shortcut on two keyboard layouts, then the dictation
+--- item over recorded menu bars.
 ---
 --- ROOT CAUSES ENCODED:
 --- 1. Pressed while it reads, the action must stop the voice, not read the
@@ -17,7 +18,7 @@ local helpers = require("tests.helpers")
 
 local PARENT = "gestures"
 local OWNED = {
-	"gestures.adapters.speech", "gestures.adapters.hidden_files", "gestures.engine.speech_actions",
+	"gestures.adapters.dictation", "gestures.adapters.speech", "gestures.adapters.hidden_files", "gestures.engine.speech_actions",
 	"shortcuts.engine.actions.text", "core.ui.engine.notifications", "platform.input.synthetic_input",
 }
 
@@ -55,6 +56,67 @@ local function with_actions(options, body)
 		if not ok then error(err, 0) end
 	end)
 end
+
+--- One Accessibility element that answers its attributes and records its press.
+--- @param attributes table
+--- @param pressed table|nil Receives the actions performed.
+local function element(attributes, pressed)
+	return {
+		setTimeout = function(self, seconds) assert(seconds > 0 and seconds < 1, "an answer has a deadline"); return self end,
+		attributeValue = function(_, name) return attributes[name] end,
+		performAction = function(self, action) pressed[#pressed + 1] = action; return self end,
+	}
+end
+
+--- A menu bar whose Edit menu holds the items given.
+local function menu_bar(items)
+	local function menu(children) return element({ AXChildren = { element({ AXChildren = children }) } }) end
+	return element({ AXMenuBar = element({ AXChildren = {
+		menu({ element({ AXIdentifier = "startDictation:", AXEnabled = true }) }), menu({}), element({}), menu(items) } }) })
+end
+
+--- Runs the dictation action in front of an application.
+--- @param root table|nil Its Accessibility element.
+--- @param body function(Actions, record)
+local function in_front(root, body)
+	local application, ax = hs.application, hs.axuielement
+	hs.application = setmetatable({ frontmostApplication = function() return root and {} or nil end }, { __index = application })
+	hs.axuielement = { applicationElement = function() return root end }
+	local ok, err = pcall(with_actions, {}, body)
+	hs.application, hs.axuielement = application, ax
+	if not ok then error(err, 0) end
+end
+
+helpers.describe("macOS dictation action", function()
+	helpers.it("(system-dictation) chooses the item of the application, never that of the Apple menu", function()
+		local pressed = {}
+		local items = { element({ AXIdentifier = "paste:", AXEnabled = true }),
+			element({ AXIdentifier = "startDictation:", AXEnabled = true }, pressed) }
+		in_front(menu_bar(items), function(Actions, record)
+			helpers.assert_eq(Actions.dictation(), true)
+			helpers.assert_eq(pressed, { "AXPress" })
+			helpers.assert_eq(record.notices, {})
+		end)
+	end)
+
+	helpers.it("(system-dictation) says so where there is no dictation", function()
+		local broken = element({})
+		broken.attributeValue = function() error("the application is gone") end
+		local pressed = {}
+		for name, root in pairs({
+			none = menu_bar({ element({ AXIdentifier = "paste:", AXEnabled = true }) }),
+			gray = menu_bar({ element({ AXIdentifier = "startDictation:", AXEnabled = false }, pressed) }),
+			barless = element({}), broken = broken,
+		}) do
+			in_front(root, function(Actions, record)
+				helpers.assert_eq(Actions.dictation(), false, name)
+				helpers.assert_eq(#record.notices, 1, name)
+			end)
+		end
+		in_front(nil, function(Actions) helpers.assert_eq(Actions.dictation(), false) end)
+		helpers.assert_eq(pressed, {}, "a gray item is not pressed")
+	end)
+end)
 
 helpers.describe("macOS speech and file view actions (desktop-state-actions)", function()
 	helpers.it("the voice reads the selection, and the same action stops it (speak-selection)", function()

@@ -18,7 +18,8 @@ local function expected()
 	return table.concat({
 		T("menu.shortcuts.enable") .. "*", T("common.restore_recommended"), T("common.clear_to_system"), "-",
 		H("menu.shortcuts.header_actions") .. "!", T("menu.shortcuts.user_workflows"),
-		T("menu.keep_awake.title") .. " (3)", T("menu.caps_word.title") .. " (4)", "-",
+		T("menu.keep_awake.title") .. " (3)", T("clipboard_history.title"),
+		T("menu.caps_word.title") .. " (4)", "-",
 		T("menu.shortcuts.chatgpt_url_item"), H("menu.shortcuts.header_tap_keys") .. "!",
 		"Tap digit1 → " .. T("menu.shortcuts.tap_keys.unassigned"), "Tap digit2 → Action paste", "-",
 		H("menu.shortcuts.header_selection") .. "!", T("shortcuts.label_wrap_text") .. "*",

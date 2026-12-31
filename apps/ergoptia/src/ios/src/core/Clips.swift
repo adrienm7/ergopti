@@ -71,6 +71,9 @@ public struct Clips: Sendable {
 		}
 
 		public var isOn: Bool { days >= 0 }
+
+		/// What was written before this date is kept no more, not even in a damaged list; nil when copies stay for ever.
+		public func end(_ now: Date) -> Date? { days == 0 ? nil : days < 0 ? now : now - Double(days) * Limits.day }
 		/// Whether what an application marks as private is kept at all.
 		public var keepsSensitive: Bool { isOn && sensitive != 0 }
 

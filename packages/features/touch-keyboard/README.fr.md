@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: a516bc01547f -->
+<!-- translates: 1589ed8db504 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -67,15 +67,15 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
-- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,
-  et les mots qu’un trait d’union joint.
+- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre
+  et les mots qu’un trait d’union joint. Il dit aussi ce qui commence une ligne de liste.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
 - `settings/profiles.json` : les ensembles de réglages tout faits que les deux téléphones proposent comme point de départ.
 
 ## Tests
 
-<!-- translates: 6715d7757c3f -->
+<!-- translates: a2b069cbd791 -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -84,8 +84,9 @@ npm run test:touch-keyboard-data
 ```
 
 Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
-`tests/android/unit/wrap_vectors.json` contient les cas d’un signe tapé sur une sélection. Les tests de chaque clavier de
-téléphone y répondent.
+Les cas d’un signe tapé sur une sélection sont dans `tests/android/unit/wrap_vectors.json`. Ceux de la majuscule que Maj
+donne de lui-même sont dans `capital_vectors.json`, ceux d’un appui long sur un mot de la barre dans
+`held_word_vectors.json`. Les tests de chaque clavier de téléphone y répondent.
 
 ## Comment ajouter…
 

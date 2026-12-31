@@ -20,6 +20,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const ts = require('typescript');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
@@ -29,7 +30,6 @@ const NODE = repoPaths.rel('video', 'src', 'node');
 /** The folder of a source file: what runs under Node, or what the scenes share. */
 const rootOf = (rel) => (rel.startsWith('scripts/') ? NODE : SRC);
 const EXTENSIONS = ['', '.ts', '.tsx', '.mjs', '.js'];
-const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 
 process.on('unhandledRejection', (error) => {
 	console.error(error);
@@ -75,8 +75,14 @@ const importWith = (need) => async (spec, options) => {
 	return need(spec);
 };
 
-/** Compiles one source file to CommonJS, keeping `import.meta.url` usable. */
-function compile(file) {
+/**
+ * Compiles one source file to CommonJS, keeping `import.meta.url` usable.
+ * @param {string} file The source.
+ * @param {boolean} awaits Whether it is a script that awaits at its top level.
+ * @returns {string} The body of a function, which ends with the map to its source: the
+ *   coverage of the source is read through it.
+ */
+function compile(file, awaits) {
 	const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
 		transformers: { before: [keepImportOptions] },
 		fileName: file.replace(/\.mjs$/, '.ts'),
@@ -84,10 +90,15 @@ function compile(file) {
 			module: ts.ModuleKind.CommonJS,
 			target: ts.ScriptTarget.ES2022,
 			jsx: ts.JsxEmit.ReactJSX,
-			esModuleInterop: true
+			esModuleInterop: true,
+			inlineSourceMap: true,
+			inlineSources: true
 		}
 	}).outputText;
-	return out.replace(/import\.meta\.url/g, '__importMetaUrl');
+	const code = out.replace(/import\.meta\.url/g, '__importMetaUrl');
+	if (!awaits) return code;
+	const map = code.lastIndexOf('//# sourceMappingURL=');
+	return `return (async () => {${code.slice(0, map)}\n})();\n${code.slice(map)}`;
 }
 
 /**
@@ -128,7 +139,7 @@ function load(rel, { stubs = {}, globals = {}, script = false } = {}) {
 			'__importWith',
 			...Object.keys(globals)
 		];
-		const body = new (asScript ? AsyncFunction : Function)(...names, compile(file));
+		const body = vm.compileFunction(compile(file, asScript), names, { filename: file });
 		const done = body(
 			need,
 			module.exports,

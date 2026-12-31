@@ -1,5 +1,9 @@
 {
 	"_comment": "The numbers both phone keyboards are tuned by: distances (dp or points), delays (ms, or s where the code says so), limits, shares, short lists, and the patterns that read a layout of macOS. What each one means is said where the code names it. Android compiles this file into Shared.Tuning (make-data.cjs) and iOS into Tuning (codegen-phone-constants-swift.cjs): a number is changed here, for the two at once.",
+	"waits": {
+		"sent": 600,
+		"opening": 1000
+	},
 	"turns": {
 		"doubt": 20,
 		"memory": 200,
@@ -8,6 +12,10 @@
 		"shared": 50,
 		"pending": 64,
 		"most": 0.4
+	},
+	"aims": {
+		"most": 0.3,
+		"far": 1
 	},
 	"backup": {
 		"shown": 12
@@ -53,7 +61,6 @@
 		"most": 3000
 	},
 	"eraser": {
-		"speedUsual": 100,
 		"step": 22,
 		"slowMs": 75,
 		"most": 2000,
@@ -107,17 +114,16 @@
 		"togetherMs": 70,
 		"tipNarrow": 40,
 		"keyLeast": 26,
+		"nameLeast": 0.7,
 		"height": 54,
 		"mostRecorded": 12,
 		"speedWidth": 40,
 		"shown": 3,
-		"glowTurnUsual": 8,
 		"glowStepMs": 100,
 		"glowInMs": 700,
 		"touched": 27,
 		"chosen": 1.2,
 		"lit": 3,
-		"slidesUsual": 28,
 		"letterDp": 11,
 		"mostLetters": 5,
 		"faint": 90,
@@ -152,6 +158,7 @@
 		"text": 16,
 		"margin": 12,
 		"leastMargin": 6,
+		"leastOffer": 56,
 		"part": 32,
 		"sign": 20,
 		"capInset": 4,
@@ -160,7 +167,6 @@
 		"lit": 3
 	},
 	"pen": {
-		"pauseUsual": 600,
 		"grid": 6,
 		"long": 6,
 		"shown": 3,
@@ -170,13 +176,11 @@
 		"manyStrokes": 4
 	},
 	"morse": {
-		"pauseUsual": 900,
 		"most": 6,
 		"next": 3,
 		"beep": 60
 	},
 	"scan": {
-		"stepUsual": 1000,
 		"turns": 2,
 		"rest": 5
 	},
@@ -251,7 +255,8 @@
 		"height": 56,
 		"gap": 8,
 		"accent": 14,
-		"ring": 3
+		"ring": 3,
+		"line": 1
 	},
 	"board": {
 		"touching": 0.01,
@@ -290,6 +295,7 @@
 		"edgeLighter": 0.12,
 		"edgeDarker": 0.18,
 		"edgeOffer": 0.35,
+		"grayOffer": 0.4,
 		"shadowOffer": 0.45,
 		"swellLight": 0.5,
 		"swellDark": 0.22,
@@ -297,7 +303,6 @@
 		"languageFull": 0.55
 	},
 	"loops": {
-		"restUsual": 30,
 		"back": 0.85,
 		"step": 0.125,
 		"chosen": 0.36,
@@ -330,5 +335,10 @@
 	},
 	"braille": {
 		"joined": 2
+	},
+	"lessons": {
+		"least": 2,
+		"shown": 16,
+		"found": 100
 	}
 }

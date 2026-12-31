@@ -55,7 +55,7 @@ class Parser {
 	constructor(source) {
 		this.tokens = tokens(source);
 		this.at = 0;
-		this.module = { records: {}, constants: [], functions: [] };
+		this.module = { records: {}, uses: {}, constants: [], functions: [] };
 	}
 
 	get next() {
@@ -244,12 +244,16 @@ class Parser {
 
 	// ======= Module =======
 
-	/** « local M = {} », « local Host = require(…) » or a constant. */
+	/** « local M = {} », « local Host = require(…) », another module of the small Lua or a constant. */
 	declaration() {
 		const name = this.name();
 		this.expect('=');
 		const value = this.expression();
 		if (name === 'M' || name === 'Host') return;
+		if (value.is === 'call' && value.of.name === 'require') {
+			this.module.uses[name] = value.values[0].value;
+			return;
+		}
 		if (value.is !== 'number' && value.is !== 'text')
 			throw new Refused('a constant is a number or a text', value.line);
 		this.module.constants.push({ name, value });
@@ -285,7 +289,7 @@ class Parser {
 
 /**
  * @param {string} source A module of the small Lua.
- * @returns {{records: object, constants: object[], functions: object[]}} Its content.
+ * @returns {{records: object, uses: Record<string, string>, constants: object[], functions: object[]}} Its content.
  */
 const parse = (source) => new Parser(source).read();
 

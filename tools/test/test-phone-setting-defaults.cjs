@@ -8,149 +8,114 @@
  * settings/pages.json: iOS reads it there, and Android compiles it as
  * Shared.Defaults (the Android tools' make-data.cjs). This gate
  * refuses a second copy in the Android sources:
- *   1. a default typed in Java that disagrees with pages.json, always;
- *   2. more copies in a file than the baseline allows, a literal
- *      (`getBoolean("caps", true)`) or a hand constant (`getInt("space", SPACE)`);
- *   3. a new setting read with two different defaults (« captures » is read as
- *      true on one screen and false on another).
- *
- * WHY A RATCHET AND NOT A BAN:
- * The 50 copies of 2026-12-27 live in files the keyboard sessions edit every
- * day; each migrates to Shared.Defaults in its own commit. A lower count must be
- * written back (`--shrink`) so no headroom is left for a later copy.
+ *   1. a default typed in Java, a literal (`getBoolean("caps", true)`) or a
+ *      hand constant (`getInt("space", SPACE)`), whether it agrees or not;
+ *   2. a setting that pages.json does not declare read with two defaults.
  *
  * ROOT CAUSE GUARDED:
  * Android typed each default again at every read, so the two phones could
  * drift with every gate green: nothing compared the Java literal with the file
- * the iOS keyboard reads.
+ * the iOS keyboard reads. « captures » was read as on by one screen and off by
+ * another, and « last » as five layouts here and none there.
  *
- * USAGE:
- *   npm run test:phone-setting-defaults              check
- *   npm run test:phone-setting-defaults -- --shrink  lower the baseline to today's copies
+ * USAGE: npm run test:phone-setting-defaults
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const { ANDROID_SOURCES, readsIn, scan } = require('../lib/phone-setting-defaults.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { constantsIn, readsIn, scan } = require('../lib/phone-setting-defaults.cjs');
 
-const BASELINE = path.join(
-	REPO_ROOT,
-	rel('tools.lint'),
-	'baselines',
-	'phone-setting-default-copies.json'
-);
+/** Fewer reads than this were not found at all: the scan lost the way Java reads its settings. */
+const LEAST_READS = 200;
 
 /** The detector must find what it guards against, or a green run proves nothing. */
 function selfCheck() {
-	const defaults = new Map([
-		['caps', true],
-		['space', 4]
-	]);
-	const found = readsIn(
-		[
-			'a = p.getBoolean("caps", false);',
-			'b = p.getInt("space", KeyboardView.SPACE);',
-			'c = p.getBoolean("caps", Shared.Defaults.CAPS);',
-			'd = p.getBoolean("other", true);'
-		].join('\n'),
-		'Fixture.java',
-		defaults
+	const defaults = new Map(
+		Object.entries({
+			caps: { default: true },
+			space: { default: 4 },
+			width: { default: 100, perMode: true },
+			side: { default: 4, perMode: true, follows: 'space' },
+			top: { default: '', borrows: true }
+		})
 	);
-	assert.deepEqual(
-		found.mismatches.map(({ id, line }) => [id, line]),
-		[['caps', 1]],
-		'a literal that disagrees with the source is a mismatch'
-	);
-	assert.deepEqual(
-		found.constant.map(({ id }) => id),
-		['space'],
-		'a hand constant is a copy, the generated one is not'
-	);
-	assert.deepEqual(found.values, [
-		['caps', 'false'],
-		['other', 'true']
-	]);
-}
-
-/** Copies per file, by its path below the Android sources: literals and hand constants together. */
-function copiesPerFile(result) {
-	const counts = {};
-	for (const { file } of [...result.literal_reads, ...result.constant_reads]) {
-		const below = path.posix.relative(ANDROID_SOURCES, file);
-		counts[below] = (counts[below] ?? 0) + 1;
+	const names = constantsIn({
+		Aims: '/** ON = "none" */ static final String ON = "caps", NAMED = "a, b";',
+		Fixture: 'static final String ON = "space";'
+	});
+	const lines = [
+		['p.getBoolean("caps", false)', 'mismatch'],
+		['p.getBoolean(Aims.ON, true)', 'literal'],
+		['p.getInt(ON, 5)', 'mismatch'],
+		['p.getInt("space", KeyboardView.SPACE)', 'constant'],
+		['p.getInt("space", Shared.Defaults.CAPS)', 'constant'],
+		['p.getInt("width" + e, 100)', 'literal'],
+		['ui.toggle("Name, quoted)", help("a", 1), "caps", true, null)', 'literal'],
+		['ui.choice("Name", "", "caps", ids, names, CHOICES[0], null)', 'constant'],
+		['p.getInt("side" + key, p.getInt("caps", Shared.Defaults.CAPS))', 'constant'],
+		['p.getInt("side" + key, Shared.Defaults.SIDE)', 'constant'],
+		['p.getBoolean("caps", Shared.Defaults.CAPS)', 'generated'],
+		['p.getInt("width" + mode.key, Shared.Defaults.WIDTH)', 'generated'],
+		['p.getInt("side" + key, p.getInt("space", Shared.Defaults.SPACE))', 'generated'],
+		['p.getInt("top", p.back)', 'generated'],
+		['p.getInt("top", SETS[0][0])', 'constant'],
+		['p.getInt("top", 0)', 'mismatch'],
+		['// p.getBoolean("caps", false)', 'nothing'],
+		['p.getInt("caps" + name, 3)', 'nothing'],
+		['p.getBoolean("other", true)', 'nothing']
+	];
+	for (const [line, wanted] of lines) {
+		const found = readsIn(`${line};`, 'Fixture.java', defaults, names);
+		const first = [
+			found.mismatches.length > 0 && 'mismatch',
+			found.literal.length > 0 && 'literal',
+			found.constant.length > 0 && 'constant',
+			found.generated > 0 && 'generated'
+		].find(Boolean);
+		assert.equal(first || 'nothing', wanted, line);
 	}
-	return counts;
-}
-
-function readBaseline() {
-	return JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
-}
-
-function writeBaseline(baseline) {
-	fs.writeFileSync(BASELINE, `${JSON.stringify(baseline, null, '\t')}\n`); // host-bound: --shrink, on request
+	assert.deepEqual(
+		readsIn('p.getBoolean("caps", false);\np.getBoolean("other", true);', 'Fixture.java', defaults)
+			.values,
+		[
+			['caps', 'false'],
+			['other', 'true']
+		]
+	);
 }
 
 /** Every complaint about today's tree; empty when the gate passes. */
-function problems(result, baseline) {
-	const found = result.mismatches.map(
-		({ file, line, id, literal, source }) =>
-			`${file}:${line}: ${id} defaults to ${literal} in Java and ${JSON.stringify(source)} in pages.json`
-	);
-	const counts = copiesPerFile(result);
-	for (const [file, count] of Object.entries(counts)) {
-		const allowed = baseline.files[file] ?? 0;
-		if (count > allowed)
-			found.push(
-				`${file}: ${count} default(s) typed again, baseline allows ${allowed}; read Shared.Defaults instead`
-			);
-	}
-	for (const [file, allowed] of Object.entries(baseline.files))
-		if ((counts[file] ?? 0) < allowed)
-			found.push(
-				`${file}: ${counts[file] ?? 0} copies, baseline still allows ${allowed}: run --shrink`
-			);
-	const conflicting = new Set(result.conflicting_ids.map(({ id }) => id));
-	for (const { id, defaults } of result.conflicting_ids)
-		if (!baseline.conflicting_ids.includes(id))
-			found.push(
+function problems(result) {
+	return [
+		...result.literal_reads.map(
+			({ file, line, id, literal }) =>
+				`${file}:${line}: ${id} has its default typed again (${literal}); read Shared.Defaults instead`
+		),
+		...result.constant_reads.map(
+			({ file, line, id, expression }) =>
+				`${file}:${line}: ${id} has the default ${expression}; read Shared.Defaults instead`
+		),
+		...result.conflicting_ids.map(
+			({ id, defaults }) =>
 				`${id} is read with the defaults ${defaults.join(' and ')}: give it one, in pages.json`
-			);
-	for (const id of baseline.conflicting_ids)
-		if (!conflicting.has(id)) found.push(`${id} has one default now: run --shrink`);
-	return found;
+		)
+	];
 }
 
-function main(argv) {
-	selfCheck();
-	const result = scan(REPO_ROOT);
-	const baseline = readBaseline();
-	if (argv.includes('--shrink')) {
-		const counts = copiesPerFile(result);
-		const files = {};
-		for (const file of Object.keys(baseline.files).sort()) {
-			const count = Math.min(counts[file] ?? 0, baseline.files[file]);
-			if (count > 0) files[file] = count;
-		}
-		const conflicting = new Set(result.conflicting_ids.map(({ id }) => id));
-		writeBaseline({
-			...baseline,
-			files,
-			conflicting_ids: baseline.conflicting_ids.filter((id) => conflicting.has(id))
-		});
-	}
-	const found = problems(result, readBaseline());
-	if (found.length > 0) {
-		console.error(`phone setting defaults: ${found.length} problem(s)\n  ${found.join('\n  ')}`);
-		process.exit(1);
-	}
-	console.log(
-		`phone setting defaults: ${result.shared_defaults} in pages.json, ${result.literal_reads.length + result.constant_reads.length} Java copies left (baseline), 0 disagree`
-	);
+selfCheck();
+const result = scan(REPO_ROOT);
+const found = problems(result);
+if (found.length > 0) {
+	console.error(`phone setting defaults: ${found.length} problem(s)\n  ${found.join('\n  ')}`);
+	process.exit(1);
 }
-
-main(process.argv.slice(2));
+assert.ok(
+	result.generated_reads >= LEAST_READS,
+	'the scan no longer finds how Java reads a setting'
+);
+console.log(
+	`phone setting defaults: ${result.shared_defaults} in pages.json, ${result.generated_reads} reads in Java, 0 copies`
+);

@@ -66,4 +66,13 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_before_the_roll",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_clicked_rolls",
 	"tests.unit.keyboard.tap_hold.manager.test_manager_pair_options",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_rows",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_edits",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_timings",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_capability",
+	"tests.unit.keyboard.tap_hold.test_delay_prompts_values",
+	"tests.unit.keyboard.tap_hold.test_dance_rows_picker",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_edges",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_guard_port",
+	"tests.unit.keyboard.tap_hold.test_tap_hold_menu_window_ports",
 }

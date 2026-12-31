@@ -16,7 +16,7 @@
 ---    over _TextCaretSteps.
 --- 2. The character count is the caret-step rule every driver already shares
 ---    for its hotstring Undo, pinned by
----    common/tests/corpus/hotstrings/caret_steps_vectors.json, which both Lua
+---    common/tests/corpus/hotstrings/caret_steps.cases.json, which both Lua
 ---    suites replay against this module too. Control characters are refused:
 ---    a tab or a line break is no symbol.
 --- 3. Pure and dependency-light, so the Linux GTK dialog host can load it.

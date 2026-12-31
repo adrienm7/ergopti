@@ -12,12 +12,12 @@ struct KeysView: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		let plain = try? Store.layout(layout)
+		let whole = try? Store.layout(layout, model.settings)
 		let keys = model.settings.ownKeys(layout)
 		List {
-			if let board = plain?.big {
+			if let board = whole?.big {
 				BigKeysGuide(board: board)
-			} else if let whole = plain?.changed(keys) {
+			} else if let whole {
 				ForEach(Array(Board.rows.enumerated()), id: \.offset) { _, codes in
 					Section {
 						ForEach(codes.filter { whole.rows[$0] != nil }, id: \.self) { code in

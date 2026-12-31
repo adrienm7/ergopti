@@ -133,6 +133,7 @@ local function variant_vectors(helpers, kit)
 			refuses("[l.variant]\nx = 1\n", "joint source ownership disagrees")
 			refuses("[l]\nplus = nan\n", "joint source types disagree")
 			refuses("[p]\nl = { other = 1 }\n", "joint source is not an addressable physical leaf", "p.l")
+			refuses("[[l]]\nplus = true\n", "joint source is not an addressable physical leaf")
 			refuses("[[l]]\n", "joint source has an opaque table namespace")
 			refuses("[[p]]\n", "joint source has an opaque table namespace", "p.l")
 			-- A quoted entry of the section may hold a participant's name.

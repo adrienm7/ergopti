@@ -48,7 +48,8 @@ function joinResults(plan, tap) {
 	for (const line of tap.split(/\r?\n/)) {
 		const result = /^(ok|not ok) (\d+) - (.*)$/.exec(line);
 		const entry = result && tests[Number(result[2]) - 1];
-		if (entry) {
+		// A failure message may quote the results of another run: the name tells them apart.
+		if (entry && result[3].startsWith(entry.test)) {
 			entry.detail = result[3].slice(entry.test.length).trim();
 			if (result[1] === 'not ok') entry.status = 'fail';
 			else entry.status = result[3].includes(NOT_EXECUTED_MARKER) ? 'skip' : 'pass';

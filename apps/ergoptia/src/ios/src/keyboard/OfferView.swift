@@ -23,23 +23,23 @@ final class OfferView: UIControl {
 
 	private static let space = "␣"
 
-	/// The offer was held.
-	var onHold: (() -> Void)? {
-		didSet {
-			guard onHold != nil, oldValue == nil else { return }
-			addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
-			accessibilityCustomActions = [
-				UIAccessibilityCustomAction(name: "Oublier") { [weak self] _ in
-					self?.onHold?()
-					return true
-				}
-			]
-		}
+	private var onHold: (() -> Void)?
+
+	/// Gives a long press something to do, under this name for VoiceOver.
+	func hold(_ name: String, _ action: @escaping () -> Void) {
+		onHold = action
+		addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+		accessibilityCustomActions = [
+			UIAccessibilityCustomAction(name: name) { [weak self] _ in
+				self?.onHold?()
+				return true
+			}
+		]
 	}
 
 	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { onHold?() } }
 
-	private let tip: Tip
+	let tip: Tip
 	private let look: Look
 	private let key: BarChoices.TipKey
 	/// Whether the star writes it, or Space; nil when only a tap does.
@@ -50,12 +50,12 @@ final class OfferView: UIControl {
 	init(tip: Tip, look: Look, choices: BarChoices) {
 		(self.tip, self.look, key) = (tip, look, choices.tipKey)
 		// Only what a key writes right now shows that key: the star before a hotstring, Space before a correction.
-		if case .hotstring(let left) = tip.kind {
-			recalled = choices.recalls ? "\(tip.removed)\(left) → " : ""
-			isStar = left == Hotstrings.magic && !choices.recalls ? true : nil
+		if case .hotstring(let left) = tip.kind, choices.recalls {
+			recalled = "\(tip.removed)\(left) → "
+			isStar = nil
 		} else {
 			recalled = ""
-			isStar = tip.kind == .correction ? false : nil
+			isStar = tip.writer.map { $0 == .star }
 		}
 		super.init(frame: .zero)
 		isOpaque = false
@@ -88,15 +88,17 @@ final class OfferView: UIControl {
 			string: text, attributes: [.font: UIFont.systemFont(ofSize: Size.text), .foregroundColor: UIColor(ink), .paragraphStyle: style])
 	}
 
-	private func text(_ ink: Tone) -> NSAttributedString {
+	private func text(_ dress: Palette.Dress) -> NSAttributedString {
 		let text = NSMutableAttributedString(attributedString: written(recalled, look.palette.dim))
-		text.append(written(tip.label, ink))
+		let (typed, left) = tip.parts
+		text.append(written(typed, dress.ink))
+		if !left.isEmpty { text.append(written(left, look.palette.left(on: dress))) }
 		return text
 	}
 
 	/// What it takes to show everything, in a bar of this height.
 	func width(_ height: CGFloat) -> CGFloat {
-		ceil(signWidth(height) + text(look.palette.ink).size().width + 2 * Size.margin)
+		ceil(signWidth(height) + text(look.palette.dress(.character)).size().width + 2 * Size.margin)
 	}
 
 	override func draw(_ rect: CGRect) {
@@ -124,7 +126,7 @@ final class OfferView: UIControl {
 			UIColor(palette.mark).setStroke()
 			ring.stroke()
 		}
-		let text = text(whole.ink)
+		let text = text(whole)
 		let box = text.size()
 		let room = bounds.width - side - 2 * Size.leastMargin
 		let width = min(ceil(box.width), room)
@@ -155,7 +157,7 @@ final class OfferView: UIControl {
 		} else {
 			center.x = Size.margin / 2 + side / 2
 		}
-		let sign = written(isStar ? Hotstrings.magic : OfferView.space, dress.ink)
+		let sign = written(isStar ? Hotstrings.magic : KeySign.space, dress.ink)
 		let box = sign.size()
 		sign.draw(at: CGPoint(x: center.x - box.width / 2, y: center.y - box.height / 2))
 	}

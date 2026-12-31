@@ -38,27 +38,6 @@ function batchesOf(files, size, listed = ledger.read()) {
 	return [...batches, ...files.filter(isLone).map((file) => [file])];
 }
 
-/**
- * How to replay each red that shared its process: a red that passes alone was
- * reported without what ran before it, and nobody could tell which test left it.
- * @param {{file: string, test: string}[]} reds The tests that turned the run red.
- * @param {string[][]} processes The files each process ran.
- * @param {number} [seed] The seed of the order, none for the order of the registry.
- * @returns {string[][]} The arguments of find-order-culprit.cjs, once per process with a
- *   red, for its first one.
- */
-function replayArguments(reds, processes, seed) {
-	return processes
-		.filter((files) => files.length > 1)
-		.map((files) => ({ files, red: reds.find(({ file }) => files.includes(file)) }))
-		.filter(({ red }) => red)
-		.map(({ files, red }) => [
-			`--red=${red.file} - ${red.test}`,
-			...(seed ? [`--shuffle=${seed}`] : []),
-			`--process=${files.join(',')}`
-		]);
-}
-
 /** Whether a test file reads the driver's sources. */
 const readsSources = (file) => file.startsWith('meta/');
 
@@ -90,6 +69,27 @@ function gatherSources(files, size, desktops, listed = ledger.read()) {
 		)
 	];
 	return batches.sort((a, b) => position.get(a[0]) - position.get(b[0]));
+}
+
+/**
+ * How to replay each red that shared its process: a red that passes alone was
+ * reported without what ran before it, and nobody could tell which test left it.
+ * @param {{file: string, test: string}[]} reds The tests that turned the run red.
+ * @param {string[][]} processes The files each process ran.
+ * @param {number} [seed] The seed of the order, none for the order of the registry.
+ * @returns {string[][]} The arguments of find-order-culprit.cjs, once per process with a
+ *   red, for its first one.
+ */
+function replayArguments(reds, processes, seed) {
+	return processes
+		.filter((files) => files.length > 1)
+		.map((files) => ({ files, red: reds.find(({ file }) => files.includes(file)) }))
+		.filter(({ red }) => red)
+		.map(({ files, red }) => [
+			`--red=${red.file} - ${red.test}`,
+			...(seed ? [`--shuffle=${seed}`] : []),
+			`--process=${files.join(',')}`
+		]);
 }
 
 module.exports = { batchesOf, gatherSources, replayArguments };

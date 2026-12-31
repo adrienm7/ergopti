@@ -26,32 +26,33 @@ const TEST_PREFIX = Object.freeze({
 	'windows-keyboard-layout.cjs': 'klc-'
 });
 
-const source = process.argv[2] || '';
-const prefix = TEST_PREFIX[source] || path.parse(source).name;
+const source = process.argv[2];
+const prefix = source && (TEST_PREFIX[source] || path.parse(source).name);
 const names = fs.readdirSync(TESTS).filter((name) => name.endsWith('.test.cjs'));
 if (names.length === 0) throw new Error(`no test in ${TESTS}`);
-const own = (name) => (prefix !== '' && name.startsWith(prefix) ? 0 : 1);
+const own = (name) => Number(Boolean(prefix) && name.startsWith(prefix));
 const files = names
-	.sort((a, b) => own(a) - own(b) || a.localeCompare(b))
+	.sort((a, b) => own(b) - own(a) || a.localeCompare(b))
 	.map((name) => path.join(TESTS, name));
 
-let passed = 0;
+let ran = false;
 let complete = false;
 // A mutant can end the process before the run does: that is no surviving mutant.
 process.on('exit', () => {
 	if (!complete) process.exitCode = 1;
 });
-run({ files, isolation: 'none', concurrency: false })
+run({ files, isolation: 'none' })
 	.on('test:fail', (event) => {
 		console.error(`${event.name}: ${event.details.error.message}`);
-		process.exit(1);
+		process.exit();
 	})
-	.on('test:pass', () => {
-		passed++;
+	.on('test:pass', ({ name }) => {
+		// Node passes a file that registers no test, under the file's own path.
+		if (!files.includes(name)) ran = true;
 	})
 	.on('end', () => {
 		// A run that loaded no test must not read as a surviving mutant.
-		if (passed === 0) throw new Error('the harness ran no test');
+		if (!ran) throw new Error('the harness ran no test');
 		complete = true;
 	})
 	.resume();

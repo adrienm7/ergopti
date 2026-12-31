@@ -258,6 +258,28 @@
 			"name": "Audacieux : corrige et propose plus"
 		}
 	],
+	"hotLinks": [
+		{
+			"id": 1,
+			"name": "Une seule"
+		},
+		{
+			"id": 2,
+			"name": "2 à la suite"
+		},
+		{
+			"id": 3,
+			"name": "3 à la suite"
+		},
+		{
+			"id": 5,
+			"name": "5 à la suite"
+		},
+		{
+			"id": 10,
+			"name": "10 à la suite"
+		}
+	],
 	"learnTimes": [
 		{
 			"id": 1,

@@ -9,6 +9,7 @@
 		"windows": true,
 		"macos": true,
 		"linux": true,
+		"android": true,
 		"web": "A browser page may neither press keys in another application nor read the screen."
 	},
 	"where": [
@@ -23,6 +24,14 @@
 		{
 			"task": "Change how a workflow runs on Windows",
 			"path": "src/windows/engine/interpreter.ahk"
+		},
+		{
+			"task": "Change which steps a phone runs, or why not",
+			"path": "catalog/common/phone.json"
+		},
+		{
+			"task": "Change how a workflow runs on Android",
+			"path": "src/android/engine/Run.java"
 		},
 		{
 			"task": "Add a workflow case every driver must replay",

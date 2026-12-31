@@ -54,7 +54,7 @@ class PageView: UIView {
 		field.setContentHuggingPriority(.defaultLow, for: .horizontal)
 		field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 		header.addArrangedSubview(field)
-		for button in [button("xmark", "Fermer la recherche", id: "page-search-close") { [weak self] in self?.close() }] + buttons {
+		for button in [button("xmark", Texts.Keyboard.closeSearch, id: "page-search-close") { [weak self] in self?.close() }] + buttons {
 			header.addArrangedSubview(button)
 		}
 		for part in [header, body] + (footer.map { [$0] } ?? []) { column.addArrangedSubview(part) }
@@ -147,7 +147,7 @@ class PageView: UIView {
 		}
 		field.configuration = configuration
 		field.accessibilityLabel = question?.hint ?? hint
-		header.arrangedSubviews[1].accessibilityLabel = question == nil ? "Fermer la recherche" : "Ne rien changer"
+		header.arrangedSubviews[1].accessibilityLabel = question == nil ? Texts.Keyboard.closeSearch : Texts.Keyboard.changeNothing
 		field.accessibilityValue = search?.text
 		header.arrangedSubviews[1].isHidden = search == nil
 	}

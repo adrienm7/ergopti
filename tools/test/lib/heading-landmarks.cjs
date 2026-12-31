@@ -24,7 +24,8 @@
  * One heading or landmark, as the page reports it.
  * @typedef {object} Outline
  * @property {{level: number, text: string}[]} headings - In document order.
- * @property {{role: string, name: string, id: string}[]} landmarks - In document order.
+ * @property {{role: string, name: string, id: string, silentStart?: string}[]} landmarks -
+ *   In document order; silentStart is the empty live region a landmark begins with.
  * @property {string} [footerStatus] - The status line the footer begins with (collectFooterStatus).
  * @property {boolean} [modal] - Read inside an open modal dialog, the only part a reader
  *   reaches then: its headings may start below h1 and it holds no main landmark.
@@ -80,6 +81,7 @@ function collectOutline() {
 		'region',
 		'form'
 	]);
+	const LIVE = 'output, [role="status"], [role="alert"], [role="log"], [aria-live]';
 	// An open modal dialog is all a reader reaches: the rest of the page is inert.
 	const modal = Array.from(document.querySelectorAll('dialog, [aria-modal="true"]')).find((node) =>
 		node.matches('dialog') ? node.matches(':modal') : exposed(node)
@@ -100,10 +102,26 @@ function collectOutline() {
 		const explicit = (node.getAttribute('role') || '').trim().split(/\s+/)[0];
 		const role = explicit || (IMPLICIT[node.tagName] ? IMPLICIT[node.tagName](node) : '');
 		if (!LANDMARKS.has(role) || !exposed(node)) continue;
-		landmarks.push({ role, name: nameOf(node), id: describe(node) });
+		const first = Array.from(node.children).find(exposed);
+		const isSilent = first && first.matches(LIVE) && textOf(first) === '';
+		landmarks.push({
+			role,
+			name: nameOf(node),
+			id: describe(node),
+			...(isSilent ? { silentStart: describe(first) } : {})
+		});
 	}
 	return { headings, landmarks, modal: Boolean(modal) };
 }
+
+/** Orca lands on it and says « status bar, blank »: never which landmark it entered. */
+const silentStarts = (landmarks) =>
+	landmarks
+		.filter(({ silentStart }) => silentStart)
+		.map(
+			({ role, id, silentStart }) =>
+				`${role} landmark ${id} begins with the empty live region ${silentStart}`
+		);
 
 /**
  * The status line the page's footer begins with, an empty one too: a reader lands on it.
@@ -151,6 +169,7 @@ function outlineProblems(outline) {
 	}
 	const mains = landmarks.filter((landmark) => landmark.role === 'main');
 	if (mains.length !== (modal ? 0 : 1)) problems.push(`${mains.length} main landmarks`);
+	problems.push(...silentStarts(landmarks));
 	const seen = new Map();
 	for (const landmark of landmarks) {
 		if (!NAMED_ROLES.includes(landmark.role)) continue;

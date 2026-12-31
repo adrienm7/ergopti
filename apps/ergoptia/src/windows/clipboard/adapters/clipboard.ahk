@@ -61,6 +61,9 @@ class CBClipboardOwner {
 	static paste_transaction := 0
 	static restore_debt := 0
 	static observer_active := false
+	; The other observers of the driver's own changes: name => the mutations each
+	; has not met yet. One queue each: a record met by one is still due to the others.
+	static observers := Map()
 	; Test seam: production never observes the internal settlement boundary.
 	static settle_hook := 0
 }
@@ -946,6 +949,8 @@ _CB_BeginOwnedMutation() {
 			CBClipboardOwner.pending.Push(Map(
 				"id", MutationId,
 				"kind", PreserveProvenance ? "temporary" : "replace"))
+		for _, Due in CBClipboardOwner.observers
+			Due.Push(MutationId)
 		return MutationId
 	} finally {
 		Critical(PreviousCritical)
@@ -970,7 +975,15 @@ _CB_CancelOwnedMutation(MutationId) {
 		for Index, Mutation in CBClipboardOwner.pending {
 			if (Mutation["id"] == MutationId) {
 				CBClipboardOwner.pending.RemoveAt(Index)
-				return
+				break
+			}
+		}
+		for _, Due in CBClipboardOwner.observers {
+			for Index, DueId in Due {
+				if (DueId == MutationId) {
+					Due.RemoveAt(Index)
+					break
+				}
 			}
 		}
 	} finally {
@@ -993,6 +1006,72 @@ CB_ConsumeOwnedChange() {
 		Critical(PreviousCritical)
 	}
 }
+
+; Opens one more observer of the driver's own clipboard changes, beside the
+; keystats' one: each change is met once by each of them.
+; @param Name {String} The observer's own name.
+CB_OpenOwnedObserver(Name) {
+	PreviousCritical := Critical("On")
+	try {
+		if CBClipboardOwner.observers.Has(Name)
+			throw Error("The clipboard observer '" . Name . "' is already open.")
+		CBClipboardOwner.observers[Name] := []
+	} finally Critical(PreviousCritical)
+}
+
+; Closes an observer; one that is not open is left so.
+; @param Name {String}
+CB_CloseOwnedObserver(Name) {
+	PreviousCritical := Critical("On")
+	try {
+		if CBClipboardOwner.observers.Has(Name)
+			CBClipboardOwner.observers.Delete(Name)
+	} finally Critical(PreviousCritical)
+}
+
+; Whether the clipboard notification this observer just received is one of
+; The driver's own changes. Each is asked once per notification.
+; @param Name {String}
+; @returns {Boolean}
+CB_ConsumeOwnedChangeFor(Name) {
+	PreviousCritical := Critical("On")
+	try {
+		Due := CBClipboardOwner.observers.Get(Name, 0)
+		if !Due || !Due.Length
+			return false
+		Due.RemoveAt(1)
+		return true
+	} finally Critical(PreviousCritical)
+}
+
+; The window that put its content on the clipboard, 0 when none did.
+; @returns {Integer}
+CB_OwnerWindow() {
+	return DllCall("User32\GetClipboardOwner", "Ptr")
+}
+
+; Whether the clipboard holds something of the driver's now: a transaction borrows
+; it, a restore is still due, or this process wrote it last (what is put back
+; after a borrowed paste included).
+; @returns {Boolean}
+CB_IsOwnContent() {
+	PreviousCritical := Critical("On")
+	try {
+		if CBClipboardOwner.active.Count || CBClipboardOwner.restore_debt
+			return true
+	} finally Critical(PreviousCritical)
+	Owner := CB_OwnerWindow(), OwnerPid := 0
+	if Owner
+		DllCall("User32\GetWindowThreadProcessId", "Ptr", Owner, "UInt*", &OwnerPid)
+	return OwnerPid == DllCall("Kernel32\GetCurrentProcessId", "UInt")
+}
+
+; Calls Handler(Kind) at each change of the clipboard, or no longer. Every listener
+; of the driver goes through here: a script that names the listening function many
+; times is what antivirus heuristics look for (windows-exe-av-surface.json).
+; @param {Func}    Handler What to call; the same object stops it.
+; @param {Integer} Order   1 to call it, 0 to call it no longer.
+CB_Listen(Handler, Order := 1) => OnClipboardChange(Handler, Order)
 
 ; Drop notifications which predate observer registration.  Active transaction
 ; tokens deliberately survive: a deferred restore still owns its synthetic
@@ -1079,6 +1158,141 @@ CB_ReadForDisplay(&Reason := "") {
 	if Text == ""
 		Reason := "empty"
 	return Text
+}
+
+; The id of a registered clipboard format.
+; @param Name {String}
+; @returns {Integer}
+_CB_FormatNamed(Name) {
+	static Ids := Map()
+	if !Ids.Has(Name) {
+		Id := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !Id
+			throw OSError(A_LastError, A_ThisFunc, Name)
+		Ids[Name] := Id
+	}
+	return Ids[Name]
+}
+
+; The bytes of one format of the clipboard this thread holds open.
+; @param Format {Integer}
+; @param Most {Integer} The size past which nothing is copied.
+; @param Before {Integer} The bytes left free before them.
+; @returns {Buffer|Integer} 0 when it is absent, empty or too large.
+_CB_FormatBytes(Format, Most, Before := 0) {
+	Handle := DllCall("User32\GetClipboardData", "UInt", Format, "Ptr")
+	Size := Handle ? DllCall("Kernel32\GlobalSize", "Ptr", Handle, "UPtr") : 0
+	if !Size || Size > Most
+		return 0
+	Pointer := DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr")
+	if !Pointer
+		return 0
+	try {
+		Bytes := Buffer(Before + Size)
+		DllCall("RtlMoveMemory", "Ptr", Bytes.Ptr + Before, "Ptr", Pointer, "UPtr", Size)
+	} finally DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
+	return Bytes
+}
+
+; Whether the application asked clipboard monitors to leave this copy alone, as
+; password managers do. The clipboard must be open: one of the marks says so by
+; its value.
+; https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats#cloud-clipboard-and-clipboard-history-formats
+; @returns {Boolean}
+_CB_IsExcludedFromHistory() {
+	for Name in ["ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore"] { ; system-api: clipboard formats
+		if DllCall("User32\IsClipboardFormatAvailable", "UInt", _CB_FormatNamed(Name), "Int")
+			return true
+	}
+	Mark := _CB_FormatNamed("CanIncludeInClipboardHistory")
+	if !DllCall("User32\IsClipboardFormatAvailable", "UInt", Mark, "Int")
+		return false
+	Allowed := _CB_FormatBytes(Mark, 64)
+	; A mark that cannot be read is taken for a refusal.
+	return !Allowed || Allowed.Size < 4 || NumGet(Allowed, "UInt") == 0
+}
+
+; Reads what the user copied, for the clipboard history: its text, or its picture
+; when it has no text. One attempt under one lock, so that the marks and the
+; content are those of the same copy; a busy clipboard is the caller's to retry.
+; @param MostUnits {Integer} The longest text read, in UTF-16 units.
+; @param MostBytes {Integer} The largest picture read, 0 for none.
+; @returns {Map|Integer} kind "excluded", "none", "text" (text), "png" (bytes) or
+;   "bitmap" (bytes: 14 free ones, then a CF_DIB); 0 when the clipboard is busy.
+CB_TakeCopied(MostUnits, MostBytes) {
+	static CF_DIB := 8, CF_UNICODETEXT := 13, BMP_FILE_HEADER := 14
+	PreviousCritical := Critical("On"), Opened := false
+	try {
+		Opened := CB_TryOpenClipboard(A_ScriptHwnd)
+		if !Opened
+			return 0
+		if _CB_IsExcludedFromHistory()
+			return Map("kind", "excluded")
+		if DllCall("User32\IsClipboardFormatAvailable", "UInt", CF_UNICODETEXT, "Int") {
+			Bytes := _CB_FormatBytes(CF_UNICODETEXT, MostUnits * 2)
+			; Too long: a picture beside it is not what the user copied.
+			if !Bytes
+				return Map("kind", "none")
+			Text := StrGet(Bytes, Bytes.Size // 2, "UTF-16")
+			if Trim(Text, " `t`r`n") != ""
+				return Map("kind", "text", "text", Text)
+		}
+		for Name in ["PNG", "image/png"] {
+			Bytes := MostBytes ? _CB_FormatBytes(_CB_FormatNamed(Name), MostBytes) : 0
+			if Bytes
+				return Map("kind", "png", "bytes", Bytes)
+		}
+		Bytes := MostBytes ? _CB_FormatBytes(CF_DIB, MostBytes, BMP_FILE_HEADER) : 0
+		return Bytes ? Map("kind", "bitmap", "bytes", Bytes) : Map("kind", "none")
+	} finally {
+		if Opened
+			DllCall("User32\CloseClipboard")
+		Critical(PreviousCritical)
+	}
+}
+
+; Puts a picture on the clipboard, as a PNG and as the bitmap older applications
+; read.
+; @param Png {Buffer}
+; @param Dib {Buffer} The same picture as a CF_DIB.
+; @returns {Boolean}
+CB_WritePicture(Png, Dib) {
+	static CF_DIB := 8, GMEM_MOVEABLE := 2
+	if !_CB_ResolveRestoreDebtBeforeMutation()
+		return false
+	PreviousCritical := Critical("On"), Opened := false, Changed := false, MutationId := 0
+	try {
+		Opened := CB_OpenClipboardWithin(A_ScriptHwnd)
+		if !Opened
+			throw Error("the clipboard stayed busy")
+		MutationId := _CB_BeginOwnedMutation()
+		if !DllCall("User32\EmptyClipboard", "Int")
+			throw OSError(A_LastError)
+		Changed := true
+		for Row in [[_CB_FormatNamed("PNG"), Png], [CF_DIB, Dib]] {
+			Handle := DllCall("Kernel32\GlobalAlloc", "UInt", GMEM_MOVEABLE, "UPtr", Row[2].Size, "Ptr")
+			Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
+			if !Pointer
+				throw MemoryError("no room for the picture")
+			DllCall("RtlMoveMemory", "Ptr", Pointer, "Ptr", Row[2], "UPtr", Row[2].Size)
+			DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
+			; Once accepted, the memory is the system's.
+			if !DllCall("User32\SetClipboardData", "UInt", Row[1], "Ptr", Handle, "Ptr") {
+				DllCall("Kernel32\GlobalFree", "Ptr", Handle)
+				throw OSError(A_LastError)
+			}
+		}
+		return true
+	} catch as Err {
+		if MutationId && !Changed
+			_CB_CancelOwnedMutation(MutationId)
+		LoggerError("Clipboard", "A picture could not be put on the clipboard: {1}.", Err.Message)
+		return false
+	} finally {
+		if Opened
+			DllCall("User32\CloseClipboard")
+		Critical(PreviousCritical)
+	}
 }
 
 ; Writes Text to the clipboard, replacing any previous content.
