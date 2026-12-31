@@ -256,6 +256,28 @@ async function checksOptionalFile() {
 	assert.equal(none.button.textContent, 'None yet');
 	assert.equal('href' in none.button, false);
 
+	// The site itself names no list: it offers stable files alone, and asks for nothing more.
+	const button = new Element('a', {
+		dataset: { files: '.ipa', found: 'Download', missing: 'None yet' },
+		href: 'fallback',
+		removeAttribute(name) {
+			delete this[name];
+		}
+	});
+	const alone = await optional(stable, [], button);
+	assert.deepEqual(alone.urls, ['https://api.test/latest']);
+	assert.deepEqual([button.textContent, 'href' in button], ['None yet', false]);
+
+	// The second form of a file shows once a release has it, and stays unseen until then.
+	const second = () =>
+		new Element('a', { dataset: { files: '-offline.apk', releases: NEWEST, pending: '' } });
+	const [shown, unseen] = [second(), second()];
+	await optional(lacking, [release(asset('a-offline.apk', 5e6))], shown);
+	assert.equal('pending' in shown.dataset, false);
+	assert.equal(shown.href, 'https://dl.test/a-offline.apk');
+	await optional(lacking, [stable], unseen);
+	assert.equal('pending' in unseen.dataset, true);
+
 	// A refused list of releases leaves that button alone, and the ones after it are still filled.
 	const next = new Element('a', { dataset: { files: '.exe' }, href: 'fallback' });
 	const refused = await optional(lacking, null, next);

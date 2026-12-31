@@ -42,6 +42,8 @@ const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/u
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
+/** The .keylayout files that every reader of the repository gives one form, or refuses. */
+const FORM_CASES = repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout/edge_cases.json');
 /** The speed of the moment, which the computers replay too. */
 const SPEED_CASES = repoPaths.abs(
 	'metrics',
@@ -125,7 +127,7 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv', 'braille-mixed.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -465,7 +467,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, EYES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, EYES, FORM_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

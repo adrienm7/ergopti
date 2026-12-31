@@ -1011,6 +1011,11 @@ _LogBootProgress("loading gestures modules")
 #Include ../_generated/touchpad_registry.ahk
 #Include ../gestures/adapters/touchpad_registry.ahk
 #Include ../gestures/engine/init.ahk
+; The hotkeys of the modules above, as the driver creates them before any other: their
+; keyboard hook is what tells a key held by software from a key held by hand.
+TabAcceptHotkeys()
+AiMenuHotkeys()
+GesturesHotkeys()
 #Include ../gestures/engine/click.ahk
 #Include ../gestures/adapters/screenshots.ahk
 #Include ../gestures/adapters/window_cycle.ahk
@@ -1712,6 +1717,7 @@ _LogBootProgress("keystats modules + tests included")
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
 #Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
+#Include ../platform/input/created_hotkeys.ahk
 #Include ../../common/shortcuts/data/star_slot.ahk
 #Include ../keyboard/engine/star_slot.ahk
 #Include meta/keyboard/key_combinations/test_chord_notation.ahk
@@ -2626,9 +2632,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_tail_scalar_words.ahk
 #Include unit/core/text/test_source_text_bounds.ahk
 #Include unit/core/text/test_scan_bounds.ahk
+#Include unit/core/text/test_generated_tables_refusals_behaviour.ahk
 #Include unit/core/text/edges/test_inline_table_keys.ahk
 #Include unit/core/text/edges/test_number_input_grammar.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
+#Include unit/core/lifecycle/engine/reload/test_driver_launch_ownership_behaviour.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
 #Include unit/core/lifecycle/engine/test_boot_block.ahk

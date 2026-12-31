@@ -57,21 +57,21 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "0b4c6acfd3d67bed7ccb3bb7586bcf3e644034bb76d1676681dd00669b8c37d3"
+			"sha256": "c78bbe1937f7726377d4d2bb2d2377f3cb985708c41d3c9d1db20b2b1287313a"
 		},
 		{
 			"id": "windows-dead-legacy",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/layout.ahk",
 			"symbol": "DeadKey(Mapping)",
-			"sha256": "157501ce115364ab7288c399fbee17ee8ca898518e7fdaae69cfc1ecc962618b"
+			"sha256": "5acf3d4f9b5aa854bde0fc8bd555cbaca6c78ea4a8006504bb4ee9feeaa4c87a"
 		},
 		{
 			"id": "windows-dead-registry",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+			"sha256": "12651b2b46e4e686adbb50bcd7b5034de86ca5bb627f3ff391a29b7392b55610"
 		},
 		{
 			"id": "macos-dead-native",
@@ -92,14 +92,14 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "d0a9f7cb2951593a1e013f1d3baea77dc3d6b23721acc266d5189d92bc13acf9"
+			"sha256": "78689abf25cd44f9892b0cc2e17055cdfb40fa768871ef62f3452a14b97be335"
 		},
 		{
 			"id": "windows-layout-emulation",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "e1f033f2ed2e87a3c8820d7d805baa0b44b659603aeed9a19fdaf257802c6c33"
+			"sha256": "12651b2b46e4e686adbb50bcd7b5034de86ca5bb627f3ff391a29b7392b55610"
 		},
 		{
 			"id": "macos-layout-emulation",

@@ -600,8 +600,9 @@ does; `test-windows-exe-av-surface.cjs` replays every script ceiling on the
 sources stripped that way. A batch send is `TextSender_SendBatch` (Send in the
 Input mode for that call only, since the driver's default mode is Event), never
 a `SendInput()` call or a wrapper named after it: the compiled script names
-`SendInput` once, in the terminal key packets' native call, which needs the
-inserted count Send does not return. Build every PowerShell argv with
+`SendInput` nowhere. One key alone goes out in Event mode, through
+`TextSender_SendKeys`
+(`project-ahk-a-key-struck-during-sendinput-has-no-hotkey`). Build every PowerShell argv with
 `ShellRunner_WinPsArgs` or `ShellRunner_WinPsArgv`
 (`core/process/adapters/shell_runner.ahk`), the only spelling of the
 execution policy: `RemoteSigned`, never `Bypass` (both ceilings are 0), so a
@@ -787,32 +788,38 @@ sent; keep both. The gesture's plain paste and macOS and Linux start theirs afte
 
 ### project-ahk-key-before-the-first-statement
 
-AutoHotkey 2.0.26 arms the hotkeys written in the script before it allocates the
-settings of its threads. A key struck in between makes the hook ask for a `#HotIf`
-answer, and the main thread reads a null pointer (0xc0000005 at 0x14005F01E). What it had
-begun stays: the thread count one too high, the flag that defers messages up, and every
-default setting at zero. Wine ignores the fault: the driver boots, then its idle loop
-returns at once and the process ends with exit code 0 and no line in the log. That is
-« did not complete its reloads before the deadline », the first process « ended with 0 ».
-Measured 2026-12-29 under constant typing: a small script with 750 written hotkeys died
-at 14 starts of 154, every faulted one; the same hotkeys created by `Hotkey()` under
-`Suspend`, 0 of 156, for 15 ms. Windows is expected to end the process instead, as
-0xC000041D (an exception inside a callback). Two such ends had no known cause: a
-statistics worker on 2026-12-14 and a compiled driver on 2026-12-24. A worker runs the
-same entry, so it arms the same hotkeys. That both are this fault is not proven.
-The first boot has it too, where no previous driver could
-help: 3 of about 300 boots on a loaded host, each with its fault in the trace. The host's
-slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still took a
-quarter of the deadline.
-Nothing
-the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
-the first statement cannot help a process Windows has ended. The cure is to
-create these hotkeys from the script (about 740 today). Decided on 2026-12-29: measure on a
-real PC first (`start_under_typing` in `TODO-tests-windows.md`), change no code before.
-Action: have a harness ask the script whether it still runs, since a
-dead start also exits with 0. To see it
-again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
-exception ».
+AutoHotkey 2.0.26 takes the keyboard for the hotkeys written with `::` on a thread of
+its own, before the script's first statement and before the settings each new thread
+copies are published. A key **press** struck in between is asked about at once: the hook
+thread sends the `#HotIf` question, and the main thread counts one more thread, then
+reads a null pointer (0xc0000005 at 0x14005F01E). Windows is expected to end the process
+(0xC000041D, an exception inside a callback); not tried there. Wine ignores the fault and
+the count stays one too high: the driver boots, may serve keys until its boot ends, then
+runs no hotkey and no timer, or ends with exit code 0, without a line in the log. Seen in
+about one reload in 400 under a typist striking every 15 ms on a loaded host, as « did
+not complete its reloads before the deadline: 5 of 6 ». The first boot has it too.
+Two ends as 0xC000041D had no known cause, a statistics worker on 2026-12-14 and a
+compiled driver on 2026-12-24: that they are this fault is not proven.
+
+Nothing the script runs comes early enough, `BootHotkeyWindowOpen` included. The cure
+(maintainer, 2026-12-29) is to write no hotkey with `::`: each file creates its own in
+one function, called once by the entry script before any other `Hotkey()` call, since
+the first created variant wins. `test-ahk-written-hotkeys.cjs` finds a written hotkey,
+and `test-start-under-keys.cjs` starts the real driver under the keys. Under
+Wine, with keys struck during the start, 65 starts of 100 went wrong before the cure and
+none of 720 died after. A user's own `personal_shortcuts.ahk` can still hold hotkeys
+written with `::`; those under a `#HotIf` keep the fault.
+
+What a harness needs to know:
+
+- A dead start may exit with 0: ask the keyboard whether the driver still answers.
+  `WINEDEBUG=err+all,fixme-all,+seh` prints `code=c0000005` for it.
+- Chance alone hits one start in thirty: suspend the first thread by short slices once
+  the hook thread appears, and more than half of the starts are hit.
+- A small program that stands for the driver needs its settings. Without
+  `A_MaxHotkeysPerInterval`, AutoHotkey's « 71 hotkeys have been received » window stops
+  it; without `SendMode("Event")`, SendInput takes its hook out for each send. Both look
+  like a start that serves nothing, about one in a hundred.
 
 ### project-ahk-thread-ceiling-drops-com-references
 
@@ -1241,8 +1248,9 @@ is 0.1 to 3.5 ms for GUI expansions, SendInput, and 20 to 64 ms for the paced
 terminal and Notepad ones, which is the 20 ms key delay and the native edit, not
 the primitive); modifier releases
 (`config_io`, `error_net`, `lifecycle`) need the hook path. Expansions, the
-ellipsis, the ê dead key, TextSender, predictions and paste already use
-`SendInput`.
+ellipsis, the ê dead key, predictions, paste and the texts and chords of
+TextSender already use `SendInput`; a lone key of TextSender goes out as a
+`SendEvent` (`project-ahk-a-key-struck-during-sendinput-has-no-hotkey`).
 `tests/unit/hotstrings/engine/engine/test_output_is_final.ahk` and
 `test_chaining.ahk` (`--interactive` adds the real engine and keyboard).
 A test of this contract pins `HSE_CascadeMaxArrows := 1`: with the default
@@ -1370,10 +1378,23 @@ AutoHotkey unhooks and rehooks its keyboard hook around every SendInput
 (keyboard_mouse.cpp SendEventArray, `sHooksToRemoveDuringSendInput`; the rehook
 calls SetWindowsHookEx again). A hook installed after AutoHotkey's, such as
 `ergopti_nav_owner.dll` at boot, therefore runs first only until the driver's
-next SendInput (TextSender, hotstrings). The SendEvent fallback detects only
+next SendInput (a text or a chord of TextSender, a hotstring). The SendEvent fallback detects only
 other AutoHotkey hooks, through their mutex. Action: never let correctness
 depend on the order of the AutoHotkey hook and a native hook; give each
 decision to one hook outright.
+
+### project-ahk-a-key-struck-during-sendinput-has-no-hotkey
+
+While a SendInput runs AutoHotkey's keyboard hook is out, so a key struck in that
+instant reaches the system as itself, whatever hotkey it has. Caps Lock struck again as
+its own tap typed Backspace locked the capitals: 5 presses of about 100 given right
+after a tap under Wine, and every one struck from a hook that sees the Backspace pass
+(`test-ahk-key-struck-in-a-tap.cjs`). One key has nothing to keep together, so
+`TextSender_SendKeys` sends it in Event mode; the edges of a held modifier are such keys
+too. A chord or a text stays one SendInput: in Event mode a letter struck between the
+Ctrl and the key of a chord would become a shortcut. The instant therefore remains while
+a chord, an expansion or a paste goes out. Linux keeps the keyboard grabbed for as long
+as the daemon runs, and Karabiner on macOS keeps the device: neither lets a key by.
 
 ### project-ahk-llm-fixtures-leak-through-reloads-and-clones
 

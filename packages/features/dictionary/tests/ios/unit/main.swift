@@ -15,8 +15,12 @@ let manyWords = 100_000
 
 final class Replay {
 	private let letters: Letters
-	private let rules: Rules
+	/// The rules of the keyboard, and those of the last « rules » line.
+	private let shipped: Rules
+	private var rules: Rules
 	private var languages: [String: Vocabulary] = [:]
+	/// The languages of a few words that stand in place of whole ones, until « forget-all ».
+	private var few: [String: Vocabulary] = [:]
 	private var keyboards: [String: KeyNeighbours] = [:]
 	private var user: UserWords
 	/// Whether the engines asked make the words agree, as the last « grammar » line said.
@@ -32,7 +36,8 @@ final class Replay {
 			[UInt8](try Data(contentsOf: catalog.appendingPathComponent(path)))
 		}
 		letters = try Letters(text("common/charset.txt"))
-		rules = try Rules(text("languages/context.toml"))
+		shipped = try Rules(text("languages/context.toml"))
+		rules = shipped
 		user = try UserWords(letters, rules)
 		// A language has the words the desktop ships, or its own beside its words in context.
 		let folder = catalog.appendingPathComponent("common/dictionaries").path
@@ -83,7 +88,31 @@ final class Replay {
 		})
 	}
 
-	private func named(_ list: String) -> [Vocabulary] { list.split(separator: ",").map { languages[String($0)]! } }
+	private func named(_ list: String) -> [Vocabulary] { list.split(separator: ",").map { language(String($0)) } }
+
+	private func language(_ name: String) -> Vocabulary { few[name] ?? languages[name]! }
+
+	/// A whole text that a line holds in one field: its line breaks and its tabs have signs of their own.
+	private static func whole(_ field: String) -> String {
+		String(field.map { $0 == "\u{1E}" ? "\n" : $0 == "\u{1F}" ? "\t" : $0 })
+	}
+
+	/// Takes a language of a few words, or says that its files are refused.
+	private func few(_ f: [String]) -> String {
+		do {
+			let image = try VocabularyImage.build(
+				dictionary: Array(Replay.whole(f[2]).utf8), context: Array(Replay.whole(f[3]).utf8), letters: letters)
+			few[f[1]] = try Vocabulary(WordFile(image))
+			return ""
+		} catch { return "refused" }
+	}
+
+	/// Whether an engine takes the rules of a language.
+	private func accepts(_ name: String) -> String {
+		let made = try? WordEngine(
+			letters: letters, rules: rules, languages: named(name), guards: named(name), neighbours: KeyNeighbours([]), user: user)
+		return made == nil ? "refused" : "accepted"
+	}
 
 	private func ask(_ f: [String]) throws -> String {
 		let engine = try WordEngine(
@@ -134,7 +163,16 @@ final class Replay {
 	func answer(_ f: [String]) throws -> String {
 		switch f[0] {
 		case "keyboard": keyboards[f[1]] = Replay.keyboard(f[2])
+		case "rules":
+			rules = try Rules(Replay.whole(f[1]))
+			user = try UserWords(letters, rules)
+		case "vocabulary": return few(f)
+		case "accepts": return accepts(f[1])
+		case "saved":
+			return user.save().split(separator: "\n").joined(separator: "|").replacingOccurrences(of: "\t", with: "\u{1F}")
 		case "forget-all":
+			rules = shipped
+			few = [:]
 			user = try UserWords(letters, rules)
 			grammar = true
 			coarse = [:]
@@ -154,7 +192,7 @@ final class Replay {
 		case "context":
 			let read = Context(before: f[2], signs: try rules.signs([f[1]]), letters: letters)
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
-		case "each": return visited(languages[f[1]]!, f[2].split(separator: ",").map(String.init))
+		case "each": return visited(language(f[1]), f[2].split(separator: ",").map(String.init))
 		case "min-times": user.setMinTimes(Int(f[1])!)
 		case "suggest", "correct", "mend", "join", "next-letters", "alternatives", "language-of": return try ask(f)
 		default: fatalError("unknown operation \(f[0])")

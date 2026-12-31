@@ -117,8 +117,6 @@ _TOML_DocumentToken(Text, &Position, Separator, &Separated := 0, &SpanStart := 0
 		if StrLen(Quote) == 1 && Type(Position) == "Integer" && Position > 0 {
 			Stop := RegExMatch(Text, Quote == Chr(34) ? '["\\\r\n]' : "['\r\n]", , Position)
 			if Stop > Position {
-				if !SpanStart
-					SpanStart := Position
 				SpanEnd := Stop - 1
 				Result .= SubStr(Text, Position, Stop - Position)
 				Position := Stop
@@ -230,8 +228,11 @@ _TOML_DocumentMultilineBody(Raw) {
 			continue
 		}
 		Next := Position + 1
-		while InStr(" " . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)
+		while Next <= StrLen(Body) && InStr(" " . Chr(9), SubStr(Body, Next, 1))
 			Next += 1
+		; A backslash before blanks joins the next line, and there is none.
+		if Next > StrLen(Body)
+			throw ValueError("A TOML multiline string ends with a backslash and blanks")
 		if SubStr(Body, Next, 1) == Chr(10) {
 			Position := Next + 1
 			while Position <= StrLen(Body) && InStr(" " . Chr(9) . Chr(10), SubStr(Body, Position, 1))
@@ -1327,12 +1328,9 @@ _TOML_ConfigInlineCanInsert(Raw, Path) {
 		if Path.Length <= Segments.Length
 			return false
 		Remaining := []
-		for Index, Segment in Path {
+		for Index, Segment in Path
 			if Index > Segments.Length
 				Remaining.Push(Segment)
-			else if !(Segment == Segments[Index])
-				return false
-		}
 		return _TOML_ConfigInlineCanInsert(SubStr(Member, Position), Remaining)
 	}
 	return Path.Length == 1
@@ -1497,8 +1495,6 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	; Appending a root dotted row after a header would silently change its owner.
 	Headers := [], RecordIndex := 0, HeaderSource := ""
 	for PhysicalRecord in Physical {
-		if PhysicalRecord.Kind == "opaque"
-			throw ValueError("Cannot retain an unclassified configuration source record")
 		if PhysicalRecord.Kind == "header" {
 			Parts := _TOML_ConfigPath(PhysicalRecord.Section)
 			if _TOML_ConfigPathDropped(Parts, Dropped)
@@ -1511,8 +1507,6 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 			if _TOML_ConfigPathDropped(Records[RecordIndex].Path, Dropped)
 				continue
 		}
-		if HeaderSource != "" && !TOML_EndsWithLineBreak(HeaderSource)
-			HeaderSource .= "`n"
 		HeaderSource .= PhysicalRecord.Text
 	}
 	Pending := Map()

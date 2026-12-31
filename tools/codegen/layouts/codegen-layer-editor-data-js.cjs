@@ -38,6 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
+const { SOURCE_REL: PLATFORMS_REL, manifest: stages } = require('../../lib/platform-stages.cjs');
 const TOML = require('smol-toml');
 const { shared, sharedRel } = require('../../lib/paths.cjs');
 const {
@@ -192,6 +193,7 @@ function buildData() {
 		user_file: vocabulary._meta.user_file,
 		layer,
 		platforms: ctx.platforms,
+		platform_names: Object.fromEntries(ctx.platforms.map((os) => [os, stages.systems[os].name])),
 		modifier_order: vocabulary._meta.modifier_order,
 		primary_modifier: vocabulary.primary_modifier,
 		modifiers,
@@ -257,6 +259,7 @@ function buildSource() {
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
 		...SOURCES.map((s) => `// Source: ${sharedRel(s)}`),
+		`// Source: ${PLATFORMS_REL}`,
 		'// Run: npm run codegen:layer-editor-data:js',
 		'// ==========================================',
 		'',

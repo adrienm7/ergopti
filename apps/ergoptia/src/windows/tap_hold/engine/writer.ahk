@@ -1369,10 +1369,8 @@ _TH_WriteTapHoldToml(Data, OwnerToken, BoundPath, StartState,
 		Published := (Published is Integer) && Published == 1
 		if Published && (SourceWitness is Map) {
 			global _TomlFileCache, _ParseTomlCache, _ConfigTomlSnapshots
-			for Cache in [_TomlFileCache, _ParseTomlCache, _ConfigTomlSnapshots] {
-				if Cache.Has(BoundPath)
-					Cache.Delete(BoundPath)
-			}
+			for Cache in [_TomlFileCache, _ParseTomlCache, _ConfigTomlSnapshots]
+				_TOML_ForgetSpellings(Cache, BoundPath)
 		}
 		if Published && (SourceWitness is Map) && SourceWitness.Has("receipt_target") {
 			Receipt := _TH_CaptureDurationContext(Map("path", BoundPath), SourceWitness["key"])

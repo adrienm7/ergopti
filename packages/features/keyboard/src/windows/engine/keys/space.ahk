@@ -145,22 +145,6 @@ _SpaceHoldModKey() {
 	return ResolveHoldModifierKey(TapHoldHoldModifier(TapHold, "space"), "space")
 }
 
-
-; Tap-only (hold=none, tap action set to something other than space).
-; No $ needed: AHK v2 defaults to #MaxThreadsPerHotkey 1 so auto-repeat
-; cannot spawn a second thread while this handler is still executing.
-#HotIf TapHoldTapAction(TapHold, "space") != "" and TapHoldTapAction(TapHold, "space") != "space" and TapHoldHoldModifier(TapHold, "space") == "" and TapHoldHoldLayer(TapHold, "space") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC039:: _SpaceDispatch()
-#HotIf
-
-#HotIf TapHoldHoldLayer(TapHold, "space") == "nav" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC039:: SpaceTapHoldLayer()
-#HotIf
-
-#HotIf TapHoldHoldModifier(TapHold, "space") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC039:: SpaceTapHold()
-#HotIf
-
 ; The hold variants fire only with no modifier held, so the key stays itself
 ; under a held modifier, as on every driver. Its own auto-repeat arrives under
 ; the modifier or layer the hold owns and matches none of them: swallow it for
@@ -169,25 +153,26 @@ SC039:: SpaceTapHold()
 ; emulation's Shift+Space hotkey. The bare key and every chord of Ctrl, Alt,
 ; Shift and Win are therefore declared too; a static variant is created before
 ; every Hotkey() one, and the first eligible variant of an identity fires.
-#HotIf TapHoldPressIsOwned("space")
-*SC039::
-SC039::
-^SC039::
-!SC039::
-^!SC039::
-+SC039::
-^+SC039::
-!+SC039::
-^!+SC039::
-#SC039::
-^#SC039::
-!#SC039::
-^!#SC039::
-+#SC039::
-^+#SC039::
-!+#SC039::
-^!+#SC039::
-{
+_SpaceOnSPACE(ThisHotkey) {
 	return
 }
-#HotIf
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+SpaceHotkeys() {
+	; Tap-only (hold=none, tap action set to something other than space).
+	; No $ needed: AHK v2 defaults to #MaxThreadsPerHotkey 1 so auto-repeat
+	; cannot spawn a second thread while this handler is still executing.
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "space") != "" and TapHoldTapAction(TapHold, "space") != "space" and TapHoldHoldModifier(TapHold, "space") == "" and TapHoldHoldLayer(TapHold, "space") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("SC039", (ThisHotkey) => _SpaceDispatch())
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "space") == "nav" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("SC039", (ThisHotkey) => SpaceTapHoldLayer())
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "space") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("SC039", (ThisHotkey) => SpaceTapHold())
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("space"))
+	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys
+		"*SC039", "SC039", "^SC039", "!SC039", "^!SC039", "+SC039", "^+SC039", "!+SC039", "^!+SC039", "#SC039",
+		"^#SC039", "!#SC039", "^!#SC039", "+#SC039", "^+#SC039", "!+#SC039", "^!+#SC039"
+	]
+		Keys.Create(Name, _SpaceOnSPACE)
+}

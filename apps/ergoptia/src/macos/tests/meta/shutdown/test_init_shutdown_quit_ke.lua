@@ -70,9 +70,8 @@ helpers.describe("init.lua shutdown uses exact Karabiner lease revocation", func
 
 	helpers.it("wires controlled terminal actions behind the shared exact fence", function()
 		local code = init_source()
-		local init_at = code:find("TerminationCoordinator.init", 1, true)
-		helpers.assert_true(init_at ~= nil)
-		local region = code:sub(init_at, init_at + 1400)
+		local region = code:match("TerminationCoordinator%.init.-_termination_coordinator_ready = init_ok")
+		helpers.assert_not_nil(region)
 		helpers.assert_true(region:find("request_lease = request_exact_lease_revoke", 1, true) ~= nil)
 		helpers.assert_true(region:find("teardown = teardown_all_resources", 1, true) ~= nil)
 		helpers.assert_true(region:find("reload = function", 1, true) ~= nil)

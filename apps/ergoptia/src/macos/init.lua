@@ -311,6 +311,7 @@ local i18n               = require("core.i18n.engine.i18n")
 local locale_mod         = require("core.i18n.engine.locale")
 local crash_reporter     = require("diagnostics.engine.reports.crash_reporter")
 local reload_guard       = require("core.lifecycle.engine.reload.guard")
+local pause_handoff      = require("core.lifecycle.engine.reload.pause_handoff")
 local EmergencyExit      = require("core.lifecycle.engine.shutdown.emergency_exit")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local TeardownTransaction = require("core.lifecycle.engine.shutdown.teardown_transaction")
@@ -435,12 +436,9 @@ if config_paths_ready ~= true then
 	abort_pre_runtime_boot("config_paths", CONFIG_PATH_BOOT_FAILURE, "dialog.fatal_error.cannot_start")
 	return
 end
--- A restore of the settings a power cut stopped is undone before any of them is read.
+-- Before any setting is read: a restore a power cut stopped is undone, then config.toml's [script] rows win over the
+-- saved values, as on Windows. i18n started before the config path existed: it adopts the configured locale now.
 require("updater.engine.config_backup").recover()
--- config.toml's [script] rows (locale, log level, error window) win over the
--- saved values at start, as on Windows. i18n started above from the saved
--- locale, before the config path existed, so it adopts the configured one now,
--- before any menu is built.
 require("settings.engine.scope.script_scope").adopt_configured()
 i18n.adopt_saved_locale()
 require("updater.engine.config_backup").tell_undone()
@@ -1374,12 +1372,15 @@ do
 			report_update_quit = function(reason)
 				return require("updater.engine.boot_ready").report_quit(reason)
 			end,
-			mark_reload = function()
+			capture_pause = type(shortcuts) == "table" and shortcuts.is_pause_wanted or nil,
+			mark_reload = function(paused)
+				pause_handoff.publish(paused, paused and shortcuts.pause_chords_text() or nil)
 				reload_guard.mark_started(TimerScheduler.now() * 1000)
 				reload_guard.mark_reload()
 				return reload_guard.is_reloading() == true
 			end,
 			clear_reload = function()
+				pause_handoff.retract()
 				reload_guard.clear_silent()
 				return reload_guard.is_reloading() == false
 			end,
@@ -1749,6 +1750,10 @@ if monitored ~= true then
 end
 Boot.mark("Accessibility permission")
 Boot.stage("Shortcuts pre-start")
+
+-- Before the script-control tap, the menu and the Karabiner rules read any chord.
+local chords_held_ok, chords_held_err = pcall(pause_handoff.hold_chords, shortcuts)
+if not chords_held_ok then Logger.error(LOG, "The script chords of the pause could not be held: %s.", tostring(chords_held_err)) end
 
 local prestart_committed = StartupTransaction.run({
 	{
@@ -2855,15 +2860,12 @@ end
 -- is told now, with the step it stopped at and its partial report's folder:
 -- its window died with the previous state.
 do
-	local told, told_error = pcall(function()
-		return require("diagnostics.ui.field_check").show_interrupted_run()
-	end)
+	local told, told_error = pcall(function() return require("diagnostics.ui.field_check").show_interrupted_run() end)
 	if not told then Logger.error(LOG, "The interrupted field report notice failed: %s.", tostring(told_error)) end
 end
--- Trigger the first Karabiner deploy HERE, after init.lua fully completes.
--- hs.timer callbacks scheduled during module init do not fire reliably;
--- calling regenerate() from this top-level context guarantees the event loop
--- is active and subsequent async timers in prime_ke_for_session will fire.
+-- Trigger the first Karabiner deploy HERE, after init.lua fully completes: hs.timer callbacks
+-- scheduled during module init do not fire reliably, while from this top-level context the
+-- event loop is active and the later async timers of prime_ke_for_session fire.
 pcall(function()
 	if type(karabiner) == "table"
 		and type(karabiner.get_enabled) == "function"
@@ -2873,6 +2875,12 @@ pcall(function()
 		karabiner.regenerate()
 	end
 end)
+-- A reload while paused starts paused. After the deploy: script control and the lease
+-- settle a pause that arrives during one, and a refused one leaves the remaps deployed.
+do
+	local restored, restore_err = xpcall(pause_handoff.restore, debug.traceback, shortcuts)
+	if not restored then Logger.error(LOG, "The pause before the reload could not be restored: %s", tostring(restore_err)) end
+end
 pcall(function()
 	local ok_l, kl = pcall(require, "keyboard.adapters.karabiner.ke_lifecycle")
 	if ok_l and kl and type(kl.flush_pending_ready_notification) == "function" then

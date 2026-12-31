@@ -100,11 +100,7 @@ final class Fonts {
 	/** The fonts of the app, in the order of the shared catalog. */
 	static List<Carried> carried(Context c) {
 		List<Carried> r = new ArrayList<Carried>();
-		try {
-			for (String line : Store.asset(c, "fonts.tsv").trim().split("\n")) r.add(new Carried(line));
-		} catch (IOException e) {
-			throw new IllegalStateException("fonts", e);
-		}
+		for (String line : Store.asset(c, "fonts.tsv").trim().split("\n")) r.add(new Carried(line));
 		return r;
 	}
 

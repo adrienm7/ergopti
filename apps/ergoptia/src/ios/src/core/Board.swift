@@ -300,11 +300,16 @@ public struct Board: Sendable {
 		height += 1
 	}
 
-	/// Puts the row of digits under all the others, so that the letters come up to the thumbs.
+	/// Puts the row of digits under all the others, so that the letters come up to the thumbs. Where some columns stand
+	/// lower than others, the digits keep their steps there, and the keyboard is that much higher.
 	public mutating func sinkDigits() {
 		func isFirst(_ key: Key) -> Bool { key.y + key.height / 2 < 1 }
 		guard keys.contains(where: { isFirst($0) && ($0.code == Board.digits[5] || $0.text == Board.signRows[0][4]) }) else { return }
-		for i in keys.indices { keys[i].y += isFirst(keys[i]) ? height - 1 : -1 }
+		let rise = keys.filter { !isFirst($0) }.map(\.y).reduce(height, min)
+		let low = keys.filter(isFirst).map { $0.y + $0.height }.reduce(0, max)
+		let under = height - rise
+		for i in keys.indices { keys[i].y += isFirst(keys[i]) ? under : -rise }
+		height = under + low
 	}
 
 	/// The lower row, its middle key where the user wants it.
@@ -369,7 +374,7 @@ public struct Board: Sendable {
 		let gap = shape.gap
 		let isHidden = shape.last != .show
 		let end: Float = 15
-		func row(_ codes: ArraySlice<String>, from: Float, cut: Int, isHidden: Bool = false) -> Float {
+		func row(_ codes: [String], from: Float, cut: Int, isHidden: Bool = false) -> Float {
 			var x = from
 			for (i, code) in codes.enumerated() {
 				if i == cut { x += gap }
@@ -383,11 +388,11 @@ public struct Board: Sendable {
 			board.keys[board.keys.count - 1].height = 2
 		}
 		if shape.hasDigits {
-			board.put(.back, row(digits[...], from: 0, cut: 6), 2)
+			board.put(.back, row(digits, from: 0, cut: 6), 2)
 			board.height += 1
 		}
 		board.put(.tab, 0, 1.5)
-		_ = row(upper[...], from: 1.5, cut: hand, isHidden: isHidden)
+		_ = row(upper, from: 1.5, cut: hand, isHidden: isHidden)
 		let edge: Float = isHidden ? 12.5 : 13.5
 		if isAnsi, shape.hasDigits, !isHidden {
 			board.putLetter("Backslash", 13.5 + gap, 1.5)
@@ -398,7 +403,7 @@ public struct Board: Sendable {
 		}
 		board.height += 1
 		board.put(.caps, 0, 1.75)
-		let x = row(isAnsi ? home[..<11] : home[...], from: 1.75, cut: hand, isHidden: isHidden)
+		let x = row(isAnsi ? Array(home[..<11]) : home, from: 1.75, cut: hand, isHidden: isHidden)
 		if isAnsi {
 			board.put(.enter, x, 2.25)
 		} else if !shape.hasDigits {
@@ -407,7 +412,7 @@ public struct Board: Sendable {
 		board.height += 1
 		let shiftWidth: Float = isAnsi ? 2.25 : 1.25
 		board.put(.shift, 0, shiftWidth)
-		board.put(.shift, row(lower[(isAnsi ? 1 : 0)...], from: shiftWidth, cut: isAnsi ? 5 : 6), 2.75)
+		board.put(.shift, row(isAnsi ? Array(lower.dropFirst()) : lower, from: shiftWidth, cut: isAnsi ? 5 : 6), 2.75)
 		board.height += 1
 		board.putExtra(layout, isWhole: true, isLastHidden: isHidden)
 		board.putThumbs(ThumbRow(shape.row), layout, shape, leftWidth: 7.25, rightWidth: 7.75)
@@ -610,10 +615,11 @@ public struct Board: Sendable {
 	private static func widestSpace(_ keys: [Key], _ top: Float, _ bottom: Float) -> Range<Float> {
 		let row = keys.filter { $0.y < bottom - 0.01 && $0.y + $0.height > top + 0.01 }.sorted { $0.x < $1.x }
 		var best: Range<Float> = 0..<0
-		var end = row.first.map { $0.x + $0.width } ?? 0
+		// Nothing is free before the first key.
+		var end = Float.infinity
 		for key in row {
 			if key.x - end > best.upperBound - best.lowerBound { best = end..<key.x }
-			end = max(end, key.x + key.width)
+			end = max(end.isFinite ? end : 0, key.x + key.width)
 		}
 		return best
 	}
@@ -631,12 +637,15 @@ public struct Board: Sendable {
 
 	// ======= Last rows =======
 
-	/// The letters whose key the drawn keyboard lacks: under the thumbs of a split one, or beyond its columns.
+	/// The letters whose key the drawn keyboard lacks, in the order of a computer keyboard: under the thumbs of a split one, or
+	/// beyond its columns.
 	private mutating func putExtra(_ layout: Layout, isWhole: Bool, isLastHidden: Bool) {
 		var known = Set(keys.compactMap(\.code)).union(["Space"])
 		if !isWhole { for row in [Board.digits, Board.upper, Board.home, Board.lower] { known.formUnion(row) } }
 		if isLastHidden { known.formUnion([Board.upper[11], Board.home[11]]) }
-		let left = layout.rows.keys.filter { !known.contains($0) && layout.isWanted($0) }.sorted()
+		let order = Board.rows.flatMap { $0 }
+		let left = layout.rows.keys.filter { !known.contains($0) && layout.isWanted($0) }
+			.sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
 		if left.isEmpty { return }
 		let unit = min(Board.mostExtra, width / Float(left.count))
 		let start = (width - unit * Float(left.count)) / 2
@@ -658,7 +667,7 @@ public struct Board: Sendable {
 			}
 		}
 		if parts.allSatisfy(\.isEmpty) { parts = [[.init(kind: .space, width: 4), .init(kind: .back, width: 1)]] }
-		func has(_ kind: KeyKind) -> Bool { row.has(kind) || keys.contains { $0.kind == kind } }
+		func has(_ kind: KeyKind) -> Bool { parts.joined().contains { $0.kind == kind } || keys.contains { $0.kind == kind } }
 		if !has(.star) { parts[0].insert(.init(kind: .star, width: 1.2), at: min(1, parts[0].count)) }
 		let center = shape.gap > 0 ? Board.centerRows(shape.center).flatMap(\.cells) : []
 		if !has(.back), !center.contains(where: { $0.kind == .back }) {

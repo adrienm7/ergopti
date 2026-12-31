@@ -43,7 +43,6 @@ test('a page is a WebPage of its own address, in its language', async () => {
 		path: '/lab',
 		title: 'T',
 		description: 'D',
-		modified: '2026-01-01',
 		jsonld: ['own']
 	});
 	assert.equal(head.seo, seo);
@@ -51,7 +50,6 @@ test('a page is a WebPage of its own address, in its language', async () => {
 		translations: ['en', 'fr'],
 		title: 'T',
 		description: 'D',
-		modified: '2026-01-01',
 		path: '/fr/lab',
 		noindex: false,
 		jsonld: [
@@ -60,8 +58,7 @@ test('a page is a WebPage of its own address, in its language', async () => {
 					path: '/fr/lab',
 					name: 'T',
 					description: 'D',
-					inLanguage: 'fr',
-					dateModified: '2026-01-01'
+					inLanguage: 'fr'
 				}
 			},
 			'own'

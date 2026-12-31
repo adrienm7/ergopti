@@ -176,9 +176,18 @@ assert.deepEqual(JSON.parse(box.asset('braille/xx.json')), { id: 'letters' });
 assert.deepEqual(JSON.parse(box.asset('braille/xx_contracted.json')), { id: 'words' });
 assert.equal(
 	box.read(`${APP}/out/braille.tsv`),
-	'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2\nxx_contracted\t0\t\t'
+	[
+		'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2',
+		'xx_contracted\t0\t\t',
+		'xx_contracted\tletters words\tletters words 4 2\tletters words unread 2'
+	].join('\n')
 );
 assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4');
+// The code, its contractions and its words are drawn from; both readers then say what each row is.
+assert.equal(
+	box.read(`${APP}/out/braille-mixed.tsv`),
+	'xx_contracted\tletters words 2\tletters words 7 3\tletters words unread 3\nxx_contracted\t0\t\t'
+);
 
 // ===============================
 // ======= 2/ The words ==========

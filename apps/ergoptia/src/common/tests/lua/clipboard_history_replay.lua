@@ -24,10 +24,11 @@ local function decoded(path)
 end
 
 local rules = decoded("clipboard/clipboard.json")
+local vectors = decoded("tests/corpus/clipboard/history_vectors.json")
 local told = {}
-for _, story in ipairs(decoded("tests/corpus/clipboard/history_vectors.json").stories) do
+for _, story in ipairs(vectors.stories) do
 	local lists = {}
-	Stories.play(History.new({ rules = rules, settings = story.settings }), story, function(index, history)
+	Stories.play(History.new({ rules = rules, settings = Stories.settings(vectors, story.settings) }), story, function(index, history)
 		local clips = {}
 		for place, clip in ipairs(history.clips) do
 			clips[place] = Json.encode({ at = clip.at, text = clip.text, pinned = clip.pinned, name = clip.name,

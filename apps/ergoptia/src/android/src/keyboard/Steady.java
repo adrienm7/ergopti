@@ -18,8 +18,12 @@ final class Steady {
 		this.least = least;
 	}
 
-	static Steady of(SharedPreferences s) {
-		return new Steady(s.getInt(GAP, Shared.Defaults.TOUCH_GAP), s.getInt(LEAST, Shared.Defaults.TOUCH_LEAST));
+	/** These settings, with the touch this one remembers: the keys are drawn again between two touches. */
+	Steady of(SharedPreferences s) {
+		Steady next = new Steady(s.getInt(GAP, Shared.Defaults.TOUCH_GAP), s.getInt(LEAST, Shared.Defaults.TOUCH_LEAST));
+		next.last = last;
+		next.at = at;
+		return next;
 	}
 
 	/** Whether a finger that lands on this key counts. One that does not starts the wait again: a tremor is many touches. */

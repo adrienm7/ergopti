@@ -859,25 +859,33 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 		}
 		// Letter distribution reached from each state, by fixed-point iteration
 		// (each round reaches one more deleted character).
+		// The states are numbered first: a round then builds no key.
 		const solve = (map, nextKey) => {
-			let reach = new Map();
-			for (let round = 0; round < CARPALX_CHAIN_ROUNDS; round++) {
-				const next = new Map();
-				for (const [key, steps] of map) {
+			const keys = [...map.keys()];
+			const indexOf = new Map(keys.map((key, index) => [key, index]));
+			const chains = keys.map((key) =>
+				map
+					.get(key)
+					.map(([char, p]) => {
+						const letter = letterOf(char);
+						return { letter, p, state: letter < 0 ? indexOf.get(nextKey(key, char)) : undefined };
+					})
+					.filter(({ letter, state }) => letter >= 0 || state !== undefined)
+			);
+			let reach = keys.map(() => new Float64Array(26));
+			for (let round = 0; round < CARPALX_CHAIN_ROUNDS; round++)
+				reach = chains.map((steps) => {
 					const v = new Float64Array(26);
-					for (const [char, p] of steps) {
-						const l = letterOf(char);
-						if (l >= 0) v[l] += p;
+					for (const { letter, p, state } of steps) {
+						if (letter >= 0) v[letter] += p;
 						else {
-							const further = reach.get(nextKey(key, char));
-							if (further) for (let i = 0; i < 26; i++) v[i] += p * further[i];
+							const further = reach[state];
+							for (let i = 0; i < 26; i++) v[i] += p * further[i];
 						}
 					}
-					next.set(key, v);
-				}
-				reach = next;
-			}
-			return reach;
+					return v;
+				});
+			return new Map(keys.map((key, index) => [key, reach[index]]));
 		};
 		const ahead = solve(forward, (key, char) => key.slice(key.indexOf(SEP) + 1) + SEP + char);
 		const behind = solve(backward, (key, char) => char + SEP + key.slice(0, key.indexOf(SEP)));
@@ -892,6 +900,11 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 			if (ly < 0) continue;
 			const la = letterOf(a);
 			const lb = letterOf(b);
+			if (la >= 0 && lb >= 0) {
+				// Three letters, as most trigrams are: the triad itself.
+				if (!(la === ly && ly === lb)) counts[(la * 26 + ly) * 26 + lb] += n;
+				continue;
+			}
 			const left = la >= 0 ? unit(la) : behind.get(a + SEP + y);
 			const right = lb >= 0 ? unit(lb) : ahead.get(y + SEP + b);
 			if (!left || !right) continue;

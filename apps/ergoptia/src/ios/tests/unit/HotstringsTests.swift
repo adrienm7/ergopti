@@ -22,6 +22,17 @@ final class HotstringsTests: XCTestCase {
 		XCTAssertEqual(wrong.count, 0, wrong.prefix(8).joined(separator: "\n"))
 	}
 
+	/// The letters of ASCII change without the tables of Unicode, and as these say.
+	func testChangesPlainLettersAsUnicodeDoes() {
+		for value in UInt8(0)..<128 {
+			let scalar = Unicode.Scalar(value)
+			XCTAssertEqual(Casing.lower(String(scalar)), scalar.properties.lowercaseMapping)
+			XCTAssertEqual(Casing.upper(String(scalar)), scalar.properties.uppercaseMapping)
+		}
+		XCTAssertEqual(Casing.lower("ÉTÉ Σ★ß"), "été σ★ß")
+		XCTAssertEqual(Casing.upper("été σς★ß"), "ÉTÉ ΣΣ★ß", "a letter that would become two stays")
+	}
+
 	func testSuggestsFromTheBeginningInTheCaseTyped() throws {
 		let hotstrings = try Fixtures.hotstrings(["french_magickey"])
 		let entry = try XCTUnwrap(hotstrings.suggest("Bj", max: 3).first { $0.trigger == "bjr★" })
@@ -97,6 +108,45 @@ final class HotstringsTests: XCTestCase {
 			}
 			XCTAssertEqual(text, vector.expect_buffer, vector.id)
 			XCTAssertEqual(edits, vector.expect_expansions, vector.id)
+		}
+	}
+
+	/// A chain ends with the first final text, whichever link it is.
+	func testAFinalTextEndsAChain() {
+		let texts = ["ab", "cd", "ef", "gh"]
+		for last in 0..<3 {
+			let hotstrings = Hotstrings()
+			hotstrings.links = 4
+			for i in 0..<3 {
+				hotstrings.add(texts[i], texts[i + 1], i == last ? [.wordStart, .final] : [.wordStart], priority: 0)
+			}
+			let edit = hotstrings.press("ab", " ")
+			XCTAssertEqual(edit?.insert, texts[last + 1] + " ")
+			XCTAssertEqual(edit?.restore, "ab ")
+		}
+	}
+
+	/// A longer hotstring that would take the space of the user ends the chain before a shorter one.
+	func testALongerOneThatTakesTheSpaceEndsAChain() {
+		let hotstrings = Hotstrings()
+		hotstrings.links = 4
+		hotstrings.add("ab", "cd", [.wordStart], priority: 0)
+		hotstrings.add("cd", "ef", [.wordStart], priority: 0)
+		hotstrings.add("cd ", "gh", [.wordStart, .immediate], priority: 0)
+		XCTAssertEqual(hotstrings.press("ab", " ")?.insert, "cd ")
+	}
+
+	/// A hotstring that would swallow the space that ended the word stops the chain, unless the next one matters more.
+	func testAChainStopsAtAHotstringThatTakesTheSpace() throws {
+		for (trigger, priority, text) in [("deux ", 0, "deux "), ("eux ", 0, "deux "), ("eux ", 1, "trois ")] {
+			let hotstrings = Hotstrings()
+			hotstrings.links = 3
+			hotstrings.add("un", "deux", [], priority: 0)
+			hotstrings.add("deux", "trois", [], priority: priority)
+			hotstrings.add(trigger, "non", .immediate, priority: 0)
+			let edit = try XCTUnwrap(hotstrings.match("un", " "))
+			XCTAssertEqual([edit.insert, edit.restore], [text, "un "], trigger)
+			XCTAssertEqual(edit.remove, 2)
 		}
 	}
 }

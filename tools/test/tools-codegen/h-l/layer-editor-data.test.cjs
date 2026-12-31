@@ -16,6 +16,7 @@ const { expand: repoPath } = require('#paths');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { SOURCE_REL: PLATFORMS } = require('../../../lib/platform-stages.cjs');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layer-editor-data-js.cjs`;
@@ -142,6 +143,7 @@ const EXPECTED = {
 	user_file: 'mine.toml',
 	layer: 'nav',
 	platforms: ALL,
+	platform_names: { windows: 'Windows', macos: 'macOS', linux: 'Linux' },
 	modifier_order: ['ctrl', 'fn'],
 	primary_modifier: { windows: 'ctrl', macos: 'fn', linux: 'ctrl' },
 	modifiers: {
@@ -219,6 +221,7 @@ const EXPECTED_SOURCE = `// ${repoPath('{editor}')}/_generated/layer_editor/laye
 // Source: ${SHARED}/layouts/data/layer_actions.toml
 // Source: ${SHARED}/layouts/data/layers.recommended.toml
 // Source: ${SHARED}/tap_hold/data/defaults.toml
+// Source: ${PLATFORMS}
 // Run: npm run codegen:layer-editor-data:js
 // ==========================================
 
@@ -233,6 +236,11 @@ const LAYER_EDITOR_DATA = {
 		"macos",
 		"linux"
 	],
+	"platform_names": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux"
+	},
 	"modifier_order": [
 		"ctrl",
 		"fn"

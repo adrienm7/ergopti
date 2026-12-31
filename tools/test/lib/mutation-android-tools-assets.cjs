@@ -103,6 +103,13 @@ const BRAILLE_WORDS = `module.exports = {
 	}
 };
 `;
+/** One row for both codes, two more from their words, and how likely these are. */
+const BRAILLE_MIXED = `module.exports = {
+	swept: (base, more) => [base.id + ' ' + more.id],
+	mixed: (base, more, cells) => [base.id + ' ' + more.id + ' ' + cells.length, '0'],
+	weigh: (word) => word.length
+};
+`;
 /** How long the Shift of one letter waits for it, in the time of the played keys. */
 const ONE_SHOT_MS = 2000;
 /** An engine that answers with what it was asked, then with one event of each other kind. */
@@ -187,6 +194,7 @@ const item = (trigger, output, more = {}) => ({
 /** The codes of braille and what reads them. */
 function plantBraille(plant, json) {
 	plant(`${CODEGEN_ID}/touch-keyboard/braille-words.cjs`, BRAILLE_WORDS);
+	plant(`${CODEGEN_ID}/touch-keyboard/braille-mixed.cjs`, BRAILLE_MIXED);
 	json(`${TOUCH}/braille_xx.json`, { _comment: 'where it comes from', id: 'letters' });
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
 }

@@ -199,11 +199,13 @@ _Onboarding_Commit(Locale, ConfigDir, Rows, TapHoldKeys, BeforeReloadFn := 0) {
 		}
 		OwnerBundle := AcquireResult["bundle"]
 		ReleaseBundle := true
+		SourceLent := false
 		try {
 			if !ConfigSchemaPrepareOwnedSource(CandidateConfig, OwnerBundle) {
 				_Onboarding_CommitError("onboarding.error.commit_source_verification")
 				return false
 			}
+			SourceLent := true
 			; A config.toml the wizard creates carries this build's schema version.
 			updates := ConfigMigrateStampNewFile(updates, CandidateConfig)
 			updates := _ConfigPrepareTypedUpdates(updates)
@@ -274,6 +276,7 @@ _Onboarding_Commit(Locale, ConfigDir, Rows, TapHoldKeys, BeforeReloadFn := 0) {
 				TargetSpecs.Push(ConfigTransitionPresentTarget(_PathsFile,
 					LocatorContent))
 			}
+			SourceLent := false
 			CommitResult := ConfigTransitionCommitOwned(_PathsFile, TargetSpecs,
 				OwnerBundle)
 			if !ConfigTransitionResultIs(CommitResult, "committed_new") {
@@ -311,6 +314,18 @@ _Onboarding_Commit(Locale, ConfigDir, Rows, TapHoldKeys, BeforeReloadFn := 0) {
 				ReleaseBundle := false
 			return false
 		} finally {
+			; The transaction gives the source back itself. Refused before it, the
+			; source would stay lent to this bundle: the next click would find it
+			; taken, and every later save would be refused until a restart.
+			if SourceLent {
+				; A failure here must not keep the bundle from its release below.
+				try {
+					Returned := ConfigTransitionRecoverOwned(_PathsFile, OwnerBundle)
+					if !ConfigTransitionResultIs(Returned, "absent")
+						ConfigTransitionLogFailure("Onboarding", Returned)
+				} catch as ReturnError
+					LoggerError("Onboarding", "Could not give the configuration source back: {1}.", ReturnError.Message)
+			}
 			if ReleaseBundle
 				_ConfigWriteTerminalRelease(OwnerBundle)
 		}

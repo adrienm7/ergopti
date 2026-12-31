@@ -377,7 +377,7 @@ end
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
-	local agreed = self:agreeing(context, next_word, beyond, strength)
+	local agreed = self:agreeing_accented(context, alone, next_word, beyond, strength)
 	local made = self:is_agreed(context.typed, alone, agreed) and agreed or alone
 	return self:unless_held(made, context.typed)
 end

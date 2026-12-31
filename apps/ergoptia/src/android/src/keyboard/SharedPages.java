@@ -2,7 +2,6 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -35,13 +34,7 @@ final class SharedPages {
 		this.again = again;
 		this.slots = slots;
 		prefs = Store.prefs(c);
-		if (pages == null) try {
-			pages = new JSONObject(Store.asset(c, "settings.json"));
-		} catch (IOException e) {
-			throw new IllegalStateException("settings", e);
-		} catch (JSONException e) {
-			throw new IllegalStateException("settings", e);
-		}
+		if (pages == null) pages = Store.data(c, "settings.json");
 	}
 
 	/** Whether the lines marked « more » are drawn too, and how many of them were left out since `left` was set to 0. */

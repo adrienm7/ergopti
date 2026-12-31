@@ -477,6 +477,8 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.macos}/_generated/locale_table.lua',
 			'{ergoptia.linux}/_generated/locale_table.lua',
+			'{ergoptia.macos}/_generated/locale_variants.lua',
+			'{ergoptia.linux}/_generated/locale_variants.lua',
 			'{ergoptia.windows}/_generated/locale_table.ahk'
 		]
 	},

@@ -41,22 +41,15 @@ export const TIMING = {
 const counts = (...values) => values.map((count) => ({ count }));
 export const CLIPBOARD = {
 	days: counts(-1, 1, 0),
-	usualDays: 1,
 	counts: counts(200, 0),
-	most: 200,
 	lengths: counts(100000, 500000),
-	longest: 100000,
 	weights: counts(1000000, 4000000),
-	heaviest: 1000000,
 	codeMinutes: counts(1, -1),
-	codeMs: 60000,
 	sensitiveMinutes: counts(0, 1, -1),
-	sensitiveMs: 60000,
 	pictureCounts: counts(10, 0),
 	pictureDays: counts(7, 0),
 	pictureSizes: counts(4, 0),
-	pictureTotals: counts(64, 0),
-	pictures: { usualCount: 10, usualDays: 7, heaviest: 4194304, heaviestTogether: 67108864 }
+	pictureTotals: counts(64, 0)
 };
 
 /** Every source of a build that has nothing to refuse, by path. */

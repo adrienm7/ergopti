@@ -52,8 +52,8 @@ _MSR_Sealed() {
 	AssertEqual(0, _MenuSealedRows_Store("slice", Ticket, 1).Length, "a slice without an end is empty")
 	AssertThrows(() => _MenuSealedRows_Store("slice", Ticket), "one without a start has no first row")
 	AssertEqual(true, _MenuSealedRows_Store("drop", Ticket))
-	AssertEqual(true, _MenuSealedRows_Store("put", Ticket, []))
-	AssertEqual(0, MenuSealedRows_Count(Ticket), "a dropped store takes new rows, not the former ones")
+	AssertEqual(true, _MenuSealedRows_Store("put", Ticket, []), "dropped rows are written again")
+	AssertEqual(0, MenuSealedRows_Count(Ticket), "and hold what was written last")
 }
 Test("menu second reading: a sealed store answers each operation (menu-second-reading)", _MSR_Sealed)
 

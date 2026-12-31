@@ -321,9 +321,7 @@ WindowTitle(Label := "") {
 \t\treturn Prefix
 \tif ProductNames.Has(Label)
 \t\treturn Label
-\tif Prefix == ""
-\t\treturn Label
-\treturn Prefix . Separator . Label
+\treturn ${policy.prefix === '' ? 'Label' : 'Prefix . Separator . Label'}
 }
 
 /**

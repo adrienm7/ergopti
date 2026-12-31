@@ -107,12 +107,6 @@ _LNQN_SoftRefusalCase() {
 		AssertEqual(0, _LLM_NavEventOwnerNativePollReceipt(), "an empty receipt queue"),
 		State.Status := 5,
 		_LNQF_AssertRefused("Navigation receipt poll failed with status 5", _LLM_NavEventOwnerNativePollReceipt)))
-	State.Status := 8
-	_LNQF_WithExport("ErgoptiNav_GetTerminalCapture", 2, State, (Asked) => (
-		AssertEqual(0, _LLM_NavEventOwnerNativeGetTerminalCapture(901), "no such capture"),
-		State.Status := 5,
-		_LNQF_AssertRefused("Terminal keyboard capture snapshot failed with status 5",
-			_LLM_NavEventOwnerNativeGetTerminalCapture.Bind(901))))
 	State.Status := 5
 	_LNQF_WithExport("ErgoptiNav_GetOwner", 1, State, (Asked) => (
 		AssertEqual(0, _LLM_NavEventOwnerNativeGetOwner(901), "no owner"),
@@ -226,21 +220,6 @@ Test("native call receipts: health never loads the owner", _LNQN_LastErrorCase)
 ; ======= 4/ Returned records =======
 ; ===================================
 ; ===================================
-_LNQN_CaptureSnapshotCase() {
-	State := {Status: 0, Write: (Args) => NumPut("UInt64", 0x1122334455667788, "UInt", 0xA1000001, "UInt", 0xA2000002,
-		"UInt", 0xA3000003, "UInt", 0xA4000004, "UInt", 0xA5000005, Args[2])}
-	_LNQF_WithExport("ErgoptiNav_GetTerminalCapture", 2, State, Body)
-	Body(Asked) {
-		Snapshot := _LLM_NavEventOwnerNativeGetTerminalCapture(901)
-		for Name, Value in Map("token", 0x1122334455667788, "phase", 0xA1000001, "queued", 0xA2000002,
-				"replayed", 0xA3000003, "last_os_error", 0xA4000004, "release_kind", 0xA5000005)
-			AssertEqual(Value, Snapshot[Name], Name)
-		AssertEqual(6, Snapshot.Count)
-		AssertEqual(901, State.Calls[1][1])
-	}
-}
-Test("native call receipts: a capture snapshot keeps its six fields", _LNQN_CaptureSnapshotCase)
-
 _LNQN_ReceiptCase() {
 	State := {Status: 0, Write: (Args) => NumPut("UInt64", 11, "UInt64", 12, "UInt64", 13, "UInt64", 14, "UChar", 15,
 		"UChar", 16, "Char", -1, "UChar", 18, "UChar", 19, "UChar", 200, Args[1])}

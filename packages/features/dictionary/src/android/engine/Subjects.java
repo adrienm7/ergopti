@@ -84,7 +84,7 @@ final class Subjects {
 		/** The pronoun of a noun whose article tells no gender: what the noun tells by itself, or the same. */
 		String gendered(String pronoun, String noun) {
 			boolean isPlural = GENDERLESS_PLURAL.equals(pronoun);
-			if (genders.isEmpty() || !isPlural && !GENDERLESS.equals(pronoun)) return pronoun;
+			if (!isPlural && !GENDERLESS.equals(pronoun)) return pronoun;
 			String one = isPlural && isPlural(noun) ? noun.substring(0, noun.length() - 1) : noun;
 			// « les cours » are no « cour ».
 			Gender found = holding(noun);

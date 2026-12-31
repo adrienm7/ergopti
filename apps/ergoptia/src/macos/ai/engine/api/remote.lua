@@ -817,19 +817,18 @@ local function settle_token_resolutions(reason, notify_waiters)
 	for _, owned in ipairs(records) do
 		local cache_key = owned.cache_key
 		local record = owned.record
-		if record.done == true then
-			if _token_inflight[cache_key] == record then
-				_token_inflight[cache_key] = nil
-			end
-		else
-			for _, waiter in ipairs(owned.waiters) do
-				if waiter.active == true then
-					waiter.active = false
-					if notify_waiters == true then
-						invoke_token_callback(waiter.callback, false, nil, reason)
-					end
+		-- Even when the read ended meanwhile: it no longer knew these waiters.
+		for _, waiter in ipairs(owned.waiters) do
+			if waiter.active == true then
+				waiter.active = false
+				if notify_waiters == true then
+					invoke_token_callback(waiter.callback, false, nil, reason)
 				end
 			end
+		end
+		if record.done == true then
+			if _token_inflight[cache_key] == record then _token_inflight[cache_key] = nil end
+		else
 			local cancel_ok, cancel_result = xpcall(function()
 				if type(record.operation) ~= "table"
 					or type(record.operation.cancel) ~= "function" then
@@ -2049,7 +2048,7 @@ function M.warmup(_model_name, _profile, on_acquired)
 				if _is_ready and not was_ready then
 					Logger.info(LOG, "Remote API ready (provider=%s, model=%s).",
 						tostring(entry.provider), tostring(entry.model))
-				elseif type(r) == "table" and r.ok == true then
+				elseif not _is_ready and type(r) == "table" and r.ok == true then
 					log_models_response_refusal("warmup", entry, r, refusal_reason)
 				elseif not _is_ready then
 					Logger.warn(LOG, "Remote API ping failed (status=%s) for provider=%s.",

@@ -2,7 +2,7 @@
 type: term
 slug: dvorak
 locale: fr
-translates: '229e3197ebc9'
+translates: 'fe6c84c1f82e'
 title: Dvorak
 term: Dvorak
 aliases: [disposition Dvorak, clavier Dvorak, Dvorak Simplified Keyboard, DSK]
@@ -32,5 +32,5 @@ doigts faibles de la main droite. Des dispositions plus récentes, comme
 pour y répondre.
 
 Quant à sa vitesse, [les études sur le
-Dvorak](post:dvorak-claims-and-the-fable-of-the-keys) arrivent à des conclusions très
+Dvorak](article:dvorak-claims-and-the-fable-of-the-keys) arrivent à des conclusions très
 différentes.

@@ -4,15 +4,18 @@
  * ==============================================================================
  * MODULE: Site Search
  * DESCRIPTION:
- * Runs the search page over the Pagefind index the build writes. The index is
- * loaded at the first search, and a page of results at a time.
+ * Runs the search box of the page, in the search page or in the dialog of any
+ * other, over the Pagefind index the build writes. The index is loaded at the
+ * first search, and a page of results at a time.
  *
  * FEATURES & RATIONALE:
  * 1. Plain elements: results are links in a list, their count is a status a
  *    screen reader announces, and the focus never moves while typing.
- * 2. The query is in the address, so a search can be linked and reloaded.
- *    So is its scope: the documentation alone when the box is ticked.
- * 3. A failure is said on the page: the index is a file that can be blocked.
+ * 2. On the search page, the query is in the address, so a search can be
+ *    linked and reloaded. So is its scope: the documentation alone when the box
+ *    is ticked. In the dialog, the address stays the one of the page read.
+ * 3. The arrows go from the field to the results and back.
+ * 4. A failure is said on the page: the index is a file that can be blocked.
  * ==============================================================================
  */
 
@@ -27,6 +30,8 @@ const status = root.querySelector('[role=status]');
 const list = root.querySelector('ol');
 const more = root.querySelector(':scope > button');
 const words = root.dataset;
+/** Whether the page is the search itself: its address then holds the query. */
+const addressed = !root.closest('dialog');
 
 let engine;
 let found = [];
@@ -102,16 +107,21 @@ function fail(search, error) {
 	status.textContent = words.failed;
 }
 
-/** Search what the field holds. */
-async function run() {
-	const search = ++latest;
-	const query = input.value.trim();
+/** Keep the query and its scope in the address of the search page. */
+function keepAddress(query) {
 	const address = new URL(location.href);
 	if (query) address.searchParams.set('q', query);
 	else address.searchParams.delete('q');
 	if (scope.checked) address.searchParams.set(scope.name, scope.value);
 	else address.searchParams.delete(scope.name);
 	history.replaceState(null, '', address);
+}
+
+/** Search what the field holds. */
+async function run() {
+	const search = ++latest;
+	const query = input.value.trim();
+	if (addressed) keepAddress(query);
 	try {
 		const filters = scope.checked ? { section: scope.value } : {};
 		const results = query ? (await (await load()).search(query, { filters })).results : [];
@@ -158,7 +168,24 @@ form.addEventListener('submit', (event) => {
 });
 more.addEventListener('click', showMore);
 
-const { searchParams } = new URL(location.href);
-input.value = searchParams.get('q') ?? '';
-scope.checked = searchParams.get(scope.name) === scope.value;
+const STEPS = { ArrowDown: 1, ArrowUp: -1 };
+
+// From the field down to the first result, then from one to the next.
+root.addEventListener('keydown', (event) => {
+	const step = STEPS[event.key];
+	const stops = [input, ...list.querySelectorAll('a')];
+	const from = stops.indexOf(event.target);
+	const to = stops[from + step];
+	// A field with nothing above it, the last result: the key keeps its own use.
+	if (from === -1 || !to) return;
+	event.preventDefault();
+	to.focus();
+});
+
+if (addressed) {
+	const { searchParams } = new URL(location.href);
+	input.value = searchParams.get('q') ?? '';
+	scope.checked = searchParams.get(scope.name) === scope.value;
+}
+// In the dialog, what was typed while this file loaded.
 if (input.value) run();

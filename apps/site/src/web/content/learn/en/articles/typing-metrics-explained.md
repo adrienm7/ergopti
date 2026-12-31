@@ -5,6 +5,7 @@ locale: en
 title: What do typing metrics like SFB and rolls mean?
 summary: Layout analyzers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Most are percentages, and their weight in a score is a judgment call.
 description: Plain definitions of every keyboard layout metric (SFB, SFS, rolls, redirects, scissors, LSB, finger load, distance, WPM) with QWERTY examples.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/
@@ -69,8 +70,8 @@ related_terms:
 related:
   - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
-  - post:how-we-measure-sfb
-  - post:how-ergopti-scores-a-layout
+  - article:how-we-measure-sfb
+  - article:how-ergopti-scores-a-layout
 keywords:
   - what is SFB keyboard
   - same finger bigram
@@ -132,8 +133,8 @@ because the finger does not move.
 **The judgment call.** Analyzers also differ on whether an SFB that jumps from
 the bottom row to the top row should cost more than one between neighboring
 keys. Some weigh by distance ([same-finger travel](term:same-finger-travel)).
-Ergopti Lab grades SFBs by the rows crossed and adds a distance term. The post
-[How we measure SFB](post:how-we-measure-sfb) goes into detail.
+Ergopti Lab grades SFBs by the rows crossed and adds a distance term. The article
+[How we measure SFB](article:how-we-measure-sfb) goes into detail.
 
 ::demo{name="sfb-highlighter"}
 
@@ -277,8 +278,8 @@ Ergopti Lab gives each metric a weight in points per percentage point. In the
 default settings, an SFB weighs {{data:analysis.weights.sfb}} points, an SFS
 {{data:analysis.weights.sfs}} and an inward roll
 {{data:analysis.weights.roll_in}} (as a reward). You can change any of them in
-the [Comparer](page:lab-compare) and watch the ranking move. The post
-[How Ergopti scores a layout](post:how-ergopti-scores-a-layout) explains the
+the [Comparer](page:lab-compare) and watch the ranking move. The article
+[How Ergopti scores a layout](article:how-ergopti-scores-a-layout) explains the
 whole model.
 
 ## How are words per minute and accuracy measured?

@@ -5,6 +5,7 @@ locale: en
 title: How do you give one keyboard its own keys?
 summary: On a Mac and on Linux, remapping tools can tell keyboards apart, so an old keypad can run your shortcuts while your main keyboard stays as it is. On Windows it takes a special driver, or a keyboard that stores its own keys. A tool that knows only one set of keys will change every keyboard you plug in.
 description: 'Remap the keys of one keyboard only, or turn a second keyboard into a pad of shortcuts: which tools can do it on Windows, macOS and Linux, and which cannot.'
+category: input
 sources:
   - title: device_if, device_unless
     url: https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/device/

@@ -5,6 +5,7 @@ locale: en
 title: How do you move your AutoHotkey script to Ergoptia?
 summary: Drop your .ahk script on Ergoptia’s import window. Hotstrings that type a text are imported, and simple key remaps get a report with the settings to copy. Everything that runs code stays in AutoHotkey, which can keep running beside it.
 description: 'Move an AutoHotkey script to Ergoptia: which hotstrings are imported, what happens to key remaps, and what should stay in AutoHotkey.'
+category: text-expansion
 sources:
   - title: Import from AutoHotkey
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/autohotkey.md
