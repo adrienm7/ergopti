@@ -143,7 +143,6 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	function layoutFromEditorDoc(doc) {
 		const formats = window.LAYOUT_FORMATS;
 		const fingering = DATA.model.fingerings.standard;
-		// Its tap-holds analysed as holds (formats.withTapHolds).
 		const held = (layout) => E.layoutFromRows(formats.withTapHolds(layout, doc, fingering));
 		// The source's repeat and magic keys, which no .keylayout holds, on the levels read.
 		const withContext = (layout) => {
@@ -186,28 +185,17 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	}
 
 	/**
-	 * The Comparer's score settings and the user's fingering profile of one
-	 * keyboard, read once for every Studio score (score_settings.js).
-	 * @param {string} keyboardId The keyboard analysed.
-	 */
-	function comparerSettings(keyboardId) {
-		return window.LAYOUT_ANALYSIS_SCORE_SETTINGS.analysisOptions(keyboardId);
-	}
-
-	/**
 	 * Creates a panel. The page appends `node` where it wants it, every render
 	 * (the same node), and calls update(doc) after each render.
-	 * @returns {{node: HTMLElement, update: function(object): void,
-	 *   onHeat: function(function(object|null): void): void,
-	 *   addSection: function(function(HTMLElement, object): void): void}}
-	 */
-	/**
 	 * @param {{onCompare?: function(object): void, onOptimize?: function(object): void,
 	 *   format?: function(): string, onSwap?: function(string[]): void}} [options]
 	 *   - onCompare receives the edited layout in the library shape when the user
 	 *   asks to compare it, onOptimize when the user asks to optimise it; format gives the editor's keyboard format, which
 	 *   compact_fit measures on (the engine's default format when absent);
 	 *   onSwap receives the two keys of a best swap to apply.
+	 * @returns {{node: HTMLElement, update: function(object): void,
+	 *   onHeat: function(function(object|null): void): void,
+	 *   addSection: function(function(HTMLElement, object): void): void}}
 	 * @throws {Error} When onSwap is given without the optimiser on the page.
 	 */
 	function create(options) {
@@ -640,7 +628,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		 * @param {function(object): object} tablesOf - A layout's own tables (its
 		 *   magic key character, when typed with the shortcuts), as the Comparer
 		 *   ranks them.
-		 * @param {object} settings - comparerSettings().
+		 * @param {object} settings - window.LAYOUT_ANALYSIS_SCORE_SETTINGS.analysisOptions().
 		 * @param {function(): boolean} wanted - Whether to go on.
 		 * @returns {Promise<boolean>} Whether every layout is scored.
 		 */
@@ -699,7 +687,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			} catch {
 				return null;
 			}
-			const settings = comparerSettings(state.keyboard);
+			const settings = window.LAYOUT_ANALYSIS_SCORE_SETTINGS.analysisOptions(state.keyboard);
 			return JSON.stringify([
 				state.lineage,
 				layout,
@@ -754,7 +742,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			await TURN.nextTask();
 			if (mine !== state.generation) return;
 			const prepared = tablesOf(layout);
-			const settings = comparerSettings(state.keyboard);
+			const settings = window.LAYOUT_ANALYSIS_SCORE_SETTINGS.analysisOptions(state.keyboard);
 			const result = E.analyse(layout, prepared, {
 				keyboard: state.keyboard,
 				format: keyboardFormat(),
