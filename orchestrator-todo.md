@@ -279,6 +279,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **`phone_notifications` lands only with its texts**: the privacy page and the FAQ « Quelles permissions demande-t-il ? » in the same landing, once the maintainer approved them. The check was green without them.
 - [ ] **Phones' joint tip** (android-actions-rest, expected late afternoon of 31 December): start `ios-keyboard.yml` (apple) and `android-emulator.yml`, then send it to every phone session, `common_search` and coverage-phones.
 - [ ] **OwnedAutomationQueryWorker.swift**: the maintainer agreed on 31 December to regroup the doubled session check; swift part 1 does it on `mutation/swift-fin`.
+- [ ] **Texts approved by the maintainer on 31 December, 14:35 (Paris)**: notifications Android and iOS, FAQ on permissions, typing statistics, phrase typed five times (its option not decided), complete and light application, GIF, voices. Given word for word to `phone_notifications`, `phone_widgets_android`, phone-language-files; each lands with its code.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
