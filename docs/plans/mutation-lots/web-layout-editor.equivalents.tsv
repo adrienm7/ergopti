@@ -66,46 +66,46 @@ file	line	operator	occurrence	original	replacement	reason
 {lab.ui}/layout_editor/editor_page.js	3323	boolean	1	false	true	no layer can be entered on this board: the model given has no dead-key table and no layer for Command, and every other modifier key carries its name as a caption, which has no modifier role
 {lab.ui}/layout_editor/editor_page.js	3343	condition	1	keyView	true	renderTree sets keyView before it draws the board
 {lab.ui}/layout_editor/editor_page.js	3343	string	1	''	'mutated'	never read: renderTree sets keyView before it draws the board
-{lab.ui}/layout_editor/editor_page.js	4029	condition	1	!node	false	every render draws #le-magnifier, and the keys that call it are inside that render
-{lab.ui}/layout_editor/editor_page.js	4033	condition	1	current	true	every render draws #le-magnifier, and the editor is never emptied while its page lives
-{lab.ui}/layout_editor/editor_page.js	4209	string	1	'unaffected'	''	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
-{lab.ui}/layout_editor/editor_page.js	4227	condition	1	entry.virtual_key === undefined	false	el() skips an undefined value, which leaves the field empty as the empty text does
-{lab.ui}/layout_editor/editor_page.js	4227	string	1	''	'mutated'	a number field refuses a text that is no number and stays empty
-{lab.ui}/layout_editor/editor_page.js	4280	condition	1	Object.prototype.hasOwnProperty.call(remap, code)	true	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
-{lab.ui}/layout_editor/editor_page.js	4292	condition	1	current === null	false	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
-{lab.ui}/layout_editor/editor_page.js	4523	string	1	''	'mutated'	a number field refuses a text that is no number and stays empty
-{lab.ui}/layout_editor/editor_page.js	4647	number	1	0	1	the numbers are only compared with each other: all shift by one
-{lab.ui}/layout_editor/editor_page.js	4657	arithmetic	1	++	--	the numbers are only compared with each other, and counting down gives each request its own as well
-{lab.ui}/layout_editor/editor_page.js	4680	condition	1	state.fillSources === null	true	loadFillSources returns the load already made
-{lab.ui}/layout_editor/editor_page.js	4913	string	1	''	'mutated'	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
-{lab.ui}/layout_editor/editor_page.js	5020	string	1	'held'	''	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
-{lab.ui}/layout_editor/editor_page.js	5190	statement	1	render()	void 0	apply() has just rendered without the removed key: the panel already shows none chosen, as a null choice does
-{lab.ui}/layout_editor/editor_page.js	5212	string	1	'_'	''	the ids held here are the sides alone (shift_left …), each starting with its family with or without the underscore, and no family starts another
-{lab.ui}/layout_editor/editor_page.js	5248	condition	1	!LayoutSourceIO.isPreserved(doc())	true	compileEmulation refuses a kept import, and the catch leaves the engine null as the test does
-{lab.ui}/layout_editor/editor_page.js	5304	condition	1	threshold !== null	true	a timer with nothing pending ticks an engine that answers nothing
-{lab.ui}/layout_editor/editor_page.js	5353	condition	1	field	true	the render just above always draws the field
-{lab.ui}/layout_editor/editor_page.js	5368	condition	1	output	true	called by the field of the same section, drawn together
-{lab.ui}/layout_editor/editor_page.js	5546	condition	1	preserved	false	macosDownload refuses for a kept import every variant but its own convention, and the catch leaves it out
-{lab.ui}/layout_editor/editor_page.js	5822	boolean	1	false	true	render() sets it to false before each pass reads it
-{lab.ui}/layout_editor/editor_page.js	5853	string	1	'data-tool'	''	every element that carries data-tool has an id, which is looked at first
-{lab.ui}/layout_editor/editor_page.js	5868	logic	1	||	&&	without a focused element the next test is true as well (root.contains(null) is false), and the root itself takes no focus
-{lab.ui}/layout_editor/editor_page.js	5868	logic	2	||	&&	the focus outside the editor then keeps an anchor, and restoreFocus leaves it alone: the focus was not taken, or is the body, whose focus() does nothing
-{lab.ui}/layout_editor/editor_page.js	5875	logic	1	&&	||	without a keyviz key the box is that same false value, and any keyviz key inside the editor has an ancestor with an id (#le-board, #le-side-slot or the root)
-{lab.ui}/layout_editor/editor_page.js	5884	condition	1	hook	true	without a hook the selector is button[undefined="null"], which matches nothing: no control to focus either way
-{lab.ui}/layout_editor/editor_page.js	5910	condition	1	ids.includes('base')	true	only a kept import can lack a base layer, and there each use of the layer shown is behind isPreserved or compares it with layers that hold no base: nothing is chosen or edited either way
-{lab.ui}/layout_editor/editor_page.js	5955	statement	1	keepActive()	void 0	each tab is read through tabAt, which takes the shown one from the live state
-{lab.ui}/layout_editor/editor_page.js	6032	sign	1	-		differs only for a first width of exactly 1 px, where no editor can be used, and every render places the chip as well
-{lab.ui}/layout_editor/editor_page.js	6032	number	1	1	2	no width is negative
-{lab.ui}/layout_editor/editor_page.js	6052	string	1	'le-score-change'	''	drawScoreChip rewrites the class while the page mounts, before the chip is shown
-{lab.ui}/layout_editor/editor_page.js	6115	comparison	1	>	>=	a change of exactly 0 has not moved, so the verdict is same before this test
-{lab.ui}/layout_editor/editor_page.js	6116	comparison	1	>	>=	the sign is read only for a change that moved, never 0
-{lab.ui}/layout_editor/editor_page.js	6148	condition	1	bar	true	called after a render, or by an observer of the drawn page: the toolbar is always there
-{lab.ui}/layout_editor/editor_page.js	6230	return	1	Promise.resolve()	undefined	the only reader returns it from a promise callback, where undefined settles the same
-{lab.ui}/layout_editor/editor_page.js	6235	boolean	1	false	true	asks for one more render of the same page
-{lab.ui}/layout_editor/editor_page.js	6241	condition	1	LayoutSourceIO.isPreserved(current)	false	a kept import is then compared with the start source, whose text differs: the next line returns
-{lab.ui}/layout_editor/editor_page.js	6251	condition	1	renamed	true	one more render of the same page
-{lab.ui}/layout_editor/editor_page.js	6373	condition	1	tab	true	the export tab is offered for every layout, and the render above drew it
-{lab.ui}/layout_editor/editor_page.js	6374	condition	1	!exportActions	false	the export panel sets its actions unless its report fails, which a layout just made by the engine does not
+{lab.ui}/layout_editor/editor_page.js	4027	condition	1	!node	false	every render draws #le-magnifier, and the keys that call it are inside that render
+{lab.ui}/layout_editor/editor_page.js	4031	condition	1	current	true	every render draws #le-magnifier, and the editor is never emptied while its page lives
+{lab.ui}/layout_editor/editor_page.js	4207	string	1	'unaffected'	''	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
+{lab.ui}/layout_editor/editor_page.js	4225	condition	1	entry.virtual_key === undefined	false	el() skips an undefined value, which leaves the field empty as the empty text does
+{lab.ui}/layout_editor/editor_page.js	4225	string	1	''	'mutated'	a number field refuses a text that is no number and stays empty
+{lab.ui}/layout_editor/editor_page.js	4278	condition	1	Object.prototype.hasOwnProperty.call(remap, code)	true	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
+{lab.ui}/layout_editor/editor_page.js	4290	condition	1	current === null	false	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
+{lab.ui}/layout_editor/editor_page.js	4521	string	1	''	'mutated'	a number field refuses a text that is no number and stays empty
+{lab.ui}/layout_editor/editor_page.js	4645	number	1	0	1	the numbers are only compared with each other: all shift by one
+{lab.ui}/layout_editor/editor_page.js	4655	arithmetic	1	++	--	the numbers are only compared with each other, and counting down gives each request its own as well
+{lab.ui}/layout_editor/editor_page.js	4678	condition	1	state.fillSources === null	true	loadFillSources returns the load already made
+{lab.ui}/layout_editor/editor_page.js	4911	string	1	''	'mutated'	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
+{lab.ui}/layout_editor/editor_page.js	5018	string	1	'held'	''	the drop-down shows the same option and has the same value: with none marked selected, a browser shows the first; only the selected attribute of that option differs, which nothing reads
+{lab.ui}/layout_editor/editor_page.js	5188	statement	1	render()	void 0	apply() has just rendered without the removed key: the panel already shows none chosen, as a null choice does
+{lab.ui}/layout_editor/editor_page.js	5210	string	1	'_'	''	the ids held here are the sides alone (shift_left …), each starting with its family with or without the underscore, and no family starts another
+{lab.ui}/layout_editor/editor_page.js	5246	condition	1	!LayoutSourceIO.isPreserved(doc())	true	compileEmulation refuses a kept import, and the catch leaves the engine null as the test does
+{lab.ui}/layout_editor/editor_page.js	5302	condition	1	threshold !== null	true	a timer with nothing pending ticks an engine that answers nothing
+{lab.ui}/layout_editor/editor_page.js	5351	condition	1	field	true	the render just above always draws the field
+{lab.ui}/layout_editor/editor_page.js	5366	condition	1	output	true	called by the field of the same section, drawn together
+{lab.ui}/layout_editor/editor_page.js	5544	condition	1	preserved	false	macosDownload refuses for a kept import every variant but its own convention, and the catch leaves it out
+{lab.ui}/layout_editor/editor_page.js	5820	boolean	1	false	true	render() sets it to false before each pass reads it
+{lab.ui}/layout_editor/editor_page.js	5851	string	1	'data-tool'	''	every element that carries data-tool has an id, which is looked at first
+{lab.ui}/layout_editor/editor_page.js	5866	logic	1	||	&&	without a focused element the next test is true as well (root.contains(null) is false), and the root itself takes no focus
+{lab.ui}/layout_editor/editor_page.js	5866	logic	2	||	&&	the focus outside the editor then keeps an anchor, and restoreFocus leaves it alone: the focus was not taken, or is the body, whose focus() does nothing
+{lab.ui}/layout_editor/editor_page.js	5873	logic	1	&&	||	without a keyviz key the box is that same false value, and any keyviz key inside the editor has an ancestor with an id (#le-board, #le-side-slot or the root)
+{lab.ui}/layout_editor/editor_page.js	5882	condition	1	hook	true	without a hook the selector is button[undefined="null"], which matches nothing: no control to focus either way
+{lab.ui}/layout_editor/editor_page.js	5908	condition	1	ids.includes('base')	true	only a kept import can lack a base layer, and there each use of the layer shown is behind isPreserved or compares it with layers that hold no base: nothing is chosen or edited either way
+{lab.ui}/layout_editor/editor_page.js	5953	statement	1	keepActive()	void 0	each tab is read through tabAt, which takes the shown one from the live state
+{lab.ui}/layout_editor/editor_page.js	6030	sign	1	-		differs only for a first width of exactly 1 px, where no editor can be used, and every render places the chip as well
+{lab.ui}/layout_editor/editor_page.js	6030	number	1	1	2	no width is negative
+{lab.ui}/layout_editor/editor_page.js	6050	string	1	'le-score-change'	''	drawScoreChip rewrites the class while the page mounts, before the chip is shown
+{lab.ui}/layout_editor/editor_page.js	6113	comparison	1	>	>=	a change of exactly 0 has not moved, so the verdict is same before this test
+{lab.ui}/layout_editor/editor_page.js	6114	comparison	1	>	>=	the sign is read only for a change that moved, never 0
+{lab.ui}/layout_editor/editor_page.js	6146	condition	1	bar	true	called after a render, or by an observer of the drawn page: the toolbar is always there
+{lab.ui}/layout_editor/editor_page.js	6228	return	1	Promise.resolve()	undefined	the only reader returns it from a promise callback, where undefined settles the same
+{lab.ui}/layout_editor/editor_page.js	6233	boolean	1	false	true	asks for one more render of the same page
+{lab.ui}/layout_editor/editor_page.js	6239	condition	1	LayoutSourceIO.isPreserved(current)	false	a kept import is then compared with the start source, whose text differs: the next line returns
+{lab.ui}/layout_editor/editor_page.js	6249	condition	1	renamed	true	one more render of the same page
+{lab.ui}/layout_editor/editor_page.js	6371	condition	1	tab	true	the export tab is offered for every layout, and the render above drew it
+{lab.ui}/layout_editor/editor_page.js	6372	condition	1	!exportActions	false	the export panel sets its actions unless its report fails, which a layout just made by the engine does not
 {lab.ui}/keyboard_map/script.js	106	condition	1	sets.length	true	with no modifier set the state holds undefined instead of null: every reader only tests it or compares it with a set
 {lab.ui}/keyboard_map/script.js	157	condition	1	state.layer	true	without a layer the state holds undefined, which no hold opens (its opens is a layer id or null): no holder is found and the text is empty as well
 {lab.ui}/keyboard_map/script.js	204	condition	1	kind	true	without a kind the selector is [data-kind="undefined"], which matches nothing
