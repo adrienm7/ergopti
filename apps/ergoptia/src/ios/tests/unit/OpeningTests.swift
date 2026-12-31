@@ -29,8 +29,8 @@ final class OpeningTests: XCTestCase {
 		let hotstrings = Hotstrings { [carried] in try! carried.fill($0, settings) }
 		let field = Field()
 		let typist = Typist(
-			layout: try carried.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try carried.spaces(), words: words,
-			wraps: try carried.wraps(), target: field)
+			layout: try carried.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try carried.spaces(),
+			rules: try carried.rules(), words: words, wraps: try carried.wraps(), target: field)
 		return (KeyboardModel(settings: settings, typist: typist, boards: try carried.boards(), target: field), hotstrings, field)
 	}
 
@@ -96,7 +96,9 @@ final class OpeningTests: XCTestCase {
 	func testTheBarWaitsForTheHotstrings() throws {
 		let field = Field()
 		let late = Hotstrings { $0.add("abc★", "alphabet", [.wordStart, .immediate], priority: 1) }
-		let typist = Typist(layout: try Fixtures.layout("ergopti"), hotstrings: late, spaces: try carried.spaces(), words: nil, target: field)
+		let typist = Typist(
+			layout: try Fixtures.layout("ergopti"), hotstrings: late, spaces: try carried.spaces(), rules: try carried.rules(), words: nil,
+			target: field)
 		field.before = "abc"
 		typist.startField()
 		XCTAssertFalse(typist.isStarReady)

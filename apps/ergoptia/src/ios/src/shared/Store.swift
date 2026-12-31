@@ -258,7 +258,7 @@ enum Store {
 	static func spaces() throws -> AutomaticSpace { try carried.spaces() }
 
 	/// The rules of typing that both phones share.
-	static func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
+	static func rules() throws -> TypingRules { try carried.rules() }
 
 	static func words(_ settings: Settings) throws -> WordService {
 		let words = try carried.words(settings, phone: Locale.preferredLanguages)

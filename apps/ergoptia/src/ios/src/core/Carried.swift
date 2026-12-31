@@ -41,6 +41,9 @@ public struct Carried: Sendable {
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	public func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
+	/// The rules of typing that both phones share.
+	public func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
+
 	/// The families of hotstrings, in the order that decides between equals.
 	public func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
