@@ -55,7 +55,7 @@ public class SmallEdgesTest extends Bench {
 	public void aPieceBeforeAnother() {
 		Speech s = new Speech(c);
 		s.field(new android.view.inputmethod.EditorInfo());
-		s.begins("", 0);
+		s.begins("", 0, "fr-FR");
 		String[][] all = {
 			{ "un", "deux", "un " },
 			{ "un", "2", "un " },
@@ -158,8 +158,11 @@ public class SmallEdgesTest extends Bench {
 	public void ownSignsOfAnEmptyLayer() {
 		Layout l = Store.layout(c, Shared.Defaults.LAYOUT);
 		Held.choose(prefs(), l.id, "KeyF", "a b");
-		assertEquals("[a, b]", Held.signs(prefs(), l, "KeyF", null).toString());
-		assertEquals("[A, B]", Held.signs(prefs(), l, "KeyF", "X").subList(1, 3).toString());
+		assertEquals("[a, b]", Held.signs(prefs(), l, "KeyF", null, java.util.Collections.<String>emptyList()).toString());
+		assertEquals(
+			"[A, B]",
+			Held.signs(prefs(), l, "KeyF", "X", java.util.Collections.<String>emptyList()).subList(1, 3).toString()
+		);
 	}
 
 	/** One letter wrong, missing, added or two exchanged: found; two letters wrong are not. */

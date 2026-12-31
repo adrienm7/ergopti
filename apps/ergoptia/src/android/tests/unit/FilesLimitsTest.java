@@ -375,7 +375,7 @@ public class FilesLimitsTest extends Bench {
 	@Test
 	public void whatWasHeardAtTheEnds() {
 		Speech s = heardIn(InputType.TYPE_CLASS_TEXT);
-		s.begins("", 2);
+		s.begins("", 2, "fr-FR");
 		Assert.assertEquals("BONJOUR", s.text("bonjour"));
 		Assert.assertEquals("", s.text(""));
 		Assert.assertEquals(
@@ -383,14 +383,14 @@ public class FilesLimitsTest extends Bench {
 			"",
 			s.text("à la ligne")
 		);
-		s.begins("Fini.", 0);
+		s.begins("Fini.", 0, "fr-FR");
 		Assert.assertEquals(" Et", s.text("et"));
 		prefs().edit().putBoolean("caps", false).commit();
-		s.begins("Fini.", 0);
+		s.begins("Fini.", 0, "fr-FR");
 		Assert.assertEquals(" et", s.text("et"));
 		Assert.assertEquals("nothing was said", "", s.ends("", "x"));
 		Assert.assertEquals(0, s.takesBack("Fini."));
-		s.begins("", 0);
+		s.begins("", 0, "fr-FR");
 		Assert.assertEquals("oui ", s.ends("oui", "non"));
 		Assert.assertEquals("oui", s.ends("oui", ""));
 		Assert.assertEquals("oui", s.ends("oui", ", non"));
@@ -401,11 +401,11 @@ public class FilesLimitsTest extends Bench {
 		while (s.takesBack("mot") > 0) n++;
 		Assert.assertTrue("" + n, n > 1 && n < 200);
 		s = heardIn(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-		s.begins("a", 0);
+		s.begins("a", 0, "fr-FR");
 		Assert.assertEquals("\n", s.text("à la ligne"));
 		s = heardIn(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
 		prefs().edit().putBoolean("caps", true).commit();
-		s.begins("a.", 0);
+		s.begins("a.", 0, "fr-FR");
 		Assert.assertFalse(s.text("et").contains("E"));
 	}
 }

@@ -159,7 +159,7 @@ public class LeastPartsTest extends Bench {
 	@Test
 	public void theWordsBesideTheSpeech() {
 		Speech s = new Speech(c);
-		s.begins("", 0);
+		s.begins("", 0, "fr-FR");
 		assertEquals("bonjour ", s.ends("bonjour", "monde"));
 		assertEquals("bonjour", s.ends("bonjour", " monde"));
 		assertEquals("bonjour", s.ends("bonjour", ""));

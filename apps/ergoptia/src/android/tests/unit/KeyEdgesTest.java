@@ -332,7 +332,16 @@ public class KeyEdgesTest extends KeysBench {
 		open("board-thumb-fr");
 		Board.Key k = null;
 		for (Board.Key x : ((Board) g("board")).keys)
-			if (x.kind == Board.CHAR && Held.signs(prefs(), layout(), x.code, layout().at(x.code, 0)).size() > 1) k = x;
+			if (
+				x.kind == Board.CHAR &&
+				Held.signs(
+					prefs(),
+					layout(),
+					x.code,
+					layout().at(x.code, 0),
+					java.util.Collections.<String>emptyList()
+				).size() > 1
+			) k = x;
 		assertNotNull(k);
 		float[] at = middle(k);
 		ev(MotionEvent.ACTION_DOWN, at);

@@ -82,7 +82,7 @@ public class EdgePartsTest extends Bench {
 		assertEquals(
 			"nothing is named before the words are read",
 			"[]",
-			all.named("main", new EmojiUses(prefs()), 3).toString()
+			all.named("main", new EmojiUses(prefs()), 3, null).toString()
 		);
 	}
 
@@ -222,7 +222,7 @@ public class EdgePartsTest extends Bench {
 	/** Nothing is found before the words are read, and words that no longer read leave the others. */
 	@Test
 	public void drawnWordsThatAreNotThere() throws Exception {
-		Drawn d = new Drawn(c);
+		Drawn d = new Drawn(c, new Predictor(c));
 		assertEquals("[]", d.find(new float[0], new float[0], 0, null, "", null).toString());
 		d.refresh(true);
 		prefs()

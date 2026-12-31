@@ -191,7 +191,7 @@ public class KeptEdgesTest extends Bench {
 	/** A name in two casings counts once, the most used first; a name that is also a word comes after it. */
 	@Test
 	public void theCapitalsOfWhatIsDrawn() throws Exception {
-		Drawn d = new Drawn(c);
+		Drawn d = new Drawn(c, new Predictor(c));
 		Names none = new Names(),
 			some = new Names();
 		ReflectionHelpers.callInstanceMethod(
