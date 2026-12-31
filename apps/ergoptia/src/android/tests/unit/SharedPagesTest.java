@@ -44,7 +44,7 @@ public class SharedPagesTest extends Options {
 		a.show(Reglages.OFFERS);
 		settle(a);
 		String name = "Prédiction par IA — non disponible sur Android",
-			why = "Prévu après la version 2.0.";
+			why = "La version 2.0 du clavier ne l’a pas.";
 		View row = null;
 		for (View w : body()) if ((name + ". " + why).contentEquals("" + w.getContentDescription())) row = w;
 		Assert.assertNotNull(name, row);
