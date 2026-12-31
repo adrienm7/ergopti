@@ -88,6 +88,8 @@ Il garde ceci sur votre téléphone seulement, dans son dossier privé :
 
 Une copie qu’une application signale comme privée, telle qu’un mot de passe, reste une heure, chiffrée, sauf autre choix. Il en va de même pour ce que vous copiez dans une fenêtre privée. Les mots de passe que vous tapez ne sont pas gardés, sauf si vous activez cette option. Le clavier n’apprend rien dans un champ de mot de passe.
 
+Le clavier remarque une phrase tapée cinq fois pour proposer une hotstring. Cette option est active au départ et se coupe dans les réglages. Il garde d’abord une empreinte et un nombre, pas la phrase. À la cinquième fois, il garde la phrase, chiffrée, sur votre téléphone, jusqu’à votre réponse. La notification ne montre jamais cette phrase. Rien n’est retenu dans un champ de mot de passe ou privé.
+
 Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
 
 Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.

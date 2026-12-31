@@ -315,6 +315,48 @@ public class WindowsTest extends Options {
 		Assert.assertNotNull(says(all, "Aucun mot appris pour l’instant."));
 	}
 
+	/** The page of the suggestions shows the phrase that waits: it becomes a hotstring, is refused, or leaves with the words. */
+	@Test
+	public void aPhraseTypedOften() throws Exception {
+		Vault.Box box = Vault.box;
+		PhraseBook.Printer printer = PhraseBook.printer;
+		Vault.box = SecretsTest.box();
+		PhraseBook.printer = PhrasesTest.printer();
+		try {
+			open(1170);
+			quiet();
+			PhraseBook book = (PhraseBook) f(k, "phrases");
+			phrase(book, "Merci pour votre message.");
+			press(Reglages.SUGGESTIONS, "« Merci pour votre message. »");
+			fill("Abréviation, par exemple adr", "mvm");
+			answer(YES);
+			PhrasesTest.filed();
+			Assert.assertTrue(Store.mine(k), Store.mine(k).contains("mvm = Merci pour votre message."));
+			Assert.assertNull(book.proposed());
+			phrase(book, "Bonne journée à toute la famille.");
+			press(Reglages.SUGGESTIONS, Shared.Texts.PHRASES_REFUSE);
+			PhrasesTest.filed();
+			Assert.assertNull(book.proposed());
+			phrase(book, "Encore une phrase qui revient.");
+			press(Reglages.SUGGESTIONS, "Tout oublier");
+			PhrasesTest.filed();
+			Assert.assertNull(book.proposed());
+			Assert.assertFalse(PhraseBook.waits(k));
+		} finally {
+			Vault.box = box;
+			PhraseBook.printer = printer;
+		}
+	}
+
+	private static void phrase(PhraseBook book, String text) throws Exception {
+		for (int i = 0; i < Shared.Phrases.TIMES; i++) {
+			for (String letter : text.split("")) book.struck(letter);
+			book.ended(text);
+		}
+		PhrasesTest.filed();
+		Assert.assertEquals(text, book.proposed());
+	}
+
 	/** Waits for every dictionary being read. */
 	void loaded() throws Exception {
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();

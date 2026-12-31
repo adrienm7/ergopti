@@ -1,0 +1,127 @@
+{
+	"_comment": "What both phones make of a text whose sentence ends: `text` is what stands before the cursor, the sign that ends it included; `phrase` is what a hotstring would write, or null when nothing counts; `same` is what two typings of it are compared by. ledger: days are numbered; each typing is [day, phrase]; `proposed` is the rank of each typing that proposes, from 1; `kept` is how many are counted at the end; `refuse` is the phrase the user refuses before the typing of that rank.",
+	"phrases": [
+		{
+			"text": "Merci pour votre message.",
+			"phrase": "Merci pour votre message.",
+			"same": "merci pour votre message"
+		},
+		{
+			"text": "Bonjour. Je vous réponds dès demain !",
+			"phrase": "Je vous réponds dès demain !",
+			"same": "je vous réponds dès demain"
+		},
+		{
+			"text": "Première ligne\nà bientôt à la maison\n",
+			"phrase": "à bientôt à la maison",
+			"same": "à bientôt à la maison"
+		},
+		{
+			"text": "J’arrive  dans une minute.",
+			"phrase": "J’arrive  dans une minute.",
+			"same": "j'arrive dans une minute"
+		},
+		{
+			"text": "Tu viens avec nous ce soir ?",
+			"phrase": "Tu viens avec nous ce soir ?",
+			"same": "tu viens avec nous ce soir"
+		},
+		{
+			"text": "On se retrouve là-bas alors...",
+			"phrase": "On se retrouve là-bas alors...",
+			"same": "on se retrouve là-bas alors"
+		},
+		{ "text": "D’accord merci.", "phrase": null },
+		{ "text": "Oui à toi.", "phrase": null },
+		{ "text": "Mon code est 4821 pour la porte.", "phrase": null },
+		{ "text": "Carte 4970 1012 3456 7890 valable encore.", "phrase": null },
+		{ "text": "Mon adresse est jean@exemple.fr", "phrase": null },
+		{ "text": "Écrire à jean@exemple pour la suite.", "phrase": null },
+		{ "text": "Le site est https://exemple pour tous.", "phrase": null },
+		{ "text": "Une phrase qui attend encore sa fin", "phrase": null },
+		{ "text": "", "phrase": null },
+		{ "text": "...", "phrase": null }
+	],
+	"ledger": [
+		{
+			"name": "proposed at the fifth typing, then counted anew",
+			"typed": [
+				[1, "a"],
+				[1, "a"],
+				[2, "a"],
+				[3, "a"],
+				[9, "a"],
+				[9, "a"]
+			],
+			"proposed": [5],
+			"kept": 1
+		},
+		{
+			"name": "one that is rare is forgotten between two typings",
+			"typed": [
+				[1, "a"],
+				[2, "a"],
+				[3, "a"],
+				[4, "a"],
+				[35, "a"]
+			],
+			"proposed": [],
+			"kept": 1
+		},
+		{
+			"name": "the last day still counts",
+			"typed": [
+				[1, "a"],
+				[2, "a"],
+				[3, "a"],
+				[4, "a"],
+				[34, "a"]
+			],
+			"proposed": [5],
+			"kept": 0
+		},
+		{
+			"name": "the others leave on time too",
+			"typed": [
+				[1, "a"],
+				[1, "b"],
+				[40, "c"]
+			],
+			"proposed": [],
+			"kept": 1
+		},
+		{
+			"name": "one refused is never proposed again",
+			"typed": [
+				[1, "a"],
+				[1, "a"],
+				[1, "a"],
+				[1, "a"],
+				[1, "a"],
+				[2, "a"],
+				[2, "a"],
+				[2, "a"],
+				[2, "a"],
+				[2, "a"],
+				[2, "a"]
+			],
+			"refuse": { "before": 6, "phrase": "a" },
+			"proposed": [5],
+			"kept": 1
+		},
+		{
+			"name": "a refusal outlives the time of a count",
+			"typed": [
+				[1, "a"],
+				[60, "a"],
+				[60, "a"],
+				[60, "a"],
+				[60, "a"],
+				[60, "a"]
+			],
+			"refuse": { "before": 2, "phrase": "a" },
+			"proposed": [],
+			"kept": 1
+		}
+	]
+}

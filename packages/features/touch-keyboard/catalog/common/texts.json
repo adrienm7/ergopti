@@ -265,5 +265,12 @@
 		"none": "Aucune hotstring",
 		"others": "… et {count} autres",
 		"offered": "{key} écrit {text}"
+	},
+	"phrases": {
+		"offer": "Hotstring : « {phrase} » ?",
+		"refuse": "Non merci",
+		"never": "Ne plus proposer",
+		"off": "Les phrases répétées ne sont plus proposées",
+		"take": "Phrase tapée souvent : en faire une hotstring"
 	}
 }

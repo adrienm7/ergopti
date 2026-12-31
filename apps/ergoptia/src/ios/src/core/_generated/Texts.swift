@@ -254,6 +254,14 @@ public enum Texts {
 		public static let offered: String = "{key} écrit {text}"
 	}
 
+	public enum Phrases {
+		public static let offer: String = "Hotstring : « {phrase} » ?"
+		public static let refuse: String = "Non merci"
+		public static let never: String = "Ne plus proposer"
+		public static let off: String = "Les phrases répétées ne sont plus proposées"
+		public static let take: String = "Phrase tapée souvent : en faire une hotstring"
+	}
+
 	public enum Learned {
 		public static let importedAdded: String = "Mots ajoutés : {count}"
 		public static let importedRaised: String = "Mots tapés plus souvent : {count}"

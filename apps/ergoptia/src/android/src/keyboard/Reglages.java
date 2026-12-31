@@ -1873,7 +1873,7 @@ public final class Reglages
 				"",
 				new Act() {
 					void run() {
-						one(n);
+						one(n, "", null);
 					}
 				}
 			);
@@ -1883,7 +1883,7 @@ public final class Reglages
 			true,
 			new Act() {
 				void run() {
-					one(-1);
+					one(-1, "", null);
 				}
 			}
 		);
@@ -1903,7 +1903,8 @@ public final class Reglages
 	}
 
 	/** Adds a hotstring, or changes the one at `n`. */
-	private void one(final int n) {
+	/** Asks for a hotstring: a new one that writes `text` when `n` is negative; `kept` follows once it is saved. */
+	private void one(final int n, String text, final Act kept) {
 		final List<String[]> l = mine();
 		LinearLayout v = new LinearLayout(this);
 		v.setOrientation(LinearLayout.VERTICAL);
@@ -1911,6 +1912,7 @@ public final class Reglages
 		ui.begin(v);
 		final EditText a = ui.field("Abréviation, par exemple adr", false),
 			t = ui.field("Texte complet", true);
+		t.setText(text);
 		a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		if (n >= 0) {
 			a.setText(l.get(n)[0]);
@@ -1935,6 +1937,7 @@ public final class Reglages
 						String[] h = { k, s.replace("\n", "\\n") };
 						if (n < 0) l.add(h);
 						else l.set(n, h);
+						if (kept != null) kept.run();
 						keep(l);
 					}
 				}
@@ -1998,6 +2001,7 @@ public final class Reglages
 		else if (slot.equals("languages")) languages();
 		else if (slot.equals("learned")) learnedWords();
 		else if (slot.equals("forget")) forget();
+		else if (slot.equals("phrases")) phrases();
 		else if (slot.equals("addresses")) addresses();
 		else if (slot.equals("ai")) ai();
 		else if (slot.equals("captures")) captures();
@@ -2094,6 +2098,56 @@ public final class Reglages
 		);
 	}
 
+	/** The phrases typed often, once their row is drawn. */
+	private PhraseBook book;
+
+	private PhraseBook book() {
+		if (book == null) book = PhraseBook.of(
+			this,
+			new Runnable() {
+				public void run() {
+					again.run();
+				}
+			}
+		);
+		return book;
+	}
+
+	/** The phrase that waits for an answer; nothing when none does. */
+	private void phrases() {
+		final PhraseBook book = book();
+		final String phrase = book.proposed();
+		if (phrase == null) return;
+		ui.link(
+			"« " + phrase + " »",
+			Shared.Texts.PHRASES_TAKE,
+			"",
+			new Act() {
+				void run() {
+					one(
+						-1,
+						phrase,
+						new Act() {
+							void run() {
+								book.answered();
+							}
+						}
+					);
+				}
+			}
+		);
+		ui.button(
+			Shared.Texts.PHRASES_REFUSE,
+			false,
+			new Act() {
+				void run() {
+					book.answered();
+					again.run();
+				}
+			}
+		);
+	}
+
 	private void forget() {
 		ui.link(
 			"Tout oublier",
@@ -2101,6 +2155,7 @@ public final class Reglages
 			"",
 			new Act() {
 				void run() {
+					book().forget();
 					words.forgetAll();
 				}
 			}

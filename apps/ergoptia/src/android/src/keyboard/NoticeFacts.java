@@ -28,7 +28,8 @@ final class NoticeFacts {
 		BACKUP = "noticeBackup",
 		WEEK = "noticeWeek",
 		DAY = "noticeDay",
-		WORDS = "noticeWords";
+		WORDS = "noticeWords",
+		PHRASE = "noticePhrase";
 	private static final int WEEK_DAYS = java.time.DayOfWeek.values().length;
 
 	private NoticeFacts() {}
@@ -65,12 +66,14 @@ final class NoticeFacts {
 		List<Hotstrings.Entry> tricks = whole && on.containsKey(TRICK) ? tricks(c) : new ArrayList<Hotstrings.Entry>();
 		boolean exercise = whole && on.containsKey(EXERCISE) && teaches(c);
 		int words = whole && on.containsKey(WORDS) ? newWords(c) : 0;
+		int phrase = on.containsKey(PHRASE) && PhraseBook.waits(c) ? 1 : 0;
 		long age = on.containsKey(BACKUP) ? ChronoUnit.DAYS.between(saved(c, today), today) : 0;
 		for (int i = 0; i < all.size(); i++) {
 			Map<String, Object> f = all.get(i);
 			if (on.containsKey(LANGUAGE)) f.put("ready", file(c).getInt(READY, 0));
 			f.put("backupAge", (int) age + i);
 			f.put("newWords", words);
+			f.put("phrase", phrase);
 			f.put("exercise", exercise ? 1 : 0);
 			if (!tricks.isEmpty()) {
 				Hotstrings.Entry e = tricks.get(Notices.pick(today.plusDays(i), tricks.size()));

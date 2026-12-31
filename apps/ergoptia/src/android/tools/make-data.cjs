@@ -339,7 +339,8 @@ function sharedClass() {
 		'gestures',
 		'strikes',
 		'drawn',
-		'dictation'
+		'dictation',
+		'phrases'
 	].map((name) => touch(`${name}.json`));
 	return javaClass(
 		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],

@@ -71,6 +71,11 @@
 					"windows",
 					"macos",
 					"linux"
+				],
+				"packages/features/touch-keyboard/tests/common/unit/phrase_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
 				]
 			}
 		},

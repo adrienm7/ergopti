@@ -20,6 +20,8 @@ final class Selected {
 	/** The abbreviation being typed for `text`, or null. */
 	private PageInput input;
 	private String text;
+	/** What follows once the hotstring is kept. */
+	private Runnable kept;
 
 	Selected(Clavier k) {
 		this.k = k;
@@ -135,7 +137,14 @@ final class Selected {
 	boolean make() {
 		String s = Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED) ? selection().trim() : "";
 		if (s.isEmpty()) return false;
+		make(s, null);
+		return true;
+	}
+
+	/** Asks for the abbreviation of a text; `kept` follows once there is one. */
+	void make(String s, Runnable kept) {
 		text = s;
+		this.kept = kept;
 		input = new PageInput(
 			k.keys(),
 			new Runnable() {
@@ -146,7 +155,6 @@ final class Selected {
 		);
 		k.aside(input);
 		k.followed();
-		return true;
 	}
 
 	/** The bar while the abbreviation is typed: what it will write, and the way out. */
@@ -192,7 +200,9 @@ final class Selected {
 		}
 		b.append(key).append(" = ").append(text.replace("\n", "\\n")).append('\n');
 		Store.prefs(k).edit().putString("mine", b.toString()).apply();
+		Runnable then = kept;
 		stop();
+		if (then != null) then.run();
 		k.said(key + " écrit maintenant ce texte");
 	}
 
@@ -201,5 +211,6 @@ final class Selected {
 		if (making()) k.aside(null);
 		input = null;
 		text = null;
+		kept = null;
 	}
 }

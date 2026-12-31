@@ -88,6 +88,8 @@ It keeps these on your phone only, in its private folder:
 
 A copy that an app marks as private, such as a password, stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window. The passwords you type are not kept, unless you turn that on. In a password field the keyboard learns nothing.
 
+The keyboard notices a phrase typed five times to suggest a hotstring. This option is on from the start and is turned off in the settings. It first keeps a fingerprint and a number, not the phrase. The fifth time, it keeps the phrase, encrypted, on your phone, until you answer. The notification never shows this phrase. Nothing is kept in a password field or a private one.
+
 You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
 
 You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.

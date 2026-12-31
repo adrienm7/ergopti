@@ -1,0 +1,12 @@
+{
+	"_comment": "The phrases typed often, that both phones propose to turn into hotstrings. A phrase is what stands since the last sign of ends or the last new line, once a sign of ends or a new line is typed. It counts when it has at least words words and letters letters, at most longest signs, no digit (a card, a code, a date) and no sign of refused (an address of mail or of a site). Two are the same whatever their case, their apostrophes and their spaces. times: how often it is typed before it is proposed. forgetDays: a phrase typed five times in a month saves the user something, and one that is rarer leaves; most: how many are counted at once, the one typed the longest ago leaves first. byHand: the least part of its letters that the keys wrote one by one, so that a text pasted or written by a hotstring does not count.",
+	"ends": [".", "!", "?", "…"],
+	"refused": ["@", "/", "\\", "_", "#", "=", "★"],
+	"words": 3,
+	"letters": 12,
+	"longest": 200,
+	"times": 5,
+	"forgetDays": 30,
+	"most": 200,
+	"byHand": 0.5
+}

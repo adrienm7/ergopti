@@ -278,6 +278,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
+| [Une hotstring pour ce qui est tapé souvent](#repeated-phrases) | Non | Non | Non | Oui | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
@@ -399,6 +400,18 @@ Par exemple : Un mot sélectionné, puis (, donne « (mot) ».
 Coupée au départ.
 
 Réglages : Taper un symbole encadre la sélection · Taper un symbole encadre la sélection
+
+<a id="repeated-phrases"></a>
+
+### Une hotstring pour ce qui est tapé souvent
+
+Quand la même phrase a été tapée cinq fois, la barre propose d’en faire une hotstring. Un appui l’accepte et demande l’abréviation, un autre la refuse pour de bon, et un troisième coupe ces propositions. Une phrase avec un nombre ou une adresse ne compte jamais.
+
+Par exemple : « Merci beaucoup et bonne journée. » tapé cinq fois : la barre la propose.
+
+- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+
+Réglages : Proposer les phrases répétées
 
 <a id="phone-sums"></a>
 
@@ -1140,7 +1153,7 @@ Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire o
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : La hotstring du jour, la sauvegarde ancienne et les mots à relire. Les bilans montreraient d’anciens chiffres.
 
-Réglages : Par jour, au plus · Avec le son du téléphone · Bilan du jour · Heure · Jours · Bilan de la semaine · Heure · Jours · Hotstring du jour · Heure · Jours · Exercice du jour · Heure · Jours · Langue prête · À partir de · Jours · Rappel de sauvegarde · Heure · Jours · Rappel des mots appris · Heure · Jours
+Réglages : Par jour, au plus · Avec le son du téléphone · Bilan du jour · Heure · Jours · Bilan de la semaine · Heure · Jours · Hotstring du jour · Heure · Jours · Exercice du jour · Heure · Jours · Langue prête · À partir de · Jours · Rappel de sauvegarde · Heure · Jours · Phrase répétée · À partir de · Jours · Rappel des mots appris · Heure · Jours
 
 ## Dispositions
 
@@ -1600,7 +1613,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [La vitesse hors du clavier du téléphone](#phone-speed-outside), [Des notifications choisies une par une](#phone-notifications), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Une hotstring pour ce qui est tapé souvent](#repeated-phrases), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [La vitesse hors du clavier du téléphone](#phone-speed-outside), [Des notifications choisies une par une](#phone-notifications), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

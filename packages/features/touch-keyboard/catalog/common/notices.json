@@ -1,6 +1,11 @@
 {
 	"_comment": "The notifications of the phones: Android compiles them in, iOS reads them. kinds are in the order of their importance: when the user wants fewer in a day than there are, the first ones win. Each has three settings: its id, its id and « Hour », its id and « Days ». at is « hour » when it comes at that hour, « after » when it comes as soon as it is true, from that hour on. It comes when its fact is at least « least », and not again before « rest » days. {names} in a text are facts, numbers or texts; none is ever something the user typed. opens is the page a tap opens. rules: « after » kinds wait for the next day from the hour « latest »; one missed by less than « grace » minutes still comes; days is how far ahead they are planned, for a system that must be told in advance; the hotstring of a day is the one whose rank is its number since 1970 times stride, modulo how many there are.",
-	"rules": { "latest": 22, "grace": 60, "days": 7, "stride": 7919 },
+	"rules": {
+		"latest": 22,
+		"grace": 60,
+		"days": 7,
+		"stride": 7919
+	},
 	"kinds": [
 		{
 			"id": "noticeStreak",
@@ -71,6 +76,16 @@
 			"opens": "stats",
 			"title": "Bilan du jour",
 			"text": "{daySpeed} mots par minute, {dayKeys} touches, {dayMinutes} min de frappe."
+		},
+		{
+			"id": "noticePhrase",
+			"at": "after",
+			"fact": "phrase",
+			"least": 1,
+			"rest": 1,
+			"opens": "suggestions",
+			"title": "Phrase tapée souvent",
+			"text": "Elle peut devenir une hotstring."
 		},
 		{
 			"id": "noticeWords",

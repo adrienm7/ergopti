@@ -20,12 +20,11 @@ TAPER
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
 • Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau.
 • Dates et informations personnelles : Une abréviation peut contenir la date du jour, un nom, une adresse ou le presse-papiers. La date seulement, une fois activée.
+• Une hotstring pour ce qui est tapé souvent : Quand la même phrase a été tapée cinq fois, la barre propose d’en faire une hotstring.
 • Le résultat d’un calcul : Après le signe égal, le résultat vient tout seul.
 • Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 • Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.
-• Dictée : Ce qui est dit à voix haute s’écrit.
-• GIF et mèmes : Une recherche trouve un GIF ou un mème sur le site choisi.
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.

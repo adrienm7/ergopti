@@ -20,6 +20,7 @@ WRITE FASTER
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
 • What was copied before: Copied texts and pictures stay at hand, to paste them again.
 • Dates and personal details: An abbreviation can hold today’s date, a name, an address or the clipboard. The date only, once turned on.
+• A hotstring for what you type often: After the same phrase was typed five times, the bar offers to make a hotstring of it.
 • The result of a sum: After an equals sign, the result comes by itself.
 • A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
 • Words it learns: A word typed several times is offered from then on.
@@ -33,7 +34,6 @@ CORRECTIONS
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • Words and apps left alone: A word, or a whole application, can be left out of the corrections.
-• A switch that leaves the text alone: One press stops the corrections, the automatic capitals and the added spaces.
 
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.

@@ -278,6 +278,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
+| [A hotstring for what you type often](#repeated-phrases) | No | No | No | Yes | Not yet |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
 | [Words it learns](#learned-words) | Yes | Yes | Yes | Yes | Yes |
@@ -399,6 +400,18 @@ For example: Select a word and type (: it becomes “(word)”.
 Off until it is turned on.
 
 Settings: Typing a symbol wraps the selection · Typing a symbol wraps the selection
+
+<a id="repeated-phrases"></a>
+
+### A hotstring for what you type often
+
+After the same phrase was typed five times, the bar offers to make a hotstring of it. One touch takes it and asks for the abbreviation, another one refuses it for good, and a third turns the suggestions off. A phrase with a number or an address never counts.
+
+For example: “Thank you and have a nice day.” typed five times: the bar offers it.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
+
+Settings: Suggest repeated phrases
 
 <a id="phone-sums"></a>
 
@@ -1140,7 +1153,7 @@ A summary of the day or the week, an old backup, words to review or a hotstring 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: The hotstring of the day, an old backup and the words to review. The summaries would show old figures.
 
-Settings: A day, at most · With the sound of the phone · Summary of the day · Hour · Days · Summary of the last 7 days · Hour · Days · Hotstring of the day · Hour · Days · Exercise of the day · Hour · Days · Language ready · From · Days · Backup reminder · Hour · Days · Learned words reminder · Hour · Days
+Settings: A day, at most · With the sound of the phone · Summary of the day · Hour · Days · Summary of the last 7 days · Hour · Days · Hotstring of the day · Hour · Days · Exercise of the day · Hour · Days · Language ready · From · Days · Backup reminder · Hour · Days · Repeated phrase · From · Days · Learned words reminder · Hour · Days
 
 ## Layouts
 
@@ -1600,7 +1613,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [The speed outside the phone keyboard](#phone-speed-outside), [Notifications chosen one by one](#phone-notifications), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A hotstring for what you type often](#repeated-phrases), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [The speed outside the phone keyboard](#phone-speed-outside), [Notifications chosen one by one](#phone-notifications), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

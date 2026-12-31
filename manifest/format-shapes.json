@@ -6305,6 +6305,23 @@
 				"rules.stride": ["number"]
 			}
 		},
+		"touch-keyboard-phrases": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"byHand": ["number"],
+				"ends": ["list"],
+				"ends[]": ["string"],
+				"forgetDays": ["number"],
+				"letters": ["number"],
+				"longest": ["number"],
+				"most": ["number"],
+				"refused": ["list"],
+				"refused[]": ["string"],
+				"times": ["number"],
+				"words": ["number"]
+			}
+		},
 		"touch-keyboard-practice": {
 			"version": 1,
 			"shape": {
@@ -6895,6 +6912,12 @@
 				"pen": ["table"],
 				"pen.how": ["string"],
 				"pen.zone": ["string"],
+				"phrases": ["table"],
+				"phrases.never": ["string"],
+				"phrases.off": ["string"],
+				"phrases.offer": ["string"],
+				"phrases.refuse": ["string"],
+				"phrases.take": ["string"],
 				"settings": ["table"],
 				"settings.damaged": ["string"],
 				"settings.more": ["string"],

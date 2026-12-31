@@ -4042,6 +4042,111 @@
 			}
 		},
 		{
+			"id": "repeated-phrases",
+			"module": "packages/features/touch-keyboard",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "phrases",
+					"name": {
+						"en": "Suggest repeated phrases",
+						"fr": "Proposer les phrases répétées"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A hotstring for what you type often",
+					"summary": "After the same phrase was typed five times, the bar offers to make a hotstring of it.",
+					"details": "One touch takes it and asks for the abbreviation, another one refuses it for good, and a third turns the suggestions off. A phrase with a number or an address never counts.",
+					"example": "“Thank you and have a nice day.” typed five times: the bar offers it.",
+					"keywords": [
+						"phrase",
+						"hotstring",
+						"repeated",
+						"snippet",
+						"suggestion"
+					]
+				},
+				"fr": {
+					"name": "Une hotstring pour ce qui est tapé souvent",
+					"summary": "Quand la même phrase a été tapée cinq fois, la barre propose d’en faire une hotstring.",
+					"details": "Un appui l’accepte et demande l’abréviation, un autre la refuse pour de bon, et un troisième coupe ces propositions. Une phrase avec un nombre ou une adresse ne compte jamais.",
+					"example": "« Merci beaucoup et bonne journée. » tapé cinq fois : la barre la propose.",
+					"keywords": [
+						"phrase",
+						"hotstring",
+						"répétition",
+						"abréviation",
+						"proposition"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-sums",
 			"module": "packages/features/touch-keyboard",
 			"category": "writing",
@@ -12120,6 +12225,36 @@
 					]
 				},
 				{
+					"id": "noticePhrase",
+					"name": {
+						"en": "Repeated phrase",
+						"fr": "Phrase répétée"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticePhraseHour",
+					"name": {
+						"en": "From",
+						"fr": "À partir de"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticePhraseDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "noticeWords",
 					"name": {
 						"en": "Learned words reminder",
@@ -17276,6 +17411,7 @@
 						"field-keys",
 						"long-press-signs",
 						"enter-key",
+						"repeated-phrases",
 						"phone-wrap",
 						"sensitive-copies",
 						"phone-caps-word",

@@ -53,6 +53,7 @@ const SHARED = {
 	texts: { stats: { empty: 'Rien' }, notices: { channelLive: 'Speed' } },
 	notices: { rules: { days: 7 }, kinds: [{ id: 'noticeDay', at: 'hour', title: 'Today' }] },
 	mail: { most: 1 },
+	phrases: { times: 5 },
 	chords: { least: 2 },
 	drawn: { elision: 20 },
 	strikes: { kind: 'Which one' },

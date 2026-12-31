@@ -55,6 +55,8 @@ public class Clavier
 	/** Codes and passwords offered by Android; null before its version 11. */
 	private Autofills autofills;
 	private final Selected selected = new Selected(this);
+	/** The phrases typed often. */
+	private PhraseBook phrases;
 	private final CapsWord capsWord = new CapsWord();
 	/** The setting that lets Shift then ★ start CapsWord. */
 	static final String CAPS_WORD = "capsWord";
@@ -116,6 +118,15 @@ public class Clavier
 		Opening.begins(Opening.CLIPS);
 		clips = Clips.starting(this, this);
 		typed = new Typed(this);
+		phrases = new PhraseBook(
+			this,
+			new Runnable() {
+				public void run() {
+					if (view != null && isInputViewShown()) followed();
+				}
+			}
+		);
+		phrases.begin();
 		stats = new Stats(this);
 		clips.then = new Runnable() {
 			public void run() {
@@ -231,6 +242,7 @@ public class Clavier
 		captures.close();
 		clips.stop();
 		typed.stop();
+		phrases.stop();
 		dictee.stop();
 		lecture.stop();
 		Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this);
@@ -265,6 +277,7 @@ public class Clavier
 			}
 			if (key == null || key.equals(Stats.ON) || key.equals(Stats.BAR)) counting();
 			if (StatusSpeed.ON.equals(key) || Bubble.ON.equals(key)) counting();
+			if (PhraseBook.ON.equals(key) && !PhraseBook.on(p)) phrases.forget();
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				reread();
@@ -1153,6 +1166,10 @@ public class Clavier
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
 		if (seen != null && seen.equals(around())) return;
+		// The application sent what was written, with a button of its own.
+		if (seen != null && phrased() && before().isEmpty() && following().isEmpty()) phrases.ended(
+			seen.substring(0, seen.indexOf('\n')) + LINE
+		);
 		// The cursor went elsewhere: Backspace erases there, and gives nothing back.
 		if (seen != null) last = null;
 		auto();
@@ -1455,8 +1472,24 @@ public class Clavier
 		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
-	/** Types one character through the hotstrings. True when it has been written. */
+	/** Types one character. True when it has been written. */
 	private boolean type(String ch) {
+		boolean written = written(ch);
+		if (!phrased()) return written;
+		phrases.struck(ch);
+		// Two spaces wrote a full stop.
+		boolean stop = ch.equals(" ") && last != null && last.insert.equals(". ");
+		if (stop || (written && Phrases.ends(ch))) phrases.ended(stop ? before().trim() : before());
+		return written;
+	}
+
+	/** Whether the phrases of this field are counted: those of a private field, of a password or of an address never are. */
+	private boolean phrased() {
+		return typing == null && studies() && !secret && !mailField && !siteField;
+	}
+
+	/** Writes one character through the hotstrings. True when it has been written. */
+	private boolean written(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
 		if (reopened(ch) || tied(ch)) return true;
@@ -1846,6 +1879,7 @@ public class Clavier
 				if (!fixed) count(before(), LINE);
 			}
 		}
+		if (phrased()) phrases.ended(fixed && line ? before() : before() + LINE);
 		if (!fixed) last = null;
 		return fixed;
 	}
@@ -2547,6 +2581,7 @@ public class Clavier
 		);
 		if (waits(l)) return;
 		final String w = current();
+		if (w.isEmpty() && phrased()) phrases.offer(this, l, selected);
 		view.writing = !w.isEmpty();
 		// The keys wrote it, or the cursor went to a word that was already there: whose that one is is not known.
 		if (wrote) token = w;

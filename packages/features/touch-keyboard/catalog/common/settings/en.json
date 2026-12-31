@@ -1026,6 +1026,19 @@
 		"speedBubble": {
 			"label": "Speed in a bubble",
 			"help": "A small bubble above the keyboard, moved with a finger"
+		},
+		"phrases": {
+			"label": "Suggest repeated phrases",
+			"help": "After five times, the bar offers to make a hotstring of it"
+		},
+		"noticePhrase": {
+			"label": "Repeated phrase"
+		},
+		"noticePhraseHour": {
+			"label": "From"
+		},
+		"noticePhraseDays": {
+			"label": "Days"
 		}
 	},
 	"texts": {

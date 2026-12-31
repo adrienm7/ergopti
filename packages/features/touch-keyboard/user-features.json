@@ -368,6 +368,46 @@
 			}
 		},
 		{
+			"id": "repeated-phrases",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["phrases", "slot:phrases"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A hotstring for what you type often",
+					"summary": "After the same phrase was typed five times, the bar offers to make a hotstring of it.",
+					"details": "One touch takes it and asks for the abbreviation, another one refuses it for good, and a third turns the suggestions off. A phrase with a number or an address never counts.",
+					"example": "“Thank you and have a nice day.” typed five times: the bar offers it.",
+					"keywords": ["phrase", "hotstring", "repeated", "snippet", "suggestion"]
+				},
+				"fr": {
+					"name": "Une hotstring pour ce qui est tapé souvent",
+					"summary": "Quand la même phrase a été tapée cinq fois, la barre propose d’en faire une hotstring.",
+					"details": "Un appui l’accepte et demande l’abréviation, un autre la refuse pour de bon, et un troisième coupe ces propositions. Une phrase avec un nombre ou une adresse ne compte jamais.",
+					"example": "« Merci beaucoup et bonne journée. » tapé cinq fois : la barre la propose.",
+					"keywords": ["phrase", "hotstring", "répétition", "abréviation", "proposition"]
+				}
+			}
+		},
+		{
 			"id": "space-after-star",
 			"category": "writing",
 			"importance": 3,
@@ -3174,6 +3214,9 @@
 					"noticeBackup",
 					"noticeBackupHour",
 					"noticeBackupDays",
+					"noticePhrase",
+					"noticePhraseHour",
+					"noticePhraseDays",
 					"noticeWords",
 					"noticeWordsHour",
 					"noticeWordsDays"

@@ -761,6 +761,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-phrases",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/phrases.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-practice",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/practice.json"],
 			"version": 1

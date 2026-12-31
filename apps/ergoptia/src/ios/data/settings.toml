@@ -435,6 +435,10 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
+# The app cannot read the phrase that waits: the key of the keyboard is its own.
+noticePhrase = "the proposal is in the bar of the keyboard"
+noticePhraseHour = "see noticePhrase"
+noticePhraseDays = "see noticePhrase"
 # The app plans a notification when it opens, long before its hour: the figures of the day would be old ones by then.
 # Whether the keyboard may plan it when it closes is to try on a real device.
 noticeDay = "old figures"
@@ -444,6 +448,8 @@ noticeWeek = "old figures"
 noticeWeekHour = "see noticeDay"
 noticeWeekDays = "see noticeDay"
 # Possible, and not written yet.
+phrases = "the phrases typed often come after the shared rules"
+"slot:phrases" = "see phrases"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]
