@@ -14,8 +14,9 @@ FEATURES & RATIONALE:
    measures on those it keeps aside, never learned.
 2. The same command gives the same file on the same machine: a fixed seed, a
    fixed number of steps and threads, deterministic operations.
-3. next_word.bin holds 8-bit weights, each row with its scale, and the SHA-256 of
-   the context.txt whose words it numbers: an engine refuses one for other words.
+3. next_word.bin holds 8-bit weights, each row with its scale, the SHA-256 of the
+   words of context.txt it numbers, for the build's check, and a hash of them
+   that every engine computes alike (words_hash), to refuse one of other words.
 
 USAGE:
     python3 train-next-word.py --language fr --learned <folder> [--steps N]
@@ -33,6 +34,7 @@ import random
 import struct
 import sys
 import time
+import tomllib
 from pathlib import Path
 
 import torch
@@ -58,15 +60,20 @@ SEED = 1
 THREADS = 4
 MAGIC = b"ENW1"
 # 2: the header pins the words, not the whole context.txt, whose other sections a model never reads.
-FORMAT_VERSION = 2
+# 3: and holds words_hash, which a reader without SHA-256 (the Lua of every computer) computes.
+FORMAT_VERSION = 3
+# words_hash: each byte of the words added to 257 times the hash, modulo the largest prime under 2^32: exact in a
+# double, so in every Lua, and in Java and Swift.
+HASH_BASE = 257
+HASH_PRIME = 4294967291
 # How the counts back off, roughly as the engine does: the usual words alone, then pairs, then triples.
 USUAL = 2000
 ALONE = 0.16
 PAIR = 0.4
 # The sentences kept aside that are measured, as many as held_out_<language>.txt holds.
 MEASURED = 2000
-# The share of the model when mixed with the counts, as the study chose it.
-MIXED = 0.5
+# The share of the model when mixed with the counts, as every engine reads it.
+MIXED = tomllib.loads((LANGUAGES / "context.toml").read_text("utf8"))["next_word"]["mixed"] / 100
 
 
 def vocabulary(context):
@@ -89,6 +96,14 @@ def words_digest(words):
     return hashlib.sha256("\n".join(words[len(MARKS) :]).encode("utf8"))
 
 
+def words_hash(words):
+    """The hash of the words after the marks, one a line, that a reader computes to refuse a model of other words."""
+    value = 0
+    for byte in "\n".join(words[len(MARKS) :]).encode("utf8"):
+        value = (value * HASH_BASE + byte) % HASH_PRIME
+    return value
+
+
 def numbered(lines, places, weighted):
     """The tokens of the sentences as numbers; each learned sentence as often as it counts, the rest by chance."""
     chance = random.Random(SEED)
@@ -107,11 +122,11 @@ def numbered(lines, places, weighted):
 class Model(nn.Module):
     """Embeddings tied to the output, one recurrent layer."""
 
-    def __init__(self, size):
+    def __init__(self, size, embedding=EMBEDDING, hidden=HIDDEN):
         super().__init__()
-        self.embed = nn.Embedding(size, EMBEDDING)
-        self.rnn = nn.GRU(EMBEDDING, HIDDEN, batch_first=True)
-        self.project = nn.Linear(HIDDEN, EMBEDDING)
+        self.embed = nn.Embedding(size, embedding)
+        self.rnn = nn.GRU(embedding, hidden, batch_first=True)
+        self.project = nn.Linear(hidden, embedding)
         self.bias = nn.Parameter(torch.zeros(size))
 
     def forward(self, ids, state=None):
@@ -226,14 +241,17 @@ def quantised(tensor):
     return scales, torch.round(matrix / scales[:, None]).to(torch.int8)
 
 
-def written(model, digest):
+def written(model, digest, hashed):
     """next_word.bin: a header, then each matrix with its scales, then the biases as floats."""
     rnn = model.rnn
-    parts = [
-        MAGIC,
-        digest,
-        struct.pack("<4I", model.bias.numel(), EMBEDDING, HIDDEN, FORMAT_VERSION),
-    ]
+    sizes = (
+        model.bias.numel(),
+        model.embed.weight.size(1),
+        rnn.hidden_size,
+        FORMAT_VERSION,
+        hashed,
+    )
+    parts = [MAGIC, digest, struct.pack("<5I", *sizes)]
     for matrix in (model.embed.weight, rnn.weight_ih_l0, rnn.weight_hh_l0, model.project.weight):
         scales, values = quantised(matrix)
         parts += [scales.numpy().astype("<f4").tobytes(), values.numpy().tobytes()]
@@ -264,7 +282,7 @@ def main():
     lines = (options.learned / f"{options.language}.aside.txt").read_text("utf8").splitlines()
     aside = numbered(lines[:MEASURED], places, False)
     figures = measure(model, aside, counted(sentences, len(words)))
-    data = written(model, words_digest(words).digest())
+    data = written(model, words_digest(words).digest(), words_hash(words))
     (folder / "next_word.bin").write_bytes(data)
     record = {
         "language": options.language,
@@ -273,6 +291,7 @@ def main():
         "bytes": len(data),
         "sha256": hashlib.sha256(data).hexdigest(),
         "words_sha256": words_digest(words).hexdigest(),
+        "words_hash": words_hash(words),
         "figures": figures,
         "torch": torch.__version__,
     }

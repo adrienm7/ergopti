@@ -196,6 +196,14 @@ max_entries = 5000
 # Longer than this is no word.
 max_word_length = 30
 
+# The next-word model of a language, once downloaded (next-word-model.md of the
+# dictionary's docs, train-next-word.py): its share in percent when mixed with
+# the counts, as the study chose it, and how many of the words the counts rank
+# first it weighs again; 50 kept all of its gain in every language.
+[next_word]
+mixed = 50
+candidates = 100
+
 [vocabulary]
 max_words = 20000
 min_count = 3

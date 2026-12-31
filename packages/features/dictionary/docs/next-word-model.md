@@ -90,14 +90,15 @@ first and measures on the second, then writes beside `context.txt`:
 
 - `next_word.bin`: « ENW1 », the SHA-256 of the words of `context.txt` it
   numbers, one a line and the marks left out, so that its other sections can be
-  built again without the model; then the number of words, the sizes 64 and 192
-  and the version 2,
-  four bytes each; the embeddings, the two matrices of the recurrent layer and
+  built again without the model; then the number of words, the sizes 64 and 192,
+  the version 3 and the hash of the same words (each byte added to 257 times
+  the hash, modulo 4,294,967,291), that a reader computes without SHA-256, four
+  bytes each; the embeddings, the two matrices of the recurrent layer and
   the projection, each row a float scale and then bytes from -127 to 127; last
   the biases as floats. The first three words are a word no list has, the start
   of a sentence and what cuts it, as in `Context.java`.
-- `next_word.json`: its steps, size, SHA-256 and the figures of the model, of
-  the counts and of both mixed.
+- `next_word.json`: its steps, size, SHA-256, the pin and the hash of its words,
+  and the figures of the model, of the counts and of both mixed.
 
 A fixed seed, a fixed number of steps and of threads, and deterministic
 operations give the same file on the same machine; another processor may round

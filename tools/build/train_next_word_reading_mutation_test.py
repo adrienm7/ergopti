@@ -1,7 +1,7 @@
 # tools/build/train_next_word_reading_mutation_test.py
 """What the trainer of the next word learns from, read without torch.
 
-Covers: Vocabulary, Sentences. The training itself needs the pinned torch, which no
+Covers: Vocabulary, Sentences, WordsHash. The training itself needs the pinned torch, which no
 host of the suite has: an empty stand-in lets the file load, and nothing here calls it.
 """
 
@@ -61,6 +61,19 @@ class Sentences(unittest.TestCase):
         first = TRAINER.numbered(lines, self.PLACES, True)
         self.assertEqual(first, TRAINER.numbered(lines, self.PLACES, True))
         self.assertTrue(460 < len(first) < 540, len(first))
+
+
+class WordsHash(unittest.TestCase):
+    def test_the_words_after_the_marks_are_hashed_one_a_line(self):
+        # 257 * "a" + "\n", then 257 times that + "b": what every reader computes, Lua and Java alike.
+        expected = ((97 * 257 + 10) * 257 + 98) % TRAINER.HASH_PRIME
+        self.assertEqual(TRAINER.words_hash(TRAINER.MARKS + ["a", "b"]), expected)
+
+    def test_the_hash_stays_under_the_prime_and_tells_an_order(self):
+        words = TRAINER.MARKS + ["été"] * 400 + ["le"]
+        value = TRAINER.words_hash(words)
+        self.assertTrue(0 <= value < TRAINER.HASH_PRIME)
+        self.assertNotEqual(value, TRAINER.words_hash(TRAINER.MARKS + ["le"] + ["été"] * 400))
 
 
 if __name__ == "__main__":

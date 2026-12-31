@@ -2,9 +2,10 @@
 	"language": "fr",
 	"steps": 20000,
 	"weights": 1786155,
-	"bytes": 1969740,
-	"sha256": "913937c17dcaec99e549760d49ad376e3cefffbabacfcae7e350d08152044f83",
+	"bytes": 1969744,
+	"sha256": "71e83d1553643eb034dc134186413c7bf0faa50ecc479840b918f2088dcab1e9",
 	"words_sha256": "3b7760ce9bcf5613d66c5ad6bf9ab18e256360b15e1959d34353b9c9af084a35",
+	"words_hash": 1563317547,
 	"figures": {
 		"model": {
 			"first": 22.2,

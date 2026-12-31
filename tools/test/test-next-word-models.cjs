@@ -13,7 +13,7 @@
  * WHY:
  * The model numbers the words of context.txt by their place. A context.txt built
  * again without the model trained again would leave a model that names other
- * words: an engine refuses it by the SHA-256 in its header, so the language would
+ * words: an engine refuses it by the hash in its header, so the language would
  * lose its model without a word. The check fails here first. The model is learned
  * from sentences under share-alike licenses, so it travels with its attribution.
  * ==============================================================================
@@ -31,11 +31,14 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const CATALOG = repoPaths.abs('dictionary.package', 'catalog');
 const NOTICE = path.join(CATALOG, 'common', 'dictionaries', 'NOTICE.txt');
-/** The header train-next-word.py writes: its magic, the SHA-256 of the words, four numbers of four bytes. */
+/** The header train-next-word.py writes: its magic, the SHA-256 of the words, five numbers of four bytes. */
 const MAGIC = 'ENW1';
 const DIGEST_BYTES = 32;
-const HEADER_NUMBERS = 4;
-const FORMAT_VERSION = 2;
+const HEADER_NUMBERS = 5;
+const FORMAT_VERSION = 3;
+/** words_hash, as train-next-word.py and every reader compute it: exact in a double. */
+const HASH_BASE = 257;
+const HASH_PRIME = 4294967291;
 /** The first numbers of the vocabulary: a word no list has, the start of a sentence, what cuts it. */
 const MARKS = 3;
 /** A float of a scale or a bias, and a weight, in bytes. */
@@ -43,6 +46,18 @@ const FLOAT = 4;
 const WEIGHT = 1;
 /** The recurrent layer holds three gates. */
 const GATES = 3;
+
+/**
+ * The hash of the words a reader computes, one a line, the marks left out.
+ * @param {string[]} words The words.
+ * @returns {number}
+ */
+function wordsHash(words) {
+	let value = 0;
+	for (const byte of Buffer.from(words.join('\n'), 'utf8'))
+		value = (value * HASH_BASE + byte) % HASH_PRIME;
+	return value;
+}
 
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -113,11 +128,17 @@ function checkModel(folder, notice) {
 	const digest = model.subarray(MAGIC.length, MAGIC.length + DIGEST_BYTES).toString('hex');
 	assert.equal(digest, pin, `${folder}: the model numbers other words`);
 	const numbers = MAGIC.length + DIGEST_BYTES;
-	const [count, embedding, hidden, version] = [0, 1, 2, 3].map((i) =>
+	const [count, embedding, hidden, version, hashed] = [0, 1, 2, 3, 4].map((i) =>
 		model.readUInt32LE(numbers + i * FLOAT)
 	);
 	assert.equal(version, FORMAT_VERSION, `${folder}: a format this check does not know`);
 	assert.equal(count, MARKS + words.length, `${folder}: another vocabulary`);
+	assert.equal(
+		hashed,
+		wordsHash(words),
+		`${folder}: the hash of the header is not that of its words`
+	);
+	assert.equal(record.words_hash, hashed, `${folder}: next_word.json names another hash`);
 	assert.equal(model.length, sizeOf(count, embedding, hidden), `${folder}: cut short or too long`);
 	const { counts, mixed } = record.figures;
 	for (const part of ['first', 'three'])

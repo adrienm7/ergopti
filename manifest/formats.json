@@ -332,9 +332,10 @@
 		{
 			"id": "dictionary-next-word-model",
 			"files": ["{dictionary.package}/catalog/languages/*/next_word.json"],
-			"version": 2,
+			"version": 3,
 			"migrations": {
-				"2": "context_sha256, the SHA-256 of context.txt, becomes words_sha256, that of its words after the marks, one a line. A model of version 1 is pinned again from the context.txt it learned from, whose words must be the same."
+				"2": "context_sha256, the SHA-256 of context.txt, becomes words_sha256, that of its words after the marks, one a line. A model of version 1 is pinned again from the context.txt it learned from, whose words must be the same.",
+				"3": "words_hash, the hash of the same words that a reader computes without SHA-256, follows the version in the header of next_word.bin and joins next_word.json. A model of version 2 takes it from the words it pins already, its weights unchanged. A reader refuses a model of format 1 or 2 with a clear line: « a next-word model of format 1, this version reads format 3 »."
 			}
 		},
 		{

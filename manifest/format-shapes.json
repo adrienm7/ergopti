@@ -2767,6 +2767,9 @@
 				"learning.min_times": ["number"],
 				"learning.new_word_score": ["number"],
 				"learning.pair_score": ["number"],
+				"next_word": ["table"],
+				"next_word.candidates": ["number"],
+				"next_word.mixed": ["number"],
 				"pairs": ["table"],
 				"pairs.discount": ["number"],
 				"pairs.doubt": ["number"],
@@ -2864,7 +2867,7 @@
 			}
 		},
 		"dictionary-next-word-model": {
-			"version": 2,
+			"version": 3,
 			"shape": {
 				"bytes": ["number"],
 				"figures": ["table"],
@@ -2885,6 +2888,7 @@
 				"steps": ["number"],
 				"torch": ["string"],
 				"weights": ["number"],
+				"words_hash": ["number"],
 				"words_sha256": ["string"]
 			}
 		},
