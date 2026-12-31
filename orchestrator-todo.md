@@ -80,6 +80,10 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       53014959808 cancelled, its nine reds repaired or given. Next on `dev`: `round_mutation`. Landing B goes without `coverage-phones`, whose author joins B
       afterwards (landing C). A + B are pushed together on `batch-5` first: start one Mac compile and the emulators on that SHA. `feature-packages` pushes
       its join as it is: start a complete CI on it.
+- [ ] **« Windows lines run by a test »** (does not block the release): `unstable-tests-causes` c15fa2e3fe pushed; its next push brings the tests of the clipboard
+      history, words and GIFs and two product repairs (forgotten copies that came back; a leaked picture) → computers' landing. Then `windows_coverage_join`
+      (dev + `mutation/coverage_windows_end`) → landing C.
+- [ ] **Launcher tests on a real Mac** (`mutation/swift-fin`, run 53025582974): about fourteen red, 15 minutes exceeded; its session repairs, then one Mac lane.
 - [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
       « Ergopti (personnalisée) » in the list, selected and named everywhere, the original intact; rename, duplicate, edit, share, delete with Undo, reset;
       changes made before become one; computers: check that the layout editor does not lie in the same way.
