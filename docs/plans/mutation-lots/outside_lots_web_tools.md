@@ -39,53 +39,56 @@ lister of `tools/mutation/run.cjs`; the scripts of the pages are counted the sam
 
 ## Results of parts A and B
 
-Measured on 30 and 31 December 2026, part by part, with `node tools/mutation/run.cjs <configuration>`; the
-configuration of both parts is `tools/mutation/modules/outside_lots_web_tools.mutation.json`. The score counts every
-mutant, the equivalent ones included.
+Measured whole on 31 December 2026, on the branch `mutation/outside_lots_web_tools_end`, with
+`node tools/mutation/run.cjs tools/mutation/modules/outside_lots_web_tools.mutation.json --check-equivalents`. The score
+counts every mutant, the equivalent ones included.
 
-| Part measured             |    Mutants |       Score | Equivalent |    Open |
-| ------------------------- | ---------: | ----------: | ---------: | ------: |
-| Pages and package entries |      1,820 |     98.46 % |         17 |      11 |
-| Statistics pages          |      2,505 |     99.24 % |         14 |       5 |
-| Releases and updates      |      5,090 |     96.60 % |        125 |      48 |
-| Linux lanes and records   |      2,698 |     96.59 % |         53 |      39 |
-| Python scripts            |      1,775 |     97.46 % |         37 |       8 |
-| **Both parts**            | **13,888** | **97.43 %** |    **246** | **111** |
+| Part measured             |    Mutants |     Score | Equivalent |  Open |
+| ------------------------- | ---------: | --------: | ---------: | ----: |
+| Pages and package entries |      1,096 |     100 % |         12 |     0 |
+| Statistics pages          |      3,231 |     100 % |         18 |     0 |
+| Releases and updates      |      5,551 |     100 % |        107 |     0 |
+| Linux lanes and records   |      2,121 |     100 % |         41 |     0 |
+| Python scripts            |      1,763 |     100 % |         34 |     0 |
+| **Both parts**            | **13,762** | **100 %** |    **212** | **0** |
 
-Seven mutants of `hotstrings/src/node/installed_catalog.js` and three of `layout-optimot/src/common/index.js` are listed
-as uncovered: the files they read are laid beside them only when the package is made, so their tests run on a copy, or
-by another path. Applied by hand, nine are killed and one (`'utf8'`) changes nothing.
+Of the others, 13,430 are killed and 120 end by the time limit, which counts as killed. The keyboard map is counted with
+the statistics pages here; it was with the pages before.
 
-The statistics pages were measured on a private merge with the coverage branch, whose tests hold a part of them.
+### What the last session changed
+
+- **The questions asked twice are gone.** Where two steps asked the same `current()`, `admit()` or digest with nothing
+  between them that could change, one was removed. Where something could, a test now makes it change at that instant
+  (`*_instants.test.cjs`).
+- **The snapshot of the managed HTTP tests** no longer has a count of files. `apps/ergoptia/src` was near the 20,000 it
+  admitted, and one more folder would have refused every network test. Its bytes and its time bound it.
+- **Tests nobody ran.** The four Python tests run with `run-python-tests.cjs`; the controls of three of them are started
+  by `test-linux-runtime-native-registration.cjs`.
+- **The uncovered mutants.** The installed catalog and the Optimot entry are laid under their whole repository path, so
+  the measure sees them.
 
 ### How an equivalent was admitted
 
 Each entry has its own reason and its occurrence. A second reader, told to refute, read all the claims with experiments
-and refuted or doubted about four in ten: those are tested now, or open. A check that comes later and refuses « the same
-way » is no proof: the line printed, the step reached or the file left behind may differ.
-
-### What stays open, and why
-
-The list is `outside_lots_web_tools.survivors.tsv`.
-
-- **A question asked again between two steps** (`current()`, `admit()`, `cohortCurrent()`…): the next one refuses the
-  same thing a moment later. Only a change that comes and goes between both shows the difference.
-- **A file planted by a program of the same account in a folder just made** (`'wx'`), or replaced between its facts and
-  its reading.
-- **A bound of one more byte** (64 MiB of names, 8 MiB of a source): shown only by a file of that very size.
-- **The label « Précision (%) » of the typing page** (`charts.js`): fixed on the coverage branch, and tested once both
-  branches are joined.
-- **Two mutants of the statistics pages**, killed by a test written after their measure (`c66f527e56`).
-- **A few waits and memory effects of `run-linux-managed-http-phase.py`.**
+and refuted or doubted about four in ten: those are tested now. The entries added last were read the same way; two of
+them fell and have a test. A check that comes later and refuses « the same way » is no proof: the line printed, the step
+reached or the file left behind may differ.
 
 ### To know before going on
 
-- `prepare-linux-managed-http-snapshot.py` admits 20,000 files; `apps/ergoptia/src` holds 14,349. The next bound to be
-  reached will refuse every network test.
-- `tools/test/scan-log-leaks.cjs` is a tool run by hand: no check and no workflow calls it. Candidate for removal.
-- The Python tests of this lot run in the integration once `run-python-tests.cjs` of the coverage branch is joined. On
-  `dev`, `test-linux-runtime-boundary-diagnostics.py`, `test-linux-runtime-checkpoint-flush.py`,
-  `test-linux-window-visible-search-diagnostics.py` and `test-rebuild-sqlite-bridge.py` are run by nobody either.
+- `payloadInventory` of `run-linux-updater-archive-native.cjs` still admits 20,000 files and 256 MiB a tree. The driver
+  and the shared tree hold about 3,000 and 3,500 files.
+- `outside_lots_pages` measures the pages of part A too, with its own configuration.
+- `test-linux-runner-private-output.cjs` takes a minute, over the ceiling of the measure: it judges no mutant.
+- `tools/test/scan-log-leaks.cjs` is a tool run by hand, and another session settles it.
+
+### To try on a real machine
+
+- **Linux:** the lanes this host defers: `run-linux-updater-temp-native.cjs`, `run-linux-updater-archive-native.cjs`,
+  `run-linux-managed-http-native.cjs`, `run-linux-nix-native.cjs` and `run-linux-portable-network-native.cjs`. Their
+  tests replace the programs they start.
+- **macOS:** `macos-layout-bundle-native.cjs`, whose tests replace the tools of the system.
+- **Windows:** nothing of this lot.
 
 ## The files
 
