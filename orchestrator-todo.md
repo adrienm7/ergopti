@@ -50,7 +50,9 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 - [ ] **Incognito windows of Chrome** (`computer_widgets`, before the 2.0): the title carries no mark (seen in a real Chromium, 24 languages), the name for
       screen readers does. Texts corrected at once. Windows statistics, and the clipboard history of Linux: read that name, proven on GitHub's Windows
       machines (Chrome, Edge). Mac: to try.
-- [ ] **A recent Chrome on Linux shows two focused elements**, so the application may stay silent in it: `computer_widgets`, after the above.
+- [ ] **Chrome on Linux**: the two focused elements are corrected (8a96359916, being pushed). Left: without a start option Chrome shows no field, so its
+      statistics stay empty: say it in the application, look for a way without the option (`computer_widgets`).
+- [ ] **Start on its SHA**: the live checks `private-windows-chrome` and `private-windows-edge` (complete run, Windows lane).
 - [ ] **One shared list of private window titles** (Windows lacks six languages): `computer_widgets`, in the same push as its sentence.
 - [ ] **Phone ports of the quick answers** (Java, Swift): a session of their own once the shared cases of `computers-joined` exist.
 
