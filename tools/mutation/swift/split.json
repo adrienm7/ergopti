@@ -2,6 +2,7 @@
 	"compiledC": [
 		"OwnedRuntimeLifecycleContract.c",
 		"OwnedImageAliasCompatibility.c",
+		"OwnedListenerEventCompatibility.c",
 		"OwnedProgramCompatibility.c",
 		"OwnedVHDReportSocketIdentity.c",
 		"LoopbackListenerCompatibility.c",
