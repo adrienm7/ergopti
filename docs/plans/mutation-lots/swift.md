@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December) and part 2 up to `f04d267f69` and part 3 up to `849a68d3de`, the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `ce3962a68d` (joined on 31 December) and part 2 up to `fab80687e4` and part 3 up to `849a68d3de`, the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
@@ -22,10 +22,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `992ec9c5548debdd068d5343628008c41847b420`; the commits
+The version to try is `936840f5a9cee6aa4f7cd8957ff102789880f55c`; the commits
 after it change no file of the launcher.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 992ec9c5548debdd068d5343628008c41847b420 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 936840f5a9cee6aa4f7cd8957ff102789880f55c && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
