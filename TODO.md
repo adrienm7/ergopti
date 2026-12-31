@@ -92,6 +92,18 @@ from the shared catalog.
       reads, and more; a `.kbe` is encrypted, so the page says how to export it from KbdEdit. Nothing is coded twice.
 - [ ] **The Lab's layout editor inside the phone applications** (`phone_layout_lab`): create or change a layout, try it and
       use it at once in the keyboard, without the Internet.
+- [ ] **A block of text shortcuts on phones** (`phone_edit_block`): one button gives, in place of the letters and like a
+      numpad, the arrows, the moves and the selection by word, copy, cut, paste, select all, undo and more; its keys can
+      be changed. iOS lets a keyboard move the cursor but not select: what is impossible there is not shown.
+- [ ] **The computers' editor of personal hotstrings inside the phone applications** (`phone_hotstring_editor`): the same
+      page, not a copy, to see, search and add them; « Ajouter une hotstring » as a button of the keyboard's bar, filled
+      from the selection or the last word; and a chip « + hotstring » among the suggestions of a word just typed.
+- [ ] **Layers under the thumb on phones** (`phone_edit_block`): while the space bar is held, each key gives its value on
+      the navigation layer of the computers, and a slide still moves the cursor; one finger holds, another touches. Any key
+      can hold any layer. Fast typing must never open one by mistake.
+- [ ] **The highest accessibility, and the font of the keys** (`phone_accessibility`): AAA checked by machine on every screen
+      and theme of the phones, a spoken name on every button, targets large enough, themes for color-blind people, and the
+      keys written in our font, Atkinson Hyperlegible, a font for dyslexia, any font of the system or a file of the user.
 - [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
       local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
       fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
