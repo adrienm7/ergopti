@@ -370,6 +370,7 @@ function stubsOf(site, families, fs, onLoad) {
 				abs: (id, ...rest) =>
 					({
 						video: VIDEO,
+						'ergoptia.catalog': `${CATALOG}/${rest[0]}`,
 						'layouts.registry': `/repo/reg/${rest[0]}`,
 						tools: `/repo/tools/${rest.join('/')}`
 					})[id]

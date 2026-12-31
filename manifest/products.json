@@ -108,6 +108,7 @@
 		"_comment": "Tracked files that must spell the current app names literally (Markdown read by users, helpers shipped without the generated files, an #Include resolved at load time, shared corpora). The product-name ratchet does not count them (maintainer decision, 2026-12-16). tools/maintainer/rename-product.cjs rewrites them as every other text that types a replaced name. History and evidence stay as written: the exclude globs, plus manifest/paths.json history. So do the names and ids of the layout family (« Ergopti+ » is also a layout): the published XKB files, the site list of measured layouts and the files of the layouts npm package.",
 		"include": [
 			"**/*.md",
+			".github/ISSUE_TEMPLATE/contributor_task.yml",
 			"apps/ergoptia/module.json",
 			"apps/ergoptia/package.json",
 			"packages/services/ai/src/macos/engine/*.sh",
