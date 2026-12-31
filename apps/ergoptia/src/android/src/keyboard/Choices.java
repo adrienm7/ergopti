@@ -21,6 +21,13 @@ final class Choices {
 	static final String ALL = "all",
 		OF_GROUP = "group_";
 
+	/** The name of the group of each event, written once: every key asks for one. */
+	private static final String[] GROUPS = new String[Shared.Feedback.EVENTS_GROUP.length];
+
+	static {
+		for (int i = 0; i < GROUPS.length; i++) GROUPS[i] = OF_GROUP + Shared.Feedback.EVENTS_GROUP[i];
+	}
+
 	/** Whether a name still stands for something: a pattern, a voice. */
 	interface Exists {
 		boolean has(String id);
@@ -57,10 +64,7 @@ final class Choices {
 		String chosen = choices.get(Shared.Feedback.EVENTS_ID[event]),
 			own = kept(chosen, exists);
 		// « usual » said of one event keeps it out of what its group does.
-		if (own == null && !USUAL.equals(chosen)) own = kept(
-			choices.get(OF_GROUP + Shared.Feedback.EVENTS_GROUP[event]),
-			exists
-		);
+		if (own == null && !USUAL.equals(chosen)) own = kept(choices.get(GROUPS[event]), exists);
 		if (own == null) {
 			if (!usually) return NONE;
 			own = kept(choices.get(ALL), exists);
