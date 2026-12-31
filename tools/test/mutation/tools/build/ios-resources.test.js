@@ -119,6 +119,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
+	box.plant(`${TOUCH}/tests/common/unit/log_vectors.json`, 'logs');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -235,7 +236,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 			'ergopti.keylayout',
 			'learned_vectors.json'
 		],
-		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['live_wpm_produced_text_vectors.json', 'log_vectors.json', 'optimot.keylayout']
 	]);
 	for (const name of ['cases', 'braille', 'braille-likely'])
 		assert.equal(box.read(`${OUT}/${name}.tsv`), name);

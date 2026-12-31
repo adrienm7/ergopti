@@ -69,6 +69,16 @@
 				]
 			}
 		},
+		"phone_logs": {
+			"why": "Only a phone keyboard keeps logs of touches: the Android and the iOS suites replay the table (LogsTest.java, LogsTests.swift), in languages this gate does not read.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/log_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"one_reader": {
 			"why": "The OS named reads its settings through the shared TOML codec alone, which the codec suites hold: it has no scalar reader of its own to compare.",
 			"tables": {
