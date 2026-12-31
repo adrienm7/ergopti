@@ -65,6 +65,11 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **Seen by the maintainer on a tablet, 31 December, 23:15 to 23:17** (test APK of `phone_widgets_android`), for the landing of the phones, Android and iOS:
+      1. the drawing of the keyboard and the real keyboard show together, one above the other, and fill the screen: never both, never cut (session of `android-actions-rest`);
+      2. « Changer une touche » speaks of a drawing that is not on the page: the row opens it itself (same session);
+      3. the theme « Fond d'écran » is not understood: « Couleurs du fond d'écran », one line of help, a tile with the real colors (session of the themes);
+      4. the 160 themes (Christmas, space…) must be in the first complete APK: `ios-boards-rest` joins landing B.
 - [ ] **Next word, a real fault found at 23:05**: the trained model was refused on every real language (hash of the lowercase words instead of the written ones), so
       macOS and Linux ranked by counts alone. Repair ready on `words-languages-rest`, after 80a84793ef. For Windows: when its C line is pushed, start the workflow
       « Windows Lua hosts » (dispatch, else a push of that SHA to `build/windows-lua-hosts`) and give the run to the session.
