@@ -6918,6 +6918,7 @@
 				"typist.before": ["number"],
 				"typist.calmMs": ["number"],
 				"typist.casedMost": ["number"],
+				"typist.cutAsks": ["number"],
 				"typist.emojis": ["number"],
 				"typist.gestures": ["number"],
 				"typist.insists": ["number"],

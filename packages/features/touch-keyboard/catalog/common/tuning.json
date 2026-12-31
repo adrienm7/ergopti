@@ -42,6 +42,7 @@
 		"gestures": 24,
 		"stoppedMs": 100,
 		"calmMs": 300,
+		"cutAsks": 4,
 		"before": 80,
 		"casedMost": 2000,
 		"mostNames": 2,

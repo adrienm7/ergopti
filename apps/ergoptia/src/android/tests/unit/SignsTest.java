@@ -378,6 +378,67 @@ public class SignsTest extends Bench {
 		Assert.assertEquals(stage.getHeight() - SIGNS, panel.getBottom());
 	}
 
+	private void measured(int mode, int height) {
+		window.measure(
+			View.MeasureSpec.makeMeasureSpec(ACROSS, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(height, mode)
+		);
+		window.layout(0, 0, window.getMeasuredWidth(), window.getMeasuredHeight());
+	}
+
+	/** The bar was told while the window took its size: the last row stayed under it, on a screen on its side. */
+	@Test
+	@org.robolectric.annotation.Config(qualifiers = "w914dp-h411dp-land-160dpi")
+	public void theWindowGrowsWithABarToldTooLate() {
+		open(ACROSS, SCREEN, Insets.NONE);
+		int low = window.getHeight();
+		draws();
+		Assert.assertFalse("nothing to ask", window.isLayoutRequested());
+		// The keys ask for more, but Android measures them at the height it had just given.
+		tellsTheWindow(Insets.of(0, 0, 0, LINE));
+		measured(View.MeasureSpec.EXACTLY, low);
+		Assert.assertTrue("under the bar", keysInWindow()[3] > low - LINE);
+		Assert.assertFalse("what they asked is forgotten", window.isLayoutRequested());
+		draws();
+		Assert.assertTrue(window.isLayoutRequested());
+		measured(View.MeasureSpec.AT_MOST, SCREEN);
+		Assert.assertEquals(low + under(), window.getHeight());
+		Assert.assertEquals(window.getHeight() - under(), keysInWindow()[3]);
+		draws();
+		Assert.assertFalse("it has what it needs", window.isLayoutRequested());
+	}
+
+	private int under() {
+		return fr.getPaddingBottom();
+	}
+
+	/** Android may give the height only once the screen has turned; a screen too low never does, and is left in peace. */
+	@Test
+	@org.robolectric.annotation.Config(qualifiers = "w914dp-h411dp-land-160dpi")
+	public void aWindowThatCannotGrowIsNotAskedForever() {
+		open(ACROSS, SCREEN, Insets.of(0, 0, 0, LINE));
+		int low = window.getHeight() - LINE;
+		for (int opening = 0; opening < 2; opening++) {
+			int asked = 0;
+			for (int i = 0; i < 3 * Shared.Tuning.TYPIST_CUT_ASKS; i++) {
+				measured(View.MeasureSpec.EXACTLY, low);
+				draws();
+				if (window.isLayoutRequested()) asked++;
+				measured(View.MeasureSpec.EXACTLY, low);
+				// One request at a time, however often the keys are drawn meanwhile.
+				draws();
+				draws();
+				org.robolectric.shadows.ShadowLooper.idleMainLooper(
+					Shared.Tuning.TYPIST_CALM_MS,
+					java.util.concurrent.TimeUnit.MILLISECONDS
+				);
+				if (window.isLayoutRequested()) asked++;
+			}
+			Assert.assertEquals(Shared.Tuning.TYPIST_CUT_ASKS, asked);
+			k.onWindowShown();
+		}
+	}
+
 	private boolean draws() {
 		return fr.getViewTreeObserver().dispatchOnPreDraw();
 	}

@@ -53,6 +53,7 @@ public enum Tuning {
 		public static let gestures: Int = 24
 		public static let stoppedMs: Int = 100
 		public static let calmMs: Int = 300
+		public static let cutAsks: Int = 4
 		public static let before: Int = 80
 		public static let casedMost: Int = 2000
 		public static let mostNames: Int = 2

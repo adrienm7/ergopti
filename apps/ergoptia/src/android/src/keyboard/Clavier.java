@@ -662,6 +662,7 @@ public class Clavier
 			new android.view.ViewTreeObserver.OnPreDrawListener() {
 				@Override
 				public boolean onPreDraw() {
+					heals();
 					if (Build.VERSION.SDK_INT < 30) return true;
 					if (strip()) {
 						getWindow().getWindow().getDecorView().requestLayout();
@@ -696,10 +697,60 @@ public class Clavier
 		return frame;
 	}
 
+	/**
+	 * Whether the keys go out of their window. The room of the bar may come while Android gives the window its size: the
+	 * keys then ask for a higher one, but that same pass measures them at the former height and forgets what they asked.
+	 * Their last row stayed under the bar until the next opening.
+	 */
+	private boolean cut() {
+		int top = 0;
+		View in = frame;
+		while (in.getParent() instanceof View) {
+			top += in.getTop();
+			in = (View) in.getParent();
+			if (top + frame.getHeight() > in.getHeight()) return true;
+		}
+		return false;
+	}
+
+	/** How many times a window that cuts the keys was asked to grow; it may not when the screen itself is too low. */
+	private int asked;
+	/** Whether the next of these requests is on its way. */
+	private boolean growing;
+	private static final int CUT_ASKS = Shared.Tuning.TYPIST_CUT_ASKS;
+	private final Runnable grows = new Runnable() {
+		@Override
+		public void run() {
+			growing = false;
+			// Each view asks for itself: a request stops at the first one that believes it has asked already.
+			for (
+				View in = frame;
+				in != null;
+				in = in.getParent() instanceof View ? (View) in.getParent() : null
+			) in.requestLayout();
+		}
+	};
+
+	/**
+	 * Gives the keys the height they lack. The first request is made once the pass that forgot theirs is over. It is not
+	 * always enough: on Android 14 and 15, while the screen turned, the bar was told again after that pass, which asks for
+	 * a new height too, and the window stayed low. A screen takes up to a second to turn, which the others cover.
+	 */
+	private void heals() {
+		if (!cut()) {
+			asked = 0;
+			return;
+		}
+		if (asked == CUT_ASKS || growing) return;
+		if (asked++ == 0) grows.run();
+		else growing = hand.postDelayed(grows, CALM_MS);
+	}
+
 	/** What Android told while the keys were away may be of another screen. */
 	@Override
 	public void onWindowShown() {
 		super.onWindowShown();
+		asked = 0;
 		if (frame != null) frame.requestApplyInsets();
 	}
 
