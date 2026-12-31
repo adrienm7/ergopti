@@ -252,7 +252,7 @@ const untried = (counts) => Object.keys(counts).filter((deed) => counts[deed].tr
 
 function main() {
 	fs.mkdirSync(COMPARED, { recursive: true });
-	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	const api = Phone.api();
 	const other = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
 	if (!other) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
 	const [gestures] = MODES;
