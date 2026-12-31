@@ -1,0 +1,137 @@
+{
+	"about": "How each eye sees a color (Machado, Oliveira and Fernandes, 2009, complete; then the light alone), on linear light. Every system replays these cases.",
+	"eyes": {
+		"protanopia": [
+			0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998
+		],
+		"deuteranopia": [
+			0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881
+		],
+		"tritanopia": [
+			1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039
+		],
+		"achromatopsia": [0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722, 0.2126, 0.7152, 0.0722]
+	},
+	"seen": [
+		{
+			"color": "#000000",
+			"protanopia": "#000000",
+			"deuteranopia": "#000000",
+			"tritanopia": "#000000",
+			"achromatopsia": "#000000"
+		},
+		{
+			"color": "#ffffff",
+			"protanopia": "#ffffff",
+			"deuteranopia": "#ffffff",
+			"tritanopia": "#ffffff",
+			"achromatopsia": "#ffffff"
+		},
+		{
+			"color": "#808080",
+			"protanopia": "#808080",
+			"deuteranopia": "#808080",
+			"tritanopia": "#808080",
+			"achromatopsia": "#808080"
+		},
+		{
+			"color": "#ff0000",
+			"protanopia": "#6d5f00",
+			"deuteranopia": "#a39000",
+			"tritanopia": "#ff000f",
+			"achromatopsia": "#7f7f7f"
+		},
+		{
+			"color": "#00ff00",
+			"protanopia": "#ffe500",
+			"deuteranopia": "#efd63a",
+			"tritanopia": "#00f7d9",
+			"achromatopsia": "#dcdcdc"
+		},
+		{
+			"color": "#0000ff",
+			"protanopia": "#0059ff",
+			"deuteranopia": "#003dfb",
+			"tritanopia": "#006b96",
+			"achromatopsia": "#4c4c4c"
+		},
+		{
+			"color": "#ffff00",
+			"protanopia": "#fff400",
+			"deuteranopia": "#fffa31",
+			"tritanopia": "#ffeed9",
+			"achromatopsia": "#f7f7f7"
+		},
+		{
+			"color": "#6cb6ff",
+			"protanopia": "#97b9ff",
+			"deuteranopia": "#84aafe",
+			"tritanopia": "#00c7d0",
+			"achromatopsia": "#b1b1b1"
+		},
+		{
+			"color": "#b8860b",
+			"protanopia": "#9a8700",
+			"deuteranopia": "#a69416",
+			"tritanopia": "#c97772",
+			"achromatopsia": "#8f8f8f"
+		},
+		{
+			"color": "#7a1f5c",
+			"protanopia": "#293b5e",
+			"deuteranopia": "#454a5a",
+			"tritanopia": "#821e3a",
+			"achromatopsia": "#454545"
+		}
+	],
+	"contrasts": [
+		{
+			"a": "#ff0000",
+			"b": "#00aa00",
+			"protanopia": 2.228,
+			"deuteranopia": 1.032,
+			"tritanopia": 1.284,
+			"achromatopsia": 1.285
+		},
+		{
+			"a": "#c62828",
+			"b": "#2e7d32",
+			"protanopia": 1.629,
+			"deuteranopia": 1.132,
+			"tritanopia": 1.004,
+			"achromatopsia": 1.096
+		},
+		{
+			"a": "#1565c0",
+			"b": "#6a1b9a",
+			"protanopia": 1.796,
+			"deuteranopia": 1.439,
+			"tritanopia": 1.794,
+			"achromatopsia": 1.634
+		},
+		{
+			"a": "#ffff00",
+			"b": "#ffffff",
+			"protanopia": 1.158,
+			"deuteranopia": 1.11,
+			"tritanopia": 1.138,
+			"achromatopsia": 1.074
+		},
+		{
+			"a": "#6cb6ff",
+			"b": "#1c1c1e",
+			"protanopia": 8.655,
+			"deuteranopia": 7.442,
+			"tritanopia": 8.162,
+			"achromatopsia": 7.918
+		},
+		{
+			"a": "#ffd600",
+			"b": "#000000",
+			"protanopia": 13.858,
+			"deuteranopia": 15.522,
+			"tritanopia": 13.762,
+			"achromatopsia": 14.871
+		}
+	]
+}

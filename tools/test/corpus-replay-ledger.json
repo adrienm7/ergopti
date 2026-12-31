@@ -57,6 +57,11 @@
 		"phone_keyboards": {
 			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays them all, in a language this gate does not read (VectorsTest.java); the computers get it from the shared core after 2.0.",
 			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/color_vision.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
 				"packages/features/touch-keyboard/tests/common/unit/emoji_search_vectors.json": [
 					"windows",
 					"macos",

@@ -7,6 +7,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.*;
 import java.util.*;
 import java.util.List;
+import org.json.*;
 import org.junit.*;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.*;
@@ -273,30 +274,27 @@ public class AccessTest extends Options {
 
 	// ----- Without colors -----
 
-	/** Machado, Oliveira and Fernandes (2009), complete protanopia, deuteranopia and tritanopia, then no color at all. */
-	static final float[][] EYES = {
-		{ .152286f, 1.052583f, -.204868f, .114503f, .786281f, .099216f, -.003882f, -.048116f, 1.051998f },
-		{ .367322f, .860646f, -.227968f, .280085f, .672501f, .047413f, -.011820f, .042940f, .968881f },
-		{ 1.255528f, -.076749f, -.178779f, -.078411f, .930809f, .147602f, .004733f, .691367f, .303900f },
-		{ .2126f, .7152f, .0722f, .2126f, .7152f, .0722f, .2126f, .7152f, .0722f },
-	};
-	static final String[] EYE_NAMES = { "protanopia", "deuteranopia", "tritanopia", "no color" };
-
-	static double linear(int c) {
-		double x = c / 255.0;
-		return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4);
-	}
-
-	static double luminance(int color, float[] eye) {
-		double r = linear(Color.red(color)),
-			g = linear(Color.green(color)),
-			b = linear(Color.blue(color));
-		double[] o = new double[3];
-		for (int i = 0; i < 3; i++) o[i] = Math.max(
-			0,
-			Math.min(1, eye[3 * i] * r + eye[3 * i + 1] * g + eye[3 * i + 2] * b)
-		);
-		return .2126 * o[0] + .7152 * o[1] + .0722 * o[2];
+	/** This copy of the eyes answers the cases every system replays. */
+	@Test
+	public void eyes() throws Exception {
+		JSONArray seen = Eyes.SHARED.getJSONArray("seen"),
+			pairs = Eyes.SHARED.getJSONArray("contrasts");
+		Assert.assertTrue(seen.length() > 0 && pairs.length() > 0);
+		for (Eyes eye : Eyes.values()) {
+			for (int i = 0; i < seen.length(); i++) {
+				JSONObject one = seen.getJSONObject(i);
+				Assert.assertEquals(
+					one + " " + eye,
+					Color.parseColor(one.getString(eye.id())),
+					eye.seen(Color.parseColor(one.getString("color")))
+				);
+			}
+			for (int i = 0; i < pairs.length(); i++) {
+				JSONObject two = pairs.getJSONObject(i);
+				double told = eye.contrast(Color.parseColor(two.getString("a")), Color.parseColor(two.getString("b")));
+				Assert.assertEquals(two + " " + eye, two.getDouble(eye.id()), told, .01);
+			}
+		}
 	}
 
 	Bitmap key(int kind) throws Exception {
@@ -314,14 +312,12 @@ public class AccessTest extends Options {
 	}
 
 	/** The share of two drawings that differ by at least 3:1 in light, for this eye. */
-	static double apart(Bitmap a, Bitmap b, float[] eye) {
+	static double apart(Bitmap a, Bitmap b, Eyes eye) {
 		int n = 0,
 			all = 0;
 		for (int y = 0; y < a.getHeight(); y += 2) for (int x = 0; x < a.getWidth(); x += 2) {
-			double p = luminance(a.getPixel(x, y), eye),
-				q = luminance(b.getPixel(x, y), eye);
 			all++;
-			if ((Math.max(p, q) + .05) / (Math.min(p, q) + .05) >= 3) n++;
+			if (eye.contrast(a.getPixel(x, y), b.getPixel(x, y)) >= Shared.Look.CONTRAST_EDGE) n++;
 		}
 		return (100.0 * n) / all;
 	}
@@ -345,26 +341,27 @@ public class AccessTest extends Options {
 						b[i] = key(kind);
 					}
 					v.shift = v.alt = 0;
-					for (int e = 0; e < EYES.length; e++) for (int[] two : new int[][] {
-						{ 0, 1 },
-						{ 1, 2 },
-						{ 0, 2 },
-					}) {
-						double d = apart(b[two[0]], b[two[1]], EYES[e]);
-						if (d < 1) faults.add(
-							(kind == Board.SHIFT ? "Shift " : "AltGr ") +
-								theme +
-								" " +
-								style +
-								" " +
-								two[0] +
-								"/" +
-								two[1] +
-								" " +
-								EYE_NAMES[e] +
-								String.format(Locale.ROOT, " %.1f %%", d)
-						);
-					}
+					for (Eyes eye : Eyes.values())
+						for (int[] two : new int[][] {
+							{ 0, 1 },
+							{ 1, 2 },
+							{ 0, 2 },
+						}) {
+							double d = apart(b[two[0]], b[two[1]], eye);
+							if (d < 1) faults.add(
+								(kind == Board.SHIFT ? "Shift " : "AltGr ") +
+									theme +
+									" " +
+									style +
+									" " +
+									two[0] +
+									"/" +
+									two[1] +
+									" " +
+									eye.id() +
+									String.format(Locale.ROOT, " %.1f %%", d)
+							);
+						}
 				}
 			}
 		told();
@@ -428,9 +425,9 @@ public class AccessTest extends Options {
 			if (then == null || then.isSelected()) throw new AssertionError(who + " is still chosen or gone");
 			Bitmap off = part(then);
 			if (on.getWidth() != off.getWidth() || on.getHeight() != off.getHeight()) continue; // Its size tells it.
-			for (int e = 0; e < EYES.length; e++) {
-				double d = apart(on, off, EYES[e]);
-				if (d < 1) faults.add(who + " " + EYE_NAMES[e] + String.format(Locale.ROOT, " %.1f %%", d));
+			for (Eyes eye : Eyes.values()) {
+				double d = apart(on, off, eye);
+				if (d < 1) faults.add(who + " " + eye.id() + String.format(Locale.ROOT, " %.1f %%", d));
 			}
 		}
 	}
@@ -548,9 +545,9 @@ public class AccessTest extends Options {
 				y = (int) pop.top,
 				w = (int) pop.width(),
 				h = (int) pop.height();
-			for (int i = 0; i < EYES.length; i++) {
-				double d = apart(Bitmap.createBitmap(one, x, y, w, h), Bitmap.createBitmap(other, x, y, w, h), EYES[i]);
-				if (d < 5) faults.add(theme + " " + EYE_NAMES[i] + String.format(Locale.ROOT, " %.1f %%", d));
+			for (Eyes eye : Eyes.values()) {
+				double d = apart(Bitmap.createBitmap(one, x, y, w, h), Bitmap.createBitmap(other, x, y, w, h), eye);
+				if (d < 5) faults.add(theme + " " + eye.id() + String.format(Locale.ROOT, " %.1f %%", d));
 			}
 			ev(MotionEvent.ACTION_CANCEL, e.centerX(), e.centerY());
 		}

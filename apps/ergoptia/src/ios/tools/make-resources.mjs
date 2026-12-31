@@ -49,6 +49,11 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
+/** How color-blind eyes see, which judges the colors of both phones. */
+const EYES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/color_vision.json'
+);
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -459,7 +464,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, EYES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }
