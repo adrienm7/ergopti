@@ -41,8 +41,10 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 - [ ] **Handwriting has its own session** since 18:55 (`phone_handwriting`, session_01Xt8dDvUygDHgwu9L2Rkwxd): free projects and
       small vision models tried first (maintainer, 19:00), Apple's own reader on iOS, a first area for 4 January.
-- [ ] **Tell every feature session to follow `feature-guides-format.md`** (this branch) as soon as `feature_guides` is on `dev`:
-      each writes the feature and the guide of what it adds.
+- [ ] **`feature_guides`** is on GitHub (137 features, 137 guides, comparison of ten phone keyboards). It lands AFTER the phone branches of the coming
+      landings, else its gate refuses each of them; its session then writes the features and guides of all they bring. Its CI (WebKit, axe) to start
+      once `dev`'s run has its machines.
+- [ ] Page /download: the size that comes moves the button (68 then 86 px), seen on one Linux machine: `feature_guides` repairs it.
 
 - **Small vision models for handwriting: answered** (31 December, 19:26): PP-OCRv6 small 40 % of cursive words, TrOCR 48 %, SmolVLM 60 %
   in 2.3 s with 513 MB, inventing words. None fits a keyboard; our own reader (0.35 MB) goes on. Apple's own reader: to try on a real iPhone.
