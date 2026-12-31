@@ -32,8 +32,9 @@ RUN apt-get update \
 		xauth xvfb xz-utils zip zsync zstd \
 	&& rm -rf /var/lib/apt/lists/*
 # The browser the site checks start when Playwright installed none.
-RUN curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
-	&& apt-get update && apt-get install -y --no-install-recommends /tmp/chrome.deb \
+# Docker downloads it: behind a proxy that signs, only the host trusts the answer.
+ADD https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb /tmp/chrome.deb
+RUN apt-get update && apt-get install -y --no-install-recommends /tmp/chrome.deb \
 	&& rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 COPY --from=powershell /powershell.tar.gz /tmp/
 RUN mkdir -p /opt/microsoft/powershell/7 \
