@@ -1,4 +1,4 @@
-﻿; tests/unit/core/network/adapters/test_system_proxy_exceptions.ahk
+﻿; tests/unit/core/network/refusals/test_system_proxy_exceptions.ahk
 
 ; ==============================================================================
 ; MODULE: The Exceptions Windows Keeps for Its Proxy
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\test_system_proxy_selection.ahk
+#Include %A_LineFile%\..\..\adapters\test_system_proxy_selection.ahk
 
 ; Runs Body as if nothing had been said yet of what is left out.
 _ProxExc_Fresh(Body) {

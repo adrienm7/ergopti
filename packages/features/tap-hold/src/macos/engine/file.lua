@@ -27,7 +27,6 @@ local M = {}
 local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.logger")
 local Paths = require("core.fs.engine.paths")
-local TableUtil = require("core.text.engine.table_util")
 local TomlCodec = require("core.text.engine.toml.codec")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local SharedFile = require("tap_hold.engine.shared_file")
@@ -378,18 +377,13 @@ local function edited_source(source, document, shapes)
 	return plan.candidate
 end
 
---- The text of a document written whole, a first file or one no line edit can change.
---- It is read back as an edited one is: what differs is refused, never published.
---- @param document table
---- @param shapes table|nil Shape receipt of the decoded document, when it has one.
---- @return string
+--- The stamped text of a document written whole, read back as an edited one is.
 local function whole_text(document, shapes)
+	stamp(document)
 	local text = shapes and TomlCodec.encode_with_shapes(document, shapes) or TomlCodec.encode(document)
 	local read, reread = pcall(TomlCodec.decode, text)
-	if not read or not TableUtil.deep_equal(reread, document) then
-		error("the tap-hold file does not read back as the settings it holds", 0)
-	end
-	return text
+	if read and require("core.text.engine.table_util").deep_equal(reread, document) then return text end
+	error("the tap-hold file does not read back as the settings it holds", 0)
 end
 
 --- The text a save publishes. Over a file it read, the save edits its exact
@@ -403,7 +397,6 @@ end
 function M.encode(file, model)
 	if file == nil then
 		local document = SharedFile.new_file(model, M.context(), table_test(nil))
-		stamp(document)
 		return whole_text(document)
 	end
 	if not file.writable then
@@ -434,7 +427,6 @@ function M.encode_reset(document, shapes, model)
 	end
 	SharedFile.drop_karabiner_owned(document, M.context(), is_table)
 	SharedFile.apply_karabiner(document, {}, model, M.context(), is_table)
-	stamp(document)
 	return whole_text(document, shapes)
 end
 

@@ -60,12 +60,12 @@ _SystemProxy_SayLeftOut(Count) {
 _SystemProxy_ExceptionCovers(Entry, Host, Port) {
 	if Entry == "<local>"
 		return !InStr(Host, ".")
-	Entry := RegExReplace(Entry, "^[a-z]+://|/$")
+	Entry := RegExReplace(Entry, "^[a-z]+://|/$") ; system-api: the list of Internet Options
 	if InStr(Entry, "/")
 		return _SystemProxy_RangeCovers(Entry, Host)
-	if RegExMatch(Entry, "^([a-z0-9.*_-]+)(?::(\d{1,5}|\*))?$", &Named)
-		Covers := RegExMatch(Host, "^" . StrReplace(StrReplace(Named[1], ".", "\."), "*", ".*") . "$") > 0
-	else if RegExMatch(Entry, "^\[([0-9a-f:]+)\](?::(\d{1,5}|\*))?$", &Named) || RegExMatch(Entry, "^([0-9a-f:]+)()$", &Named) {
+	if RegExMatch(Entry, "^([a-z0-9.*_-]+)(?::(\d{1,5}|\*))?$", &Named) ; system-api: the list of Internet Options
+		Covers := RegExMatch(Host, "^" . StrReplace(StrReplace(Named[1], ".", "\."), "*", ".*") . "$") > 0 ; system-api: the list of Internet Options
+	else if RegExMatch(Entry, "^\[([0-9a-f:]+)\](?::(\d{1,5}|\*))?$", &Named) || RegExMatch(Entry, "^([0-9a-f:]+)()$", &Named) { ; system-api: the list of Internet Options
 		Address := _SystemProxy_Ipv6Key(Named[1])
 		if Address == ""
 			return ""
@@ -78,7 +78,7 @@ _SystemProxy_ExceptionCovers(Entry, Host, Port) {
 ; Whether a range such as 10.0.0.0/8 or 2001:db8::/32 holds a host written as an
 ; address; "" when it is no range. A name is not looked up, so no range covers it.
 _SystemProxy_RangeCovers(Range, Host) {
-	if !RegExMatch(Range, "^([0-9a-f.:]+)/(\d{1,3})$", &Parts)
+	if !RegExMatch(Range, "^([0-9a-f.:]+)/(\d{1,3})$", &Parts) ; system-api: the list of Internet Options
 		return ""
 	Bits := Integer(Parts[2])
 	Base := _SystemProxy_Ipv4Number(Parts[1])

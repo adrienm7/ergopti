@@ -86,16 +86,9 @@ const MARK = /^(?:<{7,} |\|{7,} |={7,}$|>{7,} )/;
 // The recorder writes a place, or a check with its entry, alone on its line.
 const ROW = /^\t\t("(?:[^"\\]|\\.)*")(?:: (\{.*\}))?,?$/;
 
-/**
- * Reads the common version of a merge, conflict marks and all.
- * @param {string} text A record, or what Git made of two common versions.
- * @returns {object} Its places and entries, less the entries the two versions differ on.
- */
-function readCommon(text) {
-	if (!MARKED.test(text)) return JSON.parse(text);
-	const known = [];
-	const checks = {};
-	const between = new Map();
+/** The rows of a torn record, each with whether it stands between two marks. */
+function tornRows(text) {
+	const rows = [];
 	// One item for each open conflict: whether the lines are those of a still older version.
 	const open = [];
 	for (const line of text.split('\n')) {
@@ -103,16 +96,31 @@ function readCommon(text) {
 		if (mark?.startsWith('<')) open.push(false);
 		else if (mark?.startsWith('>')) open.pop();
 		else if (mark) open[open.length - 1] = mark.startsWith('|');
-		if (mark || open.includes(true)) continue;
-		const [, name, entry] = ROW.exec(line) ?? [];
-		if (name && !entry) known.push(JSON.parse(name));
-		else if (entry && open.length === 0) checks[JSON.parse(name)] = JSON.parse(entry);
-		else if (entry) between.set(name, [...(between.get(name) ?? []), entry]);
+		const row = mark || open.includes(true) ? null : ROW.exec(line);
+		if (row) rows.push({ name: JSON.parse(row[1]), entry: row[2], torn: open.length > 0 });
 	}
+	return rows;
+}
+
+/**
+ * Reads the common version of a merge, conflict marks and all.
+ * @param {string} text A record, or what Git made of two common versions.
+ * @returns {object} Its places and entries, less the entries the two versions differ on.
+ */
+function readCommon(text) {
+	if (!MARKED.test(text)) return JSON.parse(text);
+	const rows = tornRows(text);
+	const known = rows.filter(({ entry }) => !entry).map(({ name }) => name);
+	const versions = Map.groupBy(
+		rows.filter(({ entry }) => entry),
+		({ name }) => name
+	);
 	// Git takes the lines around a change into its conflict: some are the same on both sides.
-	for (const [name, [one, other]] of between)
-		if (one === other) checks[JSON.parse(name)] = JSON.parse(one);
-	return { known, checks };
+	const agreed = [...versions].filter(
+		([, [one, other]]) => !one.torn || one.entry === other?.entry
+	);
+	const checks = agreed.map(([name, [{ entry }]]) => [name, JSON.parse(entry)]);
+	return { known, checks: Object.fromEntries(checks) };
 }
 
 /** What an entry says, whether it waits for the closing step or not. */
