@@ -1,4 +1,4 @@
---- common/settings/engine/features/manifest.lua
+--- common/settings/engine/features_manifest.lua
 
 --- ==============================================================================
 --- MODULE: Features Manifest Projection
@@ -70,7 +70,7 @@ end
 --- @return table manifest { version, section_order, scopes, sections, features, unavailable }
 function M.for_platform(platform)
 	if not PLATFORMS[platform] then
-		error("settings.engine.features.manifest: unknown driver " .. tostring(platform), 2)
+		error("settings.engine.features_manifest: unknown driver " .. tostring(platform), 2)
 	end
 	local manifest = {
 		version = Data.version,
@@ -83,7 +83,7 @@ function M.for_platform(platform)
 	for _, row in ipairs(Data.features) do
 		if keeps(row, platform) then
 			if row.id == nil then
-				error("settings.engine.features.manifest: " .. tostring(row.path) .. " names " .. platform
+				error("settings.engine.features_manifest: " .. tostring(row.path) .. " names " .. platform
 					.. " but has no entry", 2)
 			end
 			local entry = {}
@@ -91,7 +91,7 @@ function M.for_platform(platform)
 				local resolved = PER_DRIVER[field]
 				if resolved then
 					if value[platform] == nil then
-						error("settings.engine.features.manifest: " .. row.path .. " has no " .. field .. " for " .. platform, 2)
+						error("settings.engine.features_manifest: " .. row.path .. " has no " .. field .. " for " .. platform, 2)
 					end
 					entry[resolved] = TableUtil.deep_copy(value[platform])
 				elseif field ~= "reason_key" then

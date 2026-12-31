@@ -54,7 +54,7 @@ const OUT_SHARED_LUA_DATA = resolve(
 
 // The two Lua drivers share one generated manifest table
 // (common/settings/_generated/manifest_data.lua); each driver's own file only asks
-// common/settings/engine/features/manifest.lua for its projection.
+// common/settings/engine/features_manifest.lua for its projection.
 const LUA_PLATFORMS = ['hs', 'linux'];
 
 // Ultimate fallback default: a feature that declares no 'platforms' at any
@@ -540,7 +540,7 @@ function luaFeatureEntry(f, platform) {
 
 /**
  * The table one Lua driver loads from its features_manifest.lua. The shared
- * generated data and its projection (common/settings/engine/features/manifest.lua) must
+ * generated data and its projection (common/settings/engine/features_manifest.lua) must
  * produce exactly this; test-lua-features-manifest-projection.cjs loads the
  * real Lua files and compares.
  * @returns {object} { version, section_order, scopes, sections, features, unavailable }
@@ -720,7 +720,7 @@ function renderLuaDriverManifest(platform) {
 		'--- (common/settings/_generated/manifest_data.lua), projected for this driver when it',
 		'--- loads. Nothing else is declared here.',
 		'',
-		`return require("settings.engine.features.manifest").for_platform("${platform}")`,
+		`return require("settings.engine.features_manifest").for_platform("${platform}")`,
 		''
 	].join('\n');
 }

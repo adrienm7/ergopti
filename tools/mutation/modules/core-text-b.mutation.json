@@ -89,7 +89,7 @@
 			"reason": "The start is the line of a header, and no assignment ends on a header line, so the two are never equal."
 		},
 		{
-			"file": "{ergoptia.shared}/core/text/engine/unicode_case/init.lua",
+			"file": "{ergoptia.shared}/core/text/engine/unicode_case.lua",
 			"source": "for index = #characters, 1, -1 do",
 			"original": "1",
 			"replacement": "2",

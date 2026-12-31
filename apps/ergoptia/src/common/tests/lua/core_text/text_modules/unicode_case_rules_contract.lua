@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Unicode Case Rules Contract
 --- DESCRIPTION:
---- Pins the rules of core/text/engine/unicode_case/init.lua at their edges:
+--- Pins the rules of core/text/engine/unicode_case.lua at their edges:
 --- what one character is, where the Greek final sigma applies, where a title
 --- word starts, both toggles and the answer to a value that is not text.
 --- ==============================================================================

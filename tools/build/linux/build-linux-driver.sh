@@ -256,7 +256,7 @@ REQUIRED_FILES=(
 	# the manifest, and degrades without the other three, so their absence must
 	# fail the build rather than the user's first launch.
 	"linux/_generated/features_manifest.lua"
-	"_shared/settings/engine/features/manifest.lua"
+	"_shared/settings/engine/features_manifest.lua"
 	"_shared/settings/_generated/manifest_data.lua"
 	"linux/_generated/gesture_emit_actions.lua"
 	"linux/_generated/locale_table.lua"
@@ -341,7 +341,7 @@ REQUIRED_FILES=(
 	"_shared/settings/engine/migration/migrate.lua"
 	"_shared/updater/data/channels.json"
 	"_shared/core/text/engine/json.lua"
-	"_shared/core/text/engine/unicode_case/init.lua"
+	"_shared/core/text/engine/unicode_case.lua"
 	"_shared/core/text/_generated/unicode_case_data.lua"
 	"_shared/keyboard/engine/wrap_pair.lua"
 	# What ends CapsWord on its own; the shortcuts manager loads it.

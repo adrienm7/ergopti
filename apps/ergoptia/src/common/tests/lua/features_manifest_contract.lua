@@ -15,7 +15,7 @@
 
 local M = {}
 
-local Manifest = require("settings.engine.features.manifest")
+local Manifest = require("settings.engine.features_manifest")
 local Data = require("settings._generated.manifest_data")
 
 --- Index of a manifest's features by path.
