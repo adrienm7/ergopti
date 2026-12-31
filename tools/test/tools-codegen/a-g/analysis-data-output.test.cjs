@@ -19,6 +19,7 @@ const vm = require('node:vm');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
+const { SCANCODES_FILE } = require('../../../lib/layouts/scancodes-source.cjs');
 
 const SCRIPT = 'layouts/codegen-layout-analysis-data-js.cjs';
 const catalog = (name) => repoPaths.abs('analyzer', 'catalog', 'common', name);
@@ -237,9 +238,15 @@ test('the generator writes the data the page reads, then one file per corpus', (
 		[...run.writes.keys()].sort(),
 		[
 			run.exports.OUT_PATH,
+			path.join(dir, SCANCODES_FILE),
 			...corpora.map((entry) => path.join(dir, `corpus_${entry.id}.js`))
 		].sort()
 	);
+	// A page that reads a layout file without the analysis takes the scan codes alone.
+	const { codes } = vm.runInNewContext(
+		`${run.writes.get(path.join(dir, SCANCODES_FILE))};({ codes: LAYOUT_SCANCODES })`
+	);
+	assert.deepEqual({ ...codes }, { ...data.scancodes });
 	// Each file carries the licence of its own corpus.
 	for (const { id } of corpora) {
 		const file = run.writes.get(path.join(dir, `corpus_${id}.js`));
