@@ -54,6 +54,7 @@ const { carryEntries, fromPlace, namesGoneFile } = require('./lib/carried-scans.
 
 const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
+const RECORD_FILE = path.relative(ROOT, Scans.RECORD).split(path.sep).join('/');
 // Programs that open files without looking at them for the check.
 const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
 // Measured over 863 checks: at 0.9 the record is twice as large for the same
@@ -306,7 +307,6 @@ async function entryOf(check, source, before, entriesOf) {
 	const seen = process.platform === 'linux' ? await observe(check) : null;
 	if (seen !== null) return { source, scans: entriesOf(seen) };
 	const { passed, files } = await observeNode(check);
-	if (!passed) console.log(`  it did not pass here: ${check.id}`);
 	const scans = [...new Set([...entriesOf(files), ...before])].sort();
 	return { source: passed ? source : null, scans };
 }
@@ -328,6 +328,40 @@ function recordText({ description, known, checks }) {
 		'}',
 		''
 	].join('\n');
+}
+
+/** Runs a task on every item, as many at once as the machine has processors. */
+async function inParallel(items, task) {
+	const queue = [...items];
+	const worker = async () => {
+		for (let next = queue.shift(); next; next = queue.shift()) await task(next);
+	};
+	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
+}
+
+/** Writes the record, each entry completed. */
+function writeRecord(places, entries, complete) {
+	const checks = Object.fromEntries(
+		[...entries]
+			.map(([id, entry]) => [id, complete(id, entry)])
+			.sort(([one], [other]) => (one < other ? -1 : 1))
+	);
+	const description =
+		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
+	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
+}
+
+/**
+ * Observes the checks and writes the record. A check of the CI plan judges the record
+ * itself, which is the old one until then: one that failed is observed once more.
+ */
+async function observeAll(waiting, observeNext, failed, write) {
+	await inParallel(waiting, observeNext);
+	write();
+	const judges = failed().filter(({ check }) => Scans.isRecordedRead(check.id, RECORD_FILE));
+	if (!judges.length) return;
+	await inParallel(judges, observeNext);
+	write();
 }
 
 async function main() {
@@ -374,14 +408,6 @@ async function main() {
 			files.filter((file) => known.has(file) && Guard.isRead(file)),
 			all
 		);
-	const worker = async () => {
-		for (let next = waiting.shift(); next; next = waiting.shift()) {
-			const { id } = next.check;
-			const heldBefore = old[id]?.scans ?? [];
-			entries.set(id, await entryOf(next.check, next.source, heldBefore, entriesOf));
-		}
-	};
-	await Promise.all(Array.from({ length: os.availableParallelism() }, worker));
 	const sourcesOf = Object.fromEntries(
 		loadInventory(ROOT).checks.map((check) => [check.id, checkSources(check)])
 	);
@@ -389,14 +415,12 @@ async function main() {
 		const missing = Modules.unrecorded({ scans }, sourcesOf[id], branch).map(fromPlace);
 		return { source, scans: withNames([...scans, ...missing], named) };
 	};
-	const checks = Object.fromEntries(
-		[...entries]
-			.map(([id, entry]) => [id, complete(id, entry)])
-			.sort(([one], [other]) => (one < other ? -1 : 1))
-	);
-	const description =
-		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';
-	fs.writeFileSync(Scans.RECORD, recordText({ description, known: places, checks }));
+	const write = () => writeRecord(places, entries, complete);
+	const observeNext = async ({ check, source }) =>
+		entries.set(check.id, await entryOf(check, source, old[check.id]?.scans ?? [], entriesOf));
+	const failed = () => waiting.filter(({ check }) => entries.get(check.id).source === null);
+	await observeAll(waiting, observeNext, failed, write);
+	for (const { check } of failed()) console.log(`  it did not pass here: ${check.id}`);
 	console.log(`${entries.size} check(s) recorded.`);
 }
 
