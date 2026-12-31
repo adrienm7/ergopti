@@ -13,7 +13,9 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
-const { rel } = require('../../../../lib/repo-paths.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const { REPO_ROOT, rel } = require('../../../../lib/repo-paths.cjs');
 const { TREES_REL } = require('../../../../lib/paths.cjs');
 const { STRUCTURE, plantTools } = require('./structure-tree.cjs');
 
@@ -22,7 +24,13 @@ const at = (treePath) => `${TREES_REL}/${treePath}`;
 // A page that names a file of a step.
 const NOTES = rel('docs', 'notes.md');
 const KEYS = at('linux/_generated/config_keys.lua');
+// The real list of paths, less what the site publishes: those lines name folders
+// the planted steps move, so each new page would change what a step rewrites.
+const PATHS = 'manifest/paths.json';
+const paths = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, PATHS), 'utf8'));
+
 const FILES = {
+	[PATHS]: `${JSON.stringify({ ...paths, public: [] })}\n`,
 	[rel('tools.codegen', 'settings', 'codegen-config-keys.cjs')]: `const LUA_OUTPUT = '${KEYS}';\n`,
 	[KEYS]: 'return { A = "llm.profile" }\n',
 	[at('common/core/i18n/data/locales/en.json')]: '{ "menu.title": "x" }\n',
