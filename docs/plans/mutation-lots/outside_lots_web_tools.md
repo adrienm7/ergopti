@@ -37,6 +37,56 @@ lister of `tools/mutation/run.cjs`; the scripts of the pages are counted the sam
 | `tools/maintainer`          |     1 |   350 |     248 |
 | `apps/lab/src/common`       |     1 |   179 |     144 |
 
+## Results of parts A and B
+
+Measured on 30 and 31 December 2026, part by part, with `node tools/mutation/run.cjs <configuration>`; the
+configuration of both parts is `tools/mutation/modules/outside_lots_web_tools.mutation.json`. The score counts every
+mutant, the equivalent ones included.
+
+| Part measured             |    Mutants |       Score | Equivalent |    Open |
+| ------------------------- | ---------: | ----------: | ---------: | ------: |
+| Pages and package entries |      1,820 |     98.46 % |         16 |      12 |
+| Statistics pages          |      2,505 |     99.24 % |         14 |       5 |
+| Releases and updates      |      5,090 |     96.60 % |        125 |      48 |
+| Linux lanes and records   |      2,698 |     96.59 % |         53 |      39 |
+| Python scripts            |      1,775 |     97.46 % |         37 |       8 |
+| **Both parts**            | **13,888** | **97.43 %** |    **245** | **112** |
+
+Seven mutants of `hotstrings/src/node/installed_catalog.js` and three of `layout-optimot/src/common/index.js` are listed
+as uncovered: the files they read are laid beside them only when the package is made, so their tests run on a copy, or
+by another path. Applied by hand, nine are killed and one (`'utf8'`) changes nothing.
+
+The statistics pages were measured on a private merge with the coverage branch, whose tests hold a part of them.
+
+### How an equivalent was admitted
+
+Each entry has its own reason and its occurrence. A second reader, told to refute, read all the claims with experiments
+and refuted or doubted about four in ten: those are tested now, or open. A check that comes later and refuses « the same
+way » is no proof: the line printed, the step reached or the file left behind may differ.
+
+### What stays open, and why
+
+The list is `outside_lots_web_tools.survivors.tsv`.
+
+- **A question asked again between two steps** (`current()`, `admit()`, `cohortCurrent()`…): the next one refuses the
+  same thing a moment later. Only a change that comes and goes between both shows the difference.
+- **A file planted by a program of the same account in a folder just made** (`'wx'`), or replaced between its facts and
+  its reading.
+- **A bound of one more byte** (64 MiB of names, 8 MiB of a source): shown only by a file of that very size.
+- **The label « Précision (%) » of the typing page** (`charts.js`): fixed on the coverage branch, and tested once both
+  branches are joined.
+- **Two mutants of the statistics pages**, killed by a test written after their measure (`c66f527e56`).
+- **A few waits and memory effects of `run-linux-managed-http-phase.py`.**
+
+### To know before going on
+
+- `prepare-linux-managed-http-snapshot.py` admits 20,000 files; `apps/ergoptia/src` holds 14,349. The next bound to be
+  reached will refuse every network test.
+- `tools/test/scan-log-leaks.cjs` is a tool run by hand: no check and no workflow calls it. Candidate for removal.
+- The Python tests of this lot run in the integration once `run-python-tests.cjs` of the coverage branch is joined. On
+  `dev`, `test-linux-runtime-boundary-diagnostics.py`, `test-linux-runtime-checkpoint-flush.py`,
+  `test-linux-window-visible-search-diagnostics.py` and `test-rebuild-sqlite-bridge.py` are run by nobody either.
+
 ## The files
 
 ### A. Pages people use

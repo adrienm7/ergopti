@@ -96,9 +96,1783 @@
 				"{tools.test}/linux_updater_archive_snapshot_refusals_test.py",
 				"{tools.test}/linux_managed_http_*_test.py",
 				"{tools.test}/linux_nix_git_inventory_test.py",
-				"{tools.test}/macos_managed_http_test_deps_test.py"
+				"{tools.test}/macos_managed_http_test_deps*_test.py"
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.test}/linux_distro_suite_diagnostic.py",
+			"source": "with open(os.environ[\"GITHUB_OUTPUT\"], \"a\", encoding=\"utf-8\", newline=\"\\n\") as output:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value changes a line end as it is written, on any system."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-managed-http-snapshot.py",
+			"source": "with path.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Neither value changes a line end as it is written, on any system."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-managed-http-snapshot.py",
+			"source": "shutil.copyfileobj(source, target, 65536)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The size of each part copied changes no byte of the copy."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner = {\"fd\": fd, \"state\": \"open\"}",
+			"original": "\"open\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "while len(chunks) <= 1048576:",
+			"original": "1048576",
+			"replacement": "1048577",
+			"reason": "A file that was read past its greatest size is refused whether one more reading is asked for or not."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "block = os.read(fd, 65536)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The size of each reading changes neither the bytes gathered nor where they stop."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner[\"state\"] = \"closing\"",
+			"original": "owner[\"state\"] = \"closing\"",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner[\"state\"] = \"closing\"",
+			"original": "\"closing\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "frames.append({\"file\": basename, \"line\": line if 0 < line < 2147483648 else 0})",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "A line of nothing is told as nothing on both sides of the question."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner = {\"fd\": fd, \"state\": \"open\"}",
+			"original": "\"open\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner[\"state\"] = \"closing\"",
+			"original": "owner[\"state\"] = \"closing\"",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "owner[\"state\"] = \"closing\"",
+			"original": "\"closing\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The state of a descriptor is written for a person who debugs, and no code reads it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "process, old_subreaper, primary, result = None, None, None, 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Another value is written before this one is read, or the cause that is kept makes the verdict one."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Owned phase leader reservation lost\")",
+			"original": "\"Owned phase leader reservation lost\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Exclusive phase command admission refused\")",
+			"original": "\"Exclusive phase command admission refused\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Phase command already cancelled\")",
+			"original": "\"Phase command already cancelled\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Phase command deadline refused\")",
+			"original": "\"Phase command deadline refused\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "primary = error",
+			"original": "primary = error",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The answer is still the one of a failure, since nothing changed it before the error."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Owned phase reservation disappeared\")",
+			"original": "\"Owned phase reservation disappeared\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Adopted phase child retirement refused\")",
+			"original": "\"Adopted phase child retirement refused\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise RuntimeError(\"Phase leader reap refused\")",
+			"original": "\"Phase leader reap refused\"",
+			"replacement": "\"\"",
+			"reason": "The command answers one for every refusal, and the words of its cause are never written."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "if primary is None:",
+			"original": "primary is None",
+			"replacement": "True",
+			"occurrence": 2,
+			"reason": "Only the presence of a cause is read, and there is one either way."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "status, fixture, original_subreaper = 1, None, module.subreaper()",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Another value is written before this one is read, or the cause that is kept makes the verdict one."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "or re.fullmatch(r\"[0-9a-f]{64}\", args.fixture_sha256 or \"\") is None",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "raise KeyboardInterrupt(\"Owned output phase cancelled before fixture dispatch\")",
+			"original": "\"Owned output phase cancelled before fixture dispatch\"",
+			"replacement": "\"\"",
+			"reason": "The phase keeps this refusal to itself: it ends with one, and its diagnostic tells the kind of the error and its places, never its words."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "guard[\"cleanup\"], guard[\"interruption\"] = False, False",
+			"original": "\"interruption\"",
+			"replacement": "\"\"",
+			"reason": "A guardian that was interrupted is the last: the stop it saw refuses the next one before this place."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "signal.signal(signal.SIGTERM, archive_interrupted)",
+			"original": "signal.signal(signal.SIGTERM, archive_interrupted)",
+			"replacement": "pass",
+			"reason": "The handler already in place writes the same thing down."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "signal.signal(signal.SIGINT, archive_interrupted)",
+			"original": "signal.signal(signal.SIGINT, archive_interrupted)",
+			"replacement": "pass",
+			"reason": "The handler already in place writes the same thing down."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "else (0 if outcome.code is None else 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "This status is only asked whether it is nothing, and the one published is written as nothing or one."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "\"Owned public phase cancelled before fixture dispatch\"",
+			"original": "\"Owned public phase cancelled before fixture dispatch\"",
+			"replacement": "\"\"",
+			"reason": "The phase keeps this refusal to itself: it ends with one, and its diagnostic tells the kind of the error and its places, never its words."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "else (0 if outcome.code is None else 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "This status is only asked whether it is nothing, and the one published is written as nothing or one."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "status = 1",
+			"original": "status = 1",
+			"replacement": "pass",
+			"occurrence": 1,
+			"reason": "The verdict of a failed phase is one whatever is written here: the cause that is kept already decides it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "status = 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The verdict of a failed phase is one whatever is written here: the cause that is kept already decides it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "if primary is None:",
+			"original": "primary is None",
+			"replacement": "False",
+			"occurrence": 3,
+			"reason": "Whether this cause replaces the first or is not kept, the verdict of one is written just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "primary = error",
+			"original": "primary = error",
+			"replacement": "pass",
+			"occurrence": 4,
+			"reason": "The verdict of one written just below decides the phase as this cause would."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "status = 1",
+			"original": "status = 1",
+			"replacement": "pass",
+			"occurrence": 2,
+			"reason": "The verdict of a failed phase is one whatever is written here: the cause that is kept already decides it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-phase.py",
+			"source": "status = 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The verdict of a failed phase is one whatever is written here: the cause that is kept already decides it."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/hotstring_palette/page/view.js",
+			"source": "return offered;",
+			"original": "offered",
+			"replacement": "undefined",
+			"reason": "The one place that draws the pills does not read what they were."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/hotstring_palette/search/text.js",
+			"source": "for (var index = 0; index < lower.length; index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The character past the end is an empty text, which adds nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/board.js",
+			"source": "combinations: 'combination'",
+			"original": "'combination'",
+			"replacement": "''",
+			"reason": "The combinations are answered one line before the place that reads this table, so their row is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/board.js",
+			"source": "const kind = held ? null : kindOf(shown, kinds, action);",
+			"original": "held",
+			"replacement": "false",
+			"reason": "The kind is read only when the key is not held, and finding it changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/model.js",
+			"source": "const label = Object.prototype.hasOwnProperty.call(labels, row.action)",
+			"original": "Object.prototype.hasOwnProperty.call(labels, row.action)",
+			"replacement": "true",
+			"reason": "What an object inherits is a function or an object, never a text, and only a text is a label."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/view.js",
+			"source": "count.set(id, (count.get(id) || 0) + 1);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every count is one more, so their order is the same, and only the order is read."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/view.js",
+			"source": "count.set(id, (count.get(id) || 0) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every count is doubled, so their order is the same, and only the order is read."
+		},
+		{
+			"file": "{packages}/analysis/corpus/src/node/index.js",
+			"source": "const { files } = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what JSON.parse reads bytes in, so the bytes and the text give the same value."
+		},
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what JSON.parse reads bytes in, so the bytes and the text give the same value."
+		},
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "for (const key of last.length > 1 ? [last.join(' '), last[1]] : last)",
+			"original": "last.length > 1",
+			"replacement": "true",
+			"reason": "The list always holds the start of a sentence: alone, its joined text is itself, and the word it lacks is in no table."
+		},
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "for (const key of last.length > 1 ? [last.join(' '), last[1]] : last)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The list always holds the start of a sentence: alone, its joined text is itself, and the word it lacks is in no table."
+		},
+		{
+			"file": "{packages}/features/hotstrings/src/node/catalog.js",
+			"source": "const NO_KEYS = Object.freeze({ maxRepeat: 1, keys: [] });",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No key is known here, so no key is ever repeated."
+		},
+		{
+			"file": "{packages}/features/touch-keyboard/src/node/index.js",
+			"source": "const RANKS = Object.freeze({ name: 0, word: 1, start: 2, other: 3, otherStart: 4 });",
+			"original": "4",
+			"replacement": "5",
+			"reason": "It stays the last of the ranks, and only their order is read."
+		},
+		{
+			"file": "{packages}/features/touch-keyboard/src/node/index.js",
+			"source": "return Infinity;",
+			"original": "Infinity",
+			"replacement": "undefined",
+			"reason": "The greatest of ranks one of which is no number is no number, which is not below infinity either."
+		},
+		{
+			"file": "{packages}/layout/generator/src/node/index.js",
+			"source": "const physicalKeys = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what JSON.parse reads bytes in, so the bytes and the text give the same value."
+		},
+		{
+			"file": "{packages}/services/i18n/src/node/index.js",
+			"source": "return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what JSON.parse reads bytes in, so the bytes and the text give the same value."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "if (INPUTS.some((name) => typeof sources[name] !== 'string' || sources[name].length === 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A file of one character has none of the lines that are asked for below."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "generate <= copy ||",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Two different lines never start at the same place."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "check <= generate ||",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A line and the check are different texts, which never start at the same place."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "if (RELAY_INPUTS.some((name) => typeof sources[name] !== 'string' || sources[name].length === 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A file of one character has none of the lines that are asked for below."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "relayGenerate <= copy ||",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The relay and the copy are different lines, which never start at the same place."
+		},
+		{
+			"file": "{tools.test}/generated-linux-native-artifacts.cjs",
+			"source": "check <= relayGenerate ||",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A line and the check are different texts, which never start at the same place."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "if (typeof text !== 'string' || Buffer.byteLength(text) > 512) refuse();",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The text is compared below with the one its own four words make, which has far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "if (typeof text !== 'string' || Buffer.byteLength(text) > 512) refuse();",
+			"original": "512",
+			"replacement": "513",
+			"reason": "The text is compared below with the one its own four words make, which has far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"occurrence": 1,
+			"reason": "Without a value the four names below are missing, and the text is refused there."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "Buffer.byteLength(text) > 4096 ||",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The three lines are matched whole below, and have far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "Buffer.byteLength(text) > 4096 ||",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The three lines are matched whole below, and have far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "Buffer.byteLength(text) > 4096 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The three lines are matched whole below, and have far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "!/^[0-9a-f]{40}$/.test(expectedSha || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "!/^[0-9a-f]{40}$/.test(expectedSha || '') ||",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Only a commit of forty digits and a digest of sixty-four are read in the third line, and both are compared with these below."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"occurrence": 6,
+			"reason": "Without a value the names below are missing, and the text is refused there."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "readRegular(args[1], 4096).toString('utf8'),",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "The three lines are matched whole below, and have far fewer bytes than that."
+		},
+		{
+			"file": "{tools.test}/linux-managed-http-evidence.cjs",
+			"source": "process.stdout.write(readSetupFailure(readRegular(args[0], 512, true).toString('utf8')));",
+			"original": "512",
+			"replacement": "513",
+			"reason": "The reader of the failure, called at once, admits only the short text its four words make."
+		},
+		{
+			"file": "{tools.test}/linux-network-runtime-evidence.cjs",
+			"source": "if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > 65536)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "const prefix = Buffer.from(text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "return text.replace(/%/g, '%25').replace(/\\r/g, '%0D').replace(/\\n/g, '%0A');",
+			"original": "/\\r/g",
+			"replacement": "/(?!)/",
+			"reason": "Each carriage return was already written as a visible code before this place."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "return text.replace(/%/g, '%25').replace(/\\r/g, '%0D').replace(/\\n/g, '%0A');",
+			"original": "'%0D'",
+			"replacement": "''",
+			"reason": "No carriage return is left to replace: each was already written as a visible code."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "if (Buffer.byteLength(whole, 'utf8') <= MAX_MESSAGE_BYTES) return whole;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "const total = Buffer.byteLength(detail, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "const note = `[assertion truncated: ${Buffer.byteLength(shown, 'utf8')} of ${total} bytes shown; the failed unit log artifact keeps it whole]`;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "if (Buffer.byteLength(cut(middle), 'utf8') <= MAX_MESSAGE_BYTES) low = middle;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/linux-unit-failure-excerpt.cjs",
+			"source": "if (Buffer.byteLength(result, 'utf8') > MAX_MESSAGE_BYTES)",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is what is used when no encoding is named."
+		},
+		{
+			"file": "{tools.test}/macos-layout-bundle-native.cjs",
+			"source": "const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);",
+			"original": "'latin1'",
+			"replacement": "''",
+			"reason": "The four letters of a kind of chunk are the same bytes in both encodings."
+		},
+		{
+			"file": "{tools.test}/macos-layout-bundle-native.cjs",
+			"source": "`${id}:${tokens.join('+') || 'none'}:${code}`,",
+			"original": "'+'",
+			"replacement": "''",
+			"reason": "No layer is reached by more than one held key, so nothing is joined."
+		},
+		{
+			"file": "{tools.test}/macos-layout-bundle-native.cjs",
+			"source": "const compiled = source.exportMacos(document, 'bundle', { 'layout.png': iconPng() });",
+			"original": "'bundle'",
+			"replacement": "''",
+			"reason": "Without a format the export takes the one of the source, and without that one the bundle."
+		},
+		{
+			"file": "{tools.test}/macos-layout-bundle-native.cjs",
+			"source": "const bundle = path.join(folder, compiled.files[0].path.split('/')[0]);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every file of the bundle is below the same first folder."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "if (text.split(before).length !== 2) refused();",
+			"original": "text.split(before).length !== 2",
+			"replacement": "false",
+			"reason": "The digest of the bound text, compared just below, refuses a recipe bound elsewhere or not at all."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "if (text.split(before).length !== 2) refused();",
+			"original": "refused()",
+			"replacement": "void 0",
+			"reason": "The digest of the bound text, compared just below, refuses a recipe bound elsewhere or not at all."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "typeof first.dev !== 'bigint' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A number that is no big integer is never equal to one, and the two are compared just below."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "typeof second.dev !== 'bigint' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A number that is no big integer is never equal to one, and the two are compared just below."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "typeof first.ino !== 'bigint' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A number that is no big integer is never equal to one, and the two are compared just below."
+		},
+		{
+			"file": "{tools.test}/prepare-linux-lua54-native-provider.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(firstSha || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "closure !== null &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The text was just compared whole with the one of a closed owner, so every question here is true."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "!Array.isArray(closure) &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The text was just compared whole with the one of a closed owner, which is no list."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "Object.keys(closure).sort().join(',') === 'adopted,pending,rescue' &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The text was just compared whole with the one of a closed owner, which has these three names."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "closure.adopted === 0 &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The text was just compared whole with the one of a closed owner, which adopted nobody."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "closure.pending === 0 &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The text was just compared whole with the one of a closed owner, which waits for nobody."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "return false;",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The text was just compared whole with one that is JSON, so reading it never fails."
+		},
+		{
+			"file": "{tools.test}/run-linux-fd-sha256-native.cjs",
+			"source": "if (controls.length !== STANDALONE_PATH_CONTROL_COUNT) passed = false;",
+			"original": "controls.length !== STANDALONE_PATH_CONTROL_COUNT",
+			"replacement": "false",
+			"reason": "A list that is shorter is one a refusal stopped, which was already told as a failure."
+		},
+		{
+			"file": "{tools.test}/run-linux-http-stream-receipts.cjs",
+			"source": "} else if (result.status !== 0) failed ||= result.status ?? 1;",
+			"original": "result.status !== 0",
+			"replacement": "true",
+			"reason": "For a status of zero the failure kept is zero, which is none."
+		},
+		{
+			"file": "{tools.test}/run-linux-portable-network-native.cjs",
+			"source": "return Number.isInteger(result.status) && result.status > 0 ? result.status : 1;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A status of one is answered as one either way."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "const stdout = String(result.stdout || '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text holds a line that gives credit or a word that is refused."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "if (completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18) {",
+			"original": "completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18",
+			"replacement": "false",
+			"reason": "Each part adds a fixed number once it passed, and one that did not has already ended the run: the sums are these."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "if (completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Each part adds a fixed number once it passed, and one that did not has already ended the run: the sums are these."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "if (completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Each part adds a fixed number once it passed, and one that did not has already ended the run: the sums are these."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "error('[FAIL] Native runtime prerequisite inventory incomplete.');",
+			"original": "error('[FAIL] Native runtime prerequisite inventory incomplete.')",
+			"replacement": "void 0",
+			"reason": "No run reaches this line: each part that passed adds a fixed number, and one that did not has already ended the run."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "error('[FAIL] Native runtime prerequisite inventory incomplete.');",
+			"original": "'[FAIL] Native runtime prerequisite inventory incomplete.'",
+			"replacement": "''",
+			"reason": "No run reaches this line: each part that passed adds a fixed number, and one that did not has already ended the run."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "undefined",
+			"occurrence": 2,
+			"reason": "No run reaches this line: each part that passed adds a fixed number, and one that did not has already ended the run."
+		},
+		{
+			"file": "{tools.test}/run-linux-runtime-native.cjs",
+			"source": "return 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "No run reaches this line: each part that passed adds a fixed number, and one that did not has already ended the run."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/answers.js",
+			"source": "next: hourName((best.hour + 1) % 24)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "Every hour is a whole number, and a formatter given the hour after the last one reads the first."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "if (value > 0) values[parts.place(name)] += value;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Nothing is added for a part that lasted nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "cell('app-name-cell', '').innerHTML =",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text of the cell is replaced by its markup in the statement that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "const type = cell('app-cat-cell', '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text of the cell is replaced by its markup in the statement that follows."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "pairs.forEach((pair) => totals.set(pair[end], (totals.get(pair[end]) || 0) + pair.count));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every application starts from one passage more, so their order is the same, and only the order is read."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "writeRows('compare-rows', [], 1, 'ui_apps.empty_comparator');",
+			"original": "1",
+			"replacement": "2",
+			"reason": "There is no row here, so no column to align."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "'ui_apps.empty_comparator'",
+			"original": "'ui_apps.empty_comparator'",
+			"replacement": "''",
+			"reason": "The list of what is compared is fixed and never empty, so the sentence of an empty table is not read."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "new Date(hour * 3600000)",
+			"original": "3600000",
+			"replacement": "3600001",
+			"reason": "At most twenty-four milliseconds are added to an hour, and only the hour is written."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "title: answer_text('rhythm', { hour: name(best.hour), next: name((best.hour + 1) % 24) }),",
+			"original": "24",
+			"replacement": "25",
+			"reason": "Every hour is a whole number, and a formatter given the hour after the last one reads the first."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "day.chars > 0 ? (day[`${source}_chars`] / day.chars) * 100 : null",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A share of no text is no number, or endless: the list of the days keeps finite values only."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;",
+			"original": "'5000'",
+			"replacement": "''",
+			"reason": "A text without a number is no number, and the five thousand that follows is used."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000",
+			"original": "'5000'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "A text without a number is no number, and the five thousand that follows is used."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000",
+			"original": "'5000'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "A text without a number is no number, and the five thousand that follows is used."
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "if (app_state.today_live_data) {",
+			"original": "app_state.today_live_data",
+			"replacement": "true",
+			"reason": "Without data of today, a day without applications is added: nothing."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The same bytes were already decoded, and refused when they are no UTF-8, by the observation of the native settings."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.ok(!/\\r(?!\\n)/.test(source), 'Unsupported installed line endings');",
+			"original": "assert.ok(!/\\r(?!\\n)/.test(source), 'Unsupported installed line endings')",
+			"replacement": "void 0",
+			"reason": "A lone carriage return is no TOML: the same bytes were parsed, and refused, a few lines before."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.ok(!/\\r(?!\\n)/.test(source), 'Unsupported installed line endings');",
+			"original": "/\\r(?!\\n)/",
+			"replacement": "/(?!)/",
+			"reason": "A lone carriage return is no TOML: the same bytes were parsed, and refused, before this pattern is tried."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "const lines = source.match(/[^\\r\\n]*(?:\\r\\n|\\n|$)/g).filter((line) => line !== '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The empty piece kept at the end of the text is no header, no key and no comment, and joins the others as nothing."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "let section = '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The name before the first header is compared with « metrics » only, which the other text is not either."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.equal(metrics, -1, 'Duplicate installed Metrics section');",
+			"original": "assert.equal(metrics, -1, 'Duplicate installed Metrics section')",
+			"replacement": "void 0",
+			"reason": "A TOML table defined twice is refused by the reader before this place is reached."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.match(lines[metrics], /\\r?\\n$/, 'Installed Metrics section has no following line');",
+			"original": "assert.match(lines[metrics], /\\r?\\n$/, 'Installed Metrics section has no following line')",
+			"replacement": "void 0",
+			"reason": "Three keys were found below the header, so its line is not the last one and has an end."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "if (comment >= 0) omitted.add(comment);",
+			"original": "comment >= 0",
+			"replacement": "true",
+			"reason": "Without a comment the place added is -1, which no line has."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "if (records.comment >= 0) records.lines[records.comment] = '';",
+			"original": "records.comment >= 0",
+			"replacement": "true",
+			"reason": "Without a comment the property -1 of the list is set, which join does not read."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.deepEqual(",
+			"original": "assert.deepEqual(\n\t\tafterRecords.untouched,\n\t\trecords.untouched,\n\t\t'Offline edit changed unrelated native source'\n\t)",
+			"replacement": "void 0",
+			"reason": "The edit rewrites only the lines set aside from this digest, so both are the same by construction; the check guards a later change of the edit."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "identities.add(launch.native_startup.pid + '/' + launch.created_utc);",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "The date was just matched to begin with four digits of a year, so the number of the process is all that precedes them."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "assert.equal(",
+			"original": "assert.equal(\n\t\tsummary.launches[0].saved_profile.schema_version,\n\t\tsummary.launches[1].saved_profile.schema_version,\n\t\t'Installed schema changed between current launches'\n\t)",
+			"replacement": "void 0",
+			"reason": "Each of the two launches was just compared with the same schema version."
+		},
+		{
+			"file": "{tools.test}/compiled-upgrade-contract.cjs",
+			"source": "summary.launches[0].saved_profile.schema_version,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both launches were just compared with the same schema version, so either one is equal to the second."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const variants = karabinerContract.presets.length * karabinerContract.switches.length ** 2;",
+			"original": "**",
+			"replacement": "*",
+			"reason": "Karabiner has two switches, and two times two is two to the power of two."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "assert.equal(identity.toString(), item[field], 'Noncanonical physical identity bytes');",
+			"original": "assert.equal(identity.toString(), item[field], 'Noncanonical physical identity bytes')",
+			"replacement": "void 0",
+			"reason": "The text was just matched as a decimal number without a leading zero, which is how BigInt writes it back."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "isolation.observations.some((item) => item.native && item.exec_denied),",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Each observation was just checked to have both facts equal."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const result = JSON.parse(fs.readFileSync(resultFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const summary = JSON.parse(fs.readFileSync(resultFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const existing = JSON.parse(fs.readFileSync(output, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "assert.ok(",
+			"original": "assert.ok(\n\t\tsummary.prior_install.native_profile_before_edit,\n\t\t'Missing native installed profile observation'\n\t)",
+			"replacement": "void 0",
+			"reason": "The upgrade was verified above, and that check reads the digest of this very observation."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "assert.ok(",
+			"original": "assert.ok(\n\t\tsummary.prior_install.installed_user_edit,\n\t\t'Missing installed-user boundary observation'\n\t)",
+			"replacement": "void 0",
+			"reason": "The upgrade was verified above, and that check reads the fields of this very edit."
+		},
+		{
+			"file": "{tools.test}/desktop-ci-evidence.cjs",
+			"source": "const result = JSON.parse(fs.readFileSync(resultFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/lib/macos-launch-records.cjs",
+			"source": "return entry.name === name ? [JSON.parse(fs.readFileSync(file, 'utf8'))] : [];",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/linux-ci-evidence.cjs",
+			"source": "return JSON.parse(fs.readFileSync(filePath, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/linux-ci-evidence.cjs",
+			"source": "if (indexedEvidence.has(key)) fail('Duplicate scoped-out evidence.');",
+			"original": "indexedEvidence.has(key)",
+			"replacement": "false",
+			"reason": "A shard says once that it is scoped out, and the manifest gives each subject to one shard, so the key is always new."
+		},
+		{
+			"file": "{tools.test}/linux-ci-evidence.cjs",
+			"source": "if (indexedEvidence.has(key)) fail('Duplicate scoped-out evidence.');",
+			"original": "fail('Duplicate scoped-out evidence.')",
+			"replacement": "void 0",
+			"reason": "No document reaches this refusal: a shard is told once, and the manifest gives each subject to one shard."
+		},
+		{
+			"file": "{tools.test}/linux-ci-evidence.cjs",
+			"source": "if (!options[field]) fail(`record requires --${field.replace(/_/g, '-')}`);",
+			"original": "/_/g",
+			"replacement": "/(?!)/",
+			"reason": "None of the required options has an underscore in its name."
+		},
+		{
+			"file": "{tools.test}/linux-ci-evidence.cjs",
+			"source": "...(options.shard !== undefined ? { shard: options.shard } : {}),",
+			"original": "options.shard !== undefined",
+			"replacement": "true",
+			"reason": "JSON leaves out a field whose value is undefined."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "lines.filter((line) => /^PASS /.test(line)).length !== 18 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The number of lines, and each of them in its place, is compared just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "cases.length !== OUTPUT_CASES.length ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The number of lines, and each of them in its place, is compared just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!match) refuse();",
+			"original": "!match",
+			"replacement": "false",
+			"reason": "Without a version the next line reads a part of nothing, which throws and is refused in the same place."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!match) refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"reason": "Without a version the next line reads a part of nothing, which throws and is refused in the same place."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "return { cli: match.slice(1, 4).map(Number), library: match.slice(4, 7).map(Number) };",
+			"original": "4",
+			"replacement": "5",
+			"occurrence": 1,
+			"reason": "Only the first two numbers of the version are compared."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "return { cli: match.slice(1, 4).map(Number), library: match.slice(4, 7).map(Number) };",
+			"original": "7",
+			"replacement": "8",
+			"reason": "The match has seven parts, so the slice ends there."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "!path.isAbsolute(filename || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is an absolute path."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(expected || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "nativeClosed: false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is always set from the receipt, or the failure to read it is what is told."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "const expires = deadline < gateDeadline ? deadline : gateDeadline;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "When both ends are the same instant, either one is it."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (held.returned) return;",
+			"original": "held.returned",
+			"replacement": "false",
+			"reason": "A promise keeps its first answer: a second one changes nothing."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "held.returned = true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A promise keeps its first answer: a second one changes nothing."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!held.child.kill('SIGTERM')) held.reason ||= 'cancel_refused';",
+			"original": "!",
+			"replacement": "",
+			"reason": "The reason of the stop was kept just before this place, and only the first reason is."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!held.child.kill('SIGTERM')) held.reason ||= 'cancel_refused';",
+			"original": "'cancel_refused'",
+			"replacement": "''",
+			"reason": "The reason of the stop was kept just before this place, and only the first reason is."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "held.reason ||= 'cancel_refused';",
+			"original": "'cancel_refused'",
+			"replacement": "''",
+			"reason": "The reason of the stop was kept just before this place, and only the first reason is."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (record.state !== 'open') {",
+			"original": "record.state !== 'open'",
+			"replacement": "false",
+			"reason": "The sinks are closed once, all of them open: at the end of the program, or when none could start."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "closed = false;",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The sinks are closed once, all of them open, so this line is not reached."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "record.state = 'closing';",
+			"original": "'closing'",
+			"replacement": "''",
+			"reason": "The word is replaced by the next statement, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "record.state = 'closed';",
+			"original": "'closed'",
+			"replacement": "''",
+			"reason": "Every reader of this word asks only whether it is « open », which neither is."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "record.state = 'uncertain-close';",
+			"original": "'uncertain-close'",
+			"replacement": "''",
+			"reason": "Every reader of this word asks only whether it is « open », which neither is."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (held.childClosed) return;",
+			"original": "held.childClosed",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The end is listened to once, so it is never told a second time."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "held.childClosed = true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Once the program ended its exit code says the same to the only other reader, and the watcher is stopped."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "!fact.isFile() ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "For lstat a link is never a file, so the first question alone refuses it; what else is no file is refused by the read that follows."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (held.childClosed) return;",
+			"original": "held.childClosed",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A watcher that goes on after the end watches a sink that could not be closed, and what it finds is told to nobody."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(expectedHead || '')) refuse();",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "fs.writeFileSync(target, bytes, { flag: 'wx', mode: 0o600 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made by this run and each name is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "fs.writeFileSync(privateModern, modernBytes, { flag: 'wx', mode: 0o700 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made by this run and each name is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-managed-http-native.cjs",
+			"source": "if (!/^[0-9a-f]{64}$/.test(admission[key] || '')) refuse();",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!same(before) || before.size < 4n || before.size > BigInt(Number.MAX_SAFE_INTEGER)) refuse();",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A file below four bytes has not the mark of a program, which is compared below, and none is as large as the largest exact number."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!same(before) || before.size < 4n || before.size > BigInt(Number.MAX_SAFE_INTEGER)) refuse();",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "No file has as many bytes as the largest exact number."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "Math.min(chunk.length, Number(before.size) - offset),",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The buffer bounds the read, and the file ends where its size says: the last read returns the same bytes."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (offset < magic.length)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At that offset nothing is left to copy of the four first bytes."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "chunk.copy(magic, offset, 0, Math.min(count, magic.length - offset));",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The target holds four bytes and copy stops at its end."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (lines.filter((line) => line === header).length !== 1) return false;",
+			"original": "lines.filter((line) => line === header).length !== 1",
+			"replacement": "false",
+			"reason": "A help said twice, or not at all, differs from the whole help it is compared with just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!same(before) || before.size <= 0n || before.size > BigInt(Number.MAX_SAFE_INTEGER)) refuse();",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "No file has as many bytes as the largest exact number."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "chunk = Buffer.alloc(64 * 1024);",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The size of the buffer only says in how many reads the file is taken."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "chunk = Buffer.alloc(64 * 1024);",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The size of the buffer only says in how many reads the file is taken."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The same question is asked once more when all the pieces are read."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 3,
+			"reason": "The same question is asked again when the names are read, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "!relative ||",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "An empty name has an empty part, which the last question refuses."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!phaseObservation) return;",
+			"original": "!phaseObservation",
+			"replacement": "false",
+			"reason": "Without a phase the next line reads a field of nothing, and the caller drops that failure of the diagnostic."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!result || typeof result !== 'object') return undefined;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An answer is an object or nothing, and for nothing both questions are true."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "return field && Object.hasOwn(field, 'value') ? field.value : undefined;",
+			"original": "field && Object.hasOwn(field, 'value')",
+			"replacement": "true",
+			"reason": "The program owner answers with a plain object that has each field, so there is always a value to read."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "return field && Object.hasOwn(field, 'value') ? field.value : undefined;",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The program owner answers with a plain object that has each field, so both sides are true."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(head || '')) refuse();",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "{ flag: 'wx', mode: 0o600 }",
+			"original": "'wx'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "The folder was made by this run and each name is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "fs.writeFileSync(copied, raw, { flag: 'wx', mode: 0o600 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made by this run and each name is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (phaseObservation) phaseObservation.boundary = 'clock_or_cancel_fence';",
+			"original": "phaseObservation",
+			"replacement": "true",
+			"reason": "Every caller has just made the observation."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (phaseObservation) phaseObservation.boundary = 'execution_source_fence';",
+			"original": "phaseObservation",
+			"replacement": "true",
+			"reason": "Every caller has just made the observation."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "phaseObservation = { checkpoint, boundary: 'entry', result: undefined };",
+			"original": "'entry'",
+			"replacement": "''",
+			"reason": "The check that follows at once names the place before it can refuse."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!tracked.includes(PROBE)) refuse();",
+			"original": "!tracked.includes(PROBE)",
+			"replacement": "false",
+			"reason": "The proof is one of the inputs compared just below, which refuses a list that leaves it out."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!tracked.includes(PROBE)) refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"reason": "The proof is one of the inputs compared just below, which refuses a list that leaves it out."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!source[NODE_OWNER] || source[NODE_OWNER].sha256 !== capturedNodeOwner) refuse();",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without an entry the digest is read of nothing, which throws and is refused in the same place."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!source[relative] || source[relative].sha256 !== inputHashes[relative]) refuse();",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without an entry the digest is read of nothing, which throws and is refused in the same place."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (hasRetainedPhases()) refuse();",
+			"original": "hasRetainedPhases()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The last phase has just refused what is held."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (hasRetainedPhases()) refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The last phase has just refused what is held, so this line is not reached."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (hasRetainedPhases()) refuse();",
+			"original": "hasRetainedPhases()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The last phase has just refused what is held."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (hasRetainedPhases()) refuse();",
+			"original": "refuse()",
+			"replacement": "void 0",
+			"occurrence": 3,
+			"reason": "The last phase has just refused what is held, so this line is not reached."
+		},
+		{
+			"file": "{tools.test}/run-linux-nix-native.cjs",
+			"source": "if (!receipt(bytes(process.argv[3], 4096).toString('utf8'), process.argv[4])) refuse();",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "A receipt of the exact words is far below either size."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "const frame = String(reason.stack || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A text without the name of a tool holds no frame, whichever it is."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "return fact;",
+			"original": "fact",
+			"replacement": "undefined",
+			"reason": "No caller reads what this check returns."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "observed.length !== 15 ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A longer list has a line that is not the expected one at its place, a shorter one has fewer than fifteen different lines, and both are asked just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "if (!match) return false;",
+			"original": "!match",
+			"replacement": "false",
+			"reason": "A summary of other words gives no match, and reading its number then throws, which is refused as well."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "for (const directory of (environment.PATH || '/usr/bin:/bin').split(path.delimiter)) {",
+			"original": "'/usr/bin:/bin'",
+			"replacement": "''",
+			"reason": "The environment that is searched always has the path the run gave it."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(head || '')) refused();",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "fs.writeFileSync(target, bytes, { flag: 'wx', mode: 0o600 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made by this run and each file is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "fs.readFileSync(path.join(snapshot, 'ADMISSION.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(snapshotReceipt.inventory_sha256 || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "resolverCurrent();",
+			"original": "resolverCurrent()",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The same file is checked again right after the shell is found, before that shell is used."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "!path.isAbsolute(modern || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is an absolute path."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(modernSha || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "fs.writeFileSync(curl, curlBytes, { flag: 'wx', mode: 0o700 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made empty two lines above."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "/[\\0\\r\\n]/.test(version) ||",
+			"original": "/[\\0\\r\\n]/",
+			"replacement": "/(?!)/",
+			"reason": "The pattern of a version, just below, has none of these characters and no line end after its last one."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "versionCurrent();",
+			"original": "versionCurrent()",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The same six files are checked again before the build, and nothing but reads happens in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-archive-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 9,
+			"reason": "The next statement checks the same time once more."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "return fact;",
+			"original": "fact",
+			"replacement": "undefined",
+			"reason": "No caller reads what this check returns."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "!/^[0-9a-f]{40}$/.test(head || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "typeof row !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "What is no object has none of the eight names that are asked for just below."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(head || '') || !path.isAbsolute(root)) refused();",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a commit of forty hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (temporaryParent !== NATIVE_TEMP_PARENT) temporaryWorkRoot({});",
+			"original": "temporaryParent !== NATIVE_TEMP_PARENT",
+			"replacement": "true",
+			"reason": "Asked for the canonical folder it has just taken, it takes the same one again."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "fs.writeFileSync(target, bytes, { flag: 'wx', mode: 0o600 });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was made by this run and each file is written once, so nothing can be overwritten."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "const admission = JSON.parse(fs.readFileSync(path.join(snapshot, 'ADMISSION.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse turns the bytes it is given into text the same way, as UTF-8, when no encoding was asked of the read."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(admission.inventory_sha256 || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a digest of sixty-four hexadecimal digits."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "sourceCurrent();",
+			"original": "sourceCurrent()",
+			"replacement": "void 0",
+			"occurrence": 3,
+			"reason": "The same sources are checked again once the shell is found, before it is used."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 4,
+			"reason": "The inventory of the driver, a few lines below, looks at the same time first."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "cohortCurrent();",
+			"original": "cohortCurrent()",
+			"replacement": "void 0",
+			"occurrence": 1,
+			"reason": "What was built has just been read, with nothing awaited since."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (require.resolve('./prepare-linux-lua54-native-provider.cjs') !== providerHelper) refused();",
+			"original": "require.resolve('./prepare-linux-lua54-native-provider.cjs') !== providerHelper",
+			"replacement": "false",
+			"reason": "Another repository was refused above, by the same question about the finder of the shell."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (require.resolve('./prepare-linux-lua54-native-provider.cjs') !== providerHelper) refused();",
+			"original": "refused()",
+			"replacement": "void 0",
+			"reason": "Another repository was refused above, by the same question about the finder of the shell."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "cohortCurrent();",
+			"original": "cohortCurrent()",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The preparation of the modules asks the same question before its first program."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 6,
+			"reason": "The same time is looked at around each line that is said, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 7,
+			"reason": "The same time is looked at around each line that is said, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 8,
+			"reason": "The same time is looked at around each line that is said, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "current();",
+			"original": "current()",
+			"replacement": "void 0",
+			"occurrence": 9,
+			"reason": "The same time is looked at around each line that is said, with nothing awaited in between."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (!before.isFile() || before.isSymbolicLink() || before.size > 4096n) refused();",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A file that is too long does not hold the two exact lines, and is refused in the same words."
+		},
+		{
+			"file": "{tools.test}/run-linux-updater-temp-native.cjs",
+			"source": "if (!before.isFile() || before.isSymbolicLink() || before.size > 4096n) refused();",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The words of a receipt are far shorter than that size."
+		}
+	]
 }
