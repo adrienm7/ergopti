@@ -322,7 +322,7 @@ Coupée au départ.
 
 ### Abréviations sur le téléphone
 
-Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant. Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Un petit formulaire au-dessus des touches en ajoute une sans quitter l’application, à partir du dernier mot, du texte sélectionné ou d’une suggestion maintenue. Une liste d’abréviations anglaises peut être activée. Les abréviations personnelles viennent du fichier d’un ordinateur et y retournent : ce que le téléphone ne sait pas faire est nommé, et rien de ce qui s’y trouve déjà n’est remplacé sans question.
+Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant. Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Un petit formulaire au-dessus des touches en ajoute une sans quitter l’application, à partir du dernier mot, du texte sélectionné ou d’une suggestion maintenue. Une liste d’abréviations anglaises peut être activée. Les abréviations personnelles viennent du fichier d’un ordinateur et y retournent. Ce que le téléphone ne sait pas faire est nommé. Rien de ce qui s’y trouve déjà n’est remplacé sans question.
 
 Par exemple : bjr★ écrit « bonjour ».
 

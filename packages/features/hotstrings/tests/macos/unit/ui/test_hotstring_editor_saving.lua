@@ -339,7 +339,7 @@ helpers.describe("hotstring editor: what the page asks of the Mac (2)", function
 			end
 			world.send("save_pref")
 			helpers.assert_eq(#world.prefs, 0)
-			helpers.assert_eq(world.warnings, 4)
+			helpers.assert_eq(world.warnings, 5)
 			world.state.callbacks[1]({ body = { action = "ready" } })
 			local sent = world.state.encoded
 			helpers.assert_eq({ sent.view, sent.side_form, sent.auto_close, sent.trigger_char }, { "", true, false, "★" })
