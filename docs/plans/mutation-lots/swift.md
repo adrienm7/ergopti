@@ -159,6 +159,12 @@ confirms them or not.
 | A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
 | `poll` with no event asked for reports nothing, not even a hang-up (deduced)        | ask for a read, then look for the hang-up                                               |
 | A lock on a named pipe is refused (deduced)                                         | remove the pipe before a wait for « no guardian left »                                  |
+| A pair of local sockets holds 8 KiB, and a larger write waits for ever              | ask for more room, and send without waiting                                             |
+| What is said to a side shut with `SHUT_RD` is dropped without an error (deduced)    | close the socket: only a reader that is gone is noticed                                 |
+| At its end a pipe is « readable » for `poll` too (deduced)                          | count the bytes left (`FIONREAD`)                                                       |
+| Apple undoes a known `Content-Encoding` before the launcher sees the answer         | name an encoding nobody knows                                                           |
+| The first bytes of an answer without a kind are kept back to guess it (deduced)     | say its `Content-Type`, and more than a few bytes                                       |
+| A refused TLS handshake is tried again on a new connection (deduced)                | a test's server answers every connection                                                |
 
 One process needs about 20 minutes on a hosted Mac, and the step has 15. The suite is
 therefore built once and runs in three processes side by side
@@ -693,8 +699,8 @@ test seen red on Linux:
   `auto_click_refusal_vectors.json`. The launcher answers it alike (tried here on
   31 December). Its replay joins the suite once that branch is on dev: the list may
   not come before the replays of Windows and Linux.
-- The push hook never builds Swift on Linux: after a join of the parts, build the
-  tests and run them in one process before the push.
+- The push hook builds the launcher's tests on Linux (`swift-launcher-linux`) but runs
+  none: after a join of the parts, run them in one process before the push.
 - XCTest keeps every test's object until the run ends: what a property holds is not
   released with the test. Linux also hides a file number behind a blocked `accept`.
 - `Mirror` copies every part declared before the one asked for: watching a running

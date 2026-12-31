@@ -78,9 +78,10 @@ final class ManagedHTTPAnswerEdgeTests: XCTestCase {
 		XCTAssertEqual(frames.reason, "protocol")
 	}
 
-	/// A refused answer is left at once, whatever its server still means to send.
+	/// A refused answer is left at once, whatever its server still means to send. Its encoding is one that Apple does
+	/// not know either: it would fail on its own to undo a known one.
 	func testARefusedAnswerIsNotWaitedFor() throws {
-		let server = try RawAnswerServer(Data("HTTP/1.1 200 OK\r\nContent-Encoding: br\r\nContent-Length: 9000\r\n\r\nstart".utf8), staysOpen: true)
+		let server = try RawAnswerServer(Data("HTTP/1.1 200 OK\r\nContent-Encoding: unheard-of\r\nContent-Length: 9000\r\n\r\nstart".utf8), staysOpen: true)
 		let started = ProcessInfo.processInfo.systemUptime
 		XCTAssertEqual(execute(server.url("http")), 74)
 		XCTAssertEqual(frames.reason, "content_encoding")
@@ -88,8 +89,10 @@ final class ManagedHTTPAnswerEdgeTests: XCTestCase {
 		XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - started, 10, "its wait is twenty seconds")
 	}
 
+	/// Its kind is said and its first piece is not tiny: Apple keeps the first bytes back as long as it guesses the kind.
 	func testATransferWhosePieceIsRefusedIsNotWaitedFor() throws {
-		let server = try RawAnswerServer(Data("HTTP/1.1 200 OK\r\nContent-Length: 900000\r\n\r\nstart".utf8), staysOpen: true)
+		let start = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 900000\r\n\r\n" + String(repeating: "s", count: 4096)
+		let server = try RawAnswerServer(Data(start.utf8), staysOpen: true)
 		let started = ProcessInfo.processInfo.systemUptime
 		XCTAssertEqual(execute(server.url("http"), refusing: body), 74)
 		XCTAssertEqual(frames.reason, "protocol")

@@ -136,6 +136,18 @@ final class SystemAnswer {
 		return (pages.flatMap { Int($0) } ?? 0) * Int(getpagesize())
 	}
 
+	/// The least the memory grew over up to three rounds of `times` calls, or the first growth below `limit`: what is
+	/// never given back grows in every round, the reserves of the system only now and then.
+	static func growth(of times: Int, below limit: Int, _ body: () throws -> Void) rethrows -> Int {
+		var least = Int.max
+		for _ in 0..<3 where least >= limit {
+			let before = memoryInUse
+			for _ in 0..<times { try body() }
+			least = min(least, memoryInUse - before)
+		}
+		return least
+	}
+
 	/// The signal by which `body` stops its program, or zero, tried in a copy of this one.
 	static func signalThatStops(_ body: () -> Void) -> Int32 {
 		let child = systemFork()

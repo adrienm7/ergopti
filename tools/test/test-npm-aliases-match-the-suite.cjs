@@ -94,6 +94,8 @@ const NOT_SUITE_ENTRIES = new Set([
 	'tools/test/run-linux-network-runtime.cjs',
 	// Genuine Nix store/build/runtime has its own mandatory hosted native gate.
 	'tools/test/run-linux-nix-native.cjs',
+	// Compiles the launcher for 100 s: verify-change runs it when the launcher changed.
+	repoPaths.rel('tools.test', 'run-linux-swift-launcher-build.cjs'),
 	// Native output/public fixtures retain their own mandatory Linux ownership gate.
 	'tools/test/run-linux-managed-http-native.cjs',
 	// Actual archive and source controls have mandatory separate Linux planner/CI gates.

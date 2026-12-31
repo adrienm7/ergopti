@@ -2388,7 +2388,7 @@
 		},
 		{
 			"id": "lib-own-side",
-			"ordinal": 1497,
+			"ordinal": 1498,
 			"name": "our own answers in the comparisons are computed from what each product does",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-own-side.cjs"],
@@ -2396,7 +2396,7 @@
 		},
 		{
 			"id": "js-phone-coverage",
-			"ordinal": 1498,
+			"ordinal": 1499,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-coverage.cjs"],
@@ -2404,7 +2404,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1499,
+			"ordinal": 1500,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2414,7 +2414,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1500,
+			"ordinal": 1501,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2425,7 +2425,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1501,
+			"ordinal": 1502,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2436,7 +2436,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1502,
+			"ordinal": 1503,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2446,7 +2446,7 @@
 		},
 		{
 			"id": "source-identities",
-			"ordinal": 1503,
+			"ordinal": 1504,
 			"name": "The tracked Windows binaries name the sources of this tree, and a folder move carries their record",
 			"cmd": "node",
 			"args": ["tools/test/test-source-identities.cjs"],
@@ -2454,7 +2454,7 @@
 		},
 		{
 			"id": "ci-local",
-			"ordinal": 1504,
+			"ordinal": 1505,
 			"name": "ci:local reads the jobs of the workflows as GitHub does, and is never green with one left out",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-local.cjs"],
@@ -2462,7 +2462,7 @@
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1505,
+			"ordinal": 1506,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
@@ -2470,7 +2470,7 @@
 		},
 		{
 			"id": "unit-durations-update",
-			"ordinal": 1506,
+			"ordinal": 1507,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
@@ -2478,7 +2478,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1507,
+			"ordinal": 1508,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
@@ -2487,7 +2487,7 @@
 		},
 		{
 			"id": "js-swift-mutation",
-			"ordinal": 1508,
+			"ordinal": 1509,
 			"name": "a Swift mutant woven behind the switch answers as the same change written by hand",
 			"cmd": "node",
 			"args": ["tools/test/test-swift-mutation.cjs"],

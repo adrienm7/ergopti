@@ -1533,6 +1533,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-launcher-test-helper-names.cjs"],
 			"repro": "npm run test:launcher-test-helper-names"
+		},
+		{
+			"id": "linux-swift-launcher-build",
+			"ordinal": 1489,
+			"name": "a change of the launcher compiles its tests on Linux before a push, and a host without Swift says so",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-swift-launcher-build.cjs"],
+			"repro": "npm run test:linux-swift-launcher-build"
 		}
 	]
 }

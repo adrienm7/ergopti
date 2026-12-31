@@ -154,9 +154,7 @@ final class AutomationQueryBridgeSystemAnswerTests: XCTestCase {
 		for (name, program, times) in [("the names", "/" + String(repeating: "n", count: 200_000), 15), ("the environment", "/bin/true", 15)] {
 			func start() { _ = bridge(at: program) }
 			for _ in 0..<5 { start() }
-			let before = SystemAnswer.memoryInUse
-			for _ in 0..<times { start() }
-			XCTAssertLessThan(SystemAnswer.memoryInUse - before, 500_000, name)
+			XCTAssertLessThan(SystemAnswer.growth(of: times, below: 500_000) { start() }, 500_000, name)
 		}
 	}
 

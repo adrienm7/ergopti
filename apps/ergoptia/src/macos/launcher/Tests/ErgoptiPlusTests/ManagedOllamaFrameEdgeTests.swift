@@ -105,7 +105,12 @@ final class ManagedOllamaFrameEdgeTests: XCTestCase {
 	/// What the server has said is passed on in pieces of 16 KiB, however much waits.
 	func testWhatWaitsIsPassedOnInBoundedPieces() throws {
 		let waiting = [UInt8](repeating: 97, count: 20_000)
-		XCTAssertEqual(Darwin.write(pair[1], waiting, waiting.count), waiting.count)
+		// A Mac keeps 8 KiB between two sockets unless it is asked for more, and a write that finds no room waits.
+		var room = Int32(262_144)
+		for (end, side) in [(pair[1], SO_SNDBUF), (pair[0], SO_RCVBUF)] {
+			XCTAssertEqual(setsockopt(end, SOL_SOCKET, side, &room, socklen_t(MemoryLayout<Int32>.size)), 0)
+		}
+		XCTAssertEqual(Darwin.send(pair[1], waiting, waiting.count, Int32(MSG_DONTWAIT)), waiting.count)
 		XCTAssertEqual(try link().receive()?.count, 16_384)
 	}
 

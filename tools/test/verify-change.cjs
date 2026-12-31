@@ -49,6 +49,7 @@ const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs'
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
 const Android = require('../lib/android-app.cjs');
 const Ios = require('../lib/ios-app.cjs');
+const LauncherLinuxBuild = require('./run-linux-swift-launcher-build.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -457,11 +458,7 @@ const RULES = [
 			f.startsWith(repoExpand('{layouts.registry}/')) ||
 			f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	},
-	{
-		gate: 'swift-launcher',
-		why: 'native launcher code must compile and its process-level XCTest must run on macOS; other hosts report the CI deferral explicitly',
-		match: (f) => f.startsWith(repoExpand('{ergoptia.macos}/launcher/'))
-	},
+	...LauncherLinuxBuild.RULES,
 	{
 		gate: 'hs-e2e',
 		// The driver-local branch mirrors ahk-e2e. Its absence is how a keymap
@@ -1452,6 +1449,7 @@ const GATE_COMMANDS = {
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
 	// Its runner exits 0 elsewhere, which read as a pass of a test that never ran.
 	'swift-launcher': { npm: 'test:macos-swift-launcher', platform: 'darwin' },
+	'swift-launcher-linux': LauncherLinuxBuild.COMMAND,
 	'xkb-python': { npm: 'test:xkb' },
 	hs: { npm: 'test:hs' },
 	'hs-e2e': { npm: 'test:hs:e2e', windowsDeferral: WSL_E2E_DEFERRAL },

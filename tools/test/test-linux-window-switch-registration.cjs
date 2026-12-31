@@ -651,6 +651,7 @@ async function main() {
 			'tools/test/test-ahk-test-coverage.cjs',
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'android-app.cjs'),
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'ios-app.cjs'),
+			require('../lib/repo-paths.cjs').rel('tools.test', 'run-linux-swift-launcher-build.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json',
