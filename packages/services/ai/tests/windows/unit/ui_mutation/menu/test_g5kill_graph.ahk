@@ -22,9 +22,11 @@
 ; ===================================
 
 ; Runs Body in a child that includes the production module, and returns what
-; the child wrote: its result, or "error: <message>".
+; the child wrote: its result, or "error: <message>". The folder is never one a
+; stopped run left.
 _G5K_Child(Name, Body) {
-	Dir := A_Temp . "\ergopti_menu_g5kill_" . DllCall("GetCurrentProcessId") . "_" . Name
+	Dir := A_Temp . "\ergopti_menu_g5kill_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
+		. "_" . Random(1000, 999999) . "_" . Name
 	Script := Dir . "\child.ahk", Receipt := Dir . "\receipt.txt"
 	DirCreate(Dir)
 	try {
@@ -64,7 +66,7 @@ _G5K_NoSelectorPage() {
 (
 Run_() {
 	global _LLM_Menu := Map("backend", "api")
-	Rows := _LLM_Menu_EmitRow(Menu(), "llm_model", false)
+	Rows := _LLM_Menu_EmitRow(Menu(), "llm_model")
 	return Rows.Length "|" Rows[1]["ready"]
 }
 _LLM_Menu_FireHealthProbe(Args*) {

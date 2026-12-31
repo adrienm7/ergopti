@@ -65,11 +65,9 @@ _MNU_SubmenuWiring() {
 		AssertEqual("test", S.Names())
 		AssertEqual(1, R[7]["getter"])
 		AssertTrue(R[8] == Target)
-		Groups := R[9], Lists := R[5]
-		AssertEqual(2, Groups.Count)
-		AssertEqual(2, Lists.Count)
-		AssertFalse(Groups["g_off"], "nothing is grayed while on")
-		AssertFalse(Groups["g_on"])
+		Lists := R[5]
+		AssertEqual(8, R.Length, "the renderer alone grays a group")
+		AssertEqual(2, Lists.Count, "a group has no list provider")
 		AssertEqual(0, C.Templates.Length, "no warning on another backend")
 		AssertEqual("rows", Lists["l_off"].Call())
 		Lists["l_on"].Call()
@@ -87,12 +85,10 @@ _MNU_SubmenuWiring() {
 		Fresh := LLM_Menu_BuildSubmenu()
 		AssertTrue(Fresh is Menu && Fresh != Target, "a new child when none is given")
 		AssertTrue(C.Render[8] == Fresh)
-		AssertTrue(C.Render[9]["g_off"], "off grays a row that declares it")
-		AssertFalse(C.Render[9]["g_on"], "a row that does not declare it stays live")
+		AssertEqual(8, C.Render.Length, "off changes nothing the renderer is given for a group")
 		C.Render[5]["l_off"].Call()
 		C.Render[5]["l_on"].Call()
-		AssertTrue(C.Captured[1][3])
-		AssertFalse(C.Captured[2][3])
+		AssertTrue(C.Captured[1][3] && C.Captured[2][3], "each captured row knows that the AI is off")
 	}
 }
 Test("menu mutation: the submenu builder hands the renderer the declared owners", _MNU_SubmenuWiring)
@@ -273,7 +269,7 @@ _MNU_EmitModelRow() {
 		C := _MNU_ModelPorts(S)
 		_LLM_Menu := Map("backend", "api")
 		Target := Menu()
-		Rows := _LLM_Menu_EmitRow(Target, "llm_model", false)
+		Rows := _LLM_Menu_EmitRow(Target, "llm_model")
 		AssertEqual(1, Rows.Length)
 		AssertTrue(Rows[1] == C.Button)
 		AssertEqual(2, C.Probe.Length)
@@ -298,21 +294,21 @@ _MNU_EmitModelRow() {
 		C.Caption := ""
 		Warnings := [Map("w", 1), Map("w", 2)]
 		C.Thinking := true
-		Rows := _LLM_Menu_EmitRow(Target, "llm_model", true, Warnings)
+		Rows := _LLM_Menu_EmitRow(Target, "llm_model", Warnings)
 		AssertEqual("ollama", C.Captions[2][1], "the default backend")
 		AssertEqual(t("menu.llm.no_model_none"), C.Captions[2][2])
-		AssertFalse(C.Command[4]["llm_model_selector_ready"].Call(), "grayed while off")
+		AssertTrue(C.Command[4]["llm_model_selector_ready"].Call(), "the renderer grays the button of an AI that is off")
 		AssertEqual(5, Rows.Length)
 		for Index, Expected in [Warnings[1], Warnings[2], C.Button, C.Info[1], C.Info[2]]
 			AssertTrue(Rows[Index] == Expected, "row " . Index)
 
 		C.Thinking := false
-		AssertEqual(1, _LLM_Menu_EmitRow(Target, "llm_model", false, "not rows").Length)
+		AssertEqual(1, _LLM_Menu_EmitRow(Target, "llm_model", "not rows").Length)
 		C.Thinking := true
 		C.Info := false
-		AssertThrows(() => _LLM_Menu_EmitRow(Target, "llm_model", false), "refused thinking information")
+		AssertThrows(() => _LLM_Menu_EmitRow(Target, "llm_model"), "refused thinking information")
 		C.Button := false
-		AssertThrows(() => _LLM_Menu_EmitRow(Target, "llm_model", false), "refused button")
+		AssertThrows(() => _LLM_Menu_EmitRow(Target, "llm_model"), "refused button")
 	}
 }
 Test("menu mutation: the model row carries the selector, warnings and thinking note", _MNU_EmitModelRow)
@@ -350,7 +346,7 @@ _MNU_EmitProfileRow() {
 		C := _MNU_ProfilePorts(S)
 		_LLM_Menu := Map("profile_id", "p7")
 		Target := Menu()
-		Rows := _LLM_Menu_EmitRow(Target, "llm_profile", false)
+		Rows := _LLM_Menu_EmitRow(Target, "llm_profile")
 		AssertTrue(Rows == C.Rows)
 		AssertEqual("llm_profile_parent_frame_ahk", C.Frame[1])
 		AssertEqual(0, C.Frame[4]["llm_profile_parent_rows"].Call().Length)
@@ -363,11 +359,8 @@ _MNU_EmitProfileRow() {
 		AssertTrue(C.Pruned[1] == C.Children[1])
 		AssertTrue(C.RowsArgs[1] == C.Profiles[1])
 		AssertEqual("label of p7", C.RowsArgs[2])
-		AssertFalse(C.RowsArgs[3])
+		AssertEqual(2, C.RowsArgs.Length)
 		AssertEqual(1, _MNU_Count(C.Profiles[1]), "the published child is kept")
-		_LLM_Menu_EmitRow(Target, "llm_profile", true)
-		AssertTrue(C.RowsArgs[3])
-		AssertFalse(C.ParentArgs[4]["llm_profile_parent_ready"].Call())
 	}
 }
 Test("menu mutation: the profile row admits its frames then publishes the child", _MNU_EmitProfileRow)
@@ -379,7 +372,7 @@ _MNU_EmitProfileRefusals() {
 		C := _MNU_ProfilePorts(S)
 		_LLM_Menu := Map("profile_id", "p")
 		Target := Menu()
-		Emit := () => _LLM_Menu_EmitRow(Target, "llm_profile", false)
+		Emit := () => _LLM_Menu_EmitRow(Target, "llm_profile")
 		for Bad in [false, [1]] {
 			C.Admission := Bad
 			AssertThrows(Emit, "refused admission")
@@ -415,19 +408,19 @@ _MNU_EmitUnknownAndCaptured() {
 	_MNU_Run(Body)
 	Body(S) {
 		Target := Menu(), Other := Menu()
-		Rows := _LLM_Menu_EmitRow(Target, "llm_future", false)
+		Rows := _LLM_Menu_EmitRow(Target, "llm_future")
 		AssertTrue(Rows is Array && Rows.Length == 0)
 		Warnings := S.Level("warn")
 		AssertEqual(1, Warnings.Length)
 		AssertEqual("llm_future", Warnings[1][4])
-		AssertThrows(() => _LLM_Menu_EmitRow(Map(), "llm_future", false), "a row needs a native menu")
+		AssertThrows(() => _LLM_Menu_EmitRow(Map(), "llm_future"), "a row needs a native menu")
 
 		S.Stub(_LLM_Menu_EmitRow, (Args*) => (S.Calls.Push(["emit", Args*]), "emitted"))
 		S.Stub(_LLM_Menu_GreyConfigParents, (Args*) => (S.Calls.Push(["grey", Args*]), "greyed"))
 		AssertEqual("greyed", _LLM_Menu_EmitCapturedRow(Target, "id", true, "warn", Target, "LLM"))
 		AssertEqual("emit,grey", S.Names())
 		Emit := S.Calls[1], Grey := S.Calls[2]
-		AssertTrue(Emit[2] == Target && Emit[3] == "id" && Emit[4] && Emit[5] == "warn")
+		AssertTrue(Emit[2] == Target && Emit[3] == "id" && Emit[4] == "warn")
 		AssertTrue(Grey[2] == "id" && Grey[3] == "emitted" && Grey[4])
 		for Pair in [[Map(), Target], [Target, Map()], [Target, Other]]
 			AssertThrows(_LLM_Menu_EmitCapturedRow.Bind(Pair[1], "id", false, [], Pair[2], "LLM"),
@@ -448,9 +441,11 @@ Test("menu mutation: unknown rows are skipped and captured rows stay on their ch
 ; ===================================
 
 ; The layout caches for the whole process, so each manifest answer is read by
-; the production module, loaded into a fresh child process.
+; the production module, loaded into a fresh child process. The folder is never
+; one a stopped run left, and a child that raises ends instead of showing a window.
 _MNU_LayoutChild(Mode) {
-	Dir := A_Temp . "\ergopti_menu_layout_" . DllCall("GetCurrentProcessId") . "_" . Mode
+	Dir := A_Temp . "\ergopti_menu_layout_" . DllCall("GetCurrentProcessId") . "_" . A_TickCount
+		. "_" . Random(1000, 999999) . "_" . Mode
 	Script := Dir . "\child.ahk", Receipt := Dir . "\receipt.txt"
 	Harness := '
 (
@@ -458,6 +453,7 @@ _MNU_LayoutChild(Mode) {
 #NoTrayIcon
 ; The module names collaborators this child never calls.
 #Warn All, Off
+OnError((*) => ExitApp(9))
 global Reads := 0, Warnings := 0
 LoggerWarn(Args*) {
 	global Warnings

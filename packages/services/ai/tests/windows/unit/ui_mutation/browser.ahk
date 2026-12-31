@@ -24,3 +24,4 @@
 #Include browser/test_g8kill_ledger.ahk
 #Include browser/test_g8kill_browser.ahk
 #Include browser/test_browser_message_without_action.ahk
+#Include browser/test_browser_flush_and_retire.ahk
