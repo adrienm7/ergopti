@@ -44,9 +44,7 @@ _LMNB_CatalogueFirst() {
 Test("installed models: the catalogue names the tag, and one installed model is enough", _LMNB_CatalogueFirst)
 
 _LMNB_Figures() {
-	Ram := 0
-	_LMCT_WithCatalogue(_LMCT_Json('{"name":"m","hardware_requirements":{"ollama":{"ram_gb":1}}}'), () => Ram := LLM_GetModelRam("m"))
-	AssertEqual(1, Ram, "one gigabyte is a need")
+	AssertEqual(1, _LMCT_Info('{"name":"m","hardware_requirements":{"ollama":{"ram_gb":1}}}')["ram_gb"], "one gigabyte is a need")
 	Info := _LMCT_Info('{"name":"m","parameters":{"total":"8B","active":"1B"}}')
 	AssertEqual(1, Info["active_b"], "one billion active parameters")
 	AssertEqual(8, _LMCT_Info('{"name":"m","parameters":{"total":"8B"}}')["active_b"], "all of them when the record does not tell")

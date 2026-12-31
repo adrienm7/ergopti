@@ -5,8 +5,7 @@
 ; DESCRIPTION:
 ; Unit-tests for the purely-logical helpers in ai/engine/prediction/engine.ahk:
 ; LLM_Engine_Init, LLM_Engine_SetEnabled, LLM_Engine_CancelTimer,
-; LLM_Engine_OnKeystroke, _LLM_Engine_SplitBatchBlocks,
-; _LLM_Engine_MaxAttempts, _LLM_Engine_ResolveProfileIdForApp,
+; LLM_Engine_OnKeystroke, _LLM_Engine_MaxAttempts, _LLM_Engine_ResolveProfileIdForApp,
 ; _LLM_Engine_GetActiveApiEntry, and the request-id / cache hit logic
 ; (exercised through LLM_Engine_FirePrediction via stub dispatch functions).
 ; No real HTTP calls are made — dispatch functions are replaced with stubs.

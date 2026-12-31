@@ -187,7 +187,6 @@ Test("LLM journal: a partial made of line breaks is not told as a refusal", _LXJ
 ; Any word can be an answer.
 _LXJ_AnyWord() {
 	AssertEqual("mutated", _LLM_Engine_ParsePartialRow(Map("ctx", LXD_CONTEXT, "requested", 1), "mutated")["text"])
-	AssertEqual("mutated", _LLM_Engine_SplitBatchBlocks("mutated")[1])
 	AssertEqual("mutated", _LLM_Engine_TrimProfileLabel("mutated"))
 	_LXA_Run(_LXC_Settings(), _Body)
 	_Body(World) {

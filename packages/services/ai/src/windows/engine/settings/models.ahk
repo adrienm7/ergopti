@@ -229,21 +229,6 @@ LLM_IsModelInstalled(display_name) {
 	return false
 }
 
-/**
- * Returns the model's RAM requirement in GB for the active backend, falling
- * back to the MLX figure when the Ollama side is missing (most entries quote
- * the same number for both). 0 when neither is known.
- *
- * @param {string} display_name - Catalogue name as stored in models.json.
- * @returns {number} Estimated RAM use in GB, 0 when unknown.
- */
-LLM_GetModelRam(display_name) {
-	info := LLM_GetModelInfo(display_name)
-	if (info.Has("ram_gb") and info["ram_gb"] > 0)
-		return info["ram_gb"]
-	return 0
-}
-
 
 
 

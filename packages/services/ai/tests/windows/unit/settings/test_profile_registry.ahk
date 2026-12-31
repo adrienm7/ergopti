@@ -150,26 +150,3 @@ _LPRG_FindOnlyByText() {
 	AssertEqual(ObjPtr(Numbered), ObjPtr(LLM_FindProfile("5", [Numbered])), "its text is")
 }
 Test("profile registry: only a text that is not empty names a profile", _LPRG_FindOnlyByText)
-
-_LPRG_Objects() {
-	Raw := ' [ {"id":"a","in":{"x":1},"stop_sequences":["\n","\"q\""]} , } {"id":"b\u00e9","batch" : true} ]'
-	Clean := StrReplace(Raw, " , } ", " , ")
-	Profiles := LLM_ParseProfilesJSON(Clean)
-	AssertEqual(2, Profiles.Length, "one record for each outer object")
-	AssertEqual("a", Profiles[1]["id"])
-	AssertEqual("bé", Profiles[2]["id"], "a text is decoded")
-	AssertEqual(false, Profiles[1]["batch"])
-	AssertEqual(true, Profiles[2]["batch"])
-	AssertEqual("`n|" . Chr(34) . "q" . Chr(34), _LMCT_Joined(Profiles[1]["stop_sequences"]))
-	AssertEqual(0, Profiles[2]["stop_sequences"].Length)
-	AssertEqual(0, LLM_ParseProfilesJSON("[]").Length)
-	Apart := LLM_ParseProfilesJSON('[{"id":"a"},{"id":"b"},{"label":"C","grid":"9"}]')
-	AssertEqual("", Apart[1]["label"], "a record takes nothing from the next one")
-	AssertEqual("", Apart[2]["label"], "wherever it stands")
-	AssertEqual("", Apart[3]["id"], "nor a field from the end of a longer name")
-	Whole := '{"id":"1","label":"2","system_single":"3","system_multi":"4","system_multi_template":"5","raw_prompt":"6"}'
-	Profile := LLM_ParseProfileObject(Whole)
-	for Index, Name in ["id", "label", "system_single", "system_multi", "system_multi_template", "raw_prompt"]
-		AssertEqual(String(Index), Profile[Name], Name)
-}
-Test("profile registry: each record of a list keeps its own fields", _LPRG_Objects)

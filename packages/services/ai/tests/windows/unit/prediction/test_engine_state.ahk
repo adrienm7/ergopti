@@ -220,107 +220,9 @@ Test("LLM_Engine_OnKeystroke: no-op when engine is disabled", _EngineOnKeystroke
 
 
 
-; =========================================================
-; =========================================================
-; ======= 5/ _LLM_Engine_SplitBatchBlocks =================
-; =========================================================
-; =========================================================
-
-_SplitBatch_SingleBlock() {
-	blocks := _LLM_Engine_SplitBatchBlocks("hello world")
-	AssertEqual(1, blocks.Length)
-	AssertEqual("hello world", blocks[1])
-}
-Test("_LLM_Engine_SplitBatchBlocks: single block with no separator", _SplitBatch_SingleBlock)
-
-
-_SplitBatch_TwoBlocks() {
-	blocks := _LLM_Engine_SplitBatchBlocks("first===second")
-	AssertEqual(2, blocks.Length)
-	AssertEqual("first",  blocks[1])
-	AssertEqual("second", blocks[2])
-}
-Test("_LLM_Engine_SplitBatchBlocks: splits on === separator", _SplitBatch_TwoBlocks)
-
-
-_SplitBatch_ThreeBlocks() {
-	blocks := _LLM_Engine_SplitBatchBlocks("A===B===C")
-	AssertEqual(3, blocks.Length)
-	AssertEqual("A", blocks[1])
-	AssertEqual("B", blocks[2])
-	AssertEqual("C", blocks[3])
-}
-Test("_LLM_Engine_SplitBatchBlocks: splits three blocks", _SplitBatch_ThreeBlocks)
-
-
-_SplitBatch_TrimsWhitespace() {
-	blocks := _LLM_Engine_SplitBatchBlocks("  first  ===  second  ")
-	AssertEqual(2, blocks.Length)
-	AssertEqual("first",  blocks[1])
-	AssertEqual("second", blocks[2])
-}
-Test("_LLM_Engine_SplitBatchBlocks: trims whitespace from each block", _SplitBatch_TrimsWhitespace)
-
-
-_SplitBatch_EmptyBlocksDropped() {
-	blocks := _LLM_Engine_SplitBatchBlocks("first======second")
-	; "first", empty (dropped), "second"
-	AssertEqual(2, blocks.Length)
-	AssertEqual("first",  blocks[1])
-	AssertEqual("second", blocks[2])
-}
-Test("_LLM_Engine_SplitBatchBlocks: empty blocks between separators are dropped", _SplitBatch_EmptyBlocksDropped)
-
-
-_SplitBatch_EmptyInputReturnsEmpty() {
-	blocks := _LLM_Engine_SplitBatchBlocks("")
-	AssertEqual(0, blocks.Length)
-}
-Test("_LLM_Engine_SplitBatchBlocks: empty input returns empty array", _SplitBatch_EmptyInputReturnsEmpty)
-
-
-_SplitBatch_MultilineBlockPreserved() {
-	raw := "line1`nline2===line3"
-	blocks := _LLM_Engine_SplitBatchBlocks(raw)
-	AssertEqual(2, blocks.Length)
-	AssertContains(blocks[1], "line1")
-	AssertContains(blocks[1], "line2")
-}
-Test("_LLM_Engine_SplitBatchBlocks: multiline block is preserved as one block", _SplitBatch_MultilineBlockPreserved)
-
-
-_SplitBatch_MaxCountCap() {
-	; A hallucinating model that emits 20 "===" separators must not flood the
-	; tooltip with 20 blocks when n_predictions = 3 (llm-split-batch-no-cap).
-	raw := "A===B===C===D===E===F===G===H===I===J===K===L===M===N===O===P===Q===R===S===T"
-	; Without cap: all 20 blocks
-	all_blocks := _LLM_Engine_SplitBatchBlocks(raw)
-	Assert(all_blocks.Length > 5,
-		"Without cap, SplitBatchBlocks must return all blocks from a long hallucination")
-	; With cap of 3: exactly 3 blocks
-	capped := _LLM_Engine_SplitBatchBlocks(raw, 3)
-	AssertEqual(3, capped.Length)
-	AssertEqual("A", capped[1])
-	AssertEqual("B", capped[2])
-	AssertEqual("C", capped[3])
-}
-Test("_LLM_Engine_SplitBatchBlocks: max_count cap stops parsing after N blocks (llm-split-batch-no-cap)", _SplitBatch_MaxCountCap)
-
-
-_SplitBatch_MaxCountZeroMeansUnlimited() {
-	; max_count = 0 (the default) must NOT limit output
-	raw := "A===B===C===D===E"
-	blocks := _LLM_Engine_SplitBatchBlocks(raw, 0)
-	AssertEqual(5, blocks.Length)
-}
-Test("_LLM_Engine_SplitBatchBlocks: max_count=0 is unlimited (default behavior preserved)", _SplitBatch_MaxCountZeroMeansUnlimited)
-
-
-
-
 ; =====================================================
 ; =====================================================
-; ======= 6/ _LLM_Engine_MaxAttempts ==================
+; ======= 5/ _LLM_Engine_MaxAttempts ==================
 ; =====================================================
 ; =====================================================
 
@@ -351,7 +253,7 @@ Test("_LLM_Engine_MaxAttempts: scales up with larger n", _MaxAttempts_ScalesWith
 
 ; ===========================================================
 ; ===========================================================
-; ======= 7/ _LLM_Engine_ResolveProfileIdForApp =============
+; ======= 6/ _LLM_Engine_ResolveProfileIdForApp =============
 ; ===========================================================
 ; ===========================================================
 
@@ -398,7 +300,7 @@ Test("_LLM_Engine_ResolveProfileIdForApp: returns default when overrides map is 
 
 ; ===========================================================
 ; ===========================================================
-; ======= 8/ _LLM_Engine_GetActiveApiEntry ==================
+; ======= 7/ _LLM_Engine_GetActiveApiEntry ==================
 ; ===========================================================
 ; ===========================================================
 
@@ -466,7 +368,7 @@ Test("_LLM_Engine_GetActiveApiEntry: falls back to first entry when active id no
 
 ; ===========================================================================
 ; ===========================================================================
-; ======= 9/ Request-id generation counter (cache invalidation) =============
+; ======= 8/ Request-id generation counter (cache invalidation) =============
 ; ===========================================================================
 ; ===========================================================================
 
@@ -516,7 +418,7 @@ Test("_LLM_Engine: request_id is initialized at 0", _RequestId_InitialisesAtZero
 
 ; ===================================================
 ; ===================================================
-; ======= 10/ Cache hit logic ========================
+; ======= 9/ Cache hit logic ========================
 ; ===================================================
 ; ===================================================
 
@@ -876,7 +778,7 @@ Test("LLM engine: a failed stream withdraws its row before the retry (streaming-
 
 ; ===================================================
 ; ===================================================
-; ======= 11/ Tooltip Placeholders ==================
+; ======= 10/ Tooltip Placeholders ==================
 ; ===================================================
 ; ===================================================
 

@@ -168,15 +168,6 @@ _LMCT_Memory() {
 	AssertEqual(6, Need.Call('{"ollama":{"ram_gb":6},"mlx":{"ram_gb":4}}'), "Ollama's own comes first")
 	AssertEqual(0.0, _LMCT_Info('{"name":"m","hardware_requirements":{"mlx":{"download_gb":3}}}')["disk_gb"],
 		"the MLX download is not what Ollama stores")
-	_LMCT_WithCatalogue(_LMCT_Json('{"name":"m","hardware_requirements":{"ollama":{"ram_gb":6}}}', '{"name":"n"}'), Getter)
-	Getter() {
-		AssertEqual(6, LLM_GetModelRam("m"))
-		AssertEqual(0, LLM_GetModelRam("n"))
-		AssertEqual(0, LLM_GetModelRam("unknown"))
-		AssertEqual("0", String(LLM_GetModelRam("unknown")), "an unknown need is a plain zero")
-	}
-	_LMCT_WithCatalogue(_LMCT_Json('{"name":"m","hardware_requirements":{"ollama":{"ram_gb":-4}}}'),
-		() => AssertEqual(0, LLM_GetModelRam("m"), "a negative figure is no need"))
 }
 Test("model catalogue: the memory a model needs", _LMCT_Memory)
 

@@ -978,40 +978,6 @@ _LLM_Engine_OnBatchFail(state, failure := "") {
 	_LLM_Engine_FinalizeRequest(state)
 }
 
-; Split a batch response on the ``===`` separator. Trims whitespace per
-; block and drops empties. Mirrors HS's Parser.split_blocks behaviour
-; (modules/llm/parser.lua) so the same model output yields the same
-; predictions on both drivers.
-; ``max_count`` (default 0 = unlimited) caps the output to prevent a
-; hallucinating model from generating dozens of separators and saturating the
-; tooltip or parser with unbounded allocations (llm-split-batch-no-cap).
-_LLM_Engine_SplitBatchBlocks(raw, max_count := 0) {
-	blocks := []
-	if (raw == "")
-		return blocks
-	; Append a trailing separator so the last block is captured by the
-	; while loop without a special case.
-	work := raw . "==="
-	pos := 1
-	; ``s)`` flag is critical here: by default ``.`` does NOT match newlines
-	; in PCRE, so a multi-line prediction block (which is the normal case for
-	; the batch profile — TAIL_CORRECTED + NEXT_WORDS on separate lines)
-	; would never match and the whole response would fall through to the
-	; ``blocks.Length == 0`` fallback, packed as a single block.
-	while RegExMatch(work, "s)(.*?)===", &m, pos) {
-		piece := Trim(m[1], " `t`r`n")
-		if (piece != "")
-			blocks.Push(piece)
-		pos := m.Pos + m.Len
-		; Stop early when the caller requested a hard cap (llm-split-batch-no-cap)
-		if (max_count > 0 and blocks.Length >= max_count)
-			break
-	}
-	if (blocks.Length == 0 and raw != "")
-		blocks.Push(Trim(raw, " `t`r`n"))
-	return blocks
-}
-
 ; Pumps one variant of the sequential loop. Recursively schedules itself
 ; from the success / fail callbacks until either ``requested`` slots are
 ; filled or ``max_attempts`` is exhausted.

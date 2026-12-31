@@ -378,7 +378,6 @@ IsModuleTest(Name) {
 		Names["unit/ai/prediction/test_request_plan_boundaries.ahk"] := true
 		Names["unit/ai/profiles/test_opening_image.ahk"] := true
 		Names["unit/ai/profiles/test_profiles.ahk"] := true
-		Names["unit/ai/profiles/test_profiles_bare_record.ahk"] := true
 		Names["unit/ai/profiles/test_prompt_editor_context_epoch.ahk"] := true
 		Names["unit/ai/profiles/test_prompt_editor_save_vectors.ahk"] := true
 		Names["unit/ai/profiles/test_prompt_startup_repoint.ahk"] := true
@@ -2491,7 +2490,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/test_request_plan_boundaries.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_opening_image.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_profiles.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_profiles_bare_record.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_prompt_editor_context_epoch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_prompt_editor_save_vectors.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/profiles/test_prompt_startup_repoint.ahk

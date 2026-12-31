@@ -7,8 +7,8 @@
 ; ai/engine/api/parser.ahk.
 ;
 ; ROOT CAUSE ENCODED:
-; _LLM_Engine_SplitBatchBlocks(raw, max_count) was written and tested in
-; isolation, but LLM_Parser_ParseResponse still called the unbounded
+; A capped splitter was written and tested in isolation, but
+; LLM_Parser_ParseResponse still called the unbounded
 ; LLM_Parser_SplitBlocks(raw) without a max_count parameter. A hallucinating
 ; model generating thousands of "===" separators could build a massive array
 ; before the outer slots.Length >= n_predictions guard ever fired, causing

@@ -218,20 +218,6 @@ _LXB_AssertBatchFailure(Index, Row, World, State, Calls) {
 }
 Test("LLM batch: a failure is reported with the provider's words and not retried", _LXB_BatchFailures)
 
-_LXB_BatchBlocks() {
-	for Index, Row in [["", 0, ""], ["a", 0, "a"], ["ab===cd", 0, "ab|cd"], [" a `n===`t b `r`n===", 0, "a|b"],
-			["a===b===c", 2, "a|b"], ["a===b===c", 1, "a"], ["a===b===c", 3, "a|b|c"], ["a======b", 0, "a|b"],
-			["un`ndeux===trois", 0, "un`ndeux|trois"], ["===", 0, "==="]] {
-		Text := ""
-		for Position, Block in _LLM_Engine_SplitBatchBlocks(Row[1], Row[2])
-			Text .= (Position == 1 ? "" : "|") . Block
-		AssertEqual(Row[3], Text, "batch text " . Index)
-	}
-	AssertEqual(0, _LLM_Engine_SplitBatchBlocks("").Length)
-	AssertEqual("", _LLM_Engine_SplitBatchBlocks(" `t`r`n")[1], "a blank answer is one blank block")
-}
-Test("LLM batch: the answer is cut at its separators", _LXB_BatchBlocks)
-
 
 
 

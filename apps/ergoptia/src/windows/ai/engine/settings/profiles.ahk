@@ -177,80 +177,9 @@ LLM_LoadProfilesJSON(path := "") {
 		LoggerError("LLM.profiles", "Profile registry {1} rejected: a record is malformed or duplicated.", path)
 		return []
 	} catch as Err {
-		try LoggerError("LLM.profiles", "profiles.json parse failed — using raw fallback: {1}.", Err.Message)
+		try LoggerError("LLM.profiles", "profiles.json parse failed: {1}.", Err.Message)
 		return []
 	}
-}
-
-/**
- * Minimal JSON array parser for the profiles.json format.
- * Extracts string and boolean fields from each object in the top-level array.
- * @param {string} raw - Raw JSON string content.
- * @returns {Array} Array of Map objects.
- */
-LLM_ParseProfilesJSON(raw) {
-	result := []
-	; Split on object boundaries — each profile is a { ... } block
-	depth := 0
-	obj_start := 0
-
-	loop Parse, raw {
-		ch := A_LoopField
-		if (ch == "{") {
-			if (depth == 0)
-				obj_start := A_Index
-			depth++
-		} else if (ch == "}") {
-			depth--
-			if (depth == 0 && obj_start > 0) {
-				obj_str := SubStr(raw, obj_start, A_Index - obj_start + 1)
-				p := LLM_ParseProfileObject(obj_str)
-				result.Push(p)
-				obj_start := 0
-			}
-		}
-	}
-	return result
-}
-
-/**
- * Parses a single JSON object string into a Map.
- * @param {string} obj - JSON object string (without outer array brackets).
- * @returns {Map} Parsed key-value Map.
- */
-LLM_ParseProfileObject(obj) {
-	m := Map()
-
-	; Extract string fields
-	for key in ["id", "label", "system_single", "system_multi", "system_multi_template", "raw_prompt"] {
-		if RegExMatch(obj, '"' key '"\s*:\s*"((?:[^"\\]|\\.)*)"', &match)
-			m[key] := JsonStringDecodeContents(match[1])
-		else
-			m[key] := ""
-	}
-
-	; Extract boolean field
-	if RegExMatch(obj, '"batch"\s*:\s*(true|false)', &match)
-		m["batch"] := (match[1] == "true")
-	else
-		m["batch"] := false
-
-	; Extract ``stop_sequences`` — optional string array. Power-user
-	; profiles can use this to clip generation at custom markers (e.g.
-	; ``` for a code profile, "\n\n" for a single-paragraph
-	; profile). Empty when the field is absent — Ollama then falls back
-	; to its own built-in stops.
-	m["stop_sequences"] := []
-	if RegExMatch(obj, '"stop_sequences"\s*:\s*\[([^\]]*)\]', &match) {
-		body := match[1]
-		pos := 1
-		while RegExMatch(body, '"((?:[^"\\]|\\.)*)"', &sm, pos) {
-			m["stop_sequences"].Push(JsonStringDecodeContents(sm[1]))
-			pos := sm.Pos + sm.Len
-		}
-	}
-
-	return m
 }
 
 ; LLM_GetBasicPrompt() is provided by _generated/llm_profiles_data.ahk —

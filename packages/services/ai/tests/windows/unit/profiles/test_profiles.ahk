@@ -4,9 +4,8 @@
 ; MODULE: LLM Profiles Tests
 ; DESCRIPTION:
 ; Unit-tests for the purely logical functions in ai/engine/settings/profiles.ahk:
-; LLM_ParseProfilesJSON, LLM_ParseProfileObject, LLM_GetActiveProfile,
-; LLM_ResolveSystemPrompt, and LLM_GetBasicPrompt.
-; No network calls are made — all JSON is supplied inline as string literals.
+; LLM_GetActiveProfile, LLM_ResolveSystemPrompt, LLM_GetBasicPrompt and
+; LLM_LoadProfilesJSON. No network calls are made.
 ; ==============================================================================
 
 
@@ -14,35 +13,19 @@
 
 ; =============================================
 ; =============================================
-; ======= 1/ LLM_ParseProfileObject ==========
+; ======= 1/ Profiles are data ================
 ; =============================================
 ; =============================================
-
-_LLMP_ParseObjectExtractsId() {
-	obj := '{"id": "basic", "label": "Basic", "system_single": "You are {language}", "batch": false}'
-	m := LLM_ParseProfileObject(obj)
-	AssertEqual("basic", m["id"])
-}
-Test("LLM_ParseProfileObject: extracts id field", _LLMP_ParseObjectExtractsId)
-
-
-_LLMP_ParseObjectExtractsLabel() {
-	obj := '{"id": "basic", "label": "Basic Completion", "system_single": "", "batch": false}'
-	m := LLM_ParseProfileObject(obj)
-	AssertEqual("Basic Completion", m["label"])
-}
-Test("LLM_ParseProfileObject: extracts label field", _LLMP_ParseObjectExtractsLabel)
-
 
 ; Encore plus: pause guard for LLM profiles (project_suspend_pause_invariant)
 ; A profile is data. Parsing one must never reach the network or the engine —
 ; the gate that decides whether to predict lives in the engine, and a profile
 ; module that fired a request on parse would bypass it entirely.
 TestLLMProfiles_PauseNoPredict() {
-	Parse := _DriverFuncBody("LLM_ParseProfileObject")
+	Parse := _DriverFuncBody("LLM_LoadProfilesJSON")
 	for Forbidden in ["WinHttp", "ComObject", "SetTimer", "LLM_Engine_"] {
 		Assert(InStr(Parse, Forbidden) == 0,
-			"LLM_ParseProfileObject() must not reference " . Forbidden . " — parsing a profile is "
+			"LLM_LoadProfilesJSON() must not reference " . Forbidden . " — reading a profile is "
 			. "data handling, and any request fired here would bypass the engine's own gate")
 	}
 
@@ -53,15 +36,6 @@ TestLLMProfiles_PauseNoPredict() {
 	}
 }
 Test("LLM profiles: pause must block all profile-driven predictions", TestLLMProfiles_PauseNoPredict)
-
-; Error paths: bad JSON or missing fields must not crash
-TestLLMProfiles_BadJSONGraceful() {
-	m := LLM_ParseProfileObject('{"bad": "json"')
-	AssertTrue(m is Map, "bad JSON must still return a Map (resilient defaults)")
-	AssertEqual("", m["id"])
-	AssertFalse(m["batch"])
-}
-Test("LLM profiles: bad JSON handled gracefully without crash", TestLLMProfiles_BadJSONGraceful)
 
 ; Resolve under pause: must fallback safely
 ; The resolver must always return a usable prompt, whatever it is handed. An
@@ -101,95 +75,9 @@ TestLLMProfiles_PauseFallback() {
 Test("LLM profiles: system prompt resolve must be pause-safe", TestLLMProfiles_PauseFallback)
 
 
-_LLMP_ParseObjectExtractsBooleanTrue() {
-	obj := '{"id": "batch_adv", "label": "Batch", "system_single": "", "batch": true}'
-	m := LLM_ParseProfileObject(obj)
-	AssertTrue(m["batch"])
-}
-Test("LLM_ParseProfileObject: extracts batch=true as boolean true", _LLMP_ParseObjectExtractsBooleanTrue)
-
-
-_LLMP_ParseObjectExtractsBooleanFalse() {
-	obj := '{"id": "basic", "label": "Basic", "system_single": "", "batch": false}'
-	m := LLM_ParseProfileObject(obj)
-	AssertFalse(m["batch"])
-}
-Test("LLM_ParseProfileObject: extracts batch=false as boolean false", _LLMP_ParseObjectExtractsBooleanFalse)
-
-
-_LLMP_ParseObjectMissingFieldsReturnEmpty() {
-	obj := '{"id": "min"}'
-	m := LLM_ParseProfileObject(obj)
-	AssertEqual("min", m["id"])
-	AssertEqual("",   m["label"])
-	AssertEqual("",   m["system_single"])
-	AssertFalse(m["batch"])
-}
-Test("LLM_ParseProfileObject: missing optional fields return empty/false defaults", _LLMP_ParseObjectMissingFieldsReturnEmpty)
-
-
-_LLMP_ParseObjectExtractsStopSequences() {
-	; Three backticks via Chr(96) — backtick is AHK's escape char so it cannot
-	; appear literally in either a double-quoted or single-quoted AHK string.
-	; Build the JSON programmatically to avoid any AHK string-escape processing.
-	ThreeBackticks := Chr(96) . Chr(96) . Chr(96)
-	obj := '{"id": "code", "label": "Code", "system_single": "", "batch": false, "stop_sequences": ["'
-		. ThreeBackticks . '", "\n\n"]}'
-	m := LLM_ParseProfileObject(obj)
-	AssertEqual(2, m["stop_sequences"].Length)
-	AssertEqual(ThreeBackticks, m["stop_sequences"][1])
-}
-Test("LLM_ParseProfileObject: extracts stop_sequences array", _LLMP_ParseObjectExtractsStopSequences)
-
-
-_LLMP_ParseObjectStopSequencesEmptyWhenAbsent() {
-	obj := '{"id": "basic", "label": "Basic", "system_single": "", "batch": false}'
-	m := LLM_ParseProfileObject(obj)
-	AssertEqual(0, m["stop_sequences"].Length)
-}
-Test("LLM_ParseProfileObject: stop_sequences is empty array when field absent", _LLMP_ParseObjectStopSequencesEmptyWhenAbsent)
-
-
-
-
 ; =============================================
 ; =============================================
-; ======= 2/ LLM_ParseProfilesJSON ============
-; =============================================
-; =============================================
-
-_LLMP_ParseJSONSingleProfile() {
-	json := '[{"id":"basic","label":"Basic","system_single":"hello","batch":false}]'
-	result := LLM_ParseProfilesJSON(json)
-	AssertEqual(1, result.Length)
-	AssertEqual("basic", result[1]["id"])
-}
-Test("LLM_ParseProfilesJSON: parses single-profile JSON array", _LLMP_ParseJSONSingleProfile)
-
-
-_LLMP_ParseJSONTwoProfiles() {
-	json := '[{"id":"basic","label":"Basic","system_single":"A","batch":false},{"id":"adv","label":"Advanced","system_single":"B","batch":true}]'
-	result := LLM_ParseProfilesJSON(json)
-	AssertEqual(2, result.Length)
-	AssertEqual("basic", result[1]["id"])
-	AssertEqual("adv",   result[2]["id"])
-}
-Test("LLM_ParseProfilesJSON: parses two-profile JSON array", _LLMP_ParseJSONTwoProfiles)
-
-
-_LLMP_ParseJSONEmptyArray() {
-	json := "[]"
-	result := LLM_ParseProfilesJSON(json)
-	AssertEqual(0, result.Length)
-}
-Test("LLM_ParseProfilesJSON: empty array returns empty result", _LLMP_ParseJSONEmptyArray)
-
-
-
-
-; =============================================
-; =============================================
-; ======= 3/ LLM_GetActiveProfile =============
+; ======= 2/ LLM_GetActiveProfile =============
 ; =============================================
 ; =============================================
 
@@ -240,7 +128,7 @@ Test("LLM_GetActiveProfile: legacy alias 'batch' resolves to 'batch_advanced'", 
 
 ; =============================================
 ; =============================================
-; ======= 4/ LLM_ResolveSystemPrompt ==========
+; ======= 3/ LLM_ResolveSystemPrompt ==========
 ; =============================================
 ; =============================================
 
@@ -296,7 +184,7 @@ Test("LLM_ResolveSystemPrompt: non-object profile falls back to basic prompt", _
 
 ; =============================================
 ; =============================================
-; ======= 5/ LLM_GetBasicPrompt ===============
+; ======= 4/ LLM_GetBasicPrompt ===============
 ; =============================================
 ; =============================================
 
@@ -325,14 +213,12 @@ Test("LLM_GetBasicPrompt: contains {language} placeholder", _LLMP_GetBasicPrompt
 
 ; =============================================
 ; =============================================
-; ======= 6/ LLM_LoadProfilesJSON =============
+; ======= 5/ LLM_LoadProfilesJSON =============
 ; =============================================
 ; =============================================
 
 ; Coverage + regression guard for the FileSystem-adapter routing of the profiles
-; loader. LLM_LoadProfilesJSON was previously the ONLY profiles function with no
-; test — every other case feeds inline JSON to LLM_ParseProfilesJSON and never
-; touches the file-read path. After routing its read from a direct FileRead to
+; loader. After routing its read from a direct FileRead to
 ; FSRead (the FileSystem adapter, matching _LLM_LoadPresets for models.json), this
 ; exercises the real read+parse path against a temp file written through the same
 ; adapter, so a future break in the adapter routing is caught.
