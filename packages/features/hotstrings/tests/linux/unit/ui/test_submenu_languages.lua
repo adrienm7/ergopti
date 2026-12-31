@@ -292,12 +292,12 @@ helpers.describe("dictionary group and ports (linux)", function()
 		return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
 	end
 
-	helpers.it("shows both switches from the settings, then the languages", function()
+	helpers.it("shows both switches from the settings, then the languages and the next-word models", function()
 		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes" end,
 			function(world)
 				local rows = group(world)
-				helpers.assert_eq(World.titles(rows),
-					{ caption("autocorrect"), caption("completion"), "-", "dictionary_languages row" })
+				helpers.assert_eq(World.titles(rows), { caption("autocorrect"), caption("completion"), "-",
+					"dictionary_languages row", "dictionary_next_word row" })
 				helpers.assert_eq(rows[1].checked, true)
 				helpers.assert_eq(rows[2].checked, false)
 			end)
@@ -339,6 +339,20 @@ helpers.describe("dictionary group and ports (linux)", function()
 			"dictionary_set", { "languages", { "en" } })
 		writes(function(world) return ports(world, "dictionary_languages").set_disabled_apps({ "x" }) end,
 			"dictionary_set", { require("settings.engine.keys").LEAF.DISABLED_APPS, { "x" } })
+	end)
+
+	helpers.it("hands the model rows the languages written, the models kept and their sizes", function()
+		World.run(function(world) world.dictionary.next_word = { "fr" } end, function(world)
+			local given = ports(world, "dictionary_next_word")
+			helpers.assert_eq({ given.available, given.languages, given.next_word }, { { "fr" }, { "fr" }, { "fr" } })
+			local asked = Owners.calls(world, "model_sizes")[1]
+			helpers.assert_eq(asked[1], require("core.fs.engine.paths").shared("dictionary/data"))
+			helpers.assert_true(rawequal(asked[2], require("core.fs.adapters.file_system").read))
+			helpers.assert_eq({ given.model_bytes("fr"), given.model_bytes("en") }, { 2400001, nil })
+			helpers.assert_eq(given.label("fr"), FRENCH)
+		end)
+		writes(function(world) return ports(world, "dictionary_next_word").set_next_word({}) end,
+			"dictionary_set", { require("settings.engine.keys").LEAF.NEXT_WORD, {} })
 	end)
 
 	helpers.it("keeps the context's feature rows, commands and readers in its group", function()

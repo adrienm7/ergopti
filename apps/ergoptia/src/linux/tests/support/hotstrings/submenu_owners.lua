@@ -245,11 +245,15 @@ local function languages(world, modules)
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}
-	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages") }
+	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages"), model_rows = rows("dictionary_next_word") }
 	modules["dictionary.engine"] = {
 		available_languages = function(path, read)
 			record(world, "available_languages", path, read)
 			return { "fr" }
+		end,
+		model_sizes = function(path, read)
+			record(world, "model_sizes", path, read)
+			return { fr = 2400001 }
 		end,
 	}
 	modules["dictionary.engine.dictionary_layer"] = { on_config_changed = setter("layer_changed") }
@@ -364,7 +368,8 @@ function M.new(world)
 	for key, value in pairs({ categories = {}, groups = {}, gates = {}, unchecked = {}, active = {}, packs = {},
 		any = true, base_delay = 0.75, base_override = false, answers = {}, ports = {}, prefs = {}, preview = {},
 		repeat_on = false, noticed = false, opens = true, consume = true, wayland = false, front = "editor.app",
-		disabled_apps = {}, personal_only = {}, dictionary = { languages = { "fr" }, disabled_apps = {} },
+		disabled_apps = {}, personal_only = {},
+		dictionary = { languages = { "fr" }, disabled_apps = {}, next_word = {} },
 		magic = { key = "★", customised = false, accepts = true },
 		dynamic = { on = true, count = 3, user_code = false, user_count = 0, families = {}, rules = {} },
 		word = { idle_seconds = 2, cascade_max_arrows = 3, click_resets_word = true, arrow_resets_word = false,
