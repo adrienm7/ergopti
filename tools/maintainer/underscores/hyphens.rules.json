@@ -164,6 +164,31 @@
 		],
 		"paths": [
 			{
+				"file": "{tools.test}/mutation/tools/audit/structure-run-phase2.test.js",
+				"from": "has('apply-step')",
+				"to": "has('apply_step')"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/audit/structure-run-phase2.test.js",
+				"from": "has('folder-bounds')",
+				"to": "has('folder_bounds')"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/audit/structure-run-phase2.test.js",
+				"from": "has('tree-parity')",
+				"to": "has('tree_parity')"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/audit/structure-run-phase2.test.js",
+				"from": "has('literal-inventory')",
+				"to": "has('literal_inventory')"
+			},
+			{
+				"file": "{tools.test}/mutation/tools/audit/structure-apply-rewrites.test.js",
+				"from": "heldBy('personal-section-owner')",
+				"to": "heldBy('personal_section_owner')"
+			},
+			{
 				"file": "{tools.ci}/scope/impact-classes.cjs",
 				"from": "/lint/baselines/[a-z0-9-]+-(?:baseline|exceptions)",
 				"to": "/lint/baselines/[a-z0-9_]+_(?:baseline|exceptions)"
