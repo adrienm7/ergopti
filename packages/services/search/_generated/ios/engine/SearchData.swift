@@ -31,7 +31,7 @@ enum SearchData {
 	static let phraseShare: Double = 0.6
 	static let shownFrom: Double = 0.12
 	static let sureFrom: Double = 0.5
-	static let sureShare: Double = 0.6
+	static let sureShare: Double = 0.67
 	static let limit: Int = 20
 	static let steps: Int = 10000
 

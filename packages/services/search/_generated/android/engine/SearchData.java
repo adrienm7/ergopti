@@ -38,7 +38,7 @@ final class SearchData {
 	static final double PHRASE_SHARE = 0.6;
 	static final double SHOWN_FROM = 0.12;
 	static final double SURE_FROM = 0.5;
-	static final double SURE_SHARE = 0.6;
+	static final double SURE_SHARE = 0.67;
 	static final int LIMIT = 20;
 	static final int STEPS = 10000;
 

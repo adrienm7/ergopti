@@ -3,12 +3,17 @@
 	"fr_tune": {
 		"first": 143,
 		"three": 150,
-		"nonsense": 6
+		"nonsense": 2
 	},
 	"fr_held": {
 		"first": 61,
 		"three": 70,
 		"nonsense": 4
+	},
+	"fr_later": {
+		"first": 67,
+		"three": 70,
+		"nonsense": 6
 	},
 	"en_tune": {
 		"first": 72,
@@ -19,5 +24,10 @@
 		"first": 31,
 		"three": 33,
 		"nonsense": 1
+	},
+	"en_later": {
+		"first": 36,
+		"three": 38,
+		"nonsense": 2
 	}
 }
