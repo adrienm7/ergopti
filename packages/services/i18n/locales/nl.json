@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Positie en grootte resetten",
 	"menu.metrics.wpm_widget_edit_done": "Klaar",
 	"menu.metrics.show_apps": "Dashboard: tijd per toepassing",
+	"menu.metrics.idle_minutes": "    ↳ Stoppen met tellen na een pauze",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Dashboard: typstatistieken",
 	"menu.metrics.show_wpm_menubar": "Woorden per minuut (WPM) in menubalk",
 	"menu.metrics.show_wpm_widget": "Zwevende widget voor woorden per minuut (WPM)",

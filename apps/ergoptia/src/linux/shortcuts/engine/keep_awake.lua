@@ -253,6 +253,12 @@ function M.toggle()
 	return admitted
 end
 
+--- Whether the anti-sleep mode keeps the screen on now.
+--- @return boolean
+function M.is_active()
+	return _owner ~= nil and _owner.is_active() == true
+end
+
 --- Releases the daemon's inhibitor before its event loop stops, silently:
 --- the driver is leaving, as on macOS. The auto-clicker stops with it.
 --- @return boolean settled

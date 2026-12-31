@@ -77,7 +77,8 @@ helpers.describe("Metrics scope: applying settings", function()
 			helpers.assert_eq(world.ports.runtime.apply(nil, rows(set)), true)
 			local native = world.called("core.apply_configuration")
 			helpers.assert_eq(native.options, { menubar = "value of keystats_menubar_wpm",
-				float = "value of keystats_float_wpm", float_graph = "value of keystats_float_graph" })
+				float = "value of keystats_float_wpm", float_graph = "value of keystats_float_graph",
+				idle_minutes = "value of keystats_idle_minutes", goal_minutes = "value of keystats_goal_minutes" })
 			helpers.assert_eq(native.disabled_apps, "value of keystats_disabled_apps")
 			helpers.assert_eq(native.private_filter_enabled, "value of keystats_private_filter_enabled")
 			helpers.assert_eq(native.secure_field_filter_enabled, "value of keystats_secure_filter_enabled")

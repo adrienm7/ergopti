@@ -640,7 +640,7 @@ function M.caffeinate_cb(event)
 			if _state.active_app_name then
 				LogManager.log_app_switch(
 					_state.active_app_name, "SYSTEM_SLEEP",
-					now - (_state.active_app_start or now)
+					_state.unattended and 0 or now - (_state.active_app_start or now)
 				)
 				_state.active_app_name = nil
 			end
@@ -679,7 +679,7 @@ function M.caffeinate_cb(event)
 			if _state.active_app_name then
 				LogManager.log_app_switch(
 					_state.active_app_name, "SYSTEM_LOCK",
-					now - (_state.active_app_start or now)
+					_state.unattended and 0 or now - (_state.active_app_start or now)
 				)
 				_state.active_app_name = nil
 			end

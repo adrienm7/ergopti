@@ -198,8 +198,8 @@ Case_Start() {
 	Same("0 1", _KL_Watchers_SystemStart() . " " . (KLWatch.system_events == Owner))
 	Owner.Stopped := true
 	Same("1 0", _KL_Watchers_SystemStart() . " " . (KLWatch.system_events == Owner))
-	KLWatch.system_events.Intervals.Observe("lock", 5), KLHook.passive := true
-	Same("1 0 0 2", KL_Watchers_ResetSystemIntervals() . " " . KLHook.passive . " " . KLWatch.system_events.Intervals.Locked . " "
+	KLWatch.system_events.Intervals.Observe("lock", 5), KLHook.passive := Map("system", true)
+	Same("1 0 0 2", KL_Watchers_ResetSystemIntervals() . " " . KLHook.passive.Count . " " . KLWatch.system_events.Intervals.Locked . " "
 		. KLWatch.system_events.Intervals.Generation)
 }
 
@@ -223,8 +223,8 @@ Case_Result() {
 Case_Observe() {
 	Same("0 1", _KL_Watchers_SystemObserve("lock") . " " . Incomplete("owner-uninitialized"))
 	Owner := Started()
-	Same("1 1 lock", _KL_Watchers_SystemObserve("lock") . " " . KLHook.passive . " " . Wrote())
-	Same("1 0", _KL_Watchers_SystemObserve("unlock") . " " . KLHook.passive)
+	Same("1 1 lock", _KL_Watchers_SystemObserve("lock") . " " . KLHook.passive.Count . " " . Wrote())
+	Same("1 0", _KL_Watchers_SystemObserve("unlock") . " " . KLHook.passive.Count)
 	Same("0 1", _KL_Watchers_SystemObserve("nap") . " " . Incomplete("observation-exception"))
 	Same(1, _KL_Watchers_SystemObserve("lock"))
 	Owner.AppendFn := (*) => 2

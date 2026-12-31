@@ -3234,6 +3234,53 @@
 			"readable_when_off": true
 		},
 		{
+			"type": "choice",
+			"id": "metrics_idle",
+			"path": "metrics.idle_minutes",
+			"i18n": "menu.metrics.idle_minutes",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"disabled_when": [
+				"keystats_enabled"
+			],
+			"choices": [
+				{
+					"value": 0,
+					"i18n": "menu.caps_word.idle_timeout_never"
+				},
+				{
+					"value": 1,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "1 "
+				},
+				{
+					"value": 2,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "2 "
+				},
+				{
+					"value": 5,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "5 "
+				},
+				{
+					"value": 10,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "10 "
+				},
+				{
+					"value": 15,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "15 "
+				},
+				{
+					"value": 30,
+					"i18n": "menu.metrics.idle_minutes_unit",
+					"label_prefix": "30 "
+				}
+			]
+		},
+		{
 			"type": "---"
 		},
 		{

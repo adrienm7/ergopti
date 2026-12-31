@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Redefinir posição e tamanho",
 	"menu.metrics.wpm_widget_edit_done": "Concluído",
 	"menu.metrics.show_apps": "Painel de tempo por aplicativo",
+	"menu.metrics.idle_minutes": "    ↳ Parar de contar após uma pausa",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Painel de métricas de digitação",
 	"menu.metrics.show_wpm_menubar": "Palavras por minuto (PPM) na barra de menu",
 	"menu.metrics.show_wpm_widget": "Widget flutuante de palavras por minuto (PPM)",

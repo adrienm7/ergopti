@@ -72,6 +72,7 @@ function M.new(options)
 			local native = clone(active.core)
 			native.options.menubar, native.options.float = state.keystats_menubar_wpm, state.keystats_float_wpm
 			native.options.float_graph = state.keystats_float_graph
+			native.options.idle_minutes, native.options.goal_minutes = state.keystats_idle_minutes, state.keystats_goal_minutes
 			native.disabled_apps = clone(state.keystats_disabled_apps)
 			native.private_filter_enabled = state.keystats_private_filter_enabled
 			native.secure_field_filter_enabled = state.keystats_secure_filter_enabled

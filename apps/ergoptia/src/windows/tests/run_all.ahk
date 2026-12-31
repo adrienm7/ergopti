@@ -1260,6 +1260,7 @@ global _AhkSubDir := ""
 ; keystats_watchers.ahk is definition-only. Include it so WTS subscription
 ; verdict/retry ownership is exercised through the real production functions.
 #Include ../metrics/engine/system/watchers.ahk
+#Include ../metrics/engine/system/presence.ahk
 ; keystats_hook.ahk holds the OTHER sink that can carry the user's personal
 ; data: the per-keystroke typing buffer. The InputHook observes the driver's own
 ; auto-typed expansions, so an @iban★ fire reaches KL_Hook_OnChar character by

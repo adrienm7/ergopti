@@ -277,7 +277,7 @@ package.loaded["core.fs.adapters.file_system"] = {
 		metrics_dir = function() return "/tmp/ergopti_timer_failure/metrics" end,
 		metrics_cache_dir = function() return "/tmp/ergopti_timer_failure/cache" end,
 	}
-	package.loaded["menu.engine.manifest_reader"] = { default_for = function() return false end }
+	package.loaded["menu.engine.manifest_reader"] = { default_for = function(path) return path:find("_minutes", 1, true) and 0 or false end }
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 	package.loaded["core.ui.engine.dialog_util"] = { alert = noop }
 
@@ -445,7 +445,7 @@ local function load_fixture()
 		end,
 		sec = function() return 1 end,
 	}
-	package.loaded["menu.engine.manifest_reader"] = { default_for = function() return false end }
+	package.loaded["menu.engine.manifest_reader"] = { default_for = function(path) return path:find("_minutes", 1, true) and 0 or false end }
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
 	package.loaded["core.ui.engine.dialog_util"] = { alert = noop }
 	package.loaded["metrics.engine.metrics"] = {

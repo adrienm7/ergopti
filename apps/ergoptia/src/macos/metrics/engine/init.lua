@@ -51,6 +51,7 @@ local Metrics        = require("metrics.engine.metrics")
 local TriggerRoi     = require("metrics.engine.privacy.trigger_roi")
 local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 local Watchers       = require("metrics.engine.system.watchers")
+local IdleSources    = require("metrics.engine.system.idle_sources")
 local SessionMachine = require("metrics.engine.session_machine")
 local ProcessLifecycle = require("core.process.adapters.lifecycle")
 local KeyboardHook   = require("platform.input.keyboard_hook")
@@ -91,6 +92,7 @@ local WPM_MIN_DURATION_MS        = Timings.ms("keystats", "wpm_min_duration_ms")
 local WPM_IDLE_RESET_MS          = Timings.ms("keystats", "wpm_idle_reset_ms")
 -- How often the idle check and mouse-distance poll run (seconds)
 local IDLE_CHECK_INTERVAL_SEC    = Timings.sec("keystats", "idle_check_interval_ms")
+local PRESENCE_CHECK_INTERVAL_SEC = Timings.sec("keystats", "presence_check_interval_ms")
 -- How often the maintenance timer fires for day-rotation and mouse polling (seconds)
 local MAINTENANCE_INTERVAL_SEC   = Timings.sec("keystats", "maintenance_interval_ms")
 
@@ -177,6 +179,8 @@ M.DEFAULT_STATE = {
 	keystats_secure_filter_enabled       = Manifest.default_for(KEY.METRICS_SECURE_FILTER_ENABLED),
 	keystats_system_auth_filter_enabled  = Manifest.default_for(KEY.METRICS_SYSTEM_AUTH_FILTER_ENABLED),
 	keystats_never_clear                 = Manifest.default_for(KEY.METRICS_NEVER_CLEAR),
+	keystats_idle_minutes                = Manifest.default_for(KEY.METRICS_IDLE_MINUTES),
+	keystats_goal_minutes                = Manifest.default_for(KEY.METRICS_GOAL_MINUTES),
 }
 
 
@@ -268,6 +272,7 @@ local CoreState = {
 	disabled_apps                = {},
 	active_app_name              = nil,
 	active_app_start             = nil,
+	unattended                   = false,   -- nobody uses the computer (system/idle_sources.lua)
 	active_app_bundle            = nil,
 	active_app_path              = nil,
 	active_app_pid               = nil,
@@ -400,6 +405,7 @@ local _state                = nil
 local _event_tap            = nil
 local _script_control       = nil
 local _idle_timer           = nil
+local _presence_timer       = nil
 local _maintenance_timer    = nil
 local _tap_watchdog_timer   = nil
 local _foreground_bootstrap_timer = nil
@@ -1392,6 +1398,18 @@ function M.apply_configuration(config)
 	return true
 end
 
+--- One of the choices of the statistics that are numbers.
+--- @param leaf string LEAF.IDLE_MINUTES or LEAF.GOAL_MINUTES.
+--- @return integer minutes
+function M.minutes(leaf)
+	return CoreState.options[leaf] or assert(M.DEFAULT_STATE["keystats_" .. leaf], "unknown metrics choice in minutes")
+end
+
+--- Uses another value, which its shared declaration admits, of one of these choices.
+function M.set_minutes(leaf, minutes)
+	CoreState.options[leaf] = minutes
+end
+
 --- Replaces the disabled-app list.
 --- @param apps table An array of {bundleID=…} or {appPath=…} entries.
 function M.set_disabled_apps(apps)
@@ -2123,6 +2141,9 @@ local function teardown_runtime(opts)
 				return stop_retained_timer(_idle_timer, function() _idle_timer = nil end)
 			end,
 		},
+		{ name = "presence-timer", run = function()
+			return stop_retained_timer(_presence_timer, function() _presence_timer = nil end)
+		end },
 		{
 			name = "tap-watchdog",
 			run = function()
@@ -2478,6 +2499,12 @@ function M.start(script_control)
 			if not maintenance_committed then
 				error("maintenance timer refused startup")
 			end
+			CoreState.unattended = false
+			IdleSources.start()
+			if not acquire_recurring_timer(PRESENCE_CHECK_INTERVAL_SEC, function()
+				invoke_runtime_callback(runtime_generation, "Presence timer", IdleSources.look,
+					M.minutes(LEAF.IDLE_MINUTES), ContextTracker.on_absence)
+			end, function(candidate) _presence_timer = candidate end) then error("presence timer refused startup") end
 	
 			local bootstrap_candidate
 			local bootstrap_activation_in_progress = true

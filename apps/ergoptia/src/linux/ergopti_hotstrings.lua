@@ -2883,6 +2883,7 @@ local function main()
 	-- The metrics count clicks, wheel turns and distance from the same stream.
 	-- The manager names the pointer kind: main() is at LuaJIT's 60-upvalue limit.
 	local function on_pointer_event(kind_of_event, code, value, source, at_us)
+		require("core.events.input_activity").note_pointer()
 		-- A touch report ends CapsWord when a finger landed, and feeds the
 		-- tap-to-click count; its coordinate change also arrives as absolute_motion.
 		if shortcuts then shortcuts.caps_word_observe_touch(kind_of_event, code, value, source) end
@@ -4060,6 +4061,8 @@ local function main()
 		RuntimeGuard.call("network metrics sampler", function()
 			require("metrics.engine.system.network_metrics").daemon_tick(keystats.record_network_event, keystats.is_collecting())
 		end)
+		-- Whether somebody uses the computer; the module paces its own look.
+		RuntimeGuard.call("presence sampler", function() require("metrics.engine.system.idle_sources").daemon_tick(keystats) end)
 		-- Window moves, resizes and monitor changes (X11, in process) and the
 		-- capture-program presence (procfs); the module paces both readings.
 		RuntimeGuard.call("topology metrics sampler", function()

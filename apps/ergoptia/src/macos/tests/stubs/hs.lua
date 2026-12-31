@@ -1635,6 +1635,7 @@ M.inspect = function(v) return tostring(v) end
 local HOST_UUID_COUNTER = 0
 
 M.host = {
+	idleTime = function() return 0 end,
 	operatingSystemVersion = function() return { major = 14, minor = 0, patch = 0 } end,
 	operatingSystemVersionString = function() return "macOS 14.0" end,
 	interfaceStyle = function() return "Dark" end,

@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Position und Größe zurücksetzen",
 	"menu.metrics.wpm_widget_edit_done": "Fertig",
 	"menu.metrics.show_apps": "Dashboard: Zeit pro Anwendung",
+	"menu.metrics.idle_minutes": "    ↳ Zählung nach einer Pause anhalten",
+	"menu.metrics.idle_minutes_unit": "Min.",
 	"menu.metrics.show_typing": "Dashboard: Tippmetriken",
 	"menu.metrics.show_wpm_menubar": "Wörter pro Minute (WPM) in der Menüleiste",
 	"menu.metrics.show_wpm_widget": "Schwebendes Widget für Wörter pro Minute (WPM)",

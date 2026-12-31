@@ -29,6 +29,7 @@ M.PORTS = {
 	vault = { "show_code", "transfer", "import", "backup" },
 	filters = { "private", "secure", "sysauth" },
 	windows = { "typing", "apps" },
+	idle = { "choose" },
 	wpm_widget = { "toggle", "toggle_colors", "toggle_graph", "reset_position", "toggle_editing" },
 	wpm_readout = { "toggle", "toggle_colors" },
 }
@@ -46,6 +47,7 @@ M.WIRING = {
 	{ id = COMMAND.FILTER_SYSAUTH, group = "filters", port = "sysauth" },
 	{ id = COMMAND.SHOW_TYPING, group = "windows", port = "typing" },
 	{ id = COMMAND.SHOW_APPS, group = "windows", port = "apps" },
+	{ id = COMMAND.METRICS_IDLE, group = "idle", port = "choose" },
 	{ id = COMMAND.WPM_WIDGET, group = "wpm_widget", port = "toggle" },
 	{ id = COMMAND.WIDGET_COLORS, group = "wpm_widget", port = "toggle_colors" },
 	{ id = COMMAND.INCLUDE_REALTIME, group = "wpm_widget", port = "toggle_graph" },

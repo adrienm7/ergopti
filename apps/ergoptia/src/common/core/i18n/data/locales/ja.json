@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ 位置とサイズをリセット",
 	"menu.metrics.wpm_widget_edit_done": "完了",
 	"menu.metrics.show_apps": "ダッシュボード: アプリケーションごとの時間",
+	"menu.metrics.idle_minutes": "    ↳ 操作がないとき計測を止めるまでの時間",
+	"menu.metrics.idle_minutes_unit": "分",
 	"menu.metrics.show_typing": "ダッシュボード: タイピング指標",
 	"menu.metrics.show_wpm_menubar": "メニューバーに 1 分あたりの単語数（語/分）を表示",
 	"menu.metrics.show_wpm_widget": "1 分あたりの単語数（語/分）のフローティングウィジェット",

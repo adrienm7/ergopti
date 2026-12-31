@@ -185,7 +185,7 @@ shell.run(function(capture, observed, native)
 	-- Real file/SQLite effects share the parent's exact connection and transactions.
 	leaf.fs=fs
 	leaf.execute=function() return "physical-fixture-host" end
-	leaf.host={localizedName=function() return "Fixture" end}
+	leaf.host={localizedName=function() return "Fixture" end,idleTime=function() return 0 end}
 	package.loaded["hs.fs"],package.loaded["hs.sqlite3"]=fs,sqlite
 	local log=helpers.make_logger_stub()
 	log.error=function(_,msg,...) logs[#logs+1]=string.format(msg,...) end
@@ -196,7 +196,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}
-	package.loaded["menu.engine.manifest_reader"]={default_for=function() return true end}
+	package.loaded["menu.engine.manifest_reader"]={default_for=function(path) return path:find("_minutes", 1, true) and 0 or true end}
 	package.loaded["core.ui.engine.dialog_util"]={alert=function() end}
 	local kc_running=false
 	package.loaded["metrics.adapters.kc_bridge"]={init=function() return true end,set_log_manager=function() return true end,start=function() kc_running=true;return true end,stop=function() kc_running=false;return true end,is_running=function() return kc_running end,is_ke_managed_output_kc=function() return false end}
@@ -233,7 +233,13 @@ shell.run(function(capture, observed, native)
 	tracker=require("metrics.engine.context_tracker")
 	watchers=require("metrics.engine.system.watchers")
 	state=find(keystats.notify_synthetic,"CoreState")
-	assert(keystats.start(control),table.concat(logs,"\n"))
+	-- Starts the statistics; the timers they start then repeat for the whole run.
+	local function start_run()
+		local before=#timers
+		assert(keystats.start(control),table.concat(logs,"\n"))
+		for i=before+1,#timers do timers[i].of_the_run=true end
+	end
+	start_run()
 	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Start first: binding must observe an actual running engine, never assign enabled.
 	session=assert(require("metrics.engine.capture.physical_history_session").init(4096,function(reason) refused[#refused+1]=reason end,{managed=true}))
@@ -269,7 +275,7 @@ shell.run(function(capture, observed, native)
 	tracker.app_watcher_cb("Latest",1,app)
 	clock_ns=pause_first+800000000;send(false,clock_ns)
 	-- Settle actual resumed writers and native observed posture before the next hold.
-	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
+	start_run();assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
 	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Real private-title classification, no direct state assignment or ALLOW receipt.
@@ -292,7 +298,7 @@ shell.run(function(capture, observed, native)
 		assert(stop_facts.accepted==true and stop_facts.retired_inside_source==false and stop_facts.complete==nil,"Explicit stop must retain actual writer/native debt")
 	else
 	-- Genuine normalized lost input terminates a hold without a release credit.
-	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
+	start_run();assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
 	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Latest",1,app)
@@ -323,7 +329,7 @@ shell.run(function(capture, observed, native)
 	for n,delay in ipairs({1,2,4}) do
 		assert(session.status().state=="waiting" and session.status().retries_used==n)
 		assert(native.mode.credit_source()==native.mode.SOURCE_GAP)
-		local pending={};for _,t in ipairs(timers) do if t.delay==delay and t.live then pending[#pending+1]=t end end
+		local pending={};for _,t in ipairs(timers) do if t.delay==delay and t.live and not t.of_the_run then pending[#pending+1]=t end end
 		assert(#pending==1,"Exactly one retained retry timer")
 		retry_delays[#retry_delays+1]=delay
 		local base=#observed.tasks+1;pending[1]:fire()
@@ -545,7 +551,7 @@ shell.run(function(capture, observed, native)
 	-- Real file/SQLite effects share the parent's exact connection and transactions.
 	leaf.fs=fs
 	leaf.execute=function() return "physical-fixture-host" end
-	leaf.host={localizedName=function() return "Fixture" end}
+	leaf.host={localizedName=function() return "Fixture" end,idleTime=function() return 0 end}
 	package.loaded["hs.fs"],package.loaded["hs.sqlite3"]=fs,sqlite
 	local log=helpers.make_logger_stub()
 	log.error=function(_,msg,...) logs[#logs+1]=string.format(msg,...) end
@@ -556,7 +562,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}
-	package.loaded["menu.engine.manifest_reader"]={default_for=function() return true end}
+	package.loaded["menu.engine.manifest_reader"]={default_for=function(path) return path:find("_minutes", 1, true) and 0 or true end}
 	package.loaded["core.ui.engine.dialog_util"]={alert=function() end}
 	local kc_running=false
 	package.loaded["metrics.adapters.kc_bridge"]={init=function() return true end,set_log_manager=function() return true end,start=function() kc_running=true;return true end,stop=function() kc_running=false;return true end,is_running=function() return kc_running end,is_ke_managed_output_kc=function() return false end}
@@ -593,7 +599,13 @@ shell.run(function(capture, observed, native)
 	tracker=require("metrics.engine.context_tracker")
 	watchers=require("metrics.engine.system.watchers")
 	state=find(keystats.notify_synthetic,"CoreState")
-	assert(keystats.start(control),table.concat(logs,"\n"))
+	-- Starts the statistics; the timers they start then repeat for the whole run.
+	local function start_run()
+		local before=#timers
+		assert(keystats.start(control),table.concat(logs,"\n"))
+		for i=before+1,#timers do timers[i].of_the_run=true end
+	end
+	start_run()
 	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	-- Start first: binding must observe an actual running engine, never assign enabled.
 
@@ -647,7 +659,7 @@ shell.run(function(capture, observed, native)
 	assert(control.pause_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	clock_ns=clock_ns+100000000
 	assert(control.resume_all());for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
-	assert(keystats.start(control));assert(watchers.init_hardware_watchers())
+	start_run();assert(watchers.init_hardware_watchers())
 	for _,event in ipairs({1,2,3}) do observations.caffeinate(event) end
 	for _,t in ipairs(timers) do if fires_now(t) and t.live then t:fire() end end
 	tracker.app_watcher_cb("Original",1,app)

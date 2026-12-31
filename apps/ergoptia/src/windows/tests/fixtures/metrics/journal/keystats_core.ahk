@@ -33,6 +33,7 @@ global _VendorDir := A_ScriptDir . "\..\..\..\..\vendor"
 #Include ../../../../metrics/engine/filters.ahk
 #Include ../../../../metrics/engine/capture/hook.ahk
 #Include ../../../../metrics/engine/system/watchers.ahk
+#Include ../../../../metrics/engine/system/presence.ahk
 
 
 

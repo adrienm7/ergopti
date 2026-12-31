@@ -326,37 +326,47 @@ Case_Pause() {
 }
 
 Case_Locked() {
+	Held := () => KLHook.passive.Count . " " . KLHook.suspend_tick
 	Front(, , 60000, 50000)
-	App := KLHook.app_entered_at, Title := KLHook.title_entered_at
-	KL_Hook_SetPassive(false)
-	Same("0 0", KLHook.passive . " " . KLHook.suspend_tick)
+	KL_Hook_SetPassive("system", false)
+	Same("0 0", Held())
 	Critical(27)
-	KL_Hook_SetPassive(true)
+	KL_Hook_SetPassive("system", true)
 	Same(27, A_IsCritical), Critical("Off")
 	First := KLHook.suspend_tick
-	Same(true, KLHook.passive && First > 0)
-	KLHook.suspend_tick := First - 20000
-	KL_Hook_SetPassive(true)
+	Same(true, KLHook.passive.Has("system") && First > 0)
+	; What was lived before the lock is written there, so that its hours stay its own.
+	Same(2, Keystats._pending_entries.Length)
+	App := KLHook.app_entered_at, Title := KLHook.title_entered_at
+	Same(true, Abs(App - First) < 1000 && Abs(Title - First) < 1000, "the stay starts again at the lock")
+	KLHook.suspend_tick := First - 20000, KLHook.app_entered_at -= 20000, KLHook.title_entered_at -= 20000
+	KL_Hook_SetPassive("system", true)
 	Same(First - 20000, KLHook.suspend_tick, "a second lock is the same one")
-	KL_Hook_SetPassive(false)
-	Same("0 0", KLHook.passive . " " . KLHook.suspend_tick)
-	Moved(20000, App, KLHook.app_entered_at), Moved(20000, Title, KLHook.title_entered_at)
+	; A computer nobody uses is also locked: the absence ends with the last of the two
+	KL_Hook_SetPassive("pause", true)
+	KL_Hook_SetPassive("system", false)
+	Same("1 " . (First - 20000), Held(), "unlocked by nobody")
+	Same(2, Keystats._pending_entries.Length, "one absence is closed once")
+	KL_Hook_SetPassive("pause", false)
+	Same("0 0", Held())
+	Moved(0, App, KLHook.app_entered_at), Moved(0, Title, KLHook.title_entered_at)
 	; While locked, the screen of the lock is no application
-	KL_Hook_SetPassive(true), Focus("lock.exe", "Lock")
+	KL_Hook_SetPassive("system", true), Focus("lock.exe", "Lock")
+	Rows := Keystats._pending_entries.Length
 	KL_Hook_RefreshContext(true)
-	Same("editor.exe 0", KLHook.prev_app . " " . Keystats._pending_entries.Length)
+	Same("editor.exe " . Rows, KLHook.prev_app . " " . Keystats._pending_entries.Length)
 	; Paused and locked: the pause goes on after the lock
 	KLHook.suspend_tick := 5, KLHook.app_entered_at := KLHook.title_entered_at := 1
 	Suspend(true)
-	try KL_Hook_SetPassive(false)
+	try KL_Hook_SetPassive("system", false)
 	finally Suspend(false)
 	Same(true, KLHook.suspend_tick > 5)
-	KLHook.passive := true, KLHook.suspend_tick := 0
+	KLHook.passive["system"] := true, KLHook.suspend_tick := 0
 	Before := Clocks()
-	KL_Hook_SetPassive(false)
+	KL_Hook_SetPassive("system", false)
 	Same(Before, Clocks())
 	KLHook.suspend_tick := 9
-	KL_Hook_SetPassive(true)
+	KL_Hook_SetPassive("system", true)
 	Same(9, KLHook.suspend_tick, "the pause before it counts as well")
 }
 
@@ -412,7 +422,7 @@ Case_MidnightRefused() {
 	finally Suspend(false)
 	for Name in ["context_transition", "context_stop"] {
 		KLHook.%Name% := {}, Refused(Name, 0), KLHook.%Name% := false
-		Same(1, Logged("warn Keystats Midnight context split deferred to the pending context transition."))
+		Same(1, Logged("warn Keystats Context split deferred to the pending context transition."))
 	}
 	KLHook.prev_app := "", Refused("no window", 1), KLHook.prev_app := "editor.exe"
 	App := KLHook.app_entered_at
@@ -423,7 +433,7 @@ Case_MidnightRefused() {
 	MetricsFilters.disabled_apps := Map("editor.exe", true)
 	Same(true, KL_Hook_SplitContextAtMidnight("2026-01-02"))
 	Same(0, Keystats._pending_entries.Length)
-	Same(1, Logged("warn Keystats Midnight context split share for 2026-01-02 was not recorded (privacy or pause refusal)."))
+	Same(1, Logged("warn Keystats A closed context share was not recorded (privacy or pause refusal)."))
 }
 
 Child_Main([Case_First, Case_Changes, Case_Period, Case_Unreadable, Case_Private, Case_Waiting, Case_Refused, Case_WriterAnswers,

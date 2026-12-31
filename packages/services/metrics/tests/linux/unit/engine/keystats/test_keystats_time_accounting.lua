@@ -227,6 +227,18 @@ helpers.describe("keystats does not count a locked screen as application time", 
 		helpers.assert_eq(title_total(w, "editor", "a.lua"), 5500, "the resumed window goes on")
 	end)
 
+	World.it("resumes at the end of the last absence, when a computer nobody uses is locked", function(w)
+		focus(w, "editor", 0)
+		w.kl.on_absence("pause", true, w.advance(3000))
+		w.kl.on_screen_lock(true, w.advance(60000))
+		w.kl.on_absence("pause", false, w.advance(60000))
+		w.kl.on_screen_lock(false, w.advance(1000))
+		w.advance(2000)
+		w.kl.flush()
+		helpers.assert_eq(w.app_day("editor").app_time_ms, 5000)
+		helpers.assert_eq(#w.raw("switches"), 1, "one absence closes one stay")
+	end)
+
 	World.it("resumes the window retitled while the screen was locked", function(w)
 		title(w, "editor", "a.lua", 0)
 		focus(w, "editor", 0)

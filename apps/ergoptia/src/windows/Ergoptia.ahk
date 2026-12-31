@@ -753,6 +753,7 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 #Include metrics/engine/walker/walker.ahk
 #Include metrics/engine/capture/hook.ahk
 #Include metrics/engine/system/watchers.ahk
+#Include metrics/engine/system/presence.ahk
 #Include metrics/engine/capture/mouse.ahk
 #Include metrics/engine/capture/sensors.ahk
 #Include metrics/engine/ergonomics.ahk
@@ -1402,6 +1403,7 @@ global _ParseExtTomlSectionsCache := Map()
 ; they must carry the user's or the manifest's answer, not the class placeholders.
 WPMWidget_LoadConfig(_BootMetricsCache)
 WPMTrayReadout_LoadConfig(_BootMetricsCache)
+KL_Presence_LoadConfig(_BootMetricsCache)
 
 BootProfile_StageEnd("shortcuts", KeyboardShortcutAssignments.Count . " configured keyboard slot(s) read")
 BootProfile_Mark("Config, features & shortcuts loaded")

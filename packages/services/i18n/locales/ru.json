@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Сбросить положение и размер",
 	"menu.metrics.wpm_widget_edit_done": "Готово",
 	"menu.metrics.show_apps": "Панель времени по приложениям",
+	"menu.metrics.idle_minutes": "    ↳ Прекращать отсчёт после паузы",
+	"menu.metrics.idle_minutes_unit": "мин",
 	"menu.metrics.show_typing": "Панель метрик набора",
 	"menu.metrics.show_wpm_menubar": "Слов в минуту (сл/мин) в строке меню",
 	"menu.metrics.show_wpm_widget": "Плавающий виджет слов в минуту (сл/мин)",

@@ -11,7 +11,7 @@
 			},
 			"switch": ["metrics.enabled"],
 			"covers": {
-				"settings": ["metrics.enabled"],
+				"settings": ["metrics.enabled", "metrics.idle_minutes", "metrics.goal_minutes"],
 				"phone": ["stats", "slot:stats"],
 				"ios": ["slot:forgetStats"]
 			},
@@ -19,7 +19,9 @@
 				"metrics.enabled": {
 					"en": "Typing statistics",
 					"fr": "Statistiques de frappe"
-				}
+				},
+				"metrics.idle_minutes": "menu.metrics.idle_minutes",
+				"metrics.goal_minutes": "ui_apps.goal_edit"
 			},
 			"systems": {
 				"android": "done",

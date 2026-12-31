@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ إعادة تعيين الموضع والحجم",
 	"menu.metrics.wpm_widget_edit_done": "تم",
 	"menu.metrics.show_apps": "لوحة الوقت لكل تطبيق",
+	"menu.metrics.idle_minutes": "    ↳ إيقاف العد بعد فترة توقف",
+	"menu.metrics.idle_minutes_unit": "دقيقة",
 	"menu.metrics.show_typing": "لوحة مقاييس الكتابة",
 	"menu.metrics.show_wpm_menubar": "الكلمات في الدقيقة (ك/د) في شريط القائمة",
 	"menu.metrics.show_wpm_widget": "أداة عائمة للكلمات في الدقيقة (ك/د)",

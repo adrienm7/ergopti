@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ स्थिति और आकार रीसेट करें",
 	"menu.metrics.wpm_widget_edit_done": "हो गया",
 	"menu.metrics.show_apps": "डैशबोर्ड: अनुप्रयोग के अनुसार समय",
+	"menu.metrics.idle_minutes": "    ↳ विराम के बाद गिनना बंद करें",
+	"menu.metrics.idle_minutes_unit": "मिनट",
 	"menu.metrics.show_typing": "डैशबोर्ड: टाइपिंग मेट्रिक्स",
 	"menu.metrics.show_wpm_menubar": "मेनू बार में प्रति मिनट शब्द (श/मि)",
 	"menu.metrics.show_wpm_widget": "प्रति मिनट शब्द (श/मि) का फ्लोटिंग विजेट",

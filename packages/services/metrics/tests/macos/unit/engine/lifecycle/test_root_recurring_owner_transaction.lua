@@ -70,10 +70,10 @@ helpers.describe("keystats root recurring-owner transaction", function()
 	helpers.it("delivers foreground bootstrap once and retries its exact stop debt (keystats-root-owner-transaction)", function()
 		local ctx = load_keystats({
 			timer_lifecycle = true,
-			timer_stop_stays_running_at = 4,
+			timer_stop_stays_running_at = 5,
 			timer_stop_refusals = 1,
 		})
-		local bootstrap = ctx.timer_handles[4]
+		local bootstrap = ctx.timer_handles[5]
 
 		helpers.assert_eq(true, ctx.start_result)
 		bootstrap.callback()
@@ -91,7 +91,7 @@ helpers.describe("keystats root recurring-owner transaction", function()
 	helpers.it("requires foreground bootstrap activation before publishing enabled (keystats-root-owner-transaction)", function()
 		local ctx = load_keystats({
 			timer_lifecycle = true,
-			timer_start_stays_stopped_at = 4,
+			timer_start_stays_stopped_at = 5,
 		})
 
 		helpers.assert_eq(false, ctx.start_result)

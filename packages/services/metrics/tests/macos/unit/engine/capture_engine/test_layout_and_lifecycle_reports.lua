@@ -76,7 +76,8 @@ helpers.describe("engine: names it goes by", function()
 				keystats_private_filter_enabled = "METRICS_PRIVATE_FILTER_ENABLED",
 				keystats_secure_filter_enabled = "METRICS_SECURE_FILTER_ENABLED",
 				keystats_system_auth_filter_enabled = "METRICS_SYSTEM_AUTH_FILTER_ENABLED",
-				keystats_never_clear = "METRICS_NEVER_CLEAR" }
+				keystats_never_clear = "METRICS_NEVER_CLEAR", keystats_idle_minutes = "METRICS_IDLE_MINUTES",
+				keystats_goal_minutes = "METRICS_GOAL_MINUTES" }
 			for name, key in pairs(expected) do expected[name] = assert(KEY[key], key) end
 			package.loaded["menu.engine.manifest_reader"].default_for = function(key) return key end
 			package.loaded["metrics.engine.capture.physical_accounting_mode"] = nil

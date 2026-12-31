@@ -210,7 +210,7 @@ const NUMERIC = {
 	'caps_word.idle_timeout': {
 		path: KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS,
 		message:
-			'caps_word.idle_timeout: presets need ascending whole seconds from 0 containing the defaults',
+			'caps_word.idle_timeout: presets need ascending whole numbers from 0 containing the defaults',
 		values: [0, 5, 60],
 		choices: [
 			{ value: 0, i18n: 'menu.caps_word.idle_timeout_never' },

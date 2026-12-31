@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Nulstil position og størrelse",
 	"menu.metrics.wpm_widget_edit_done": "Færdig",
 	"menu.metrics.show_apps": "Dashboard med tid pr. applikation",
+	"menu.metrics.idle_minutes": "    ↳ Stop med at tælle efter en pause",
+	"menu.metrics.idle_minutes_unit": "min.",
 	"menu.metrics.show_typing": "Dashboard med skrivemetrics",
 	"menu.metrics.show_wpm_menubar": "Ord pr. minut (OPM) i menubar",
 	"menu.metrics.show_wpm_widget": "Flydende widget for ord pr. minut (OPM)",

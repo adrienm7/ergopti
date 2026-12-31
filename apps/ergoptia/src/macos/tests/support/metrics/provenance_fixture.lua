@@ -42,7 +42,7 @@ function M.load_keystats()
 
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["menu.engine.manifest_reader"] = {
-		default_for = function() return true end,
+		default_for = function(path) return path:find("_minutes", 1, true) and 0 or true end,
 	}
 	package.loaded["settings.engine.paths"] = {
 		get_config_dir = function() return "/tmp/ergopti-test" end,

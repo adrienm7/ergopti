@@ -12,6 +12,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local ParentSource = require("menu.engine.frames.parent_source")
+local Minutes = require("metrics.engine.minutes")
 local TextPrompt = require("core.ui.ui.text_prompt")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
@@ -257,6 +258,9 @@ local function _manifest_metrics_rows(ctx, k)
 	local function vault(name)
 		return function() TransferHost.service().commands[name]() end
 	end
+	getters[require("settings.engine.keys").KEY.METRICS_IDLE_MINUTES] = function()
+		return Minutes.get(require("settings.engine.keys").LEAF.IDLE_MINUTES)
+	end
 	render_ctx.state_getters = getters
 	-- The category switch, the submenu's first row: appindicator binds item.fn
 	-- only on a row with no submenu, so the parent cannot carry it.
@@ -345,6 +349,11 @@ local function _manifest_metrics_rows(ctx, k)
 			backup = vault("backup") },
 		filters = filter_port,
 		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps") },
+		idle = { choose = function(minutes)
+			local stored = Minutes.set(Leaf.IDLE_MINUTES, minutes)
+			if stored and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
+			return stored
+		end },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = { toggle = toggle_tray_readout, toggle_colors = toggle_tray_readout_colors },
 	})

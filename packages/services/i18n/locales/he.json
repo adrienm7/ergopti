@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ איפוס מיקום וגודל",
 	"menu.metrics.wpm_widget_edit_done": "סיום",
 	"menu.metrics.show_apps": "לוח הזמן לכל יישום",
+	"menu.metrics.idle_minutes": "    ↳ להפסיק לספור אחרי הפסקה",
+	"menu.metrics.idle_minutes_unit": "דק׳",
 	"menu.metrics.show_typing": "לוח מטריקות ההקלדה",
 	"menu.metrics.show_wpm_menubar": "מילים לדקה (מ/ד) בשורת התפריט",
 	"menu.metrics.show_wpm_widget": "ווידג'ט צף של מילים לדקה (מ/ד)",

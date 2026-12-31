@@ -176,13 +176,14 @@ helpers.describe("keystats configuration snapshot and apply", function()
 		w.kl.set_disabled_apps({ "bank" })
 		local snapshot = w.kl.configuration_snapshot()
 		helpers.assert_eq(snapshot, { enabled = true, private_filter_enabled = true, secure_filter_enabled = true,
-			system_auth_filter_enabled = true, disabled_apps = { "bank" } })
+			system_auth_filter_enabled = true, disabled_apps = { "bank" }, idle_minutes = 5, goal_minutes = 120 })
 		local candidate = { enabled = false, private_filter_enabled = false, secure_filter_enabled = false,
-			system_auth_filter_enabled = false, disabled_apps = { "Mail" } }
+			system_auth_filter_enabled = false, disabled_apps = { "Mail" }, idle_minutes = 0, goal_minutes = 45 }
 		helpers.assert_eq(w.kl.apply_configuration(candidate), true)
 		candidate.disabled_apps[1] = "changed"
 		helpers.assert_eq(w.kl.configuration_snapshot(), { enabled = false, private_filter_enabled = false,
-			secure_filter_enabled = false, system_auth_filter_enabled = false, disabled_apps = { "Mail" } })
+			secure_filter_enabled = false, system_auth_filter_enabled = false, disabled_apps = { "Mail" },
+			idle_minutes = 0, goal_minutes = 45 })
 		helpers.assert_true(w.kl.is_app_excluded("mail"))
 		w.kl.on_keydown("z", w.advance(100), APP)
 		helpers.assert_eq(w.kl.is_collecting(), false)

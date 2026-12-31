@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Konumu ve boyutu sıfırla",
 	"menu.metrics.wpm_widget_edit_done": "Tamam",
 	"menu.metrics.show_apps": "Pano: uygulama başına süre",
+	"menu.metrics.idle_minutes": "    ↳ Bir aradan sonra saymayı durdur",
+	"menu.metrics.idle_minutes_unit": "dk",
 	"menu.metrics.show_typing": "Pano: yazma istatistikleri",
 	"menu.metrics.show_wpm_menubar": "Menü çubuğunda dakikada kelime (DKS)",
 	"menu.metrics.show_wpm_widget": "Kayan dakikada kelime (DKS) widget'ı",

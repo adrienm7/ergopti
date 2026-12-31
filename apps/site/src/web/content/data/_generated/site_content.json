@@ -21838,6 +21838,78 @@
 					}
 				},
 				{
+					"path": "metrics.idle_minutes",
+					"id": "idle_minutes",
+					"family": "setting",
+					"type": "number",
+					"default": 5,
+					"recommended": 5,
+					"active_by_default": false,
+					"label": "    ↳ Stop counting after a pause",
+					"label_key": "menu.metrics.idle_minutes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev"
+						],
+						"windows": [
+							"webview2"
+						]
+					}
+				},
+				{
+					"path": "metrics.goal_minutes",
+					"id": "goal_minutes",
+					"family": "setting",
+					"type": "number",
+					"default": 120,
+					"recommended": 120,
+					"active_by_default": false,
+					"label": "Daily goal in active focus minutes:",
+					"label_key": "ui_apps.goal_prompt",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev"
+						],
+						"windows": [
+							"webview2"
+						]
+					}
+				},
+				{
 					"path": "metrics.wpm_widget_visible",
 					"id": "wpm_widget_visible",
 					"family": "setting",
@@ -54389,11 +54461,11 @@
 			"macos": 305,
 			"linux": 285
 		},
-		"settings": 432,
+		"settings": 434,
 		"settings_per_os": {
-			"windows": 318,
-			"macos": 394,
-			"linux": 374
+			"windows": 320,
+			"macos": 396,
+			"linux": 376
 		},
 		"settings_modules": 43,
 		"layouts": 7,
@@ -54426,9 +54498,9 @@
 		],
 		"tests": {
 			"js_checks": 1505,
-			"windows_ahk_files": 3988,
-			"macos_lua_files": 5725,
-			"linux_lua_files": 3464,
+			"windows_ahk_files": 3989,
+			"macos_lua_files": 5727,
+			"linux_lua_files": 3465,
 			"shared_lua_files": 4
 		}
 	},

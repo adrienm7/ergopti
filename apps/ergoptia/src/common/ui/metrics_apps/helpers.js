@@ -189,6 +189,18 @@ const HOUR_MS = 3600000;
 // An axis divides then multiplies a duration: 7.3 h must not lose its last minute.
 const FLOAT_DUST = 1e-6;
 
+/** Adds to `times` a stay of `left` milliseconds that has lasted until `now`, from the present hour backwards. */
+function addLastTime(times, left, now) {
+	let room = now.getMinutes() * MINUTE_MS + now.getSeconds() * 1000;
+	for (let hour = now.getHours(); hour >= 0 && left > 0; hour--) {
+		const name = String(hour).padStart(2, '0');
+		const more = Math.min(left, Math.max(0, room - (times[name] || 0)));
+		if (more > 0) times[name] = (times[name] || 0) + more;
+		left -= more;
+		room = HOUR_MS;
+	}
+}
+
 /**
  * The time an application was in front in each hour of one day.
  * A day written before the hours were kept shares its total by the characters typed. Today, the stay under way is in the
@@ -209,17 +221,9 @@ function hourTimesOf(app, dateKey, now = new Date()) {
 		characters += Number(c) || 0;
 	}
 	const total = Number(app.app_time_ms) || 0;
-	if (dateKey === formatMetricsDateKey(metricsLocalDayOrdinal(now))) {
-		let left = total - known;
-		let room = now.getMinutes() * MINUTE_MS + now.getSeconds() * 1000;
-		for (let hour = now.getHours(); hour >= 0 && left > 0; hour--) {
-			const name = String(hour).padStart(2, '0');
-			const more = Math.min(left, Math.max(0, room - (times[name] || 0)));
-			if (more > 0) times[name] = (times[name] || 0) + more;
-			left -= more;
-			room = HOUR_MS;
-		}
-	} else if (known === 0 && characters > 0)
+	if (dateKey === formatMetricsDateKey(metricsLocalDayOrdinal(now)))
+		addLastTime(times, total - known, now);
+	else if (known === 0 && characters > 0)
 		for (const [hour, { c }] of hours) times[hour] = ((Number(c) || 0) / characters) * total;
 	return times;
 }

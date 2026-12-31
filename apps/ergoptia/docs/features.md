@@ -1094,7 +1094,7 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 
 The speed and the mistakes are measured, on the device only. On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It starts on a phone, where the settings turn it off; on a computer it waits to be turned on.
 
-Settings: Typing statistics · Count the keys and the speed
+Settings: Typing statistics · Stop counting after a pause · Change the daily goal · Count the keys and the speed
 
 <a id="screen-time"></a>
 

@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Zresetuj pozycję i rozmiar",
 	"menu.metrics.wpm_widget_edit_done": "Gotowe",
 	"menu.metrics.show_apps": "Panel czasu na aplikację",
+	"menu.metrics.idle_minutes": "    ↳ Przestań liczyć po przerwie",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Panel statystyk pisania",
 	"menu.metrics.show_wpm_menubar": "Słowa na minutę (SNM) na pasku menu",
 	"menu.metrics.show_wpm_widget": "Pływający widget słów na minutę (SNM)",

@@ -64,9 +64,10 @@ Case_Untouched() {
 	Text := ""
 	for Name in ["capture_generation", "capture_owner", "capture_stopping", "control_char_echo", "live_push_activity", "last_tick", "last_vk", "last_sc",
 		"last_hint_lifecycle", "context_at", "context_transition", "context_observation_head", "context_stop", "prev_app", "prev_title",
-		"app_entered_at", "title_entered_at", "suspend_tick", "passive"]
+		"app_entered_at", "title_entered_at", "suspend_tick"]
 		Text .= "<" . KLHook.%Name% . ">"
-	Same("<1><0><0><0><0><0><0><0><0><0><0><1><0><><><0><0><0><0>", Text)
+	Same("<1><0><0><0><0><0><0><0><0><0><0><1><0><><><0><0><0>", Text)
+	Same(0, KLHook.passive.Count)
 	Same("0 0 0", KLHook.capture_queue.Length . " " . KLHook.context_observations.Length . " " . KL_Hook_HasPendingInput())
 	KLHook.capture_owner := {}
 	Same(true, KL_Hook_HasPendingInput())
@@ -488,7 +489,7 @@ Case_MidnightHour() {
 	Child.clock := "2026-01-03 00:00:02.500", Keystats._pending_entries := [], Child.logs := []
 	Front("bank.exe", "", 9000), MetricsFilters.disabled_apps := Map("bank.exe", true)
 	Same(true, KL_Hook_SplitContextAtMidnight("2026-01-02"))
-	Same("0 1", Keystats._pending_entries.Length . " " . Logged("warn Keystats Midnight context split share for 2026-01-02 was not recorded"))
+	Same("0 1", Keystats._pending_entries.Length . " " . Logged("warn Keystats A closed context share was not recorded"))
 }
 
 Child_Main([Case_Untouched, Case_Timers, Case_StopInside, Case_Receipt, Case_Ends, Case_Judged, Case_Commit, Case_PrivateEnter, Case_Steps,

@@ -1094,7 +1094,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 
 La vitesse et les erreurs sont mesurées, sur l’appareil seulement. Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est activé au départ sur le téléphone, où les réglages le coupent, et coupé au départ sur l’ordinateur.
 
-Réglages : Statistiques de frappe · Compter les touches et la vitesse
+Réglages : Statistiques de frappe · Arrêter de compter après une pause · Modifier l’objectif quotidien · Compter les touches et la vitesse
 
 <a id="screen-time"></a>
 

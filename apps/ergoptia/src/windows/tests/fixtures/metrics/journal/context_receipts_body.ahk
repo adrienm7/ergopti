@@ -441,7 +441,7 @@ Case_CloseHeld() {
 	Close() => _KL_ContextCloseTail()
 	Front(, , 60000, 50000)
 	Same("0 0", Close() . " " . IsObject(KLHook.context_stop))
-	KLHook.capture_stopping := true, KLHook.passive := true, KLHook.suspend_tick := Held := A_TickCount - 20000
+	KLHook.capture_stopping := true, KLHook.passive := Map("system", true), KLHook.suspend_tick := Held := A_TickCount - 20000
 	Same(true, Close())
 	Same(true, Spent() >= 40000 && Spent() < 60000, "a locked screen is no time in the window: " . Spent())
 	Same(true, KLHook.suspend_tick > Held, "the lock counts from here")
@@ -449,7 +449,7 @@ Case_CloseHeld() {
 	Same(true, Close(), "asked again, it is done")
 	Same(2, Keystats._pending_entries.Length)
 	; Neither locked nor paused, or not known since when: the whole time counts
-	for Row in [[false, A_TickCount - 20000], [true, 0]] {
+	for Row in [[Map(), A_TickCount - 20000], [Map("system", true), 0]] {
 		Keystats._pending_entries := [], KLHook.context_stop := false
 		Front(, , 60000, 50000)
 		KLHook.passive := Row[1], KLHook.suspend_tick := Row[2]
@@ -459,7 +459,7 @@ Case_CloseHeld() {
 	}
 	Keystats._pending_entries := [], KLHook.context_stop := false
 	Front(, , 60000, 50000)
-	KLHook.passive := true, KLHook.suspend_tick := 1
+	KLHook.passive := Map("system", true), KLHook.suspend_tick := 1
 	Same(true, Close())
 	Same(true, Spent() < 50000, "held since the computer started: " . Spent())
 }

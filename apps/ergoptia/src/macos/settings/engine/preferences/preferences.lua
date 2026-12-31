@@ -181,6 +181,8 @@ local KEY_MAP = {
 	[MetricsState.FLOAT_COLORS]               = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_COLORS             },
 	[MetricsState.FLOAT_GRAPH]                = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_GRAPH              },
 	[MetricsState.FLOAT_WPM]                  = { sec = "metrics", key = ConfigKeys.LEAF.WPM_WIDGET_VISIBLE            },
+	keystats_goal_minutes                     = { sec = "metrics", key = ConfigKeys.LEAF.GOAL_MINUTES                  },
+	keystats_idle_minutes                     = { sec = "metrics", key = ConfigKeys.LEAF.IDLE_MINUTES                  },
 	[MetricsState.MENUBAR_COLORS]             = { sec = "metrics", key = ConfigKeys.LEAF.WPM_MENUBAR_COLORS            },
 	[MetricsState.MENUBAR_WPM]                = { sec = "metrics", key = ConfigKeys.LEAF.WPM_MENUBAR_VISIBLE           },
 	keystats_never_clear                      = { sec = "metrics", key = ConfigKeys.LEAF.NEVER_CLEAR                   },

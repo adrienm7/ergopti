@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Återställ position och storlek",
 	"menu.metrics.wpm_widget_edit_done": "Klar",
 	"menu.metrics.show_apps": "Instrumentpanel för tid per program",
+	"menu.metrics.idle_minutes": "    ↳ Sluta räkna efter en paus",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Instrumentpanel för skrivstatistik",
 	"menu.metrics.show_wpm_menubar": "Ord per minut (OPM) i menyrad",
 	"menu.metrics.show_wpm_widget": "Flytande widget för ord per minut (OPM)",

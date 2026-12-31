@@ -2689,6 +2689,18 @@ id = "show_apps"
 i18n = "menu.metrics.show_apps"
 readable_when_off = true
 
+# The time of an application stops after a pause of keyboard and pointer; the
+# values are the feature's preset_values.
+[[menu.metrics_menu]]
+type = "choice"
+id = "metrics_idle"
+path = "metrics.idle_minutes"
+i18n = "menu.metrics.idle_minutes"
+choice_registry = "metrics.idle_minutes"
+show_current_choice = true
+current_choice_label_value = true
+disabled_when = ["keystats_enabled"]
+
 [[menu.metrics_menu]]
 type = "---"
 

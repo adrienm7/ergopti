@@ -149,7 +149,7 @@ helpers.describe("tracker: focused window", function()
 			tracker.update_private_status()
 			world.window = window("Three", 7)
 			tracker.update_private_status()
-			helpers.assert_eq(lines, { "Window switch logged in 'Safari' (1500 ms).",
+			helpers.assert_eq(lines, { "Window left in 'Safari' (1500 ms).",
 				"Private browsing window detected in 'Safari'.", "Private browsing window detected in '?'." })
 		end)
 	end)

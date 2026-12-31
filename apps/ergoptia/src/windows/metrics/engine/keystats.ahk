@@ -1289,6 +1289,7 @@ KL_CaptureStart(StepFn := 0) {
 	for Module in [
 		["keyboard capture", KL_Hook_Start],
 		["session watchers", KL_Watchers_Start],
+		["presence", KL_Presence_Start],
 		["mouse", KL_Mouse_Start],
 		["sensors", KL_Sensors_Start],
 		["window topology", KL_Topo_Start],
@@ -1422,6 +1423,7 @@ KL_Stop(Token := 0) {
 	    ; Release the keystroke hook FIRST so no late event lands in a
 	    ; buffer we are about to flush + serialise.
 		HookStopped := false
+		try KL_Presence_Stop()
 	    try HookStopped := KL_Hook_Stop()
 		catch as Err
 			try LoggerError("Keystats", "Shutdown hook teardown failed: {1}.", Err.Message)

@@ -24,6 +24,7 @@ local hs = hs
 local fs = require("hs.fs")
 local text_utils = require("core.text.engine.utils")
 local MetricsState = require("metrics.engine.state_keys")
+local ConfigKeys = require("settings.engine.keys")
 
 local AppPickerLib  = require("apps.engine.picker")
 local dialog        = require("core.ui.engine.dialog_util")
@@ -62,6 +63,8 @@ M.DEFAULT_STATE = {
 	keystats_secure_filter_enabled      = kl_mod.DEFAULT_STATE.keystats_secure_filter_enabled,
 	keystats_system_auth_filter_enabled = kl_mod.DEFAULT_STATE.keystats_system_auth_filter_enabled,
 	keystats_never_clear                = kl_mod.DEFAULT_STATE.keystats_never_clear,
+	keystats_idle_minutes               = kl_mod.DEFAULT_STATE.keystats_idle_minutes,
+	keystats_goal_minutes               = kl_mod.DEFAULT_STATE.keystats_goal_minutes,
 }
 
 
@@ -335,6 +338,7 @@ function M.build(ctx)
 		-- the tick through these instead of the handler setting it.
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
+		[ConfigKeys.KEY.METRICS_IDLE_MINUTES] = function() return state.keystats_idle_minutes end,
 	}
 
 	-- `command` rows since 2026-08-07: the label and the greying are the
@@ -370,6 +374,20 @@ function M.build(ctx)
 	local function cmd_filter_sysauth()
 		return toggle_metrics_filter(MetricsState.SYSTEM_AUTH_FILTER_ENABLED,
 			"set_system_auth_filter_enabled", "System-auth filter")
+	end
+
+	--- Chooses the pause after which nobody is there.
+	--- @param minutes integer One of the choices of the manifest's row.
+	local function choose_idle(minutes)
+		local previous = state.keystats_idle_minutes
+		state.keystats_idle_minutes = minutes
+		if save_prefs() ~= true then
+			state.keystats_idle_minutes = previous
+			return false
+		end
+		kl_mod.set_minutes(ConfigKeys.LEAF.IDLE_MINUTES, minutes)
+		updateMenu()
+		return true
 	end
 
 	local function rows_exclude_apps(_ctx)
@@ -618,7 +636,8 @@ function M.build(ctx)
 
 		if state.keystats_enabled then
 			if Keystats and type(Keystats.set_options) == "function" then
-				pcall(Keystats.set_options, { never_clear = state.keystats_never_clear })
+				pcall(Keystats.set_options, { never_clear = state.keystats_never_clear,
+					idle_minutes = state.keystats_idle_minutes, goal_minutes = state.keystats_goal_minutes })
 			end
 			if Keystats and type(Keystats.set_disabled_apps) == "function" then
 				pcall(Keystats.set_disabled_apps, state.keystats_disabled_apps or {})
@@ -708,6 +727,7 @@ function M.build(ctx)
 			backup = vault("backup") },
 		filters = filter_port,
 		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
+		idle = { choose = choose_idle },
 		wpm_widget = wpm_widget_port,
 		wpm_readout = wpm_menubar_port,
 	})

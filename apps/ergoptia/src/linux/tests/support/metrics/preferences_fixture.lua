@@ -11,6 +11,9 @@
 local M = {}
 local Manifest = require("menu.engine.manifest_reader")
 
+-- The manifest types of the preferences, with the Lua type of their values.
+local KINDS = { boolean = "boolean", number = "number", array = "table" }
+
 --- Builds a sparse, in-memory canonical preference port.
 --- @param options table|nil Initial values and refused-write switch.
 --- @return table preferences
@@ -23,9 +26,9 @@ function M.new(options)
 	function port.snapshot()
 		local snapshot = {}
 		for _, entry in ipairs(Manifest.features()) do
-			if entry.path:match("^metrics%.[^.]+$") and (entry.type == "boolean" or entry.type == "array") then
+			if entry.path:match("^metrics%.[^.]+$") and KINDS[entry.type] then
 				local value = values[entry.path]
-				assert(value == nil or type(value) == (entry.type == "array" and "table" or "boolean"),
+				assert(value == nil or type(value) == KINDS[entry.type],
 					"invalid metrics fixture value")
 				if value == nil then value = Manifest.default_for(entry.path) end
 				snapshot[entry.path] = value
@@ -42,7 +45,8 @@ function M.new(options)
 	end
 	function port.set(key, value)
 		if options.writes_fail then return false end
-		assert(type(value) == "boolean" or type(value) == "table", "metrics fixture requires a boolean or a list")
+		assert(type(value) == "boolean" or type(value) == "number" or type(value) == "table",
+			"metrics fixture requires a boolean, a number or a list")
 		assert(port.snapshot()[key] ~= nil, "unknown metrics fixture key")
 		if type(value) == "table" then
 			values[key] = #value > 0 and value or nil

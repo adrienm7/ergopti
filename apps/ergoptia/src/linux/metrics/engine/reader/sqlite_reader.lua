@@ -395,10 +395,7 @@ function M.read_manifest(sqlite_path, start_date, end_date, apps)
 
 	-- The time in front in each hour, which the switches alone hold.
 	for _, row in ipairs(manifest_query("manifest.app_hours")) do
-		local entry = get_entry(manifest, row.date, row.app)
-		local bucket = entry.hourly[row.hour] or { c = 0, e = 0, em = 0, es = 0, e_buckets = {} }
-		entry.hourly[row.hour] = bucket
-		bucket.time_ms = (bucket.time_ms or 0) + row.time_ms
+		require("metrics.engine.aggregator.app_hours").add(get_entry(manifest, row.date, row.app), row)
 	end
 
 	for _, row in ipairs(manifest_query("manifest.hourly_min5")) do

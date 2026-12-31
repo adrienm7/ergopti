@@ -1,0 +1,125 @@
+{
+	"_description": "When the time of the application in front stops because nobody uses the computer (common/metrics/engine/system/presence.lua). Each step is one look: its instant, the instant of the last input, whether a program keeps the screen on should the system be asked, then whether it is asked and whether the user is away. Replayed by the three computers.",
+	"cases": [
+		{
+			"name": "a page is read for less than the pause, then nobody is there until an input",
+			"pause_minutes": 5,
+			"start": 1000,
+			"steps": [
+				{
+					"now": 300000,
+					"input": 1000,
+					"shown": false,
+					"asked": false,
+					"away": false
+				},
+				{
+					"now": 301000,
+					"input": 1000,
+					"shown": false,
+					"asked": true,
+					"away": true
+				},
+				{
+					"now": 400000,
+					"input": 1000,
+					"shown": false,
+					"asked": false,
+					"away": true
+				},
+				{
+					"now": 401000,
+					"input": 400500,
+					"shown": false,
+					"asked": false,
+					"away": false
+				}
+			]
+		},
+		{
+			"name": "a video keeps the time going, one pause at a time",
+			"pause_minutes": 5,
+			"start": 1000,
+			"steps": [
+				{
+					"now": 301000,
+					"input": 1000,
+					"shown": true,
+					"asked": true,
+					"away": false
+				},
+				{
+					"now": 600000,
+					"input": 1000,
+					"shown": true,
+					"asked": false,
+					"away": false
+				},
+				{
+					"now": 601000,
+					"input": 1000,
+					"shown": false,
+					"asked": true,
+					"away": true
+				}
+			]
+		},
+		{
+			"name": "a screen lit in an empty room is not somebody",
+			"pause_minutes": 1,
+			"start": 0,
+			"steps": [
+				{
+					"now": 60000,
+					"input": 0,
+					"shown": false,
+					"asked": true,
+					"away": true
+				},
+				{
+					"now": 90000,
+					"input": 0,
+					"shown": true,
+					"asked": false,
+					"away": true
+				}
+			]
+		},
+		{
+			"name": "never",
+			"pause_minutes": 0,
+			"start": 0,
+			"steps": [
+				{
+					"now": 90000000,
+					"input": 0,
+					"shown": false,
+					"asked": false,
+					"away": false
+				}
+			]
+		},
+		{
+			"name": "a longer pause chosen while away brings the time back",
+			"pause_minutes": 1,
+			"start": 0,
+			"steps": [
+				{
+					"now": 60000,
+					"input": 0,
+					"shown": false,
+					"asked": true,
+					"away": true
+				},
+				{
+					"now": 61000,
+					"input": 0,
+					"shown": false,
+					"pause_minutes": 30,
+					"asked": false,
+					"away": false
+				}
+			]
+		}
+	]
+}

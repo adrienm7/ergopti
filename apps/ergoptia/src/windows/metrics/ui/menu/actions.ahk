@@ -150,6 +150,12 @@ _ToggleWpmTrayReadoutColors(ToggleFn := 0, RebuildFn := 0) {
 	return _MET_RebuildWidgetMenu(RebuildFn)
 }
 
+; The Metrics menu choice « after a pause »: stores it, then redraws its row.
+_ChooseMetricsIdle(Minutes, StoreFn := 0, RebuildFn := 0) {
+	Stored := HasMethod(StoreFn, "Call") ? StoreFn.Call(Minutes) : KL_Presence_Store(ConfigKey.METRICS_IDLE_MINUTES, Minutes)
+	return Stored = true && _MET_RebuildWidgetMenu(RebuildFn)
+}
+
 ; Detached native surfaces remain owned until actual destruction is observed.
 class _METWpmRetiredSurfaces {
 	static pending := []

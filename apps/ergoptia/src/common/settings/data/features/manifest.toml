@@ -2571,6 +2571,32 @@ family = "setting"
 type = "array"
 description_key = "menu.metrics.metrics_disabled_apps"
 
+# After how many minutes without keyboard nor pointer the application in front
+# stops counting (0: never), unless a video keeps the screen on. The first
+# minutes of a pause count: reading a page touches nothing either.
+[[features.metrics]]
+id = "idle_minutes"
+requires = { macos = ["karabiner"], linux = ["evdev"], windows = ["webview2"] }
+default = 5
+recommended = 5
+family = "setting"
+type = "number"
+preset_values = [0, 1, 2, 5, 10, 15, 30]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.metrics.idle_minutes"
+
+# The daily goal of the page of applications, chosen there: a day of 24 hours
+# is its limit.
+[[features.metrics]]
+id = "goal_minutes"
+requires = { macos = ["karabiner"], linux = ["evdev"], windows = ["webview2"] }
+default = 120
+recommended = 120
+family = "setting"
+type = "number"
+platforms = ["ahk", "hs", "linux"]
+description_key = "ui_apps.goal_prompt"
+
 [[features.metrics]]
 id = "wpm_widget_visible"
 requires = { macos = ["karabiner"], linux = ["evdev"], windows = ["webview2"] }

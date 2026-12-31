@@ -266,32 +266,36 @@ function idleResetChoices(feature) {
 }
 
 /**
- * Projects the CapsWord inactivity presets (seconds, 0 = never) from their
- * numeric feature. Unlike the hotstring idle reset there is no free entry: the
- * menu offers exactly these values.
+ * Projects the presets of a pause without input (0 = never) from their numeric
+ * feature. Unlike the hotstring idle reset there is no free entry: the menu
+ * offers exactly these values.
+ * @param {string} registry Name of the choice registry, for the refusal.
+ * @param {string} unit Locale key of the unit written after each number.
  */
-function capsWordIdleTimeoutChoices(feature) {
-	const values = feature?.preset_values;
-	if (
-		feature?.type !== 'number' ||
-		!Array.isArray(values) ||
-		values.length < 2 ||
-		values.some(
-			(value, index) =>
-				!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])
-		) ||
-		values[0] !== 0 ||
-		!values.includes(feature.default) ||
-		!values.includes(feature.recommended)
-	)
-		throw new Error(
-			'caps_word.idle_timeout: presets need ascending whole seconds from 0 containing the defaults'
+function pauseChoices(registry, unit) {
+	return (feature) => {
+		const values = feature?.preset_values;
+		if (
+			feature?.type !== 'number' ||
+			!Array.isArray(values) ||
+			values.length < 2 ||
+			values.some(
+				(value, index) =>
+					!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])
+			) ||
+			values[0] !== 0 ||
+			!values.includes(feature.default) ||
+			!values.includes(feature.recommended)
+		)
+			throw new Error(
+				`${registry}: presets need ascending whole numbers from 0 containing the defaults`
+			);
+		return values.map((value) =>
+			value === 0
+				? { value, i18n: 'menu.caps_word.idle_timeout_never' }
+				: { value, i18n: unit, label_prefix: `${value} ` }
 		);
-	return values.map((value) =>
-		value === 0
-			? { value, i18n: 'menu.caps_word.idle_timeout_never' }
-			: { value, i18n: 'menu.caps_word.idle_timeout_unit', label_prefix: `${value} ` }
-	);
+	};
 }
 
 /**
@@ -380,7 +384,11 @@ const CHOICE_REGISTRIES = {
 	),
 	'caps_word.idle_timeout': {
 		path: KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS,
-		project: capsWordIdleTimeoutChoices
+		project: pauseChoices('caps_word.idle_timeout', 'menu.caps_word.idle_timeout_unit')
+	},
+	[KEY.METRICS_IDLE_MINUTES]: {
+		path: KEY.METRICS_IDLE_MINUTES,
+		project: pauseChoices(KEY.METRICS_IDLE_MINUTES, 'menu.metrics.idle_minutes_unit')
 	},
 	[KEY.HOTSTRINGS_CASCADE_MAX_ARROWS]: {
 		path: KEY.HOTSTRINGS_CASCADE_MAX_ARROWS,

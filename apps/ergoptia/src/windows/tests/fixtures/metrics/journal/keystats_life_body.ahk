@@ -273,7 +273,7 @@ Case_Modules() {
 	Child.answers["sensors-start"] := 0, Child.answers["roi-start"] := 0, Child.answers["av-start"] := ""
 	Refused := KL_CaptureStart((Label) => Steps .= Label . "|")
 	Same("2 sensors regions of interest", Refused.Length . " " . Refused[1] . " " . Refused[2])
-	Same("keyboard capture|session watchers|mouse|sensors|window topology|audio and video|network|clipboard|regions of interest|", Steps)
+	Same("keyboard capture|session watchers|presence|mouse|sensors|window topology|audio and video|network|clipboard|regions of interest|", Steps)
 	Same("", Modules("start") == STARTS ? "" : Modules("start"))
 	Same(1, KLHook.registered)
 	Calls()

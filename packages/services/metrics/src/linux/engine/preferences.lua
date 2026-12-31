@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Canonical Metrics Preferences (Linux)
 --- DESCRIPTION:
---- Owns the collector and WPM choices in config.toml: the booleans and the one
+--- Owns the collector and WPM choices in config.toml: the booleans, the numbers and the one
 --- list of applications whose typing is never recorded. Widget positions and
 --- collected data retain their separate owners; legacy storage cannot grant
 --- consent or reactivate a preference removed by the canonical scope writer.
@@ -16,6 +16,7 @@ local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
 local Logger = require("core.logger.engine.shim")
 local ConfigOutdated = require("settings.engine.migration.outdated")
+local ValueCheck = require("settings.engine.value_check")
 local LOG = "metrics.engine.preferences"
 local _scope_owner = nil
 
@@ -49,6 +50,14 @@ local function owned_as(path, kind)
 end
 
 local function owned(path) return owned_as(path, "boolean") end
+
+--- Whether a decoded value is one of a number preference's.
+--- @param path string Canonical manifest path.
+--- @param value any
+--- @return boolean
+local function number_of(path, value)
+	return ValueCheck.check_value(ValueCheck.declaration(path), value).ok
+end
 
 --- Whether a decoded value is a list of strings.
 --- @param value any
@@ -87,6 +96,17 @@ function M.resolve(config, mark, written)
 			if value ~= nil and type(value) ~= "boolean" then
 				assert(not (written and written[entry.path]), "invalid boolean metrics preference: " .. entry.path)
 				ConfigOutdated.report({ "metrics", key }, "the value is not a boolean", Logger)
+				value = nil
+			end
+			if mark and value ~= nil then mark("metrics", key) end
+			if value == nil then value = Manifest.default_for(entry.path) end
+			values[entry.path] = value
+		elseif entry.path:match("^metrics%.[^.]+$") and entry.type == "number" then
+			local key = owned_as(entry.path, "number")
+			local value = metrics[key]
+			if value ~= nil and not number_of(entry.path, value) then
+				assert(not (written and written[entry.path]), "invalid number metrics preference: " .. entry.path)
+				ConfigOutdated.report({ "metrics", key }, "the value is not one of its numbers", Logger)
 				value = nil
 			end
 			if mark and value ~= nil then mark("metrics", key) end
@@ -148,7 +168,7 @@ end
 
 --- Publishes one sparse choice while preserving unknown configuration.
 --- @param path string Canonical manifest path.
---- @param value boolean|table New preference: a boolean, or a list of strings for a list path.
+--- @param value boolean|number|table New preference: a boolean, a number, or a list of strings for a list path.
 --- @return boolean committed
 function M.set(path, value)
 	if not M.admit() then return false end
@@ -156,6 +176,9 @@ function M.set(path, value)
 		if type(value) == "table" then
 			owned_as(path, "array")
 			assert(string_list(value), "metrics list preferences require strings")
+		elseif type(value) == "number" then
+			owned_as(path, "number")
+			assert(number_of(path, value), "metrics number preferences require one of their values")
 		else
 			owned(path)
 			assert(type(value) == "boolean", "metrics preferences require boolean or list values")

@@ -486,6 +486,8 @@
 				"metrics.secure_filter_enabled",
 				"metrics.system_auth_filter_enabled",
 				"metrics.never_clear",
+				"metrics.idle_minutes",
+				"metrics.goal_minutes",
 				"metrics.wpm_widget_visible",
 				"metrics.wpm_widget_colors",
 				"metrics.wpm_widget_graph",
@@ -504,6 +506,7 @@
 				"apps/ergoptia/src/linux/metrics/engine/collector.lua",
 				"packages/services/metrics/tests/linux/unit/engine/privacy/test_filters.lua",
 				"packages/services/metrics/tests/linux/unit/engine/keystats/test_toggles_persist.lua",
+				"packages/services/metrics/tests/linux/unit/engine/system/test_idle_sources.lua",
 				"packages/services/metrics/tests/linux/unit/ui/test_wpm_readouts.lua",
 				"apps/ergoptia/src/linux/tests/hardware/metrics/run_wpm_readouts_live.lua"
 			]

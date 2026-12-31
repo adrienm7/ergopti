@@ -71,7 +71,7 @@ _KLQCat_FixtureReturnsCatalogueRows() {
 				"agg_app_day_chars_class", ["app"], "agg_app_day_errors", ["app"],
 				"agg_app_day_layouts", ["app", "layout"], "agg_app_day_kc_hold", ["app"],
 				"agg_app_day_titles", ["app", "title"], "agg_app_day_hourly", ["app"],
-				"agg_app_day_hourly_min5", ["app"]) {
+				"agg_app_day_hourly_min5", ["app"], "events_app_switch", ["prev_app"]) {
 			for Column in Columns
 				Strip .= "DELETE FROM " . Table . " WHERE instr(CAST(" . Column . " AS BLOB), x'00') > 0;"
 		}

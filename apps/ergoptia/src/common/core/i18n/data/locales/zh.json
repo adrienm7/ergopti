@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ 重置位置和大小",
 	"menu.metrics.wpm_widget_edit_done": "完成",
 	"menu.metrics.show_apps": "仪表板：各应用使用时长",
+	"menu.metrics.idle_minutes": "    ↳ 停顿多久后停止计时",
+	"menu.metrics.idle_minutes_unit": "分钟",
 	"menu.metrics.show_typing": "仪表板：打字统计",
 	"menu.metrics.show_wpm_menubar": "在菜单栏显示每分钟字数（词/分）",
 	"menu.metrics.show_wpm_widget": "浮动每分钟字数（词/分）小组件",

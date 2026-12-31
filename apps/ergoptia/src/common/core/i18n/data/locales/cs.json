@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Obnovit polohu a velikost",
 	"menu.metrics.wpm_widget_edit_done": "Hotovo",
 	"menu.metrics.show_apps": "Přehled času na aplikaci",
+	"menu.metrics.idle_minutes": "    ↳ Přestat počítat po pauze",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Přehled metrik psaní",
 	"menu.metrics.show_wpm_menubar": "Slova za minutu (SPM) v panelu nabídek",
 	"menu.metrics.show_wpm_widget": "Plovoucí widget slov za minutu (SPM)",

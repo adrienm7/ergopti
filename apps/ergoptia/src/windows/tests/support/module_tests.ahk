@@ -1764,6 +1764,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_warm_build.ahk"] := true
 		Names["unit/metrics/engine/system/test_network_transitions.ahk"] := true
 		Names["unit/metrics/engine/system/test_observed_states.ahk"] := true
+		Names["unit/metrics/engine/system/test_presence.ahk"] := true
 		Names["unit/metrics/engine/system/test_session_spans.ahk"] := true
 		Names["unit/metrics/engine/system/test_shutdown_lease.ahk"] := true
 		Names["unit/metrics/engine/system/test_shutdown_timers.ahk"] := true
@@ -3871,6 +3872,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_warm_build.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_network_transitions.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_observed_states.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_presence.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_session_spans.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_shutdown_lease.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_shutdown_timers.ahk

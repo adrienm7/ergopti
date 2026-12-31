@@ -11307,6 +11307,30 @@
 					]
 				},
 				{
+					"id": "metrics.idle_minutes",
+					"name": {
+						"en": "Stop counting after a pause",
+						"fr": "Arrêter de compter après une pause"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "metrics.goal_minutes",
+					"name": {
+						"en": "Change the daily goal",
+						"fr": "Modifier l’objectif quotidien"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
 					"id": "stats",
 					"name": {
 						"en": "Count the keys and the speed",

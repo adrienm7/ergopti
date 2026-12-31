@@ -253,6 +253,30 @@
 				"manifest": "llm.trigger.min_request_interval_ms"
 			}
 		},
+		"metrics.idle_minutes": {
+			"file": "config.toml",
+			"type": "integer",
+			"min": 0,
+			"max": 240,
+			"special": [
+				{
+					"value": 0,
+					"label_key": "value_check.special.never"
+				}
+			],
+			"default_from": {
+				"manifest": "metrics.idle_minutes"
+			}
+		},
+		"metrics.goal_minutes": {
+			"file": "config.toml",
+			"type": "integer",
+			"min": 1,
+			"max": 1440,
+			"default_from": {
+				"manifest": "metrics.goal_minutes"
+			}
+		},
 		"shortcuts.caps_word.idle_timeout_seconds": {
 			"file": "config.toml",
 			"type": "decimal",

@@ -321,6 +321,14 @@ ios = { status = "cannot", reason = "A menu bar color per input source: a phone 
 android = { status = "could", reason = "PerApp could leave applications out of the statistics." }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
+[rules."metrics.idle_minutes"]
+android = { status = "cannot", reason = "The phone turns its screen off by itself when nobody touches it, and the time of an application stops there." }
+ios = { status = "cannot", reason = "The phone turns its screen off by itself when nobody touches it, and the time of an application stops there." }
+
+[rules."metrics.goal_minutes"]
+android = { status = "could", reason = "The time of each application is counted (android/ScreenLog.java); its page, with the goal, is not on the phone yet." }
+ios = { status = "could", reason = "iOS gives the time of each application to the app only with a right that Apple grants (docs/plans/phone_screen_time.md)." }
+
 [rules."metrics.system_auth_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#secret" }
 ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#isSecureTextEntry" }

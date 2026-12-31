@@ -921,6 +921,14 @@ session_timeout_ms = 300000
 # AHK: keystats_watchers.ahk IDLE_CHECK_INTERVAL_MS. HS: keystats/init.lua.
 idle_check_interval_ms = 10000
 
+# How often the drivers look at the last input, to stop the time of the
+# application in front while nobody uses the computer (metrics.idle_minutes).
+# AHK: Presence_LookMs (generated). HS: keystats/init.lua. Linux: system/idle_sources.lua.
+presence_check_interval_ms = 1000
+
+# Linux: how long a desktop may take to say whether a program keeps the screen on.
+presence_answer_timeout_ms = 2000
+
 # macOS: how often the keystats module checks that its event tap still runs. Slower
 # than the script-control watchdog (ui.script_control_tap_watchdog_interval_ms)
 # on purpose: keystats only loses statistics when its tap stalls, while a stalled

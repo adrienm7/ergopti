@@ -1689,6 +1689,8 @@ _ConfigCollectFullSaveUpdates(FeaturesSource := unset, MenuSource := unset) {
 		Updates.Push({ Section: "metrics", Key: WPMWidgetConst.CFG_GRAPH, Value: WPMWidget.show_graph })
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.WPM_MENUBAR_VISIBLE, Value: WPMTrayReadout.running })
 		Updates.Push({ Section: "metrics", Key: ConfigLeaf.WPM_MENUBAR_COLORS, Value: WPMTrayReadout.use_colors })
+		Updates.Push({ Section: "metrics", Key: ConfigLeaf.IDLE_MINUTES, Value: KLPresence.idle_minutes })
+		Updates.Push({ Section: "metrics", Key: ConfigLeaf.GOAL_MINUTES, Value: KLPresence.goal_minutes })
 		; The flat [llm] keys below round-trip through _LLM_Menu DIRECTLY (not via
 		; Features), so the _LLM_Menu_SyncToFeatures gate above does not cover them. The
 		; boot-armed SaveFullConfig timer fires ~0-100 ms after _DriverReady, while

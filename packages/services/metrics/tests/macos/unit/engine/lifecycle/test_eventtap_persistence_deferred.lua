@@ -240,7 +240,7 @@ local function load_fixture(options)
 		classify_with_fence = function() return nil, "foreign", nil end,
 	}
 	package.loaded["hotstrings.engine.expander"] = { get_shift_side = function() return options.shift_side or "none" end }
-	package.loaded["menu.engine.manifest_reader"] = { default_for = function() return true end }
+	package.loaded["menu.engine.manifest_reader"] = { default_for = function(path) return path:find("_minutes", 1, true) and 0 or true end }
 	package.loaded["settings.engine.paths"] = {
 		get_config_dir = function() return "/tmp/ergopti_eventtap_deferred" end,
 		metrics_dir = function() return "/tmp/ergopti_eventtap_deferred/metrics" end,
@@ -337,6 +337,7 @@ local function load_fixture(options)
 	for index = timers_before_start + 1, #timers do
 		local timer = timers[index]
 		if timer.delay == 0 and timer:running() then timer:fire() end
+		timer.of_the_run = true
 	end
 	helpers.assert_type(handle_key, "function")
 	helpers.assert_not_nil(core_state)
@@ -380,7 +381,8 @@ local function load_fixture(options)
 	end
 	function fixture.fire_next_deferred()
 		for _, timer in ipairs(timers) do
-			if timer:running() and timer.delay <= 1 then return timer:fire() end
+			-- The timers of the run repeat: only what a key asked for is deferred.
+			if not timer.of_the_run and timer:running() and timer.delay <= 1 then return timer:fire() end
 		end
 		return false
 	end

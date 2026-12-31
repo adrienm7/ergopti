@@ -522,6 +522,24 @@ function requireValue(schema, key, value) {
 				"min": 0,
 				"max": 10000
 			},
+			"metrics.idle_minutes": {
+				"file": "config.toml",
+				"type": "integer",
+				"min": 0,
+				"max": 240,
+				"special": [
+					{
+						"value": 0,
+						"label_key": "value_check.special.never"
+					}
+				]
+			},
+			"metrics.goal_minutes": {
+				"file": "config.toml",
+				"type": "integer",
+				"min": 1,
+				"max": 1440
+			},
 			"shortcuts.caps_word.idle_timeout_seconds": {
 				"file": "config.toml",
 				"type": "decimal",
@@ -662,6 +680,8 @@ function requireValue(schema, key, value) {
 		"LLM_PROFILES_NUM_PREDICTIONS": "llm.profiles.num_predictions",
 		"LLM_TRIGGER_DEBOUNCE_MS": "llm.trigger.debounce_ms",
 		"LLM_TRIGGER_MIN_REQUEST_INTERVAL_MS": "llm.trigger.min_request_interval_ms",
+		"METRICS_IDLE_MINUTES": "metrics.idle_minutes",
+		"METRICS_GOAL_MINUTES": "metrics.goal_minutes",
 		"SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS": "shortcuts.caps_word.idle_timeout_seconds",
 		"GESTURES_SENSITIVITIES_ANY": "gestures.sensitivities.*",
 		"SHORTCUTS_CHATGPT_URL": "shortcuts.chatgpt_url",

@@ -39,6 +39,7 @@ local VaultPass = require("metrics.engine.privacy.vault_pass")
 local OpenRows = require("metrics.engine.journal.open_rows")
 -- Whether the keyboard is quiet: the tick touches <config> only then.
 local InputActivity = require("core.events.input_activity")
+local Minutes = require("metrics.engine.minutes")
 local Perf = require("core.logger.engine.perf_counters")
 local Timings   = require("core.timing.engine.timings")
 local EvdevCodes = require("platform.input.evdev_codes")
@@ -158,8 +159,10 @@ local _app_stats = {}
 local _focused_app_id         = nil
 local _focused_app_started_at = nil
 
--- What was in front when the screen locked, { app?, title?, title_app? }, or nil
--- while it is unlocked: the unlock resumes it.
+-- Why nobody is in front of an application: the screen is locked, or the computer
+-- is not used. What was there then, { app?, title?, title_app? }, or nil while
+-- somebody is: the return resumes it.
+local _absences = {}
 local _locked_foreground = nil
 
 -- Last persisted cumulative values by app. SQLite app-day rows are additive;
@@ -773,6 +776,7 @@ function M.init(opts)
 	local Vault = require("metrics.engine.privacy.vault")
 	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed, is_enabled = M.is_enabled })
 	TextCipher.set_never_clear(preferences[KEY.METRICS_NEVER_CLEAR])
+	Minutes.load(preferences)
 	if not Vault.keyring() then
 		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher,
 			function(state) if state == "unlocked" then M.vault_opened() end end)
@@ -1770,8 +1774,19 @@ end
 --- @param timestamp_ms number Monotonic instant of that sample.
 function M.on_screen_lock(locked, timestamp_ms)
 	assert(type(locked) == "boolean" and type(timestamp_ms) == "number", "A screen lock needs its state and instant")
-	if locked == (_locked_foreground ~= nil) then return end
-	if locked then
+	M.on_absence("lock", locked, timestamp_ms)
+end
+
+--- Stops crediting the focused application while one absence lasts, and resumes
+--- the same one at the end of the last.
+--- @param reason string "lock" or "pause" (idle_sources.lua).
+--- @param absent boolean Whether that absence is under way.
+--- @param timestamp_ms number Monotonic instant.
+function M.on_absence(reason, absent, timestamp_ms)
+	_absences[reason] = absent or nil
+	local away = next(_absences) ~= nil
+	if away == (_locked_foreground ~= nil) then return end
+	if away then
 		local clock = observe_calendar()
 		local foreground = { app = _focused_app_id, title = _current_title, title_app = _current_title_app }
 		close_foreground(nil, timestamp_ms, clock)
@@ -2625,13 +2640,13 @@ function M.configuration_snapshot()
 		Logger.error(LOG, "Collector configuration is owned by an active historical conversion.")
 		return nil
 	end
-	return {
+	return Minutes.capture({
 		enabled = _enabled,
 		private_filter_enabled = _private_filter_enabled,
 		secure_filter_enabled = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
 		disabled_apps = M.get_disabled_apps(),
-	}
+	})
 end
 
 --- Applies future capture policy without persistence or historical conversion.
@@ -2645,10 +2660,11 @@ function M.apply_configuration(candidate)
 		LEAF.SYSTEM_AUTH_FILTER_ENABLED }) do
 		if type(candidate[key]) ~= "boolean" then return false end
 	end
-	if type(candidate.disabled_apps) ~= "table" then return false end
+	if type(candidate.disabled_apps) ~= "table" or not Minutes.accepts(candidate) then return false end
 	for _, app in ipairs(candidate.disabled_apps) do
 		if type(app) ~= "string" then return false end
 	end
+	Minutes.apply(candidate)
 	_enabled = candidate.enabled
 	_private_filter_enabled = candidate.private_filter_enabled
 	_secure_filter_enabled = candidate.secure_filter_enabled

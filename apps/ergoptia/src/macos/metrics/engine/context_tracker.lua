@@ -908,6 +908,51 @@ local function active_app_refused()
 	return PrivacyContext.refuses_application(_state, _state.active_app_bundle, _state.active_app_path)
 end
 
+--- How long the application in front has been in front of somebody: nothing while
+--- the screen is locked or asleep, or while nobody uses the computer.
+--- @param now number Monotonic milliseconds.
+--- @return integer
+local function lived_ms(now)
+	if _state.passive_kind or _state.unattended then return 0 end
+	return math.max(0, math.floor(now - (_state.active_app_start or now)))
+end
+
+--- The row of the window left, unless it was too short to be one.
+--- @param now number Monotonic milliseconds.
+--- @param next_title string|nil The title it left for, nil when none may be named.
+--- @return table|nil row
+local function window_left(now, next_title)
+	local duration_ms = _state.unattended and 0 or math.floor(now - _last_win_time)
+	if duration_ms <= 1000 then return nil end
+	Logger.debug(LOG, "Window left in '%s' (%d ms).", _state.active_app_name, duration_ms)
+	return {
+		type        = "window_switch",
+		app         = _state.active_app_name,
+		prev_title  = _last_win_title,
+		next_title  = next_title,
+		duration_ms = duration_ms,
+	}
+end
+
+--- Stops the time of the application and of the window in front while nobody uses
+--- the computer, and starts it again after. Both stay named: the first key of
+--- whoever comes back belongs to them.
+--- @param absent boolean
+function M.on_absence(absent)
+	if not require_state("on_absence") or absent == (_state.unattended == true) then return end
+	local now = hs.timer.absoluteTime() / 1000000
+	-- A paused driver closed the interval as it paused, and records nothing.
+	if absent and not _is_paused() and _state.active_app_name and not active_app_refused() then
+		local duration_ms = lived_ms(now)
+		if duration_ms > 0 then _log_manager.log_app_switch(_state.active_app_name, nil, duration_ms) end
+		local left = _last_win_title and PrivacyContext.allows_logging(_state) and window_left(now, nil)
+		if left then _log_manager.append_log(left) end
+	end
+	_state.unattended = absent
+	if _state.active_app_start then _state.active_app_start = now end
+	_last_win_time = now
+end
+
 --- Returns the unpersisted foreground duration for the active application.
 --- App-time events are normally committed only on a focus transition. The
 --- dashboard also needs the open interval so a long uninterrupted work block
@@ -925,7 +970,7 @@ function M.get_active_app_snapshot()
 	local now = hs.timer.absoluteTime() / 1000000
 	return {
 		app         = _state.active_app_name,
-		duration_ms = math.max(0, math.floor(now - _state.active_app_start)),
+		duration_ms = lived_ms(now),
 	}
 end
 
@@ -942,8 +987,7 @@ function M.close_active_app()
 		return false
 	end
 	local now = hs.timer.absoluteTime() / 1000000
-	local duration_ms = active_app_refused() and 0
-		or math.max(0, math.floor(now - _state.active_app_start))
+	local duration_ms = active_app_refused() and 0 or lived_ms(now)
 	if duration_ms > 0 and type(_log_manager.log_app_switch) == "function" then
 		-- `next_app=nil` persists as SQL NULL, so aggregate switches_to is not
 		-- polluted with a fictitious "engine stopped" application.
@@ -975,7 +1019,7 @@ function M.split_active_app_at_midnight(previous_date)
 	-- Midnight can have a different DST offset from the current local instant.
 	local midnight = { year = wall.year, month = wall.month, day = wall.day, hour = 0, min = 0, sec = 0 }
 	local elapsed_today_ms = os.difftime(os.time(wall), os.time(midnight)) * 1000
-	local total_elapsed_ms = math.max(0, math.floor(now - _state.active_app_start))
+	local total_elapsed_ms = lived_ms(now)
 	local previous_day_ms = math.max(0, total_elapsed_ms - elapsed_today_ms)
 	if active_app_refused() then previous_day_ms = 0 end
 	if previous_day_ms > 0 and type(_log_manager.log_app_switch) == "function" then
@@ -1082,17 +1126,8 @@ function M.update_private_status()
 	-- Log intra-app window switches (tab changes, new windows in the same app).
 	-- A title names the page or the file: it passes the filters a key does.
 	if left_allowed and _last_win_title and _last_win_title ~= title and _state.active_app_name then
-		local duration_ms = math.floor(now - _last_win_time)
-		if duration_ms > 1000 then
-			_log_manager.append_log({
-				type        = "window_switch",
-				app         = _state.active_app_name,
-				prev_title  = _last_win_title,
-				next_title  = PrivacyContext.allows_logging(_state) and title or nil,
-				duration_ms = duration_ms,
-			})
-			Logger.debug(LOG, "Window switch logged in '%s' (%d ms).", _state.active_app_name, duration_ms)
-		end
+		local left = window_left(now, PrivacyContext.allows_logging(_state) and title or nil)
+		if left then _log_manager.append_log(left) end
 	end
 	_last_win_title = title
 	_last_win_time  = now
@@ -1219,7 +1254,7 @@ function M.app_watcher_cb(app_name, event_type, app_object)
 		-- While the screen is locked or asleep nothing is in front of the user: the
 		-- login window can take the focus after the lock edge closed the interval,
 		-- and its time belongs to the passive period alone (metrics-passive-partition).
-		local duration_ms = _state.passive_kind and 0 or now - (_state.active_app_start or now)
+		local duration_ms = lived_ms(now)
 		-- An application excluded by the user keeps neither its time nor its name,
 		-- whichever side of the switch it is on.
 		if not active_app_refused() then

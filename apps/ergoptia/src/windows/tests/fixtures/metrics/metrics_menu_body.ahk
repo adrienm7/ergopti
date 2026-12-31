@@ -44,6 +44,9 @@ Called(Name, Args*) {
 	return HasMethod(Answer, "Call") ? Answer.Call(Args*) : Answer
 }
 
+class KLPresence {
+	static idle_minutes := 5
+}
 class MetricsShortcuts {
 	static enabled := true
 }
@@ -114,6 +117,7 @@ KL_VaultMenu_Transfer(*) => Called("transfer")
 KL_VaultMenu_Import(*) => Called("import")
 KL_VaultMenu_Backup(*) => Called("backup")
 KL_VaultMenu_NoticeRows() => Called("notice")
+KL_Presence_Store(Path, Minutes) => Called("idle", Minutes)
 ConfigScopeMenuCommands(Scope, Providers, Options) => (Called("scope", Scope, Providers, Options),
 	Map(MenuCommand.SCOPE_RESTORE, (*) => Called("restore"), MenuCommand.SCOPE_CLEAR, (*) => Called("clear")))
 MenuRenderer_ResolveDisabledWhen(Menu, Item, Getters) => Called("disabled", Menu, Item, Getters)
@@ -308,7 +312,7 @@ Case_Build() {
 		MenuCommand.FILTER_SYSAUTH, "filter system_auth, follow MetricsMenu 0", MenuCommand.VAULT_SHOW_CODE, "code",
 		MenuCommand.VAULT_TRANSFER, "transfer", MenuCommand.VAULT_IMPORT, "import", MenuCommand.METRICS_BACKUP, "backup",
 		MenuCommand.EDIT_WPM_WIDGET, "edit 1, rebuild", MenuCommand.RESET_WPM_POSITION, "reset", MenuCommand.SHOW_TYPING, "typing",
-		MenuCommand.SHOW_APPS, "apps-view", MenuCommand.SCOPE_RESTORE, "restore",
+		MenuCommand.SHOW_APPS, "apps-view", MenuCommand.METRICS_IDLE, "idle item, rebuild", MenuCommand.SCOPE_RESTORE, "restore",
 		MenuCommand.METRICS_TOGGLE, "ask dialog.metrics.disable_confirm dialog.metrics.title OKCancel Icon?")
 	Same(Expected.Count, Commands.Count, "the menu has no other command: no clear")
 	for Id, Text in Expected {
@@ -341,7 +345,7 @@ Case_Getters() {
 		ConfigLeaf.WPM_WIDGET_VISIBLE, [WPMWidget, "visible"], "metrics_widget_colors", [WPMWidget, "use_colors"],
 		"metrics_widget_graph", [WPMWidget, "show_graph"], "wpm_widget_editing", [WPMWidget, "editing"],
 		"metrics_filter_private", [MetricsFilters, "private_browsing"], "metrics_filter_secure", [MetricsFilters, "secure_field"],
-		"metrics_filter_sysauth", [MetricsFilters, "system_auth"])
+		"metrics_filter_sysauth", [MetricsFilters, "system_auth"], ConfigKey.METRICS_IDLE_MINUTES, [KLPresence, "idle_minutes"])
 	Same(Owners.Count, _MET_STATE_GETTERS.Count)
 	for Key, Owner in Owners {
 		Before := Owner[1].%Owner[2]%

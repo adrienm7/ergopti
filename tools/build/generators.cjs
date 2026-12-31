@@ -569,6 +569,10 @@ const GENERATORS = [
 		outputs: ['{metrics}/_generated/privacy/roi_policy_core.lua']
 	},
 	{
+		script: 'codegen/metrics/codegen-metrics-presence.cjs',
+		outputs: ['{ergoptia.windows}/_generated/metrics_presence.ahk']
+	},
+	{
 		script: 'codegen/metrics/codegen-keystats-queries.cjs',
 		outputs: [
 			'{metrics}/_generated/queries.lua',

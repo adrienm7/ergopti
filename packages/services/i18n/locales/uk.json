@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Скинути положення й розмір",
 	"menu.metrics.wpm_widget_edit_done": "Готово",
 	"menu.metrics.show_apps": "Панель часу за програмами",
+	"menu.metrics.idle_minutes": "    ↳ Припиняти відлік після паузи",
+	"menu.metrics.idle_minutes_unit": "хв",
 	"menu.metrics.show_typing": "Панель метрик набору",
 	"menu.metrics.show_wpm_menubar": "Слів за хвилину (сл/хв) у рядку меню",
 	"menu.metrics.show_wpm_widget": "Плаваючий віджет слів за хвилину (сл/хв)",

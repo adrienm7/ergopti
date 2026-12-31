@@ -120,6 +120,12 @@ local PAUSE_GATED_ENTRY_POINTS = {
 		writer = "_log_manager.append_log",
 	},
 	{
+		label  = "context_tracker on_absence (logs what was in front of nobody)",
+		source = "function M.update_private_status()",
+		decl   = "function M.on_absence(",
+		writer = "_log_manager.log_app_switch",
+	},
+	{
 		label  = "context_tracker app_watcher_cb (logs app switches)",
 		-- metrics/engine/context_tracker.lua, selected by a declaration unique to it
 		source = "function M.update_private_status()",
@@ -183,6 +189,7 @@ local PAUSE_EXEMPT_WRITERS = {
 local GATED_FUNCTIONS = {
 	update_private_status    = true,
 	app_watcher_cb           = true,
+	on_absence               = true,
 	handle_ax_value_changed  = true,
 }
 

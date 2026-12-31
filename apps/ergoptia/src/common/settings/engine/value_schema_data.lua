@@ -30,6 +30,8 @@ return {
 		["LLM_TRIGGER_DEBOUNCE_MS"] = "llm.trigger.debounce_ms",
 		["LLM_TRIGGER_MIN_REQUEST_INTERVAL_MS"] = "llm.trigger.min_request_interval_ms",
 		["METRICS_APPS_ANY_SCORE"] = "metrics_apps.*.score",
+		["METRICS_GOAL_MINUTES"] = "metrics.goal_minutes",
+		["METRICS_IDLE_MINUTES"] = "metrics.idle_minutes",
 		["MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS"] = "mod_combos.simultaneous_threshold_ms",
 		["PERSONAL_INFO_INFO_ANY"] = "personal_info.info.*",
 		["PERSONAL_INFO_LETTERS_ANY"] = "personal_info.letters.*",
@@ -213,6 +215,22 @@ return {
 			["min"] = 0,
 			["type"] = "integer",
 			["unit"] = "ms",
+		},
+		["metrics.goal_minutes"] = {
+			["file"] = "config.toml",
+			["max"] = 1440,
+			["min"] = 1,
+			["type"] = "integer",
+		},
+		["metrics.idle_minutes"] = {
+			["file"] = "config.toml",
+			["max"] = 240,
+			["min"] = 0,
+			["special"] = { {
+				["label_key"] = "value_check.special.never",
+				["value"] = 0,
+			} },
+			["type"] = "integer",
 		},
 		["metrics_apps.*.score"] = {
 			["file"] = "app_categories.json",

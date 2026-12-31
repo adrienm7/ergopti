@@ -38,6 +38,7 @@ global _MET_STATE_GETTERS := Map(
 	"metrics_filter_private",  () => MetricsFilters.private_browsing,
 	"metrics_filter_secure",   () => MetricsFilters.secure_field,
 	"metrics_filter_sysauth",  () => MetricsFilters.system_auth,
+	ConfigKey.METRICS_IDLE_MINUTES,     () => KLPresence.idle_minutes,
 )
 
 ; Build the « 📊 Métriques » submenu. The caller publishes the completed tree
@@ -76,6 +77,7 @@ BuildMetricsMenu() {
 		MenuCommand.RESET_WPM_POSITION, (*) => WPMWidget_ResetPosition(),
 		MenuCommand.SHOW_TYPING,     KLUI_ToggleTyping,
 		MenuCommand.SHOW_APPS,       KLUI_ToggleApps,
+		MenuCommand.METRICS_IDLE,    (Minutes, *) => _ChooseMetricsIdle(Minutes),
 	)
 		Commands[Id] := Handler
 

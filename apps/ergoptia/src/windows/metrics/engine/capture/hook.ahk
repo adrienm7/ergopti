@@ -160,8 +160,9 @@ class KLHook {
 		; bills the ENTIRE pause to whichever app was focused when the user paused
 		; (KLW_WalkAppSwitch adds duration_ms verbatim to app_time, with no clamp).
 		static suspend_tick := 0
-		; Whether a lock or sleep interval is open (KL_Hook_SetPassive).
-		static passive := false
+		; Why nobody is in front of an application now: "system" (a lock or sleep
+		; interval is open) and "pause" (the computer is not used), each as a key.
+		static passive := Map()
 }
 
 
@@ -230,6 +231,15 @@ KL_Hook_SplitContextAtMidnight(PreviousDate) {
 			return false
 		}
 		TodayMs := ((Wall[2] * 60 + Wall[3]) * 60 + Wall[4]) * 1000 + Wall[5]
+		return _KL_Hook_SplitContext(TodayMs, PreviousDate . " 23:59:59.999")
+}
+
+; Closes the open foreground app and title intervals at an instant of the past,
+; as destination-less closures, and starts them again there.
+; @param AgoMs {Integer} How long ago that instant was.
+; @param ClosedStamp {String} The date and time the closed shares are written at; the present one when unset.
+; @returns {Boolean} Whether the open intervals now start at that instant.
+_KL_Hook_SplitContext(AgoMs, ClosedStamp := unset) {
 		PreviousCritical := Critical("On")
 		try {
 			if !Keystats.initialized || KLHook.capture_stopping || KL_CaptureHeld()
@@ -239,52 +249,61 @@ KL_Hook_SplitContextAtMidnight(PreviousDate) {
 			; A pending transition or stop froze the current origins in its receipts;
 			; moving them here would orphan that frame's exact acknowledgement.
 			if IsObject(KLHook.context_transition) || IsObject(KLHook.context_stop) {
-				try LoggerWarn("Keystats", "Midnight context split deferred to the pending context transition.")
+				try LoggerWarn("Keystats", "Context split deferred to the pending context transition.")
 				return false
 			}
 			Now := A_TickCount
-			Boundary := Now - TodayMs
+			Boundary := Now - AgoMs
 			App := KLHook.prev_app, Title := KLHook.prev_title
-			AppMs := Max(0, TickElapsed64(KLHook.app_entered_at, Now) - TodayMs)
+			AppMs := Max(0, TickElapsed64(KLHook.app_entered_at, Now) - AgoMs)
 			TitleMs := Title != "" && KLHook.title_entered_at != 0
-				? Max(0, TickElapsed64(KLHook.title_entered_at, Now) - TodayMs) : 0
+				? Max(0, TickElapsed64(KLHook.title_entered_at, Now) - AgoMs) : 0
 			; Advance both watermarks in this claim, before the writers yield, so any
-			; later frame freezes the post-boundary origin and never the closed day.
+			; later frame freezes the later origin and never the closed share.
 			KLHook.app_entered_at := Max(KLHook.app_entered_at, Boundary)
 			if KLHook.title_entered_at != 0
 				KLHook.title_entered_at := Max(KLHook.title_entered_at, Boundary)
 		} finally Critical(PreviousCritical)
-		ClosedStamp := PreviousDate . " 23:59:59.999"
 		Written := true
 		if AppMs > 0
-			Written := KL_LogAppSwitch(App, "", AppMs, Title, , , , , , ClosedStamp) && Written
+			Written := KL_LogAppSwitch(App, "", AppMs, Title, , , , , , ClosedStamp?) && Written
 		if TitleMs > 0
-			Written := KL_LogWindowSwitch(App, Title, "", TitleMs, , , , , , ClosedStamp) && Written
+			Written := KL_LogWindowSwitch(App, Title, "", TitleMs, , , , , , ClosedStamp?) && Written
 		if !Written
-			try LoggerWarn("Keystats", "Midnight context split share for {1} was not recorded (privacy or pause refusal).", PreviousDate)
+			try LoggerWarn("Keystats", "A closed context share was not recorded (privacy or pause refusal).")
 		return true
 }
 
 ; A locked or sleeping PC shows no application, while A_TickCount keeps running
-; and the lock screen (LockApp.exe) takes the focus. The passive period owns that
-; span: hold the open intervals exactly as a capture pause does, or the same hour
-; is both application time and locked_ms / sleep_ms (metrics-passive-partition).
-; @param Passive {Boolean} Whether a lock or sleep interval is open.
-KL_Hook_SetPassive(Passive) {
+; and the lock screen (LockApp.exe) takes the focus; a computer nobody uses shows
+; one to nobody. The intervals are closed where the absence starts, so that each
+; hour keeps the time lived in it, then held exactly as a capture pause does, or
+; the same hour is both application time and locked_ms / sleep_ms
+; (metrics-passive-partition).
+; @param Reason {String} "system" or "pause".
+; @param Passive {Boolean} Whether that absence is under way.
+KL_Hook_SetPassive(Reason, Passive) {
+		Started := false
 		PreviousCritical := Critical("On")
 		try {
-			if Passive = KLHook.passive
+			if Passive = KLHook.passive.Has(Reason)
 				return
-			KLHook.passive := Passive
 			if Passive {
-				if KLHook.suspend_tick = 0
+				KLHook.passive[Reason] := true
+				Started := KLHook.suspend_tick = 0
+				if Started
 					KLHook.suspend_tick := A_TickCount
-				return
+			} else {
+				KLHook.passive.Delete(Reason)
+				if KLHook.passive.Count
+					return
+				if KLHook.suspend_tick != 0
+					KL_Hook_AdvanceContextWatermarks(TickElapsed64(KLHook.suspend_tick))
+				KLHook.suspend_tick := KL_CaptureHeld() ? A_TickCount : 0
 			}
-			if KLHook.suspend_tick != 0
-				KL_Hook_AdvanceContextWatermarks(TickElapsed64(KLHook.suspend_tick))
-			KLHook.suspend_tick := KL_CaptureHeld() ? A_TickCount : 0
 		} finally Critical(PreviousCritical)
+		if Started
+			_KL_Hook_SplitContext(0)
 }
 
 KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {
@@ -304,7 +323,7 @@ KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {
 			; day. The gap compensation in KL_Watchers_OnKeystroke cannot help: it is
 			; driven by the first post-resume KEYSTROKE, and this 250 ms timer always
 			; fires first whenever the focused app changed during the pause.
-			if KL_CaptureHeld() || KLHook.passive {
+			if KL_CaptureHeld() || KLHook.passive.Count {
 					PausedNow := A_TickCount
 					if (KLHook.suspend_tick != 0) {
 							Elapsed := TickElapsed64(KLHook.suspend_tick, PausedNow)

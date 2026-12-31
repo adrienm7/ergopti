@@ -335,24 +335,24 @@ _KLSW_PassiveHoldsForeground() {
 		KLHook.context_stop := false
 		KLHook.context_observations := [], KLHook.context_observation_head := 1
 		KLHook.prev_app := "Editor", KLHook.prev_title := "notes.txt"
-		KLHook.suspend_tick := 0, KLHook.passive := false
+		KLHook.suspend_tick := 0, KLHook.passive := Map()
 		Entered := A_TickCount - 10000
 		KLHook.app_entered_at := Entered, KLHook.title_entered_at := Entered
 		F.Tick := 10
 		KL_Watchers_OnSessionChange(KLWatchConst.WTS_SESSION_LOCK, 0, 0, 0)
-		AssertTrue(KLHook.passive)
+		AssertTrue(KLHook.passive.Count)
 		AssertFalse(KL_Hook_RefreshContext(true, () => {valid: true, process_name: "LockApp.exe", title: ""}))
 		AssertEqual("Editor", KLHook.prev_app, "the lock screen is no application the user switched to")
 		F.Tick := 20
 		KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMSUSPEND, 0, 0, 0)
 		F.Tick := 60
 		KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMRESUMEAUTOMATIC, 0, 0, 0)
-		AssertTrue(KLHook.passive, "a wake does not unlock the screen")
-		Before := KLHook.app_entered_at
-		KLHook.suspend_tick := A_TickCount - 6000
+		AssertTrue(KLHook.passive.Count, "a wake does not unlock the screen")
+		; The lock closed the stay and opened the next at its own instant: move both
+		Before := KLHook.suspend_tick := KLHook.app_entered_at := KLHook.title_entered_at := A_TickCount - 6000
 		F.Tick := 90
 		KL_Watchers_OnSessionChange(KLWatchConst.WTS_SESSION_UNLOCK, 0, 0, 0)
-		AssertFalse(KLHook.passive)
+		AssertFalse(KLHook.passive.Count)
 		AssertEqual(0, KLHook.suspend_tick)
 		Shift := KLHook.app_entered_at - Before
 		Assert(Shift >= 6000 && Shift < 9000, "the locked span must leave the application's interval, moved " . Shift)

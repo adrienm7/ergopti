@@ -557,6 +557,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				float       = state.keystats_float_wpm,
 				float_graph = state.keystats_float_graph,
 				never_clear = state.keystats_never_clear,
+				idle_minutes = state.keystats_idle_minutes,
+				goal_minutes = state.keystats_goal_minutes,
 			})
 		end
 		if type(kl.set_disabled_apps) == "function" then try("metrics", "keystats.set_disabled_apps", kl.set_disabled_apps, state.keystats_disabled_apps or {}) end

@@ -160,6 +160,19 @@ ValueSchemaData() {
 			"unit", "ms",
 			"min", 0,
 			"max", 10000),
+		"metrics.goal_minutes", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"min", 1,
+			"max", 1440),
+		"metrics.idle_minutes", Map(
+			"file", "config.toml",
+			"type", "integer",
+			"min", 0,
+			"max", 240,
+			"special", [Map(
+				"value", 0,
+				"label_key", "value_check.special.never")]),
 		"metrics_apps.*.score", Map(
 			"file", "app_categories.json",
 			"type", "decimal",

@@ -4134,6 +4134,8 @@
 	"menu.metrics.reset_wpm_position": "        ↳ Reimposta posizione e dimensioni",
 	"menu.metrics.wpm_widget_edit_done": "Fatto",
 	"menu.metrics.show_apps": "Dashboard del tempo per applicazione",
+	"menu.metrics.idle_minutes": "    ↳ Smettere di contare dopo una pausa",
+	"menu.metrics.idle_minutes_unit": "min",
 	"menu.metrics.show_typing": "Dashboard delle metriche di digitazione",
 	"menu.metrics.show_wpm_menubar": "Parole al minuto (PAM) nella barra menu",
 	"menu.metrics.show_wpm_widget": "Widget fluttuante delle parole al minuto (PAM)",

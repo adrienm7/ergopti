@@ -123,6 +123,8 @@ return function(deps)
 		llm_min_words = ConfigKeys.KEY.LLM_GENERATION_MIN_WORDS,
 		llm_max_words = ConfigKeys.KEY.LLM_GENERATION_MAX_WORDS,
 		llm_num_predictions = ConfigKeys.KEY.LLM_PROFILES_NUM_PREDICTIONS,
+		keystats_idle_minutes = ConfigKeys.KEY.METRICS_IDLE_MINUTES,
+		keystats_goal_minutes = ConfigKeys.KEY.METRICS_GOAL_MINUTES,
 		dictionary_learn_times = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
 	}) do
 		assert(SCALAR_VALUE_RULES[state_key] == nil, "a declared value has one load rule")
