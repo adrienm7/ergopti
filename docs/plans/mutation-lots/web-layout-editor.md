@@ -38,6 +38,8 @@ The first command gives the table above, one row per source, and ends with 1 whe
 
 What was measured with what: the figures of `editor_page.js` come from the draft this tool was written from, on the same day. The committed tool judged 135 of its mutants drawn at random (132 killed, 3 equivalent, none open) and confirmed 120 kills of 120; it gave the figures above in full for `editor_view.js`, `board_keys.js`, `standalone.js`, `routes.js` and `home_row/script.js`. The full run of `editor_page.js` with it is still to do.
 
+31 December, the preview under « Every OS »: the 32 mutants of the lines this fix wrote are killed, 9 in `editor_page.js` and 23 in `board_keys.js`. The table above keeps its figures of 29 December.
+
 ### Second reading
 
 Two fresh readers were told to refute the first 147 reasons, and refuted 27, each by a run. A third read the 23 reasons then rewritten or added, and refuted 3. All 30 are now settled by a test or by a fix of the page, and the reasons found incomplete were rewritten. The reasons of lines 2578 and 2658 were reworded after the last fix and not read again. What was refuted most: « a kept import has no layers » (its file can hold some) and « the engine settles a hold by itself » (not for a built-in modifier).
@@ -52,10 +54,10 @@ The page is one for the website, Windows, macOS and Linux. Each has its commit a
 - Undo, « Save this version » and « Restore » lost it too, on the button or on the control a screen reader had left it on.
 - Undo back to a kept import, then Redo, showed no layer, and the key panel no mapping.
 - « My keyboard » marked a key as held for a layer when there was none.
+- Under « Every OS » the preview typed nothing for a key set for this computer's system alone, and typed this system's mapping where the board drew the shared one (a key that sends another, a repeat, a magic key). The maintainer decided on 31 December: what is drawn is what is typed. One rule, `drawnMapping` of `board_keys.js`, now answers both; where the page knows no system (the website), the preview types the shared keys alone, as drawn.
 
 ### Seen, not fixed
 
-- Under « Every OS » the board shows a key set for this computer's system alone, but the preview types nothing for it.
 - What is typed in a panel and not applied stays over a redraw of the same layout, but an edit applied elsewhere empties it.
 
 ### To try on a real machine
@@ -64,6 +66,7 @@ The tests run the page under Node with a small DOM. In a browser, with the keybo
 
 - Undo, Redo, « Save this version », « Restore », and ↑ ↓ under the board keep the focus.
 - A repeat key and a magic key are announced by their name.
+- Under « Every OS », a key set for this computer's system alone is typed by « Try it » as the board draws it.
 
 > The rest of this page is the work as it was planned and held until 27 December, kept for the record: its figures are superseded by the result above.
 

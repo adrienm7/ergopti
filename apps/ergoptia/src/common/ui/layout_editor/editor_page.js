@@ -5222,28 +5222,34 @@ var LayoutEditorPage = (function () {
 			return (doc().modifiers || []).find((m) => m.keys.includes(code));
 		}
 
+		/** The source the preview types, as the board draws it (board_keys.js). */
+		const drawnFor = LayoutEditorBoardKeys.typedSources(host.platform);
+		const typedSource = () => drawnFor(doc(), state.platform);
+
 		/**
-		 * The web emulation the preview types through, rebuilt when the source or
+		 * The web emulation the preview types through, rebuilt when the source typed or
 		 * the OS changes; null for a preserved import or a refused table (the
 		 * preview then types the source's layers directly).
 		 */
 		function typist() {
 			const platform = state.platform || host.platform || PREVIEW_PLATFORM;
-			if (state.typist && state.typist.doc === doc() && state.typist.platform === platform)
+			const source = typedSource();
+			if (state.typist && state.typist.source === source && state.typist.platform === platform)
 				return state.typist.engine;
 			let engine = null;
 			if (!LayoutSourceIO.isPreserved(doc()))
 				try {
-					engine = LayoutEditorModel.previewTypist(doc(), platform);
+					engine = LayoutEditorModel.previewTypist(source, platform);
 				} catch (error) {
 					// The report row of this OS says why its emulation is refused.
 				}
-			state.typist = { doc: doc(), platform, engine };
+			state.typist = { source, platform, engine };
 			return engine;
 		}
 
 		/** What the presses type so far, which a repeat or magic key reads. */
-		const shown = () => LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
+		const shown = () =>
+			LayoutEditorModel.simulate(typedSource(), state.presses, state.platform || null);
 
 		/** What the emulation types for a press, Caps Lock held when it is on. */
 		function emulated(engine, event) {

@@ -34,12 +34,8 @@ A few places are seen by one run and not by the next, so `--check` can name a fi
 one branch no change explains. Measure the check that runs it again before looking
 further (`--only=<check>`).
 
-### The place left
-
-One statement of the measured total runs in no test:
-`tools/diagnostics/number_row_current_network_causal.py`, line 325 and the side of
-line 306 that leads to it. It is dead code, but the digest of this file is sealed by the
-maintainer's review of the diagnostic: removing it needs that review renewed.
+Nothing is left in the measured total since 31 December 2026. What the floor still names is
+kept apart from it, with a reason, in `tools/test/coverage/scope.cjs`.
 
 ## What is measured
 

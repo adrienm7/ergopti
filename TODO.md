@@ -437,8 +437,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         comes twice, and the notice of an application's prompt or an excluded application that is not saved.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
         `core/fs` alone): one run with every test.
-  - [ ] **The layout editor, for the maintainer to decide** ([page](docs/plans/mutation-lots/web-layout-editor.md)): under
-        « Every OS », must the preview type a key set for this computer's system alone, as the board shows it?
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
@@ -450,15 +448,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
         nothing of today ([tools-structure-plan](docs/plans/mutation-lots/tools-structure-plan.md), « Seen, not fixed »).
-  - [ ] **Question for the maintainer:** do we delete the extra probe of the key combinations
-        (`run-windows-key-combination-cohorts.cjs`, what prepares its inputs, and `test_windows_key_combination_source_roster.py`,
-        whose `CONTROL` matches no file any more), since no workflow prepares its inputs and the Windows suite already runs
-        27 of its 28 cases?
   - [ ] **The convention lint stops when a file disappears during its scan** (a test's private runner): skip a file that is gone.
   - [ ] **`tray/adapters/README.md` of Windows says « not implemented »** though files are there.
   - [ ] **Give `wine-host.cjs`, `private-runners.cjs` and `run-python-tests.cjs` a mutation configuration.**
-  - [ ] **Coverage, one line left:** renew the review of `tools/diagnostics/number_row_current_network_causal.py` without its dead
-        `else` (line 325; the maintainer sealed its digest), then lower the coverage floor.
   - [ ] **A damaged settings line `x = a[`, where it is still misread, on Windows** (the shared readers end it with its line
         since c5504740d8): `migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts its bracket, and also knows an array by
         its plain name only; `personal_toml_preservation.ahk` refuses it when its row is deleted.

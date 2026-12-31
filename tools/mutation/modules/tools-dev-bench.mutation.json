@@ -39,7 +39,6 @@
 				"{tools}/dev/field-report/field-guided.py",
 				"{tools}/dev/field-report/field-report-redact.py",
 				"{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py",
-				"{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
 				"{tools}/bench/linux_full_catalogue.py",
 				"{tools}/bench/macos-metrics/run.py",
 				"{tools}/audit/source-areas.py",
@@ -80,8 +79,6 @@
 				"{tools.build}/stage_linux_network_runtime_closure_mutation_test.py",
 				"{tools.build}/stage_linux_network_runtime_modules_mutation_test.py",
 				"{tools.build}/vhd_driver_resource_sources_close_test.py",
-				"{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs_mutation_test.py",
-				"{tools.ci}/windows/prepare_windows_key_combination_cohort_repository_mutation_test.py",
 				"{tools.ci}/runner/ubuntu_apt_mutation_test.py",
 				"{tools.ci}/runner/ubuntu_apt_run_mutation_test.py",
 				"{tools.ci}/runner/ubuntu_apt_sources_mutation_test.py",
@@ -146,7 +143,6 @@
 				"{tools.test}/test-windows-field-report-contract.cjs",
 				"{tools.test}/test-workflow-relative-paths.cjs",
 				"{tools.test}/test_automation_query_ci_publisher.py",
-				"{tools.test}/test_windows_key_combination_source_roster.py",
 				"{tools}/bench/linux_metrics_reader_mutation_test.py",
 				"{tools}/bench/macos-metrics/test_run.py",
 				"{tools}/dev/tests/field_guided_mutation_test.py",
@@ -239,7 +235,6 @@
 				"{tools}/bench/macos-metrics/run_cases_test.py",
 				"{tools}/bench/macos-metrics/run_native_cases_test.py",
 				"{tools.ci}/runner/ubuntu_apt_cases_test.py",
-				"{tools.ci}/windows/prepare_windows_key_combination_cohort_selection_cases_test.py",
 				"{tools}/dev/field-report/field_log_analyse_cases_test.py",
 				"{tools}/dev/field-report/field_log_analyse_edges_cases_test.py",
 				"{tools}/dev/field-report/field_log_analyse_reading_cases_test.py",
@@ -692,20 +687,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The fallback only replaces a missing hostname; neither text is an Ubuntu archive host, so the URI is refused either way."
-		},
-		{
-			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
-			"source": "demand(",
-			"original": "demand(\n        {key: value for key, value in updated.items() if key != \"source_sha256\"}\n        == {key: value for key, value in legacy.items() if key != \"source_sha256\"},\n        \"Behavioral oracle changed\",\n    )",
-			"replacement": "pass",
-			"reason": "Both sides leave the one replaced key out of the same parsed document, so they are equal for every input; the line states the invariant."
-		},
-		{
-			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
-			"source": "\"Behavioral oracle changed\",",
-			"original": "\"Behavioral oracle changed\"",
-			"replacement": "\"\"",
-			"reason": "The message of a refusal that no input can reach: both sides are built from the same parsed document."
 		},
 		{
 			"file": "{tools.lib}/paths.py",

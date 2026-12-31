@@ -165,7 +165,6 @@
 			"apps/site/src/web/content/data/catalog/layout_metrics_selection.json",
 			"tools/ci/publishing/package-tarballs.json",
 			"**/feed_install_vectors.json",
-			"tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
 			"tools/diagnostics/fixtures/**",
 			"tools/test/fixtures/**/*.frozen",
 			".claude/**"

@@ -2196,27 +2196,6 @@
 		},
 		{
 			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
-			"source": "if \"approvals\" in approval:",
-			"original": "\"approvals\" in approval",
-			"replacement": "True",
-			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
-			"source": "proof.update(",
-			"original": "proof.update(\n            actual_commit=head,\n            historical_recipe_sha256=core.MANIFEST_SHA,\n            composition_sha256=composition_sha,\n            source_approval_sha256=approval_sha,\n            approved_auxiliary_source_commit=approval[\"published_source_commit\"],\n            paths=provenance,\n        )",
-			"replacement": "pass",
-			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
-			"source": "approved_auxiliary_source_commit=approval[\"published_source_commit\"],",
-			"original": "\"published_source_commit\"",
-			"replacement": "\"\"",
-			"reason": "_current_network_contract always returns an approval holding 'approvals' (base plus network roles), so the single-record branch cannot be reached."
-		},
-		{
-			"file": "{tools}/diagnostics/number_row_current_network_causal.py",
 			"source": "or evidence.resolve().is_relative_to(destination.resolve())",
 			"original": "or",
 			"replacement": "and",

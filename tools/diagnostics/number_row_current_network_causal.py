@@ -303,33 +303,23 @@ def verify_current_network_projection(
             projected_sha256=SHA(expected),
             projected_git_blob=None if path == producer else row["git_blob"],
         )
-    if "approvals" in approval:
-        proof.update(
-            actual_commit=head,
-            historical_recipe_sha256=core.MANIFEST_SHA,
-            composition_sha256=composition_sha,
-            source_approval_sha256=approval_sha,
-            approved_auxiliary_sources=[
-                {
-                    "path": row["path"],
-                    "published_source_commit": row["published_source_commit"],
-                    "git_blob": row["git_blob"],
-                    "sha256": row["sha256"],
-                    "source_review_sha256": row["source_review_sha256"],
-                }
-                for row in approval["approvals"]
-            ],
-            paths=provenance,
-        )
-    else:
-        proof.update(
-            actual_commit=head,
-            historical_recipe_sha256=core.MANIFEST_SHA,
-            composition_sha256=composition_sha,
-            source_approval_sha256=approval_sha,
-            approved_auxiliary_source_commit=approval["published_source_commit"],
-            paths=provenance,
-        )
+    proof.update(
+        actual_commit=head,
+        historical_recipe_sha256=core.MANIFEST_SHA,
+        composition_sha256=composition_sha,
+        source_approval_sha256=approval_sha,
+        approved_auxiliary_sources=[
+            {
+                "path": row["path"],
+                "published_source_commit": row["published_source_commit"],
+                "git_blob": row["git_blob"],
+                "sha256": row["sha256"],
+                "source_review_sha256": row["source_review_sha256"],
+            }
+            for row in approval["approvals"]
+        ],
+        paths=provenance,
+    )
     proof["network_source_approval_sha256"] = network_approval_sha
     # Re-read both received envelopes after projection reads before the last
     # original Git/currentness join. No native acceptance is granted here.

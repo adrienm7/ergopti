@@ -5,7 +5,7 @@
  * MODULE: Layout Editor Page — Held Keys, Systems, Labels and Focus
  * DESCRIPTION:
  * What the preview types with a modifier held before it had the focus and for
- * the system edited or the host's, how a key without a character is named, and
+ * the system edited or for every one, how a key without a character is named, and
  * where the focus and the tool tabs go.
  * ==============================================================================
  */
@@ -63,7 +63,7 @@ for (const [flag, id] of [
 	});
 }
 
-test('the preview types for the system edited, else for the host', async () => {
+test('the preview types for the system edited, else what every system shares first', async () => {
 	const page = await openSource(SYSTEMS, { host: { platform: 'linux' } });
 	const typed = () => {
 		page.click('#le-preview-clear');
@@ -72,6 +72,8 @@ test('the preview types for the system edited, else for the host', async () => {
 		key(page, 'keyup', 'CapsLock');
 		return output(page);
 	};
+	assert.equal(typed(), 'n', 'as drawn: the shared mapping, not this system’s own');
+	page.choose('#le-scope', 'linux');
 	assert.equal(typed(), 'l');
 	page.choose('#le-scope', 'macos');
 	assert.equal(typed(), 'm');
