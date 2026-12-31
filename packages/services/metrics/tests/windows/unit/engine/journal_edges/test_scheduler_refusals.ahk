@@ -30,6 +30,19 @@ _KSR_NoIdentity() {
 }
 Test("Scheduler refusals: files without a sure owner are never named (scheduler-identity)", _KSR_NoIdentity)
 
+; Told of more room than there is, Windows could write past the text.
+_KSR_IdentityRoom() {
+	Room := 0
+	Answer(Address, Types*) {
+		if Types.Length < 7
+			return 0
+		return Room := Types[6]
+	}
+	StandIns_Run([DllCall, Answer], () => KLPF_NewOwnerId())
+	AssertEqual(StrLen("{00000000-0000-0000-0000-000000000000}") + 1, Room, "the identity between its braces, and its end")
+}
+Test("Scheduler refusals: Windows is told the room an identity has (scheduler-identity)", _KSR_IdentityRoom)
+
 _KSR_Purges(Home) {
 	Asked := []
 	Refuse(Store) {
