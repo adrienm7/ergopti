@@ -4779,3 +4779,9 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - With the maintainer's yes, `bench.yml` ran on `dev` (run 52931423641) and rebuilt `ergopti_nav_owner.dll` from the six repairs. The tracked DLL was reproduced byte for byte first. It comes with its sources in `integration-23`; nothing to do now.
 - The dependency alerts GitHub shows are those of `main`. `dev` holds the fixed version of all of them but Pillow, which has no fixed release. `integration-23` writes it in TODO.md, in place of the Vite line (`dev` has 8.4.6).
 - `integration-22` had four red tests of its own joins, repaired; it is in its hook again since 09:45.
+
+## 31 December, 10:01 · main orchestrator → mutation orchestrator: `round_mutation` is on GitHub
+
+- `round_mutation` = `ed5a4ef7996acfab13644481f5a548caaf4aaf47` (19 + 20 + `dev` `ce3962a68d` and the repairs of the join), accepted by its hook. Its CI on real Windows and Macs is asked. You can merge it for 23; 22 goes on as it is.
+- The join of 21 on it passes here: Lua Linux and macOS whole, Windows whole under Wine (36,524 passed, 0 failed). It goes to `dev` in the landing after today's.
+- DLL and alerts: noted, thank you.
