@@ -76,8 +76,29 @@ public final class Probe extends Instrumentation {
 		}
 		View window = keyboard();
 		if (window == null) return "null";
+		if (what.equals("see-through")) return seeThrough(window);
 		if (!what.equals("state")) throw new IllegalArgumentException(what);
 		return state(window).toString();
+	}
+
+	/**
+	 * Asks Android to show the wallpaper through the keyboard, whose own views go; answers what it says to who wants to read
+	 * the wallpaper instead.
+	 */
+	private String seeThrough(View window) {
+		WindowManager.LayoutParams p = (WindowManager.LayoutParams) window.getLayoutParams();
+		p.flags |= WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER;
+		p.format = android.graphics.PixelFormat.TRANSLUCENT;
+		window.setBackground(null);
+		((ViewGroup) window).getChildAt(0).setAlpha(0);
+		((WindowManager) getTargetContext().getSystemService(Context.WINDOW_SERVICE)).updateViewLayout(window, p);
+		try {
+			return android.app.WallpaperManager.getInstance(getTargetContext()).getDrawable() == null
+				? "nothing"
+				: "a picture";
+		} catch (SecurityException e) {
+			return "refused";
+		}
 	}
 
 	/** The window of the keyboard, or null while Android has made none. */

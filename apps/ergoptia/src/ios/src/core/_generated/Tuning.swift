@@ -323,6 +323,11 @@ public enum Tuning {
 		public static let line: Int = 1
 	}
 
+	public enum Wallpaper {
+		public static let longest: Int = 2400
+		public static let quality: Int = 90
+	}
+
 	public enum Board {
 		public static let touching: Double = 0.01
 		public static let signWidth: Int = 11

@@ -17,6 +17,7 @@
  * 3. The keyboard also floats, as low as it goes: its keys and its controls stay above the bar.
  * 4. A page made anew when the screen turns keeps its keyboard, and the Home screen has none.
  * 5. Another keyboard stays on, or Android would draw no globe.
+ * 6. The wallpaper shows nowhere through the keyboard, nor is it given: its picture is chosen by hand.
  *
  * USAGE:  node {ergoptia.android}/tools/type-on-systems.cjs   (after build-probe.cjs)
  * ==============================================================================
@@ -46,6 +47,7 @@ const CARRIES_WORDS = carriedFiles.variant() === carriedFiles.COMPLETE;
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
 const GESTURES_SINCE = 29; // Android 10
+const WALLPAPER_REFUSED_SINCE = 34; // system-api: Android 14, without the access to all files
 const BAR = 'com.android.internal.systemui.navbar';
 const MODES = [
 	{ name: 'gestures', overlay: `${BAR}.gestural`, setting: '2' },
@@ -345,6 +347,45 @@ function measure(api, mode, turn) {
 	return row;
 }
 
+/** The color of the wallpaper Field.java puts, which nothing else on the screen has. */
+const PAPER = 'ff00ff';
+
+/** The color of one point of the screen. */
+function colorAt(x, y) {
+	const raw = adb(['exec-out', 'screencap']);
+	const [wide, high] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+	// The points come last, four bytes each, after a header that grew with Android 9.
+	const at = raw.length - (wide * high - (y * wide + x)) * 4;
+	return raw.subarray(at, at + 3).toString('hex');
+}
+
+/**
+ * No keyboard reads the wallpaper, nor shows it through its window: behind the keys stands the page. The picture of the
+ * wallpaper is therefore chosen by hand (Wallpaper.java), until this says otherwise.
+ */
+function seeThrough(api) {
+	const problems = [];
+	const row = { name: `${api}-wallpaper`, problems };
+	try {
+		openField();
+		ask('FIELD', 'wallpaper');
+		sleep(SETTLE_MS);
+		const { screen } = until('The keyboard', shown);
+		row.read = ask('KEYBOARD', 'see-through');
+		sleep(SETTLE_MS);
+		row.behind = colorAt(Math.round(screen[0] / 2), Math.round(screen[1] * 0.8));
+		if (row.behind === PAPER) problems.push(`behind the keys: ${row.behind}`);
+		if (api >= WALLPAPER_REFUSED_SINCE && row.read !== 'refused')
+			problems.push(`given: ${row.read}`);
+		// The keyboard that lost its views is not the one of the next check.
+		shell('am', 'force-stop', APP);
+	} catch (error) {
+		problems.push(error.message);
+		keepRed(row.name);
+	}
+	return row;
+}
+
 /** Puts the bar of Android in one mode. */
 function useMode({ name, overlay, setting }) {
 	shell('cmd', 'overlay', 'enable-exclusive', '--category', overlay);
@@ -404,6 +445,7 @@ function main() {
 	}
 	rows.push(turnRemade(api));
 	if (CARRIES_WORDS) rows.push(correct(api));
+	rows.push(seeThrough(api));
 	// First of all: a phone that stops answering must not take the measurements with it
 	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
 	for (const { name, problems } of rows)

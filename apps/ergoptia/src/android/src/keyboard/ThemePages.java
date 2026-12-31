@@ -238,12 +238,9 @@ final class ThemePages {
 			tile,
 			new Act() {
 				void run() {
-					prefs
-						.edit()
-						.putString("theme", id)
-						.remove("cHot")
-						.putString(LAST, with(LAST, id, true, Shared.Tuning.THEMES_RECENT))
-						.apply();
+					SharedPreferences.Editor e = prefs.edit().putString("theme", id).remove("cHot");
+					Wallpaper.leave(ui.a, prefs, e);
+					e.putString(LAST, with(LAST, id, true, Shared.Tuning.THEMES_RECENT)).apply();
 					worn.run();
 				}
 			}

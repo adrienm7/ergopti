@@ -169,6 +169,12 @@ final class AppModel: ObservableObject {
 		}
 	}
 
+	/// Another theme takes the place of the picture of the wallpaper, which leaves the device.
+	func leaveWallpaper() {
+		guard settings.leaveWallpaper() else { return }
+		do { try Store.save(picture: nil) } catch { problem = Texts.Themes.pictureNotRemoved.with("reason", error.localizedDescription) }
+	}
+
 	/// Removes a layout that was brought, with the keys changed in it.
 	func remove(layout id: String) {
 		do {

@@ -79,7 +79,10 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	void refresh(Palette colors) {
 		SharedPreferences s = Store.prefs(getContext());
 		String k = s.getString("back", Shared.Defaults.BACK),
-			t = k + s.getLong("backAt", 0) + (k.isEmpty() ? colors.scene : s.getInt("veil", Shared.Defaults.VEIL));
+			t =
+				k +
+				s.getLong("backAt", 0) +
+				(k.isEmpty() ? colors.scene : s.getInt("veil", Shared.Defaults.VEIL) + Wallpaper.laid(s));
 		if (colors.top == colors.back) setBackgroundColor(colors.back);
 		else if (colors.top != above || colors.back != under) setBackground(
 			new android.graphics.drawable.GradientDrawable(
@@ -152,7 +155,8 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		final int w = getWidth(),
 			h = getHeight();
 		final Bitmap photo = kind.equals("image") ? still : null;
-		if (w * h == 0 || (scene.isEmpty() && photo == null)) return;
+		final boolean wall = kind.equals(Wallpaper.KIND);
+		if (w * h == 0 || (scene.isEmpty() && photo == null && !wall)) return;
 		final String key = stamp + " " + w + " " + h;
 		asked = key;
 		if (last != null && last.key.equals(key)) {
@@ -160,12 +164,23 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			return;
 		}
 		final String name = scene;
+		final android.graphics.Point screen = Wallpaper.screen(getContext(), w, h);
 		final int shade = ((android.graphics.drawable.ColorDrawable) veil.getBackground()).getColor();
 		final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
 		WORK.execute(
 			new Runnable() {
 				public void run() {
-					final Drawn made = photo == null ? scene(key, name, w, h) : photo(key, photo, shade, w, h);
+					final Drawn made;
+					try {
+						made = wall
+							? wallpaper(key, shade, screen, w, h)
+							: photo == null
+								? scene(key, name, w, h)
+								: photo(key, photo, shade, w, h);
+					} catch (IOException e) {
+						Log.e("Clavier", "the picture of the wallpaper", e);
+						return;
+					}
 					main.post(
 						new Runnable() {
 							public void run() {
@@ -181,6 +196,12 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	private Drawn scene(String key, String name, int w, int h) {
 		Bitmap b = Scene.drawn(Scene.read(getContext(), name), w, h);
 		return new Drawn(key, b, Behind.of(b));
+	}
+
+	/** The part of the wallpaper behind the keys: read here, away from the keys, it makes the opening no longer. */
+	private Drawn wallpaper(String key, int shade, android.graphics.Point screen, int w, int h) throws IOException {
+		Bitmap b = Wallpaper.behind(getContext(), screen, w, h);
+		return new Drawn(key, b, photo(key, b, shade, w, h).behind);
 	}
 
 	/** The photo as it is seen, cut to this size and darkened. */

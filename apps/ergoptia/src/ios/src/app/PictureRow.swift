@@ -35,7 +35,8 @@ struct PictureRow: View {
 	}
 
 	/// Puts a photo behind the keys, and gives it as it is kept; nil when it is no picture.
-	static func take(_ item: PhotosPickerItem, _ model: AppModel) async -> Data? {
+	/// - Parameter isWallpaper: Whether it is that of the wallpaper, laid over the whole screen.
+	static func take(_ item: PhotosPickerItem, _ model: AppModel, isWallpaper: Bool = false) async -> Data? {
 		do {
 			guard let photo = try await item.loadTransferable(type: Data.self), let picture = GroundView.prepared(photo) else {
 				model.problem = Texts.Themes.pictureUnread
@@ -43,7 +44,7 @@ struct PictureRow: View {
 			}
 			try Store.save(picture: picture)
 			if model.settings.number("solid") == 100 { model.settings["solid"] = .number(PictureRow.usualSolid) }
-			model.settings["back"] = .text(PictureRow.kind)
+			if isWallpaper { model.settings.wearWallpaper() } else { model.settings["back"] = .text(PictureRow.kind) }
 			return picture
 		} catch {
 			model.problem = Texts.Themes.pictureNotKept.with("reason", error.localizedDescription)

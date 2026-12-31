@@ -19,6 +19,7 @@ final class Backup {
 	private static final List<String> LOCAL = Arrays.asList(
 		"back",
 		"backAt",
+		Wallpaper.KNOWN,
 		"captureSeen",
 		EmojiUses.COUNTS,
 		HeldUses.COUNTS,

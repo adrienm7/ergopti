@@ -129,7 +129,8 @@ public final class Reglages
 		MICRO = 3,
 		LAYOUT = 4,
 		EMOJIS = 7,
-		PHOTO = 8;
+		PHOTO = 8,
+		WALLPAPER = 9;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -1442,59 +1443,84 @@ public final class Reglages
 		ui.put(rows);
 	}
 
+	/** A theme in its own colors: a letter, the star and Enter over its name. */
+	private View tile(String name, Palette p, boolean now, Act wear) {
+		LinearLayout tile = new LinearLayout(this);
+		tile.setOrientation(LinearLayout.VERTICAL);
+		tile.setGravity(Gravity.CENTER);
+		tile.setMinimumHeight(ui.px(76));
+		tile.setPadding(ui.px(4), ui.px(4), ui.px(4), ui.px(4));
+		GradientDrawable g = Ui.shape(p.back, ui.px(14));
+		g.setStroke(ui.px(now ? 3 : 1), now ? ui.hot : ui.line);
+		tile.setBackground(g);
+		LinearLayout keys = new LinearLayout(this);
+		int[][] looks = {
+			{ p.key, p.ink },
+			{ p.pale, p.paleInk },
+			{ p.deep, Palette.WHITE },
+		};
+		String[] signs = { "a", "★", "↵" };
+		for (int k = 0; k < looks.length; k++) {
+			TextView t = ui.text(signs[k], 13, looks[k][1], false);
+			t.setGravity(Gravity.CENTER);
+			t.setBackground(Ui.shape(looks[k][0], ui.px(5)));
+			LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ui.px(20), ui.px(26));
+			q.setMargins(ui.px(2), 0, ui.px(2), 0);
+			keys.addView(t, q);
+		}
+		tile.addView(keys, new LinearLayout.LayoutParams(-2, -2));
+		TextView said = ui.text(name, 13, p.contrastOnBack(), now);
+		said.setPadding(0, ui.px(5), 0, 0);
+		said.setGravity(Gravity.CENTER);
+		tile.addView(said, new LinearLayout.LayoutParams(-2, -2));
+		tile.setContentDescription("Thème " + name);
+		tile.setSelected(now);
+		Ui.tap(tile, wear);
+		return tile;
+	}
+
+	/** Asks for the picture of the wallpaper, which comes back to onActivityResult(). */
+	private final Act pictured = new Act() {
+		void run() {
+			startActivityForResult(photo(), WALLPAPER);
+		}
+	};
+
 	/** Every theme, drawn with its own colors. */
 	private void themes() {
 		List<View> all = new ArrayList<View>();
 		for (int i = 0; i < Palette.themes(); i++) {
 			final String id = Palette.THEMES[i];
-			Palette p = Palette.of(this, id);
-			boolean now = id.equals(Palette.theme(prefs));
-			LinearLayout tile = new LinearLayout(this);
-			tile.setOrientation(LinearLayout.VERTICAL);
-			tile.setGravity(Gravity.CENTER);
-			tile.setMinimumHeight(ui.px(76));
-			tile.setPadding(ui.px(4), ui.px(4), ui.px(4), ui.px(4));
-			GradientDrawable g = Ui.shape(p.back, ui.px(14));
-			g.setStroke(ui.px(now ? 3 : 1), now ? ui.hot : ui.line);
-			tile.setBackground(g);
-			LinearLayout keys = new LinearLayout(this);
-			int[][] looks = {
-				{ p.key, p.ink },
-				{ p.pale, p.paleInk },
-				{ p.deep, Palette.WHITE },
-			};
-			String[] signs = { "a", "★", "↵" };
-			for (int k = 0; k < looks.length; k++) {
-				TextView t = ui.text(signs[k], 13, looks[k][1], false);
-				t.setGravity(Gravity.CENTER);
-				t.setBackground(Ui.shape(looks[k][0], ui.px(5)));
-				LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ui.px(20), ui.px(26));
-				q.setMargins(ui.px(2), 0, ui.px(2), 0);
-				keys.addView(t, q);
-			}
-			tile.addView(keys, new LinearLayout.LayoutParams(-2, -2));
-			TextView name = ui.text(Palette.THEME_NAMES[i], 13, p.contrastOnBack(), now);
-			name.setPadding(0, ui.px(5), 0, 0);
-			name.setGravity(Gravity.CENTER);
-			tile.addView(name, new LinearLayout.LayoutParams(-2, -2));
-			tile.setContentDescription("Thème " + Palette.THEME_NAMES[i]);
-			tile.setSelected(now);
-			Ui.tap(
-				tile,
-				new Act() {
-					void run() {
-						prefs.edit().putString("theme", id).remove("cHot").apply();
-						recreate();
+			all.add(
+				tile(
+					Palette.THEME_NAMES[i],
+					Palette.of(this, id),
+					id.equals(Palette.theme(prefs)) && !Wallpaper.worn(prefs),
+					new Act() {
+						void run() {
+							SharedPreferences.Editor e = prefs.edit().putString("theme", id).remove("cHot");
+							Wallpaper.leave(Reglages.this, prefs, e);
+							e.apply();
+							recreate();
+						}
 					}
-				}
+				)
 			);
-			all.add(tile);
 		}
+		boolean worn = Wallpaper.worn(prefs);
+		all.add(tile(Shared.Texts.THEMES_WALLPAPER_PICTURE, Palette.of(this, worn ? "custom" : "dynamic"), worn, pictured));
 		// As high as the longest name of the row asks for.
 		grid(all, 3, LinearLayout.LayoutParams.MATCH_PARENT);
 		String said =
 			Palette.themes() < Palette.THEMES.length ? Shared.Texts.THEMES_WALLPAPER_OLD : Shared.Texts.THEMES_WALLPAPER_HINT;
 		ui.note(said.replace("{theme}", Palette.named("dynamic")));
+		ui.note(
+			Shared.Texts.THEMES_WALLPAPER_PICTURE_HINT.replace("{theme}", Shared.Texts.THEMES_WALLPAPER_PICTURE).replace(
+				"{system}",
+				"Android"
+			)
+		);
+		if (Wallpaper.changed(this, prefs)) ui.link(Shared.Texts.THEMES_WALLPAPER_CHANGED, "", "", pictured);
 		ui.known("Thème", Palette.THEME_NAMES, ui.column());
 	}
 
@@ -2045,7 +2071,7 @@ public final class Reglages
 		else if (slot.equals("createTheme")) new ThemeCreation(ui, ask, dressed).rows(
 			new Act() {
 				void run() {
-					startActivityForResult(document("image/*"), PHOTO);
+					startActivityForResult(photo(), PHOTO);
 				}
 			}
 		);
@@ -2424,6 +2450,13 @@ public final class Reglages
 		return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type);
 	}
 
+	/** The photos of the system, which gives the one chosen without any permission; its files before Android 13. */
+	private static Intent photo() {
+		return android.os.Build.VERSION.SDK_INT >= 33
+			? new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+			: document("image/*");
+	}
+
 	/** Opens a file of another application, which may answer nothing or refuse. */
 	private InputStream open(Uri u) throws IOException {
 		InputStream in;
@@ -2456,13 +2489,14 @@ public final class Reglages
 	 * Puts a file behind the keys. The points of the photo a theme is made from are read first: one that cannot be read
 	 * changes nothing.
 	 */
-	private void ground(Uri u, boolean makesTheme) throws IOException {
+	private void ground(Uri u, boolean makesTheme, boolean wallpaper) throws IOException {
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
 		int[] points = null;
 		try {
 			ClipPictures.copy(open(u), part, GROUND_MAX);
+			if (wallpaper) Wallpaper.shrink(part);
 			if (makesTheme) points = ThemeCreation.points(part);
 			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
@@ -2471,8 +2505,15 @@ public final class Reglages
 		}
 		SharedPreferences.Editor e = prefs
 			.edit()
-			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
+			.putString(
+				"back",
+				wallpaper ? Wallpaper.KIND : m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image"
+			)
 			.putLong("backAt", System.currentTimeMillis());
+		if (wallpaper) {
+			Wallpaper.straight(e);
+			e.putLong(Wallpaper.KNOWN, Wallpaper.now(this));
+		}
 		if (prefs.getInt("solid", Shared.Defaults.SOLID) == 100) e.putInt("solid", 60);
 		e.apply();
 		if (points != null) ThemeCreation.taken(ui, points);
@@ -2488,9 +2529,9 @@ public final class Reglages
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
-			else if (q == GROUND) ground(d.getData(), false);
-			else if (q == PHOTO) {
-				ground(d.getData(), true);
+			else if (q == GROUND) ground(d.getData(), false, false);
+			else if (q == PHOTO || q == WALLPAPER) {
+				ground(d.getData(), true, q == WALLPAPER);
 				recreate();
 				return;
 			} else if (q == EMOJIS) {

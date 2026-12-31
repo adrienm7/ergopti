@@ -74,6 +74,8 @@ struct Look {
 
 	enum Ground: Equatable {
 		case colors, photo
+		/// The picture of the wallpaper, laid as it is on the screen.
+		case wallpaper(Wallpaper)
 		/// The picture of the theme, by its name.
 		case scene(String)
 	}
@@ -87,7 +89,7 @@ struct Look {
 		let isWhole = UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled
 		let plain = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		let hasPhoto = !settings.text("back").isEmpty
-		ground = hasPhoto ? .photo : plain.scene.isEmpty ? .colors : .scene(plain.scene)
+		ground = settings.hasWallpaper ? .wallpaper(Wallpaper(settings)) : hasPhoto ? .photo : plain.scene.isEmpty ? .colors : .scene(plain.scene)
 		solid = isWhole || ground == .colors ? 1 : length(hasPhoto ? "solid" : "solidScene") / 100
 		palette = solid == 1 ? plain : plain.overPicture()
 		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))

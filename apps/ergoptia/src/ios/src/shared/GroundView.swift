@@ -25,6 +25,9 @@ final class GroundView: UIView {
 		let size: CGSize
 		/// The points drawn for each point of the view.
 		let scale: CGFloat
+		/// How the picture of the wallpaper is laid, and on which screen; nil for a photo, which covers the keyboard alone.
+		var wallpaper: Wallpaper?
+		var screen = CGSize.zero
 	}
 
 	private struct Drawn: Sendable {
@@ -91,7 +94,12 @@ final class GroundView: UIView {
 		if ground == .colors || bounds.isEmpty { return nil }
 		let scale = min(max(1, traitCollection.displayScale), GroundView.drawn / max(bounds.width, bounds.height))
 		guard case .scene(let name) = ground else {
-			return Wanted(scene: nil, date: Store.date(Store.pictureFile), veil: veil, size: bounds.size, scale: scale)
+			var photo = Wanted(scene: nil, date: Store.date(Store.pictureFile), veil: veil, size: bounds.size, scale: scale)
+			if case .wallpaper(let laid) = ground {
+				let screen = UIScreen.main.bounds.size
+				(photo.wallpaper, photo.screen) = (laid, CGSize(width: max(screen.width, bounds.width), height: max(screen.height, bounds.height)))
+			}
+			return photo
 		}
 		return Wanted(scene: try Store.text("scenes/\(name).txt"), date: nil, veil: 0, size: bounds.size, scale: scale)
 	}
@@ -139,12 +147,7 @@ final class GroundView: UIView {
 			SceneDrawing.draw(try ThemeScene(text, width: size.width, height: size.height), in: context, size: size)
 		} else {
 			guard let photo = read(file) else { return nil }
-			let scale = max(size.width / CGFloat(photo.width), size.height / CGFloat(photo.height))
-			let whole = CGSize(width: CGFloat(photo.width) * scale, height: CGFloat(photo.height) * scale)
-			context.draw(
-				photo,
-				in: CGRect(
-					x: (size.width - whole.width) / 2, y: (size.height - whole.height) / 2, width: whole.width, height: whole.height))
+			context.draw(photo, in: place(photo, wanted, size))
 			context.setFillColor(CGColor(gray: 0, alpha: wanted.veil))
 			context.fill(CGRect(origin: .zero, size: size))
 		}
@@ -153,6 +156,22 @@ final class GroundView: UIView {
 		let pixels = UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: row * height)
 		let behind = Behind(pixels, width: width, height: height, row: row)
 		return Drawn(wanted: wanted, picture: UIImage(cgImage: image, scale: wanted.scale, orientation: .up), behind: behind)
+	}
+
+	/// Where a photo is drawn, whose rows go up here: over the keyboard alone, or over the whole screen as a wallpaper.
+	private nonisolated static func place(_ photo: CGImage, _ wanted: Wanted, _ size: CGSize) -> CGRect {
+		let picture = Wallpaper.Size(Double(photo.width), Double(photo.height))
+		let keys = Wallpaper.Size(Double(size.width), Double(size.height))
+		guard let laid = wanted.wallpaper else {
+			let scale = max(size.width / CGFloat(photo.width), size.height / CGFloat(photo.height))
+			let whole = CGSize(width: CGFloat(photo.width) * scale, height: CGFloat(photo.height) * scale)
+			return CGRect(
+				x: (size.width - whole.width) / 2, y: (size.height - whole.height) / 2, width: whole.width, height: whole.height)
+		}
+		let screen = Wallpaper.Size(Double(wanted.screen.width * wanted.scale), Double(wanted.screen.height * wanted.scale))
+		let place = laid.place(picture, screen: screen, keys: keys)
+		return CGRect(
+			x: place.left, y: keys.height - place.top - place.size.height, width: place.size.width, height: place.size.height)
 	}
 
 	/// A color above that goes to another one below.

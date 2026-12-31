@@ -39,8 +39,9 @@ public class Field extends Activity {
 			this,
 			action(),
 			new Answers.Source() {
-				public String answer(String what) {
+				public String answer(String what) throws java.io.IOException {
 					if ("clear".equals(what)) field.setText("");
+					if ("wallpaper".equals(what)) paper();
 					// What a touch on the field does: an old Android forgets it while the keyboard is still starting, and
 					// the field may have lost the focus while the page was away.
 					if ("show".equals(what) && field.requestFocus()) getSystemService(InputMethodManager.class).showSoftInput(
@@ -51,6 +52,13 @@ public class Field extends Activity {
 				}
 			}
 		);
+	}
+
+	/** Gives the phone a wallpaper of a color nothing else has. */
+	private void paper() throws java.io.IOException {
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888);
+		b.eraseColor(0xffff00ff);
+		android.app.WallpaperManager.getInstance(this).setBitmap(b);
 	}
 
 	/** The size this page takes when the screen turns: one that is no longer shown may take it too, or keep the former. */

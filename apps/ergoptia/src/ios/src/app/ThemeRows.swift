@@ -1,6 +1,7 @@
 // apps/ergoptia/src/ios/src/app/ThemeRows.swift
 
 import KeyboardCore
+import PhotosUI
 import SwiftUI
 
 /// Copies the theme, sends it, or wears one that was copied.
@@ -43,9 +44,12 @@ struct ShareTheme: View {
 	}
 }
 
-/// The theme Android draws from the wallpaper, in gray: a touch says why this system has none.
-struct WallpaperTheme: View {
+/// The two themes of the wallpaper. Android alone gives its colors: they are in gray here, and a touch says why. Its picture
+/// is chosen by hand, and the colors come from it.
+struct WallpaperThemes: View {
+	@EnvironmentObject private var model: AppModel
 	@State private var asks = false
+	@State private var photo: PhotosPickerItem?
 
 	var body: some View {
 		Button {
@@ -55,5 +59,26 @@ struct WallpaperTheme: View {
 		}
 		.accessibilityIdentifier("theme-wallpaper")
 		.alert(Texts.Themes.wallpaperWhy, isPresented: $asks) { Button("OK", role: .cancel) {} }
+		PhotosPicker(selection: $photo, matching: .images) {
+			VStack(alignment: .leading) {
+				Text(Texts.Themes.wallpaperPicture).foregroundStyle(Color.primary)
+				Text(hint).font(.footnote).foregroundStyle(Color.beside)
+			}
+		}
+		.accessibilityIdentifier("theme-wallpaper-picture")
+		.accessibilityAddTraits(model.settings.hasWallpaper ? .isSelected : [])
+		.onChange(of: photo) { item in
+			guard let item else { return }
+			Task {
+				defer { photo = nil }
+				guard let picture = await PictureRow.take(item, model, isWallpaper: true), let points = GroundView.points(picture)
+				else { return }
+				model.settings.wear(ThemeMaker(pixels: points))
+			}
+		}
+	}
+
+	private var hint: String {
+		Texts.Themes.wallpaperPictureHint.with("theme", Texts.Themes.wallpaperPicture).with("system", "iOS")
 	}
 }

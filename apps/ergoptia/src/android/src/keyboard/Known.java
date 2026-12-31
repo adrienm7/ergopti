@@ -222,7 +222,7 @@ final class Known {
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
-		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
+		put(MOMENT, "backAt", Wallpaper.KNOWN, "captureSeen", Clavier.LEARNED);
 		put(TEXT, "layout", "last", "mine", "voiceEngine", Tools.ORDER, Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
 		// A theme this version does not have is skipped.
 		put(TEXT, ThemePages.LIKED, ThemePages.LAST);
@@ -234,7 +234,7 @@ final class Known {
 		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(WORKFLOWS, Workflows.KEY);
-		put(one("", "image", "gif", "video"), "back");
+		put(one("", "image", "gif", "video", Wallpaper.KIND), "back");
 		// A theme of another version is skipped where the colors are read.
 		put(TEXT, Palette.OWN_SCENE);
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");

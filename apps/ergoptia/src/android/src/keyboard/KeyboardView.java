@@ -1302,7 +1302,7 @@ final class KeyboardView extends View {
 				: Palette.of(getContext(), wears == null ? Palette.theme(s) : wears, appColor);
 		String back = s.getString("back", Shared.Defaults.BACK);
 		plain = wears != null || back.isEmpty();
-		boolean read = plain ? !colors.scene.isEmpty() : back.equals("image");
+		boolean read = plain ? !colors.scene.isEmpty() : back.equals("image") || back.equals(Wallpaper.KIND);
 		around = plain || read ? colors.contrastOnBack() : Palette.WHITE;
 		// A gray that just reads on a key would ask for a key that hides the whole picture.
 		if (read) colors.dim = colors.ink;

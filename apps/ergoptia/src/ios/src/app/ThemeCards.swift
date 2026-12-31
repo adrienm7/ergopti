@@ -171,6 +171,7 @@ private struct ThemeCard: View {
 		let corner = CGFloat(Tuning.Themes.gap) * 1.5
 		VStack(alignment: .leading, spacing: 0) {
 			Button {
+				model.leaveWallpaper()
 				model.settings.wear(theme)
 			} label: {
 				keyboard

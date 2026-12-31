@@ -173,6 +173,9 @@ rows = [
 	{ id = "cornerAlt" },
 	{ id = "cornerBoth" },
 	{ id = "slot:background", label = "Image derrière les touches" },
+	{ id = "wallZoom" },
+	{ id = "wallAcross" },
+	{ id = "wallDown" },
 	{ id = "veil" },
 	{ id = "solid", help = "Entières avec « Réduire la transparence » ou « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 	{ id = "solidScene" },
@@ -341,7 +344,7 @@ title = "Listes"
 symbol = "list.bullet"
 isHidden = true
 rows = [
-	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond", setBy = "slot:background" },
+	{ id = "back", type = "choice", default = "", values = ["", "image", "wallpaper"], names = ["Aucune", "Image", "Image du fond d’écran"], label = "Image de fond", setBy = "slot:background" },
 	{ id = "ownScene", type = "choice", default = "", choices = "themes.ready", first = "Aucun", label = "Dessin derrière les couleurs", setBy = "slot:createTheme" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },

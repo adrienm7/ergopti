@@ -66,6 +66,12 @@ struct SettingsPageView: View {
 		.navigationTitle(page.title)
 	}
 
+	/// Another theme leaves the picture of the wallpaper with its colors.
+	private func choose(_ value: SettingsCatalog.Value, _ row: SettingsCatalog.Row) {
+		if row.id == "theme" { model.leaveWallpaper() }
+		model.settings[id(row)] = value
+	}
+
 	@ViewBuilder
 	private func control(_ row: SettingsCatalog.Row) -> some View {
 		switch row.type {
@@ -92,7 +98,7 @@ struct SettingsPageView: View {
 					}
 				}
 			} else {
-				Picker(row.label, selection: .init(get: { model.settings[id(row)] }, set: { model.settings[id(row)] = $0 })) {
+				Picker(row.label, selection: .init(get: { model.settings[id(row)] }, set: { choose($0, row) })) {
 					ForEach(row.choices(with: model.settings[id(row)]), id: \.value) { Text($0.name).tag($0.value) }
 				}
 			}
@@ -142,7 +148,7 @@ struct SettingsPageView: View {
 		case "slot:ownColors": SetGrid(title: row.label)
 		case "slot:background": PictureRow()
 		case "slot:createTheme":
-			WallpaperTheme()
+			WallpaperThemes()
 			ThemeCreation(model.settings)
 		case "slot:readyThemes": ReadyThemes()
 		case "slot:shareTheme": ShareTheme()

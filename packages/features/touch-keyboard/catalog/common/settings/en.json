@@ -990,6 +990,16 @@
 		},
 		"ownScene": {
 			"label": "Drawing behind the colors"
+		},
+		"wallZoom": {
+			"label": "Enlarge the wallpaper picture",
+			"help": "Set it as the wallpaper is, so that the picture continues it"
+		},
+		"wallAcross": {
+			"label": "Move the picture to the right"
+		},
+		"wallDown": {
+			"label": "Move the picture down"
 		}
 	},
 	"texts": {
@@ -1316,6 +1326,7 @@
 		"Il y a déjà trop de workflows": "There are already too many workflows",
 		"Image copiée : à coller dans le champ": "Image copied: paste it into the field",
 		"Image de fond": "Background image",
+		"Image du fond d’écran": "Wallpaper picture",
 		"Image non enregistrée : {reason}": "Picture not saved: {reason}",
 		"Image non retirée : {reason}": "Picture not removed: {reason}",
 		"Images copiées": "Copied images",
@@ -1345,6 +1356,7 @@
 		"Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil et dans ses sauvegardes ; rien n’est appris dans un mot de passe.": "The keyboard remembers where the finger lands on each key, then moves the areas, never the drawing. Everything stays on the device and in its backups; nothing is learned in a password.",
 		"Le clavier, lui, ne se connecte jamais.": "The keyboard itself never connects.",
 		"Le doigt sort du cercle, tourne et revient : une lettre. Il peut rester posé d’une lettre à l’autre.": "The finger leaves the circle, turns and comes back: one letter. It can stay down from one letter to the next.",
+		"Le fond d’écran a changé : choisir la nouvelle image": "The wallpaper has changed: choose the new picture",
 		"Le fond, au-dessus des touches": "The background, above the keys",
 		"Le fond, sous les touches": "The background, below the keys",
 		"Le modèle A, avec une touche de plus de chaque côté": "Model A, with one more key on each side",
@@ -1657,6 +1669,7 @@
 		"« {name} » est arrêté.": "“{name}” is stopped.",
 		"« {name} » s’est arrêté à l’étape {step} : {reason}": "“{name}” stopped at step {step}: {reason}",
 		"« {theme} » : le clavier prend les couleurs qu’Android tire du fond d’écran, et les suit quand le fond change": "“{theme}”: the keyboard takes the colors Android draws from the wallpaper, and follows when the wallpaper changes",
+		"« {theme} » : {system} ne laisse pas un clavier lire le fond d’écran, l’image se choisit donc une fois, et les couleurs en viennent": "“{theme}”: {system} lets no keyboard read the wallpaper, so the picture is chosen once, and the colors come from it",
 		"« {theme} » demande Android 12 ou plus récent": "“{theme}” needs Android 12 or later",
 		"« {word} » est ajouté": "“{word}” is added",
 		"« {word} » est oublié": "“{word}” is forgotten",

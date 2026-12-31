@@ -2568,6 +2568,52 @@
 					},
 					{
 						"type": "slider",
+						"id": "wallZoom",
+						"label": "Agrandir l’image du fond d’écran",
+						"help": "À régler comme le fond d’écran, pour que l’image le continue",
+						"unit": " %",
+						"default": 100,
+						"min": 100,
+						"max": 300,
+						"step": 5,
+						"when": {
+							"id": "back",
+							"default": "",
+							"in": ["wallpaper"]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "wallAcross",
+						"label": "Déplacer l’image vers la droite",
+						"unit": " %",
+						"default": 0,
+						"min": -100,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "back",
+							"default": "",
+							"in": ["wallpaper"]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "wallDown",
+						"label": "Déplacer l’image vers le bas",
+						"unit": " %",
+						"default": 0,
+						"min": -100,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "back",
+							"default": "",
+							"in": ["wallpaper"]
+						}
+					},
+					{
+						"type": "slider",
 						"id": "veil",
 						"label": "Assombrir le fond",
 						"unit": " %",

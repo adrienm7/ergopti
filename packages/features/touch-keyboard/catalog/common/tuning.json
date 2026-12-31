@@ -271,6 +271,10 @@
 		"ring": 3,
 		"line": 1
 	},
+	"wallpaper": {
+		"longest": 2400,
+		"quality": 90
+	},
 	"board": {
 		"touching": 0.01,
 		"signWidth": 11,
