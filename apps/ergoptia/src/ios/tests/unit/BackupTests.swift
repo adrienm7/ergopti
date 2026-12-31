@@ -141,5 +141,16 @@ final class BackupTests: XCTestCase {
 			"", "[]", #"{"format":3,"texts":{},\#(empty)}"#, #"{"format":2,"texts":{},\#(empty)}"#, "hello", #"{"format":1,"texts":{"layout":"gone"},\#(empty)}"#,
 			#"{"format":1,"texts":{},"booleans":{},"numbers":{},"layouts":{"../x":{"name":"x","rows":{},"dead":{}}}}"#
 		] { XCTAssertThrowsError(try read(file), file) }
+		for bytes in [Data([0xFF, 0xFE, 0]), Data("{\"format\": 2, ".utf8)] {
+			XCTAssertThrowsError(try Backup(bytes, usual: usual(), families: Fixtures.families()) { _ in true }) { XCTAssertEqual("\($0)", Texts.Backup.refused) }
+		}
+	}
+
+	/// A file that says a setting twice is believed where it holds the settings file.
+	func testTheSettingsFileOfABackupComesFirst() throws {
+		let twice = #"{"format":2,"config":"[phone]\nround = 12\ncaps = false\n","booleans":{"caps":true},"numbers":{"round":3},"texts":{},"layouts":{}}"#
+		let settings = try read(twice).settings
+		XCTAssertEqual(settings.number("round"), 12)
+		XCTAssertFalse(settings.flag("caps"))
 	}
 }

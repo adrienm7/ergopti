@@ -149,6 +149,18 @@ final class ConfigFileTests: XCTestCase {
 		XCTAssertEqual(settings.text("clipJoin"), "blank", "the file says another one now")
 	}
 
+	/// A value of a kind no setting has, or a name that is of another setting here, changes nothing and is told.
+	func testAValueOfNoSettingIsTold() throws {
+		let file = try read("[phone]\nround = 1.5\nspace = [9]\nbefore_fold = \"keyboard\"\ntext = 130\n")
+		XCTAssertEqual(file.values, ["text": .number(130)])
+		XCTAssertEqual(file.unknown, ["phone.round", "phone.space", "phone.before_fold"])
+	}
+
+	func testOnlyATextHasAUsualText() throws {
+		XCTAssertNil(try usual().usualText("round"))
+		XCTAssertEqual(try usual().usualText("theme"), try usual().text("theme"))
+	}
+
 	/// The widths alone, as Android writes a row of which nothing else was changed.
 	func testTheWidthsOfARowAlone() throws {
 		var settings = try usual()

@@ -13,6 +13,10 @@
 			"kind": "unreachable",
 			"why": "The word comes from the dictionary, or was read letter by letter just before: it always has a form in lower case. The type only allows for none."
 		},
+		"read": {
+			"kind": "unreachable",
+			"why": "Every sign of the number was checked just before, and Swift reads all the numbers of that form. The type only allows for none."
+		},
 		"unlit": {
 			"kind": "unreachable",
 			"why": "A key that keeps this look is never noted as struck, so nothing asks how it moves; the compiler wants every look named."
@@ -208,11 +212,11 @@
 				"why": "caller"
 			}
 		],
-		"Braille.swift": [
+		"Toml.swift": [
 			{
-				"at": "guard let dots = BrailleCode.cell(of: signal) else { preconditionFailure(\"« \\(signal) » is no dot\") }",
+				"at": "guard let real = Double(number) else { throw Unread() }",
 				"missed": 1,
-				"why": "caller"
+				"why": "read"
 			}
 		]
 	}
