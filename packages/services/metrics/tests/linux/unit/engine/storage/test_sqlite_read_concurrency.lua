@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dashboard read versus the single writer (Linux)
 --- DESCRIPTION:
---- The metrics database uses a rollback journal (docs/memory/maintainer-decisions.md,
+--- The metrics database uses a rollback journal ({docs.memory}/maintainer-decisions.md,
 --- « Metrics dashboard »). A dashboard read that meets the writer's COMMIT lock
 --- used to be refused at once ("database is locked") and the dashboard showed
 --- nothing or less than the store held. A hot journal left by an interrupted

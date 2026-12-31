@@ -16,7 +16,7 @@
 --- moving the logs folder meant finding every copy of the formula. The logger
 --- (logs_dir, today_log_path, today_errors_path, crash_reports_dir) is now the
 --- only resolver; the file-name prefixes are guarded separately by
---- tools/test/test-log-file-names-single-source.cjs.
+--- {tools.test}/test-log-file-names-single-source.cjs.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Regression — the "macOS E2E" CI job no longer overclaims coverage (F-HIGH-30)
 --- DESCRIPTION:
---- .github/workflows/ci.yml's `e2e-hs` job was named 'macOS · E2E' and ran on
+--- {github.workflows}/ci.yml's `e2e-hs` job was named 'macOS · E2E' and ran on
 --- ubuntu-latest, executing tests/e2e/run_e2e.lua — which drives Registry +
 --- Expander directly via Expander.try_expand(), the EXACT SAME in-memory
 --- tests/stubs/hs.lua fake that tests/unit uses. No real Hammerspoon process,
@@ -28,7 +28,7 @@
 --- coverage.
 ---
 --- The harness runs in the separate `e2e-hs` job after integration tests in
---- .github/workflows/ci-macos.yml, which ci.yml calls as its 'macOS' box, so
+--- {github.workflows}/ci-macos.yml, which ci.yml calls as its 'macOS' box, so
 --- its check reads 'macOS / <job name>'. This test is a source-invariant check
 --- on that file: the step that runs the harness and the job that owns it must
 --- both say "stub", the comment block right above the step must explain why,
@@ -43,10 +43,10 @@ local helpers = require("tests.helpers")
 local DRIVER_ROOT = helpers.driver_root()
 local REPO_ROOT   = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 
-local PIPELINE  = ".github/workflows/ci.yml"
-local MACOS_BOX = ".github/workflows/ci-macos.yml"
+local PIPELINE  = require("core.text.engine.repo_paths").ids["github.workflows"] .. "/ci.yml"
+local MACOS_BOX = require("core.text.engine.repo_paths").ids["github.workflows"] .. "/ci-macos.yml"
 local HARNESS   = "tests/e2e/run_e2e.lua"
-local ROLE_PLAN = "tools/ci/verdicts/macos-stage-roles.cjs"
+local ROLE_PLAN = require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs"
 
 --- Reads one repository file, asserting that it exists and is not empty.
 --- @param rel string Repository-relative path.
@@ -114,7 +114,7 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 		"the Integration output must forward its actual role-plan step")
 	once(planner, "      e2e_metadata: ${{ steps.stage-plan.outputs.e2e_metadata }}",
 		"the Integration output must forward the complete role map")
-	once(planner, "        id: stage-plan\n        run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e\n",
+	once(planner, "        id: stage-plan\n        run: node " .. require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs plan e2e\n",
 		"the Integration step must invoke the canonical E2E plan")
 	local step_end = src:find("\n      %- ", step_at + 1) or (#src + 1)
 	once(src:sub(step_at, step_end - 1),
@@ -381,7 +381,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 				"the harness matrix must consume the actual Integration plan output" },
 			{ "e2e_matrix: ${{ steps.stage-plan.outputs.e2e_matrix }}", "e2e_matrix: []",
 				"the Integration output must forward its actual role-plan step" },
-			{ "run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
+			{ "run: node " .. require("core.text.engine.repo_paths").ids["tools.ci"] .. "/verdicts/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
 				"the Integration step must invoke the canonical E2E plan" },
 			{ "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 				"Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ env.MACOS_STAGE_ROLE == 'foreign' }}",

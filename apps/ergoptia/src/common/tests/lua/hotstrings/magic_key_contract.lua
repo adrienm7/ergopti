@@ -3,7 +3,7 @@
 --- Replays the magic key's layout default and display rules on both Lua
 --- drivers. Windows replays the same corpus through the AHK twin
 --- (windows/tests/unit/hotstrings/test_magic_key_rules.ahk) and the hotstring
---- editor through tools/test/test-magic-key-rules.cjs.
+--- editor through {tools.test}/test-magic-key-rules.cjs.
 --- @param helpers table Driver test helpers.
 --- @param json table Shared JSON codec.
 --- @param shared_root string Absolute shared source directory.

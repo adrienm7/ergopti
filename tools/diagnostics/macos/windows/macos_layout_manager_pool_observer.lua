@@ -16,7 +16,7 @@ end
 
 --- Reads native identities and weak business references without exporting a lease.
 --- @param host table Actual source-loaded LayoutManager module.
---- @param root string Exact frozen driver root (apps/ergoptia).
+--- @param root string Exact frozen driver root ({ergoptia}).
 --- @return table observation Native objects and weak receiver/domain references.
 local function current(host, root)
 	assert(type(host) == "table" and type(host.open) == "function")

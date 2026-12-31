@@ -4,7 +4,7 @@
 --- MODULE: A Layout Source Installed Live Into a Real X Server
 --- DESCRIPTION:
 --- What the unified layout editor's « Install and use » sends, end to end on an
---- owned Xvfb server: the payload the editor builds (`tools/layout-source.cjs
+--- owned Xvfb server: the payload the editor builds (`{tools}/layout-source.cjs
 --- install-payload`, LayoutSourceIO.installPayload: the TOML source, its
 --- .keylayout compiled for Linux and its emulation table) goes through the
 --- composer's real save path, which stores the source and the table and installs

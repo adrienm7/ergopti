@@ -21,8 +21,8 @@ local Json = require("core.text.engine.json")
 
 local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergol/ergol.keylayout"
 local LOCAL_DIR = "/cfg/layouts/"
 local LAYOUTS_DIR = "/home/Library/Keyboard Layouts/"
 local SHIPPED_DIR = "/app/packages/layout/layouts/catalog/common/"

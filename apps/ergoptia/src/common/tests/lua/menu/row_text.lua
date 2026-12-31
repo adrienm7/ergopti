@@ -7,7 +7,7 @@
 --- a config path, a raw key, snake_case, an unfilled placeholder or a key id
 --- or abbreviation the shared key name table names (`lalt`, `LCtrl`), and each
 --- French row gluing `:`, `?`, `!` or `;` to its word. The Windows
---- walk applies the same rule from tools/test/lib/menu-row-text.cjs; both read
+--- walk applies the same rule from {tools.test}/lib/menu-row-text.cjs; both read
 --- common/tests/corpus/menu_row_text_allowlist.json.
 ---
 --- USAGE (one call per driver suite and locale):
@@ -63,7 +63,7 @@ end
 
 -- Spellings of the key name table that are also plain words of a sentence
 -- (`alt` is « all » in Danish, « old » in German): a row may hold them.
--- tools/test/lib/menu-row-text.cjs keeps the same list.
+-- {tools.test}/lib/menu-row-text.cjs keeps the same list.
 local PROSE_SPELLINGS = {
 	alt = true, tab = true, space = true, enter = true, delete = true, option = true, ["return"] = true,
 	command = true, control = true, super = true, caps = true, escape = true, shift = true, meta = true,

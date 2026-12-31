@@ -26,7 +26,7 @@
 local M = {}
 
 --- The most characters of an answer the notice shows; Windows declares the same
---- (tools/test/test-test-prediction-single-source.cjs).
+--- ({tools.test}/test-test-prediction-single-source.cjs).
 M.EXCERPT_CHARS = 200
 
 --- From this many milliseconds on, the notice shows seconds; Windows declares the

@@ -9,7 +9,7 @@
 --- matches on every keypress.
 ---
 --- Implements the matching algorithm defined in:
----   apps/ergoptia/src/common/core/text/data/domain/HotstringMatcher.spec.js
+---   {ergoptia.shared}/core/text/data/domain/HotstringMatcher.spec.js
 ---
 --- FEATURES & RATIONALE:
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their
@@ -371,7 +371,7 @@ end
 
 --- Fewest and most arrows `hotstrings.cascade_max_arrows` accepts. One arrow is
 --- a single expansion (no cascading). The manifest presets and the config schema
---- state the same bounds; tools/test pins the three together.
+--- state the same bounds; {tools.test} pins the three together.
 M.CASCADE_MIN_ARROWS = 1
 M.CASCADE_MAX_ARROWS = 10
 

@@ -2,10 +2,11 @@
 --- The removed detached-command helper is replaced by the canonical foreground owner.
 --- Receive the actual manager/API/adapter/receipt with explicit controlled ports.
 local root, production = assert(arg[1]), assert(arg[2])
-local Ports = assert(loadfile(root .. "/tools/test/fixtures/managed_ollama_foreground_ports.lua"))()
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+local Ports = assert(loadfile(root .. "/" .. path_ids["tools.test"] .. "/fixtures/managed_ollama_foreground_ports.lua"))()
 local NONCE, BINARY, LOG, PORT, LAUNCH = Ports.NONCE, Ports.BINARY, Ports.LOG, Ports.PORT, Ports.LAUNCH
 -- The manual-service refusal is a closed adapter error id since PAR-84.
-local Errors = assert(loadfile(production .. "/apps/ergoptia/src/common/diagnostics/engine/adapter_errors.lua"))()
+local Errors = assert(loadfile(production .. "/" .. path_ids["ergoptia.shared"] .. "/diagnostics/engine/adapter_errors.lua"))()
 local assertions, cases = 0, 0
 local function check(actual, expected) assert(actual == expected, "restart envelope receiving assertion failed"); assertions = assertions + 1 end
 local function case(run) cases = cases + 1; run() end

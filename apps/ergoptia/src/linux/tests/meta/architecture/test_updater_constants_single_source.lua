@@ -6,7 +6,7 @@
 --- Drift/parity guard asserting that the Linux updater manager resolves its
 --- owner/repo/timing scalars from common/updater/data/defaults.json instead
 --- of re-declaring them inline. Mirrors the macOS test of the same name and the
---- JS gate tools/test/test-updater-constants-single-source.cjs. Reads the shared
+--- JS gate {tools.test}/test-updater-constants-single-source.cjs. Reads the shared
 --- JSON at test time and compares it to the module's exported constants, so both
 --- a missing read and a silently drifted fallback are caught.
 --- ==============================================================================

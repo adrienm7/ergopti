@@ -637,7 +637,7 @@ local MAX_RESELECT_CHARS = 5000   -- Safety cap: avoid freezing on huge pastes
 
 -- Symbols that should wrap the selection rather than replace it.
 -- The canonical catalogue AND its grouping live in the SHARED single source of
--- truth: ``apps/ergoptia/src/common/wrap_symbols.json`` (the same file the AHK
+-- truth: ``{ergoptia.shared}/wrap_symbols.json`` (the same file the AHK
 -- driver reads). It is loaded once below — NEVER hardcode the list or its order
 -- here. WRAP_GROUPS preserves the ordered groups (each {i18n=<label key>, pairs=…};
 -- the menu renders each as a named nested sub-submenu); WRAP_PAIRS is the

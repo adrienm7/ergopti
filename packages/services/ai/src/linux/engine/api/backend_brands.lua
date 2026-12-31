@@ -9,7 +9,7 @@
 ---
 --- WHY THIS EXISTS:
 --- Each driver had its own literal "Ollama 🦙"; one file keeps the three trays
---- and the page on the same emoji (tools/test/test-llm-backend-brands-single-source.cjs).
+--- and the page on the same emoji ({tools.test}/test-llm-backend-brands-single-source.cjs).
 --- ==============================================================================
 
 local M = {}

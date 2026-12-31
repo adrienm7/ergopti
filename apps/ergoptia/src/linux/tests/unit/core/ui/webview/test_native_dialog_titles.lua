@@ -411,7 +411,7 @@ h.describe("native caption consumer inventory", function()
 		local source = assert(file:read("*a")); assert(file:close())
 		local _, count = source:gsub("%-%-title", "")
 		-- One caption, GUI_TITLE from the tested GUI handoff, shown by the owned dialog
-		-- host (tools/test/test-linux-uninstall-sandbox.cjs proves it).
+		-- host ({tools.test}/test-linux-uninstall-sandbox.cjs proves it).
 		h.assert_eq(count, 1, "the independent removal worker shows its one handed-off caption through the owned dialog")
 	end)
 end)

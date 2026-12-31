@@ -4,7 +4,7 @@
 --- MODULE: Developer Source Mode (Linux)
 --- DESCRIPTION:
 --- Answers whether this daemon is a developer run of a repository clone
---- (bash tools/dev/run-app/run-linux-dev.sh), and resolves what such a run needs that
+--- (bash {tools}/dev/run-app/run-linux-dev.sh), and resolves what such a run needs that
 --- an installed daemon finds in its install layout: the launcher that starts
 --- it again on Reload, and the source trees whose saved .lua edits restart it.
 ---

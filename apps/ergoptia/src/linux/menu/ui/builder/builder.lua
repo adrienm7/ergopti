@@ -13,7 +13,7 @@
 --- lives in its own ui/menu/menu_<section>.lua, bound here as
 --- `require("ui.menu.menu_<section>").build`, and each part binds the native
 --- dialogs it uses from menu/ui/builder/dialogs.lua and holds its own imports;
---- this file keeps the header, the facade checks and the tray assembly. tools/lib/menu/linux-menu-parts.cjs admits only that
+--- this file keeps the header, the facade checks and the tray assembly. {tools.lib}/menu/linux-menu-parts.cjs admits only that
 --- wiring for the menu gates.
 ---
 --- Items that depend on features not yet implemented on Linux
@@ -374,7 +374,7 @@ function M.build(ctx)
 	-- desktop puts it at the bottom (SNI/dbusmenu convention), and a user
 	-- reaching for the last entry expects Quit. The manifest still decides that
 	-- the row exists and what precedes it; only this one position is the
-	-- platform's, and tools/test/test-menu-top-level-parity.cjs records it as a
+	-- platform's, and {tools.test}/test-menu-top-level-parity.cjs records it as a
 	-- deliberate divergence rather than letting it pass unnoticed.
 	local quit_row = nil
 

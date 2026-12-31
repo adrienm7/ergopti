@@ -1,7 +1,7 @@
 -- tools/bench/linux-module-graph.lua
 -- Report-only probe of the Linux daemon's start-up module graph. Run under
 -- Linux LuaJIT:
---   luajit tools/bench/linux-module-graph.lua <repo root> [samples]
+--   luajit <this file> <repo root> [samples]
 -- Each sample is a fresh `luajit ergopti_hotstrings.lua --help` under a
 -- throwaway HOME: every file-scope require of the entry runs, then main()
 -- prints the usage and exits before any boot stage. The child reports the

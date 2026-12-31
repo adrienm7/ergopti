@@ -110,7 +110,7 @@ helpers.describe("changelog release response schema", function()
 		end
 		-- The host used to drop pre-releases from the "main" list by GitHub's flag;
 		-- the page now keeps each view's tags by the shared registry's rule
-		-- (tools/test/test-changelog-channel-sync.cjs), on every host alike.
+		-- ({tools.test}/test-changelog-channel-sync.cjs), on every host alike.
 		helpers.it("publishes optional notes and leaves the channel filter to the page on " .. channel, function()
 			with_changelog(function(window, state, post)
 				hs.json.decode = json.decode

@@ -7,7 +7,7 @@
 --- that every entry the manifest promises this platform actually appears.
 ---
 --- WHY THIS AND NOT ANOTHER STATIC GATE:
---- The cross-driver gates in tools/test read the manifest and the SOURCE. They
+--- The cross-driver gates in {tools.test} read the manifest and the SOURCE. They
 --- catch a manifest that promises a row no handler answers, and a driver that
 --- builds rows no manifest describes. What neither can see is the third case:
 --- a handler that exists, is registered, is reached — and appends nothing,

@@ -8,9 +8,10 @@
 --- ==============================================================================
 
 local root, temporary = assert(arg[1]), assert(arg[2])
-local driver = root .. "/apps/ergoptia/src/macos"
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+local driver = root .. "/" .. path_ids["ergoptia.macos"]
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/common/?.lua;" .. package.path
+	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"

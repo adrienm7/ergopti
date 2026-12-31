@@ -8,7 +8,7 @@
 --- row naming the distribution or the kernel. The version 2 snapshot reports
 --- the facts the boot snapshot line already probes (one probe set for both),
 --- sizes in bytes the page formats, and a fact that cannot be read stays absent
---- so the page shows it as unknown. tools/test/test-diagnostic-ui-integrity.cjs
+--- so the page shows it as unknown. {tools.test}/test-diagnostic-ui-integrity.cjs
 --- renders the page side.
 --- ==============================================================================
 

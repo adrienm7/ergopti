@@ -49,7 +49,7 @@ local REQUIRED_POLICY = { "mask_char", "reveal_head", "reveal_tail", "min_length
 --- shim whose exact shape this module must not depend on, and the pattern below
 --- is the one the rest of this repository already uses for the same job.
 ---
---- Named indirectly on purpose — tools/test/test-luajit-52-isms.cjs scans shared
+--- Named indirectly on purpose — {tools.test}/test-luajit-52-isms.cjs scans shared
 --- Lua for that identifier and cannot tell a comment from a call, which is the
 --- right trade for a check whose whole job is catching a name that resolves to
 --- nil at runtime.

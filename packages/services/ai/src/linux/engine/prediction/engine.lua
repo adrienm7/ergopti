@@ -165,7 +165,7 @@ local arm_agent
 -- notice that tells the user. manual_refusal checks them in this order: a pause
 -- outranks everything, then the AI switch, then the backend, then the typed
 -- context. Windows and macOS declare the same four
--- (tools/test/test-manual-prediction-refusals-single-source.cjs).
+-- ({tools.test}/test-manual-prediction-refusals-single-source.cjs).
 local MANUAL_REFUSAL_KEYS = {
 	paused            = "llm.manual_prediction.paused",
 	disabled          = "llm.manual_prediction.disabled",
@@ -228,7 +228,7 @@ local LIVE_OFF_KEY = "llm.live.off"
 local LIVE_CONFIG_FILE = "ai/data/live.json"
 
 -- The ready-made prompt actions: one per built-in profile, named after it
--- (tools/test/test-llm-prompt-actions-single-source.cjs pins the catalogue side).
+-- ({tools.test}/test-llm-prompt-actions-single-source.cjs pins the catalogue side).
 local PRESET_ACTION_PREFIX = "llm_predict_"
 
 -- The tone actions, one per direction and flavour: llm_tone_more_formal,

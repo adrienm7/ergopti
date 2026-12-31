@@ -151,7 +151,7 @@ end
 -- =========================================
 -- =========================================
 
--- Relative path (from apps/ergoptia) to the shared wrap-symbol catalogue,
+-- Relative path (from {ergoptia}) to the shared wrap-symbol catalogue,
 -- the single source of truth shared with the AHK and macOS drivers — never
 -- hardcode the pair list here; edit the JSON so all 3 drivers stay in sync
 local WRAP_SYMBOLS_REL_PATH = "keyboard/data/wrap_symbols/wrap_symbols.json"

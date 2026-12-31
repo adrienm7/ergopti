@@ -16,7 +16,7 @@
 ---    is refused by name instead of overflowing the stack.
 --- 3. Pure: no driver, file system or host dependency, so every boot stage
 ---    can load it once the shared Lua root is on package.path.
---- 4. tools/test/test-shared-lua-helpers-single-use.cjs fails when a driver
+--- 4. {tools.test}/test-shared-lua-helpers-single-use.cjs fails when a driver
 ---    or shared module defines one of these helpers inline again.
 --- ==============================================================================
 

@@ -14,7 +14,7 @@
 --- Only the watcher's item list is answered here: a bare dbus-run-session has
 --- no StatusNotifierWatcher, and the item path is libayatana's own.
 ---
---- HOW TO RUN IT (from apps/ergoptia/src/linux):
+--- HOW TO RUN IT (from {ergoptia.linux}):
 ---   dbus-run-session -- xvfb-run -a luajit tests/hardware/run_field_tray_check.lua
 --- Exit 0 = every step passed, 1 = a step failed, 2 = no tray backend here.
 --- ==============================================================================

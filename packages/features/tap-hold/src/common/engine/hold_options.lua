@@ -19,7 +19,7 @@
 --- and none. The ORDER is the thing that must not differ, so it is stated once,
 --- here: depth-first, left to right — ctrl, ctrl+shift, ctrl+shift+alt, … The
 --- AutoHotkey driver's own enumerator produces the same sequence, and
---- tools/test/test-tap-hold-hold-options-parity.cjs holds the two together.
+--- {tools.test}/test-tap-hold-hold-options-parity.cjs holds the two together.
 --- ==============================================================================
 
 local M = {}

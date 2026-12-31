@@ -27,23 +27,23 @@
 		{
 			"id": "macos-repeat",
 			"platform": "macos",
-			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
+			"file": "{ergoptia.macos}/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+			"sha256": "2d8006ba0b6f87f460fd44a93e52a30f66c01b174481a5d17999b4d87f55bcfa"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
-			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
+			"file": "{ergoptia.macos}/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+			"sha256": "0dc7d6b734b8ec08ff9a52f449666259a29a07dbd3956236cb8b00c796872429"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
-			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
+			"file": "{ergoptia.macos}/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+			"sha256": "2d8006ba0b6f87f460fd44a93e52a30f66c01b174481a5d17999b4d87f55bcfa"
 		},
 		{
 			"id": "linux-repeat",
@@ -55,9 +55,9 @@
 		{
 			"id": "linux-control",
 			"platform": "linux",
-			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "6ed9b61e54c56ba9fa44be9ed05e48d4b217489b582026c22c70267f8625dce4"
+			"sha256": "95f4e9907cef14e29c3af1862582d355d10661cc2da9f472112ed4ae3c6726cb"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -76,9 +76,9 @@
 		{
 			"id": "macos-dead-native",
 			"platform": "macos",
-			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
+			"file": "{ergoptia.macos}/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+			"sha256": "0dc7d6b734b8ec08ff9a52f449666259a29a07dbd3956236cb8b00c796872429"
 		},
 		{
 			"id": "linux-dead-capture",
@@ -90,9 +90,9 @@
 		{
 			"id": "linux-dead-consume",
 			"platform": "linux",
-			"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
+			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "d0a9f7cb2951593a1e013f1d3baea77dc3d6b23721acc266d5189d92bc13acf9"
+			"sha256": "e7db425b4d1f1615d795d3de93b81745d7ecd239950a8ab9637f211bad85e804"
 		},
 		{
 			"id": "windows-layout-emulation",

@@ -709,7 +709,7 @@ function M.generate(ctx, menu_mods, actions)
 
 	-- One builder per top-level id. Each returns the rows it places, and the
 	-- loop after this table decides WHERE: the manifest's order, not this
-	-- table's. tools/test/test-menu-top-level-parity.cjs holds these keys to the
+	-- table's. {tools.test}/test-menu-top-level-parity.cjs holds these keys to the
 	-- ids the manifest declares for macOS, in both directions.
 	local builders = {
 		["keyboard_layout"] = function()

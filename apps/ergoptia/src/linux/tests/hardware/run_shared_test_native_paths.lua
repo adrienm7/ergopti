@@ -7,8 +7,9 @@
 --- ==============================================================================
 
 local repository, mode = assert(arg[1]), assert(arg[2])
-local driver = repository .. "/apps/ergoptia/src/linux"
-local shared = repository .. "/apps/ergoptia/src/common"
+local path_ids = dofile(repository .. "/manifest/_generated/paths.lua").ids
+local driver = repository .. "/" .. path_ids["ergoptia.linux"]
+local shared = repository .. "/" .. path_ids["ergoptia.shared"]
 package.path = table.concat({ driver .. "/?.lua", driver .. "/?/init.lua",
     shared .. "/?.lua", shared .. "/?/init.lua", driver .. "/tests/?.lua",
     driver .. "/tests/?/init.lua", package.path }, ";")

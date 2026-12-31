@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Reads the text of a built-in corpus for the Studio page's « Typed with the
 --- Ergopti+ shortcuts » (LAYOUT_ANALYSIS_HOST.loadCorpusText). The app ships the
---- corpus tables but no text (27 MB, packages/analysis/analyzer/docs/layout-analysis.md, « Built-in
+--- corpus tables but no text (27 MB, {analyzer}/docs/layout-analysis.md, « Built-in
 --- texts in the app »), so the host downloads the text from this repository
 --- (the parent of the paths manifest's corpus folder, which holds it at its
 --- public URL corpus/<file>) into its cache folder, once, and hands the page its
@@ -34,7 +34,7 @@ local M = {}
 
 local RepoPaths = require("core.text.engine.repo_paths")
 
--- The extensions a built-in corpus text has (tools/codegen/layouts/codegen-layout-analysis-data-js.cjs).
+-- The extensions a built-in corpus text has ({tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }
 -- A refusal code the page receives.
 local CODE = "^[a-z_]+$"

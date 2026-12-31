@@ -26,7 +26,7 @@
 --- synchronised, making drift immediately visible" — and nothing made that true.
 --- Measured: 138 vectors across 20 ports, 61 of them referenced here by id.
 ---
---- tools/test/test-port-vector-traceability.cjs ratchets that number, so the
+--- {tools.test}/test-port-vector-traceability.cjs ratchets that number, so the
 --- link can only get better. Naming a vector id in a test is what makes that
 --- test traceable — prefer including the id in the assertion message when adding
 --- one.

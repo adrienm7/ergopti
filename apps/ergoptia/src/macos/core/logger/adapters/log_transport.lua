@@ -44,7 +44,7 @@ local LOG_PUMP_INTERVAL_SEC = 0.01
 -- into a fatal exit. Registry: common/core/timing/data/constants.toml [logger]
 -- ack_retry_ms, ack_retry_cap_ms and stall_fatal_ms. The logger cannot read the
 -- registry at runtime (infra.timings logs through this transport), so
--- tools/test/test-logger-scalars-single-source.cjs pins these copies instead.
+-- {tools.test}/test-logger-scalars-single-source.cjs pins these copies instead.
 local ACK_RETRY_SEC = 0.5
 local ACK_RETRY_CAP_SEC = 4
 local STALL_FATAL_SEC = 30

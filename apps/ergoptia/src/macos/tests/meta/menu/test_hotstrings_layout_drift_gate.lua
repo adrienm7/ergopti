@@ -117,7 +117,7 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- The extensions row. A first pass on 2026-08-04 removed it from this list on
 	-- the manifest's word that it "scans a Windows extensions directory" and that
 	-- neither Lua driver ships one. Both halves were false: the directory is
-	-- apps/ergoptia/src/extensions, part of this repository and shipped to all
+	-- {ergoptia.extensions}, part of this repository and shipped to all
 	-- three drivers, and macOS has scanned it all along — hotstring_counter.lua
 	-- walks ext_root for manifest.toml + hotstrings/*.toml and builder.lua renders
 	-- the section under this very header. The row was restricted out of a menu that
@@ -157,7 +157,7 @@ local CANONICAL_LAYOUT_MENU = {
 	"---",
 	-- UPDATED 2026-11-19 (maintainer): input sources, emulation, then the
 	-- layout tuning that adjusts the OS layout or the emulated one, the rows
-	-- that tune no layout last (docs/memory/maintainer-decisions.md, « The
+	-- that tune no layout last ({docs.memory}/maintainer-decisions.md, « The
 	-- layout menu: input sources, emulation, tuning »). « Disposition
 	-- personnalisée » and its `custom_layouts` list left: on this driver it
 	-- listed the registry layouts the input sources list too, with the same

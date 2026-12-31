@@ -4,7 +4,7 @@
 --- MODULE: MouseControl Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the MouseControl port contract defined in
---- apps/ergoptia/src/common/core/ports/MouseControl.spec.js. Wraps hs.mouse and
+--- {ergoptia.shared}/core/ports/MouseControl.spec.js. Wraps hs.mouse and
 --- hs.screen to move the cursor and query monitor geometry without coupling
 --- domain modules to hs APIs.
 ---

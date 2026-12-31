@@ -20,8 +20,8 @@ local Json = require("core.text.engine.json")
 
 local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local CHANNEL = require("updater.engine.manager").installed_channel()
-local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/index.json"
-local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
+local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json"
+local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
 -- The interpreter the managed Python dependency answers with.
 local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.18+20261215-x86_64-gnu/python/bin/python3"
@@ -1033,7 +1033,7 @@ helpers.describe("layout manager (Linux): what the package ships", function()
 		helpers.assert_contains(LayoutRegistry.installer_path("/repo/apps/ergoptia/src/linux", in_checkout),
 			XKB_INSTALLATION .. "/user_layout_installer.py")
 		helpers.assert_contains(LayoutRegistry.bundled_dir("/repo/apps/ergoptia/src/linux", settings, in_checkout),
-			"/packages/layout/layouts/catalog/common/")
+			"/" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/")
 		helpers.assert_nil(LayoutRegistry.installer_path("/nowhere", function() return false end))
 		helpers.assert_nil(LayoutRegistry.converter_data_path("/nowhere", function() return false end))
 	end)

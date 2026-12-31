@@ -6,7 +6,7 @@
 --- Applies the number-row options (layout.direct_access_digits and
 --- layout.number_row_reorder_edges) to the TEXT of a macOS .keylayout, so the
 --- macOS driver installs a layout that already types them
---- (packages/layout/editor/docs/layout-option-emulation.md, sections 2 and 3.1). Also gives a
+--- ({editor}/docs/layout-option-emulation.md, sections 2 and 3.1). Also gives a
 --- build its own keyboard name and id, and reads back what the number row types,
 --- which the driver compares with what the system reports once it is selected.
 ---
@@ -16,7 +16,7 @@
 ---    takes what the key typed with Shift and Caps, and Shift+Caps follows Shift;
 ---    availability and refusal reasons come from layouts/engine/layout/number_row_policy.lua. The
 ---    Linux converter applies the same rule to its grid (xkb_converter.lua), and
----    tools/test/test-keylayout-row-options.cjs requires both to give the same
+---    {tools.test}/test-keylayout-row-options.cjs requires both to give the same
 ---    XKB files on every case of row_options_vectors.json.
 --- 2. Only the keyMaps the plain, Shift, Caps and Shift+Caps presses select in the
 ---    default keyMapSet change, so Cmd, Ctrl and Option keep the layout's own

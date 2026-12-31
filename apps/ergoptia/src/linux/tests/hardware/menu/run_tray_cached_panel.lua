@@ -16,7 +16,7 @@
 --- kept the rows of before, and the second click reached a row id that no
 --- longer existed.
 ---
---- HOW TO RUN IT (from apps/ergoptia/src/linux):
+--- HOW TO RUN IT (from {ergoptia.linux}):
 ---   dbus-run-session -- sh -c 'python3 tests/hardware/plasma_panel.py --ready-file R
 ---     --path "Shortcuts probe > Switch probe" --clicks 2 & …;
 ---     xvfb-run -a luajit tests/hardware/menu/run_tray_cached_panel.lua 20'

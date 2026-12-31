@@ -7,7 +7,7 @@
 --- symbols and XCompose text it writes for a hand-written layout (dead keys, a
 --- chained dead key, a multi-character output, XKB hints) must equal the Python
 --- converter's, and a layout that cannot be converted is refused with a reason.
---- tools/test/test-keylayout-canonical-parity.cjs compares both converters on
+--- {tools.test}/test-keylayout-canonical-parity.cjs compares both converters on
 --- every shipped layout; this contract keeps the pure module honest in the Lua
 --- suites of both drivers.
 --- ==============================================================================

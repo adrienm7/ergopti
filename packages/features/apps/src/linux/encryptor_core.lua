@@ -6,7 +6,7 @@
 --- The Linux Encryptor's conversion and its per-file flow, the port of the macOS
 --- Encryptor.app (Scripts/main.applescript and encryptor_convert.sh). The file
 --- container is common/apps/data/encryptor/format.json
---- (docs/security/encryptor_format.md): a header, OpenSSL's enc envelope and an
+--- ({docs}/security/encryptor_format.md): a header, OpenSSL's enc envelope and an
 --- HMAC-SHA256 tag, so a file encrypted here opens on macOS and Windows and the
 --- other way round.
 ---

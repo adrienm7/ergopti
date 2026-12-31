@@ -1,12 +1,13 @@
 -- tools/test/linux-metrics-aggregation-native.lua
 -- Execute production projection against real SQLite, then against raw-row SQL.
 local root, database = assert(arg[1]), assert(arg[2])
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
 local control = arg[3]
 assert(control == nil or control == 'legacy-global-column' or control == 'legacy-app-column',
 	'unknown raw projection contract control')
-package.path = root .. '/apps/ergoptia/src/linux/?.lua;'
-	.. root .. '/apps/ergoptia/src/common/?.lua;'
-	.. root .. '/apps/ergoptia/src/common/?/init.lua;' .. package.path
+package.path = root .. '/' .. path_ids["ergoptia.linux"] .. '/?.lua;'
+	.. root .. '/' .. path_ids["ergoptia.shared"] .. '/?.lua;'
+	.. root .. '/' .. path_ids["ergoptia.shared"] .. '/?/init.lua;' .. package.path
 package.loaded['core.logger.engine.shim'] = {
 	debug = function() end, info = function() end,
 	warn = function(_, message) error(message) end,

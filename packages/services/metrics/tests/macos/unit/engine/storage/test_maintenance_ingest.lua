@@ -40,7 +40,8 @@ end
 
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
+ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+ local driver, shared = root .. '/' .. path_ids["ergoptia.macos"], root .. '/' .. path_ids["ergoptia.shared"]
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -110,7 +111,7 @@ helpers.describe('dashboard export and purge through the macOS ingest', function
 import importlib.util,os,sys,tempfile,re
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/']=] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [=[/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-') as tmp:

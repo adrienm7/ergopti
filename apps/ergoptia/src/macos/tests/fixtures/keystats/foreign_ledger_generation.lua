@@ -8,12 +8,13 @@
 --- ==============================================================================
 
 local root, temporary = assert(arg[3]), assert(arg[2])
-local driver = root .. "/apps/ergoptia/src/macos"
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+local driver = root .. "/" .. path_ids["ergoptia.macos"]
 -- Interpreter wrappers can inject host Lua modules before this fixture starts.
 -- Physical replay must remain runnable with only the repository's Lua sources.
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/common/?.lua;"
-	.. root .. "/apps/ergoptia/src/common/?/init.lua"
+	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;"
+	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?/init.lua"
 package.cpath = ""
 
 local Json, Helpers = require("core.text.engine.json"), require("tests.helpers")

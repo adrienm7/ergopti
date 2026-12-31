@@ -7,7 +7,7 @@
 --- chords of common/shortcuts/data/actions/script_chords.json (AltGr, or the right
 --- Option key on macOS, with Enter, Backspace, Delete or Escape). Windows
 --- applies the same rule in settings/engine/io.ahk (ScriptShortcutSlotRunsAction);
---- tools/test/test-script-chords-three-os.cjs pins the three drivers together.
+--- {tools.test}/test-script-chords-three-os.cjs pins the three drivers together.
 ---
 --- FEATURES & RATIONALE:
 --- 1. A chord belongs to the driver only while its slot runs an action: an
