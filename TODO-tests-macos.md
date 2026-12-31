@@ -385,6 +385,13 @@ Hands needed:
       `Prix : 19,99 × 3 =` shows `59,97`, `sqrt(16)=` shows `4`. 2. Backspace right after gives `12 + 30 =` back.
       3. Any other key lets it go, and Tab is then an ordinary Tab. 4. `1.2.3 + 1 =` and `f(2)+3 =` show nothing;
       nothing in a password field. 5. « Write it by itself »: the result comes without Tab. 6. Off: nothing.
+- [ ] <!-- field-point: quick_units --> Unit conversion after « = » (hotstrings.quick_units, offered by default,
+      Hotstrings > Parameters > Quick answers), typography French, in TextEdit and a browser field: after
+      `10 km en miles =` the bubble shows `6,21371 mi`, VoiceOver says it and Tab writes it; `en miles, 10 km ça fait =`
+      gives the same; `1 gallon en litres =` shows `3,78541 L (US)` and Tab writes it without `(US)`; Backspace right
+      after takes the answer back; `je pars dans 10 km =` shows nothing; nothing in a password field. The sums off and
+      this row on: `12 + 30 =` shows nothing, the conversion still answers. « Write it by itself »: the answer comes
+      without Tab. Off: nothing. The setting is kept after a restart.
 - [ ] <!-- field-point: tray_icon_missing --> Missing menu-bar logo (TRAY-05, 2026-11-21): in a copy of the app, move
       `img/logo/logo_simple_disabled.png` away and start it: running, the usual logo; pause: the item shows « ⚠︎ »
       instead of the logo, VoiceOver reads « Ergoptia (paused, icon file missing, reinstall Ergoptia) » in the

@@ -2,8 +2,8 @@
 
 The chart libraries, fengari-web, js-yaml and fflate below use the MIT license; smol-toml and the
 sprintf-js code embedded in fengari-web use the BSD 3-Clause license, whose
-notices follow the MIT text; the Unicode data of the layout editor uses the
-Unicode License v3, last. Copyright notices are retained below.
+notices follow the MIT text; the Unicode data of the layout editor and of the unit
+conversion uses the Unicode License v3, last. Copyright notices are retained below.
 
 - Chart.js 4.4.9: Copyright (c) 2014-2024 Chart.js Contributors.
 - chartjs-adapter-date-fns 3.0.0: Copyright (c) 2019 Chart.js Contributors.
@@ -104,6 +104,11 @@ name aliases and block names of the Unicode Character Database 17.0.0, encoded
 by `tools/codegen/hotstrings/codegen-unicode-names.cjs` from the files vendored in
 `tools/codegen/unicode/`, for the layout editor's name search and character
 magnifier.
+
+`hotstrings/data/quick_answers/languages/` holds the names of the units in 21
+languages, taken from Unicode CLDR 49.1 by
+`tools/codegen/hotstrings/codegen-quick-units.cjs`, for the conversion of units
+after « = ». The same license applies.
 
 UNICODE LICENSE V3
 

@@ -399,6 +399,12 @@
 			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
 		},
 		{
+			"id": "quick_units",
+			"title": "Unit conversion after « = »: shown after a question in any order, typed by Tab or by itself, by its own setting",
+			"checks": [],
+			"not_testable": "A field run types no text: a person asks conversions in a real editor and a browser, and reads the answer and what Tab and Backspace leave."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],

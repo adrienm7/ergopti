@@ -379,6 +379,13 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       any other key lets it go and Tab is then an ordinary Tab. `10/4=` shows `2,5` (typography French) or `2.5`
       (English), `Prix : 19,99 × 3 =` shows `59,97`, `sqrt(16)=` shows `4`; `1.2.3 + 1 =` and `f(2)+3 =` show nothing;
       nothing in a password field. « Write it by itself »: the result comes without Tab. Off: nothing.
+- [ ] <!-- field-point: quick_units --> **Unit conversion after « = »** (`hotstrings.quick_units`, offered by default,
+      menu Hotstrings > Parameters > Quick answers), typography French, in a GTK editor and a browser field: after
+      `10 km en miles =` the bubble shows `6,21371 mi`, Orca says it and Tab writes it; `en miles, 10 km ça fait =`
+      gives the same; `1 gallon en litres =` shows `3,78541 L (US)` and Tab writes it without `(US)`; Backspace right
+      after takes the answer back; `je pars dans 10 km =` shows nothing; nothing in a password field. The sums off and
+      this row on: `12 + 30 =` shows nothing, the conversion still answers. « Write it by itself »: the answer comes
+      without Tab. Off: nothing. The setting is kept after a restart.
 - [ ] <!-- field-point: preview_announcements --> Screen-reader switch of the previews (2026-11-21): with Orca
       on, Hotstrings > Preview bubbles > « Read previews to the screen reader » ticked by default: a preview and a
       finished AI prediction are said; uncheck it: both still draw and nothing is said; check it again: said again,
