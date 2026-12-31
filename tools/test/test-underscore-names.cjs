@@ -86,6 +86,17 @@ function paths() {
 	);
 }
 
+/** The id of a check, in our tools and in the application. */
+function checkIds(read) {
+	const step = "count(db, 'live-check')";
+	assert.equal(read(step), "count(db, 'live_check')");
+	assert.equal(
+		read(step, undefined, { isShipped: true }),
+		step,
+		'the id of a check is a word in the application'
+	);
+}
+
 /** The names Lua patterns escape, and those whose start may be a folder or nothing. */
 function rareSpellings(read) {
 	const cases = [
@@ -165,6 +176,7 @@ function references() {
 		['a live-check of ours', 'a live-check of ours']
 	];
 	rareSpellings(read);
+	checkIds(read);
 	for (const [text, wanted] of cases) assert.equal(read(text), wanted);
 	const prefixes = "[/^(edit-history-|a-b)/, 'bug-csv-', 'x-', 'a-word', 'edit-x.test.cjs']";
 	assert.equal(

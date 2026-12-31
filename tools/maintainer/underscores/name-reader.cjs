@@ -258,7 +258,7 @@ function decide(name, place, index, isNamer) {
 	const isQuoted = isString(before, after);
 	// The first column of a list, as the live checks print theirs.
 	const isListed = /(?:^|\n)$/.test(before) && /^ {2}/.test(after);
-	if (index.strings.has(name) && (isQuoted || isListed)) return true;
+	if (!place.isShipped && index.strings.has(name) && (isQuoted || isListed)) return true;
 	if (!index.names.has(name)) return false;
 	const said = verdict(name, place, index);
 	if (said !== null) return said;
@@ -296,12 +296,13 @@ function renameLuaNames(text, folder, index, isNamer) {
  * @param {string} text
  * @param {string} file The former path of the file that holds it.
  * @param {ReturnType<typeof createIndex>} index
- * @param {{isNamer?: boolean, tell?: (kind: string, name: string, offset: number) => void}} [how]
- *   Whether a whole string of this file that spells such a name is one, and who is told of
- *   what nothing decides.
+ * @param {{isNamer?: boolean, isShipped?: boolean, tell?: (kind: string, name: string, offset: number) => void}} [how]
+ *   Whether a whole string of this file that spells such a name is one, whether this file is in
+ *   an application, where the id of a check is only a word, and who is told of what nothing
+ *   decides.
  * @returns {string}
  */
-function renameIn(text, file, index, { isNamer = false, tell = () => {} } = {}) {
+function renameIn(text, file, index, { isNamer = false, isShipped = false, tell = () => {} } = {}) {
 	const folder = posix.dirname(file);
 	const isKnown = (name) => index.names.has(name) || index.strings.has(name);
 	const rename = (word, offset) => {
@@ -313,7 +314,7 @@ function renameIn(text, file, index, { isNamer = false, tell = () => {} } = {}) 
 		const before = text.slice(Math.max(0, offset - AROUND), offset);
 		const after = text.slice(offset + word.length, offset + word.length + AROUND);
 		if (isForeign(name, before, after)) return word;
-		const said = decide(name, { before, after, folder }, index, isNamer);
+		const said = decide(name, { before, after, folder, isShipped }, index, isNamer);
 		if (said === null) tellWord(name, { before, after, offset }, tell);
 		return said ? underscored(word) : word;
 	};

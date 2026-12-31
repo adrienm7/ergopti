@@ -554,6 +554,7 @@
 		"{tools.test}/mutation/tools/maintainer-live/lib/journals",
 		"{github}/actions"
 	],
+	"shipped": ["{ergoptia}/src/**", "{packages}/**/src/**"],
 	"live_checks": ["{tools.maintainer}/windows-live-checks-*.cjs"],
 	"links": ["{docs.audits}/**", "{docs.plans}/**"],
 	"gates": "{tools.test}/verify-change.cjs",

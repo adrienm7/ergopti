@@ -87,8 +87,13 @@ function pathStep(tracked, texts, rules) {
 	});
 	const isNamer = matcher(rules.namers);
 	const isPrefixed = matcher(rules.prefixed);
+	const isShipped = matcher(rules.shipped);
 	const rename = (text, file, tell) => {
-		const read = renameIn(text, file, index, { isNamer: isNamer(file), tell });
+		const read = renameIn(text, file, index, {
+			isNamer: isNamer(file),
+			isShipped: isShipped(file),
+			tell
+		});
 		const out = moves.has(file) ? renameTitle(read, file) : read;
 		return isPrefixed(file) ? renamePrefixes(out) : out;
 	};
