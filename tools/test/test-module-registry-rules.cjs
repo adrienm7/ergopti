@@ -91,6 +91,8 @@ const SCHEMAS = [
 	],
 	[{ additionalProperties: false }, { toString: 1 }, ['(root): unknown key « toString »']],
 	[{ additionalProperties: true }, { c: 3 }, []],
+	[{ additionalProperties: { type: 'string' } }, { c: 3 }, ['/c: must be of type string']],
+	[{ additionalProperties: { type: 'string' } }, { c: 'three' }, []],
 	[{ oneOf: [{ const: 1 }, { type: 'string' }] }, 'a', []],
 	[{ oneOf: [{ const: 1 }, { type: 'string' }] }, 2, ['(root): matches 0 of the allowed forms']],
 	[{ oneOf: [{ const: 1 }, { type: 'integer' }] }, 1, ['(root): matches 2 of the allowed forms']],

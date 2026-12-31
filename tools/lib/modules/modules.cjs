@@ -168,6 +168,8 @@ function validateNode(value, node, root, where, errors) {
 			if (Object.hasOwn(properties, key))
 				validateNode(child, properties[key], root, `${where}/${key}`, errors);
 			else if (node.additionalProperties === false) errors.push(`${where}: unknown key « ${key} »`);
+			else if (jsonType(node.additionalProperties) === 'object')
+				validateNode(child, node.additionalProperties, root, `${where}/${key}`, errors);
 		}
 	}
 }
