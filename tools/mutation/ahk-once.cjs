@@ -15,14 +15,15 @@
  * 2. What a value enters is a fact of the code, not of a test: one test file
  *    entering the owner tells it, so a coverage kept from before this was noted
  *    is completed by a few files and never measured again as a whole.
- * 3. A value whose owner is outside the measured sources is not seen: nothing
- *    says which tests enter that owner.
+ * 3. The owner can be outside the sources of the module: it is then measured with
+ *    them, or nothing would say which tests enter it.
  * ==============================================================================
  */
 
 'use strict';
 
-const { expressionEnd, functionAt } = require('./ahk-syntax.cjs');
+const { isMember } = require('./ahk-kill-state.cjs');
+const { expressionEnd, functionAt, listFunctions } = require('./ahk-syntax.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const STATIC = /^static$/i;
@@ -51,8 +52,9 @@ function declaredValues(tokens, index) {
  * Lists the static values inside the functions of a source that call something.
  * @param {string} source File text.
  * @param {object[]} functions Its functions, from listFunctions.
- * @returns {{owner: number, start: number, end: number, names: string[]}[]} The ordinal of the
- *   function around each value, its place, and the names it uses, in lower case.
+ * @returns {{owner: number, start: number, end: number, names: string[], direct: string[]}[]} The
+ *   ordinal of the function around each value, its place, the names it uses, in lower case,
+ *   and those that are no member of another.
  */
 function onceValues(source, functions) {
 	const tokens = tokenize(source, 'ahk');
@@ -64,12 +66,17 @@ function onceValues(source, functions) {
 			.filter(({ first }) => tokens[first].type !== 'section')
 			.map(({ first, last }) => ({ first, last, held: tokens.slice(first, last + 1) }))
 			.filter(({ held }) => held.some(({ text }) => text === '('))
-			.map(({ first, last, held }) => ({
-				owner,
-				start: tokens[first].start,
-				end: tokens[last].end,
-				names: held.filter(({ type }) => type === 'name').map(({ text }) => text.toLowerCase())
-			}));
+			.map(({ first, last, held }) => {
+				const named = held.filter(({ type }) => type === 'name');
+				const lower = (list) => list.map(({ text }) => text.toLowerCase());
+				return {
+					owner,
+					start: tokens[first].start,
+					end: tokens[last].end,
+					names: lower(named),
+					direct: lower(named.filter((token) => !isMember(tokens, tokens.indexOf(token))))
+				};
+			});
 	});
 }
 
@@ -79,6 +86,26 @@ function definedNames(source, functions) {
 	return new Set(
 		[...functions.map(({ name }) => name), ...classes].map((name) => name.toLowerCase())
 	);
+}
+
+/**
+ * Finds, among the other sources of the driver, those with a static value that runs code of a
+ * module. A member says too little to count: many objects have a « Call » or a « Close ».
+ * @param {Map<string, string>} others The text of each other source.
+ * @param {string[]} module The texts of the module.
+ * @returns {string[]} The files to measure with the module.
+ */
+function ownersBeyond(others, module) {
+	const defined = new Set(
+		module.flatMap((source) => [...definedNames(source, listFunctions(source))])
+	);
+	return [...others]
+		.filter(([, source]) =>
+			onceValues(source, listFunctions(source)).some(({ direct }) =>
+				direct.some((name) => defined.has(name))
+			)
+		)
+		.map(([file]) => file);
 }
 
 /**
@@ -211,4 +238,4 @@ class OnceCredit {
 	}
 }
 
-module.exports = { addAll, OnceCredit, onceEdits, onceValues };
+module.exports = { addAll, OnceCredit, onceEdits, onceValues, ownersBeyond };

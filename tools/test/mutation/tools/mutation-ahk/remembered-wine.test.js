@@ -91,6 +91,27 @@ test('a value the unchanged code remembered kills nothing', { skip }, () =>
 	})
 );
 
+test(
+	'a value computed once outside the module counts for every test of its function',
+	{ skip },
+	() =>
+		inFolder((root) => {
+			const source = ['#Include rate.ahk', 'Factor() {', '\treturn 10', '}'];
+			writeShop(root, source, {
+				// It runs first and computes the value: alone it notices nothing.
+				'test_first.ahk': ['Test("any rate", () => Rate(1))'],
+				'test_second.ahk': ['Test("the rate", () => AssertEqual(Rate(2), 20))']
+			});
+			const rate = ['Rate(A) {', '\tstatic Held := Factor()', '\treturn Held * A', '}'];
+			const unread = (folder) => ({ [`${DRIVER}/${folder}/rate.ahk`]: rate });
+			writeFiles(root, { [`${DRIVER}/rate.ahk`]: rate, ...unread('vendor'), ...unread('tests') });
+			const { mutants, said } = judge(root);
+			assert.deepEqual(mutants.survivors, [], said);
+			assert.ok(mutants.killed.length > 0);
+			assert.ok(mutants.killed.every(({ file }) => file === `${DRIVER}/shop.ahk`));
+		})
+);
+
 test('a verdict ends when a fixture its test reads changes', { skip }, () =>
 	inFolder((root) => {
 		const reads = [

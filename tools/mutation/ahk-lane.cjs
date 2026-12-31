@@ -36,6 +36,7 @@ const { BatchJudge } = require('./ahk-batch.cjs');
 const { childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
 const { confirmKill, passed, readOutcome } = require('./ahk-confirm.cjs');
 const { Coverage } = require('./ahk-coverage.cjs');
+const { ownersBeyond } = require('./ahk-once.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
@@ -85,6 +86,23 @@ function numberFunctions(mutated, files) {
 			const ids = functions.map((found) => numbered.push(found));
 			return [file, { paths: twins(file, files), source, functions, ids }];
 		})
+	);
+}
+
+/**
+ * The driver's sources outside a module whose static values run code of it: the tests of
+ * their functions can kill a mutant there (ahk-once.cjs).
+ * @param {string[]} covered The sources of the module.
+ * @param {string[]} files Every file of the tree.
+ * @param {string[]} driver Those of the driver.
+ */
+function beyondModule(covered, files, driver) {
+	const own = new Set(covered.flatMap((file) => twins(file, files)));
+	const isOther = (file) =>
+		file.endsWith('.ahk') && !/\/(?:tests|vendor)\//.test(file) && !own.has(file);
+	return ownersBeyond(
+		new Map(driver.filter(isOther).map((file) => [file, read(file)])),
+		covered.map(read)
 	);
 }
 
@@ -434,7 +452,12 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 	);
 	if (chosen.length === 0) throw new Error('the windows lane selects no unit test file');
 	const hashes = hashFiles(suite, chosen, runner);
-	const sources = numberFunctions(covered, files);
+	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
+	const watched = files.filter((file) =>
+		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
+	);
+	const measured = [...covered, ...beyondModule(covered, files, watched)];
+	const sources = numberFunctions(measured, files);
 	const session = wine.openSession(roots.length);
 	const states = runner.killStates();
 	const killStates = (file) => states.state(below(file));
@@ -447,10 +470,6 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 		session.dispose();
 		throw error;
 	}
-	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
-	const watched = files.filter((file) =>
-		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
-	);
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
 	const notes = memo(stateNotes(cache, states));
 	const own = { sources, coverage, tree, quick, budget, states, notes };

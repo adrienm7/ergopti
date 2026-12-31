@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addAll, OnceCredit, onceValues } from '../../../../mutation/ahk-once.cjs';
+import { addAll, OnceCredit, onceValues, ownersBeyond } from '../../../../mutation/ahk-once.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
 
 /** The values noted in a function holding some lines. */
@@ -33,6 +33,22 @@ test('each static value that calls something is noted, whatever stands beside it
 
 test('a value opening with a text laid out below its line is left alone', () => {
 	assert.deepEqual(values('static A :=', '(', 'text', ') . G(1)'), []);
+});
+
+test('a source whose static value runs code of a module is measured with it', () => {
+	const others = new Map(
+		Object.entries({
+			'calls.ahk': 'A() {\n\tstatic Held := Build()\n}\n',
+			'makes.ahk': 'A() {\n\tstatic Held := SHOP(1)\n}\n',
+			'reads.ahk': 'A() {\n\tstatic Held := Pick(Shop)\n}\n',
+			'member.ahk': 'A() {\n\tstatic Held := Other.Build()\n}\n',
+			'later.ahk': 'A() {\n\treturn Build()\n}\n',
+			'apart.ahk': 'A() {\n\tstatic Held := Else()\n}\n'
+		})
+	);
+	const module = ['Build() => 1\n', 'class Shop {\n}\n'];
+	assert.deepEqual(ownersBeyond(others, module), ['calls.ahk', 'makes.ahk', 'reads.ahk']);
+	assert.deepEqual(ownersBeyond(others, []), []);
 });
 
 /** Sources numbered as a lane numbers them, by file name. */
