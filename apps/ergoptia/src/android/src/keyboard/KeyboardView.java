@@ -152,16 +152,15 @@ final class KeyboardView extends View {
 
 	/** The suggestion or the button of the bar under a finger that may still become a long press. */
 	private Tip pressed;
-	private int button = NO_BUTTON;
-	private static final int NO_BUTTON = -1;
+	private Integer button;
 	private int presser;
 	private final Runnable longer = new Runnable() {
 		public void run() {
 			Tip t = pressed;
-			int tool = button;
+			Integer tool = button;
 			pressed = null;
-			button = NO_BUTTON;
-			if (t == null && tool == NO_BUTTON) return;
+			button = null;
+			if (t == null && tool == null) return;
 			buzz(HapticFeedbackConstants.LONG_PRESS);
 			if (t != null) t.held.run();
 			else host.about(tool);
@@ -177,13 +176,13 @@ final class KeyboardView extends View {
 	/** Does what was pressed, unless its long press took it. */
 	private void release(boolean write) {
 		Tip t = pressed;
-		int tool = button;
+		Integer tool = button;
 		pressed = null;
-		button = NO_BUTTON;
+		button = null;
 		hand.removeCallbacks(longer);
 		if (!write) return;
 		if (t != null) host.takes(t);
-		if (tool != NO_BUTTON) host.tool(tool);
+		if (tool != null) host.tool(tool);
 	}
 
 	private static final class Finger {

@@ -24,9 +24,21 @@ final class Finder {
 		final boolean isSwitch;
 		/** The same name may stand twice in a page: which one it is, from 0. */
 		final int nth;
+		/** Whether it is the page itself, which is none of its own lines. */
+		final boolean isPage;
 		private final String asName, asRest;
 
-		Line(int page, String title, Listener said, String name, String help, String words, String behind, int nth) {
+		Line(
+			int page,
+			String title,
+			Listener said,
+			String name,
+			String help,
+			String words,
+			String behind,
+			int nth,
+			boolean isPage
+		) {
 			this.page = page;
 			section = said.section;
 			key = said.key;
@@ -35,6 +47,7 @@ final class Finder {
 			this.help = help;
 			this.behind = behind;
 			this.nth = nth;
+			this.isPage = isPage;
 			asName = " " + plain(name);
 			asRest = " " + plain(help + " " + section + " " + title + " " + said.words + " " + words);
 		}
@@ -57,8 +70,6 @@ final class Finder {
 		void hidden(String name, String help, String behind) {}
 	}
 
-	/** The place of a page among its own lines: it is none of them. */
-	static final int WHOLE = -1;
 	/** The pages read, one after the other, and their lines. */
 	final List<Line> all = new ArrayList<Line>();
 	/** The least letters of a word that may hold one mistake. */
@@ -83,7 +94,7 @@ final class Finder {
 			private void keep(String name, String help, String words, String behind) {
 				int n = 0;
 				for (Line l : all) if (l.page == page && l.name.equals(name) && l.behind.isEmpty()) n++;
-				all.add(new Line(page, title, this, name, help, words, behind, n));
+				all.add(new Line(page, title, this, name, help, words, behind, n, false));
 			}
 		};
 	}
@@ -92,7 +103,7 @@ final class Finder {
 	void page(int page, String title, String help, String words) {
 		Listener said = reading(page, title);
 		said.words = words;
-		all.add(new Line(page, title, said, title, help, "", "", WHOLE));
+		all.add(new Line(page, title, said, title, help, "", "", 0, true));
 	}
 
 	/** What finds the view of one line again when its page is drawn. */

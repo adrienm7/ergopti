@@ -81,7 +81,7 @@ public class FinderTest extends Options {
 		Assert.assertTrue(f.find("zzzzzz").isEmpty());
 		for (int i = 0; i < Reglages.PAGES.length; i++) {
 			int n = 0;
-			for (Finder.Line l : f.all) if (l.page == i && l.nth != Finder.WHOLE) n++;
+			for (Finder.Line l : f.all) if (l.page == i && !l.isPage) n++;
 			Assert.assertTrue(Reglages.PAGES[i] + " has no line", n > 0 || i == Reglages.PRIVACY || i == Reglages.CHANGES);
 		}
 	}
@@ -95,7 +95,7 @@ public class FinderTest extends Options {
 		for (Finder.Line l : new ArrayList<>(whole().all)) {
 			((SearchBox.Host) m.invoke(a)).open(l);
 			ShadowLooper.runUiThreadTasks();
-			if (l.nth == Finder.WHOLE) {
+			if (l.isPage) {
 				Assert.assertNotNull(says(root(), Reglages.PAGES[l.page]));
 				continue;
 			}

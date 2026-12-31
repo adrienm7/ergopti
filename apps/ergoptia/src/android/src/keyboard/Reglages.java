@@ -604,7 +604,7 @@ public final class Reglages
 
 			public void open(Finder.Line l) {
 				ime().hideSoftInputFromWindow(menus.getWindowToken(), 0);
-				if (l.nth == Finder.WHOLE) {
+				if (l.isPage) {
 					show(l.page);
 					return;
 				}

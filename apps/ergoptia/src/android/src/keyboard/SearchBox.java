@@ -172,7 +172,7 @@ final class SearchBox {
 
 	private String where(Finder.Line x) {
 		String page = host.title(x.page);
-		if (x.nth == Finder.WHOLE) return x.help;
+		if (x.isPage) return x.help;
 		if (!x.behind.isEmpty()) return page + " › selon «\u00a0" + x.behind + "\u00a0»";
 		return page + (x.section.isEmpty() || x.section.equals(x.name) ? "" : " › " + x.section);
 	}

@@ -41,10 +41,6 @@
 			"sample": "doublinggain=2",
 			"systems": ["android", "ios"]
 		},
-		"constant:5e8f63eee021e904": {
-			"sample": "format=1",
-			"systems": ["android", "ios"]
-		},
 		"constant:8ce1eb54357fc806": {
 			"sample": "certainscore=90",
 			"systems": ["android", "ios"]
