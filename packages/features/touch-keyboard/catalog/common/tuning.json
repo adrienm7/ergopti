@@ -37,6 +37,9 @@
 	},
 	"typist": {
 		"undoMs": 6000,
+		"captureRetryMs": 500,
+		"captureTries": 10,
+		"touch": 48,
 		"againMs": 30,
 		"signs": 48,
 		"gestures": 24,
@@ -280,6 +283,9 @@
 	},
 	"clips": {
 		"undoMs": 6000,
+		"captureRetryMs": 500,
+		"captureTries": 10,
+		"touch": 48,
 		"longestCode": 64,
 		"longestMessage": 1000,
 		"leastOfName": 2,

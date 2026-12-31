@@ -787,7 +787,6 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private void removed(final List<Clips.Clip> l) {
 		if (several.removeAll(l)) chosen();
 		fill();
-		if (l.isEmpty()) return;
 		offer(
 			l.size() == 1 ? "Copie supprimée" : l.size() + " copies supprimées",
 			new Runnable() {

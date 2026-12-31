@@ -167,6 +167,7 @@ public enum Texts {
 		public static let emptyAll: String = "Tout effacer, épinglés compris"
 		public static let emptied: String = "Presse-papiers vidé"
 		public static let emptyAlready: String = "Rien à effacer"
+		public static let refuse: String = "Ne plus proposer"
 		public static let clearNothing: String = "Ne rien oublier"
 		public static let unpin: String = "Ne plus épingler"
 		public static let pastePart: String = "Coller une partie"

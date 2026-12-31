@@ -9,6 +9,7 @@
 .draw
 .font
 .foregroundColor
+.frame
 .heightAnchor
 .isHidden
 .isLowPowerModeEnabled

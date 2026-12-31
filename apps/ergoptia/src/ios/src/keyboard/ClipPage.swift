@@ -137,7 +137,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 
 	/// The bin, which a finger finds a little beyond its edges.
 	private final class Bin: UIButton {
-		static let least: CGFloat = 48
+		static let least = CGFloat(Tuning.Clips.touch)
 
 		override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
 			bounds.insetBy(dx: min(0, (bounds.width - Bin.least) / 2), dy: min(0, (bounds.height - Bin.least) / 2)).contains(point)

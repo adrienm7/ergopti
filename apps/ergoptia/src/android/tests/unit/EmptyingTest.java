@@ -178,4 +178,60 @@ public class EmptyingTest extends Bench {
 		c.back(was);
 		Assert.assertEquals(u, board().getPrimaryClip().getItemAt(0).getUri());
 	}
+
+	/** Either one alone is worth taking back: a copy the history never had, or a history whose last copy is gone. */
+	@Test
+	public void oneWithoutTheOther() throws Exception {
+		open();
+		ClipPage p = opened();
+		touch(p);
+		Assert.assertNotNull(says(p, "Rien à effacer"));
+		Assert.assertNull(says(p, BACK));
+		board().setPrimaryClip(ClipData.newPlainText("", "seul"));
+		settle();
+		clips().all.clear();
+		touch(p);
+		Assert.assertEquals("", last());
+		press(p, BACK);
+		Assert.assertEquals("seul", last());
+		clips().add("un");
+		clips().leave();
+		p.filtered();
+		touch(p);
+		Assert.assertTrue(left().isEmpty());
+		press(p, BACK);
+		Assert.assertEquals(Arrays.asList("un"), left());
+		Assert.assertEquals("", last());
+	}
+
+	/** Refuses what one application lent another for a moment. */
+	@org.robolectric.annotation.Implements(ClipboardManager.class)
+	public static class Shut extends org.robolectric.shadows.ShadowClipboardManager {
+
+		static boolean shut;
+
+		@org.robolectric.annotation.Implementation
+		protected void setPrimaryClip(ClipData d) {
+			if (shut) throw new SecurityException("no longer lent");
+			super.setPrimaryClip(d);
+		}
+	}
+
+	@Test
+	@Config(shadows = Shut.class)
+	public void whatIsNoLongerLent() throws Exception {
+		open();
+		board().setPrimaryClip(ClipData.newRawUri("", Uri.parse("content://un.autre/1")));
+		ClipData was = clips().leave();
+		Shut.shut = true;
+		try {
+			clips().back(was);
+		} finally {
+			Shut.shut = false;
+		}
+		Assert.assertEquals("", last());
+		board().setPrimaryClip(ClipData.newPlainText("", "ensuite"));
+		settle();
+		Assert.assertEquals("the next copy counts", Arrays.asList("ensuite"), left());
+	}
 }

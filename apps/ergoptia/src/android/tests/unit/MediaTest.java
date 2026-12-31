@@ -86,7 +86,10 @@ public class MediaTest extends Bench {
 			if (closed) throw new SecurityException("photos");
 			if (none) return null;
 			MatrixCursor c = new MatrixCursor(p);
-			for (Object[] x : all) c.addRow(x);
+			for (Object[] x : all) {
+				Object[] row = dated(x, p.length);
+				if (((Number) row[3]).longValue() > Long.parseLong(a[0])) c.addRow(row);
+			}
 			return c;
 		}
 
@@ -116,6 +119,18 @@ public class MediaTest extends Bench {
 		public int update(Uri u, ContentValues c, String s, String[] a) {
 			return 0;
 		}
+	}
+
+	private static final Map<Object, Long> TAKEN = new HashMap<>();
+
+	/** The same picture with its time in seconds: the one it says, else that of the first time it was seen, a second after the one before. */
+	static Object[] dated(Object[] picture, int columns) {
+		Object[] row = Arrays.copyOf(picture, columns);
+		if (row[3] == null) row[3] = TAKEN.computeIfAbsent(
+			picture[0] + " " + picture[1],
+			id -> ClipTimes.now() / 1000 + TAKEN.size()
+		);
+		return row;
 	}
 
 	static Uri photo(long id) {
@@ -227,7 +242,7 @@ public class MediaTest extends Bench {
 		java.lang.reflect.Method look = Captures.class.getDeclaredMethod("look");
 		look.setAccessible(true);
 		c.done();
-		Assert.assertFalse("nothing was offered", Store.prefs(k).contains("captureSeen"));
+		Assert.assertFalse("nothing was offered", Store.prefs(k).contains(Offered.UNTIL));
 
 		java.lang.reflect.Field work = Captures.class.getDeclaredField("work");
 		work.setAccessible(true);

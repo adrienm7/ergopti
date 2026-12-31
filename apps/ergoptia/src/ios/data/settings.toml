@@ -305,6 +305,7 @@ rows = [
 	{ id = "clipLongest" },
 	{ id = "clipWeight" },
 	{ id = "clipStyle" },
+	{ id = "offerMinutes" },
 	{ id = "clipParts" },
 	{ id = "clipClean", help = "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid »" },
 	{ id = "clipJoin", byKeys = true },

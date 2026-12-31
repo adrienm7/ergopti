@@ -52,11 +52,11 @@ public struct Clips: Sendable {
 		/// As long as any other copy.
 		private static let likeOthers = -1
 		private static let mega = 1_000_000
-		private static let (minute, day) = (60.0, 24.0 * 3600)
+		fileprivate static let (minute, day) = (60.0, 24.0 * 3600)
 		/// No code with the spaces around it is longer.
 		fileprivate static let longestCode = Tuning.Clips.longestCode
 
-		fileprivate let days, most, longest, heaviest, sensitive, codes: Int
+		fileprivate let days, most, longest, heaviest, sensitive, codes, offered: Int
 		fileprivate let keepsPictures: Bool
 		fileprivate let pictureDays, mostPictures, largestPicture, heaviestPictures: Int
 
@@ -64,6 +64,7 @@ public struct Clips: Sendable {
 			(days, most) = (settings.number("clipDays"), settings.number("clipMost"))
 			(longest, heaviest) = (settings.number("clipLongest"), settings.number("clipWeight"))
 			(sensitive, codes) = (settings.number("clipSensitive"), settings.number("clipCodes"))
+			offered = settings.number("offerMinutes")
 			keepsPictures = settings.flag("clipPictures")
 			(pictureDays, mostPictures) = (settings.number("clipPicturesDays"), settings.number("clipPicturesMost"))
 			largestPicture = settings.number("clipPicturesEach") * Limits.mega
@@ -96,8 +97,9 @@ public struct Clips: Sendable {
 	public private(set) var all: [Clip]
 	private let limits: Limits
 	public let rules: ClipRules
-	/// The copy the bar offered and the user took: it is offered no more.
-	private var used: String?
+	/// The moment of the last copy used or refused: neither it nor any before it is offered again. Kept beside the copies,
+	/// since iOS ends a keyboard whenever it likes.
+	public var offeredUntil = -Double.greatestFiniteMagnitude
 
 	/// - Parameter now: The time as `Clip.at` counts it: what is past its time is forgotten at once.
 	public init(_ all: [Clip], limits: Limits, rules: ClipRules, now: Double) {
@@ -131,19 +133,48 @@ public struct Clips: Sendable {
 
 	// ======= Offers =======
 
-	/// The copy the bar offers for being just made: it is read when the keyboard opens, since iOS tells no time.
-	public func fresh(_ now: Double) -> Clip? {
-		all.first.flatMap { now - $0.at < Double(rules.freshMs) / 1000 && $0.id != used && $0.picture == nil ? $0 : nil }
+	/// How the bar offers what was copied last (offered.cases.json).
+	public enum Form: String, Sendable {
+		case none, full
+		/// A drawing alone, after the words.
+		case small
 	}
 
-	/// The copy just made was written: it is offered no more.
-	public mutating func use() { used = all.first?.id }
+	/// - Parameters:
+	///   - isBegun: Whether a key wrote in this field since it was entered.
+	///   - isEmpty: Whether the field holds nothing.
+	public func form(_ now: Double, isBegun: Bool, isEmpty: Bool) -> Form {
+		guard let clip = all.first, clip.at > offeredUntil, now - clip.at < offerSeconds(clip) else { return .none }
+		return isBegun && !isEmpty ? .small : .full
+	}
+
+	private func offerSeconds(_ clip: Clip) -> Double {
+		clip.isSensitive == true ? Double(rules.freshMs) / 1000 : Double(limits.offered) * Limits.minute
+	}
+
+	/// The text the bar offers for being copied last: until it is used, refused, replaced or too old, whatever closes the
+	/// keyboard. A picture is in the clipboard of iOS already, where the keyboard can write none.
+	public func fresh(_ now: Double) -> Clip? {
+		form(now, isBegun: false, isEmpty: true) == .none ? nil : all.first.flatMap { $0.picture == nil ? $0 : nil }
+	}
+
+	/// What was copied last was used, refused or removed: it is offered no more.
+	public mutating func use() { if let last = all.first { offeredUntil = max(offeredUntil, last.at) } }
 
 	/// What the bar offers of the copy just made: the whole of it, then what it holds.
 	/// - Parameters:
 	///   - hasParts: Whether its parts are offered, `cleans` whether its links lose their trackers.
 	///   - hasSensitive: Whether a private one is offered, `masks` whether dots hide it.
-	public func offers(_ now: Double, hasParts: Bool, cleans: Bool, hasSensitive: Bool, masks: Bool) -> [Tip] {
+	///   - form: Whole, with a cross to refuse it, or small, for the end of the bar.
+	public func offers(_ now: Double, hasParts: Bool, cleans: Bool, hasSensitive: Bool, masks: Bool, form: Form = .full) -> [Tip] {
+		var tips = form == .none ? [] : texts(now, hasParts: hasParts, cleans: cleans, hasSensitive: hasSensitive, masks: masks)
+		guard !tips.isEmpty else { return [] }
+		if form == .small { tips = [tips[0]] } else { tips.append(Tip(label: Texts.Clips.refuse, kind: .refuse, removed: "")) }
+		tips[tips.count - 1].isSmall = true
+		return tips
+	}
+
+	private func texts(_ now: Double, hasParts: Bool, cleans: Bool, hasSensitive: Bool, masks: Bool) -> [Tip] {
 		guard let clip = fresh(now) else { return [] }
 		if clip.isSensitive == true {
 			return hasSensitive ? [Tip(label: masks ? Clips.dots : Clips.brief(clip.text), kind: .copied(clip.text), removed: "")] : []
@@ -220,7 +251,6 @@ public struct Clips: Sendable {
 	private mutating func put(_ clip: Clip, _ now: Double) {
 		all.removeAll { $0.id == clip.id }
 		all.insert(clip, at: 0)
-		used = nil
 		trim(now)
 	}
 
@@ -253,7 +283,10 @@ public struct Clips: Sendable {
 		clips.filter(\.isPinned).enumerated().sorted { ($0.element.rank ?? -1, $0.offset) < ($1.element.rank ?? -1, $1.offset) }.map(\.element)
 	}
 
-	public mutating func remove(_ id: String) { all.removeAll { $0.id == id } }
+	public mutating func remove(_ id: String) {
+		use()
+		all.removeAll { $0.id == id }
+	}
 
 	/// What went last and may still come back: the files of its pictures stay until then.
 	private var gone: [Clip] = []
@@ -265,6 +298,7 @@ public struct Clips: Sendable {
 	public mutating func clearPictures() { take { $0.picture != nil && !$0.isPinned } }
 
 	private mutating func take(_ goes: (Clip) -> Bool) {
+		use()
 		gone = all.filter(goes)
 		all.removeAll(where: goes)
 	}

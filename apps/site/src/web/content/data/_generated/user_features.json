@@ -3464,6 +3464,17 @@
 					]
 				},
 				{
+					"id": "offerMinutes",
+					"name": {
+						"en": "Offer the last copy for",
+						"fr": "Proposer la dernière copie pendant"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "clipClean",
 					"name": {
 						"en": "Links without trackers",

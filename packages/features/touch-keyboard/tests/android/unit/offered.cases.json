@@ -1,0 +1,73 @@
+{
+	"_comment": "How the bar offers what was copied last, a text, a picture or a screenshot, on Android and on iOS. age is the time since the copy and keeps the setting, in minutes; closed says it was used or refused; sensitive that it is a private one; begun that a key wrote in this field since it was entered; empty that the field holds nothing. shown is none, full, or small: a drawing alone after the words. That the keyboard was closed, turned, moved to another field or started again changes nothing.",
+	"cases": [
+		{
+			"age": 0,
+			"keeps": 10,
+			"shown": "full"
+		},
+		{
+			"age": 4,
+			"keeps": 10,
+			"shown": "full"
+		},
+		{
+			"age": 9.9,
+			"keeps": 10,
+			"shown": "full"
+		},
+		{
+			"age": 10,
+			"keeps": 10,
+			"shown": "none"
+		},
+		{
+			"age": 4,
+			"keeps": 1,
+			"shown": "none"
+		},
+		{
+			"age": 50,
+			"keeps": 60,
+			"shown": "full"
+		},
+		{
+			"age": 1,
+			"keeps": 10,
+			"closed": true,
+			"shown": "none"
+		},
+		{
+			"age": 1,
+			"keeps": 10,
+			"empty": false,
+			"shown": "full"
+		},
+		{
+			"age": 1,
+			"keeps": 10,
+			"begun": true,
+			"empty": false,
+			"shown": "small"
+		},
+		{
+			"age": 1,
+			"keeps": 10,
+			"begun": true,
+			"empty": true,
+			"shown": "full"
+		},
+		{
+			"age": 0.5,
+			"keeps": 10,
+			"sensitive": true,
+			"shown": "full"
+		},
+		{
+			"age": 2,
+			"keeps": 10,
+			"sensitive": true,
+			"shown": "none"
+		}
+	]
+}

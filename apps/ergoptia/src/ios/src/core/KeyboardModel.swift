@@ -728,7 +728,7 @@ public final class KeyboardModel {
 		return tips
 	}
 
-	/// Whether a word is being written: what was copied is offered only between two words.
+	/// Whether a word is being written.
 	public var isInWord: Bool { target?.before.last.map { !$0.isWhitespace } ?? false }
 
 	/// What the bar offers over the letters: what the big keys wait for, else what the text tells.

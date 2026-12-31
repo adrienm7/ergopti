@@ -184,4 +184,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ PRESSED, tryField });
+module.exports = Object.freeze({ FIELDS, PRESSED, fieldOf, tryField, views });

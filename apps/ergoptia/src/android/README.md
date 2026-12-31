@@ -197,7 +197,8 @@ what came back. `tools/type-with-keyboard.cjs` types with a hardware keyboard, b
 phone, so with the scan codes and the times a Bluetooth one gives. Since Android 15, a keyboard nobody set up gets the
 layout of the language of the keyboard in use, so an AZERTY one with ours: Ctrl and the place of Q then selects all.
 `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
-`tools/type-in-fields.cjs` in the fields of real applications. `tools/measure-frames.cjs` reads what Android itself counts while
+`tools/type-in-fields.cjs` in the fields of real applications. `tools/offer-capture.cjs` takes a real capture
+and looks for it in the bar until it is refused. `tools/measure-frames.cjs` reads what Android itself counts while
 a sentence is typed: frames, memory shown and hidden, and the processor used once hidden, which fails when it is not at rest.
 
 `tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run

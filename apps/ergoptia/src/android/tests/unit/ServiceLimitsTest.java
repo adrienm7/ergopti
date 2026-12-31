@@ -342,6 +342,8 @@ public class ServiceLimitsTest extends Bench {
 		field(PROSE);
 		c.picture = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888);
 		c.mime = "image/png";
+		// Taken after the copy: the last one is offered.
+		c.at = ClipTimes.now() + 1;
 		k.captured();
 		Assert.assertTrue(bar(), bar().contains("Copier la capture"));
 		k.i.contentMimeTypes = new String[] { "image/*" };
