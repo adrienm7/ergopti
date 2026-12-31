@@ -203,12 +203,12 @@ public class ScreenLogTest {
 	}
 
 	@Test
-	public void aDayOlderThanTheLongestPeriodIsErased() {
+	public void aDayStaysUntilTheUserErasesIt() {
 		stay(MAIL, noon, 5);
 		ScreenLog.read(c, noon + 10 * MINUTE);
-		ScreenLog.read(c, noon + 364 * DAY);
+		ScreenLog.read(c, noon + 3 * 366 * DAY);
 		Assert.assertEquals(1, table("SELECT 1 FROM events_app_switch").size());
-		ScreenLog.read(c, noon + 366 * DAY);
+		ScreenLog.forget(c, noon + 3 * 366 * DAY);
 		Assert.assertEquals(0, table("SELECT 1 FROM events_app_switch").size());
 	}
 

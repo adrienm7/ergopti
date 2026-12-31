@@ -94,6 +94,8 @@ You can turn off the learning of words, addresses and touches. You can also eras
 
 The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
 
+The time spent in each app is noted only once you agree, in the settings of Android. {app} keeps the name of the app, the time and the duration, never the title nor the content. This data stays on your device until you erase it. It joins a backup only if the backup is encrypted, or copied straight to your new phone. You can hide an app: its time and its name are erased. You can also erase everything with one touch.
+
 It uses the Internet in two cases:
 
 - **The words of your languages and the emojis.** When you choose a language, the app downloads its list of words from GitHub. Those of the languages of your phone and of English are downloaded when you first open it. The request names the language and nothing you typed. GitHub sees your IP address, as for any download. A style of emojis you choose is downloaded from GitHub in the same way.

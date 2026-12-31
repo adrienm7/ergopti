@@ -59,7 +59,8 @@ application, the moment and the duration, never a title. They follow a backup
 only when it is encrypted or goes straight to another phone. Hiding an
 application erases its rows and its name in the rows of others. Erasing
 everything moves the beginning to now: otherwise Android's own days would come
-back at the next reading. Rows older than a year are erased.
+back at the next reading. Rows stay until the
+user erases them, whatever their age.
 
 ### Battery screen
 

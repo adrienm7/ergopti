@@ -192,9 +192,6 @@ final class ScreenLog extends SQLiteOpenHelper {
 				if (day.date.equals(r.cursor.day)) keep(db, r.cursor, now);
 				write(db, day, zone);
 			}
-			LocalDate first = r.cursor.day.minusDays(Shared.ScreenTime.SHOWN_DAYS - 1);
-			for (String table : new String[] { SWITCHES, SYSTEM })
-				db.delete(table, "date<?", new String[] { first.toString() });
 			db.setTransactionSuccessful();
 		} finally {
 			db.endTransaction();

@@ -94,6 +94,8 @@ Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous 
 
 Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
 
+Le temps passé dans chaque application n’est noté qu’après votre accord, donné dans les réglages d’Android. {app} garde le nom de l’application, l’heure et la durée, jamais le titre ni le contenu. Ces données restent sur votre appareil jusqu’à ce que vous les effaciez. Elles ne rejoignent une sauvegarde que si elle est chiffrée, ou copiée directement sur votre nouveau téléphone. Vous pouvez masquer une application : son temps et son nom sont effacés. Vous pouvez aussi tout effacer d’un seul appui.
+
 Il utilise Internet dans deux cas :
 
 - **Les mots de vos langues et les emojis.** Quand vous choisissez une langue, l’application télécharge sa liste de mots depuis GitHub. Celles des langues de votre téléphone et de l’anglais sont téléchargées à la première ouverture. La demande nomme la langue, et rien de ce que vous avez tapé. GitHub voit votre adresse IP, comme pour tout téléchargement. Un style d’emojis que vous choisissez se télécharge de la même façon.
