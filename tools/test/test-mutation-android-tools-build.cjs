@@ -35,7 +35,11 @@ const JAVA_SOURCES = [
 	at('tap_hold.package', 'src', 'android', 'engine', 'D.java'),
 	at('tap_hold.package', '_generated', 'android', 'engine', 'E.java')
 ];
-const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
+const GENERATED = [
+	...['keyboard/R.java', 'keyboard/Shared.java'],
+	// One class for each widget Android has.
+	...['widgets/keyboard/widgets/clips.java', 'widgets/keyboard/widgets/goal.java']
+].map((file) => at(APP, 'out', 'gen', file));
 
 /** The calls of a whole build, for one key and one final name. */
 const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
@@ -109,9 +113,17 @@ assert.deepEqual(
 assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45)\n`);
 assert.deepEqual(fs.readdirSync(path.join(OUT, 'classes')), [], 'stale classes are removed');
 assert.deepEqual(
-	fs.readdirSync(path.join(OUT, 'gen'), { recursive: true }).sort(),
-	['keyboard', 'keyboard/R.java', 'keyboard/Shared.java'].map(path.normalize),
+	fs
+		.readdirSync(path.join(OUT, 'gen'), { recursive: true })
+		.filter((file) => file.endsWith('.java'))
+		.map((file) => path.join(OUT, 'gen', file))
+		.sort(),
+	GENERATED,
 	'stale generated sources are removed'
+);
+assert.equal(
+	fs.readFileSync(GENERATED[3], 'utf8'),
+	'package keyboard.widgets;\n\npublic final class goal extends keyboard.Widget {}\n'
 );
 // The application compiles the shared data as constants, its colors opaque.
 const shared = box.read(`${APP}/out/gen/keyboard/Shared.java`);

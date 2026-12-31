@@ -22,7 +22,7 @@ const APP = 'ergoptia.android';
 const SHARED_ID = `${products.name('app', 'slug')}.shared`;
 const LOGO = 'site_img/logo/logo_simple_square.svg';
 const MANIFEST =
-	'<manifest package="{application_id}" code="{version_code}" name="{version_name}" label="{app_label}"/>\n';
+	'<manifest package="{application_id}" code="{version_code}" name="{version_name}" label="{app_label}"/>{widgets}\n';
 
 /** A layout Android lacks, the only one of the list, and the place of its key. */
 const SYSTEM_LAYOUT = {

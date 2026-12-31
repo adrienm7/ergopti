@@ -24,14 +24,7 @@ const { OUT } = require('./run-tool.cjs');
 
 /** Where the build writes the receivers: the lint finds a class by the folders of its package. */
 const CLASSES = path.join(OUT, 'gen', 'widgets', 'keyboard', 'widgets');
-const SHARED = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/widgets.json'),
-		'utf8'
-	)
-);
 const LOCALES = repoPaths.abs('i18n.package', 'locales');
-const WIDGETS = SHARED.widgets.filter(({ platforms }) => platforms.includes('android'));
 /** The folders of the languages Android names otherwise: the old code of Hebrew, both written forms of Norwegian. */
 const FOLDERS = Object.freeze({ en: [''], he: ['-iw'], no: ['-nb', '-nn'] });
 /** How the keys of the names begin. */
@@ -48,6 +41,17 @@ const XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';
 /** The dp a launcher asks for a number of cells, by Android's own rule. */
 const least = (cells) => 70 * cells - 30;
 
+let read = null;
+/** The shared catalogue, read once a build asks for it: the other tools load this file too. */
+const shared = () =>
+	(read ??= JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/widgets.json'),
+			'utf8'
+		)
+	));
+const widgets = () => shared().widgets.filter(({ platforms }) => platforms.includes('android'));
+
 const languages = () =>
 	fs
 		.readdirSync(LOCALES)
@@ -59,8 +63,8 @@ function texts(language) {
 	const all = JSON.parse(fs.readFileSync(path.join(LOCALES, `${language}.json`), 'utf8'));
 	return new Map(
 		Object.entries(all)
-			.filter(([key]) => key.startsWith(SHARED.texts))
-			.map(([key, text]) => [key.slice(SHARED.texts.length), text])
+			.filter(([key]) => key.startsWith(shared().texts))
+			.map(([key, text]) => [key.slice(shared().texts.length), text])
 	);
 }
 
@@ -110,7 +114,7 @@ function info(widget) {
 }
 
 /** Each distinct description once, with the widgets it serves. */
-const infos = () => Map.groupBy(WIDGETS, info);
+const infos = () => Map.groupBy(widgets(), info);
 
 /** The resources: the names of the picker in each language, and the sizes. */
 function files() {
@@ -119,7 +123,7 @@ function files() {
 		const line = (name, key) => `<string name="${name}">${escaped(all.get(key))}</string>`;
 		const lines = [
 			line(WARNING, 'page.private'),
-			...WIDGETS.map(({ id }) => line(`widget_${id}`, NAMES + id))
+			...widgets().map(({ id }) => line(`widget_${id}`, NAMES + id))
 		];
 		const file = `${XML_HEAD}<resources>\n${lines.join('\n')}\n</resources>\n`;
 		return (FOLDERS[language] ?? [`-${language}`]).map((folder) => [
@@ -144,7 +148,7 @@ const receivers = () =>
 
 /** One empty class for each: Android tells two widgets apart by the class of their receiver alone. */
 const classes = () =>
-	WIDGETS.map(({ id }) => [
+	widgets().map(({ id }) => [
 		`${id}.java`,
 		`package keyboard.widgets;\n\npublic final class ${id} extends keyboard.Widget {}\n`
 	]);
