@@ -647,8 +647,8 @@
 				"packages/features/dictionary/tests/linux/unit/test_dictionary_layer.lua",
 				"packages/features/dictionary/tests/linux/unit/test_dictionary_settings.lua",
 				"packages/features/dictionary/tests/linux/unit/test_dictionary_daemon.lua",
-				"packages/features/dictionary/tests/linux/unit/test_dictionary_settings_mutation.lua",
-				"packages/features/dictionary/tests/linux/unit/test_word_owner_models.lua"
+				"{dictionary.package}/tests/linux/unit/test_dictionary_settings_mutation.lua",
+				"{dictionary.package}/tests/linux/unit/test_word_owner_models.lua"
 			]
 		},
 		"shortcut_sequences": {

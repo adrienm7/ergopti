@@ -302,8 +302,8 @@ end
 --- @return boolean committed
 function M.configure(raw)
 	_settings = normalised(raw)
-	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s), "
-		.. "next-word models %s.", tostring(_settings.autocorrect), tostring(_settings.completion),
+	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s), models %s.",
+		tostring(_settings.autocorrect), tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps, table.concat(_settings.next_word, ","))
 	if wanted() then
 		schedule_load()

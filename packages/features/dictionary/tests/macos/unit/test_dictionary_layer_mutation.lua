@@ -121,7 +121,7 @@ local function port_settings()
 		layer.configure(given)
 		helpers.assert_eq(layer.settings(), given, "a published false wins over a default that is on")
 		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: autocorrect false, completion false, "
-			.. "languages fr,en, 2 disabled application(s), next-word models .")
+			.. "languages fr,en, 2 disabled application(s), models .")
 	end)
 
 	helpers.it("refuses malformed settings with their reason and keeps those in force", function()
