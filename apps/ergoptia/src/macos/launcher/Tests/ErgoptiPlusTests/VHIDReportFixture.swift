@@ -71,10 +71,11 @@ final class VHIDReportEnd {
 	private var finished = false
 	/// Nobody else is waited for.
 	func finish() { lock.lock(); finished = true; lock.unlock() }
-	/// Who connected, until the wait is over.
+	/// Who connected, until the wait is over; a helper that was refused never comes.
 	func accept() throws -> VHIDReportEnd {
+		let deadline = ProcessInfo.processInfo.systemUptime + kLongestTestWait
 		while true {
-			lock.lock(); let over = finished; lock.unlock()
+			lock.lock(); let over = finished || ProcessInfo.processInfo.systemUptime >= deadline; lock.unlock()
 			var item = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
 			if poll(&item, 1, over ? 0 : 2) > 0 { break }
 			if over { throw POSIXError(.ETIMEDOUT) }
@@ -108,12 +109,15 @@ final class VHIDReportFixture {
 	let nonce = Data(1...32)
 	private(set) var meeting: VHIDReportEnd?, route = ""
 
-	/// A path short enough for a socket, whose every folder is a real one.
+	/// A path short enough for a socket, whose every folder is a real one and which Foundation leaves as it is:
+	/// a Mac's /tmp is really /private/tmp, which `standardizedFileURL` spells /tmp again. The launcher then took
+	/// its own helper for another program. The home folder, where the launcher's downloads are, has one name only.
 	static func folder() throws -> URL {
-		var name = Array("/tmp/rXXXXXX".utf8CString)
-		guard mkdtemp(&name) != nil, let resolved = realpath(name, nil) else { throw POSIXError(.ENOENT) }
-		defer { free(resolved) }
-		return URL(fileURLWithPath: String(cString: resolved), isDirectory: true)
+		let home = FileManager.default.homeDirectoryForCurrentUser
+		guard let base = OwnedRuntimeFixtureDirectory.physical(URL(fileURLWithPath: "/tmp")) ?? OwnedRuntimeFixtureDirectory.physical(home) else { throw POSIXError(.ENOENT) }
+		var name = Array((base.path + "/rXXXXXX").utf8CString)
+		guard mkdtemp(&name) != nil else { throw POSIXError(.ENOENT) }
+		return URL(fileURLWithPath: String(cString: name), isDirectory: true)
 	}
 
 	init() throws {
