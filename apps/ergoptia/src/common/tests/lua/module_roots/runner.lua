@@ -29,6 +29,14 @@ M.served = {}
 --- The searcher that reads package.path alone, for a test of the native one.
 M.native_searcher = nil
 
+--- A path without its `folder/..` steps: an earlier test may have put the same
+--- folder in package.path through the driver beside it.
+local function direct(path)
+	local shorter, steps = path, nil
+	repeat shorter, steps = shorter:gsub("/[^/.][^/]*/%.%./", "/", 1) until steps == 0
+	return shorter
+end
+
 --- The package file of a module, unless package.path finds another file first.
 --- @param repository string Absolute repository root.
 --- @param drivers_root string Absolute folder of the drivers and the shared tree.
@@ -39,6 +47,7 @@ M.native_searcher = nil
 local function package_file(repository, drivers_root, roots, name)
 	local base = name:gsub("%.", "/")
 	local found = package.searchpath(name, package.path)
+	if found then found = direct(found) end
 	for _, root in ipairs(roots) do
 		for _, relative in ipairs({ base .. ".lua", base .. "/init.lua" }) do
 			local place = drivers_root .. "/" .. root.folder .. "/" .. relative

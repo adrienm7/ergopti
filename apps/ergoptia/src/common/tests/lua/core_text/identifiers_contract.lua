@@ -20,6 +20,14 @@ local function read_all(path)
 	return text
 end
 
+--- The declaration with each folder id resolved, as the generator resolves it.
+--- @param text string A data file that names folders by id.
+--- @return string text
+local function with_folders(text)
+	local ids = require("core.text.engine.repo_paths").ids
+	return (text:gsub("{([%w_.]+)}", ids))
+end
+
 --- Registers the contract on a driver's test helpers.
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
 --- @param shared function Resolves a path under common.
@@ -35,7 +43,7 @@ function M.register(helpers, shared)
 
 	helpers.describe("generated identifiers", function()
 		helpers.it("hold every declared group, name for name", function()
-			local declared, groups = Json.decode(read_all(shared("core/text/data/identifiers.json"))), 0
+			local declared, groups = Json.decode(with_folders(read_all(shared("core/text/data/identifiers.json")))), 0
 			helpers.assert_type(declared[WINDOWS_GROUP], "table")
 			-- The name the user reads is declared in the products manifest alone.
 			helpers.assert_nil(declared.app.display_name, "the declaration stores a second display name")
