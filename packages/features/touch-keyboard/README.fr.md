@@ -19,20 +19,20 @@ Les ordinateurs en lisent une partie : leur sélecteur d’emojis prend les emoj
 
 ## API publique
 
-<!-- translates: 08a28dcf9207 -->
+<!-- translates: 9207d897f0b2 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et
-`hotstrings.json`. Le reste ne part pas sur npm, car seules les applications le lisent. Ce sont les claviers à grandes
-touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de la frappe (`caps_word.json`,
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et
+`hotstrings.json`. Le reste ne part pas sur npm, car seules les applications le lisent. Ce sont les thèmes tout faits et
+leurs dessins, les claviers à grandes touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de la frappe (`caps_word.json`,
 `dates.json`, `gestures.json`, `mail.json` et `typing.json`).
 
 ## Données
 
-<!-- translates: 1589ed8db504 -->
+<!-- translates: 9a254e89a5ae -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.

@@ -51,9 +51,9 @@ The files of `catalog/common/`. The build of each application copies them or tur
 downloaded or changed on the phone.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and
-`hotstrings.json`. What only the
-applications read stays here: the boards of big keys, their codes, the dictation and the rules of typing.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`.
+What only the applications read stays here: the ready-made themes and their drawings, the boards of big keys, their
+codes, the dictation and the rules of typing.
 
 ## Data
 

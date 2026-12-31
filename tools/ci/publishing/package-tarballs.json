@@ -941,8 +941,7 @@
 							"choices.json": true,
 							"pages.json": true
 						},
-						"shapes.json": true,
-						"themes.json": true
+						"shapes.json": true
 					}
 				},
 				"package.json": true,

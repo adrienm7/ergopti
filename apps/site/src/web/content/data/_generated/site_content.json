@@ -8478,7 +8478,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. What only the\napplications read stays here: the boards of big keys, their codes, the dictation and the rules of typing."
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`.\nWhat only the applications read stays here: the ready-made themes and their drawings, the boards of big keys, their\ncodes, the dictation and the rules of typing."
 					},
 					{
 						"heading": "Data",
@@ -8526,7 +8526,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Le reste ne part pas sur npm, car seules les applications le lisent. Ce sont les claviers à grandes\ntouches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de la frappe (`caps_word.json`,\n`dates.json`, `gestures.json`, `mail.json` et `typing.json`)."
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et\n`hotstrings.json`. Le reste ne part pas sur npm, car seules les applications le lisent. Ce sont les thèmes tout faits et\nleurs dessins, les claviers à grandes touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de la frappe (`caps_word.json`,\n`dates.json`, `gestures.json`, `mail.json` et `typing.json`)."
 						},
 						{
 							"heading": "Données",
