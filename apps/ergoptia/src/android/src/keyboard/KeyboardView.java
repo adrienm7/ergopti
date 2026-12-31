@@ -399,6 +399,8 @@ final class KeyboardView extends View {
 	/** How the keys that remove a word differ from those that remove a letter. */
 	static final String[] WORD_SIGNS = { "letters", "under", "double", "edge" },
 		WORD_SIGN_NAMES = { "Lettres dans le symbole", "« mot » sous le symbole", "Deux symboles", "Flèche jusqu’au bord" };
+	/** How much larger than usual Android writes, as the user asked. */
+	private float grown = 1;
 	private Typeface face, bold;
 	private boolean capitals, bumps, named, geared;
 	private float round, space, lines, scale, below;
@@ -1196,9 +1198,11 @@ final class KeyboardView extends View {
 		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", Shared.Defaults.CAPITALS);
 		bumps = s.getBoolean("bumps", Shared.Defaults.BUMPS);
-		String font = s.getString("font", Shared.Defaults.FONT);
-		face = Typeface.create(font, s.getBoolean("heavy", Shared.Defaults.HEAVY) ? Typeface.BOLD : Typeface.NORMAL);
-		bold = Typeface.create(font, Typeface.BOLD);
+		Typeface family = Fonts.family(s.getString("font", Shared.Defaults.FONT));
+		boolean heavy = s.getBoolean("heavy", Shared.Defaults.HEAVY) || Fonts.bold(getContext());
+		face = Typeface.create(family, heavy ? Typeface.BOLD : Typeface.NORMAL);
+		bold = Typeface.create(family, Typeface.BOLD);
+		grown = Ui.grown(getContext());
 		tipTall = 0;
 		EmojiStyle.open(getContext());
 		float screen = getResources().getDisplayMetrics().heightPixels;
@@ -1690,7 +1694,9 @@ final class KeyboardView extends View {
 		float x = r.centerX(),
 			y = r.centerY(),
 			w = r.width() - 4 * dp,
-			big = Math.min(r.height() * .46f, 25 * dp) * scale;
+			usual = Math.min(r.height() * Shared.Tuning.ACCESS_LETTER, 25 * dp) * scale,
+			// Larger letters asked of Android make those of the keys larger, as far as the key holds them.
+			big = Math.max(usual, Math.min(usual * grown, r.height() * Shared.Tuning.ACCESS_LARGEST));
 		if (k.kind == Board.CHAR || k.kind == Board.TEXT) {
 			// After a dead key the keys show what they will give; those it leaves alone fade.
 			String then = layout.after(dead, v);
