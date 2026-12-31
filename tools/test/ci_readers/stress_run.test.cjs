@@ -95,9 +95,12 @@ test('a Lua suite, several rounds: the red cases, sorted by what they did', (t) 
 	);
 	const plans = Plan.planRounds({ seed: 7, rounds: 3, conditions: ['cpu', 'disk'], perRound: 1 });
 	const [first, second, third] = plans.map(({ conditions }) => conditions.join(' + '));
-	const flat = (text, length) => text.slice(0, length).replace(/\s+/g, ' ').slice(0, 300);
-	const two = flat(why.split('\n').slice(1, 5).join('\n'), 600);
-	const tail = (text) => text.trim().slice(-400).replace(/\s+/g, ' ').slice(0, 300);
+	// A reason longer than a report line keeps its two ends: what failed first, why last.
+	const ends = (line) =>
+		line.length <= 300 ? line : `${line.slice(0, 150)} … ${line.slice(-150)}`;
+	const flat = (text) => ends(text.replace(/\s+/g, ' ').trim());
+	const two = flat(why.split('\n').slice(1, 5).join('\n'));
+	const tail = (text) => flat(text.trim().slice(-400));
 	assert.equal(status, 1);
 	assert.equal(
 		told,
