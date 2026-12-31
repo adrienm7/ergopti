@@ -261,14 +261,10 @@ async function ourRow() {
 	const note = byAttribute(row.inner, 'ul', 'id', ask.attributes.popovertarget);
 	assert.notEqual(note.attributes.popover, undefined, 'the note opens without a script');
 	assert.deepEqual(texts(note.inner, 'li'), ['Not on Android yet.', 'One layer.']);
-	const guides = { layers: '/ergoptia/features/layers', tap_hold: '/ergoptia/features/holds' };
+	const guides = { layers: '/guides/layers', tap_hold: '/guides/holds' };
 	const led = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, guides } });
 	const answers = only(led.out, 'thead').inner;
-	assert.deepEqual(hrefs(answers), [
-		'#ours',
-		'/fr/ergoptia/features/layers',
-		'/fr/ergoptia/features/holds'
-	]);
+	assert.deepEqual(hrefs(answers), ['#ours', '/fr/guides/layers', '/fr/guides/holds']);
 	const yes = elements(answers, 'a')[2];
 	assert.equal(yes.text, t('compare.table.yes'));
 	assert.equal(

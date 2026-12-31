@@ -1180,7 +1180,7 @@
 	}
 
 	/* A sign before the word, for the eye only: the second form tells screen readers so. */
-	.matrix td:is(.yes, .partial, .no)::before {
+	.matrix :is(.yes, .partial, .no)::before {
 		content: var(--sign);
 		content: var(--sign) / '';
 	}
@@ -1202,7 +1202,7 @@
 		white-space: normal;
 	}
 
-	.differences:has(:checked) + * .same {
+	:where(.differences:has(:checked)) + * .same {
 		display: none;
 	}
 

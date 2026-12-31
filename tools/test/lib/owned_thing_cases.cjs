@@ -36,14 +36,14 @@ function readerCases() {
 	const planting = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-widgets-'));
 	try {
 		const lists = {
-			'packages/phone/catalog/common/widgets.json': '{"widgets":[{"id":"speed"}]}',
-			'packages/desk/catalog/common/widgets.toml': '[[widget]]\nid = "speed"\n'
+			'modules/phone/catalog/common/widgets.json': '{"widgets":[{"id":"speed"}]}',
+			'modules/desk/catalog/common/widgets.toml': '[[widget]]\nid = "speed"\n'
 		};
 		for (const [file, text] of Object.entries(lists)) {
 			fs.mkdirSync(path.dirname(path.join(planting, file)), { recursive: true });
 			fs.writeFileSync(path.join(planting, file), text);
 		}
-		assert.deepEqual(widgetKinds(['packages/phone', 'packages/desk', 'packages/none'], planting), [
+		assert.deepEqual(widgetKinds(['modules/phone', 'modules/desk', 'modules/none'], planting), [
 			'phone/speed',
 			'desk/speed'
 		]);
