@@ -48,7 +48,7 @@ final class VHIDReportObserverScene {
 		try listen()
 	}
 	/// The numbers open now, among the few this program uses.
-	static func numbers() -> Set<Int32> { Set((0..<512).filter { Darwin.fcntl($0, F_GETFD) != -1 }) }
+	static func numbers() -> Set<Int32> { Set((0..<512).filter { Darwin.fcntl($0, F_GETFD) != -1 && !isRunningProgram($0) }) }
 	func listen() throws { waiting = try fixture.startDaemon() }
 	func remove() throws {
 		observer = nil; end = nil; waiting = nil; atLook = nil; afterwards = nil; atPeer = nil; atRun = nil

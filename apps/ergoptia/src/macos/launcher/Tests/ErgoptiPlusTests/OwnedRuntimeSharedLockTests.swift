@@ -15,13 +15,6 @@ import Security
 import XCTest
 @testable import ErgoptiPlus
 
-/// The descriptors open now.
-func openDescriptors() -> Set<Int32> {
-	Set((0..<min(getdtablesize(), 4096)).filter { descriptor in
-		var value = stat()
-		return fstat(descriptor, &value) == 0 && value.st_mode & mode_t(S_IFMT) != 0
-	})
-}
 /// Closes the files a test left open on purpose since `before`: an owner that was refused its end keeps them for
 /// good, and all the tests of a Mac share one process and its limit of open files.
 func closeFilesLeft(since before: Set<Int32>) {

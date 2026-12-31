@@ -310,8 +310,10 @@ final class VHIDReportMainQueryTests: XCTestCase {
 		XCTAssertFalse(desk.exists(mark))
 	}
 
-	/// Every number in use, a watch on a process included.
-	private static func numbers() -> Set<Int32> { Set((0..<min(getdtablesize(), 4096)).filter { fcntl($0, F_GETFD) != -1 }) }
+	/// Every number in use, a watch on a process included, without the program Security keeps open.
+	private static func numbers() -> Set<Int32> {
+		Set((0..<min(getdtablesize(), 4096)).filter { fcntl($0, F_GETFD) != -1 && !isRunningProgram($0) })
+	}
 
 	/// The launcher watches its helper through a file: when that one cannot be closed, no password is asked.
 	func testAWatchThatCannotBeClosedIsOwed() throws {

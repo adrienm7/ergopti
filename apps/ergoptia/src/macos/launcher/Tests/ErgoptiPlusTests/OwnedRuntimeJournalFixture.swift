@@ -12,14 +12,30 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
-/// How many files, folders, pipes and sockets this process holds: unchanged when nothing stayed open.
-/// The timers and queues of the system's own libraries are not counted: they open once, at any moment.
-func openFileCount() -> Int {
-	(0..<min(getdtablesize(), 4096)).reduce(into: 0) { count, descriptor in
-		var value = stat()
-		if fstat(descriptor, &value) == 0, value.st_mode & mode_t(S_IFMT) != 0 { count += 1 }
-	}
+/// The program that runs the tests, as the disk names it.
+private func findRunningProgram() -> stat? {
+	guard let path = OwnedRuntimePublisherIdentity.Surroundings().executable()?.path else { return nil }
+	var value = stat()
+	return stat(path, &value) == 0 ? value : nil
 }
+private let runningProgram = findRunningProgram()
+/// Whether this number is the running program. On a Mac each code object of Security keeps it open for as long as
+/// that object lives, and closes it itself: no owner under test answers for it.
+func isRunningProgram(_ descriptor: Int32) -> Bool {
+	var value = stat()
+	guard let runningProgram, fstat(descriptor, &value) == 0 else { return false }
+	return value.st_dev == runningProgram.st_dev && value.st_ino == runningProgram.st_ino
+}
+/// The files, folders, pipes and sockets this process holds: the same when nothing stayed open.
+/// The timers and queues of the system's own libraries are left out: they open once, at any moment.
+func openDescriptors() -> Set<Int32> {
+	Set((0..<min(getdtablesize(), 4096)).filter { descriptor in
+		var value = stat()
+		return fstat(descriptor, &value) == 0 && value.st_mode & mode_t(S_IFMT) != 0 && !isRunningProgram(descriptor)
+	})
+}
+/// How many they are.
+func openFileCount() -> Int { openDescriptors().count }
 /// How many looks in a row must find the same files before they count as settled.
 private let kSteadyLooks = 40
 /// The files open once the process that just started, or the test before, has closed its own passing ones: a
