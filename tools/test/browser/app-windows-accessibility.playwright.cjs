@@ -54,7 +54,11 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { collectOutline, outlineProblems } = require('../lib/heading-landmarks.cjs');
+const {
+	collectFooterStatus,
+	collectOutline,
+	outlineProblems
+} = require('../lib/heading-landmarks.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 // The app windows' own checks: hover-only content, control roles without
@@ -408,7 +412,10 @@ async function auditState(browser, origin, { target, state, scheme }, family, so
 					targets: problems
 				});
 			assert.ok(stops >= 1, target.id + ' (' + state.name + ') offers no keyboard stop');
-			const outline = outlineProblems(await page.evaluate(collectOutline));
+			const outline = outlineProblems({
+				...(await page.evaluate(collectOutline)),
+				footerStatus: await page.evaluate(collectFooterStatus)
+			});
 			if (outline.length)
 				findings.push({
 					window: target.id,
