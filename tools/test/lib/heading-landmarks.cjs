@@ -8,7 +8,8 @@
  * 1.3.1 info and relationships, 2.4.1 bypass blocks, 2.4.6 headings and
  * labels): one h1, no skipped heading level, one main landmark, and every
  * navigation, region, complementary, search or form landmark named, two of
- * one kind never under the same name. collectOutline runs in the page and
+ * one kind never under the same name, and no footer opening with its status
+ * line, which Orca says in place of the footer. collectOutline runs in the page and
  * reads what assistive technology is given (hidden and unrendered parts left
  * out); outlineProblems is pure, so tools/test/test-heading-landmarks.cjs
  * proves without a browser that each failure is caught. The Studio walk
@@ -25,6 +26,7 @@
  * @property {{level: number, text: string}[]} headings - In document order.
  * @property {{role: string, name: string, id: string, silentStart?: string}[]} landmarks -
  *   In document order; silentStart is the empty live region a landmark begins with.
+ * @property {string} [footerStatus] - The status line the footer begins with (collectFooterStatus).
  * @property {boolean} [modal] - Read inside an open modal dialog, the only part a reader
  *   reaches then: its headings may start below h1 and it holds no main landmark.
  */
@@ -122,12 +124,33 @@ const silentStarts = (landmarks) =>
 		);
 
 /**
+ * The status line the page's footer begins with, an empty one too: a reader lands on it.
+ * Runs in the page, as collectOutline.
+ * @returns {string} Its id or tag, empty when the footer begins with something else.
+ */
+function collectFooterStatus() {
+	const footer = document.querySelector('body > footer');
+	const status = footer?.querySelector('[role="status"], [role="alert"], [role="log"], output');
+	if (!status || !footer.checkVisibility() || !status.checkVisibility()) return '';
+	const range = document.createRange();
+	range.setStart(footer, 0);
+	range.setEndBefore(status);
+	const before = range.cloneContents();
+	if (before.textContent.trim() || before.querySelector('a, button, input, select')) return '';
+	return status.id || status.tagName.toLowerCase();
+}
+
+/** What is wrong with the way a footer begins: Orca says the status line in its place. */
+const footerProblems = ({ footerStatus }) =>
+	footerStatus ? [`the footer opens with its status line ${footerStatus}`] : [];
+
+/**
  * The problems of an outline, in words a failing assertion can print.
  * @param {Outline} outline
  * @returns {string[]} Empty when the outline passes.
  */
 function outlineProblems(outline) {
-	const problems = [];
+	const problems = footerProblems(outline);
 	const { headings, landmarks, modal } = outline;
 	const firsts = headings.filter((heading) => heading.level === 1);
 	if (firsts.length === 0 && !modal) problems.push('no h1');
@@ -164,4 +187,4 @@ function outlineProblems(outline) {
 	return problems;
 }
 
-module.exports = { collectOutline, outlineProblems, NAMED_ROLES };
+module.exports = { collectFooterStatus, collectOutline, outlineProblems, NAMED_ROLES };

@@ -44,13 +44,12 @@
 			</section>
 		</main>
 		<footer>
-			<!-- The hint comes first: Orca enters a landmark by its first line, and an empty
-			     status there hid the footer from it. The style draws the status above. -->
 			<p id="hint" class="hint"></p>
-			<p id="status" class="status" role="status" aria-live="polite"></p>
 			<fieldset id="default-tone" class="default-tone">
 				<legend data-i18n="emoji_picker.tone_label"></legend>
 			</fieldset>
+			<!-- Last: Orca would say this line where the footer begins. The style shows it first. -->
+			<p id="status" class="status" role="status" aria-live="polite"></p>
 		</footer>
 		<script src="data/_generated/emoji_data.js"></script>
 		<script src="emoji_catalogue.js"></script>

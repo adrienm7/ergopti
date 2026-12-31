@@ -1423,6 +1423,7 @@ _LNTR_GenuineNegativeCase(CaseName) {
 	SavedPointer := Context.Exports["ErgoptiNav_Stop"], CallbackPointer := 0
 	Foreign := Map("marker", "foreign Unknown", "model", Context.Frame["models"]), ForeignImage := Foreign.Clone()
 	FakeCalls := 0, GetterCalls := 0, ReportCalls := 0, Primary := 0, CleanupFailure := 0
+	OwnReport := "owned pre-Stop report observer"
 	HadLoggerCall := Object.Prototype.HasOwnProp.Call(LoggerError, "Call")
 	SavedLoggerCall := HadLoggerCall ? Object.Prototype.GetOwnPropDesc.Call(LoggerError, "Call") : 0
 	AttemptPort := 0, ExpectedEpoch := Context.Epoch, ExpectedNext := Context.NextRecipe
@@ -1450,6 +1451,9 @@ _LNTR_GenuineNegativeCase(CaseName) {
 				ExpectedUnknown := Foreign, _LLM_NavEventOwnerTerminalRouteUnknown := Foreign
 			case "unknown-report":
 				Object.Prototype.DefineProp.Call(LoggerError, "Call", {Call: ReportObserver})
+				; The set-up reports from a thread that holds Critical, so from a timer: on a busy
+				; machine that report comes here, and it is not the one this case waits for.
+				_LLM_NavEventOwnerReportNow("a report the set-up deferred")
 				AttemptPort := Map()
 				Object.Prototype.DefineProp.Call(AttemptPort, "Get", {Call: ReportFromGet})
 				_LLM_NavEventOwnerPort := AttemptPort, ExpectedUnknown := Foreign
@@ -1535,13 +1539,15 @@ _LNTR_GenuineNegativeCase(CaseName) {
 		FakeCalls += 1
 		return true
 	}
-	ReportObserver(*) {
+	ReportObserver(Said*) {
+		if Said[Said.Length] != OwnReport
+			return
 		ReportCalls += 1
 		_LLM_NavEventOwnerTerminalRouteUnknown := Foreign
 	}
 	ReportFromGet(*) {
 		GetterCalls += 1
-		try Func.Prototype.Call.Call(_LLM_NavEventOwnerReportNow, "owned pre-Stop report observer")
+		try Func.Prototype.Call.Call(_LLM_NavEventOwnerReportNow, OwnReport)
 		finally {
 			; The owned observer is one-shot; refusal diagnostics use normal logging.
 			if HadLoggerCall
@@ -1603,7 +1609,8 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 			. " 1>" . Quote . OutPath . Quote . " 2>" . Quote . ErrPath . Quote
 		Command := Quote . A_ComSpec . Quote . " /D /C " . Quote . ChildCommand . Quote
 		Code := RunWait(Command, TestsRoot, "Hide")
-		AssertEqual(0, Code, "the actual child must exit naturally without timeout or termination")
+		AssertEqual(0, Code, "the actual child must exit naturally without timeout or termination, it said: "
+			. _LNTR_ChildSaid(TapPath, OutPath, ErrPath))
 		AssertTrue(FileExist(TapPath) && FileExist(ErrPath))
 		AssertEqual(0, FileGetSize(ErrPath), "startup/parse errors are refusals")
 		Tap := FileRead(TapPath, "UTF-8")
@@ -1631,6 +1638,20 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 	AssertTrue(ParentUnknown == _LLM_NavEventOwnerTerminalRouteUnknown)
 	AssertEqual(CanonicalInput, FileRead(CanonicalPath, "UTF-8"), "canonical graph remains unchanged during receiving")
 	AssertEqual(AdapterInput, FileRead(AdapterPath, "UTF-8"), "actual adapter remains unchanged during receiving")
+}
+
+; What a child that ended badly left behind, from its last line back: its files are the
+; only witnesses, and the run that saw it red keeps the message alone.
+_LNTR_ChildSaid(Paths*) {
+	Said := ""
+	for Path in Paths {
+		SplitPath(Path, &Name)
+		try Text := FileRead(Path, "UTF-8")
+		catch as Err
+			Text := "unreadable, " . Err.Message
+		Said .= " <" . Name . "> " . Trim(StrReplace(SubStr(Text, -600), "`r"), "`n")
+	}
+	return Said
 }
 
 _LNTR_ReceiptMatches(Text, Pattern) {
