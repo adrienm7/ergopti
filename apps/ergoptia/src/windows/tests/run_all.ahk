@@ -1605,6 +1605,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_refused_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_owner_guards_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_extension_recipe_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_replacement_behaviour.ahk
