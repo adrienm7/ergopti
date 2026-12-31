@@ -67,6 +67,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 - TODO next version: manifest_menu survivors done; measure again core-macos, linux-process, menu-windows, menu-windows-tray-clipboard for the clipboard (tests not selected since they moved; repaired by round_mutation). lua-lane read-last-output fault repaired by unstable-tests-causes: figure of effect on Lua scores to come.
 - 25: repairs_windows_network 78692f42d5 (goes on measuring points 4-5). Real Windows: proxy with exceptions [::1];a:80;10.0.0.0/8;<x>. TODO: prepare-linux-managed-http-snapshot.py unnamed bound; maintainer (minor): run_native.py former name kept on purpose, « -Layouts/1.0 » « -Changelog/1.0 » version that never existed.
 
+- 25: proof_windows_hotstrings_b e1d7c7d8fa (final, archived, 100 % of 11,813; at the join keep integration-23's side for what it took from ac7f0fab97 and f483fc36a8; real Windows: the 18 tests listed on its page)
 
 ## Older text, 27 December
 
