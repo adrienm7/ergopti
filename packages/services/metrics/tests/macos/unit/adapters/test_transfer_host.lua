@@ -276,7 +276,7 @@ helpers.describe("vault and backup host (vault-transfer-macos)", function()
 			as(new, function(Host)
 				new.enabled = false
 				new.answers.path, new.answers.secret = root .. "/file", "a long password"
-				new.code_held = { code = true, launchers = 0 }
+				new.code_held = { code = true, elsewhere = {}, launchers = 0 }
 				Host.service().saves.restore()
 				helpers.assert_eq(new.shown[#new.shown], "dialog.backup.asks_code|dialog.backup.without_code|dialog.backup.with_code|common.cancel")
 				helpers.assert_eq({ new.settings, new.words, new.restarted }, { "", {} }, "a canceled question changes nothing")

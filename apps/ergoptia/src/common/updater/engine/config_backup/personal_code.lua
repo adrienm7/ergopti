@@ -8,8 +8,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Only code that differs from what is here, byte for byte, needs an answer. Code only
----    another system runs needs none: it comes in for the day the settings go back there. Who
----    refuses the code refuses that one too.
+---    another system runs needs one too: a settings folder shared with a computer of that
+---    system would carry it there with nobody asked. The answer is for the code of every system.
 --- 2. A person who refuses the code of a file did not agree that its settings start their
 ---    own code either: a switch that was off stays off.
 --- 3. A key bound to an action that starts a program is code too: its value is a line of the
@@ -30,8 +30,7 @@ local Writer = require("core.text.engine.toml_codec.writer")
 --- @param extensions table The extensions a backup copies.
 --- @param is_name function Whether a value names one folder entry.
 --- @param system string "windows", "macos" or "linux": the computer that reads the rules.
---- @return table|nil code { runs = the extensions this system runs, extensions = those any
----   system runs, files, settings_file, switches }
+--- @return table|nil code { system, extensions = the list of each system, files, settings_file, switches }
 --- @return string|nil error
 function M.rules(block, extensions, is_name, system)
 	local runs = type(block) == "table" and type(block.extensions) == "table" and block.extensions[system]
@@ -39,13 +38,11 @@ function M.rules(block, extensions, is_name, system)
 		or type(block.files) ~= "table" or type(block.switches) ~= "table" or not is_name(block.settings_file) then
 		return nil, "config_backup does not say what personal code is"
 	end
-	local anywhere = {}
 	for _, listed in pairs(block.extensions) do
 		for _, extension in ipairs(listed) do
 			if not M.ends_with(extensions, "a" .. extension) then
 				return nil, "config_backup copies no file of a code extension"
 			end
-			anywhere[#anywhere + 1] = extension
 		end
 	end
 	for _, file in ipairs(block.files) do
@@ -53,7 +50,7 @@ function M.rules(block, extensions, is_name, system)
 			return nil, "config_backup copies no such file of personal code"
 		end
 	end
-	return { runs = runs, extensions = anywhere, files = block.files, settings_file = block.settings_file, switches = block.switches }
+	return { system = system, extensions = block.extensions, files = block.files, settings_file = block.settings_file, switches = block.switches }
 end
 
 --- Whether a file name ends with one of these extensions.
@@ -71,14 +68,14 @@ end
 --- The last part of a "/"-separated path, in lowercase.
 local function name_of(path) return path:match("[^/]*$"):lower() end
 
---- Whether a file is code.
---- @param extensions table code.runs for what this computer runs, code.extensions for any computer.
-local function is_code(code, path, extensions)
-	if M.ends_with(extensions, path) then return true end
-	for _, file in ipairs(code.files) do
-		if name_of(path) == file then return true end
+--- The systems that run a file, by name; nil when it is no code.
+local function runners(code, path)
+	local everywhere, found = false, {}
+	for _, file in ipairs(code.files) do everywhere = everywhere or name_of(path) == file end
+	for system, extensions in pairs(code.extensions) do
+		if everywhere or M.ends_with(extensions, path) then found[system] = true end
 	end
-	return false
+	return next(found) and found or nil
 end
 
 --- Every value whose path is the switch in some letter case.
@@ -234,30 +231,40 @@ local function leave_launchers_out(text, current)
 	return kept
 end
 
---- What files to bring in would run and that is not already here.
+--- Notes one file of code that is not already here: this computer runs it, or others do.
+local function add_code(found, others, systems, system)
+	if systems[system] then found.code = true return end
+	for name in pairs(systems) do
+		if not others[name] then found.elsewhere[#found.elsewhere + 1] = name end
+		others[name] = true
+	end
+end
+
+--- What files to bring in would run, here or on another system, and that is not already here.
 --- @param code table From rules().
 --- @param files table { { path = string } }
 --- @param incoming function (path) -> string|nil, status
 --- @param here function (path) -> string|nil
---- @return table|boolean|nil found { code = boolean, launchers = number of keys }, false for
----   nothing, nil when a file cannot be read
+--- @return table|boolean|nil found { code = whether this computer runs some, elsewhere = the names
+---   of the systems that run the rest, launchers = number of keys }, false for nothing, nil when a file cannot be read
 --- @return string|nil error
 function M.holds(code, files, incoming, here)
-	local found = { code = false, launchers = 0 }
+	local found, others = { code = false, elsewhere = {}, launchers = 0 }, {}
 	for _, file in ipairs(files) do
-		local runs, settings = is_code(code, file.path, code.runs), name_of(file.path) == code.settings_file
-		if runs or settings then
+		local systems, settings = runners(code, file.path), name_of(file.path) == code.settings_file
+		if systems or settings then
 			local content, status = incoming(file.path)
 			if content == nil then return nil, "cannot read " .. file.path .. ": " .. tostring(status) end
-			if runs then
-				found.code = found.code or here(file.path) ~= content
+			if systems then
+				if here(file.path) ~= content then add_code(found, others, systems, code.system) end
 			else
 				local foreign = foreign_launchers(content, here(file.path))
 				found.launchers = found.launchers + (foreign and #foreign or 1)
 			end
 		end
 	end
-	return (found.code or found.launchers > 0) and found
+	table.sort(found.elsewhere)
+	return (found.code or #found.elsewhere > 0 or found.launchers > 0) and found
 end
 
 --- The settings of somebody else that start nothing here.
@@ -284,7 +291,7 @@ function M.admit(code, files, copies, here, with_code)
 	if with_code == nil then return nil, "asks-code", "nobody was asked about its personal code" end
 	local kept, kept_copies = {}, {}
 	for index, file in ipairs(files) do
-		if not is_code(code, file.path, code.extensions) then
+		if not runners(code, file.path) then
 			local content, detail = copies[index], nil
 			if name_of(file.path) == code.settings_file then
 				content, detail = harmless(content, here(file.path), code.switches)

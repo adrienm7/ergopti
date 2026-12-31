@@ -162,11 +162,15 @@ _BackupMenu_Write(Password, Statistics) {
 ; ==========================
 ; ==========================
 
+; A system as people read it.
+_BackupMenu_SystemName(System) {
+	return System == "windows" ? BACKUP_SYSTEM_WINDOWS : System == "macos" ? BACKUP_SYSTEM_MACOS
+		: System == "linux" ? BACKUP_SYSTEM_LINUX : System
+}
+
 ; What a file holds, and what becomes of what is here.
 _BackupMenu_Contents(Note) {
-	System := Note["system"] == "windows" ? BACKUP_SYSTEM_WINDOWS : Note["system"] == "macos" ? BACKUP_SYSTEM_MACOS
-		: Note["system"] == "linux" ? BACKUP_SYSTEM_LINUX : Note["system"]
-	Text := _BackupMenu_Text("made", Map("date", SubStr(Note["made_at"], 1, 10), "system", System))
+	Text := _BackupMenu_Text("made", Map("date", SubStr(Note["made_at"], 1, 10), "system", _BackupMenu_SystemName(Note["system"])))
 		. "`n• " . _BackupMenu_Text("has_settings")
 	if Note.Get("words_bytes", 0)
 		Text .= "`n• " . _BackupMenu_Text("has_words")
@@ -198,13 +202,19 @@ BackupMenu_Restore() {
 	return true
 }
 
-; What the file would run here.
-; @param Found {Map} code (Boolean) and launchers, how many keys start a program.
+; What the file would run, here or on another system: the first sentence asks, the others add.
+; @param Found {Map} code (Boolean), elsewhere (Array of systems) and launchers, how many keys start a program.
 _BackupMenu_CodeQuestion(Found) {
-	Count := Map("n", Found["launchers"])
-	if !Found["code"]
-		return _BackupMenu_Text("asks_launchers", Count)
-	return _BackupMenu_Text("asks_code") . (Found["launchers"] ? "`n`n" . _BackupMenu_Text("also_launchers", Count) : "")
+	static SYSTEM_SEPARATOR := " / "
+	Names := "", Said := ""
+	for _, System in Found["elsewhere"]
+		Names .= (Names == "" ? "" : SYSTEM_SEPARATOR) . _BackupMenu_SystemName(System)
+	for _, Part in [[Found["code"], "asks_code", "", ""],
+		[Names != "", "asks_code_elsewhere", "also_code_elsewhere", Map("systems", Names)],
+		[Found["launchers"], "asks_launchers", "also_launchers", Map("n", Found["launchers"])]]
+		if Part[1]
+			Said .= Said == "" ? _BackupMenu_Text(Part[2], Part[4]) : "`n`n" . _BackupMenu_Text(Part[3], Part[4])
+	return Said
 }
 
 ; Brings an opened file in, then starts the program again with its settings.

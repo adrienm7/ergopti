@@ -237,9 +237,9 @@ local function restore_statistics(ports, opened, work, names, on_done)
 	Steps.install(ports, work, names, transfer, on_done)
 end
 
---- Whether someone must first say if code that is not here yet may run on this computer.
+--- Whether someone must first say if code that is not here yet may come in.
 --- @param with_code boolean|nil Their answer.
---- @return table|boolean|nil asks { code, launchers } of what it holds, false for no question,
+--- @return table|boolean|nil asks { code, elsewhere, launchers } of what it holds, false for no question,
 ---   string|nil reason
 local function asks_code(ports, settings, with_code)
 	if with_code ~= nil then return false end
@@ -292,7 +292,7 @@ end
 ---   system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,
 ---   make_folder = function(path) -> boolean,
 ---   save_settings = function(folder) -> boolean, reason: copies them into a new folder,
----   holds_code = function(folder) -> { code = boolean, launchers = count }|false|nil, reason: the code
+---   holds_code = function(folder) -> { code = boolean, elsewhere = { system }, launchers = count }|false|nil, reason: the code
 ---     and the keys that start a program they bring and that are not here,
 ---   restore_settings = function(folder, system, with_code) -> boolean, reason, { path }: from the system that
 ---     made them, and where what they replaced is kept,
@@ -322,7 +322,7 @@ function M.new(ports)
 			Steps.with_work(ports, on_done, function(work, finish) open(ports, path, secret, work, finish) end)
 		end,
 		--- @param opened table From open().
-		--- @param on_done function ({ computers = { added, kept }, words, replaced = the folder of what was replaced }), ({ asks_code = { code, launchers } })
+		--- @param on_done function ({ computers = { added, kept }, words, replaced = the folder of what was replaced }), ({ asks_code = { code, elsewhere, launchers } })
 		---   when nothing changed because someone must answer about its code, or (nil, reason).
 		--- @param with_code boolean|nil That answer: whether personal code comes too.
 		restore = function(opened, on_done, with_code)

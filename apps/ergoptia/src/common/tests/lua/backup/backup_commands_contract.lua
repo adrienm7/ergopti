@@ -183,12 +183,29 @@ local function restore_cases(helpers)
 	end)
 end
 
-local function code_cases(helpers)
+local function code_cases(helpers, questions)
+	helpers.it("(backup-commands) says which systems would run the code (config-code-here)", function()
+		for _, case in ipairs(questions) do
+			if case.found then
+				local commands, said = world({
+					text = function(key) return key .. (key:find("_elsewhere", 1, true) and "<{systems}>" or "") end,
+					jobs = { restore = function(_, on_done) on_done({ asks_code = case.found }) end },
+				}, { "/in/a", "s", true, "closed" })
+				commands.restore()
+				local parts = {}
+				for index, name in ipairs(case.said) do
+					parts[index] = "dialog.backup." .. name .. (name:find("_elsewhere", 1, true) and "<" .. case.systems .. ">" or "")
+				end
+				helpers.assert_contains(was_said(said, "among"), "among|" .. table.concat(parts, "\n\n") .. "|", case.id)
+			end
+		end
+	end)
+
 	helpers.it("(backup-commands) asks before code runs here, and leaves it out by default", function()
 		for _, case in ipairs({
-			{ 1, "false", { code = true, launchers = 0 }, "asks_code" },
-			{ 2, "true", { code = true, launchers = 3 }, "asks_code", "also_launchers{size}{file}3" },
-			{ "closed", nil, { code = false, launchers = 2 }, "asks_launchers{size}{file}2" },
+			{ 1, "false", { code = true, elsewhere = {}, launchers = 0 }, "asks_code" },
+			{ 2, "true", { code = true, elsewhere = {}, launchers = 3 }, "asks_code", "also_launchers{size}{file}3" },
+			{ "closed", nil, { code = false, elsewhere = {}, launchers = 2 }, "asks_launchers{size}{file}2" },
 		}) do
 			local jobs = {}
 			local asked = 0
@@ -270,11 +287,12 @@ end
 
 --- Registers the contract.
 --- @param helpers table The driver's test helpers.
-function M.register(helpers)
+--- @param questions table The cases of common/tests/corpus/backup/code_question_vectors.json.
+function M.register(helpers, questions)
 	helpers.describe("the backup commands", function()
 		save_cases(helpers)
 		restore_cases(helpers)
-		code_cases(helpers)
+		code_cases(helpers, questions)
 		copy_cases(helpers)
 	end)
 end

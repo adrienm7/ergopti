@@ -143,7 +143,7 @@ end)
 
 helpers.describe("configuration backup file ports (Linux)", function()
 	helpers.it("knows what Linux runs (config-code-here)", function()
-		with_backup(function(t) helpers.assert_eq(t.ports().rules.personal_code.runs, { ".lua" }) end)
+		with_backup(function(t) helpers.assert_eq(t.ports().rules.personal_code.system, "linux") end)
 	end)
 
 	helpers.it("(backup-ports) classifies a folder, a missing one and anything else", function()

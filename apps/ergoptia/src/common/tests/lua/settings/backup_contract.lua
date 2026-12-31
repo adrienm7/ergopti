@@ -42,7 +42,8 @@ local function quiet_logger()
 end
 
 --- @param helpers table Test helpers of the driver suite.
---- @param env table { defaults = decoded common/updater/data/defaults.json }
+--- @param env table { defaults = decoded common/updater/data/defaults.json,
+---   code_questions = the cases of common/tests/corpus/backup/code_question_vectors.json }
 function M.register(helpers, env)
 	local Backup = require("updater.engine.config_backup.core")
 	-- The computer whose code the cases bring in, unless one names another
@@ -93,7 +94,7 @@ function M.register(helpers, env)
 		return table.concat(out, ",")
 	end
 
-	require("tests.lua.backup.backup_code_contract").register(helpers, fixture)
+	require("tests.lua.backup.backup_code_contract").register(helpers, fixture, env.code_questions)
 	require("tests.lua.backup.backup_cut_contract").register(helpers, fixture)
 
 	helpers.describe("shared configuration backup (config_backup)", function()

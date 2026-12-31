@@ -33,9 +33,10 @@ runs on macOS and Linux, workflows, which can run a command, and keys bound to a
 - reads the list of the archive before it unpacks it, and refuses an entry that leaves its
   folder or that is a link;
 - asks before it brings code that is not already there, byte for byte. Without an answer
-  `restore` changes nothing and answers `asks_code` (is there code, how many such keys);
-- asks nothing about code only another system runs, and brings it in: it is there again when
-  the settings go back to that system;
+  `restore` changes nothing and answers `asks_code` (is there code this computer runs, which
+  other systems run the rest, how many such keys);
+- asks about the code of every system, and says which one runs it: a settings folder shared
+  with a Windows PC would carry a restored `.ahk` file there;
 - without the code, leaves out the code of every system, and takes the value of these keys
   out of `config.toml`: such a key then starts nothing. One whose value is already here is not asked about;
 - without the code, leaves off the switches of `config.toml` that run it, unless they were

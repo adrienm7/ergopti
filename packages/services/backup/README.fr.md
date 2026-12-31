@@ -32,7 +32,7 @@ deux, personne ne peut l’ouvrir.
 
 ## Un fichier qui vient de quelqu’un d’autre
 
-<!-- translates: e4787a46a2dc -->
+<!-- translates: c383176b0e3b -->
 
 Une sauvegarde peut contenir des fichiers `.ahk`, que le programme exécute sous Windows, et des
 fichiers `.lua`, qu’il exécute sous macOS et Linux. Elle peut
@@ -43,10 +43,10 @@ Une restauration :
 - lit donc la liste de l’archive avant de l’ouvrir, et refuse une entrée qui sort de son
   dossier ou qui est un lien ;
 - pose une question avant d’apporter du code qui n’est pas déjà là, à l’octet près. Sans
-  réponse, `restore` ne change rien et renvoie `asks_code` (y a-t-il du code, et combien de
-  ces touches) ;
-- ne demande rien pour du code que seul un autre système exécute, et l’apporte : il est de
-  nouveau là quand les réglages retournent sur ce système ;
+  réponse, `restore` ne change rien et renvoie `asks_code` (y a-t-il du code que cet
+  ordinateur exécute, quels autres systèmes exécutent le reste, et combien de ces touches) ;
+- pose la question pour le code de tous les systèmes, et dit lequel l’exécute : un dossier de
+  réglages partagé avec un PC Windows y porterait un fichier `.ahk` restauré ;
 - sans le code, laisse de côté le code de tous les systèmes, et retire de `config.toml` la valeur de ces touches : une telle touche ne lance
   alors rien. Celle dont la valeur est déjà ici ne fait l’objet d’aucune question ;
 - sans le code, laisse éteints les réglages de `config.toml` qui l’exécutent, sauf s’ils

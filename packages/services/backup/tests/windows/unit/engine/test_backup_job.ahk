@@ -109,6 +109,24 @@ _BkJ_CutInstall(Root) {
 }
 Test("backup file: a restore that is cut leaves no half-made folder", (*) => _BkJ_With(_BkJ_CutInstall))
 
+; The sentences of the question, for the cases both Lua ports replay.
+_BkJ_Questions() {
+	Asked := 0
+	for _, Row in JsonParse(FileRead(_SharedDir . "\tests\corpus\backup\code_question_vectors.json", "UTF-8"))["cases"] {
+		if !(Row["found"] is Map)
+			continue
+		Expected := "", Asked += 1
+		for _, Name in Row["said"]
+			Expected .= (Expected == "" ? "" : "`n`n") . StrReplace(StrReplace(t("dialog.backup." . Name), "{systems}", Row["systems"]), "{n}", Row["found"]["launchers"])
+		Said := _BackupMenu_CodeQuestion(Row["found"])
+		AssertEqual(Expected, Said, Row["id"])
+		AssertFalse(InStr(Said, "{"), "every name is filled: " . Said)
+		AssertTrue(Row["systems"] == "" || InStr(Said, Row["systems"]), Row["id"])
+	}
+	AssertTrue(Asked > 0)
+}
+Test("backup file: the question says which systems would run the code (config-code-here)", _BkJ_Questions)
+
 _BkJ_Lengths() {
 	for Row in [["12345678", true], ["1234567", false], ["été été", false], ["étéétéét", true], ["😀😀😀😀", false], ["", false]]
 		AssertEqual(Row[2], BackupFile_IsLongEnough(Row[1]) ? true : false, Row[1])

@@ -1,0 +1,242 @@
+{
+	"_description": "What a restore asks about the code of a backup, on each computer. `files` are those of the backup and `here` those already in the settings folder. `found` is what the restore finds: whether this computer would run some of it, which other systems would run the rest, and how many keys start a program; false when it asks nothing. `said` lists the sentences of the question, dialog.backup.<name>, in order, and `systems` what fills {systems}. Every port replays the cases of its system for `found`, and all of them for the question.",
+	"cases": [
+		{
+			"id": "own_code_on_windows",
+			"system": "windows",
+			"files": { "autohotkey/mine.ahk": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_on_windows",
+			"system": "windows",
+			"files": { "autohotkey/theirs.lua": "a" },
+			"here": {},
+			"found": { "code": false, "elsewhere": ["linux", "macos"], "launchers": 0 },
+			"said": ["asks_code_elsewhere"],
+			"systems": "Linux / macOS"
+		},
+		{
+			"id": "both_codes_on_windows",
+			"system": "windows",
+			"files": { "autohotkey/mine.ahk": "a", "autohotkey/theirs.lua": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": ["linux", "macos"], "launchers": 0 },
+			"said": ["asks_code", "also_code_elsewhere"],
+			"systems": "Linux / macOS"
+		},
+		{
+			"id": "workflow_on_windows",
+			"system": "windows",
+			"files": { "workflows.json": "{}" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_and_a_key_on_windows",
+			"system": "windows",
+			"files": {
+				"autohotkey/theirs.lua": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": false, "elsewhere": ["linux", "macos"], "launchers": 1 },
+			"said": ["asks_code_elsewhere", "also_launchers"],
+			"systems": "Linux / macOS"
+		},
+		{
+			"id": "everything_on_windows",
+			"system": "windows",
+			"files": {
+				"autohotkey/mine.ahk": "a",
+				"autohotkey/theirs.lua": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": true, "elsewhere": ["linux", "macos"], "launchers": 1 },
+			"said": ["asks_code", "also_code_elsewhere", "also_launchers"],
+			"systems": "Linux / macOS"
+		},
+		{
+			"id": "key_alone_on_windows",
+			"system": "windows",
+			"files": { "config.toml": "[action_parameters]\na__run_program = \"theirs\"\n" },
+			"here": {},
+			"found": { "code": false, "elsewhere": [], "launchers": 1 },
+			"said": ["asks_launchers"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_already_here_on_windows",
+			"system": "windows",
+			"files": { "autohotkey/theirs.lua": "a" },
+			"here": { "autohotkey/theirs.lua": "a" },
+			"found": false,
+			"said": [],
+			"systems": ""
+		},
+		{
+			"id": "own_code_on_macos",
+			"system": "macos",
+			"files": { "autohotkey/mine.lua": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_on_macos",
+			"system": "macos",
+			"files": { "autohotkey/theirs.ahk": "a" },
+			"here": {},
+			"found": { "code": false, "elsewhere": ["windows"], "launchers": 0 },
+			"said": ["asks_code_elsewhere"],
+			"systems": "Windows"
+		},
+		{
+			"id": "both_codes_on_macos",
+			"system": "macos",
+			"files": { "autohotkey/mine.lua": "a", "autohotkey/theirs.ahk": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": ["windows"], "launchers": 0 },
+			"said": ["asks_code", "also_code_elsewhere"],
+			"systems": "Windows"
+		},
+		{
+			"id": "workflow_on_macos",
+			"system": "macos",
+			"files": { "workflows.json": "{}" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_and_a_key_on_macos",
+			"system": "macos",
+			"files": {
+				"autohotkey/theirs.ahk": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": false, "elsewhere": ["windows"], "launchers": 1 },
+			"said": ["asks_code_elsewhere", "also_launchers"],
+			"systems": "Windows"
+		},
+		{
+			"id": "everything_on_macos",
+			"system": "macos",
+			"files": {
+				"autohotkey/mine.lua": "a",
+				"autohotkey/theirs.ahk": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": true, "elsewhere": ["windows"], "launchers": 1 },
+			"said": ["asks_code", "also_code_elsewhere", "also_launchers"],
+			"systems": "Windows"
+		},
+		{
+			"id": "key_alone_on_macos",
+			"system": "macos",
+			"files": { "config.toml": "[action_parameters]\na__run_program = \"theirs\"\n" },
+			"here": {},
+			"found": { "code": false, "elsewhere": [], "launchers": 1 },
+			"said": ["asks_launchers"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_already_here_on_macos",
+			"system": "macos",
+			"files": { "autohotkey/theirs.ahk": "a" },
+			"here": { "autohotkey/theirs.ahk": "a" },
+			"found": false,
+			"said": [],
+			"systems": ""
+		},
+		{
+			"id": "own_code_on_linux",
+			"system": "linux",
+			"files": { "autohotkey/mine.lua": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_on_linux",
+			"system": "linux",
+			"files": { "autohotkey/theirs.ahk": "a" },
+			"here": {},
+			"found": { "code": false, "elsewhere": ["windows"], "launchers": 0 },
+			"said": ["asks_code_elsewhere"],
+			"systems": "Windows"
+		},
+		{
+			"id": "both_codes_on_linux",
+			"system": "linux",
+			"files": { "autohotkey/mine.lua": "a", "autohotkey/theirs.ahk": "a" },
+			"here": {},
+			"found": { "code": true, "elsewhere": ["windows"], "launchers": 0 },
+			"said": ["asks_code", "also_code_elsewhere"],
+			"systems": "Windows"
+		},
+		{
+			"id": "workflow_on_linux",
+			"system": "linux",
+			"files": { "workflows.json": "{}" },
+			"here": {},
+			"found": { "code": true, "elsewhere": [], "launchers": 0 },
+			"said": ["asks_code"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_and_a_key_on_linux",
+			"system": "linux",
+			"files": {
+				"autohotkey/theirs.ahk": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": false, "elsewhere": ["windows"], "launchers": 1 },
+			"said": ["asks_code_elsewhere", "also_launchers"],
+			"systems": "Windows"
+		},
+		{
+			"id": "everything_on_linux",
+			"system": "linux",
+			"files": {
+				"autohotkey/mine.lua": "a",
+				"autohotkey/theirs.ahk": "a",
+				"config.toml": "[action_parameters]\na__run_program = \"theirs\"\n"
+			},
+			"here": {},
+			"found": { "code": true, "elsewhere": ["windows"], "launchers": 1 },
+			"said": ["asks_code", "also_code_elsewhere", "also_launchers"],
+			"systems": "Windows"
+		},
+		{
+			"id": "key_alone_on_linux",
+			"system": "linux",
+			"files": { "config.toml": "[action_parameters]\na__run_program = \"theirs\"\n" },
+			"here": {},
+			"found": { "code": false, "elsewhere": [], "launchers": 1 },
+			"said": ["asks_launchers"],
+			"systems": ""
+		},
+		{
+			"id": "code_of_another_system_already_here_on_linux",
+			"system": "linux",
+			"files": { "autohotkey/theirs.ahk": "a" },
+			"here": { "autohotkey/theirs.ahk": "a" },
+			"found": false,
+			"said": [],
+			"systems": ""
+		}
+	]
+}

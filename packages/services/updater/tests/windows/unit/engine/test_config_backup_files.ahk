@@ -177,11 +177,6 @@ _UpdBkf_Code(Folder, Rules) {
 	_UpdBkf_Write(Work . "\config.toml", On), _UpdBkf_Write(Work . "\mine.ahk", "mine"), _UpdBkf_Write(Folder . "\mine.ahk", "mine")
 	AssertEqual("", ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
 	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
-	; Code only another system runs comes without a question
-	_UpdBkf_Write(Work . "\other.lua", "x")
-	AssertEqual("", _UpdBkf_Found(Folder, Work, Rules))
-	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
-	AssertEqual("x", FileRead(Folder . "\other.lua", "UTF-8"))
 	_UpdBkf_Write(Work . "\mine.ahk", "other")
 	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules))
 	AssertEqual("asks-code|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""), "nothing changes without an answer")
@@ -206,6 +201,42 @@ _UpdBkf_Code(Folder, Rules) {
 }
 Test("Settings backup: the code of someone else comes only when asked for (config-travel)",
 	() => _UpdBkf_With(_UpdBkf_Code))
+
+; The cases both Lua ports replay for their own system.
+_UpdBkf_Questions(Folder, Rules) {
+	SplitPath(Folder, , &Root), Replayed := 0
+	for _, Row in JsonParse(FileRead(_SharedDir . "\tests\corpus\backup\code_question_vectors.json", "UTF-8"))["cases"] {
+		if Row["system"] != "windows"
+			continue
+		Replayed += 1
+		Here := Folder . "\" . Row["id"], Work := Root . "\work\" . Row["id"]
+		DirCreate(Here)
+		for Path, Text in Row["files"]
+			_UpdBkf_Write(Work . "\" . StrReplace(Path, "/", "\"), Text)
+		for Path, Text in Row["here"]
+			_UpdBkf_Write(Here . "\" . StrReplace(Path, "/", "\"), Text)
+		Found := ConfigBackup_HoldsCode(Here, Work, Rules), Expected := Row["found"]
+		AssertEqual(Expected is Map, Found is Map, Row["id"])
+		if !(Expected is Map)
+			continue
+		AssertEqual(_UpdBkf_Answer(Expected), _UpdBkf_Answer(Found), Row["id"])
+		AssertEqual("asks-code", _UpdBkf_Unasked(Here, Work, Rules), Row["id"])
+	}
+	AssertTrue(Replayed > 0)
+}
+_UpdBkf_Unasked(Here, Work, Rules) {
+	Result := 0
+	UpdaterLog_Of(() => Result := ConfigBackup_BringIn(Here, Work, Rules))
+	return Result["reason"]
+}
+_UpdBkf_Answer(Found) {
+	Text := (Found["code"] ? "here" : "") . " " . Found["launchers"]
+	for _, System in Found["elsewhere"]
+		Text .= " " . System
+	return Text
+}
+Test("Settings backup: the code of every system is asked about (config-code-here)",
+	() => _UpdBkf_With(_UpdBkf_Questions))
 
 ; A key bound to an action that starts a program, as each system stores its value.
 _UpdBkf_Launchers(Folder, Rules) {

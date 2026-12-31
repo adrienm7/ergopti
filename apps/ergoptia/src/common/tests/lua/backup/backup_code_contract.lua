@@ -20,7 +20,7 @@ local function runs_code(fs)
 end
 
 -- What the question speaks of when a file holds code
-local FOUND = { code = true, launchers = 0 }
+local FOUND = { code = true, elsewhere = {}, launchers = 0 }
 
 local function register_code(helpers, fixture)
 	helpers.it("knows personal code that is not already here (config-code)", function()
@@ -96,22 +96,20 @@ local function register_code(helpers, fixture)
 	end)
 end
 
-local function register_systems(helpers, fixture)
-	helpers.it("asks only about code this computer would run (config-code-here)", function()
-		for system, runs in pairs({ windows = { ahk = true }, macos = { lua = true }, linux = { lua = true } }) do
-			for _, extension in ipairs({ "ahk", "lua" }) do
-				local path = "autohotkey/mine." .. extension
-				local owner, fs = brought(fixture, { [path] = "a" }, nil, system)
-				helpers.assert_eq(owner.holds_code("/work/settings"), runs[extension] and FOUND or false, system .. " " .. path)
-				local ok, reason = owner.bring_in("/work/settings")
-				if runs[extension] then
-					helpers.assert_eq({ ok, reason }, { false, "asks-code" }, system .. " " .. path)
-				else
-					helpers.assert_eq({ ok, fs.files["/cfg/" .. path] }, { true, "a" }, "kept for the other computer")
+local function register_systems(helpers, fixture, cases)
+	helpers.it("asks about the code of every system, and says which one runs it (config-code-here)", function()
+		helpers.assert_true(#cases > 0, "the shared cases are there")
+		for _, case in ipairs(cases) do
+			local owner, fs = brought(fixture, case.files, case.here, case.system)
+			helpers.assert_eq(owner.holds_code("/work/settings"), case.found, case.id)
+			local ok, reason = owner.bring_in("/work/settings")
+			helpers.assert_eq({ ok, reason }, case.found and { false, "asks-code" } or { true }, case.id)
+			if case.found then
+				assert(owner.bring_in("/work/settings", false))
+				for path in pairs(case.files) do
+					helpers.assert_eq(fs.files["/cfg/" .. path] ~= nil, path == "config.toml", case.id .. " " .. path)
 				end
 			end
-			local owner = brought(fixture, { ["workflows.json"] = "{}" }, nil, system)
-			helpers.assert_eq(owner.holds_code("/work/settings"), FOUND, "a workflow runs on " .. system)
 		end
 	end)
 end
@@ -126,13 +124,13 @@ local function register_launchers(helpers, fixture)
 	helpers.it("counts the keys that start a program and are not already here (config-launch)", function()
 		for index, case in ipairs({ { LINUX, 1 }, { MACOS, 1 }, { WINDOWS, 1 }, { INLINE, 2 } }) do
 			local owner = brought(fixture, { ["config.toml"] = case[1] })
-			helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, launchers = case[2] }, tostring(index))
+			helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, elsewhere = {}, launchers = case[2] }, tostring(index))
 			helpers.assert_eq((select(2, owner.bring_in("/work/settings"))), "asks-code")
 			owner = brought(fixture, { ["config.toml"] = case[1] .. "[more]\na = 1\n" }, { ["config.toml"] = case[1] })
 			helpers.assert_eq(owner.holds_code("/work/settings"), false, "the very keys that are here ask nothing")
 		end
 		local owner = brought(fixture, { ["hammerspoon/config.toml"] = MACOS, ["config.toml"] = LINUX, ["mine.lua"] = "a" })
-		helpers.assert_eq(owner.holds_code("/work/settings"), { code = true, launchers = 2 }, "in every settings file")
+		helpers.assert_eq(owner.holds_code("/work/settings"), { code = true, elsewhere = {}, launchers = 2 }, "in every settings file")
 		owner = brought(fixture, { ["config.toml"] = "[a]\nb__run_programs = 1\nrun_program = 1\nc = \"x__run_program\"\n" })
 		helpers.assert_eq(owner.holds_code("/work/settings"), false, "only a value of such an action counts")
 	end)
@@ -161,7 +159,7 @@ local function register_launchers(helpers, fixture)
 			["in a list"] = "[[x]]\na__run_program = \"theirs\"\n" }) do
 			local owner, fs = brought(fixture, { ["config.toml"] = text })
 			local before = fs.files["/cfg/config.toml"]
-			helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, launchers = 1 }, name)
+			helpers.assert_eq(owner.holds_code("/work/settings"), { code = false, elsewhere = {}, launchers = 1 }, name)
 			local ok, reason = owner.bring_in("/work/settings", false)
 			helpers.assert_eq({ ok, reason }, { false, "code-switch" }, name)
 			helpers.assert_eq(fs.files["/cfg/config.toml"], before, name)
@@ -171,10 +169,11 @@ end
 
 --- @param helpers table Test helpers of the driver suite.
 --- @param fixture function () -> owner, fs
-function M.register(helpers, fixture)
+--- @param cases table The cases of common/tests/corpus/backup/code_question_vectors.json.
+function M.register(helpers, fixture, cases)
 	helpers.describe("shared configuration backup: personal code (config-code)", function()
 		register_code(helpers, fixture)
-		register_systems(helpers, fixture)
+		register_systems(helpers, fixture, cases)
 		register_launchers(helpers, fixture)
 	end)
 end

@@ -23,7 +23,7 @@ helpers.describe("configuration backup rules", function()
 		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
-			personal_code = { runs = { ".lua" }, extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
+			personal_code = { system = "linux", extensions = { linux = { ".lua" } }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
 	end)
 
@@ -104,8 +104,8 @@ helpers.describe("configuration backup rules: personal code", function()
 		local rules = assert(Core.rules(Json.decode(handle:read("*a")), "linux"))
 		handle:close()
 		local Workflows = require("shortcuts.engine.workflows.store")
-		table.sort(rules.personal_code.extensions)
-		helpers.assert_eq(rules.personal_code, { runs = { ".lua" }, extensions = { ".ahk", ".lua", ".lua" }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
+		helpers.assert_eq(rules.personal_code, { system = "linux",
+			extensions = { windows = { ".ahk" }, macos = { ".lua" }, linux = { ".lua" } }, files = { Workflows.WORKFLOWS_FILE, Workflows.APPROVALS_FILE },
 			settings_file = "config.toml",
 			switches = { require("settings.engine.keys").KEY.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED } })
 	end)

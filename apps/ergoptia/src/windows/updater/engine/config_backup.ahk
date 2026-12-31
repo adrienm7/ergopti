@@ -41,7 +41,7 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 ; Reads and validates the config_backup block of the shared updater defaults.
 ; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
 ; @returns {Map} folder, manifest, unfinished, kinds (Map), extensions (Array), excluded (Map), device_files (Map),
-;   code_runs (Array, the extensions Windows runs), code_extensions (Array, those any system runs), code_files (Array), settings_file, code_switches (Array).
+;   code_extensions (Map, the Array of each system), code_files (Array), settings_file, code_switches (Array).
 ; @throws {Error} When the block is missing or invalid.
 ConfigBackup_Rules(Defaults?) {
 	global _SharedDir
@@ -98,20 +98,17 @@ ConfigBackup_Rules(Defaults?) {
 			|| !(Code["extensions"].Get("windows", "") is Array) || !Code["extensions"]["windows"].Length
 			|| !(Code.Get("files", "") is Array) || !(Code.Get("switches", "") is Array) || !_ConfigBackup_IsName(Code.Get("settings_file", ""))
 		throw Error("config_backup does not say what personal code is")
-	Anywhere := []
 	for _, Listed in Code["extensions"]
-		for _, Extension in Listed {
+		for _, Extension in Listed
 			if !_ConfigBackup_EndsWith(Extensions, "a" . Extension)
 				throw Error("config_backup copies no file of a code extension")
-			Anywhere.Push(Extension)
-		}
 	for _, Name in Code["files"]
 		if !_ConfigBackup_IsName(Name) || !_ConfigBackup_EndsWith(Extensions, Name)
 			throw Error("config_backup copies no such file of personal code")
 	return Map("folder", Block["folder"], "manifest", Block["manifest"], "unfinished", Block["unfinished"],
 		"kinds", Map("pre_install", Kinds["pre_install"], "pre_restore", Kinds["pre_restore"]),
 		"extensions", Extensions, "excluded", Excluded, "device_files", DeviceFiles,
-		"code_runs", Code["extensions"]["windows"], "code_extensions", Anywhere, "code_files", Code["files"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
+		"code_extensions", Code["extensions"], "code_files", Code["files"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
 }
 
 _ConfigBackup_IsName(Value) {

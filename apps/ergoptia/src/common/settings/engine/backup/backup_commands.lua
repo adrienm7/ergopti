@@ -24,6 +24,9 @@ local DIALOG = "dialog.backup."
 
 local COPY_FAILED = "dialog.metrics.backup_failed"
 
+--- Between the names of two systems, in every language.
+local SYSTEM_SEPARATOR = " / "
+
 local BYTES_PER_MB, BYTES_PER_GB = 1024 ^ 2, 1024 ^ 3
 
 --- The sentence of each reason a person can act on; any other gets the action's own.
@@ -137,16 +140,21 @@ end
 
 local bring
 
---- What the file would run here.
---- @param found table { code = boolean, launchers = number of keys that start a program }
+--- What the file would run, here or on another system: the first sentence asks, the others add.
+--- @param found table { code = boolean, elsewhere = { system }, launchers = number of keys that start a program }
 local function code_question(ports, found)
-	local count = { n = found.launchers }
-	if not found.code then return sentence(ports, "asks_launchers", count) end
-	local question = sentence(ports, "asks_code")
-	return found.launchers == 0 and question or question .. "\n\n" .. sentence(ports, "also_launchers", count)
+	local names, said = {}, {}
+	for index, system in ipairs(found.elsewhere) do names[index] = Data.systems[system] end
+	local function add(is_there, first, more, values)
+		if is_there then said[#said + 1] = sentence(ports, #said == 0 and first or more, values) end
+	end
+	add(found.code, "asks_code")
+	add(#names > 0, "asks_code_elsewhere", "also_code_elsewhere", { systems = table.concat(names, SYSTEM_SEPARATOR) })
+	add(found.launchers > 0, "asks_launchers", "also_launchers", { n = found.launchers })
+	return table.concat(said, "\n\n")
 end
 
---- Asks whether the personal code of the file may run here. It stays out by default.
+--- Asks whether the personal code of the file may come in. It stays out by default.
 local function ask_code(ports, opened, found)
 	ports.choose_among(sentence(ports, "restore_title"), code_question(ports, found),
 		{ sentence(ports, "without_code"), sentence(ports, "with_code") }, ports.text("common.cancel"), function(choice)

@@ -91,7 +91,7 @@ Case_FromOneToAnother() {
 	; The code of the file comes only when the person says so
 	CODE := "dialog.backup.asks_code", KEYS := "dialog.backup.asks_launchers", MORE := "`n`ndialog.backup.also_launchers"
 	for Row in [[0, "", true, 0, CODE], [1, "code:0", true, 3, CODE . MORE], [2, "code:1", false, 2, KEYS]] {
-		Child.answers["code"] := Map("code", Row[3], "launchers", Row[4])
+		Child.answers["code"] := Map("code", Row[3], "elsewhere", [], "launchers", Row[4])
 		Child.answers["secrets"] := [PASSWORD], Child.answers["among"] := Row[1]
 		BackupMenu_Restore()
 		Text := Calls(), Settings := InStr(Text, "settings to")

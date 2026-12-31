@@ -267,9 +267,9 @@ local function code_cases()
 		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
 		for name, with_code in pairs({ without = false, with = true }) do
 			local new = computer(root .. "/" .. name)
-			new.code = { code = true, launchers = 2 }
+			new.code = { code = true, elsewhere = {}, launchers = 2 }
 			local opened = assert(outcome(new.jobs.open, path, PASSWORD))
-			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)), { asks_code = { code = true, launchers = 2 } })
+			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)), { asks_code = { code = true, elsewhere = {}, launchers = 2 } })
 			helpers.assert_eq(#new.order, 0)
 			helpers.assert_eq(new.keyring.state(), "absent")
 			helpers.assert_eq((select(2, capture("ls " .. quote(new.root .. "/work")))), "", "nothing waits in clear")

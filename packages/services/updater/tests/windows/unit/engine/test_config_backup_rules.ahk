@@ -50,10 +50,10 @@ _UpdBkr_Rules() {
 	BadExtension := "config_backup has an invalid extension", BadFolder := "config_backup has an invalid excluded folder"
 	NoOwn := "config_backup must exclude its own folder"
 	NoCode := "config_backup does not say what personal code is"
-	AssertEqual(".json 2 w.toml a.toml x.on", Rules["code_runs"][1] . " " . Rules["code_extensions"].Length . " " . Rules["code_files"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
+	AssertEqual(".json .toml w.toml a.toml x.on", Rules["code_extensions"]["windows"][1] . " " . Rules["code_extensions"]["linux"][1] . " " . Rules["code_files"][1] . " " . Rules["settings_file"] . " " . Rules["code_switches"][1])
 	AssertEqual(ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE_ENABLED, Shared["code_switches"][1], "the switch that runs the person's code")
 	AssertEqual("workflows.json workflow_approvals.json", Shared["code_files"][1] . " " . Shared["code_files"][2])
-	AssertEqual("config.toml .ahk 1 3", Shared["settings_file"] . " " . Shared["code_runs"][1] . " " . Shared["code_runs"].Length . " " . Shared["code_extensions"].Length)
+	AssertEqual("config.toml .ahk 1 3", Shared["settings_file"] . " " . Shared["code_extensions"]["windows"][1] . " " . Shared["code_extensions"]["windows"].Length . " " . Shared["code_extensions"].Count)
 	Rows := [
 		[(Block, All) => 0, ""],
 		[(Block, All) => All.Delete("config_backup"), NoBlock],

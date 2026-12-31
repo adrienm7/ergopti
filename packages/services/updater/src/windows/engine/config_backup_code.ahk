@@ -12,9 +12,9 @@
 ;    key bound to an action that starts a program: its value is a line of the
 ;    settings, named « <binding>__<action> » on every system. The actions are
 ;    those the catalogue marks `launches`.
-; 2. What is already here, to the byte, asks nothing, and neither does code only another
-;    system runs: it comes in for the day the settings go back there. Who refuses the code
-;    refuses that one too.
+; 2. What is already here, to the byte, asks nothing. Code only another system runs does: a
+;    settings folder shared with a computer of that system would carry it there with nobody
+;    asked. The answer is for the code of every system.
 ; 3. The settings are read again once changed: whatever still starts a program or
 ;    turns the code of this computer on refuses the whole.
 ; ==============================================================================
@@ -29,16 +29,16 @@
 ; ================================
 ; ================================
 
-; Whether a file is code.
-; @param Extensions {Array} code_runs for what this computer runs, code_extensions for any computer.
-_ConfigBackup_IsCode(Relative, Rules, Extensions) {
-	if _ConfigBackup_EndsWith(Extensions, Relative)
-		return true
+; The systems that run a file, as the keys of a Map; none when it is no code.
+_ConfigBackup_Runners(Relative, Rules) {
 	SplitPath(Relative, &Name)
+	Everywhere := false, Found := Map()
 	for _, CodeFile in Rules["code_files"]
-		if StrLower(Name) == CodeFile
-			return true
-	return false
+		Everywhere := Everywhere || StrLower(Name) == CodeFile
+	for System, Extensions in Rules["code_extensions"]
+		if Everywhere || _ConfigBackup_EndsWith(Extensions, Relative)
+			Found[System] := true
+	return Found
 }
 
 _ConfigBackup_IsSettings(Relative, Rules) {
@@ -46,22 +46,31 @@ _ConfigBackup_IsSettings(Relative, Rules) {
 	return StrLower(Name) == Rules["settings_file"]
 }
 
-; What a configuration to bring in would run and that is not already here.
-; @returns {Map|String} code (Boolean) and launchers, how many keys start a program; "" for nothing.
+; What a configuration to bring in would run, here or on another system, and that is not already here.
+; @returns {Map|String} code (Boolean, whether Windows runs some), elsewhere (Array, the names of the systems
+;   that run the rest) and launchers, how many keys start a program; "" for nothing.
 ConfigBackup_HoldsCode(ConfigDir, Source, Rules := ConfigBackup_Rules()) {
-	Code := false, Launchers := 0
+	Code := false, Others := Map(), Launchers := 0
 	for _, Relative in _ConfigBackup_Travelling(Source, Rules) {
 		Incoming := _ConfigBackup_Join(Source, Relative), Current := _ConfigBackup_Join(ConfigDir, Relative)
-		if _ConfigBackup_IsCode(Relative, Rules, Rules["code_runs"])
-			Code := Code || !FSSameBytes(Incoming, Current)
-		else if _ConfigBackup_IsSettings(Relative, Rules) {
+		Systems := _ConfigBackup_Runners(Relative, Rules)
+		if Systems.Count {
+			if FSSameBytes(Incoming, Current)
+				continue
+			if Systems.Has("windows")
+				Code := true
+			else
+				for System in Systems
+					Others[System] := true
+		} else if _ConfigBackup_IsSettings(Relative, Rules) {
 			try Launchers += _ConfigBackup_ForeignLaunchers(Incoming, Current).Length
 			catch
 				; Settings nobody can read may hold such a key
 				Launchers += 1
 		}
 	}
-	return Code || Launchers ? Map("code", Code, "launchers", Launchers) : ""
+	; A Map gives its names in order
+	return Code || Others.Count || Launchers ? Map("code", Code, "elsewhere", [Others*], "launchers", Launchers) : ""
 }
 
 ; Changes the private copy of some settings; every other line stays as it is.
@@ -228,7 +237,7 @@ _ConfigBackup_HoldBack(Incoming, Current, Switches) {
 _ConfigBackup_WithoutCode(ConfigDir, Source, Files, Rules) {
 	Kept := []
 	for _, Relative in Files {
-		if _ConfigBackup_IsCode(Relative, Rules, Rules["code_extensions"])
+		if _ConfigBackup_Runners(Relative, Rules).Count
 			continue
 		if _ConfigBackup_IsSettings(Relative, Rules) {
 			Incoming := _ConfigBackup_Join(Source, Relative), Current := _ConfigBackup_Join(ConfigDir, Relative)

@@ -138,7 +138,7 @@ _Backup_KeyOf(Text) {
 
 ; Brings an opened backup back.
 ; @param WithCode {Boolean|String} Whether its personal code comes too, "" when nobody was asked.
-; @returns {Map|String} asks_code alone (code, launchers) when nothing changed because someone
+; @returns {Map|String} asks_code alone (code, elsewhere, launchers) when nothing changed because someone
 ;   must answer about its code, or computers (added, kept) and words (what BringWords answered, "" when
 ;   the file holds none) and replaced (the folder of what was replaced), or "" with a reason.
 Backup_Restore(MetricsDir, Opened, Ports, &Reason := "", WithCode := "") {

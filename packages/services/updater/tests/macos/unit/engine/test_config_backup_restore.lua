@@ -177,9 +177,9 @@ helpers.describe("macOS configuration code (config-code-here)", function()
 			local owner = assert(Backup.owner())
 			world.mkdir("/work")
 			world.files["/work/a.ahk"] = "Windows alone runs it"
-			helpers.assert_eq(owner.holds_code("/work"), false)
+			helpers.assert_eq(owner.holds_code("/work"), { code = false, elsewhere = { "windows" }, launchers = 0 })
 			world.files["/work/a.lua"] = "a Mac runs it (config-code-here)"
-			helpers.assert_eq(owner.holds_code("/work"), { code = true, launchers = 0 })
+			helpers.assert_eq(owner.holds_code("/work"), { code = true, elsewhere = { "windows" }, launchers = 0 })
 		end)
 	end)
 end)
