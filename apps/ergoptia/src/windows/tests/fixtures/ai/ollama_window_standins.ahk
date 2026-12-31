@@ -101,7 +101,12 @@ Gui_Create(Options, Title) {
 }
 
 class _LOWV_Subscription {
-	__Delete() => _LOCH_Note("unsubscribe")
+	; A failed case leaves its window open: the exit then releases it after the record,
+	; and an error raised there would hold the child before its report is read.
+	__Delete() {
+		if IsSet(_LOCH_Events)
+			_LOCH_Note("unsubscribe")
+	}
 }
 
 class _LOWV_View {
