@@ -4207,13 +4207,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
-			"source": "\"temperature\",                \"0.10\",",
-			"original": "\"0.10\"",
-			"replacement": "\"\"",
-			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
 			"source": "ConfigLeaf.INSTANT_ON_WORD_END,        true,",
 			"original": "true",
 			"replacement": "false",
@@ -4280,20 +4273,6 @@
 			"source": "ConfigLeaf.AUTO_RAISE_TEMP,            true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
-			"source": "ConfigLeaf.NAV_MODIFIERS,              \"\",",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
-			"source": "ConfigLeaf.VAL_MODIFIERS,              \"\",",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
 			"reason": "Placeholder overwritten at load: graph.ahk runs LLM_Defaults_Load() before including _index.ahk, and LLM_Menu_ApplySharedDefaults() replaces this key (from defaults.json, or _LLM_LOCAL_DEFAULTS for the backend) before _LLM_Menu_Defaults is cloned or anything reads it. Checked in a child loaded in that order."
 		},
 		{
