@@ -145,7 +145,8 @@ _TME_PortMapNamesTheContract() {
 Test("tray menu adapter edges: the port map names the four TrayMenu operations", _TME_PortMapNamesTheContract)
 
 _MWT_CaptionChanged() {
-	M := _MWT_Probe(), Reads := [], Said := 0
+	M := Menu(), Reads := [], Said := 0
+	M.Add("first", (*) => 0)
 	Change(Args) {
 		if !_MSC_Is(Args, Text)
 			return 0
