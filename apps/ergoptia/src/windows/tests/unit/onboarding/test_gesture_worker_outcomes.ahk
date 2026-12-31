@@ -130,6 +130,30 @@ _OGW_PollIgnores() {
 Test("onboarding gesture: nothing is delivered before the worker ends (onboarding-gesture-pending)",
 	_OGW_PollIgnores)
 
+; How often one poll asks to come back later.
+_OGW_Waits(Job, Epoch) {
+	Asked := []
+	Counted(This, Args*) {
+		Asked.Push(Args)
+		return (Func.Prototype.Call)(This, Args*)
+	}
+	TimingsGet.DefineProp("Call", { Call: Counted })
+	try _OGW_With(Job, () => _Onboarding_PollGestureAuto(Epoch))
+	finally TimingsGet.DeleteProp("Call")
+	return Asked.Length
+}
+
+_OGW_PollStops() {
+	Own := DllCall("GetCurrentProcessId")
+	AssertEqual(1, _OGW_Waits(_OGW_Job(5, Own), 5), "setup: a worker still alive is asked again")
+	AssertEqual(0, _OGW_Waits(_OGW_Job(5, Own), 4), "the poll of a replaced job ends")
+	AssertEqual(0, _OGW_Waits(_OGW_Job(5, 0), 5), "without a worker there is nothing to wait for")
+	Suspend(true)
+	try AssertEqual(0, _OGW_Waits(_OGW_Job(5, 0), 5), "nor while the driver is paused")
+	finally Suspend(false)
+}
+Test("onboarding gesture: a poll ends with its job (onboarding-gesture-poll-ends)", _OGW_PollStops)
+
 
 
 
