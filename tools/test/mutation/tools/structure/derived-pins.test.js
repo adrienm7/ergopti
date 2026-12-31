@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Pins Computed From Several Files
  * DESCRIPTION:
- * Five pins are the identity of sources, not the hash of one file. A step that
+ * Six pins are the identity of sources, not the hash of one file. A step that
  * moves the sources must find the very value the builders write, and nothing at
  * all when the sources no longer have the shape the builders expect.
  * ==============================================================================
@@ -26,6 +26,7 @@ import {
 	RELAY,
 	RELAY_FOLDER,
 	REMAP,
+	PROBES,
 	ownerManifest,
 	relayPin
 } from '../lib/structure-pins.cjs';
@@ -109,6 +110,15 @@ test('the earlier builder is refused when its test no longer builds it', (t) => 
 		const repo = plant(t, FILES);
 		repo.write(REMAP.holder, FILES[REMAP.holder].replace(lost, now));
 		assert.throws(() => pinsOf(repo), /remap_runtime_sdk_test\.py cannot be derived/, lost);
+	}
+});
+
+test('a recipe whose function is gone, or there twice, gives no value', (t) => {
+	const source = FILES[PROBES.source];
+	for (const text of [source.replace('_build_appleevent_pair', '_other'), source + source]) {
+		const repo = plant(t, FILES);
+		repo.write(PROBES.source, text);
+		assert.throws(() => pinsOf(repo), /homebrew-cask\.cjs cannot be derived/);
 	}
 });
 

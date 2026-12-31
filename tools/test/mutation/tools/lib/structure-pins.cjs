@@ -17,7 +17,7 @@ const { MANIFEST_REL, currentPath, manifest, rel } = require('../../../../lib/re
 const { DERIVED_PINS } = require('../../../../audit/structure/edits.cjs');
 
 // The places the entries give, in the order of the table.
-const [MENU, RELAY, OWNER, LUA_HOST, REMAP] = DERIVED_PINS.map(({ file, source }) => ({
+const [MENU, RELAY, OWNER, LUA_HOST, REMAP, PROBES] = DERIVED_PINS.map(({ file, source }) => ({
 	holder: currentPath(file),
 	source: currentPath(source)
 }));
@@ -91,6 +91,10 @@ const REMAP_TEST = `PREVIOUS_BUILD_SHA = "${REMAP_PIN}"
     def next_test(self):
 `;
 
+// One function among others, without the blank lines that part it from the next.
+const PROBES_RECIPE = 'def _build_appleevent_pair(root):\n    # both\n\n    return [root / "a.m"]';
+const PROBES_PIN = sha256(PROBES_RECIPE);
+
 const FILES = {
 	// What marks the root of a checkout.
 	[MANIFEST_REL]: JSON.stringify(manifest),
@@ -108,6 +112,8 @@ const FILES = {
 	[LUA_HOST.holder]: JSON.stringify({ source_fingerprint: LUA_PIN }),
 	[REMAP.source]: REMAP_BUILDER,
 	[REMAP.holder]: REMAP_TEST,
+	[PROBES.source]: `import os\n\n\n${PROBES_RECIPE}\n\n\ndef _build_other():\n    pass\n`,
+	[PROBES.holder]: `const RECIPE = '${PROBES_PIN}';\n`,
 	...OWNER_FILES,
 	[`${OWNER_FOLDER}/notes.md`]: 'read\n',
 	[OWNER.holder]: ownerManifest(Object.keys(OWNER_FILES).sort(), OWNER_PIN)
@@ -117,7 +123,8 @@ const PINS = {
 	[RELAY.holder]: relayPin(GO),
 	[OWNER.holder]: OWNER_PIN,
 	[LUA_HOST.holder]: LUA_PIN,
-	[REMAP.holder]: REMAP_PIN
+	[REMAP.holder]: REMAP_PIN,
+	[PROBES.holder]: PROBES_PIN
 };
 
 module.exports = {
@@ -125,6 +132,7 @@ module.exports = {
 	RELAY,
 	OWNER,
 	REMAP,
+	PROBES,
 	RELAY_FOLDER,
 	OWNER_FOLDER,
 	GO,
