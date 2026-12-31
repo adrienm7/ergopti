@@ -303,6 +303,27 @@ function M.register(helpers, env)
 			helpers.assert_nil(owner.latest("pre_restore"))
 		end)
 
+		helpers.it("leaves a link out of what it brings in, and says so (config-travel)", function()
+			local owner, fs, logger = fixture()
+			local warned = {}
+			logger.warn = function(_, fmt, ...) warned[#warned + 1] = string.format(fmt, ...) end
+			fs.add_file("/work/settings/config.toml", "[new]\n")
+			fs.links = { "/work/settings/elsewhere" }
+			helpers.assert_eq((owner.bring_in("/work/settings")), true)
+			helpers.assert_eq(fs.files["/cfg/config.toml"], "[new]\n")
+			helpers.assert_eq(warned, { "'elsewhere' is left out: it is neither a file nor a folder of its own." })
+		end)
+
+		helpers.it("brings in nothing when the settings of this computer cannot be kept first (config-travel)", function()
+			local owner, fs, logger = fixture()
+			local config = fs.files["/cfg/config.toml"]
+			fs.add_file("/work/settings/config.toml", "[new]\n")
+			fs.refuse["/cfg/tap_hold.toml"] = "read"
+			helpers.assert_eq({ owner.bring_in("/work/settings") }, { false, "backup" })
+			helpers.assert_eq(fs.files["/cfg/config.toml"], config)
+			helpers.assert_contains(logger.errors[#logger.errors], "the current one could not be backed up")
+		end)
+
 		helpers.it("does not copy a file root twice when it lies in the configuration folder", function()
 			local owner = fixture({ roots = {
 				{ id = "config", dir = "/cfg" },

@@ -245,6 +245,20 @@ local function full_disk_cases()
 		end
 	end)
 
+	it("keeps the earlier file when the password cannot be handed to its derivation", function(root)
+		local machine = computer(root)
+		assert(machine.keyring.create())
+		local path = root .. "/file"
+		write(path, "the earlier backup")
+		local store = machine.ports.write
+		machine.ports.write = function(target, text)
+			if target:sub(-#"/secret") == "/secret" then return false end
+			return store(target, text)
+		end
+		local result, reason = outcome(machine.jobs.save, { path = path, password = PASSWORD })
+		helpers.assert_eq({ result, reason, read(path) }, { nil, "write-failed", "the earlier backup" })
+	end)
+
 	it("changes nothing when the disk fills during a restore, and restores once there is room", function(root)
 		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
 		for _, name in ipairs({ "tail", "gzip", "tar", "cp" }) do

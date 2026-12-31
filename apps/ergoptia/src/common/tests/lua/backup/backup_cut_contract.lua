@@ -123,6 +123,26 @@ local function register_refusals(helpers, WAYS)
 		helpers.assert_eq(settings(fs, port), old)
 	end)
 
+	helpers.it("keeps the marker, for a later start, while a replaced file cannot be read back (config-cut)", function()
+		local owner, fs, port, run = WAYS.bring_in()
+		local old = settings(fs, port)
+		local read, replace, is_refused = fs.io.read, fs.io.replace, false
+		fs.io.replace = function(path, content)
+			if path == "/cfg/z.toml" then is_refused = true return nil, "disk full" end
+			return replace(path, content)
+		end
+		fs.io.read = function(path)
+			if is_refused and path:find("^/cfg/backups/.*/config/config%.toml$") then return nil, "input/output error" end
+			return read(path)
+		end
+		local restored, reason = run()
+		helpers.assert_eq({ restored, reason }, { false, "write" })
+		helpers.assert_true(fs.files[MARKER] ~= nil, "the next start knows what to undo")
+		fs.io.read, fs.io.replace = read, replace
+		helpers.assert_true(owner.recover())
+		helpers.assert_eq(settings(fs, port), old)
+	end)
+
 	helpers.it("undoes at once a restore the disk refuses (config-cut)", function()
 		for path, refusal in pairs({ ["/cfg/z.toml"] = "write", ["/cfg/layers.toml"] = "write", [MARKER] = "write" }) do
 			local owner, fs, port, run = WAYS.bring_in()
