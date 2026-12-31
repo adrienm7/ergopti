@@ -62,6 +62,18 @@ Half rounds up. « before » is what a number is compared with; without it, or w
 | `tip`, `hotstring`, `find_key`     | the number of days since 1 January 1970, modulo the length of the list. A hotstring whose family is off and a key without a letter are left out of the list first                                                                                           |
 | `exercise`                         | the words of `practice.json` that the keys of the layout write directly, `exerciseWords` of them from the number of days since 1 January 1970 times `exerciseWords`, modulo the length of that list; the widget shows the first, the exercise asks them all |
 
+## Drawing
+
+Both phones draw by the same measures, in dp on Android and in points on iOS (`look`): the corner, the gap between two
+tiles, the margin of the widgets that are only touched, the height of the title that opens the page, the sizes and
+weights of the texts, the share of the accent under a line (`fade`), and how far each row of keys starts, in keys.
+
+`designs` gives the room each size needs. A widget takes the design that says the most among those drawn at `fuller` or
+more of the largest scale any would get: a launcher may give two cells the width of three.
+
+`fingers` lists the fingers from left to right, `saved` the place of each saving in a stored day, and `example` the
+made-up typing of the pictures shown before anything is typed. Those numbers never reach the home screen.
+
 ## Colors
 
 A widget wears the theme of the keyboard, or follows the light and dark of the phone. Everything comes from the
