@@ -63,9 +63,45 @@ async function focusedControl(page) {
 		const marked = frame.locator('[data-sr-focus]');
 		const snapshot = await marked.ariaSnapshot({ timeout: 5000 });
 		await marked.evaluate((element) => element.removeAttribute('data-sr-focus'));
-		return phrases.parseSnapshotLine(snapshot);
+		const control = phrases.parseSnapshotLine(snapshot);
+		return control && { ...control, value: phrases.chosenValue(snapshot) };
 	}
 	return null;
+}
+
+/**
+ * Has the next Tab reach the first stop of a page. A page that opens with the focus in
+ * its search field was walked from there: the field itself was never met.
+ * @param {object} page
+ */
+async function tabFromTop(page) {
+	await page.evaluate(() => {
+		const start = document.createElement('span');
+		start.tabIndex = -1;
+		document.body.prepend(start);
+		start.focus();
+		start.remove();
+	});
+}
+
+/**
+ * The choice of the list a focused field drives, as the page shows it.
+ * @param {object} page
+ * @returns {Promise<{drives: boolean, choice: string|null}>} Whether the focus is in a
+ *   field that filters a list of several choices, and the first line of the one it points
+ *   at (what follows, a hint or a mark, may be worded apart); null when it points at none.
+ */
+async function activeChoice(page) {
+	return page.evaluate(() => {
+		const field = document.activeElement;
+		const drives =
+			field?.getAttribute('aria-autocomplete') === 'list' &&
+			Array.from(document.querySelectorAll('[role="option"]')).filter((option) =>
+				option.checkVisibility()
+			).length > 1;
+		const active = drives && document.getElementById(field.getAttribute('aria-activedescendant'));
+		return { drives, choice: active ? active.innerText.trim().split('\n')[0] : null };
+	});
 }
 
 /**
@@ -90,6 +126,7 @@ function dryReader() {
 			outline = phrases.outlineOfSnapshot(await page.locator('body').ariaSnapshot());
 			heading = 0;
 			landmark = 0;
+			await tabFromTop(page);
 		},
 		async nextHeading() {
 			const item = outline.headings[heading++];
@@ -114,6 +151,11 @@ function dryReader() {
 			if (control.disabled === true) states.push('unavailable');
 			const role = DRY_ROLE_SPEECH[control.role] || control.role;
 			return [[control.name, role, ...states].join(', ')];
+		},
+		async arrow() {
+			await page.keyboard.press('ArrowDown');
+			const { choice } = await activeChoice(page);
+			return choice ? [choice] : [];
 		},
 		async during(action) {
 			await page.evaluate(() => {
@@ -144,4 +186,4 @@ function dryReader() {
 	};
 }
 
-module.exports = { DRY_ROLE_SPEECH, dryReader, focusedControl };
+module.exports = { DRY_ROLE_SPEECH, activeChoice, dryReader, focusedControl };

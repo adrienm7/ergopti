@@ -116,7 +116,7 @@
 
 	/** Says what an emoji is and what may be done with it. */
 	page.describe = function (written) {
-		el('status').textContent = page.nameOf(written);
+		SearchStatus.tell(el('status'), page.nameOf(written));
 		el('hint').textContent = page.t(
 			page.hasTones(page.catalogue.get(written)) && !page.toned
 				? 'emoji_picker.hint_tones'
@@ -126,11 +126,15 @@
 
 	/** Says what the search found, or why nothing was typed. */
 	function tellResults(shown) {
-		if (page.state.notice) el('status').textContent = page.t(page.state.notice);
-		else if (!page.searching()) el('status').textContent = '';
-		else if (!shown.length) el('status').textContent = page.t('emoji_picker.no_match');
+		if (page.state.notice) SearchStatus.tell(el('status'), page.t(page.state.notice));
+		else if (!page.searching()) SearchStatus.tell(el('status'), '');
 		else
-			el('status').textContent = page.t('emoji_picker.count', shown.length, page.nameOf(shown[0]));
+			SearchStatus.tellFound(
+				el('status'),
+				shown.length
+					? page.t('emoji_picker.count', shown.length, page.nameOf(shown[0]))
+					: page.t('emoji_picker.no_match')
+			);
 		el('hint').textContent = page.t('emoji_picker.hint');
 	}
 

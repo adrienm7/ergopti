@@ -22,44 +22,41 @@ Taken(Names*) {
 	return Folder
 }
 
-Case_ExportOntoFolder() {
-	Path := HOME . "\out.stats", Folder := Taken("out.stats"), Reason := ""
-	Same("", KL_Transfer_Export(Folder, Path, &Reason), "an export without its file is no success")
-	Same("failed", Reason)
-	Same("error Keystats Statistics transfer refused (failed): '" . Path . "' is a folder.", Logs())
+; "computers reason" of a backup saved at Path.
+Saved(Folder, Path) {
+	Result := Backup_Save(Folder, Map("path", Path, "password", "a long password", "statistics", true), BackupDriver(), &Reason)
+	return (Result is Map ? Result["computers"] : "") . " " . Reason
+}
+
+Case_SaveOntoFolder() {
+	Path := HOME . "\out.backup", Folder := Taken("out.backup")
+	Same(" failed", Saved(Folder, Path), "a backup without its file is no success")
+	Same("error Keystats Backup refused (failed): '" . Path . "' is a folder.", Logs())
 	Same("", Below(Path), "nothing goes into the folder")
 	Same("no file", Read(Path . ".part"))
 	Same("", Below(HOME . "\local"), "the work folder is gone")
 	DirDelete(Path)
-	Same(1, KL_Transfer_Export(Folder, Path, &Reason), "the name is free again")
-	Same(KL_TRANSFER_HEADER, SubStr(FileRead(Path, "CP28591"), 1, StrLen(KL_TRANSFER_HEADER)))
-}
-
-Case_CopyOntoFolder() {
-	Folder := Taken("copy\metrics\by_device\a\data.sql")
-	KL_Backup_SetFolder(HOME . "\copy")
-	Result := KL_Backup_Now(Folder, HOME . "\own")
-	Same("0 copy-failed:metrics/by_device/a/data.sql", Result["ok"] . " " . Result["reason"])
-	Same("metrics\vault.key", Below(HOME . "\copy"), "nothing goes into the folder")
+	Same("1 ", Saved(Folder, Path), "the name is free again")
+	Same(BACKUP_FAMILY, SubStr(FileRead(Path, "CP28591"), 1, StrLen(BACKUP_FAMILY)))
 }
 
 ; The unfinished file's own name can be a folder's too: that folder stays as it is.
-Case_ExportOntoPartFolder() {
-	Path := HOME . "\out.stats", Folder := Taken("out.stats.part"), Reason := ""
+Case_SaveOntoPartFolder() {
+	Path := HOME . "\out.backup", Folder := Taken("out.backup.part")
 	FileAppend("mine", Path . ".part\kept")
-	Same("", KL_Transfer_Export(Folder, Path, &Reason))
-	Same("failed", Reason)
+	Same(" failed", Saved(Folder, Path))
 	Same("kept", Below(Path . ".part"))
 	Same("no file", Read(Path))
 }
 
-Case_CopyOntoPartFolder() {
-	Name := "copy\metrics\by_device\a\data.sql.part", Folder := Taken(Name)
+Case_CopyOntoFolder() {
+	Folder := Taken("copy")
 	KL_Backup_SetFolder(HOME . "\copy")
-	Result := KL_Backup_Now(Folder, HOME . "\own")
-	Same("0 copy-failed:metrics/by_device/a/data.sql", Result["ok"] . " " . Result["reason"])
-	Same("D", FileExist(HOME . "\" . Name))
-	Same("metrics\vault.key", Below(HOME . "\copy"))
+	Name := HOME . "\copy\" . _KL_Backup_State()["name"]
+	DirCreate(Name)
+	Same("copy-failed:failed ", KL_Backup_Now(Folder)["reason"] . " " . Below(HOME . "\copy"), "nothing goes into the folder")
+	DirDelete(Name), DirCreate(Name . ".part")
+	Same("copy-failed:failed D", KL_Backup_Now(Folder)["reason"] . " " . FileExist(Name . ".part"))
 }
 
-Child_RunCases(Reset, Case_ExportOntoFolder, Case_CopyOntoFolder, Case_ExportOntoPartFolder, Case_CopyOntoPartFolder)
+Child_RunCases(Reset, Case_SaveOntoFolder, Case_SaveOntoPartFolder, Case_CopyOntoFolder)

@@ -224,6 +224,19 @@ helpers.describe("Shortcuts library editor", function()
 	end)
 end)
 
+helpers.describe("emulated layout editor", function()
+	helpers.it("lists the layouts by name with the stored one first and answers its id", function()
+		local switch = { choices = function() return { { value = "none", label = "None" }, { value = "bepo", label = "Bépo" } } end }
+		Fixture.run({ script = { choose = { 2, false } }, modules = { ["layouts.engine.emulation.switch"] = switch } },
+			function(U, seen)
+				local function ask() return U.ask_parameter_value(GESTURES, "emulated_layout_choose", "layout_choice", "T", "bepo") end
+				helpers.assert_eq(ask(), "none")
+				helpers.assert_eq(seen.choose[1].labels, { "Bépo", "None" })
+				helpers.assert_nil(ask(), "canceled")
+			end)
+	end)
+end)
+
 helpers.describe("workflow editor", function()
 	local CHOICES = { { value = "one", label = "One" }, { value = "two", label = "Two" } }
 	local function owner(choices) return { choices = function() return choices end } end

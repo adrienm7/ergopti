@@ -26,7 +26,8 @@ local function with_config(source, body)
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 		local ok, err = pcall(function()
-			package.loaded["settings.engine.paths"] = { config = function() return path end }
+			package.loaded["settings.engine.paths"] = { config = function() return path end,
+				state = function(name) return path .. "-" .. name end }
 			package.loaded["core.fs.adapters.storage"] = require("tests.fakes").storage({ initial = {
 				["llm.profiles.active"] = "raw", ["llm.profiles.num_predictions"] = 9,
 			} })

@@ -83,7 +83,11 @@ function cutByLeaving(error, origin, unanswered) {
 function forgetReopened(errors, reopened) {
 	const left = [...errors];
 	for (const address of reopened) {
-		const said = left.indexOf(`Failed to load resource: ${INTERNAL_ERROR} (${address})`);
+		// The console names the anchor of the address, which a request never has.
+		const said = left.findIndex(
+			(error) =>
+				error.replace(/#[^)]*/, '') === `Failed to load resource: ${INTERNAL_ERROR} (${address})`
+		);
 		if (said !== -1) left.splice(said, 1);
 	}
 	return left;

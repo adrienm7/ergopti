@@ -5335,6 +5335,60 @@
 		"layout_analysis.group.ranking": {
 			"reason": "loanword-or-cognate",
 			"locales": ["pl"]
+		},
+		"dialog.backup.size_mb": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"zh"
+			]
+		},
+		"dialog.backup.size_gb": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"cs",
+				"da",
+				"de",
+				"es",
+				"he",
+				"hi",
+				"it",
+				"ja",
+				"ko",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr",
+				"zh"
+			]
+		},
+		"dialog.backup.stop": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da"]
+		},
+		"menu.configuration.header_backup": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it", "pt"]
+		},
+		"dialog.backup.password": {
+			"reason": "loanword-or-cognate",
+			"locales": ["it"]
 		}
 	}
 }

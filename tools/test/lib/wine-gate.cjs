@@ -30,8 +30,6 @@ const host = require('./wine-host.cjs');
 const ledger = require('./ahk-wine-ledger.cjs');
 
 const SUITE = path.join(__dirname, '..', 'run-ahk-wine-suite.cjs');
-// The whole suite took 27 min on 4 cores; a full audit may take twice that.
-const FULL_BUDGET_S = 3600;
 const TESTS_PREFIX = `${APP_ROOT}/windows/tests/`;
 
 /**
@@ -78,7 +76,7 @@ function run(gate, mode, files, root) {
 	const reason = host.unavailable();
 	if (reason) return { skipped: `the Windows CI alone runs ${gate}: ${reason}` };
 	if (mode !== 'suite') return execute([`--${mode}`], null, root);
-	if (!Array.isArray(files)) return execute(['--all', `--budget=${FULL_BUDGET_S}`], null, root);
+	if (!Array.isArray(files)) return execute(['--all'], null, root);
 	const listed = files.map((file) => runnerPath(file).slice(TESTS_PREFIX.length));
 	return execute([], listed, root);
 }

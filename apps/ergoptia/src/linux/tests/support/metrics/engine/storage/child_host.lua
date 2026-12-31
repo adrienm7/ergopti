@@ -44,6 +44,16 @@ local function alive(pid)
 	return state ~= "Z" and state ~= "X"
 end
 
+--- Waits until a stand-in made a file, which says that what it does before is done.
+local function made(path)
+	local uv = require("luv")
+	local deadline = uv.hrtime() + RUN * 1e6
+	while not uv.fs_stat(path) do
+		assert(uv.hrtime() < deadline, "never made: " .. path)
+		uv.sleep(5)
+	end
+end
+
 local function seconds(body)
 	local uv = require("luv")
 	local started = uv.hrtime()
@@ -51,4 +61,4 @@ local function seconds(body)
 	return (uv.hrtime() - started) / 1e9
 end
 
-return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = OwnChild.reaped, seconds = seconds }
+return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = OwnChild.reaped, made = made, seconds = seconds }

@@ -140,3 +140,18 @@ _KHGB_AnswerNowDeliversWhatWasSent() {
 }
 Test("keyboard hook guard: answering delivers what another thread sent",
 	_KHGB_AnswerNowDeliversWhatWasSent)
+
+_KHGB_RemovalReadsTheClock() {
+	Calls := []
+	; AutoHotkey gives up on a thread after 500 ms: a removal that lasted is done again.
+	Remove() {
+		Calls.Push("remove")
+		if Calls.Length == 1
+			DllCall("Sleep", "UInt", 450) ; host-bound: the real clock measures the removal
+	}
+	AssertTrue(KeyboardHookGuard_RemoveHooks(Remove, _KHGB_RemovalCalls.Bind(Calls, "install"), ,
+		_KHGB_RemovalCalls.Bind([], "mouse")))
+	AssertEqual("remove install 1 1 remove", Calls[1] . " " . Calls[2] . " " . Calls[3])
+	AssertEqual(3, Calls.Length)
+}
+Test("keyboard hook guard: a removal that took too long is made again", _KHGB_RemovalReadsTheClock)

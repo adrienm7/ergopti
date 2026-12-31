@@ -56,6 +56,29 @@ _LNEO_JumpReceiptArmsSlotInsertion() {
 Test("LLM nav event owner: validation chord receipt arms slot insertion (llm-val-chord-inserts)",
 	_LNEO_JumpReceiptArmsSlotInsertion)
 
+; The chord waits for the keys to come up, then inserts a moment later: a scenario
+; that ends in between must take it along, or it answers inside a later test.
+_LNEO_TornDownChordStaysSilent() {
+	Said := []
+	State := _LNEO_Setup()
+	try {
+		A := _LNEO_Presentation("A", 7, _LNEO_Lifecycle())
+		_LNEO_Publish(0, A)
+		Receipt := _LNEO_Receipt(1903, A.Token)
+		_LNEO_QueueNativeDecision(State, _LNEO_SuppressResult(Receipt["seq"]), Receipt)
+		AssertTrue(LLM_NavEventOwner_TestDispatch(_LNEO_DigitSevenEvent(), State.Port) is Map)
+		AssertTrue(LLM_NavEventOwner_Drain(), "the chord is armed through the driver's own scheduler")
+	} finally _LNEO_Teardown()
+	Wait() {
+		TestTimersDue(2 * TimingsGet("llm", "val_chord_release_poll_ms"))
+		TestTimersDue(2 * TimingsGet("llm", "val_chord_insert_delay_ms"))
+	}
+	_HUI_With([[LoggerWarn, (Values*) => Said.Push(Format(Values[2], Values[3], Values[4]))]], Wait)
+	AssertEqual("", _HUI_Join(Said), "the chord of a finished scenario")
+}
+Test("LLM nav event owner: a chord does not outlive its scenario (llm-val-chord-inserts)",
+	_LNEO_TornDownChordStaysSilent)
+
 _LNEO_SlotAcceptWaitSteps() {
 	State := Map("generation", 5, "started_at", 0, "timeout_ms", 1000)
 	AssertEqual("insert", _LLM_SlotAccept_Step(State, 5, false, 10),

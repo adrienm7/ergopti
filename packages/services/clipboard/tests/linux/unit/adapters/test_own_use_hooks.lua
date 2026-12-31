@@ -15,8 +15,8 @@ local OwnUse = require("clipboard.adapters.own_use")
 local NAMES = { "clipboard.adapters.clipboard", "clipboard.adapters.owner", "core.process.adapters.shell_runner",
 	"core.ui.engine.display_server" }
 
---- Runs a body with the adapter over a clipboard kept in a variable.
-local function with_clipboard(body)
+--- Runs a body with the adapter over a clipboard kept in a variable, on X11 or Wayland.
+local function with_clipboard(body, wayland)
 	local saved = {}
 	for _, name in ipairs(NAMES) do saved[name] = package.loaded[name] end
 	OwnUse.follow(true)
@@ -54,8 +54,8 @@ local function with_clipboard(body)
 			return use("/run/private")
 		end,
 	}
-	package.loaded["core.ui.engine.display_server"] = { is_wayland = function() return false end,
-		is_x11 = function() return true end, kind = function() return "x11" end }
+	package.loaded["core.ui.engine.display_server"] = { is_wayland = function() return wayland == true end,
+		is_x11 = function() return not wayland end, kind = function() return wayland and "wayland" or "x11" end }
 	local ok, detail = xpcall(function() body(helpers.load_module("clipboard.adapters.clipboard"), world) end, debug.traceback)
 	for _, name in ipairs(NAMES) do package.loaded[name] = saved[name] end
 	OwnUse._reset_for_tests()
@@ -129,5 +129,41 @@ helpers.describe("the driver's own clipboard use (Linux)", function()
 			helpers.assert_contains(world.picture_command, "< '/run/private'")
 			for _, write in ipairs(world.writes) do helpers.assert_eq(write.kind, OwnUse.KIND.WRITTEN) end
 		end)
+	end)
+
+	helpers.it("writes a picture under its own format on Wayland", function()
+		with_clipboard(function(Clipboard, world)
+			helpers.assert_true(Clipboard.write_picture("PNG bytes", "image/png"))
+			helpers.assert_contains(world.picture_command, "wl-copy --type 'image/png' < '/run/private'")
+			helpers.assert_eq(world.writes[1], { value = "PNG bytes", kind = OwnUse.KIND.WRITTEN })
+		end, true)
+	end)
+end)
+
+helpers.describe("a private file of the clipboard (Linux)", function()
+	helpers.it("holds the bytes for its use alone, then is removed", function()
+		local Owner = require("clipboard.adapters.owner")
+		local uv = require("luv")
+		for _, answer in ipairs({ true, false }) do
+			local seen
+			helpers.assert_eq(Owner.with_private_file("PNG\0bytes", function(path)
+				seen = path
+				helpers.assert_eq(uv.fs_stat(path).mode % 512, 384, "only the user may read it")
+				local file = assert(io.open(path, "rb"))
+				helpers.assert_eq(file:read("*a"), "PNG\0bytes")
+				file:close()
+				return answer
+			end), answer)
+			helpers.assert_nil(uv.fs_stat(seen))
+		end
+	end)
+
+	helpers.it("uses nothing when no file could be made", function()
+		local Shell = require("core.process.adapters.shell_runner")
+		local held = Shell.exec_checked
+		Shell.exec_checked = function() return false, "" end
+		local ok, used = pcall(require("clipboard.adapters.owner").with_private_file, "PNG", function() error("used") end)
+		Shell.exec_checked = held
+		helpers.assert_eq({ ok, used }, { true, false })
 	end)
 end)

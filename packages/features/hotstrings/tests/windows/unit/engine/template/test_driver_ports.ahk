@@ -29,8 +29,7 @@ _TDP_KeepsToTheField() {
 	Second := Window.AddEdit("w200")
 	Window.Show("w220 h90")
 	try {
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
+		TestWindowInFront(Window.Hwnd)
 		First.Focus()
 		Capture := _HsTplCapture()
 		AssertEqual(Window.Hwnd, Capture["hwnd"], "the window in front")

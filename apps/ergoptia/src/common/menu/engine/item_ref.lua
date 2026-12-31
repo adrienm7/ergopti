@@ -23,7 +23,8 @@
 --- 5. Running looks the row up in the published tree by its tag (the shared
 ---    renderer tags every row it builds) and calls its own action: the same
 ---    handler, click gate and reload hold as a click. A greyed row refuses
----    with its tooltip, the translated reason the tray shows.
+---    with its tooltip, the translated reason the tray shows. A row the manifest
+---    marks `click_only` is refused here: a switch that lets code run.
 --- 6. A row drawn once per entry (a hotstring category, a prompt profile) is
 ---    named with « @<entry> » after the row: the stable key of the entry, then
 ---    the one of the entry inside it, « / » between them (menu/engine/rows/
@@ -69,7 +70,7 @@ end
 --- has the locale key `menu_command.error.<code>`.
 M.ERRORS = {
 	"syntax", "unknown_item", "not_bindable", "mode_required", "mode_forbidden",
-	"value_required", "value_forbidden", "unknown_value",
+	"value_required", "value_forbidden", "unknown_value", "click_only",
 }
 
 --- Closed refusal codes of a valid reference that cannot run here and now.
@@ -202,6 +203,7 @@ function M.resolve(root, platform, text)
 		if visible == nil and other.unavailable == "grey" then item = other end
 	end
 	local kind = item.type
+	if item.click_only == true then return nil, "click_only" end
 	-- A list has no row of its own: one of its entries is a switch or a command,
 	-- which only the tray knows, so its mode is checked when it runs.
 	local listed = kind == "list" and ref.entry ~= nil
@@ -247,7 +249,8 @@ function M.bindable_rows(root)
 	table.sort(keys)
 	for _, key in ipairs(keys) do
 		for _, item in ipairs(root[key]) do
-			if type(item) == "table" and M.BINDABLE_TYPES[item.type] and M.row_name(item) ~= nil then
+			if type(item) == "table" and M.BINDABLE_TYPES[item.type] and item.click_only ~= true
+				and M.row_name(item) ~= nil then
 				out[#out + 1] = { menu_key = key, row = M.row_name(item), item = item }
 			end
 		end

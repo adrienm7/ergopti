@@ -12254,6 +12254,90 @@
 			}
 		},
 		{
+			"id": "layout-switch",
+			"module": "packages/layout/layouts",
+			"category": "layout",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0",
+				"android": "0.16.0"
+			},
+			"page": "layout",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Another layout with one key",
+					"summary": "A key, a shortcut or a gesture goes to the next layout, the previous one, the last one used, or one chosen in advance.",
+					"details": "It walks the layouts used lately, without opening a menu, and a short notice names the new one. On a phone, a key comes back to the last layout or opens the list.",
+					"keywords": [
+						"layout",
+						"switch",
+						"shortcut",
+						"gesture",
+						"toggle"
+					]
+				},
+				"fr": {
+					"name": "Une autre disposition d’une seule touche",
+					"summary": "Une touche, un raccourci ou un geste passe à la disposition suivante, à la précédente, à la dernière ou à une disposition choisie.",
+					"details": "Le passage se fait entre les dispositions utilisées récemment, sans ouvrir de menu, et un court message nomme la nouvelle. Sur un téléphone, une touche revient à la dernière disposition ou ouvre la liste.",
+					"keywords": [
+						"disposition",
+						"changer",
+						"raccourci",
+						"geste",
+						"basculer"
+					]
+				}
+			}
+		},
+		{
 			"id": "ergopti-shortcuts",
 			"module": "packages/features/hotstrings",
 			"category": "layout",
@@ -15550,6 +15634,87 @@
 			}
 		},
 		{
+			"id": "full-backup",
+			"module": "packages/services/backup",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"page": "settings",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "other",
+					"reason": null,
+					"see": "phone-backup",
+					"note": null
+				},
+				"ios": {
+					"state": "other",
+					"reason": null,
+					"see": "phone-backup",
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Everything in one encrypted file",
+					"summary": "The settings, the learned words and the statistics come back on another computer.",
+					"details": "The Configuration menu saves them in one file, and restores it on Windows, macOS or Linux. The password chosen for it opens it, and so does the recovery code of the statistics; nobody can open it without one of them. It can also write such a file every day in a chosen folder, for example one a cloud service copies.",
+					"keywords": [
+						"backup",
+						"restore",
+						"new computer",
+						"encrypted"
+					]
+				},
+				"fr": {
+					"name": "Tout dans un seul fichier chiffré",
+					"summary": "Les réglages, les mots appris et les statistiques reviennent sur un autre ordinateur.",
+					"details": "Le menu Configuration les sauvegarde dans un fichier, et le restaure sous Windows, macOS ou Linux. Le mot de passe choisi l’ouvre, et le code de secours des statistiques aussi ; sans l’un des deux, personne ne peut l’ouvrir. Un tel fichier peut aussi être écrit chaque jour dans un dossier choisi, par exemple un dossier qu’un service en ligne recopie.",
+					"keywords": [
+						"sauvegarde",
+						"restauration",
+						"nouvel ordinateur",
+						"chiffré"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-screen-reader",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -16850,7 +17015,9 @@
 						"keys-per-keyboard",
 						"remap-import",
 						"shortcut-sequences",
-						"typing-trainer"
+						"typing-trainer",
+						"layout-switch",
+						"full-backup"
 					]
 				},
 				{
@@ -17071,6 +17238,7 @@
 						"email-addresses",
 						"reading-aloud",
 						"glued-words",
+						"layout-switch",
 						"split-keyboard",
 						"real-keyboard",
 						"keyboard-shapes",

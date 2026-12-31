@@ -209,7 +209,7 @@ _HEM_Scripts() {
 		global _HCWWeb_WebView, _HsEdWeb_WebView
 		Told := []
 		Fakes := [[WebView_RunScriptAsync, _HUI_Note(Told, "page")], [_HCWWeb_BuildStateJson, () => '{"a":1}'], [t, (Key) => "[" . Key . "]"],
-			[KL_Backup_Now, (Metrics, Config) => (Told.Push("copy"), "result")], [KL_Backup_ResultJson, (Result) => "{" . Result . "}"]]
+			[KL_Backup_Now, (Metrics) => (Told.Push("copy"), "result")], [KL_Backup_ResultJson, (Result) => "{" . Result . "}"]]
 		_HUI_With(Fakes, () => (_HCWWeb_Eval("a"), _HsEdWeb_Eval("b")))
 		AssertEqual(0, Told.Length, "no page to tell")
 		_HCWWeb_WebView := "settings page", _HsEdWeb_WebView := "personal page"

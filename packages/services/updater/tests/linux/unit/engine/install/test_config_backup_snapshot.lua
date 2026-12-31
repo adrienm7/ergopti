@@ -101,7 +101,7 @@ helpers.describe("configuration backup excluded folders and roots", function()
 
 	helpers.it("(backup-read) refuses one unreadable file, port or store", function()
 		refused({ io = { read = function() return nil, "denied" end } }, "cannot read /cfg/a.toml: denied")
-		local function port(status) return { read = function() return nil, status end, replace = function() end } end
+		local function port(status) return { remove = function() return true end, read = function() return nil, status end, replace = function() end } end
 		local config = { id = "config", dir = "/cfg" }
 		refused({ roots = { config, { id = "api", name = "api.json", port = port("locked") } } },
 			"cannot read api: locked")
@@ -117,7 +117,7 @@ helpers.describe("configuration backup excluded folders and roots", function()
 	helpers.it("(backup-read) copies a store file and a native value beside the folder", function()
 		local tree = World.tree({ ["/cfg/a.toml"] = "a", ["/x/store.json"] = "s" })
 		local w = World.world({ tree = tree, roots = { { id = "config", dir = "/cfg" }, { id = "store", file = "/x/store.json" },
-			{ id = "api", name = "api.json", port = { read = function() return "native" end, replace = function() end } } } })
+			{ id = "api", name = "api.json", port = { remove = function() return true end, read = function() return "native" end, replace = function() end } } } })
 		local record = assert(w.owner.create("pre_install"))
 		helpers.assert_eq(paths(record), { "config:a.toml", "store:store.json", "api:api.json" })
 		helpers.assert_eq({ tree.files[record.path .. "/store/store.json"], tree.files[record.path .. "/api/api.json"] },

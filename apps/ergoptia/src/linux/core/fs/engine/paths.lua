@@ -218,9 +218,9 @@ end
 --- The directories extension packs are installed into, in precedence order.
 ---
 --- The bundled root is a SIBLING of common and of this driver, not a child of
---- either: extensions are shipped to all three drivers from one place, which is
---- why the Windows driver's `_ExtensionsDir` points at the same directory. The
---- committed layout generations come next. The user root comes last, preserving
+--- either: the three drivers read the packs of a source tree from one place, which
+--- is why the Windows driver's `_ExtensionsDir` points at the same directory. No
+--- package carries it: it holds the example of the documentation. The committed layout generations come next. The user root comes last, preserving
 --- its precedence over bundled and layout-installed packs with the same id. It is
 --- the `extensions` folder of the effective configuration directory, as on macOS
 --- and Windows, so an XDG_CONFIG_HOME or a relocated configuration folder moves it

@@ -1,0 +1,231 @@
+{
+	"_note": "The emulated layout a key, a gesture or a shortcut changes to, and what the change records. Replayed by common/layouts/engine/emulation/switch.lua and recents.lua (macOS, Linux) and by layouts/engine/keylayout/emulation_switch.ahk (Windows).",
+	"catalogue": [
+		{
+			"value": "none",
+			"label": "None",
+			"download_first": false
+		},
+		{
+			"value": "ergopti",
+			"label": "Ergopti",
+			"download_first": false
+		},
+		{
+			"value": "optimot",
+			"label": "Optimot",
+			"download_first": false
+		},
+		{
+			"value": "bepo",
+			"label": "Bépo",
+			"download_first": false
+		},
+		{
+			"value": "colemak",
+			"label": "Colemak",
+			"download_first": false
+		},
+		{
+			"value": "ergol",
+			"label": "Ergo-L",
+			"download_first": false
+		},
+		{
+			"value": "halmak",
+			"label": "Halmak",
+			"download_first": true
+		}
+	],
+	"targets": [
+		{
+			"name": "next walks the catalogue's order, not the order of use",
+			"request": "next",
+			"current": "ergopti",
+			"recents": ["ergol", "ergopti", "bepo"],
+			"expected": "bepo"
+		},
+		{
+			"name": "next goes on from there",
+			"request": "next",
+			"current": "bepo",
+			"recents": ["bepo", "ergol", "ergopti"],
+			"expected": "ergol"
+		},
+		{
+			"name": "next after the last one is None",
+			"request": "next",
+			"current": "ergol",
+			"recents": ["ergol", "bepo", "ergopti"],
+			"expected": "none"
+		},
+		{
+			"name": "next after None is the first one",
+			"request": "next",
+			"current": "none",
+			"recents": ["ergol", "bepo", "ergopti"],
+			"expected": "ergopti"
+		},
+		{
+			"name": "previous walks the other way",
+			"request": "previous",
+			"current": "bepo",
+			"recents": ["ergol", "ergopti", "bepo"],
+			"expected": "ergopti"
+		},
+		{
+			"name": "previous before None is the last one",
+			"request": "previous",
+			"current": "none",
+			"recents": ["bepo", "ergol"],
+			"expected": "ergol"
+		},
+		{
+			"name": "with one layout, next and None alternate",
+			"request": "next",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"expected": "none"
+		},
+		{
+			"name": "next with nothing chosen yet has nowhere to go",
+			"request": "next",
+			"current": "none",
+			"recents": [],
+			"reason": "alone"
+		},
+		{
+			"name": "a layout still to download is not walked",
+			"request": "next",
+			"current": "none",
+			"recents": ["halmak"],
+			"reason": "alone"
+		},
+		{
+			"name": "a layout the catalogue lost is not walked",
+			"request": "next",
+			"current": "none",
+			"recents": ["gone", "ergol"],
+			"expected": "ergol"
+		},
+		{
+			"name": "a layout in force that no choice recorded is walked",
+			"request": "previous",
+			"current": "none",
+			"recents": ["ergol"],
+			"expected": "ergol"
+		},
+		{
+			"name": "last comes back to the layout used before",
+			"request": "last",
+			"current": "bepo",
+			"recents": ["bepo", "ergol", "ergopti"],
+			"expected": "ergol"
+		},
+		{
+			"name": "last from None is the layout left",
+			"request": "last",
+			"current": "none",
+			"recents": ["bepo", "ergol"],
+			"expected": "bepo"
+		},
+		{
+			"name": "last with one layout is None",
+			"request": "last",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"expected": "none"
+		},
+		{
+			"name": "last skips a layout that is no longer offered",
+			"request": "last",
+			"current": "bepo",
+			"recents": ["bepo", "gone", "halmak", "ergopti"],
+			"expected": "ergopti"
+		},
+		{
+			"name": "last with nothing chosen yet has nowhere to go",
+			"request": "last",
+			"current": "none",
+			"recents": [],
+			"reason": "alone"
+		},
+		{
+			"name": "a given layout needs no earlier choice",
+			"request": "given",
+			"current": "none",
+			"recents": [],
+			"id": "colemak",
+			"expected": "colemak"
+		},
+		{
+			"name": "a given layout already in force is said again",
+			"request": "given",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"id": "bepo",
+			"expected": "bepo"
+		},
+		{
+			"name": "None can be given",
+			"request": "given",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"id": "none",
+			"expected": "none"
+		},
+		{
+			"name": "a given layout still to download is refused",
+			"request": "given",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"id": "halmak",
+			"reason": "absent"
+		},
+		{
+			"name": "a given layout the catalogue does not list is refused",
+			"request": "given",
+			"current": "bepo",
+			"recents": ["bepo"],
+			"id": "gone",
+			"reason": "absent"
+		}
+	],
+	"replacing": [
+		{
+			"name": "a layout left that was recorded is only moved by the new one",
+			"recents": ["bepo", "ergol"],
+			"current": "bepo",
+			"choice": "ergol",
+			"expected": ["ergol", "bepo"]
+		},
+		{
+			"name": "a layout left that nothing recorded joins the list",
+			"recents": ["ergol"],
+			"current": "ergopti",
+			"choice": "bepo",
+			"expected": ["bepo", "ergopti", "ergol"]
+		},
+		{
+			"name": "going to None records the layout left",
+			"recents": [],
+			"current": "ergopti",
+			"choice": "none",
+			"expected": ["ergopti"]
+		},
+		{
+			"name": "None is never recorded",
+			"recents": ["bepo"],
+			"current": "none",
+			"choice": "none",
+			"expected": ["bepo"]
+		},
+		{
+			"name": "the list keeps its length",
+			"recents": ["bepo", "ergol", "colemak"],
+			"current": "ergopti",
+			"choice": "optimot",
+			"expected": ["optimot", "ergopti", "bepo"]
+		}
+	]
+}

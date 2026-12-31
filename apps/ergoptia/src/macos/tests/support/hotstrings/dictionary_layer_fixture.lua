@@ -78,6 +78,8 @@ local function words_of(world)
 		release = function() record(asked, "release") end,
 		correct = function(...) record(asked, "correct", ...); return world.corrections[(...)] end,
 		offer = function(...) record(asked, "offer", ...); return world.offers[(...)] end,
+		-- Apart from what it is asked: each key is told, whatever is offered.
+		typed = function() world.keys = (world.keys or 0) + 1 end,
 		best_ending = function(...) record(asked, "best_ending", ...); return world.endings[(...)] end,
 		next_word = function(...) record(asked, "next_word", ...); return world.following[(...)] end,
 		erased = function(...) record(asked, "erased", ...) end,

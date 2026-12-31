@@ -17,7 +17,7 @@ local helpers, env, Commands, Keeper, Keyring, digest
 
 --- One computer over a possibly shared folder.
 local function desk(folder, answers)
-	local self = { shown = {}, log = {}, clipboard = nil, codes = {}, opened = 0, sealed = true, runs = {}, own = {}, reminders = 0, now = 0 }
+	local self = { shown = {}, log = {}, clipboard = nil, codes = {}, opened = 0, own = {}, reminders = 0, now = 0, offers = 0 }
 	answers = answers or {}
 	self.answers = answers
 	self.keyring = Keyring.new({
@@ -44,7 +44,6 @@ local function desk(folder, answers)
 		keyring = function() return self.keyring end,
 		provision = function(on_done) on_done(answers.provision ~= false, "no-store") end,
 		opened = function() self.opened = self.opened + 1 end,
-		is_sealed = function() return self.sealed end,
 		is_sealing = function() return self.former == true end,
 		confirm = function(_, body, on_answer) show(nil, body) on_answer(answers.confirm == true) end,
 		show_code = function(_, body, _, on_copy, on_closed)
@@ -55,20 +54,8 @@ local function desk(folder, answers)
 		copy = function(text) self.clipboard = text end,
 		ask = function(_, body, on_answer) show(nil, body) on_answer(answers.code) end,
 		inform = show, refuse = show,
-		choose_save = function(_, name, on_answer) self.name = name on_answer(answers.path) end,
-		choose_open = function(_, on_answer) on_answer(answers.path) end,
-		choose_folder = function(_, on_answer) on_answer(answers.path) end,
 		keeper = self.keeper,
-		jobs = {
-			export = function(path, on_done) self.runs[#self.runs + 1] = "export " .. path on_done(answers.count, answers.reason) end,
-			open = function(path) self.runs[#self.runs + 1] = "open " .. path return answers.file, answers.reason end,
-			import = function(file, on_done) self.runs[#self.runs + 1] = "import " .. file on_done(answers.result, answers.reason) end,
-		},
-		backup = {
-			set_folder = function(path) self.runs[#self.runs + 1] = "folder " .. path return true end,
-			now = function(on_done) on_done(answers.copy_result) end,
-		},
-		today = function() return "2026-12-22" end,
+		offer_copy = function() self.offers = self.offers + 1 end,
 		changed = function() end,
 		log = function(message) self.log[#self.log + 1] = message end,
 	})
@@ -96,6 +83,7 @@ local function code_cases()
 		first.commands.answer_notice()
 		helpers.assert_eq(#first.codes, 2, "nobody held the first code: no question before the second")
 		helpers.assert_nil(first.commands.notice(), "it is noted")
+		helpers.assert_eq(first.offers, 1, "the copy it opens is offered now, not before")
 		for _, line in ipairs(first.log) do
 			for _, code in ipairs(first.codes) do
 				helpers.assert_nil(line:find(code, 1, true), "the code is never logged")
@@ -121,7 +109,7 @@ local function code_cases()
 		helpers.assert_eq(#first.codes, 2)
 		helpers.assert_true(first.codes[1] ~= first.codes[2])
 		local second = desk(folder, { code = first.codes[1] })
-		second.commands.import()
+		second.commands.answer_notice()
 		helpers.assert_eq(second.keyring.state(), "locked")
 		helpers.assert_eq(last(second.shown), "dialog.metrics.vault_code_wrong")
 	end)
@@ -130,15 +118,16 @@ local function code_cases()
 		local folder = {}
 		desk(folder, { confirm = true }).commands.show_code()
 		local second = desk(folder, { code = "ABCD" })
-		second.commands.import()
+		second.commands.answer_notice()
 		helpers.assert_eq(last(second.shown), "dialog.metrics.vault_code_typo")
-		for _, name in ipairs({ "show_code", "transfer", "backup" }) do
-			second.commands[name]()
+		local function ready() error("nobody holds a code here") end
+		for name, arguments in pairs({ show_code = {}, with_code = { ready } }) do
+			second.commands[name](arguments[1])
 			helpers.assert_eq(last(second.shown), "dialog.metrics.vault_needs_code", name)
 		end
 		second.answers.code = nil
 		local count = #second.shown
-		second.commands.import()
+		second.commands.answer_notice()
 		helpers.assert_eq(#second.shown, count + 1, "a cancelled question says nothing more")
 	end)
 
@@ -157,7 +146,7 @@ end
 
 --- The vault nobody has to ask for.
 local function keeper_cases()
-	it("(vault-always) the keeper creates a vault without a dialog and reminds of its code once a start", function()
+	it("(vault-always) the keeper creates a vault without a dialog and reminds of its code once for each vault", function()
 		local folder = {}
 		local first = desk(folder)
 		first.keeper.tick()
@@ -165,8 +154,10 @@ local function keeper_cases()
 		helpers.assert_eq({ first.opened, first.reminders, #first.codes, #first.shown }, { 1, 1, 0, 0 })
 		first.keeper.tick()
 		helpers.assert_eq(first.reminders, 1)
+		helpers.assert_true(first.own.mark ~= nil, "it is remembered at the next start")
+		helpers.assert_eq(first.commands.notice(), "code", "told is not noted")
 		helpers.assert_true(first.keeper.note())
-		helpers.assert_eq(first.own.mark ~= nil, true)
+		helpers.assert_nil(first.commands.notice())
 	end)
 
 	it("(vault-always) the keeper asks again for a key store that was not there, a minute apart, and logs it once", function()
@@ -194,49 +185,15 @@ local function keeper_cases()
 	end)
 end
 
---- Transfer, import and copy.
-local function file_cases()
-	it("transfers only once every row is sealed", function()
-		local machine = desk({}, { confirm = true, path = "/tmp/file", count = 2 })
-		machine.commands.transfer()
-		helpers.assert_eq(#machine.runs, 0, "the vault comes first")
-		helpers.assert_eq(#machine.codes, 1)
-		machine.sealed = false
-		machine.commands.transfer()
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.vault_sealing")
-		machine.sealed = true
-		machine.commands.transfer()
-		helpers.assert_eq(machine.runs, { "export /tmp/file" })
-		helpers.assert_eq(machine.name, "statistics-2026-12-22.metrics-transfer")
-		machine.answers.count, machine.answers.reason = nil, "nothing-to-transfer"
-		machine.commands.transfer()
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.transfer_empty")
-	end)
-
-	it("imports a file and reports a refused one", function()
-		local machine = desk({}, { path = "/tmp/file", code = "x", file = "opened", result = { added = 1, kept = 0 } })
-		machine.commands.import()
-		helpers.assert_eq(machine.runs, { "open /tmp/file", "import opened" })
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.import_done")
-		helpers.assert_eq(machine.opened, 1)
-		machine.answers.file, machine.answers.reason = nil, "damaged"
-		machine.commands.import()
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.import_damaged")
-	end)
-
-	it("copies to the chosen folder and names a refusal", function()
-		local machine = desk({}, { confirm = true, path = "/cloud", copy_result = { ok = true, folder = "/cloud" } })
-		machine.commands.show_code()
-		machine.commands.backup()
-		helpers.assert_eq(machine.runs, { "folder /cloud" })
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.backup_done")
-		machine.answers.copy_result = { ok = false, reason = "copy-failed:ledger-not-sealed" }
-		machine.commands.backup()
-		helpers.assert_eq(last(machine.shown), "dialog.metrics.vault_sealing")
-		machine.answers.path = nil
-		local count = #machine.shown
-		machine.commands.backup()
-		helpers.assert_eq(#machine.shown, count, "a cancelled choice says nothing")
+--- What only a recovery code opens.
+local function ready_cases()
+	it("shows a code before what needs one, and goes on once it was read", function()
+		local first = desk({}, { confirm = true })
+		local ready = 0
+		first.commands.with_code(function() ready = ready + 1 end)
+		helpers.assert_eq({ #first.codes, ready, first.offers }, { 1, 1, 0 })
+		first.commands.with_code(function() ready = ready + 1 end)
+		helpers.assert_eq({ #first.codes, ready }, { 1, 2 }, "a noted code is not replaced")
 	end)
 end
 
@@ -253,7 +210,7 @@ function M.register(test_helpers, test_env)
 	helpers.describe("metrics vault commands (vault-commands)", function()
 		code_cases()
 		keeper_cases()
-		file_cases()
+		ready_cases()
 	end)
 end
 

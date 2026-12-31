@@ -170,6 +170,7 @@ test('the search trims, ignores accents and case, and reads the name and the id'
 	assert.deepEqual(names(page), ['delta_id']);
 	search(page, 'zzz');
 	assert.deepEqual(names(page), []);
+	page.settle();
 	assert.equal(page.el('status').textContent, 'Nothing matches');
 	assert.equal(page.el('btn-choose').disabled, true);
 	assert.equal(points(page, 'choices'), null);

@@ -13,10 +13,108 @@
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\..\engine\keylayout\emulation_recents.ahk
+#Include %A_LineFile%\..\..\..\engine\keylayout\emulation_switch.ahk
 #Include %A_LineFile%\..\..\emulation_picker.ahk
 
 
 
+
+; The registry metadata in use: the last catalogue read, else the shipped one.
+_LAY_CurrentIndex() {
+	Index := LayoutCatalogue_Last()["index"]
+	return Index is Map ? Index : LayoutCatalogue_BundledIndex()
+}
+
+; The record of the installed layouts, read from disk.
+_LAY_InstalledNow() {
+	global _ConfigDir
+	return LayoutCatalogue_ReadInstalled(LayoutRegistry_LocalDir(_ConfigDir))
+}
+
+; Whether an id is a layout the app itself carries, never one to install.
+_LAY_IsBuiltIn(Id) {
+	global ERGOPTI_LAYOUT_ID, ERGOPTI_PLUS_LAYOUT_ID
+	return Id == ERGOPTI_LAYOUT_ID || Id == ERGOPTI_PLUS_LAYOUT_ID
+}
+
+/**
+ * Every layout of the menu and its picker, in their order.
+ * @param {String} Current The emulated layout id, "" for none.
+ * @param {Map} Index Registry metadata.
+ * @param {Map} Installed Installed-layout record.
+ * @param {VarRef} Fallback Whether the last row names a current layout absent from the catalogue.
+ * @returns {Array} [id, label, download first] rows, « None » first; the third item, absent for
+ *   false, says that the user has to install the layout first.
+ */
+_LAY_EmulationCatalogue(Current, Index, Installed, &Fallback := false) {
+	global ERGOPTI_LAYOUT_ID, ERGOPTI_PLUS_LAYOUT_ID
+	Registry := Map()
+	; The layouts the app does not ship and the user has not installed: the layout
+	; manager shows their author and license before the download, so this menu
+	; never installs them (menu.lua download_first).
+	DownloadFirst := Map()
+	for Entry in Index["layouts"] {
+		Registry[Entry["id"]] := Entry.Get("name", Entry["id"])
+		if Entry.Get("distribution", "") == "download" && !Installed.Has(Entry["id"])
+			DownloadFirst[Entry["id"]] := true
+	}
+	for Id, Entry in Installed
+		if !Registry.Has(Id)
+			Registry[Id] := Entry.Get("name", Id)
+	Choices := [["", t("onboarding.layout.emulated_none")],
+		[ERGOPTI_LAYOUT_ID, t("onboarding.layout.emulated_ergopti")],
+		[ERGOPTI_PLUS_LAYOUT_ID, t("onboarding.layout.emulated_ergopti_plus")]]
+	Named := []
+	for Id, Name in Registry
+		if !_LAY_IsBuiltIn(Id)
+			Named.Push([Id, Name, DownloadFirst.Has(Id)])
+	Named := _LAY_SortByName(Named)
+	for Pair in Named
+		Choices.Push(Pair)
+	; A stored layout absent from the catalogue stays named, never « none ».
+	Found := false
+	for Pair in Choices
+		Found := Found || Pair[1] == Current
+	if !Found
+		Choices.Push([Current, Current])
+	Fallback := !Found
+	return Choices
+}
+
+/**
+ * What the emulated layout switch needs of this menu (layouts/engine/keylayout/emulation_switch.ahk):
+ * the same layouts, the same route and the same refusals. It names « None » « none », as the
+ * stored value of a binding does.
+ * @returns {Map}
+ */
+_LAY_EmulationSwitchPorts() {
+	global Features
+	Current := LayoutManager_ActiveId()
+	Catalogue() {
+		Choices := []
+		for Row in _LAY_EmulationCatalogue(Current, _LAY_CurrentIndex(), _LAY_InstalledNow())
+			Choices.Push(Map("value", Row[1] == "" ? "none" : Row[1], "label", Row[2],
+				"download_first", Row.Length >= 3 && Row[3]))
+		return Choices
+	}
+	return Map("catalogue", Catalogue, "current", () => Current == "" ? "none" : Current,
+		"recents", () => EmulationRecents_Read(Features),
+		"choose", (Id) => _LAY_ChooseEmulation(Id == "none" ? "" : Id, LayoutManager_Select,
+			(Message) => NotifierSend(Message, Map("level", "error"))),
+		"notify", (Text, Level) => NotifierSend(Text, Map("level", Level)))
+}
+
+/**
+ * The layouts a binding may name, « None » first.
+ * @returns {Array} Maps { value, label }.
+ */
+_LAY_EmulationBindingChoices() {
+	Choices := []
+	for Choice in _LAY_EmulationSwitchPorts()["catalogue"].Call()
+		if !Choice["download_first"]
+			Choices.Push(Map("value", Choice["value"], "label", Choice["label"]))
+	return Choices
+}
 
 /**
  * Layout > « Disposition à émuler »: the same rows as macOS and Linux
@@ -52,20 +150,17 @@
  */
 _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset, Installed := unset, ErrorFn := 0,
 		InstallFn := 0, FailedId := unset, AfterFn := 0, OthersFn := 0, SavedFn := 0, EmulateSavedFn := 0) {
-	global Features, _ConfigDir, ERGOPTI_LAYOUT_ID, ERGOPTI_PLUS_LAYOUT_ID
+	global Features, _ConfigDir
 	if !IsSet(FeaturesSource)
 		FeaturesSource := Features
 	if !HasMethod(SelectFn, "Call")
 		SelectFn := LayoutManager_Select
 	if !HasMethod(ErrorFn, "Call")
 		ErrorFn := (Message) => Ui_MsgBox(Message, t("common.error_title"), "Icon!")
-	if !IsSet(Index) {
-		Index := LayoutCatalogue_Last()["index"]
-		if !(Index is Map)
-			Index := LayoutCatalogue_BundledIndex()
-	}
+	if !IsSet(Index)
+		Index := _LAY_CurrentIndex()
 	if !IsSet(Installed)
-		Installed := LayoutCatalogue_ReadInstalled(LayoutRegistry_LocalDir(_ConfigDir))
+		Installed := _LAY_InstalledNow()
 	if !HasMethod(InstallFn, "Call")
 		InstallFn := (Id, OnDone) => LayoutCatalogue_Install(Id, LayoutRegistry_LocalDir(_ConfigDir), OnDone)
 	if !IsSet(FailedId)
@@ -80,43 +175,18 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 		EmulateSavedFn := (File) => _LAY_EmulateSaved(File, ErrorFn)
 	ComposerId := LayoutRegistry_Composer()["id"]
 	Current := LayoutManager_ActiveId(FeaturesSource)
-	Registry := Map()
-	; The layouts the app does not ship and the user has not installed: the layout
-	; manager shows their author and licence before the download, so this menu
-	; never installs them (menu.lua download_first).
+	Choices := _LAY_EmulationCatalogue(Current, Index, Installed, &Fallback)
 	DownloadFirst := Map()
-	for Entry in Index["layouts"] {
-		Registry[Entry["id"]] := Entry.Get("name", Entry["id"])
-		if Entry.Get("distribution", "") == "download" && !Installed.Has(Entry["id"])
-			DownloadFirst[Entry["id"]] := true
-	}
-	for Id, Entry in Installed
-		if !Registry.Has(Id)
-			Registry[Id] := Entry.Get("name", Id)
-	Choices := [["", t("onboarding.layout.emulated_none")],
-		[ERGOPTI_LAYOUT_ID, t("onboarding.layout.emulated_ergopti")],
-		[ERGOPTI_PLUS_LAYOUT_ID, t("onboarding.layout.emulated_ergopti_plus")]]
-	Named := []
-	for Id, Name in Registry
-		if Id != ERGOPTI_LAYOUT_ID && Id != ERGOPTI_PLUS_LAYOUT_ID
-			Named.Push([Id, Name, DownloadFirst.Has(Id)])
-	Named := _LAY_SortByName(Named)
-	for Pair in Named
-		Choices.Push(Pair)
-	; A stored layout absent from the catalogue stays named, never « none ».
-	Shown := ""
-	Found := false
 	for Pair in Choices
-		Found := Found || Pair[1] == Current
-	if !Found
-		Choices.Push([Current, Current])
-	Fallback := !Found
+		if Pair.Length >= 3 && Pair[3]
+			DownloadFirst[Pair[1]] := true
+	Shown := ""
 	; One call per choice owns its id: a closure over the loop variable would
 	; see its last value.
 	ChooseAction(Id) {
 		; A missing copy, or the chosen one the boot found unusable, is (re)installed:
 		; choosing it again is the repair the boot no longer does on its own.
-		NeedsInstall := Id != "" && Id != ERGOPTI_LAYOUT_ID && Id != ERGOPTI_PLUS_LAYOUT_ID
+		NeedsInstall := Id != "" && !_LAY_IsBuiltIn(Id)
 			&& Id != ComposerId && (!Installed.Has(Id) || Id == FailedId)
 		return (*) => _LAY_ChooseEmulation(Id, SelectFn, ErrorFn, NeedsInstall ? InstallFn : 0,
 			Id == Current ? AfterFn : 0)

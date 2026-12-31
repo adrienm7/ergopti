@@ -16,6 +16,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./search-status-page.cjs');
 const Dom = require('./listbox-page-dom.cjs');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
@@ -115,7 +116,8 @@ function load(options = {}) {
 	sandbox.addEventListener = (name, callback) =>
 		(world.windowListeners[name] = world.windowListeners[name] || []).push(callback);
 	vm.createContext(sandbox);
-	// The page's head loads the three shared scripts from the folder above.
+	world.settle = loadSearchStatus(sandbox);
+	// The page's head loads the three other shared scripts from the folder above.
 	const head = ['host_bridge.js', 'page_locale.js', 'i18n.js'].map((file) => path.join('..', file));
 	for (const file of [...head, ...PAGE_SCRIPTS]) {
 		const source = path.join(PAGE, file);

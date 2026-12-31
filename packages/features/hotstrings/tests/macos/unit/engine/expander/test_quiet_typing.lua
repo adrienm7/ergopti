@@ -70,4 +70,14 @@ helpers.describe("leave my text alone (macOS)", function()
 			end)
 		end)
 	end
+
+	helpers.it("(leave-text-alone) turns over with its action", function()
+		with_screen(function(_, Quiet)
+			local turn = require("shortcuts.engine.actions.own_features").HANDLERS.leave_text_alone
+			turn()
+			helpers.assert_eq(Quiet.is_on(), true)
+			turn()
+			helpers.assert_eq(Quiet.is_on(), false)
+		end)
+	end)
 end)

@@ -135,6 +135,16 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; Another program's password field in front refused every expansion of a test, seen
+; as « po★ repeats the o ».
+_TPR_NoFieldOfTheDesktopIsRead() {
+	ProcessStatePutBack()
+	_HUI_With([[SFD_WithholdsExpansion, (*) => true]],
+		() => AssertFalse(HSE_ExpansionWithheld(), "the field in front of the desktop is no test's"))
+}
+Test("process residue: no password field of the desktop holds a test's text back (process-residue)",
+	_TPR_NoFieldOfTheDesktopIsRead)
+
 ; A chord a test reserved in tables of its own was refused to a later test.
 _TPR_HotkeyTablesArePutBack() {
 	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS

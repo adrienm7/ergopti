@@ -1,13 +1,12 @@
 ﻿; metrics/engine/transfer/transfer.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer (Windows)
+; MODULE: Archive Steps (Windows)
 ; DESCRIPTION:
 ; The Windows mirror of common/metrics/engine/transfer/transfer_file.lua and
-; transfer_job.lua: the ledgers of every device of the metrics folder become one
-; compressed, encrypted file, and come back on another computer. The format and
-; its reasons are written in transfer_file.lua; the AHK suite opens the vector
-; `transfer` of common/tests/corpus/keystats/vault_vectors.json.
+; transfer_steps.lua: what the backup file (settings/engine/backup/backup_job.ahk)
+; does to the ledgers of every device of the metrics folder, which become one
+; compressed, encrypted payload and come back on another computer.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The payload is encrypted here through CNG, slice by slice, exactly as
@@ -49,12 +48,11 @@ _KL_Transfer_Derive(PasswordHex, Salt) {
 _KL_Transfer_Encrypt(Source, Destination, PasswordHex) {
 	Salt := CryptoRandomBytes(8)
 	Derived := _KL_Transfer_Derive(PasswordHex, Salt)
-	Target := KL_TransferFiles_Create(Destination)
-	try {
-		Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_SALT_MARK))
-		Target.RawWrite(Salt)
-		_KL_Transfer_Cipher(Source, 0, Target, Derived, true)
-	} finally Target.Close()
+	KL_TransferFiles_Write(Destination, Sealed)
+	Sealed(Target) {
+		return Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_SALT_MARK)) + Target.RawWrite(Salt)
+			+ _KL_Transfer_Cipher(Source, 0, Target, Derived, true)
+	}
 }
 
 ; Decrypts an openssl payload that starts at Start into a file.
@@ -64,18 +62,18 @@ _KL_Transfer_Decrypt(Source, Start, Destination, PasswordHex) {
 		throw Error("the payload has no salt")
 	Salt := Buffer(8)
 	FSBufferMove(Salt.Ptr, Head["buffer"].Ptr + 8, 8)
-	Target := KL_TransferFiles_Create(Destination)
-	try _KL_Transfer_Cipher(Source, Start + 16, Target, _KL_Transfer_Derive(PasswordHex, Salt), false)
-	finally Target.Close()
+	Derived := _KL_Transfer_Derive(PasswordHex, Salt)
+	KL_TransferFiles_Write(Destination, (Target) => _KL_Transfer_Cipher(Source, Start + 16, Target, Derived, false))
 }
 
 ; Runs AES-256-CBC over a file from Start to its end. Each slice starts from the
 ; last ciphertext block of the one before; only the last one is padded.
+; @returns {Integer} The number of bytes written.
 _KL_Transfer_Cipher(Source, Start, Target, Derived, Encrypt) {
 	Handle := KL_TransferFiles_Open(Source)
 	try {
 		Handle.Pos := Start
-		Left := Handle.Length - Start, Iv := Derived[2], Slice := Buffer(KL_TRANSFER_SLICE_BYTES)
+		Left := Handle.Length - Start, Iv := Derived[2], Slice := Buffer(KL_TRANSFER_SLICE_BYTES), Total := 0
 		loop {
 			Count := Min(Left, KL_TRANSFER_SLICE_BYTES)
 			if Count && Handle.RawRead(Slice, Count) != Count
@@ -86,8 +84,9 @@ _KL_Transfer_Cipher(Source, Start, Target, Derived, Encrypt) {
 				throw Error("AES refused")
 			if Out.UsedSize && Target.RawWrite(Out, Out.UsedSize) != Out.UsedSize
 				throw OSError(A_LastError, -1, "short write")
+			Total += Out.UsedSize
 			if Left == 0
-				return
+				return Total
 			Iv := Buffer(16)
 			FSBufferMove(Iv.Ptr, (Encrypt ? Out.Ptr : Slice.Ptr) + Count - 16, 16)
 		}
@@ -128,6 +127,14 @@ KL_Transfer_Devices(MetricsDir) {
 	} finally _KL_JournalLeave(Scope)
 }
 
+; The bytes of every computer's ledger.
+KL_Transfer_Size(MetricsDir) {
+	Total := 0
+	for Device in KL_Transfer_Devices(MetricsDir)
+		Total += Device["bytes"]
+	return Total
+}
+
 ; Runs Body(Work) over a new folder of this account and always removes it.
 ; @returns What Body returned, or "" with a reason when it threw.
 _KL_Transfer_WithWork(Body, &Reason) {
@@ -138,7 +145,7 @@ _KL_Transfer_WithWork(Body, &Reason) {
 		return Body(Work)
 	} catch as Err {
 		Reason := HasProp(Err, "Reason") ? Err.Reason : "failed"
-		LoggerError("Keystats", "Statistics transfer refused ({1}): {2}.", Reason, RTrim(Err.Message, "."))
+		LoggerError("Keystats", "Backup refused ({1}): {2}.", Reason, RTrim(Err.Message, "."))
 		return ""
 	} finally {
 		KL_TransferFiles_RemoveFolder(Work)
@@ -187,104 +194,84 @@ _KL_Transfer_Refuse(Reason) {
 
 
 
-; =============================
-; =============================
-; ======= 3/ Public API =======
-; =============================
-; =============================
+; ========================
+; ========================
+; ======= 3/ Steps =======
+; ========================
+; ========================
 
-; Writes every device's statistics into one file.
-; @param Path {String} Destination, replaced when it exists.
-; @returns {Integer|String} The number of computers in it, or "" with a reason.
-KL_Transfer_Export(MetricsDir, Path, &Reason := "") {
-	return _KL_Transfer_WithWork(_KL_Transfer_ExportIn.Bind(MetricsDir, Path), &Reason)
-}
-
-_KL_Transfer_ExportIn(MetricsDir, Path, Work) {
-	VaultText := KL_Vault_TransferText(&Reason)
-	if VaultText == ""
-		_KL_Transfer_Refuse(Reason)
+; Copies the ledgers of every computer into the folder to archive.
+; @returns {Integer} The number of computers.
+KL_Transfer_CopyDevices(MetricsDir, Work) {
 	Devices := KL_Transfer_Devices(MetricsDir)
-	if !Devices.Length
-		_KL_Transfer_Refuse("nothing-to-transfer")
 	for Device in Devices {
 		Folder := Work . "\files\by_device\" . Device["id"]
 		DirCreate(Folder)
 		KL_TransferFiles_Copy(Device["folder"] . "\device.json", Folder . "\device.json")
 		KL_TransferFiles_Copy(Device["folder"] . "\data.sql", Folder . "\data.sql", Device["bytes"])
 	}
-	KL_TransferFiles_Tar(Work, "-czf files.tar.gz -C files by_device")
+	return Devices.Length
+}
+
+; Archives, compresses and encrypts Work\files into Work\payload.
+; @returns {Map} password, sha256 and bytes of the payload.
+KL_Transfer_Pack(Work) {
+	Names := ""
+	for Name in KL_TransferFiles_Names(Work . "\files", "FD")
+		Names .= " " . Name
+	KL_TransferFiles_Tar(Work, "-czf files.tar.gz -C files" . Names)
 	DirDelete(Work . "\files", true)
 	Password := KL_Vault_Hex(CryptoRandomBytes(32))
 	_KL_Transfer_Encrypt(Work . "\files.tar.gz", Work . "\payload", Password)
-	Note := Password . ":" . KL_Vault_Hex(CryptoSha256File(Work . "\payload", 0, KL_TRANSFER_SLICE_BYTES)) . ":"
-		. FileGetSize(Work . "\payload")
-	Envelope := KL_Vault_SealText(Note, &Reason)
-	if Envelope == ""
-		_KL_Transfer_Refuse(Reason)
+	return Map("password", Password, "sha256",
+		KL_Vault_Hex(CryptoSha256File(Work . "\payload", 0, KL_TRANSFER_SLICE_BYTES)), "bytes", FileGetSize(Work . "\payload"))
+}
+
+; Puts a header and the packed payload in place as one file.
+KL_Transfer_Publish(Work, Path, Header) {
 	Stage := Path . ".part"
 	try {
-		Target := KL_TransferFiles_Create(Stage)
-		try {
-			Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_HEADER . "`n" . VaultText . "payload:" . Envelope . "`n`n"))
-			KL_TransferFiles_Append(Work . "\payload", Target)
-		} finally Target.Close()
+		KL_TransferFiles_Write(Stage, (Target) =>
+			Target.RawWrite(_KL_Vault_Utf8(Header)) + KL_TransferFiles_Append(Work . "\payload", Target))
 		KL_TransferFiles_Publish(Stage, Path)
 	} catch as Err {
 		KL_TransferFiles_Discard(Stage)
 		throw Err
 	}
-	LoggerSuccess("Keystats", "Statistics of {1} computer(s) exported.", Devices.Length)
-	return Devices.Length
 }
 
-; Opens a transfer file with its recovery code. Nothing is written yet.
-; @returns {Map|String} For KL_Transfer_Import, or "" with a reason:
-;   "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code), "wrong-code", …
-KL_Transfer_Open(Path, Code, &Reason := "") {
-	Reason := "unreadable"
-	; A file that is missing or held by another program throws
-	try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), TimingsGet("limits", "transfer_header_bytes")), true)
-	catch OSError
-		return ""
-	if !Head["ok"]
-		return ""
-	; Latin-1: a character is a byte, whatever the payload holds
-	Text := StrGet(Head["buffer"], Head["buffer"].Size, "CP28591")
-	Reason := "not-a-transfer"
-	if SubStr(Text, 1, StrLen(KL_TRANSFER_HEADER) + 1) != KL_TRANSFER_HEADER . "`n"
-		return ""
-	; Never "malformed": that is a mistyped code, and the code is not read yet
-	Reason := "damaged"
-	Close := InStr(Text, "`n`n")
-	if !Close || !RegExMatch(SubStr(Text, 1, Close), "s)\A[^`n]+`n(.+`n)payload:([^`n]+)`n\z", &Parts)
-		return ""
-	Opened := KL_Vault_OpenTransfer(Parts[1], Code, &Reason)
-	if !(Opened is Map)
-		return ""
-	if !RegExMatch(KL_Vault_OpenTransferText(Opened, Parts[2]), "\A([0-9a-f]{64}):([0-9a-f]{64}):(\d{1,15})\z", &Note) {
-		Reason := "damaged"
-		return ""
+; Refuses an archive that would write outside the folder it is unpacked in, or that holds
+; anything but files and folders. It is asked before anything is unpacked.
+_KL_Transfer_RequireInside(Work) {
+	for Entry in KL_TransferFiles_List(Work, "-tf", "files.tar.gz", "entries.txt") {
+		Path := "\" . StrReplace(Entry, "/", "\") . "\"
+		if SubStr(Path, 1, 2) == "\\" || SubStr(Path, 3, 1) == ":" || InStr(Path, "\..\")
+			_KL_Transfer_Refuse("damaged")
 	}
-	Reason := ""
-	return Map("path", Path, "start", Close + 1, "transfer", Opened, "password", Note[1], "sha256", Note[2],
-		"bytes", Integer(Note[3]))
+	for Entry in KL_TransferFiles_List(Work, "-tvf", "files.tar.gz", "entries.txt") {
+		Kind := SubStr(Entry, 1, 1)
+		if !(Kind == "-" || Kind == "d")
+			_KL_Transfer_Refuse("damaged")
+	}
 }
 
-; Brings the statistics of an opened transfer into this computer's folder.
-; @returns {Map|String} added and kept computers, or "" with a reason.
-KL_Transfer_Import(MetricsDir, Opened, &Reason := "") {
-	return _KL_Transfer_WithWork(_KL_Transfer_ImportIn.Bind(MetricsDir, Opened), &Reason)
-}
-
-_KL_Transfer_ImportIn(MetricsDir, Opened, Work) {
-	Path := Opened["path"], Start := Opened["start"]
-	if FileGetSize(Path) - Start != Opened["bytes"]
-		|| KL_Vault_Hex(CryptoSha256File(Path, Start, KL_TRANSFER_SLICE_BYTES)) != Opened["sha256"]
+; Proves a file's payload whole, then decrypts it into Work\files.
+; @param Start {Integer} Bytes before the payload.
+; @param Note {Map} password, sha256 and bytes of the payload.
+KL_Transfer_Unpack(Work, Path, Start, Note) {
+	if FileGetSize(Path) - Start != Note["bytes"]
+		|| KL_Vault_Hex(CryptoSha256File(Path, Start, KL_TRANSFER_SLICE_BYTES)) != Note["sha256"]
 		_KL_Transfer_Refuse("damaged")
-	_KL_Transfer_Decrypt(Path, Start, Work . "\files.tar.gz", Opened["password"])
+	_KL_Transfer_Decrypt(Path, Start, Work . "\files.tar.gz", Note["password"])
+	_KL_Transfer_RequireInside(Work)
 	DirCreate(Work . "\files")
 	KL_TransferFiles_Tar(Work, "-xzf files.tar.gz -C files")
+}
+
+; Moves the unpacked device folders into this computer's.
+; @param Transfer {Map} The opened vault part: its key makes their rows readable here.
+; @returns {Map} added and kept computers.
+KL_Transfer_Install(MetricsDir, Work, Transfer) {
 	Ids := []
 	for Id in KL_TransferFiles_Names(Work . "\files\by_device", "D") {
 		Folder := Work . "\files\by_device\" . Id
@@ -299,7 +286,7 @@ _KL_Transfer_ImportIn(MetricsDir, Opened, Work) {
 	if !Ids.Length
 		_KL_Transfer_Refuse("nothing-to-transfer")
 	; The key first: a stop after this point leaves nothing unreadable
-	if !KL_Vault_Adopt(Opened["transfer"], &Reason)
+	if !KL_Vault_Adopt(Transfer, &Reason)
 		_KL_Transfer_Refuse(Reason)
 	Added := 0
 	DirCreate(MetricsDir . "\by_device")
@@ -309,10 +296,16 @@ _KL_Transfer_ImportIn(MetricsDir, Opened, Work) {
 		Stage := MetricsDir . "\." . Id . ".importing"
 		if DirExist(Stage)
 			DirDelete(Stage, true)
-		DirCreate(Stage)
-		for Name in ["device.json", "data.sql"]
-			KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
-		DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
+		try {
+			DirCreate(Stage)
+			for Name in ["device.json", "data.sql"]
+				KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
+			DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
+		} catch as Err {
+			; A full disk needs its room back
+			KL_TransferFiles_RemoveFolder(Stage)
+			throw Err
+		}
 		Added += 1
 	}
 	LoggerSuccess("Keystats", "Statistics imported: {1} computer(s) added, {2} already there.", Added, Ids.Length - Added)

@@ -19,7 +19,7 @@
  *    `last_reviewed` and every `accessed` are real dates, not in the future.
  * 4. `related_terms`, `related`, `pages`, `demo` and every body link
  *    (`term:`, `article:`, `layout:`, `page:`), `{{data:…}}` key and
- *    `::demo{name="…"}` or `::figure{…}` line name something that exists.
+ *    `::demo{name="…"}`, `::file{name="…"}` or `::figure{…}` line name something that exists.
  * 5. The second-level headings of an article whose title asks a question are
  *    questions ending with `?`.
  * 6. The articles are one collection: a language's folder holds nothing else. No
@@ -84,6 +84,7 @@ function selfTest(today) {
 		measured: new Set(['qwerty']),
 		pages: new Set(['lab']),
 		demos: new Set(['sfb-highlighter']),
+		shownFiles: new Set(['extension-manifest']),
 		figures: new Map([['changes', ['printed', 'active']]]),
 		dataKeys: new Set(['ergopti.sfb']),
 		today
@@ -167,6 +168,9 @@ function selfTest(today) {
 		checkFile(term(valid, '::figure{name="changes" printed="a" active="b"}\n'), known),
 		[]
 	);
+	refuses(valid, '::file{name="nope"}\n', 'unknown file nope');
+	refuses(valid, '::file nope\n', 'malformed file line');
+	assert.deepEqual(checkFile(term(valid, '::file{name="extension-manifest"}\n'), known), []);
 	refuses(valid, '::figure{name="nope"}\n', 'unknown figure nope');
 	refuses(valid, '::figure{name="changes" printed="a"}\n', 'figure changes takes');
 	refuses(valid, '::figure changes\n', 'malformed figure line');
@@ -275,6 +279,7 @@ function writtenAloneSelfTest(today) {
 		planned: plannedSets({}),
 		pages: new Set(),
 		demos: new Set(),
+		shownFiles: new Set(),
 		figures: new Map(),
 		dataKeys: new Set(),
 		today

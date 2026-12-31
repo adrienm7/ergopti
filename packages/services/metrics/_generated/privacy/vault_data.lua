@@ -39,15 +39,13 @@ return {
 		windows_copy_file = "vault_copy.key",
 	},
 	transfer = {
-		header = "ergopti-transfer-v1",
-		extension = "metrics-transfer",
 		salt_mark = "Salted__",
-		password_hex_length = 64,
 		slice_bytes = 1048576,
 		unreadable_folder = "unreadable-folder",
 	},
 	backup = {
 		state_file = "metrics_backup.json",
+		name_bytes = 4,
 		interval_seconds = 86400,
 		retry_seconds = 3600,
 		purge_retry_seconds = 60,

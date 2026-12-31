@@ -227,6 +227,10 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
 	Items.Push({ Kind: "action", Id: "emoji_picker" })
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_next" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_previous" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_last" })
+	Items.Push({ Kind: "action", Id: "emulated_layout_choose" })
 	Items.Push({ Kind: "action", Id: "learned_words" })
 	Items.Push({ Kind: "action", Id: "gif_search" })
 	Items.Push({ Kind: "action", Id: "clipboard_history" })
@@ -338,6 +342,10 @@ GestureActionCatalogueData() {
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
 	Actions["emoji_picker"] := { Family: "sg", LabelKey: "sg_actions.emoji_picker", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
+	Actions["emulated_layout_choose"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_choose", Parameter: "layout_choice", Confirm: false }
+	Actions["emulated_layout_last"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_last", Parameter: "", Confirm: false }
+	Actions["emulated_layout_next"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_next", Parameter: "", Confirm: false }
+	Actions["emulated_layout_previous"] := { Family: "sg", LabelKey: "sg_actions.emulated_layout_previous", Parameter: "", Confirm: false }
 	Actions["end"] := { Family: "sg", LabelKey: "sg_actions.end", Parameter: "", Confirm: false }
 	Actions["enter"] := { Family: "sg", LabelKey: "sg_actions.enter", Parameter: "", Confirm: false }
 	Actions["escape"] := { Family: "sg", LabelKey: "sg_actions.escape", Parameter: "", Confirm: false }
@@ -398,7 +406,7 @@ GestureActionCatalogueData() {
 	Actions["notification_center"] := { Family: "sg", LabelKey: "sg_actions.notification_center", Parameter: "", Confirm: false }
 	Actions["ocr_screenshot"] := { Family: "sg", LabelKey: "sg_actions.ocr_screenshot", Parameter: "", Confirm: false }
 	Actions["one_shot_shift"] := { Family: "sg", LabelKey: "sg_actions.one_shot_shift", Parameter: "", Confirm: false }
-	Actions["open_app"] := { Family: "sg", LabelKey: "sg_actions.open_app", Parameter: "app", Confirm: false }
+	Actions["open_app"] := { Family: "sg", LabelKey: "sg_actions.open_app", Parameter: "app", Confirm: false, Launches: true }
 	Actions["open_changelog"] := { Family: "sg", LabelKey: "sg_actions.open_changelog", Parameter: "", Confirm: false }
 	Actions["open_chatgpt"] := { Family: "sg", LabelKey: "sg_actions.open_chatgpt", Parameter: "", Confirm: false }
 	Actions["open_config"] := { Family: "sg", LabelKey: "sg_actions.open_config", Parameter: "", Confirm: false }
@@ -418,7 +426,7 @@ GestureActionCatalogueData() {
 	Actions["open_metrics_apps"] := { Family: "sg", LabelKey: "sg_actions.open_metrics_apps", Parameter: "", Confirm: false }
 	Actions["open_metrics_typing"] := { Family: "sg", LabelKey: "sg_actions.open_metrics_typing", Parameter: "", Confirm: false }
 	Actions["open_model_browser"] := { Family: "sg", LabelKey: "sg_actions.open_model_browser", Parameter: "", Confirm: false }
-	Actions["open_path"] := { Family: "sg", LabelKey: "sg_actions.open_path", Parameter: "path", Confirm: false }
+	Actions["open_path"] := { Family: "sg", LabelKey: "sg_actions.open_path", Parameter: "path", Confirm: false, Launches: true }
 	Actions["open_paths_editor"] := { Family: "sg", LabelKey: "sg_actions.open_paths_editor", Parameter: "", Confirm: false }
 	Actions["open_personal_hotstrings"] := { Family: "sg", LabelKey: "sg_actions.open_personal_hotstrings", Parameter: "", Confirm: false }
 	Actions["open_personal_info"] := { Family: "sg", LabelKey: "sg_actions.open_personal_info", Parameter: "", Confirm: false }
@@ -443,8 +451,8 @@ GestureActionCatalogueData() {
 	Actions["restart_computer"] := { Family: "sg", LabelKey: "sg_actions.restart_computer", Parameter: "", Confirm: true }
 	Actions["right_click"] := { Family: "sg", LabelKey: "sg_actions.right_click", Parameter: "", Confirm: false }
 	Actions["right_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.right_click_toggle", Parameter: "", Confirm: false }
-	Actions["run_command"] := { Family: "sg", LabelKey: "sg_actions.run_command", Parameter: "command", Confirm: false }
-	Actions["run_program"] := { Family: "sg", LabelKey: "sg_actions.run_program", Parameter: "program", Confirm: false }
+	Actions["run_command"] := { Family: "sg", LabelKey: "sg_actions.run_command", Parameter: "command", Confirm: false, Launches: true }
+	Actions["run_program"] := { Family: "sg", LabelKey: "sg_actions.run_program", Parameter: "program", Confirm: false, Launches: true }
 	Actions["run_workflow"] := { Family: "sg", LabelKey: "sg_actions.run_workflow", Parameter: "workflow", Confirm: false }
 	Actions["screen_capture"] := { Family: "sg", LabelKey: "sg_actions.screen_capture", Parameter: "", Confirm: false }
 	Actions["screen_capture_instant"] := { Family: "sg", LabelKey: "sg_actions.screen_capture_instant", Parameter: "", Confirm: false }
