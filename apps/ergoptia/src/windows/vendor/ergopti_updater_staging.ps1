@@ -29,7 +29,6 @@ $ExpectedSha256 = Read-ErgoptiStagingInput "DIGEST" $false
 $NewExe = Read-ErgoptiStagingInput "NEW_EXE" $true
 $SwapScriptPath = Read-ErgoptiStagingInput "SWAP_PATH" $true
 $SwapSourcePath = Read-ErgoptiStagingInput "SWAP_SOURCE" $true
-$null = Read-ErgoptiStagingInput "CURRENT" $true
 [int64]$MinimumSize = Read-ErgoptiStagingInput "MINIMUM" $true
 [int]$TimeoutMs = Read-ErgoptiStagingInput "TIMEOUT" $true
 $DownloadModulePath = Read-ErgoptiStagingInput "DOWNLOAD_MODULE" $true

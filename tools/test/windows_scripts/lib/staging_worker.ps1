@@ -84,7 +84,7 @@ function New-Staging([hashtable]$Change = @{}) {
 	}
 	$World.Announced = -1
 	$Inputs = @{ URL = 'https://release.example/a'; DIGEST = $Digest; NEW_EXE = "$Out/new.exe"; SWAP_PATH = "$Out/swap.ps1"; SWAP_SOURCE = "$($World.Folder)/source.ps1"
-		CURRENT = '/app/App.exe'; MINIMUM = '15'; TIMEOUT = '3000'; DOWNLOAD_MODULE = "$($World.Folder)/module/ergopti_updater_download.ps1"; DEADLINE = '60000'
+		MINIMUM = '15'; TIMEOUT = '3000'; DOWNLOAD_MODULE = "$($World.Folder)/module/ergopti_updater_download.ps1"; DEADLINE = '60000'
 		STARTED_TICK = '4000'; PROXY_POLICY = 'policy.json'; UPDATER_DEFAULTS = 'defaults.json'; AUTHENTICATED_SIZE = '15'; CURL_CAPTURE = 'capture'
 		STAGING_DIRECTORY_ID = '0000002a:0000000000000001'; STAGED_EXECUTABLE_ID = '0000002a:0000000000000007'; SWAP_WORKER_ID = '0000002a:0000000000000007' }
 	foreach ($Key in $Change.Keys) { $Inputs[$Key] = $Change[$Key] }

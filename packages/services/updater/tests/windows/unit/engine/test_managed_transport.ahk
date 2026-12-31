@@ -363,7 +363,7 @@ class _UpdaterNativeDownloadRun {
 		this.StartedTick := A_TickCount
 		this.Transport := _Updater_BuildStagingTransport(
 			_UpdaterNativeStagingWorkerPath(this), _Updater_SwapWorkerPath(), Url, this.Digest,
-			this.NewExe, this.SwapPath, this.CurrentExe, UPDATER_MIN_EXE_SIZE_BYTES, 5000,
+			this.NewExe, this.SwapPath, UPDATER_MIN_EXE_SIZE_BYTES, 5000,
 			_VendorDir . "\ergopti_updater_download.ps1", this.DeadlineMs, this.StartedTick,
 			_SharedDir . "\core\network\data\proxy_policy.json",
 			_SharedDir . "\updater\data\defaults.json")

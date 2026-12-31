@@ -42,8 +42,7 @@ _UST_BuilderLaunchesBundledWorkerWithFile() {
 	Transport := _Updater_BuildStagingTransport(
 		_Updater_StagingWorkerPath(), _Updater_SwapWorkerPath(),
 		"https://example.invalid/Ergoptia.exe", _UST_Digest(),
-		"C:\Temp\Ergoptia_new.exe", "C:\Temp\swap_update.ps1",
-		"C:\Program Files\Ergoptia.exe", 1024, 30000)
+		"C:\Temp\Ergoptia_new.exe", "C:\Temp\swap_update.ps1", 1024, 30000)
 	try {
 		Assert(RegExMatch(Transport.Prefix, "\AERGOPTI_UPDATER_[0-9]+_[0-9]+_[0-9]+\z"),
 			"the transport prefix is a private unique environment namespace")
@@ -56,7 +55,7 @@ _UST_BuilderLaunchesBundledWorkerWithFile() {
 		Values := Map("_URL", "https://example.invalid/Ergoptia.exe",
 			"_DIGEST", _UST_Digest(), "_NEW_EXE", "C:\Temp\Ergoptia_new.exe",
 			"_SWAP_PATH", "C:\Temp\swap_update.ps1", "_SWAP_SOURCE", _Updater_SwapWorkerPath(),
-			"_CURRENT", "C:\Program Files\Ergoptia.exe", "_MINIMUM", "1024", "_TIMEOUT", "30000")
+			"_MINIMUM", "1024", "_TIMEOUT", "30000")
 		for Pair in Transport.Environment {
 			Suffix := SubStr(Pair.Name, StrLen(Transport.Prefix) + 1)
 			AssertEqual(Transport.Prefix, SubStr(Pair.Name, 1, StrLen(Transport.Prefix)),
@@ -100,14 +99,12 @@ _UST_RealCmdEnvironmentRoundTrip(CompilerControl := false) {
 	Worker := 0
 	State := { Done: false, ExitCode: -1, Stdout: "", Stderr: "" }
 	NewExe := "C:\Temp\ergopti é&x %USERNAME%\Ergoptia_new.exe"
-	CurrentExe := "C:\Program Files\Ergopti é&x\Ergoptia.exe"
 	Source := 'param([string]$TransportPrefix)' . "`n"
 		. '$ErrorActionPreference="Stop"' . "`n"
 		. 'function V($Name){[Environment]::GetEnvironmentVariable($TransportPrefix+"_"+$Name)}' . "`n"
 		. 'if ((V "URL") -cne "https://example.invalid/a&b/Ergoptia.exe") { throw "URL mismatch" }' . "`n"
 		. 'if ((V "DIGEST") -cne "' . _UST_Digest() . '") { throw "digest mismatch" }' . "`n"
 		. 'if ((V "NEW_EXE") -cne "' . NewExe . '") { throw "new path mismatch" }' . "`n"
-		. 'if ((V "CURRENT") -cne "' . CurrentExe . '") { throw "current path mismatch" }' . "`n"
 		. 'if ((V "MINIMUM") -cne "1024") { throw "minimum mismatch" }' . "`n"
 	if CompilerControl
 		Source .= 'Add-Type -TypeDefinition "public static class ErgoptiStagingCompilerEnvironmentProbe { public static int Value = 19; }" -ErrorAction Stop;if([ErgoptiStagingCompilerEnvironmentProbe]::Value -ne 19){throw "Actual framework compiler result refused"}' . "`n"
@@ -117,7 +114,7 @@ _UST_RealCmdEnvironmentRoundTrip(CompilerControl := false) {
 		FileAppend(Source, Probe, "UTF-8")
 		Transport := _Updater_BuildStagingTransport(Probe, _Updater_SwapWorkerPath(),
 			"https://example.invalid/a&b/Ergoptia.exe", _UST_Digest(),
-			NewExe, "C:\Temp\ergopti é&x\swap_update.ps1", CurrentExe, 1024, 30000)
+			NewExe, "C:\Temp\ergopti é&x\swap_update.ps1", 1024, 30000)
 		Worker := ShellRunner_SpawnTreeOwned(_Updater_PowerShellPath(), Transport.Args,
 			_UST_ReceiveProbe.Bind(State))
 		Assert(IsObject(Worker) and Worker.start(),

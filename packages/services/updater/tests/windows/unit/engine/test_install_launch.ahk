@@ -30,7 +30,7 @@ _TILA_Launch() {
 		Updates := AppFoldersRoot() . "updates"
 		Wanted := Map("DIGEST", StrReplace(Format("{:064}", 0), "0", "a"), "NEW_EXE", Updates . _TILA_NEW_EXE,
 			"SWAP_PATH", Updates . "\swap_update.ps1", "SWAP_SOURCE", _VendorDir . "\ergopti_updater_swap.ps1",
-			"CURRENT", A_ScriptFullPath, "MINIMUM", UPDATER_MIN_EXE_SIZE_BYTES, "TIMEOUT", UPDATER_HTTP_DOWNLOAD_RECEIVE_TIMEOUT_MS,
+			"CURRENT", "", "MINIMUM", UPDATER_MIN_EXE_SIZE_BYTES, "TIMEOUT", UPDATER_HTTP_DOWNLOAD_RECEIVE_TIMEOUT_MS,
 			"DOWNLOAD_MODULE", _VendorDir . "\ergopti_updater_download.ps1", "DEADLINE", UPDATER_HTTP_DOWNLOAD_DEADLINE_MS,
 			"STARTED_TICK", _UpdaterDownloadStartedTick, "PROXY_POLICY", _SharedDir . "\core\network\data\proxy_policy.json",
 			"UPDATER_DEFAULTS", _SharedDir . "\updater\data\defaults.json", "AUTHENTICATED_SIZE", 6000000)

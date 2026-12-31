@@ -93,7 +93,7 @@ Test("updater install: a failure is shown where the install was asked", _TIPH_Fa
 ; ============================================
 ; ============================================
 
-_TIPH_Build(Url := "u", Worker := "w.ps1", More*) => _Updater_BuildStagingTransport(Worker, "s.ps1", Url, "d", "n", "p", "c", 1, 2, More*)
+_TIPH_Build(Url := "u", Worker := "w.ps1", More*) => _Updater_BuildStagingTransport(Worker, "s.ps1", Url, "d", "n", "p", 1, 2, More*)
 
 ; What a variable takes in the environment every later process inherits: 0 once
 ; it is gone, 1 for one left empty. Names are never reused, and Windows
@@ -104,7 +104,7 @@ _TIPH_Inherited() {
 	global UPDATER_STAGING_ENV_MAX_CHARS
 	Transport := _TIPH_Build()
 	try {
-		Wanted := ["_URL", "u", "_DIGEST", "d", "_NEW_EXE", "n", "_SWAP_PATH", "p", "_SWAP_SOURCE", "s.ps1", "_CURRENT", "c",
+		Wanted := ["_URL", "u", "_DIGEST", "d", "_NEW_EXE", "n", "_SWAP_PATH", "p", "_SWAP_SOURCE", "s.ps1",
 			"_MINIMUM", "1", "_TIMEOUT", "2", "_DOWNLOAD_MODULE", "", "_DEADLINE", "0", "_STARTED_TICK", "0", "_PROXY_POLICY", "",
 			"_UPDATER_DEFAULTS", "", "_AUTHENTICATED_SIZE", "0"]
 		AssertEqual(Wanted.Length // 2, Transport.Environment.Length)

@@ -165,7 +165,7 @@ class _ArtifactCurlDownloadRun extends _UpdaterNativeDownloadRun {
 		this.StartedTick := A_TickCount
 		this.Transport := _Updater_BuildStagingTransport(
 			_UpdaterNativeStagingWorkerPath(this), _Updater_SwapWorkerPath(),
-			Url, this.Digest, this.NewExe, this.SwapPath, this.CurrentExe,
+			Url, this.Digest, this.NewExe, this.SwapPath,
 			UPDATER_MIN_EXE_SIZE_BYTES, 5000, _VendorDir . "\ergopti_updater_download.ps1",
 			this.DeadlineMs, this.StartedTick, _SharedDir . "\core\network\data\proxy_policy.json",
 			_SharedDir . "\updater\data\defaults.json", this.Size)
@@ -313,7 +313,7 @@ _ArtifactCurlProductionDispatchJoin() {
 	Assert(DigestCheck > 0 && Ready > DigestCheck,
 		"the actual produced worker authenticates persisted bytes before readiness")
 	Transport := _Updater_BuildStagingTransport(_Updater_StagingWorkerPath(), _Updater_SwapWorkerPath(), Asset.Url, Asset.Digest,
-		"C:\Temp\review-staged.exe", "C:\Temp\review-swap.ps1", "C:\Temp\review-current.exe",
+		"C:\Temp\review-staged.exe", "C:\Temp\review-swap.ps1",
 		1024, 5000, _VendorDir . "\ergopti_updater_download.ps1", 30000, 123456,
 		_SharedDir . "\core\network\data\proxy_policy.json",
 		_SharedDir . "\updater\data\defaults.json", Asset.Size)

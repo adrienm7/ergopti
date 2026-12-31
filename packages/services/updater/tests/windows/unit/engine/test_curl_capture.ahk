@@ -132,7 +132,7 @@ class _CurlCaptureNativeDownloadRun extends _UpdaterNativeDownloadRun {
 		Url := "https://managed-fixture.invalid:" . this.Owner.State["tls_port"] . this.Path
 		this.StartedTick := A_TickCount
 		this.Transport := _Updater_BuildStagingTransport(_Updater_StagingWorkerPath(), _Updater_SwapWorkerPath(),
-			Url, this.Digest, this.NewExe, this.SwapPath, this.CurrentExe, UPDATER_MIN_EXE_SIZE_BYTES, 5000,
+			Url, this.Digest, this.NewExe, this.SwapPath, UPDATER_MIN_EXE_SIZE_BYTES, 5000,
 			_VendorDir . "\ergopti_updater_download.ps1", this.DeadlineMs, this.StartedTick,
 			_SharedDir . "\core\network\data\proxy_policy.json", _SharedDir . "\updater\data\defaults.json", 524288)
 		try {
@@ -612,7 +612,7 @@ _CurlCaptureProductionJoinControls() {
 		Transport := _Updater_BuildStagingTransport(_Updater_StagingWorkerPath(), _Updater_SwapWorkerPath(),
 			"https://github.com/adrienm7/ergopti/releases/download/v9.8.7/Ergoptia.exe",
 			"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-			Parent . "\staged.exe", Parent . "\swap.ps1", Parent . "\existing.exe", UPDATER_MIN_EXE_SIZE_BYTES,
+			Parent . "\staged.exe", Parent . "\swap.ps1", UPDATER_MIN_EXE_SIZE_BYTES,
 			5000, _VendorDir . "\ergopti_updater_download.ps1", 30000, A_TickCount,
 			_SharedDir . "\core\network\data\proxy_policy.json", _SharedDir . "\updater\data\defaults.json", 524288)
 		_Updater_BindStagedArtifactTransport(Transport, Staged)

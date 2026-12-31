@@ -2029,7 +2029,7 @@ _Updater_SwapWorkerPath() {
 ; runs them, as the bundle is extracted by this exe and carries no
 ; Mark-of-the-Web, and the swap script is written by the staging worker.
 _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha256, NewExe,
-	SwapScriptPath, CurrentExe,
+	SwapScriptPath,
 	MinimumSize, TimeoutMs, DownloadModulePath := "", DeadlineMs := 0, StartedTick := 0,
 	ProxyPolicyPath := "", UpdaterDefaultsPath := "", AuthenticatedSize := 0) {
 	global _UpdaterStagingTransportCounter, UPDATER_STAGING_ENV_MAX_CHARS
@@ -2042,7 +2042,6 @@ _Updater_BuildStagingTransport(WorkerPath, SwapSourcePath, AssetUrl, ExpectedSha
 		{ Name: Prefix . "_NEW_EXE", Value: NewExe },
 		{ Name: Prefix . "_SWAP_PATH", Value: SwapScriptPath },
 		{ Name: Prefix . "_SWAP_SOURCE", Value: SwapSourcePath },
-		{ Name: Prefix . "_CURRENT", Value: CurrentExe },
 		{ Name: Prefix . "_MINIMUM", Value: MinimumSize },
 		{ Name: Prefix . "_TIMEOUT", Value: TimeoutMs },
 		{ Name: Prefix . "_DOWNLOAD_MODULE", Value: DownloadModulePath },
@@ -2144,7 +2143,7 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 			if !FileExist(WorkerPath)
 				throw Error("Bundled updater worker is missing: " . WorkerPath)
 		Transport := _Updater_BuildStagingTransport(
-			StagingWorker, SwapWorker, AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, CurrentExe,
+			StagingWorker, SwapWorker, AssetUrl, ExpectedSha256, NewExe, SwapScriptPath,
 			UPDATER_MIN_EXE_SIZE_BYTES, UPDATER_HTTP_DOWNLOAD_RECEIVE_TIMEOUT_MS,
 			_VendorDir . "\ergopti_updater_download.ps1", UPDATER_HTTP_DOWNLOAD_DEADLINE_MS,
 			_UpdaterDownloadStartedTick,

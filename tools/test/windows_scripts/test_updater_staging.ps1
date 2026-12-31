@@ -36,7 +36,7 @@ Test-Case 'a name that is not the driver''s own is refused before anything is re
 }
 
 Test-Case 'an input that is missing is named' {
-	foreach ($Name in 'URL', 'NEW_EXE', 'SWAP_PATH', 'SWAP_SOURCE', 'CURRENT', 'MINIMUM', 'TIMEOUT', 'DOWNLOAD_MODULE', 'STAGING_DIRECTORY_ID', 'STAGED_EXECUTABLE_ID', 'SWAP_WORKER_ID') {
+	foreach ($Name in 'URL', 'NEW_EXE', 'SWAP_PATH', 'SWAP_SOURCE', 'MINIMUM', 'TIMEOUT', 'DOWNLOAD_MODULE', 'STAGING_DIRECTORY_ID', 'STAGED_EXECUTABLE_ID', 'SWAP_WORKER_ID') {
 		New-Staging @{ $Name = $null }
 		Assert-Refused { Invoke-Staging } "Staging input $Name was refused"
 	}
