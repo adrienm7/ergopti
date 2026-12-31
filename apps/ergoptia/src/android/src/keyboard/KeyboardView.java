@@ -2894,9 +2894,8 @@ final class KeyboardView extends View {
 			}
 			case MotionEvent.ACTION_UP:
 			case MotionEvent.ACTION_POINTER_UP:
-				Finger lifts = fingers.get(id);
-				if (lifts != null && lifts.stroke != null) lifts.stroke.to(e.getX(i), e.getY(i));
 				if (Palm.takenBack(e)) drop(id);
+				else ends(fingers.get(id), e, i);
 				up(id);
 				break;
 			case MotionEvent.ACTION_CANCEL:
@@ -2907,6 +2906,13 @@ final class KeyboardView extends View {
 		}
 		invalidate();
 		return true;
+	}
+
+	/** Where a finger leaves is part of what it did: a slow phone gives no move for the end of a quick slide. */
+	private void ends(Finger f, MotionEvent e, int at) {
+		if (f == null) return;
+		if (f.stroke != null) f.stroke.to(e.getX(at), e.getY(at));
+		else if (!draw(f, e, at)) slide(f, e.getX(at), e.getY(at));
 	}
 
 	/** The layer a finger held is again that of before it. */
