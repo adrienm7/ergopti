@@ -11,7 +11,7 @@
 
 'use strict';
 
-// id → module file (relative to apps/ergoptia/src/macos).
+// id → module file, from the folder of the macOS driver.
 module.exports = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
