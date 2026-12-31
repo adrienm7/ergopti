@@ -36,7 +36,10 @@ function managers() {
 			plant(path.join(at[folder], 'apk'), '#!/bin/sh\nexit 0\n', 0o755);
 			at.packages({ 'lua5.1-filesystem': 'lfs' });
 			at.manager('apk-of-root');
-			at.stub('sudo', `[ "$1" != apk ] || exec '${at.tools}/apk-of-root' "$@"; exec "$@"`);
+			at.stub(
+				'sudo',
+				`[ "$1" != apk ] || exec '${at.tools}/apk-of-root' "$@"; PATH='${at.env.PATH}' exec "$@"`
+			);
 			const run = at.run(NO_SERVICE);
 			assert.equal(run.status, 0, run.stderr);
 			assert.deepEqual(at.calls('sudo')[0], ['apk', 'add', 'lua5.1-filesystem']);
