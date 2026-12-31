@@ -65,6 +65,9 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **Next word, a real fault found at 23:05**: the trained model was refused on every real language (hash of the lowercase words instead of the written ones), so
+      macOS and Linux ranked by counts alone. Repair ready on `words-languages-rest`, after 80a84793ef. For Windows: when its C line is pushed, start the workflow
+      « Windows Lua hosts » (dispatch, else a push of that SHA to `build/windows-lua-hosts`) and give the run to the session.
 - [ ] **CI to start once the new run of `dev` has its machines**, in this order: complete on `feature-packages`, changed on `common_search` 2f3d7c8769, changed on
       `feature_guides` (WebKit, axe).
 - [ ] **Prerelease v2.0.0-dev.1:** published by the first fully green run of dev, meant to be the one of `batch-4` (dev run 52559641468 had two real reds, both tests, repaired in it). Then send the APK (SendUserFile, `ergoptia.apk`, display attach).
