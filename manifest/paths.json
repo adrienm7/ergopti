@@ -29,7 +29,7 @@
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.catalog": "{ergoptia}/catalog/common",
 		"ergoptia.schema": "{ergoptia}/schema",
-		"ergoptia.extensions": "apps/ergoptia/src/common/extensions",
+		"ergoptia.extensions": "{ergoptia.shared}/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
 		"ai": "{ergoptia.shared}/ai",
 		"i18n": "{ergoptia.shared}/core/i18n",
