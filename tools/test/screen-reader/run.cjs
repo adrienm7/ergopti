@@ -46,6 +46,7 @@ const http = require('node:http');
 const path = require('node:path');
 const phrases = require('./phrases.cjs');
 const { focusedControl } = require('./dry-reader.cjs');
+const { readerHealth } = require('./reader-health.cjs');
 const { openReader } = require('./readers.cjs');
 const {
 	APP_FOLDER,
@@ -97,9 +98,6 @@ const VIEWPORT = Object.freeze({ width: 1280, height: 900 });
 const MAX_SILENT_MOVES = 2;
 // Walks of one target before it counts as not reached.
 const HARNESS_ATTEMPTS = 3;
-// The share of targets a reader may fail to reach before the run fails: one
-// lost window is the reader's timing, a fifth of them is a broken set-up.
-const MAX_UNREACHED_SHARE = 0.2;
 
 /** All a move said: Orca says a name and its « heading 3 » apart. */
 const whole = (said) => said.join(', ');
@@ -546,21 +544,24 @@ async function main(args = process.argv.slice(2)) {
 	// The reader first, then the browser: a browser started before the
 	// accessibility bus and the reader are up (Orca's AT-SPI registry) is
 	// registered late or not at all, and the reader misses its first windows.
-	await reader.start();
 	let browser;
-	try {
-		// Screen readers do not read a headless browser.
-		browser = await playwright[engine].launch({
-			headless: readerName === 'dry',
-			args: engine === 'chromium' ? ['--force-renderer-accessibility'] : []
-		});
-	} catch (error) {
-		await reader.stop();
-		throw error;
-	}
+	const startBoth = async () => {
+		await reader.start();
+		try {
+			// Screen readers do not read a headless browser.
+			browser = await playwright[engine].launch({
+				headless: readerName === 'dry',
+				args: engine === 'chromium' ? ['--force-renderer-accessibility'] : []
+			});
+		} catch (error) {
+			await reader.stop();
+			throw error;
+		}
+	};
+	await startBoth();
 	const results = {};
 	const report = {};
-	const unreached = [];
+	const health = readerHealth(readerName, targets.length);
 	const reportFile = flag('report');
 	// Written after each target, so a run that stops still leaves its report.
 	const writeReport = () => {
@@ -616,15 +617,21 @@ async function main(args = process.argv.slice(2)) {
 					}
 				throw failure;
 			};
-			let walked;
-			try {
-				walked = await attempt();
-			} catch (error) {
-				unreached.push(target.id + ': ' + error.message);
-				report[target.id] = { unreached: error.message };
-				writeReport();
-				continue;
-			}
+			let walked = null;
+			while (!walked)
+				try {
+					walked = await attempt();
+				} catch (error) {
+					report[target.id] = { unreached: error.message };
+					writeReport();
+					if (health.missed(target.id, error.message) === 'next') break;
+					console.log(`  ${readerName} reached nothing since its start: starting it again`);
+					await browser.close();
+					await reader.stop();
+					await startBoth();
+				}
+			if (!walked) continue;
+			health.reached();
 			const firstRows = rowsOf({ [target.id]: walked.problems });
 			const baseline = new Set(readBaseline()[readerName] || []);
 			if (firstRows.some((row) => !baseline.has(row))) {
@@ -715,11 +722,7 @@ async function main(args = process.argv.slice(2)) {
 		if (siteServer) siteServer.close();
 	}
 	writeReport();
-	for (const line of unreached) console.log('  not reached: ' + line);
-	assert.ok(
-		unreached.length <= Math.floor(targets.length * MAX_UNREACHED_SHARE),
-		`${readerName} could not reach ${unreached.length} of ${targets.length} targets: the reader is not working`
-	);
+	for (const line of health.unreached) console.log('  not reached: ' + line);
 	const rows = rowsOf(results);
 	const seconds = Math.round((Date.now() - started) / 1000);
 	if (args.includes('--update-baseline')) {

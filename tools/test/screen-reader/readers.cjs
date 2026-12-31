@@ -365,6 +365,15 @@ function orcaReader() {
 }
 
 /**
+ * The error of an item chooser that never opened, with what was heard while it was
+ * asked for: a silent reader is not one that says something else.
+ * @param {string[]} said
+ * @returns {Error}
+ */
+const chooserClosed = (said) =>
+	new Error('VoiceOver did not open its item chooser, it said: ' + (said.join(' | ') || 'nothing'));
+
+/**
  * VoiceOver on macOS. Its « next landmark » command is the auto web spot,
  * not the landmark rotor, so the landmark walk is left to the other readers
  * and to the outline gate (heading-landmarks.cjs). VoiceOver has no speech
@@ -400,7 +409,7 @@ function voiceOverReader(applicationId) {
 			// removed. A title there was then under the cursor, and the next heading skipped
 			// it: four windows that begin by their title had it « not announced ».
 			await insertTopMarker(page);
-			let entered = 0;
+			let entered = transcript.mark();
 			await page.evaluate(() => {
 				const marker = document.createElement('input');
 				marker.id = '__sr_marker__';
@@ -422,7 +431,7 @@ function voiceOverReader(applicationId) {
 						text.toLowerCase().includes('item chooser')
 					);
 				}
-				if (!opened) throw new Error('VoiceOver did not open its item chooser');
+				if (!opened) throw chooserClosed(transcript.since(entered));
 				let matched = false;
 				for (const character of 'web content') {
 					const mark = transcript.mark();
