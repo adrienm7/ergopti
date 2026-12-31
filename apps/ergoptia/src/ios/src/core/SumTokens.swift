@@ -26,7 +26,7 @@ struct SumTokens {
 	}
 
 	/// An exponent longer than this is past what a sum may reach.
-	private static let exponentDigits = 3
+	private static let exponentDigits = Tuning.Sums.exponentDigits
 	/// How the parser knows each look-alike of a sign.
 	private static let plain: [Character: Character] = [
 		"+": "+", "-": "-", "−": "-", "–": "-", "*": "*", "×": "*", "/": "/", "÷": "/", ":": "/", "^": "^", "%": "%", "(": "(",

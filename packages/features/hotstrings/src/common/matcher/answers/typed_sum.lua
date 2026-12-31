@@ -1,4 +1,4 @@
---- common/hotstrings/engine/matcher/typed_sum.lua
+--- common/hotstrings/engine/matcher/answers/typed_sum.lua
 
 --- ==============================================================================
 --- MODULE: Typed Sum (shared)
@@ -33,9 +33,9 @@
 
 local M = {}
 
-local Text = require("hotstrings.engine.matcher.typed_sum.text")
-local Tokens = require("hotstrings.engine.matcher.typed_sum.tokens")
-local Functions = require("hotstrings.engine.matcher.typed_sum.functions")
+local Text = require("hotstrings.engine.matcher.answers.typed_sum.text")
+local Tokens = require("hotstrings.engine.matcher.answers.typed_sum.tokens")
+local Functions = require("hotstrings.engine.matcher.answers.typed_sum.functions")
 
 local DIGITS, NO_SUM = Functions.DIGITS, Functions.NO_SUM
 local SPACES, chars_of = Text.SPACES, Text.chars_of

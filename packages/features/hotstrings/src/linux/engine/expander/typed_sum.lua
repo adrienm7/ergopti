@@ -6,7 +6,7 @@
 --- The result of a sum when « = » ends it: « 12 + 30 = » becomes « 12 + 30 = 42 »,
 --- « 12+30= » becomes « 12+30=42 ». hotstrings.typed_sums says whether a tooltip
 --- offers it until Tab types it, or whether it writes itself. The rule is the
---- shared one (hotstrings/engine/matcher/typed_sum.lua).
+--- shared one (hotstrings/engine/matcher/answers/typed_sum.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The text the rule reads is the daemon's word buffer, the only record of what
@@ -25,7 +25,7 @@
 
 local M = {}
 
-local Rule = require("hotstrings.engine.matcher.typed_sum")
+local Rule = require("hotstrings.engine.matcher.answers.typed_sum")
 local WordReset = require("hotstrings.engine.word_reset")
 local MagicKey = require("hotstrings.engine.magic_key")
 local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
@@ -37,9 +37,6 @@ local LOG = "hotstrings.typed_sum"
 
 -- The sign that asks for the result.
 local EQUALS = "="
-
--- What names the key that takes the offer.
-local ACCEPT_LABEL_KEY = "ui_typing.key_tab"
 
 -- One UTF-8 code point.
 local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
@@ -122,16 +119,13 @@ end
 local _ports = nil
 local _offers = nil
 
--- What the daemon gives the offer, beside its tables.
-local PORTS = { "translate", "preview_showing", "undo", "blocks_text", "capture_text_owner", "inject" }
-
 --- Gives the offer the daemon's ports.
 --- @param ports table What LocalOffer.new reads, and { translate = function(key) -> text,
 ---   preview_showing = function() -> whether a hotstring preview is on screen,
 ---   undo = function(edit, destination, buffer, boundary) keeps the Backspace undo of the edit }.
 function M.start(ports)
 	if _ports ~= nil then error("the offer of a typed sum is already initialized", 2) end
-	for _, name in ipairs(PORTS) do
+	for _, name in ipairs({ "translate", "preview_showing", "undo" }) do
 		if type(ports[name]) ~= "function" then error("the offer of a typed sum needs the " .. name .. " port", 2) end
 	end
 	_ports, _offers = ports, LocalOffer.new(ports, LOG, "Result of a sum")
@@ -162,7 +156,7 @@ function M.offer(ch, readable)
 	local edit = edit_of(written, _ports.engine)
 	-- The space the sum is written with is typed, not shown.
 	local result = Rule.result_of(written)
-	return _offers.show({ output = result, chunks = { { type = "insert", text = result } }, label = _ports.translate(ACCEPT_LABEL_KEY),
+	return _offers.show({ output = result, chunks = { { type = "insert", text = result } }, label = _ports.translate("ui_typing.key_tab"),
 		erase = 0, text = written,
 		before = function()
 			return { buffer = _ports.engine:current_buffer(), boundary = _ports.engine:buffer_starts_at_word_boundary() }

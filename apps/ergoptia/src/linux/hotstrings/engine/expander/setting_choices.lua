@@ -1,4 +1,4 @@
---- hotstrings/engine/setting_choices.lua
+--- hotstrings/engine/expander/setting_choices.lua
 
 --- ==============================================================================
 --- MODULE: Setting Choices (Linux)
@@ -14,7 +14,7 @@ local Logger = require("core.logger.engine.shim")
 local Manifest = require("menu.engine.manifest_reader")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Reminder = require("hotstrings.engine.matcher.reminder")
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
@@ -22,10 +22,8 @@ local LOG = "hotstrings.word_reset"
 
 -- Each is a runtime field of the name of its leaf.
 local CHOICES = {
-	{ key = LEAF.REMINDER_MODE, path = KEY.HOTSTRINGS_REMINDER_MODE, accepts = Reminder.is_mode,
-		answers = "off, reminder or strict" },
-	{ key = LEAF.TYPED_SUMS, path = KEY.HOTSTRINGS_TYPED_SUMS, accepts = TypedSum.is_mode,
-		answers = "offer, write or off" },
+	{ key = LEAF.REMINDER_MODE, path = KEY.HOTSTRINGS_REMINDER_MODE, accepts = Reminder.is_mode },
+	{ key = LEAF.TYPED_SUMS, path = KEY.HOTSTRINGS_TYPED_SUMS, accepts = TypedSum.is_mode },
 }
 
 --- Resolves the choices into `settings`. A value of another shape is an outdated
@@ -38,12 +36,12 @@ function M.resolve(section, settings, mark)
 	for _, choice in ipairs(CHOICES) do
 		local value = section and section[choice.key]
 		if value ~= nil and not choice.accepts(value) then
-			ConfigOutdated.report(choice.path, "the value is not " .. choice.answers, Logger)
+			ConfigOutdated.report(choice.path, "the value is none of its choices", Logger)
 			value = nil
 		end
 		if value == nil then value = Manifest.default_for(choice.path)
 		elseif mark then mark(KEY.HOTSTRINGS, choice.key) end
-		assert(choice.accepts(value), "the manifest default of " .. choice.key .. " must be " .. choice.answers)
+		assert(choice.accepts(value), "the manifest default of " .. choice.key .. " must be one of its choices")
 		settings[choice.key] = value
 	end
 	return settings
@@ -75,7 +73,7 @@ function M.admitted(key, value)
 	for _, choice in ipairs(CHOICES) do
 		if choice.key == key then
 			if choice.accepts(value) then return choice.path end
-			Logger.warn(LOG, "%s refused: '%s' is not %s.", choice.path, tostring(value), choice.answers)
+			Logger.warn(LOG, "%s refused: '%s' is none of its choices.", choice.path, tostring(value))
 			return nil
 		end
 	end

@@ -6,7 +6,7 @@
 --- The result of a sum right after the « = » that ends it: « 12 + 30 = » reads
 --- « 12 + 30 = 42 », and « 12+30= » reads « 12+30=42 ». hotstrings.typed_sums says
 --- whether a tooltip offers it until Tab types it, or whether it writes itself.
---- The rule is the shared one (hotstrings/engine/matcher/typed_sum.lua).
+--- The rule is the shared one (hotstrings/engine/matcher/answers/typed_sum.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Where the result writes itself, the « = » is held back by the event tap and
@@ -28,7 +28,7 @@
 
 local M = {}
 
-local Rule = require("hotstrings.engine.matcher.typed_sum")
+local Rule = require("hotstrings.engine.matcher.answers.typed_sum")
 local LlmContext = require("ai.engine.api.context")
 local Logger = require("core.logger.engine.logger")
 local km_utils = require("hotstrings.engine.expander.utils")

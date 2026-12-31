@@ -1,4 +1,4 @@
---- common/hotstrings/engine/matcher/typed_sum/text.lua
+--- common/hotstrings/engine/matcher/answers/typed_sum/text.lua
 
 --- ==============================================================================
 --- MODULE: Typed Sum Text (shared)

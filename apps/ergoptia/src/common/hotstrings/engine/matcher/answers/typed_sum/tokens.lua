@@ -1,4 +1,4 @@
---- common/hotstrings/engine/matcher/typed_sum/tokens.lua
+--- common/hotstrings/engine/matcher/answers/typed_sum/tokens.lua
 
 --- ==============================================================================
 --- MODULE: Typed Sum Tokens (shared)
@@ -15,8 +15,8 @@
 
 local M = {}
 
-local Text = require("hotstrings.engine.matcher.typed_sum.text")
-local Functions = require("hotstrings.engine.matcher.typed_sum.functions")
+local Text = require("hotstrings.engine.matcher.answers.typed_sum.text")
+local Functions = require("hotstrings.engine.matcher.answers.typed_sum.functions")
 
 local OPERATORS, SUPERSCRIPTS, MARKS, SPACES = Text.OPERATORS, Text.SUPERSCRIPTS, Text.MARKS, Text.SPACES
 local is_digit, is_letter, fail = Text.is_digit, Text.is_letter, Functions.fail
@@ -246,5 +246,7 @@ function M.has_moment(tokens)
 	end
 	return false
 end
+
+M.EXPONENT_DIGITS = EXPONENT_DIGITS
 
 return M

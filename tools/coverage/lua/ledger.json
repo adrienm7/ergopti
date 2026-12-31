@@ -136,7 +136,7 @@
 			"lines": 1,
 			"functions": 0
 		},
-		"{packages}/features/hotstrings/src/common/matcher/typed_sum.lua": {
+		"{packages}/features/hotstrings/src/common/matcher/answers/typed_sum.lua": {
 			"lines": 1,
 			"functions": 0
 		},

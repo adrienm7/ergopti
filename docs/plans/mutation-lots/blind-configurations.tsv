@@ -155,7 +155,7 @@ hotstrings-common	macos	{hotstrings}/src/common/matcher/collisions.lua
 hotstrings-common	macos	{hotstrings}/src/common/matcher/delay_rules.lua
 hotstrings-common	macos	{hotstrings}/src/common/matcher/injection_plan.lua
 hotstrings-common	macos	{hotstrings}/src/common/matcher/insertion_policy.lua
-hotstrings-common	macos	{hotstrings}/src/common/matcher/typed_sum.lua
+hotstrings-common	macos	{hotstrings}/src/common/matcher/answers/typed_sum.lua
 hotstrings-common	macos	{hotstrings}/src/common/personal_info/mask.lua
 hotstrings-common	macos	{hotstrings}/src/common/personal_info/tags.lua
 hotstrings-common	macos	{hotstrings}/src/common/template/calc.lua
@@ -163,7 +163,7 @@ hotstrings-common	linux	{hotstrings}/src/common/dynamic/typography/code.lua
 hotstrings-common	linux	{hotstrings}/src/common/dynamic/typography/layer.lua
 hotstrings-common	linux	{hotstrings}/src/common/dynamic/typography/rows.lua
 hotstrings-common	linux	{hotstrings}/src/common/dynamic/typography/text.lua
-hotstrings-common	linux	{hotstrings}/src/common/matcher/typed_sum.lua
+hotstrings-common	linux	{hotstrings}/src/common/matcher/answers/typed_sum.lua
 hotstrings-common	linux	{hotstrings}/src/common/template/calc.lua
 hotstrings-common	linux	{hotstrings}/src/common/template/casing.lua
 hotstrings-common	linux	{hotstrings}/src/common/template/datetime.lua

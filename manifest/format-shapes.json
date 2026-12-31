@@ -3407,6 +3407,18 @@
 				"functions.tan.pt[]": ["string"],
 				"functions.tan.ru": ["list"],
 				"functions.tan.ru[]": ["string"],
+				"rule": ["table"],
+				"rule.certain_digits": ["number"],
+				"rule.digits": ["number"],
+				"rule.e": ["string"],
+				"rule.exponent_digits": ["number"],
+				"rule.most_factorial": ["number"],
+				"rule.most_power": ["number"],
+				"rule.pi": ["string"],
+				"rule.signs": ["table"],
+				"rule.signs.*": ["string"],
+				"rule.superscripts": ["table"],
+				"rule.superscripts.*": ["string"],
 				"schema_version": ["number"]
 			}
 		},

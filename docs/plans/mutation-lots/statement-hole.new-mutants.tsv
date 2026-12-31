@@ -2334,7 +2334,7 @@ hotstrings-common	{hotstrings}/src/common/matcher/init.lua	1382	statement	reset(
 hotstrings-common	{hotstrings}/src/common/matcher/insertion_policy.lua	72	assignment	value = document.default[name]	do end	
 hotstrings-common	{hotstrings}/src/common/matcher/insertion_policy.lua	222	statement	append_text(steps, rule, line, typable)	do end	
 hotstrings-common	{hotstrings}/src/common/matcher/reminder.lua	104	assignment	index, pending = nil, nil	do end	
-hotstrings-common	{hotstrings}/src/common/matcher/typed_sum.lua	127	statement	error(NO_SUM, 0)	do end	
+hotstrings-common	{hotstrings}/src/common/matcher/answers/typed_sum.lua	127	statement	error(NO_SUM, 0)	do end	
 hotstrings-common	{hotstrings}/src/common/template/draws.lua	58	assignment	compiled.last = row.trigger	do end	
 hotstrings-common	{hotstrings}/src/common/template/regex.lua	321	assignment	finish = following	do end	
 hotstrings-common	{hotstrings}/src/common/template/renderer.lua	164	statement	refuse("provider_unavailable", name)	do end	

@@ -1,4 +1,4 @@
---- common/hotstrings/engine/matcher/typed_sum/functions.lua
+--- common/hotstrings/engine/matcher/answers/typed_sum/functions.lua
 
 --- ==============================================================================
 --- MODULE: Typed Sum Functions (shared)
@@ -129,6 +129,7 @@ local function call(name, arguments)
 end
 
 M.DIGITS = DIGITS
+M.PRECISION = PRECISION
 M.LARGEST = LARGEST
 M.NO_SUM = NO_SUM
 M.NAMES = FUNCTIONS

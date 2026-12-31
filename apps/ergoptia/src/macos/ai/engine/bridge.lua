@@ -892,7 +892,7 @@ local function offer_local_text(buf)
 	local generation = _preview_render_generation
 	local state = _state
 	local scheduled_ok, scheduled = xpcall(function()
-		return SyntheticInput.defer_after_callback("local text offer", function()
+		return SyntheticInput.defer_after_callback("local offer", function()
 			if generation ~= _preview_render_generation or _state ~= state or state.buffer ~= buf then return end
 			if not M.is_runtime_available() or tooltip.is_visible() then return end
 			local suggestion = sum or DictionaryLayer.completion_for(buf, state.start_is_word_boundary)

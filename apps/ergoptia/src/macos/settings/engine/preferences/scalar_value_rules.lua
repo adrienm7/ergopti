@@ -8,7 +8,7 @@
 --- the preferences instance that asks, so both see the same ones.
 --- ==============================================================================
 
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
 --- The rules written out one by one.
 --- @param deps table As the factory below.

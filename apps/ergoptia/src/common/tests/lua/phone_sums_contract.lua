@@ -15,7 +15,7 @@ local M = {}
 
 local RepoRoot = require("core.text.engine.repo_root")
 local Json = require("core.text.engine.json")
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
 local TABLE = "core/ergopti-core/tests/common/unit/sum_vectors.json"
 local COMMA_OF = { [","] = true, ["."] = false }

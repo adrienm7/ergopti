@@ -598,7 +598,7 @@ description_key = "menu.hotstrings.magic_key_space_enabled"
 # gives « 12 + 30 = 42 », after the same space as stands before « = »), or nothing
 # (« off »). Numbers, powers, functions, + − × ÷, parentheses and percents in their
 # usual order; a date, a version or « f(2) = » give nothing. The rule is one shared
-# function, common/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey
+# function, common/hotstrings/engine/matcher/answers/typed_sum.lua, which the AutoHotkey
 # port and the phone keyboards (Sum.java, Sum.swift) replay from
 # typed_sum.cases.json. The phones offer the result in their bar.
 [[features.hotstrings]]
