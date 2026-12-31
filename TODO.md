@@ -101,6 +101,7 @@ from the shared catalog.
 - [ ] **Layers under the thumb on phones** (`phone_edit_block`): while the space bar is held, each key gives its value on
       the navigation layer of the computers, and a slide still moves the cursor; one finger holds, another touches. Any key
       can hold any layer. Fast typing must never open one by mistake.
+      The layer is Ergopti's whole one at first, and the user changes it with the layer editor and file of the computers.
 - [ ] **The highest accessibility, and the font of the keys** (`phone_accessibility`): AAA checked by machine on every screen
       and theme of the phones, a spoken name on every button, targets large enough, themes for color-blind people, and the
       keys written in our font, Atkinson Hyperlegible, a font for dyslexia, any font of the system or a file of the user.
@@ -111,6 +112,16 @@ from the shared catalog.
       when a pen is used; a setting, and a long press on the button of a panel.
 - [ ] **The settings decided on 31 December**: names of applications on at first, contacts proposed once by the setup, copied
       texts kept without limit of time, no reassuring sentence in the settings: the privacy page says it.
+- [ ] **Detailed logs on phones, and a keyboard that learns from its user** (`phone_logs`): a switch « Logs détaillés » records
+      times and exact touches, never a password, and one button shares the file. What would help everyone enters the
+      keyboard once approved; what is personal feeds an engine, on the device alone, for each user.
+- [ ] **The keyboard only under the text field's own pane** on a wide screen, so that the menu beside stays in sight; the user
+      chooses when.
+- [ ] **A capture offered in the bar stays there** when the keyboard is closed and opened again, until it is used, refused or old.
+- [ ] **The same menus, pages and keyboard on Android and iOS**: what a system cannot do stays in its place, grayed, with
+      « — non disponible sur iOS »; one list draws both, and a gate compares them.
+- [ ] **A catalog of navigation layers**, on computers and phones: Ergopti's at first, those of other projects such as
+      Miryoku where their license allows, and the user's own. A layer is a file apart from the layout, with an entry of its own.
 - [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
       local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
       fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
