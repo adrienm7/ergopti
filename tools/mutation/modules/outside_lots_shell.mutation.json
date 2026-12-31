@@ -66,14 +66,14 @@
 			"source": "set -euo pipefail",
 			"original": "-euo pipefail",
 			"replacement": "-eo pipefail",
-			"reason": "Every variable has a value or a default when it is expanded, as long as bash runs the script as a file, which the menu, the package and the documentation all do; only a script fed on standard input lacks BASH_SOURCE."
+			"reason": "Every variable has a value or a default when it is expanded, as long as bash runs the script as a file, the only way the menu, the package and the documentation start it."
 		},
 		{
 			"file": "{ergoptia.linux}/uninstall.sh",
 			"source": "set -euo pipefail",
 			"original": "-euo pipefail",
 			"replacement": "-eu",
-			"reason": "No pipeline has a member that can fail before its last one unseen: each starts with the printf builtin writing to a digest program, and that program, last in its pipeline, gives the status."
+			"reason": "No pipeline has a member that can fail before its last one unseen: each starts with the printf builtin, and the program that computes the digests, or xargs that runs it, is last and gives the status."
 		},
 		{
 			"file": "{ergoptia.linux}/uninstall.sh",
@@ -278,6 +278,811 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "errexit ignores a command that is not the last of an && list, so a helper that fails is ignored in both forms, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable has a value or a default when it is expanded, as long as bash runs the script as a file, the only way it is documented and started; without a file it has no source to install from."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "title=\"$(ergopti_text \"$@\")\" || return 2",
+			"original": " || return 2",
+			"replacement": "",
+			"reason": "ergopti_text fails only with the status 2, and errexit then ends the script at the assignment with that same status."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ \"$install_uid\" = 0 ]; then install_uid=\"${SUDO_UID:-$install_uid}\"; fi",
+			"original": "$install_uid",
+			"replacement": "",
+			"reason": "Root without SUDO_UID keeps « 0 » here and an empty text in the mutant: the next test refuses both with the same message and status."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if $SETUP_PERMS_ONLY; then break; fi",
+			"original": "break",
+			"replacement": "continue",
+			"reason": "The mode is the same for both launchers, so each turn of the loop ends at this line and the loop does nothing in either form."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if ergopti_desktop_entry_owned \"$startup_path\" \"$startup_wrapper\"; then continue; fi ;;",
+			"original": "continue",
+			"replacement": "break",
+			"reason": "The entry is the last of the two paths of the loop, so leaving the loop and going to its next turn are the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "local destination=\"$1\" source=\"$2\" copy_mode=\"${3:-tar}\" item relative target links position",
+			"original": "tar",
+			"replacement": "",
+			"reason": "The mode is only ever compared with the word cp, so an empty default behaves as tar does."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_payload_links_clear \"${LIB_DIR}/linux\" \"$SRC_DRIVER\" || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "The function answers 0 or 1 through explicit returns, and errexit ends the script here on 1 with the same status. At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_payload_links_clear \"$DEST_SHARED\" \"$SRC_SHARED\" cp || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "The function answers 0 or 1 through explicit returns, and errexit ends the script here on 1 with the same status, before anything is copied."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_payload_links_clear \"${LIB_DIR}/linux/${LAYOUT_REGISTRY_FOLDER}\" \"$checkout_registry\" cp || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "The function answers 0 or 1 through explicit returns, and errexit ends the script here on 1 with the same status, before the layouts are copied."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "candidate=\"\"",
+			"original": "candidate=\"\"",
+			"replacement": ":",
+			"reason": "The value is read only when exactly one Candidate line was counted for this package, and that line assigns it."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -n \"${ARCHIVE_DIGEST_SONAME:-}\" ] || return 1",
+			"original": "[ -n \"${ARCHIVE_DIGEST_SONAME:-}\" ] || return 1",
+			"replacement": ":",
+			"reason": "The name is assigned as a constant of the script before the only call of this function, so the test always holds."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -n \"${ARCHIVE_DIGEST_SONAME:-}\" ] || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The name is assigned as a constant of the script before the only call of this function, so the test never fails."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -n \"${ARCHIVE_DIGEST_SONAME:-}\" ] || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "The name is assigned as a constant of the script before the only call of this function, so this return is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "*) return 1 ;;",
+			"original": "return 1",
+			"replacement": "return 0",
+			"occurrence": 2,
+			"reason": "Every caller first found the package in a table that has rows for the six managers alone, so no other manager reaches this branch."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "dnf) return 1 ;;",
+			"original": "dnf",
+			"replacement": "__never__",
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "xbps) return 1 ;;",
+			"original": "xbps",
+			"replacement": "__never__",
+			"occurrence": 1,
+			"reason": "The entry falls to the last one of the list, which returns 1 as well. Void has no network packages listed."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "apt) return 1 ;;",
+			"original": "apt",
+			"replacement": "__never__",
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "zypper) return 1 ;;",
+			"original": "zypper",
+			"replacement": "__never__",
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "pacman) return 1 ;;",
+			"original": "pacman",
+			"replacement": "__never__",
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "xbps) return 1 ;;",
+			"original": "xbps",
+			"replacement": "__never__",
+			"occurrence": 2,
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "apk) return 1 ;;",
+			"original": "apk",
+			"replacement": "__never__",
+			"reason": "The entry falls to the last one of the list, which returns 1 as well."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "local root=\"${TMPDIR:-/tmp}\"",
+			"original": "/tmp",
+			"replacement": "",
+			"reason": "An empty root is not absolute, and the case below gives /tmp to every root that is not."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- \"${SRC_DRIVER}/../../../..\" && printf '%s\\0' \"$PWD\") || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The folder is an ancestor of the one the script was just resolved in with cd -P, so entering it cannot fail; the function is called as a plain command, which errexit would end all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "IFS= read -r -d '' repository < <(CDPATH= cd -Pe -- \"${SRC_DRIVER}/../../../..\" && printf '%s\\0' \"$PWD\") || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "The folder is an ancestor of the one the script was just resolved in with cd -P, so entering it cannot fail and this return is never reached."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_required_package \"${pkg_mgr}\" \"${package_name}\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_required_package \"${pkg_mgr}\" \"${package_name}\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "apt:luv)      echo \"lua-luv\" ;;",
+			"original": "apt:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "dnf:luv)      echo \"luajit2.1-luv lua5.1-luv compat-lua-luv\" ;;",
+			"original": "dnf:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "zypper:luv)   echo \"luajit-luv lua51-luv\" ;;",
+			"original": "zypper:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "pacman:luv)   echo \"lua51-luv luajit-luv\" ;;",
+			"original": "pacman:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "xbps:luv)     echo \"lua51-luv\" ;;",
+			"original": "xbps:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "apk:luv)      echo \"lua5.1-luv\" ;;",
+			"original": "apk:luv",
+			"replacement": "__never__",
+			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_install_required_package \"${pkg_mgr}\" \"${package_name}\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ]; then",
+			"original": "[ ! -L \"$prior_manifest\" ]",
+			"replacement": "true",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ -e \"$prior_manifest\" ] || [ -L \"$prior_manifest\" ]; then",
+			"original": "[ -L \"$prior_manifest\" ]",
+			"replacement": "false",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": "[ -f \"$prior_manifest\" ]",
+			"replacement": "true",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"replacement": ":",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": "[ ! -L \"$prior_manifest\" ]",
+			"replacement": "true",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -f \"$prior_manifest\" ] && [ ! -L \"$prior_manifest\" ] || exit 1",
+			"original": "exit 1",
+			"replacement": "exit 0",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[[ \"$prior_digest\" =~ ^[0-9a-f]{64}$ ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -z \"${preserved_startup_seen[$prior_relative]:-}\" ] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "xbps) return 1 ;;",
+			"original": "xbps",
+			"replacement": "__never__",
+			"occurrence": 3,
+			"reason": "The entry falls to the last one of the list, which returns 1 as well. Void has no compiler packages listed."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ -f \"${LIB_DIR}/.ergopti-owned-files\" ] && [ ! -L \"${LIB_DIR}/.ergopti-owned-files\" ]; then",
+			"original": "[ ! -L \"${LIB_DIR}/.ergopti-owned-files\" ]",
+			"replacement": "true",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "mapfile -t PRIOR_RECEIPT_ROWS < \"${LIB_DIR}/.ergopti-owned-files\" || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "&& [ ! -L \"${LIB_DIR}/.ergopti-owned-files\" ] \\",
+			"original": "[ ! -L \"${LIB_DIR}/.ergopti-owned-files\" ]",
+			"replacement": "true",
+			"reason": "Before this line the script stopped on a receipt that is a link or anything but a regular file (code=invalid-receipt), and the one step that replaces it since, the renaming of the public commands, publishes a regular file."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_native_output_bin_parents || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The first call of this function refused, before the copy, everything it refuses, and stopped the script. A folder changed since by another program is refused here too, by the same function, whose failure errexit turns into the end of the script."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_native_output_bin_parents || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The first call of this function refused, before the copy, everything it refuses, and stopped the script. A folder changed since by another program is refused here too, by the same function, whose failure errexit turns into the end of the script."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ -d \"${LIB_DIR}/linux/bin\" ] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_native_output_bin_parents || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The first call of this function refused, before the copy, everything it refuses, and stopped the script. A folder changed since by another program is refused here too, by the same function, whose failure errexit turns into the end of the script."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "_native_output_bin_parents || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "The first call of this function refused, before the copy, everything it refuses, and stopped the script. A folder changed since by another program is refused here too, by the same function, whose failure errexit turns into the end of the script."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": ">> \"${LIB_DIR}/.ergopti-owned-files\" || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "At the top level of the script errexit ends it at this line on the same failure, with the same status 1 and the same words."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "while IFS=$'\\t' read -r native_digest native_relative || [ -n \"$native_digest$native_relative\" ]; do",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The receipt was just written by ownership.sh and by this script, one whole line at a time, so its last line always ends and the second half of the condition never decides."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ \"$native_relative\" = \"linux/native_modules/luv.so\" ] && continue",
+			"original": "[ \"$native_relative\" = \"linux/native_modules/luv.so\" ] && continue",
+			"replacement": ":",
+			"reason": "The receipt read here was just written from the source, and a source with a native_modules folder was refused before the copy, so it never lists luv."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "[ \"$native_relative\" = \"linux/native_modules/luv.so\" ] && continue",
+			"original": "continue",
+			"replacement": "break",
+			"reason": "The receipt read here was just written from the source, and a source with a native_modules folder was refused before the copy, so it never lists luv."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "printf '%s\\tlinux/native_modules/luv.so\\n' \"${NATIVE_LUV_DIGEST%% *}\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "It is the last command of the function: its failure is the status of the function in both forms, and the caller reads only whether it failed."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "while IFS=$'\\t' read -r digest relative || [ -n \"$digest$relative\" ]; do",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The receipt was just written by ownership.sh and by this script, one whole line at a time, so its last line always ends and the second half of the condition never decides."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "prune_retired_payload \"${LIB_DIR}/.ergopti-owned-files\" || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "The function answers 0 or 1. The one command in it without a return of its own reads the receipt this run has just written, so it cannot fail, and errexit ends the script on 1 at this line with the same status."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "source \"${SRC_DRIVER}/install/startup/desktop_entry.sh\"",
+			"original": "source \"${SRC_DRIVER}/install/startup/desktop_entry.sh\"",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "The same file was already read near the start of every run that installs the service, and it only defines functions."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ -f \"$AUTOSTART_FILE\" ] && \"$preserve_desktop_choice\"; then",
+			"original": "[ -f \"$AUTOSTART_FILE\" ]",
+			"replacement": "true",
+			"reason": "The choice to preserve is made only when this same file exists, and nothing in the script removes it before this line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "bash \"${LIB_DIR}/linux/install/compositor_focus.sh\" install \"${LIB_DIR}/linux\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "command) owned=\"${BIN_DIR}/ergoptia\" ;;",
+			"original": "command",
+			"replacement": "__never__",
+			"reason": "The turn before left the other launcher in the variable, and this run wrote the same bytes in both, so the digest listed is the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [[ \"$kind\" = service || \"$kind\" = login ]] && ! $INSTALL_SERVICE; then continue; fi",
+			"original": "continue",
+			"replacement": "break",
+			"reason": "The service and the entry are the last two of the list and both are skipped for the same reason, so nothing is left to do after the first."
+		},
+		{
+			"file": "{ergoptia.linux}/install.sh",
+			"source": "if [ \"$kind\" = login ] && [ \"${STARTUP_OWNER:-}\" = user-choice ]; then continue; fi",
+			"original": "continue",
+			"replacement": "break",
+			"reason": "The entry is the last of the list, so leaving the loop and going to its next turn are the same."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable of the script is assigned or has a default when it is expanded, so nounset never ends it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The only pipeline whose status could matter ends with || true, and its result is judged by its text."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "RED=$(printf '\\033[31m')",
+			"original": "RED=$(printf '\\033[31m')",
+			"replacement": ":",
+			"reason": "No line of this script writes in that color: the variable is never read."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "GREEN=$(printf '\\033[32m')",
+			"original": "GREEN=$(printf '\\033[32m')",
+			"replacement": ":",
+			"reason": "No line of this script writes in that color: the variable is never read."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "BOLD=$(printf '\\033[1m')",
+			"original": "BOLD=$(printf '\\033[1m')",
+			"replacement": ":",
+			"reason": "No line of this script writes in bold: the variable is never read."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "b[$i]=${b[$i]:-0}",
+			"original": "b[$i]=${b[$i]:-0}",
+			"replacement": ":",
+			"reason": "The second version compared is always one of the two constants of the script, which have three numbers each."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "printf '%s' \"$1\" | grep -oE '[0-9]+(\\.[0-9]+){1,2}' | head -n 1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The function is only called inside || lists, where errexit is off, and the caller judges the text it gives, not its status."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
+			"source": "printf '%s' \"$1\" | grep -oE '[0-9]+(\\.[0-9]+){1,2}' | head -n 1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The function is only called inside || lists, where errexit is off, and the caller judges the text it gives, not its status."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or has a default when it is expanded, BASH_SOURCE included for a script piped into bash, and the file each distribution writes is read with nounset off."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "Each pipeline that may fail before its last command ends with || true or is judged by the text it gives, and the others only lay out a text that was already written."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "TARGET_DIR=\"\"",
+			"original": "TARGET_DIR=\"\"",
+			"replacement": ":",
+			"reason": "read_paths_env assigns the folder before anything reads it, and an empty text when the branch does not name it, whatever the environment held."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "INSTALLER_DIR=\"\"",
+			"original": "INSTALLER_DIR=\"\"",
+			"replacement": ":",
+			"reason": "The folder is assigned beside TARGET_DIR when the branch is read, before its only uses, and a branch that does not name it stops the script."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LOG_INDENT=\"\"",
+			"original": "LOG_INDENT=\"\"",
+			"replacement": ":",
+			"occurrence": 1,
+			"reason": "The next section title sets the indentation again before any line that uses it. The lines written before the first title do not use it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "unset FZF_DEFAULT_OPTS || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The command that may fail is not the last of its list, in either form, so errexit ignores it, and nothing reads the status of the line."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LOG_INDENT=\"\"",
+			"original": "LOG_INDENT=\"\"",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "The title printed next does not use the indentation, and the line after the title assigns it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "[ -r \"$OS_RELEASE_FILE\" ] && . \"$OS_RELEASE_FILE\" 2>/dev/null",
+			"original": "[ -r \"$OS_RELEASE_FILE\" ]",
+			"replacement": "true",
+			"reason": "Reading a file that is not there fails with its error hidden, in a subshell where errexit and the ERR trap are off, and the value asked for is then empty, as when the line is skipped."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "echo unknown",
+			"original": "echo unknown",
+			"replacement": ":",
+			"reason": "Every caller compares the family with the known ones, and an empty text goes to the same last branch as the word unknown."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "apt) echo x11-xkb-utils ;;",
+			"original": "apt",
+			"replacement": "__never__",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "dnf) echo xorg-x11-xkb-utils ;;",
+			"original": "dnf",
+			"replacement": "__never__",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "pacman) echo xorg-xkbcomp ;;",
+			"original": "pacman",
+			"replacement": "__never__",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "zypper | apk | xbps) echo xkbcomp ;;",
+			"original": "zypper | apk | xbps",
+			"replacement": "__never__",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "if [ \"$method\" = legacy ] && [ -z \"$wanted\" ]; then",
+			"original": "if ",
+			"replacement": "if ! ",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "if [ \"$method\" = legacy ] && [ -z \"$wanted\" ]; then",
+			"original": "=",
+			"replacement": "!=",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "wanted=$(xkbcomp_package)",
+			"original": "wanted=$(xkbcomp_package)",
+			"replacement": ":",
+			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "if [ -d \"$system_root/$component\" ] \\",
+			"original": "[ -d \"$system_root/$component\" ]",
+			"replacement": "true",
+			"reason": "find gives nothing for a folder that is not there, with its errors hidden, so the second half of the condition is false."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "SCRIPT_DIR=\"\"",
+			"original": "SCRIPT_DIR=\"\"",
+			"replacement": ":",
+			"reason": "The folder is read only for a local copy, which is recognized only after the script assigned it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LOCAL_LAYOUTS_ROOT=\"\"",
+			"original": "LOCAL_LAYOUTS_ROOT=\"\"",
+			"replacement": ":",
+			"reason": "The folder is read only for a local copy, which is recognized only after the script assigned it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "trap - ERR",
+			"original": "trap - ERR",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "Every command of the trap that may fail stands in a condition or an || list, for which bash does not start the ERR trap; the only other one puts back two outputs that start_log opened, which cannot fail."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "{ command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true",
+			"original": " || true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "{ command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "if [ -n \"${TEMP_DIR:-}\" ] && [ -d \"$TEMP_DIR\" ]; then",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The folder is always named and made just before the trap is set; when it is gone, rm -rf removes nothing and says nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "if [ -n \"${TEMP_DIR:-}\" ] && [ -d \"$TEMP_DIR\" ]; then",
+			"original": "[ -d \"$TEMP_DIR\" ]",
+			"replacement": "true",
+			"reason": "The folder is always named and made just before the trap is set; when it is gone, rm -rf removes nothing and says nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "rm -rf \"$TEMP_DIR\" 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "rm -rf \"$TEMP_DIR\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "wait \"$LOG_TEE_PID\" 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "wait \"$LOG_TEE_PID\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The lines run in the exit trap after set +e, where a failing command stops nothing and its status is read by nothing."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LOG_INDENT=\"${LOG_INDENT%   }\"",
+			"original": "LOG_INDENT=\"${LOG_INDENT%   }\"",
+			"replacement": ":",
+			"reason": "The next section title sets the indentation again before any line that uses it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "DRIVERS_ROOT=\"$REPO_DIR/$TARGET_DIR\"",
+			"original": "DRIVERS_ROOT=\"$REPO_DIR/$TARGET_DIR\"",
+			"replacement": ":",
+			"reason": "Only a local copy reads this folder afterwards, and it assigns its own: a remote one lists its versions through Git."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LOG_INDENT=\"\"",
+			"original": "LOG_INDENT=\"\"",
+			"replacement": ":",
+			"occurrence": 3,
+			"reason": "The branch then runs the diagnostic and exits, and none of its lines uses the indentation."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "usage_error \"Méthode de désinstallation absente ou invalide\"",
+			"original": "usage_error \"Méthode de désinstallation absente ou invalide\"",
+			"replacement": ":",
+			"reason": "The option parser accepts the two methods alone, and the search for an installation gives one of them or stops, so this branch is never reached."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "break",
+			"original": "break",
+			"replacement": "continue",
+			"occurrence": 1,
+			"reason": "The rest of the loop can only find the same version again and set the same word."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "XKB_FILENAME=$(basename \"$XKB_FILENAME\")",
+			"original": "XKB_FILENAME=$(basename \"$XKB_FILENAME\")",
+			"replacement": ":",
+			"reason": "The list holds bare names in both modes: sed cuts the folders of a local one and git ls-tree gives names inside the folder asked for."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "break",
+			"original": "break",
+			"replacement": "continue",
+			"occurrence": 2,
+			"reason": "The names of one folder are unique, so no later line of the list matches the same name."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "git config core.sparseCheckout true",
+			"original": "git config core.sparseCheckout true",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "The same setting was already written in this repository before its first checkout, and nothing removes it."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "DETECT_OUTPUT=$(bash \"$INSTALLER_SCRIPTS_DIR/detect_installation_method.sh\") || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit and the ERR trap ignore an assignment that is not the last command of an && list, and the script judges the text of the answer."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "LEGACY_LAYOUT_ID=\"\"",
+			"original": "LEGACY_LAYOUT_ID=\"\"",
+			"replacement": ":",
+			"reason": "The identifier is read only for the legacy method, whose branch assigns it just below."
+		},
+		{
+			"file": "{ergopti.linux.xkb_installation}/install.sh",
+			"source": "{ command -v tput >/dev/null 2>&1 && tput cnorm >/dev/null 2>&1; } || true",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "errexit and the ERR trap ignore a group that is not the last command of an && list, and nothing reads the status of the line."
 		}
 	]
 }
