@@ -315,13 +315,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/injector.lua",
-			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\" then return nil end",
-			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ",
-			"replacement": "false",
-			"reason": "the dense 1..count loop with its rawget type check refuses every table this test would refuse"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/injector.lua",
 			"source": "if not tx.neutralize(text_modifiers) then error(tx.error(), 0) end",
 			"original": "0",
 			"replacement": "1",
@@ -651,34 +644,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\"",
-			"replacement": "false",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
 			"source": "if #only == #entry.only_sections then",
 			"original": "#only == #entry.only_sections",
 			"replacement": "false",
@@ -819,94 +784,10 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local mapping = section and section[record.index]",
-			"original": "mapping",
-			"replacement": "true",
-			"reason": "assigning nil past the end of the array is a no-op"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local function same_file_exact(left, right)",
-			"original": "_same_file_exact_acquiring or next(_same_file_exact_owners) ~= nil",
-			"replacement": "false",
-			"reason": "unreachable: same_file_exact is only called right after exact_ready-guarded reads, with no callback in between"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local function same_file_exact(left, right)",
-			"original": "or",
-			"replacement": "and",
-			"reason": "same unreachable guard"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local function same_file_exact(left, right)",
-			"original": "false",
-			"replacement": "true",
-			"reason": "same unreachable guard"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local owner = Identity.new(native)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the table is only read through next(), which sees a key stored with false as well"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "pcall(owner.cancel, owner)",
-			"original": "observed = false",
-			"replacement": "do end",
-			"reason": "an unassigned local is nil, falsy like false"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "function M.same_file(left, right)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the plain-find flag: the NUL needle holds no pattern magic"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
 			"source": "if type(left) ~= \"string\" or left == \"\" or left:find(\"\\0\", 1, true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the plain-find flag: the NUL needle holds no pattern magic"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "local device, inode = attrs.dev, attrs.ino",
-			"original": "not exact_ready()",
-			"replacement": "false",
-			"reason": "the only later steps are type checks and formatting; the next identity() or the final exact_ready() refuses the same call with no further stat"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "if type(device) ~= \"number\" or type(inode) ~= \"number\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "(between the two NaN checks) NaN fails the later % 1 ~= 0 check anyway"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "or device ~= device or inode ~= inode or device < 0 or inode == 0",
-			"original": "-",
-			"replacement": "",
-			"reason": "-infinity % 1 is NaN, so the integer check refuses it anyway"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "or device % 1 ~= 0 or inode % 1 ~= 0 then return nil end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "inode 0 was already refused above, and inodes here are integers"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/loader.lua",
-			"source": "if device > SAME_FILE_SAFE_INTEGER or inode < 0 or inode > SAME_FILE_SAFE_INTEGER then",
-			"original": "\"exact-native-observation-required\"",
-			"replacement": "\"\"",
-			"reason": "the reason is only compared with nil, and an empty string is not nil"
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
@@ -1201,13 +1082,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "same as above: app is never nil and never already refused when stop_with runs"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
-			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
-			"original": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"c",
-			"replacement": "do end",
-			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
@@ -1602,13 +1476,6 @@
 			"reason": "the reason is only compared with nil and \"\" is not nil; tried inode = -1 and 2^53"
 		},
 		{
-			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
-			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
-			"original": "-",
-			"replacement": "",
-			"reason": "the /input/inputN$ pattern already refuses a trailing slash and the path cannot be \"/\"; tried .../input/input3/"
-		},
-		{
 			"file": "{hotstrings}/src/linux/engine/input_reader.lua",
 			"source": "if not root then return nil end",
 			"original": "not root",
@@ -1800,7 +1667,7 @@
 		{
 			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
 			"source": "if canceled then return end",
-			"original": "cancelled",
+			"original": "canceled",
 			"replacement": "false",
 			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
 		},
@@ -1813,14 +1680,14 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
-			"source": "cancelled = true",
-			"original": "cancelled = true",
+			"source": "canceled = true",
+			"original": "canceled = true",
 			"replacement": "do end",
 			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
-			"source": "cancelled = true",
+			"source": "canceled = true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"

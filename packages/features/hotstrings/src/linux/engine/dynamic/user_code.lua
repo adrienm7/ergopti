@@ -37,11 +37,11 @@ local function native_binding(native)
 		publication_cached = function(capture) return native.publication_cached(capture) end,
 		invoke = function(rule, context, done, capture)
 			capture.execution_context = context
-			local handle, cancelled
+			local handle, canceled
 			return {
 				start = function()
 					handle = TimerScheduler.after(0, function()
-						if cancelled then return end
+						if canceled then return end
 						if context.cancelled() then done(false); return end
 						local ok, result = pcall(rule.callback, context)
 						if ok then done(result) else done(nil, "callback-error") end
@@ -49,7 +49,7 @@ local function native_binding(native)
 					return type(handle) == "table" and handle.armed == true
 				end,
 				cancel = function()
-					cancelled = true
+					canceled = true
 					return not handle or TimerScheduler.cancel(handle) == true
 				end,
 			}

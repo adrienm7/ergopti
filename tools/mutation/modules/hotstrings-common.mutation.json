@@ -1337,13 +1337,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "header.raw_name = header.array and text:match(\"^%s*%[%[(.-)%]%]%s*$\") or text:match(\"^%s*%[(.-)%]%s*$\")",
-			"original": "\"^%s*%[(.-)%]%s*$\"",
-			"replacement": "\"\"",
-			"reason": "Only array headers can name a section: a plain table sharing a section's name makes the file invalid before this line."
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
 			"source": "local key = record.key_text and Keys.parse(record.key_text, true)",
 			"original": "true",
 			"replacement": "false",
@@ -1354,13 +1347,6 @@
 			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
 			"original": "type(value) ~= \"string\" and type(value) ~= \"table\"",
 			"replacement": "false",
-			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
-			"original": "\"string\"",
-			"replacement": "\"\"",
 			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
 		},
 		{
@@ -1495,27 +1481,6 @@
 			"original": "\"invalid-personal-candidate\"",
 			"replacement": "\"\"",
 			"reason": "Unreachable: the writer refuses an unreadable or unparsable body itself and only returns a candidate that parses."
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
-			"original": "not actual or #actual.entries ~= #(requested[name].entries or {})",
-			"replacement": "false",
-			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
-			"original": "nil, \"personal-projection-mismatch\"",
-			"replacement": "nil",
-			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
-			"original": "\"personal-projection-mismatch\"",
-			"replacement": "\"\"",
-			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
 		},
 		{
 			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
@@ -1796,13 +1761,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The dot is never at position 1: a number precedes the unit."
-		},
-		{
-			"file": "{hotstrings}/src/common/template/calc.lua",
-			"source": "local DECIMALS = 10",
-			"original": "10",
-			"replacement": "11",
-			"reason": "An eleventh decimal is either zero or cut by the fifteen-digit cap."
 		},
 		{
 			"file": "{hotstrings}/src/common/template/calc.lua",
