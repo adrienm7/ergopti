@@ -319,7 +319,7 @@ public class ConfigFileTest {
 	 * it had anyway. The version itself wrote both; 0.49.0 writes the same bytes.
 	 */
 	private static String published(String name) throws Exception {
-		return new String(Files.readAllBytes(Paths.get(System.getProperty("ergopti.touch"), "published", name)), "UTF-8");
+		return new String(Files.readAllBytes(Paths.get(System.getProperty("ergopti.touch"), name)), "UTF-8");
 	}
 
 	private static Map<String, Object> stored() throws Exception {
