@@ -49,13 +49,14 @@ def capture(repository, clone, output, expected):
         if time.monotonic() >= end:
             raise RuntimeError("Snapshot original deadline refused")
 
-    def git(root, *args, environment=None):
+    def git(root, *args, given=None):
         current()
         result = subprocess.run(
             ["git", "-C", str(root), *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env=git_environment if environment is None else environment,
+            env=git_environment,
+            input=given,
             check=False,
             timeout=max(0.001, min(30, end - time.monotonic())),
         )
@@ -157,16 +158,8 @@ def capture(repository, clone, output, expected):
     with pathspec.open("xb") as sink:
         sink.write(b"\0".join(name.encode() for name in names) + b"\0")
     pathspec.chmod(0o600)
-    env = git_environment.copy()
-    env["GIT_LITERAL_PATHSPECS"] = "1"
-    git(
-        clone,
-        "add",
-        "--force",
-        "--pathspec-from-file=" + str(pathspec),
-        "--pathspec-file-nul",
-        environment=env,
-    )
+    # Not `git add`: it compares each file with each path, 40 s for 34,000 of them.
+    git(clone, "update-index", "--add", "-z", "--stdin", given=pathspec.read_bytes())
     if set(git(clone, "ls-files", "-z").split(b"\0")) != set(name.encode() for name in names) | {
         b""
     }:
