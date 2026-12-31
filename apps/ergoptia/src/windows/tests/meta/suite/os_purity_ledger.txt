@@ -37,7 +37,7 @@ calls:core core/ui/engine/webview/utils.ahk 1
 calls:core keyboard/engine/keys/altgr_family.ahk 2
 calls:core shortcuts/engine/user_actions.ahk 2
 calls:core keyboard/engine/wrap_symbols_config.ahk 2
-calls:core menu/engine/dispatcher.ahk 15
+calls:core menu/engine/dispatcher.ahk 11
 calls:core menu/engine/manifest.ahk 1
 calls:core layouts/engine/keylayout/registry_download.ahk 6
 calls:core layouts/engine/layout.ahk 1

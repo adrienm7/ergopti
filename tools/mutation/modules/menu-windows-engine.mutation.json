@@ -146,86 +146,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 4
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 6
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 7
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
 			"original": "true",
 			"replacement": "false",
@@ -423,13 +343,6 @@
 			"replacement": "false",
 			"occurrence": 8,
 			"reason": "`Fields` is a set read through Has alone, so the value stored beside a known label field is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "\"section_header\"",
-			"replacement": "\"\"",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -885,21 +798,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "(ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot",
-			"replacement": "(false)",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "try LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
-			"original": "LoggerError(\"MenuRenderer\", \"Invalid inert caption format in template '{1}' — provider rows refused.\", ManifestKey)",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "|| !Formatter.Call(Policy[\"format\"], [\"\", \"\"], &Probe)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1020,14 +918,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "With a layout, the caption formatted from this value is replaced by _MR_ExplicitCaption or the template is refused, so the text is never shown."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 108,
-			"reason": "This branch is never entered: `HasSlot` repeats the `SourceSlot` the row was refused without, or was set to true by the layout just above."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1238,13 +1128,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "\"label\"",
-			"replacement": "\"\"",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Policy := _MR_Get(Item, \"caption_count_policy\", false)",
 			"original": "false",
 			"replacement": "true",
@@ -1347,13 +1230,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The call is made for `SourceSlot` alone: the caption it returns is discarded, so the value put in the slot is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if (ItemType == \"label\" || ItemType == \"section_header\") && !HasSlot {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The slot was already required: without a layout `SourceSlot` was asked of the same title, which MenuSectionTitle only surrounds, and with one `HasSlot` was just set, so this branch is never entered."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1584,6 +1460,27 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ListProviders == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Omitted providers then stay the empty string; their one reader asks `ListProviders is Map` first, so a list entry is skipped with the same warning as from an empty Map."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (ListProviders == \"\") {",
+			"original": "(ListProviders == \"\")",
+			"replacement": "(false)",
+			"reason": "Never replaced, omitted providers stay the empty string, which the one reader refuses behind `ListProviders is Map` with the warning an empty Map gets."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "ListProviders := Map()",
+			"original": "ListProviders := Map()",
+			"replacement": "",
+			"reason": "Without the assignment omitted providers stay the empty string; `ListProviders is Map` then skips a list entry as `Has` on an empty Map does, with the same warning."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
 			"original": "1",
 			"replacement": "2",
@@ -1606,7 +1503,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset, DeclaredFrames := unset) {",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
@@ -1890,42 +1787,18 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "Critical \"On\"",
+			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 3,
 			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+			"source": "Critical \"On\"",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -1947,6 +1820,14 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The value is only read as true or false once it is not negative."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "While its item is 0 a click runs the command before the token is read, and one uninterrupted block writes the item and the real token."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -1989,22 +1870,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 5,
-			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (!HMENU) {",
 			"original": "(!HMENU)",
 			"replacement": "(false)",
@@ -2017,93 +1882,6 @@
 			"original": ">=",
 			"replacement": ">",
 			"reason": "Windows answers 0xFFFFFFFF for the row after the last one, which the next test turns into 0 as well."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (!HMENU) {",
-			"original": "(!HMENU)",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "A handle of 0 counts -1 rows, so the search makes no turn and the answer is 0 as well."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "FoundId := 0",
-			"original": "FoundId := 0",
-			"replacement": "",
-			"reason": "It is read only after exactly one match, and that match has just set it."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "FoundId := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "It is read only after exactly one match, and that match has just set it."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "With a length of 0 Windows only answers the number of characters and never writes to the address."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "Without an address Windows only answers the number of characters, whatever the length."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
-			"original": "0x0400",
-			"replacement": "1025",
-			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "Buf := Buffer((Required + 1) * 2, 0)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "One spare character more in the buffer; the text ends at its own terminator."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "Buf := Buffer((Required + 1) * 2, 0)",
-			"original": "2",
-			"replacement": "3",
-			"reason": "Spare bytes in the buffer; the text ends at its own terminator."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "Buf := Buffer((Required + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The call writes the whole text and its terminator over the fill."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Windows writes the characters of the caption and one terminator, never up to the length it is allowed."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
-			"original": "0x0400",
-			"replacement": "1025",
-			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (Matches > 1) {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "One match has already returned above, so at least one means more than one here."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -2383,27 +2161,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "static Slots := Map(), Serial := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A stamp is compared with an earlier stamp and with 0 only; the first number given does not matter."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "Serial += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Stamps only have to differ from one another and from 0; the step between two does not matter."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "_MenuSealedRows_Copy(Value, Objects := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Only an Array collects the objects, which neither value is."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",

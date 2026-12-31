@@ -825,9 +825,9 @@ C'est exactement le défaut de la couche B actuelle. Pour une touche nommée (`e
   (modèles installés, profils, applications…) et le **handler** d'une commande déclarée.
 - Le type `dynamic` (ligne dessinée par le code du driver) est **retiré** : le générateur le
   refuse. Une ligne dont le contenu est une donnée d'exécution est une `list`.
-- **Sur Windows uniquement** : tout item actionnable doit passer par `RegisterMenuItem` /
-  `RegisterMenuItemInsert`, jamais par `Menu.Add` brut. AHK 2.0 perd silencieusement 30 à
-  50 % des clics de menu tray sans ce contournement. **Non négociable.**
+- **Sur Windows uniquement** : tout item actionnable doit passer par `RegisterMenuItem`,
+  jamais par `Menu.Add` brut. AHK 2.0 perd silencieusement 30 à 50 % des clics de menu tray
+  sans ce contournement. **Non négociable.**
 
 **Cible (plan, lot 5)** : une ligne dans `_shared/menu/data/menu.toml`, avec au besoin un
 `action` / `state` / `provider` déclaré dans `registry.json` et implémenté une fois par

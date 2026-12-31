@@ -91,10 +91,12 @@ _DCB_Tracked(Menus) {
 	AssertEqual("row", Seen[1][1])
 	AssertEqual(3, Seen[1].Length, "the native arguments reach the command")
 	AssertTrue(_MenuDispatchLastFire[Row.ItemId] > 0, "the retry learns the click was delivered")
-	_TrackedDispatch({ItemId: 0, Token: Row.Token, Callback: Callback})
 	_TrackedDispatch({ItemId: Row.ItemId + 500, Token: Row.Token, Callback: Callback})
 	_TrackedDispatch({ItemId: Row.ItemId, Token: Row.Token + 1, Callback: Callback})
-	AssertEqual(1, Seen.Length, "an unbound, unknown or replaced registration runs nothing")
+	AssertEqual(1, Seen.Length, "an unknown or replaced registration runs nothing")
+	_TrackedDispatch({ItemId: 0, Token: 0, Callback: Callback}, "row", 1, Row.Menu)
+	AssertEqual(2, Seen.Length, "a row whose id was never found runs its command")
+	AssertEqual(3, Seen.RemoveAt(2).Length, "with its native arguments")
 	_MenuDispatchClickSequences[Row.ItemId] := 3
 	_MenuDispatchBypassedClicks[Row.ItemId] := 3
 	_MenuDispatchLastFire[Row.ItemId] := 0

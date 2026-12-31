@@ -328,34 +328,6 @@ _DPR_UnresolvableScenario() {
 Test("menu_dispatcher behaviour: a row that cannot be added or identified is not tracked",
 	_DPR_Isolated.Bind(_DPR_UnresolvableScenario))
 
-_DPR_InsertScenario() {
-	global _MenuDispatchCallbacks, _MenuDispatchLastFire, _MenuDispatchTokens, _MenuDispatchTokenCounter
-	global _MenuDispatchOwnerHandles
-	Owner := Menu()
-	Owner.Add("alpha", _DPR_Nothing)
-	Owner.Add("omega", _DPR_Nothing)
-	Counter := _MenuDispatchTokenCounter
-	AssertEqual(1, RegisterMenuItemInsert(Owner, "2&", "middle", _DPR_Other))
-	Middle := _MenuItemIdAtPosition(Owner, 1)
-	Assert(_MenuDispatchCallbacks[Middle] == _DPR_Other, "the positional insert binds the inserted row")
-	AssertEqual(1, _MenuDispatchCallbacks.Count, "no neighbour is bound")
-	AssertEqual(Counter + 1, _MenuDispatchTokens[Middle])
-	AssertEqual(0, _MenuDispatchLastFire[Middle])
-	Assert(_MenuDispatchOwnerHandles.Has(Owner.Handle), "an insert records the owning menu")
-
-	AssertEqual(1, RegisterMenuItemInsert(Owner, "omega", "before omega", _DPR_Nothing))
-	Named := _MenuItemIdAtPosition(Owner, 2)
-	Assert(_MenuDispatchCallbacks[Named] == _DPR_Nothing, "a named insert binds by its unique label")
-	Assert(_MenuDispatchCallbacks[Middle] == _DPR_Other, "the earlier insert keeps its callback")
-
-	AssertEqual(0, RegisterMenuItemInsert(Owner, "no such row", "lost", _DPR_Nothing), "a failed insert is reported")
-	AssertThrows(() => RegisterMenuItemInsert(Owner, "1&", "x", _DPR_Nothing, 5), "a replay identity is a String")
-	AssertEqual(2, _MenuDispatchCallbacks.Count, "neither failure tracks a row")
-	AssertEqual(4, _DPR_RowCount(Owner.Handle))
-}
-Test("menu_dispatcher behaviour: an inserted row is bound by position or unique label",
-	_DPR_Isolated.Bind(_DPR_InsertScenario))
-
 
 
 
@@ -365,15 +337,6 @@ Test("menu_dispatcher behaviour: an inserted row is bound by position or unique 
 ; ======= 7/ Native id discovery =======
 ; ======================================
 ; ======================================
-
-_DPR_PositionParsing() {
-	AssertEqual(1, _ParseInsertPosition("1&"))
-	AssertEqual(12, _ParseInsertPosition("12&"))
-	for Text in ["0&", "&1", "1", "1&x", "x1&", "omega", ""]
-		AssertEqual(0, _ParseInsertPosition(Text), "'" . Text . "' names no position")
-	AssertEqual(0, _ParseInsertPosition(3), "a number is not the N& notation")
-}
-Test("menu_dispatcher behaviour: only the N& notation yields an insert position", _DPR_PositionParsing)
 
 _DPR_IdLookup() {
 	Owner := Menu(), Sub := Menu()
@@ -391,12 +354,12 @@ _DPR_IdLookup() {
 	AssertEqual(-1, _MenuItemCount({Handle: 0}))
 	AssertEqual(-1, _MenuItemCount({}))
 
-	AssertEqual(4502, _FindUniqueMenuItemIdByName(Owner, "two"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName(Owner, "TWO"), "the label match is exact")
-	AssertEqual(0, _FindUniqueMenuItemIdByName(Owner, "absent"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName(Owner, "branch"), "a submenu row has no command id")
+	AssertEqual(4502, _MenuItemIdUpdatedByName(Owner, "two"))
+	AssertEqual(4502, _MenuItemIdUpdatedByName(Owner, "TWO"), "AutoHotkey names rows whatever their case")
+	AssertEqual(0, _MenuItemIdUpdatedByName(Owner, "absent"))
+	AssertEqual(0, _MenuItemIdUpdatedByName(Owner, "branch"), "a submenu row has no command id")
 	_DPR_Append(Owner, 4503, "one")
-	AssertEqual(0, _FindUniqueMenuItemIdByName(Owner, "one"), "a label carried twice is ambiguous")
-	AssertEqual(0, _FindUniqueMenuItemIdByName({Handle: 0}, "one"))
+	AssertEqual(4501, _MenuItemIdUpdatedByName(Owner, "one"), "the first of two rows is the one updated")
+	AssertEqual(0, _MenuItemIdUpdatedByName({Handle: 0}, "one"))
 }
-Test("menu_dispatcher behaviour: ids are found by position, or by a label carried once", _DPR_IdLookup)
+Test("menu_dispatcher behavior: ids are found by position, or by the first row of a label", _DPR_IdLookup)

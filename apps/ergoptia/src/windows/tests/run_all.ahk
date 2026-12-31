@@ -1726,8 +1726,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_receipts_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
@@ -1749,7 +1748,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
@@ -1774,7 +1772,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
 #Include unit/menu/engine/test_menu_second_reading.ahk
 #Include unit/menu/engine/test_dispatcher_boundaries_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_twin_captions_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_retirement_boundaries.ahk
+#Include unit/menu/engine/test_menu_engine_failures_behaviour.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -1948,7 +1948,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/diagnostics/ui/test_healthcheck_init_dead_reference.ahk
 #Include meta/diagnostics/ui/test_healthcheck_webview_handler.ahk
 #Include meta/hotstrings/engine/engine/test_hse_disable_group_atomic.ahk
-#Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
 #Include meta/keyboard/keys/test_kh_intercept_dead_flag.ahk
 #Include meta/metrics/engine/test_kl_refresh_context_blocks_on_keystroke.ahk
