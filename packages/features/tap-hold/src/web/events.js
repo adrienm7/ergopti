@@ -281,7 +281,7 @@ function takeHold(self, out, config, key, now) {
 function pressBound(self, config, key, now) {
 	const out = [];
 	if (self.held.has(key)) return out;
-	if (self.layerDepth > 0) return pressUnderLayer(self, config, key, now);
+	if (self.layerName !== null) return pressUnderLayer(self, config, key, now);
 	if (isShiftTab(self, config)) return pressInstant(self, out, config, key, now);
 	if ((NATIVE_UNDER_MODIFIER.has(key) || config.nativeUnderModifier) && modifierHeld(self)) {
 		cancelTaps(self, null);

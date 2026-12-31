@@ -219,3 +219,53 @@ test('a script that does not load is told to the reader', async (t) => {
 	assert.equal(page.parts['.emu-status'].hidden, false);
 	assert.equal(page.form.hidden, true, 'the controls stay away');
 });
+
+test('a data file, a label or a product name the page lacks is told by its name', async (t) => {
+	const saying = async (files, message) => {
+		const { error, parts } = await openDemo(t, { files });
+		assert.equal(error?.message, message);
+		assert.equal(parts['.emu-status'].textContent, message);
+	};
+	const relabelled = (change) => ({
+		edit: (file, content) =>
+			file.endsWith('demo.json') ? { ...content, labels: change({ ...content.labels }) } : content
+	});
+	await saying(
+		{ has: (file) => !file.endsWith('demo.json') },
+		'demo: no file ending /english/demo.json'
+	);
+	await saying(
+		relabelled(({ field: _field, ...others }) => others),
+		'demo: no label field'
+	);
+	await saying(
+		relabelled((all) => ({ ...all, title: 'Try {@nobody}' })),
+		'demo: no product name nobody'
+	);
+});
+
+test('a one-shot Shift gives the next key its capital, by what the layout types there', async (t) => {
+	const page = await openDemo(t);
+	const { field, press, lift, type } = handsOn(page);
+	press('ControlRight');
+	lift('ControlRight');
+	type('dog');
+	assert.equal(field.value, 'Dog');
+});
+
+test('a key the field has no use for changes nothing and is not listed', async (t) => {
+	const page = await openDemo(t);
+	const { field, press, lift, type } = handsOn(page);
+	type('dog');
+	press('F5');
+	lift('F5');
+	assert.equal(field.value, 'dog');
+	assert.deepEqual(events(page), []);
+});
+
+test('the demo server refuses to start outside the repository', async (t) => {
+	t.mock.method(fs, 'existsSync', () => false);
+	await assert.rejects(import('../../../vite.config.js?no-repository'), {
+		message: 'no repository above the emulator demo'
+	});
+});

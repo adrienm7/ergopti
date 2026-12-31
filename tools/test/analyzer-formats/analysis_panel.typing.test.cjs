@@ -233,6 +233,32 @@ async function shortcuts() {
 	assert.equal($('#la-panel-shortcuts-report').hidden, true);
 }
 
+/**
+ * A corpus typed with the shortcuts reads its text alone: until its tables are
+ * loaded too, its word table is not there, and the worst pairs open no words.
+ */
+async function shortcutsWithoutTables() {
+	const plusTyping = { 'ergopti.layout_analysis.panel.v1': { plusTyping: true } };
+	const { page } = shortcutPage({ host: reader, stored: plusTyping });
+	const tables = page.context.LAYOUT_ANALYSIS_CORPORA;
+	tables.alpha.words = { the: 3 };
+	page.context.LAYOUT_ANALYSIS_CORPORA = undefined;
+	const ui = wired(page, page.create());
+	const { show, $ } = ui;
+	const openers = () => ui.panel.node.querySelectorAll('button.la-ngram-words').length;
+	await show(page.documentOf('qwerty'));
+	assert.match(scoreOf(ui), /of 4/);
+	assert.ok(ui.panel.node.querySelectorAll('button.la-ngram').length > 0);
+	assert.equal(openers(), 0);
+
+	page.context.LAYOUT_ANALYSIS_CORPORA = tables;
+	const box = $('#la-panel-shortcuts');
+	box.checked = false;
+	box.fire('change');
+	await page.settle();
+	assert.ok(openers() > 0, 'the tables loaded bring the words');
+}
+
 /** A ticked section changes the keys typed, and is saved. */
 async function sections() {
 	const { page } = shortcutPage({ stored: {} });
@@ -370,6 +396,7 @@ module.exports = async () => {
 	await failedCorpus();
 	await lateCorpus();
 	await shortcuts();
+	await shortcutsWithoutTables();
 	await sections();
 	await refusals();
 };

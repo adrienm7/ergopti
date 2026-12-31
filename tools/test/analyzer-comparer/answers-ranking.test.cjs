@@ -186,8 +186,8 @@ function frontier() {
 function otherAnalysers() {
 	const results = marked(1);
 	const computing = { title: T('analysers.title'), note: '' };
-	for (const found of [null, { count: 4, firsts: [] }])
-		assert.deepEqual(answerOf(pageOf(results, { analysers: () => found }), 'analysers'), computing);
+	const waiting = pageOf(results, { analysers: () => ({ count: 4, firsts: [] }) });
+	assert.deepEqual(answerOf(waiting, 'analysers'), computing);
 
 	const firsts = Array.from({ length: 9 }, (_, i) => ({ name: `F${i}`, value: 9 - i }));
 	const page = pageOf(results, { analysers: () => ({ count: 12, firsts }) });

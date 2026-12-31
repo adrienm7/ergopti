@@ -182,5 +182,7 @@ module.exports = {
 	numbers,
 	close,
 	tableOf,
+	layoutOf,
+	corpusOf,
 	openMain
 };

@@ -139,7 +139,7 @@ function rebuildFilterButtons() {
 	Object.values(manifestData || {}).forEach((day) => {
 		Object.entries(day || {}).forEach(([key, app]) => {
 			if (key === '_sys' || key === '_system') return;
-			allCats.add(getAppCategory(metricsManifestLabel(key), app.category).type || 'Général');
+			allCats.add(getAppCategory(metricsManifestLabel(key), app.category).type);
 		});
 	});
 	const catList = [...allCats].sort();

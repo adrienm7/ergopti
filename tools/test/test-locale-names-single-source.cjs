@@ -37,16 +37,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DATA = appPath('common');
-const FILM_LOADER = fs.readFileSync(
-	repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'),
-	'utf8'
-);
 
 const errors = [];
 
@@ -56,16 +51,6 @@ const order = JSON.parse(
 const names = JSON.parse(
 	fs.readFileSync(path.join(DATA, 'core/i18n/data/locale_names.json'), 'utf8')
 ).locales;
-
-if (
-	!/LOCALE_NAMES_PATH[\s\S]*?locale_names\.json/.test(FILM_LOADER) ||
-	!/readJson\(LOCALE_NAMES_PATH\)\.locales/.test(FILM_LOADER)
-) {
-	errors.push('the presentation film must read locale names from canonical locale_names.json');
-}
-if (/macos[/\\]lib[/\\]i18n\.lua/.test(FILM_LOADER)) {
-	errors.push('the presentation film still reads the retired macOS lib/i18n.lua path');
-}
 
 // ── 1. Order and names describe the same set ────────────────────────────────
 

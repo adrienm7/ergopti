@@ -364,7 +364,6 @@ function build_char_km_map() {
 		const finger = KEY_FINGER[kc_str];
 		if (!finger) return;
 		const home = FINGER_HOME[finger];
-		if (!home) return;
 		const dx = pos.x - home.x;
 		const dy = pos.y - home.y;
 		// Round-trip distance (home → key → home) in km
@@ -608,15 +607,6 @@ function render_current_tab() {
 				return cp < 32 || cp === 127 || cp === 0xfeff;
 			});
 			if (has_ctrl) return;
-		}
-
-		// Characters tab: effective_source only has single-token keys; this guard
-		// is purely defensive against any edge-case that slipped through.
-		// Named control keys (e.g. "escape", "left") are also valid single entries.
-		if (app_state.current_tab === 'c') {
-			const is_bracket = /^\[[^\]]+\]$/i.test(k);
-			const is_ctrl_name = CONTROL_KEY_LABELS.has(k.toLowerCase());
-			if (!is_bracket && !is_ctrl_name && Array.from(k).length !== 1) return;
 		}
 
 		// Filter n-gram tabs to only entries with the expected effective token count.
@@ -1021,7 +1011,7 @@ function render_kc_heatmap(kc_data_arr) {
 		const count = count_map[kc_str] || 0;
 		const { label_raw, label_disp } = heatmap_key_label(kc_str, kc_name_map);
 		// The key's popup, shown on hover and on keyboard focus (heatmap_keyboard_wire).
-		const freq_pct = grand_total > 0 ? ((count / grand_total) * 100).toFixed(2) : '0.00';
+		const freq_pct = ((count / grand_total) * 100).toFixed(2);
 		let tip_lines = [`<b>${escape_html(label_raw || kc_str)}</b> (kc ${kc_str})`];
 		// Tap / hold breakdown (only when the bridge or flagsChanged path
 		// actually observed releases for this key — regular letters never
@@ -1055,13 +1045,11 @@ function render_kc_heatmap(kc_data_arr) {
 			const mod_sorted = Object.entries(mods)
 				.sort((a, b) => b[1] - a[1])
 				.slice(0, 4);
-			if (mod_sorted.length > 0) {
-				tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
-				tip_lines.push(key_tip_text('modifier_combos'));
-				mod_sorted.forEach(([mod, mc]) => {
-					tip_lines.push(`&nbsp;&nbsp;${escape_html(mod)} : <b>${format_number(mc)}</b>`);
-				});
-			}
+			tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
+			tip_lines.push(key_tip_text('modifier_combos'));
+			mod_sorted.forEach(([mod, mc]) => {
+				tip_lines.push(`&nbsp;&nbsp;${escape_html(mod)} : <b>${format_number(mc)}</b>`);
+			});
 		}
 
 		// Top following characters (bigrams)
@@ -1071,19 +1059,17 @@ function render_kc_heatmap(kc_data_arr) {
 				const top3 = Object.entries(follows)
 					.sort((a, b) => b[1] - a[1])
 					.slice(0, 3);
-				if (top3.length > 0) {
-					tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
-					tip_lines.push(key_tip_text('next_letters'));
-					top3.forEach(([ch, n]) => {
-						const disp =
-							ch === ' '
-								? key_tip_text('space')
-								: ch === ' '
-									? 'NBSP'
-									: escape_html(ch.toUpperCase());
-						tip_lines.push(`&nbsp;&nbsp;${disp} : <b>${format_number(n)}</b>`);
-					});
-				}
+				tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-444')};margin:3px 0">`);
+				tip_lines.push(key_tip_text('next_letters'));
+				top3.forEach(([ch, n]) => {
+					const disp =
+						ch === ' '
+							? key_tip_text('space')
+							: ch === ' '
+								? 'NBSP'
+								: escape_html(ch.toUpperCase());
+					tip_lines.push(`&nbsp;&nbsp;${disp} : <b>${format_number(n)}</b>`);
+				});
 			}
 		}
 
@@ -1495,54 +1481,51 @@ function render_sfb_heatmap(sfb_by_kc, sfb_pairs_by_kc, kc_raw) {
 
 		const sfb_total_all = grand_total;
 
-		if (all_rows.length > 0) {
-			tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-555')};margin:4px 0">`);
-			// Table header
+		tip_lines.push(`<hr style="border-color:${ThemeTokens.color('grey-555')};margin:4px 0">`);
+		// Table header
+		tip_lines.push(
+			`<table style="border-collapse:collapse;width:100%;font-size:11px;">` +
+				`<tr style="color:${ThemeTokens.color('grey-888')};">` +
+				`<td style="padding:1px 6px 1px 0;">${escapeHtml(_t('ui_typing.sfb_pairs_col_pair'))}</td>` +
+				`<td style="padding:1px 4px;text-align:end;">${escapeHtml(_t('ui_typing.sfb_pairs_col_count'))}</td>` +
+				`<td style="padding:1px 4px;text-align:end;" title="${escapeHtml(_t('ui_typing.sfb_share_key_tooltip'))}">${escapeHtml(_t('ui_typing.sfb_pairs_col_share_key'))}</td>` +
+				`<td style="padding:1px 4px;text-align:end;" title="${_t('ui_typing.tooltip_sfb_rate')}">${escapeHtml(_t('ui_typing.sfb_pairs_col_rate'))}</td>` +
+				`<td style="padding:1px 0 1px 4px;text-align:end;" title="${escapeHtml(_t('ui_typing.sfb_share_total_tooltip'))}">${escapeHtml(_t('ui_typing.sfb_pairs_col_share_total'))}</td>` +
+				`</tr>`
+		);
+
+		all_rows.forEach(({ partner_kc: pk, count: p_count }) => {
+			// Always display as "current_key + partner_key" regardless of stored pair_label direction
+			const partner_label =
+				pk === kc_str
+					? label_raw || kc_str // self-doubling: show key twice
+					: (kc_name_map[pk] ?? KEYCODE_NAMES[pk]);
+			const pair_str = escape_html((label_raw || kc_str) + partner_label);
+			const pct_of_key_sfb = sfb_key_count > 0 ? ((p_count / sfb_key_count) * 100).toFixed(0) : '0';
+			const pct_key_use =
+				key_occurrences > 0 ? ((p_count / key_occurrences) * 100).toFixed(1) : '0.0';
+			const pct_sfb_total =
+				sfb_total_all > 0 ? ((p_count / sfb_total_all) * 100).toFixed(2) : '0.00';
+			const row_color =
+				p_count === 0
+					? 'color:' + ThemeTokens.color('grey-555') + ';'
+					: 'color:' + ThemeTokens.color('grey-ddd') + ';';
+			const val_color =
+				p_count === 0
+					? 'color:' + ThemeTokens.color('grey-555') + ';'
+					: 'color:' + ThemeTokens.color('grey-ddd') + ';';
 			tip_lines.push(
-				`<table style="border-collapse:collapse;width:100%;font-size:11px;">` +
-					`<tr style="color:${ThemeTokens.color('grey-888')};">` +
-					`<td style="padding:1px 6px 1px 0;">${escapeHtml(_t('ui_typing.sfb_pairs_col_pair'))}</td>` +
-					`<td style="padding:1px 4px;text-align:end;">${escapeHtml(_t('ui_typing.sfb_pairs_col_count'))}</td>` +
-					`<td style="padding:1px 4px;text-align:end;" title="${escapeHtml(_t('ui_typing.sfb_share_key_tooltip'))}">${escapeHtml(_t('ui_typing.sfb_pairs_col_share_key'))}</td>` +
-					`<td style="padding:1px 4px;text-align:end;" title="${_t('ui_typing.tooltip_sfb_rate')}">${escapeHtml(_t('ui_typing.sfb_pairs_col_rate'))}</td>` +
-					`<td style="padding:1px 0 1px 4px;text-align:end;" title="${escapeHtml(_t('ui_typing.sfb_share_total_tooltip'))}">${escapeHtml(_t('ui_typing.sfb_pairs_col_share_total'))}</td>` +
+				`<tr>` +
+					`<td style="padding:1px 6px 1px 0;${row_color}">${pair_str}</td>` +
+					`<td style="padding:1px 4px;text-align:end;${val_color}"><b>${p_count > 0 ? format_number(p_count) : '—'}</b></td>` +
+					`<td style="padding:1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_of_key_sfb + '%' : '—'}</td>` +
+					`<td style="padding:1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_key_use + '%' : '—'}</td>` +
+					`<td style="padding:1px 0 1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_sfb_total + '%' : '—'}</td>` +
 					`</tr>`
 			);
+		});
 
-			all_rows.forEach(({ partner_kc: pk, count: p_count }) => {
-				// Always display as "current_key + partner_key" regardless of stored pair_label direction
-				const partner_label =
-					pk === kc_str
-						? label_raw || kc_str // self-doubling: show key twice
-						: (kc_name_map[pk] ?? KEYCODE_NAMES[pk] ?? pk);
-				const pair_str = escape_html((label_raw || kc_str) + partner_label);
-				const pct_of_key_sfb =
-					sfb_key_count > 0 ? ((p_count / sfb_key_count) * 100).toFixed(0) : '0';
-				const pct_key_use =
-					key_occurrences > 0 ? ((p_count / key_occurrences) * 100).toFixed(1) : '0.0';
-				const pct_sfb_total =
-					sfb_total_all > 0 ? ((p_count / sfb_total_all) * 100).toFixed(2) : '0.00';
-				const row_color =
-					p_count === 0
-						? 'color:' + ThemeTokens.color('grey-555') + ';'
-						: 'color:' + ThemeTokens.color('grey-ddd') + ';';
-				const val_color =
-					p_count === 0
-						? 'color:' + ThemeTokens.color('grey-555') + ';'
-						: 'color:' + ThemeTokens.color('grey-ddd') + ';';
-				tip_lines.push(
-					`<tr>` +
-						`<td style="padding:1px 6px 1px 0;${row_color}">${pair_str}</td>` +
-						`<td style="padding:1px 4px;text-align:end;${val_color}"><b>${p_count > 0 ? format_number(p_count) : '—'}</b></td>` +
-						`<td style="padding:1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_of_key_sfb + '%' : '—'}</td>` +
-						`<td style="padding:1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_key_use + '%' : '—'}</td>` +
-						`<td style="padding:1px 0 1px 4px;text-align:end;color:${ThemeTokens.color('grey-aaa')};">${p_count > 0 ? pct_sfb_total + '%' : '—'}</td>` +
-						`</tr>`
-				);
-			});
-
-			tip_lines.push(`</table>`);
-		}
+		tip_lines.push(`</table>`);
 
 		keys.set(kc_str, {
 			paint: heat_key_paint(count, max_count),
@@ -1658,8 +1641,8 @@ function render_table() {
 		// "e" further inside. Ties fall back to the regular column-based sort.
 		arr.sort((a, b) => {
 			if (app_state.search_query) {
-				const pa = match_positions.get(a) ?? Infinity;
-				const pb = match_positions.get(b) ?? Infinity;
+				const pa = match_positions.get(a);
+				const pb = match_positions.get(b);
 				if (pa !== pb) return pa - pb;
 			}
 			const v_a = a[app_state.sort_col] ?? 0;
@@ -1716,17 +1699,13 @@ function render_table() {
 		const row_html = (item, row_idx) => {
 			const raw_lower = item.key.toLowerCase();
 
-			// Detect standalone non-printable ASCII characters (e.g. RS = 0x1E logged by the keystats)
-			const single_code = item.key.length === 1 ? item.key.charCodeAt(0) : -1;
-			const is_nonprint = single_code >= 0 && (single_code < 32 || single_code === 127);
-
 			// Regular space (code 32) is printable but must still render as a "Space" chip so
 			// the cell is not blank. CONTROL_KEY_LABELS includes " " for this reason.
 			const is_ctrl_display =
 				app_state.current_tab !== 'w' &&
 				!is_shortcut_tab &&
 				!is_kc_tab &&
-				(CONTROL_KEY_LABELS.has(raw_lower) || CONTROL_KEY_LABELS.has(item.key) || is_nonprint);
+				CONTROL_KEY_LABELS.has(raw_lower);
 
 			let key_html;
 			if (is_kc_tab) {
@@ -1769,14 +1748,7 @@ function render_table() {
 			} else if (is_shortcut_tab) {
 				key_html = `<kbd class="shortcut-seq">${format_shortcut_key(item.key)}</kbd>`;
 			} else if (is_ctrl_display) {
-				// Resolve the best label: pretty symbol > ASCII abbreviation > uppercase name
-				const label =
-					CONTROL_KEY_SYMBOLS[raw_lower] ??
-					(is_nonprint
-						? (CONTROL_CHAR_NAMES[single_code] ??
-							`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`)
-						: null) ??
-					item.key.toUpperCase();
+				const label = CONTROL_KEY_SYMBOLS[raw_lower];
 				key_html = `<kbd class="shortcut-chip shortcut-key-control">${escape_html(label)}</kbd>`;
 			} else {
 				// N-gram tabs always render one chip per token for visual consistency.

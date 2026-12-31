@@ -261,13 +261,6 @@
 			"reason": "Dead code: _parse already raises ImageRefusal('protocol') at its top when _retired or _refused is set, and nothing sets either between that check and this one."
 		},
 		{
-			"file": "{ai.package}/src/macos/adapters/suspended_image_owner.py",
-			"source": "raise ImageRefusal(\"protocol\")",
-			"original": "\"protocol\"",
-			"replacement": "\"\"",
-			"reason": "Dead code: this raise is unreachable because the identical check at the top of _parse refuses first."
-		},
-		{
 			"file": "{ai.package}/src/macos/adapters/trusted_native_guardian.py",
 			"source": "if self._close_debt is None:",
 			"original": "self._close_debt is None",
@@ -381,20 +374,6 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "if set(selections) != {\"aarch64\", \"x86_64\"}:",
-			"original": "set(selections) != {\"aarch64\", \"x86_64\"}",
-			"replacement": "False",
-			"reason": "Dead code: the loop above accepts only aarch64 or x86_64 and refuses a repeat, and the document must hold exactly two downloads, so selections always holds both."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "raise BootstrapFailure(\"integrity\")",
-			"original": "\"integrity\"",
-			"replacement": "\"\"",
-			"reason": "Dead code: the raise is unreachable because the loop above accepts only aarch64 or x86_64 and refuses a repeat over exactly two downloads."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
 			"source": "filename = entry[\"url\"].rsplit(\"/\", 1)[-1].replace(\"%2B\", \"-\")",
 			"original": "1",
 			"replacement": "2",
@@ -406,13 +385,6 @@
 			"original": "-",
 			"replacement": "",
 			"reason": "The URL was already compared to a literal https address with slashes, so rsplit('/', 1) has two parts and index 1 is the last one."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "if re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None:",
-			"original": "re.fullmatch(r\"[a-zA-Z0-9_.-]+\", filename) is None",
-			"replacement": "False",
-			"reason": "The URL was already compared to a fixed address whose last part is made of a validated patch number, an eight digit build and a known architecture, so the name always matches the pattern."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
@@ -693,13 +665,6 @@
 			"original": "\"unavailable\"",
 			"replacement": "\"\"",
 			"reason": "The reason of this refusal is never printed: the line logged names the type and place only."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",
-			"source": "if host is None:",
-			"original": "host is None",
-			"replacement": "False",
-			"reason": "argparse restricts the architecture to the two keys of the table, so host is never None."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_proxy_relay.py",

@@ -246,7 +246,7 @@ var LAYOUT_ANALYSIS_WORST = (function () {
 			const target = shown
 				? card.querySelector('.la-ngram-more')
 				: card.querySelectorAll('.la-ngram')[limit];
-			if (target) target.focus();
+			target.focus();
 		});
 		return button;
 	}

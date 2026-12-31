@@ -349,9 +349,8 @@ export function mountKeyviz(container, config) {
 		if (keepFocus && focusId) refocus(keyElement(focusId));
 	}
 
-	/** Gives the focus back to a key after a drawing, its magnifier with it. */
+	/** Gives the focus back to a key the drawing holds, its magnifier with it. */
 	function refocus(button) {
-		if (!button) return;
 		// A key the drawing kept never lost the focus: only its magnifier was hidden.
 		if (document.activeElement === button) onFocusIn({ target: button });
 		else button.focus();

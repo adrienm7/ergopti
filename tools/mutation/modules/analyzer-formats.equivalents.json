@@ -90,14 +90,6 @@
 		},
 		{
 			"file": "board/best_swaps.js",
-			"line": 186,
-			"source": "if (className) node.className = className;",
-			"original": "className",
-			"replacement": "true",
-			"reason": "Every el() call in this file passes a non-empty class."
-		},
-		{
-			"file": "board/best_swaps.js",
 			"line": 187,
 			"source": "if (text !== undefined) node.textContent = text;",
 			"original": "text !== undefined",
@@ -135,14 +127,6 @@
 			"original": "++wordsSerial",
 			"replacement": "--wordsSerial",
 			"reason": "Only the uniqueness of the ids and the aria-controls link are used."
-		},
-		{
-			"file": "board/worst_groups.js",
-			"line": 249,
-			"source": "if (target) target.focus();",
-			"original": "target",
-			"replacement": "true",
-			"reason": "The redraw keeps more rows than the limit, so both the button and the row always exist."
 		},
 		{
 			"file": "score_settings.js",

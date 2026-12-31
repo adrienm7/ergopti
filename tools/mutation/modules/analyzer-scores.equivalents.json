@@ -103,19 +103,8 @@
 		},
 		{
 			"file": "analyser_scores.js",
-			"mutant": "if (ctx.cache.has(key)) return ctx.cache.get(key); ¦ ctx.cache.has(key) ¦ ConditionalExpression ¦ false",
-			"count": 2,
-			"reason": "Per-context cache of a pure computation."
-		},
-		{
-			"file": "analyser_scores.js",
 			"mutant": "if (from === to) return 0; ¦ from === to ¦ ConditionalExpression ¦ false",
 			"reason": "From === to gives dx = dy = 0, so log2(1) = 0 on both axes: 0 again."
-		},
-		{
-			"file": "analyser_scores.js",
-			"mutant": "const key = `fingers:${layers.join('')}`; ¦ '' ¦ StringLiteral ¦ \"Stryker was here!\"",
-			"reason": "\"0<sep>1\" still differs from \"0\", so the two cache keys stay distinct."
 		},
 		{
 			"file": "analyser_scores.js",
@@ -482,16 +471,6 @@
 			"file": "analyser_scores.js",
 			"mutant": "if (r > 0) next.set(a + b, (next.get(a + b) || 0) + n * r); ¦ r > 0 ¦ EqualityOperator ¦ r >= 0",
 			"reason": "R is never negative nor NaN (shareOf answers 0 without a count); a zero entry reads as the missing one (`|| 0`) and moves nothing."
-		},
-		{
-			"file": "analyser_scores.js",
-			"mutant": "for (const [key, n] of held) if (!next.has(key)) moved += n; ¦ !next.has(key) ¦ ConditionalExpression ¦ false",
-			"reason": "From an empty map, shares only grow from pass to pass (positive sums of the previous shares), so a key once held is in every later map and the statement never runs."
-		},
-		{
-			"file": "analyser_scores.js",
-			"mutant": "for (const [key, n] of held) if (!next.has(key)) moved += n; ¦ moved += n ¦ AssignmentOperator ¦ moved -= n",
-			"reason": "From an empty map, shares only grow from pass to pass (positive sums of the previous shares), so a key once held is in every later map and the statement never runs."
 		},
 		{
 			"file": "analyser_scores.js",
@@ -1271,41 +1250,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift !== b.shift ¦ ConditionalExpression ¦ true",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift !== b.shift ¦ ConditionalExpression ¦ false",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift !== b.shift ¦ EqualityOperator ¦ a.shift === b.shift",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift < b.shift ¦ ConditionalExpression ¦ true",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift < b.shift ¦ ConditionalExpression ¦ false",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift < b.shift ¦ EqualityOperator ¦ a.shift <= b.shift",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (a.shift !== b.shift) return a.shift < b.shift; ¦ a.shift < b.shift ¦ EqualityOperator ¦ a.shift >= b.shift",
-			"reason": "Every way's cost is keys + (shift + altgr) / 2, exact in binary. With equal cost, altgr and length the shifts are equal, so the test is false and both forms of the return give false."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "for (let i = 0; i < a.keys.length; i++) if (a.keys[i] !== b.keys[i]) return false; ¦ i < a.keys.length ¦ EqualityOperator ¦ i <= a.keys.length",
 			"count": 2,
 			"reason": "The lengths are equal there; the extra step compares undefined with undefined."
@@ -1367,23 +1311,8 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (!sameWayKeys(a.t, b.t)) return betterWay(a.t, b.t) ? -1 : 1; ¦ !sameWayKeys(a.t, b.t) ¦ ConditionalExpression ¦ false",
-			"reason": "Same keys in all and same prefix keys leave the same tail keys: the branch is never taken."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!sameWayKeys(a.t, b.t)) return betterWay(a.t, b.t) ? -1 : 1; ¦ -1 ¦ UnaryOperator ¦ +1",
-			"reason": "Same keys in all and same prefix keys leave the same tail keys: the branch is never taken."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "for (let i = 0; i < a.layers.length; i++) if (a.layers[i] !== b.layers[i]) return false; ¦ i < a.layers.length ¦ EqualityOperator ¦ i <= a.layers.length",
 			"reason": "Undefined against undefined (as many layers as keys)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (way.layers !== null) return; ¦ way.layers !== null ¦ ConditionalExpression ¦ false",
-			"reason": "CompleteJoin runs once per candidate, whose layers are null (followRules builds them so; each path of offerTimed calls it once)."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -1438,21 +1367,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (!previous.accents) previous.accents = accentCounts(previous.ways); ¦ !previous.accents ¦ BooleanLiteral ¦ previous.accents",
-			"reason": "Every compile a session keeps has been scored, and simplicity() sets its accents; computing them again from the same ways gives the same counts."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!previous.accents) previous.accents = accentCounts(previous.ways); ¦ !previous.accents ¦ ConditionalExpression ¦ true",
-			"reason": "Every compile a session keeps has been scored, and simplicity() sets its accents; computing them again from the same ways gives the same counts."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!previous.accents) previous.accents = accentCounts(previous.ways); ¦ !previous.accents ¦ ConditionalExpression ¦ false",
-			"reason": "Every compile a session keeps has been scored, and simplicity() sets its accents; computing them again from the same ways gives the same counts."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "if (users && char.length === 1) for (const user of users) recount.add(user); ¦ char.length === 1 ¦ ConditionalExpression ¦ true",
 			"reason": "A character of two units never lower-cases to a letter a-z, the only keys of accentUsers; and a recount of an unchanged character adds 0."
 		},
@@ -1480,36 +1394,6 @@
 			"file": "analysis_engine.js",
 			"mutant": "if (!out) bySignature.set(spec.signature, (out = buildTextTokenTable(table, spec.texts))); ¦ !out ¦ ConditionalExpression ¦ true",
 			"reason": "Cache of a pure function of the table and the signature."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const uniMap = new Map(table.uni.map(([t, n]) => [t, n])); ¦ [t, n] ¦ ArrayDeclaration ¦ []",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const U = (a) => uniMap.get(a) || 0; ¦ (a) => uniMap.get(a) || 0 ¦ ArrowFunction ¦ () => undefined",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const U = (a) => uniMap.get(a) || 0; ¦ uniMap.get(a) || 0 ¦ ConditionalExpression ¦ true",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const U = (a) => uniMap.get(a) || 0; ¦ uniMap.get(a) || 0 ¦ ConditionalExpression ¦ false",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const U = (a) => uniMap.get(a) || 0; ¦ uniMap.get(a) || 0 ¦ LogicalOperator ¦ uniMap.get(a) && 0",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (s.length === 1) return U(s[0]); ¦ s.length === 1 ¦ ConditionalExpression ¦ false",
-			"reason": "Estimate() only ever gets a rule's context + text; textClasses keeps texts of two code points or more, so the string is never one character: U and uniMap are never read."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -2088,16 +1972,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "const whole = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams; ¦ METRICS[metric].of === 'trigrams' ¦ ConditionalExpression ¦ false",
-			"reason": "Sfb and row_jump, the only counted graded metrics, are both shares of the bigrams."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const whole = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams; ¦ 'trigrams' ¦ StringLiteral ¦ \"\"",
-			"reason": "Sfb and row_jump, the only counted graded metrics, are both shares of the bigrams."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "for (let k = 0; k < keyCount.length; k++) ¦ k < keyCount.length ¦ EqualityOperator ¦ k <= keyCount.length",
 			"count": 2,
 			"reason": "One iteration past the end reads undefined: a typed array ignores the write, seqs[undefined] has no sequence, comparisons with undefined are false and the sums go to a NaN or 'undefined' property nothing reads."
@@ -2111,16 +1985,6 @@
 			"file": "analysis_engine.js",
 			"mutant": "opts.shortcuts === undefined ¦ opts.shortcuts === undefined ¦ ConditionalExpression ¦ false",
 			"reason": "Shortcuts(undefined) is a copy of the same model table."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "return { keys, count: n, share: whole > 0 ? (100 * n) / whole : 0 }; ¦ whole > 0 ¦ ConditionalExpression ¦ true",
-			"reason": "A group exists only when its event was counted, which counts its bigram or trigram: whole > 0."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "return { keys, count: n, share: whole > 0 ? (100 * n) / whole : 0 }; ¦ whole > 0 ¦ EqualityOperator ¦ whole >= 0",
-			"reason": "A group exists only when its event was counted, which counts its bigram or trigram: whole > 0."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -2145,88 +2009,13 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "let clean = false; ¦ false ¦ BooleanLiteral ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "if (!visit.triples || !visit.triples(t, tri, { first, last, single }, s)) { ¦ !visit.triples || !visit.triples(t, tri, { first, last, single }, s) ¦ ConditionalExpression ¦ true",
 			"reason": "Turns off the summing of whole counts (or sums smaller batches): the n-grams are then passed on one by one, or in more parts. Whole counts below the margin are exact integers, so every sum is the same to the last bit; the skipgrams' travel is still added per distinct trigram in the order they first come, or by the walk's own order that the last-bit test compares."
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "clean = true; ¦ true ¦ BooleanLiteral ¦ false",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "} finally { ¦ { ¦ BlockStatement ¦ {}",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ !clean && summingCache.get(board) === s ¦ ConditionalExpression ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ !clean && summingCache.get(board) === s ¦ ConditionalExpression ¦ false",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ !clean && summingCache.get(board) === s ¦ LogicalOperator ¦ !clean || summingCache.get(board) === s",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ !clean ¦ BooleanLiteral ¦ clean",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ summingCache.get(board) === s ¦ ConditionalExpression ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!clean && summingCache.get(board) === s) summingCache.delete(board); ¦ summingCache.get(board) === s ¦ EqualityOperator ¦ summingCache.get(board) !== s",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "s.busy = false; ¦ false ¦ BooleanLiteral ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!s || s.busy) { ¦ !s || s.busy ¦ ConditionalExpression ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "sums: new Float64Array(SUM_SLOTS + 1) ¦ SUM_SLOTS + 1 ¦ ArithmeticOperator ¦ SUM_SLOTS - 1",
 			"reason": "A shorter sums array only makes flush() run two entries earlier (sums.length is what the test reads), and whole counts add up the same."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!summingCache.has(board)) summingCache.set(board, s); ¦ !summingCache.has(board) ¦ BooleanLiteral ¦ summingCache.has(board)",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!summingCache.has(board)) summingCache.set(board, s); ¦ !summingCache.has(board) ¦ ConditionalExpression ¦ true",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!summingCache.has(board)) summingCache.set(board, s); ¦ !summingCache.has(board) ¦ ConditionalExpression ¦ false",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "s.busy = true; ¦ true ¦ BooleanLiteral ¦ false",
-			"reason": "Whether the summing buffers are kept, dropped or allocated again: no visitor of the engine throws or walks again inside a walk, a finished walk leaves every slot at 0, and new buffers are zeroed."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -2395,16 +2184,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (counts[name] !== 1 && !WEIGHTED_COUNTS.has(name)) ¦ counts[name] !== 1 && !WEIGHTED_COUNTS.has(name) ¦ ConditionalExpression ¦ false",
-			"reason": "A guard on the visitor: every count it raises by itself is raised by 1, for every pair and triple of keys of the 11 keyboards, so no input reaches it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "throw new Error(`layout_analysis: ${name} is not a plain count of the key stream`); ¦ `layout_analysis: ${name} is not a plain count of the key stream` ¦ StringLiteral ¦ ``",
-			"reason": "A guard on the visitor: every count it raises by itself is raised by 1, for every pair and triple of keys of the 11 keyboards, so no input reaches it."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "const key = `${raised.join(',')}|${by.join(',')}`; ¦ ',' ¦ StringLiteral ¦ \"\"",
 			"count": 2,
 			"reason": "The key still tells the patterns apart: the 754 patterns of every pair and triple of keys of the 11 keyboards give 754 keys without the commas too."
@@ -2543,26 +2322,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (stamps.uni[i] === stamp) continue; ¦ stamps.uni[i] === stamp ¦ ConditionalExpression ¦ false",
-			"reason": "A character entry is listed under its own character alone, so it is never met twice."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1; ¦ m.walkStamp === UINT32_LAST ¦ ConditionalExpression ¦ true",
-			"reason": "The number restarts at 1 with emptied marks, so each entry is still walked once."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1; ¦ m.walkStamp === UINT32_LAST ¦ ConditionalExpression ¦ false",
-			"reason": "The branch is entered after 4 294 967 295 walks of one session; before that the mark is the same."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1; ¦ m.walkStamp === UINT32_LAST ¦ EqualityOperator ¦ m.walkStamp !== UINT32_LAST",
-			"reason": "The number restarts at 1 with emptied marks, so each entry is still walked once."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "if (m.walkStamp === 1) ¦ m.walkStamp === 1 ¦ ConditionalExpression ¦ true",
 			"reason": "The marks are emptied before each walk, which only costs time: each walk has a number none of them holds."
 		},
@@ -2669,16 +2428,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "const of = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams; ¦ METRICS[metric].of === 'trigrams' ¦ ConditionalExpression ¦ false",
-			"reason": "The two graded metrics counted per cell (sfb and row_jump) are both shares of the bigrams."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const of = METRICS[metric].of === 'trigrams' ? c.trigrams : c.bigrams; ¦ 'trigrams' ¦ StringLiteral ¦ \"\"",
-			"reason": "The two graded metrics counted per cell (sfb and row_jump) are both shares of the bigrams."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "(used[id] || 0) * (floor > 0 && value > 0 ? aboveFloor(value, floor) / value : 1); ¦ floor > 0 ¦ ConditionalExpression ¦ true",
 			"reason": "A floor is never negative (scoreFloors refuses it), and above a floor of 0 the whole value counts: the factor is 1 either way."
 		},
@@ -2704,16 +2453,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "const share = total > 0 ? (100 * n) / total : 0; ¦ total > 0 ¦ ConditionalExpression ¦ true",
-			"reason": "The callback runs only for a pair in the map, and a pair in the map means total > 0."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "const share = total > 0 ? (100 * n) / total : 0; ¦ total > 0 ¦ EqualityOperator ¦ total >= 0",
-			"reason": "The callback runs only for a pair in the map, and a pair in the map means total > 0."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": ".filter((pair) => pair.count !== 0) ¦ pair.count !== 0 ¦ ConditionalExpression ¦ true",
 			"reason": "A pair enters the map only from walkTyped with n > 0 (prepareNgrams drops n <= 0), so no count is 0."
 		},
@@ -2724,52 +2463,12 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ¦ a[0] < b[0] ¦ EqualityOperator ¦ a[0] <= b[0]",
+			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) ¦ a[0] < b[0] ¦ EqualityOperator ¦ a[0] <= b[0]",
 			"reason": "Object.entries keys are distinct, so <= equals <."
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ¦ a[0] > b[0] ¦ ConditionalExpression ¦ true",
-			"reason": "Reached only when a[0] > b[0] (V8 passes (later, earlier)), so the later already stands after; 0 and 1 both keep that order."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ¦ a[0] > b[0] ¦ ConditionalExpression ¦ false",
-			"reason": "Reached only when a[0] > b[0] (V8 passes (later, earlier)), so the later already stands after; 0 and 1 both keep that order."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ¦ a[0] > b[0] ¦ EqualityOperator ¦ a[0] >= b[0]",
-			"reason": "Reached only when a[0] > b[0] (V8 passes (later, earlier)), so the later already stands after; 0 and 1 both keep that order."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)) ¦ a[0] > b[0] ¦ EqualityOperator ¦ a[0] <= b[0]",
-			"reason": "Reached only when a[0] > b[0] (V8 passes (later, earlier)), so the later already stands after; 0 and 1 both keep that order."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0) ¦ x.word < y.word ¦ EqualityOperator ¦ x.word <= y.word",
-			"reason": "Same argument for x.word/y.word; two equal words with equal effort and count are identical records (indistinguishable)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0) ¦ x.word > y.word ¦ ConditionalExpression ¦ true",
-			"reason": "Same argument for x.word/y.word; two equal words with equal effort and count are identical records (indistinguishable)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0) ¦ x.word > y.word ¦ ConditionalExpression ¦ false",
-			"reason": "Same argument for x.word/y.word; two equal words with equal effort and count are identical records (indistinguishable)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0) ¦ x.word > y.word ¦ EqualityOperator ¦ x.word >= y.word",
-			"reason": "Same argument for x.word/y.word; two equal words with equal effort and count are identical records (indistinguishable)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0) ¦ x.word > y.word ¦ EqualityOperator ¦ x.word <= y.word",
+			"mutant": "out.sort((x, y) => y.effort - x.effort || y.count - x.count || (x.word < y.word ? -1 : 1)); ¦ x.word < y.word ¦ EqualityOperator ¦ x.word <= y.word",
 			"reason": "Same argument for x.word/y.word; two equal words with equal effort and count are identical records (indistinguishable)."
 		},
 		{
@@ -2924,27 +2623,7 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word < y.word ¦ EqualityOperator ¦ x.word <= y.word",
-			"reason": "Equal words with equal counts are the same record, so their order cannot be told."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word > y.word ¦ ConditionalExpression ¦ true",
-			"reason": "Reached only when the first word does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word > y.word ¦ ConditionalExpression ¦ false",
-			"reason": "Reached only when the first word does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word > y.word ¦ EqualityOperator ¦ x.word >= y.word",
-			"reason": "Reached only when the first word does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : x.word > y.word ? 1 : 0)); ¦ x.word > y.word ¦ EqualityOperator ¦ x.word <= y.word",
+			"mutant": "out.sort((x, y) => y.count - x.count || (x.word < y.word ? -1 : 1)); ¦ x.word < y.word ¦ EqualityOperator ¦ x.word <= y.word",
 			"reason": "Equal words with equal counts are the same record, so their order cannot be told."
 		},
 		{
@@ -2986,16 +2665,6 @@
 			"file": "analysis_engine.js",
 			"mutant": "for (let b = 0; b < n; b++) if (a !== b && dominates(b, a)) dominatedBy[a].push(b); ¦ a !== b ¦ ConditionalExpression ¦ true",
 			"reason": "A point never dominates itself (no value strictly better)."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (peel.length === 0) throw new Error('layout_analysis: pareto found a dominance cycle'); ¦ peel.length === 0 ¦ ConditionalExpression ¦ false",
-			"reason": "Unreachable; dominance is a strict partial order on finite values, so a remaining point is always free."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (peel.length === 0) throw new Error('layout_analysis: pareto found a dominance cycle'); ¦ 'layout_analysis: pareto found a dominance cycle' ¦ StringLiteral ¦ \"\"",
-			"reason": "Unreachable; dominance is a strict partial order on finite values, so a remaining point is always free."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -3329,21 +2998,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "if (!(total > 0)) continue; ¦ !(total > 0) ¦ ConditionalExpression ¦ false",
-			"reason": "A chord is chosen only for a pair the table holds, so its count is above 0."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!(total > 0)) continue; ¦ total > 0 ¦ ConditionalExpression ¦ true",
-			"reason": "A chord is chosen only for a pair the table holds, so its count is above 0."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (!(total > 0)) continue; ¦ total > 0 ¦ EqualityOperator ¦ total >= 0",
-			"reason": "A chord is chosen only for a pair the table holds, so its count is above 0."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "for (const [w, nw] of before.get(key) || []) ¦ [] ¦ ArrayDeclaration ¦ [\"Stryker was here\"]",
 			"reason": "The text read as an entry gives a count that is not a number, and only counts above 0 are kept."
 		},
@@ -3389,33 +3043,13 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "? q.gain > p.gain ¦ q.gain > p.gain ¦ EqualityOperator ¦ q.gain >= p.gain",
+			"mutant": "p.gain !== q.gain ? (q.gain > p.gain ? 1 : -1) : p.text < q.text ? -1 : 1 ¦ q.gain > p.gain ¦ EqualityOperator ¦ q.gain >= p.gain",
 			"reason": "Reached only when the two gains differ."
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": ": p.text < q.text ¦ p.text < q.text ¦ EqualityOperator ¦ p.text <= q.text",
+			"mutant": "p.gain !== q.gain ? (q.gain > p.gain ? 1 : -1) : p.text < q.text ? -1 : 1 ¦ p.text < q.text ¦ EqualityOperator ¦ p.text <= q.text",
 			"reason": "Two candidates never have the same text: they are the keys of one map."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ": p.text > q.text ¦ p.text > q.text ¦ ConditionalExpression ¦ true",
-			"reason": "Reached only when the first text does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ": p.text > q.text ¦ p.text > q.text ¦ ConditionalExpression ¦ false",
-			"reason": "Reached only when the first text does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ": p.text > q.text ¦ p.text > q.text ¦ EqualityOperator ¦ p.text >= q.text",
-			"reason": "Reached only when the first text does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": ": p.text > q.text ¦ p.text > q.text ¦ EqualityOperator ¦ p.text <= q.text",
-			"reason": "Reached only when the first text does not come before the second. The sort asks (later, earlier), so the order found is already the right one: 0 and 1 both keep it."
 		},
 		{
 			"file": "analysis_engine.js",
@@ -3539,36 +3173,6 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "i + 2 < la ? ka[i + 2] : kb[i + 2 - la] ¦ i + 2 < la ¦ ConditionalExpression ¦ false",
-			"reason": "The loop starts at the last two keys of the first way, so the third key is always one of the second way."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "i + 2 < la ? ka[i + 2] : kb[i + 2 - la] ¦ i + 2 ¦ ArithmeticOperator ¦ i - 2",
-			"reason": "The loop starts at the last two keys of the first way, so the third key is always one of the second way."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (this.tag === UINT32_LAST) { ¦ this.tag === UINT32_LAST ¦ ConditionalExpression ¦ true",
-			"reason": "The set is emptied by clearing its marks instead of changing its number."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (this.tag === UINT32_LAST) { ¦ this.tag === UINT32_LAST ¦ ConditionalExpression ¦ false",
-			"reason": "Reached after 4 294 967 294 clearings of one set."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (this.tag === UINT32_LAST) { ¦ this.tag === UINT32_LAST ¦ EqualityOperator ¦ this.tag !== UINT32_LAST",
-			"reason": "The set is emptied by clearing its marks instead of changing its number."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (this.tag === UINT32_LAST) { ¦ { ¦ BlockStatement ¦ {}",
-			"reason": "Reached after 4 294 967 294 clearings of one set."
-		},
-		{
-			"file": "analysis_engine.js",
 			"mutant": "return this.mark[id] === this.tag; ¦ this.mark[id] === this.tag ¦ ConditionalExpression ¦ true",
 			"reason": "The own costs of an unchanged token are worked out again: they are the same."
 		},
@@ -3649,12 +3253,12 @@
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "model.stamp = model.stamp === UINT32_LAST ? 1 : model.stamp + 1; ¦ model.stamp === UINT32_LAST ¦ ConditionalExpression ¦ false",
-			"reason": "The branch is entered after 4 294 967 295 plans on one table; before that the number is the same."
+			"mutant": "model.stamp = model.stamp === LAST_STAMP ? 1 : model.stamp + 1; ¦ model.stamp === LAST_STAMP ¦ ConditionalExpression ¦ false",
+			"reason": "Past the last stamp the number equals no mark of the array: every cost is worked out again, the same."
 		},
 		{
 			"file": "analysis_engine.js",
-			"mutant": "model.stamp = model.stamp === UINT32_LAST ? 1 : model.stamp + 1; ¦ model.stamp + 1 ¦ ArithmeticOperator ¦ model.stamp - 1",
+			"mutant": "model.stamp = model.stamp === LAST_STAMP ? 1 : model.stamp + 1; ¦ model.stamp + 1 ¦ ArithmeticOperator ¦ model.stamp - 1",
 			"reason": "Below 0 the number equals no mark of the array, which holds none below 0: every cost is worked out again."
 		},
 		{
@@ -3681,16 +3285,6 @@
 			"file": "analysis_engine.js",
 			"mutant": "for (let u = 0; u < T; u++) { ¦ u < T ¦ EqualityOperator ¦ u <= T",
 			"reason": "One step more reads an entry of no token, which has no ways: nothing is written or walked."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "if (list && list.length > W) ¦ list && list.length > W ¦ ConditionalExpression ¦ false",
-			"reason": "A guard: every list of ways is cut to MAX_WAYS when it is made, so no input reaches it."
-		},
-		{
-			"file": "analysis_engine.js",
-			"mutant": "throw new Error(`layout_analysis: ${tokens[u]} has more than ${W} ways`); ¦ `layout_analysis: ${tokens[u]} has more than ${W} ways` ¦ StringLiteral ¦ ``",
-			"reason": "A guard: every list of ways is cut to MAX_WAYS when it is made, so no input reaches it."
 		},
 		{
 			"file": "analysis_engine.js",

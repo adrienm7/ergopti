@@ -215,8 +215,6 @@ class AliasOwner:
             raise POLICY.AliasRefusal("cleanup")
 
     def _close(self, key):
-        if key not in self._fds:
-            return
         descriptor = self._fds.pop(key)
         try:
             os.close(descriptor)

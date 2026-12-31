@@ -309,13 +309,6 @@
 	},
 	{
 		"file": "lib/js/getVersions.js",
-		"source": "const sortedVersions = sortVersions(extractedVersions || []);",
-		"mutator": "ArrayDeclaration",
-		"replacement": "[\"Stryker was here\"]",
-		"reason": "Every path before this line assigns the array filterVersions returns, so extractedVersions is never missing and the fallback is never read."
-	},
-	{
-		"file": "lib/js/getVersions.js",
 		"source": "case 'kla_ergodox':",
 		"mutator": "StringLiteral",
 		"replacement": "\"\"",
