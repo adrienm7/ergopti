@@ -1617,7 +1617,7 @@ local function ensure_pump_started()
 				enabled_ok, enabled = pcall(_pump_tap.isEnabled, _pump_tap)
 			end
 			if enabled_ok and enabled == true then return true end
-			Logger.warn(LOG, "Synthetic batch pump was disabled; recreating it before dispatch.")
+			pcall(Logger.warn, LOG, "Synthetic batch pump was disabled; recreating it before dispatch.")
 		end
 		if not release_pump_tap("Synthetic batch pump") then return false end
 	end
@@ -1686,7 +1686,7 @@ local function ensure_pump_started()
 	end
 	local ok, tap_or_err = pcall(new_tap, { OTHER_MOUSE_UP_EVENT_TYPE }, callback, { waits = false })
 	if not ok or tap_or_err == nil or type(tap_or_err.start) ~= "function" then
-		Logger.error(LOG, "Cannot create synthetic batch pump - %s.",
+		pcall(Logger.error, LOG, "Cannot create synthetic batch pump - %s.",
 			tostring(tap_or_err or "eventtap.new returned no usable tap"))
 		return false
 	end
@@ -1694,25 +1694,25 @@ local function ensure_pump_started()
 	_pump_tap_committed = false
 	local start_ok, started_or_err = pcall(tap_or_err.start, tap_or_err)
 	if not start_ok or started_or_err == false or started_or_err == nil then
-		Logger.error(LOG, "Cannot start synthetic batch pump - %s.",
+		pcall(Logger.error, LOG, "Cannot start synthetic batch pump - %s.",
 			tostring(started_or_err))
 		release_pump_tap("Rejected synthetic batch pump")
 		return false
 	end
 	if type(tap_or_err.isEnabled) ~= "function" then
-		Logger.error(LOG, "Cannot verify synthetic batch pump - isEnabled is unavailable.")
+		pcall(Logger.error, LOG, "Cannot verify synthetic batch pump - isEnabled is unavailable.")
 		release_pump_tap("Unverifiable synthetic batch pump")
 		return false
 	end
 	local enabled_ok, enabled = pcall(tap_or_err.isEnabled, tap_or_err)
 	if not enabled_ok or enabled ~= true then
-		Logger.error(LOG, "Synthetic batch pump did not enable - %s.",
+		pcall(Logger.error, LOG, "Synthetic batch pump did not enable - %s.",
 			tostring(enabled_ok and "CGEventTapCreate failed" or enabled))
 		release_pump_tap("Disabled synthetic batch pump")
 		return false
 	end
 	_pump_tap_committed = true
-	Logger.success(LOG, "Synthetic batch pump started lazily.")
+	pcall(Logger.success, LOG, "Synthetic batch pump started lazily.")
 	return true
 end
 
@@ -2403,7 +2403,7 @@ local function ensure_pump_watchdog()
 	if not ok or handle_or_err == nil
 		or type(handle_or_err.start) ~= "function"
 		or type(handle_or_err.stop) ~= "function" then
-		Logger.error(LOG, "Cannot create retained synthetic pump watchdog - %s.",
+		pcall(Logger.error, LOG, "Cannot create retained synthetic pump watchdog - %s.",
 			tostring(handle_or_err))
 		return false
 	end
@@ -2427,7 +2427,7 @@ local function arm_pump_watchdog(batch, trigger_tag)
 	if ok and result ~= nil and result ~= false then return true end
 	clear_pump_watchdog(batch)
 	_pump_watchdog = nil
-	Logger.error(LOG, "Cannot arm retained synthetic pump watchdog - %s.",
+	pcall(Logger.error, LOG, "Cannot arm retained synthetic pump watchdog - %s.",
 		tostring(result))
 	return false
 end
