@@ -20,6 +20,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\..\..\_generated\private_windows.ahk
+#Include %A_LineFile%\..\..\adapters\left_files.ahk
 
 ; Titles remembered at most. Those of the window being left are the last ones in.
 global PRIVATE_MEMORY_MAX_TITLES := 256
@@ -98,7 +99,7 @@ _PrivateMemory_Add(Hwnd) {
 		return
 	Open := Map(Hwnd, true)
 	for Known in PrivateMemory.windows {
-		if DllCall("IsWindow", "Ptr", Known, "Int")
+		if !KL_LeftFiles_WriterIsGone(Known)
 			Open[Known] := true
 	}
 	PrivateMemory.windows := Open
