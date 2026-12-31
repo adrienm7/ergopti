@@ -312,10 +312,10 @@ test('the kills of some processes are proved before the next ones start', async 
 		};
 	};
 	const prove = async () => steps.push('proof');
-	const long = judge([named('long', 14000)], [kills], { prove });
+	const long = judge([named('long', 14000)], [kills], { prove, workers: 2 });
 	long.batches.fitness.learn(MUTANTS[0], named('long', 14000), 'any');
 	// Five minutes for a process: 21 runs of that test.
-	const jobs = Array.from({ length: 21 * 5 }, () => jobsOf(1)[0]);
+	const jobs = Array.from({ length: 21 * 9 }, () => jobsOf(1)[0]);
 	await long.batches.round(
 		jobs,
 		() => [named('long', 14000)],
@@ -327,7 +327,8 @@ test('the kills of some processes are proved before the next ones start', async 
 			.join()
 			.match(/(?:batch,?)+/g)
 			.map((some) => some.match(/batch/g).length),
-		[4, 1]
+		[8, 1],
+		'four for each worker'
 	);
 });
 
