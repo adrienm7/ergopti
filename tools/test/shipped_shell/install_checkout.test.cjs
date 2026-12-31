@@ -28,13 +28,13 @@ const {
 } = require('./lib/install_world.cjs');
 const { record, refusals } = require('./lib/install_refusal.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
+const { LUV, PACKAGES, plantFedoraCheckout } = require('./lib/fedora_world.cjs');
 
 linuxOnly('Linux Install From A Checkout');
 
 const cases = openCases('linux install from a checkout');
 const { check, plant, finish } = cases;
 const SOURCE = { checkout: true };
-const LUV = 'linux/native_modules/luv.so';
 const HELPER = `linux/bin/${NATIVE}`;
 const refused = refusals(cases);
 const plantCheckout = () => plantInstaller(cases, SOURCE);
@@ -191,27 +191,7 @@ function toolchains() {
 	});
 }
 
-const PACKAGES = [
-	...['git', 'gcc', 'glibc-devel', 'make', 'cmake', 'pkgconf-pkg-config', 'luajit-devel'],
-	...['glib-networking', 'gsettings-desktop-schemas', 'dconf']
-];
-/** A Fedora where the network works once LuaJIT finds the luv that was built. */
-function plantFedora() {
-	const at = plantCheckout();
-	at.lacks('network');
-	at.manager('dnf');
-	at.packages(Object.fromEntries(PACKAGES.map((name) => [name, 'x'])));
-	at.hook(
-		'luajit',
-		`case "$1" in *runtime_probe.lua) stage="\${LUA_CPATH%%/\\?.so;*}"; [ -f "$stage/luv.so" ] && exit 0; exit 1 ;; esac`
-	);
-	at.asked = () =>
-		at
-			.calls('sudo')
-			.filter((call) => call[0] === 'dnf')
-			.map((call) => call.at(-1));
-	return at;
-}
+const plantFedora = () => plantFedoraCheckout(cases);
 const stops = (name, arrange, said, asked = PACKAGES) =>
 	check(name, () => {
 		const at = plantFedora();

@@ -233,6 +233,19 @@ function plantPrograms(at, programs) {
 		);
 }
 
+/** Moves the folders of the system the installer looks in, where a case may fill them. */
+function moveSystemFolders(at) {
+	at.sbin = path.join(at.base, 'sbin');
+	at.usrSbin = path.join(at.base, 'usr-sbin');
+	at.shares = [path.join(at.base, 'local-share'), path.join(at.base, 'usr-share')];
+	const moved = fs
+		.readFileSync(at.script, 'utf8')
+		.replace('"/sbin/$1"', () => `"${at.sbin}/$1"`)
+		.replace('"/usr/sbin/$1"', () => `"${at.usrSbin}/$1"`)
+		.replace(':-/usr/local/share:/usr/share}', () => `:-${at.shares.join(':')}}`);
+	fs.writeFileSync(at.script, moved);
+}
+
 /**
  * Plants one source to install from.
  * @param {{folder: Function, plant: Function}} cases The open cases.
@@ -262,6 +275,7 @@ function plantInstaller({ folder, plant }, { checkout = false, name = 'case with
 	}
 	plantPrograms(at, programs);
 	at.script = path.join(checkout ? at.driver : source, 'install.sh');
+	moveSystemFolders(at);
 	at.prefix = path.join(at.home, '.local');
 	at.config = path.join(at.home, '.config');
 	at.library = path.join(at.prefix, 'lib', 'ergopti');
@@ -275,6 +289,8 @@ function plantInstaller({ folder, plant }, { checkout = false, name = 'case with
 		HOME: at.home,
 		LANG: 'C',
 		PATH: `${at.tools}:${programs}`,
+		// A first-level bash whose input is a socket, as Node gives, reads /etc/bash.bashrc.
+		SHLVL: '1',
 		TMPDIR: at.temporary
 	};
 	at.run = (args = [], env = {}) => {
@@ -283,7 +299,7 @@ function plantInstaller({ folder, plant }, { checkout = false, name = 'case with
 		// A new process alone may have another umask: this one plants the files.
 		const masked = ['-c', `umask ${at.umask ?? '022'}; exec "$@"`, 'umask', bashExecutable()];
 		const result = spawnSync(bashExecutable(), [...masked, at.script, ...args], {
-			cwd: base,
+			cwd: at.place ?? base,
 			encoding: 'utf8',
 			env: given,
 			timeout: HANG_BOUND_MS
