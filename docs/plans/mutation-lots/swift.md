@@ -272,7 +272,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedSuspendedImageGuardian.swift`               | 93.10 % of 1420  | 14       | 84            | 5       | 31 Dec   |
 | `RemapLeaseGuardian.swift`                        | 68.60 % of 1573  | 351      | 143           | 0       | this run |
 | `RemapLeaseWorker.swift`                          | 74.75 % of 1865  | 322      | 149           | 2       | this run |
-| `OwnedAutomationQueryWorker.swift`                | 91.06 % of 1275  | 3        | 111           | 4       | 31 Dec   |
+| `OwnedAutomationQueryWorker.swift`                | 92.47 % of 1275  | 3        | 93            | 4       | 31 Dec   |
 | `ManagedPTYWorker.swift`                          | 100.00 % of 1281 | 0        | 0             | 3       | 31 Dec   |
 | `ManagedHTTPWorker.swift`                         | 83.98 % of 1011  | 49       | 113           | 8       | 31 Dec   |
 | `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 68.19 % of 1185  | 311      | 66            | 0       | this run |
@@ -590,7 +590,7 @@ what a call answers, and in which order, with no change of the launcher.
 
 - Apple's network, certificates and proxies: the table below. The functions ending in `needsMac()`
   stay without a stand-in, or the test would judge the stand-in.
-- `OwnedAutomationQueryWorker` 22, 299, 627, 649 to 719, 744 to 764: Apple Events, the opening
+- `OwnedAutomationQueryWorker` 22, 295, 623, 645 to 715, 740 to 760: Apple Events, the opening
   of the Shortcuts service and the signature of a program.
 - `OwnedSuspendedImageGuardian` 331, 491 to 506, 567, 584 to 611: what follows the admission of the
   signed image, above all the proof that the engine listens.
@@ -605,11 +605,8 @@ what a call answers, and in which order, with no change of the launcher.
 cannot play it. One way: a copy of `/bin/zsh` as the engine, which opens the port with its module
 `zsh/net/socket`. It is not written, because nobody could run it here.
 
-**(d) Changes of the source**, not made, for the maintainer to decide:
+**(d) A change of the source**, not made, for the maintainer to decide:
 
-- `OwnedAutomationQueryWorker` 150 and 151 (18 mutants): the session guard is written twice, once
-  for test builds (145 and 146) and once in the `#else` that no test build compiles. Smallest
-  change: write the guard once, and keep only the fixtures inside the `#if`.
 - `ManagedHTTPWorker` 272 to 277 (4 mutants): the answer is the network of the machine. Smallest
   change: pass in the function that reads the network store, with Apple's as its default. This file
   is under a reviewed reference that only the maintainer renews.

@@ -141,16 +141,12 @@ enum OwnedAutomationQueryWorker {
 				for fact in setup.facts { guard marker(fact) else { return 74 } }
 				return marker("Q1 REFUSED \(setup.error)") ? 0 : 74
 			}
-		} else {
-		guard (getsid(0) == getpid() || setsid() == getpid()), nonblocking(STDIN_FILENO) else {
-			return marker("Q1 REFUSED \(errno == 0 ? EIO : errno)") ? 0 : 74
-		}
-		}
-		#else
-		guard (getsid(0) == getpid() || setsid() == getpid()), nonblocking(STDIN_FILENO) else {
-			return marker("Q1 REFUSED \(errno == 0 ? EIO : errno)") ? 0 : 74
 		}
 		#endif
+		// A fixture that is accepted already leads its session: this finds nothing more to do for it.
+		guard (getsid(0) == getpid() || setsid() == getpid()), nonblocking(STDIN_FILENO) else {
+			return marker("Q1 REFUSED \(errno == 0 ? EIO : errno)") ? 0 : 74
+		}
 		prepareLeaseChildReaping()
 		guard let output = makePipe() else { return marker("Q1 REFUSED \(EIO)") ? 0 : 74 }
 		defer { Darwin.close(output[0]) }

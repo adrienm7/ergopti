@@ -409,112 +409,94 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	22	uncovered	number	1743	1744
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	22	uncovered	string	"automation_permission_refused"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	22	uncovered	string	"native_refused"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	condition	(getsid(0) == getpid() || setsid() == getpid())	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	condition	(getsid(0) == getpid() || setsid() == getpid())	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	condition	nonblocking(STDIN_FILENO)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	condition	nonblocking(STDIN_FILENO)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	150	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	return	marker("Q1 REFUSED \(errno == 0 ? EIO : errno)") ? 0 : 74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	condition	marker("Q1 REFUSED \(errno == 0 ? EIO : errno)")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	condition	marker("Q1 REFUSED \(errno == 0 ? EIO : errno)")	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	string	"Q1 REFUSED \(errno == 0 ? EIO : errno)"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	condition	errno == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	151	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	299	survived	condition	SecCodeCheckValidity(code, .noNetworkAccess, nil) == errSecSuccess	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	627	uncovered	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	649	uncovered	string	"com.apple.shortcuts.events"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	295	survived	condition	SecCodeCheckValidity(code, .noNetworkAccess, nil) == errSecSuccess	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	623	uncovered	number	4	5
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	645	uncovered	string	"com.apple.shortcuts.events"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	646	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	649	uncovered	assignment	configuration.activates = false	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	649	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	650	uncovered	assignment	configuration.addsToRecentItems = false	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	650	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	653	uncovered	assignment	configuration.activates = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	653	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	654	uncovered	assignment	configuration.addsToRecentItems = false	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	651	uncovered	assignment	configuration.promptsUserIfNeeded = false	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	651	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	652	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	654	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	655	uncovered	assignment	configuration.promptsUserIfNeeded = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	655	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	656	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	658	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	660	uncovered	statement	NSWorkspace.shared.openApplication(at: url, configuration: configuration) { application, error in lock.lock(); launched = application != nil && error == nil; lock.unlock() finished.signal() }	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	statement	lock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	assignment	launched = application != nil && error == nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	comparison	!=	==
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	656	uncovered	statement	NSWorkspace.shared.openApplication(at: url, configuration: configuration) { application, error in lock.lock(); launched = application != nil && error == nil; lock.unlock() finished.signal() }	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	statement	lock.lock()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	assignment	launched = application != nil && error == nil	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	logic	&&	||
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	comparison	!=	==
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	657	uncovered	statement	lock.unlock()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	658	uncovered	statement	finished.signal()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	660	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	660	uncovered	arithmetic	-	+
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	condition	finished.wait(timeout: .now() + remaining) == .success	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	condition	finished.wait(timeout: .now() + remaining) == .success	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	statement	lock.unlock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	662	uncovered	statement	finished.signal()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	664	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	664	uncovered	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	665	uncovered	condition	finished.wait(timeout: .now() + remaining) == .success	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	665	uncovered	condition	finished.wait(timeout: .now() + remaining) == .success	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	665	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	665	uncovered	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	665	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	666	uncovered	statement	lock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	666	uncovered	statement	lock.unlock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	667	uncovered	return	launched	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	673	survived	condition	operation == permissionObservationOperation	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	673	uncovered	return	permissionObservationRole(nonce: nonce)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	691	uncovered	return	publish(ShortcutCatalogue.refusal(reason, operation: operation, nonce: nonce))	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	693	uncovered	return	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce)) ? 0 : 74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	693	uncovered	condition	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce))	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	693	uncovered	condition	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce))	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	693	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	693	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	string	"com.apple.shortcuts.events"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	702	uncovered	condition	addressError == noErr	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	702	uncovered	condition	addressError == noErr	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	702	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	702	uncovered	return	refuse("native_refused")	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	702	uncovered	string	"native_refused"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	703	uncovered	statement	AEDisposeDesc(&target)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	705	uncovered	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	707	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	708	uncovered	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	710	uncovered	condition	permission == noErr	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	710	uncovered	condition	permission == noErr	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	710	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	710	uncovered	return	refuse(ShortcutCatalogue.refusalReason(permission: permission))	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	711	uncovered	string	"com.apple.shortcuts.events"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	711	uncovered	return	refuse("native_refused")	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	arithmetic	+	-
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	661	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	662	uncovered	statement	lock.lock()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	662	uncovered	statement	lock.unlock()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	663	uncovered	return	launched	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	669	survived	condition	operation == permissionObservationOperation	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	669	uncovered	return	permissionObservationRole(nonce: nonce)	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	687	uncovered	return	publish(ShortcutCatalogue.refusal(reason, operation: operation, nonce: nonce))	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	689	uncovered	return	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce)) ? 0 : 74	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	689	uncovered	condition	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce))	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	689	uncovered	condition	write(ShortcutCatalogue.bounded(packet, maximum: automationMaximumBytes, operation: operation, nonce: nonce))	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	689	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	689	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	694	uncovered	string	"com.apple.shortcuts.events"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	condition	addressError == noErr	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	condition	addressError == noErr	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	return	refuse("native_refused")	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	698	uncovered	string	"native_refused"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	699	uncovered	statement	AEDisposeDesc(&target)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	701	uncovered	arithmetic	+	-
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	703	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	704	uncovered	arithmetic	+	-
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	706	uncovered	condition	permission == noErr	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	706	uncovered	condition	permission == noErr	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	706	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	706	uncovered	return	refuse(ShortcutCatalogue.refusalReason(permission: permission))	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	707	uncovered	string	"com.apple.shortcuts.events"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	707	uncovered	return	refuse("native_refused")	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	707	uncovered	string	"native_refused"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	708	uncovered	assignment	app.delegate = observer	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	709	uncovered	assignment	app.timeout = 600	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	709	uncovered	number	600	601
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	710	uncovered	string	"shortcuts"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	711	uncovered	return	refuse(observer.failure ?? "native_refused")	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	711	uncovered	string	"native_refused"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	712	uncovered	assignment	app.delegate = observer	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	713	uncovered	assignment	app.timeout = 600	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	713	uncovered	number	600	601
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	714	uncovered	string	"shortcuts"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	return	refuse(observer.failure ?? "native_refused")	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	string	"native_refused"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	return	publish(shortcuts.answer(operation: operation, nonce: nonce, identifier: arguments.count > 4 ? arguments[4] : nil))	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	condition	arguments.count > 4	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	condition	arguments.count > 4	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	comparison	>	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	719	uncovered	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	744	survived	condition	String(code) == status.stringValue	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	condition	bytes.count <= automationMaximumBytes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	condition	bytes.count <= automationMaximumBytes	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	comparison	<=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	754	uncovered	return	write(bytes) ? 0 : 74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	754	uncovered	condition	write(bytes)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	754	uncovered	condition	write(bytes)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	754	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	754	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	757	uncovered	string	"com.apple.shortcuts.events"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	761	uncovered	condition	addressStatus == noErr	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	761	uncovered	condition	addressStatus == noErr	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	761	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	761	uncovered	return	publish(addressStatus: OSStatus(addressStatus), permissionStatus: nil)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	762	uncovered	statement	AEDisposeDesc(&target)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	763	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	764	uncovered	return	publish(addressStatus: OSStatus(addressStatus), permissionStatus: permissionStatus)	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	return	publish(shortcuts.answer(operation: operation, nonce: nonce, identifier: arguments.count > 4 ? arguments[4] : nil))	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	condition	arguments.count > 4	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	condition	arguments.count > 4	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	comparison	>	>=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	comparison	>	<=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	number	4	5
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	715	uncovered	number	4	5
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	740	survived	condition	String(code) == status.stringValue	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	condition	bytes.count <= automationMaximumBytes	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	condition	bytes.count <= automationMaximumBytes	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	comparison	<=	<
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	comparison	<=	>
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	return	74	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	749	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	750	uncovered	return	write(bytes) ? 0 : 74	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	750	uncovered	condition	write(bytes)	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	750	uncovered	condition	write(bytes)	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	750	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	750	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	753	uncovered	string	"com.apple.shortcuts.events"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	757	uncovered	condition	addressStatus == noErr	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	757	uncovered	condition	addressStatus == noErr	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	757	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	757	uncovered	return	publish(addressStatus: OSStatus(addressStatus), permissionStatus: nil)	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	758	uncovered	statement	AEDisposeDesc(&target)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	759	uncovered	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift	760	uncovered	return	publish(addressStatus: OSStatus(addressStatus), permissionStatus: permissionStatus)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	127	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	127	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	214	survived	statement	free(resolved)	

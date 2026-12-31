@@ -88,6 +88,22 @@ final class AutomationQueryGuardianSystemAnswerTests: XCTestCase {
 		assertOpenFiles(comeBackTo: files, "a whole question")
 	}
 
+	/// Out of a session of its own, a hang-up of the caller's would end it with its question still running: it does not begin.
+	func testAGuardianWithoutASessionOfItsOwnSaysWhy() throws {
+		let program = try script("printf x")
+		for (error, told) in [(EPERM, EPERM), (EACCES, EACCES), (0, EIO)] {
+			func refuse(_ answers: SystemAnswer) {
+				answers.give(.getsid, .value(Int(getppid())))
+				if error == 0 { answers.give(.setsid, .before { _ in errno = 0 }) }
+				answers.give(.setsid, error == 0 ? .value(0) : .error(error))
+			}
+			let ended = guardian(at: program, prepare: refuse)
+			XCTAssertEqual(ended.said, ["Q1 REFUSED \(told)"])
+			XCTAssertEqual(ended.exit, 0)
+			XCTAssertEqual(guardian(at: program, isHeard: false, prepare: refuse).exit, unheard)
+		}
+	}
+
 	/// Its texts are given back, started or not: a long name and a long environment would show after many of them.
 	func testItsTextsAreGivenBack() throws {
 		var deep = folder.path
