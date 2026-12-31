@@ -25,6 +25,7 @@ const {
 	applyEdits,
 	carryDerivedPins,
 	followQuotes,
+	nodeProjection,
 	quotedLines,
 	resealPins,
 	respelledLines,
@@ -185,6 +186,18 @@ try {
 		[{ of: 'keys.lua', steps: [{ luaKeys: true }] }]
 	).projected;
 	assert.equal(spelled.pin, sha256('local x = "personal_section_toggle"\n'));
+
+	// A tool the move itself rewrote is read as it stands, not as this process loaded it.
+	write('names.cjs', "exports.name = (text) => text + 'settings.engine.keys';\n");
+	assert.equal(
+		nodeProjection(path.join(root, 'names.cjs'), 'name', 'é '),
+		'é settings.engine.keys'
+	);
+	write('names.cjs', "exports.name = (text) => text + 'settings._generated.keys';\n");
+	assert.equal(
+		nodeProjection(path.join(root, 'names.cjs'), 'name', 'é '),
+		'é settings._generated.keys'
+	);
 
 	// A check that quotes a respelled line follows it, however it writes the line.
 	const former = `-- the "plaine" row's own caption`;

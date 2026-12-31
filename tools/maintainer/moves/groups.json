@@ -98,6 +98,13 @@
 			"map": "tools-test.tsv",
 			"edits": "tools-test.edits.json",
 			"message": "refactor(tests): sort the checks into folders by subject"
+		},
+		{
+			"id": "application-generated",
+			"kind": "split",
+			"map": "application-generated.tsv",
+			"edits": "application-generated.edits.json",
+			"message": "refactor(common): keep the generated files of the application in _generated folders"
 		}
 	]
 }

@@ -23,12 +23,13 @@ const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const { readmeParts } = require('../site/site-content.cjs');
 const { stampReadme } = require('./readme-translation.cjs');
-const { expandConfigKeys } = require('../drivers/config-key-tokens.cjs');
 
 const HEX64 = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/g;
 // A projected source is a few hundred KiB at most.
-const PYTHON_OUTPUT_BYTES = 16 * 1024 * 1024;
+const PROJECTION_BYTES = 16 * 1024 * 1024;
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+
+const CONFIG_KEYS = require.resolve('../drivers/config-key-tokens.cjs');
 
 /** A checkout file as text, or null when it is missing or binary. */
 function readAt(root, rel) {
@@ -49,7 +50,25 @@ function pythonProjection(module, call, text) {
 	const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 	return execFileSync(python, ['-B', '-c', PYTHON_CALL, module, call], {
 		input: text,
-		maxBuffer: PYTHON_OUTPUT_BYTES
+		maxBuffer: PROJECTION_BYTES
+	}).toString('utf8');
+}
+
+const NODE_CALL = `const [file, call] = process.argv.slice(1);
+process.stdout.write(require(file)[call](require('node:fs').readFileSync(0, 'utf8')));`;
+
+/**
+ * What a function of a Node module makes of a text, in a process of its own: the
+ * move rewrites the names its tools look for after this process loaded them.
+ * @param {string} module Its absolute path.
+ * @param {string} call The function.
+ * @param {string} text
+ * @returns {string}
+ */
+function nodeProjection(module, call, text) {
+	return execFileSync(process.execPath, ['-e', NODE_CALL, module, call], {
+		input: text,
+		maxBuffer: PROJECTION_BYTES
 	}).toString('utf8');
 }
 
@@ -70,7 +89,7 @@ function project(text, steps, pinsOf, locate) {
 		const [was, now] = step.pinOf ? pinsOf(step.pinOf) : [step.old, step.new];
 		const before = out;
 		if (step.python) out = pythonProjection(locate(step.python), step.call, out);
-		else if (step.luaKeys) out = expandConfigKeys(out);
+		else if (step.luaKeys) out = nodeProjection(CONFIG_KEYS, 'expandConfigKeys', out);
 		else if (step.cutFrom) {
 			const from = out.indexOf(step.cutFrom);
 			const to = out.indexOf(step.cutTo, from + step.cutFrom.length);
@@ -408,6 +427,7 @@ module.exports = {
 	carryDerivedPins,
 	followQuotes,
 	quotedLines,
+	nodeProjection,
 	resealPins,
 	respelledLines,
 	restampTranslations,
