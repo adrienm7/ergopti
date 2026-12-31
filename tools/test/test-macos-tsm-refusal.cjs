@@ -407,12 +407,18 @@ try {
 	// Both steps that select native input sources bracket their cohort with the
 	// agent snapshot and write this receipt beside their transcript.
 	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8');
-	for (const [step, transcript, evidence] of [
-		['Qualify actual selected number-row Carbon XCTest controls', '"$transcript"', '$evidence'],
+	for (const [step, transcript, evidence, command] of [
+		[
+			'Qualify actual selected number-row Carbon XCTest controls',
+			'"$transcript"',
+			'$evidence',
+			'swift test'
+		],
 		[
 			'Run Swift launcher tests on macOS 26',
 			'"$xctest_log"',
-			'$RUNNER_TEMP/swift-launcher-evidence'
+			'$RUNNER_TEMP/swift-launcher-evidence',
+			'swift_xctest_parts.cjs'
 		]
 	]) {
 		const start = workflow.indexOf(`      - name: ${step}\n`);
@@ -422,7 +428,7 @@ try {
 		const before = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" before`
 		);
-		const suite = body.indexOf('swift test --package-path apps/ergoptia/src/macos/launcher');
+		const suite = body.indexOf(`${command} --package-path apps/ergoptia/src/macos/launcher`);
 		const after = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" after`
 		);
