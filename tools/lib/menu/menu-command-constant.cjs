@@ -20,6 +20,7 @@ const COMMAND_CONSTANTS = new Map(
 	ConfigKeysCodegen.collect().COMMAND.map(([name, id]) => [id, name])
 );
 const COMMAND_IDS = new Map(ConfigKeysCodegen.collect().COMMAND);
+const SETTING_KEYS = new Map(ConfigKeysCodegen.collect().KEY);
 const COMMAND_TABLE = { '.lua': 'COMMAND', '.ahk': 'MenuCommand' };
 
 /**
@@ -47,4 +48,16 @@ function commandConstantId(extension, table, name) {
 	return COMMAND_IDS.get(name);
 }
 
-module.exports = { namesCommandConstant, commandConstantId };
+/**
+ * Lua source with each `KEY.X` replaced by the setting it names, as a string.
+ * An unknown name is left as it is, so it names nothing.
+ * @param {string} source Lua source.
+ * @returns {string}
+ */
+function spelledSettingKeys(source) {
+	return source.replace(/\bKEY\.([A-Z0-9_]+)\b/g, (whole, name) =>
+		SETTING_KEYS.has(name) ? JSON.stringify(SETTING_KEYS.get(name)) : whole
+	);
+}
+
+module.exports = { namesCommandConstant, commandConstantId, spelledSettingKeys };

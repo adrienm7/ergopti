@@ -26,7 +26,7 @@ TestQuickAnswer_Cases() {
 }
 
 TestQuickAnswer_Orders() {
-	Vectors := _QuickAnswer_Corpus("quick_answers_random.cases.json")
+	Vectors := _QuickAnswer_Corpus("_generated\quick_answers_random.cases.json")
 	AssertTrue(Vectors.Length > 0, "the file holds questions")
 	for Vector in Vectors {
 		for Typed in Vector["typed"]

@@ -923,7 +923,7 @@ function M.build_management(ctx)
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
 	params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = function() return magic_key_space == true end
 	-- What « = » after a sum or a question does.
-	require("hotstrings.engine.answer_rows").install(params_ctx, function(leaf)
+	require("hotstrings.engine.matcher.answers.rows").build(params_ctx, function(leaf)
 		local read = ctx.keymap and ctx.keymap["get_" .. leaf]
 		if type(read) == "function" then return read() end
 		return ctx.state[leaf]

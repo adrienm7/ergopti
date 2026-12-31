@@ -81,10 +81,6 @@
 			"sample": "maxdoublings=5",
 			"systems": ["android", "ios"]
 		},
-		"constant:af282abc37b341b6": {
-			"sample": "digits=12",
-			"systems": ["android", "ios"]
-		},
 		"constant:b4e4b2270faa3f6d": {
 			"sample": "atall=5",
 			"systems": ["android", "ios"]

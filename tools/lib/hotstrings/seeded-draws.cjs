@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Seeded Draws
  * DESCRIPTION:
- * The random draws of the drawn cases (tools/codegen/hotstrings/): the same ones on
+ * The random draws of the drawn cases (the hotstring generators): the same ones on
  * every machine, so a red names the same case everywhere.
  * ==============================================================================
  */

@@ -16,7 +16,7 @@ local M = {}
 
 local MODULE = "hotstrings.engine.word_reset"
 -- Loaded anew with it: it writes with the logger it was loaded with.
-local CHOICES = "hotstrings.engine.setting_choices"
+local CHOICES = "hotstrings.engine.expander.setting_choices"
 local CONFIG_NAME = "config.toml"
 
 --- Loads a fresh owner over `source` and runs `body`.

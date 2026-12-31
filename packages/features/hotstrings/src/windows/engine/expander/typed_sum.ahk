@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The result of a sum when « = » ends it: « 12 + 30 = » gives « 42 ».
 ; hotstrings.typed_sums says whether a bubble offers it until Tab types it, or
-; whether it writes itself. The rule is a port of common/hotstrings/engine/matcher/typed_sum.lua,
+; whether it writes itself. The rule is a port of common/hotstrings/engine/matcher/answers/typed_sum.lua,
 ; held to the same vectors, common/tests/corpus/hotstrings/typed_sum.cases.json.
 ;
 ; FEATURES & RATIONALE:
@@ -32,14 +32,8 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\local_offer.ahk
-#Include %A_LineFile%\..\..\matcher\answer_modes.ahk
+#Include %A_LineFile%\..\answer_modes.ahk
 #Include %A_LineFile%\..\quick_answers.ahk
-
-; More digits than anyone reads at a glance.
-global TYPED_SUM_DIGITS := 12
-
-; The decimal digits a double holds for certain.
-global TYPED_SUM_PRECISION := 15
 
 ; The largest magnitude a number or a step of the sum may reach, Swift Decimal's 38
 ; digits, as typed_sum.lua.
@@ -47,9 +41,6 @@ global TYPED_SUM_LARGEST := 1e38
 
 ; Below this, a sine or a cosine is the zero its angle stands for.
 global TYPED_SUM_NEAR_ZERO := 1e-14
-
-global TYPED_SUM_PI := 3.14159265358979323846
-global TYPED_SUM_E := 2.71828182845904523536
 
 ; What typed_sum.json holds, once checked (common/hotstrings/data/typed_sum.json, shared
 ; with macOS and Linux): { Languages: the ones that write a decimal comma, Names: name
@@ -76,20 +67,19 @@ _TypedSum_Fail() {
 ; ==============================
 ; ==============================
 
-; The signs of a sum, each look-alike under the one the parser knows. Map keys are
-; case-sensitive.
-_TypedSum_Operators() {
-	static Operators := Map("+", "+", "-", "-", "−", "-", "–", "-", "*", "*", "×", "*", "/", "/", "÷", "/", ":", "/",
-		"^", "^", "%", "%", "(", "(", ")", ")", "√", "√", "π", "π")
-	return Operators
+; What every port computes with, the « rule » of typed_sum.json: its limits, its
+; constants, its signs and its superscripts. Map keys are case-sensitive.
+_TypedSum_Rule(Name) {
+	global _SharedDir
+	static Rule := JsonParse(FileRead(_SharedDir . "\hotstrings\data\typed_sum.json", "UTF-8"))["rule"]
+	return Rule[Name]
 }
 
+; The signs of a sum, each look-alike under the one the parser knows.
+_TypedSum_Operators() => _TypedSum_Rule("signs")
+
 ; What follows a value at once, never on its own: « 5² ».
-_TypedSum_Superscripts() {
-	static Superscripts := Map("⁰", "0", "¹", "1", "²", "2", "³", "3", "⁴", "4", "⁵", "5", "⁶", "6", "⁷", "7", "⁸", "8",
-		"⁹", "9", "⁻", "-")
-	return Superscripts
-}
+_TypedSum_Superscripts() => _TypedSum_Rule("superscripts")
 
 ; The space characters (Java's Character.isSpaceChar): U+0020 and the no-break and
 ; typographic spaces a French text holds, and the tab (the phones' Swift rule).
@@ -410,14 +400,14 @@ class _TypedSumLexer {
 			while _TypedSum_IsDigit(this.Char())
 				Exponent .= this.Char(), this.At += 1
 			; Longer, it is past TYPED_SUM_LARGEST: its sign is one character more.
-			if (this.At - First > 4)
+			if (this.At - First > 1 + _TypedSum_Rule("exponent_digits"))
 				_TypedSum_Fail()
 			; An exponent is read by the conversion only after a decimal point.
 			Text .= (InStr(Text, ".") ? "" : ".0") . "e" . Exponent
 		}
 		Value := Float(Text)
 		; « 1e-400 » is too small for a double, and no zero.
-		if (Value >= TYPED_SUM_LARGEST || (Value == 0 && RegExMatch(Text, "^[^e]*[1-9]")))
+		if (Value >= TYPED_SUM_LARGEST || (Value == 0 && Trim(StrSplit(Text, "e")[1], "0.") != ""))
 			_TypedSum_Fail()
 		return { Kind: "number", Value: Value, Digits: Whole }
 	}
@@ -427,7 +417,7 @@ class _TypedSumLexer {
 		Text := ""
 		while _TypedSum_Superscripts().Has(this.Char())
 			Text .= _TypedSum_Superscripts()[this.Char()], this.At += 1
-		if !RegExMatch(Text, "^-?\d+$")
+		if !IsInteger(Text)
 			_TypedSum_Fail()
 		return { Kind: "superscript", Value: Float(Text) }
 	}
@@ -489,14 +479,13 @@ _TypedSum_Bounded(Value) {
 ; The sum of two terms, without what is left past the precision of the larger one:
 ; « 0.1 + 0.2 - 0.3 » is 0 and « 1000000.1 - 1000000 » is 0.1.
 _TypedSum_Settled(Value, Other) {
-	global TYPED_SUM_DIGITS, TYPED_SUM_PRECISION
 	Total := Value + Other, Largest := Max(Abs(Value), Abs(Other))
 	if (Largest == 0)
 		return Total
-	Decimals := TYPED_SUM_PRECISION - 1 - Floor(Log(Largest))
+	Decimals := _TypedSum_Rule("certain_digits") - 1 - Floor(Log(Largest))
 	if (Decimals <= 0)
 		return Total
-	return Float(Format("{:." . Min(Decimals, 2 * TYPED_SUM_DIGITS + TYPED_SUM_PRECISION) . "f}", Total))
+	return Float(Format("{:." . Min(Decimals, 2 * _TypedSum_Rule("digits") + _TypedSum_Rule("certain_digits")) . "f}", Total))
 }
 
 _TypedSum_Power(Base, Exponent) {
@@ -511,8 +500,7 @@ _TypedSum_Power(Base, Exponent) {
 }
 
 _TypedSum_Factorial(Value) {
-	global TYPED_SUM_PRECISION
-	if (Value < 0 || Value != Floor(Value) || Value > 2 * TYPED_SUM_PRECISION + 3)
+	if (Value < 0 || Value != Floor(Value) || Value > _TypedSum_Rule("most_factorial"))
 		_TypedSum_Fail()
 	Product := 1.0
 	loop Integer(Value)
@@ -535,14 +523,30 @@ _TypedSum_Tangent(Angle) {
 
 ; The value rounded to Places decimals, a half away from zero.
 _TypedSum_Rounded(Value, Places) {
-	global TYPED_SUM_DIGITS, TYPED_SUM_PRECISION
-	if (Places < 0 || Places > TYPED_SUM_DIGITS || Places != Floor(Places))
+	if (Places < 0 || Places > _TypedSum_Rule("digits") || Places != Floor(Places))
 		_TypedSum_Fail()
 	Scale := 10.0 ** Places
-	Certain := Float(Format("{:." . (TYPED_SUM_PRECISION - 1) . "e}", Abs(Value) * Scale))
+	Certain := Float(Format("{:." . (_TypedSum_Rule("certain_digits") - 1) . "e}", Abs(Value) * Scale))
 	; Floor answers an integer, which wraps around past 2^63: such a value is whole.
 	Size := Certain < 1e15 ? Floor(Certain + 0.5) / Scale : Certain / Scale
 	return Value < 0 ? -Size : Size
+}
+
+; What each function computes from its arguments.
+_TypedSum_Functions() {
+	static Functions := Map(
+		"exp", (A) => A[1] < 100 ? Exp(A[1]) : _TypedSum_Fail(),
+		"ln", (A) => A[1] > 0 ? Ln(A[1]) : _TypedSum_Fail(),
+		"log", (A) => A[1] > 0 ? Log(A[1]) : _TypedSum_Fail(),
+		"sqrt", (A) => A[1] >= 0 ? Sqrt(A[1]) : _TypedSum_Fail(),
+		"sin", (A) => _TypedSum_Wave(Sin(A[1])),
+		"cos", (A) => _TypedSum_Wave(Cos(A[1])),
+		"tan", (A) => _TypedSum_Tangent(A[1]),
+		"abs", (A) => Abs(A[1]),
+		"round", (A) => _TypedSum_Rounded(A[1], A.Length > 1 ? A[2] : 0),
+		"min", (A) => Min(A*),
+		"max", (A) => Max(A*))
+	return Functions
 }
 
 ; The value of a function for its arguments. min and max take two at least:
@@ -551,20 +555,9 @@ _TypedSum_Call(Name, A) {
 	Count := A.Length
 	if (Name == "min" || Name == "max" ? Count < 2 : Name == "round" ? Count > 2 : Count != 1)
 		_TypedSum_Fail()
-	switch Name {
-		case "exp": return A[1] < 100 ? Exp(A[1]) : _TypedSum_Fail()
-		case "ln": return A[1] > 0 ? Ln(A[1]) : _TypedSum_Fail()
-		case "log": return A[1] > 0 ? Log(A[1]) : _TypedSum_Fail()
-		case "sqrt": return A[1] >= 0 ? Sqrt(A[1]) : _TypedSum_Fail()
-		case "sin": return _TypedSum_Wave(Sin(A[1]))
-		case "cos": return _TypedSum_Wave(Cos(A[1]))
-		case "tan": return _TypedSum_Tangent(A[1])
-		case "abs": return Abs(A[1])
-		case "round": return _TypedSum_Rounded(A[1], Count > 1 ? A[2] : 0)
-		case "min": return Min(A*)
-		case "max": return Max(A*)
-	}
-	throw ValueError("typed_sum: no function is called " . Name)
+	if !_TypedSum_Functions().Has(Name)
+		throw ValueError("typed_sum: no function is called " . Name)
+	return _TypedSum_Functions()[Name](A)
 }
 
 ; The functions of an angle, in radians unless « ° » is written.
@@ -614,7 +607,6 @@ class _TypedSumParser {
 	}
 
 	One() {
-		global TYPED_SUM_PI, TYPED_SUM_E
 		Kind := this.Kind()
 		if (Kind == "")
 			_TypedSum_Fail()
@@ -623,9 +615,9 @@ class _TypedSumParser {
 		if (Kind == "number")
 			return Token.Value
 		if (Kind == "π")
-			return TYPED_SUM_PI
+			return Float(_TypedSum_Rule("pi"))
 		if (Kind == "constant")
-			return Token.Name == "pi" ? TYPED_SUM_PI : TYPED_SUM_E
+			return Float(_TypedSum_Rule(Token.Name))
 		if (Kind == "function")
 			return this.Call(Token.Name)
 		if (Kind == "√") {
@@ -646,7 +638,6 @@ class _TypedSumParser {
 
 	; One value and what touches it: « 5² », « 5! », « 30° ».
 	Raised() {
-		global TYPED_SUM_PI
 		Value := this.One()
 		if this.Take("superscript")
 			this.Worked := true, Value := _TypedSum_Power(Value, this.Tokens[this.At - 1].Value)
@@ -656,7 +647,7 @@ class _TypedSumParser {
 			; Outside a sine, « 20° » is a temperature.
 			if (this.Angles == 0)
 				_TypedSum_Fail()
-			Value := Value * TYPED_SUM_PI / 180
+			Value := Value * Float(_TypedSum_Rule("pi")) / 180
 		}
 		if !this.Take("^")
 			return Value
@@ -737,14 +728,13 @@ _TypedSum_Zeros(Count) {
 	return Zeros
 }
 
-; The value rounded to TYPED_SUM_DIGITS significant digits, written without an
+; The value rounded to the significant digits of the rule, written without an
 ; exponent and without trailing zeros, as Java's BigDecimal.toPlainString.
 _TypedSum_Plain(Value) {
-	global TYPED_SUM_DIGITS
 	if (Value == 0)
 		return "0"
 	Negative := Value < 0
-	Formatted := Format("{:." . (TYPED_SUM_DIGITS - 1) . "e}", Abs(Value))
+	Formatted := Format("{:." . (_TypedSum_Rule("digits") - 1) . "e}", Abs(Value))
 	if !RegExMatch(Formatted, "i)^(\d)\.?(\d*)e([-+]\d+)$", &Match)
 		throw ValueError("typed_sum: unexpected exponent form " . Formatted)
 	Digits := Match[1] . Match[2]
@@ -756,7 +746,7 @@ _TypedSum_Plain(Value) {
 	else
 		Text := SubStr(Digits, 1, Point) . "." . SubStr(Digits, Point + 1)
 	if InStr(Text, ".")
-		Text := RegExReplace(RegExReplace(Text, "0+$"), "\.$")
+		Text := RTrim(RTrim(Text, "0"), ".")
 	return (Negative ? "-" : "") . Text
 }
 
@@ -787,7 +777,6 @@ _TypedSum_Evaluate(Chars, From, Finish, DecimalComma, Names, &HasComma, &HasPoin
  * @returns {String} The result, "" when the text ends with no sum.
  */
 TypedSum_Of(Before, DecimalComma, Names) {
-	global TYPED_SUM_DIGITS
 	if !(Before is String)
 		throw TypeError("typed_sum: the text must be a string")
 	if !(DecimalComma is Integer) || (DecimalComma != 0 && DecimalComma != 1)
@@ -809,7 +798,7 @@ TypedSum_Of(Before, DecimalComma, Names) {
 	catch TypedSumNoSum
 		return ""
 	Result := _TypedSum_Plain(Value)
-	if (StrLen(Result) > 2 * TYPED_SUM_DIGITS)
+	if (StrLen(Result) > 2 * _TypedSum_Rule("digits"))
 		return ""
 	if (HasComma || (!HasPoint && DecimalComma))
 		Result := StrReplace(Result, ".", ",")
@@ -858,7 +847,6 @@ _TypedSum_SpaceBefore(Before) {
  * @returns {Object} { Languages: language code -> true, Names: name -> function }.
  */
 TypedSum_NewData(Data) {
-	static Functions := ["exp", "ln", "log", "sqrt", "sin", "cos", "tan", "abs", "round", "min", "max"]
 	if !(Data is Map) || Data.Get("schema_version", 0) != 1 || !(Data.Get("decimal_comma_languages", 0) is Array)
 		throw ValueError("typed_sum: decimal_comma_languages is missing")
 	Languages := Map(), Names := Map()
@@ -869,11 +857,11 @@ TypedSum_NewData(Data) {
 	}
 	if !(Data.Get("functions", 0) is Map)
 		throw ValueError("typed_sum: functions is missing")
-	for Name in Functions {
+	for Name in _TypedSum_Functions() {
 		if !Data["functions"].Has(Name)
 			throw ValueError("typed_sum: the function " . Name . " has no name")
 	}
-	if (Data["functions"].Count != Functions.Length)
+	if (Data["functions"].Count != _TypedSum_Functions().Count)
 		throw ValueError("typed_sum: functions holds one this driver does not know")
 	for Name, ByLanguage in Data["functions"] {
 		for , Spellings in ByLanguage {

@@ -346,7 +346,7 @@ helpers.describe("the download of a word file (Linux)", function()
 				on_settled = function() return true end,
 				settled_result = function() return { ok = false, status = 0, error = "failed", failure_receipt = case[1] } end,
 			}, true)
-			helpers.assert_eq(told, { { false, "failed", case[2] } })
+			helpers.assert_eq(told, { { false, "failed", case[2], 0 } })
 		end
 	end)
 end)

@@ -11,7 +11,7 @@ local M = {}
 
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
 --- Reads one shared JSON file.
 --- @param path string Below common/.
@@ -27,7 +27,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.run_random(helpers)
 	helpers.it("random sums give what an exact calculator gives", function()
-		local vectors = M.read("tests/corpus/hotstrings/typed_sum_random.cases.json").vectors
+		local vectors = M.read("tests/corpus/hotstrings/_generated/typed_sum_random.cases.json").vectors
 		helpers.assert_true(#vectors > 0, "the file holds sums")
 		for _, vector in ipairs(vectors) do
 			helpers.assert_eq(TypedSum.of(vector.typed, vector.decimal_comma, TypedSum.names(M.read)), vector.expected, vector.typed)

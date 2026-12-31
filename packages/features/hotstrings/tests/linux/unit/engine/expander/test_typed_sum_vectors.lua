@@ -4,7 +4,7 @@
 --- MODULE: Typed Sum Vectors (Linux)
 --- DESCRIPTION:
 --- Replays every shared case of typed_sum.cases.json through the shared rule the
---- daemon calls (hotstrings/engine/matcher/typed_sum.lua) under the Linux runtime, LuaJIT
+--- daemon calls (hotstrings/engine/matcher/answers/typed_sum.lua) under the Linux runtime, LuaJIT
 --- in CI: the macOS expander, the AutoHotkey port and the phone keyboards replay
 --- the same file.
 --- ==============================================================================
@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
 
 --- The shared corpus, decoded.
 local function corpus()

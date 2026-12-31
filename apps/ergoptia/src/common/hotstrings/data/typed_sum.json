@@ -1,6 +1,45 @@
 {
 	"schema_version": 1,
-	"description": "What the result of a typed sum (hotstrings.typed_sums) reads on every system. decimal_comma_languages: the languages of hotstrings.typography.language, the language the user writes in, that part the decimals with a comma; every other one writes a point. The interface language says what the menus speak, not how the text is written. Used only when the sum itself holds neither a comma nor a point. functions: for each function, its names by language, all of them read whatever the user's language is. An unaccented name is written in lower case and read in any case; an accented or Cyrillic one lists its capitals. A name that is an ordinary word of its language is left out. Lua: common/hotstrings/engine/matcher/typed_sum.lua; AutoHotkey: windows/hotstrings/engine/expander/typed_sum.ahk; Sum.java and Sum.swift.",
+	"description": "What the result of a typed sum (hotstrings.typed_sums) reads on every system. decimal_comma_languages: the languages of hotstrings.typography.language, the language the user writes in, that part the decimals with a comma; every other one writes a point. The interface language says what the menus speak, not how the text is written. Used only when the sum itself holds neither a comma nor a point. rule: what every port computes with. digits: how many significant digits a result keeps, and the most decimals of a rounding; certain_digits: those a double holds for certain; exponent_digits: how long a typed exponent may be; most_power, most_factorial: the largest exponent multiplied out and the largest factorial below 1e38; signs: each look-alike of a sign under the one the parser knows; superscripts: what each raises to. functions: for each function, its names by language, all of them read whatever the user's language is. An unaccented name is written in lower case and read in any case; an accented or Cyrillic one lists its capitals. A name that is an ordinary word of its language is left out. Lua: common/hotstrings/engine/matcher/answers/typed_sum.lua; AutoHotkey: windows/hotstrings/engine/expander/typed_sum.ahk; Sum.java and Sum.swift.",
+	"rule": {
+		"digits": 12,
+		"certain_digits": 15,
+		"exponent_digits": 3,
+		"most_power": 999,
+		"most_factorial": 33,
+		"pi": "3.14159265358979323846",
+		"e": "2.71828182845904523536",
+		"signs": {
+			"+": "+",
+			"-": "-",
+			"−": "-",
+			"–": "-",
+			"*": "*",
+			"×": "*",
+			"/": "/",
+			"÷": "/",
+			":": "/",
+			"^": "^",
+			"%": "%",
+			"(": "(",
+			")": ")",
+			"√": "√",
+			"π": "π"
+		},
+		"superscripts": {
+			"⁰": "0",
+			"¹": "1",
+			"²": "2",
+			"³": "3",
+			"⁴": "4",
+			"⁵": "5",
+			"⁶": "6",
+			"⁷": "7",
+			"⁸": "8",
+			"⁹": "9",
+			"⁻": "-"
+		}
+	},
 	"decimal_comma_languages": [
 		"cs",
 		"da",

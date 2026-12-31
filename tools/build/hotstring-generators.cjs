@@ -50,7 +50,12 @@ const HOTSTRING_GENERATORS = [
 	// Sums drawn from a fixed seed with an exact calculator's results, which every port replays.
 	{
 		script: 'codegen/hotstrings/codegen-typed-sums.cjs',
-		outputs: ['{hotstrings}/tests/common/unit/typed_sum_random.cases.json']
+		outputs: ['{hotstrings}/tests/common/unit/_generated/typed_sum_random.cases.json']
+	},
+	// Questions about units drawn the same way, each in every order of its parts.
+	{
+		script: 'codegen/hotstrings/codegen-quick-answers.cjs',
+		outputs: ['{hotstrings}/tests/common/unit/_generated/quick_answers_random.cases.json']
 	},
 	// The words the user types, learned by the engine of the dictionary package.
 	{

@@ -4,7 +4,7 @@
 ; MODULE: Quick Answers (AutoHotkey port)
 ; DESCRIPTION:
 ; The answer to the question a text ends with, « = » included: « 10 km en miles = »
-; gives « 6,21371 mi ». A port of common/hotstrings/engine/matcher/quick_answers.lua
+; gives « 6,21371 mi ». A port of common/hotstrings/engine/matcher/answers/quick_answers.lua
 ; and its files, held to the same questions
 ; (common/tests/corpus/hotstrings/quick_answers.cases.json and its drawn ones).
 ;
@@ -19,41 +19,25 @@
 
 #Requires AutoHotkey v2.0
 
-; A question longer than this is a text.
-global QUICK_LONGEST := 120
-
-; How many digits stand between two signs of a number.
-global QUICK_THOUSANDS := 3
-
-; What a reading costs: a word before what is asked for that is read as saying nothing,
-; « $25 in yen »; a sign whose capitals are not those typed.
-global QUICK_COST_UNUSED := 0.5
-global QUICK_COST_CASE := 1
-
-; A word shorter than this is too close to others to be repaired.
-global QUICK_REPAIRED_FROM := 5
-
-; How many ways to cut a question are tried.
-global QUICK_TRIED := 4000
-
-; How many significant digits an answer keeps; a whole number keeps all of its own.
-global QUICK_DIGITS := 6
-
-; A name this short is a sign: its capitals say something. In UTF-8 bytes, as Lua counts.
-global QUICK_SIGN_BYTES := 3
-
 ; The bounds of an answer that is written.
 global QUICK_LARGEST := 1e15
 global QUICK_SMALLEST := 1e-9
-
-; How many significant digits an amount of money below one keeps: 100 IDR are 0.0051 EUR.
-global QUICK_SMALL_DIGITS := 2
 
 ; What each kind of question needs to be read in a language, « units fr », once asked for.
 global _QuickPrepared := Map()
 
 ; The rates the currencies are converted at, rates.json once asked for.
 global _QuickRates := 0
+
+; The words of every language and the limits a question is read with, words.json.
+_Quick_Words() {
+	global _SharedDir
+	static Words := JsonParse(FileRead(_SharedDir . "\hotstrings\data\quick_answers\words.json", "UTF-8"))
+	return Words
+}
+
+; One of those limits, by its name.
+_Quick_Rule(Name) => _Quick_Words()["rule"][Name]
 
 
 
@@ -67,22 +51,21 @@ global _QuickRates := 0
 
 ; Reads the digits at At, the thousands parted by a space joined, and moves At past them.
 _Quick_Digits(Chars, &At) {
-	global QUICK_THOUSANDS
 	Digits := ""
 	; The 3 of « in3 640 cm3 » belongs to its unit.
 	IsRaised := _TypedSum_IsLetter(_TypedSum_At(Chars, At - 1))
 	while _TypedSum_IsDigit(_TypedSum_At(Chars, At))
 		Digits .= Chars[At++]
-	if (IsRaised || StrLen(Digits) > QUICK_THOUSANDS)
+	if (IsRaised || StrLen(Digits) > _Quick_Rule("thousands"))
 		return Digits
 	while _TypedSum_IsSpace(_TypedSum_At(Chars, At)) && _TypedSum_IsDigit(_TypedSum_At(Chars, At + 1)) {
 		Group := ""
 		while _TypedSum_IsDigit(_TypedSum_At(Chars, At + 1 + StrLen(Group)))
 			Group .= Chars[At + 1 + StrLen(Group)]
-		if (StrLen(Group) != QUICK_THOUSANDS)
+		if (StrLen(Group) != _Quick_Rule("thousands"))
 			break
 		Digits .= Group
-		At += QUICK_THOUSANDS + 1
+		At += _Quick_Rule("thousands") + 1
 	}
 	return Digits
 }
@@ -90,11 +73,10 @@ _Quick_Digits(Chars, &At) {
 ; Whether each group of digits after the first, up to Last, holds three, and every
 ; mark before them is the same.
 _Quick_AreThousands(Groups, Marks, Last) {
-	global QUICK_THOUSANDS
-	if (StrLen(Groups[1]) > QUICK_THOUSANDS || Groups[1] == "0")
+	if (StrLen(Groups[1]) > _Quick_Rule("thousands") || Groups[1] == "0")
 		return false
 	loop Last - 1 {
-		if (StrLen(Groups[A_Index + 1]) != QUICK_THOUSANDS || Marks[A_Index] != Marks[1])
+		if (StrLen(Groups[A_Index + 1]) != _Quick_Rule("thousands") || Marks[A_Index] != Marks[1])
 			return false
 	}
 	return true
@@ -288,14 +270,14 @@ _Quick_Past(Chars, At, Step, Signs := "") {
 
 ; The tokens of the question a text ends with, 0 when it ends with none.
 _Quick_Question(Fold, Before, Decimal) {
-	global QUICK_LONGEST
-	if !RegExMatch(Before, "=\s*$")
-		return 0
 	Chars := _TypedSum_Chars(Before)
-	Finish := _Quick_Past(Chars, _Quick_Past(Chars, Chars.Length, -1) - 1, -1, "?？")
+	Equals := _Quick_Past(Chars, Chars.Length, -1)
+	if (_TypedSum_At(Chars, Equals) != "=")
+		return 0
+	Finish := _Quick_Past(Chars, Equals - 1, -1, "?？")
 	From := Finish
 	while (From > 0 && !_Quick_IsEnding(Chars, From)) {
-		if (Finish - From > QUICK_LONGEST)
+		if (Finish - From > _Quick_Rule("longest"))
 			return 0
 		From -= 1
 	}
@@ -358,14 +340,13 @@ class _QuickLexicon {
 
 	; Adds the words of one language that change nothing or show what is asked for.
 	AddWords(Words) {
-		global QUICK_COST_UNUSED
 		IsLink := Map()
 		for Word in Words["links"] {
 			IsLink[Word] := true
 			this.Add(Word, { Kind: "link", Id: "", Rank: 0, Cost: 0 })
 		}
 		for Word in Words["fillers"]
-			this.Add(Word, { Kind: "filler", Id: "", Rank: 0, Cost: IsLink.Has(Word) ? QUICK_COST_UNUSED : 0 })
+			this.Add(Word, { Kind: "filler", Id: "", Rank: 0, Cost: IsLink.Has(Word) ? _Quick_Rule("unused_cost") : 0 })
 		for Word in Words["ones"]
 			this.Add(Word, { Kind: "one", Id: "", Rank: 0, Cost: 0, Value: 1.0 })
 		for Word, Times in Words["times"]
@@ -374,14 +355,13 @@ class _QuickLexicon {
 
 	; What the phrase costs at At, -1 when it does not stand there.
 	static Cost(Phrase, Tokens, At) {
-		global QUICK_COST_CASE
 		Cost := Phrase.Entry.Cost
 		for Word in Phrase.Tokens {
 			Index := At + A_Index - 1
 			if (Index > Tokens.Length || Tokens[Index].Fold !== Word.Fold)
 				return -1
 			if (Phrase.IsSign && Tokens[Index].Typed !== Word.Typed)
-				Cost := Max(Cost, QUICK_COST_CASE)
+				Cost := Max(Cost, _Quick_Rule("case_cost"))
 		}
 		return Cost
 	}
@@ -393,9 +373,8 @@ class _QuickLexicon {
 	}
 
 	Walk(Tokens, At, Cost, Items, Found) {
-		global QUICK_TRIED
 		this.Tried += 1
-		if (this.Tried > QUICK_TRIED)
+		if (this.Tried > _Quick_Rule("tried"))
 			return
 		if (At > Tokens.Length) {
 			Found(Items, Cost)
@@ -440,7 +419,6 @@ class _QuickLexicon {
 
 	; Calls With(Tokens) for each repair of the one word no name holds.
 	Repairs(Tokens, With) {
-		global QUICK_REPAIRED_FROM
 		Unknown := 0
 		for Token in Tokens {
 			if (Token.Number != "" || Token.Minus || this.Words.Has(Token.Fold))
@@ -452,13 +430,13 @@ class _QuickLexicon {
 		if !Unknown
 			return
 		Token := Tokens[Unknown], Typed := _TypedSum_Chars(Token.Fold)
-		if (Typed.Length < QUICK_REPAIRED_FROM)
+		if (Typed.Length < _Quick_Rule("repaired_from"))
 			return
 		for Word in this.Words {
-			if (StrLen(Word) < QUICK_REPAIRED_FROM || Abs(StrLen(Word) - StrLen(Token.Fold)) > 2)
+			if (StrLen(Word) < _Quick_Rule("repaired_from") || Abs(StrLen(Word) - StrLen(Token.Fold)) > 2)
 				continue
 			Letters := _TypedSum_Chars(Word)
-			if (Letters.Length < QUICK_REPAIRED_FROM || !_QuickLexicon.IsOneSlip(Typed, Letters))
+			if (Letters.Length < _Quick_Rule("repaired_from") || !_QuickLexicon.IsOneSlip(Typed, Letters))
 				continue
 			Tokens[Unknown] := { Fold: Word, Typed: Word, Number: "", Minus: false, Tight: Token.Tight }
 			With(Tokens)
@@ -485,7 +463,6 @@ class _QuickUnits {
 	; Puts the units of units.json and their names into the lexicon.
 	; @param Languages {Array} { Code, Glued, Names = the units of languages/<code>.json }.
 	__New(Lexicon, Data, Languages) {
-		global QUICK_SIGN_BYTES
 		this.ById := Map()
 		for Language in Languages
 			Language.Owners := _QuickUnits.Owners(Lexicon, Data, Language.Code)
@@ -508,8 +485,7 @@ class _QuickUnits {
 	}
 
 	static IsSign(Name) {
-		global QUICK_SIGN_BYTES
-		return StrPut(Name, "UTF-8") - 1 <= QUICK_SIGN_BYTES
+		return StrPut(Name, "UTF-8") - 1 <= _Quick_Rule("sign_bytes")
 	}
 
 	; Which unit the data itself gives each name to, in one language. « Po » is a
@@ -679,11 +655,10 @@ _Quick_Priced(Data, Rates) {
 
 ; How many decimals a value is written with; Digits those of a currency, "" for a unit.
 _Quick_Places(Value, Digits) {
-	global QUICK_DIGITS, QUICK_SMALL_DIGITS
 	Magnitude := Floor(Ln(Abs(Value)) / Ln(10)) + 1
 	if (Digits == "")
-		return Max(0, QUICK_DIGITS - Magnitude)
-	return Magnitude > 0 ? Digits : Max(Digits, QUICK_SMALL_DIGITS - Magnitude)
+		return Max(0, _Quick_Rule("digits") - Magnitude)
+	return Magnitude > 0 ? Digits : Max(Digits, _Quick_Rule("small_digits") - Magnitude)
 }
 
 ; Writes the value asked for, rounded, with the decimal mark of the language; "" past the bounds.
@@ -699,7 +674,7 @@ _Quick_Value(Meaning, Decimal) {
 	Text := Format("{:." . Places . "f}", Value)
 	; An amount of money keeps its zeros.
 	if (Places > 0 && Digits == "")
-		Text := RegExReplace(RegExReplace(Text, "0+$"), "\.$")
+		Text := RTrim(RTrim(Text, "0"), ".")
 	return StrReplace(Text == "-0" ? "0" : Text, ".", Decimal)
 }
 
@@ -711,19 +686,19 @@ _Quick_Value(Meaning, Decimal) {
  */
 QuickAnswers_Prepared(Language, Kind := "units") {
 	global _QuickPrepared, _QuickRates, _SharedDir
-	static English := "en", Names := Map("units", "languages", "currencies", "currency_names")
+	static English := "en"
 	Asked := Kind . " " . Language
 	if _QuickPrepared.Has(Asked)
 		return _QuickPrepared[Asked]
 	Folder := _SharedDir . "\hotstrings\data\quick_answers\"
 	Read(Path) => JsonParse(FileRead(Path, "UTF-8"))
-	Words := Read(Folder . "words.json")["languages"]
+	Words := _Quick_Words()["languages"]
 	Codes := (Language == English || !Words.Has(Language)) ? [English] : [Language, English]
 	Lexicon := _QuickLexicon(TextTargetFold())
 	Languages := []
 	for Code in Codes {
 		Lexicon.AddWords(Words[Code])
-		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(Folder . Names[Kind] . "\" . Code . ".json")["units"] })
+		Languages.Push({ Code: Code, Glued: Words[Code].Get("glued", []), Names: Read(_SharedDir . "\hotstrings\data\locales\" . Code . ".json")[Kind] })
 	}
 	Data := Read(Folder . Kind . ".json")
 	if (Kind == "currencies") {

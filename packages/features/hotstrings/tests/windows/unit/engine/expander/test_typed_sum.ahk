@@ -159,7 +159,7 @@ Test("(typed-sum) the port answers every shared vector", TestTypedSum_SharedVect
 ; Drawn sums, each with what an exact calculator answers.
 TestTypedSum_RandomSums() {
 	global _SharedDir
-	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum_random.cases.json", "UTF-8"))["vectors"]
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\_generated\typed_sum_random.cases.json", "UTF-8"))["vectors"]
 	AssertTrue(Vectors.Length > 0, "the file holds sums")
 	for Vector in Vectors
 		AssertEqual(Vector["expected"], _TypedSumOf(Vector["typed"], Vector["decimal_comma"] ? true : false), Vector["typed"])

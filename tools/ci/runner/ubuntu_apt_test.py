@@ -25,6 +25,13 @@ CANONICAL = owner.PINNED_KEYRING.read_bytes()
 MIRRORS = b"http://azure.archive.ubuntu.com/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n"
 
 
+def setUpModule():
+    """The host's own archive cache never decides: a CI job that restores it has the folder."""
+    absent = patch.object(owner, "DEB_CACHE", Path(__file__) / "absent")
+    absent.start()
+    unittest.addModuleCleanup(absent.stop)
+
+
 class OriginDescriptorModel:
     """Closed descriptor recording port; POSIX flags here are not native evidence."""
 

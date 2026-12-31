@@ -14,7 +14,8 @@ const MODULES = new Set(['menu.engine.personal_files', 'menu.engine.programmable
 const COMMAND_BUILDERS = new Set([
 	'metrics.engine.view.menu_commands',
 	'clipboard.engine.menu_rows',
-	'dictionary.engine.menu_rows'
+	'dictionary.engine.menu_rows',
+	'hotstrings.engine.matcher.answers.rows'
 ]);
 const values = (source) => scriptTokens(source, '.lua');
 const same = (tokens, index, expected) =>
@@ -133,7 +134,7 @@ function closing(tokens, open) {
  * @returns {{src: string, handlers: Set<string>}|undefined}
  */
 function wiredCommands(shared) {
-	const { commandConstantId } = require('./menu-command-constant.cjs');
+	const { commandConstantId, spelledSettingKeys } = require('./menu-command-constant.cjs');
 	const tokens = values(shared),
 		at = (i, kind, value) => tokens[i]?.kind === kind && tokens[i].value === value;
 	const binds = tokens.some(
@@ -182,7 +183,9 @@ function wiredCommands(shared) {
 		if (id === undefined) return undefined;
 		handlers.add(id);
 	}
-	const src = stripComments(shared.slice(tokens[start].start, tokens[end - 1].end), '.lua');
+	const src = spelledSettingKeys(
+		stripComments(shared.slice(tokens[start].start, tokens[end - 1].end), '.lua')
+	);
 	return { src, handlers };
 }
 

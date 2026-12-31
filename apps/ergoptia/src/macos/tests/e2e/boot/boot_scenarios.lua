@@ -23,7 +23,7 @@
 ---    real « Restore recommended values » row, then booted: the navigation
 ---    layer must be non-empty and entered by a key (db71c39bf).
 --- 4. Both processors (boot-arch-ollama-default): every scenario boots on an
----    Apple silicon Mac and on an Intel Mac, at once. The default AI backend
+---    Apple silicon Mac and on an Intel Mac, and two scenarios run at once. The default AI backend
 ---    follows the processor, and an Intel Mac booting an older config.toml
 ---    started the Ollama it never installed, with the AI off, and logged an
 ---    ERROR that arm64 boots could not show. A boot that turns the AI on
@@ -60,6 +60,10 @@ local AppDirs = require("core.fs.engine.app_dirs")
 local CONFIG_REL = AppDirs.config.macos_relative
 
 local ON_WINDOWS = package.config:sub(1, 1) == "\\"
+
+-- How many scenarios run at once, one child for each processor: a boot keeps one
+-- core busy, and the CI machine of this suite has four.
+local SCENARIOS_AT_ONCE = 2
 
 -- The line each boot must reach: the wizard of a fresh install, or the end of
 -- a configured boot.
@@ -521,24 +525,19 @@ local function child_command(ctx, action)
 	}, " ")
 end
 
---- Runs one action on every architecture at once, one child each, so the
---- second processor costs no second wait.
---- @param contexts table Scenario contexts, one per architecture.
---- @param action string boot_child action.
---- @return table outputs Each child's complete output, by context index.
-local function run_children(contexts, action)
-	local jobs = {}
-	for index, ctx in ipairs(contexts) do
-		jobs[index] = "(" .. child_command(ctx, action) .. ") > " .. q(ctx.root .. "/" .. action .. ".out") .. " 2>&1 &"
+--- Runs children at once, so that a second processor or scenario costs no
+--- second wait.
+--- @param jobs table { ctx, action } entries, each scenario context at most once.
+local function run_children(jobs)
+	local commands = {}
+	for index, job in ipairs(jobs) do
+		job.output_path = job.ctx.root .. "/" .. job.action .. ".out"
+		commands[index] = "(" .. child_command(job.ctx, job.action) .. ") > " .. q(job.output_path) .. " 2>&1 &"
 	end
-	jobs[#jobs + 1] = "wait"
+	commands[#commands + 1] = "wait"
 	-- Each child's output is judged, not this shell's status
-	os.execute(table.concat(jobs, " "))
-	local outputs = {}
-	for index, ctx in ipairs(contexts) do
-		outputs[index] = read(ctx.root .. "/" .. action .. ".out") or ""
-	end
-	return outputs
+	os.execute(table.concat(commands, " "))
+	for _, job in ipairs(jobs) do job.output = read(job.output_path) or "" end
 end
 
 --- What one boot showed the user or did to the bundle, as failure lines.
@@ -697,6 +696,147 @@ local function notified_missing_runtime(output, runtime)
 	return false
 end
 
+--- Prepares one scenario's Mac for each architecture.
+--- @param scenario table
+--- @param index integer Its place among the selected ones, which names its folder.
+--- @param shared table What every context holds, and the architectures.
+--- @return table contexts
+local function open_scenario(scenario, index, shared)
+	local contexts = {}
+	for _, arch in ipairs(shared.architectures) do
+		local root = shared.scratch .. "/" .. index .. "-" .. arch
+		local ctx = {
+			root = root, home = root .. "/home", repo = shared.repo, driver = shared.driver, app_root = shared.app_root,
+			interpreter = shared.interpreter, world = shared.world, arch = arch, problems = {},
+			machine = scenario.machine, keep_settings = shared.keep_settings,
+		}
+		run("mkdir -p " .. q(ctx.home) .. " " .. q(root .. "/tmp"))
+		if scenario.setup then scenario.setup(ctx) end
+		contexts[#contexts + 1] = ctx
+	end
+	return contexts
+end
+
+--- init-boot-mlx: the port cleanup belongs to an AI-on boot only, and only an
+--- AI-off boot skips the LLM backend bootstrap, and says so.
+--- @param output string Child output.
+--- @param ai_enabled boolean
+--- @return table problems
+local function judge_ai_boot(output, ai_enabled)
+	local problems = {}
+	local cleanups = boot_port_cleanups(output)
+	if ai_enabled and cleanups ~= 1 then
+		problems[#problems + 1] = "the AI-on boot ran " .. cleanups .. " MLX port cleanup(s), expected 1"
+	elseif not ai_enabled and cleanups ~= 0 then
+		problems[#problems + 1] = "the AI-off boot ran the MLX port cleanup"
+	end
+	if boot_logged(output, LLM_SKIPPED_MARKER) == ai_enabled then
+		problems[#problems + 1] = ai_enabled and "the AI-on boot skipped the LLM backend bootstrap"
+			or "the AI-off boot never skipped the LLM backend bootstrap"
+	end
+	return problems
+end
+
+--- What one child contradicts of its scenario, added to its context.
+--- @param scenario table
+--- @param job table { ctx, action, output }
+local function judge_step(scenario, job)
+	local ctx, action, output = job.ctx, job.action, job.output
+	local function add(problems)
+		for _, problem in ipairs(problems) do ctx.problems[#ctx.problems + 1] = action .. ": " .. problem end
+	end
+	add(judge(output, action, action ~= "restore_recommended" and scenario.marker or nil))
+	add(judge_facts(output, scenario.facts))
+	if scenario.held_gesture_conflict and action == "gesture_conflict" then
+		add(judge_facts(output, { system_tap_3_state = "taken" }))
+	end
+	-- hardening-h: the boot starts no Python at all; the helper starts one,
+	-- which the ROSETTA judgment above then covers.
+	local boot_pythons, action_pythons = started_pythons(output)
+	if #boot_pythons > 0 then add({ "the boot started a Python: " .. boot_pythons[1] }) end
+	if action == "python_helper" and #action_pythons == 0 then add({ "the Python helper started no Python" }) end
+	if action ~= "boot" then return end
+	if scenario.ai_enabled ~= nil then add(judge_ai_boot(output, scenario.ai_enabled)) end
+	local runtime = scenario.ai_runtime and scenario.ai_runtime(ctx.arch) or nil
+	if runtime and not notified_missing_runtime(output, runtime) then
+		add({ "the AI is on without " .. runtime .. ", and no notification names it" })
+	end
+end
+
+--- Runs the steps of several scenarios side by side: the first step of each,
+--- then the second ones.
+--- @param group table { scenario, contexts } entries.
+--- @param options table The options of M.run.
+local function run_steps(group, options)
+	local position = 0
+	while true do
+		position = position + 1
+		local jobs = {}
+		for _, member in ipairs(group) do
+			local action = (options.steps or member.scenario.steps)[position]
+			for _, ctx in ipairs(action and member.contexts or {}) do
+				jobs[#jobs + 1] = { ctx = ctx, action = action, scenario = member.scenario }
+			end
+		end
+		if #jobs == 0 then return end
+		run_children(jobs)
+		for _, job in ipairs(jobs) do
+			if options.on_output then options.on_output(job.action, job.ctx.arch, job.output) end
+			judge_step(job.scenario, job)
+		end
+	end
+end
+
+--- hardening-b: the bundle a boot leaves is the bundle it found.
+--- @param before table Files of the bundle, as a set.
+--- @param after table
+--- @return table problems
+local function bundle_changes(before, after)
+	local problems = {}
+	for path in pairs(after) do
+		if not before[path] then problems[#problems + 1] = "created inside the bundle: " .. path end
+	end
+	for path in pairs(before) do
+		if not after[path] then problems[#problems + 1] = "deleted from the bundle: " .. path end
+	end
+	return problems
+end
+
+--- Every key the preset binds on macOS has at least one manipulator gated on
+--- the layer; the layer was empty before db71c39bf.
+--- @param check table
+--- @param ctx table
+--- @param json table The shared JSON codec.
+local function check_recommended_layer(check, ctx, json)
+	local layer_rows, entering = navigation_layer(ctx.home, json)
+	local preset_keys = recommended_layer_keys(ctx.repo .. "/apps/ergoptia/src/common", "macos")
+	if layer_rows >= preset_keys and preset_keys > 0 and entering > 0 then
+		check.pass(string.format("hardening-e-presets (%s): the recommended navigation layer is deployed "
+			.. "(%d rows for %d preset keys) and a key enters it (%d)", ctx.arch, layer_rows, preset_keys, entering))
+	else
+		check.fail("hardening-e-presets (" .. ctx.arch .. "): the recommended navigation layer is "
+			.. "deployed and entered", string.format("at least %d rows and an entering key", preset_keys),
+			string.format("%d rows, %d entering", layer_rows, entering))
+	end
+end
+
+--- Gives a scenario's verdict for one architecture, then drops its Mac.
+--- @param check table
+--- @param scenario table
+--- @param ctx table
+--- @param json table The shared JSON codec.
+local function close_scenario(check, scenario, ctx, json)
+	local label = "hardening-a/b boot (" .. ctx.arch .. "): " .. scenario.name
+	if #ctx.problems == 0 then
+		check.pass(label)
+	else
+		check.fail(label, "no ERROR, dialog or bundle write, any missing AI runtime named, and its facts",
+			table.concat(ctx.problems, "\n        ", 1, math.min(#ctx.problems, 12)))
+	end
+	if scenario.recommended then check_recommended_layer(check, ctx, json) end
+	run("rm -rf " .. q(ctx.root))
+end
+
 --- Runs every scenario through `check`, on every architecture.
 --- @param check table { pass(label), fail(label, expected, actual), skip(label) }
 --- @param options table { driver, interpreter, scenario?, source_repo?, steps?,
@@ -727,106 +867,26 @@ function M.run(check, options)
 	local app_root = scratch .. "/app"
 	stage_app(repo, app_root)
 	local before = bundle_files(app_root)
-	for index, scenario in ipairs(selected) do
-		local contexts = {}
-		for _, arch in ipairs(options.architectures or world.ARCHITECTURES) do
-			local root = scratch .. "/" .. index .. "-" .. arch
-			local ctx = {
-				root = root, home = root .. "/home", repo = repo, driver = options.driver, app_root = app_root,
-				interpreter = options.interpreter, world = world, arch = arch, problems = {},
-				machine = scenario.machine, keep_settings = options.keep_settings,
-			}
-			run("mkdir -p " .. q(ctx.home) .. " " .. q(root .. "/tmp"))
-			if scenario.setup then scenario.setup(ctx) end
-			contexts[#contexts + 1] = ctx
+	local shared = {
+		scratch = scratch, repo = repo, driver = options.driver, app_root = app_root, world = world,
+		interpreter = options.interpreter, keep_settings = options.keep_settings,
+		architectures = options.architectures or world.ARCHITECTURES,
+	}
+	for first = 1, #selected, SCENARIOS_AT_ONCE do
+		local group = {}
+		for index = first, math.min(first + SCENARIOS_AT_ONCE - 1, #selected) do
+			group[#group + 1] = { scenario = selected[index], contexts = open_scenario(selected[index], index, shared) }
 		end
-		for _, action in ipairs(options.steps or scenario.steps) do
-			local outputs = run_children(contexts, action)
-			local marker = action ~= "restore_recommended" and scenario.marker or nil
-			for context_index, ctx in ipairs(contexts) do
-				local output = outputs[context_index]
-				if options.on_output then options.on_output(action, ctx.arch, output) end
-				local held_conflict = scenario.held_gesture_conflict and action == "gesture_conflict"
-				for _, problem in ipairs(judge(output, action, marker)) do
-					ctx.problems[#ctx.problems + 1] = action .. ": " .. problem
-				end
-				for _, problem in ipairs(judge_facts(output, scenario.facts)) do
-					ctx.problems[#ctx.problems + 1] = action .. ": " .. problem
-				end
-				if held_conflict then
-					for _, problem in ipairs(judge_facts(output, { system_tap_3_state = "taken" })) do
-						ctx.problems[#ctx.problems + 1] = action .. ": " .. problem
-					end
-				end
-				-- hardening-h: the boot starts no Python at all; the helper starts one,
-				-- which the ROSETTA judgement above then covers.
-				local boot_pythons, action_pythons = started_pythons(output)
-				if #boot_pythons > 0 then
-					ctx.problems[#ctx.problems + 1] = action .. ": the boot started a Python: " .. boot_pythons[1]
-				end
-				if action == "python_helper" and #action_pythons == 0 then
-					ctx.problems[#ctx.problems + 1] = action .. ": the Python helper started no Python"
-				end
-				-- init-boot-mlx: the port cleanup belongs to an AI-on boot only.
-				if action == "boot" and scenario.ai_enabled ~= nil then
-					local cleanups = boot_port_cleanups(output)
-					if scenario.ai_enabled and cleanups ~= 1 then
-						ctx.problems[#ctx.problems + 1] = action .. ": the AI-on boot ran " .. cleanups
-							.. " MLX port cleanup(s), expected 1"
-					elseif not scenario.ai_enabled and cleanups ~= 0 then
-						ctx.problems[#ctx.problems + 1] = action .. ": the AI-off boot ran the MLX port cleanup"
-					end
-					-- The LLM backend bootstrap is skipped, and said so, on an AI-off boot only.
-					local skipped = boot_logged(output, LLM_SKIPPED_MARKER)
-					if skipped == scenario.ai_enabled then
-						ctx.problems[#ctx.problems + 1] = action .. (scenario.ai_enabled
-							and ": the AI-on boot skipped the LLM backend bootstrap"
-							or ": the AI-off boot never skipped the LLM backend bootstrap")
-					end
-				end
-				local runtime = action == "boot" and scenario.ai_runtime and scenario.ai_runtime(ctx.arch) or nil
-				if runtime and not notified_missing_runtime(output, runtime) then
-					ctx.problems[#ctx.problems + 1] = action .. ": the AI is on without " .. runtime
-						.. ", and no notification names it"
-				end
-			end
-		end
-		-- hardening-b: the bundle a boot leaves is the bundle it found.
+		run_steps(group, options)
 		local after = bundle_files(app_root)
-		local bundle_problems = {}
-		for path in pairs(after) do
-			if not before[path] then bundle_problems[#bundle_problems + 1] = "created inside the bundle: " .. path end
-		end
-		for path in pairs(before) do
-			if not after[path] then bundle_problems[#bundle_problems + 1] = "deleted from the bundle: " .. path end
-		end
+		local changes = bundle_changes(before, after)
 		before = after
-		for _, ctx in ipairs(contexts) do
-			-- The boots of one scenario run at once: either may have written it
-			for _, problem in ipairs(bundle_problems) do ctx.problems[#ctx.problems + 1] = problem end
-			local label = "hardening-a/b boot (" .. ctx.arch .. "): " .. scenario.name
-			if #ctx.problems == 0 then
-				check.pass(label)
-			else
-				check.fail(label, "no ERROR, dialog or bundle write, any missing AI runtime named, and its facts",
-					table.concat(ctx.problems, "\n        ", 1, math.min(#ctx.problems, 12)))
+		for _, member in ipairs(group) do
+			for _, ctx in ipairs(member.contexts) do
+				-- The boots of one group run at once: any of them may have written it
+				for _, problem in ipairs(changes) do ctx.problems[#ctx.problems + 1] = problem end
+				close_scenario(check, member.scenario, ctx, json)
 			end
-			if scenario.recommended then
-				-- Every key the preset binds on macOS has at least one manipulator gated
-				-- on the layer; the layer was empty before db71c39bf.
-				local layer_rows, entering = navigation_layer(ctx.home, json)
-				local preset_keys = recommended_layer_keys(repo .. "/apps/ergoptia/src/common", "macos")
-				if layer_rows >= preset_keys and preset_keys > 0 and entering > 0 then
-					check.pass(string.format("hardening-e-presets (%s): the recommended navigation layer is deployed "
-						.. "(%d rows for %d preset keys) and a key enters it (%d)", ctx.arch, layer_rows, preset_keys,
-						entering))
-				else
-					check.fail("hardening-e-presets (" .. ctx.arch .. "): the recommended navigation layer is "
-						.. "deployed and entered", string.format("at least %d rows and an entering key", preset_keys),
-						string.format("%d rows, %d entering", layer_rows, entering))
-				end
-			end
-			run("rm -rf " .. q(ctx.root))
 		end
 	end
 	run("rm -rf " .. q(scratch))

@@ -3779,7 +3779,7 @@ custom_i18n = "menu.hotstrings.backspace_restore_window_custom"
 custom_unit_i18n = "hs_config.unit_ms"
 
 # The quick answers, what « = » does after a sum or a question
-# (common/hotstrings/engine/matcher/answers.lua): each is offered until Tab types it,
+# (common/hotstrings/engine/matcher/answers/door.lua): each is offered until Tab types it,
 # writes itself, or never comes. The name of each holds an example to try.
 [[menu.hotstrings_params_group]]
 type = "---"

@@ -8,15 +8,16 @@
 --- the preferences instance that asks, so both see the same ones.
 --- ==============================================================================
 
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local Answers = require("hotstrings.engine.matcher.answers.door")
 
---- The rule of a setting that says what « = » does (hotstrings/engine/matcher/answers.lua).
---- @param what string What it answers, for the refusal.
---- @return function rule
-local function answer_rule(what)
-	return function(value)
-		if TypedSum.is_mode(value) then return true end
-		return false, what .. " is not offer, write or off"
+--- Adds the rule of each setting that says what « = » does.
+--- @param rules table Filled in place.
+local function add_answer_rules(rules)
+	for _, leaf in ipairs(Answers.LEAVES) do
+		rules[leaf] = function(value)
+			if Answers.is_mode(value) then return true end
+			return false, leaf .. " is none of its choices"
+		end
 	end
 end
 
@@ -55,9 +56,6 @@ local function listed_rules(deps)
 			if type(value) == "boolean" then return true end
 			return false, "the magic key space is not a boolean"
 		end,
-		typed_sums = answer_rule("the result of a typed sum"),
-		quick_units = answer_rule("the answer about units"),
-		quick_currencies = answer_rule("the answer about currencies"),
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end
 			return false, "the Backspace restore is not a boolean"
@@ -109,6 +107,7 @@ end
 return function(deps)
 	local ConfigKeys, CapsWordPolicy, PauseSwitchPolicy = deps.ConfigKeys, deps.CapsWordPolicy, deps.PauseSwitchPolicy
 	local SCALAR_VALUE_RULES = listed_rules(deps)
+	add_answer_rules(SCALAR_VALUE_RULES)
 	-- The CapsWord delay and delimiters follow the shared policy's rules.
 	SCALAR_VALUE_RULES.caps_word_idle_timeout_seconds = function(value)
 		if CapsWordPolicy.validate_idle_timeout(value) then return true end

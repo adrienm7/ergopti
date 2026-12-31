@@ -473,10 +473,10 @@
 		},
 		{
 			"id": "hotstrings-quick-answers-names",
-			"files": ["{hotstrings.catalog}/common/quick_answers/languages/*.json"],
+			"files": ["{hotstrings.catalog}/common/locales/*.json"],
 			"version": 1,
 			"field": "schema_version",
-			"data_keys": ["units"]
+			"data_keys": ["units", "currencies"]
 		},
 		{
 			"id": "hotstrings-quick-answers-currencies",
@@ -484,13 +484,6 @@
 			"version": 1,
 			"field": "schema_version",
 			"data_keys": ["units[].names"]
-		},
-		{
-			"id": "hotstrings-quick-answers-currency-names",
-			"files": ["{hotstrings.catalog}/common/quick_answers/currency_names/*.json"],
-			"version": 1,
-			"field": "schema_version",
-			"data_keys": ["units"]
 		},
 		{
 			"id": "hotstrings-quick-answers-rates",

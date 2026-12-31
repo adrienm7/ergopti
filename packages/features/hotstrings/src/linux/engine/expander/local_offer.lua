@@ -59,6 +59,9 @@ end
 --- @param what string What is offered, for the log.
 --- @return table { show(offer), withdraw(), take(detail) }
 function M.new(ports, log, what)
+	for _, name in ipairs({ "blocks_text", "capture_text_owner", "inject" }) do
+		if type(ports[name]) ~= "function" then error("a local offer needs the " .. name .. " port", 3) end
+	end
 	local current = nil
 	local place = {}
 

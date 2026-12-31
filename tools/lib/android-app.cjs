@@ -70,7 +70,7 @@ const INPUTS = Object.freeze(
 		// The result of a sum: the names of its functions, and the cases every engine replays.
 		'{packages}/features/hotstrings/catalog/common/typed_sum.json',
 		'{packages}/features/hotstrings/tests/common/unit/typed_sum.cases.json',
-		'{packages}/features/hotstrings/tests/common/unit/typed_sum_random.cases.json',
+		'{packages}/features/hotstrings/tests/common/unit/_generated/typed_sum_random.cases.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
 		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',

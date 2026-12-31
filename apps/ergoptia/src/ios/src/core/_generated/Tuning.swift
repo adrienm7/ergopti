@@ -375,4 +375,11 @@ public enum Tuning {
 		public static let shown: Int = 16
 		public static let found: Int = 100
 	}
+
+	public enum Sums {
+		public static let digits: Int = 12
+		public static let exponentDigits: Int = 3
+		public static let mostPower: Int = 999
+		public static let mostFactorial: Int = 33
+	}
 }

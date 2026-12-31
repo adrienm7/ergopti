@@ -598,7 +598,7 @@ description_key = "menu.hotstrings.magic_key_space_enabled"
 # gives « 12 + 30 = 42 », after the same space as stands before « = »), or nothing
 # (« off »). Numbers, powers, functions, + − × ÷, parentheses and percents in their
 # usual order; a date, a version or « f(2) = » give nothing. The rule is one shared
-# function, common/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey
+# function, common/hotstrings/engine/matcher/answers/typed_sum.lua, which the AutoHotkey
 # port and the phone keyboards (Sum.java, Sum.swift) replay from
 # typed_sum.cases.json. The phones offer the result in their bar.
 [[features.hotstrings]]
@@ -616,8 +616,8 @@ description_key = "menu.hotstrings.typed_sums"
 # choices of typed_sums. The question is read from its parts, in any order; one unknown
 # word and nothing is answered. The units are quick_answers/units.json, their names
 # those of Unicode CLDR in 21 languages; the rule is one shared function,
-# common/hotstrings/engine/matcher/quick_answers.lua, which the AutoHotkey port replays
-# from quick_answers.cases.json and quick_answers_random.cases.json.
+# common/hotstrings/engine/matcher/answers/quick_answers.lua, which the AutoHotkey port replays
+# from quick_answers.cases.json and _generated/quick_answers_random.cases.json.
 [[features.hotstrings]]
 id = "quick_units"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }

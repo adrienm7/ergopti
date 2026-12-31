@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"_comment": "Source: European Central Bank, euro foreign exchange reference rates. Written by tools/codegen/hotstrings/fetch-currency-rates.cjs: one euro is worth so many of each.",
+	"_comment": "Source: European Central Bank, euro foreign exchange reference rates. Written by fetch-currency-rates.cjs: one euro is worth so many of each.",
 	"source": "ECB",
 	"day": "2026-12-31",
 	"rates": {

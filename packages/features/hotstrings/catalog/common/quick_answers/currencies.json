@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"description": "The currencies « 25 USD en EUR = » converts, the likeliest first: those of rates.json. sign: what the answer writes; digits: how many decimals it keeps; signs: how it is written in every language; names: everyday words by language, which mean the currency of the people who speak it. The full names are those of Unicode CLDR, currency_names/<language>.json.",
+	"description": "The currencies « 25 USD en EUR = » converts, the likeliest first: those of rates.json. sign: what the answer writes; digits: how many decimals it keeps; signs: how it is written in every language; names: everyday words by language, which mean the currency of the people who speak it. The full names are those of Unicode CLDR, locales/<language>.json.",
 	"units": [
 		{
 			"id": "EUR",

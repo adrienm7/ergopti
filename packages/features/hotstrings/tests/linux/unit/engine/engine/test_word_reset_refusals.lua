@@ -80,8 +80,8 @@ local OUTDATED = {
 	{ leaf = "idle_reset_seconds", stored = 3601, say = { "the value is refused (", "3600 s)" } },
 	{ leaf = "cascade_max_arrows", stored = 0, say = { "the value is not a whole number from 1 to 10" } },
 	{ leaf = "backspace_restore_window_ms", stored = -5, say = { "the value is refused (", " ms)" } },
-	{ leaf = "reminder_mode", stored = "loud", say = { "the value is not off, reminder or strict" } },
-	{ leaf = "typed_sums", stored = true, say = { "the value is not offer, write or off" } },
+	{ leaf = "reminder_mode", stored = "loud", say = { "the value is none of its choices" } },
+	{ leaf = "typed_sums", stored = true, say = { "the value is none of its choices" } },
 	{ leaf = "click_resets_word", stored = "no", say = { "the value is not a boolean" } },
 }
 
@@ -139,8 +139,8 @@ helpers.describe("word reset refusals: a broken shipped default", function()
 		{ leaf = "cascade_max_arrows", say = "the manifest default of cascade_max_arrows must be valid" },
 		{ leaf = "backspace_restore_window_ms",
 			say = "the manifest default of backspace_restore_window_ms must be valid" },
-		{ leaf = "reminder_mode", say = "the manifest default of reminder_mode must be off, reminder or strict" },
-		{ leaf = "typed_sums", say = "the manifest default of typed_sums must be offer, write or off" },
+		{ leaf = "reminder_mode", say = "the manifest default of reminder_mode must be one of its choices" },
+		{ leaf = "typed_sums", say = "the manifest default of typed_sums must be one of its choices" },
 		{ leaf = "click_resets_word", say = "the manifest default of click_resets_word must be a boolean" },
 	}
 	for _, case in ipairs(BROKEN) do
@@ -180,9 +180,9 @@ local REFUSED = {
 		say = "Invalid value 'yes' for hotstrings.click_resets_word refused." },
 	{ setter = "set_idle_seconds", value = -1, say = "Invalid idle delay '-1' refused." },
 	{ setter = "set_cascade_max_arrows", value = 0, say = "Invalid cascade arrow count '0' refused." },
-	{ setter = "set_reminder_mode", value = "loud", say = "hotstrings.reminder_mode refused: 'loud' is not off, reminder or strict." },
+	{ setter = "set_reminder_mode", value = "loud", say = "hotstrings.reminder_mode refused: 'loud' is none of its choices." },
 	{ setter = "set_answer_mode", leaf = "typed_sums", value = true,
-		say = "hotstrings.typed_sums refused: 'true' is not offer, write or off." },
+		say = "hotstrings.typed_sums refused: 'true' is none of its choices." },
 	{ setter = "set_backspace_restore_window_ms", value = -5, say = "Invalid Backspace undo window '-5' refused." },
 }
 

@@ -70,7 +70,7 @@ public class SumTest extends Bench {
 	public void theSharedCases() throws Exception {
 		java.util.Locale usual = java.util.Locale.getDefault();
 		try {
-			for (String file : new String[] { "typed_sum", "typed_sum_random" }) {
+			for (String file : new String[] { "typed_sum", "_generated/typed_sum_random" }) {
 				java.io.File cases = new java.io.File(System.getProperty("ergopti.typing"), file + ".cases.json");
 				org.json.JSONArray all = new org.json.JSONObject(
 					new String(java.nio.file.Files.readAllBytes(cases.toPath()), "UTF-8")

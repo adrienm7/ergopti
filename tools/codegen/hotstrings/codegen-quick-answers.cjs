@@ -25,9 +25,9 @@ const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { drawer } = require('../../lib/hotstrings/seeded-draws.cjs');
 
-const PACKAGE = repoPaths.abs('packages', 'features', 'hotstrings');
-const DATA = path.join(PACKAGE, 'catalog', 'common', 'quick_answers');
-const OUT_PATH = path.join(PACKAGE, 'tests', 'common', 'unit', 'quick_answers_random.cases.json');
+const PACKAGE = repoPaths.abs('hotstrings');
+const DATA = repoPaths.abs('hotstrings.catalog', 'common/quick_answers');
+const OUT_PATH = path.join(PACKAGE, 'tests/common/unit/_generated/quick_answers_random.cases.json');
 const SEED = 20261231;
 // How many questions are drawn from each unit, in each language.
 const ROUNDS = 2;
@@ -95,12 +95,15 @@ function ownNames(units, words, language) {
 		for (const code of ['en', language]) {
 			for (const name of unit.signs || []) hold(name, unit.id);
 			for (const name of unit.names?.[code] || []) hold(name, unit.id);
-			for (const name of readJson(path.join(DATA, 'languages', `${code}.json`)).units[unit.id] ||
-				[])
+			for (const name of readJson(
+				repoPaths.abs('hotstrings.catalog', `common/locales/${code}.json`)
+			).units[unit.id] || [])
 				hold(name, unit.id);
 		}
+	// The words that multiply are the names of their numbers.
 	for (const code of ['en', language])
-		for (const list of Object.values(words[code])) for (const word of list) hold(word, 'word');
+		for (const list of Object.values(words[code]))
+			for (const word of Array.isArray(list) ? list : Object.keys(list)) hold(word, 'word');
 	return new Map(
 		units.map((unit) => [
 			unit.id,
@@ -156,7 +159,7 @@ function main() {
 			}
 	}
 	const description =
-		'Questions drawn by tools/codegen/hotstrings/codegen-quick-answers.cjs: every text of « typed » asks the same and has the one answer « expected ». Do not edit; run the tool.';
+		'Questions drawn by codegen-quick-answers.cjs: every text of « typed » asks the same and has the one answer « expected ». Do not edit; run the tool.';
 	fs.writeFileSync(OUT_PATH, JSON.stringify({ description, vectors }, null, '\t') + '\n');
 	console.log(`${vectors.length} questions`);
 }

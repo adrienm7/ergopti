@@ -105,9 +105,9 @@ by `tools/codegen/hotstrings/codegen-unicode-names.cjs` from the files vendored 
 `tools/codegen/unicode/`, for the layout editor's name search and character
 magnifier.
 
-`hotstrings/data/quick_answers/languages/` holds the names of the units in 21
+`hotstrings/data/locales/` holds the names of the units and currencies in 21
 languages, taken from Unicode CLDR 49.1 by
-`tools/codegen/hotstrings/codegen-quick-units.cjs`, for the conversion of units
+`tools/codegen/hotstrings/codegen-quick-units.cjs`, for the conversions
 after « = ». The same license applies.
 
 UNICODE LICENSE V3

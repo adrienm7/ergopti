@@ -11,16 +11,16 @@ final class SumFunctions {
 	/** What a step keeps, more than any result shows. */
 	static final MathContext STEP = MathContext.DECIMAL128;
 	/** An exponent longer than this is past what a sum may reach. */
-	static final int EXPONENT_DIGITS = 3;
+	static final int EXPONENT_DIGITS = Shared.Tuning.SUMS_EXPONENT_DIGITS;
 	/** The largest magnitude of a number or a step: what the numbers of the iPhone hold. */
 	private static final BigDecimal LARGEST = BigDecimal.ONE.movePointRight(38);
 	/** The digits a double holds for certain: past them, the zero of a sine is no zero. */
 	private static final MathContext CERTAIN = new MathContext(15, RoundingMode.HALF_UP);
 	/** Below this, a sine or a cosine is the zero its angle stands for. */
 	private static final double NEAR_ZERO = 1e-14;
-	private static final int MOST_POWER = 999,
-		MOST_FACTORIAL = 33,
-		MOST_PLACES = 12;
+	private static final int MOST_POWER = Shared.Tuning.SUMS_MOST_POWER,
+		MOST_FACTORIAL = Shared.Tuning.SUMS_MOST_FACTORIAL,
+		MOST_PLACES = Shared.Tuning.SUMS_DIGITS;
 
 	private SumFunctions() {}
 

@@ -1,6 +1,17 @@
 {
 	"schema_version": 1,
-	"description": "The words of a quick answer beside its values (typed « combien font 10 km en miles ? = »), by language: links, before what is asked for; fillers, which change nothing; ones, an article that stands for 1; times, what multiplies the number before it; glued, what is written in one word with the unit after it. Those of the user's language and of English are read. An accent, a capital, a hyphen or an apostrophe never counts.",
+	"description": "The words of a quick answer beside its values (typed « combien font 10 km en miles ? = »), by language: links, before what is asked for; fillers, which change nothing; ones, an article that stands for 1; times, what multiplies the number before it; glued, what is written in one word with the unit after it. Those of the user's language and of English are read. rule: the limits every port reads with. longest: a question of more characters is a text; thousands: how many digits stand between two signs of a number; unused_cost, case_cost: what a reading costs when a word before what is asked for says nothing, « $25 in yen », and when the capitals of a sign are not those typed; repaired_from: a word of fewer letters is too close to others to be repaired; tried: how many ways to cut a question are tried; sign_bytes: a name of so few bytes is a sign, whose capitals say something; digits: how many significant digits an answer keeps; small_digits: how many an amount of money below one keeps. An accent, a capital, a hyphen or an apostrophe never counts.",
+	"rule": {
+		"longest": 120,
+		"thousands": 3,
+		"unused_cost": 0.5,
+		"case_cost": 1,
+		"repaired_from": 5,
+		"tried": 4000,
+		"sign_bytes": 3,
+		"digits": 6,
+		"small_digits": 2
+	},
 	"languages": {
 		"en": {
 			"links": ["to", "in", "into", "as", "=>", "->", "→", ">"],

@@ -19,7 +19,7 @@
 ; The preview-switch readers the loader publishes to. The engine includes the same
 ; file; an already included file is skipped.
 #Include ../../../hotstrings/engine/matcher/preview_switches.ahk
-#Include ../../../hotstrings/engine/matcher/answer_modes.ahk
+#Include ../../../hotstrings/engine/expander/answer_modes.ahk
 ; The generated key vocabulary (a dedupe-safe include: menu_manifest.ahk names it too).
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 #Include %A_LineFile%\..\..\..\..\core\lifecycle\engine\value_check.ahk

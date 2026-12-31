@@ -25,8 +25,6 @@ struct SumText {
 	private static let valueEnds = Set(")π!°")
 	/// What a value begins with, beside a digit, a letter and a minus.
 	private static let valueStarts = Set("(√π")
-	/// The code points past the first plane: an emoji that touches a number is no sum.
-	private static let pastFirstPlane: UInt32 = 0xFFFF
 
 	/// The text before « = ».
 	let text: [Character]
@@ -47,7 +45,8 @@ struct SumText {
 
 	func isLetter(_ i: Int) -> Bool {
 		guard let sign = self[i], sign != "π" else { return false }
-		return sign.isLetter || sign.unicodeScalars.first!.value > SumText.pastFirstPlane
+		// Past the first plane, an emoji: one that touches a number is no sum.
+		return sign.isLetter || UTF16.width(sign.unicodeScalars.first!) > 1
 	}
 
 	/// What a superscript raises to, a digit or a minus; nil for any other sign.

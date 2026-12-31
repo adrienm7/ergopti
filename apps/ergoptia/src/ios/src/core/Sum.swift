@@ -6,10 +6,11 @@ import Foundation
 /// usual order. The rule of typed_sum.lua, held to the same cases as every system.
 struct Sum {
 	/// More digits than anyone reads at a glance.
-	private static let digits = 12
+	private static let digits = Tuning.Sums.digits
 	private static let pi = Decimal(string: "3.14159265358979323846")!
 	private static let e = Decimal(string: "2.71828182845904523536")!
-	private static let halfTurn: Decimal = 180
+	/// One degree, in radians.
+	private static let degree = pi / 180
 
 	private let tokens: [SumTokens.Token]
 	private var at = 0
@@ -126,7 +127,7 @@ struct Sum {
 		} else if take("°") {
 			// Outside a sine, « 20° » is a temperature.
 			if angles == 0 { throw NoSum() }
-			value = value * Sum.pi / Sum.halfTurn
+			value = value * Sum.degree
 		}
 		guard take("^") else { return value }
 		hasWorked = true

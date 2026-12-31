@@ -4,12 +4,12 @@
 --- MODULE: Quick Answers Contract (tests)
 --- DESCRIPTION:
 --- Replays the written and the drawn questions through the shared rule
---- (hotstrings/engine/matcher/quick_answers.lua), for the suites of macOS and Linux.
+--- (hotstrings/engine/matcher/answers/quick_answers.lua), for the suites of macOS and Linux.
 --- ==============================================================================
 
 local M = {}
 
-local QuickAnswers = require("hotstrings.engine.matcher.quick_answers")
+local QuickAnswers = require("hotstrings.engine.matcher.answers.quick_answers")
 local SumData = require("tests.lua.typed_sum_data")
 
 local FOLDER = "tests/corpus/hotstrings/"
@@ -66,8 +66,8 @@ local function check_examples(helpers)
 	end
 end
 
---- @param helpers table The driver's test helpers.
-function M.run(helpers)
+--- The questions about units.
+local function run_units(helpers)
 	local prepared = {}
 
 	local function asked(rule, language, typed)
@@ -83,7 +83,7 @@ function M.run(helpers)
 		end
 
 		helpers.it("a question gives one answer in every order of its parts", function()
-			local vectors = SumData.read(FOLDER .. "quick_answers_random.cases.json").vectors
+			local vectors = SumData.read(FOLDER .. "_generated/quick_answers_random.cases.json").vectors
 			helpers.assert_true(#vectors > 0, "the file holds questions")
 			for _, vector in ipairs(vectors) do
 				for _, typed in ipairs(vector.typed) do
@@ -102,6 +102,27 @@ function M.run(helpers)
 			check_examples(helpers)
 		end)
 
+		helpers.it("an offer tells whose unit it takes where the name has several sizes", function()
+			local Answers = require("hotstrings.engine.matcher.answers.door")
+			local function shown(typed)
+				local written, mode, variant = Answers.after(typed, function() return "offer" end, "en", SumData.read)
+				helpers.assert_eq(mode, "offer")
+				return Answers.shown(written, variant)
+			end
+			helpers.assert_eq(shown("1 gallon in liters ="), "3.78541 L (US)")
+			helpers.assert_eq(shown("4.54609 liters in imperial gallons ="), "1 imp gal")
+			helpers.assert_eq(shown("12 + 30 ="), "42")
+		end)
+
+		helpers.it("a language without words is read in English", function()
+			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx", "units")), "6.21371 mi")
+		end)
+	end)
+end
+
+--- The questions about currencies.
+local function run_currencies(helpers)
+	helpers.describe("quick answers: the shared cases about money", function()
 		for index, vector in ipairs(SumData.read(FOLDER .. "quick_currencies.cases.json").vectors) do
 			helpers.it(string.format("currency %d (%s): %q", index, vector.language, vector.typed), function()
 				local answer, day = QuickAnswers.of(vector.typed, vector.language == WITH_COMMA,
@@ -125,23 +146,36 @@ function M.run(helpers)
 				helpers.assert_true((shipped.rates[currency.id] or 0) > 0, currency.id)
 			end
 		end)
+	end)
+end
 
-		helpers.it("an offer tells whose unit it takes where the name has several sizes", function()
-			local Answers = require("hotstrings.engine.matcher.answers")
-			local function shown(typed)
-				local written, mode, variant = Answers.after(typed, function() return "offer" end, "en", SumData.read)
-				helpers.assert_eq(mode, "offer")
-				return Answers.shown(written, variant)
+--- What the other ports and the menus share with the rule.
+local function run_shared(helpers)
+	helpers.describe("quick answers: what every port shares", function()
+		helpers.it("the shared rule reads with the limits the other ports read", function()
+			local rule = {}
+			for _, part in ipairs({ "text", "lexicon", "units" }) do
+				for name, value in pairs(require("hotstrings.engine.matcher.answers.quick_answers." .. part).RULE) do rule[name] = value end
 			end
-			helpers.assert_eq(shown("1 gallon in liters ="), "3.78541 L (US)")
-			helpers.assert_eq(shown("4.54609 liters in imperial gallons ="), "1 imp gal")
-			helpers.assert_eq(shown("12 + 30 ="), "42")
+			helpers.assert_eq(rule, SumData.read("hotstrings/data/quick_answers/words.json").rule)
 		end)
 
-		helpers.it("a language without words is read in English", function()
-			helpers.assert_eq(QuickAnswers.of("10 km to miles =", false, QuickAnswers.prepare(SumData.read, "xx", "units")), "6.21371 mi")
+		helpers.it("every answerer has its menu row, in the order they are asked", function()
+			local rows = {}
+			for index, wire in ipairs(require("hotstrings.engine.matcher.answers.rows").WIRING) do
+				helpers.assert_eq(wire.setting, "hotstrings." .. wire.id)
+				rows[index] = wire.id
+			end
+			helpers.assert_eq(rows, require("hotstrings.engine.matcher.answers.door").LEAVES)
 		end)
 	end)
+end
+
+--- @param helpers table The driver's test helpers.
+function M.run(helpers)
+	run_units(helpers)
+	run_currencies(helpers)
+	run_shared(helpers)
 end
 
 return M

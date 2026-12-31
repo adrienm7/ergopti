@@ -50,7 +50,7 @@ const SPEED_CASES = repoPaths.abs(
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
 /** The sums and their results, those written by hand and those drawn, which every system replays. */
-const SUM_CASES = ['typed_sum', 'typed_sum_random'].map((name) =>
+const SUM_CASES = ['typed_sum', '_generated/typed_sum_random'].map((name) =>
 	repoPaths.abs('hotstrings', `tests/common/unit/${name}.cases.json`)
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */

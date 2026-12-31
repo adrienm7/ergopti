@@ -14,8 +14,8 @@
  * 2. Run before a release, never by a gate: the checks need no network.
  *
  * USAGE:
- *     node tools/codegen/hotstrings/fetch-currency-rates.cjs
- *     node tools/codegen/hotstrings/fetch-currency-rates.cjs --file=<eurofxref-daily.xml>
+ *     node fetch-currency-rates.cjs
+ *     node fetch-currency-rates.cjs --file=<eurofxref-daily.xml>
  * ==============================================================================
  */
 
@@ -26,14 +26,7 @@ const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { cliOption } = require('../../lib/host/cli-option.cjs');
 
-const DATA = repoPaths.abs(
-	'packages',
-	'features',
-	'hotstrings',
-	'catalog',
-	'common',
-	'quick_answers'
-);
+const DATA = repoPaths.abs('hotstrings.catalog', 'common/quick_answers');
 const URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 
 /** The day and the rates of the bank's file; every currency of currencies.json must be there. */
@@ -61,7 +54,7 @@ async function main() {
 	const out = {
 		schema_version: 1,
 		_comment:
-			'Source: European Central Bank, euro foreign exchange reference rates. Written by tools/codegen/hotstrings/fetch-currency-rates.cjs: one euro is worth so many of each.',
+			'Source: European Central Bank, euro foreign exchange reference rates. Written by fetch-currency-rates.cjs: one euro is worth so many of each.',
 		source: 'ECB',
 		day,
 		rates

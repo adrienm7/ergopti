@@ -7,7 +7,11 @@
 --- cannot be used stops the driver at the file to repair, not at a wrong comma.
 --- ==============================================================================
 
-local TypedSum = require("hotstrings.engine.matcher.typed_sum")
+local TypedSum = require("hotstrings.engine.matcher.answers.typed_sum")
+local Text = require("hotstrings.engine.matcher.answers.typed_sum.text")
+local Functions = require("hotstrings.engine.matcher.answers.typed_sum.functions")
+local Tokens = require("hotstrings.engine.matcher.answers.typed_sum.tokens")
+local SumData = require("tests.lua.typed_sum_data")
 local AutomaticSpace = require("hotstrings.engine.matcher.automatic_space")
 
 local SHIPPED = { space = " ", quote = "'", spaced_language = "fr", blanks = " ", word_goes_on = "-", sticks = ",",
@@ -29,9 +33,25 @@ return function(helpers)
 			helpers.assert_eq(TypedSum.of("0-3000000*10000000=", false, {}), "-30000000000000")
 		end)
 
+		helpers.it("(typed-sum-rule) the shared rule computes with what the other ports read", function()
+			local rule = SumData.read("hotstrings/data/typed_sum.json").rule
+			helpers.assert_eq(Text.OPERATORS, rule.signs)
+			helpers.assert_eq(Text.SUPERSCRIPTS, rule.superscripts)
+			helpers.assert_eq(Functions.DIGITS, rule.digits)
+			helpers.assert_eq(Functions.PRECISION, rule.certain_digits)
+			helpers.assert_eq(Tokens.EXPONENT_DIGITS, rule.exponent_digits)
+			helpers.assert_eq(#tostring(rule.most_power), rule.exponent_digits, "the longest exponent that is multiplied out")
+			local names = TypedSum.names(SumData.read)
+			local largest = rule.most_factorial
+			helpers.assert_true(TypedSum.of("ln(" .. largest .. "!) =", false, names) ~= nil, "the largest factorial")
+			helpers.assert_eq(TypedSum.of("ln(" .. (largest + 1) .. "!) =", false, names), nil, "one more")
+			helpers.assert_eq(TypedSum.of("pi - " .. rule.pi .. " =", false, names), "0")
+			helpers.assert_eq(TypedSum.of("ln(" .. rule.e .. ") =", false, names), "1")
+		end)
+
 		helpers.it("(typed-sum-broken-data) names what a broken list of languages lacks", function()
 			-- The list is read once: a fresh copy, so that no earlier case has read it.
-			local fresh = assert(loadfile(assert(package.searchpath("hotstrings.engine.matcher.typed_sum", package.path))))()
+			local fresh = assert(loadfile(assert(package.searchpath("hotstrings.engine.matcher.answers.typed_sum", package.path))))()
 			local function named(changes)
 				local functions = {}
 				for _, name in ipairs({ "exp", "ln", "log", "sqrt", "sin", "cos", "tan", "abs", "round", "min", "max" }) do

@@ -260,6 +260,19 @@ for (const inactive of [
 ])
 	assert.equal(wired(inactive).size, 0, 'imports, prose and unrelated calls credit no wired id');
 const call = 'ctx.commands = require("metrics.engine.view.menu_commands").build(ports)';
+// The setting a row reads is named as surely by its generated constant as by its path.
+const [{ src: wiredSource }] = resolve(
+	[call],
+	builder.replace('port = "toggle" },\n {', 'setting = KEY.HOTSTRINGS_TYPED_SUMS },\n {')
+);
+assert.ok(wiredSource.includes('"hotstrings.typed_sums"'), 'a wired setting is read by its path');
+assert.ok(
+	!resolve(
+		[call],
+		builder.replace('port = "toggle" },\n {', 'setting = KEY.UNKNOWN },\n {')
+	)[0].src.includes('hotstrings.'),
+	'an unknown constant names no setting'
+);
 for (const [broken, why] of [
 	[
 		builder.replace('for _, wire in ipairs(M.WIRING)', 'for _, wire in ipairs({})'),

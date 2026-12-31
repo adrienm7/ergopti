@@ -3407,6 +3407,18 @@
 				"functions.tan.pt[]": ["string"],
 				"functions.tan.ru": ["list"],
 				"functions.tan.ru[]": ["string"],
+				"rule": ["table"],
+				"rule.certain_digits": ["number"],
+				"rule.digits": ["number"],
+				"rule.e": ["string"],
+				"rule.exponent_digits": ["number"],
+				"rule.most_factorial": ["number"],
+				"rule.most_power": ["number"],
+				"rule.pi": ["string"],
+				"rule.signs": ["table"],
+				"rule.signs.*": ["string"],
+				"rule.superscripts": ["table"],
+				"rule.superscripts.*": ["string"],
 				"schema_version": ["number"]
 			}
 		},
@@ -3449,6 +3461,16 @@
 				"languages.*.ones[]": ["string"],
 				"languages.*.times": ["table"],
 				"languages.*.times.*": ["number"],
+				"rule": ["table"],
+				"rule.case_cost": ["number"],
+				"rule.digits": ["number"],
+				"rule.longest": ["number"],
+				"rule.repaired_from": ["number"],
+				"rule.sign_bytes": ["number"],
+				"rule.small_digits": ["number"],
+				"rule.thousands": ["number"],
+				"rule.tried": ["number"],
+				"rule.unused_cost": ["number"],
 				"schema_version": ["number"]
 			}
 		},
@@ -3456,6 +3478,9 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
+				"currencies": ["table"],
+				"currencies.*": ["list"],
+				"currencies.*[]": ["string"],
 				"schema_version": ["number"],
 				"units": ["table"],
 				"units.*": ["list"],
@@ -3477,16 +3502,6 @@
 				"units[].sign": ["string"],
 				"units[].signs": ["list"],
 				"units[].signs[]": ["string"]
-			}
-		},
-		"hotstrings-quick-answers-currency-names": {
-			"version": 1,
-			"shape": {
-				"_comment": ["string"],
-				"schema_version": ["number"],
-				"units": ["table"],
-				"units.*": ["list"],
-				"units.*[]": ["string"]
 			}
 		},
 		"hotstrings-quick-answers-rates": {

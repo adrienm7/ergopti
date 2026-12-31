@@ -13,9 +13,9 @@ enum SumFunctions {
 	private static let largest = Decimal(sign: .plus, exponent: 38, significand: 1)
 	/// Below this, a sine or a cosine is the zero its angle stands for.
 	private static let nearZero = 1e-14
-	private static let mostPower: Decimal = 999
-	private static let mostFactorial: Decimal = 33
-	private static let mostPlaces: Decimal = 12
+	private static let mostPower = Decimal(Tuning.Sums.mostPower)
+	private static let mostFactorial = Decimal(Tuning.Sums.mostFactorial)
+	private static let mostPlaces = Decimal(Tuning.Sums.digits)
 
 	static func bounded(_ value: Decimal) throws -> Decimal {
 		if value.isNaN || abs(value) >= largest { throw NoSum() }

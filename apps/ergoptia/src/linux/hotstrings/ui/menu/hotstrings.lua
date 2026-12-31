@@ -1892,7 +1892,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			end
 			params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_REMINDER_MODE] = WordReset.reminder_mode
 			-- What « = » after a sum or a question does.
-			require("hotstrings.engine.answer_rows").install(params_ctx, WordReset.answer_mode, function(leaf, mode)
+			require("hotstrings.engine.matcher.answers.rows").build(params_ctx, WordReset.answer_mode, function(leaf, mode)
 				return word_reset_changed(WordReset.set_answer_mode(leaf, mode))
 			end)
 			params_ctx.commands[require("settings.engine.keys").COMMAND.CLICK_RESETS_WORD] = function()

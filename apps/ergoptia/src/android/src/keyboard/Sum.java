@@ -15,7 +15,7 @@ final class Sum {
 
 	static final String ON = "sums";
 	/** More digits than anyone reads at a glance. */
-	private static final int DIGITS = 12;
+	private static final int DIGITS = Shared.Tuning.SUMS_DIGITS;
 	private static final BigDecimal PI = new BigDecimal("3.14159265358979323846"),
 		E = new BigDecimal("2.71828182845904523536"),
 		HALF_TURN = BigDecimal.valueOf(180);

@@ -381,6 +381,21 @@ local function connectivity_failure(request, result)
 	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
 end
 
+--- Whether the caller names this failure itself, so that it is no error here. "info" leaves it a missing
+--- network or a failing server; "caller" also every answer of the server, whose meaning only the caller
+--- knows: a file not published yet answers 404.
+--- @param request table
+--- @param result table
+--- @return boolean
+local function told_by_caller(request, result)
+	local level = request.failure_log_level
+	if level ~= "info" and level ~= "caller" then return false end
+	if connectivity_failure(request, result) then return true end
+	local receipt = result.failure_receipt
+	return level == "caller" and type(receipt) == "table" and receipt.failure_provenance == "verified"
+		and receipt.stage == "http"
+end
+
 --- The answer of a request that received none.
 --- @param message string
 --- @param receipt table|nil What the native side proved of the failure.
@@ -433,7 +448,7 @@ local function finish(request, result, suppress_callback)
 	elseif result.error ~= "cancelled" then
 		if request.failure_log_level == "warn" and optional_service_failure(request, result) then
 			Logger.warn(LOG, "HTTP request failed: %s.", tostring(result.error))
-		elseif request.failure_log_level == "info" and connectivity_failure(request, result) then
+		elseif told_by_caller(request, result) then
 			Logger.info(LOG, "HTTP request failed: %s (the caller names the cause).", tostring(result.error))
 		else
 			Logger.error(LOG, "HTTP request failed: %s.", tostring(result.error))
@@ -869,7 +884,8 @@ local function admit_metadata(url, headers, body, options)
 	if type(options) ~= "table" then return nil, "native HTTP options are invalid" end
 	local failure_log_level = rawget(options, "failure_log_level")
 	if failure_log_level == nil then failure_log_level = "error" end
-	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
+	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info"
+		and failure_log_level ~= "caller" then
 		return nil, "HTTP failure log level is invalid"
 	end
 	if type(headers) ~= "table" then return nil, "native HTTP headers are invalid" end

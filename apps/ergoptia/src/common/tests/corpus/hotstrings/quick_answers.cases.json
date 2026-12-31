@@ -1,5 +1,5 @@
 {
-	"description": "The quick answers every system gives to a question that ends with « = » (quick_answers.lua): units asked in any order, with what must give nothing. language: the one the user writes in. The random questions are in quick_answers_random.cases.json.",
+	"description": "The quick answers every system gives to a question that ends with « = » (quick_answers.lua): units asked in any order, with what must give nothing. language: the one the user writes in. The random questions are in _generated/quick_answers_random.cases.json.",
 	"vectors": [
 		{
 			"language": "fr",

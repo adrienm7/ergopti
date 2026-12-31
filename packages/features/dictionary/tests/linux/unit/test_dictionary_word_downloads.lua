@@ -20,6 +20,7 @@ local DIGEST = "core.fs.adapters.file_digest"
 local PATHS = "settings.engine.paths"
 local LOGGER = "core.logger.engine.shim"
 local FAILED = "error dictionary.word_files The words of fr were not downloaded: %s."
+local AWAITED = "warn dictionary.word_files The words of fr are not published yet; they are asked for again later."
 
 -- Loaded now with the runner's own logger, so none of them keeps a case's.
 for _, name in ipairs({ DOWNLOADS, HTTP, DIGEST, PATHS, "core.fs.engine.no_replace_move", "core.fs.engine.native_directory",
@@ -104,7 +105,7 @@ local function success_cases()
 			local timeout = require("core.timing.engine.timings").ms("adapters", "word_files_timeout_ms")
 			helpers.assert_eq({ url, headers, path }, { Words.URL, {}, world.folder .. "/" .. Words.NAME .. ".part.gz" })
 			helpers.assert_eq(options, { timeout_ms = timeout, max_download_bytes = #Words.PACKED,
-				owner = "dictionary.word_files", https_only = true })
+				owner = "dictionary.word_files", https_only = true, failure_log_level = "caller" })
 			helpers.assert_eq(world.digest_options, { timeout_ms = timeout, owner = "dictionary.word_files" })
 		end)
 	end)
@@ -147,7 +148,7 @@ local function failure_cases()
 		{ "the client raises", function() error("no libcurl", 0) end, "the download was not admitted: no libcurl" },
 		{ "it gives no operation", function() return true end, "the download was not admitted: no reason" },
 		{ "the transfer breaks", function() return true, settled({ ok = false, error = "reset by peer" }) end, "reset by peer" },
-		{ "the server has no such file", function() return true, settled({ ok = true, status = 404 }) end, "404" },
+		{ "the server has no such file", function() return true, settled({ ok = true, status = 404 }) end },
 		{ "the receipt is missing", function() return true, settled(nil) end, "no result" },
 		{ "another file comes", function(path)
 			Words.write(path, "a page of the proxy")
@@ -158,7 +159,7 @@ local function failure_cases()
 	}) do
 		helpers.it("keeps nothing and says why when " .. case[1], function()
 			downloading(case[2], function(world)
-				helpers.assert_eq(world.lines[#world.lines], FAILED:format(case[3]))
+				helpers.assert_eq(world.lines[#world.lines], case[3] and FAILED:format(case[3]) or AWAITED)
 				helpers.assert_eq(world.arrived, {})
 				helpers.assert_eq(Words.names(world.folder), {})
 			end)
