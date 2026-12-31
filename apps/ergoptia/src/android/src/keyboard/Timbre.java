@@ -2,6 +2,7 @@ package keyboard;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -18,17 +19,18 @@ final class Timbre {
 	/** One part of a sound: a tone that goes from one pitch to another, or noise when it has none, around a band or not. */
 	private static final class Part {
 
-		final double from, to, fades, level, at, band, narrow;
+		final double from, to, fades, level, at, band, narrow, swells;
 		final boolean square;
 
 		Part(JSONObject o) throws JSONException {
 			from = o.optDouble("from", 0);
-			to = o.optDouble("to", 0);
+			to = o.optDouble("to", from);
 			fades = o.getDouble("fades");
 			level = o.getDouble("level");
 			at = o.optDouble("at", 0);
 			band = o.optDouble("band", 0);
 			narrow = o.optDouble("narrow", 1);
+			swells = o.optDouble("swells", 0);
 			square = o.optString("wave").equals("square");
 		}
 	}
@@ -42,7 +44,11 @@ final class Timbre {
 	private final double gain;
 	private final JSONObject gains;
 	private final Part[] parts;
-	private final Map<String, Part[]> roles = new HashMap<String, Part[]>();
+	/** What a key has instead of the parts of a letter, or beside them at its own pitch. */
+	private final Map<String, Part[]> roles = new HashMap<String, Part[]>(),
+		adds = new HashMap<String, Part[]>();
+	/** Whether the notes climb with each letter of a word, rather than follow the place of the key. */
+	final boolean climbs;
 
 	Timbre(JSONObject o) throws JSONException {
 		parts = parts(o.getJSONArray("parts"));
@@ -51,9 +57,13 @@ final class Timbre {
 		JSONArray notes = o.optJSONArray("scale");
 		scale = new int[notes == null ? 0 : notes.length()];
 		for (int i = 0; i < scale.length; i++) scale[i] = notes.getInt(i);
-		JSONObject own = o.optJSONObject("roles");
-		if (own != null) for (String role : Shared.Feedback.ROLES_ID)
-			if (own.has(role)) roles.put(role, parts(own.getJSONArray(role)));
+		climbs = o.optString("follows").equals("word");
+		JSONObject own = o.optJSONObject("roles"),
+			more = o.optJSONObject("adds");
+		for (String role : Shared.Feedback.ROLES_ID) {
+			if (own != null && own.has(role)) roles.put(role, parts(own.getJSONArray(role)));
+			if (more != null && more.has(role)) adds.put(role, parts(more.getJSONArray(role)));
+		}
 	}
 
 	private static Part[] parts(JSONArray a) throws JSONException {
@@ -86,27 +96,39 @@ final class Timbre {
 		Part[] all = own ? roles.get(role) : parts;
 		double pitch = own ? 1 : pitch(role);
 		if (sings) pitch *= Math.pow(2, scale[take] / OCTAVE);
+		int pitched = all.length;
+		Part[] more = adds.get(role);
+		if (more != null) {
+			all = Arrays.copyOf(all, all.length + more.length);
+			System.arraycopy(more, 0, all, all.length - more.length, more.length);
+		}
 		double longest = 0;
-		for (Part p : all)
+		double[] pitches = new double[all.length];
+		for (int i = 0; i < all.length; i++) {
+			// What is added is written at the pitch it is heard at.
+			pitches[i] = i < pitched ? pitch : 1;
 			longest = Math.max(
 				longest,
-				p.at * (1 + Shared.Feedback.SYNTHESIS_MOMENT) + (p.fades * Shared.Feedback.SYNTHESIS_OVER) / pitch
+				all[i].at * (1 + Shared.Feedback.SYNTHESIS_MOMENT) +
+					(all[i].fades * Shared.Feedback.SYNTHESIS_OVER) / pitches[i]
 			);
-		double[] r = new double[(int) ((longest / MS) * RATE)];
+		}
+		double[] r = new double[(int) Math.round((longest / MS) * RATE)];
 		Random noise = new Random(1 + take),
 			beside = new Random(Shared.Feedback.SYNTHESIS_BESIDE + take);
 		boolean varies = take > 0 && !sings;
-		for (Part p : all) {
+		for (int i = 0; i < all.length; i++) {
+			Part p = all[i];
 			double tone = varies ? near(beside, Shared.Feedback.SYNTHESIS_TONE) : 1,
 				force = varies ? near(beside, Shared.Feedback.SYNTHESIS_FORCE) : 1,
 				moment = varies ? near(beside, Shared.Feedback.SYNTHESIS_MOMENT) : 1;
 			add(
 				r,
 				p,
-				pitch * tone,
+				pitches[i] * tone,
 				p.level * force,
 				(int) (((p.at * moment) / MS) * RATE),
-				(p.fades / pitch / MS) * RATE,
+				(p.fades / pitches[i] / MS) * RATE,
 				noise
 			);
 		}
@@ -119,7 +141,8 @@ final class Timbre {
 
 	private static void add(double[] r, Part p, double pitch, double level, int start, double fades, Random noise) {
 		Band band = p.band > 0 ? new Band(p.band * pitch, p.narrow) : null;
-		double turn = 0;
+		double turn = 0,
+			swells = (p.swells / MS) * RATE;
 		for (int i = 0; i + start < r.length; i++) {
 			double left = Math.exp(-i / fades),
 				v;
@@ -134,7 +157,8 @@ final class Timbre {
 					for (int k : Shared.Feedback.SYNTHESIS_SQUARE) v += Math.sin(k * turn) / k;
 				}
 			}
-			r[i + start] += level * left * v;
+			// A breath comes in gently; what is struck does not.
+			r[i + start] += level * left * v * (i < swells ? i / swells : 1);
 		}
 	}
 
@@ -174,6 +198,13 @@ final class Timbre {
 		float[] all = new float[r.length];
 		for (int i = 0; i < all.length; i++) all[i] = (float) ((r[i] * Shared.Feedback.SYNTHESIS_PEAK * gain) / most);
 		return all;
+	}
+
+	/** How far up its scale the next letter of the word is, after this event. */
+	static int climbed(int step, int event) {
+		if (event == Shared.Happens.LETTER) return step + 1;
+		if (event == Shared.Happens.BACK) return Math.max(0, step - 1);
+		return event == Shared.Happens.SPACE || event == Shared.Happens.ENTER ? 0 : step;
 	}
 
 	/** The note of a key by its place on the row, from 0 at the left to 1 at the right. */

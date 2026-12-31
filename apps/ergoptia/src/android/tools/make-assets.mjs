@@ -434,7 +434,10 @@ fs.writeFileSync(
 		Object.fromEntries(
 			makeData
 				.feedback()
-				.voices.map(({ id, name: _name, signal: _signal, ...voice }) => [id, voice])
+				.voices.map(({ id, name: _name, family: _family, signal: _signal, ...voice }) => [
+					id,
+					voice
+				])
 		)
 	)
 );

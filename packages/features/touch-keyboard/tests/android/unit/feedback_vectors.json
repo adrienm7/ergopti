@@ -1,5 +1,5 @@
 {
-	"_comment": "What both phone keyboards do of a vibration, of a sound and of the events that meet (feedback.json). The only names that stand for something here are those of « known »; « usually » is whether the event gives something until the user chooses.",
+	"_comment": "What both phone keyboards do of a vibration, of a sound and of the events that meet (feedback.json). The only names that stand for something here are those of « known »; « usually » is whether the event gives something until the user chooses. « climbs »: the step of the scale at the moment of each event, for a sound that follows the word.",
 	"known": ["tick", "short", "long", "own_1"],
 	"choices": [
 		{
@@ -388,8 +388,8 @@
 		},
 		{
 			"strokes": [
-				[10, 30, 39],
-				[10, 30, 40],
+				[10, 30, 44],
+				[10, 30, 45],
 				[10, 0, 75]
 			],
 			"overall": 100,
@@ -428,11 +428,11 @@
 			"voice": "soft",
 			"role": "letter",
 			"take": 0,
-			"samples": 2910,
+			"samples": 2911,
 			"heard": [
 				[58, 23528],
 				[145, -17424],
-				[320, 4222],
+				[323, 3141],
 				[873, -4433],
 				[1746, 628]
 			]
@@ -445,7 +445,7 @@
 			"heard": [
 				[64, -16689],
 				[160, 20689],
-				[353, -6697],
+				[357, -2189],
 				[965, 1942],
 				[1930, -185]
 			]
@@ -454,13 +454,13 @@
 			"voice": "typewriter_bell",
 			"role": "enter",
 			"take": 0,
-			"samples": 25136,
+			"samples": 25137,
 			"heard": [
-				[502, -2802],
-				[1256, -3133],
-				[2764, 3748],
-				[7540, -487],
-				[15081, 2057]
+				[502, -2789],
+				[1256, -3120],
+				[2793, -41],
+				[7541, -279],
+				[15082, 1957]
 			]
 		},
 		{
@@ -471,7 +471,7 @@
 			"heard": [
 				[53, -4407],
 				[132, 1388],
-				[291, -3],
+				[294, -29],
 				[795, -264],
 				[1590, -530]
 			]
@@ -480,13 +480,13 @@
 			"voice": "marimba",
 			"role": "letter",
 			"take": 9,
-			"samples": 4719,
+			"samples": 4720,
 			"heard": [
 				[94, -6391],
-				[235, 4062],
-				[519, -1350],
-				[1415, 1598],
-				[2831, -272]
+				[236, 5226],
+				[524, -5803],
+				[1416, 1384],
+				[2832, -293]
 			]
 		},
 		{
@@ -497,7 +497,7 @@
 			"heard": [
 				[116, 8473],
 				[291, 6229],
-				[640, 4704],
+				[646, 5238],
 				[1746, 1593],
 				[3492, -259]
 			]
@@ -506,14 +506,109 @@
 			"voice": "snow",
 			"role": "letter",
 			"take": 2,
-			"samples": 3042,
+			"samples": 3043,
 			"heard": [
-				[60, 4091],
-				[152, 1283],
-				[334, -748],
-				[912, 595],
-				[1825, 1952]
+				[60, 3911],
+				[152, 1227],
+				[338, -7208],
+				[912, 3267],
+				[1825, 305]
 			]
+		},
+		{
+			"voice": "mech_creamy",
+			"role": "space",
+			"take": 0,
+			"samples": 2861,
+			"heard": [
+				[57, 14187],
+				[143, 17956],
+				[317, -5530],
+				[858, -2620],
+				[1716, 2026]
+			]
+		},
+		{
+			"voice": "breath",
+			"role": "letter",
+			"take": 2,
+			"samples": 4234,
+			"heard": [
+				[84, -3863],
+				[211, -1683],
+				[470, -7553],
+				[1270, 1412],
+				[2540, 461]
+			]
+		},
+		{
+			"voice": "harp",
+			"role": "enter",
+			"take": 0,
+			"samples": 37485,
+			"heard": [
+				[749, 248],
+				[1874, 8347],
+				[4165, -1062],
+				[11245, 767],
+				[22491, -155]
+			]
+		},
+		{
+			"voice": "word_scale",
+			"role": "letter",
+			"take": 3,
+			"samples": 7947,
+			"heard": [
+				[158, 8200],
+				[397, -3464],
+				[883, -3048],
+				[2384, -754],
+				[4768, 212]
+			]
+		},
+		{
+			"voice": "frog",
+			"role": "back",
+			"take": 1,
+			"samples": 3407,
+			"heard": [
+				[68, -12447],
+				[170, 12423],
+				[378, -173],
+				[1022, 280],
+				[2044, 746]
+			]
+		},
+		{
+			"voice": "magic",
+			"role": "letter",
+			"take": 0,
+			"samples": 12392,
+			"heard": [
+				[247, -327],
+				[619, -4350],
+				[1376, 2183],
+				[3717, 2534],
+				[7435, -450]
+			]
+		}
+	],
+	"climbs": [
+		{
+			"why": "each letter climbs, and the next word begins again",
+			"events": ["letter", "letter", "letter", "space", "letter"],
+			"steps": [0, 1, 2, 3, 0]
+		},
+		{
+			"why": "what is taken back is stepped down, never under the first note",
+			"events": ["letter", "letter", "back", "letter", "back", "back", "back", "letter"],
+			"steps": [0, 1, 2, 1, 2, 1, 0, 0]
+		},
+		{
+			"why": "a new line begins again, and what is no key changes nothing",
+			"events": ["letter", "correction_made", "shift", "letter", "enter", "letter"],
+			"steps": [0, 1, 1, 1, 2, 0]
 		}
 	]
 }

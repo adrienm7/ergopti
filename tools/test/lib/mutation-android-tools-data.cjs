@@ -58,9 +58,25 @@ const SHARED = {
 			{ id: 'tick', name: 'Tick', strokes: [[8, 0, 45]], crisp: [['tick', 60, 0]] },
 			{ id: 'long', name: 'Long', strokes: [[140, 0, 80]] }
 		],
+		families: [
+			{ id: 'soft', name: 'Soft' },
+			{ id: 'signals', name: 'Signals' }
+		],
 		voices: [
-			{ id: 'wood', name: 'Wood', parts: [{ from: 820, to: 780, fades: 9, level: 1 }] },
-			{ id: 'bell', name: 'Bell', signal: true, gain: 2, parts: [{ fades: 3, level: 1 }] }
+			{
+				id: 'wood',
+				name: 'Wood',
+				family: 'soft',
+				parts: [{ from: 820, to: 780, fades: 9, level: 1 }]
+			},
+			{
+				id: 'bell',
+				name: 'Bell',
+				family: 'signals',
+				signal: true,
+				gain: 2,
+				parts: [{ fades: 3, level: 1 }]
+			}
 		],
 		styles: [{ id: 'plain', name: 'Plain', help: 'As it was', set: ['sound=false'] }]
 	},

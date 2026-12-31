@@ -88,6 +88,8 @@ public struct FeedbackCatalog: Decodable, Sendable {
 	let bases: [Base]
 	public let events: [Event]
 	let patterns: [Pattern]
+	/// The families of the sounds, in the order of the lists.
+	public let families: [Group]
 	let voices: [SoundRecipe]
 	public let styles: [Style]
 

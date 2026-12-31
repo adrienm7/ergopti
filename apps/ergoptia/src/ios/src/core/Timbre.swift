@@ -6,19 +6,24 @@ import Foundation
 struct SoundRecipe: Decodable, Identifiable, Sendable {
 	/// A tone that goes from one pitch to another, or noise when it has none, around a band or not.
 	struct Part: Decodable, Sendable {
-		let from, to, at, band, narrow: Double?
+		let from, to, at, band, narrow, swells: Double?
 		let fades, level: Double
 		let wave: String?
 	}
 
-	let id, name: String
+	let id, name, family: String
 	let parts: [Part]
-	let roles: [String: [Part]]?
+	/// What a key has instead of the parts of a letter, or beside them at its own pitch.
+	let roles, adds: [String: [Part]]?
 	let scale: [Int]?
 	let gain: Double?
 	let gains: [String: Double]?
 	/// Made for an event, and not offered for the keys.
 	let signal: Bool?
+	/// « word »: the notes climb with each letter of a word, rather than follow the place of the key.
+	let follows: String?
+
+	var climbs: Bool { follows == "word" }
 }
 
 /// Makes the samples of a voice, the same as every phone does.
@@ -39,15 +44,17 @@ struct Timbre {
 		guard let usual = roles.first(where: { $0.id == role }) else { preconditionFailure("no role \(role)") }
 		let own = voice.roles?[role]
 		let sings = !scale.isEmpty && isLetter(role)
-		let parts = own ?? voice.parts
 		var pitch = own == nil ? usual.pitch : 1
 		if sings { pitch *= pow(2, Double(scale[take]) / rules.octave) }
-		let longest = parts.reduce(0) { max($0, ($1.at ?? 0) * (1 + rules.moment) + $1.fades * rules.over / pitch) }
-		var samples = [Double](repeating: 0, count: Int(longest / rules.second * rules.rate))
+		// What is added is written at the pitch it is heard at.
+		let parts =
+			(own ?? voice.parts).map { (part: $0, pitch: pitch) } + (voice.adds?[role] ?? []).map { (part: $0, pitch: 1.0) }
+		let longest = parts.reduce(0) { max($0, ($1.part.at ?? 0) * (1 + rules.moment) + $1.part.fades * rules.over / $1.pitch) }
+		var samples = [Double](repeating: 0, count: Int((longest / rules.second * rules.rate).rounded()))
 		var noise = Chance(1 + take)
 		var beside = Chance(rules.beside + take)
 		let varies = take > 0 && !sings
-		for part in parts {
+		for (part, pitch) in parts {
 			let tone = varies ? beside.near(rules.tone) : 1
 			let force = varies ? beside.near(rules.force) : 1
 			let moment = varies ? beside.near(rules.moment) : 1
@@ -63,7 +70,8 @@ struct Timbre {
 	) {
 		var band = part.band.map { Band(middle: $0 * pitch, narrow: part.narrow ?? 1, rules) }
 		let from = part.from ?? 0
-		let to = part.to ?? 0
+		let to = part.to ?? from
+		let swells = (part.swells ?? 0) / rules.second * rules.rate
 		let isSquare = part.wave == "square"
 		var turn = 0.0
 		for i in stride(from: 0, to: samples.count - start, by: 1) {
@@ -76,7 +84,8 @@ struct Timbre {
 				turn += 2 * Double.pi * pitch * (from + (to - from) * (1 - left)) / rules.rate
 				value = isSquare ? rules.square.reduce(0) { $0 + sin($1 * turn) / $1 } : sin(turn)
 			}
-			samples[i + start] += level * left * value
+			// A breath comes in gently; what is struck does not.
+			samples[i + start] += level * left * value * (Double(i) < swells ? Double(i) / swells : 1)
 		}
 	}
 
@@ -89,6 +98,16 @@ struct Timbre {
 			most = max(most, abs(samples[i]))
 		}
 		return samples.map { Float($0 * rules.peak * gain / most) }
+	}
+
+	/// How far up its scale the next letter of the word is, after this event.
+	static func climbed(_ step: Int, _ event: String) -> Int {
+		switch event {
+		case "letter": return step + 1
+		case "back": return max(0, step - 1)
+		case "space", "enter": return 0
+		default: return step
+		}
 	}
 
 	/// The note of a key by its place on the row, from 0 at the left to 1 at the right.

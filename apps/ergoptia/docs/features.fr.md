@@ -258,7 +258,7 @@ Réglages : Couche tant que la touche est maintenue · Retour aux lettres après
 
 ### Vibration et son
 
-Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit. Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Puis chaque événement, de la lettre à la correction refusée, prend une vibration et un son parmi des dizaines, ou rien. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.
+Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit. Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Puis chaque événement, de la lettre à la correction refusée, prend une vibration parmi des dizaines et un son parmi plus de cent, ou rien. Un son se trouve par son nom, sa famille, une marque de favori ou au hasard. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 

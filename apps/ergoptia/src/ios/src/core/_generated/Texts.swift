@@ -292,6 +292,12 @@ public enum Texts {
 		public static let cancel: String = "Annuler"
 		public static let listenTo: String = "Écouter : {name}"
 		public static let exported: String = "Style enregistré"
+		public static let search: String = "Chercher un son"
+		public static let chance: String = "Au hasard"
+		public static let favorites: String = "Favoris seulement"
+		public static let favorite: String = "Favori : {name}"
+		public static let noneFound: String = "Aucun son ne répond"
+		public static let everySound: String = "Tous les sons"
 	}
 
 	public enum Learned {

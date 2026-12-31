@@ -49,6 +49,8 @@ final class Sounds {
 	private final Map<Integer, String> coming = new HashMap<Integer, String>();
 	private final Map<Integer, Integer> takes = new HashMap<Integer, Integer>();
 	private final Map<String, Integer> before = new HashMap<String, Integer>();
+	/** The sounds whose notes climb with the word. */
+	private final Set<String> climbing = new TreeSet<String>();
 	/** What the settings asked to hear before it was there. */
 	private String waited;
 	private float loud, high;
@@ -150,6 +152,7 @@ final class Sounds {
 				// Others were chosen meanwhile, and this player is closed.
 				if (now != pool) return;
 				there.put(name, new int[files.length]);
+				if (climbs(name)) climbing.add(name);
 				for (int i = 0; i < files.length; i++) {
 					int id = now.load(files[i].getPath(), 1);
 					coming.put(id, name);
@@ -175,11 +178,12 @@ final class Sounds {
 	/**
 	 * Plays a sound that is ready; one that is not yet is heard late when it `waits`, else never.
 	 * @param place Where the key is on its row, which chooses the note of a voice that sings.
+	 * @param step How many letters the word has before this one, for a voice that climbs with it.
 	 */
-	synchronized void play(String name, float place, float volume, float pitch, float varied, boolean waits) {
+	synchronized void play(String name, float place, int step, float volume, float pitch, float varied, boolean waits) {
 		int[] ids = there.get(name);
 		float rate = Math.max(SLOWEST, Math.min(FASTEST, pitch * (1 + varied * (2 * varies.nextFloat() - 1))));
-		int take = ids == null ? 0 : take(name, place, ids.length);
+		int take = ids == null ? 0 : take(name, place, step, ids.length);
 		if (ids != null && ids[take] != 0) pool.play(ids[take], volume, volume, 1, 0, rate);
 		else if (waits) {
 			waited = name;
@@ -189,8 +193,9 @@ final class Sounds {
 	}
 
 	/** The note of the key, or a take that is not the last one heard. */
-	private int take(String name, float place, int count) {
+	private int take(String name, float place, int step, int count) {
 		if (count == 1) return 0;
+		if (climbing.contains(name)) return step % count;
 		if (count > Shared.Feedback.SYNTHESIS_TAKES) return Timbre.note(place, count);
 		Integer last = before.get(name);
 		int next = last == null ? 0 : (last + 1 + varies.nextInt(count - 1)) % count;
@@ -257,6 +262,12 @@ final class Sounds {
 			if (!r[i].exists()) keep(r[i], Timbre.wav(v.made(n[1], i)));
 		}
 		return r;
+	}
+
+	/** Whether the letters of this sound follow the word. */
+	private boolean climbs(String name) {
+		String[] n = name.split("/");
+		return !n[0].equals(Feel.OWN) && n[1].equals(Shared.Feedback.ROLES_ID[0]) && voice(c, n[0]).climbs;
 	}
 
 	private static void keep(File f, byte[] bytes) throws IOException {

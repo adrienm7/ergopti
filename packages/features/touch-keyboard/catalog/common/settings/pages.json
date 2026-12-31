@@ -11,6 +11,7 @@
 		{ "id": "systemBackup", "default": true },
 		{ "id": "vibrate_events", "default": "{}" },
 		{ "id": "sound_events", "default": "{}" },
+		{ "id": "sound_favorites", "default": "" },
 		{ "id": "vibration_patterns", "default": "{}" }
 	],
 	"pages": {

@@ -69,6 +69,8 @@ final class Feel {
 		ear = new Choices.Meeting();
 	/** Whether the field hides what is typed: every key is then alike, and nothing else is told. */
 	boolean secret;
+	/** How many letters the word has, for a sound that climbs with it. */
+	private int step;
 	/** What was stored when these were last read, which nearly every key finds unchanged. */
 	private String feltText, heardText, ownText;
 	private Map<String, String> felt, heard, own;
@@ -185,7 +187,14 @@ final class Feel {
 		long now = SystemClock.uptimeMillis();
 		if (prefs.getBoolean(SOUND, Shared.Defaults.SOUND)) {
 			String voice = voice(event);
-			if (!voice.equals(Choices.NONE) && ear.takes(event, now) && !muted(now)) sound(voice, role(event), place, false);
+			if (!voice.equals(Choices.NONE) && ear.takes(event, now) && !muted(now)) sound(
+				voice,
+				role(event),
+				place,
+				step,
+				false
+			);
+			step = secret ? 0 : Timbre.climbed(step, event);
 		}
 		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) {
 			String rhythm = Choices.of(felt, event, base(event) >= 0, rhythms);
@@ -198,7 +207,7 @@ final class Feel {
 		ready();
 		if (prefs.getBoolean(SOUND, Shared.Defaults.SOUND)) {
 			String voice = voice(event);
-			if (!voice.equals(Choices.NONE)) sound(voice, role(event), 0, true);
+			if (!voice.equals(Choices.NONE)) sound(voice, role(event), 0, 0, true);
 		}
 		if (prefs.getBoolean(VIBRATE, Shared.Defaults.VIBRATE)) {
 			String rhythm = Choices.of(felt, event, base(event) >= 0, rhythms);
@@ -209,7 +218,7 @@ final class Feel {
 	/** Lets one voice be heard, chosen or not. */
 	void listen(String voice, int event) {
 		Sounds.of(view.getContext()).also(Sounds.key(voice, role(event)));
-		sound(voice, role(event), 0, true);
+		sound(voice, role(event), 0, 0, true);
 	}
 
 	/** Whether a call goes on, or Android itself makes no sound for a touch, for who wants the keyboard to follow. */
@@ -230,7 +239,7 @@ final class Feel {
 		return (AudioManager) view.getContext().getSystemService(Context.AUDIO_SERVICE);
 	}
 
-	private void sound(String voice, String role, float place, boolean waits) {
+	private void sound(String voice, String role, float place, int step, boolean waits) {
 		float volume = prefs.getInt(VOLUME, Shared.Defaults.SOUND_VOLUME) / PERCENT;
 		if (voice.equals(ANDROID)) {
 			for (int i = 0; i < EFFECTS.length; i++) if (Shared.Feedback.ROLES_ID[i].equals(role)) audio().playSoundEffect(
@@ -242,6 +251,7 @@ final class Feel {
 		Sounds.of(view.getContext()).play(
 			Sounds.key(voice, role),
 			place,
+			step,
 			volume,
 			prefs.getInt(PITCH, Shared.Defaults.SOUND_PITCH) / PERCENT,
 			prefs.getInt(VARIATION, Shared.Defaults.SOUND_VARIATION) / PERCENT,

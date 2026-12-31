@@ -278,13 +278,15 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 
 /** The vibrations, the sounds and the events: each name once, each reference to one that exists, within its limits. */
 {
-	const { events, groups, bases, roles, patterns, voices, styles, tries, limits } = feedback;
+	const { events, groups, bases, roles, patterns, families, voices, styles, tries, limits } =
+		feedback;
 	for (const [what, list] of Object.entries({
 		events,
 		groups,
 		bases,
 		roles,
 		patterns,
+		families,
 		voices,
 		styles
 	}))
@@ -318,7 +320,24 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 		assert.ok(total <= limits.mostTotal, `feedback: ${id} lasts ${total} ms`);
 		assert.equal(strokes.at(-1)[1], 0, `feedback: ${id} ends with a pause`);
 	}
-	assert.ok(patterns.length >= 20 && voices.length >= 15);
+	assert.ok(patterns.length >= 20 && voices.length >= 60);
+	/** Two sounds that are written alike would be one sound under two names. */
+	const written = voices.map(({ id: _id, name: _name, family: _family, ...recipe }) =>
+		JSON.stringify(recipe)
+	);
+	assert.equal(new Set(written).size, voices.length, 'feedback: two voices sound the same');
+	for (const { id, family, parts, roles: own, adds, scale, follows } of voices) {
+		assert.ok(named(families, family), `feedback: ${id} is in no family`);
+		assert.ok(parts.length > 0, `feedback: ${id} has no part`);
+		for (const role of Object.keys({ ...own, ...adds }))
+			assert.ok(named(roles, role), `feedback: ${id} has no role ${role}`);
+		assert.ok(follows === undefined || (follows === 'word' && scale), `feedback: ${id} follows`);
+	}
+	for (const { id } of families)
+		assert.ok(
+			voices.some(({ family }) => family === id),
+			`feedback: no voice in ${id}`
+		);
 	/** What a choice may name besides a pattern or a voice. */
 	const PLAIN = ['group', 'usual', 'none', 'main'];
 	const CHOSEN = ['all', ...groups.map(({ id }) => `group_${id}`), ...events.map(({ id }) => id)];
@@ -342,7 +361,9 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 	const english = JSON.parse(data('settings', 'en.json')).texts;
 	for (const text of [
 		...Object.values(JSON.parse(data('texts.json')).feedback),
-		...[...events, ...groups, ...patterns, ...voices, ...styles, ...tries].map(({ name }) => name),
+		...[...events, ...groups, ...patterns, ...families, ...voices, ...styles, ...tries].map(
+			({ name }) => name
+		),
 		...styles.map(({ help }) => help)
 	])
 		assert.ok(english[text], `en.json: no English for « ${text} »`);

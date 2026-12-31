@@ -16,6 +16,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.Assert;
@@ -133,6 +134,57 @@ public class FeelRowsTest extends Options {
 		Assert.assertEquals("not chosen yet", Shared.Defaults.SOUND_SET, p.getString(Feel.SET, Shared.Defaults.SOUND_SET));
 		press("Piano");
 		Assert.assertEquals("piano", p.getString(Feel.SET, ""));
+	}
+
+	private int shown() {
+		int all = 0;
+		for (String name : Shared.Feedback.VOICES_NAME) {
+			View listens = find(window(), TextView.class, "Écouter : " + name);
+			// The line holds what stands beside its name, which holds the button.
+			View line = (View) listens.getParent().getParent().getParent();
+			if (line.getVisibility() == View.VISIBLE) all++;
+		}
+		return all;
+	}
+
+	/** Among many sounds, one is found by its name or its family, by a mark, or at random. */
+	@Test
+	public void manySounds() throws Exception {
+		on();
+		p.edit().putBoolean(Feel.SOUND, true).commit();
+		press(Reglages.TYPING, "Toutes les touches");
+		press("Son");
+		Assert.assertEquals("for an event, the signals too", Shared.Feedback.VOICES_ID.length, shown());
+		EditText search = find(window(), EditText.class, Shared.Texts.FEEDBACK_SEARCH);
+		search.setText("piàno");
+		Assert.assertEquals(1, shown());
+		search.setText("percussions");
+		int family = 0;
+		for (String f : Shared.Feedback.VOICES_FAMILY) if (f.equals("percussion")) family++;
+		Assert.assertEquals("a whole family", family, shown());
+		press(Shared.Texts.FEEDBACK_CHANCE);
+		String chosen = Choices.read(p.getString(Feel.HEARD, "")).get(Choices.ALL);
+		Assert.assertEquals(
+			"one of those that are shown",
+			"percussion",
+			Shared.Feedback.VOICES_FAMILY[Arrays.asList(Shared.Feedback.VOICES_ID).indexOf(chosen)]
+		);
+		search.setText("rien de tel");
+		Assert.assertEquals(0, shown());
+		press(Shared.Texts.FEEDBACK_CHANCE);
+		Assert.assertEquals("nothing to choose from", chosen, Choices.read(p.getString(Feel.HEARD, "")).get(Choices.ALL));
+		search.setText("");
+		View heart = find(window(), View.class, "Favori : Piano");
+		heart.performClick();
+		Assert.assertTrue(heart.isSelected());
+		find(window(), View.class, "Favori : Harpe").performClick();
+		find(window(), View.class, "Favori : Harpe").performClick();
+		Assert.assertEquals("piano", p.getString(VoiceList.LIKED, ""));
+		Assert.assertTrue(Known.takes(VoiceList.LIKED, "piano,harp"));
+		press(Shared.Texts.FEEDBACK_FAVORITES);
+		Assert.assertEquals(1, shown());
+		press(Shared.Texts.FEEDBACK_EVERY_SOUND);
+		Assert.assertEquals(Shared.Feedback.VOICES_ID.length, shown());
 	}
 
 	private void finger(View w, int action, long at) {

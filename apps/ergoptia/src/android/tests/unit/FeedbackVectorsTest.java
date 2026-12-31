@@ -170,6 +170,20 @@ public class FeedbackVectorsTest extends Bench {
 		}
 	}
 
+	/** A sound that follows the word is where each event finds it. */
+	@Test
+	public void theWordClimbs() throws Exception {
+		JSONArray all = cases("climbs");
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject x = all.getJSONObject(i);
+			int step = 0;
+			for (int n = 0; n < x.getJSONArray("events").length(); n++) {
+				Assert.assertEquals(x.getString("why") + " " + n, x.getJSONArray("steps").getInt(n), step);
+				step = Timbre.climbed(step, EVENTS.indexOf(x.getJSONArray("events").getString(n)));
+			}
+		}
+	}
+
 	/** Every sound is short, never clips, starts and ends on silence, and its file says what it holds. */
 	@Test
 	public void everyVoiceIsSound() throws Exception {

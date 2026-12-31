@@ -51,6 +51,12 @@ final class FeedbackTests: XCTestCase {
 			let overall: Int
 			let taps: [Tap]
 		}
+		struct Climb: Decodable {
+			let why: String
+			let events: [String]
+			let steps: [Int]
+		}
+
 		struct Heard: Decodable {
 			let voice, role: String
 			let take, samples: Int
@@ -63,6 +69,7 @@ final class FeedbackTests: XCTestCase {
 		let tapped: [Tapped]
 		let taps: [Taps]
 		let voices: [Heard]
+		let climbs: [Climb]
 	}
 
 	private func cases() throws -> Cases {
@@ -132,6 +139,18 @@ final class FeedbackTests: XCTestCase {
 			XCTAssertEqual(samples.count, item.samples, item.voice)
 			for point in item.heard {
 				XCTAssertEqual(samples[point[0]] * Float(Int16.max), Float(point[1]), accuracy: Float(Int16.max) / 1000, "\(item.voice) \(point)")
+			}
+		}
+	}
+
+	func testTheWordClimbs() throws {
+		let all = try cases()
+		XCTAssertGreaterThan(all.climbs.count, 2)
+		for item in all.climbs {
+			var step = 0
+			for (event, expected) in zip(item.events, item.steps) {
+				XCTAssertEqual(step, expected, "\(item.why): \(event)")
+				step = Timbre.climbed(step, event)
 			}
 		}
 	}

@@ -265,6 +265,7 @@ final class FeelRows {
 						Shared.Texts.FEEDBACK_SOUND,
 						id,
 						usual(id),
+						false,
 						chosen(Feel.HEARD, id),
 						like,
 						new Said() {
@@ -373,10 +374,15 @@ final class FeelRows {
 		show(u, Shared.Texts.FEEDBACK_VIBRATION, false);
 	}
 
-	/** The sounds; one touched is chosen and heard, and a button lets each be heard without choosing it. */
-	private void voices(String title, String id, String[] first, String now, final int like, final Said said) {
+	/**
+	 * The sounds by family; one touched is chosen and heard, and a button lets each be heard without choosing it.
+	 * @param first What stands before them: the choices that are no sound of ours.
+	 * @param keys Whether only what is made for a key is offered.
+	 */
+	private void voices(String title, String id, String[] first, boolean keys, String now, int like, Said said) {
 		Ui u = window();
 		List<View> marks = new ArrayList<View>();
+		VoiceList list = new VoiceList(u);
 		for (String v : first)
 			line(
 				u,
@@ -388,31 +394,37 @@ final class FeelRows {
 				said,
 				null
 			);
-		List<String> all = new ArrayList<String>();
-		if (Sounds.exists(ui.a, Feel.OWN)) all.add(Feel.OWN);
-		all.addAll(Arrays.asList(Shared.Feedback.VOICES_ID));
-		for (final String v : all) {
-			final Act hears = new Act() {
-				void run() {
-					feel.listen(v, like);
-				}
-			};
-			line(
-				u,
-				v,
-				voice(v),
-				small(ui, Shared.Texts.FEEDBACK_LISTEN, Shared.Texts.FEEDBACK_LISTEN_TO.replace("{name}", voice(v)), hears),
-				now,
-				marks,
-				said,
-				hears
-			);
+		if (Sounds.exists(ui.a, Feel.OWN)) heard(u, Feel.OWN, null, now, marks, like, said);
+		for (int f = 0; f < Shared.Feedback.FAMILIES_ID.length; f++) {
+			list.family(Shared.Feedback.FAMILIES_NAME[f]);
+			for (int v = 0; v < Shared.Feedback.VOICES_ID.length; v++) {
+				if (!Shared.Feedback.VOICES_FAMILY[v].equals(Shared.Feedback.FAMILIES_ID[f])) continue;
+				if (keys && Shared.Feedback.VOICES_SIGNAL[v]) continue;
+				list.add(v, heard(u, Shared.Feedback.VOICES_ID[v], list.heart(v), now, marks, like, said));
+			}
 		}
+		list.shows();
 		show(u, title, false);
 	}
 
+	/** The line of one sound. */
+	private View heard(Ui u, final String v, View heart, String now, List<View> marks, final int like, Said said) {
+		Act hears = new Act() {
+			void run() {
+				feel.listen(v, like);
+			}
+		};
+		LinearLayout beside = new LinearLayout(ui.a);
+		beside.setGravity(Gravity.CENTER_VERTICAL);
+		beside.addView(
+			small(ui, Shared.Texts.FEEDBACK_LISTEN, Shared.Texts.FEEDBACK_LISTEN_TO.replace("{name}", voice(v)), hears)
+		);
+		if (heart != null) beside.addView(heart);
+		return line(u, v, voice(v), beside, now, marks, said, hears);
+	}
+
 	/** One line of a list, with the mark of the chosen one. */
-	private void line(
+	private View line(
 		Ui u,
 		final String id,
 		String name,
@@ -445,6 +457,7 @@ final class FeelRows {
 				}
 			}
 		);
+		return r;
 	}
 
 	/** The main sound of the keys: the same list, where each can be heard first. */
@@ -461,6 +474,7 @@ final class FeelRows {
 						name,
 						Choices.ALL,
 						new String[] { Feel.ANDROID },
+						true,
 						ui.prefs.getString(Feel.SET, Shared.Defaults.SOUND_SET),
 						Shared.Happens.LETTER,
 						new Said() {

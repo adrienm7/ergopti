@@ -304,6 +304,12 @@
 		"keep": "Garder",
 		"cancel": "Annuler",
 		"listenTo": "Écouter : {name}",
-		"exported": "Style enregistré"
+		"exported": "Style enregistré",
+		"search": "Chercher un son",
+		"chance": "Au hasard",
+		"favorites": "Favoris seulement",
+		"favorite": "Favori : {name}",
+		"noneFound": "Aucun son ne répond",
+		"everySound": "Tous les sons"
 	}
 }

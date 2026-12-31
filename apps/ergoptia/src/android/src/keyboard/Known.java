@@ -244,6 +244,7 @@ final class Known {
 		put(WORKFLOWS, Workflows.KEY);
 		// A name this version does not know leaves its event as its group.
 		put(NAMED, Feel.FELT, Feel.HEARD);
+		put(TEXT, VoiceList.LIKED);
 		put(RHYTHMS, Feel.PATTERNS);
 		put(one("", "image", "gif", "video"), "back");
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");

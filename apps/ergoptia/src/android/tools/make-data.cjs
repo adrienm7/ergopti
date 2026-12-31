@@ -180,7 +180,7 @@ function drawnPages(pages) {
 /** What the keyboards give back to the hand and to the ear. */
 const feedback = () => readJson(touch('feedback.json'));
 
-/** The sounds a user chooses from: those of the phone, the voices that are no signals, then one of the user's own. */
+/** The sounds a user chooses from: those of the phone, the voices made for keys, then one of the user's own. */
 function soundChoices() {
 	const { sounds, voices } = feedback();
 	const heard = voices.filter(({ signal }) => !signal);
@@ -198,7 +198,7 @@ function feedbackTable() {
 			crisp: crisp.map(([effect]) => effect),
 			crispMoments: crisp.map(([, force, pause]) => [force, pause])
 		})),
-		voices: voices.map(({ id, name, signal = false }) => ({ id, name, signal })),
+		voices: voices.map(({ id, name, family, signal = false }) => ({ id, name, family, signal })),
 		sounds: {
 			phone: sounds.phone.id,
 			phoneName: sounds.phone.name,
