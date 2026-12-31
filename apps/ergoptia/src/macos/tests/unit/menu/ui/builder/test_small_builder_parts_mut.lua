@@ -88,7 +88,7 @@ helpers.describe("branch rows: rebuilding one branch alone", function()
 			helpers.assert_eq(BranchRows.BRANCH_LOCAL,
 				{ keystats = true, shortcuts = true, tap_holds = true, gestures = true, apps = true, widgets = true })
 			helpers.assert_eq(BranchRows.REUSED, { keystats = true, shortcuts = true, tap_holds = true, gestures = true,
-				apps = true, keyboard_layout = true, about = true })
+				apps = true, widgets = true, keyboard_layout = true, about = true })
 		end)
 	end)
 
