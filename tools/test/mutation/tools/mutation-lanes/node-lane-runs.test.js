@@ -58,6 +58,24 @@ test('a check just measured green is not run again before it judges', () =>
 		assert.equal(runs(), 2);
 	}));
 
+test('a check that fails once and then passes kills nothing', () => {
+	const once = `const fs = require('node:fs');
+const subtracted = require('./sample/sum.cjs')(1, 2) !== 3;
+if (subtracted && !fs.existsSync('../once')) {
+	fs.writeFileSync('../once', '');
+	process.exit(1);
+}
+`;
+	return withRepository({ 'a.cjs': once }, async ({ open, said }) => {
+		const lane = await open();
+		const { state } = await lane.judgeMutant(0, subtraction(), ['a.cjs']);
+		assert.equal(state, 'survived');
+		assert.equal(lane.kills.size, 0);
+		const why = 'failed once with a mutant, then passed with the same one';
+		assert.equal(said.at(-1), `  not believed, a.cjs: ${why}`);
+	});
+});
+
 test('a check measured by an earlier run first passes alone, in a clean copy', () =>
 	withRepository({ 'a.cjs': `${ONCE}${COUNT}${LOAD}` }, async ({ open, said, runs, root }) => {
 		await open();
@@ -73,15 +91,32 @@ test('a check measured by an earlier run first passes alone, in a clean copy', (
 	}));
 
 test('what one mutant left in the copy does not reach the next', () =>
-	withRepository({ 'a.cjs': `${ONCE}${LOAD}` }, async ({ open }) => {
+	withRepository({ 'a.cjs': `${ONCE}${LOAD}` }, async ({ open, said }) => {
 		const lane = await open();
+		said.length = 0;
 		for (const turn of [1, 2])
 			assert.equal(
 				(await lane.judgeMutant(0, subtraction(), ['a.cjs'])).state,
 				'survived',
 				`${turn}`
 			);
+		assert.deepEqual(said, [], 'the check failed neither time');
 	}));
+
+test('a failure is confirmed in a clean copy', () => {
+	const spoiled = `const fs = require('node:fs');
+const subtracted = require('./sample/sum.cjs')(1, 2) !== 3;
+if (subtracted && !fs.existsSync('left')) {
+	fs.writeFileSync('left', '');
+	process.exit(1);
+}
+`;
+	return withRepository({ 'a.cjs': spoiled }, async ({ open }) => {
+		const lane = await open();
+		const { state } = await lane.judgeMutant(0, subtraction(), ['a.cjs']);
+		assert.equal(state, 'killed', 'what the first run left did not hide the mutant');
+	});
+});
 
 test('a check that only evaluates is run once, the mutant on disk', () =>
 	withRepository({ 'a.cjs': `// sum.cjs\n${COUNT}${EVALUATE}` }, async ({ open, runs }) => {
@@ -95,10 +130,12 @@ test('the disk is put back before the next check reads it', () => {
 	process.exit(1);
 `;
 	const checks = { 'a.cjs': `// sum.cjs\n${EVALUATE}`, 'b.cjs': `${LOAD}${reader}` };
-	return withRepository(checks, async ({ open }) => {
+	return withRepository(checks, async ({ open, said }) => {
 		const lane = await open();
+		said.length = 0;
 		const verdict = await lane.judgeMutant(0, subtraction(), ['a.cjs', 'b.cjs']);
 		assert.deepEqual(verdict, { state: 'survived', tests: ['a.cjs', 'b.cjs'] });
+		assert.deepEqual(said, [], 'the second check failed neither time');
 	});
 });
 

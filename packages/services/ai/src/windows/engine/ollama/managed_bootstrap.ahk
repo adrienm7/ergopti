@@ -319,6 +319,7 @@ class OllamaManagedBootstrap {
 		this.Endpoint := LLM_OLLAMA_BASE_URL
 		this.Cancelled := false
 		this.Failed := false
+		this.Telling := false
 		this.Ready := false
 		this.ServerReady := false
 		this.UiShown := false
@@ -802,12 +803,8 @@ class OllamaManagedBootstrap {
 	}
 
 	_Tick() {
-		if this.Cancelled
-			return this.Cancel()
-		; _Fail ends the flow once it has told the failure. A poll that came while the log
-		; was written ended it first, and the user saw no failure (failure-poll-race).
-		if this.Failed
-			return false
+		if this.Cancelled || this.Failed
+			return this._Withdraw()
 		if this.MenuPull is Map && !this._MenuPullCurrent(this.MenuPull)
 			return this.Cancel()
 		if !this.Ready && this._DeadlineExpired() {
@@ -854,7 +851,7 @@ class OllamaManagedBootstrap {
 
 	_ServerReady(Target, Receipt) {
 		if !this._Current()
-			return this.Cancel()
+			return this._Withdraw()
 		PreviousCritical := Critical("On")
 		try {
 			Record := this._RuntimeReadyRecord(Target)
@@ -878,7 +875,7 @@ class OllamaManagedBootstrap {
 
 	_VersionReceived(Receipt) {
 		if !this._Current()
-			return this.Cancel()
+			return this._Withdraw()
 		if !LLM_EnableReceipt(Receipt)["admitted"]
 			return this._Fail("version_receipt")
 		Version := JsonParse(Receipt["body"])
@@ -899,7 +896,7 @@ class OllamaManagedBootstrap {
 
 	_ModelsReceived(Receipt) {
 		if !this._Current()
-			return this.Cancel()
+			return this._Withdraw()
 		if !(Receipt is Map) || !this._True(Receipt.Get("ok", false)) || !(Receipt.Get("names", 0) is Map)
 			return this._Fail("models_receipt")
 		if Receipt["names"].Has(LLM_LocalModelNormalize(this.Model))
@@ -1265,13 +1262,13 @@ class OllamaManagedBootstrap {
 		this.PullTask := 0
 		if Owner["accepted"] && HasMethod(Owner.Get("callback", 0), "Call")
 			return Owner["callback"].Call(ExitCode, Stdout)
-		return Owner["accepted"] ? this._PullResult(ExitCode, Stdout) : this.Cancel()
+		return Owner["accepted"] ? this._PullResult(ExitCode, Stdout) : this._Withdraw()
 	}
 
 	_PullResult(ExitCode, Stdout := "", Stderr := "") {
 		global LLM_OLLAMA_PULL_PROXY_LOGIN_EXIT
 		if !this._Current()
-			return this.Cancel()
+			return this._Withdraw()
 		if (ExitCode is Integer) && ExitCode == LLM_OLLAMA_PULL_PROXY_LOGIN_EXIT
 			return this._Fail("model_pull_proxy_login", LLM_OllamaPullRefusalKey(Stdout))
 		if !(ExitCode is Integer) || ExitCode != 0 {
@@ -1305,7 +1302,7 @@ class OllamaManagedBootstrap {
 	_Complete() {
 		global _LLM_Deps_State, _LLM_Deps_Checking
 		if !this._Current()
-			return this.Cancel()
+			return this._Withdraw()
 		this.Ready := true
 		this.Silent := false
 		if !this._ArmPolling()
@@ -1396,7 +1393,7 @@ class OllamaManagedBootstrap {
 			if !(Target.Get(Name, 0) is String) || !(Target[Name] == Captured[Name])
 				return false
 		if !this._Current() {
-			this.Cancel()
+			this._Withdraw()
 			return false
 		}
 		if this.Target != Captured
@@ -1549,6 +1546,15 @@ class OllamaManagedBootstrap {
 		return this.CanReplace() && this._RetirePolling()
 	}
 
+	/**
+	 * Cancels for a step that finds the flow no longer current. A failure being
+	 * told is left to finish: _Fail cancels right after, and a cancellation from
+	 * the poll or a late answer in between left the user without the reason.
+	 */
+	_Withdraw() {
+		return this.Telling ? false : this.Cancel()
+	}
+
 	/** Keeps model files and the pinned version; earlier ones retire once it runs. */
 	CanReplace() {
 		return !this.Files.HasOwner() && !this.Runtime.HasOwner() && !IsObject(this.PullTask) && this.Debts.Count == 0
@@ -1557,6 +1563,8 @@ class OllamaManagedBootstrap {
 
 	_Declined() {
 		global _LLM_Deps_Checking, _LLM_Deps_State, _LLM_Deps_Epoch
+		if this.Telling
+			return false
 		if this.Epoch == _LLM_Deps_Epoch {
 			_LLM_Deps_Checking := false
 			_LLM_Deps_State := "pending"
@@ -1629,30 +1637,30 @@ class OllamaManagedBootstrap {
 		try {
 			Claimed := !this.Failed && this._FailureCurrent()
 			if Claimed
-				this.Failed := true
+				this.Failed := true, this.Telling := true
 		} finally Critical(PreviousCritical)
 		if Claimed {
 			; A missing network is no fault (maintainer report 2026-12-18): INFO.
 			LogFailure := Level == "info" ? LoggerInfo : LoggerError
+			; Whatever the log or a listener raises, no failed flow is left open.
 			try {
-				LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
-				this._TellFailure(this._Message(MessageKey, Model), Level)
+				try {
+					LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
+					; The log and the window can both yield to a cancellation.
+					if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
+						OllamaWV_SetError(this._Message(MessageKey, Model))
+					Told := this._FailureCurrent()
+				} finally this.Telling := false
+				if Told {
+					if HasMethod(this.OnFailed, "Call")
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
+					else
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
+				}
 			} finally this.Cancel()
 		} else
 			this.Cancel()
 		return false
-	}
-
-	; The log and the window can both yield to a cancellation.
-	_TellFailure(Text, Level) {
-		if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
-			OllamaWV_SetError(Text)
-		if !this._FailureCurrent()
-			return
-		if HasMethod(this.OnFailed, "Call")
-			_LLM_Deps_PublishFailure(Text, this.OnFailed, this.Epoch, , Level)
-		else
-			_LLM_Deps_PublishFailure(Text, , this.Epoch, , Level)
 	}
 
 	; Whether a failure still has someone to tell: neither a canceled or paused

@@ -34,6 +34,36 @@ The new tests hold: the last owner a shutdown waits for is named at once; a pipe
 is closing keeps its request owned; a fault of a file curl reads is logged; the page of a
 session window passes its messages, close and reset on; a closed paste report claims no later paste.
 
+## The TOML readers (30 December, `mutation/core-text-lua-fin`)
+
+`core/text/engine/toml_codec/` was judged whole again, on both systems, equivalents included:
+
+    node tools/mutation/run.cjs tools/mutation/modules/core-text-b.mutation.json --file="**/toml_codec/*.lua" --check-equivalents --report=report.json
+
+- 100 % of 7,946 mutants: 7,821 killed, 65 timeouts, 60 equivalent, 0 alive. The whole folder ran once;
+  the four files changed after it (`basic_string`, `damaged_line`, `reader`, `record_scanner`) ran again.
+- `damaged_line.lua` and the numbers of the damaged lines were only tested from the hotstring
+  package, outside this configuration: `damaged_lines_contract.lua` now states them here.
+- Repaired: a bare value such as `x = a[` ends with its line in every reader, Windows included
+  (`broken_line_vectors.json`); the tables of an array of quoted name, `[["a"]]`, are never
+  rewritten by their path (`array_owned_vectors.json`).
+- One function, `open_value` of `record_scanner.lua`, says what a value leaves open. The
+  decoder, the scanner and the hotstring reader all ask it: never write that rule again beside it.
+- A second reader compared the readers over 406,489 generated texts: no disagreement is left on a
+  text the decoder accepts, except a form feed around a header name. The scanner then names no
+  table, so a cleanup refuses the file, as `cleanup_roots_contract.lua` requires.
+
+To try on a real machine: write `x = a[` in a section of `config.toml`, change a setting from the
+menu, and see that the line stays and the change is saved (all three systems).
+
+Same family, in files of other lots, not repaired:
+
+- `macos/core/text/engine/toml/record_editor.lua` (`scan_table`) counts the bracket of a bare value.
+- `windows/settings/engine/migration/migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts it
+  too, and knows an array of tables by its plain name only (`Owner.Bare`).
+- `windows/hotstrings/engine/catalogue/personal_toml_preservation.ahk` reads such a value again
+  with the lexer, which refuses it, when its row is deleted from the editor.
+
 ## Decisions taken
 
 - No guard in safety, privacy, history, capture, update or write code leaves the

@@ -113,6 +113,22 @@ function searches(Impact) {
 	assert.deepEqual(readers('notes/nobody'), []);
 }
 
+/** Builds the site read port; two planners of one host each keep their own file of patterns. */
+function readWithOwnPatterns(Impact, changed, closure) {
+	const names = [];
+	const real = fs.writeFileSync;
+	fs.writeFileSync = (file, ...rest) => {
+		if (path.dirname(String(file)) === os.tmpdir()) names.push(path.basename(file));
+		return real(file, ...rest);
+	};
+	try {
+		return Impact.siteReadPort(changed, closure);
+	} finally {
+		fs.writeFileSync = real;
+		assert.deepEqual(names, [`change-impact-site-${process.pid}.txt`], 'one file per planner');
+	}
+}
+
 /** Which web, shared and build sources quote a changed file. */
 function siteReads(Impact) {
 	const app = `${APP}/linux/feature/page.lua`;
@@ -152,7 +168,7 @@ function siteReads(Impact) {
 		rel('docs.memory') + '/a.md',
 		app
 	];
-	const read = Impact.siteReadPort(changed, new Set(closure));
+	const read = readWithOwnPatterns(Impact, changed, new Set(closure));
 	assert.deepEqual(changed.filter(read), [
 		'notes/by-ts',
 		'notes/by-svelte',
@@ -221,6 +237,8 @@ function scripts(Impact) {
 		const { scriptLanes, siteScripts } = Impact.repositoryPorts(['package.json'], base);
 		return { scriptLanes, siteScripts };
 	};
+	// A base Git does not know is refused in Git's own words.
+	assert.throws(() => Impact.repositoryPorts(['package.json'], 'no-such-base'), /\n.*no-such-base/);
 	change({ mac: 'echo other' });
 	commit('mac script');
 	assert.deepEqual(of(), { scriptLanes: ['macos'], siteScripts: false });

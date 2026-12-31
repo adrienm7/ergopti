@@ -1038,8 +1038,10 @@ class LocalServersOwner extends _LocalServersTimerNativeAdapter {
 				if !this._DropJob(Job)
 					Settled := false
 			}
-			for _, NativeRecord in NativeRecords
-				if !this._CancelExact(NativeRecord)
+			; A dropped job has already released its own request: only those still held
+			; are owed, and the models owner refuses to cancel one it let go.
+			for Id, NativeRecord in NativeRecords
+				if this.Models.Records.Get(Id, 0) == NativeRecord && !this._CancelExact(NativeRecord)
 					Settled := false
 			return Settled
 		} finally Critical(PreviousCritical)

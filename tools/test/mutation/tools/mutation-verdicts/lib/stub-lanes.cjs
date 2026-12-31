@@ -76,6 +76,7 @@ async function openLane(options) {
 	const wait = () => new Promise((resolve) => setTimeout(resolve, plan.delayMs || 0));
 	const lane = {
 		namesKillers: name === 'windows',
+		confirmations: plan.confirms,
 		select: (_paths, mutant) =>
 			plan.uncovered?.includes(keyOf(mutant)) ? [] : plan.tests || ['t.py'],
 		hashOf: (file) => plan.hashes?.[file] || '1',
@@ -99,6 +100,12 @@ async function openLane(options) {
 		},
 		dispose: () => note({ call: 'dispose', name })
 	};
+	if (plan.proofs)
+		lane.proveKill = async (worker, mutant, killer) => {
+			note({ call: 'prove', worker, key: keyOf(mutant), killer });
+			tick();
+			return plan.proofs.includes(keyOf(mutant));
+		};
 	if (plan.baseline) lane.baseline = async (worker, tests) => ({ worker, tests });
 	if (plan.judgeMutant)
 		lane.judgeMutant = async (worker, mutant, tests) => {

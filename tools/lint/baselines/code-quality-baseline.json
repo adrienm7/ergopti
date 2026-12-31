@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4066,
-		"total": 17451,
-		"complex_function": 2990,
-		"dead_export": 377,
-		"long_function": 4867,
-		"duplicate_block": 3289,
-		"long_file": 5621,
+		"files": 4064,
+		"total": 17412,
+		"complex_function": 2984,
+		"dead_export": 370,
+		"long_function": 4866,
+		"duplicate_block": 3282,
+		"long_file": 5603,
 		"import_cycle": 307
 	},
 	"files": {
@@ -3780,7 +3780,7 @@
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/helpers.lua": {
@@ -4194,8 +4194,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_adapter_wiring_reachability.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_karabiner_capsword_lock_release.lua": {
 			"duplicate_block": 1
@@ -12739,8 +12738,7 @@
 			"long_function": 2
 		},
 		"tools/audit/structure/apply-step.cjs": {
-			"complex_function": 5,
-			"dead_export": 1,
+			"complex_function": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -12749,23 +12747,17 @@
 			"dead_export": 1,
 			"long_function": 1
 		},
-		"tools/audit/structure/edits.cjs": {
-			"long_file": 6
-		},
 		"tools/audit/structure/plan.cjs": {
-			"complex_function": 11,
-			"dead_export": 6,
-			"duplicate_block": 7,
-			"long_file": 35,
-			"long_function": 5
+			"complex_function": 7,
+			"long_file": 32,
+			"long_function": 4
 		},
 		"tools/audit/structure/repin.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/audit/structure/rules.cjs": {
-			"complex_function": 3,
-			"long_file": 7,
+			"complex_function": 2,
 			"long_function": 1
 		},
 		"tools/audit/structure/run-phase2.cjs": {
@@ -15046,9 +15038,6 @@
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"long_file": 2
 		},
 		"tools/test/test-windows-llm-accept-injection.cjs": {
 			"duplicate_block": 1

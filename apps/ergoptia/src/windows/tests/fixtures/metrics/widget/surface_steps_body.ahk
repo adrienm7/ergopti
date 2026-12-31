@@ -154,6 +154,23 @@ Case_Dragged() {
 	WPMWidget.show_graph := true
 }
 
+; Windows can end a move while the driver may not be interrupted: writing the place
+; down then waits for nothing, and the protection comes back as it was.
+Case_DroppedProtected() {
+	WPMWidget.show_graph := false
+	Place(This, &X, &Y) => (X := 30, Y := 40)
+	WPMWidget._gui := {GetPos: Place}
+	Child.answers["place"] := (*) => (Child.answers["protected"] := A_IsCritical, true)
+	KeepsCritical(Drop)
+	Drop() {
+		WPMWidget._dragging := true
+		WPMWidget_DragEnd()
+		Same("place 30 40", Calls())
+		Same(0, Child.answers["protected"], "the place is written with the keyboard free")
+	}
+	WPMWidget.show_graph := true
+}
+
 Case_Region() {
 	Child.answers["owned"] := false
 	Same(false, _WPMWidget_ApplyRoundedRegion(1, 10, 10, 2))
@@ -233,6 +250,15 @@ Case_FrameSize() {
 	}
 }
 
+; The frame is drawn in the lengths of the canon, then enlarged as a whole.
+Case_FrameLengths() {
+	Drawable(192)
+	_WPMGdipFrameNative.DefineProp("AddPathArc", {Call: (This, Path, X, Y, W, H, Start, Sweep) => (Called("arc", X, Y), 0)})
+	try WPMWidget_RenderGraph("50", "ABCDEF")
+	finally _WPMGdipFrameNative.DeleteProp("AddPathArc")
+	Same("scale 2.0000, arc 0 0, arc 84 0, arc 84 34, arc 0 34", RegExReplace(Calls(), ", brush.*"), "200 by 100 points on the screen are 100 by 50")
+}
+
 Case_FrameAlone() {
 	Drawable()
 	Inside := ""
@@ -267,6 +293,6 @@ Case_NotMade() {
 
 ; A child that a change makes endless must not hold the suite
 SetTimer(() => ExitApp(3), -10000)
-Child_RunCases(Reset, Case_Wired, Case_Closed, Case_Dragged, Case_Region, Case_Named, Case_Started, Case_DrawnAlone,
-	Case_StartedHalf, Case_FrameSize, Case_FrameAlone,
+Child_RunCases(Reset, Case_Wired, Case_Closed, Case_Dragged, Case_DroppedProtected, Case_Region, Case_Named, Case_Started, Case_DrawnAlone,
+	Case_StartedHalf, Case_FrameSize, Case_FrameLengths, Case_FrameAlone,
 	Case_FrameRefused, Case_NotMade)

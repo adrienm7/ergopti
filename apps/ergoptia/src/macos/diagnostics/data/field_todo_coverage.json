@@ -1472,6 +1472,60 @@
 			"title": "Metrics vault created, kept across a restart, and a refused Keychain",
 			"checks": [],
 			"not_testable": "A person updates a Mac that has a 1.2 history and answers the login Keychain; the vault, its migration and a refused key are unit-tested over a scripted Keychain."
+		},
+		{
+			"id": "mutation_home_row_lock",
+			"title": "Home row over a lock or a sleep",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_damaged_file",
+			"title": "Damaged personal hotstring file",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_refused_api_key",
+			"title": "An API key the provider refuses",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_core_undo_purge",
+			"title": "Undo, purge, slow page and AI chord",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_ai_searches_mlx",
+			"title": "Two web searches and an MLX download",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_renamed",
+			"title": "Start with the tap-hold defaults renamed",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_wrap_row",
+			"title": "The wrap row of the shortcuts menu",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_go_helpers",
+			"title": "Go helpers built for macOS",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_metrics",
+			"title": "Statistics, the steps of the lot page",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

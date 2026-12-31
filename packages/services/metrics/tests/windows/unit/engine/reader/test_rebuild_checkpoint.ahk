@@ -151,7 +151,9 @@ _KRC_TakenUp(Home) {
 	AssertEqual("1 1 0 10 9999-99-99  ", Result.Resumed . " " . Ledger["finished"] . " " . Ledger["trimmed"] . " " . State["resumed_bytes"] . " " . State["done_boundary"] . " "
 		. State["oldest_complete"] . " " . State["newest_complete"])
 	AssertEqual(1, _KRC_Resume(Home, "UPDATE klr_rebuild_ledger SET resume_offset=10;").Resumed)
-	AssertEqual(1, _KRC_Resume(Home, "UPDATE klr_rebuild_ledger SET size=9,end_offset=9,write_low=write_low+1;").Resumed, "a ledger that grew is still the same one")
+	Grew := "UPDATE klr_rebuild_ledger SET size=9,end_offset=9,write_low=write_low+1", Path := State["ledgers"][1]["path"]
+	AssertEqual(1, _KRC_Resume(Home, Grew . ",tail=" . SQLite_Q(ReaderHome_Shorter(Path, 9)["tail"]) . ";").Resumed, "a ledger that grew is still the same one")
+	AssertEqual(0, _KRC_Resume(Home, Grew . ";").Resumed, "with other bytes where it was read, it is another content")
 }
 Test("Rebuild checkpoint: the next worker goes on where it stopped (rebuild-checkpoint-resumed)", ReaderLedger_Rebuild.Bind(_KRC_TakenUp))
 
@@ -159,6 +161,7 @@ _KRC_Stale(Home) {
 	DirCreate(Home.Root . "cache")
 	Ledger := "UPDATE klr_rebuild_ledger SET "
 	for Sample in [["UPDATE klr_rebuild_meta SET value='6' WHERE key='checkpoint_format';", "different checkpoint_format"],
+		["UPDATE klr_rebuild_meta SET value='' WHERE key='checkpoint_format';", "different checkpoint_format"],
 		["UPDATE klr_rebuild_meta SET value='1' WHERE key='cache_format';", "different cache_format"],
 		["DELETE FROM klr_rebuild_meta WHERE key='walker_timings';", "different walker_timings"],
 		["DELETE FROM klr_rebuild_ledger;", "different ledger set"], [Ledger . "path='other';", "different ledger set"],

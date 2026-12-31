@@ -774,13 +774,15 @@ _KL_Mig_SliceBody() {
 
 				statement := SubStr(KLMigration.buffer, 1, endPos)
 				KLMigration.buffer := SubStr(KLMigration.buffer, endPos + 1)
+				kept := KLMigration.kept
 				result := KL_Mig_ConvertStatement(statement, deviceIdLit)
 				if (!result["ok"])
 						return _KL_Mig_Abort("a row could not be converted")
 				; Suspend can interrupt the crypto call above. Put the statement back
-				; before yielding so resume neither drops nor duplicates it.
+				; before yielding so resume neither drops nor duplicates it, and forget what it counted.
 				if _KL_Mig_PauseRequested() {
 						KLMigration.buffer := statement . KLMigration.buffer
+						KLMigration.kept := kept
 						return true
 				}
 				if !_KL_Mig_WriteStage(result["sql"])

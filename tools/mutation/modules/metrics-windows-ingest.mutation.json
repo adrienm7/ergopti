@@ -1,0 +1,297 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{metrics}/src/windows/engine/capture/password.ahk",
+				"{metrics}/src/windows/engine/journal/ingest.ahk",
+				"{metrics}/src/windows/engine/journal/ledger_version.ahk",
+				"{metrics}/src/windows/engine/local_time.ahk",
+				"{metrics}/src/windows/engine/json.ahk"
+			],
+			"tests": [
+				"{metrics}/tests/windows/unit/**/*.ahk",
+				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
+				"{ergoptia.windows}/tests/unit/core/fs/sqlite/test_query_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/shell_runner/test_worker_spawn_args_are_strings.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_{profile_ownership,range_*,reading_preferences,script_outcomes,warm_hosts}.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_{app_picker_generation,bounded_focus_snapshot}.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk",
+				"{hotstrings}/tests/windows/unit/engine/catalogue/test_count_units.ahk",
+				"{hotstrings}/tests/windows/unit/engine/engine/test_fire_log_{callable_replacement,privacy,suspend_boundary}.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_{category_off_rule,command_deferral,live_apply}.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_metrics_path.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/dispatch/test_{hotpath_*,phase_stats}.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_keyboard_hook_guard.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_{keystats_migration_read_refusal,native_write,open_refusal}.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_{shortcuts_types,snapshot_obsolete_parent,typed_producers}.ahk",
+				"{packages}/features/shortcuts/tests/windows/unit/engine/test_keepawake_session_parity.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Secure := true",
+			"original": "Secure := true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "KL_TryGetPwCachedVerdict, called on the next line, sets it to true on its own first line"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "CachedSecure := true",
+			"original": "CachedSecure := true",
+			"replacement": "",
+			"reason": "the function that receives it sets it first"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Conclusive := false",
+			"original": "Conclusive := false",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "KL_DetectPasswordCheap, called on the next line, sets it to false on its own first line"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Secure := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the function that receives it sets it first"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "CachedSecure := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the function that receives it sets it first"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Conclusive := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "the function that receives it sets it first"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Style := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only for an edit field, whose style is read before"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Payload := Result.Get(\"Text\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text holds the line break that parts an answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "if !Verdict.Get(\"known\", false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a verdict always holds the three fields"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Verdict.Get(\"secure\", true), FocusGeneration,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a verdict always holds the three fields"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "Verdict.Get(\"element_id\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a verdict always holds the three fields"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "if !(Context is Map) || Context.Get(\"Control\", 0) != hwnd",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no window has either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "\"PasswordBox\", true,           ; WPF / UWP",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the map is only asked whether it holds the class, never what stands beside it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "\"Edit;PASSWORD\", true,         ; some older toolkits",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the map is only asked whether it holds the class, never what stands beside it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "\"TPasswordEdit\", true,         ; Delphi",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the map is only asked whether it holds the class, never what stands beside it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "\"MaskedEdit\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the map is only asked whether it holds the class, never what stands beside it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/password.ahk",
+			"source": "\"TFormPassword\", true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the map is only asked whether it holds the class, never what stands beside it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "JournalResult := _KL_JournalPendingEntries(0, Scope.Token)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "? Keystats.today_log_date . \"@\" . Keystats.today_log_offset : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the mark is only compared with a day and a place joined by @, which neither text holds"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
+			"source": "Reported[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "no call in the block raises an OSError: opening and reading answer an empty text when the system refuses, so this branch is never taken"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/local_time.ahk",
+			"source": "Time := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the eight words written on the next lines cover the sixteen bytes, so the fill is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/local_time.ahk",
+			"source": "\"UShort\", Integer(SubStr(Stamp, 11, 2)), \"UShort\", Integer(SubStr(Stamp, 13, 2)), \"UShort\", 0, Time)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 2,
+			"reason": "the seconds are the last two of the fourteen digits of a stamp: there is no third character to take"
+		}
+	]
+}

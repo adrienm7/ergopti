@@ -78,6 +78,19 @@ function selfTest() {
 		),
 		{ word_list: 1, number_constant: 1, text: 1, regex: 1 }
 	);
+	const ahk = `${FIXTURE}/src/windows/engine/a.ahk`;
+	assert.deepEqual(
+		count(
+			ahk,
+			[
+				'LoggerWarn("Reader", "The history file could not be read: {1}.", Reason)',
+				'KLR_PrefetchDebug(Path, "The cache is refused because " . Reason)',
+				'MsgBox("Supprimer le mot suivant")'
+			].join('\n')
+		),
+		{ text: 1 },
+		'the log functions of Windows hold a developer message, a dialog does not'
+	);
 	const { rises } = compare({ [java]: { text: 1 } }, {});
 	assert.equal(rises.length, 1, 'a new text in a system folder fails');
 }

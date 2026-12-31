@@ -46,6 +46,13 @@ local function unreadable_version_cases(helpers)
 		end
 	end)
 
+	helpers.it("takes no version stamp from the table after a damaged value", function()
+		-- A damaged value ends with its line, so the stamp below stands in [b].
+		local box = sandbox(new_path(), "[_meta]\nx = a[\n[b]\n]\nschema_version = 0\n")
+		helpers.assert_eq(run(box).status, "migrated")
+		helpers.assert_eq(box.files[box.path], "[_meta]\nx = a[\nschema_version = 2\n[b]\n]\nschema_version = 0\n")
+	end)
+
 	helpers.it("refuses an old stamp the chain no longer reaches", function()
 		local squashed = registry_of(OPS, { current_version = 4, unstamped_version = 1, oldest_version = 3 })
 		local box = sandbox(new_path(), "[_meta]\nschema_version = 2\n")

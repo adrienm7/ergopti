@@ -322,6 +322,19 @@ helpers.describe("recoverable move capability lock release", function()
 			helpers.assert_eq(world.journal, sequence(PAIR, "unlock:true"))
 		end
 	end)
+
+	helpers.it("acknowledges a restore that a nested restore already completed", function()
+		local world = moved()
+		local nested
+		-- The native call can deliver a queued retry of the same inverse.
+		world.links_replies = { { act = true, value = true,
+			hook = function() nested = world.mover.restore(world.entry) end } }
+		helpers.assert_eq(world.mover.restore(world.entry), true)
+		helpers.assert_eq(nested, true)
+		helpers.assert_eq({ world.entry.locks_released, world.entry.moved }, { true, false })
+		helpers.assert_eq(world.journal, sequence(PAIR, RELINK, PAIR, REREMOVE, PAIR, "unlock:true", PAIR),
+			"the locks are released once")
+	end)
 end)
 
 return true

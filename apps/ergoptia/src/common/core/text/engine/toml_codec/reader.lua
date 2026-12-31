@@ -601,29 +601,28 @@ local function parse_lines(lines)
 			-- Share the writer's lexical state instead of interpreting it as a header.
 			-- The lines of one value are read together once it closes: its first line
 			-- alone would give a list without its names.
-			local fragment, comment = raw_line, nil
+			local fragment, comment, opening = raw_line, nil, line:sub(1, 1)
 			if value_depth > 0 or value_quote ~= nil then
 				value_depth, value_quote, comment = RecordScanner.advance(raw_line, value_depth, value_quote)
-			elseif line:sub(1, 1) == "#" then
+			elseif opening == "#" then
 				-- Skip TOML comments outside an open value; a blank line says nothing below.
 				goto continue
-			elseif line:sub(1, 1) ~= "[" then
-				local _, value = RecordScanner.split_assignment(line)
-				if value then
-					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
-					fragment, comment = line, comment and #line - #value + comment
-				end
+			elseif opening ~= "[" then
+				fragment = line
+				local _
+				_, _, value_depth, value_quote, comment = RecordScanner.open_assignment(line)
 			end
 			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
 				value_lines[#value_lines + 1] = comment and fragment:sub(1, comment - 1) or fragment
 				if value_depth > 0 or value_quote ~= nil then goto continue end
-				line = trim_line(table.concat(value_lines, "\n"))
+				-- An assignment opened the value, whatever its last line looks like.
+				line, opening = trim_line(table.concat(value_lines, "\n")), nil
 				value_lines = {}
 			end
 
 			-- Only a line that opens with a bracket can be a header: an entry, of which
 			-- a catalogue holds thousands, goes straight to its value.
-			if line:sub(1, 1) == "[" then
+			if opening == "[" then
 				-- Header comments are source-owned and are not part of a section name.
 				-- The scanner keeps a # inside a quoted semantic segment intact.
 				local _, _, comment_offset = RecordScanner.advance(line, 0, nil)
@@ -634,14 +633,7 @@ local function parse_lines(lines)
 					-- value scanner cannot see their trailing comment. Recover only
 					-- rejected, unambiguous lines; never rename a complete identity
 					-- or reopen a bare # that the original scanner already rejected.
-					local boundary, cursor = nil, 3
-					while true do
-						local closing = line:find("%]%][ \t]*#", cursor)
-						if not closing then break end
-						if boundary then boundary = nil; break end
-						boundary, cursor = closing, closing + 1
-					end
-					if boundary then line = line:sub(1, boundary + 1) end
+					line = KeyPath.before_header_comment(line)
 				end
 				-- Detect section headers
 				if line == "[_meta.sections]" then
@@ -704,7 +696,6 @@ local function parse_lines(lines)
 				if arr_val then
 					local order = parse_string_array(arr_val)
 					if order == PARSE_ERROR then semantic_ok = false; return end
-					key, val = "sections_order", order
 					result.meta.sections_order = order
 					for _, name in ipairs(order) do hotstring_sections[name] = true end
 				else
