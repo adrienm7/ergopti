@@ -27,6 +27,7 @@
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { createCarrier } = require('../../optitest/src/carrier.cjs');
+const Unseen = require('../../optitest/src/unseen.cjs');
 const { WHOLE } = require('./gate-evidence.cjs');
 
 // A change to one of these may move any verdict without any test naming it.
@@ -37,21 +38,12 @@ const RUNNERS = [
 ];
 const movesEverything = (file) =>
 	MOVES_EVERYTHING.includes(file) || RUNNERS.some((start) => file.startsWith(start));
-// A check that asks Git about commits: another commit is another answer.
-const READS_HISTORY =
-	/\bgit\w*\([^)\n]{0,80}'(?:log|merge-base|rev-list|for-each-ref)'|\['(?:log|merge-base|rev-list|for-each-ref)',\s*'-|git (?:log|merge-base|rev-list) |VERIFY_CHANGE_SCOPE|refs\/remotes\//;
-// A check that copies the tree, or has Git take files out of a commit: the record of what
-// it reads holds none of the files that go through the copy.
-const COPIES_TREE =
-	/'(?:show|cat-file|archive|worktree|checkout-index|clone|checkout|stash|read-tree)'|git (?:show|cat-file|archive|worktree|clone) |\b(?:spawn|exec|run)\w*\(\s*'(?:cp|tar|rsync|install)'|(?:^|[\s;&|('"`])(?:cp -|tar -|rsync -)/m;
-/** A source without its comment lines, which quote commands they do not run. */
-const codeOf = (source) => source.replace(/^\s*(?:\*|\/\/|\/\*).*$/gm, '');
+// verify-change tells its checks the changed files through it.
+const ASKS_CHANGE = /VERIFY_CHANGE_SCOPE/;
 
 /** Whether a source reads what no record of its files can say. */
-function readsUnseen(source) {
-	const code = codeOf(source);
-	return READS_HISTORY.test(code) || COPIES_TREE.test(code);
-}
+const readsUnseen = (source) =>
+	Unseen.readsUnseen(source) || ASKS_CHANGE.test(Unseen.codeOf(source));
 
 /**
  * Which units the changes since an earlier commit reach.

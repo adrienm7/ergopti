@@ -29,11 +29,9 @@
 
 'use strict';
 
-const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const readline = require('node:readline');
 const repoPaths = require('#paths');
 const { cliOption } = require('../lib/host/cli-option.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
@@ -42,6 +40,7 @@ const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const Modules = require('./lib/module-reads.cjs');
+const { observe } = require('../optitest/src/observer.cjs');
 const Entries = require('../optitest/src/record_entries.cjs');
 const Trace = require('../optitest/src/strace_reads.cjs');
 
@@ -92,69 +91,12 @@ function mayReadAdded(sources, added, scans = []) {
 	);
 }
 
-/** The program of a check: npm for one of its scripts, this Node for the others. */
-const programOf = (check) => (check.cmd === 'npm' ? 'npm' : process.execPath);
-
-/**
- * Runs a program on a check; whether it ended well. strace holds a signal back until
- * its program ends, so the bound kills the whole group, which Windows does not have.
- */
-function runs(program, args, env = process.env) {
-	return new Promise((resolve, reject) => {
-		const detached = process.platform !== 'win32';
-		const child = spawn(program, args, {
-			cwd: ROOT,
-			stdio: 'ignore',
-			env,
-			detached,
-			shell: !detached && program === 'npm'
-		});
-		const bound = setTimeout(
-			() => (detached ? process.kill(-child.pid, 'SIGKILL') : child.kill()),
-			TIMEOUT_MS
-		);
-		child.on('error', (error) => {
-			clearTimeout(bound);
-			reject(error);
-		});
-		child.on('exit', (code) => {
-			clearTimeout(bound);
-			resolve(code === 0);
-		});
-	});
-}
-
-/** Runs a body with a folder of its own. */
-async function inFolder(body) {
-	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'check-scans-'));
-	try {
-		return await body(folder);
-	} finally {
-		fs.rmSync(folder, { recursive: true });
-	}
-}
-
-/** What a check reads under strace; null when it did not pass. */
-const observe = (check) =>
-	inFolder(async (folder) => {
-		const trace = path.join(folder, 'trace');
-		const options = ['-f', '-qq', '-y', '-e', 'trace=execve,open,openat', '-o', trace];
-		const passed = await runs('strace', [...options, programOf(check), ...check.args]).catch(
-			(error) => {
-				throw new Error('strace is needed to observe the checks on Linux.', { cause: error });
-			}
-		);
-		return passed
-			? filesRead(readline.createInterface({ input: fs.createReadStream(trace) }))
-			: null;
-	});
-
-/** What the Node processes of a check read, and whether it passed. */
-const observeNode = (check) =>
-	inFolder(async (folder) => {
-		const passed = await runs(programOf(check), check.args, Guard.watchedEnvironment(folder));
-		return { passed, files: Guard.watchedReads(folder) };
-	});
+/** What starts a check: npm for one of its scripts, this Node for the others. */
+const programOf = ({ cmd, args }) => ({
+	command: cmd === 'npm' ? 'npm' : process.execPath,
+	args,
+	shell: cmd === 'npm' && process.platform === 'win32'
+});
 
 /**
  * Observes one check. One that cannot pass on this host has no source in its entry:
@@ -166,9 +108,12 @@ const observeNode = (check) =>
  * @returns {Promise<{source: string|null, scans: string[]}>}
  */
 async function entryOf(check, source, before, entriesOf) {
-	const seen = process.platform === 'linux' ? await observe(check) : null;
-	if (seen !== null) return { source, scans: entriesOf(seen) };
-	const { passed, files } = await observeNode(check);
+	const { passed, isWhole, files } = await observe(programOf(check), {
+		root: ROOT,
+		roots: Guard.checkouts(),
+		timeoutMs: TIMEOUT_MS
+	});
+	if (isWhole) return { source, scans: entriesOf(files) };
 	if (!passed) console.log(`  it did not pass here: ${check.id}`);
 	const scans = [...new Set([...entriesOf(files), ...before])].sort();
 	return { source: passed ? source : null, scans };

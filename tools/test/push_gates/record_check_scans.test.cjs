@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { test } = require('node:test');
+const { temporaryPrefix } = require('../../optitest/src/identity.cjs');
 const Recorder = require('../record-check-scans.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
@@ -131,7 +132,7 @@ test('a check without a sound entry is observed, and the others kept', (t) => {
 	]);
 	assert.deepEqual(
 		[path.basename(trace), path.basename(path.dirname(trace)).slice(0, 12)],
-		['trace', 'check-scans-']
+		['trace', temporaryPrefix('observed').slice(0, 12)]
 	);
 	assert.deepEqual(options, {
 		cwd: repoPaths.REPO_ROOT,
