@@ -1,0 +1,197 @@
+From 6ebaf14a0f12d3c8a481a530502876ff6538554d Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 09:04:25 +0000
+Subject: [PATCH] fix(ci): admit a run whose job GitHub listed twice and
+ started once
+
+---
+ tools/ci/release/site-deploy-admission.cjs    |  5 +-
+ tools/ci/runner/phantom-jobs.cjs              | 57 +++++++++++++++++++
+ .../verdicts/validate-js-feature-results.cjs  |  4 +-
+ tools/test/test-ci-unit-admission.cjs         | 16 ++++++
+ tools/test/test-site-admission-refusals.cjs   | 32 +++++++++++
+ 5 files changed, 112 insertions(+), 2 deletions(-)
+ create mode 100644 tools/ci/runner/phantom-jobs.cjs
+
+diff --git a/tools/ci/release/site-deploy-admission.cjs b/tools/ci/release/site-deploy-admission.cjs
+index 8fab82d346..c6874b411a 100644
+--- a/tools/ci/release/site-deploy-admission.cjs
++++ b/tools/ci/release/site-deploy-admission.cjs
+@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
+ const { execFileSync } = require('node:child_process');
+ const { resolveSiteTarget, siteLot, siteLots } = require('../../dev/site/site-context.cjs');
+ const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
++const { withoutPhantomJobs } = require('../runner/phantom-jobs.cjs');
+ const REPOSITORY = 'adrienm7/ergopti';
+ const MAX_RECORDS = 1000;
+ // A listing that moved between pages is re-read from page one at most this often.
+@@ -279,7 +280,9 @@ async function selectSiteJobs(identity, readApi) {
+ 			writer: writer + ' — ' + siteLot(target)
+ 		}))
+ 	);
+-	const jobs = await collect(readApi, prefix + '/runs/' + runId + '/jobs?filter=all', 'jobs');
++	const jobs = withoutPhantomJobs(
++		await collect(readApi, prefix + '/runs/' + runId + '/jobs?filter=all', 'jobs')
++	);
+ 	// Real receipt writers must agree with the human lot in the exact visible job name.
+ 	// Classify every row before choosing attempts so a failed rerun cannot hide old success.
+ 	const cells = stages.map(() => new Map(targets.map((name) => [name, []])));
+diff --git a/tools/ci/runner/phantom-jobs.cjs b/tools/ci/runner/phantom-jobs.cjs
+new file mode 100644
+index 0000000000..4707b285c2
+--- /dev/null
++++ b/tools/ci/runner/phantom-jobs.cjs
+@@ -0,0 +1,57 @@
++// tools/ci/runner/phantom-jobs.cjs
++
++/**
++ * ==============================================================================
++ * MODULE: Phantom Jobs Of A Run
++ * DESCRIPTION:
++ * Leaves out of a run's job listing the records of jobs that GitHub created
++ * twice and started once.
++ *
++ * ROOT CAUSE ENCODED:
++ * The dev run 52886478430 listed « Common / Install and launch (Site
++ * accessibility judge) » twice: both records were created in the same second,
++ * one ran and passed, the other stayed queued without a runner. A listing gives
++ * the queued record the steps of its twin; read alone, it has none. Every Common
++ * job was green, and the Verdict refused the run for a duplicate job, which
++ * would have held back the prerelease.
++ * ==============================================================================
++ */
++
++'use strict';
++
++const { isDeepStrictEqual } = require('node:util');
++
++/** Whether a record is the one of a job no machine ever took. */
++function neverStarted(job) {
++	return (
++		job.status === 'queued' &&
++		job.conclusion === null &&
++		job.completed_at === null &&
++		job.runner_id === null
++	);
++}
++
++/** Whether `other` has ended, was created with `job`, and holds every step `job` shows. */
++function endedTwin(job, other) {
++	return (
++		other.status === 'completed' &&
++		typeof job.created_at === 'string' &&
++		['name', 'run_id', 'run_attempt', 'head_sha', 'created_at'].every(
++			(field) => job[field] === other[field]
++		) &&
++		(isDeepStrictEqual(job.steps, []) || isDeepStrictEqual(job.steps, other.steps))
++	);
++}
++
++/**
++ * Removes a record that never started when its twin ended. The twin's own result
++ * is judged by the caller, so a failed twin still fails; two records that both
++ * ran, or a queued one without an ended twin, stay for the caller to refuse.
++ * @param {object[]} jobs Job records of one run, as the GitHub API lists them.
++ * @returns {object[]} The records of the jobs that count.
++ */
++function withoutPhantomJobs(jobs) {
++	return jobs.filter((job) => !(neverStarted(job) && jobs.some((other) => endedTwin(job, other))));
++}
++
++module.exports = { withoutPhantomJobs };
+diff --git a/tools/ci/verdicts/validate-js-feature-results.cjs b/tools/ci/verdicts/validate-js-feature-results.cjs
+index d0456b9b51..0a04fd2680 100644
+--- a/tools/ci/verdicts/validate-js-feature-results.cjs
++++ b/tools/ci/verdicts/validate-js-feature-results.cjs
+@@ -7,6 +7,7 @@ const fs = require('node:fs');
+ const path = require('node:path');
+ const { validateFeatureJournals } = require('../../test/lib/js-feature-results.cjs');
+ const { stageOf } = require('../scope/js-feature-matrix.cjs');
++const { withoutPhantomJobs } = require('../runner/phantom-jobs.cjs');
+ 
+ // The rendered name of each Common stage's matrix job and the step that writes
+ // its feature journal: a lot runs in exactly one of them.
+@@ -117,8 +118,9 @@ function selectUnitJobs(plan, jobs, identity) {
+ 			fail(expected.has(job.name), 'foreign Unit name or writer');
+ 	}
+ 	const selected = {};
++	const counted = withoutPhantomJobs(jobs);
+ 	for (const [name, row] of expected) {
+-		const found = jobs.filter((job) => job.name === name);
++		const found = counted.filter((job) => job.name === name);
+ 		fail(found.length > 0, 'missing Unit lot ' + name);
+ 		for (const job of found)
+ 			fail(
+diff --git a/tools/test/test-ci-unit-admission.cjs b/tools/test/test-ci-unit-admission.cjs
+index ab4be92fb2..0633e5bca6 100644
+--- a/tools/test/test-ci-unit-admission.cjs
++++ b/tools/test/test-ci-unit-admission.cjs
+@@ -147,6 +147,22 @@ function aForeignOrMissingJobIsRefused() {
+ 	])
+ 		refused(jobs(more), says('foreign or future Unit execution'));
+ 	refused(jobs({}, job(UNIT, { id: 9 })), says('ambiguous latest Unit execution'));
++	// GitHub can list a job twice when it started it once; only that record is left out.
++	const at = { created_at: '2026-01-01T00:00:00Z' };
++	const phantom = {
++		...at,
++		id: 9,
++		status: 'queued',
++		conclusion: null,
++		completed_at: null,
++		runner_id: null,
++		steps: []
++	};
++	assert.equal(select(jobs(at, job(UNIT, phantom))).menus.job_id, '1');
++	refused(
++		jobs(at, job(UNIT, { ...phantom, runner_id: 4 })),
++		says('ambiguous latest Unit execution')
++	);
+ }
+ 
+ function theWriterStepDecides() {
+diff --git a/tools/test/test-site-admission-refusals.cjs b/tools/test/test-site-admission-refusals.cjs
+index ccdbd1fb87..642509a054 100644
+--- a/tools/test/test-site-admission-refusals.cjs
++++ b/tools/test/test-site-admission-refusals.cjs
+@@ -200,6 +200,38 @@ async function writers() {
+ 		() => select((model) => model.jobs.push({ ...tested(model), id: 260 })),
+ 		/duplicate site test job/
+ 	);
++	// GitHub can list a job twice when it started it once: the record no machine
++	// took is left out when its twin of the same second ended, and only then.
++	const twin =
++		(phantom = {}, ended = {}) =>
++		(model) => {
++			const job = Object.assign(tested(model), { created_at: '2026-01-01T00:00:00Z' }, ended);
++			model.jobs.push({
++				...job,
++				id: 260,
++				status: 'queued',
++				conclusion: null,
++				completed_at: null,
++				runner_id: null,
++				steps: [],
++				...phantom
++			});
++		};
++	await select(twin());
++	// A listing shows the twin's steps on the record that never started.
++	const ran = () => [{ name: 'Set up job', conclusion: 'success' }];
++	await select(twin({ steps: ran() }, { steps: ran() }));
++	for (const phantom of [
++		{ status: 'in_progress' },
++		{ conclusion: 'cancelled' },
++		{ completed_at: '2026-01-01T00:01:00Z' },
++		{ runner_id: 4 },
++		{ steps: [{ name: 'Set up job' }] },
++		{ created_at: '2026-01-01T00:00:01Z' }
++	])
++		await refused(() => select(twin(phantom)), /duplicate site test job/, JSON.stringify(phantom));
++	await refused(() => select(twin({}, { conclusion: 'failure' })), /is not successful/);
++	await refused(() => select(twin({}, { status: 'in_progress' })), /duplicate site test job/);
+ 	await refused(
+ 		() => select((model) => (model.jobs = model.jobs.filter((job) => job.id !== 201))),
+ 		/missing stage job name for an authored target/
+-- 
+2.43.0
+

@@ -1,0 +1,265 @@
+From 3356b4f24c3f07aabd261a3bfe9098d7a69b94d9 Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 11:05:06 +0000
+Subject: [PATCH 1/2] fix(site): hand the place of a former address over to its
+ new page
+
+A former address said noindex and forwarded with a script. A search engine
+that reads noindex may drop the page without running the script, so what the
+address had earned was lost. It now names its new page as the canonical one;
+a copy of the site keeps noindex.
+---
+ apps/site/src/web/hooks.server.js             | 21 ++++++--
+ .../web/lib/components/LegacyRedirect.svelte  |  4 +-
+ apps/site/src/web/lib/server/head.server.js   |  2 +-
+ .../components/component-redirect.test.mjs    |  7 +--
+ .../server/site-routes-hooks.test.mjs         | 49 ++++++++++++++-----
+ tools/test/test-site-former-routes.cjs        |  6 +++
+ 6 files changed, 69 insertions(+), 20 deletions(-)
+
+diff --git a/apps/site/src/web/hooks.server.js b/apps/site/src/web/hooks.server.js
+index 25f6be970a..8586a71bbc 100644
+--- a/apps/site/src/web/hooks.server.js
++++ b/apps/site/src/web/hooks.server.js
+@@ -9,13 +9,18 @@
+  * template's parser-blocking accessibility script and of every stylesheet:
+  * written through svelte:head it came after them, so the visitor stayed on the
+  * former address for as long as one of those downloads took (the site test
+- * stayed on /studio/ for its whole wait on a CI runner, 2026-12-16). A
+- * translated page says its language on the document. The page for an unknown
++ * stayed on /studio/ for its whole wait on a CI runner, 2026-12-16). It also
++ * names the page that took its place as the canonical one, so that a search
++ * engine hands over what the former address had earned: with « noindex » it may
++ * drop the address without ever running the script that forwards. A copy of
++ * the site says noindex there as everywhere. A translated page says its language on the document. The page for an unknown
+  * address is served at any depth, so it names its files from the site's root.
+  * ==============================================================================
+  */
+ 
+ import { LEGACY_PAGES, legacyForwardScript } from '#lib/js/siteNavigation.js';
++import { IS_COPY } from '#lib/server/build.server.js';
++import { seo } from '#lib/server/head.server.js';
+ 
+ // The template's first head element (the site's app.html): the charset declaration
+ // stays in the document's first bytes, and the forward comes right after it.
+@@ -28,6 +33,16 @@ const NOT_FOUND = '/404';
+ /** An address relative to the page, in an attribute, a script or a stylesheet. */
+ const RELATIVE = /(["'(])\.\//g;
+ 
++/**
++ * What a former address tells search engines.
++ * @param {string} target Its new route, whose query is no part of the page's own address.
++ * @returns {string} One head element.
++ */
++function searchEngineTag(target) {
++	if (IS_COPY) return '<meta name="robots" content="noindex" />';
++	return `<link rel="canonical" href="${seo.origin}${target.split('?')[0]}" />`;
++}
++
+ /** @type {import('@sveltejs/kit').Handle} */
+ export async function handle({ event, resolve }) {
+ 	const from = event.route.id;
+@@ -43,7 +58,7 @@ export async function handle({ event, resolve }) {
+ 			transformPageChunk: ({ html }) => html.replace(LANGUAGE, `<html lang="${lang}">`)
+ 		});
+ 	if (from === null || !Object.hasOwn(LEGACY_PAGES, from)) return resolve(event);
+-	const forward = legacyForwardScript(from);
++	const forward = legacyForwardScript(from) + searchEngineTag(LEGACY_PAGES[from].target);
+ 	let injected = false;
+ 	return resolve(event, {
+ 		transformPageChunk: ({ html, done }) => {
+diff --git a/apps/site/src/web/lib/components/LegacyRedirect.svelte b/apps/site/src/web/lib/components/LegacyRedirect.svelte
+index 8921fa78c4..70108ca010 100644
+--- a/apps/site/src/web/lib/components/LegacyRedirect.svelte
++++ b/apps/site/src/web/lib/components/LegacyRedirect.svelte
+@@ -7,7 +7,8 @@ DESCRIPTION:
+ Prerendered page that forwards a former address of the site to its new home.
+ GitHub Pages serves the site without a server, so the redirect runs in the
+ page: an inline script (siteNavigation.js legacyForwardScript, written first
+-in the head by hooks.server.js so no download delays it) replaces the
++in the head by hooks.server.js so no download delays it, with what search
++engines are told) replaces the
+ location before anything renders and carries the anchor along. A meta
+ refresh covers visitors without JavaScript, and a link anyone else. Each route
+ that renders it sets csr = false: nothing writes history or loads modules while
+@@ -38,7 +39,6 @@ the replacement is pending. A target may carry a query
+ 
+ <svelte:head>
+ 	<title>Page déplacée</title>
+-	<meta name="robots" content="noindex" />
+ 	{@html noScriptRefresh}
+ </svelte:head>
+ 
+diff --git a/apps/site/src/web/lib/server/head.server.js b/apps/site/src/web/lib/server/head.server.js
+index b6dfee8376..f6a9c9e365 100644
+--- a/apps/site/src/web/lib/server/head.server.js
++++ b/apps/site/src/web/lib/server/head.server.js
+@@ -11,7 +11,7 @@
+ 
+ import paths from '#manifest/paths.json' with { type: 'json' };
+ import products from '#manifest/products.json' with { type: 'json' };
+-import seoConfig from '#site-seo/seo.config.json';
++import seoConfig from '#site-seo/seo.config.json' with { type: 'json' };
+ import { IS_COPY } from './build.server.js';
+ import { validateConfig } from '#site-seo/lib/config.js';
+ import { DEFAULT_LANGUAGE, LANGUAGES, inLanguage, isTranslated } from '#lib/i18n/languages.js';
+diff --git a/tools/test/svelte-site/components/component-redirect.test.mjs b/tools/test/svelte-site/components/component-redirect.test.mjs
+index f4f2da54a1..b54f6aca14 100644
+--- a/tools/test/svelte-site/components/component-redirect.test.mjs
++++ b/tools/test/svelte-site/components/component-redirect.test.mjs
+@@ -5,7 +5,8 @@
+  * MODULE: Former Address Component Test
+  * DESCRIPTION:
+  * The page a former address still answers with: it says where the page went,
+- * sends a visitor without a script there, and keeps search engines out.
++ * and sends a visitor without a script there. What search engines are told is
++ * written by the hook (site-routes-hooks.test.mjs), never here.
+  * ==============================================================================
+  */
+ 
+@@ -27,9 +28,9 @@ async function escaped() {
+ 	assert.equal(only(html, 'p').text, 'Cette page a déménagé : suivre le lien.');
+ 	assert.equal(only(html, 'a').attributes.href, '/a"b&c/fr/lab/essayer?layout=ergopti');
+ 	const metas = elements(head, 'meta');
+-	assert.deepEqual(metas[0].attributes, { name: 'robots', content: 'noindex' });
++	assert.equal(metas.length, 1);
+ 	assert.match(head, /<noscript><meta http-equiv="refresh" content="0;url=/);
+-	assert.equal(metas[1].attributes.content, '0;url=/a"b&c/fr/lab/essayer?layout=ergopti');
++	assert.equal(metas[0].attributes.content, '0;url=/a"b&c/fr/lab/essayer?layout=ergopti');
+ 	assert.match(head, /content="0;url=\/a&quot;b&amp;c\/fr\/lab\/essayer\?layout=ergopti"/);
+ 	assert.equal(only(head, 'title').text, 'Page déplacée');
+ }
+diff --git a/tools/test/svelte-site/server/site-routes-hooks.test.mjs b/tools/test/svelte-site/server/site-routes-hooks.test.mjs
+index 566a4c9201..41704506ae 100644
+--- a/tools/test/svelte-site/server/site-routes-hooks.test.mjs
++++ b/tools/test/svelte-site/server/site-routes-hooks.test.mjs
+@@ -5,7 +5,8 @@
+  * MODULE: Site Server Hooks
+  * DESCRIPTION:
+  * How each prerendered document is rewritten: the unknown-address page, the
+- * language of a translation and the forwarding script of a former address.
++ * language of a translation, the forwarding script of a former address and what
++ * it tells search engines.
+  * ==============================================================================
+  */
+ 
+@@ -15,18 +16,28 @@ import { loadSite } from '../support/site-routes-loader.mjs';
+ 
+ const CHARSET = '<meta charset="utf-8" />';
+ 
+-const { handle } = await loadSite('hooks.server.js', {
+-	'#lib/js/siteNavigation.js': {
+-		LEGACY_PAGES: { '/old': {} },
+-		legacyForwardScript: (from) => `<script>${from}</script>`
+-	}
+-});
++/** The hook of the site itself, or of a copy under a base path. */
++const load = (IS_COPY) =>
++	loadSite('hooks.server.js', {
++		'#lib/js/siteNavigation.js': {
++			LEGACY_PAGES: { '/old': { target: '/new' }, '/asked': { target: '/new/try?layout=x' } },
++			legacyForwardScript: (from) => `<script>${from}</script>`
++		},
++		'#lib/server/build.server.js': { IS_COPY },
++		'#lib/server/head.server.js': { seo: { origin: 'https://site.example' } }
++	});
++
++const { handle } = await load(false);
++const copy = await load(true);
++
++/** What the head of the former address « /old » starts with on the site itself. */
++const FORWARD = '<script>/old</script><link rel="canonical" href="https://site.example/new" />';
+ 
+ /** Runs the hook; `transform` is what it asked the renderer to apply, if anything. */
+-async function run(id, { pathname = '/', params } = {}) {
++async function run(id, { pathname = '/', params, hook = handle } = {}) {
+ 	const event = { route: { id }, url: { pathname }, params };
+ 	const calls = [];
+-	const answer = await handle({
++	const answer = await hook({
+ 		event,
+ 		resolve: (...args) => (calls.push(args), 'response')
+ 	});
+@@ -74,14 +85,30 @@ test('any other page is left as rendered', async () => {
+ test('a former address forwards from right after the charset, once', async () => {
+ 	const { transform } = await run('/old', { params: {} });
+ 	assert.equal(transform('<head>'), '<head>');
+-	assert.equal(transform(`a${CHARSET}b`), `a${CHARSET}<script>/old</script>b`);
++	assert.equal(transform(`a${CHARSET}b`), `a${CHARSET}${FORWARD}b`);
+ 	assert.equal(transform(CHARSET), CHARSET);
+ 	assert.equal(transform('end', true), 'end');
+ });
+ 
+ test('a former address whose only chunk has the charset is forwarded without error', async () => {
+ 	const { transform } = await run('/old');
+-	assert.equal(transform(CHARSET, true), `${CHARSET}<script>/old</script>`);
++	assert.equal(transform(CHARSET, true), `${CHARSET}${FORWARD}`);
++});
++
++test('a former address hands its place over to its new page, whose address has no query', async () => {
++	const { transform } = await run('/asked');
++	assert.equal(
++		transform(CHARSET),
++		`${CHARSET}<script>/asked</script><link rel="canonical" href="https://site.example/new/try" />`
++	);
++});
++
++test('a former address of a copy stays out of search engines', async () => {
++	const { transform } = await run('/old', { hook: copy.handle });
++	assert.equal(
++		transform(CHARSET),
++		`${CHARSET}<script>/old</script><meta name="robots" content="noindex" />`
++	);
+ });
+ 
+ test('a former page without a charset stops the build', async () => {
+diff --git a/tools/test/test-site-former-routes.cjs b/tools/test/test-site-former-routes.cjs
+index 33a01bea1a..bb650cc0aa 100644
+--- a/tools/test/test-site-former-routes.cjs
++++ b/tools/test/test-site-former-routes.cjs
+@@ -153,6 +153,12 @@ async function checkForwardLeadsHead(nav) {
+ 		const page = await render(from, template);
+ 		const forward = page.indexOf(nav.legacyForwardScript(from));
+ 		assert.ok(forward > 0, `${from} carries its forward`);
++		const place = nav.LEGACY_PAGES[from].target.split('?')[0];
++		assert.ok(
++			page.includes(`<link rel="canonical" href="https://ergopti.fr${place}" />`),
++			`${from} hands its place in search engines over to ${place}`
++		);
++		assert.doesNotMatch(page, /noindex/, `${from} can be followed by a search engine`);
+ 		// -1: the template has none, so nothing can stand before the forward.
+ 		const firstBlocking = page.search(
+ 			/<script\b(?!>\(function\(\)\{var p=)|<link\b[^>]*stylesheet/
+-- 
+2.43.0
+
+
+From d91a51ff510e03ec14c787ab2627b9d4a7468c83 Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 11:05:13 +0000
+Subject: [PATCH 2/2] docs(repo): add the complete phone applications and the
+ GIFs of iOS
+
+---
+ TODO.md | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/TODO.md b/TODO.md
+index 69fda1eda7..525a524deb 100644
+--- a/TODO.md
++++ b/TODO.md
+@@ -78,6 +78,11 @@ from the shared catalog.
+ - [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
+       (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
+       is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
++- [ ] **Search of GIFs on iOS, as on Android**: off until the user turns it on, with the user's own free key for Klipy
++      or GIPHY. The privacy page then says that the keyboard never uses the Internet, except to search GIFs, that this
++      is off by default and what it needs; its text and the code land together.
++- [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
++      first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+ - [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
+       the maintainer never saw it; its delay becomes a setting.
+ - [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
+-- 
+2.43.0
+

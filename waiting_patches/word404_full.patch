@@ -1,0 +1,1166 @@
+From 89bdde89059710469bb8f03df801b7ce74620c36 Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 09:18:59 +0000
+Subject: [PATCH] fix(dictionary): call words not published yet what they are,
+ not an error
+
+An application installed while its release is still going up asks for word
+files the server does not have yet, and wrote an error at every start; so
+did the installed-app checks of a publishing run (run 52898002862). The
+first 404 of a language is now a warning, the next one an error told once,
+the same on Windows, macOS and Linux, from shared cases. The answer goes
+through the port as a number. On Linux the HTTP client wrote an error of its
+own first: a caller that names every answer can now ask it not to.
+---
+ .../common/dictionary/engine/word_files.lua   |  42 +++++--
+ .../corpus/dictionary/word_files_vectors.json | 118 ++++++++++++++++++
+ .../dictionary/files_refusals_contract.lua    |  42 ++++++-
+ .../network/adapters/curl_http_client.lua     |  20 ++-
+ .../core/network/adapters/http_client.lua     |   4 +-
+ .../dictionary/engine/word_downloads.lua      |   8 +-
+ .../client_ports/test_http_client_ports.lua   |   2 +-
+ .../test_curl_client_failure_reports.lua      |   8 ++
+ .../test_curl_client_option_admission.lua     |   1 +
+ .../dictionary/engine/word_downloads.lua      |   4 +-
+ .../windows/dictionary/engine/word_files.ahk  |  40 ++++--
+ .../src/common/engine/word_files.lua          |  42 +++++--
+ .../src/linux/engine/word_downloads.lua       |   8 +-
+ .../src/macos/engine/word_downloads.lua       |   4 +-
+ .../src/windows/engine/word_files.ahk         |  40 ++++--
+ .../tests/common/unit/word_files_vectors.json | 118 ++++++++++++++++++
+ .../unit/test_dictionary_word_downloads.lua   |   7 +-
+ .../unit/test_dictionary_words_in_context.lua |   2 +-
+ .../unit/test_word_downloads_mutation.lua     |   7 +-
+ .../unit/test_dictionary_word_downloads.lua   |   5 +-
+ .../unit/test_word_downloads_mutation.lua     |   6 +-
+ .../tests/windows/unit/test_words.ahk         |  41 ++++++
+ tools/audit/shared-core/behaviors.json        |   1 +
+ 23 files changed, 498 insertions(+), 72 deletions(-)
+ create mode 100644 apps/ergoptia/src/common/tests/corpus/dictionary/word_files_vectors.json
+ create mode 100644 packages/features/dictionary/tests/common/unit/word_files_vectors.json
+
+diff --git a/apps/ergoptia/src/common/dictionary/engine/word_files.lua b/apps/ergoptia/src/common/dictionary/engine/word_files.lua
+index b9fe27bc38..11de24da8c 100644
+--- a/apps/ergoptia/src/common/dictionary/engine/word_files.lua
++++ b/apps/ergoptia/src/common/dictionary/engine/word_files.lua
+@@ -23,6 +23,9 @@
+ --- 5. A build that no release publishes downloads nothing: its tag is nil.
+ --- 6. A download that failed is asked for again later, as long as its language is
+ ---    written: a computer started without a network gets its words afterwards.
++--- 7. A release puts its files up after the application can be installed: the
++---    first time the server has no file for a language, it is not published yet,
++---    a warning; still missing at a later try, it is a fault.
+ --- ==============================================================================
+ 
+ local M = {}
+@@ -39,12 +42,15 @@ local LOG = "dictionary.word_files"
+ --- Why a system gives up a download it started: nothing would tell when it ends.
+ M.UNFOLLOWED = "the end of the download could not be followed"
+ 
++--- What a server answers for a file it does not have.
++local NOT_FOUND = 404
++
+ --- What a file is named while it comes, then once unpacked, beside the name it takes once checked.
+ local PART = ".part"
+ local PACKED = ".gz"
+ 
+ --- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
+----   fetch(url, path, bytes, done(ok, why, offline)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
++---   fetch(url, path, bytes, done(ok, why, offline, status)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
+ ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
+ ---   later(fn) runs fn once, when a failed download may be asked for again,
+ ---   rename(from, to) -> ok, why,
+@@ -60,7 +66,7 @@ function M.new(deps)
+ 	local offered = {}
+ 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
+ 	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil,
+-		wanted = nil, retrying = false, refused = {}, on_failure = function() end }, Files)
++		wanted = nil, retrying = false, refused = {}, awaited = {}, on_failure = function() end }, Files)
+ end
+ 
+ --- The files of a language on this computer, by name.
+@@ -125,9 +131,27 @@ function Files:clear(code, but)
+ 	end
+ end
+ 
+---- Ends the download in progress and starts the next one.
++--- Says why the words of a language did not come, once for each reason.
+ --- @param offline boolean|nil Whether the computer has no network, which is no fault.
+-function Files:finish(offer, ok, why, offline)
++--- @param status integer|nil What the server answered, when it did.
++function Files:tell(code, why, offline, status)
++	if status == NOT_FOUND and not self.awaited[code] then
++		-- Kept until the application ends; the next answer says whether the file came meanwhile.
++		self.awaited[code] = true
++		Logger.warn(LOG, "The words of %s are not published yet; they are asked for again later.", code)
++		-- Not the reason itself: the same answer again is told.
++		self.refused[code] = ""
++		return
++	end
++	-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
++	local report = self.refused[code] == why and Logger.debug or offline and Logger.info or Logger.error
++	self.refused[code] = why
++	report(LOG, "The words of %s were not downloaded: %s.", code, why)
++end
++
++--- Ends the download in progress and starts the next one.
++--- @param offline boolean|nil See tell(), as status.
++function Files:finish(offer, ok, why, offline, status)
+ 	local part = self.deps.dir .. "/" .. offer.name .. PART
+ 	-- What is left of a failed download; neither exists after a success.
+ 	self.deps.delete(part .. PACKED)
+@@ -138,11 +162,7 @@ function Files:finish(offer, ok, why, offline)
+ 		self.refused[offer.code] = nil
+ 		self.deps.arrived(offer.code)
+ 	else
+-		-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
+-		local told = self.refused[offer.code] == tostring(why)
+-		local report = told and Logger.debug or offline and Logger.info or Logger.error
+-		self.refused[offer.code] = tostring(why)
+-		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
++		self:tell(offer.code, tostring(why), offline, status)
+ 		self:retry()
+ 		self.on_failure()
+ 	end
+@@ -194,8 +214,8 @@ function Files:next()
+ 	end
+ 	local coming = self.deps.dir .. "/" .. offer.name .. PART .. PACKED
+ 	Logger.start(LOG, "Downloading the words of %s (%d bytes)…", offer.code, offer.bytes)
+-	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline)
+-		if not ok then self:finish(offer, false, why, offline) return end
++	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline, status)
++		if not ok then self:finish(offer, false, why, offline, status) return end
+ 		self:check(offer, coming)
+ 	end)
+ end
+diff --git a/apps/ergoptia/src/common/tests/corpus/dictionary/word_files_vectors.json b/apps/ergoptia/src/common/tests/corpus/dictionary/word_files_vectors.json
+new file mode 100644
+index 0000000000..e7b889a952
+--- /dev/null
++++ b/apps/ergoptia/src/common/tests/corpus/dictionary/word_files_vectors.json
+@@ -0,0 +1,118 @@
++{
++	"_comment": "What a computer says of the words of a language that did not come, one try after the other (common/dictionary/engine/word_files.lua, windows/dictionary/engine/word_files.ahk): every computer replays these. A release puts its files up after the application can be installed, so the first « not found » says so and is asked again; the next one is a fault.",
++	"cases": [
++		{
++			"name": "a file not published yet, then still missing",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "another failure is a fault at once, told once",
++			"answers": [
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				},
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				}
++			]
++		},
++		{
++			"name": "a computer without a network has nothing to fix",
++			"answers": [
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "info",
++					"told": "The words of fr were not downloaded: no answer."
++				},
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: no answer."
++				}
++			]
++		},
++		{
++			"name": "a file still missing once the network is back",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "info",
++					"told": "The words of fr were not downloaded: no answer."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "a server that fails before it says the file is missing",
++			"answers": [
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "a reason that only reads like a missing file",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		}
++	]
++}
+diff --git a/apps/ergoptia/src/common/tests/lua/dictionary/files_refusals_contract.lua b/apps/ergoptia/src/common/tests/lua/dictionary/files_refusals_contract.lua
+index 0d8728fd78..4027876393 100644
+--- a/apps/ergoptia/src/common/tests/lua/dictionary/files_refusals_contract.lua
++++ b/apps/ergoptia/src/common/tests/lua/dictionary/files_refusals_contract.lua
+@@ -40,7 +40,8 @@ local function words_over(changes, body)
+ 	}
+ 	for name, change in pairs(changes) do deps[name] = change end
+ 	Recorder.with_modules({ [WORD_FILES] = false, [LOGGER] = logger }, function()
+-		require(WORD_FILES).new(deps):sync({ "fr" })
++		state.files = require(WORD_FILES).new(deps)
++		state.files:sync({ "fr" })
+ 		body(state)
+ 	end)
+ end
+@@ -57,6 +58,40 @@ local function sealed_ports(changes)
+ 	return ports
+ end
+ 
++--- What every computer says of the words that do not come, one try after the other.
++local function told_cases(helpers)
++	local Json = require("core.text.engine.json")
++	local NativePath = require("core.fs.engine.native_path")
++	local shared = debug.getinfo(1, "S").source:gsub("^@", "")
++	for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
++	local handle = assert(io.open(shared .. "/tests/corpus/dictionary/word_files_vectors.json", "rb"))
++	local cases = assert(Json.decode(handle:read("*a"))).cases
++	handle:close()
++	local variants = { debug = "debug", info = "info", warning = "warn", error = "error" }
++	helpers.assert_true(#cases > 0, "the shared cases are read")
++	for _, case in ipairs(cases) do
++		helpers.it("says of the words that do not come: " .. case.name, function()
++			local answer = 0
++			words_over({
++				list = function() return {} end,
++				fetch = function(_, _, _, done)
++					answer = answer + 1
++					local given = case.answers[answer]
++					done(false, given.why, given.offline, given.status)
++				end,
++			}, function(state)
++				for index, expected in ipairs(case.answers) do
++					if index > 1 then state.retry() end
++					helpers.assert_eq(answer, index, "one try each time")
++					helpers.assert_eq(state.lines[#state.lines],
++						variants[expected.level] .. " dictionary.word_files " .. expected.told)
++					helpers.assert_eq(state.files:failed("fr"), true, "the menu says that they are missing")
++				end
++			end)
++		end)
++	end
++end
++
+ local function word_cases(helpers)
+ 	helpers.it("asks for no download when the folder of the words cannot be made", function()
+ 		words_over({ ensure_dir = function() return false end }, function(state)
+@@ -127,7 +162,10 @@ end
+ --- Registers the cases.
+ --- @param helpers table The suite's helpers.
+ function M.register(helpers)
+-	helpers.describe("files of the dictionary: the words of a language", function() word_cases(helpers) end)
++	helpers.describe("files of the dictionary: the words of a language", function()
++		word_cases(helpers)
++		told_cases(helpers)
++	end)
+ 	helpers.describe("files of the dictionary: the learned words", function() learned_cases(helpers) end)
+ end
+ 
+diff --git a/apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua b/apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua
+index c56390a0af..05fa8b54ab 100644
+--- a/apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua
++++ b/apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua
+@@ -381,6 +381,21 @@ local function connectivity_failure(request, result)
+ 	return result.status >= 500 and result.status <= 599 and receipt.stage == "http"
+ end
+ 
++--- Whether the caller names this failure itself, so that it is no error here. "info" leaves it a missing
++--- network or a failing server; "caller" also every answer of the server, whose meaning only the caller
++--- knows: a file not published yet answers 404.
++--- @param request table
++--- @param result table
++--- @return boolean
++local function told_by_caller(request, result)
++	local level = request.failure_log_level
++	if level ~= "info" and level ~= "caller" then return false end
++	if connectivity_failure(request, result) then return true end
++	local receipt = result.failure_receipt
++	return level == "caller" and type(receipt) == "table" and receipt.failure_provenance == "verified"
++		and receipt.stage == "http"
++end
++
+ --- The answer of a request that received none.
+ --- @param message string
+ --- @param receipt table|nil What the native side proved of the failure.
+@@ -433,7 +448,7 @@ local function finish(request, result, suppress_callback)
+ 	elseif result.error ~= "cancelled" then
+ 		if request.failure_log_level == "warn" and optional_service_failure(request, result) then
+ 			Logger.warn(LOG, "HTTP request failed: %s.", tostring(result.error))
+-		elseif request.failure_log_level == "info" and connectivity_failure(request, result) then
++		elseif told_by_caller(request, result) then
+ 			Logger.info(LOG, "HTTP request failed: %s (the caller names the cause).", tostring(result.error))
+ 		else
+ 			Logger.error(LOG, "HTTP request failed: %s.", tostring(result.error))
+@@ -869,7 +884,8 @@ local function admit_metadata(url, headers, body, options)
+ 	if type(options) ~= "table" then return nil, "native HTTP options are invalid" end
+ 	local failure_log_level = rawget(options, "failure_log_level")
+ 	if failure_log_level == nil then failure_log_level = "error" end
+-	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
++	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info"
++		and failure_log_level ~= "caller" then
+ 		return nil, "HTTP failure log level is invalid"
+ 	end
+ 	if type(headers) ~= "table" then return nil, "native HTTP headers are invalid" end
+diff --git a/apps/ergoptia/src/linux/core/network/adapters/http_client.lua b/apps/ergoptia/src/linux/core/network/adapters/http_client.lua
+index 4802897082..86c19be5e3 100644
+--- a/apps/ergoptia/src/linux/core/network/adapters/http_client.lua
++++ b/apps/ergoptia/src/linux/core/network/adapters/http_client.lua
+@@ -177,7 +177,8 @@ local function dispatch_owned(url, headers, body, options, method, buffered, on_
+ 	local failure_log_level
+ 	if type(options) == "table" then failure_log_level = rawget(options, "failure_log_level") end
+ 	if failure_log_level == nil then failure_log_level = "error" end
+-	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
++	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info"
++		and failure_log_level ~= "caller" then
+ 		return rejected("HTTP failure log level is invalid", nil)
+ 	end
+ 	local timeout = tonumber(type(options) == "table" and rawget(options, "timeout_ms") or nil) or Curl.default_timeout_ms()
+@@ -274,6 +275,7 @@ end
+ --- failure_log_level="warn" marks optional direct-service absence or HTTP 5xx;
+ --- "info" marks a caller that classifies and logs a missing network (an
+ --- unresolved name, a refused connection, a timeout) or an HTTP 5xx itself;
++--- "caller" also leaves it every other HTTP answer (a file not published yet);
+ --- native acquisition, cleanup and callback faults retain ERROR diagnostics.
+ --- @param url string
+ --- @param headers table
+diff --git a/apps/ergoptia/src/linux/dictionary/engine/word_downloads.lua b/apps/ergoptia/src/linux/dictionary/engine/word_downloads.lua
+index 75b3439018..01e4b7cbfe 100644
+--- a/apps/ergoptia/src/linux/dictionary/engine/word_downloads.lua
++++ b/apps/ergoptia/src/linux/dictionary/engine/word_downloads.lua
+@@ -35,7 +35,8 @@ local function refusal_of(operation)
+ 	return tostring(read and type(result) == "table" and result.error or "no reason")
+ end
+ 
+---- Downloads a file through the managed HTTP client and tells done(ok, why, offline) once its transfer is settled.
++--- Downloads a file through the managed HTTP client and tells done(ok, why, offline, status) once its transfer
++--- is settled. Word files say what an answer means: the client writes none of them as an error of its own.
+ local function fetch(timeout_ms)
+ 	local HttpClient = require("core.network.adapters.http_client")
+ 	local NetworkFailure = require("core.network.engine.failure")
+@@ -47,7 +48,8 @@ local function fetch(timeout_ms)
+ 	return function(url, path, bytes, done)
+ 		done = once(done)
+ 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
+-			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
++			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true,
++				failure_log_level = "caller" }, function() end)
+ 		if not called or started ~= true or type(operation) ~= "table" then
+ 			done(false, "the download was not admitted: " .. (called and refusal_of(operation) or tostring(started)))
+ 			return
+@@ -59,7 +61,7 @@ local function fetch(timeout_ms)
+ 			local read, result = pcall(operation.settled_result, operation)
+ 			if read and type(result) == "table" and result.ok == true and result.status == 200 then done(true)
+ 			elseif read and type(result) == "table" then
+-				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt))
++				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt), result.status)
+ 			else done(false, "no result") end
+ 		end
+ 		local registered, accepted = pcall(operation.on_settled, operation, settled)
+diff --git a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/client_ports/test_http_client_ports.lua b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/client_ports/test_http_client_ports.lua
+index cf21fab4f6..8857b19020 100644
+--- a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/client_ports/test_http_client_ports.lua
++++ b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/client_ports/test_http_client_ports.lua
+@@ -353,7 +353,7 @@ helpers.describe("http client ports: the owned requests", function()
+ 		helpers.assert_eq(client.get_owned(URL, {}, { authorized = "yes" }, callback):settled_result().error, "owned request authorization is invalid")
+ 		helpers.assert_eq(client.get_owned(URL, {}, { failure_log_level = "debug" }, callback):settled_result().error, "HTTP failure log level is invalid")
+ 		helpers.assert_eq({ got, seen.loads }, { {}, 0 })
+-		for _, level in ipairs({ "error", "warn", "info" }) do
++		for _, level in ipairs({ "error", "warn", "info", "caller" }) do
+ 			client.get_owned(URL, {}, { failure_log_level = level }, callback)
+ 			helpers.assert_eq(seen.starts[#seen.starts][4].failure_log_level, level)
+ 		end
+diff --git a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_failure_reports.lua b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_failure_reports.lua
+index b3d6631eae..275f29d11f 100644
+--- a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_failure_reports.lua
++++ b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_failure_reports.lua
+@@ -74,6 +74,14 @@ helpers.describe("curl client: level of a failed request", function()
+ 		{ level = "info", code = "503", exit = 60, expected = "error", name = "a server failure with a refused certificate" },
+ 		{ level = "info", code = "503", exit = 22, route = false, expected = "error", name = "a failure without an admitted route" },
+ 		{ level = "info", code = "000", exit = 28, signal = 9, expected = "error", name = "a process ended by a signal" },
++		-- A caller that names every answer itself asks for "caller".
++		{ level = "caller", code = "404", exit = 22, expected = "info", name = "a file the server does not have" },
++		{ level = "caller", code = "503", exit = 22, expected = "info", name = "a failing server" },
++		{ level = "caller", code = "000", exit = 6, expected = "info", name = "an unresolved host" },
++		{ level = "caller", code = "000", exit = 60, expected = "error", name = "a refused certificate" },
++		{ level = "caller", code = "404", exit = 60, expected = "error", name = "an answer with a refused certificate" },
++		{ level = "caller", code = "404", exit = 22, route = false, expected = "error", name = "an answer without an admitted route" },
++		{ level = "info", code = "404", exit = 22, expected = "error", name = "a file the server does not have" },
+ 		{ level = "error", code = "000", exit = 7, expected = "error", name = "no connection" },
+ 		{ level = "error", code = "503", exit = 22, expected = "error", name = "a server failure" },
+ 		{ code = "503", exit = 22, expected = "error", name = "a server failure without a wish" },
+diff --git a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_option_admission.lua b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_option_admission.lua
+index ed2b6e1683..8d7fd10e42 100644
+--- a/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_option_admission.lua
++++ b/apps/ergoptia/src/linux/tests/unit/core/network/adapters/curl_client/test_curl_client_option_admission.lua
+@@ -75,6 +75,7 @@ helpers.describe("curl client: request admission", function()
+ 		{ name = "an unsupported protocol", url = "file:///etc/passwd", reason = "HTTP URL protocol is unsupported" },
+ 		{ name = "warn level", with = { failure_log_level = "warn" } },
+ 		{ name = "info level", with = { failure_log_level = "info" } },
++		{ name = "caller level", with = { failure_log_level = "caller" } },
+ 		{ name = "error level", with = { failure_log_level = "error" } },
+ 		{ name = "unknown level", with = { failure_log_level = "trace" }, reason = "HTTP failure log level is invalid" },
+ 		{ name = "an invalid header name", headers = { ["X:Y"] = "1" }, reason = "curl configuration refused",
+diff --git a/apps/ergoptia/src/macos/dictionary/engine/word_downloads.lua b/apps/ergoptia/src/macos/dictionary/engine/word_downloads.lua
+index dec43504e5..63bfcaa462 100644
+--- a/apps/ergoptia/src/macos/dictionary/engine/word_downloads.lua
++++ b/apps/ergoptia/src/macos/dictionary/engine/word_downloads.lua
+@@ -48,7 +48,7 @@ local function location_of(headers)
+ 	return nil
+ end
+ 
+---- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline) once.
++--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline, status) once.
+ local function fetch(worker, contract)
+ 	local function is_offline(receipt)
+ 		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
+@@ -64,7 +64,7 @@ local function fetch(worker, contract)
+ 				end
+ 				if result.status ~= 200 or type(result.body) ~= "string" then
+ 					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""),
+-						is_offline(result.failure_receipt))
++						is_offline(result.failure_receipt), result.status)
+ 				elseif #result.body ~= bytes then
+ 					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
+ 				else
+diff --git a/apps/ergoptia/src/windows/dictionary/engine/word_files.ahk b/apps/ergoptia/src/windows/dictionary/engine/word_files.ahk
+index 184de5d110..5067a42c97 100644
+--- a/apps/ergoptia/src/windows/dictionary/engine/word_files.ahk
++++ b/apps/ergoptia/src/windows/dictionary/engine/word_files.ahk
+@@ -19,6 +19,9 @@
+ ; 4. A build that no release publishes downloads nothing: it has no offer.
+ ; 5. A download that failed is asked for again later, as long as its language is
+ ;    written: a computer started without a network gets its words afterwards.
++;    A release puts its files up after the application can be installed: the
++;    first time the server has none for a language, it is not published yet, a
++;    warning; still missing at a later try, it is a fault.
+ ; ==============================================================================
+ 
+ #Requires AutoHotkey v2.0
+@@ -34,7 +37,7 @@ class WordFiles {
+ 	 * @param {String} Dir The folder of the words, without a trailing backslash.
+ 	 * @param {Array} Offers { Code, Url, Bytes, Sha256, Name } of each language this version offers.
+ 	 * @param {Func} OnArrived (Code) → told once the words of a language are in place.
+-	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline).
++	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline, Status).
+ 	 * @param {Func} LaterFn (Fn) → runs Fn once, when a failed download may be asked for again.
+ 	 */
+ 	__New(Dir, Offers, OnArrived, FetchFn := WordFiles_Fetch, LaterFn := WordFiles_Later) {
+@@ -51,6 +54,8 @@ class WordFiles {
+ 		this.Written := 0
+ 		this.Retrying := false
+ 		this.Refused := Map()
++		; The languages whose file was once not published yet.
++		this.Awaited := Map()
+ 		; Told after each download that failed.
+ 		this.OnFailed := () => 0
+ 	}
+@@ -164,12 +169,12 @@ class WordFiles {
+ 	}
+ 
+ 	; Checks the file a download wrote, then puts it in place.
+-	_Came(Offer, Part, Ok, Why := "", Offline := false) {
++	_Came(Offer, Part, Ok, Why := "", Offline := false, Status := 0) {
+ 		if Ok
+ 			try this._Keep(Offer, Part)
+ 			catch as Err
+ 				Why := Err.Message
+-		this._Finish(Offer, Part, Why, Offline)
++		this._Finish(Offer, Part, Why, Offline, Status)
+ 	}
+ 
+ 	; Puts a file in place once it is the release's; throws why it is not kept.
+@@ -182,19 +187,32 @@ class WordFiles {
+ 			throw Error("it could not be renamed")
+ 	}
+ 
++	; Says why the words of a language did not come, once for each reason; Status is what the server answered, 0 for nothing;
++	; 404 is a file it does not have.
++	_Tell(Code, Why, Offline, Status) {
++		if Status == 404 && !this.Awaited.Has(Code) {
++			this.Awaited[Code] := true
++			LoggerWarn("Dictionary", "The words of {1} are not published yet; they are asked for again later.", Code)
++			; Not the reason itself: the same answer again is told.
++			this.Refused[Code] := Status
++			return
++		}
++		; Without a network there is nothing to fix, and a failure already told is not told at each retry.
++		Told := this.Refused.Get(Code, "") == Why
++		Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
++		this.Refused[Code] := Why
++		Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Code, Why)
++	}
++
+ 	; Ends the download in progress and starts the next one.
+-	_Finish(Offer, Part, Why, Offline := false) {
++	_Finish(Offer, Part, Why, Offline := false, Status := 0) {
+ 		if FSExists(Part) && !FSDelete(Part)
+ 			LoggerError("Dictionary", "What is left of a download could not be deleted: {1}.", Offer.Name . WORD_FILES_PART)
+ 		if Why == "" {
+ 			this._Clear(Offer.Code, Offer.Name)
+ 			LoggerSuccess("Dictionary", "Words of {1} in place ({2} bytes downloaded).", Offer.Code, Offer.Bytes)
+ 		} else {
+-			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
+-			Told := this.Refused.Get(Offer.Code, "") == Why
+-			Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+-			this.Refused[Offer.Code] := Why
+-			Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
++			this._Tell(Offer.Code, Why, Offline, Status)
+ 			this._Retry()
+ 			this.OnFailed.Call()
+ 		}
+@@ -217,7 +235,7 @@ WordFiles_Later(Fn) {
+  * @param {String} Url
+  * @param {String} Path Where its bytes are written.
+  * @param {Integer} Bytes The most it may hold.
+- * @param {Func} OnDone (Ok, Why, Offline) → told once, when the transfer has let go of the file.
++ * @param {Func} OnDone (Ok, Why, Offline, Status) → told once, when the transfer has let go of the file.
+  */
+ WordFiles_Fetch(Url, Path, Bytes, OnDone) {
+ 	Request := CurlAsyncRequest()
+@@ -243,5 +261,5 @@ _WordFiles_Follow(Request, OnDone) {
+ 		return OnDone.Call(true)
+ 	Report := ManagedNetworkFailureWindows_FromTransport(Request, () => true)
+ 	Offline := ManagedNetworkFailureWindows_Kind(Report) == "offline"
+-	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline)
++	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline, Request.Status)
+ }
+diff --git a/packages/features/dictionary/src/common/engine/word_files.lua b/packages/features/dictionary/src/common/engine/word_files.lua
+index b9fe27bc38..11de24da8c 100644
+--- a/packages/features/dictionary/src/common/engine/word_files.lua
++++ b/packages/features/dictionary/src/common/engine/word_files.lua
+@@ -23,6 +23,9 @@
+ --- 5. A build that no release publishes downloads nothing: its tag is nil.
+ --- 6. A download that failed is asked for again later, as long as its language is
+ ---    written: a computer started without a network gets its words afterwards.
++--- 7. A release puts its files up after the application can be installed: the
++---    first time the server has no file for a language, it is not published yet,
++---    a warning; still missing at a later try, it is a fault.
+ --- ==============================================================================
+ 
+ local M = {}
+@@ -39,12 +42,15 @@ local LOG = "dictionary.word_files"
+ --- Why a system gives up a download it started: nothing would tell when it ends.
+ M.UNFOLLOWED = "the end of the download could not be followed"
+ 
++--- What a server answers for a file it does not have.
++local NOT_FOUND = 404
++
+ --- What a file is named while it comes, then once unpacked, beside the name it takes once checked.
+ local PART = ".part"
+ local PACKED = ".gz"
+ 
+ --- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
+----   fetch(url, path, bytes, done(ok, why, offline)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
++---   fetch(url, path, bytes, done(ok, why, offline, status)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
+ ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
+ ---   later(fn) runs fn once, when a failed download may be asked for again,
+ ---   rename(from, to) -> ok, why,
+@@ -60,7 +66,7 @@ function M.new(deps)
+ 	local offered = {}
+ 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
+ 	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil,
+-		wanted = nil, retrying = false, refused = {}, on_failure = function() end }, Files)
++		wanted = nil, retrying = false, refused = {}, awaited = {}, on_failure = function() end }, Files)
+ end
+ 
+ --- The files of a language on this computer, by name.
+@@ -125,9 +131,27 @@ function Files:clear(code, but)
+ 	end
+ end
+ 
+---- Ends the download in progress and starts the next one.
++--- Says why the words of a language did not come, once for each reason.
+ --- @param offline boolean|nil Whether the computer has no network, which is no fault.
+-function Files:finish(offer, ok, why, offline)
++--- @param status integer|nil What the server answered, when it did.
++function Files:tell(code, why, offline, status)
++	if status == NOT_FOUND and not self.awaited[code] then
++		-- Kept until the application ends; the next answer says whether the file came meanwhile.
++		self.awaited[code] = true
++		Logger.warn(LOG, "The words of %s are not published yet; they are asked for again later.", code)
++		-- Not the reason itself: the same answer again is told.
++		self.refused[code] = ""
++		return
++	end
++	-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
++	local report = self.refused[code] == why and Logger.debug or offline and Logger.info or Logger.error
++	self.refused[code] = why
++	report(LOG, "The words of %s were not downloaded: %s.", code, why)
++end
++
++--- Ends the download in progress and starts the next one.
++--- @param offline boolean|nil See tell(), as status.
++function Files:finish(offer, ok, why, offline, status)
+ 	local part = self.deps.dir .. "/" .. offer.name .. PART
+ 	-- What is left of a failed download; neither exists after a success.
+ 	self.deps.delete(part .. PACKED)
+@@ -138,11 +162,7 @@ function Files:finish(offer, ok, why, offline)
+ 		self.refused[offer.code] = nil
+ 		self.deps.arrived(offer.code)
+ 	else
+-		-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
+-		local told = self.refused[offer.code] == tostring(why)
+-		local report = told and Logger.debug or offline and Logger.info or Logger.error
+-		self.refused[offer.code] = tostring(why)
+-		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
++		self:tell(offer.code, tostring(why), offline, status)
+ 		self:retry()
+ 		self.on_failure()
+ 	end
+@@ -194,8 +214,8 @@ function Files:next()
+ 	end
+ 	local coming = self.deps.dir .. "/" .. offer.name .. PART .. PACKED
+ 	Logger.start(LOG, "Downloading the words of %s (%d bytes)…", offer.code, offer.bytes)
+-	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline)
+-		if not ok then self:finish(offer, false, why, offline) return end
++	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline, status)
++		if not ok then self:finish(offer, false, why, offline, status) return end
+ 		self:check(offer, coming)
+ 	end)
+ end
+diff --git a/packages/features/dictionary/src/linux/engine/word_downloads.lua b/packages/features/dictionary/src/linux/engine/word_downloads.lua
+index 75b3439018..01e4b7cbfe 100644
+--- a/packages/features/dictionary/src/linux/engine/word_downloads.lua
++++ b/packages/features/dictionary/src/linux/engine/word_downloads.lua
+@@ -35,7 +35,8 @@ local function refusal_of(operation)
+ 	return tostring(read and type(result) == "table" and result.error or "no reason")
+ end
+ 
+---- Downloads a file through the managed HTTP client and tells done(ok, why, offline) once its transfer is settled.
++--- Downloads a file through the managed HTTP client and tells done(ok, why, offline, status) once its transfer
++--- is settled. Word files say what an answer means: the client writes none of them as an error of its own.
+ local function fetch(timeout_ms)
+ 	local HttpClient = require("core.network.adapters.http_client")
+ 	local NetworkFailure = require("core.network.engine.failure")
+@@ -47,7 +48,8 @@ local function fetch(timeout_ms)
+ 	return function(url, path, bytes, done)
+ 		done = once(done)
+ 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
+-			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
++			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true,
++				failure_log_level = "caller" }, function() end)
+ 		if not called or started ~= true or type(operation) ~= "table" then
+ 			done(false, "the download was not admitted: " .. (called and refusal_of(operation) or tostring(started)))
+ 			return
+@@ -59,7 +61,7 @@ local function fetch(timeout_ms)
+ 			local read, result = pcall(operation.settled_result, operation)
+ 			if read and type(result) == "table" and result.ok == true and result.status == 200 then done(true)
+ 			elseif read and type(result) == "table" then
+-				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt))
++				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt), result.status)
+ 			else done(false, "no result") end
+ 		end
+ 		local registered, accepted = pcall(operation.on_settled, operation, settled)
+diff --git a/packages/features/dictionary/src/macos/engine/word_downloads.lua b/packages/features/dictionary/src/macos/engine/word_downloads.lua
+index dec43504e5..63bfcaa462 100644
+--- a/packages/features/dictionary/src/macos/engine/word_downloads.lua
++++ b/packages/features/dictionary/src/macos/engine/word_downloads.lua
+@@ -48,7 +48,7 @@ local function location_of(headers)
+ 	return nil
+ end
+ 
+---- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline) once.
++--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why, offline, status) once.
+ local function fetch(worker, contract)
+ 	local function is_offline(receipt)
+ 		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
+@@ -64,7 +64,7 @@ local function fetch(worker, contract)
+ 				end
+ 				if result.status ~= 200 or type(result.body) ~= "string" then
+ 					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""),
+-						is_offline(result.failure_receipt))
++						is_offline(result.failure_receipt), result.status)
+ 				elseif #result.body ~= bytes then
+ 					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
+ 				else
+diff --git a/packages/features/dictionary/src/windows/engine/word_files.ahk b/packages/features/dictionary/src/windows/engine/word_files.ahk
+index 184de5d110..5067a42c97 100644
+--- a/packages/features/dictionary/src/windows/engine/word_files.ahk
++++ b/packages/features/dictionary/src/windows/engine/word_files.ahk
+@@ -19,6 +19,9 @@
+ ; 4. A build that no release publishes downloads nothing: it has no offer.
+ ; 5. A download that failed is asked for again later, as long as its language is
+ ;    written: a computer started without a network gets its words afterwards.
++;    A release puts its files up after the application can be installed: the
++;    first time the server has none for a language, it is not published yet, a
++;    warning; still missing at a later try, it is a fault.
+ ; ==============================================================================
+ 
+ #Requires AutoHotkey v2.0
+@@ -34,7 +37,7 @@ class WordFiles {
+ 	 * @param {String} Dir The folder of the words, without a trailing backslash.
+ 	 * @param {Array} Offers { Code, Url, Bytes, Sha256, Name } of each language this version offers.
+ 	 * @param {Func} OnArrived (Code) → told once the words of a language are in place.
+-	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline).
++	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline, Status).
+ 	 * @param {Func} LaterFn (Fn) → runs Fn once, when a failed download may be asked for again.
+ 	 */
+ 	__New(Dir, Offers, OnArrived, FetchFn := WordFiles_Fetch, LaterFn := WordFiles_Later) {
+@@ -51,6 +54,8 @@ class WordFiles {
+ 		this.Written := 0
+ 		this.Retrying := false
+ 		this.Refused := Map()
++		; The languages whose file was once not published yet.
++		this.Awaited := Map()
+ 		; Told after each download that failed.
+ 		this.OnFailed := () => 0
+ 	}
+@@ -164,12 +169,12 @@ class WordFiles {
+ 	}
+ 
+ 	; Checks the file a download wrote, then puts it in place.
+-	_Came(Offer, Part, Ok, Why := "", Offline := false) {
++	_Came(Offer, Part, Ok, Why := "", Offline := false, Status := 0) {
+ 		if Ok
+ 			try this._Keep(Offer, Part)
+ 			catch as Err
+ 				Why := Err.Message
+-		this._Finish(Offer, Part, Why, Offline)
++		this._Finish(Offer, Part, Why, Offline, Status)
+ 	}
+ 
+ 	; Puts a file in place once it is the release's; throws why it is not kept.
+@@ -182,19 +187,32 @@ class WordFiles {
+ 			throw Error("it could not be renamed")
+ 	}
+ 
++	; Says why the words of a language did not come, once for each reason; Status is what the server answered, 0 for nothing;
++	; 404 is a file it does not have.
++	_Tell(Code, Why, Offline, Status) {
++		if Status == 404 && !this.Awaited.Has(Code) {
++			this.Awaited[Code] := true
++			LoggerWarn("Dictionary", "The words of {1} are not published yet; they are asked for again later.", Code)
++			; Not the reason itself: the same answer again is told.
++			this.Refused[Code] := Status
++			return
++		}
++		; Without a network there is nothing to fix, and a failure already told is not told at each retry.
++		Told := this.Refused.Get(Code, "") == Why
++		Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
++		this.Refused[Code] := Why
++		Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Code, Why)
++	}
++
+ 	; Ends the download in progress and starts the next one.
+-	_Finish(Offer, Part, Why, Offline := false) {
++	_Finish(Offer, Part, Why, Offline := false, Status := 0) {
+ 		if FSExists(Part) && !FSDelete(Part)
+ 			LoggerError("Dictionary", "What is left of a download could not be deleted: {1}.", Offer.Name . WORD_FILES_PART)
+ 		if Why == "" {
+ 			this._Clear(Offer.Code, Offer.Name)
+ 			LoggerSuccess("Dictionary", "Words of {1} in place ({2} bytes downloaded).", Offer.Code, Offer.Bytes)
+ 		} else {
+-			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
+-			Told := this.Refused.Get(Offer.Code, "") == Why
+-			Logger := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+-			this.Refused[Offer.Code] := Why
+-			Logger("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
++			this._Tell(Offer.Code, Why, Offline, Status)
+ 			this._Retry()
+ 			this.OnFailed.Call()
+ 		}
+@@ -217,7 +235,7 @@ WordFiles_Later(Fn) {
+  * @param {String} Url
+  * @param {String} Path Where its bytes are written.
+  * @param {Integer} Bytes The most it may hold.
+- * @param {Func} OnDone (Ok, Why, Offline) → told once, when the transfer has let go of the file.
++ * @param {Func} OnDone (Ok, Why, Offline, Status) → told once, when the transfer has let go of the file.
+  */
+ WordFiles_Fetch(Url, Path, Bytes, OnDone) {
+ 	Request := CurlAsyncRequest()
+@@ -243,5 +261,5 @@ _WordFiles_Follow(Request, OnDone) {
+ 		return OnDone.Call(true)
+ 	Report := ManagedNetworkFailureWindows_FromTransport(Request, () => true)
+ 	Offline := ManagedNetworkFailureWindows_Kind(Report) == "offline"
+-	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline)
++	OnDone.Call(false, Request.Status ? "HTTP " . Request.Status : "no answer", Offline, Request.Status)
+ }
+diff --git a/packages/features/dictionary/tests/common/unit/word_files_vectors.json b/packages/features/dictionary/tests/common/unit/word_files_vectors.json
+new file mode 100644
+index 0000000000..e7b889a952
+--- /dev/null
++++ b/packages/features/dictionary/tests/common/unit/word_files_vectors.json
+@@ -0,0 +1,118 @@
++{
++	"_comment": "What a computer says of the words of a language that did not come, one try after the other (common/dictionary/engine/word_files.lua, windows/dictionary/engine/word_files.ahk): every computer replays these. A release puts its files up after the application can be installed, so the first « not found » says so and is asked again; the next one is a fault.",
++	"cases": [
++		{
++			"name": "a file not published yet, then still missing",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "another failure is a fault at once, told once",
++			"answers": [
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				},
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				}
++			]
++		},
++		{
++			"name": "a computer without a network has nothing to fix",
++			"answers": [
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "info",
++					"told": "The words of fr were not downloaded: no answer."
++				},
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "debug",
++					"told": "The words of fr were not downloaded: no answer."
++				}
++			]
++		},
++		{
++			"name": "a file still missing once the network is back",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "no answer",
++					"offline": true,
++					"level": "info",
++					"told": "The words of fr were not downloaded: no answer."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "a server that fails before it says the file is missing",
++			"answers": [
++				{
++					"why": "HTTP 500",
++					"status": 500,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 500."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "warning",
++					"told": "The words of fr are not published yet; they are asked for again later."
++				},
++				{
++					"why": "HTTP 404",
++					"status": 404,
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		},
++		{
++			"name": "a reason that only reads like a missing file",
++			"answers": [
++				{
++					"why": "HTTP 404",
++					"level": "error",
++					"told": "The words of fr were not downloaded: HTTP 404."
++				}
++			]
++		}
++	]
++}
+diff --git a/packages/features/dictionary/tests/linux/unit/test_dictionary_word_downloads.lua b/packages/features/dictionary/tests/linux/unit/test_dictionary_word_downloads.lua
+index d111a41519..a64053fc74 100644
+--- a/packages/features/dictionary/tests/linux/unit/test_dictionary_word_downloads.lua
++++ b/packages/features/dictionary/tests/linux/unit/test_dictionary_word_downloads.lua
+@@ -20,6 +20,7 @@ local DIGEST = "core.fs.adapters.file_digest"
+ local PATHS = "settings.engine.paths"
+ local LOGGER = "core.logger.engine.shim"
+ local FAILED = "error dictionary.word_files The words of fr were not downloaded: %s."
++local AWAITED = "warn dictionary.word_files The words of fr are not published yet; they are asked for again later."
+ 
+ -- Loaded now with the runner's own logger, so none of them keeps a case's.
+ for _, name in ipairs({ DOWNLOADS, HTTP, DIGEST, PATHS, "core.fs.engine.no_replace_move", "core.fs.engine.native_directory",
+@@ -104,7 +105,7 @@ local function success_cases()
+ 			local timeout = require("core.timing.engine.timings").ms("adapters", "word_files_timeout_ms")
+ 			helpers.assert_eq({ url, headers, path }, { Words.URL, {}, world.folder .. "/" .. Words.NAME .. ".part.gz" })
+ 			helpers.assert_eq(options, { timeout_ms = timeout, max_download_bytes = #Words.PACKED,
+-				owner = "dictionary.word_files", https_only = true })
++				owner = "dictionary.word_files", https_only = true, failure_log_level = "caller" })
+ 			helpers.assert_eq(world.digest_options, { timeout_ms = timeout, owner = "dictionary.word_files" })
+ 		end)
+ 	end)
+@@ -147,7 +148,7 @@ local function failure_cases()
+ 		{ "the client raises", function() error("no libcurl", 0) end, "the download was not admitted: no libcurl" },
+ 		{ "it gives no operation", function() return true end, "the download was not admitted: no reason" },
+ 		{ "the transfer breaks", function() return true, settled({ ok = false, error = "reset by peer" }) end, "reset by peer" },
+-		{ "the server has no such file", function() return true, settled({ ok = true, status = 404 }) end, "404" },
++		{ "the server has no such file", function() return true, settled({ ok = true, status = 404 }) end },
+ 		{ "the receipt is missing", function() return true, settled(nil) end, "no result" },
+ 		{ "another file comes", function(path)
+ 			Words.write(path, "a page of the proxy")
+@@ -158,7 +159,7 @@ local function failure_cases()
+ 	}) do
+ 		helpers.it("keeps nothing and says why when " .. case[1], function()
+ 			downloading(case[2], function(world)
+-				helpers.assert_eq(world.lines[#world.lines], FAILED:format(case[3]))
++				helpers.assert_eq(world.lines[#world.lines], case[3] and FAILED:format(case[3]) or AWAITED)
+ 				helpers.assert_eq(world.arrived, {})
+ 				helpers.assert_eq(Words.names(world.folder), {})
+ 			end)
+diff --git a/packages/features/dictionary/tests/linux/unit/test_dictionary_words_in_context.lua b/packages/features/dictionary/tests/linux/unit/test_dictionary_words_in_context.lua
+index 56b3963f43..33e53abda1 100644
+--- a/packages/features/dictionary/tests/linux/unit/test_dictionary_words_in_context.lua
++++ b/packages/features/dictionary/tests/linux/unit/test_dictionary_words_in_context.lua
+@@ -346,7 +346,7 @@ helpers.describe("the download of a word file (Linux)", function()
+ 				on_settled = function() return true end,
+ 				settled_result = function() return { ok = false, status = 0, error = "failed", failure_receipt = case[1] } end,
+ 			}, true)
+-			helpers.assert_eq(told, { { false, "failed", case[2] } })
++			helpers.assert_eq(told, { { false, "failed", case[2], 0 } })
+ 		end
+ 	end)
+ end)
+diff --git a/packages/features/dictionary/tests/linux/unit/test_word_downloads_mutation.lua b/packages/features/dictionary/tests/linux/unit/test_word_downloads_mutation.lua
+index c896c91e60..1601c97008 100644
+--- a/packages/features/dictionary/tests/linux/unit/test_word_downloads_mutation.lua
++++ b/packages/features/dictionary/tests/linux/unit/test_word_downloads_mutation.lua
+@@ -163,7 +163,8 @@ local function register_download()
+ 			fetched(ports, world, operation_double(false))
+ 			local asked = world.asked[1]
+ 			helpers.assert_eq({ asked[1], asked[2], asked[3], asked[4], type(asked[5]), asked.n }, { "https://example.org/a", {},
+-				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true }, "function", 5 })
++				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true,
++					failure_log_level = "caller" }, "function", 5 })
+ 		end)
+ 	end)
+ 
+@@ -209,8 +210,8 @@ local function register_download()
+ 				{ { ok = 1, status = 200 }, "200", false }, { { ok = false, status = 0, error = "timeout" }, "timeout", false },
+ 				{ 3, "no result" }, { nil, "no result" },
+ 			}) do
+-				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = case[3] == nil and 2 or 3, false, case[2],
+-					case[3] } }, case[2])
++				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = case[3] == nil and 2 or 4, false, case[2],
++					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
+ 			end
+ 			local mute = operation_double(true)
+ 			mute.settled_result = function() error({}, 0) end
+diff --git a/packages/features/dictionary/tests/macos/unit/test_dictionary_word_downloads.lua b/packages/features/dictionary/tests/macos/unit/test_dictionary_word_downloads.lua
+index 9aa42eeb20..72b92a7369 100644
+--- a/packages/features/dictionary/tests/macos/unit/test_dictionary_word_downloads.lua
++++ b/packages/features/dictionary/tests/macos/unit/test_dictionary_word_downloads.lua
+@@ -21,6 +21,7 @@ local UPDATER = "updater.engine"
+ local CRYPTO = "core.crypto.crypto"
+ local LOGGERS = { "core.logger.engine.logger", "core.logger.engine.shim" }
+ local FAILED = "error dictionary.word_files The words of fr were not downloaded: %s."
++local AWAITED = "warn dictionary.word_files The words of fr are not published yet; they are asked for again later."
+ local STORAGE = "https://storage.example.org/fr.gz"
+ 
+ -- Loaded now with the runner's own logger, so none of them keeps a case's.
+@@ -160,14 +161,14 @@ local function failure_cases()
+ 			"a redirect away from HTTPS" },
+ 		{ "a redirect says nowhere", { status = 302, headers = { [1] = "Location" } }, "HTTP 302 " },
+ 		{ "the addresses lead to each other", REDIRECTED, "HTTP 301 " },
+-		{ "the server has no such file", { status = 404, headers = {}, body = "" }, "HTTP 404 " },
++		{ "the server has no such file", { status = 404, headers = {}, body = "" } },
+ 		{ "there is no network", { status = 0, error = "offline" }, "HTTP 0 offline" },
+ 		{ "another file comes", { status = 200, headers = {}, body = "a page" },
+ 			("the answer has 6 bytes, not %d"):format(#Words.PACKED) },
+ 	}) do
+ 		helpers.it("keeps nothing and says why when " .. case[1], function()
+ 			downloading(serving({ [Words.URL] = case[2] }), function(world)
+-				helpers.assert_eq(world.lines[#world.lines], FAILED:format(case[3]))
++				helpers.assert_eq(world.lines[#world.lines], case[3] and FAILED:format(case[3]) or AWAITED)
+ 				helpers.assert_eq(world.arrived, {})
+ 				helpers.assert_eq(Words.names(world.folder), {})
+ 				helpers.assert_eq(#world.asked, case[2] == REDIRECTED and 4 or 1, "three redirects at most")
+diff --git a/packages/features/dictionary/tests/macos/unit/test_word_downloads_mutation.lua b/packages/features/dictionary/tests/macos/unit/test_word_downloads_mutation.lua
+index 7e093e1d19..504ca108a5 100644
+--- a/packages/features/dictionary/tests/macos/unit/test_word_downloads_mutation.lua
++++ b/packages/features/dictionary/tests/macos/unit/test_word_downloads_mutation.lua
+@@ -263,8 +263,8 @@ local function register_download()
+ 				{ { status = 400, headers = { Location = "https://b.org/" } }, "HTTP 400 ", false },
+ 				{ { status = 302, headers = { Location = "http://b.org/https://" } }, "a redirect away from HTTPS" },
+ 			}) do
+-				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = case[3] == nil and 2 or 3, false, case[2],
+-					case[3] } }, case[2])
++				helpers.assert_eq(fetched(files, world, { case[1], WHOLE }), { { n = case[3] == nil and 2 or 4, false, case[2],
++					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
+ 			end
+ 			helpers.assert_eq({ #world.asked, world.writes }, { 10, {} })
+ 		end)
+@@ -278,7 +278,7 @@ local function register_download()
+ 			helpers.assert_eq(fetched(files, world, { hops[1], hops[2], hops[3], WHOLE }), { { n = 1, true } })
+ 			helpers.assert_eq(world.asked, { "https://example.org/a", "https://b.org/", "https://c.org/", "https://d.org/" })
+ 			world.asked = {}
+-			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 3, false, "HTTP 302 ", false } })
++			helpers.assert_eq(fetched(files, world, { hops[3] }), { { n = 4, false, "HTTP 302 ", false, 302 } })
+ 			helpers.assert_eq(#world.asked, 4)
+ 		end)
+ 	end)
+diff --git a/packages/features/dictionary/tests/windows/unit/test_words.ahk b/packages/features/dictionary/tests/windows/unit/test_words.ahk
+index 1788e2a81e..2eeff6172c 100644
+--- a/packages/features/dictionary/tests/windows/unit/test_words.ahk
++++ b/packages/features/dictionary/tests/windows/unit/test_words.ahk
+@@ -79,6 +79,47 @@ TestWordFiles_ComeOnceAndChecked() {
+ Test("word files: each comes once, and only the release's own bytes are kept (windows-words)",
+ 	TestWordFiles_ComeOnceAndChecked)
+ 
++; Replays common/tests/corpus/dictionary/word_files_vectors.json, as files_refusals_contract.lua does for macOS and Linux.
++TestWordFiles_SayWhatDidNotCome() {
++	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\word_files_vectors.json", "UTF-8"))
++	Levels := Map("debug", "DEBUG", "info", "INFO", "warning", "WARNING", "error", "ERROR")
++	Assert(Document["cases"].Length > 0, "the shared cases are read")
++	Replay(Row, Dir) {
++		Asked := [], Laters := [], Lines := []
++		Files := WordFiles(Dir . "\words", [_WDT_Offer("fr", "les mots")], (Code) => 0,
++			(Url, Path, Bytes, OnDone) => Asked.Push(OnDone), (Fn) => Laters.Push(Fn))
++		LoggerSetTestSink((Line) => Lines.Push(Line))
++		try {
++			Files.Sync(["fr"])
++			for Index, Answer in Row["answers"] {
++				if Index > 1
++					Laters.RemoveAt(1).Call()
++				AssertEqual(Index, Asked.Length, Row["name"] . ": one try each time")
++				Asked[Index].Call(false, Answer["why"], Answer.Get("offline", false), Answer.Get("status", 0))
++				Assert(InStr(Lines[Lines.Length], "[" . Levels[Answer["level"]] . "]") > 0
++					&& InStr(Lines[Lines.Length], Answer["told"]) > 0, Row["name"] . ": " . Lines[Lines.Length])
++				AssertTrue(Files.Failed("fr"), "the menu says that they are missing")
++			}
++		} finally LoggerClearTestSink()
++	}
++	for Row in Document["cases"]
++		_WDT_InFolder(Replay.Bind(Row))
++}
++Test("word files: what does not come is told as every computer tells it (word-files-not-yet)",
++	TestWordFiles_SayWhatDidNotCome)
++
++TestWordFiles_TheTransferSaysWhatTheServerAnswered() {
++	Told := []
++	_WordFiles_Follow({ WaitForResponse: (*) => true, Status: 404 }, (Answer*) => Told.Push(Answer))
++	AssertEqual(1, Told.Length, "told once")
++	AssertFalse(Told[1][1])
++	AssertEqual("HTTP 404", Told[1][2])
++	AssertFalse(Told[1][3], "a server that answers is no missing network")
++	AssertEqual(404, Told[1][4], "the answer itself, not its text")
++}
++Test("word files: the transfer gives the answer of the server as a number (word-files-not-yet)",
++	TestWordFiles_TheTransferSaysWhatTheServerAnswered)
++
+ TestWordFiles_EarlierVersionStaysUntilTheNext() {
+ 	Check(Dir) {
+ 		Asked := []
+diff --git a/tools/audit/shared-core/behaviors.json b/tools/audit/shared-core/behaviors.json
+index f8e7203977..84873614c4 100644
+--- a/tools/audit/shared-core/behaviors.json
++++ b/tools/audit/shared-core/behaviors.json
+@@ -57,6 +57,7 @@
+ 				"{dictionary.package}/tests/common/unit/word_host_vectors.json",
+ 				"{dictionary.package}/tests/common/unit/learned_vectors.json",
+ 				"{dictionary.package}/tests/common/unit/system_languages_vectors.json",
++				"{dictionary.package}/tests/common/unit/word_files_vectors.json",
+ 				"{dictionary.package}/tests/android/unit/context.cases.json"
+ 			]
+ 		},
+-- 
+2.43.0
+

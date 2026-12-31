@@ -1,0 +1,69 @@
+From 49f88a641cdf767762e7954120163d2b25f225fe Mon Sep 17 00:00:00 2001
+From: Adrien MOYAUX <49562406+adrienm7@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 23:38:17 +0000
+Subject: [PATCH] docs(site): say what the backups of Android take from the
+ keyboard
+
+The keyboard now goes into the backups of Android, by the choice of the maintainer, who approved the French text on 30 December 2026. It lands with the backups themselves.
+---
+ apps/site/src/web/content/legal/en/privacy.md | 8 +++++---
+ apps/site/src/web/content/legal/fr/privacy.md | 8 +++++---
+ 2 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/apps/site/src/web/content/legal/en/privacy.md b/apps/site/src/web/content/legal/en/privacy.md
+index 88351cf235..90b0529e38 100644
+--- a/apps/site/src/web/content/legal/en/privacy.md
++++ b/apps/site/src/web/content/legal/en/privacy.md
+@@ -49,9 +49,9 @@ You can encrypt the typed text that the metrics keep. To erase everything, choos
+ 
+ ## What the {app} keyboard for Android does
+ 
+-The keyboard has no account, no ads and no telemetry. By default, nothing you type leaves your phone, and we receive nothing.
++The keyboard has no account, no ads and no telemetry. Nothing that is typed is sent to us.
+ 
+-It keeps these on your phone only, in its private folder:
++The keyboard keeps these on the phone, in its private folder, and in the backups of Android:
+ 
+ - **Words** you type often, and those that follow them.
+ - **Email addresses** you typed last.
+@@ -63,7 +63,9 @@ A copy that an app marks as private, such as a password, stays for one hour, enc
+ 
+ You can write by drawing words over the keys, if you turn that on. The line your finger draws is only used to find the word, on the phone: it is never kept nor sent.
+ 
+-You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
++You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts.
++
++The backups of Android also take the settings, the personal hotstrings and the statistics, so that the keyboard comes back on a new phone. On the Google account, the learned words, the addresses, the copies and the pictures go there only if the phone encrypts the backup, which needs a screen lock. Private copies, passwords and the keys of the sites never go there. A setting takes the keyboard out of the backups. Uninstalling the app erases everything from the phone, but not from the last backup.
+ 
+ It uses the Internet in two cases:
+ 
+diff --git a/apps/site/src/web/content/legal/fr/privacy.md b/apps/site/src/web/content/legal/fr/privacy.md
+index 89eb77c7d7..9689f32e5b 100644
+--- a/apps/site/src/web/content/legal/fr/privacy.md
++++ b/apps/site/src/web/content/legal/fr/privacy.md
+@@ -49,9 +49,9 @@ Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effa
+ 
+ ## Ce que fait le clavier {app} pour Android
+ 
+-Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
++Le clavier n’a ni compte, ni publicité, ni télémétrie. Rien de ce qui est tapé ne nous est envoyé.
+ 
+-Il garde ceci sur votre téléphone seulement, dans son dossier privé :
++Le clavier garde ceci sur le téléphone, dans son dossier privé, et dans les sauvegardes d’Android :
+ 
+ - **Les mots** que vous tapez souvent, et ceux qui les suivent.
+ - **Les adresses e-mail** tapées en dernier.
+@@ -63,7 +63,9 @@ Une copie qu’une application signale comme privée, telle qu’un mot de passe
+ 
+ Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
+ 
+-Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
++Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés.
++
++Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
+ 
+ Il utilise Internet dans deux cas :
+ 
+-- 
+2.43.0
+
