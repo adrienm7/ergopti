@@ -816,10 +816,11 @@
 		{
 			"id": "touch-keyboard-tuning",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/tuning.json"],
-			"version": 3,
+			"version": 4,
 			"migrations": {
 				"2": "The usual values of settings left: a reader takes the default of the setting (backSpeed, glowTurn, bigSlide, morsePause, penPause, scanStep and loopRest) in the settings pages of the touch keyboard.",
-				"3": "The numbers of the learned words left: a reader takes them in the table [learned] of the constants of the dictionary, which every system shares."
+				"3": "The numbers of the learned words left: a reader takes them in the table [learned] of the constants of the dictionary, which every system shares.",
+				"4": "The sizes of a card of a theme left (themes.width, themes.height and themes.accent): a card is the keyboard itself, as wide as themes.card at least."
 			}
 		},
 		{
