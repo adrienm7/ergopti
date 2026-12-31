@@ -56,6 +56,8 @@ const RATCHETS = Object.freeze([
 	'test:adapter-only-folders'
 ]);
 
+/** Writes the copies of the package files the applications read. */
+const MOUNTS_PROGRAM = 'build-module-mounts.cjs';
 /** The npm script that records what each check reads. */
 const RECORDER = 'record:check-scans';
 /** The commits that follow the groups. */
@@ -201,6 +203,8 @@ function replay(group, names) {
 		formatStaged();
 		applyEdits(ROOT, edits, gitPaths(ROOT, ['ls-files', '-z']));
 	}
+	// The spelling or an edit may have changed a file a mount copies.
+	node(mountsProgram());
 	stageAll();
 	return moves;
 }
@@ -335,6 +339,13 @@ function programOf(name) {
 	const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 	const [, script] = /node (\S+)/.exec(scripts[name]);
 	return path.join(ROOT, script);
+}
+
+/** The program that writes the module mounts, wherever a split put it. */
+function mountsProgram() {
+	const [found] = gitPaths(ROOT, ['ls-files', '-z', '--', `:(glob)**/${MOUNTS_PROGRAM}`]);
+	if (!found) throw new Error(`${MOUNTS_PROGRAM} is not in the repository.`);
+	return path.join(ROOT, found);
 }
 
 /** Commits with the move the counts it lowered, and stops on one it raised. */
