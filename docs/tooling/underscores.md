@@ -12,12 +12,13 @@ folders, checks of the JS suite and npm scripts (maintainer decision,
 
 ```sh
 node tools/maintainer/underscores/underscore-names.cjs --step=paths --verbose  # dry run
-bash tools/maintainer/underscores/underscores.sh                               # the three steps
+bash tools/maintainer/underscores/underscores.sh                               # every step
 bash tools/maintainer/underscores/underscores.sh checks                        # one of them
 ```
 
 | Step      | What it renames                                                    |
 | --------- | ------------------------------------------------------------------ |
+| `folders` | the folders called `shared`, which are `common`                    |
 | `paths`   | files and folders, and every text that names one                   |
 | `checks`  | the ids of the JS suite, in their `suite.json` and what lists them |
 | `scripts` | the npm scripts, in each `package.json` and what tells to run one  |
@@ -36,6 +37,11 @@ compares too few files to follow the renames:
 ```sh
 git config merge.renameLimit 20000
 ```
+
+The `folders` step has nothing to do with hyphens, and shares their tools: code
+that several systems or programs use is in a folder called `common`, and the gate
+refuses another `shared`. As the word is an everyday one, a path is only rewritten
+when it resolves to a renamed folder. An installed package keeps its `_shared`.
 
 ## What keeps its hyphen
 

@@ -7,7 +7,8 @@
  * DESCRIPTION:
  * Refuses a hyphen in the name of a file, a folder, a check or an npm script (maintainer
  * decision, 30 December 2026), outside the exceptions of hyphens.rules.json, each of
- * which has its reason. It judges a kind of name once its renaming is made.
+ * which has its reason, and a folder with a name that list replaces, such as `shared`.
+ * It judges a kind of name once its renaming is made.
  *
  * FEATURES & RATIONALE:
  * 1. The renamer and this gate read one list, so a name it leaves cannot be refused.
@@ -27,10 +28,11 @@ const repoPaths = require('#paths');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const Checks = require('../maintainer/underscores/underscore-checks.cjs');
+const { folderMoves } = require('../maintainer/underscores/folder-names.cjs');
 const Rules = require('../maintainer/underscores/hyphen-rules.cjs');
 const Scripts = require('../maintainer/underscores/underscore-scripts.cjs');
 
-const STEPS = ['checks', 'paths', 'scripts'];
+const STEPS = ['checks', 'folders', 'paths', 'scripts'];
 
 const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
 const readAll = (files) => new Map(files.map((file) => [file, read(file)]));
@@ -47,12 +49,13 @@ function idleExceptions(keep, tracked) {
 	});
 }
 
-/** What still has a hyphen, by step. */
-function hyphens(rules, tracked) {
+/** What still has a name we no longer give, by step. */
+function formerNames(rules, tracked) {
 	const isSuite = rules.suites.map((glob) => globToRegExp(repoPaths.expand(glob)));
 	const suites = tracked.filter((file) => isSuite.some((re) => re.test(file)));
 	const manifests = tracked.filter((file) => path.posix.basename(file) === 'package.json');
 	return {
+		folders: () => [...folderMoves(tracked, rules.folders, Rules.matcher(rules.unread)).folders],
 		paths: () => [...Rules.newPaths(tracked, Rules.createKeeper(rules.keep, tracked)).keys()],
 		checks: () => [...Checks.hyphenIds(readAll(suites))],
 		scripts: () => [...Scripts.hyphenScripts(readAll(manifests))]
@@ -70,13 +73,15 @@ assert.deepEqual(
 	[],
 	'These exceptions excuse no name any more: remove them from hyphens.rules.json.'
 );
-const found = hyphens(rules, tracked);
+const found = formerNames(rules, tracked);
 for (const step of rules.enforced) {
 	assert.ok(STEPS.includes(step), `Unknown step in hyphens.rules.json: ${step}`);
 	assert.deepEqual(
 		found[step](),
 		[],
-		`Write an underscore for each hyphen (${step}), or add an exception with its reason.`
+		step === 'folders'
+			? `Name these folders otherwise: ${rules.folders.map(({ from, to }) => `${from} is ${to}`).join(', ')}.`
+			: `Write an underscore for each hyphen (${step}), or add an exception with its reason.`
 	);
 }
 console.log(

@@ -4,9 +4,10 @@
  * ==============================================================================
  * MODULE: Underscores Instead Of Hyphens
  * DESCRIPTION:
- * Replaces the hyphens of the names this repository chooses, in three steps that run
- * alone and in any order: `paths` (files and folders), `checks` (ids of the JS suite)
- * and `scripts` (npm). Dry run by default.
+ * Replaces the hyphens of the names this repository chooses, in steps that run alone
+ * and in any order: `paths` (files and folders), `checks` (ids of the JS suite) and
+ * `scripts` (npm). A fourth one, `folders`, replaces the folder names we no longer give.
+ * Dry run by default.
  *
  * FEATURES & RATIONALE:
  * 1. A name is only rewritten where the text shows what it is; hyphens.rules.json has
@@ -15,7 +16,7 @@
  * 3. A step that is made is written in `enforced`, and test-hyphens.cjs then refuses a
  *    new hyphen.
  *
- * USAGE: node underscore-names.cjs --step=paths|checks|scripts
+ * USAGE: node underscore-names.cjs --step=folders|paths|checks|scripts
  *          [--apply] [--check] [--subject] [--verbose] [--moves=<file>]
  *        --moves writes `old path<TAB>new path` rows for the record of the checks.
  * ==============================================================================
@@ -33,8 +34,9 @@ const { gitPaths } = require('../../lib/host/git-paths.cjs');
 const { cliOption } = require('../../lib/host/cli-option.cjs');
 const { readText } = require('../../lib/quality/literal-ratchet.cjs');
 const { restampTranslations } = require('../../lib/translation-prints.cjs');
-const { outsideHistory } = require('../move-folder.cjs');
+const { outsideHistory } = require('../../lib/modules/moved-text.cjs');
 const Checks = require('./underscore-checks.cjs');
+const { folderMoves, renameFolders } = require('./folder-names.cjs');
 const Rules = require('./hyphen-rules.cjs');
 const Scripts = require('./underscore-scripts.cjs');
 const { createIndex, renameIn, renamePrefixes } = require('./name-reader.cjs');
@@ -43,6 +45,7 @@ const ROOT = repoPaths.REPO_ROOT;
 const RECORD = repoPaths.rel('tools', 'data', 'check-scans.json');
 const RULES_REL = path.relative(ROOT, Rules.RULES).replaceAll('\\', '/');
 const SUBJECTS = {
+	folders: 'refactor: call the folders of common code common',
 	paths: 'refactor: name files and folders with underscores',
 	checks: 'refactor(tests): name the checks with underscores',
 	scripts: 'refactor(tooling): name the npm scripts with underscores'
@@ -64,6 +67,14 @@ function renameTitle(text, file) {
 	const [title] = text.split('\n', 1);
 	const words = title.split(' ').map((word) => (word === name ? Rules.underscored(word) : word));
 	return words.join(' ') + text.slice(title.length);
+}
+
+/** What renames a text of the `folders` step, and the moves. */
+function folderStep(tracked, rules) {
+	const names = rules.folders;
+	const { moves, folders } = folderMoves(tracked, names, matcher(rules.unread));
+	const known = { folders, names, ids: repoPaths.ids };
+	return { moves, rename: (text, file) => renameFolders(text, file, known) };
 }
 
 /** What renames a text of the `paths` step, and the moves. */
@@ -160,6 +171,7 @@ function plan(step) {
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
 	const originals = readTexts(tracked, rules);
 	const makers = {
+		folders: () => folderStep(tracked, rules),
 		paths: () => pathStep(tracked, originals, rules),
 		checks: () => checkStep(originals, rules),
 		scripts: () => scriptStep(originals)
@@ -169,7 +181,7 @@ function plan(step) {
 	const texts = new Map();
 	const told = [];
 	for (const [file, text] of originals) {
-		if (!text.includes('-')) continue;
+		if (step !== 'folders' && !text.includes('-')) continue;
 		const tell = (kind, name, offset) => {
 			const start = text.lastIndexOf('\n', offset) + 1;
 			const line = text.slice(0, start).split('\n').length;
@@ -179,7 +191,7 @@ function plan(step) {
 		const out = outsideHistory(text, (part) => rename(part, file, tell), file);
 		if (out !== text) texts.set(file, out);
 	}
-	if (step === 'paths')
+	if (moves.size)
 		for (const [file, text] of linkTexts(tracked, rules)) {
 			const out = text.replace(LINK, (link) => rename(link, file));
 			if (out === text) continue;

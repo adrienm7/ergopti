@@ -25,7 +25,7 @@ main() {
 	cd "$(git rev-parse --show-toplevel)"
 	LOGS="$(mktemp -d)"
 	local steps=("$@")
-	if [ ${#steps[@]} -eq 0 ]; then steps=(paths checks scripts); fi
+	if [ ${#steps[@]} -eq 0 ]; then steps=(folders paths checks scripts); fi
 	if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
 		echo "[underscores] commit or discard the changes of this checkout first" >&2
 		exit 1

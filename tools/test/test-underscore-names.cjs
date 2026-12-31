@@ -23,6 +23,7 @@ const { formerFile, formerName } = require('../lib/text/former-name.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { carry } = require('../maintainer/renames/carry-check-record.cjs');
 const Checks = require('../maintainer/underscores/underscore-checks.cjs');
+const { folderMoves, renameFolders } = require('../maintainer/underscores/folder-names.cjs');
 const Rules = require('../maintainer/underscores/hyphen-rules.cjs');
 const Scripts = require('../maintainer/underscores/underscore-scripts.cjs');
 const {
@@ -231,6 +232,55 @@ function checks() {
 	assert.equal(Checks.renameIds(longer, ids, false), longer);
 }
 
+/** A folder name we no longer give, which is also an everyday word. */
+function folders() {
+	const names = [{ from: 'shared', to: 'common' }];
+	const app = at('apps', 'phone');
+	const tree = [
+		at(app, 'src', 'shared', 'Key.swift'),
+		at(app, 'project.yml'),
+		at('lib', 'shared.js'),
+		at('archive', 'shared', 'old.txt')
+	];
+	const isKept = (file) => file.startsWith('archive/');
+	const found = folderMoves(tree, names, isKept);
+	assert.deepEqual([...found.moves], [[tree[0], at(app, 'src', 'common', 'Key.swift')]]);
+	assert.deepEqual([...found.folders], [at(app, 'src', 'shared')]);
+	assert.throws(
+		() => folderMoves([...tree, at(app, 'src', 'common', 'Key.swift')], names, isKept),
+		/would replace/
+	);
+	const known = { folders: found.folders, names, ids: { phone: app } };
+	const cases = [
+		[tree[0], at('docs', 'a.md'), at(app, 'src', 'common', 'Key.swift')],
+		[
+			at('{phone}', 'src', 'shared', '*.swift'),
+			'a.json',
+			at('{phone}', 'src', 'common', '*.swift')
+		],
+		[at('${ROOT}', 'src', 'shared'), tree[1], at('${ROOT}', 'src', 'common')],
+		[`${at('src', 'shared')}/ holds`, at(app, 'README.md'), `${at('src', 'common')}/ holds`],
+		['src\\\\shared\\\\Key', tree[1], 'src\\\\common\\\\Key'],
+		// The same words elsewhere name another folder, or none.
+		[at('src', 'shared', 'layouts'), at('docs', 'a.md'), at('src', 'shared', 'layouts')],
+		[tree[2], tree[1], tree[2]],
+		[tree[3], tree[1], tree[3]],
+		["runtime = 'shared'", tree[1], "runtime = 'shared'"]
+	];
+	for (const [text, file, wanted] of cases) {
+		assert.equal(renameFolders(text, file, known), wanted);
+		assert.equal(renameFolders(wanted, file, known), wanted, 'a second run is idle');
+	}
+}
+
+/** The program plans on this very tree: a module it needs may have moved. */
+function program() {
+	const script = path.join(__dirname, '..', 'maintainer', 'underscores', 'underscore-names.cjs');
+	const run = spawnSync(process.execPath, [script, '--step=folders'], { encoding: 'utf8' });
+	assert.equal(run.status, 0, run.stderr);
+	assert.match(run.stdout, /^folders: \d+ paths to move, \d+ files to rewrite\.$/m);
+}
+
 function olderTree() {
 	const old = ['key-map', 'plain', 'both_ways', 'both-ways'];
 	assert.equal(formerName('key_map', old), 'key-map');
@@ -264,6 +314,8 @@ paths();
 references();
 scripts();
 checks();
+folders();
+program();
 olderTree();
 record();
 console.log('✅ The hyphens of our names become underscores; words, addresses and packages stay.');

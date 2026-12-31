@@ -100,6 +100,13 @@
 			"segment": "^v?\\d+\\.\\d+\\.\\d+-dev\\.\\d+$"
 		}
 	],
+	"folders": [
+		{
+			"from": "shared",
+			"to": "common",
+			"why": "One word for the code several systems or programs use (maintainer decision, 30 December 2026)."
+		}
+	],
 	"unread": ["{docs.audits}/**", "{docs.plans}/**", "{corpus.languages}/**"],
 	"namers": [
 		"{site.lib}/server/legal.server.js",
@@ -146,6 +153,13 @@
 		"{tools}/coverage/lua/record.cjs"
 	],
 	"edits": {
+		"folders": [
+			{
+				"file": "{tools.test}/test-ios-app.cjs",
+				"from": "'shared', 'Pace.swift'",
+				"to": "'common', 'Pace.swift'"
+			}
+		],
 		"paths": [
 			{
 				"file": "{tools.ci}/scope/impact-classes.cjs",
@@ -174,8 +188,8 @@
 			},
 			{
 				"file": "{tools.test}/test-structure-shared-root-switch.cjs",
-				"from": "\\/test-structure-[\\w-]+\\.cjs",
-				"to": "\\/test_structure_[\\w-]+\\.cjs"
+				"from": "|structure-[\\w-]+",
+				"to": "|structure_[\\w-]+"
 			},
 			{
 				"file": "{tools.test}/lib/carried-evidence.cjs",
