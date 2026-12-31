@@ -1,5 +1,5 @@
 {
-	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features. texts: the English of every other text of the phones, by its exact French, a whole sentence with its {names}. Both go to the catalogues of the phones, one for each of the 21 languages (packages/services/i18n), once these are made.",
+	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features. texts: the English of every other text of the phones, by its exact French, a whole sentence with its {names}. Both go to the catalogues of the phones, one for each of the 21 languages in the i18n package, once these are made.",
 	"rows": {
 		"momentary": {
 			"label": "Layer only while the key is held",
