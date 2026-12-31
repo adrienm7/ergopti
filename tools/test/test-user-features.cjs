@@ -21,7 +21,8 @@
  * 3. The generated pages, documents and store texts are those of the features, and
  *    each store text is within its limit.
  * 4. The pages, the pictures and the numbers the features name exist.
- * 5. The keys of one keyboard are said of the systems whose menu offers them.
+ * 5. Every window, menu entry and stored choice is in a feature, or internal with a reason.
+ * 6. The keys of one keyboard are said of the systems whose menu offers them.
  * ==============================================================================
  */
 
@@ -55,6 +56,7 @@ function planted(change) {
 			phoneWords: { ...all.sources.phoneWords },
 			actions: new Map(all.sources.actions),
 			families: [...all.sources.families],
+			owned: structuredClone(all.sources.owned),
 			modules: [...all.sources.modules],
 			network: {
 				...all.sources.network,
@@ -115,6 +117,32 @@ refuses(
 	({ sources }) => sources.families.push('german_magickey'),
 	/hotstring family « german_magickey » is in no feature/
 );
+refuses(
+	'a new window',
+	({ sources }) => sources.owned.windows.push('lamps'),
+	/« window:lamps » is in no feature/
+);
+refuses(
+	'a new menu entry in a section nobody has whole',
+	({ sources }) =>
+		sources.owned.menu.entries.set('lamp', { sections: new Set(['new_menu']), paths: new Set() }),
+	/« command:lamp » is in no feature/
+);
+assert.deepEqual(
+	planted(({ sources }) =>
+		sources.owned.menu.entries.set('lamp', {
+			sections: new Set(['new_menu']),
+			paths: new Set(['script.locale'])
+		})
+	),
+	[],
+	'a menu entry that writes a setting belongs to the feature of the setting'
+);
+refuses(
+	'a new choice a phone stores',
+	({ sources }) => sources.owned.stored.push('lamps'),
+	/« stored:lamps » is in no feature/
+);
 const lamps = {
 	name: 'lamps',
 	dir: path.posix.join(repoPaths.rel('packages'), 'lamps'),
@@ -149,6 +177,27 @@ refuses(
 	'a setting told twice',
 	(copy, feature) => feature('app-behavior').covers.settings.push('script.locale'),
 	/setting « script\.locale » is in two features/
+);
+refuses(
+	'a window that is gone',
+	(copy, feature) => (feature('gif-search').covers.windows = ['gif_search', 'gone']),
+	/covers the window « gone », which does not exist/
+);
+refuses(
+	'an internal command that is gone',
+	(copy, feature) =>
+		(feature('app-behavior').covers.internal['command:gone'] = 'A reason long enough.'),
+	/covers the command « gone », which does not exist/
+);
+refuses(
+	'a menu that is gone',
+	(copy, feature) => feature('keep-awake').covers.menus.push('gone_menu'),
+	/covers the menu « gone_menu », which does not exist/
+);
+refuses(
+	'a menu told twice',
+	(copy, feature) => feature('keep-awake').covers.menus.push('gestures_menu'),
+	/menu « gestures_menu » is in two features/
 );
 refuses(
 	'a picture that is gone',

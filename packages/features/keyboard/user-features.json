@@ -8,6 +8,9 @@
 			"since": {
 				"computers": "1.0.0"
 			},
+			"covers": {
+				"commands": ["edit_nav_layer"]
+			},
 			"systems": {
 				"android": {
 					"see": "phone-two-role-keys"
@@ -53,7 +56,8 @@
 					"shortcuts.caps_word.keys.other_key",
 					"shortcuts.caps_word.keys.deletion"
 				],
-				"repeats": ["shortcuts.caps_word.pointer.*"]
+				"repeats": ["shortcuts.caps_word.pointer.*"],
+				"menus": ["selection_caps_word_control"]
 			},
 			"systems": {
 				"android": {
@@ -89,7 +93,8 @@
 					"mod_combos.symmetric",
 					"category_enabled.key_combinations"
 				],
-				"repeats": ["shortcuts.key_combination_taps.*"]
+				"repeats": ["shortcuts.key_combination_taps.*"],
+				"menus": ["key_combination_pair_menu", "key_combinations_group"]
 			},
 			"systems": {
 				"android": {
@@ -154,7 +159,14 @@
 			},
 			"switch": ["shortcuts.wrap_text_if_selected", "shortcuts.keys.wrap_text_if_selected"],
 			"covers": {
-				"settings": ["shortcuts.wrap_text_if_selected", "shortcuts.keys.wrap_text_if_selected"]
+				"settings": ["shortcuts.wrap_text_if_selected", "shortcuts.keys.wrap_text_if_selected"],
+				"menus": [
+					"shortcut_wrap_live_control",
+					"wrap_symbols_add_controls",
+					"wrap_symbols_custom_controls",
+					"wrap_symbols_global_controls",
+					"wrap_symbols_group_controls"
+				]
 			},
 			"systems": {
 				"android": {
@@ -186,6 +198,10 @@
 			"importance": 3,
 			"since": {
 				"computers": "2.0.0"
+			},
+			"covers": {
+				"windows": ["keyboard_map"],
+				"commands": ["keyboard_map"]
 			},
 			"systems": {
 				"android": {
@@ -219,6 +235,10 @@
 			"importance": 3,
 			"since": {
 				"computers": "2.0.0"
+			},
+			"covers": {
+				"windows": ["keyboards_editor"],
+				"commands": ["keyboards_editor_open"]
 			},
 			"systems": {
 				"android": {
@@ -297,6 +317,11 @@
 					"layout.game_chat_resync_key",
 					"layout.game_chat_vision",
 					"layout.game_chat_vision_interval_ms"
+				],
+				"menus": [
+					"game_chat_app_keys_controls",
+					"game_chat_vision_capture_controls",
+					"game_chat_vision_remove_controls"
 				]
 			},
 			"systems": {

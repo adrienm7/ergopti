@@ -8,6 +8,10 @@
 			"since": {
 				"computers": "2.0.0"
 			},
+			"covers": {
+				"windows": ["ergotype"],
+				"commands": ["typing_trainer"]
+			},
 			"systems": {
 				"android": {
 					"reason": "phone_lab"

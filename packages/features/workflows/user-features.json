@@ -8,6 +8,10 @@
 			"since": {
 				"computers": "1.0.10"
 			},
+			"covers": {
+				"windows": ["user_workflows"],
+				"commands": ["user_workflows_editor"]
+			},
 			"systems": {
 				"android": {
 					"see": "phone-workflows"

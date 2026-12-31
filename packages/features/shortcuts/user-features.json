@@ -17,6 +17,21 @@
 					"shortcuts.e_grave.letter"
 				],
 				"repeats": ["shortcuts.keyboard.*"],
+				"windows": ["action_picker"],
+				"menus": [
+					"accented_letters_group",
+					"keyboard_group_add_cmd_control",
+					"keyboard_group_add_cmd_ctrl_control",
+					"keyboard_group_add_cmd_shift_control",
+					"keyboard_group_add_ctrl_control",
+					"keyboard_group_add_ctrl_shift_control",
+					"keyboard_group_add_option_control",
+					"keyboard_group_scope_controls",
+					"shortcut_chatgpt_editor_frame",
+					"shortcuts_menu",
+					"slot_binding_clear_frame",
+					"slot_binding_frame"
+				],
 				"internal": {
 					"shortcuts.enabled": "The master switch of two systems; each shortcut has its own.",
 					"category_enabled.shortcuts": "The same switch, stored by Windows."
@@ -87,7 +102,9 @@
 					"shortcuts.sequence_settings.show_hints",
 					"shortcuts.sequence_settings.hint_delay_ms"
 				],
-				"repeats": ["shortcuts.sequences.*"]
+				"repeats": ["shortcuts.sequences.*"],
+				"windows": ["shortcut_sequences_editor"],
+				"commands": ["shortcut_sequences_open"]
 			},
 			"systems": {
 				"android": {
@@ -120,6 +137,10 @@
 			"importance": 3,
 			"since": {
 				"computers": "1.0.10"
+			},
+			"covers": {
+				"windows": ["keep_awake_library"],
+				"menus": ["keep_awake_menu"]
 			},
 			"systems": {
 				"android": {

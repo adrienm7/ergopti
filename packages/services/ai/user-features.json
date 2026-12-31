@@ -34,10 +34,38 @@
 					"llm.navigation.val_modifiers",
 					"llm.navigation.arrow_nav_enabled"
 				],
+				"phone": ["slot:ai"],
+				"windows": ["profile_shortcut_dialog", "prompt_editor"],
+				"menus": [
+					"llm_api_active_commands",
+					"llm_custom_profile_controls",
+					"llm_debounce_never_row",
+					"llm_display_inline_control",
+					"llm_display_menu",
+					"llm_generation_context_control",
+					"llm_generation_context_reset_control",
+					"llm_generation_count_reset_control",
+					"llm_generation_max_words_control",
+					"llm_generation_max_words_reset_control",
+					"llm_generation_menu",
+					"llm_generation_min_words_control",
+					"llm_generation_min_words_reset_control",
+					"llm_generation_reset_navigation",
+					"llm_generation_temperature_control",
+					"llm_generation_temperature_reset_control",
+					"llm_menu",
+					"llm_modifier_picker_frame",
+					"llm_native_numeric_reset",
+					"llm_numeric_custom_rows",
+					"llm_profile_app_override_frame",
+					"llm_profile_auto_detect_control",
+					"llm_profile_commands",
+					"llm_trigger_debounce_control",
+					"llm_trigger_menu"
+				],
 				"internal": {
 					"llm.onboarding_seen": "Remembers that a window was shown."
-				},
-				"phone": ["slot:ai"]
+				}
 			},
 			"names": {
 				"llm.enabled": {
@@ -107,6 +135,13 @@
 					"llm.models.ollama",
 					"llm.models.mlx",
 					"llm.models.user_models"
+				],
+				"windows": ["model_browser"],
+				"menus": [
+					"llm_download_shortcut_frame",
+					"llm_install_warning_frame",
+					"llm_model_selector_commands",
+					"llm_ollama_runtime_rows"
 				]
 			},
 			"names": {
@@ -209,7 +244,8 @@
 					"llm.trigger.disabled_apps",
 					"llm.trigger.secure_filter_enabled",
 					"llm.trigger.url_bar_filter_enabled"
-				]
+				],
+				"commands": ["llm_secure_field_filter", "llm_url_bar_filter"]
 			},
 			"names": {
 				"llm.trigger.disabled_apps": "menu.llm.exclude_from_ai",
@@ -250,6 +286,18 @@
 					"llm.agent_system1",
 					"llm.agent_system2",
 					"llm.agent_disabled_apps"
+				],
+				"menus": [
+					"agent_download_frame",
+					"agent_linux_disabled_app_add",
+					"agent_linux_disabled_app_current",
+					"agent_linux_disabled_app_remove",
+					"agent_linux_system_backend_record",
+					"agent_menu",
+					"agent_system_controls",
+					"agent_system_model_controls",
+					"agent_system_model_installed_controls",
+					"agent_system_model_missing_controls"
 				]
 			},
 			"systems": {

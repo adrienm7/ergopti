@@ -12,7 +12,9 @@
 			"covers": {
 				"settings": ["shortcuts.script_control.chords_enabled"],
 				"repeats": ["shortcuts.script_control.script_*"],
-				"actions": ["script"]
+				"actions": ["script"],
+				"menus": ["linux_tray_paused_header", "script_control_group", "tray_startup_suspend"],
+				"commands": ["suspend"]
 			},
 			"systems": {
 				"android": {
@@ -109,6 +111,41 @@
 			}
 		},
 		{
+			"id": "guided-setup",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0",
+				"android": "0.1.0"
+			},
+			"covers": {
+				"windows": ["onboarding"],
+				"commands": ["permissions_assistant", "setup_wizard"]
+			},
+			"systems": {
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
+				"android": "done",
+				"ios": "done"
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "A guided first start",
+					"summary": "The first steps are shown one by one, each permission with its reason.",
+					"details": "On a computer, the setup can be opened again from the menu. On a phone, it leads to the pages of the system that turn the keyboard on.",
+					"keywords": ["setup", "first start", "permissions", "install"]
+				},
+				"fr": {
+					"name": "Un premier démarrage guidé",
+					"summary": "Les premières étapes sont montrées une à une, chaque autorisation avec sa raison.",
+					"details": "Sur ordinateur, l’assistant se rouvre depuis le menu. Sur téléphone, il mène aux pages du système qui activent le clavier.",
+					"keywords": ["assistant", "premier démarrage", "autorisations", "installation"]
+				}
+			}
+		},
+		{
 			"id": "app-behavior",
 			"category": "comfort",
 			"importance": 3,
@@ -122,7 +159,17 @@
 					"script.prepared_reload",
 					"ui.menubar_icon",
 					"network.proxy_override"
-				]
+				],
+				"windows": ["config_cleanup", "paths_editor"],
+				"menus": ["configuration_menu"],
+				"commands": ["quit", "reload", "start_at_login", "uninstall"],
+				"internal": {
+					"window:permission_dialog": "Asks for one permission of the system while another feature needs it.",
+					"window:numeric_prompt": "Asks for the number of the setting being changed.",
+					"window:token_prompt": "Asks for the key of the service being set.",
+					"command:accessibility_missing": "Appears only while a permission is missing, and leads to the guided setup.",
+					"command:keyboard_core_status": "Appears only when the keyboard core is in trouble, and says so."
+				}
 			},
 			"systems": {
 				"android": {
@@ -157,7 +204,13 @@
 			},
 			"switch": ["script.show_error_dialog"],
 			"covers": {
-				"settings": ["script.log_level", "script.show_error_dialog"]
+				"settings": ["script.log_level", "script.show_error_dialog"],
+				"windows": ["error_dialog", "field_report", "healthcheck"],
+				"menus": ["debug_menu", "linux_component_problems"],
+				"internal": {
+					"window:console": "The log of the program, for whoever repairs it.",
+					"menu:debug_tests_menu": "Checks run on a real computer, for whoever repairs the app."
+				}
 			},
 			"names": {
 				"script.log_level": "menu.debug.log_level"

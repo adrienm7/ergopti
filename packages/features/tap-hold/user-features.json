@@ -10,11 +10,26 @@
 			},
 			"covers": {
 				"settings": ["tap_holds.lone_modifier_tap_max_ms", "tap_holds.sticky_timeout_ms"],
+				"actions": ["tapholds"],
+				"menus": [
+					"tap_hold_dance_slot_rows",
+					"tap_hold_key_delay_tail",
+					"tap_hold_key_head",
+					"tap_hold_key_native_commands",
+					"tap_holds_menu"
+				],
 				"internal": {
 					"tap_holds.enabled": "The master switch of two systems; each key has its own.",
-					"category_enabled.tap_holds": "The same switch, stored by Windows."
-				},
-				"actions": ["tapholds"]
+					"category_enabled.tap_holds": "The same switch, stored by Windows.",
+					"menu:tap_hold_close_other_karabiner_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_legacy_rules_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_login_items_open_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_guardian_approval_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_owned_install_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_owned_repair_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_runtime_reload_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
+					"menu:tap_hold_vhid_update_rows": "A repair of the keyboard driver of macOS, shown only while it is needed."
+				}
 			},
 			"systems": {
 				"android": {
@@ -49,6 +64,10 @@
 			"importance": 2,
 			"since": {
 				"computers": "2.0.0"
+			},
+			"covers": {
+				"windows": ["home_row"],
+				"commands": ["home_row_open"]
 			},
 			"systems": {
 				"android": {

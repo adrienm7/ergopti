@@ -20,6 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
+const { isThing, ownershipProblems } = require('./owned_things.cjs');
 const { phoneNetwork } = require('./phone-network.cjs');
 const { validateManifest } = require('../modules/modules.cjs');
 const { DRIVERS, PHONES, SLOT, SYSTEMS } = require('./user-feature-sources.cjs');
@@ -78,8 +79,8 @@ function unclaimed(what, names, claimed, how) {
 /** The settings of the computers: each is a setting, an internal row, or one of a repeated kind. */
 function settingProblems(entries, { settings }) {
 	const claimed = claims(entries, 'settings');
-	for (const [name, by] of claims(entries, 'internal'))
-		claimed.set(name, [...(claimed.get(name) ?? []), ...by]);
+	const internal = [...claims(entries, 'internal')].filter(([name]) => !isThing(name));
+	for (const [name, by] of internal) claimed.set(name, [...(claimed.get(name) ?? []), ...by]);
 	const wrong = [];
 	for (const [pattern, by] of claims(entries, 'repeats')) {
 		const rows = [...settings.values()].filter((row) => matches([pattern], row.path));
@@ -354,6 +355,7 @@ function featureProblems({ registry, sources, files }) {
 			claims(entries, 'hotstrings'),
 			`add it to « covers.hotstrings » of a feature`
 		),
+		...ownershipProblems(entries, sources.owned),
 		...moduleProblems(files, sources, registry),
 		...stateProblems(entries, sources, registry),
 		...textProblems(entries, sources),

@@ -20,12 +20,23 @@
 					"hotstrings.french_magickey.*",
 					"hotstrings.english_magickey.*"
 				],
+				"hotstrings": ["magickey", "french_magickey", "english_magickey"],
+				"windows": ["hotstrings_config_window"],
+				"menus": [
+					"hotstring_category_menu",
+					"hotstring_extension_bulk_controls",
+					"hotstring_file_commands",
+					"hotstring_scope_checkbox",
+					"hotstrings_delays_menu",
+					"hotstrings_magic_trigger_frame",
+					"hotstrings_magic_trigger_reset",
+					"hotstrings_menu"
+				],
 				"internal": {
 					"hotstrings.enabled": "The master switch of one system; each family has its own.",
 					"category_enabled.hotstrings": "The same switch, stored by Windows.",
 					"category_enabled.magic_key": "The switch of a family, stored by Windows."
-				},
-				"hotstrings": ["magickey", "french_magickey", "english_magickey"]
+				}
 			},
 			"names": {
 				"hotstrings.trigger_char": {
@@ -69,7 +80,21 @@
 				"computers": "1.0.0"
 			},
 			"covers": {
-				"repeats": ["hotstrings.personal.*"]
+				"repeats": ["hotstrings.personal.*"],
+				"windows": ["hotstring_editor"],
+				"menus": [
+					"hotstring_personal_close",
+					"hotstring_personal_default_choice",
+					"hotstring_personal_none",
+					"hotstring_personal_section_choice",
+					"personal_file_controls",
+					"personal_hotstring_commands",
+					"programmable_hotstrings"
+				],
+				"internal": {
+					"menu:personal_directory_unavailable": "Says that the folder of the abbreviations cannot be read.",
+					"menu:personal_file_unavailable": "Says that the file of the abbreviations cannot be read."
+				}
 			},
 			"systems": {
 				"windows": "done",
@@ -117,6 +142,8 @@
 					"hotstrings.dynamic.user_code",
 					"hotstrings.dynamic.text_expansion_personal_information"
 				],
+				"windows": ["personal_info_editor"],
+				"menus": ["personal_info_editor_frame"],
 				"internal": {
 					"hotstrings.dynamic.enabled": "The switch of the group; each of its parts has its own."
 				}
@@ -177,6 +204,10 @@
 			"since": {
 				"computers": "2.0.0"
 			},
+			"covers": {
+				"windows": ["hotstring_palette"],
+				"commands": ["hotstring_palette_open"]
+			},
 			"systems": {
 				"windows": "done",
 				"macos": "done",
@@ -215,6 +246,13 @@
 					"hotstrings.preview_colored_tooltips",
 					"hotstrings.preview_category_glyphs",
 					"hotstrings.preview_announcements"
+				],
+				"menus": [
+					"preview_announcements_control",
+					"preview_colored_control",
+					"preview_glyphs_control",
+					"preview_magic_control",
+					"preview_presence_controls"
 				]
 			},
 			"names": {
@@ -260,7 +298,8 @@
 				"settings": [
 					"hotstrings.backspace_restore_enabled",
 					"hotstrings.backspace_restore_window_ms"
-				]
+				],
+				"commands": ["backspace_restore"]
 			},
 			"systems": {
 				"android": {
@@ -325,7 +364,8 @@
 			"switch": ["hotstrings.repeat_key_enabled"],
 			"covers": {
 				"settings": ["hotstrings.repeat_key_enabled"],
-				"hotstrings": ["repeatcorrections"]
+				"hotstrings": ["repeatcorrections"],
+				"commands": ["magic_key_space", "repeat_key"]
 			},
 			"names": {
 				"hotstrings.repeat_key_enabled": "menu.hotstrings.repeat_key_toggle"
@@ -616,6 +656,13 @@
 					"hotstrings.arrow_resets_word",
 					"hotstrings.shortcut_resets_word",
 					"hotstrings.tap_hold_resets_word"
+				],
+				"menus": ["word_expander_custom_menu", "word_expanders_menu"],
+				"commands": [
+					"arrow_resets_word",
+					"click_resets_word",
+					"shortcut_resets_word",
+					"tap_hold_resets_word"
 				]
 			},
 			"systems": {

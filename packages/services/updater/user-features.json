@@ -8,6 +8,11 @@
 			"since": {
 				"computers": "1.0.0"
 			},
+			"covers": {
+				"windows": ["changelog", "download_window", "update_check"],
+				"menus": ["about_source_menu"],
+				"commands": ["about_changelog", "about_releases_page"]
+			},
 			"systems": {
 				"windows": "done",
 				"macos": "done",

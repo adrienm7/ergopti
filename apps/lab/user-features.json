@@ -8,6 +8,10 @@
 			"since": {
 				"computers": "1.0.10"
 			},
+			"covers": {
+				"windows": ["layout_editor_window"],
+				"commands": ["ergopti_studio"]
+			},
 			"systems": {
 				"android": {
 					"reason": "phone_lab"

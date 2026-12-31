@@ -43,7 +43,8 @@
 				"computers": "1.0.0"
 			},
 			"covers": {
-				"actions": ["cursor", "selection", "text_transform", "edition", "keys"]
+				"actions": ["cursor", "selection", "text_transform", "edition", "keys"],
+				"menus": ["selection_case_commands", "selection_helper_commands"]
 			},
 			"systems": {
 				"android": {

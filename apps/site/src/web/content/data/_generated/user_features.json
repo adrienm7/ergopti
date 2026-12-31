@@ -15821,6 +15821,88 @@
 			}
 		},
 		{
+			"id": "guided-setup",
+			"module": "apps/ergoptia",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0",
+				"android": "0.1.0"
+			},
+			"page": "settings",
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A guided first start",
+					"summary": "The first steps are shown one by one, each permission with its reason.",
+					"details": "On a computer, the setup can be opened again from the menu. On a phone, it leads to the pages of the system that turn the keyboard on.",
+					"keywords": [
+						"setup",
+						"first start",
+						"permissions",
+						"install"
+					]
+				},
+				"fr": {
+					"name": "Un premier démarrage guidé",
+					"summary": "Les premières étapes sont montrées une à une, chaque autorisation avec sa raison.",
+					"details": "Sur ordinateur, l’assistant se rouvre depuis le menu. Sur téléphone, il mène aux pages du système qui activent le clavier.",
+					"keywords": [
+						"assistant",
+						"premier démarrage",
+						"autorisations",
+						"installation"
+					]
+				}
+			}
+		},
+		{
 			"id": "low-battery",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -16802,6 +16884,7 @@
 						"file-encryption",
 						"interface-languages",
 						"pause-everything",
+						"guided-setup",
 						"updates",
 						"own-windows",
 						"app-behavior",
@@ -16959,6 +17042,12 @@
 					"version": "0.14.0",
 					"features": [
 						"phone-correction"
+					]
+				},
+				{
+					"version": "0.1.0",
+					"features": [
+						"guided-setup"
 					]
 				}
 			]

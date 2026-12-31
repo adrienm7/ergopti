@@ -24,6 +24,15 @@
 					"layout.virtual_keyboard",
 					"script.alt_gr_is_kana_remap"
 				],
+				"windows": ["emulation_picker", "layout_manager"],
+				"menus": [
+					"layout_active_source_empty_commands",
+					"layout_emulation_others_commands",
+					"layout_menu",
+					"layout_native_record_choice",
+					"layout_switch_picker_frame",
+					"layout_switching_frame"
+				],
 				"internal": {
 					"layout.emulated_layout_recents": "Remembers the last choices.",
 					"category_enabled.layout": "The switch of the group, stored by Windows."

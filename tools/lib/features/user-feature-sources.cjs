@@ -20,6 +20,7 @@ const repoPaths = require('../repo-paths.cjs');
 const { fillCatalogue } = require('../product/products.cjs');
 const { loadModules } = require('../modules/modules.cjs');
 const { readPhoneSources } = require('./phone-network.cjs');
+const { readOwnedThings } = require('./owned_things.cjs');
 const { loadFeatureModel } = require('../../build/build-features-manifest.js');
 
 /** The driver of each computer system, as the features manifest names it. */
@@ -148,6 +149,7 @@ function readSources(languages) {
 		ios: iosSettings(),
 		actions: actionHeadings(),
 		families: hotstringFamilies(),
+		owned: readOwnedThings(),
 		kinds: reasonKinds(),
 		modules: loadModules(),
 		locales: locales(languages),

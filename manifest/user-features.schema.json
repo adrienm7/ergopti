@@ -91,10 +91,26 @@
 							"$ref": "#/$defs/names",
 							"description": "Paths with a *: rows that say one thing for each key, gesture or list."
 						},
+						"windows": {
+							"$ref": "#/$defs/names",
+							"description": "Windows of apps.manifest.json."
+						},
+						"menus": {
+							"$ref": "#/$defs/names",
+							"description": "Whole sections of the menu manifest: each of their entries follows."
+						},
+						"commands": {
+							"$ref": "#/$defs/names",
+							"description": "Entries of the menus, by id, that write no setting."
+						},
+						"stored": {
+							"$ref": "#/$defs/names",
+							"description": "Choices the phones store without a row of their own."
+						},
 						"internal": {
 							"type": "object",
 							"additionalProperties": { "type": "string", "minLength": 10 },
-							"description": "Rows nobody sees as a setting of their own, each with its reason."
+							"description": "What nobody sees as a feature, each with its reason: a setting by its path, or window:id, menu:section, command:id, stored:id."
 						},
 						"actions": {
 							"$ref": "#/$defs/names",

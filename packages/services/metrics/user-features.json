@@ -13,7 +13,15 @@
 			"covers": {
 				"settings": ["metrics.enabled"],
 				"phone": ["stats", "slot:stats"],
-				"ios": ["slot:forgetStats"]
+				"ios": ["slot:forgetStats"],
+				"windows": ["metrics_typing"],
+				"menus": ["metrics_menu"],
+				"internal": {
+					"menu:metrics_vault_notice_code_rows": "A message about the locked statistics, closed once it is read.",
+					"menu:metrics_vault_notice_recovery_rows": "A message about the locked statistics, closed once it is read.",
+					"menu:metrics_vault_notice_clear_rows": "A message about the locked statistics, closed once it is read.",
+					"menu:metrics_vault_notice_former_rows": "A message about the locked statistics, closed once it is read."
+				}
 			},
 			"names": {
 				"metrics.enabled": {
@@ -48,6 +56,10 @@
 			"importance": 2,
 			"since": {
 				"computers": "1.0.0"
+			},
+			"covers": {
+				"windows": ["metrics_apps"],
+				"commands": ["show_apps"]
 			},
 			"systems": {
 				"android": {
@@ -94,7 +106,16 @@
 					"metrics.wpm_menubar_visible",
 					"metrics.wpm_menubar_colors"
 				],
-				"phone": ["statsBar"]
+				"phone": ["statsBar"],
+				"commands": [
+					"edit_wpm_widget",
+					"include_realtime",
+					"menubar_colors",
+					"reset_wpm_position",
+					"widget_colors",
+					"wpm_menubar",
+					"wpm_widget"
+				]
 			},
 			"names": {
 				"metrics.wpm_widget_visible": "menu.metrics.show_wpm_widget",
@@ -137,7 +158,8 @@
 					"metrics.system_auth_filter_enabled",
 					"metrics.never_clear",
 					"metrics.disabled_apps"
-				]
+				],
+				"commands": ["filter_private", "filter_secure", "filter_sysauth"]
 			},
 			"names": {
 				"metrics.private_filter_enabled": "menu.metrics.filter_private",

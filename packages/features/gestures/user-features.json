@@ -16,6 +16,16 @@
 					"gestures.tap_*",
 					"gestures.modes.*",
 					"gestures.sensitivities.*"
+				],
+				"menus": [
+					"gesture_change_action",
+					"gesture_slot_mode_commands",
+					"gesture_system_pinch_disabled",
+					"gesture_system_pinch_enabled",
+					"gesture_system_pinch_unknown",
+					"gesture_system_slot_unknown",
+					"gesture_system_status_controls",
+					"gestures_menu"
 				]
 			},
 			"systems": {

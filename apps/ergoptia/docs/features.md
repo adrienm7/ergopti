@@ -1426,6 +1426,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
+| [A guided first start](#guided-setup) | Yes | Yes | Yes | Yes | Yes |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
 | [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
@@ -1483,6 +1484,12 @@ The font and the text spacing of its windows can be chosen. They work with the k
 - Android, iOS: Has no use in a phone keyboard.
 
 Settings: Font of the windows and menus · Text spacing of the windows
+
+<a id="guided-setup"></a>
+
+### A guided first start
+
+The first steps are shown one by one, each permission with its reason. On a computer, the setup can be opened again from the menu. On a phone, it leads to the pages of the system that turn the keyboard on.
 
 <a id="low-battery"></a>
 
@@ -1574,7 +1581,7 @@ Settings: Log level · Show a window for every error
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
 - **1.0.3**: [When a new word starts](#word-start)
-- **1.0.0**: [Text expansion](#text-expansion), [Your own abbreviations](#personal-hotstrings), [Dates and personal details](#live-hotstrings), [Signs around a selection](#wrap-selection), [A preview before the text](#expansion-preview), [★ repeats the last letter](#repeat-key), [French accents and hyphens](#french-corrections), [Capitals of names and acronyms](#brand-capitals), [Arrows under the fingers](#navigation-layer), [One key, two jobs](#tap-hold-keys), [One word in capitals](#caps-word), [Two keys at once](#key-combinations), [Keys at the ends of the number row](#number-row-keys), [Move and arrange windows](#window-actions), [Touchpad gestures](#touchpad-gestures), [Shortcuts of your own](#keyboard-shortcuts), [Move, select and change text](#text-actions), [Screenshots, and text read from the screen](#screenshots), [Open, search and control the computer](#system-actions), [Sound, music and brightness](#media-actions), [AI that finishes the sentence](#ai-suggestions), [A model on your own computer](#local-models), [Rewrite and translate](#ai-rewriting), [What the AI never reads](#ai-exclusions), [Actions found in a text](#ai-agent), [Typing statistics](#typing-statistics), [Time in each application](#screen-time), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Any layout, without installing it](#layout-emulation), [Easier sequences on Ergopti](#ergopti-shortcuts), [Another layout while paused](#layout-switch-on-pause), [A second copy of an app](#app-cloner), [Encrypt a file](#file-encryption), [The app in 21 languages](#interface-languages), [Pause it with one shortcut](#pause-everything), [Updates when you say so](#updates), [Its windows from any key](#own-windows), [How the app behaves](#app-behavior), [Problems explained](#error-reports)
+- **1.0.0**: [Text expansion](#text-expansion), [Your own abbreviations](#personal-hotstrings), [Dates and personal details](#live-hotstrings), [Signs around a selection](#wrap-selection), [A preview before the text](#expansion-preview), [★ repeats the last letter](#repeat-key), [French accents and hyphens](#french-corrections), [Capitals of names and acronyms](#brand-capitals), [Arrows under the fingers](#navigation-layer), [One key, two jobs](#tap-hold-keys), [One word in capitals](#caps-word), [Two keys at once](#key-combinations), [Keys at the ends of the number row](#number-row-keys), [Move and arrange windows](#window-actions), [Touchpad gestures](#touchpad-gestures), [Shortcuts of your own](#keyboard-shortcuts), [Move, select and change text](#text-actions), [Screenshots, and text read from the screen](#screenshots), [Open, search and control the computer](#system-actions), [Sound, music and brightness](#media-actions), [AI that finishes the sentence](#ai-suggestions), [A model on your own computer](#local-models), [Rewrite and translate](#ai-rewriting), [What the AI never reads](#ai-exclusions), [Actions found in a text](#ai-agent), [Typing statistics](#typing-statistics), [Time in each application](#screen-time), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Any layout, without installing it](#layout-emulation), [Easier sequences on Ergopti](#ergopti-shortcuts), [Another layout while paused](#layout-switch-on-pause), [A second copy of an app](#app-cloner), [Encrypt a file](#file-encryption), [The app in 21 languages](#interface-languages), [Pause it with one shortcut](#pause-everything), [A guided first start](#guided-setup), [Updates when you say so](#updates), [Its windows from any key](#own-windows), [How the app behaves](#app-behavior), [Problems explained](#error-reports)
 
 ### Android
 
@@ -1592,3 +1599,4 @@ Settings: Log level · Show a window for every error
 - **0.27.0**: [The ★ key glows when it helps](#star-key)
 - **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
 - **0.14.0**: [Correction as you type](#phone-correction)
+- **0.1.0**: [A guided first start](#guided-setup)

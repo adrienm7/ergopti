@@ -39,7 +39,8 @@
 				}
 			},
 			"covers": {
-				"ios": ["pickFilter", "pickOrder"]
+				"ios": ["pickFilter", "pickOrder"],
+				"stored": ["last", "layout"]
 			}
 		},
 		{
@@ -452,7 +453,8 @@
 			},
 			"covers": {
 				"phone": ["sums"],
-				"settings": ["hotstrings.typed_sums_enabled"]
+				"settings": ["hotstrings.typed_sums_enabled"],
+				"commands": ["typed_sums"]
 			},
 			"picture": "sum",
 			"text": {
@@ -793,7 +795,8 @@
 				"computers": "2.0.0"
 			},
 			"covers": {
-				"phone": ["quiet"]
+				"phone": ["quiet"],
+				"commands": ["leave_text_alone"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1066,7 +1069,9 @@
 			},
 			"switch": ["learn"],
 			"covers": {
-				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"]
+				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"],
+				"windows": ["learned_words"],
+				"commands": ["learned_words_open"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1140,7 +1145,8 @@
 			"switch": ["slot:contacts"],
 			"covers": {
 				"phone": ["slot:contacts", "nameApps"],
-				"ios": ["nameContacts"]
+				"ios": ["nameContacts"],
+				"stored": ["nameContacts"]
 			},
 			"systems": {
 				"windows": {
@@ -1261,7 +1267,8 @@
 				"computers": "2.0.0"
 			},
 			"covers": {
-				"phone": ["emojiTips", "emojiStays"]
+				"phone": ["emojiTips", "emojiStays"],
+				"windows": ["emoji_picker"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1328,7 +1335,10 @@
 					"clipPicturesDays",
 					"clipPicturesEach",
 					"clipPicturesTotal"
-				]
+				],
+				"windows": ["clipboard_history"],
+				"menus": ["clipboard_history_menu"],
+				"stored": ["captures"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1514,7 +1524,9 @@
 			},
 			"switch": ["gifs"],
 			"covers": {
-				"phone": ["gifs", "gifSafe", "slot:gifSites"]
+				"phone": ["gifs", "gifSafe", "slot:gifSites"],
+				"windows": ["gif_search"],
+				"commands": ["gif_search_open"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1748,7 +1760,8 @@
 			},
 			"covers": {
 				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
-				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
+				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"],
+				"stored": ["center"]
 			},
 			"systems": {
 				"windows": {
@@ -2027,7 +2040,8 @@
 					"themeNight",
 					"cTop"
 				],
-				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
+				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"],
+				"stored": ["back", "theme"]
 			},
 			"systems": {
 				"windows": {
@@ -3035,7 +3049,8 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"ios": ["systemBackup"]
+				"ios": ["systemBackup"],
+				"stored": ["systemBackup"]
 			},
 			"systems": {
 				"windows": {
