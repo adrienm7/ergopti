@@ -43,18 +43,20 @@ function argumentsOf({ cmd, args }, scripts) {
 /**
  * The scripts the command of a check names.
  * @param {{cmd: string, args: string[]}} check
- * @param {{tracked: () => string[], scripts: () => Record<string, string>}} repository The
- *   files, and the scripts of package.json; each is asked for only when needed.
+ * @param {{filesUnder: (folder: string) => string[], scripts: () => Record<string, string>}} repository
+ *   The files of a folder at any depth, and the scripts of package.json; each is asked for
+ *   only when needed.
  * @returns {string[]} Repository-relative paths, those that do not exist included.
  */
-const scriptsOf = (check, { tracked, scripts }) =>
+const scriptsOf = (check, { filesUnder, scripts }) =>
 	argumentsOf(check, scripts)
 		.filter((argument) => SCRIPT.test(argument))
 		.map((argument) => path.posix.normalize(argument))
 		.flatMap((file) => {
 			if (!/[*?]/.test(file)) return [file];
 			const expression = expressionOf(file);
-			return tracked().filter((one) => expression.test(one));
+			const folder = path.posix.dirname(file.slice(0, file.search(/[*?]/)) + '_');
+			return filesUnder(folder).filter((one) => expression.test(one));
 		});
 
 /**
@@ -69,7 +71,7 @@ function createSources(root, tracked) {
 	const isFile = (file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile();
 	const manifest = path.join(root, 'package.json');
 	const repository = {
-		tracked: () => tracked,
+		filesUnder: () => tracked,
 		scripts: () =>
 			fs.existsSync(manifest) ? (JSON.parse(fs.readFileSync(manifest)).scripts ?? {}) : {}
 	};

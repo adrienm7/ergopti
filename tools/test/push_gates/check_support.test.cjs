@@ -49,6 +49,21 @@ test('the sources of a check are its scripts and the modules they load', (t) => 
 	assert.deepEqual(checkSources({ id: 'push-gates none', args: ['x.json', 'x.js.map'] }), []);
 });
 
+test('a pattern names the tests on the disk, without Git', () => {
+	const matched = (pattern) =>
+		checkSources({ id: `push-gates ${pattern}`, args: ['--test', pattern] })
+			.filter(({ depth }) => depth === 0)
+			.map(({ file }) => file);
+	const folder = path.relative(REPO_ROOT, __dirname).replaceAll(path.sep, '/');
+	const tests = fs.readdirSync(__dirname).filter((name) => name.endsWith('.test.cjs'));
+	assert.deepEqual(
+		matched(`${folder}/*.test.cjs`),
+		tests.sort().map((name) => `${folder}/${name}`),
+		'an edited test makes the record of its check old'
+	);
+	assert.deepEqual(matched('no_such_folder/*.cjs'), []);
+});
+
 /** The capability probes of a host, loaded anew: they remember their answer. */
 function capabilities(t, { platform = 'linux', hosted = false } = {}) {
 	delete require.cache[CAPABILITIES];

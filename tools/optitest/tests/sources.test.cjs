@@ -95,9 +95,14 @@ test('an npm script names the scripts of its command', (t) => {
 	assert.deepEqual(files('lost', ['run', 'gone']), []);
 	assert.deepEqual(files('other', ['test', 'b.cjs']), ['b.cjs']);
 	assert.deepEqual(files('node', ['run', 'units', 'b.cjs'], 'node'), ['b.cjs']);
-	const repository = { tracked: () => ['a.cjs'], scripts: () => ({}) };
+	const repository = { filesUnder: () => ['a.cjs'], scripts: () => ({}) };
 	const named = (...args) => scriptsOf({ cmd: 'node', args }, repository);
 	assert.deepEqual(named('lost.cjs', '*.cjs'), ['lost.cjs', 'a.cjs'], 'a lost file is still named');
+	const asked = [];
+	const filesUnder = (folder) => (asked.push(folder), []);
+	for (const pattern of ['a/b/x*.cjs', 'a/**/*.cjs', '*.cjs', 'a/b.cjs'])
+		scriptsOf({ cmd: 'node', args: [pattern] }, { ...repository, filesUnder });
+	assert.deepEqual(asked, ['a/b', 'a', '.'], 'only the folder of the pattern is listed');
 	const bare = planted(t, {});
 	assert.deepEqual(bare.sourcesOf({ id: 'one', cmd: 'npm', args: ['run', 'units'] }), []);
 });

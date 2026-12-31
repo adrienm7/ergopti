@@ -14,7 +14,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('#paths');
-const { trackedFiles } = require('../../optitest/src/guard.cjs');
 const { scriptsOf } = require('../../optitest/src/sources.cjs');
 
 // How many relative-require levels below a check script still count as the
@@ -29,7 +28,16 @@ const once = (make) => {
 	return () => (made ??= make());
 };
 const repository = {
-	tracked: once(() => [...trackedFiles(REPO_ROOT)]),
+	// Read from the disk, not from Git: some checks run in a copy of the tree that has none.
+	// Such a copy may lack the folder, as it may lack a script: neither has a source then.
+	filesUnder: (folder) => {
+		const absolute = path.join(REPO_ROOT, folder);
+		if (!fs.existsSync(absolute)) return [];
+		return fs
+			.readdirSync(absolute, { recursive: true })
+			.map((file) => path.posix.join(folder, file.replaceAll(path.sep, '/')))
+			.sort();
+	},
 	scripts: once(() => require(path.join(REPO_ROOT, 'package.json')).scripts)
 };
 
