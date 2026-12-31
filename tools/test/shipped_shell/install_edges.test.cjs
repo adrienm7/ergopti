@@ -252,6 +252,7 @@ function receipts() {
 		const at = plantInstalled(cases);
 		fs.chmodSync(at.receipt, 0o200);
 		assert.equal(at.run(QUICK).status, 1);
+		assert.equal(at.run(['--no-deps']).status, 1);
 	});
 }
 

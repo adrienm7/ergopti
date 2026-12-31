@@ -123,6 +123,11 @@ function receipts() {
 			assert.ok(!fs.existsSync(at.command), 'nothing more is published');
 			fs.chmodSync(at.receipt, 0o600);
 			assert.ok('linux/deep/module.lua' in at.rows());
+			const rows = fs.readFileSync(at.receipt, 'utf8').trimEnd().split('\n');
+			assert.deepEqual(
+				rows.filter((line) => !/^[0-9a-f]{64}\t/.test(line)),
+				[]
+			);
 			const left = fs.readdirSync(at.library).filter((file) => file.includes('owned-native'));
 			assert.deepEqual(left, []);
 		});
@@ -153,7 +158,7 @@ function receipts() {
 		assert.ok(!fs.existsSync(path.join(at.library, '_shared', 'nowhere')));
 	});
 	for (const [name, when] of [
-		['the library', 'true'],
+		['the library', '[[ "$2" == */ergopti ]]'],
 		['the folder of a retired file', '[[ "$2" == */linux ]]']
 	])
 		check(`an update that cannot enter ${name} stops`, () => {
