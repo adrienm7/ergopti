@@ -49,7 +49,8 @@ _KLUOM_MakePreColumn(Path, Only := unset) {
 		AssertEqual(15, Tables.Length, "the saved image has the column on the 15 raw tables")
 		if IsSet(Only)
 			Tables := Only
-		Sql := ""
+		; It reads the column of events_system, and came with the triggers
+		Sql := "DROP VIEW metrics_purges;`n"
 		for Row in Triggers
 			Sql .= "DROP TRIGGER " . Row["name"] . ";`n"
 		for Name in Tables

@@ -181,7 +181,7 @@ Test("Reader store: a save asked for during a read waits for its end (store-defe
 _KOW_Upgrade(Home) {
 	KLRCache.db := Old := _KOW_Store(5)
 	AssertEqual("1 1", KLR_UpgradeMediaCache() . " " . (KLRCache.db = Old), "a store of today stays")
-	for Sql in ["DROP TABLE ngram_media_keys;", "DROP TABLE agg_app_day_media_hold;", "DROP TRIGGER metrics_purge_guard_roi;DROP TRIGGER metrics_purge_apply;ALTER TABLE events_roi DROP COLUMN utc_offset_min;"] {
+	for Sql in ["DROP TABLE ngram_media_keys;", "DROP TABLE agg_app_day_media_hold;", "DROP TRIGGER metrics_purge_timed_guard_roi;DROP TRIGGER metrics_purge_timed_apply;ALTER TABLE events_roi DROP COLUMN utc_offset_min;"] {
 		KLR_ResetCache()
 		KLRCache.db := Old := _KOW_Store(5)
 		AssertTrue(SQLite_Exec(Old, Sql))

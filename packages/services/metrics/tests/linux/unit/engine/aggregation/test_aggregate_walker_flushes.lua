@@ -31,6 +31,23 @@ helpers.describe("An application's keys across flushes", function()
 		helpers.assert_eq(batch.errors[KEY].recovery_sum_ms, 130)
 	end)
 
+	it("starts afresh the marks and runs a carried context has lost or damaged", function()
+		local walker = fresh()
+		local batch = walk(walker, { { "a", 120, {} }, { " ", 120, {} } },
+			{ word_err = 1, last_was_bs = 1, bs_run_len = 1 })
+		helpers.assert_eq(batch.ngram.ngram_words[KEY .. "\1a"].e or 0, 0, "the word was typed without a mistake")
+		helpers.assert_eq(batch.errors[KEY].recovery_count, 0, "no correction preceded it")
+		for _, lost in ipairs({ "same_finger_run", "same_hand_run" }) do
+			local ctx = {}
+			walk(walker, { { "f", 120, {} } }, ctx)
+			ctx[lost] = nil
+			batch = walk(walker, { { "r", 120, {} } }, ctx)
+			local row = batch.ergo[KEY]
+			helpers.assert_eq({ same_finger_run = row.same_finger_streak_max, same_hand_run = row.same_hand_streak_max },
+				{ same_finger_run = lost == "same_finger_run" and 1 or 2, same_hand_run = lost == "same_hand_run" and 1 or 2 })
+		end
+	end)
+
 	it("looks the keyboard's fingers up once, not at every flush", function()
 		local Paths = require("core.fs.engine.paths")
 		local shared, asked = Paths.shared, 0

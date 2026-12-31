@@ -45,6 +45,29 @@ local function recovers(world, exporter)
 	assert_each_row_once(world)
 end
 
+helpers.describe("ledger export: a refusal met while a retry is starting", function()
+	helpers.it("is still told, and ends with the next retry", function()
+		World.with(function(world, exporter)
+			local reason = "the regenerated ledger could not be flushed to disk"
+			World.add(world, 2)
+			assert(exporter:prepare())
+			world.fail.sync = true
+			helpers.assert_eq({ World.run(exporter) }, { "failed", reason })
+			local write, met = world.fs.write, nil
+			world.fs.write = function(...)
+				world.fs.write = write
+				met = { exporter:step() }
+				return write(...)
+			end
+			exporter:retry()
+			helpers.assert_eq(met, { "failed", reason })
+			helpers.assert_eq(exporter:status().failed, reason)
+			helpers.assert_eq({ exporter:step() }, { "failed", reason })
+			recovers(world, exporter)
+		end)
+	end)
+end)
+
 helpers.describe("ledger export: a refused write on a published file", function()
 	for _, case in ipairs({
 		{ "a cut append", "short", "the ledger append was not completely written" },

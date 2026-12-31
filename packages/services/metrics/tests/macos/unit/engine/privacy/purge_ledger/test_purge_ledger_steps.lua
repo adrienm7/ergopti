@@ -67,13 +67,14 @@ helpers.describe("a purge the cache holds", function()
 		end)
 	end)
 
-	helpers.it("ignores a purge row without its instants", function()
+	helpers.it("holds a purge row at the time it tells, and ignores one that tells none", function()
 		Ports.with(function(ledger, world)
 			local whole = { ts = "2026-12-26 11:00:00", utc = "2026-12-26 10:00:00", utc_offset_min = "60" }
-			world.purges = { { ts = whole.ts }, { utc = whole.utc }, whole, { ts = whole.ts, utc = whole.utc } }
+			world.purges = { {}, { ts = "z", utc = "z" }, { ts = whole.ts }, { utc = whole.utc }, whole,
+				{ ts = whole.ts, utc = whole.utc } }
 			ledger.advance(world.writer)
-			helpers.assert_eq(world.copy.purges, { { ts = whole.ts, utc = whole.utc, utc_offset_min = 60 },
-				{ ts = whole.ts, utc = whole.utc } })
+			helpers.assert_eq(world.copy.purges, { { ts = whole.ts, utc = whole.ts }, { ts = whole.utc, utc = whole.utc },
+				{ ts = whole.ts, utc = whole.utc, utc_offset_min = 60 }, { ts = whole.ts, utc = whole.utc } })
 		end)
 	end)
 end)

@@ -25,15 +25,25 @@ local function decode(text)
 	return ok and type(value) == "table" and value or nil
 end
 
---- A purge as the rule compares it. One whose local time or offset is damaged still counts:
---- its UTC instant stands for it, where no local time would stop every rewrite.
---- @param ts string Its local time.
---- @param utc string Its UTC instant.
+--- A purge as the rule compares it, and as purge_schema.sql does. Of its two times, one
+--- that is damaged leaves the other to stand for it: a text that is no time sorts after
+--- every date and would erase the whole history.
+--- @param ts any Its ts.
+--- @param utc any Its UTC instant.
 --- @param offset integer|nil Its utc_offset_min.
---- @return table purge { ts, utc, utc_offset_min }
+--- @return table|nil purge { ts, utc, utc_offset_min }, nil when it tells no time.
 function M.purge(ts, utc, offset)
-	if offset ~= nil and not (LocalTime.valid_offset(offset) and LocalTime.local_ts(ts, offset)) then ts, offset = utc, nil end
+	if not LocalTime.is_time(utc) then utc = ts end
+	if not LocalTime.is_time(utc) then return nil end
+	if not LocalTime.is_time(ts) or (offset ~= nil and not LocalTime.valid_offset(offset)) then ts, offset = utc, nil end
 	return { ts = ts, utc = utc, utc_offset_min = offset }
+end
+
+--- @return table entry
+--- @return table|nil purge
+local function tombstone(purge)
+	if not purge then return UNPARSABLE end
+	return { tombstone = purge }, purge
 end
 
 --- @param sql string One complete statement of data.sql.
@@ -47,14 +57,12 @@ function M.statement(sql)
 		return value and value ~= "NULL" and SqliteLiteral.decode(value) or nil
 	end
 	local ts, offset = text("ts"), tonumber(literal("utc_offset_min"))
-	if type(ts) ~= "string" then return UNPARSABLE end
-	if name ~= "events_system" or text("action") ~= Maintenance.TOMBSTONE_ACTION then
-		return { ts = ts, utc_offset_min = offset }
+	if name == "events_system" and text("action") == Maintenance.TOMBSTONE_ACTION then
+		local meta = decode(text("metadata_json"))
+		return tombstone(M.purge(ts, meta and meta.utc, offset))
 	end
-	local meta = decode(text("metadata_json"))
-	if not meta or type(meta.utc) ~= "string" then return UNPARSABLE end
-	local purge = M.purge(ts, meta.utc, offset)
-	return { tombstone = purge }, purge
+	if type(ts) ~= "string" then return UNPARSABLE end
+	return { ts = ts, utc_offset_min = offset }
 end
 
 --- A journal line stamps local time; its row would be stored in UTC with the
@@ -65,13 +73,14 @@ end
 --- @return table|nil purge { ts, utc, utc_offset_min } when it is a tombstone.
 function M.journal_line(line, zone)
 	local row = decode(line)
-	if not row or type(row.timestamp) ~= "string" then return UNPARSABLE end
+	if not row then return UNPARSABLE end
 	local ok, ts, offset = pcall(LocalTime.from_local, row.timestamp, zone)
-	if not ok or type(ts) ~= "string" then return UNPARSABLE end
-	if row.action == Maintenance.TOMBSTONE_ACTION and type(row.utc) == "string" then
-		local purge = { ts = ts, utc = row.utc, utc_offset_min = offset }
-		return { tombstone = purge }, purge
+	if row.action == Maintenance.TOMBSTONE_ACTION then
+		-- A day that does not exist is moved to one that does, months away
+		if not (ok and LocalTime.is_time(row.timestamp)) then ts, offset = nil, nil end
+		return tombstone(M.purge(ts, row.utc, offset))
 	end
+	if not ok or type(ts) ~= "string" then return UNPARSABLE end
 	return { ts = ts, utc_offset_min = offset }
 end
 

@@ -73,7 +73,8 @@ helpers.describe("metrics writer: a store it may no longer touch", function()
 	helpers.it("answers nothing once closed", function()
 		Store.with({}, function(writer)
 			writer.close_db()
-			helpers.assert_eq(answers(writer), NOTHING)
+			local lines = Store.logged(function() helpers.assert_eq(answers(writer), NOTHING) end)
+			helpers.assert_eq(Store.count(lines, "error", ""), 0, "a closed store is no fault to report")
 		end)
 	end)
 
@@ -119,6 +120,22 @@ helpers.describe("metrics writer: a packaged file read half way", function()
 			end)
 		end)
 	end
+
+	helpers.it("refuses the open when a packaged file has no path", function()
+		Store.with({ open = false }, function(writer, db)
+			local lines = Store.logged(function()
+				replaced(require("core.fs.engine.paths"), "shared", function(shared)
+					return function(relative)
+						if relative:find("media_schema.sql", 1, true) then return nil end
+						return shared(relative)
+					end
+				end, function() helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" }) end)
+			end)
+			helpers.assert_eq(Store.count(lines, "error", "Cannot read"), 0, "a missing tree is not a read that failed")
+			helpers.assert_eq(writer.get_db_path(), nil)
+			helpers.assert_eq(writer.open_db(db), true)
+		end)
+	end)
 
 	helpers.it("adds no column to an older store whose registry it then cannot upgrade", function()
 		local function columns(db)
