@@ -508,8 +508,8 @@
 			"reason": "every sum becomes its opposite: the share divides two of them, which gives the same share (a zero one becomes -0, printed and written as 0), and only an empty sum is zero"
 		},
 		{
-			"file": "{tools}/mutation/run.cjs",
-			"source": "coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined",
+			"file": "{tools}/mutation/lane-options.cjs",
+			"source": "coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined,",
 			"original": "'node-coverage'",
 			"replacement": "''",
 			"occurrence": 1,
