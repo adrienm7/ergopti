@@ -65,6 +65,10 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
 
 ## Requests and work under way
 
+- [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
+      fixed place (window « Dispositions »: session of `phone_keyboards`; all other lists of the settings: `phone_settings`). Grids only for themes, emojis, sounds.
+- [ ] **Site, two reds that hold the release** (job « Install and launch »): names of a comparison hidden under the head in browsers up to Chromium 143 to 146 and WebKit 26
+      (reproduced with 143); button of /download that grows when the size comes.
 - [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
       « Ergopti (personnalisée) » in the list, selected and named everywhere, the original intact; rename, duplicate, edit, share, delete with Undo, reset;
       changes made before become one; computers: check that the layout editor does not lie in the same way.
