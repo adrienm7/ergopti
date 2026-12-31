@@ -1,7 +1,7 @@
 {
 	"measured": {
-		"lines": 157205,
-		"run": 155351
+		"lines": 156845,
+		"run": 155007
 	},
 	"files": {
 		"common/shortcuts/data/actions/program_providers.ahk": 1,
@@ -44,7 +44,7 @@
 		"windows/diagnostics/ui/healthcheck/report.ahk": 14,
 		"windows/diagnostics/ui/log_export.ahk": 7,
 		"windows/diagnostics/ui/report_shortcut.ahk": 3,
-		"windows/gestures/engine/actions.ahk": 255,
+		"windows/gestures/engine/actions.ahk": 249,
 		"windows/gestures/engine/power_actions.ahk": 12,
 		"windows/gestures/engine/radio_actions.ahk": 10,
 		"windows/gestures/engine/speech_actions.ahk": 9,
@@ -63,7 +63,7 @@
 		"windows/menu/ui/builder/rebuild.ahk": 1,
 		"windows/metrics/engine/apps/category_edits.ahk": 1,
 		"windows/metrics/engine/capture/hook.ahk": 11,
-		"windows/metrics/engine/context_owner.ahk": 2,
+		"windows/metrics/engine/context_owner.ahk": 1,
 		"windows/metrics/engine/filters.ahk": 2,
 		"windows/metrics/engine/journal/event_id.ahk": 2,
 		"windows/metrics/engine/journal/io.ahk": 1,
@@ -80,7 +80,7 @@
 		"windows/metrics/engine/view/webview.ahk": 3,
 		"windows/metrics/ui/menu/vault.ahk": 5,
 		"windows/metrics/ui/wpm/config.ahk": 3,
-		"windows/settings/engine/io.ahk": 168,
+		"windows/settings/engine/io.ahk": 159,
 		"windows/settings/engine/migration/legacy_folder_migration.ahk": 5,
 		"windows/settings/engine/migration/migrate.ahk": 77,
 		"windows/settings/engine/migration/migrate_records.ahk": 15,
