@@ -90,6 +90,7 @@ double replaces an absolute path only where the script names it, and a path no s
 - **Linux, Encryptor:** a stopped conversion left its clear stage beside the output, and the password in its private
   folder. A shell that holds a pipe from the program erases both once the program is gone.
 - **Windows, Encryptor:** a driver ended while it wrote left its clear stage. Windows erases an incomplete one itself.
+  One mutant of `BundledAppsNative_OpenStage` survives under Wine alone, which ignores an invalid template handle.
 
 ## Scripts nothing calls
 

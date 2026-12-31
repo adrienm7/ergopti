@@ -815,6 +815,13 @@
 			"reason": "Run writes its output variable on every success (blank when there is no process); a failure throws before Pid is read."
 		},
 		{
+			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
+			"source": "static GENERIC_WRITE_AND_DELETE := 0x40010000, CREATE_ALWAYS := 2, INVALID_HANDLE := -1",
+			"original": "0x40010000",
+			"replacement": "1073807361",
+			"reason": "The handle gains the right to read the data. Nothing reads through it, and the file is shared with nobody, so no other program can tell."
+		},
+		{
 			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
 			"source": "Pid := 0",
 			"original": "Pid := 0",
