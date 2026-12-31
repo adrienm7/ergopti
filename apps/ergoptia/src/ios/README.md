@@ -17,6 +17,9 @@ port, is in
   follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
   the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
+- `src/widgets/`: the widgets of the home screen and of the lock screen. They only read: `Told` in the core says what may be
+  shown of the figures, and why there are none. They compile the few files of the core that `project.yml` names, and never
+  link its package, so that they stay small.
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
 - `data/settings.toml`: the pages of settings. Most rows are an id of the data both
   phones share (`packages/features/touch-keyboard`), where their label, their

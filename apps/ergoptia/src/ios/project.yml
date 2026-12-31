@@ -102,16 +102,25 @@ targets:
     platform: iOS
     sources:
       - path: ${APP_ROOT}/src/widgets
-      # The files alone: a widget draws no keyboard, and iOS gives it little memory.
-      - path: ${APP_ROOT}/src/shared/Store.swift
+      # These files of the core alone, not its package: that would bring the words and the whole keyboard, for a program
+      # that iOS gives little memory.
+      - path: ${APP_ROOT}/src/core/Counting.swift
+      - path: ${APP_ROOT}/src/core/KeyboardDataError.swift
+      - path: ${APP_ROOT}/src/core/SharedGroup.swift
+      - path: ${APP_ROOT}/src/core/Statistics.swift
+      - path: ${APP_ROOT}/src/core/Told.swift
+      - path: ${APP_ROOT}/src/core/UserFile.swift
+      - path: ${APP_ROOT}/src/core/_generated
+      - path: ${APP_ROOT}/src/shared/Folders.swift
       - path: ${APP_ROOT}/src/shared/PrivacyInfo.xcprivacy
     dependencies:
-      - package: KeyboardCore
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.widgets
+        # A file shared with the app then imports no KeyboardCore.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) WIDGETS
         APPLICATION_EXTENSION_API_ONLY: YES
         GENERATE_INFOPLIST_FILE: NO
     info:

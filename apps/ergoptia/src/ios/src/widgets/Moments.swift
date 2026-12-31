@@ -1,6 +1,5 @@
 // apps/ergoptia/src/ios/src/widgets/Moments.swift
 
-import KeyboardCore
 import SwiftUI
 import WidgetKit
 
@@ -17,8 +16,8 @@ struct Moments: TimelineProvider {
 	private static let longest: TimeInterval = 60 * 60
 
 	private static func moment(_ date: Date) -> Moment {
-		do { return Moment(date: date, told: try Store.told(now: date)) } catch {
-			Store.log.error("a widget cannot read its data: \(error)")
+		do { return Moment(date: date, told: try Figures.told(now: date)) } catch {
+			Folders.log.error("a widget cannot read its data: \(error)")
 			return Moment(date: date, told: .unreadable)
 		}
 	}

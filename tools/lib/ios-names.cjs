@@ -25,15 +25,12 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const YAML = require('yaml');
 const { abs } = require('./repo-paths.cjs');
 
 const APP = abs('ergoptia.ios');
-/** What each program is made of, folders or files: the application, its keyboard, its widgets. */
-const PROGRAMS = [
-	['app', 'shared'],
-	['keyboard', 'shared'],
-	['widgets', 'shared/Store.swift']
-];
+/** The programs of the Xcode project that are not its tests. */
+const PROGRAMS = ['application', 'app-extension'];
 /** The names Apple gives, one on each line. */
 const LISTED = path.join(APP, 'tests', 'apple-names.txt');
 const IMPORT = /^(?:@\w+ )?import (\w+)$/gm;
@@ -74,6 +71,35 @@ function unknownOf(said) {
 const strangers = (unknown, listed) =>
 	unknown.filter(({ name }) => !listed.has(name)).map(({ place, name }) => `${place}: ${name}`);
 
+/** The Swift files of a place, which is one of them or a folder. */
+const filesAt = (place) =>
+	place.endsWith('.swift')
+		? [place]
+		: fs
+				.readdirSync(place)
+				.filter((file) => file.endsWith('.swift'))
+				.map((file) => path.join(place, file));
+
+/**
+ * What each program is made of, as the Xcode project says it.
+ * @param {string} project The text of project.yml.
+ * @returns {Array<{files: string[], conditions: string[]}>} Its Swift files, and what « #if » finds in them.
+ */
+function programsOf(project) {
+	const { targets } = YAML.parse(project.replaceAll('${APP_ROOT}', APP));
+	return Object.values(targets)
+		.filter(({ type }) => PROGRAMS.includes(type))
+		.map(({ sources, settings }) => ({
+			files: sources
+				.map((source) => source.path)
+				.filter((place) => place.startsWith(path.join(APP, 'src')) && !place.endsWith('.xcprivacy'))
+				.flatMap(filesAt),
+			conditions: (settings.base.SWIFT_ACTIVE_COMPILATION_CONDITIONS ?? '')
+				.split(' ')
+				.filter((name) => name && name !== '$(inherited)')
+		}));
+}
+
 /** Runs Swift and gives what it said: it always ends with an error here. */
 const swift = (args) =>
 	new Promise((resolve, reject) => {
@@ -90,14 +116,8 @@ const swift = (args) =>
  * @returns {Promise<{said: string, held: string[]}>} The errors of Swift, and what heldOf() gives.
  */
 async function readScreens(modules) {
-	const filesOf = (part) => {
-		const place = path.join(APP, 'src', part);
-		if (part.endsWith('.swift')) return [place];
-		const files = fs.readdirSync(place).filter((file) => file.endsWith('.swift'));
-		return files.map((file) => path.join(place, file));
-	};
-	const programs = PROGRAMS.map((parts) => parts.flatMap(filesOf));
-	const texts = programs.flat().map((file) => fs.readFileSync(file, 'utf8'));
+	const programs = programsOf(fs.readFileSync(path.join(APP, 'project.yml'), 'utf8'));
+	const texts = programs.flatMap(({ files }) => files).map((file) => fs.readFileSync(file, 'utf8'));
 	const own = fs.readdirSync(modules);
 	const box = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ios-names-'));
 	try {
@@ -116,10 +136,11 @@ async function readScreens(modules) {
 			)
 		);
 		const said = await Promise.all(
-			programs.map((files) =>
+			programs.map(({ files, conditions }) =>
 				swift([
 					...['-frontend', '-typecheck', '-parse-as-library', '-swift-version', '5', TRIES],
 					...['-diagnostic-style', 'llvm', '-module-name', 'Screens', '-I', box, '-I', modules],
+					...conditions.flatMap((name) => ['-D', name]),
 					...files.flatMap((file) => ['-primary-file', file])
 				])
 			)
@@ -159,6 +180,7 @@ module.exports = Object.freeze({
 	checkNames,
 	heldOf,
 	importsOf,
+	programsOf,
 	readScreens,
 	strangers,
 	unknownOf

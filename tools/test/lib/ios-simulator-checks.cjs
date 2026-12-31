@@ -17,6 +17,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const path = require('node:path');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
@@ -24,7 +25,7 @@ const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
+const { heldOf, importsOf, programsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
 const {
 	BUILD,
 	FIGURES,
@@ -350,6 +351,21 @@ function checkNames() {
 	];
 	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
 	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
+	const programs = programsOf(
+		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8')
+	);
+	const [app, keyboard, widgets] = programs.map(({ files }) =>
+		files.map((file) => path.basename(file))
+	);
+	assert.equal(programs.length, 3, 'the tests of the project are no program');
+	assert.ok(app.includes('HomeView.swift') && app.includes('Store.swift'));
+	assert.ok(keyboard.includes('KeyboardViewController.swift') && keyboard.includes('Store.swift'));
+	// Store would bring the words and the whole keyboard to a program that has little memory.
+	assert.ok(widgets.includes('Statistics.swift') && !widgets.includes('Store.swift'));
+	assert.deepEqual(
+		programs.map(({ conditions }) => conditions),
+		[[], [], ['WIDGETS']]
+	);
 	const listed = fs
 		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
 		.trimEnd()

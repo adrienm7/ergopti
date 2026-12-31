@@ -2,13 +2,6 @@
 
 import Foundation
 
-/// Data of the app that cannot be read: the message says which and why.
-public struct KeyboardDataError: Error, CustomStringConvertible {
-	public let description: String
-
-	init(_ description: String) { self.description = description }
-}
-
 /// One file of the layout library: four levels per physical key, and the dead
 /// keys. A value starting with U+0001 names a dead key.
 public struct Layout: Sendable {

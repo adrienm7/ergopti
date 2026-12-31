@@ -20,40 +20,19 @@ extension Bundle {
 /// keyboard reads them; what the keyboard learns stays in its own folder,
 /// since iOS lets it write nowhere else without full access.
 enum Store {
-	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
+	static let log = Folders.log
 
-	/// The folder of the data, which only the keyboard carries: the app and its widgets read it there.
-	static let resources: URL = {
-		let folder = "carried"
-		if let own = Bundle.main.url(forResource: folder, withExtension: nil) { return own }
-		let plugIns = isExtension ? Bundle.main.bundleURL.deletingLastPathComponent() : Bundle.main.builtInPlugInsURL!
-		return plugIns.appendingPathComponent("Keyboard.appex").appendingPathComponent(folder)
-	}()
-
-	/// The folder of the group the app was signed with; nil when the signature gave it none.
-	private static let group: URL? = {
-		let declared = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as! String
-		var others = Bundle.main.object(forInfoDictionaryKey: SharedGroup.toldKey) as? [String] ?? []
-		// An app of the App Store carries no profile.
-		if let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") {
-			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
-		}
-		for name in SharedGroup.names(declared: declared, others: others) {
-			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return folder }
-		}
-		log.error("no group among \(others): the keyboard keeps its first settings")
-		return nil
-	}()
+	static let resources = Folders.resources
 
 	private static let carried = Carried(folder: resources)
 
 	/// Whether what the app writes reaches the keyboard.
-	static var isShared: Bool { group != nil }
+	static var isShared: Bool { Folders.group != nil }
 
 	/// Without a group each has a folder of its own: the keyboard, which finds no settings there, types with the first ones.
-	private static let shared: URL = group ?? ownFolder
+	private static let shared: URL = Folders.group ?? ownFolder
 
-	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	private static var settingsFile: URL { shared.appendingPathComponent(Folders.settingsName) }
 	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }
 	/// The picture behind the keys, which the app writes.
 	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
@@ -63,10 +42,9 @@ enum Store {
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
 	private static var touchesFile: URL { ownFolder.appendingPathComponent("touches.json") }
-	private static let statisticsName = "statistics.json"
-	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
+	private static var statisticsFile: URL { ownFolder.appendingPathComponent(Folders.statisticsName) }
 	/// The same numbers for the app to show: the keyboard writes them there only with full access.
-	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(statisticsName) }
+	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(Folders.statisticsName) }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
@@ -83,9 +61,6 @@ enum Store {
 	static func text(_ path: String) throws -> String { try carried.text(path) }
 
 	static func data(_ path: String) throws -> Data { try carried.data(path) }
-
-	/// Whether this is the keyboard or the widgets, which only read the files of the app.
-	private static let isExtension = Bundle.main.bundlePath.hasSuffix(".appex")
 
 	/// A file of the user, or nil without it. A damaged one is set aside, and never stops the keyboard nor the app.
 	@discardableResult
@@ -115,7 +90,7 @@ enum Store {
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isExtension) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !Folders.isExtension) { try Settings(catalog, json: $0) } ?? Settings(catalog)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
@@ -168,7 +143,7 @@ enum Store {
 	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
 	static func layout(_ id: String) throws -> Layout {
 		if isOwn(id) {
-			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !isExtension, { try Layout(id: id, json: $0) }) {
+			if let own = kept(ownLayouts.appendingPathComponent("\(id).json"), movesAside: !Folders.isExtension, { try Layout(id: id, json: $0) }) {
 				return own
 			}
 			log.error("the imported layout cannot be read, the usual one stands in for it")
@@ -202,7 +177,7 @@ enum Store {
 		}
 		return try library + importedLayouts().keys.sorted().compactMap { id in
 			let file = ownLayouts.appendingPathComponent("\(id).json")
-			let layout = kept(file, movesAside: !isExtension) { try Layout(id: id, json: $0) }
+			let layout = kept(file, movesAside: !Folders.isExtension) { try Layout(id: id, json: $0) }
 			return layout.map { LayoutItem(id: id, name: $0.name, language: "fr", source: "Importée") }
 		}
 	}
@@ -252,7 +227,7 @@ enum Store {
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
 	/// What the user asked in the app of the words and of the addresses, one by one.
-	static func wishes() -> [String: Wish] { json(wishesFile, [String: Wish].self, movesAside: !isExtension) ?? [:] }
+	static func wishes() -> [String: Wish] { json(wishesFile, [String: Wish].self, movesAside: !Folders.isExtension) ?? [:] }
 
 	static func save(_ wishes: [String: Wish]) throws { try JSONEncoder().encode(wishes).write(to: wishesFile, options: .atomic) }
 
@@ -337,18 +312,6 @@ enum Store {
 	static func sharedStatistics() -> (statistics: Statistics, date: Date)? {
 		guard let written = date(sharedStatisticsFile) else { return nil }
 		return json(sharedStatisticsFile, Statistics.self, movesAside: false).map { ($0, written) }
-	}
-
-	/// What a widget may say of them, read again at each drawing.
-	static func told(now: Date) throws -> Told {
-		let settings = try settings(catalog())
-		let copy: Told.Copy
-		if let (statistics, written) = sharedStatistics() {
-			copy = .read(statistics, written: written)
-		} else {
-			copy = FileManager.default.fileExists(atPath: sharedStatisticsFile.path) ? .damaged : .missing
-		}
-		return Told(isShared ? copy : nil, counts: settings.flag("stats"), erased: settings.forgottenStatistics, now: now)
 	}
 
 	static func forgetSharedStatistics() throws {

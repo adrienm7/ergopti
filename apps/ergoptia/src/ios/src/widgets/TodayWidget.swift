@@ -1,6 +1,5 @@
 // apps/ergoptia/src/ios/src/widgets/TodayWidget.swift
 
-import KeyboardCore
 import SwiftUI
 import WidgetKit
 
