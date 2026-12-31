@@ -24,7 +24,7 @@
  * the quick choices (the layout in force and the ones chosen last,
  * layouts/engine/keylayout/emulation_recents.ahk), then « Others… », which opens
  * the picker of every layout: the built-in Ergopti variants, the layouts the
- * user saved from the layout editor (read when the picker opens, a greyed row
+ * user saved from the layout editor (read when the picker opens, a grayed row
  * with why for one Windows cannot emulate), then the registry layouts the app
  * lists or the layout manager installed (maintainer decision of 2026-11-25). A choice goes through the layout manager's acknowledged handoff,
  * which restarts the driver on the new selection. A registry layout that is not
@@ -82,7 +82,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	Current := LayoutManager_ActiveId(FeaturesSource)
 	Registry := Map()
 	; The layouts the app does not ship and the user has not installed: the layout
-	; manager shows their author and licence before the download, so this menu
+	; manager shows their author and license before the download, so this menu
 	; never installs them (menu.lua download_first).
 	DownloadFirst := Map()
 	for Entry in Index["layouts"] {
@@ -156,7 +156,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 ; no registry id can spell (registry ids hold no colon); as menu.lua SAVED_PREFIX.
 _LAY_SavedPrefix() => "saved:"
 
-; Why a saved layout source is greyed in the picker, as menu.lua SAVED_REASONS.
+; Why a saved layout source is grayed in the picker, as menu.lua SAVED_REASONS.
 _LAY_SavedReasons() {
 	static Reasons := Map(
 		"not_compiled", "emulation_picker.reason.not_compiled",
@@ -167,10 +167,10 @@ _LAY_SavedReasons() {
 
 /**
  * The picker's choices, as menu.lua picker_choices: the built-in variants, the
- * saved layout sources by name (greyed with why when Windows cannot emulate
+ * saved layout sources by name (grayed with why when Windows cannot emulate
  * them), then the registry layouts; « None » is the menu's first row.
  * @param {Array} Choices [id, label, download first] rows, « None » first, then the
- *   two built-ins; the third item, absent for false, greys a layout to install first.
+ *   two built-ins; the third item, absent for false, grays a layout to install first.
  * @param {String} Current The emulated layout id.
  * @param {String} ComposerId The composed layout's id.
  * @param {Boolean} Fallback Whether the last pair names a current layout absent from the catalogue.
@@ -185,7 +185,7 @@ _LAY_PickerChoices(Choices, Current, ComposerId, Fallback, Saved) {
 			"current", Current == ComposerId && Entry["composed"] && Entry["emulable"])
 		if !Entry["emulable"] {
 			if !_LAY_SavedReasons().Has(Entry["reason"])
-				throw ValueError("A saved layout source is greyed for an unknown reason.", -1, Entry["reason"])
+				throw ValueError("A saved layout source is grayed for an unknown reason.", -1, Entry["reason"])
 			Row["disabled"] := true
 			Row["reason"] := t(_LAY_SavedReasons()[Entry["reason"]])
 		}
@@ -375,7 +375,7 @@ _LAY_SelectActiveLayout(Klid, SelectFn, ErrorFn) {
 ; List provider: Ergopti base-layer feature only (ergopti_base).
 ;
 ; A `list` since 2026-08-07, where both blocks were `dynamic` handlers handed the
-; menu object. Every row here is a manifest feature — label, tick and greying all
+; menu object. Every row here is a manifest feature — label, tick and graying all
 ; derived from the declaration by MenuRowFromManifest — so there was never
 ; anything for a handler to decide that data could not carry.
 _LAY_LayoutFeatureBaseRows() {
@@ -479,7 +479,7 @@ _LAY_NumberRowCommit(Expected, Value, WriterFn := 0, RefreshFn := 0, NotifyFn :=
 	if !NumberRowPolicyIntent(Expected, Current, Value)
 		return false
 	; Choosing an already effective intent must not flush a default into an
-	; absent source or claim a persistence acknowledgement for a no-op.
+	; absent source or claim a persistence acknowledgment for a no-op.
 	if StrCompare(Value, Current["mode"], true) == 0
 		return false
 	try Written := WriteFeatureV2(Features, ConfigKey.LAYOUT_DIRECT_ACCESS_DIGITS, Value, "",
@@ -546,7 +546,7 @@ _LAY_NumberRowRows(WriterFn := 0, RefreshFn := 0, NotifyFn := 0) {
 	for Index, Item in Row["items"] {
 		Value := Definition[1]["choices"][Index]["value"]
 		; An ordering that cannot make the row's base level differ from its
-		; Shift level on this layout is greyed with why; the stored choice keeps
+		; Shift level on this layout is grayed with why; the stored choice keeps
 		; its tick and says it is not applied (number-row-availability).
 		Reason := Value != "native" && Availability is Map ? Availability[Value] : ""
 		if Reason != "" {
@@ -573,7 +573,7 @@ _LAY_NumberRowRows(WriterFn := 0, RefreshFn := 0, NotifyFn := 0) {
 }
 
 ; The « also reorder the three edge keys » checkbox, declared after the ordering
-; choice. Greyed with why where the edge keys cannot join the ordering in
+; choice. Grayed with why where the edge keys cannot join the ordering in
 ; effect; while it is ticked there, its label says it is not applied. Its
 ; state is read live, so a click needs no reload, only the menu refresh.
 ; @param {Map} Declaration The shared declaration: "path" and "i18n".
@@ -634,8 +634,8 @@ _LAY_NumberRowChoose(Expected, WriterFn, RefreshFn, NotifyFn, Value) {
 /**
  * Layout > « Touches de jeu » (maintainer decision of 2026-11-26): the same rows
  * as macOS and Linux (common/layouts/engine/emulation/menu.lua game_keys_rows):
- * the global choice as one single-choice group, each choice greyed with its
- * reason where Windows cannot honour it here and the checked choice's limit
+ * the global choice as one single-choice group, each choice grayed with its
+ * reason where Windows cannot honor it here and the checked choice's limit
  * beneath, then the application last typed in and its own choice, which makes
  * it a game. A game's own submenu ends with the keys that open its chat (game
  * mode until one of them, layouts/engine/keylayout/game_chat_mode.ahk); the
@@ -744,7 +744,7 @@ _LAY_GameKeysRows(FeaturesSource := unset, WriteFn := 0, App := unset, Mode := u
 
 /**
  * A listed game's chat detection rows (phase 2): capture its open chat box, or
- * stop detecting it; a game whose looks were refused says why, greyed,
+ * stop detecting it; a game whose looks were refused says why, grayed,
  * first. Every row is a menu manifest template.
  * @param {Map} FeaturesSource
  * @param {String} App The game's executable.

@@ -1480,18 +1480,18 @@
 		"packages/features/keyboard/src/linux/ui/menu_key_combinations.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
+		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/change.lua": {
+		"packages/layout/layouts/src/linux/ui/layout_manager/change.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/tray_actions.lua": {
+		"packages/layout/layouts/src/linux/ui/layout_manager/tray_actions.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/layouts/ui/menu/layouts.lua": {
+		"packages/layout/layouts/src/linux/ui/menu/layouts.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/menu/engine/manifest_menu.lua": {
@@ -3859,18 +3859,18 @@
 			"long_file": 24,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_file": 2,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
 			"complex_function": 2,
 			"long_file": 5,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_slots.lua": {
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_slots.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},

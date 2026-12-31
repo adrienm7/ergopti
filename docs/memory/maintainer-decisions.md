@@ -4567,7 +4567,7 @@ Ergopti from the layout manager restarted the daemon, « Reload requested by
 the paths editor », and closed the window the user was in): an install,
 update or removal reloads only what it changes, so the layout manager window
 stays open and shows the result. Linux
-(`linux/layouts/ui/layout_manager/change.lua`, for the window and the tray's
+(`packages/layout/layouts/src/linux/ui/layout_manager/change.lua`, for the window and the tray's
 window-less Ergopti rows): the emulation reloads when the layout is the
 emulated one, a layout shipping a hotstring extension reloads the hotstring
 catalogue in process (the daemon state's `reload_layout_extensions`, which

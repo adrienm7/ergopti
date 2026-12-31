@@ -1542,6 +1542,18 @@
 		{
 			"to": "{ergoptia.windows}/keyboard/ui",
 			"from": ["{keyboard.package}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/layouts/ui",
+			"from": ["{layouts}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/layouts/ui",
+			"from": ["{layouts}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/layouts/ui",
+			"from": ["{layouts}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

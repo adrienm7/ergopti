@@ -645,7 +645,7 @@ tap ends the held keys. A built-in modifier a tap-hold holds is added to the
 keys pressed under it (typed shifted, or sent with it), not to a mouse click.
 The report's `driver_macos` and `driver_linux` list what neither the
 `.keylayout` nor the table carries. The page side belongs to the unified
-editor. Windows has the same host in `windows/layouts/ui/layout_manager/composer.ahk`,
+editor. Windows has the same host in `packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk`,
 which does not accept a source yet.
 
 ## Capability evidence and remaining consumers
