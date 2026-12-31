@@ -258,11 +258,11 @@ Settings: Layer only while the key is held · Back to the letters after a sign
 
 ### Vibration and sound
 
-Each key can vibrate, click, both or neither. The two switches are separate. On Android, the strength and the length of the vibration can be set, and there are five sets of sounds with their volume. Space, Backspace and Enter can feel different.
+Each key, correction or hotstring can have its own vibration and its own sound. Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Then each event, from a letter to a refused correction, takes one of dozens of vibrations and sounds, or none. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Vibration · Sound of the keys · Strength · Intensity · Length · Different for each kind of key · Sounds · Volume
+Settings: Vibration · Sound of the keys · Strength · Intensity · Length · Different for each kind of key · Sounds · Volume · Follow the touch setting of the phone · Pitch · Variation from one stroke to the next · Follow the setting of the touch sounds · Silent during a call
 
 ## Write faster
 

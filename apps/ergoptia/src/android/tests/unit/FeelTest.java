@@ -3,6 +3,9 @@ package keyboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
+import android.media.AudioTrack;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -19,8 +22,10 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowAudioManager;
+import org.robolectric.shadows.ShadowAudioTrack;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.shadows.ShadowSoundPool;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowVibrator;
 import org.robolectric.shadows.ShadowView;
 
@@ -72,7 +77,7 @@ public class FeelTest extends Bench {
 		Assert.assertEquals(HapticFeedbackConstants.CONTEXT_CLICK, haptic(Board.ENTER, null));
 		edit().putBoolean(Feel.APART, false).commit();
 		Assert.assertEquals(HapticFeedbackConstants.KEYBOARD_TAP, haptic(Board.SPACE, null));
-		v.buzz(HapticFeedbackConstants.LONG_PRESS);
+		v.feel.at(Shared.Happens.HOLD_OPENED);
 		Assert.assertEquals(HapticFeedbackConstants.LONG_PRESS, Skin.felt);
 	}
 
@@ -93,17 +98,6 @@ public class FeelTest extends Bench {
 		motor().setHasVibrator(false);
 		tap(Board.CHAR, "KeyF");
 		Assert.assertEquals("no motor", 36, motor().getMilliseconds());
-	}
-
-	@Test
-	public void waves() {
-		Assert.assertArrayEquals(new int[] { 16, 102 }, Feel.wave(Feel.Touch.LETTER, 40, 16, true));
-		Assert.assertArrayEquals("never beyond", new int[] { 32, 255 }, Feel.wave(Feel.Touch.HOLD, 100, 16, true));
-		int[] weak = Feel.wave(Feel.Touch.LETTER, 5, 16, false),
-			strong = Feel.wave(Feel.Touch.LETTER, 100, 16, false);
-		Assert.assertTrue("a motor without degrees turns longer", weak[0] < strong[0]);
-		Assert.assertEquals(android.os.VibrationEffect.DEFAULT_AMPLITUDE, strong[1]);
-		Assert.assertTrue("never nothing", Feel.wave(Feel.Touch.STEP, 5, 1, true)[0] > 0);
 	}
 
 	/** The sounds of Android, kept to be told; it has none to hear in a test. */
@@ -142,65 +136,250 @@ public class FeelTest extends Bench {
 		);
 	}
 
-	/** Waits for a set to be written, then says to the player that its files are read. */
-	private ShadowSoundPool loaded(String set) throws Exception {
+	/** Waits for the sounds to be written, then says to the player that its files are read. */
+	private ShadowSoundPool loaded() throws Exception {
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("sounds")) t.join();
-		java.lang.reflect.Field f = Sounds.class.getDeclaredField("pool");
-		f.setAccessible(true);
-		ShadowSoundPool p = Shadow.extract(f.get(Sounds.of(k)));
-		for (Feel.Touch t : Feel.Touch.values()) if (t.effect != 0) p.notifyPathLoaded(path(set, t), true);
+		ShadowSoundPool p = Shadow.extract(pool());
+		for (java.io.File f : k.getCacheDir().listFiles())
+			if (f.getName().endsWith(".wav")) p.notifyPathLoaded(f.getPath(), true);
 		ShadowLooper.idleMainLooper();
 		return p;
 	}
 
-	private String path(String set, Feel.Touch t) {
-		for (java.io.File f : k.getCacheDir().listFiles())
-			if (f.getName().endsWith("-" + set + "-" + t.name() + ".wav")) return f.getPath();
-		throw new AssertionError("no file for " + set + " " + t);
+	private Object pool() throws Exception {
+		java.lang.reflect.Field f = Sounds.class.getDeclaredField("pool");
+		f.setAccessible(true);
+		return f.get(Sounds.of(k));
 	}
 
-	/** A set of ours is ready before the first key, and each key plays its own sound of it. */
+	/** Whether any take of this sound was played. */
+	private boolean heard(ShadowSoundPool p, String voice, String role) {
+		boolean some = false;
+		for (java.io.File f : k.getCacheDir().listFiles())
+			if (f.getName().contains("-" + voice + "-" + role + "-")) {
+				some = true;
+				if (p.wasPathPlayed(f.getPath())) return true;
+			}
+		Assert.assertTrue("no file for " + voice + " " + role, some);
+		return false;
+	}
+
+	/** A voice of ours is ready before the first key, and each key plays its own sound of it. */
 	@Test
 	public void ourSounds() throws Exception {
 		start(1080);
 		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "wood").commit();
 		v.rebuild();
-		ShadowSoundPool p = loaded("wood");
+		ShadowSoundPool p = loaded();
 		tap(Board.CHAR, "KeyF");
-		Assert.assertTrue(p.wasPathPlayed(path("wood", Feel.Touch.LETTER)));
-		Assert.assertFalse(p.wasPathPlayed(path("wood", Feel.Touch.ENTER)));
+		Assert.assertTrue(heard(p, "wood", "letter"));
+		Assert.assertFalse(heard(p, "wood", "enter"));
 		tap(Board.ENTER, null);
-		Assert.assertTrue(p.wasPathPlayed(path("wood", Feel.Touch.ENTER)));
-		// Another set takes its place.
+		Assert.assertTrue(heard(p, "wood", "enter"));
+		// Another voice takes its place, in the cache too.
 		edit().putString(Feel.SET, "drop").commit();
 		v.rebuild();
-		Assert.assertNotSame(p, loaded("drop"));
+		Assert.assertNotSame(p, loaded());
+		for (String f : k.getCacheDir().list()) Assert.assertFalse(f, f.contains("-wood-"));
 		edit().putBoolean(Feel.SOUND, false).commit();
 		v.rebuild();
-		java.lang.reflect.Field f = Sounds.class.getDeclaredField("pool");
-		f.setAccessible(true);
-		Assert.assertNull("off, nothing is kept", f.get(Sounds.of(k)));
+		Assert.assertNull("off, nothing is kept", pool());
 	}
 
-	/** Every sound is short, never clips, starts and ends on silence, and its file says what it holds. */
+	private int lasts() {
+		return (int) motor().getMilliseconds();
+	}
+
+	/** An event has its own vibration and its own sound, though the keys have none. */
 	@Test
-	public void sounds() {
-		for (String id : Shared.Choices.SOUND_SET_ID)
-			Assert.assertTrue(id, id.equals(Feel.ANDROID) || Sounds.sets().contains(id));
-		Assert.assertEquals(Shared.Choices.SOUND_SET_ID.length - 1, Sounds.sets().size());
-		for (String set : Sounds.sets())
-			for (Feel.Touch t : Feel.Touch.values()) {
-				float[] s = Sounds.made(set, t);
-				float most = 0;
-				for (float x : s) most = Math.max(most, Math.abs(x));
-				Assert.assertEquals(set, .8f, most, .001f);
-				Assert.assertTrue(set + " lasts " + s.length, s.length > 200 && s.length < 44100 / 5);
-				Assert.assertEquals(0, s[0], 0);
-				Assert.assertEquals(0, s[s.length - 1], .001f);
-				byte[] w = Sounds.wav(s);
-				Assert.assertEquals(44 + 2 * s.length, w.length);
-				Assert.assertEquals("RIFF", new String(w, 0, 4, java.nio.charset.StandardCharsets.US_ASCII));
-			}
+	public void eventsHaveTheirOwn() throws Exception {
+		start(1080);
+		motor().setHasAmplitudeControl(true);
+		edit()
+			.putBoolean(Feel.SOUND, true)
+			.putString(Feel.SET, "wood")
+			.putString(Feel.FELT, "{\"group_keys\":\"none\",\"group_words\":\"long\",\"word_drawn\":\"own_1\"}")
+			.putString(Feel.PATTERNS, "{\"own_1\":\"33,0,50|Le mien\"}")
+			.putString(Feel.HEARD, "{\"correction_made\":\"bell\"}")
+			.commit();
+		v.rebuild();
+		ShadowSoundPool p = loaded();
+		Skin.felt = -1;
+		tap(Board.CHAR, "KeyF");
+		Assert.assertEquals("the keys are silent for the hand", -1, Skin.felt);
+		later();
+		v.feel.at(Shared.Happens.CORRECTION_MADE);
+		Assert.assertTrue(heard(p, "bell", "letter"));
+		Assert.assertEquals(140, last(motor()));
+		later();
+		v.feel.at(Shared.Happens.WORD_DRAWN);
+		Assert.assertEquals("one of the user's", 33, last(motor()));
+	}
+
+	/** The length of the first stroke of the last rhythm. */
+	private static long last(ShadowVibrator m) {
+		return m.getPattern() == null ? m.getMilliseconds() : m.getPattern()[0];
+	}
+
+	/** Events that come together are one: the first of the shared list. */
+	private void later() {
+		ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(Shared.Feedback.MEETS_WINDOW));
+	}
+
+	/** Where a password is typed, every key is the same to the hand and to the ear, and nothing else is told. */
+	@Test
+	public void nothingTellsAPassword() throws Exception {
+		start(1080);
+		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "marimba").commit();
+		v.rebuild();
+		ShadowSoundPool p = loaded();
+		v.feel.secret = true;
+		Assert.assertEquals(HapticFeedbackConstants.KEYBOARD_TAP, haptic(Board.SPACE, null));
+		Assert.assertEquals(HapticFeedbackConstants.KEYBOARD_TAP, haptic(Board.ENTER, null));
+		tap(Board.CHAR, "KeyP");
+		tap(Board.CHAR, "KeyA");
+		Assert.assertFalse(heard(p, "marimba", "enter"));
+		Assert.assertFalse(heard(p, "marimba", "space"));
+		int notes = 0;
+		for (java.io.File f : k.getCacheDir().listFiles())
+			if (f.getName().contains("-marimba-letter-") && p.wasPathPlayed(f.getPath())) notes++;
+		Assert.assertEquals("one note, whatever the key", 1, notes);
+		later();
+		Skin.felt = -1;
+		v.feel.at(Shared.Happens.GESTURE_DONE);
+		Assert.assertEquals(-1, Skin.felt);
+	}
+
+	/** During a call the keys are silent, unless the user wants them; and they follow the phone when asked. */
+	@Test
+	@Config(shadows = { FeelTest.Ears.class, FeelTest.Skin.class })
+	public void callsAndThePhone() throws Exception {
+		start(1080);
+		edit().putBoolean(Feel.SOUND, true).commit();
+		AudioManager m = (AudioManager) k.getSystemService(Context.AUDIO_SERVICE);
+		m.setMode(AudioManager.MODE_IN_CALL);
+		Ears.HEARD.clear();
+		tap(Board.SPACE, null);
+		Assert.assertEquals("[]", Ears.HEARD.toString());
+		edit().putBoolean(Feel.CALLS, false).commit();
+		asksAgain();
+		tap(Board.SPACE, null);
+		Assert.assertEquals(1, Ears.HEARD.size());
+		android.provider.Settings.System.putInt(
+			k.getContentResolver(),
+			android.provider.Settings.System.SOUND_EFFECTS_ENABLED,
+			0
+		);
+		edit().putBoolean(Feel.HEARD_FOLLOWS, true).commit();
+		asksAgain();
+		tap(Board.SPACE, null);
+		Assert.assertEquals(1, Ears.HEARD.size());
+	}
+
+	/** A call of an application counts as one, and a sound that is gone leaves its place to those of the phone. */
+	@Test
+	@Config(shadows = { FeelTest.Ears.class, FeelTest.Skin.class })
+	public void callsOfAnApplication() throws Exception {
+		start(1080);
+		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "gone").commit();
+		Ears.HEARD.clear();
+		tap(Board.SPACE, null);
+		Assert.assertEquals(1, Ears.HEARD.size());
+		((AudioManager) k.getSystemService(Context.AUDIO_SERVICE)).setMode(AudioManager.MODE_IN_COMMUNICATION);
+		asksAgain();
+		tap(Board.SPACE, null);
+		Assert.assertEquals(1, Ears.HEARD.size());
+	}
+
+	/** A motor with ready effects gives them, sharper than any length; one that only turns or not still gives the rhythm. */
+	@Test
+	public void eachMotorDoesItsBest() throws Exception {
+		start(1080);
+		edit()
+			.putString(Feel.FELT, "{\"all\":\"click\",\"space\":\"tick\",\"enter\":\"thud\"}")
+			.putInt(Feel.FORCE, 50)
+			.commit();
+		tap(Board.CHAR, "KeyF");
+		Assert.assertEquals("on and off alone", 0, motor().getPattern()[0]);
+		motor().setSupportedPrimitives(
+			java.util.Arrays.asList(
+				VibrationEffect.Composition.PRIMITIVE_CLICK,
+				VibrationEffect.Composition.PRIMITIVE_TICK,
+				VibrationEffect.Composition.PRIMITIVE_THUD
+			)
+		);
+		tap(Board.CHAR, "KeyF");
+		Assert.assertEquals("[" + effect(VibrationEffect.Composition.PRIMITIVE_CLICK, .5f) + "]", sharp());
+		tap(Board.SPACE, null);
+		Assert.assertEquals("[" + effect(VibrationEffect.Composition.PRIMITIVE_TICK, .3f) + "]", sharp());
+		Assert.assertEquals(VibrationAttributes.USAGE_TOUCH, usage());
+		edit().putBoolean(Feel.FOLLOWS, false).commit();
+		tap(Board.ENTER, null);
+		Assert.assertTrue(sharp(), sharp().contains(String.valueOf(VibrationEffect.Composition.PRIMITIVE_THUD)));
+		Assert.assertEquals(
+			"felt though Android has its own touches off",
+			VibrationAttributes.USAGE_ACCESSIBILITY,
+			usage()
+		);
+	}
+
+	/** What Android takes the last vibration for. */
+	private int usage() {
+		return ((VibrationAttributes) motor().getVibrationAttributesFromLastVibration()).getUsage();
+	}
+
+	private String sharp() {
+		return String.valueOf(motor().getPrimitiveSegmentsInPrimitiveEffects());
+	}
+
+	private static String effect(int id, float scale) {
+		return String.valueOf(new ShadowVibrator.PrimitiveEffect(id, scale, 0));
+	}
+
+	/** A player of Android that takes what it is given, and says at the end that it is over. */
+	@Implements(AudioTrack.class)
+	public static class Tape extends ShadowAudioTrack {
+
+		static int written;
+
+		@Implementation
+		protected int native_write_short(short[] data, int from, int count, int format, boolean waits) {
+			written = count;
+			return count;
+		}
+	}
+
+	/** A sound heard once is given whole to a player of its own. */
+	@Test
+	@Config(shadows = { FeelTest.Tape.class, FeelTest.Skin.class })
+	public void oneSoundAlone() throws Exception {
+		start(1080);
+		Tape.written = 0;
+		Sounds.once(k, "bell", "letter", .5f);
+		Assert.assertEquals(Sounds.voice(k, "bell").made("letter", 0).length, Tape.written);
+	}
+
+	/** The same key twice is never the same sound twice: no two strokes of a real one are. */
+	@Test
+	public void noTwoStrokesAlike() throws Exception {
+		start(1080);
+		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "wood").commit();
+		v.rebuild();
+		ShadowSoundPool p = loaded();
+		String before = "";
+		for (int i = 0; i < 12; i++) {
+			p.clearPlayed();
+			tap(Board.CHAR, "KeyF");
+			String now = "";
+			for (java.io.File f : k.getCacheDir().listFiles()) if (p.wasPathPlayed(f.getPath())) now += f.getName();
+			Assert.assertFalse(now.isEmpty());
+			Assert.assertNotEquals(before, now);
+			before = now;
+		}
+	}
+
+	private static void asksAgain() {
+		ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(2));
 	}
 
 	static View said(View v, String name) {
@@ -223,7 +402,10 @@ public class FeelTest extends Bench {
 		r.show(Reglages.TYPING);
 		View all = r.getWindow().getDecorView();
 		ShadowLooper.idleMainLooper();
-		Assert.assertTrue("a finger needs its place", said(all, "Essayer : un appui long").getHeight() >= 48 * 3);
+		Assert.assertTrue(
+			"a finger needs its place",
+			said(all, "Essayer : " + Shared.Feedback.EVENTS_NAME[Shared.Happens.HOLD_OPENED]).getHeight() >= 48 * 3
+		);
 		said(all, "Essayer : Entrée").performClick();
 		Assert.assertEquals(18, motor().getMilliseconds());
 		edit().putInt(Feel.LENGTH, 30).commit();
@@ -232,7 +414,7 @@ public class FeelTest extends Bench {
 		// A set just chosen is heard, though it is still being written.
 		edit().putString(Feel.SET, "soft").commit();
 		ShadowLooper.idleMainLooper();
-		Assert.assertTrue(loaded("soft").wasPathPlayed(path("soft", Feel.Touch.LETTER)));
+		Assert.assertTrue(heard(loaded(), "soft", "letter"));
 		// What is off shows nothing to set, even set before.
 		edit().putBoolean(Feel.VIBRATE, false).putBoolean(Feel.SOUND, false).commit();
 		r.show(Reglages.TYPING);

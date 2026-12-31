@@ -109,6 +109,16 @@ final class Known {
 				}
 			}
 		},
+		/** The user's own vibrations, each written as Rhythm reads it. */
+		RHYTHMS = new Rule() {
+			boolean takes(Object v) {
+				if (!NAMED.takes(v)) return false;
+				Map<String, String> all = Choices.read((String) v);
+				for (Map.Entry<String, String> e : all.entrySet())
+					if (!e.getKey().startsWith(FeelStyle.OWN) || Rhythm.read(e.getValue()) == null) return false;
+				return all.size() <= Shared.Feedback.LIMITS_PATTERNS;
+			}
+		},
 		KEYS = new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && keys((String) v);
@@ -232,6 +242,9 @@ final class Known {
 		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(WORKFLOWS, Workflows.KEY);
+		// A name this version does not know leaves its event as its group.
+		put(NAMED, Feel.FELT, Feel.HEARD);
+		put(RHYTHMS, Feel.PATTERNS);
 		put(one("", "image", "gif", "video"), "back");
 		put(one(both(Palette.THEMES, Palette.READY)), "theme");
 		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);

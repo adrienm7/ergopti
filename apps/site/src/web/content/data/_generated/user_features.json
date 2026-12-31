@@ -2494,6 +2494,56 @@
 					"systems": [
 						"android"
 					]
+				},
+				{
+					"id": "vibrate_follow",
+					"name": {
+						"en": "Follow the touch setting of the phone",
+						"fr": "Suivre le réglage tactile du téléphone"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sound_pitch",
+					"name": {
+						"en": "Pitch",
+						"fr": "Hauteur"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sound_variation",
+					"name": {
+						"en": "Variation from one stroke to the next",
+						"fr": "Variation d’une frappe à l’autre"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sound_follow",
+					"name": {
+						"en": "Follow the setting of the touch sounds",
+						"fr": "Suivre le réglage des sons du toucher"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sound_calls",
+					"name": {
+						"en": "Silent during a call",
+						"fr": "Muet pendant un appel"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -2504,22 +2554,26 @@
 			"text": {
 				"en": {
 					"name": "Vibration and sound",
-					"summary": "Each key can vibrate, click, both or neither.",
-					"details": "The two switches are separate. On Android, the strength and the length of the vibration can be set, and there are five sets of sounds with their volume. Space, Backspace and Enter can feel different.",
+					"summary": "Each key, correction or hotstring can have its own vibration and its own sound.",
+					"details": "Ready-made styles set everything at once: discreet, typewriter, mechanical, game, silent, accessible… Then each event, from a letter to a refused correction, takes one of dozens of vibrations and sounds, or none. Own vibrations are drawn stroke by stroke or tapped with the finger, one sound can come from the phone, and a style is shared as a file. In a password, every key feels and sounds the same.",
 					"keywords": [
 						"vibration",
 						"haptic",
-						"sound"
+						"sound",
+						"typewriter",
+						"mechanical"
 					]
 				},
 				"fr": {
 					"name": "Vibration et son",
-					"summary": "Chaque touche peut vibrer, faire un son, les deux ou aucun.",
-					"details": "Les deux réglages sont séparés. Sur Android, la force et la durée de la vibration se règlent, et cinq jeux de sons ont leur volume. Espace, Effacer et Entrée peuvent se distinguer au toucher.",
+					"summary": "Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit.",
+					"details": "Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Puis chaque événement, de la lettre à la correction refusée, prend une vibration et un son parmi des dizaines, ou rien. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.",
 					"keywords": [
 						"vibration",
 						"son",
-						"retour"
+						"retour",
+						"machine à écrire",
+						"mécanique"
 					]
 				}
 			}

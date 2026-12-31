@@ -165,7 +165,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing'];
+const TEXTS = ['emoji', 'mail', 'typing', 'feedback'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -182,6 +182,7 @@ const FILES = {
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
 	choices: common('settings/choices'),
+	feedback: { sounds: makeData.soundChoices() },
 	profiles: common('settings/profiles').profiles
 };
 

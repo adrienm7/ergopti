@@ -136,6 +136,7 @@ final class ClipTips {
 			}
 		};
 		t.icon = icon;
+		t.gives = Shared.Happens.PASTED;
 		t.whole = icon.equals(Icons.CODE);
 		return t;
 	}

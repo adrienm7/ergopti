@@ -217,7 +217,7 @@ final class Ui {
 	}
 
 	/** @param words What else the search finds it by. */
-	private TextView link(String name, String help, String value, String[] words, Act act) {
+	TextView link(String name, String help, String value, String[] words, Act act) {
 		LinearLayout e = new LinearLayout(a);
 		e.setGravity(Gravity.CENTER_VERTICAL);
 		TextView v = text(value, 15, hot, true);

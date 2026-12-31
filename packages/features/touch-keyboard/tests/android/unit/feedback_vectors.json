@@ -1,0 +1,519 @@
+{
+	"_comment": "What both phone keyboards do of a vibration, of a sound and of the events that meet (feedback.json). The only names that stand for something here are those of « known »; « usually » is whether the event gives something until the user chooses.",
+	"known": ["tick", "short", "long", "own_1"],
+	"choices": [
+		{
+			"choices": {},
+			"event": "letter",
+			"usually": true,
+			"gives": "main"
+		},
+		{
+			"choices": {},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"all": "tick"
+			},
+			"event": "letter",
+			"usually": true,
+			"gives": "tick"
+		},
+		{
+			"choices": {
+				"all": "tick"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"all": "tick",
+				"group_words": "short"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "short"
+		},
+		{
+			"choices": {
+				"group_words": "short",
+				"correction_made": "long"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "long"
+		},
+		{
+			"choices": {
+				"group_words": "short",
+				"correction_made": "none"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"group_words": "short",
+				"correction_made": "usual"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"group_words": "short",
+				"correction_made": "group"
+			},
+			"event": "correction_made",
+			"usually": false,
+			"gives": "short"
+		},
+		{
+			"choices": {
+				"group_words": "main"
+			},
+			"event": "word_drawn",
+			"usually": false,
+			"gives": "main"
+		},
+		{
+			"choices": {
+				"group_keys": "none"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "none"
+		},
+		{
+			"choices": {
+				"group_keys": "none",
+				"space": "usual"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "main"
+		},
+		{
+			"choices": {
+				"group_keys": "none",
+				"space": "usual",
+				"all": "long"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "long"
+		},
+		{
+			"choices": {
+				"space": "own_1"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "own_1"
+		},
+		{
+			"choices": {
+				"space": "gone",
+				"group_keys": "short"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "short"
+		},
+		{
+			"choices": {
+				"space": "gone",
+				"group_keys": "gone",
+				"all": "gone"
+			},
+			"event": "space",
+			"usually": true,
+			"gives": "main"
+		}
+	],
+	"meetings": [
+		{
+			"why": "a key, then what it did, which matters more",
+			"events": [
+				["letter", 0, true],
+				["correction_made", 5, true]
+			]
+		},
+		{
+			"why": "what matters most first, then the lesser is dropped",
+			"events": [
+				["impossible", 0, true],
+				["hotstring_builtin", 10, false],
+				["letter", 20, false]
+			]
+		},
+		{
+			"why": "two keys never wait for each other",
+			"events": [
+				["space", 0, true],
+				["letter", 3, true],
+				["enter", 6, true]
+			]
+		},
+		{
+			"why": "the moment is over",
+			"events": [
+				["impossible", 0, true],
+				["letter", 89, false],
+				["letter", 90, true]
+			]
+		},
+		{
+			"why": "the same again is given again",
+			"events": [
+				["back_held", 0, true],
+				["back_held", 50, true],
+				["back_held", 100, true]
+			]
+		},
+		{
+			"why": "what is dropped does not make the moment longer",
+			"events": [
+				["impossible", 0, true],
+				["letter", 80, false],
+				["letter", 95, true]
+			]
+		}
+	],
+	"written": [
+		{
+			"text": "25,70,80;25,0,80|Deux coups",
+			"name": "Deux coups",
+			"strokes": [
+				[25, 70, 80],
+				[25, 0, 80]
+			]
+		},
+		{
+			"text": "2,0,5|a",
+			"name": "a",
+			"strokes": [[2, 0, 5]]
+		},
+		{
+			"text": "400,600,100;400,0,100| Fort ",
+			"name": "Fort",
+			"strokes": [
+				[400, 600, 100],
+				[400, 0, 100]
+			]
+		},
+		{
+			"text": "25,0,80",
+			"strokes": null
+		},
+		{
+			"text": "25,0,80|",
+			"strokes": null
+		},
+		{
+			"text": "25,0,80|  ",
+			"strokes": null
+		},
+		{
+			"text": "1,0,80|court",
+			"strokes": null
+		},
+		{
+			"text": "401,0,80|long",
+			"strokes": null
+		},
+		{
+			"text": "25,601,80;25,0,80|pause",
+			"strokes": null
+		},
+		{
+			"text": "25,0,4|faible",
+			"strokes": null
+		},
+		{
+			"text": "25,0,101|fort",
+			"strokes": null
+		},
+		{
+			"text": "-25,0,80|signe",
+			"strokes": null
+		},
+		{
+			"text": "25,0|deux",
+			"strokes": null
+		},
+		{
+			"text": "|vide",
+			"strokes": null
+		},
+		{
+			"text": "25,0,80;|fin",
+			"strokes": null
+		},
+		{
+			"text": "400,600,80;400,600,80;400,0,80|trop long",
+			"strokes": null
+		},
+		{
+			"text": "10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50;10,10,50|treize",
+			"strokes": null
+		},
+		{
+			"text": "25,0,80|nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+			"strokes": null
+		}
+	],
+	"tapped": [
+		{
+			"down": [0, 200],
+			"up": [60, 230],
+			"force": 70,
+			"strokes": [
+				[60, 140, 70],
+				[30, 0, 70]
+			]
+		},
+		{
+			"down": [1000],
+			"up": [1000],
+			"force": 70,
+			"strokes": [[2, 0, 70]]
+		},
+		{
+			"down": [0, 2000],
+			"up": [900, 2100],
+			"force": 50,
+			"strokes": [
+				[400, 600, 50],
+				[100, 0, 50]
+			]
+		},
+		{
+			"down": [],
+			"up": [],
+			"force": 50,
+			"strokes": []
+		},
+		{
+			"down": [0, 1000, 2000, 3000],
+			"up": [400, 1400, 2400, 3400],
+			"force": 50,
+			"strokes": [
+				[400, 600, 50],
+				[400, 0, 50]
+			]
+		}
+	],
+	"graded": [
+		{
+			"strokes": [
+				[25, 70, 80],
+				[25, 0, 80]
+			],
+			"overall": 100,
+			"times": [25, 70, 25],
+			"forces": [204, 0, 204]
+		},
+		{
+			"strokes": [
+				[25, 0, 100],
+				[50, 0, 40]
+			],
+			"overall": 50,
+			"times": [25, 50],
+			"forces": [128, 51]
+		},
+		{
+			"strokes": [[10, 0, 5]],
+			"overall": 5,
+			"times": [10],
+			"forces": [1]
+		}
+	],
+	"plain": [
+		{
+			"strokes": [
+				[20, 70, 100],
+				[20, 0, 50]
+			],
+			"overall": 100,
+			"times": [0, 30, 70, 20]
+		},
+		{
+			"strokes": [
+				[20, 0, 100],
+				[20, 0, 50]
+			],
+			"overall": 100,
+			"times": [0, 50]
+		},
+		{
+			"strokes": [[2, 0, 5]],
+			"overall": 5,
+			"times": [0, 1]
+		}
+	],
+	"taps": [
+		{
+			"strokes": [
+				[25, 70, 80],
+				[25, 0, 80]
+			],
+			"overall": 100,
+			"taps": [
+				[0, "heavy"],
+				[95, "heavy"]
+			]
+		},
+		{
+			"strokes": [[100, 0, 60]],
+			"overall": 100,
+			"taps": [
+				[0, "medium"],
+				[40, "medium"],
+				[80, "medium"]
+			]
+		},
+		{
+			"strokes": [[40, 0, 100]],
+			"overall": 30,
+			"taps": [[0, "light"]]
+		},
+		{
+			"strokes": [
+				[10, 30, 39],
+				[10, 30, 40],
+				[10, 0, 75]
+			],
+			"overall": 100,
+			"taps": [
+				[0, "light"],
+				[40, "medium"],
+				[80, "heavy"]
+			]
+		}
+	],
+	"waves": [
+		{
+			"base": "letter",
+			"force": 40,
+			"length": 16,
+			"graded": [16, 102],
+			"plain": 14
+		},
+		{
+			"base": "hold",
+			"force": 100,
+			"length": 16,
+			"graded": [32, 255],
+			"plain": 48
+		},
+		{
+			"base": "step",
+			"force": 5,
+			"length": 1,
+			"graded": [1, 9],
+			"plain": 1
+		}
+	],
+	"voices": [
+		{
+			"voice": "soft",
+			"role": "letter",
+			"take": 0,
+			"samples": 2910,
+			"heard": [
+				[58, 23528],
+				[145, -17424],
+				[320, 4222],
+				[873, -4433],
+				[1746, 628]
+			]
+		},
+		{
+			"voice": "wood",
+			"role": "space",
+			"take": 1,
+			"samples": 3218,
+			"heard": [
+				[64, -16689],
+				[160, 20689],
+				[353, -6697],
+				[965, 1942],
+				[1930, -185]
+			]
+		},
+		{
+			"voice": "typewriter_bell",
+			"role": "enter",
+			"take": 0,
+			"samples": 25136,
+			"heard": [
+				[502, -2802],
+				[1256, -3133],
+				[2764, 3748],
+				[7540, -487],
+				[15081, 2057]
+			]
+		},
+		{
+			"voice": "switch_clicky",
+			"role": "letter",
+			"take": 3,
+			"samples": 2650,
+			"heard": [
+				[53, -4407],
+				[132, 1388],
+				[291, -3],
+				[795, -264],
+				[1590, -530]
+			]
+		},
+		{
+			"voice": "marimba",
+			"role": "letter",
+			"take": 9,
+			"samples": 4719,
+			"heard": [
+				[94, -6391],
+				[235, 4062],
+				[519, -1350],
+				[1415, 1598],
+				[2831, -272]
+			]
+		},
+		{
+			"voice": "arcade",
+			"role": "back",
+			"take": 1,
+			"samples": 5821,
+			"heard": [
+				[116, 8473],
+				[291, 6229],
+				[640, 4704],
+				[1746, 1593],
+				[3492, -259]
+			]
+		},
+		{
+			"voice": "snow",
+			"role": "letter",
+			"take": 2,
+			"samples": 3042,
+			"heard": [
+				[60, 4091],
+				[152, 1283],
+				[334, -748],
+				[912, 595],
+				[1825, 1952]
+			]
+		}
+	]
+}

@@ -18,6 +18,9 @@ final class SharedPages {
 
 	interface Slots {
 		void fill(String slot);
+
+		/** Whether the caller draws this choice itself, as one that is heard before it is chosen. */
+		boolean draws(String key, String name, String help, String[] ids, String[] names, Act then);
 	}
 
 	private static JSONObject pages;
@@ -137,6 +140,7 @@ final class SharedPages {
 		}
 		String[] ids = new String[names.length];
 		for (int i = 0; i < ids.length; i++) ids[i] = l.getJSONObject(i).getString("id");
+		if (slots.draws(key, name, help, ids, names, then)) return;
 		ui.choice(name, help, key, ids, names, r.getString("default"), then);
 	}
 

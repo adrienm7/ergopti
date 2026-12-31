@@ -9,7 +9,6 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -266,7 +265,10 @@ public class Clavier
 				key.startsWith("family_") ||
 				PerApp.isKey(key)
 			) dirty = true;
-			if (view != null && isInputViewShown()) refresh();
+			if (view != null && isInputViewShown()) {
+				if ("layout".equals(key) || Mode.WIDE.equals(key)) happens(Shared.Happens.LAYOUT_CHANGED);
+				refresh();
+			}
 		}
 	}
 
@@ -904,6 +906,7 @@ public class Clavier
 		typed.enter(app, password && !locked && learns);
 		counting();
 		if (view != null) view.dead = null;
+		if (view != null) view.feel.secret = secret;
 		hearing = false;
 		speech.field(a);
 		// What was said for a field goes to no other one, and never to a password.
@@ -1481,6 +1484,7 @@ public class Clavier
 					Store.prefs(this).getBoolean(STAR_SPACE, Shared.Defaults.STAR_SPACE)
 				);
 				else put(e.remove, e.insert);
+				happens(e.own ? Shared.Happens.HOTSTRING_PERSONAL : Shared.Happens.HOTSTRING_BUILTIN);
 				last = e;
 				lastAt = SystemClock.uptimeMillis();
 				return true;
@@ -1514,8 +1518,14 @@ public class Clavier
 			}
 		}
 		if (ch.equals("\n")) return false;
+		if (ch.equals(Hotstrings.MAGIC)) happens(Shared.Happens.MAGIC_NOTHING);
 		put(0, ch);
 		return true;
+	}
+
+	/** Lets the hand and the ear know what the keyboard did with a key; a physical keyboard may have no view yet. */
+	private void happens(int event) {
+		if (view != null) view.feel.at(event);
 	}
 
 	@Override
@@ -1550,7 +1560,7 @@ public class Clavier
 					way = null;
 					value(view.shift > 0 ? Hotstrings.upper(text) : text);
 					way = w;
-					view.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK);
+					view.feel.at(Shared.Happens.SIGN_WRITTEN);
 				}
 
 				public void waits() {
@@ -1560,7 +1570,7 @@ public class Clavier
 
 				public void refused() {
 					view.dry();
-					view.buzz(android.view.HapticFeedbackConstants.LONG_PRESS);
+					view.feel.at(Shared.Happens.SIGN_REFUSED);
 					waits();
 				}
 			}
@@ -1578,7 +1588,7 @@ public class Clavier
 				last = null;
 				words.lift();
 				put(remove, text);
-				view.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK);
+				view.feel.at(Shared.Happens.SIGN_WRITTEN);
 				done();
 			}
 
@@ -1790,6 +1800,7 @@ public class Clavier
 			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
+				happens(e.own ? Shared.Happens.HOTSTRING_PERSONAL : Shared.Happens.HOTSTRING_BUILTIN);
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
 			} else {
 				if (!(guessing() && guess.live())) fixed = sent(before(), line ? LINE : "");
@@ -1927,6 +1938,7 @@ public class Clavier
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			swap(last.insert.length(), last.restore);
+			happens(Shared.Happens.CORRECTION_UNDONE);
 			if (last == corrected) refuse(undoing);
 			if (last == tracedAs) {
 				undrawn = traced;
@@ -2016,10 +2028,13 @@ public class Clavier
 		} else {
 			String clean = i == 3 ? clips.cleaned() : null;
 			if (clean != null) {
+				happens(Shared.Happens.PASTED);
 				paste(clean);
 				return;
 			}
 			if (i == 3) remember(History.OTHER);
+			if (i == 2) happens(Shared.Happens.COPIED);
+			else if (i == 3) happens(Shared.Happens.PASTED);
 			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, Shared.Defaults.PLAIN_PASTE)
 				? android.R.id.pasteAsPlainText
 				: android.R.id.paste;
@@ -2042,7 +2057,7 @@ public class Clavier
 	/** Asks Android to fill the field: it shows the manager the user chose, and the keyboard reads nothing of it. */
 	private void passwords(InputConnection c) {
 		android.view.autofill.AutofillManager m = getSystemService(android.view.autofill.AutofillManager.class);
-		if (m == null || !m.isEnabled()) said("Aucun gestionnaire de mots de passe choisi dans Android");
+		if (m == null || !m.isEnabled()) cannot("Aucun gestionnaire de mots de passe choisi dans Android");
 		else c.performContextMenuAction(android.R.id.autofill);
 	}
 
@@ -2139,6 +2154,7 @@ public class Clavier
 			last = null;
 			remember(History.OTHER);
 			c.performContextMenuAction(android.R.id.cut);
+			happens(Shared.Happens.COPIED);
 		} else if (a.equals("wordleft")) go(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
 		else if (a.equals("wordright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
 		else if (a.equals("start")) go(KeyEvent.KEYCODE_MOVE_HOME, 0);
@@ -2234,7 +2250,7 @@ public class Clavier
 		}
 		undrawn = null;
 		if (all.isEmpty()) {
-			said(Shared.Texts.KEYBOARD_NOTHING_READ);
+			cannot(Shared.Texts.KEYBOARD_NOTHING_READ);
 			return;
 		}
 		Hotstrings.Edit e = new Hotstrings.Edit();
@@ -2247,6 +2263,7 @@ public class Clavier
 		notes();
 		put(0, e.insert);
 		counts(true);
+		happens(Shared.Happens.WORD_DRAWN);
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
 		traced = all.get(0);
@@ -2552,6 +2569,7 @@ public class Clavier
 				}
 			};
 			t.left = t.hint.substring(w.length());
+			t.gives = e.isOwn() ? Shared.Happens.HOTSTRING_PERSONAL : Shared.Happens.HOTSTRING_BUILTIN;
 			if (t.starred()) l.add(t);
 			else later.add(t);
 		}
@@ -2615,6 +2633,7 @@ public class Clavier
 					}
 				};
 				t.behind = true;
+				t.gives = Shared.Happens.COMPLETION_CHOSEN;
 				l.add(t);
 			}
 		}
@@ -2764,6 +2783,7 @@ public class Clavier
 
 		Word(final String s) {
 			super("", s, null);
+			gives = Shared.Happens.COMPLETION_CHOSEN;
 			held = new Runnable() {
 				public void run() {
 					held(s, true);
@@ -2777,6 +2797,7 @@ public class Clavier
 
 		AsTyped(final String s) {
 			super("", "« " + s + " »", null);
+			gives = Shared.Happens.CORRECTION_UNDONE;
 			if (learnable(s)) held = new Runnable() {
 				public void run() {
 					held(s, false);
@@ -3310,6 +3331,7 @@ public class Clavier
 		// Joined, its halves are no words any more, nor is what holds a sign: nothing judges them again.
 		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
 		taught(m, text);
+		happens(Shared.Happens.CORRECTION_MADE);
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();
@@ -3397,6 +3419,7 @@ public class Clavier
 			}
 		};
 		t.sure = how.equals(CORRECTS[0]) && !spaced;
+		t.gives = Shared.Happens.CORRECTION_ACCEPTED;
 		l.add(t);
 		if (t.sure) l.add(
 			new AsTyped(w) {
@@ -3444,6 +3467,7 @@ public class Clavier
 		String good = taken(before, ch);
 		if (good == null) return false;
 		String w = Learned.last(before);
+		happens(Shared.Happens.COMPLETION_CHOSEN);
 		Hotstrings.Edit e = new Hotstrings.Edit();
 		e.insert = good + (ch.equals(" ") ? ch : "");
 		e.restore = w + (ch.equals(" ") ? ch : "");
@@ -3540,7 +3564,7 @@ public class Clavier
 				}
 
 				public void lost() {
-					if (here == visit) said("Capture illisible");
+					if (here == visit) cannot("Capture illisible");
 				}
 			}
 		);
@@ -3728,7 +3752,7 @@ public class Clavier
 	@Override
 	public void clips() {
 		if (locked) {
-			said("Les textes copiés se voient une fois le téléphone déverrouillé");
+			cannot("Les textes copiés se voient une fois le téléphone déverrouillé");
 			return;
 		}
 		view.stop();
@@ -3750,13 +3774,24 @@ public class Clavier
 	@Override
 	public void voice() {
 		if (secret && !dictee.on()) {
-			said("La dictée est coupée dans les mots de passe");
+			cannot("La dictée est coupée dans les mots de passe");
 			return;
 		}
 		closeList();
 		dictee.toggle();
-		view.listening = dictee.on();
+		listens(dictee.on());
 		view.invalidate();
+	}
+
+	/** The sound of the event comes before the microphone, which would hear it. */
+	@Override
+	public void opens() {
+		happens(Shared.Happens.DICTATION_STARTED);
+	}
+
+	private void listens(boolean on) {
+		if (view.listening && !on) happens(Shared.Happens.DICTATION_ENDED);
+		view.listening = on;
 	}
 
 	/** Whether a dictated sentence is being written, which is one step. */
@@ -3776,7 +3811,7 @@ public class Clavier
 			c.setComposingText(speech.text(t), 1);
 			return;
 		}
-		view.listening = dictee.on();
+		listens(dictee.on());
 		Dictated.Order order = speech.order(t);
 		if (t.isEmpty()) c.finishComposingText();
 		else c.commitText(order == null ? speech.ends(t, following()) : "", 1);
@@ -3803,7 +3838,7 @@ public class Clavier
 
 	@Override
 	public void fix(String message) {
-		said(message);
+		cannot(message);
 		toFix = true;
 	}
 
@@ -3816,11 +3851,17 @@ public class Clavier
 		);
 	}
 
+	/** Says why nothing was done, to the hand and to the ear too. */
+	private void cannot(String message) {
+		happens(Shared.Happens.IMPOSSIBLE);
+		said(message);
+	}
+
 	@Override
 	public void said(String message) {
 		notice = message;
 		toFix = false;
-		if (message.isEmpty() || !dictee.on()) view.listening = false;
+		if (message.isEmpty() || !dictee.on()) listens(false);
 		tips();
 		view.invalidate();
 		if (!message.isEmpty() && !dictee.on()) view.postDelayed(
@@ -3840,7 +3881,7 @@ public class Clavier
 	@Override
 	public void speak() {
 		if (secret) {
-			said("La lecture est coupée dans les mots de passe");
+			cannot("La lecture est coupée dans les mots de passe");
 			return;
 		}
 		InputConnection c = getCurrentInputConnection();
@@ -3968,7 +4009,7 @@ public class Clavier
 			if (Sticker.is(b) && takes(Sticker.TYPE)) mime = Sticker.TYPE;
 			fit(f, mime, "Image", Shared.Texts.KEYBOARD_IMAGE_READY);
 		} catch (java.io.IOException e) {
-			said("Image illisible");
+			cannot("Image illisible");
 		}
 	}
 
@@ -3980,14 +4021,14 @@ public class Clavier
 				new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 			);
 		} catch (android.content.ActivityNotFoundException e) {
-			said("Aucun navigateur sur ce téléphone");
+			cannot("Aucun navigateur sur ce téléphone");
 		}
 	}
 
 	@Override
 	public void emoji(String e) {
 		last = null;
-		view.buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+		view.feel.at(Shared.Happens.SIGN);
 		InputConnection c = field();
 		if (c == null) return;
 		if (!secret) history.before(c, History.OTHER, SystemClock.uptimeMillis());
@@ -4328,6 +4369,7 @@ public class Clavier
 	@Override
 	public void takes(Tip t) {
 		notes();
+		if (t.gives >= 0) happens(t.gives);
 		t.run();
 		counts(false);
 	}

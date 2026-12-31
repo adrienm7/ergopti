@@ -71,15 +71,18 @@ enum Mode {
 		return p.getInt("apart" + key, p.getInt("space", Shared.Defaults.SPACE));
 	}
 
+	/** The setting that says which of the two a wide screen shows. */
+	static final String WIDE = "whole";
+
 	/** The one a screen shows. */
 	static Mode now(SharedPreferences p, boolean wide) {
-		return !wide ? NARROW : p.getBoolean("whole", false) ? WHOLE : SPLIT;
+		return !wide ? NARROW : p.getBoolean(WIDE, false) ? WHOLE : SPLIT;
 	}
 
 	/** Makes this one the choice for wide screens. */
 	void use(SharedPreferences p) {
 		if (this != NARROW) p.edit()
-			.putBoolean("whole", this == WHOLE)
+			.putBoolean(WIDE, this == WHOLE)
 			.apply();
 	}
 

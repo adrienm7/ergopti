@@ -258,11 +258,11 @@ Réglages : Couche tant que la touche est maintenue · Retour aux lettres après
 
 ### Vibration et son
 
-Chaque touche peut vibrer, faire un son, les deux ou aucun. Les deux réglages sont séparés. Sur Android, la force et la durée de la vibration se règlent, et cinq jeux de sons ont leur volume. Espace, Effacer et Entrée peuvent se distinguer au toucher.
+Chaque touche, correction ou hotstring peut avoir sa vibration et son bruit. Des styles tout prêts règlent tout d’un coup : discret, machine à écrire, mécanique, jeu, silencieux, accessible… Puis chaque événement, de la lettre à la correction refusée, prend une vibration et un son parmi des dizaines, ou rien. Une vibration se crée trait par trait ou en la tapant du doigt, un son peut venir du téléphone, et un style se partage en un fichier. Dans un mot de passe, toutes les touches se ressemblent.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Vibration · Son des touches · Force · Intensité · Durée · Différente selon la touche · Sons · Volume
+Réglages : Vibration · Son des touches · Force · Intensité · Durée · Différente selon la touche · Sons · Volume · Suivre le réglage tactile du téléphone · Hauteur · Variation d’une frappe à l’autre · Suivre le réglage des sons du toucher · Muet pendant un appel
 
 ## Écrire plus vite
 

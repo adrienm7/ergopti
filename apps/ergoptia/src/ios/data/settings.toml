@@ -417,6 +417,16 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
+"slot:feel_styles" = "the vibrations and the sounds by event: the core has them, its page is still to write"
+vibrate_follow = "see feel_styles"
+"slot:sound_own" = "see feel_styles"
+sound_pitch = "see feel_styles"
+sound_variation = "see feel_styles"
+sound_follow = "see feel_styles"
+sound_calls = "see feel_styles"
+"slot:feel_events" = "see feel_styles"
+"slot:feel_patterns" = "see feel_styles"
+"slot:feel_share" = "see feel_styles"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

@@ -2013,7 +2013,12 @@ public final class Reglages
 			},
 			again
 		);
-		else if (slot.equals("feel")) FeelRows.tries(ui, picture.feel);
+		else if (slot.equals("feel")) feelRows().tries();
+		else if (slot.equals("feel_styles")) feelRows().styles();
+		else if (slot.equals("feel_events")) feelRows().events();
+		else if (slot.equals("feel_patterns")) feelRows().patterns();
+		else if (slot.equals("feel_share")) feelRows().share();
+		else if (slot.equals("sound_own")) feelRows().own();
 		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
 		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
@@ -2022,6 +2027,17 @@ public final class Reglages
 		else if (slot.equals("sequences")) new StrikesPage(ui, again).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
+	}
+
+	@Override
+	public boolean draws(String key, String name, String help, String[] ids, String[] names, Act then) {
+		if (!key.equals(Feel.SET)) return false;
+		feelRows().main(name, help, ids, names, then);
+		return true;
+	}
+
+	private FeelRows feelRows() {
+		return new FeelRows(ui, picture.feel, undo, again);
 	}
 
 	private void tools() {
@@ -2349,7 +2365,7 @@ public final class Reglages
 
 	// ----- Files and permissions -----
 
-	private static Intent document(String type) {
+	static Intent document(String type) {
 		return new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type);
 	}
 
@@ -2427,7 +2443,9 @@ public final class Reglages
 				} finally {
 					in.close();
 				}
-			} else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
+			} else if (
+				feelRows().chosen(q, d.getData()) || words.chosen(q, d.getData()) || backup.chosen(q, d.getData())
+			) return;
 			show(page);
 		} catch (IOException e) {
 			ui.say("Rien n’a changé : " + e.getMessage());
@@ -2503,7 +2521,7 @@ public final class Reglages
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
-		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
+		if (Feel.concerns(key)) picture.feel.tried(Shared.Happens.LETTER);
 		redraw();
 	}
 

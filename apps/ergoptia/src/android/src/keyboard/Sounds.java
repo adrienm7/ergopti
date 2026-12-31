@@ -4,74 +4,54 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
+import android.media.MediaMetadataRetriever;
 import android.media.SoundPool;
 import android.util.Log;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.util.EnumMap;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
- * The sounds of the keys, each one computed here from a few tones and a breath of noise: no recording, so nothing to
- * license nor to carry. A set is written once in the cache, and the player of short sounds of Android keeps it ready.
+ * Plays the voices (Timbre). Each take is written once in the cache, and the player of short sounds of Android keeps
+ * those in use ready. A sound is named by its voice and by what it is for: « wood/enter ».
  */
 final class Sounds {
 
-	/** One part of a sound: a tone that goes from one pitch to another, or noise when it has none; how fast it dies. */
-	private static final class Part {
-
-		final float from, to, fades, level;
-
-		Part(float from, float to, float fades, float level) {
-			this.from = from;
-			this.to = to;
-			this.fades = fades;
-			this.level = level;
-		}
-	}
-
-	private static final Map<String, Part[]> SETS = new HashMap<String, Part[]>();
-	private static final int RATE = 44100;
-	/** A part is over once it is this many times its fading long. */
-	private static final float OVER = 6;
-	/** The first instants rise, or the speaker would crack. */
-	private static final float RISE_MS = .6f;
-	/** The highest point of every sound, under what clips. */
-	private static final float PEAK = .8f;
 	/** Rewrites the files of the cache when the sounds change. */
-	private static final int VERSION = 1;
-	private static final int HEAD = 44;
-	/** What a finger never does twice alike: each key is this much higher or lower than the last. */
-	private static final float VARIES = .04f;
-
-	static {
-		SETS.put("soft", new Part[] { new Part(210, 170, 11, 1), new Part(0, 0, 2.5f, .12f) });
-		SETS.put("click", new Part[] { new Part(2300, 1900, 2.2f, .7f), new Part(0, 0, 1.6f, .8f) });
-		SETS.put("wood", new Part[] { new Part(820, 780, 9, 1), new Part(1510, 1480, 5, .5f), new Part(0, 0, 1.2f, .3f) });
-		SETS.put("typewriter", new Part[] {
-			new Part(150, 120, 12, .7f),
-			new Part(3150, 3150, 6, .25f),
-			new Part(4720, 4720, 4, .2f),
-			new Part(0, 0, 4, 1),
-		});
-		SETS.put("drop", new Part[] { new Part(480, 1250, 14, 1) });
-	}
+	private static final int VERSION = 2;
+	private static final String CACHED = "sound-",
+		FILE = "sound-own";
+	/** The slowest and the fastest a sound of Android is played. */
+	private static final float SLOWEST = .5f,
+		FASTEST = 2;
+	private static final int STREAMS = 6;
+	private static final int BUFFER = 8192;
 
 	private static Sounds only;
+	private static JSONObject recipes;
 	private final Context c;
 	private SoundPool pool;
-	/** The set that is ready or on its way, and the number of each of its sounds in the player once it is there. */
-	private String set = Feel.ANDROID;
-	private final Map<Feel.Touch, Integer> there = new EnumMap<Feel.Touch, Integer>(Feel.Touch.class);
-	private final Map<Integer, Feel.Touch> coming = new HashMap<Integer, Feel.Touch>();
+	/** The sounds that are ready or on their way, and the number of each of their takes in the player, 0 until it is there. */
+	private Set<String> wanted = new TreeSet<String>();
+	private final Map<String, int[]> there = new HashMap<String, int[]>();
+	private final Map<Integer, String> coming = new HashMap<Integer, String>();
+	private final Map<Integer, Integer> takes = new HashMap<Integer, Integer>();
+	private final Map<String, Integer> before = new HashMap<String, Integer>();
 	/** What the settings asked to hear before it was there. */
-	private Feel.Touch waited;
-	private float loud;
+	private String waited;
+	private float loud, high;
 	private final Random varies = new Random();
 
 	private Sounds(Context c) {
@@ -83,18 +63,43 @@ final class Sounds {
 		return only;
 	}
 
-	/** Makes a set ready off the thread that draws, and lets the former one go. */
-	synchronized void use(final String name) {
-		if (name.equals(set)) return;
-		set = name;
+	static String key(String voice, String role) {
+		return voice + "/" + (voice.equals(Feel.OWN) ? Shared.Feedback.ROLES_ID[0] : role);
+	}
+
+	/** Whether a voice can be heard: one of the shared data, or that of the user once there is one. */
+	static boolean exists(Context c, String voice) {
+		return voice.equals(Feel.OWN) ? own(c).isFile() : Arrays.asList(Shared.Feedback.VOICES_ID).contains(voice);
+	}
+
+	/** Makes these sounds ready off the thread that draws, and lets the former ones go. */
+	synchronized void use(Set<String> names) {
+		if (names.equals(wanted)) return;
+		wanted = names;
 		there.clear();
 		coming.clear();
+		takes.clear();
 		waited = null;
 		if (pool != null) pool.release();
 		pool = null;
-		if (!SETS.containsKey(name)) return;
-		pool = new SoundPool.Builder()
-			.setMaxStreams(4)
+		if (names.isEmpty()) return;
+		pool = player();
+		start(pool, new ArrayList<String>(names), true);
+	}
+
+	/** Makes one more ready, for who only listens to it. */
+	synchronized void also(String name) {
+		if (wanted.contains(name)) return;
+		Set<String> all = new TreeSet<String>(wanted);
+		all.add(name);
+		wanted = all;
+		if (pool == null) pool = player();
+		start(pool, java.util.Collections.singletonList(name), false);
+	}
+
+	private SoundPool player() {
+		SoundPool p = new SoundPool.Builder()
+			.setMaxStreams(STREAMS)
 			.setAudioAttributes(
 				new AudioAttributes.Builder()
 					.setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -102,7 +107,7 @@ final class Sounds {
 					.build()
 			)
 			.build();
-		pool.setOnLoadCompleteListener(
+		p.setOnLoadCompleteListener(
 			new SoundPool.OnLoadCompleteListener() {
 				@Override
 				public void onLoadComplete(SoundPool from, int id, int status) {
@@ -110,57 +115,92 @@ final class Sounds {
 				}
 			}
 		);
-		final SoundPool now = pool;
+		return p;
+	}
+
+	private void start(final SoundPool now, final List<String> names, final boolean cleans) {
 		new Thread("sounds") {
 			@Override
 			public void run() {
-				load(now, name);
+				if (cleans) clean(names);
+				for (String name : names) load(now, name);
 			}
 		}.start();
 	}
 
+	/** The sounds nobody uses any more leave the cache. */
+	private void clean(List<String> names) {
+		File[] all = c.getCacheDir().listFiles();
+		if (all == null) return;
+		for (File f : all) {
+			boolean used = !f.getName().startsWith(CACHED);
+			for (String name : names) used |= f.getName().startsWith(begins(name));
+			if (!used && !f.delete()) Log.w("Clavier", f + " not deleted");
+		}
+	}
+
+	private static String begins(String name) {
+		return CACHED + VERSION + "-" + name.replace('/', '-') + "-";
+	}
+
 	private void load(SoundPool now, String name) {
-		for (Feel.Touch t : Feel.Touch.values()) {
-			if (t.effect == 0) continue;
-			try {
-				File f = file(name, t);
-				synchronized (this) {
-					// Another set was chosen meanwhile, and this player is closed.
-					if (now != pool) return;
-					coming.put(now.load(f.getPath(), 1), t);
+		try {
+			File[] files = files(name);
+			synchronized (this) {
+				// Others were chosen meanwhile, and this player is closed.
+				if (now != pool) return;
+				there.put(name, new int[files.length]);
+				for (int i = 0; i < files.length; i++) {
+					int id = now.load(files[i].getPath(), 1);
+					coming.put(id, name);
+					takes.put(id, i);
 				}
-			} catch (IOException e) {
-				// The keys stay silent, which harms nothing they write.
-				Log.w("Clavier", "sound " + name, e);
-				return;
 			}
+		} catch (IOException e) {
+			// The keys stay silent, which harms nothing they write.
+			Log.w("Clavier", "sound " + name, e);
 		}
 	}
 
 	private synchronized void came(SoundPool from, int id, int status) {
 		if (from != pool || status != 0 || !coming.containsKey(id)) return;
-		Feel.Touch t = coming.remove(id);
-		there.put(t, id);
-		if (t == waited) {
+		String name = coming.remove(id);
+		there.get(name)[takes.remove(id)] = id;
+		if (name.equals(waited)) {
 			waited = null;
-			play(set, t, loud, false);
+			from.play(id, loud, loud, 1, 0, high);
 		}
 	}
 
-	/** Plays a sound of the set that is ready; one that is not yet is heard late when it `waits`, else never. */
-	synchronized void play(String name, Feel.Touch t, float volume, boolean waits) {
-		use(name);
-		Integer id = there.get(t);
-		if (id != null) pool.play(id, volume, volume, 1, 0, 1 + VARIES * (2 * varies.nextFloat() - 1));
+	/**
+	 * Plays a sound that is ready; one that is not yet is heard late when it `waits`, else never.
+	 * @param place Where the key is on its row, which chooses the note of a voice that sings.
+	 */
+	synchronized void play(String name, float place, float volume, float pitch, float varied, boolean waits) {
+		int[] ids = there.get(name);
+		float rate = Math.max(SLOWEST, Math.min(FASTEST, pitch * (1 + varied * (2 * varies.nextFloat() - 1))));
+		int take = ids == null ? 0 : take(name, place, ids.length);
+		if (ids != null && ids[take] != 0) pool.play(ids[take], volume, volume, 1, 0, rate);
 		else if (waits) {
-			waited = t;
+			waited = name;
 			loud = volume;
+			high = rate;
 		}
 	}
 
-	/** Plays one sound now, whatever set the keys have, and keeps nothing of it. */
-	static void once(String name, Feel.Touch t, float volume) {
-		float[] all = made(name, t);
+	/** The note of the key, or a take that is not the last one heard. */
+	private int take(String name, float place, int count) {
+		if (count == 1) return 0;
+		if (count > Shared.Feedback.SYNTHESIS_TAKES) return Timbre.note(place, count);
+		Integer last = before.get(name);
+		int next = last == null ? 0 : (last + 1 + varies.nextInt(count - 1)) % count;
+		before.put(name, next);
+		return next;
+	}
+
+	/** Plays one sound now, whatever the keys have, and keeps nothing of it. */
+	static void once(Context c, String voice, String role, float volume) {
+		float[] all = voice(c, voice).made(role, 0);
 		short[] s = new short[all.length];
 		for (int i = 0; i < s.length; i++) s[i] = (short) Math.round(all[i] * volume * Short.MAX_VALUE);
 		AudioTrack a = new AudioTrack.Builder()
@@ -168,7 +208,7 @@ final class Sounds {
 			.setAudioFormat(
 				new AudioFormat.Builder()
 					.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-					.setSampleRate(RATE)
+					.setSampleRate(Timbre.RATE)
 					.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
 					.build()
 			)
@@ -196,74 +236,88 @@ final class Sounds {
 		a.play();
 	}
 
-	private File file(String name, Feel.Touch t) throws IOException {
-		File f = new File(c.getCacheDir(), "sound-" + VERSION + "-" + name + "-" + t.name() + ".wav");
-		if (f.exists()) return f;
+	/** The recipe of a voice, read from the file that holds them all once one of them is asked for. */
+	static synchronized Timbre voice(Context c, String id) {
+		try {
+			if (recipes == null) recipes = new JSONObject(Store.asset(c, "voices.json"));
+			return new Timbre(recipes.getJSONObject(id));
+		} catch (IOException | JSONException e) {
+			throw new IllegalStateException("voices", e);
+		}
+	}
+
+	/** Every take of a sound, written now for those the cache does not have. */
+	private File[] files(String name) throws IOException {
+		String[] n = name.split("/");
+		if (n[0].equals(Feel.OWN)) return new File[] { own(c) };
+		Timbre v = voice(c, n[0]);
+		File[] r = new File[v.takes(n[1])];
+		for (int i = 0; i < r.length; i++) {
+			r[i] = new File(c.getCacheDir(), begins(name) + i + ".wav");
+			if (!r[i].exists()) keep(r[i], Timbre.wav(v.made(n[1], i)));
+		}
+		return r;
+	}
+
+	private static void keep(File f, byte[] bytes) throws IOException {
 		File part = new File(f.getPath() + ".part");
 		FileOutputStream o = new FileOutputStream(part);
 		try {
-			o.write(wav(made(name, t)));
+			o.write(bytes);
 		} finally {
 			o.close();
 		}
 		// Whole or absent: the application may be stopped while it writes.
 		if (!part.renameTo(f)) throw new IOException("cannot name " + f);
-		return f;
 	}
 
-	/** How much lower or higher this key sounds than a letter. */
-	private static float pitch(Feel.Touch t) {
-		return t == Feel.Touch.SPACE ? .74f : t == Feel.Touch.BACK ? 1.22f : t == Feel.Touch.ENTER ? .6f : 1;
+	// ----- The user's own -----
+
+	static File own(Context c) {
+		return new File(c.getFilesDir(), FILE);
 	}
 
-	/** The samples of a sound, from -1 to 1. */
-	static float[] made(String name, Feel.Touch t) {
-		Part[] parts = SETS.get(name);
-		float pitch = pitch(t),
-			longest = 0;
-		for (Part p : parts) longest = Math.max(longest, p.fades);
-		int n = (int) (((longest * OVER) / pitch / 1000) * RATE);
-		float[] r = new float[n];
-		// The same noise each time: a sound is a value like another.
-		Random noise = new Random(1);
-		for (Part p : parts) {
-			double turn = 0,
-				fades = (p.fades / pitch / 1000) * RATE;
-			for (int i = 0; i < n; i++) {
-				double far = 1 - Math.exp(-i / fades);
-				turn += (2 * Math.PI * pitch * (p.from + (p.to - p.from) * far)) / RATE;
-				r[i] += (float) (p.level * Math.exp(-i / fades) * (p.from == 0 ? 2 * noise.nextDouble() - 1 : Math.sin(turn)));
-			}
+	/** Keeps a sound of the user's own, once it is known to be one, short and light; else says why not. */
+	static void own(Context c, InputStream in) throws IOException {
+		byte[] all = whole(in, Shared.Feedback.LIMITS_SOUND_BYTES, Shared.Texts.FEEDBACK_HEAVY);
+		File tried = new File(c.getCacheDir(), FILE);
+		keep(tried, all);
+		try {
+			long ms = lasts(tried);
+			if (ms <= 0) throw new IOException(Shared.Texts.FEEDBACK_NO_SOUND);
+			if (ms > Shared.Feedback.LIMITS_SOUND_MS) throw new IOException(Shared.Texts.FEEDBACK_LONG);
+			keep(own(c), all);
+		} finally {
+			if (!tried.delete()) Log.w("Clavier", tried + " not deleted");
 		}
-		float most = 0;
-		int rise = (int) ((RISE_MS / 1000) * RATE);
-		for (int i = 0; i < n; i++) {
-			r[i] *= Math.min(1, (float) i / rise) * Math.min(1, (float) (n - 1 - i) / rise);
-			most = Math.max(most, Math.abs(r[i]));
+		of(c).use(new TreeSet<String>());
+	}
+
+	/** A file whole, refused with this text as soon as it is heavier than it may. */
+	static byte[] whole(InputStream in, int heaviest, String refusal) throws IOException {
+		ByteArrayOutputStream all = new ByteArrayOutputStream();
+		byte[] b = new byte[BUFFER];
+		for (int n = in.read(b); n > 0; n = in.read(b)) {
+			all.write(b, 0, n);
+			if (all.size() > heaviest) throw new IOException(refusal);
 		}
-		for (int i = 0; i < n; i++) r[i] *= PEAK / most;
-		return r;
+		return all.toByteArray();
 	}
 
-	/** These samples as a file: one channel of 16 bits. */
-	static byte[] wav(float[] samples) {
-		int bytes = 2 * samples.length;
-		ByteBuffer b = ByteBuffer.allocate(HEAD + bytes).order(ByteOrder.LITTLE_ENDIAN);
-		b.put(new byte[] { 'R', 'I', 'F', 'F' }).putInt(HEAD - 8 + bytes);
-		b.put(new byte[] { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ' });
-		b.putInt(16)
-			.putShort((short) 1)
-			.putShort((short) 1);
-		b.putInt(RATE)
-			.putInt(2 * RATE)
-			.putShort((short) 2)
-			.putShort((short) 16);
-		b.put(new byte[] { 'd', 'a', 't', 'a' }).putInt(bytes);
-		for (float s : samples) b.putShort((short) Math.round(s * Short.MAX_VALUE));
-		return b.array();
-	}
-
-	static java.util.Set<String> sets() {
-		return SETS.keySet();
+	/** How long a sound is, in milliseconds; 0 for a file that is none. */
+	private static long lasts(File f) throws IOException {
+		MediaMetadataRetriever m = new MediaMetadataRetriever();
+		try {
+			m.setDataSource(f.getPath());
+			String ms = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION),
+				heard = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO);
+			return ms == null || heard == null ? 0 : Long.parseLong(ms);
+		} catch (RuntimeException e) {
+			// What Android answers for a file it cannot read.
+			Log.w("Clavier", "own sound", e);
+			return 0;
+		} finally {
+			m.release();
+		}
 	}
 }

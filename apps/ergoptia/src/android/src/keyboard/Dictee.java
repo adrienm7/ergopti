@@ -29,6 +29,8 @@ final class Dictee implements RecognitionListener {
 		/** At the `end` of what is said between two pauses, `on` tells whether it still listens. */
 		void heard(String text, boolean end);
 		void said(String message);
+		/** The microphone is about to open. */
+		void opens();
 		/** The microphone has to be allowed first. */
 		void ask();
 		/** Something has to be set before the engine can listen. */
@@ -135,15 +137,20 @@ final class Dictee implements RecognitionListener {
 			.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, ENDS_AFTER)
 			.putExtra(ENDS_AFTER, silence() > 0 ? silence() : Shared.Tuning.DICTATION_ENDLESS_MS);
 		// Before the microphone opens, which would hear it.
+		host.opens();
 		if (Store.prefs(c).getBoolean(CHIME, Shared.Defaults.DICTATION_SOUND)) Sounds.once(
-			"drop",
-			Feel.Touch.SPACE,
+			c,
+			CHIME_VOICE,
+			CHIME_ROLE,
 			CHIME_VOLUME
 		);
 		ask();
 		host.said(e.equals(LOCAL) ? "Parle…" : AWAY);
 	}
 
+	/** The sound that says the microphone opens. */
+	private static final String CHIME_VOICE = "drop",
+		CHIME_ROLE = "space";
 	private static final float CHIME_VOLUME = .5f;
 	/**
 	 * What ends a session that goes on through the pauses, from Android 13 on: the silence of the setting. An engine

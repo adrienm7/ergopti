@@ -34,8 +34,10 @@ has none.
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.
 - `Held`: what a long press gives, the user's own signs by key; `HeldPage` is its page, and `HeldUses` may order them by use. `Tools`: the
   order of the buttons of the bar, put in order in `Sorted`, a list with handles to drag or to press.
-- `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
-  carried, and `FeelRows` tries both in the settings.
+- `Feel`: what the hand and the ear get for each event of `feedback.json`; when several meet, the most important one is
+  given. `Choices` reads what the user chose for an event, its group or all of them, `Rhythm` is a vibration and what each
+  motor makes of it, `Timbre` computes the samples of a sound, so none is recorded nor carried, and `Sounds` plays them.
+  `FeelRows` draws their settings, and `FeelStyle` writes and reads a style as a file.
 - `FieldKeys`: « / », « @ » and « .com » beside Space where the field asks for them, and what a long press on a digit gives;
   `Palm`: what is no finger, from the size of the touch; `Walk`: whether the user walks, to aim wider, off at first.
 - `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.

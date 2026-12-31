@@ -10,7 +10,6 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.SystemClock;
-import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import ergopti.dictionary.KeyNeighbours;
@@ -153,7 +152,7 @@ final class KeyboardView extends View {
 			Tip t = pressed;
 			pressed = null;
 			if (t == null) return;
-			buzz(HapticFeedbackConstants.LONG_PRESS);
+			feel.at(Shared.Happens.HOLD_OPENED);
 			t.held.run();
 		}
 	};
@@ -978,6 +977,7 @@ final class KeyboardView extends View {
 
 	/** Goes from the digits to the letters and back. */
 	void padOrLetters() {
+		feel.at(Shared.Happens.LAYER_CHANGED);
 		lettered = !lettered;
 		sym = false;
 		alt = 0;
@@ -989,6 +989,12 @@ final class KeyboardView extends View {
 
 	/** From the letters to the signs, or back. */
 	private void turn() {
+		feel.at(Shared.Happens.LAYER_CHANGED);
+		flip();
+	}
+
+	/** The same, when the keyboard does it by itself or after another gesture, which has told already. */
+	private void flip() {
 		sym = !sym;
 		stale = true;
 		alt = 0;
@@ -998,12 +1004,12 @@ final class KeyboardView extends View {
 
 	/** After what ends a visit to the signs, the letters come back by themselves. */
 	private void letters() {
-		if (sym && prefs().getBoolean(LETTERS_BACK, Shared.Defaults.LETTERS_BACK)) turn();
+		if (sym && prefs().getBoolean(LETTERS_BACK, Shared.Defaults.LETTERS_BACK)) flip();
 	}
 
 	/** Another field starts with its letters. */
 	void fresh() {
-		if (sym) turn();
+		if (sym) flip();
 	}
 
 	/** Whether the digits wait behind the letters. */
@@ -2725,8 +2731,35 @@ final class KeyboardView extends View {
 		walk.read(seen == VISIBLE && !still && prefs().getBoolean(Walk.ON, Shared.Defaults.WALK));
 	}
 
-	void buzz(int kind) {
-		feel.at(kind == HapticFeedbackConstants.LONG_PRESS ? Feel.Touch.HOLD : Feel.Touch.LETTER);
+	/** What pressing a key is for the hand and the ear. */
+	private int event(Board.Key k) {
+		switch (k.kind) {
+			case Board.SPACE:
+				return Shared.Happens.SPACE;
+			case Board.BACK:
+			case Board.WORD:
+			case Board.DELETE:
+			case Board.DELETE_WORD:
+				return Shared.Happens.BACK;
+			case Board.ENTER:
+				return Shared.Happens.ENTER;
+			case Board.STAR:
+				return Shared.Happens.MAGIC;
+			case Board.TEXT:
+				return Shared.Happens.SIGN;
+			case Board.CHAR:
+				String v = value(k, level());
+				return v == null || v.isEmpty() || Way.is(v) || Guess.is(v) || Character.isLetter(v.codePointAt(0))
+					? Shared.Happens.LETTER
+					: Shared.Happens.SIGN;
+			default:
+				return Shared.Happens.SHIFT;
+		}
+	}
+
+	/** The same key where it stands on its row, for the sounds that are notes. */
+	private void feels(Board.Key k, float x) {
+		feel.at(event(k), getWidth() == 0 ? 0 : x / getWidth());
 	}
 
 	/** A picture of the keyboard for the app's page: a tap on a key asks to change it. */
@@ -2805,7 +2838,7 @@ final class KeyboardView extends View {
 		if (f.hold != null) hand.removeCallbacks(f.hold);
 		if (repeat != null) hand.removeCallbacks(repeat);
 		repeat = null;
-		if (f.signs && sym) turn();
+		if (f.signs && sym) flip();
 		if (f.inside) {
 			// The layer it held is that of before.
 			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
@@ -2819,7 +2852,7 @@ final class KeyboardView extends View {
 	void stop() {
 		release(false);
 		// Asked only on the page of the signs: a field that closes makes no object for it.
-		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
+		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) flip();
 		swept = Float.NaN;
 		group.clear();
 		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
@@ -2861,7 +2894,7 @@ final class KeyboardView extends View {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
 		if (scan != null && !onBar(y)) {
-			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+			feel.at(Shared.Happens.LETTER);
 			scan.press();
 			return;
 		}
@@ -2881,7 +2914,7 @@ final class KeyboardView extends View {
 			for (Finger o : fingers.values()) if (!o.done && !o.inside && o.pick == null && ordered(o.key.kind)) fire(o);
 		}
 		if (onBar(y) && !meantKey(x, y)) {
-			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+			feel.at(Shared.Happens.BAR);
 			presser = id;
 			swept = Float.NaN;
 			if (keysBox.contains(x, y)) {
@@ -2964,7 +2997,7 @@ final class KeyboardView extends View {
 			f.went(x, y);
 		}
 		final int kind = f.key.kind;
-		feel.at(Feel.Touch.of(kind));
+		feels(f.key, x);
 		if (
 			(kind == Board.SHIFT || kind == Board.ALT) &&
 			prefs().getBoolean("momentary", Shared.Defaults.MOMENTARY) &&
@@ -3010,7 +3043,7 @@ final class KeyboardView extends View {
 
 					public void run() {
 						boolean word = Eraser.words(prefs(), kind, n);
-						if (word) feel.at(Feel.Touch.STEP);
+						feel.at(word ? Shared.Happens.WORD_STEP : Shared.Happens.BACK_HELD);
 						again(word ? Board.WORD : kind);
 						hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n));
 					}
@@ -3021,7 +3054,7 @@ final class KeyboardView extends View {
 				public void run() {
 					if (!host.cased(true)) return;
 					f.done = true;
-					buzz(HapticFeedbackConstants.LONG_PRESS);
+					feel.at(Shared.Happens.HOLD_OPENED);
 					invalidate();
 				}
 			};
@@ -3030,7 +3063,7 @@ final class KeyboardView extends View {
 			f.hold = new Runnable() {
 				public void run() {
 					f.done = true;
-					buzz(HapticFeedbackConstants.LONG_PRESS);
+					feel.at(Shared.Happens.HOLD_OPENED);
 					host.act("newline");
 				}
 			};
@@ -3088,7 +3121,7 @@ final class KeyboardView extends View {
 		}
 		fingers.put(id, f);
 		group.add(f);
-		buzz(HapticFeedbackConstants.KEYBOARD_TAP);
+		feels(f.key, x);
 		return true;
 	}
 
@@ -3168,7 +3201,7 @@ final class KeyboardView extends View {
 		for (Finger f : group) f.done = true;
 		group.clear();
 		if (!a.equals(Gestes.NONE)) {
-			buzz(HapticFeedbackConstants.LONG_PRESS);
+			feel.at(Shared.Happens.GESTURE_DONE);
 			host.act(a);
 		}
 	}
@@ -3251,7 +3284,7 @@ final class KeyboardView extends View {
 			y = Math.max(0, r.top - 58 * dp);
 		f.pop = new RectF(x, y, x + w, y + 54 * dp);
 		f.x = f.pop.left + cell * 1.5f - r.centerX();
-		buzz(HapticFeedbackConstants.LONG_PRESS);
+		feel.at(Shared.Happens.HOLD_OPENED);
 	}
 
 	private void slide(Finger f, float x, float y) {
@@ -3274,7 +3307,9 @@ final class KeyboardView extends View {
 		else if (f.erases) erase(f, x);
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", Shared.Defaults.SWIPE)) {
+			int was = f.swipe;
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
+			if (f.swipe != 0 && f.swipe != was) feel.at(Shared.Happens.KEY_SLID);
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
 		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", Shared.Defaults.GLIDE)) glide(f, x, y);
 		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
@@ -3308,6 +3343,7 @@ final class KeyboardView extends View {
 		long now = SystemClock.uptimeMillis();
 		int by = far ? letters * hurried(Math.abs(letters) * LETTER_DP, now - f.step) : letters;
 		f.step = now;
+		feel.at(Shared.Happens.CURSOR_MOVED);
 		if (!f.selects) {
 			if (by != 0) host.move(by);
 			for (int i = Math.abs(lines); i > 0; i--) host.act(lines < 0 ? "lineup" : "linedown");
@@ -3336,8 +3372,8 @@ final class KeyboardView extends View {
 			box(f.key, r);
 			if (r.contains(x, y)) return;
 			f.signs = true;
-			turn();
-			feel.at(Feel.Touch.STEP);
+			feel.at(Shared.Happens.SIGNS_SLID);
+			flip();
 		}
 		Board.Key k = find(x, y);
 		// Between the keys, the last one stays: the finger only leaves it for another.
@@ -3354,7 +3390,7 @@ final class KeyboardView extends View {
 		if (words == f.words) return;
 		if (repeat != null) hand.removeCallbacks(repeat);
 		f.words = words;
-		feel.at(Feel.Touch.STEP);
+		feel.at(Shared.Happens.WORD_STEP);
 		host.slides(words);
 	}
 
@@ -3535,7 +3571,7 @@ final class KeyboardView extends View {
 		if (a.equals(Gestes.NONE)) return false;
 		f.done = true;
 		if (f.hold != null) hand.removeCallbacks(f.hold);
-		buzz(HapticFeedbackConstants.LONG_PRESS);
+		feel.at(Shared.Happens.GESTURE_DONE);
 		host.act(a);
 		return true;
 	}
@@ -3592,6 +3628,7 @@ final class KeyboardView extends View {
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;
+			feel.at(Shared.Happens.HOLD_CHOSEN);
 			gives(f.key, v);
 			return;
 		}
@@ -3604,7 +3641,7 @@ final class KeyboardView extends View {
 			}
 		}
 		press(f);
-		if (f.signs && sym) turn();
+		if (f.signs && sym) flip();
 	}
 
 	/** Does what a key is for, once its finger lifts. */

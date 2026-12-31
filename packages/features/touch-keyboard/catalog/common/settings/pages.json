@@ -8,7 +8,10 @@
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
 		{ "id": "nameContacts", "default": false },
-		{ "id": "systemBackup", "default": true }
+		{ "id": "systemBackup", "default": true },
+		{ "id": "vibrate_events", "default": "{}" },
+		{ "id": "sound_events", "default": "{}" },
+		{ "id": "vibration_patterns", "default": "{}" }
 	],
 	"pages": {
 		"typing": [
@@ -494,6 +497,15 @@
 				]
 			},
 			{
+				"title": "Style",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "feel_styles"
+					}
+				]
+			},
+			{
 				"title": "Vibration",
 				"rows": [
 					{
@@ -526,13 +538,10 @@
 						"max": 100,
 						"step": 5,
 						"when": {
-							"id": "vibrateKind",
-							"in": ["own"],
-							"and": {
-								"id": "vibrate",
-								"in": [true]
-							}
-						}
+							"id": "vibrate",
+							"in": [true]
+						},
+						"help": "Pour les vibrations réglées ici, celles de la liste comprises"
 					},
 					{
 						"type": "slider",
@@ -564,6 +573,18 @@
 						}
 					},
 					{
+						"type": "switch",
+						"id": "vibrate_follow",
+						"more": true,
+						"label": "Suivre le réglage tactile du téléphone",
+						"help": "Coupé, les vibrations réglées ici se sentent même si celles du toucher sont éteintes dans Android",
+						"default": true,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					},
+					{
 						"type": "slot",
 						"slot": "feel",
 						"when": {
@@ -588,12 +609,13 @@
 						"type": "choice",
 						"id": "soundSet",
 						"label": "Sons",
-						"choices": "choices.soundSet",
+						"choices": "feedback.sounds",
 						"default": "android",
 						"when": {
 							"id": "sound",
 							"in": [true]
-						}
+						},
+						"redraws": true
 					},
 					{
 						"type": "slider",
@@ -611,11 +633,99 @@
 					},
 					{
 						"type": "slot",
+						"slot": "sound_own",
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sound_pitch",
+						"label": "Hauteur",
+						"unit": " %",
+						"default": 100,
+						"min": 60,
+						"max": 160,
+						"step": 5,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "sound_variation",
+						"more": true,
+						"label": "Variation d’une frappe à l’autre",
+						"unit": " %",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "sound_follow",
+						"more": true,
+						"label": "Suivre le réglage des sons du toucher",
+						"help": "Muet aussi quand Android ne fait aucun son au toucher",
+						"default": false,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "sound_calls",
+						"more": true,
+						"label": "Muet pendant un appel",
+						"default": true,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
 						"slot": "feel",
 						"when": {
 							"id": "sound",
 							"in": [true]
 						}
+					}
+				]
+			},
+			{
+				"title": "Par événement",
+				"help": "Une vibration et un son pour chaque chose qui arrive. Quand plusieurs arrivent ensemble, la plus importante seule se fait sentir.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "feel_events"
+					}
+				]
+			},
+			{
+				"title": "Mes vibrations",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "feel_patterns"
+					}
+				]
+			},
+			{
+				"title": "Partager",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "feel_share"
 					}
 				]
 			},

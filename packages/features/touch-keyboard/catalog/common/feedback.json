@@ -1,0 +1,1699 @@
+{
+	"_comment": "What the phone keyboards give back to the hand and to the ear. « events »: what may happen, the first of the list winning when several meet (« meets »); « base » is what each gives while the user chose nothing, by its place in « bases », and an empty one gives nothing. « patterns »: vibrations, each stroke being its length and the pause after it in milliseconds, then its force in percent; « crisp » is the same in the ready effects of a motor that has them (name, force, pause before). « voices »: sounds computed on the phone from their parts, never recorded, so none has an owner: a tone from one pitch to another, or a breath of noise when it has no pitch, around « band » when it names one; « fades » is how fast it dies and « at » when it begins, in milliseconds. « styles » set everything at once, « setting=value » as in profiles.json.",
+	"meets": {
+		"_comment": "Signals nearer than this, in milliseconds, are one moment: only the first in the order of the events is given. Two keys never wait for each other.",
+		"window": 90
+	},
+	"limits": {
+		"strokes": 12,
+		"leastLength": 2,
+		"mostLength": 400,
+		"mostPause": 600,
+		"leastForce": 5,
+		"mostForce": 100,
+		"mostTotal": 2000,
+		"name": 40,
+		"patterns": 50,
+		"soundMs": 1500,
+		"soundBytes": 512000,
+		"first": [25, 0, 70],
+		"firstPause": 80,
+		"step": 5,
+		"leap": 10,
+		"drawn": 600,
+		"styleBytes": 262144
+	},
+	"settings": [
+		"vibrate",
+		"vibrateKind",
+		"vibrateForce",
+		"vibrateLength",
+		"vibrateApart",
+		"vibrate_events",
+		"vibrate_follow",
+		"sound",
+		"soundSet",
+		"soundVolume",
+		"sound_pitch",
+		"sound_variation",
+		"sound_events",
+		"sound_follow",
+		"sound_calls"
+	],
+	"tries": [
+		{
+			"event": "letter",
+			"name": "Lettre"
+		},
+		{
+			"event": "space",
+			"name": "Espace"
+		},
+		{
+			"event": "back",
+			"name": "Effacer"
+		},
+		{
+			"event": "enter",
+			"name": "Entrée"
+		},
+		{
+			"event": "hold_opened",
+			"name": "Long"
+		}
+	],
+	"synthesis": {
+		"_comment": "How the voices are made from their parts, the same on every phone. « over »: a part ends after so many times its fading. « rise »: the first and last instants, in milliseconds. « peak »: the highest point of every voice. « takes »: how many ways a letter and another key sound, so that no two strokes are alike; each is drawn within these shares of the recipe. « square »: the odd multiples of a tone that make a square one, without the shrill of the higher ones. « beside »: where the chances of the takes begin, away from those of the noise.",
+		"rate": 44100,
+		"over": 6,
+		"rise": 0.6,
+		"peak": 0.8,
+		"takes": 4,
+		"otherTakes": 2,
+		"tone": 0.03,
+		"force": 0.15,
+		"moment": 0.1,
+		"mostGain": 4,
+		"octave": 12,
+		"second": 1000,
+		"square": [1, 3, 5, 7],
+		"beside": 1000
+	},
+	"file": {
+		"_comment": "A style as a file: what it says it is, and how the name of a vibration of the user's own begins.",
+		"kind": "keyboard-style",
+		"format": 1,
+		"own": "own_"
+	},
+	"devices": {
+		"_comment": "« asks »: how long, in milliseconds, what the phone said of a call and of its own touch sounds holds. What a stroke becomes on a motor that only turns or not: longer when it is strong, by « least » plus its force. On iOS, which gives a keyboard taps alone: one tap, or one more every « tapEach » milliseconds while it lasts; « light » and « medium » are the forces, in percent, under which the tap is that soft.",
+		"asks": 1000,
+		"least": 0.5,
+		"tapEach": 40,
+		"light": 40,
+		"medium": 75
+	},
+	"sounds": {
+		"_comment": "What the list of the sounds offers besides the voices that are no signals: the sounds of the phone first, and one of the user's own last.",
+		"phone": {
+			"id": "android",
+			"name": "Ceux du téléphone"
+		},
+		"own": {
+			"id": "own",
+			"name": "Mon son"
+		}
+	},
+	"roles": [
+		{
+			"id": "letter",
+			"pitch": 1
+		},
+		{
+			"id": "space",
+			"pitch": 0.74
+		},
+		{
+			"id": "back",
+			"pitch": 1.22
+		},
+		{
+			"id": "enter",
+			"pitch": 0.6
+		}
+	],
+	"groups": [
+		{
+			"id": "alerts",
+			"name": "Erreurs"
+		},
+		{
+			"id": "words",
+			"name": "Mots et corrections"
+		},
+		{
+			"id": "hotstrings",
+			"name": "Hotstrings et touche ★"
+		},
+		{
+			"id": "changes",
+			"name": "Changements et actions"
+		},
+		{
+			"id": "moves",
+			"name": "Appuis longs et glissés"
+		},
+		{
+			"id": "signals",
+			"name": "Morse, braille et signaux"
+		},
+		{
+			"id": "keys",
+			"name": "Touches"
+		}
+	],
+	"bases": [
+		{
+			"id": "letter",
+			"longer": 1,
+			"stronger": 1,
+			"heard": true
+		},
+		{
+			"id": "space",
+			"longer": 1.5,
+			"stronger": 0.8,
+			"heard": true
+		},
+		{
+			"id": "back",
+			"longer": 0.6,
+			"stronger": 0.8,
+			"heard": true
+		},
+		{
+			"id": "enter",
+			"longer": 1.8,
+			"stronger": 1.2,
+			"heard": true
+		},
+		{
+			"id": "hold",
+			"longer": 2,
+			"stronger": 1.4,
+			"heard": false
+		},
+		{
+			"id": "step",
+			"longer": 0.5,
+			"stronger": 0.7,
+			"heard": false
+		}
+	],
+	"events": [
+		{
+			"id": "impossible",
+			"group": "alerts",
+			"name": "Action impossible",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "sign_refused",
+			"group": "signals",
+			"name": "Signaux qui ne sont aucune lettre",
+			"base": "hold",
+			"role": "letter"
+		},
+		{
+			"id": "correction_undone",
+			"group": "words",
+			"name": "Correction refusée ou reprise",
+			"base": "",
+			"role": "back"
+		},
+		{
+			"id": "correction_made",
+			"group": "words",
+			"name": "Correction faite toute seule",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "correction_accepted",
+			"group": "words",
+			"name": "Correction acceptée",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "magic_nothing",
+			"group": "hotstrings",
+			"name": "★ ne trouve rien",
+			"base": "",
+			"role": "back"
+		},
+		{
+			"id": "hotstring_personal",
+			"group": "hotstrings",
+			"name": "Hotstring personnelle",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "hotstring_builtin",
+			"group": "hotstrings",
+			"name": "Hotstring fournie",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "completion_chosen",
+			"group": "words",
+			"name": "Proposition choisie",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "word_drawn",
+			"group": "words",
+			"name": "Mot tracé",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "dictation_started",
+			"group": "changes",
+			"name": "Début de la dictée",
+			"base": "",
+			"role": "space"
+		},
+		{
+			"id": "dictation_ended",
+			"group": "changes",
+			"name": "Fin de la dictée",
+			"base": "",
+			"role": "space"
+		},
+		{
+			"id": "layout_changed",
+			"group": "changes",
+			"name": "Disposition, clavier ou mode changé",
+			"base": "",
+			"role": "space"
+		},
+		{
+			"id": "copied",
+			"group": "changes",
+			"name": "Copier ou couper",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "pasted",
+			"group": "changes",
+			"name": "Coller",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "layer_changed",
+			"group": "changes",
+			"name": "Couche changée",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "gesture_done",
+			"group": "moves",
+			"name": "Geste reconnu",
+			"base": "hold",
+			"role": "letter"
+		},
+		{
+			"id": "hold_opened",
+			"group": "moves",
+			"name": "Appui long ouvert",
+			"base": "hold",
+			"role": "letter"
+		},
+		{
+			"id": "hold_chosen",
+			"group": "moves",
+			"name": "Signe choisi par appui long",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "key_slid",
+			"group": "moves",
+			"name": "Glissé sur une touche",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "signs_slid",
+			"group": "moves",
+			"name": "Glissé depuis ?123",
+			"base": "step",
+			"role": "letter"
+		},
+		{
+			"id": "word_step",
+			"group": "moves",
+			"name": "Mot effacé en glissant",
+			"base": "step",
+			"role": "back"
+		},
+		{
+			"id": "cursor_moved",
+			"group": "moves",
+			"name": "Curseur déplacé par Espace",
+			"base": "",
+			"role": "letter"
+		},
+		{
+			"id": "sign_written",
+			"group": "signals",
+			"name": "Lettre écrite par des signaux",
+			"base": "letter",
+			"role": "letter"
+		},
+		{
+			"id": "back_held",
+			"group": "keys",
+			"name": "Effacer maintenu",
+			"base": "",
+			"role": "back"
+		},
+		{
+			"id": "magic",
+			"group": "hotstrings",
+			"name": "Touche ★",
+			"base": "letter",
+			"role": "letter",
+			"key": true
+		},
+		{
+			"id": "enter",
+			"group": "keys",
+			"name": "Entrée",
+			"base": "enter",
+			"role": "enter",
+			"key": true
+		},
+		{
+			"id": "space",
+			"group": "keys",
+			"name": "Espace",
+			"base": "space",
+			"role": "space",
+			"key": true
+		},
+		{
+			"id": "back",
+			"group": "keys",
+			"name": "Effacer",
+			"base": "back",
+			"role": "back",
+			"key": true
+		},
+		{
+			"id": "shift",
+			"group": "keys",
+			"name": "Majuscule et autres touches",
+			"base": "letter",
+			"role": "letter",
+			"key": true
+		},
+		{
+			"id": "sign",
+			"group": "keys",
+			"name": "Chiffre et signe",
+			"base": "letter",
+			"role": "letter",
+			"key": true
+		},
+		{
+			"id": "bar",
+			"group": "keys",
+			"name": "Barre du haut",
+			"base": "letter",
+			"role": "letter",
+			"key": true
+		},
+		{
+			"id": "letter",
+			"group": "keys",
+			"name": "Lettre",
+			"base": "letter",
+			"role": "letter",
+			"key": true
+		}
+	],
+	"patterns": [
+		{
+			"id": "tick",
+			"name": "Tic léger",
+			"strokes": [[8, 0, 45]],
+			"crisp": [["tick", 60, 0]]
+		},
+		{
+			"id": "click",
+			"name": "Clic net",
+			"strokes": [[12, 0, 100]],
+			"crisp": [["click", 100, 0]]
+		},
+		{
+			"id": "short",
+			"name": "Court",
+			"strokes": [[25, 0, 80]]
+		},
+		{
+			"id": "thud",
+			"name": "Coup sourd",
+			"strokes": [[45, 0, 60]],
+			"crisp": [["thud", 80, 0]]
+		},
+		{
+			"id": "long",
+			"name": "Long",
+			"strokes": [[140, 0, 80]]
+		},
+		{
+			"id": "very_long",
+			"name": "Très long",
+			"strokes": [[320, 0, 80]]
+		},
+		{
+			"id": "two_short",
+			"name": "Deux courts",
+			"strokes": [
+				[25, 70, 80],
+				[25, 0, 80]
+			]
+		},
+		{
+			"id": "two_ticks",
+			"name": "Deux tics",
+			"strokes": [
+				[8, 50, 50],
+				[8, 0, 50]
+			],
+			"crisp": [
+				["tick", 70, 0],
+				["tick", 70, 60]
+			]
+		},
+		{
+			"id": "three_short",
+			"name": "Trois courts",
+			"strokes": [
+				[25, 70, 80],
+				[25, 70, 80],
+				[25, 0, 80]
+			]
+		},
+		{
+			"id": "four_ticks",
+			"name": "Quatre tics",
+			"strokes": [
+				[8, 40, 50],
+				[8, 40, 50],
+				[8, 40, 50],
+				[8, 0, 50]
+			],
+			"crisp": [
+				["tick", 70, 0],
+				["tick", 70, 50],
+				["tick", 70, 50],
+				["tick", 70, 50]
+			]
+		},
+		{
+			"id": "two_long",
+			"name": "Deux longs",
+			"strokes": [
+				[130, 90, 80],
+				[130, 0, 80]
+			]
+		},
+		{
+			"id": "short_long",
+			"name": "Court puis long",
+			"strokes": [
+				[25, 70, 80],
+				[130, 0, 80]
+			]
+		},
+		{
+			"id": "long_short",
+			"name": "Long puis court",
+			"strokes": [
+				[130, 70, 80],
+				[25, 0, 80]
+			]
+		},
+		{
+			"id": "short_long_short",
+			"name": "Court, long, court",
+			"strokes": [
+				[25, 60, 80],
+				[110, 60, 80],
+				[25, 0, 80]
+			]
+		},
+		{
+			"id": "heartbeat",
+			"name": "Battement de cœur",
+			"strokes": [
+				[30, 90, 90],
+				[45, 0, 50]
+			]
+		},
+		{
+			"id": "gallop",
+			"name": "Galop",
+			"strokes": [
+				[18, 45, 60],
+				[18, 45, 60],
+				[35, 0, 100]
+			]
+		},
+		{
+			"id": "rising",
+			"name": "Qui monte",
+			"strokes": [
+				[30, 0, 15],
+				[30, 0, 35],
+				[30, 0, 60],
+				[30, 0, 100]
+			]
+		},
+		{
+			"id": "falling",
+			"name": "Qui descend",
+			"strokes": [
+				[30, 0, 100],
+				[30, 0, 60],
+				[30, 0, 35],
+				[30, 0, 15]
+			]
+		},
+		{
+			"id": "wave",
+			"name": "Vague",
+			"strokes": [
+				[35, 0, 20],
+				[35, 0, 60],
+				[35, 0, 100],
+				[35, 0, 60],
+				[35, 0, 20]
+			]
+		},
+		{
+			"id": "spring",
+			"name": "Ressort",
+			"strokes": [
+				[24, 30, 100],
+				[20, 40, 65],
+				[16, 50, 40],
+				[12, 0, 25]
+			]
+		},
+		{
+			"id": "bounce",
+			"name": "Rebond",
+			"strokes": [
+				[14, 80, 90],
+				[14, 50, 60],
+				[14, 30, 40],
+				[14, 0, 25]
+			]
+		},
+		{
+			"id": "purr",
+			"name": "Ronronnement",
+			"strokes": [
+				[16, 16, 35],
+				[16, 16, 35],
+				[16, 16, 35],
+				[16, 16, 35],
+				[16, 0, 35]
+			]
+		},
+		{
+			"id": "alarm",
+			"name": "Alerte",
+			"strokes": [
+				[70, 60, 100],
+				[70, 60, 100],
+				[70, 0, 100]
+			]
+		},
+		{
+			"id": "knock",
+			"name": "Toc toc",
+			"strokes": [
+				[16, 110, 100],
+				[16, 0, 100]
+			],
+			"crisp": [
+				["thud", 100, 0],
+				["thud", 100, 120]
+			]
+		}
+	],
+	"voices": [
+		{
+			"id": "soft",
+			"name": "Feutrés",
+			"parts": [
+				{
+					"from": 210,
+					"to": 170,
+					"fades": 11,
+					"level": 1
+				},
+				{
+					"fades": 2.5,
+					"level": 0.12
+				}
+			]
+		},
+		{
+			"id": "click",
+			"name": "Clics",
+			"parts": [
+				{
+					"from": 2300,
+					"to": 1900,
+					"fades": 2.2,
+					"level": 0.7
+				},
+				{
+					"fades": 1.6,
+					"level": 0.8
+				}
+			]
+		},
+		{
+			"id": "wood",
+			"name": "Bois",
+			"parts": [
+				{
+					"from": 820,
+					"to": 780,
+					"fades": 9,
+					"level": 1
+				},
+				{
+					"from": 1510,
+					"to": 1480,
+					"fades": 5,
+					"level": 0.5
+				},
+				{
+					"fades": 1.2,
+					"level": 0.3
+				}
+			]
+		},
+		{
+			"id": "typewriter",
+			"name": "Machine à écrire",
+			"parts": [
+				{
+					"from": 150,
+					"to": 120,
+					"fades": 12,
+					"level": 0.7
+				},
+				{
+					"from": 3150,
+					"to": 3150,
+					"fades": 6,
+					"level": 0.25
+				},
+				{
+					"from": 4720,
+					"to": 4720,
+					"fades": 4,
+					"level": 0.2
+				},
+				{
+					"fades": 4,
+					"level": 1
+				}
+			]
+		},
+		{
+			"id": "drop",
+			"name": "Gouttes",
+			"parts": [
+				{
+					"from": 480,
+					"to": 1250,
+					"fades": 14,
+					"level": 1
+				}
+			]
+		},
+		{
+			"id": "typewriter_bell",
+			"name": "Machine à écrire, clochette et chariot",
+			"gain": 1.2,
+			"gains": {
+				"enter": 0.5
+			},
+			"parts": [
+				{
+					"from": 170,
+					"to": 130,
+					"fades": 12,
+					"level": 0.7
+				},
+				{
+					"fades": 3,
+					"level": 1,
+					"band": 3600,
+					"narrow": 1.2
+				},
+				{
+					"from": 3150,
+					"to": 3150,
+					"fades": 7,
+					"level": 0.2
+				},
+				{
+					"fades": 2,
+					"level": 0.5,
+					"band": 2200,
+					"narrow": 1.5,
+					"at": 26
+				}
+			],
+			"roles": {
+				"space": [
+					{
+						"from": 120,
+						"to": 95,
+						"fades": 14,
+						"level": 0.9
+					},
+					{
+						"fades": 4,
+						"level": 0.7,
+						"band": 1300,
+						"narrow": 1
+					},
+					{
+						"fades": 2,
+						"level": 0.4,
+						"band": 2000,
+						"narrow": 1.5,
+						"at": 34
+					}
+				],
+				"back": [
+					{
+						"fades": 2,
+						"level": 0.8,
+						"band": 2600,
+						"narrow": 2
+					},
+					{
+						"fades": 2,
+						"level": 0.8,
+						"band": 3200,
+						"narrow": 2,
+						"at": 22
+					},
+					{
+						"from": 210,
+						"to": 170,
+						"fades": 8,
+						"level": 0.5,
+						"at": 22
+					}
+				],
+				"enter": [
+					{
+						"from": 2093,
+						"to": 2093,
+						"fades": 95,
+						"level": 0.8
+					},
+					{
+						"from": 5274,
+						"to": 5274,
+						"fades": 45,
+						"level": 0.3
+					},
+					{
+						"fades": 60,
+						"level": 0.35,
+						"band": 1500,
+						"narrow": 1.5,
+						"at": 60
+					},
+					{
+						"from": 130,
+						"to": 95,
+						"fades": 16,
+						"level": 0.8,
+						"at": 330
+					},
+					{
+						"fades": 5,
+						"level": 0.8,
+						"band": 1800,
+						"narrow": 1,
+						"at": 330
+					}
+				]
+			}
+		},
+		{
+			"id": "switch_clicky",
+			"name": "Mécanique, clic sonore",
+			"gain": 0.85,
+			"parts": [
+				{
+					"fades": 1.1,
+					"level": 1,
+					"band": 5200,
+					"narrow": 2
+				},
+				{
+					"fades": 1.4,
+					"level": 0.8,
+					"band": 3900,
+					"narrow": 2,
+					"at": 9
+				},
+				{
+					"from": 330,
+					"to": 260,
+					"fades": 8,
+					"level": 0.45,
+					"at": 11
+				},
+				{
+					"fades": 5,
+					"level": 0.35,
+					"band": 1100,
+					"narrow": 1.2,
+					"at": 11
+				}
+			]
+		},
+		{
+			"id": "switch_tactile",
+			"name": "Mécanique, cran discret",
+			"gain": 1.15,
+			"parts": [
+				{
+					"fades": 1.6,
+					"level": 0.55,
+					"band": 2700,
+					"narrow": 1.5
+				},
+				{
+					"from": 260,
+					"to": 205,
+					"fades": 9,
+					"level": 0.5,
+					"at": 7
+				},
+				{
+					"from": 640,
+					"to": 560,
+					"fades": 5,
+					"level": 0.5,
+					"at": 7
+				},
+				{
+					"fades": 5,
+					"level": 0.6,
+					"band": 950,
+					"narrow": 1.2,
+					"at": 7
+				}
+			]
+		},
+		{
+			"id": "switch_linear",
+			"name": "Mécanique, sans cran",
+			"gain": 1.1,
+			"parts": [
+				{
+					"fades": 6,
+					"level": 0.8,
+					"band": 1300,
+					"narrow": 1
+				},
+				{
+					"from": 290,
+					"to": 240,
+					"fades": 7,
+					"level": 0.6
+				},
+				{
+					"fades": 2,
+					"level": 0.25,
+					"band": 2600,
+					"narrow": 1.5,
+					"at": 42
+				}
+			]
+		},
+		{
+			"id": "switch_thock",
+			"name": "Mécanique, son grave",
+			"gain": 1.2,
+			"parts": [
+				{
+					"from": 185,
+					"to": 140,
+					"fades": 17,
+					"level": 0.7
+				},
+				{
+					"from": 420,
+					"to": 360,
+					"fades": 11,
+					"level": 0.8
+				},
+				{
+					"fades": 5,
+					"level": 0.6,
+					"band": 750,
+					"narrow": 1.2
+				}
+			]
+		},
+		{
+			"id": "membrane",
+			"name": "Clavier de bureau",
+			"gain": 1.1,
+			"parts": [
+				{
+					"fades": 9,
+					"level": 0.8,
+					"band": 600,
+					"narrow": 0.8
+				},
+				{
+					"from": 140,
+					"to": 110,
+					"fades": 10,
+					"level": 0.5
+				},
+				{
+					"fades": 4,
+					"level": 0.25,
+					"band": 1500,
+					"narrow": 1,
+					"at": 38
+				}
+			]
+		},
+		{
+			"id": "laptop",
+			"name": "Ordinateur portable",
+			"gain": 0.85,
+			"parts": [
+				{
+					"fades": 2.4,
+					"level": 1,
+					"band": 1900,
+					"narrow": 1
+				},
+				{
+					"from": 420,
+					"to": 360,
+					"fades": 4,
+					"level": 0.35
+				},
+				{
+					"fades": 1.5,
+					"level": 0.3,
+					"band": 3000,
+					"narrow": 1.5,
+					"at": 30
+				}
+			]
+		},
+		{
+			"id": "bubble",
+			"name": "Bulles",
+			"gain": 0.7,
+			"parts": [
+				{
+					"from": 320,
+					"to": 900,
+					"fades": 10,
+					"level": 1
+				},
+				{
+					"from": 640,
+					"to": 1500,
+					"fades": 6,
+					"level": 0.25,
+					"at": 12
+				}
+			]
+		},
+		{
+			"id": "pop",
+			"name": "Pop doux",
+			"gain": 0.85,
+			"parts": [
+				{
+					"from": 620,
+					"to": 240,
+					"fades": 7,
+					"level": 1
+				},
+				{
+					"fades": 1,
+					"level": 0.2,
+					"band": 1800,
+					"narrow": 1
+				}
+			]
+		},
+		{
+			"id": "marimba",
+			"name": "Marimba",
+			"gain": 0.5,
+			"scale": [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+			"parts": [
+				{
+					"from": 392,
+					"to": 392,
+					"fades": 60,
+					"level": 1
+				},
+				{
+					"from": 1568,
+					"to": 1568,
+					"fades": 18,
+					"level": 0.3
+				},
+				{
+					"from": 3920,
+					"to": 3920,
+					"fades": 7,
+					"level": 0.12
+				},
+				{
+					"fades": 2,
+					"level": 0.12,
+					"band": 1200,
+					"narrow": 1
+				}
+			]
+		},
+		{
+			"id": "piano",
+			"name": "Piano",
+			"gain": 0.5,
+			"scale": [0, 2, 4, 5, 7, 9, 11, 12, 14, 16],
+			"parts": [
+				{
+					"from": 261.63,
+					"to": 261.63,
+					"fades": 130,
+					"level": 1
+				},
+				{
+					"from": 523.6,
+					"to": 523.6,
+					"fades": 90,
+					"level": 0.5
+				},
+				{
+					"from": 786.2,
+					"to": 786.2,
+					"fades": 60,
+					"level": 0.28
+				},
+				{
+					"from": 1049.5,
+					"to": 1049.5,
+					"fades": 45,
+					"level": 0.16
+				},
+				{
+					"from": 1576,
+					"to": 1576,
+					"fades": 25,
+					"level": 0.07
+				},
+				{
+					"fades": 5,
+					"level": 0.12,
+					"band": 900,
+					"narrow": 1
+				}
+			]
+		},
+		{
+			"id": "music_box",
+			"name": "Boîte à musique",
+			"gain": 0.22,
+			"scale": [0, 2, 4, 7, 9, 12, 14, 16, 19, 21],
+			"parts": [
+				{
+					"from": 1046.5,
+					"to": 1046.5,
+					"fades": 90,
+					"level": 1
+				},
+				{
+					"from": 3150,
+					"to": 3150,
+					"fades": 35,
+					"level": 0.25
+				},
+				{
+					"from": 5630,
+					"to": 5630,
+					"fades": 12,
+					"level": 0.12
+				}
+			]
+		},
+		{
+			"id": "arcade",
+			"name": "Jeu 8 bits",
+			"gain": 0.4,
+			"gains": {
+				"enter": 0.7
+			},
+			"scale": [0, 3, 5, 7, 10, 12, 15, 17, 19, 22],
+			"parts": [
+				{
+					"from": 330,
+					"to": 330,
+					"fades": 14,
+					"level": 0.8,
+					"wave": "square"
+				},
+				{
+					"from": 660,
+					"to": 660,
+					"fades": 16,
+					"level": 0.6,
+					"wave": "square",
+					"at": 28
+				}
+			],
+			"roles": {
+				"back": [
+					{
+						"from": 520,
+						"to": 110,
+						"fades": 22,
+						"level": 0.8,
+						"wave": "square"
+					}
+				],
+				"enter": [
+					{
+						"from": 523,
+						"to": 523,
+						"fades": 16,
+						"level": 0.7,
+						"wave": "square"
+					},
+					{
+						"from": 659,
+						"to": 659,
+						"fades": 16,
+						"level": 0.7,
+						"wave": "square",
+						"at": 60
+					},
+					{
+						"from": 1047,
+						"to": 1047,
+						"fades": 30,
+						"level": 0.7,
+						"wave": "square",
+						"at": 120
+					}
+				]
+			}
+		},
+		{
+			"id": "telephone",
+			"name": "Vieux téléphone",
+			"gain": 0.47,
+			"gains": {
+				"enter": 0.6
+			},
+			"parts": [
+				{
+					"from": 1180,
+					"to": 1180,
+					"fades": 22,
+					"level": 0.5
+				},
+				{
+					"from": 1420,
+					"to": 1420,
+					"fades": 18,
+					"level": 0.4,
+					"at": 24
+				},
+				{
+					"fades": 2,
+					"level": 0.8,
+					"band": 2400,
+					"narrow": 1.5
+				},
+				{
+					"fades": 2,
+					"level": 0.6,
+					"band": 2100,
+					"narrow": 1.5,
+					"at": 24
+				}
+			],
+			"roles": {
+				"enter": [
+					{
+						"from": 1318,
+						"to": 1318,
+						"fades": 110,
+						"level": 0.7
+					},
+					{
+						"from": 1660,
+						"to": 1660,
+						"fades": 100,
+						"level": 0.6
+					},
+					{
+						"from": 1318,
+						"to": 1318,
+						"fades": 110,
+						"level": 0.6,
+						"at": 70
+					},
+					{
+						"from": 1660,
+						"to": 1660,
+						"fades": 100,
+						"level": 0.5,
+						"at": 105
+					}
+				]
+			}
+		},
+		{
+			"id": "camera",
+			"name": "Appareil photo",
+			"gain": 0.95,
+			"parts": [
+				{
+					"fades": 3,
+					"level": 1,
+					"band": 2600,
+					"narrow": 1
+				},
+				{
+					"fades": 8,
+					"level": 0.35,
+					"band": 5200,
+					"narrow": 1,
+					"at": 12
+				},
+				{
+					"fades": 4,
+					"level": 0.8,
+					"band": 1700,
+					"narrow": 1,
+					"at": 48
+				},
+				{
+					"from": 240,
+					"to": 190,
+					"fades": 7,
+					"level": 0.4,
+					"at": 48
+				}
+			]
+		},
+		{
+			"id": "pencil",
+			"name": "Crayon sur papier",
+			"gain": 0.7,
+			"gains": {
+				"space": 0.8,
+				"enter": 0.75
+			},
+			"parts": [
+				{
+					"fades": 14,
+					"level": 0.8,
+					"band": 3100,
+					"narrow": 0.8
+				},
+				{
+					"fades": 9,
+					"level": 0.6,
+					"band": 4300,
+					"narrow": 1,
+					"at": 18
+				},
+				{
+					"fades": 2,
+					"level": 0.5,
+					"band": 900,
+					"narrow": 1
+				}
+			]
+		},
+		{
+			"id": "stones",
+			"name": "Galets",
+			"gain": 0.75,
+			"parts": [
+				{
+					"from": 1240,
+					"to": 1210,
+					"fades": 6,
+					"level": 0.8
+				},
+				{
+					"from": 2070,
+					"to": 2050,
+					"fades": 4,
+					"level": 0.6
+				},
+				{
+					"fades": 1,
+					"level": 0.6,
+					"band": 3000,
+					"narrow": 1
+				},
+				{
+					"from": 1430,
+					"to": 1410,
+					"fades": 4,
+					"level": 0.3,
+					"at": 17
+				}
+			]
+		},
+		{
+			"id": "glass",
+			"name": "Verre",
+			"gain": 0.35,
+			"parts": [
+				{
+					"from": 2637,
+					"to": 2637,
+					"fades": 40,
+					"level": 0.8
+				},
+				{
+					"from": 4186,
+					"to": 4186,
+					"fades": 25,
+					"level": 0.4
+				},
+				{
+					"from": 6900,
+					"to": 6900,
+					"fades": 10,
+					"level": 0.2
+				}
+			]
+		},
+		{
+			"id": "snow",
+			"name": "Pas dans la neige",
+			"gain": 0.62,
+			"parts": [
+				{
+					"fades": 10,
+					"level": 0.7,
+					"band": 1500,
+					"narrow": 0.8
+				},
+				{
+					"fades": 7,
+					"level": 0.8,
+					"band": 2400,
+					"narrow": 0.9,
+					"at": 14
+				},
+				{
+					"fades": 6,
+					"level": 0.5,
+					"band": 1900,
+					"narrow": 0.9,
+					"at": 30
+				}
+			]
+		},
+		{
+			"id": "hush",
+			"name": "Presque muet",
+			"gain": 0.45,
+			"parts": [
+				{
+					"from": 430,
+					"to": 380,
+					"fades": 7,
+					"level": 1
+				},
+				{
+					"fades": 4,
+					"level": 0.3,
+					"band": 900,
+					"narrow": 0.8
+				}
+			]
+		},
+		{
+			"id": "chime_up",
+			"name": "Deux notes qui montent",
+			"gain": 0.35,
+			"signal": true,
+			"parts": [
+				{
+					"from": 880,
+					"to": 880,
+					"fades": 35,
+					"level": 0.8
+				},
+				{
+					"from": 1318.5,
+					"to": 1318.5,
+					"fades": 55,
+					"level": 0.8,
+					"at": 90
+				}
+			]
+		},
+		{
+			"id": "chime_down",
+			"name": "Deux notes qui descendent",
+			"gain": 0.4,
+			"signal": true,
+			"parts": [
+				{
+					"from": 1318.5,
+					"to": 1318.5,
+					"fades": 35,
+					"level": 0.8
+				},
+				{
+					"from": 880,
+					"to": 880,
+					"fades": 55,
+					"level": 0.8,
+					"at": 90
+				}
+			]
+		},
+		{
+			"id": "bell",
+			"name": "Clochette",
+			"gain": 0.35,
+			"signal": true,
+			"parts": [
+				{
+					"from": 2093,
+					"to": 2093,
+					"fades": 90,
+					"level": 0.8
+				},
+				{
+					"from": 5274,
+					"to": 5274,
+					"fades": 40,
+					"level": 0.3
+				}
+			]
+		},
+		{
+			"id": "sparkle",
+			"name": "Étincelles",
+			"gain": 0.38,
+			"signal": true,
+			"parts": [
+				{
+					"from": 1568,
+					"to": 1568,
+					"fades": 25,
+					"level": 0.6
+				},
+				{
+					"from": 2093,
+					"to": 2093,
+					"fades": 25,
+					"level": 0.6,
+					"at": 45
+				},
+				{
+					"from": 2637,
+					"to": 2637,
+					"fades": 25,
+					"level": 0.6,
+					"at": 90
+				},
+				{
+					"from": 3136,
+					"to": 3136,
+					"fades": 45,
+					"level": 0.6,
+					"at": 135
+				}
+			]
+		},
+		{
+			"id": "whoosh",
+			"name": "Souffle",
+			"gain": 0.6,
+			"signal": true,
+			"parts": [
+				{
+					"fades": 28,
+					"level": 1,
+					"band": 900,
+					"narrow": 0.8
+				},
+				{
+					"fades": 20,
+					"level": 0.7,
+					"band": 1900,
+					"narrow": 0.8,
+					"at": 35
+				}
+			]
+		},
+		{
+			"id": "buzz",
+			"name": "Refus grave",
+			"gain": 1,
+			"signal": true,
+			"parts": [
+				{
+					"from": 155,
+					"to": 150,
+					"fades": 24,
+					"level": 0.7,
+					"wave": "square"
+				},
+				{
+					"from": 155,
+					"to": 145,
+					"fades": 32,
+					"level": 0.7,
+					"wave": "square",
+					"at": 110
+				}
+			]
+		},
+		{
+			"id": "snap",
+			"name": "Claquement",
+			"gain": 1.2,
+			"signal": true,
+			"parts": [
+				{
+					"fades": 3,
+					"level": 1,
+					"band": 2100,
+					"narrow": 1.2
+				},
+				{
+					"from": 950,
+					"to": 700,
+					"fades": 5,
+					"level": 0.5
+				}
+			]
+		}
+	],
+	"styles": [
+		{
+			"id": "usual",
+			"name": "Comme au début",
+			"help": "La vibration du téléphone, sans son",
+			"set": []
+		},
+		{
+			"id": "discreet",
+			"name": "Discret",
+			"help": "Un tic à peine senti, aucun son",
+			"set": ["vibrateKind=own", "vibrateForce=20", "vibrateLength=8", "vibrateApart=false"]
+		},
+		{
+			"id": "typewriter",
+			"name": "Machine à écrire",
+			"help": "Frappe, clochette et chariot",
+			"set": [
+				"vibrateForce=50",
+				"vibrate_events={\"all\":\"click\",\"enter\":\"long_short\"}",
+				"sound=true",
+				"soundSet=typewriter_bell",
+				"soundVolume=60"
+			]
+		},
+		{
+			"id": "mechanical",
+			"name": "Mécanique",
+			"help": "Clic net, sous le doigt et à l’oreille",
+			"set": [
+				"vibrateForce=60",
+				"vibrate_events={\"all\":\"click\",\"space\":\"thud\",\"enter\":\"thud\"}",
+				"sound=true",
+				"soundSet=switch_clicky",
+				"soundVolume=55"
+			]
+		},
+		{
+			"id": "game",
+			"name": "Jeu",
+			"help": "Notes de console et petites récompenses",
+			"set": [
+				"vibrateForce=70",
+				"vibrate_events={\"all\":\"tick\",\"magic\":\"spring\",\"group_words\":\"bounce\",\"group_hotstrings\":\"gallop\",\"group_alerts\":\"two_short\"}",
+				"sound=true",
+				"soundSet=arcade",
+				"soundVolume=40",
+				"sound_events={\"group_words\":\"chime_up\",\"correction_undone\":\"chime_down\",\"magic_nothing\":\"buzz\",\"hotstring_personal\":\"sparkle\",\"hotstring_builtin\":\"sparkle\",\"group_alerts\":\"buzz\"}"
+			]
+		},
+		{
+			"id": "silent",
+			"name": "Silencieux, tout au doigt",
+			"help": "Aucun son ; chaque sorte d’événement a sa vibration",
+			"set": [
+				"vibrateForce=60",
+				"vibrate_events={\"all\":\"tick\",\"group_words\":\"two_ticks\",\"group_hotstrings\":\"rising\",\"group_changes\":\"short\",\"group_alerts\":\"two_long\",\"magic\":\"click\",\"correction_undone\":\"falling\"}"
+			]
+		},
+		{
+			"id": "accessible",
+			"name": "Accessibilité",
+			"help": "Fort, et différent pour chaque événement",
+			"set": [
+				"vibrateForce=100",
+				"vibrate_events={\"all\":\"short\",\"space\":\"long\",\"back\":\"two_ticks\",\"enter\":\"long_short\",\"shift\":\"two_short\",\"magic\":\"gallop\",\"correction_made\":\"three_short\",\"correction_accepted\":\"short_long\",\"correction_undone\":\"falling\",\"completion_chosen\":\"rising\",\"word_drawn\":\"wave\",\"hotstring_personal\":\"spring\",\"hotstring_builtin\":\"bounce\",\"magic_nothing\":\"purr\",\"group_changes\":\"short_long_short\",\"group_alerts\":\"alarm\",\"sign_refused\":\"alarm\",\"hold_opened\":\"heartbeat\"}",
+				"sound=true",
+				"soundSet=switch_thock",
+				"soundVolume=100",
+				"sound_events={\"correction_made\":\"chime_up\",\"correction_accepted\":\"chime_up\",\"correction_undone\":\"chime_down\",\"completion_chosen\":\"bell\",\"word_drawn\":\"whoosh\",\"group_hotstrings\":\"sparkle\",\"magic\":\"snap\",\"magic_nothing\":\"buzz\",\"group_alerts\":\"buzz\",\"sign_refused\":\"buzz\",\"group_changes\":\"snap\"}"
+			]
+		}
+	]
+}

@@ -23,6 +23,8 @@ abstract class Tip implements Runnable {
 	String taker;
 	/** How much of the label is typed already: that key adds the rest, shown in gray. */
 	int stands;
+	/** What the hand and the ear get when it is taken (Shared.Happens), or -1 for the touch alone. */
+	int gives = -1;
 	/** What a long press on it does; null when it does nothing. Such a suggestion is written when the finger leaves. */
 	Runnable held;
 

@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 1589ed8db504 -->
+<!-- translates: 13e7eab75794 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -67,6 +67,9 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
+- `feedback.json` : ce que reçoivent la main et l’oreille. Il nomme ce qui peut arriver, le plus important en premier. Il
+  contient les vibrations toutes prêtes, les recettes des sons, calculés sur le téléphone et jamais enregistrés, et les
+  styles qui règlent tout d’un coup.
 - `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre
   et les mots qu’un trait d’union joint. Il dit aussi ce qui commence une ligne de liste.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
@@ -75,7 +78,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Tests
 
-<!-- translates: a2b069cbd791 -->
+<!-- translates: b463bb48d6a7 -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -86,15 +89,18 @@ npm run test:touch-keyboard-data
 Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
 Les cas d’un signe tapé sur une sélection sont dans `tests/android/unit/wrap_vectors.json`. Ceux de la majuscule que Maj
 donne de lui-même sont dans `capital_vectors.json`, ceux d’un appui long sur un mot de la barre dans
-`held_word_vectors.json`. Les tests de chaque clavier de téléphone y répondent.
+`held_word_vectors.json`. Ceux des vibrations et des sons sont dans `feedback_vectors.json`. Les tests de chaque clavier de téléphone y répondent.
 
 ## Comment ajouter…
 
-<!-- translates: 2f22c7a7e587 -->
+<!-- translates: e38053f82738 -->
 
 - Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de
   l’application Android, puis le lancer. Il écrit `list.txt`, `words.txt` et `names/`.
 - Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui
   le lit avec une autre.
+- Une vibration, un son ou un style : l’ajouter dans `feedback.json`, avec son anglais dans `settings/en.json`. Le test
+  tient chacun dans ses limites. La page des réglages, les listes et les fichiers partagés le trouvent à la construction
+  suivante.
 - Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la
   construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite.

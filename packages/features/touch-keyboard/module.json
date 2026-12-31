@@ -38,6 +38,10 @@
 			"path": "catalog/common/themes.json"
 		},
 		{
+			"task": "Add or change a vibration, a sound or a style of the phone keyboards",
+			"path": "catalog/common/feedback.json"
+		},
+		{
 			"task": "Offer a family of hotstrings on the phones",
 			"path": "catalog/common/hotstrings.json"
 		},

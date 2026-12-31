@@ -427,6 +427,17 @@ fs.writeFileSync(
 	path.join(ASSETS, 'settings.json'),
 	JSON.stringify(makeData.settingsPages().pages)
 );
+// Read only once a sound of ours is chosen: the class of the shared data never holds it.
+fs.writeFileSync(
+	path.join(ASSETS, 'voices.json'),
+	JSON.stringify(
+		Object.fromEntries(
+			makeData
+				.feedback()
+				.voices.map(({ id, name: _name, signal: _signal, ...voice }) => [id, voice])
+		)
+	)
+);
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));

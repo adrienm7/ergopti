@@ -86,6 +86,9 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
+- `feedback.json`: what the hand and the ear get. It names what may happen, the most important first, and holds the
+  ready-made vibrations, the recipes of the sounds, computed on the phone and never recorded, and the styles that set
+  everything at once.
 - `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
   number and the words that a hyphen joins; also what begins an item of a list.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
@@ -102,7 +105,7 @@ npm run test:touch-keyboard-data
 
 It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
 sign typed over a selection, `capital_vectors.json` those of the capital that Shift gives by itself, and
-`held_word_vectors.json` those of a long press on a word of the bar: the suite of each phone keyboard answers them.
+`held_word_vectors.json` those of a long press on a word of the bar; `feedback_vectors.json` those of the vibrations and of the sounds: the suite of each phone keyboard answers them.
 
 ## How to add…
 
@@ -110,5 +113,7 @@ sign typed over a selection, `capital_vectors.json` those of the capital that Sh
   application, then run it. It writes `list.txt`, `words.txt` and `names/`.
 - A setting: add its row in `settings/pages.json`, with its default. The check refuses an application that reads it
   with another one.
+- A vibration, a sound or a style: add it in `feedback.json`, with its English in `settings/en.json`. The check holds each
+  to its limits. The page of the settings, the lists and the shared files find it at the next build.
 - A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is
   stored on the phones, so it never changes afterwards.

@@ -202,7 +202,10 @@ for (const [id, limit] of Object.entries({
 	);
 const settings = new Map(rows.filter(({ id }) => id).map((row) => [row.id, row]));
 assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is described twice');
+const feedback = JSON.parse(data('feedback.json'));
+const { soundChoices } = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
 const lists = {
+	feedback: { sounds: soundChoices() },
 	choices,
 	look: JSON.parse(data('look.json')),
 	themes: JSON.parse(data('themes.json')),
@@ -272,6 +275,78 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 		assert.equal(when.default, themes[0], 'the first theme is the one until the user chooses');
 		for (const id of when.in ?? when.notIn) assert.ok(themes.includes(id), `when: no theme ${id}`);
 	}
+
+/** The vibrations, the sounds and the events: each name once, each reference to one that exists, within its limits. */
+{
+	const { events, groups, bases, roles, patterns, voices, styles, tries, limits } = feedback;
+	for (const [what, list] of Object.entries({
+		events,
+		groups,
+		bases,
+		roles,
+		patterns,
+		voices,
+		styles
+	}))
+		assert.equal(
+			new Set(list.map(({ id }) => id)).size,
+			list.length,
+			`feedback: ${what} has a twin`
+		);
+	const named = (list, id) => list.some((it) => it.id === id);
+	for (const { id, group, base, role } of events) {
+		assert.ok(named(groups, group), `feedback: ${id} is in no group`);
+		assert.ok(base === '' || named(bases, base), `feedback: ${id} has no base`);
+		assert.ok(named(roles, role), `feedback: ${id} has no role`);
+	}
+	/** A key told before what it does would hide it: what ranks first is what matters most. */
+	const firstKey = events.findIndex(({ key }) => key);
+	assert.ok(
+		firstKey > 0 && events.slice(firstKey).every(({ key }) => key),
+		'feedback: the keys come last'
+	);
+	for (const { event } of tries) assert.ok(named(events, event), `feedback: tries ${event}`);
+	for (const { id, strokes } of patterns) {
+		assert.ok(strokes.length > 0 && strokes.length <= limits.strokes, id);
+		let total = 0;
+		for (const [length, pause, force] of strokes) {
+			assert.ok(length >= limits.leastLength && length <= limits.mostLength, id);
+			assert.ok(pause >= 0 && pause <= limits.mostPause, id);
+			assert.ok(force >= limits.leastForce && force <= limits.mostForce, id);
+			total += length + pause;
+		}
+		assert.ok(total <= limits.mostTotal, `feedback: ${id} lasts ${total} ms`);
+		assert.equal(strokes.at(-1)[1], 0, `feedback: ${id} ends with a pause`);
+	}
+	assert.ok(patterns.length >= 20 && voices.length >= 15);
+	/** What a choice may name besides a pattern or a voice. */
+	const PLAIN = ['group', 'usual', 'none', 'main'];
+	const CHOSEN = ['all', ...groups.map(({ id }) => `group_${id}`), ...events.map(({ id }) => id)];
+	for (const { id, set } of styles)
+		for (const line of set) {
+			const [name, value] = [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)];
+			assert.ok(feedback.settings.includes(name), `feedback: ${id} sets ${name}`);
+			if (!name.endsWith('_events')) continue;
+			const list = name.startsWith('vibrate') ? patterns : voices;
+			for (const [event, choice] of Object.entries(JSON.parse(value))) {
+				assert.ok(CHOSEN.includes(event), `feedback: ${id} names no event ${event}`);
+				assert.ok(PLAIN.includes(choice) || named(list, choice), `feedback: ${id} names ${choice}`);
+			}
+		}
+	for (const name of feedback.settings)
+		assert.ok(
+			settings.has(name) || stored.some(({ id }) => id === name),
+			`feedback: no setting ${name}`
+		);
+	/** Every text of this page has its English. */
+	const english = JSON.parse(data('settings', 'en.json')).texts;
+	for (const text of [
+		...Object.values(JSON.parse(data('texts.json')).feedback),
+		...[...events, ...groups, ...patterns, ...voices, ...styles, ...tries].map(({ name }) => name),
+		...styles.map(({ help }) => help)
+	])
+		assert.ok(english[text], `en.json: no English for « ${text} »`);
+}
 
 /** The times of a physical keyboard are those of the computers, until the user chooses; a one-shot lasts seconds here. */
 const tapHold = fs.readFileSync(

@@ -177,6 +177,41 @@ function drawnPages(pages) {
 	);
 }
 
+/** What the keyboards give back to the hand and to the ear. */
+const feedback = () => readJson(touch('feedback.json'));
+
+/** The sounds a user chooses from: those of the phone, the voices that are no signals, then one of the user's own. */
+function soundChoices() {
+	const { sounds, voices } = feedback();
+	const heard = voices.filter(({ signal }) => !signal);
+	return [sounds.phone, ...heard, sounds.own].map(({ id, name }) => ({ id, name }));
+}
+
+/** The same data as fields of one shape each, which Java can hold; the parts of the voices stay in their own file. */
+function feedbackTable() {
+	const { events, patterns, voices, sounds, styles, ...rest } = feedback();
+	return {
+		...rest,
+		events: events.map(({ key = false, ...event }) => ({ ...event, key })),
+		patterns: patterns.map(({ crisp = [], ...pattern }) => ({
+			...pattern,
+			crisp: crisp.map(([effect]) => effect),
+			crispMoments: crisp.map(([, force, pause]) => [force, pause])
+		})),
+		voices: voices.map(({ id, name, signal = false }) => ({ id, name, signal })),
+		sounds: {
+			phone: sounds.phone.id,
+			phoneName: sounds.phone.name,
+			own: sounds.own.id,
+			ownName: sounds.own.name
+		},
+		styles
+	};
+}
+
+/** The place of each event in the list, which is also its rank. */
+const eventRanks = () => Object.fromEntries(feedback().events.map(({ id }, i) => [id, i]));
+
 /**
  * The pages of settings, each choice with its list in place of the name of the list, and every setting that has a
  * default: those of the pages, the ones this keyboard draws by code included, and those stored without a row.
@@ -186,7 +221,8 @@ function settingsPages() {
 	const lists = {
 		choices: readJson(touch('settings', 'choices.json')),
 		look: readJson(touch('look.json')),
-		clipboard: readJson(CLIPBOARD)
+		clipboard: readJson(CLIPBOARD),
+		feedback: { sounds: soundChoices() }
 	};
 	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
 	const pages = drawnPages(written);
@@ -319,9 +355,19 @@ function sharedClass() {
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: texts()
+			Texts: texts(),
+			Feedback: feedbackTable(),
+			Happens: eventRanks()
 		}
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });
+module.exports = Object.freeze({
+	feedback,
+	settingsPages,
+	soundChoices,
+	sharedClass,
+	statistics,
+	texts,
+	tuning
+});

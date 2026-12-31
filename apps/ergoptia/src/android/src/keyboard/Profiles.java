@@ -45,15 +45,19 @@ final class Profiles {
 			int at = profile[i].indexOf('=');
 			String name = profile[i].substring(0, at),
 				v = profile[i].substring(at + 1);
-			Object value =
-				v.equals("true") || v.equals("false")
-					? (Object) Boolean.valueOf(v)
-					: v.matches("[0-9]+")
-						? (Object) Integer.valueOf(v)
-						: v;
+			Object value = value(v);
 			if (!name.endsWith("*")) r.put(name, value);
 			else for (Mode m : Mode.values()) r.put(name.substring(0, name.length() - 1) + m.key, value);
 		}
 		return r;
+	}
+
+	/** A value as a setting keeps it: a switch, a number or a text. */
+	static Object value(String v) {
+		return v.equals("true") || v.equals("false")
+			? (Object) Boolean.valueOf(v)
+			: v.matches("[0-9]+")
+				? (Object) Integer.valueOf(v)
+				: v;
 	}
 }

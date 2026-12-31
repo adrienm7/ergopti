@@ -409,7 +409,7 @@ final class Store {
 						.substring(i + 1)
 						.trim()
 						.replace("\\n", "\n"),
-					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
+					Hotstrings.OWN | Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
 					50
 				);
 			}

@@ -13,7 +13,9 @@ final class Hotstrings {
 	static final int WORD = 1,
 		AUTO = 2,
 		FOLD = 4,
-		STRICT = 8;
+		STRICT = 8,
+		/** Written by the user, not shipped. */
+		OWN = 16;
 	static final String MAGIC = "★",
 		ENDS = " \t\n\r★,;.!?:";
 	/** The signs one shifted sign stands for, after either no-break space (utils_core.lua UPPER_TRIGGERS). */
@@ -26,6 +28,11 @@ final class Hotstrings {
 
 		String trigger, output, lower;
 		int flags, priority, seq;
+
+		/** Whether the user wrote it. */
+		boolean isOwn() {
+			return (flags & OWN) != 0;
+		}
 	}
 
 	static final class Edit {
@@ -33,6 +40,8 @@ final class Hotstrings {
 		/** Characters to remove before the caret, text to insert, what an undo gives back. */
 		int remove;
 		String insert, restore, trigger;
+		/** Whether the user wrote the hotstring it comes from. */
+		boolean own;
 	}
 
 	private static final class Hit {
@@ -344,6 +353,7 @@ final class Hotstrings {
 			d.insert = en.out + echo;
 			d.restore = bare(en.typed) + echo;
 			d.trigger = en.typed;
+			d.own = en.e.isOwn();
 			return chained(before, d, en, echo, space + key);
 		}
 		if (im == null || im.out.equals(im.typed)) return null;
@@ -351,6 +361,7 @@ final class Hotstrings {
 		d.insert = im.out;
 		d.restore = bare(im.typed);
 		d.trigger = im.typed;
+		d.own = im.e.isOwn();
 		return chained(before, d, im, "", "");
 	}
 
