@@ -76,7 +76,7 @@ KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 ; @param PieceBytes {Integer} How much is read at a time.
 ; @returns {Integer} The discarded byte count.
 KL_DataSqlCutHalfBatch(Path, PieceBytes := KeystatsConst.DATA_SQL_SCAN_TAIL_BYTES, FlushFn := 0) {
-	Fh := FileOpen(Path, "rw-w")
+	Fh := FSOpenStrict(Path, "rw-w")
 	try {
 		Start := Fh.Length, Last := "", Mark := 0
 		while Start && !Mark {
