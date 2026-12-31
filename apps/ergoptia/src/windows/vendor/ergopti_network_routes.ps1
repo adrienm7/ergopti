@@ -198,37 +198,30 @@ function Resolve-ErgoptiRelayEndpoint {
 function Test-ErgoptiEnvironmentBypass {
     param([Uri]$Destination, [string]$Bypass, $Policy)
     if ([Text.Encoding]::UTF8.GetByteCount($Bypass) -gt $Policy.max_proxy_bytes) { throw 'Environment bypass bound was refused.' }
-    # This is transport-level curl NO_PROXY syntax. Unsupported tokens refuse
-    # admission rather than producing an implicit DIRECT fallback.
+    # The list is curl's: an entry curl cannot use names nothing, and the address
+    # takes the relay. Refusing it instead made one odd entry stop every download.
     $HostName = $Destination.DnsSafeHost.Trim('[', ']').TrimEnd('.').ToLowerInvariant()
-    $Matched = $false
+    [Net.IPAddress]$Target = $null
+    $Numeric = [Net.IPAddress]::TryParse($HostName, [ref]$Target)
     foreach ($Part in $Bypass.Split(',')) {
         $Pattern = $Part.Trim().ToLowerInvariant()
-        if ($Pattern -eq '') { continue }
-        if ($Pattern -eq '*') { $Matched = $true; continue }
-        if ($Pattern -match '[\x00-\x20\x7f@?#%\\\[\]]' -or $Pattern.Contains('*')) { throw 'Environment bypass capability was refused.' }
+        # Equals and not -ceq, which passes over the characters a culture ignores.
+        if ($Pattern.Equals('*')) { return $true }
         if ($Pattern.Contains('/')) {
-            if (Test-ErgoptiAddressRange $HostName $Pattern) { $Matched = $true }
-            continue
+            $InRange = try { Test-ErgoptiAddressRange $HostName $Pattern } catch { $false }
+            if ($InRange) { return $true }
+        } elseif ($Numeric) {
+            # An address is compared whole. IPAddress also reads an IPv6 address in
+            # brackets and short or octal IPv4 ones, which curl does not.
+            [Net.IPAddress]$Address = $null
+            if (-not $Pattern.StartsWith('[') -and [Net.IPAddress]::TryParse($Pattern, [ref]$Address) -and $Target.Equals($Address) -and
+                ($Address.AddressFamily -ne [Net.Sockets.AddressFamily]::InterNetwork -or $Pattern -ceq $Address.ToString())) { return $true }
+        } else {
+            $Name = $Pattern -replace '^\.|\.$', ''
+            if ($HostName.Equals($Name) -or $HostName.EndsWith('.' + $Name, [StringComparison]::Ordinal)) { return $true }
         }
-        [Net.IPAddress]$Address = $null
-        $Numeric = $Pattern.Trim('[', ']')
-        if ([Net.IPAddress]::TryParse($Numeric, [ref]$Address)) {
-            # IPAddress accepts historical IPv4 aliases that curl NO_PROXY does
-            # not necessarily interpret alike. Refuse them rather than bypass.
-            if ($Address.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetwork -and
-                $Numeric -cne $Address.ToString()) { throw 'Environment numeric bypass was refused.' }
-            [Net.IPAddress]$Target = $null
-            if ([Net.IPAddress]::TryParse($HostName, [ref]$Target) -and $Target.Equals($Address)) { $Matched = $true }
-            continue
-        }
-        if ($Pattern -notmatch '^\.?[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.?$') {
-            throw 'Environment bypass capability was refused.'
-        }
-        $Pattern = $Pattern.TrimStart('.').TrimEnd('.')
-        if ($HostName -ceq $Pattern -or $HostName.EndsWith('.' + $Pattern, [StringComparison]::Ordinal)) { $Matched = $true }
     }
-    return $Matched
+    return $false
 }
 
 function Get-ErgoptiStaticRoutes {

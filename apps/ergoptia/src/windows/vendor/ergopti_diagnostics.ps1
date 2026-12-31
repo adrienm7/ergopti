@@ -266,11 +266,20 @@ function Write-CollectionText($Name, $Text) {
 		$taskStaging = $taskTarget + '.tmp'
 		$taskOutput = [IO.File]::Open($taskStaging, [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 		try {
-			$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()
-			$taskIdentity = Get-CollectionFileIdentity $taskOutput
-		} finally { $taskOutput.Dispose() }
-		# File.Move refuses a first destination created after the earlier census.
-		[IO.File]::Move($taskStaging, $taskTarget)
+			try {
+				$taskOutput.Write($taskBytes, 0, $taskBytes.Length); $taskOutput.Flush()
+				$taskIdentity = Get-CollectionFileIdentity $taskOutput
+			} finally { $taskOutput.Dispose() }
+			# File.Move refuses a first destination created after the earlier census.
+			[IO.File]::Move($taskStaging, $taskTarget)
+		} catch {
+			# CreateNew made this file here: left behind, it would refuse every later write of
+			# the name, the report of this very failure included, and no archive would be made.
+			$taskWriteFailure = $_
+			try { [IO.File]::Delete($taskStaging) }
+			catch { $taskCleanupErrors.Add([ordered]@{operation='half_written_file_retirement'; error_code=$_.Exception.HResult}) }
+			throw $taskWriteFailure
+		}
 	}
 	$taskExpected = [IO.MemoryStream]::new($taskBytes, $false)
 	try { $taskEvidenceReceipts[$Name] = [ordered]@{bytes=$taskBytes.Length; sha256=(Get-CollectionStreamHash $taskExpected); identity=$taskIdentity} }
@@ -409,7 +418,8 @@ try {
 			$taskChild = [Diagnostics.Process]::Start($taskInfo)
 			# Cold assembly/window preparation must not spend the child query's own budget.
 			$taskQueryWatch = [Diagnostics.Stopwatch]::StartNew()
-			$taskChildHandle = $taskChild.Handle
+			# Asked for now: Windows gives the exit code of a process only to who holds its handle.
+			$null = $taskChild.Handle
 			$taskOutput = $taskChild.StandardOutput.ReadToEndAsync()
 			$taskErrors = $taskChild.StandardError.ReadToEndAsync()
 			while (!$taskChild.HasExited -and $taskQueryWatch.ElapsedMilliseconds -lt 8000 -and !(Test-CollectionCancelled)) {

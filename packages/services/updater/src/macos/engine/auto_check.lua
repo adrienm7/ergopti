@@ -50,6 +50,7 @@
 local M = {}
 local pending_session_cleanup = nil
 
+local Identifiers = require("core.text.engine.identifiers")
 local Logger    = require("core.logger.engine.logger")
 local Paths     = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
@@ -72,7 +73,13 @@ local LOG = "updater.auto_check"
 -- by settings/engine/preferences/preferences.lua.
 M.STATE_KEY = "update_check_interval_seconds"
 
-local USER_AGENT = "ErgoptiPlus-Updater-macOS/1.0"
+--- The name GitHub's API requires of a client: the product and the running version.
+--- Asked for at each request, since the launcher gives the version after this loads.
+--- @param version string
+--- @return string
+local function user_agent(version)
+	return Identifiers.product_names.app .. "-Updater-macOS/" .. version
+end
 
 
 
@@ -519,7 +526,7 @@ function M.new(opts)
 
 	--- The headers of one list request, conditional on the stored copy.
 	local function list_headers(copy)
-		local headers = { Accept = "application/vnd.github+json", ["User-Agent"] = USER_AGENT }
+		local headers = { Accept = "application/vnd.github+json", ["User-Agent"] = user_agent(current_version()) }
 		if copy then headers["If-None-Match"] = copy.etag end
 		return headers
 	end
@@ -598,7 +605,7 @@ function M.new(opts)
 			settled = true
 			done(body, detail)
 		end
-		local headers = { Accept = "application/atom+xml", ["User-Agent"] = USER_AGENT }
+		local headers = { Accept = "application/atom+xml", ["User-Agent"] = user_agent(current_version()) }
 		local ok_dispatch, sent = pcall(http.get, config.feed_url, headers, function(result)
 			local status = type(result) == "table" and result.status or 0
 			local body = type(result) == "table" and result.body or nil

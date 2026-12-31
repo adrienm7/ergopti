@@ -44,7 +44,7 @@ _USTX_ParentExitBeforeFinalExitAbandonsWithoutMutation(BeforeCleanup := 0) {
 			"the crash fixture must own an inheritable exact parent HANDLE")
 		InheritedParentHandle := ParentHandle
 		ParentHandle := 0
-		Owner := _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe,
+		Owner := _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CryptoSha256Bytes(FSReadBytesStrict(NewExe)),
 			CurrentExe, 3000000 + _USTX_TransactionCounter,
 			InheritedParentHandle)
 		Assert(_Updater_ResumeSwapOwner(Owner),
@@ -148,7 +148,7 @@ _USTX_CreateProcessCancellationCannotOrphanSuspendedChild(BeforeCleanupFn := uns
 		Assert(Owner is Map,
 			"the race fixture must reserve its Starting owner before CreateProcess")
 		try _Updater_CreateSuspendedSwapOwner(
-			SwapScriptPath, TestDir . "\new.exe", TestDir . "\current.exe",
+			SwapScriptPath, TestDir . "\new.exe", "d1", TestDir . "\current.exe",
 			TransactionId, 0, Owner,
 			_USTX_AbortReservationBeforePublish.Bind(State, TransactionId))
 		catch as Err

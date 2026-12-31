@@ -114,6 +114,7 @@ _TPO_WorkerIsTreeOwned() {
 _TPO_AssertWorkerBlock(Relay, *) {
 	_TPO_AssertBlockHolds(PROXY_OVERRIDE_ENVIRONMENT . "=" . Relay, "the worker receives the relay")
 	_TPO_AssertBlockHolds("PSModulePath=" . ShellRunner_WinPsModulePath(), "and the native module path")
+	_TPO_AssertBlockHolds("ERGOPTI_USER_AGENT=" . Identifiers.App.NAME . "-Updater/" . Updater_CurrentVersion(), "and the name it gives to a server")
 }
 
 _TPO_AssertBlockHolds(Row, Reason) {

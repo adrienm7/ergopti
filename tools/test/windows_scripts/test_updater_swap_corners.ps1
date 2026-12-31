@@ -60,6 +60,29 @@ Test-Case 'a copy that another program changed is never installed' {
 	Assert-Equal @($Run.said, $Run.log[0]) @('SWAP_ERROR:Pre-copy size mismatch', "precopy-temp-cleanup$Held") 'its temporary copy is named'
 }
 
+Test-Case 'a copy of the right size with other bytes is never installed' {
+	New-Desk
+	[Disk]::Damaged['.candidate.exe'] = 'freSh'
+	$Run = Invoke-Swap
+	Assert-Equal @($Run.code, $Run.said, $Run.started) @(1, 'SWAP_ERROR:Published copy digest mismatch', @('App.exe=old'))
+	Assert-Equal $Run.folder 'App.exe=old new.exe=fresh swap.log.terminal=SWAP_ERROR:Published copy digest mismatch' 'nothing of it stays'
+	Assert-Equal @([Disk]::Calls | Where-Object { $_ -match '^replace' }) @() 'the application was not touched'
+	# The file was verified, then changed before the driver left: its copy is a faithful one.
+	New-Desk
+	[System.IO.File]::WriteAllText("$($World.Folder)/new.exe", 'freSh')
+	$Run = Invoke-Swap
+	Assert-Equal @($Run.code, $Run.said, $Run.started) @(1, 'SWAP_ERROR:Published copy digest mismatch', @('App.exe=old'))
+	New-Desk
+	Assert-Equal (Invoke-Swap -Digest '').said 'SWAP_ERROR:Published copy digest mismatch' 'a digest nobody gave'
+}
+
+Test-Case 'a copy that cannot be read is not installed either' {
+	New-Desk
+	[Disk]::Refuse('read', '.candidate.exe', -1, 'held')
+	$Run = Invoke-Swap
+	Assert-Equal @($Run.code, $Run.said, $Run.started) @(1, 'SWAP_ERROR:Exception calling "OpenRead" with "1" argument(s): "held"', @('App.exe=old'))
+}
+
 Test-Case 'a name that is already taken is not written over' {
 	New-Desk
 	Set-Taken @{ '.recovery.exe' = 'theirs' }

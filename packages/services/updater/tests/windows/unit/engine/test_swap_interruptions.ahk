@@ -20,7 +20,7 @@ _TSWI_ClosedOnce() {
 		global _UpdaterSwapOwner
 		Owner := _Updater_ReserveSwapOwner(21)
 		Owner["PhaseStartedTick"] := 1
-		ChosenInstall_Undivided(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 21, 0, Owner))
+		ChosenInstall_Undivided(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 21, 0, Owner))
 		AssertTrue(A_TickCount - Owner["PhaseStartedTick"] < 60000, "a worker slow to be created has its whole delay")
 		UpdaterDoubles_With([[_Updater_ScheduleSwapCleanupRetry, (*) => Armed += 1]], Closed)
 		Closed() {
@@ -40,7 +40,7 @@ _TSWI_CancelledCreation() {
 	Check(Install, Stand) {
 		global _UpdaterSwapOwner
 		Owner := _Updater_ReserveSwapOwner(22)
-		AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "c.exe", 22, 0, Owner, (*) => _UpdaterSwapOwner := 0))
+		AssertThrows(() => _Updater_CreateSuspendedSwapOwner("s.ps1", "n.exe", "d1", "c.exe", 22, 0, Owner, (*) => _UpdaterSwapOwner := 0))
 		AssertEqual(1, Stand.Ended.Length)
 		AssertEqual(true, _Updater_CloseSwapOwner(Owner, true))
 		AssertEqual(1, Stand.Ended.Length, "a handle given back may belong to another program")
@@ -74,7 +74,7 @@ _TSWI_CancelledStart() {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterSelfUpdateEpoch
 		_UpdaterDownloadInProgress := true
 		_UpdaterDownloadArtifacts := {InstallObservation: _Updater_CaptureInstallObservation()}
-		AssertEqual(false, _Updater_StartSwapTransaction("s.ps1", "n.exe", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch))
+		AssertEqual(false, _Updater_StartSwapTransaction("s.ps1", "n.exe", "d1", "c.exe", "v9.9.9", _UpdaterSelfUpdateEpoch))
 		AssertEqual(1, Stand.Ended.Length, "the cancellation has already ended the worker")
 	}
 }

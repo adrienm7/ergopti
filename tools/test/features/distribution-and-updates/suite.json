@@ -850,6 +850,15 @@
 			"repro": "npm run test:windows-scripts",
 			"platforms": ["linux"],
 			"requires": ["pwsh"]
+		},
+		{
+			"id": "powershell-unread-variables",
+			"ordinal": 1497,
+			"name": "every variable a shipped PowerShell script assigns is read",
+			"cmd": "node",
+			"args": ["tools/test/test-powershell-unread-variables.cjs"],
+			"repro": "npm run test:powershell-unread-variables",
+			"requires": ["pwsh"]
 		}
 	]
 }

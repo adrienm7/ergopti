@@ -90,7 +90,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$Exact=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
+			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$null=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
 			"original": "$null -eq $Process",
 			"replacement": "$false",
 			"reason": "The only call is behind « $null -ne $Process »."
@@ -139,35 +139,6 @@
 			"original": "$G -ne 0",
 			"replacement": "$false",
 			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
-			"original": "$Had",
-			"replacement": "$false",
-			"reason": "It only guards « $Retired=$true », and $Retired is not read after this line."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
-			"original": "$Had",
-			"replacement": "$true",
-			"reason": "It only guards « $Retired=$true », and $Retired is not read after this line."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
-			"original": "$Retired=$true",
-			"replacement": "[void]0",
-			"reason": "$Retired is not read after this line."
-		},
-		{
-			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "InstallCandidate;if($Had){$Retired=$true};$Installed=$true;RemoveBest $NewExe \"new-cleanup\"",
-			"original": "$true",
-			"replacement": "$false",
-			"occurrence": 1,
-			"reason": "The value given to $Retired, which is not read after this line."
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
@@ -748,25 +719,10 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
-			"source": "$destination = [IO.Path]::Combine($stage, $item.path.Replace('/', '\\'))",
-			"original": "'\\'",
-			"replacement": "\"\"",
-			"reason": "$destination is not read: the file is made from the name of its entry."
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
 			"source": "} finally { $output.Dispose(); $entryStream.Dispose() }",
 			"original": "$entryStream.Dispose()",
 			"replacement": "[void]0",
 			"reason": "The entry only reads the archive, which its owner closes: memory alone is freed."
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
-			"source": "$manifestPath = [IO.Path]::Combine($stage, 'prepared.json')",
-			"original": "'prepared.json'",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "$manifestPath is not read: the receipt is made from its name."
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_files.ps1",
@@ -939,7 +895,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
-			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$Exact=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
+			"source": "function StopExact($Process){if($null -eq $Process){return $true};try{$null=$Process.Handle;$Process.Refresh();if(!$Process.HasExited){$Process.Kill()};if(!$Process.WaitForExit(5000)){Diag(\"exact-stop-timeout\");return $false};return $true}catch{Diag(\"exact-stop:\"+$_.Exception.Message);return $false}}",
 			"original": "$true",
 			"replacement": "$false",
 			"occurrence": 1,
@@ -972,6 +928,13 @@
 			"original": "\"FinalExit wait failed\"",
 			"replacement": "\"\"",
 			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function DigestOf($Path){$Stream=$null;$Hasher=[Security.Cryptography.SHA256]::Create();try{$Stream=[IO.File]::OpenRead($Path);return [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace(\"-\",\"\").ToLowerInvariant()}finally{if($null -ne $Stream){$Stream.Dispose()};$Hasher.Dispose()}}",
+			"original": "$Hasher.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that ends with the swap."
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",

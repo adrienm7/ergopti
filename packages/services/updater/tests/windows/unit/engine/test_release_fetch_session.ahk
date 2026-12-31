@@ -47,7 +47,7 @@ _UpdSync_Question() {
 			AssertEqual(Updater_ReleaseApiUrl(), Asked.Url)
 			AssertTrue(Asked.Async, "the keyboard stays served during the wait")
 			AssertEqual("application/vnd.github+json", Asked.Headers["Accept"])
-			AssertTrue(RegExMatch(Asked.Headers["User-Agent"], "^\S+-Updater/1\.0$"))
+			AssertEqual(Identifiers.App.NAME . "-Updater/" . Updater_CurrentVersion(), Asked.Headers["User-Agent"])
 			AssertFalse(Asked.Headers.Has("If-None-Match"))
 			AssertEqual("5000 15000 30000 30000", _UpdSync_Join(Asked.Timeouts))
 			AssertEqual(80000, Asked.DeadlineMs, "the whole request ends with the last phase")

@@ -25,11 +25,11 @@ _USBR_CheckPowerShellTransactionOrder() {
 	RecoveryPos := InStr(Script, 'PublishCopy $OldSource $RecoveryPath', , CandidatePos)
 	StagePos := InStr(Script, 'PublishCopy $OldSource $RecoveryStage', , RecoveryPos)
 	ClaimPos := InStr(Script, 'WriteClaim $RecoveryClaim', , StagePos)
-	ReplacePos := InStr(Script, 'InstallCandidate;if($Had)', , ClaimPos)
+	ReplacePos := InStr(Script, 'InstallCandidate;$Installed=$true', , ClaimPos)
 	AssertTrue(RegExMatch(Script, "m)^function InstallCandidate\(.*\Q[IO.File]::Replace($Candidate,$CurrentExe,$B,$true)\E") > 0,
 		"the new executable must replace the old one atomically")
 	StartReadyPos := InStr(Script,
-		'$Child=StartReady $CurrentExe', , ReplacePos)
+		'$null=StartReady $CurrentExe', , ReplacePos)
 	ReadyWaitPos := InStr(Script, '$Event.WaitOne($TimeoutMs)')
 	ProbationPos := InStr(Script,
 		'Start-Sleep -Milliseconds $Probation', , ReadyWaitPos)
@@ -68,7 +68,7 @@ _USBR_CheckRollbackRestoresAndRelaunches() {
 	AtomicRestorePos := InStr(Script,
 		'[IO.File]::Replace($Source,$CurrentExe,$Bad,$true)', , StageFirstPos)
 	RelaunchPos := InStr(Script,
-		'$RestoredChild=StartReady $CurrentExe', , AtomicRestorePos)
+		'$null=StartReady $CurrentExe', , AtomicRestorePos)
 	RecoveryLoopPos := InStr(Script,
 		'for($RecoveryAttempt=0;', , RelaunchPos)
 	RethrowPos := InStr(Script, 'throw $Failure', , RecoveryLoopPos)
@@ -96,7 +96,7 @@ _USBR_CheckRecoveryExecutableFallback() {
 	StagePos := InStr(Script, '".republish.exe"', , RecoveryPos)
 	ClaimWritePos := InStr(Script,
 		'WriteClaim $RecoveryClaim $CurrentExe $RecoveryStage', , StagePos)
-	MutationPos := InStr(Script, 'InstallCandidate;if($Had)', , ClaimWritePos)
+	MutationPos := InStr(Script, 'InstallCandidate;$Installed=$true', , ClaimWritePos)
 	RecoveryLoopPos := InStr(Script, 'for($RecoveryAttempt=0;', , MutationPos)
 	RecoveryStartPos := InStr(Script,
 		'StartReady $Recovery $BootReadyTimeoutMs', , RecoveryLoopPos)

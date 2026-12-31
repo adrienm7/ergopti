@@ -101,8 +101,17 @@ Test-Case 'the bypass list of the environment is read as its other readers do' {
 		@('http://a.example/', '*', $true), @('http://a.example/', '*,b', $true), @('http://10.1.1.1/', '10.0.0.0/8', $true), @('http://a.example/', '10.0.0.0/8', $false), @('http://10.1.1.1/', '10.1.1.1', $true), @('http://10.1.1.2/', '10.1.1.1', $false), @('http://a.example/', '10.1.1.1', $false), @('http://[::1]/', '0:0::1', $true), @('http://a_b/', 'a_b', $true)) {
 		Assert-Equal (& $Bypass $Case[0] $Case[1]) $Case[2] "$($Case[0]) with « $($Case[1]) »"
 	}
-	foreach ($List in '[::1]', 'a b', '*.example', 'a@b', 'a?b', 'a#b', 'a%b', 'a\b', '..a', 'a..b', 'a:80', "a$([char]0x7f)", 'a.example,*.b') { Assert-Refused { & $Bypass 'http://a.example/' $List } 'Environment bypass capability was refused.' }
-	foreach ($List in '10.1', '010.1.1.1', '1') { Assert-Refused { & $Bypass 'http://a.example/' $List } 'Environment numeric bypass was refused.' }
+	# What curl cannot use in the list, it ignores: the address then takes the relay, and nothing is refused.
+	foreach ($List in '[::1]', 'a.example b', 'a.example:80', '*.example', '*a.example', 'x@a.example', 'a.example?b', 'a.example#b', '%61.example', 'a\a.example', '..example', 'example..', '.', "a.example$([char]0x7f)", "*$([char]0x7f)", '10.1', '1', '10.0.0.0/33', '10.0.0.0/99999999999', '10.0.0.0/x', '/8', 'a.example/8', 'http://a.example/') {
+		Assert-Equal (& $Bypass 'http://a.example/' $List) $false "alone: « $List »"
+		Assert-Equal (& $Bypass 'http://a.example/' "$List,a.example") $true "before one that is good: « $List »"
+	}
+	# An address is compared whole, in the one writing curl takes.
+	foreach ($Case in @('http://10.1.1.1/', '010.1.1.1'), @('http://10.0.0.1/', '10.1'), @('http://10.1.1.1/', '1.1.1'), @('http://10.1.1.1/', '010.0.0.0/8'), @('http://[2001:db8::1]/', '[2001:db8::1]'), @('http://[2001:db8::1]/', '[2001:db8::1]:80'), @('http://0.0.0.1/', '1')) {
+		Assert-Equal (& $Bypass $Case[0] $Case[1]) $false "$($Case[0]) with « $($Case[1]) »"
+	}
+	Assert-Equal (& $Bypass 'http://[2001:db8::1]/' '[2001:db8::1],2001:DB8:0::1') $true 'without brackets, however it is written'
+	Assert-Equal (& $Bypass 'http://[2001:db8::1]/' '2001:db8::/32') $true
 	$Short = New-Rules { param($Copy) $Copy.max_proxy_bytes = 3 }
 	Assert-Equal (Test-ErgoptiEnvironmentBypass 'http://abc/' 'abc' $Short) $true
 	Assert-Refused { Test-ErgoptiEnvironmentBypass 'http://abc/' 'abcd' $Short } 'Environment bypass bound was refused.'

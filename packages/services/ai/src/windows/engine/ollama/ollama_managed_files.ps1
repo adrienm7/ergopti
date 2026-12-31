@@ -487,7 +487,6 @@ function Prepare-OllamaManagedStage($Root, $Archive, [string]$Ticket,
 		}
 		$directoryHandles = Hold-OllamaStageDirectories $stage $directories $true $false $wal
 		foreach ($item in $Archive.entries) {
-			$destination = [IO.Path]::Combine($stage, $item.path.Replace('/', '\'))
 			if ($item.directory) { continue }
 			$entryStream = $item.entry.Open()
 			$owned = New-OllamaExtractedFile $wal $stage $item.path
@@ -514,7 +513,6 @@ function Prepare-OllamaManagedStage($Root, $Archive, [string]$Ticket,
 			identity = $identity; version = $Archive.version; asset = $Archive.asset;
 			archive_sha256 = $Archive.pin.sha256; catalogue_sha256 = $Archive.catalogue_sha256;
 			directories = @($directories | Sort-Object); directory_identities = $directoryIdentities; files = @($files.ToArray()) }
-		$manifestPath = [IO.Path]::Combine($stage, 'prepared.json')
 		$manifestHash = Write-OllamaExtractedJson $wal $stage 'prepared.json' $manifest
 		$receipt = Get-OllamaCreationReceipt $wal
 		return [ordered]@{ ok = $true; phase = 'prepared'; stage = $stage; ticket = $Ticket;
