@@ -296,3 +296,12 @@ Measured on the v1.2.1-dev.7 packages (2026-12-22); the size budgets live in
   55 kB less in xz, for a longer reader on the way to the picker's first draw.
 - Locale files as values without their keys: 1.15 MB less in a zip, but some 38
   files of the three drivers and the pages read them as JSON, at start-up too.
+
+## Word vectors in the shared search
+
+Do not add word vectors (« embeddings ») to `packages/services/search` beside the
+synonyms each entry carries. On the 116 answerable questions kept aside for the
+settings of the phones, fastText and ConceptNet Numberbatch (41,000 words a
+language, 64 numbers of one byte) put no more right answers first, brought one or
+two more into the first three, and weigh about 2.6 MB a language, under CC BY-SA.
+Re-measure for a list nobody can annotate. The floors and the questions are held by `npm run test:settings-search`.

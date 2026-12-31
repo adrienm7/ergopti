@@ -13,8 +13,8 @@ let package = Package(
 			name: "ErgoptiSearch",
 			path: ".",
 			exclude: [
-				"_generated/android", "catalog", "src/android", "src/common", "src/node", "tests", "CHANGELOG.md", "README.md", "module.json",
-				"package.json"
+				"_generated/android", "catalog", "src/android", "src/common", "src/node", "tests", "CHANGELOG.md", "README.fr.md", "README.md",
+				"competitors.fr.json", "competitors.json", "module.json", "package.json"
 			],
 			sources: ["src/ios/engine", "_generated/ios/engine"]
 		),

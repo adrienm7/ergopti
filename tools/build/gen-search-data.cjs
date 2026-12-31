@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const PACKAGE = path.join(repoPaths.abs('packages'), 'services', 'search');
+const PACKAGE = repoPaths.abs('search.package');
 const CATALOG = path.join(PACKAGE, 'catalog', 'common');
 const JAVA = path.join(PACKAGE, '_generated', 'android', 'engine', 'SearchData.java');
 const SWIFT = path.join(PACKAGE, '_generated', 'ios', 'engine', 'SearchData.swift');

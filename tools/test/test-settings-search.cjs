@@ -5,7 +5,7 @@
  * MODULE: Settings Search Proof
  * DESCRIPTION:
  * Asks the questions written for the settings of the phones
- * ({packages}/features/touch-keyboard/tests/common/unit/settings_search) to the
+ * ({packages}/features/touch-keyboard/tests/common/integration/settings_search) to the
  * search, and holds what it finds to recorded floors: the right setting first,
  * among the first three, and how often a question nobody can answer gets an
  * answer that claims to be sure.
@@ -30,18 +30,25 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { FEATURE, entriesOf, questions, rows } = require('../lib/settings-search.cjs');
+const {
+	FEATURE,
+	entriesOf,
+	namesFile,
+	questions,
+	questionsFile,
+	rows
+} = require('../lib/settings-search.cjs');
 
-const ENGINE = path.join(
-	repoPaths.abs('packages'),
-	'services',
-	'search',
-	'src',
-	'node',
-	'index.js'
-);
+const ENGINE = repoPaths.abs('search.package', 'src', 'node', 'index.js');
 const { createIndex } = require(ENGINE);
-const FLOORS = path.join(FEATURE, 'tests', 'common', 'unit', 'settings_search', 'floors.json');
+const FLOORS = path.join(
+	FEATURE,
+	'tests',
+	'common',
+	'integration',
+	'settings_search',
+	'floors.json'
+);
 const NEAR_TOP = 3;
 
 /** What an index answers to questions, counted. */
@@ -80,15 +87,24 @@ function measure(index, asked) {
 /** Checks that each setting is called something in each language, and each question names settings that exist. */
 function checkData() {
 	const known = rows().map(({ id }) => id);
-	const called = JSON.parse(
+	const { rows: called, others } = JSON.parse(
 		fs.readFileSync(path.join(FEATURE, 'catalog', 'common', 'settings', 'search.json'), 'utf8')
-	).rows;
+	);
 	assert.deepEqual(
 		Object.keys(called).sort(),
 		[...known].sort(),
 		'search.json: one line a setting'
 	);
-	for (const [id, languages] of Object.entries(called))
+	const labels = rows().map(({ label }) => label);
+	for (const [label, { label: translated }] of Object.entries(others)) {
+		assert.ok(!labels.includes(label), `search.json: « ${label} » is a setting, name it in rows`);
+		assert.ok(translated.en, `search.json: « ${label} » has no English label`);
+	}
+	const all = [
+		...Object.entries(called),
+		...Object.entries(others).map(([name, { label: _label, ...named }]) => [name, named])
+	];
+	for (const [id, languages] of all)
 		for (const [language, texts] of Object.entries(languages)) {
 			assert.ok(texts.length > 0, `search.json: ${id} has nothing in ${language}`);
 			assert.equal(
@@ -103,12 +119,26 @@ function checkData() {
 				assert.ok(known.includes(id), `a question expects ${id}, which is gone`);
 }
 
+/** Checks the files the phones read: a wrong number of columns would move the names to another language. */
+function checkFiles() {
+	const names = namesFile().slice(0, -1).split('\n');
+	for (const row of names) assert.equal(row.split('\t').length, 4, row);
+	const labels = new Set(names.map((row) => row.split('\t')[0]));
+	assert.ok(labels.has('Thème'), 'a line outside the shared pages is named too');
+	const asked = questionsFile().slice(0, -1).split('\n');
+	assert.equal(asked.length, questions('fr').length + questions('en').length);
+	for (const row of asked)
+		for (const label of row.split('\t')[1].split('|').filter(Boolean))
+			assert.ok(labels.has(label), `a question waits for « ${label} », which has no names`);
+}
+
 const line = (name, { questions: all, first, three, sure, sure_wrong, nothing, nonsense }) => {
 	const share = (count) => `${((100 * count) / all).toFixed(0)} %`.padStart(5);
 	return `${name.padEnd(22)} first ${share(first)}, in three ${share(three)}; sure ${sure}/${all}, wrongly ${sure_wrong}; nonsense ${nonsense}/${nothing}`;
 };
 
 checkData();
+checkFiles();
 const measured = {};
 for (const language of ['fr', 'en']) {
 	const layers = {

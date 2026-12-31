@@ -30,7 +30,7 @@ const CLIPBOARD = path.join(
 	'catalog',
 	'common'
 );
-const QUESTIONS = path.join(FEATURE, 'tests', 'common', 'unit', 'settings_search');
+const QUESTIONS = path.join(FEATURE, 'tests', 'common', 'integration', 'settings_search');
 /** The language the pages are written in; the others have a file of labels. */
 const WRITTEN_IN = 'fr';
 
@@ -80,6 +80,38 @@ function entriesOf(language, { synonyms = true } = {}) {
 	});
 }
 
+/** The languages a phone finds its settings in, that of the pages first. */
+const LANGUAGES = [WRITTEN_IN, 'en'];
+
+/** The lines the phones draw outside the shared pages, as entries. */
+const othersOf = (language) =>
+	Object.entries(readJson(CATALOG, 'settings', 'search.json').others).map(([written, called]) => ({
+		title: language === WRITTEN_IN ? written : called.label[language],
+		synonyms: called[language]
+	}));
+
+/**
+ * What the phones carry: a line for each of theirs, its label in each language, then its names in
+ * each with « | » between two.
+ * @returns {string}
+ */
+function namesFile() {
+	const byLanguage = LANGUAGES.map((language) => [...entriesOf(language), ...othersOf(language)]);
+	return byLanguage[0]
+		.map((_, at) => {
+			const columns = [
+				...byLanguage.map((entries) => entries[at].title),
+				...byLanguage.map((entries) => entries[at].synonyms.join('|'))
+			];
+			const split = byLanguage
+				.flatMap((entries) => [entries[at].title, ...entries[at].synonyms])
+				.find((name) => /[|\t\n]/.test(name));
+			if (split) throw new Error(`« ${split} » holds a separator`);
+			return `${columns.join('\t')}\n`;
+		})
+		.join('');
+}
+
 /**
  * The questions of a language: those read while tuning, then those kept aside.
  * @param {string} language
@@ -89,4 +121,16 @@ function entriesOf(language, { synonyms = true } = {}) {
 const questions = (language, sets = ['tune', 'held']) =>
 	sets.flatMap((set) => readJson(QUESTIONS, `${language}_${set}.json`));
 
-module.exports = { FEATURE, entriesOf, questions, rows };
+/**
+ * The questions for the tests of a phone: a line for each, what is asked, then the labels of
+ * the settings that answer it with « | » between two, none when no setting does.
+ * @returns {string}
+ */
+function questionsFile() {
+	const labels = new Map(rows().map(({ id, label }) => [id, label]));
+	return LANGUAGES.flatMap((language) => questions(language))
+		.map(({ query, expect }) => `${query}\t${expect.map((id) => labels.get(id)).join('|')}\n`)
+		.join('');
+}
+
+module.exports = { FEATURE, entriesOf, namesFile, questions, questionsFile, rows };

@@ -32,7 +32,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const generator = require('../build/gen-search-data.cjs');
 const { entriesOf, questions } = require('../lib/settings-search.cjs');
 
-const PACKAGE = path.join(repoPaths.abs('packages'), 'services', 'search');
+const PACKAGE = repoPaths.abs('search.package');
 const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'search-swift');
 const { createIndex } = require(path.join(PACKAGE, 'src', 'node', 'index.js'));
 /** A score as a whole number: it is given with four decimals. */

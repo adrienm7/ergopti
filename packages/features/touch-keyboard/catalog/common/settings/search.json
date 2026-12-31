@@ -1,5 +1,5 @@
 {
-	"_comment": "What people call each setting of pages.json, and what they complain about, by its id and by language: the search of the settings reads it, no page shows it. Short texts, the words of someone who does not know the name of the setting; other keyboards’ names too. « npm run proof:settings-search » says what a change is worth.",
+	"_comment": "What people call each setting of pages.json, and what they complain about, by its id and by language: the search of the settings reads it, no page shows it. Short texts, the words of someone who does not know the name of the setting; other keyboards’ names too. « npm run test:settings-search » says what a change is worth. « others » names, by their French label, the lines the phones draw outside pages.json, with that label in the other languages.",
 	"rows": {
 		"momentary": {
 			"fr": [
@@ -6183,6 +6183,510 @@
 				"power user",
 				"simplify settings"
 			]
+		}
+	},
+	"others": {
+		"Disposition utilisée": {
+			"label": {
+				"en": "Layout in use"
+			},
+			"fr": [
+				"azerty",
+				"qwerty",
+				"bépo",
+				"ergol",
+				"changer l’ordre des lettres",
+				"les lettres ne sont pas à leur place",
+				"mettre un clavier normal",
+				"passer en azerty",
+				"changer de clavier",
+				"qwertz",
+				"colemak",
+				"dvorak"
+			],
+			"en": [
+				"azerty",
+				"qwerty",
+				"change the order of the letters",
+				"letters in the wrong place",
+				"switch to qwerty",
+				"normal keyboard",
+				"colemak",
+				"dvorak",
+				"change layout"
+			]
+		},
+		"Importer une disposition": {
+			"label": {
+				"en": "Import a layout"
+			},
+			"fr": [
+				"ajouter ma propre disposition",
+				"fichier keylayout",
+				"mon clavier personnalisé",
+				"disposition perso"
+			],
+			"en": ["add my own layout", "keylayout file", "custom layout"]
+		},
+		"Géométrie": {
+			"label": {
+				"en": "Geometry"
+			},
+			"fr": [
+				"clavier en colonnes",
+				"ortholinéaire",
+				"touches décalées",
+				"ergodox",
+				"touches alignées",
+				"clavier américain ou européen"
+			],
+			"en": ["ortholinear", "columns", "staggered keys", "split shape", "iso or ansi"]
+		},
+		"Rangée des chiffres": {
+			"label": {
+				"en": "Number row"
+			},
+			"fr": [
+				"chiffres en haut",
+				"ligne de chiffres",
+				"afficher les chiffres tout le temps",
+				"les chiffres sont cachés",
+				"taper un nombre sans changer de page"
+			],
+			"en": [
+				"numbers at the top",
+				"show numbers all the time",
+				"digits row",
+				"type numbers without switching"
+			]
+		},
+		"Rangée Échap, Tab, Ctrl, Alt et flèches": {
+			"label": {
+				"en": "Esc, Tab, Ctrl, Alt and arrows row"
+			},
+			"fr": [
+				"touches d’ordinateur",
+				"touche contrôle",
+				"touche échap",
+				"terminal",
+				"ssh",
+				"flèches du curseur",
+				"programmer sur le téléphone"
+			],
+			"en": [
+				"computer keys",
+				"control key",
+				"escape key",
+				"terminal",
+				"ssh",
+				"arrow keys",
+				"coding on the phone"
+			]
+		},
+		"Dernière colonne à droite": {
+			"label": {
+				"en": "Last column on the right"
+			},
+			"fr": [
+				"enlever la colonne de droite",
+				"trop de touches à droite",
+				"touches plus larges",
+				"accent circonflexe à droite"
+			],
+			"en": ["remove the right column", "too many keys on the right", "wider keys"]
+		},
+		"Modèles": {
+			"label": {
+				"en": "Presets of the bottom row"
+			},
+			"fr": [
+				"changer la barre espace",
+				"touches du bas",
+				"mettre la virgule en bas",
+				"rangée espace",
+				"déplacer entrée"
+			],
+			"en": ["change the space bar row", "bottom keys", "move enter", "comma next to space"]
+		},
+		"Ajouter une touche": {
+			"label": {
+				"en": "Add a key"
+			},
+			"fr": ["nouvelle touche en bas", "il manque une touche", "ajouter un bouton en bas"],
+			"en": ["new key at the bottom", "missing key", "add a button at the bottom"]
+		},
+		"Couleurs": {
+			"label": {
+				"en": "Colors of the other keys"
+			},
+			"fr": ["couleur des touches spéciales", "touche entrée en couleur", "touches grises"],
+			"en": ["color of special keys", "colored enter key", "gray keys"]
+		},
+		"Thème": {
+			"label": {
+				"en": "Theme"
+			},
+			"fr": [
+				"sombre",
+				"clair",
+				"thème sombre",
+				"mode sombre",
+				"mode clair",
+				"couleur du clavier",
+				"changer les couleurs",
+				"clavier noir",
+				"clavier blanc",
+				"apparence",
+				"habillage",
+				"skin",
+				"clavier rose",
+				"palette"
+			],
+			"en": [
+				"dark theme",
+				"dark mode",
+				"light mode",
+				"keyboard color",
+				"change the colors",
+				"black keyboard",
+				"white keyboard",
+				"appearance",
+				"skin",
+				"pink keyboard"
+			]
+		},
+		"Style des emojis": {
+			"label": {
+				"en": "Emoji style"
+			},
+			"fr": [
+				"emojis d’iphone",
+				"emojis google",
+				"smileys moches",
+				"changer le dessin des emojis",
+				"anciens emojis"
+			],
+			"en": [
+				"iphone emojis",
+				"google emojis",
+				"ugly smileys",
+				"change how emojis look",
+				"old emojis"
+			]
+		},
+		"Couleur d’accent": {
+			"label": {
+				"en": "Accent color"
+			},
+			"fr": [
+				"couleur de la touche entrée",
+				"couleur principale",
+				"couleur des touches importantes"
+			],
+			"en": ["enter key color", "main color", "highlight color"]
+		},
+		"Choisir un fond": {
+			"label": {
+				"en": "Choose a background"
+			},
+			"fr": [
+				"photo derrière le clavier",
+				"image de fond",
+				"fond d’écran du clavier",
+				"mettre une photo de mon chien",
+				"vidéo en fond",
+				"gif en fond"
+			],
+			"en": [
+				"photo behind the keyboard",
+				"background image",
+				"keyboard wallpaper",
+				"picture of my dog",
+				"video background",
+				"gif background"
+			]
+		},
+		"Copier le thème": {
+			"label": {
+				"en": "Copy the theme"
+			},
+			"fr": ["partager mon thème", "donner mes couleurs à un ami"],
+			"en": ["share my theme", "give my colors to a friend"]
+		},
+		"Coller un thème reçu": {
+			"label": {
+				"en": "Paste a theme you received"
+			},
+			"fr": ["installer un thème", "thème d’un ami", "importer un thème"],
+			"en": ["install a theme", "theme from a friend", "import a theme"]
+		},
+		"Écart entre les deux moitiés": {
+			"label": {
+				"en": "Gap between the two halves"
+			},
+			"fr": ["clavier coupé en deux", "espace au milieu", "trou au milieu"],
+			"en": ["split keyboard", "space in the middle", "hole in the middle"]
+		},
+		"Oublier ces appuis": {
+			"label": {
+				"en": "Forget these touches"
+			},
+			"fr": ["remettre les zones à zéro", "les touches se sont déplacées", "le clavier vise mal"],
+			"en": ["reset touch areas", "keys feel shifted", "keyboard aims wrong"]
+		},
+		"Ajouter des images": {
+			"label": {
+				"en": "Add images"
+			},
+			"fr": ["mes stickers", "mes propres mèmes", "autocollants", "envoyer une image du clavier"],
+			"en": ["my stickers", "my own memes", "send a picture from the keyboard"]
+		},
+		"Micro": {
+			"label": {
+				"en": "Microphone"
+			},
+			"fr": [
+				"parler au lieu d’écrire",
+				"dicter un message",
+				"saisie vocale",
+				"autoriser le micro",
+				"écrire à la voix"
+			],
+			"en": [
+				"talk instead of typing",
+				"dictate a message",
+				"voice typing",
+				"allow the microphone",
+				"speech to text"
+			]
+		},
+		"Moteur": {
+			"label": {
+				"en": "Voice engine"
+			},
+			"fr": ["reconnaissance vocale de google", "la dictée comprend mal", "changer la dictée"],
+			"en": ["google speech recognition", "dictation misunderstands", "change dictation"]
+		},
+		"Dictée sans réseau": {
+			"label": {
+				"en": "Offline dictation"
+			},
+			"fr": [
+				"dicter sans internet",
+				"dictée en avion",
+				"la voix est envoyée sur internet",
+				"vie privée de la voix"
+			],
+			"en": [
+				"dictate without internet",
+				"dictation on a plane",
+				"voice sent to the internet",
+				"voice privacy"
+			]
+		},
+		"Ajouter une hotstring": {
+			"label": {
+				"en": "Add a hotstring"
+			},
+			"fr": [
+				"créer une abréviation",
+				"raccourci de texte",
+				"insérer mon adresse mail automatiquement",
+				"texte tout prêt",
+				"remplacement de texte",
+				"slt devient salut"
+			],
+			"en": [
+				"create an abbreviation",
+				"text shortcut",
+				"type my email automatically",
+				"text expansion",
+				"canned reply",
+				"snippet"
+			]
+		},
+		"Abréviations françaises avec ★": {
+			"label": {
+				"en": "French abbreviations with ★"
+			},
+			"fr": ["bjr pour bonjour", "langage sms", "écrire plus vite avec des abréviations"],
+			"en": ["french shorthand"]
+		},
+		"Accents français": {
+			"label": {
+				"en": "French accents"
+			},
+			"fr": ["mettre les accents tout seul", "oublier les accents", "écrire sans accents"],
+			"en": ["add french accents by itself", "typing without accents"]
+		},
+		"Ajouter un mot": {
+			"label": {
+				"en": "Add a word"
+			},
+			"fr": [
+				"le clavier ne connaît pas ce mot",
+				"mon prénom est souligné",
+				"apprendre un mot",
+				"ajouter au dictionnaire",
+				"nom de famille corrigé"
+			],
+			"en": [
+				"keyboard does not know this word",
+				"my name is underlined",
+				"teach a word",
+				"add to dictionary",
+				"last name corrected"
+			]
+		},
+		"Ajouter les mots d’un fichier": {
+			"label": {
+				"en": "Add the words of a file"
+			},
+			"fr": ["importer un dictionnaire", "liste de mots", "dictionnaire de gboard"],
+			"en": ["import a dictionary", "word list", "gboard dictionary"]
+		},
+		"Mots appris": {
+			"label": {
+				"en": "Learned words"
+			},
+			"fr": [
+				"supprimer un mot appris",
+				"le clavier propose un gros mot",
+				"enlever une suggestion",
+				"mon dictionnaire",
+				"mots enregistrés"
+			],
+			"en": [
+				"remove a learned word",
+				"keyboard suggests a swear word",
+				"delete a suggestion",
+				"my dictionary",
+				"saved words"
+			]
+		},
+		"Tout oublier": {
+			"label": {
+				"en": "Forget everything"
+			},
+			"fr": [
+				"effacer les mots appris",
+				"vider le dictionnaire",
+				"repartir de zéro pour les suggestions",
+				"supprimer l’historique de frappe"
+			],
+			"en": [
+				"clear learned words",
+				"empty the dictionary",
+				"start over with suggestions",
+				"delete typing history"
+			]
+		},
+		"Noms des contacts": {
+			"label": {
+				"en": "Contact names"
+			},
+			"fr": ["proposer les noms de mes amis", "carnet d’adresses", "noms de famille"],
+			"en": ["suggest names of my friends", "address book", "last names"]
+		},
+		"Oublier les copies sensibles": {
+			"label": {
+				"en": "Forget sensitive copies"
+			},
+			"fr": ["mot de passe copié", "effacer ce que j’ai copié", "carte bancaire copiée"],
+			"en": ["copied password", "clear what i copied", "copied credit card"]
+		},
+		"Place utilisée": {
+			"label": {
+				"en": "Space used"
+			},
+			"fr": [
+				"vider le presse-papiers",
+				"le presse-papiers prend de la place",
+				"libérer de la mémoire"
+			],
+			"en": ["empty the clipboard", "clipboard takes space", "free up storage"]
+		},
+		"Proposer la dernière capture": {
+			"label": {
+				"en": "Offer the last screenshot"
+			},
+			"fr": ["coller une capture d’écran", "envoyer ma capture"],
+			"en": ["paste a screenshot", "send my screenshot"]
+		},
+		"Exporter les réglages": {
+			"label": {
+				"en": "Export the settings"
+			},
+			"fr": [
+				"sauvegarder",
+				"changer de téléphone",
+				"copie de sécurité",
+				"garder mes réglages",
+				"nouveau téléphone"
+			],
+			"en": ["back up", "change phone", "save my settings", "new phone", "backup copy"]
+		},
+		"Importer des réglages": {
+			"label": {
+				"en": "Import settings"
+			},
+			"fr": ["restaurer", "récupérer mes réglages", "réglages de mon ancien téléphone"],
+			"en": ["restore", "get my settings back", "settings from my old phone"]
+		},
+		"Tout remettre d’origine": {
+			"label": {
+				"en": "Reset everything"
+			},
+			"fr": [
+				"réinitialiser",
+				"tout est cassé",
+				"revenir comme au début",
+				"réglages d’usine",
+				"annuler tous mes changements"
+			],
+			"en": [
+				"reset",
+				"everything is broken",
+				"back to the start",
+				"factory settings",
+				"undo all my changes"
+			]
+		},
+		"Clavier physique d’Android": {
+			"label": {
+				"en": "Android’s physical keyboard"
+			},
+			"fr": ["clavier bluetooth", "clavier branché en usb", "clavier externe en azerty"],
+			"en": ["bluetooth keyboard", "usb keyboard", "external keyboard layout"]
+		},
+		"Ajouter un raccourci": {
+			"label": {
+				"en": "Add a shortcut"
+			},
+			"fr": [
+				"ctrl alt",
+				"raccourci du clavier bluetooth",
+				"ouvrir une application avec une touche"
+			],
+			"en": ["ctrl alt", "bluetooth keyboard shortcut", "open an app with a key"]
+		},
+		"Nouveau workflow": {
+			"label": {
+				"en": "New workflow"
+			},
+			"fr": ["automatiser", "enchaîner des actions", "macro", "scénario"],
+			"en": ["automate", "chain actions", "macro", "scenario"]
+		},
+		"Effacer les statistiques": {
+			"label": {
+				"en": "Clear the statistics"
+			},
+			"fr": [
+				"supprimer le nombre de touches tapées",
+				"vie privée des statistiques",
+				"remettre les compteurs à zéro"
+			],
+			"en": ["delete key counts", "statistics privacy", "reset the counters"]
 		}
 	}
 }

@@ -90,6 +90,8 @@ applications read stays here: the boards of big keys, their codes, the dictation
   number and the words that a hyphen joins; also what begins an item of a list.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
+- `settings/search.json`: what people call each setting and what they complain about, in French and in English, for the
+  search of the settings of both phones.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
 
 ## Tests

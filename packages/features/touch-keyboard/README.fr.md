@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 1589ed8db504 -->
+<!-- translates: 5c6fe1e4f28c -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -71,6 +71,8 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
   et les mots qu’un trait d’union joint. Il dit aussi ce qui commence une ligne de liste.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
+- `settings/search.json` : les mots et les plaintes de tous les jours pour chaque réglage, en français et en anglais, que
+  lit la recherche des réglages des deux téléphones.
 - `settings/profiles.json` : les ensembles de réglages tout faits que les deux téléphones proposent comme point de départ.
 
 ## Tests
