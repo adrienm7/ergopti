@@ -369,7 +369,7 @@ test('a stopped run leaves neither its suite nor its load', POSIX, (t) => {
 		});
 		assert.equal(status, 130, hold);
 		assert.deepEqual([seen('kill'), seen('close')], [['SIGINT'], [1]]);
-		assert.deepEqual(order, ['open', 'start', 'kill', 'close']);
+		assert.deepEqual(order, ['open', 'folder', 'start', 'kill', 'close']);
 	}
 });
 

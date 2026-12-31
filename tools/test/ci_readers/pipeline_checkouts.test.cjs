@@ -197,6 +197,14 @@ test('the pipeline without one job keeps every other line', (t) => {
 	const ci = open(t);
 	const [entry, one, two] = ci.files().map((each) => each.text);
 	assert.equal(ci.textWithout('two'), [entry, one, two.replace(ci.job('two'), '')].join('\n'));
+	// A job of another file that reads the same is another job.
+	const twin = `jobs:\n  one:\n${RUN}      - run: d\n`;
+	const twins = open(t, {
+		'workflows/one.yml': twin,
+		'workflows/two.yaml': twin.replace('one:', 'two:')
+	});
+	const [, kept] = twins.files().map((each) => each.text);
+	assert.ok(twins.textWithout('two').includes(kept));
 });
 
 test('the files are read once, at the first lookup', (t) => {

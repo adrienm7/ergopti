@@ -128,7 +128,7 @@ function openConditions(names) {
 				({ child }) => (child.exitCode ?? child.signalCode ?? null) !== null
 			);
 			for (const { child } of children) child.kill('SIGKILL');
-			fs.rmSync(folder, { recursive: true, force: true });
+			fs.rmSync(folder, { recursive: true });
 			return [...new Set(ended.map(({ name }) => name))];
 		}
 	};

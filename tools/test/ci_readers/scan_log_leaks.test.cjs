@@ -223,6 +223,27 @@ test('a configuration folder is a class of its own, however it is written', (t) 
 	assert.deepEqual(outside.counts.config_dir, [1, 1]);
 });
 
+test('a folder of the same name elsewhere is no configuration folder', (t) => {
+	const options = {
+		blind: true,
+		home: UNIX_HOME,
+		args: (folder) => [folder, `${UNIX_HOME}/my+conf`]
+	};
+	const count = (line, more = {}) =>
+		scan(t, { 'a.log': line }, { ...options, ...more }).counts.config_dir;
+	assert.deepEqual(count('in /my+conf/x'), [0, 0]);
+	assert.deepEqual(count('in ~/MY+CONF/x', { platform: 'linux' }), [0, 0]);
+	assert.deepEqual(count('in ~/MY+CONF/x', { platform: 'win32' }), [1, 1]);
+});
+
+test('one leak that survives is a failure', (t) => {
+	const { status, stderr } = scan(t, { 'a.log': 'at 10.0.0.1' }, { blind: true });
+	assert.deepEqual(
+		[status, stderr],
+		[1, '[FAIL] classes still present after redaction: ip_address\n']
+	);
+});
+
 test('without a folder, the logs of the running system are scanned', (t) => {
 	const none = () => [];
 	for (const [platform, name] of [

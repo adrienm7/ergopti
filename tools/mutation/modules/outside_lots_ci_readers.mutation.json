@@ -32,7 +32,6 @@
 			],
 			"tests": [
 				"{tools.test}/test-ci-pipeline.cjs",
-				"{tools.test}/test-ci-full-default.cjs",
 				"{tools.test}/ci_readers/pipeline_*.test.cjs",
 				"{tools.test}/ci_readers/beside_*.test.cjs"
 			]
@@ -40,10 +39,7 @@
 		{
 			"lane": "node",
 			"mutate": ["{tools.test}/ci-full-default.cjs"],
-			"tests": [
-				"{tools.test}/test-ci-full-default.cjs",
-				"{tools.test}/ci_readers/full_default*.test.cjs"
-			]
+			"tests": ["{tools.test}/ci_readers/full_default*.test.cjs"]
 		},
 		{
 			"lane": "node",
@@ -127,5 +123,22 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.test}/lib/learn-translation-check.cjs",
+			"source": "headings: ({ body }) => body.replace(FENCE, '').match(/^#{2,}(?= )/gm) ?? [],",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "FENCE matches from the start of a line to its end, so the word stands alone on its line: it starts with no #, and the headings read are the marks alone.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools.test}/find-false-greens.cjs",
+			"source": "const own = code.map((line, i) => (data[i] ? '' : line));",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "Only brackets are read in a line of string data that lies between those of a definition: the word holds none, and the arguments it would join are not kept."
+		}
+	]
 }

@@ -21,6 +21,7 @@ const LIB = '../../lib/';
 const plan = JSON.parse(process.env.PLANTED_STRESS);
 const seen = (what, value) => console.log(`SEEN ${what} ${JSON.stringify(value)}`);
 let round = 0;
+if (plan.now) Date.now = () => plan.now.shift() ?? 0;
 
 const Conditions = require(`${LIB}stress-conditions.cjs`);
 Conditions.availableConditions = () => ({
@@ -29,14 +30,15 @@ Conditions.availableConditions = () => ({
 });
 Conditions.openConditions = (names) => {
 	round += 1;
+	const own = round;
 	seen('open', names);
 	return {
 		env: { ROUND: String(round) },
 		wrap: plan.wrap ?? [],
 		with: (variables) => ({ env: { ROUND: String(round), ...variables }, wrap: plan.wrap ?? [] }),
 		close: () => {
-			seen('close', round);
-			return plan.ended?.[round - 1] ?? [];
+			seen('close', own);
+			return plan.ended?.[own - 1] ?? [];
 		}
 	};
 };
@@ -87,6 +89,10 @@ const isRed = ({ journal = [], unlisted = [], stale = [] }) =>
 childProcess.spawn = (command, args, { env, stdio, cwd }) => {
 	const at = args.findIndex((each) => /\.cjs$/.test(each));
 	const given = args.slice(at + 1);
+	const option = (name) =>
+		given.find((each) => each.startsWith(`--${name}=`))?.slice(name.length + 3);
+	if (env.RUNNER_TEMP || option('report'))
+		seen('folder', path.basename(path.dirname(env.RUNNER_TEMP ?? option('report'))));
 	seen('start', {
 		command: path.basename(command),
 		before: args.slice(0, at),
@@ -99,8 +105,6 @@ childProcess.spawn = (command, args, { env, stdio, cwd }) => {
 	const answer = plan.suite[round - 1];
 	const child = new EventEmitter();
 	child.kill = (signal) => seen('kill', signal);
-	const option = (name) =>
-		given.find((each) => each.startsWith(`--${name}=`))?.slice(name.length + 3);
 	if (option('files') && fs.existsSync(option('files')))
 		seen('list', fs.readFileSync(option('files'), 'utf8'));
 	if (option('report') && !answer.error) fs.writeFileSync(option('report'), JSON.stringify(answer));

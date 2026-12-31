@@ -13791,7 +13791,6 @@
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/test/run-linux-archive-source-controls.cjs": {
