@@ -293,6 +293,9 @@ end
 -- ===================================
 -- ===================================
 
+-- The `tag` attribute Chrome gives to the root of a page.
+local PAGE_TAG = "#document"
+
 local function traverse(backend, retain_focus)
 	if not backend then return nil, false end
 	local root = backend.root()
@@ -300,9 +303,9 @@ local function traverse(backend, retain_focus)
 
 	local visited = 0
 	local failed = false
-	local focused_role = nil
-	local focused_identity = nil
-	local focused_count = 0
+	-- A web page that is focused as a whole is told from a field: since Chrome draws a
+	-- part of its toolbar as a page, that page says it is focused whatever has the focus.
+	local leaves = { field = { count = 0 }, page = { count = 0 } }
 	local handles = retain_focus and { backend = backend } or nil
 
 	local function visit(node, depth)
@@ -331,12 +334,13 @@ local function traverse(backend, retain_focus)
 			local identity = { name = "", attributes = {} }
 			if type(backend.identity) == "function" then identity = backend.identity(node) end
 			if type(identity) ~= "table" then failed = true; return false end
-			focused_count = focused_count + 1
-			focused_role = role
-			focused_identity = identity
+			local whole_page = identity.attributes and identity.attributes.tag == PAGE_TAG
+			local leaf = whole_page and leaves.page or leaves.field
+			leaf.count = leaf.count + 1
+			leaf.role, leaf.identity = role, identity
 			if handles and type(backend.retain) == "function" then
-				if handles.focus then backend.release(handles.focus) end
-				handles.focus = backend.retain(node)
+				if leaf.handle then backend.release(leaf.handle) end
+				leaf.handle = backend.retain(node)
 			end
 		end
 		return focused or focused_descendant
@@ -381,7 +385,9 @@ local function traverse(backend, retain_focus)
 	end
 	local function discard_handles()
 		if not handles then return end
-		if handles.focus then backend.release(handles.focus) end
+		for _, leaf in pairs(leaves) do
+			if leaf.handle then backend.release(leaf.handle) end
+		end
 		if handles.window then backend.release(handles.window) end
 	end
 	local ok, traversal_error
@@ -403,9 +409,14 @@ local function traverse(backend, retain_focus)
 		Logger.debug(LOG, "AT-SPI traversal failed — %s", tostring(traversal_error))
 		return nil, false, nil, nil, no_active_frame
 	end
-	if failed or focused_count ~= 1 then discard_handles(); return nil, false, nil, nil, no_active_frame end
-	focused_identity.active_scope = #scoped > 0
-	return focused_role, true, focused_identity, handles, no_active_frame
+	local chosen = leaves.field.count > 0 and leaves.field or leaves.page
+	if failed or chosen.count ~= 1 then discard_handles(); return nil, false, nil, nil, no_active_frame end
+	if handles then
+		handles.focus, chosen.handle = chosen.handle, nil
+		if leaves.page.handle then backend.release(leaves.page.handle) end
+	end
+	chosen.identity.active_scope = #scoped > 0
+	return chosen.role, true, chosen.identity, handles, no_active_frame
 end
 
 --- Runs the native traversal in the current process.

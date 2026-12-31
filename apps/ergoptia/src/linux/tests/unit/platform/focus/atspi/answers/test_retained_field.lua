@@ -39,6 +39,18 @@ helpers.describe("retained focused field", function()
 		end)
 	end)
 
+	helpers.it("keeps the field alone beside a page that is focused as a whole", function()
+		local function page() return field({ role = 85, attributes = { tag = "#document" } }) end
+		local target, first, last = field(), page(), page()
+		Library.with_focus((Library.desktop(first, { target, last })), function(Focus, native)
+			local snapshot, conclusive, handles = Focus._get_native_watch_snapshot()
+			helpers.assert_eq({ snapshot.role, conclusive }, { 61, true })
+			helpers.assert_true(handles.focus == target)
+			helpers.assert_eq({ native.references[first] or 0, native.references[last] or 0 }, { 0, 0 }, "both pages are given back")
+			Focus._release_native_watch_focus(handles)
+		end)
+	end)
+
 	helpers.it("keeps no window when none or several are active", function()
 		local alone = Library.node({ Library.node({ Library.node({ field() }) }) })
 		local several = Library.node({ Library.node({ Library.node({ active = true, field() }), Library.node({ active = true }) }) })

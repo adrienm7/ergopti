@@ -92,6 +92,28 @@ helpers.describe("AT-SPI focus query", function()
 		helpers.assert_nil(counts["editor-text"], "the inactive window's subtree is never walked")
 	end)
 
+	-- A real Chromium 159: a page draws a part of its toolbar and says it is focused
+	-- beside the field of the site, so no field of Chrome had a verdict.
+	helpers.it("tells the focused field from the page Chrome draws in its toolbar (chrome-toolbar-page-2026-12-31)", function()
+		local function answer(...)
+			local fake = backend({ id = "frame", children = { ... } })
+			AtspiFocus._set_backend_for_test(fake)
+			return { AtspiFocus.get_role() }
+		end
+		local function page(fields)
+			local node = { id = "page", focused = true, role = 85, attributes = { tag = "#document" } }
+			for key, value in pairs(fields or {}) do node[key] = value end
+			return node
+		end
+		local text = { id = "field", focused = true, role = 79, attributes = { tag = "input" } }
+		local password = { id = "password", focused = true, role = 40, attributes = { tag = "input" } }
+		helpers.assert_eq(answer(page(), page({ children = { text } })), { 79, true })
+		helpers.assert_eq(answer(page({ children = { password } }), page()), { 40, true })
+		helpers.assert_eq(answer(page()), { 85, true }, "a page alone is what has the focus")
+		helpers.assert_eq(answer(page(), page()), { nil, false }, "two pages say nothing")
+		helpers.assert_eq(answer(page(), text, password), { nil, false }, "nor do two fields")
+	end)
+
 	helpers.it("searches the whole desktop when no window is active", function()
 		-- No window manager: nothing is ACTIVE, and two focused fields stay an
 		-- ambiguity rather than a guess.
