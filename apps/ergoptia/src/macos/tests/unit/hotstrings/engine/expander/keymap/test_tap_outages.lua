@@ -142,6 +142,10 @@ helpers.describe("keymap collaborators", function()
 			helpers.assert_eq(w.timers[#w.timers].delay, 0.5)
 			local first, second = loader()
 			helpers.assert_eq(first == engine and second == generator, true)
+			-- An engine that could not load is not asked for again at each copy.
+			package.loaded["keyboard.engine"], package.loaded["keyboard.engine.runtime.generator"] = nil, nil
+			helpers.assert_eq({ loader() }, {})
+			helpers.assert_eq({ package.loaded["keyboard.engine"], package.loaded["keyboard.engine.runtime.generator"] }, {})
 		end)
 	end)
 

@@ -89,10 +89,18 @@ helpers.describe("keymap one-shot Shift", function()
 		end)
 	end)
 
-	it("fails fast without the remap configuration", function()
-		for _, broken in ipairs({ false, {} }) do
+	it("arms nothing when the remap engine never loaded", function()
+		with_one_shot(1500, function(w, armed)
+			package.loaded["keyboard.engine"] = nil
+			helpers.assert_eq({ pcall(w.keymap.arm_one_shot_shift) }, { true, false })
+			helpers.assert_eq(armed, {})
+		end)
+	end)
+
+	it("fails fast on a loaded remap engine without its configuration", function()
+		for _, broken in ipairs({ false, true, {} }) do
 			with_one_shot(1500, function(w)
-				package.loaded["keyboard.engine"] = broken or nil
+				package.loaded["keyboard.engine"] = broken
 				local ok, err = pcall(w.keymap.arm_one_shot_shift)
 				helpers.assert_eq(ok, false)
 				helpers.assert_eq(tostring(err):find("requires the initialized remap configuration", 1, true) ~= nil,
