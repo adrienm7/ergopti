@@ -52,13 +52,16 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 	}
 	private static let rootsLock = NSLock(); private static var roots: [OwnedVirtualHIDDaemonReportMainOperation] = []
 	private let lock = NSRecursiveLock(), sourceLock = NSRecursiveLock(), creator = getpid(), system: System
+	// The flags come first: whoever watches one through a mirror copies all that is declared before it, and copying a
+	// list or an owner that the request's own thread is replacing would free it twice.
+	private var entered = false, scriptFrames = 0, scriptFinished = false, cancelled = false, stopped = false, refused = false, closed = false
+	private var scriptReturned = false, adminEntered = false, result: Result = .pending
+	private var sourceAttempted = false, sourceClosed = false
 	private var birth = ergopti_owned_program_observation(), publisher: OwnedRuntimePublisherIdentity?, publisherAttempted = false
 	private var queryOwner: OpaquePointer?, queryAttempted = false, queryNativeClosed = false
 	private var queryDescriptors: [OwnedVHDReportDescriptor] = []
-	private var principal: SecCode?, source: OwnedRuntimeInstallTree?, sourceAttempted = false, sourceClosed = false
+	private var principal: SecCode?, source: OwnedRuntimeInstallTree?
 	private var channel: OwnedVirtualHIDDaemonReportRequestChannel.Main?, expectation: HelperExpectation?
-	private var entered = false, scriptFrames = 0, scriptFinished = false, cancelled = false, stopped = false, refused = false, closed = false
-	private var scriptReturned = false, adminEntered = false, result: Result = .pending
 	private init(_ system: System) { self.system = system }
 	/// The launcher runs as its user, never as root.
 	private func isUser() -> Bool { let users = system.report.surroundings.users(); return users.real != 0 && users.real == users.effective }

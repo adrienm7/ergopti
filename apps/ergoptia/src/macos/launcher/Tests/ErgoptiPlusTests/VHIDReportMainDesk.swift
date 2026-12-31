@@ -92,6 +92,7 @@ final class VHIDReportMainDesk {
 	func another() throws -> Channel { try offMainThread { [issuer] in Channel.acquire(from: issuer!) } }
 
 	/// A private part of an owner, whose file is to be lost or replaced under it.
+	/// It copies all the parts declared before that one: while the owner's own thread works, only its flags are asked for.
 	static func part<T>(_ owner: Any, _ name: String) -> T? {
 		Mirror(reflecting: owner).children.first { $0.label == name }?.value as? T
 	}
