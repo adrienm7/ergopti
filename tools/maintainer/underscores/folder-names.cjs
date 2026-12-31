@@ -62,15 +62,28 @@ function meanings(parts, file, ids) {
 	return found;
 }
 
+/** Whether each part of a written path is in this order in a path, and its file last. */
+function isShortFor(parts, file) {
+	const whole = file.split('/');
+	if (whole.at(-1) !== parts.at(-1)) return false;
+	let from = 0;
+	return parts.every((part) => {
+		from = whole.indexOf(part, from) + 1;
+		return from > 0;
+	});
+}
+
 /**
- * A text whose paths lead to the renamed folders.
+ * A text whose paths lead to the renamed folders. A table may leave folders out of the path
+ * of a file, `ios/shared/Look.swift`: it is followed when one moved file has these parts.
  * @param {string} text
  * @param {string} file The former path of the file that holds it.
- * @param {{folders: Set<string>, names: {from: string, to: string}[], ids: Record<string, string>}} known
- *   What folderMoves() found, the names, and the path ids with their former folders.
+ * @param {{folders: Set<string>, moved?: string[], names: {from: string, to: string}[], ids: Record<string, string>}} known
+ *   What folderMoves() found, the former paths of the moved files, the names, and the path
+ *   ids with their former folders.
  * @returns {string}
  */
-function renameFolders(text, file, { folders, names, ids }) {
+function renameFolders(text, file, { folders, moved = [], names, ids }) {
 	const wanted = new Map(names.map(({ from, to }) => [from, to]));
 	if (![...wanted.keys()].some((name) => text.includes(name))) return text;
 	return text.replace(PATH, (written) => {
@@ -78,7 +91,10 @@ function renameFolders(text, file, { folders, names, ids }) {
 		const parts = pieces.filter((_, at) => at % 2 === 0);
 		if (!parts.some((part) => wanted.has(part))) return written;
 		const possible = meanings(parts, file, ids);
+		const isShort =
+			/\.\w+$/.test(parts.at(-1)) && moved.filter((path) => isShortFor(parts, path)).length === 1;
 		const leads = (at) =>
+			isShort ||
 			possible.some((path) =>
 				folders.has(path.slice(0, path.length - (parts.length - 1 - at)).join('/'))
 			);

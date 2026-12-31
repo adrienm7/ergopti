@@ -131,6 +131,7 @@
 	"suites": ["{tools.test}/features/*/suite.json"],
 	"check_holders": [
 		"{agents}/skills/verify-change/**",
+		"{tools.maintainer}/moves/groups.json",
 		"{tools.test}/lib/gate-*.cjs",
 		"{tools.test}/lib/host-prerequisites.cjs",
 		"{tools.test}/lib/source-bound-gates.cjs",

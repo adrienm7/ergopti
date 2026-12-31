@@ -73,7 +73,7 @@ function renameTitle(text, file) {
 function folderStep(tracked, rules) {
 	const names = rules.folders;
 	const { moves, folders } = folderMoves(tracked, names, matcher(rules.unread));
-	const known = { folders, names, ids: repoPaths.ids };
+	const known = { folders, moved: [...moves.keys()], names, ids: repoPaths.ids };
 	return { moves, rename: (text, file) => renameFolders(text, file, known) };
 }
 

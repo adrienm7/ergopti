@@ -267,7 +267,12 @@ function folders() {
 		() => folderMoves([...tree, at(app, 'src', 'common', 'Key.swift')], names, isKept),
 		/would replace/
 	);
-	const known = { folders: found.folders, names, ids: { phone: app } };
+	const known = {
+		folders: found.folders,
+		moved: [...found.moves.keys()],
+		names,
+		ids: { phone: app }
+	};
 	const cases = [
 		[tree[0], at('docs', 'a.md'), at(app, 'src', 'common', 'Key.swift')],
 		[
@@ -278,6 +283,9 @@ function folders() {
 		[at('${ROOT}', 'src', 'shared'), tree[1], at('${ROOT}', 'src', 'common')],
 		[`${at('src', 'shared')}/ holds`, at(app, 'README.md'), `${at('src', 'common')}/ holds`],
 		['src\\\\shared\\\\Key', tree[1], 'src\\\\common\\\\Key'],
+		// A table leaves `src` out, and gives another file of the same name.
+		[at('phone', 'shared', 'Key.swift'), 'a.toml', at('phone', 'common', 'Key.swift')],
+		[at('tablet', 'shared', 'Key.swift'), 'a.toml', at('tablet', 'shared', 'Key.swift')],
 		// The same words elsewhere name another folder, or none.
 		[at('src', 'shared', 'layouts'), at('docs', 'a.md'), at('src', 'shared', 'layouts')],
 		[tree[2], tree[1], tree[2]],
