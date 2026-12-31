@@ -389,6 +389,7 @@ _TDCO_Progress() {
 		_UpdaterDownloadProgressPresenter := 0
 		Log := UpdaterLog_Of(() => AssertFalse(_Updater_ShowDownloadProgress("v9.9.9", 5)))
 		AssertEqual("[ERROR] [Updater] No update download window is configured; v9.9.9 downloads without its progress.`n", Log)
+		AssertFalse(_Updater_FinishDownloadProgress(5, true), "without a window, none is told the end")
 		Busy := _UpdaterTestProgressWindow(false)
 		_UpdaterDownloadProgressPresenter := Busy
 		Log := UpdaterLog_Of(() => AssertFalse(_Updater_ShowDownloadProgress("v9.9.9", 5)))

@@ -1453,22 +1453,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "\"\"",
-			"occurrence": 16,
-			"reason": "every caller asks for an object only: tried with a task ended twice"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 16,
-			"reason": "every caller asks for an object only: tried with a task ended twice"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "? State[\"OnDone\"] : 0)",
 			"original": "0",
 			"replacement": "1",
@@ -1884,13 +1868,6 @@
 			"replacement": "\"\"",
 			"occurrence": 35,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "} else if A_IsSuspended {",
-			"original": "A_IsSuspended",
-			"replacement": "(false)",
-			"reason": "the check at the start of the pass and the one at each task say the same, and a pause does not come between: tried with a paused driver"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",

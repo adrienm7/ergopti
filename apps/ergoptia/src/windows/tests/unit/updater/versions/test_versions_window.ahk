@@ -200,6 +200,19 @@ _UVW_Until(Done, Message) {
 }
 _UVW_Test("a page that never says it is ready is served", _UVW_SilentPage)
 
+_UVW_ReopenedPage(State, Browser) {
+	global _CLW_WindowEpoch
+	Changelog_Open("main")
+	Closed := _CLW_WindowEpoch
+	Changelog_Close()
+	Changelog_Open("main")
+	AssertEqual("", UpdaterLog_Of(() => _CLW_SafetyFlush(Closed)), "the new page is not said to be late")
+	TestTimerTurn()
+	AssertEqual(0, State["http"].Sends, "the new page is still waited for")
+	AssertEqual(0, Browser.Page.Scripts.Length)
+}
+_UVW_Test("the delay of a closed window says nothing of the next one", _UVW_ReopenedPage)
+
 _UVW_NavigationRefused(State, Browser) {
 	Browser.Hooks["navigate"] := _UVW_Refuse
 	Log := UpdaterLog_Of(() => Changelog_Open("main"))
