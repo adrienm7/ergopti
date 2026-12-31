@@ -189,6 +189,16 @@ test('the page asks the host, then lists the pinned copy first and hides a sensi
 	assert.equal(page.el['detail-text'].textContent, 'hunter2-secret');
 });
 
+test('the list comes after a heading that counts it, so that Orca can leave it', () => {
+	const main = HTML.slice(HTML.indexOf('<main>')).replace(/<!--[\s\S]*?-->/g, '');
+	const [first, second] = [...main.matchAll(/<\w+[^>]*?\bid="([^"]+)"/g)].map((match) => match[1]);
+	assert.deepEqual([first, second], ['copies-title', 'copies']);
+	const page = open();
+	assert.equal(page.el['copies-title'].textContent, `Copies: ${CLIPS.length}`);
+	page.type('sea');
+	assert.equal(page.el['copies-title'].textContent, 'Copies: 1');
+});
+
 test('Enter, a digit and a second click paste one copy, once', () => {
 	const enter = open();
 	enter.key('ArrowDown');

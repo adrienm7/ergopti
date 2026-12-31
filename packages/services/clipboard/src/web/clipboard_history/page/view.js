@@ -128,6 +128,7 @@
 		});
 		list.scrollTop = top;
 		el('status').textContent = statusText(found.length);
+		el('copies-title').textContent = fill('clipboard_history.count', page.count(found.length));
 		drawApps();
 		if (!page.state) return;
 		drawChosen();
