@@ -15,7 +15,7 @@
 --- 2. Fail-closed protocol: READY, PAUSED, RESUMED and STOPPED are mandatory;
 ---    missing or malformed acknowledgements trigger an exact CLI revocation.
 --- 3. Shared-process safety: this module never enumerates, signals or unloads a
----    Karabiner process. The only terminable object is Ergopti's watchdog task.
+---    Karabiner process. The only terminable object is the app's watchdog task.
 --- 4. Bounded recovery: a retained Hammerspoon timer sends one sequenced ping at
 ---    a time. The native outer never manufactures liveness after Lua disappears.
 --- 5. Per-spawn identity: every worker and fallback task re-resolves the exact
@@ -77,7 +77,7 @@ local ACK_GRACE_SEC = 1.0
 -- A deadline that fires on time proves nothing either: hs.task hands a child's
 -- output to Lua only in the default run loop mode, timers fire in every mode,
 -- and an open menubar menu runs the event tracking mode. Issue #100 failed
--- seven healthy leases "0.00 s late" while the user browsed the Ergopti menu.
+-- seven healthy leases "0.00 s late" while the user browsed the app's menu.
 -- Such a deadline first waits for core/process/adapters/task_output_turn.lua to prove that
 -- task output is read again, at most this long. Keepalive PINGs hold the
 -- worker's inner silence budget off meanwhile, so a menu left open costs
@@ -100,7 +100,7 @@ local WORKER_FLAG = "--karabiner-lease-worker"
 local REVOKE_FLAG = "--karabiner-lease-revoke"
 local GUARDIAN_STATUS_FLAG = "--remap-guardian-status"
 -- The launcher never registers the guardian itself: the driver does, only
--- after reading « Ergopti uses Karabiner », through this headless role.
+-- after reading « The app uses Karabiner », through this headless role.
 local GUARDIAN_REGISTER_FLAG = "--register-remap-guardian"
 local GUARDIAN_UNREGISTER_FLAG = "--unregister-remap-guardian"
 local GUARDIAN_SETTINGS_FLAG = "--open-remap-guardian-settings"
@@ -758,7 +758,7 @@ local function fail_generation(generation, reason)
 	-- held across it loses its Karabiner manipulation (issue #99: swallowed keys
 	-- and no drop the driver itself could see).
 	if generation.ready then
-		KeystrokeIntegrity.note_exposure("a Karabiner lease fence that switched Ergopti's rules off")
+		KeystrokeIntegrity.note_exposure("a Karabiner lease fence that switched the app's rules off")
 	end
 	-- The session totals the next issue report carries (core/logger/engine/key_event_health.lua).
 	pcall(KeyEventHealth.note_lease_failure, reason)
@@ -832,7 +832,7 @@ end
 --- Writes one keepalive PING while the worker's answers sit unread. The
 --- worker's inner fences itself after its silence budget (the heartbeat
 --- interval plus 12.5 s) without a private command, and the regular PING is
---- sent only once the previous PONG was read: an Ergopti menu held open longer
+--- sent only once the previous PONG was read: an app menu held open longer
 --- than that fenced a healthy lease although Hammerspoon kept running (exit
 --- 73). Writing stdin works in every run loop mode; only reading does not.
 --- Its PONG is consumed without a deadline: the pending output turn probe
@@ -1691,7 +1691,7 @@ end
 
 --- Registers this bundle's own guardian LaunchAgent and reports its status.
 --- The launcher no longer does it at startup, so a registration only ever
---- follows the remap owner's reading of « Ergopti uses Karabiner » = on. One
+--- follows the remap owner's reading of « The app uses Karabiner » = on. One
 --- canonical answer settles the duty for this controller lifecycle; a failed
 --- attempt leaves it due. No Karabiner process is involved.
 --- @param on_done function Callback fn(status, reason); status is canonical or nil.
@@ -1699,7 +1699,7 @@ end
 --- @return string|nil error_message Stable launch failure detail.
 function M.register_guardian(on_done)
 	if not require_state("register_guardian") then return nil, "uninitialized" end
-	Logger.info(LOG, "Registering the remap guardian for this Ergopti lifecycle.")
+	Logger.info(LOG, "Registering the remap guardian for this app lifecycle.")
 	return start_guardian_observation(GUARDIAN_REGISTER_FLAG, "guardian registration", on_done,
 		function(status, note)
 			_state.guardian_registration_settled = true

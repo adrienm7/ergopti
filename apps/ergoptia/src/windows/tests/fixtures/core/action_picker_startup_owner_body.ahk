@@ -24,7 +24,6 @@ GestureSendKeysErrorText(Kind) => Kind
 SendKeysVocabularyJson() => "[]"
 LLM_Menu_PromptChoices() => []
 LLM_Vision_BackendChoices() => []
-LLM_Translate_ShippedChoices() => []
 GestureClearPickedParameter() => 0
 LoggerSuccess(*) => 0
 LoggerError(Owner, Template, Args*) {

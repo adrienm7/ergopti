@@ -134,7 +134,7 @@ _RKF_ReplaysRepeatKeyCorpus() {
 	global HSE_Buffer, HSE_StartIsWordBoundary
 	_RKF_Reset()
 	try {
-		for Vector in _RKF_CorpusVectors("repeat_key_vectors.json") {
+		for Vector in _RKF_CorpusVectors("repeat_key.cases.json") {
 			HSE_Buffer := Vector["buffer"]
 			HSE_StartIsWordBoundary := !(Vector.Has("start_is_word_boundary") and !Vector["start_is_word_boundary"])
 			Spec := HSE_TryRepeatKey(Vector["magic_key"])
@@ -154,7 +154,7 @@ Test("hotstrings: the repeat key replays the shared repeat_key_vectors corpus (r
 	_RKF_ReplaysRepeatKeyCorpus)
 
 _RKF_ReplaysIdleResetCorpus() {
-	for Vector in _RKF_CorpusVectors("idle_reset_vectors.json") {
+	for Vector in _RKF_CorpusVectors("idle_reset.cases.json") {
 		Last := Vector["last_ms"] is Number ? Vector["last_ms"] : ""
 		AssertEqual(Vector["resets"] ? true : false,
 			HSE_IdleResetsWord(Last, Vector["now_ms"], Vector["idle_seconds"]) ? true : false,

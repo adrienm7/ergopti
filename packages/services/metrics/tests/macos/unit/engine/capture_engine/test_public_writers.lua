@@ -214,3 +214,38 @@ helpers.describe("writers: live WPM", function()
 		helpers.assert_eq({ #w.state.recent_typing_eff, #w.state.recent_typing_phys }, { 0, 0 })
 	end)
 end)
+
+-- MET-17: the live speed counts the text produced. The clock of this world stands
+-- for hs.timer.absoluteTime, so the shared vectors replay at their own times.
+helpers.describe("writers: the shared produced-text vectors (met-17)", function()
+	local Json = require("core.text.engine.json")
+	local handle = assert(io.open(helpers.shared("tests/corpus/metrics/live_wpm_produced_text_vectors.json"), "rb"))
+	local corpus = assert(Json.decode(handle:read("a")))
+	handle:close()
+
+	helpers.it("holds cases to replay", function() helpers.assert_true(#corpus.cases > 0) end)
+
+	for _, source in ipairs({ "hotstring", "llm" }) do
+		for _, case in ipairs(corpus.cases) do
+			World.it(source .. ": " .. case.id, function(w)
+				package.loaded["metrics.engine.journal.log_manager"].defer_typing_builder = function(builder)
+					builder()
+					return true
+				end
+				local started = w.now
+				local function at(time) w.wait(started + time - w.now) end
+				for _, step in ipairs(case.steps) do
+					at(step.at)
+					if step.typed then
+						for _ = 1, step.typed do w.type("a") end
+					else
+						helpers.assert_true(w.engine.notify_synthetic(string.rep("x", step.produced), source, step.deletes))
+					end
+				end
+				at(case.read_at)
+				helpers.assert_eq(#w.state.recent_typing_eff, case.count, "characters left")
+				helpers.assert_eq(w.engine.get_live_stats().wpm, case.wpm, "live speed")
+			end)
+		end
+	end
+end)

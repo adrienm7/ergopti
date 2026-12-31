@@ -98,6 +98,27 @@ assert.match(
 	/migration to version 3 is not written/
 );
 assert.match(run({ ...file(v1), 'b/two.json': {} }, {}, recorded(v1)), /b\/two\.json: no format/);
+for (const id of ['Demo', 'a--b', '-a', '', undefined])
+	assert.match(run(file(v1), { id }, {}), /id must be kebab-case/, String(id));
+for (const none of [[], 'a/*.json', undefined])
+	assert.match(run(file(v1), { files: none }, {}), /files are expected/);
+for (const version of [1, 3])
+	assert.match(
+		run(
+			file(v1),
+			{ ...written, migrations: { ...written.migrations, [version]: 'x'.repeat(20) } },
+			{}
+		),
+		/names a version the format never had/
+	);
+{
+	const [register, tree] = planted(file(v1));
+	register.formats.push({ ...register.formats[0], files: ['b/*.json'] });
+	const text = Formats.check(register, tree, recorded(v1)).problems.join('\n');
+	assert.equal(text, 'format « demo »: id must be unique', 'the second one claims no file');
+}
+// A date of a TOML file is no table, and no text either.
+assert.deepEqual(Formats.shapeOf([toml.parse('day = 2026-01-02')]), { day: ['date'] });
 {
 	const [register, tree] = planted(file(v1));
 	register.unversioned.push({ files: ['a/*.json'], reason: 'covered by both lists on purpose' });

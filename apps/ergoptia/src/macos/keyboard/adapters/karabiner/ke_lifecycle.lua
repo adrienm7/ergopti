@@ -4,12 +4,12 @@
 --- MODULE: Karabiner Lease Status and Notifications
 --- DESCRIPTION:
 --- Exposes read-only Karabiner health/status helpers and owns the delayed
---- user-facing notification emitted when Ergopti's exact lease becomes ready.
+--- user-facing notification emitted when the app's exact lease becomes ready.
 --- Official Karabiner processes remain entirely user-managed: this module never
 --- starts, stops, signals, launchd-mutates or claims ownership of them.
 ---
 --- FEATURES & RATIONALE:
---- 1. Lease-derived status: Menu state comes from Ergopti's controller rather
+--- 1. Lease-derived status: Menu state comes from the app's controller rather
 ---    than process names shared with the user's personal Karabiner setup.
 --- 2. Explicit GUI opening: The stock app may be opened only from the dedicated
 ---    user action; it is never launched as an automatic bridge bootstrap.
@@ -102,7 +102,7 @@ local function read_lease_status()
 	if not ok_require or type(Lease) ~= "table" or type(Lease.status) ~= "function" then
 		if not _lease_status_error_logged then
 			_lease_status_error_logged = true
-			Logger.error(LOG, "Lease controller unavailable — Ergopti remapping is fail-closed.")
+			Logger.error(LOG, "Lease controller unavailable — the app's remapping is fail-closed.")
 		end
 		return "failed", {}
 	end
@@ -111,7 +111,7 @@ local function read_lease_status()
 	if not ok_status or type(phase) ~= "string" then
 		if not _lease_status_error_logged then
 			_lease_status_error_logged = true
-			Logger.error(LOG, "Lease status unavailable — Ergopti remapping is fail-closed: %s.",
+			Logger.error(LOG, "Lease status unavailable — the app's remapping is fail-closed: %s.",
 				tostring(phase))
 		end
 		return "failed", {}
@@ -121,7 +121,7 @@ local function read_lease_status()
 	return phase, type(snapshot) == "table" and snapshot or {}
 end
 
---- Returns the exact Ergopti lease status without probing Karabiner processes.
+--- Returns the exact app lease status without probing Karabiner processes.
 --- @return string phase Controller lifecycle phase.
 --- @return table snapshot Controller status snapshot.
 function M.status()

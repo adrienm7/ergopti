@@ -113,9 +113,9 @@ const BOARDS = {
 	},
 	'board-braille': {
 		name: 'Braille, six points',
-		hint: 'Trois points par main, pressés ensemble : le code français',
+		hint: 'Trois points par main, pressés ensemble : le code français ou anglais',
 		design: designs.BRAILLE,
-		languages: ['fr']
+		languages: ['fr', 'en']
 	},
 	'board-pen': {
 		name: 'Écriture au doigt',
@@ -200,7 +200,7 @@ function placesOf(keys, slots) {
 	for (const character of CHARACTERS)
 		if (!places.has(character))
 			places.set(character, {
-				...(places.get(character.normalize('NFD')[0]) ?? places.get(',')),
+				...(places.get(character.normalize('NFD')[0]) ?? places.get(',') ?? slots[0]),
 				extra: HOLD
 			});
 	return places;

@@ -237,7 +237,7 @@ _LMLS_CurrentGroupSourceAndDataControls() {
 	_LMLS_CurrentRowTypesPolicy(_LMLS_ManifestRows())
 }
 
-; The five fixed parents are declared groups (Ergopti's Ollama joined them for
+; The five fixed parents are declared groups (the app's Ollama joined them for
 ; OLL-11); the model and profile rows are declared lists whose native providers
 ; supply row DATA.
 _LMLS_CurrentRowTypesPolicy(Rows) {
@@ -282,7 +282,7 @@ _LMLS_CurrentRowTypeWithdrawalControls() {
 Test("llm-menu-layout-shared: every current declared native route rejects its type withdrawal", _LMLS_CurrentRowTypeWithdrawalControls)
 
 ; The model selector page (2026-10-27) left six handwritten canonical rows:
-; the Backend row joined the page. Ergopti's Ollama (OLL-11) made it seven.
+; the Backend row joined the page. The app's Ollama (OLL-11) made it seven.
 ; Pin their complete inventory before withdrawing any genuine current route.
 _LMLS_CurrentInventoryPolicy(Rows) {
 	Canonical := _LMLS_Canonical()

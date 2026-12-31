@@ -1,7 +1,7 @@
 --- ai/ui/menu/ollama_runtime.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Ollama Submenu
+--- MODULE: The app's Ollama Submenu
 --- DESCRIPTION:
 --- The rows of llm_ollama_runtime_rows (OLL-11 of the 2026-11-20 managed Ollama
 --- campaign) and the macOS owners behind the shared uninstall sequence
@@ -42,23 +42,23 @@ function M.ports(deps)
 		delete_models = function(done)
 			local names = deps.deps_checker.is_daemon_ready() == true and deps.manager.installed_model_names() or nil
 			if type(names) ~= "table" then
-				Logger.error(LOG, "The models to delete are not known: Ergopti's Ollama is not running.")
+				Logger.error(LOG, "The models to delete are not known: the app's Ollama is not running.")
 				return done(false)
 			end
 			return require("ai.engine.ollama.runtime_uninstall").delete_each(names, deps.manager.delete_model,
 				function(ok, refused)
-					if ok then Logger.info(LOG, "Deleted %d model(s) of Ergopti's Ollama.", #names)
+					if ok then Logger.info(LOG, "Deleted %d model(s) of the app's Ollama.", #names)
 					else Logger.error(LOG, "The model '%s' could not be deleted.", tostring(refused)) end
 					return done(ok)
 				end)
 		end,
 		stop = function(done)
 			local accepted, state = deps.api_ollama.retire_owned_server(function(settled)
-				if settled ~= true then Logger.error(LOG, "Ergopti's Ollama did not stop; nothing is removed.") end
+				if settled ~= true then Logger.error(LOG, "The app's Ollama did not stop; nothing is removed.") end
 				done(settled == true)
 			end)
 			if accepted ~= true then
-				Logger.error(LOG, "Ergopti's Ollama refused to stop; nothing is removed.")
+				Logger.error(LOG, "The app's Ollama refused to stop; nothing is removed.")
 				return done(false)
 			end
 			if state == "settled" then return done(true) end
@@ -66,17 +66,17 @@ function M.ports(deps)
 		remove_files = function(_, done)
 			local directory = deps.install_dir()
 			if type(directory) ~= "string" or directory == "" then
-				Logger.error(LOG, "The folder of Ergopti's Ollama could not be resolved.")
+				Logger.error(LOG, "The folder of the app's Ollama could not be resolved.")
 				return done(false)
 			end
 			local task = deps.spawn(RM_BIN, { "-R", "--", directory }, function(code, _, stderr)
 				if code ~= 0 then
-					Logger.error(LOG, "Ergopti's Ollama files could not be removed: %s.", tostring(stderr))
+					Logger.error(LOG, "The app's Ollama files could not be removed: %s.", tostring(stderr))
 				end
 				done(code == 0)
 			end)
 			if type(task) ~= "table" or task.start == nil or task:start() ~= true then
-				Logger.error(LOG, "The removal of Ergopti's Ollama could not start.")
+				Logger.error(LOG, "The removal of the app's Ollama could not start.")
 				return done(false)
 			end
 		end,
@@ -130,13 +130,13 @@ function M.uninstall(ui, deps, on_done)
 	local remove = t("ollama.uninstall.remove_models_button")
 	local remove_models = ui.block_alert(t("ollama.uninstall.models_title"), t("ollama.uninstall.models_body"),
 		remove, t("ollama.uninstall.keep_models_button"), "informational") == remove
-	Logger.start(LOG, "Uninstalling Ergopti's Ollama (models %s)…", remove_models and "removed" or "kept")
+	Logger.start(LOG, "Uninstalling the app's Ollama (models %s)…", remove_models and "removed" or "kept")
 	require("ai.engine.ollama.runtime_uninstall").run(remove_models, M.ports(deps or production_deps()), function(result)
 		if result.ok then
-			Logger.success(LOG, "Ergopti's Ollama is uninstalled.")
+			Logger.success(LOG, "The app's Ollama is uninstalled.")
 			ui.notify(t("ollama.uninstall.done_title"), t(result.message), "success")
 		else
-			Logger.error(LOG, "The uninstall of Ergopti's Ollama stopped at its '%s' step.", tostring(result.step))
+			Logger.error(LOG, "The uninstall of the app's Ollama stopped at its '%s' step.", tostring(result.step))
 			ui.notify(t("ollama.uninstall.failed_title"), t(result.message), "error")
 		end
 		if type(on_done) == "function" then on_done(result) end

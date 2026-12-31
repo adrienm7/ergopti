@@ -4,11 +4,13 @@
 
 import contextlib
 import io
+import json
 import types
 import unittest
 from unittest import mock
 
 from pull_support import NONCE, PULL, Time, refusal_proof
+from tools.lib.paths import repo
 
 
 # =======================================
@@ -69,6 +71,17 @@ class VocabularyTests(unittest.TestCase):
         for error, word in cases.items():
             with self.subTest(error=error):
                 self.assertEqual(PULL.error_class(error), word)
+
+    def test_error_classes_replay_the_shared_vectors(self):
+        """OLL-01: Windows and Linux name the same class for the same message."""
+        vectors = repo(
+            "ergoptia.shared", "tests", "corpus", "llm", "ollama_pull_error_vectors.json"
+        )
+        cases = json.loads(vectors.read_text("utf-8"))["cases"]
+        self.assertGreater(len(cases), 0)
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.assertEqual(PULL.error_class(case["message"]), case["class"])
 
 
 # ======================

@@ -9,7 +9,7 @@
  * to a section of a language pack of the hotstrings catalog
  * ({hotstrings.catalog}/languages/<language>/<file>.toml) and
  * its regression sentence to
- * {hotstrings}/tests/common/unit/catalogue_regression_vectors.json,
+ * {hotstrings}/tests/common/unit/catalogue_regression.cases.json,
  * which test-hotstring-catalogue-regressions.cjs types through the engine.
  *
  * FEATURES & RATIONALE:
@@ -32,7 +32,7 @@ const lib = require('./scaffold-lib.cjs');
 
 const PACKAGE = repoPaths.rel('packages');
 const CATALOG = `${PACKAGE}/features/hotstrings/catalog/languages`;
-const VECTORS_REL = `${PACKAGE}/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json`;
+const VECTORS_REL = `${PACKAGE}/features/hotstrings/tests/common/unit/catalogue_regression.cases.json`;
 const MAGIC_KEY = '★';
 const FLAGS = Object.freeze(['word', 'auto-expand', 'case-sensitive', 'final-result']);
 

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Backspace Restore Vectors Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/backspace_restore_vectors.json
+--- Replays common/tests/corpus/hotstrings/backspace_restore.cases.json
 --- through the shared rule (common/hotstrings/engine/backspace_restore.lua)
 --- and, when the driver gives one, through its own undo path, so the macOS and
 --- Linux Backspace undos leave the same text as the AutoHotkey port. The undo
@@ -31,7 +31,7 @@ end
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
---- @param corpus_path string Absolute path of backspace_restore_vectors.json.
+--- @param corpus_path string Absolute path of backspace_restore.cases.json.
 --- @param driver string The driver's name, for the case title.
 --- @param replay function|nil vector -> { screen, buffer, screen_then } through the
 ---   driver's own undo: the expansion's part of the line, of the hotstring buffer

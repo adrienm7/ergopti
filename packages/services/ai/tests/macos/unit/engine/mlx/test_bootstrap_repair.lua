@@ -15,7 +15,7 @@
 --- 3. A runtime whose import probe failed never reads as installed, even when
 ---    its fingerprint cannot be removed, and the next selection repairs it.
 --- 4. A failure offers its repair button, and a selection after it retries.
---- 5. The repair only ever removes the venv Ergopti owns.
+--- 5. The repair only ever removes the venv the app owns.
 --- 6. A Mac that cannot run MLX is told so and offered Ollama.
 --- 7. A runtime that is not installed is announced with the button that
 ---    installs it, never with the menu row to select; a failed install names
@@ -727,8 +727,8 @@ end)
 -- =========================================================
 -- =========================================================
 
-helpers.describe("The MLX repair only removes the venv Ergopti owns (mlx-bootstrap-repair-owned)", function()
-	helpers.it("repairs Ergopti's own venv in repair mode", scoped(function()
+helpers.describe("The MLX repair only removes the venv the app owns (mlx-bootstrap-repair-owned)", function()
+	helpers.it("repairs the app's own venv in repair mode", scoped(function()
 		local world = new_world({ installed = true })
 		local checker = load_world(world)
 		helpers.assert_eq(checker.owned_venv_dir(), MLX_VENV)
@@ -749,7 +749,7 @@ helpers.describe("The MLX repair only removes the venv Ergopti owns (mlx-bootstr
 		helpers.assert_eq(checker.install_for_selection(function(ok) results[#results + 1] = ok end,
 			{ repair = true }), false)
 		helpers.assert_eq(results, { false })
-		helpers.assert_eq(#world.tasks, 0, "nothing may run against a folder Ergopti does not own")
+		helpers.assert_eq(#world.tasks, 0, "nothing may run against a folder the app does not own")
 		helpers.assert_eq(checker.get_failure_cause().kind, "foreign_path")
 		helpers.assert_true(checker.get_failure_message():find(MLX_VENV .. " n’est pas un dossier créé par Ergoptia",
 			1, true) ~= nil, checker.get_failure_message())

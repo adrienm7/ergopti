@@ -16,7 +16,7 @@
 --- which is still nil when the require raised, so the branch no-ops. The managed
 --- generation remains active after Hammerspoon exits, and both things that could
 --- recover it (the menubar and the panic-button eventtap) are below the raise and
---- were never created. No stock Karabiner process is owned by Ergopti.
+--- were never created. No stock Karabiner process is owned by the app.
 ---
 --- ROOT CAUSE ENCODED:
 --- A teardown whose ability to run depends on the very require that failed.

@@ -80,7 +80,7 @@ or build can deliver.
 ## KbdEdit capability inventory
 
 Paraphrased from the KbdEdit manual and release notes. « (premium) » marks features that KbdEdit sells only in its
-paid editions; Ergopti offers all of them for free. Windows-only notions (VK codes, NLS functions, KLID) map to the
+paid editions; Ergoptia offers all of them for free. Windows-only notions (VK codes, NLS functions, KLID) map to the
 nearest native mechanism on each OS, or to driver emulation.
 
 ### Shift states and modifiers (incl. Kana/KanaLok and custom levels)

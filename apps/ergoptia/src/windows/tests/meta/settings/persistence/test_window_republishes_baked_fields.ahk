@@ -19,11 +19,12 @@
 ; already did, and the config window did not. Two writers for one setting, one
 ; of which republished.
 ;
-; The guard is placed on _HCW_SetOverride / _HCW_ClearOverride because they are
+; The republish is placed on _HCW_SetOverride / _HCW_ClearOverride because they are
 ; the choke point every config-window write goes through (the WebView bridge is
 ; the only front end since maintainer decision 2026-11-21).
 ;
-; SCOPE: source-level: the writers rewrite real configuration files.
+; SCOPE: the classification of the fields only, read from source. That both
+; writers republish, and only after an accepted write, is checked by running them.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -44,54 +45,10 @@ global _CWRB_DERIVED_FIELDS := ["color", "show_tooltip"]
 
 
 
-; ==================================================================
-; ==================================================================
-; ======= 1/ Both override writers republish =======================
-; ==================================================================
-; ==================================================================
-
-; Setting an override and CLEARING one are the same event as far as the engine
-; is concerned: the effective value changed. Clearing a delay override back to
-; the category default is exactly as invisible to a baked spec as setting one,
-; and it is the classic missed sibling — so both are asserted.
-_CWRB_BothWritersRepublish() {
-	for FuncName in ["_HCW_SetOverride", "_HCW_ClearOverride"] {
-		Body := _DriverFuncBody(FuncName)
-		Assert(Body != "", FuncName . "() must exist in the driver source")
-
-		RepubPos := InStr(Body, "_HCW_RepublishIfBakedField")
-		Assert(RepubPos > 0,
-			FuncName . " must republish after writing — persisting an override only bumps the resolve generation, so a delay or priority baked into the registered specs keeps its old value while the window shows the new one")
-
-		; After the write, not before: republishing first would re-register from
-		; the value that is about to be replaced.
-		WritePos := InStr(Body, "Hotstrings" . (InStr(FuncName, "Clear") ? "Clear" : "Set") . "Override")
-		Assert(WritePos > 0, FuncName . " must still perform the override write")
-		PersistedGuardPos := InStr(Body, "if Persisted")
-		Assert(WritePos < PersistedGuardPos and PersistedGuardPos < RepubPos,
-			"the republish in " . FuncName . " must run only after a strict successful persistence result — rebuilding after a refused write would publish a rejected in-memory candidate")
-	}
-}
-
-; The republish helper must actually re-register, and must contain its own
-; failure: it runs from a UI callback while the user is still editing, so a
-; throwing rebuild must not lose the write that already succeeded.
-_CWRB_RepublishRebuildsAndContainsFailure() {
-	Body := _DriverFuncBody("_HCW_RepublishIfBakedField")
-	Assert(Body != "", "_HCW_RepublishIfBakedField() must exist in the driver source")
-	Assert(InStr(Body, "RebuildHotstringsLive") > 0,
-		"the republish must re-run the live registration — that is the only path that re-bakes delay and priority into the specs")
-	Assert(InStr(Body, "catch") > 0 and InStr(Body, "LoggerError") > 0,
-		"a failing rebuild must be caught and logged rather than propagating out of a UI callback: the override is already persisted at that point, and an uncaught throw would tear down the window the user is editing in")
-}
-
-
-
-
 
 ; =================================================================
 ; =================================================================
-; ======= 2/ The baked/derived split is complete and honest =======
+; ======= 1/ The baked/derived split is complete and honest =======
 ; =================================================================
 ; =================================================================
 
@@ -151,10 +108,6 @@ _CWRB_RebuildMapCoversExactlyTheBakedFields() {
 }
 
 
-Test("meta config-window-republish-baked: both override writers republish",
-	_CWRB_BothWritersRepublish)
-Test("meta config-window-republish-baked: the republish rebuilds and contains its failure",
-	_CWRB_RepublishRebuildsAndContainsFailure)
 Test("meta config-window-republish-baked: every written field is classified",
 	_CWRB_EveryWrittenFieldIsClassified)
 Test("meta config-window-republish-baked: the rebuild map covers exactly the baked fields",

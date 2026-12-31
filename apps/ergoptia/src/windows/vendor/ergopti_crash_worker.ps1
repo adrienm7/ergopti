@@ -1,7 +1,7 @@
 # vendor/ergopti_crash_worker.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Crash Report Worker
+# MODULE: The app's Crash Report Worker
 # DESCRIPTION:
 # Reads one bounded JSON snapshot from a pagefile-backed named mapping, enriches
 # independent system fields without making the whole report contingent on CIM,

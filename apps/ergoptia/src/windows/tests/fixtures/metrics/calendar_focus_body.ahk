@@ -27,7 +27,7 @@ _KMCD_Main() {
 	_MAD_CopyShared()
 	TimingsLoadShared()
 	KeystatsWalkerLoadTimings()
-	ReceiverGui := Gui(, "Ergopti owned calendar foreground receiver")
+	ReceiverGui := Gui(, "App-owned calendar foreground receiver")
 	Receiver := ReceiverGui.AddEdit("w320 r3", "owned receiver")
 	TodayFn := KL_Today, StampFn := KL_NowTimestamp
 	_KMCD_Require(!TodayFn.HasOwnProp("Call") && !StampFn.HasOwnProp("Call"), "Do not replace an existing clock owner.")

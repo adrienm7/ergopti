@@ -140,7 +140,7 @@ and the Linux daemon's own evdev stream.
 - A shortcut on a key the tap-hold owns does nothing until one of the two is
   changed; the editor says so, the keyboard does not.
 - Detecting conflicts with application shortcuts is limited to the chords the
-  OS reserves and to Ergopti's own slots: applications do not publish theirs.
+  OS reserves and to Ergoptia's own slots: applications do not publish theirs.
 
 ### Neutral
 

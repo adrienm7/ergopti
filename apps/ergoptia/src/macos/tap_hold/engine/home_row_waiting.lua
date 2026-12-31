@@ -215,7 +215,7 @@ local function released(ctx, key)
 	-- One-shots armed on the layer while the key was down stay whole, for the next
 	-- key: without their number, a second tap of one made it negative.
 	for _, modifier in ipairs(Events.MODIFIERS) do
-		events[#events + 1] = when(add("nested", modifier.bit), holds, is("armed_" .. modifier.id, 1))
+		events[#events + 1] = when(add("nested", modifier.bit), holds, is("armed", 1), is("armed_" .. modifier.id, 1))
 	end
 	for _, other in ipairs(keys) do
 		if other ~= key then

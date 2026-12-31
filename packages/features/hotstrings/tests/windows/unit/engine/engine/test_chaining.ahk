@@ -207,6 +207,31 @@ _HCH_Backspace() {
 	_HCH_Run(_HCH_BackspaceImpl)
 }
 
+; One typed sequence of common/tests/corpus/hotstrings/sequence.cases.json, which the
+; e2e runners of macOS and Linux replay on their own engines.
+_HCH_VectorImpl(Vector) {
+	global _HCH_Screen, _HCH_Bursts
+	for Mapping in Vector["mappings"] {
+		Flags := (Mapping.Get("is_word", false) ? "" : "?") . (Mapping.Get("auto_expand", false) ? "*" : "")
+		HSE_RegisterFromTomlFlags(Mapping.Get("is_case_sensitive", false), Flags, Mapping["trigger"],
+			Mapping["replacement"], Map("OnlyText", true, "Priority", HSE_PRIORITY_COMMON,
+				"FinalResult", Mapping.Get("final_result", false)))
+	}
+	_HCH_Type(Vector["typed"])
+	AssertExact(Vector["expected"]["screen"], _HCH_Screen, Vector["id"] . ": the text on screen")
+	AssertEqual(Vector["expected"]["expansions"], _HCH_Bursts, Vector["id"] . ": the expansions")
+}
+
+_HCH_Vectors() {
+	global _SharedDir
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\sequence.cases.json", "UTF-8"))["vectors"]
+	AssertTrue(Vectors.Length > 0, "sequence.cases.json has no vectors")
+	for Vector in Vectors
+		_HCH_Run(_HCH_VectorImpl.Bind(Vector))
+}
+
+Test("hotstring chaining: the shared typed sequences leave the text the table expects (sequence-vectors)",
+	_HCH_Vectors)
 Test("hotstring chaining: ab gives cd and cde gives xyz, so abe gives xyz (hotstring-chaining)",
 	_HCH_PlainChain)
 Test("hotstring chaining: at, att and attention chain through three magic keys (hotstring-chaining)",

@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Consistent UI: Uses the same webview + usercontent bridge pattern as all
----    other Ergopti panels — one coherent design language throughout the app.
+---    other app panels — one coherent design language throughout the app.
 --- 2. Live Locale Switch: Selecting a language in step 1 triggers a "previewLocale"
 ---    message; Lua loads the strings and injects them back via applyStrings() so
 ---    subsequent steps render in the chosen language without a reload.

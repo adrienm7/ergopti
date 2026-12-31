@@ -40,13 +40,13 @@
 # ([logs.windows]: %LOCALAPPDATA%\<app folder>\logs, [config.windows]:
 # %LOCALAPPDATA%\<app folder>\paths.toml and %LOCALAPPDATA%\<app folder>\config).
 #
-# The machine facts: every Ergopti instance (the compiled driver, an
+# The machine facts: every app instance (the compiled driver, an
 # interpreter running an Ergoptia.ahk, any other AutoHotkey script) at the
 # start, before the run, every few seconds during it and at the end (a second
 # driver is said at once and first in the analysis), the other remappers
 # (PowerToys Keyboard Manager, kanata, a Scancode Map, a keyboard filter
 # driver, text expanders), the keyboards and layouts, the machine, the idle CPU
-# per driver process, the Application and Defender events of Ergopti, and the
+# per driver process, the Application and Defender events of the app, and the
 # app folders. tools/dev/field-report/field-report-facts.py turns their fact lines into
 # 0_main/env.json and the step timings into 0_main/timeline.txt; the analysis
 # reads both. Every step prints "step k/N" with the previous report's
@@ -638,7 +638,7 @@ function Format-Fact([string]$Type, [string[]]$Pairs) {
 	return ((@('fact', $Type) + $Clean) -join "`t")
 }
 
-# The Ergopti instances of one phase (start, before_run, sample, end): the
+# The app's instances of one phase (start, before_run, sample, end): the
 # compiled driver, an interpreter running this clone's or another copy's
 # Ergoptia.ahk, and every other AutoHotkey script (another remapper). A
 # second driver (an installed one beside a developer run) or a restart is on
@@ -728,7 +728,7 @@ function Get-FieldInstances([string]$Phase) {
 function Show-MultipleDrivers([string[]]$Lines, [string]$Phase) {
 	$Drivers = @($Lines | Where-Object { $_ -match "^fact`tinstance`t.*`trole=driver`t" })
 	if ($Drivers.Count -le 1) { return }
-	Log "WARNING: $($Drivers.Count) Ergopti drivers are running at once ($Phase): quit the one you are not testing."
+	Log "WARNING: $($Drivers.Count) app drivers are running at once ($Phase): quit the one you are not testing."
 	foreach ($Line in $Drivers) {
 		$Fields = @{}
 		foreach ($Part in ($Line -split "`t")) { if ($Part -match '^(\w+)=(.*)$') { $Fields[$Matches[1]] = $Matches[2] } }
@@ -1018,11 +1018,11 @@ try {
 	Invoke-Step 'autostart' {
 		$Startup = [Environment]::GetFolderPath('Startup')
 		$Links = @(Get-ChildItem -LiteralPath $Startup -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'ergopti' })
-		if ($Links.Count) { $Links | ForEach-Object { "Startup folder: $($_.Name)" } } else { 'Startup folder: no Ergopti entry' }
+		if ($Links.Count) { $Links | ForEach-Object { "Startup folder: $($_.Name)" } } else { 'Startup folder: no app entry' }
 		$Run = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue
 		$Names = @()
 		if ($Run) { $Names = @($Run.PSObject.Properties | Where-Object { $_.Name -match 'ergopti' } | ForEach-Object { $_.Name }) }
-		if ($Names.Count) { $Names | ForEach-Object { "Run key: $_" } } else { 'Run key: no Ergopti entry' }
+		if ($Names.Count) { $Names | ForEach-Object { "Run key: $_" } } else { 'Run key: no app entry' }
 		Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'ergopti' } |
 			ForEach-Object { "Scheduled task: $($_.TaskName) $($_.State)" }
 	}
@@ -1171,7 +1171,7 @@ try {
 			"uptime=$([int]((Get-Date) - $Os.LastBootUpTime).TotalMinutes) min",
 			"powershell=$($PSVersionTable.PSVersion)")
 	} 60
-	# Ergopti's folders: mode, date and size, never their content.
+	# The app's folders: mode, date and size, never their content.
 	Invoke-Step 'app_folders' {
 		foreach ($Folder in (Join-AppDir $LogsBase @($FolderName)), (Join-Path $env:ProgramFiles $Identifiers.app.name),
 			(Join-Path $env:LOCALAPPDATA "Programs\$($Identifiers.app.name)")) {
@@ -1226,7 +1226,7 @@ try {
 	} ($IdleSeconds + 30)
 	$script:StepHint = ''
 	# The Application log's errors of the driver and its helpers since the
-	# collector started, and what Microsoft Defender did to an Ergopti file
+	# collector started, and what Microsoft Defender did to an app file
 	# this week (a quarantined helper fails without a trace of its own).
 	Invoke-Step 'event_log' {
 		$Pattern = 'AutoHotkey|ErgoptiPlus|ergopti|ollama'

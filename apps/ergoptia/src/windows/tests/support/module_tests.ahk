@@ -278,8 +278,6 @@ IsModuleTest(Name) {
 		Names["unit/ai/nav_event_owner/test_surface_token_ownership.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_suspend_fences.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_terminal_capture_admission.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_preview.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_transition_edges.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_val_chord_insert.ahk"] := true
 		Names["unit/ai/navigation/test_accept_claim_dispatch.ahk"] := true
@@ -815,6 +813,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_settled_signs.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_spaced_quotes.ahk"] := true
+		Names["unit/hotstrings/engine/dynamic/typography/test_typography_pause.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_action_and_layout_rules.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_action_entry.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_app_scope.ahk"] := true
@@ -925,6 +924,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_engine_edges.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_engine_interruptions.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_engine_rules.ahk"] := true
+		Names["unit/hotstrings/engine/matching/test_engine_uninterruptible.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_match_at_end.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_plan_requests.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_ranking.ahk"] := true
@@ -1171,6 +1171,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/key_combinations/test_native_press_ledger_consumers.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_owned_hold.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_pair_hotkeys_sync.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_pair_owner_corpus.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_pause_between_guards.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_press_tracker.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_script_chords_follow_their_slot.ahk"] := true
@@ -1297,6 +1298,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_writer_picker.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
+		Names["unit/keyboard/engine/test_emoji_picker.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -2363,8 +2365,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_surface_token_ownership.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_suspend_fences.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_capture_admission.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_missing_guards.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_preview.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_transition_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_val_chord_insert.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_accept_claim_dispatch.ahk
@@ -2900,6 +2900,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_same_as_lua.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_settled_signs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_spaced_quotes.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_typography_pause.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_action_and_layout_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_action_entry.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_app_scope.ahk
@@ -3010,6 +3011,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_interruptions.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_rules.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_uninterruptible.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_match_at_end.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_plan_requests.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_ranking.ahk
@@ -3256,6 +3258,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_owned_hold.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pair_hotkeys_sync.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pair_owner_corpus.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_pause_between_guards.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_press_tracker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_script_chords_follow_their_slot.ahk
@@ -3382,6 +3385,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_picker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_emoji_picker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk

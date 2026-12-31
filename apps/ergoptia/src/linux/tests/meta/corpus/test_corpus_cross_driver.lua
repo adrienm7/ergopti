@@ -9,7 +9,7 @@
 --- explicitly SKIP-marked with a documented reason.
 ---
 --- CORPORA CONSUMED:
---- 1. hotstrings/vectors.json         — shared hotstring engine (tested)
+--- 1. hotstrings/matcher.cases.json         — shared hotstring engine (tested)
 --- 2. tap_hold/vectors.json           — replayed through platform/remap/tap_hold_loader
 --- 3. llm/parser_test_vectors.json    — replayed by test_corpus_llm_parser.lua
 --- 4. prompt_builder/vectors.json     — replayed by test_corpus_prompt_builder.lua
@@ -97,8 +97,8 @@ end
 -- ====================================================
 -- ====================================================
 
-describe("Corpus: hotstrings/vectors.json", function()
-	local path = corpus_root .. "/hotstrings/vectors.json"
+describe("Corpus: hotstrings/matcher.cases.json", function()
+	local path = corpus_root .. "/hotstrings/matcher.cases.json"
 
 	it("corpus file exists on disk", function()
 		assert_true(io.open(path, "r") ~= nil, "hotstrings corpus must exist at: " .. path)

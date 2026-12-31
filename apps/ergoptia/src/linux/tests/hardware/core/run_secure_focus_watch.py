@@ -30,7 +30,7 @@ import x11_window_manager as WindowManager  # noqa: E402
 
 
 DRIVER = Path(__file__).resolve().parents[3]
-TITLE = "Ergopti owned secure focus watcher"
+TITLE = "App-owned secure focus watcher"
 # A text whose bytes and characters differ in number.
 PASTED = "thé 🎉"
 

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Touchpad Registry Generator Behaviour
  * DESCRIPTION:
- * The contract decides what Ergopti writes to the Windows registry and what a
+ * The contract decides what the app writes to the Windows registry and what a
  * restore puts back, so every malformed value must be refused and the derived
  * KeyParams and write order must be exact.
  * ==============================================================================

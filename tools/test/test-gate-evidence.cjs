@@ -379,6 +379,55 @@ function hookIsThisHost() {
 	assert.equal(inHook, here, 'a hook must find what this host proved');
 }
 
+/** Of a Windows run under Wine, only the files that ran to a pass are proven. */
+function windowsUnits() {
+	const listedFiles = [
+		'unit/A.ahk',
+		'unit/silent.ahk',
+		'unit/red.ahk',
+		'meta/cut.ahk',
+		'meta/old.ahk'
+	].map((name) => `${repoPaths.rel('ergoptia.windows', 'tests')}/${name}`);
+	const reported = ['unit/a.ahk', 'unit/red.ahk', 'meta/cut.ahk', 'meta/old.ahk'].map((file) => ({
+		file,
+		test: 't',
+		status: 'pass'
+	}));
+	const provenBy = (status, wineReport, listed = listedFiles) =>
+		Evidence.provenUnits(
+			'ahk-suite',
+			{ files: listed },
+			{
+				status,
+				wine: {
+					unlisted: [],
+					stale: [],
+					loadFailures: [],
+					notRun: [],
+					tests: reported,
+					...wineReport
+				}
+			}
+		);
+	assert.deepEqual(provenBy(0, {}), listedFiles, 'a complete green run proves every file');
+	assert.deepEqual(provenBy(0, {}, null), [Evidence.WHOLE], 'or the whole suite');
+	assert.deepEqual(provenBy(0, { notRun: ['meta/cut.ahk'] }, null), []);
+	assert.deepEqual(
+		provenBy(1, {
+			notRun: ['meta/cut.ahk'],
+			unlisted: [{ file: 'unit/red.ahk' }],
+			stale: [{ file: 'meta/old.ahk' }]
+		}),
+		[listedFiles[0]],
+		'neither a cut, a red, a stale nor a silent file of a cut run is reused as a pass'
+	);
+	assert.deepEqual(
+		provenBy(1, { tests: [], loadFailures: [{ file: 'tests/run_all.ahk', output: 'x' }] }),
+		[],
+		'a driver that does not load proves nothing'
+	);
+}
+
 async function main() {
 	fs.mkdirSync(root);
 	git('init', '-q', '-b', 'dev');
@@ -390,6 +439,7 @@ async function main() {
 	cleanTreeOnly();
 	damagedStore();
 	units();
+	windowsUnits();
 	carriedUnits();
 	earlierCommits();
 	baseResults();

@@ -173,6 +173,9 @@ async function listsLocalesAndWindows() {
 	const found = await facts();
 	// Every locale file counts, what is none does not.
 	assert.equal(found.localesCount, 3);
+	// One the application has no name for, or whose name is no language at all, counts too.
+	const more = await facts(({ dirs }) => dirs[LOCALES].push('yy.json', 'not a language.json'));
+	assert.equal(more.localesCount, 5);
 	assert.deepEqual(found.webviews, [
 		{ id: 'beta', width: 10, height: 20 },
 		{ id: 'gamma', width: 800, height: 600 }

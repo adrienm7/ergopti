@@ -321,6 +321,10 @@ test('a composition is read once it ends, and nothing stays in the field', async
 	page.field().dispatch('compositionend', { data: '' });
 	assert.equal(page.progress()[0], 'ê');
 	assert.equal(page.stats()[4], '0.0 s');
+	// A keyboard on the screen composes without telling a key: the text is typed all the same.
+	const touch = await openPage({ text: 'êa.', prefs: { native: true } });
+	touch.field().dispatch('compositionend', { data: 'ê' });
+	assert.equal(touch.progress()[0], 'ê');
 	const emulated = await openPage({ text: 'êa.' });
 	emulated.field().value = 'ê';
 	emulated.field().dispatch('compositionend', { data: 'ê' });

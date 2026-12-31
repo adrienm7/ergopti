@@ -26,7 +26,6 @@ local MODULES = {
 M.FILES = {
 	config = "ai/data/translate.json",
 	names = "core/i18n/data/locale_names.json",
-	order = "core/i18n/data/locale_order.json",
 }
 
 --- Reads a shared file of the tree.

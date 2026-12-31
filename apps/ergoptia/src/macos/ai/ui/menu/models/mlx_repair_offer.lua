@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Tells the user why the MLX runtime failed, or that it is not installed, in
 --- plain words, and carries the button that fixes it: « Réparer l'installation
---- MLX » removes Ergopti's own MLX environment and installs it again, and
+--- MLX » removes the app's own MLX environment and installs it again, and
 --- « Installer le moteur MLX » installs a runtime that is absent. On a Mac that
 --- cannot run MLX it offers Ollama instead; a repair refused twice on the same
 --- path shows that path in the Finder.
@@ -456,7 +456,7 @@ local function run_installation(mode, failure_revision)
 	return true
 end
 
---- Removes Ergopti's MLX environment and installs it again, then restarts
+--- Removes the app's MLX environment and installs it again, then restarts
 --- the MLX model; a failure opens the offer again with its own cause.
 --- @return boolean accepted
 function M.repair()

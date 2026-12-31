@@ -12,13 +12,13 @@
 --- FEATURES & RATIONALE:
 --- 1. Read Only: every input is an in-memory read of the remap facade; a
 ---    watch calls it every second, so it never observes the system.
---- 2. Exhaustive Mapping: every state and every stable reason of Ergopti's own
+--- 2. Exhaustive Mapping: every state and every stable reason of the app's own
 ---    runtime (keyboard/adapters/runtime/owner.lua, runtime_vhid.lua) has an
 ---    explicit colour below, and a test holds the tables to those enums, so a
 ---    new reason cannot fall to a guessed colour.
 --- 3. Order Of Checks: what keeps every rule from applying comes first (the
 ---    Karabiner integration off, rules an older release left), then the engine
----    this boot runs: Ergopti's own runtime, or the shared Karabiner-Elements
+---    this boot runs: the app's own runtime, or the shared Karabiner-Elements
 ---    through its guardian and lease.
 --- 4. Install Under Way: while a part of the remap engine install runs
 ---    (keyboard/engine/runtime/install_progress.lua) the title shows the
@@ -39,7 +39,7 @@ local LOG = "tap_hold.ui.tap_holds_status"
 -- AI title returns them; test_title_status checks each one has its glyph.
 local ready, warming, unreachable = "ready", "warming", "unreachable"
 
---- Ergopti's own runtime, by owner state (runtime_owner.lua STATE). A blocked
+--- The app's own runtime, by owner state (runtime_owner.lua STATE). A blocked
 --- runtime (`unavailable`, `failed`) takes its colour from its reason.
 M.OWNED_STATES = {
 	ready = ready,
@@ -117,7 +117,7 @@ local function read(karabiner, name)
 	return true, value
 end
 
---- The colour of Ergopti's own runtime.
+--- The color of the app's own runtime.
 --- @param status table { state, reason } from owned_runtime_status.
 --- @return string status
 local function owned_status(status)
@@ -154,7 +154,7 @@ function M.read(karabiner, tap_holds_on, paused)
 		end
 		return nil
 	end
-	-- « Ergopti uses Karabiner » off: nothing can deploy the switched-on tap-holds
+	-- « The app uses Karabiner » off: nothing can deploy the switched-on tap-holds
 	local _, integration_on = read(karabiner, "get_enabled")
 	if integration_on ~= true then return unreachable end
 	local _, conflicts = read(karabiner, "legacy_rule_conflicts")
@@ -167,7 +167,7 @@ function M.read(karabiner, tap_holds_on, paused)
 	return M.LEASE_PHASES[phase] or warming
 end
 
---- Whether Ergopti's own runtime can remap now, for the `remap_runtime`
+--- Whether the app's own runtime can remap now, for the `remap_runtime`
 --- capability: false only while its owner reports a block the title shows red
 --- (maintainer, 2026-12-20: every feature that needs it is greyed then). A
 --- block that waits on the user (approval, consent) is not a missing engine:

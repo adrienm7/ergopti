@@ -39,7 +39,7 @@ tap_hold_section = "tap_hold"
 # Key combinations: a config.toml section on every driver since config.toml
 # schema v22. Named here so a reader reports a copy left in tap_hold.toml.
 combos_section = "mod_combos"
-# « Ergopti uses Karabiner » and the runtime choice: macOS only.
+# « The app uses Karabiner » and the runtime choice: macOS only.
 karabiner_section = "karabiner"
 
 

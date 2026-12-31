@@ -27,13 +27,23 @@ enum ClipStore {
 	static func file(_ picture: Clips.Picture) -> URL { folder.appendingPathComponent(picture.file) }
 
 	static func read(_ settings: Settings) throws -> Clips {
-		func list(_ data: Data?) throws -> [Clips.Clip] { try data.map { try JSONDecoder().decode([Clips.Clip].self, from: $0) } ?? [] }
-		var kept = try list(Store.optional(plainFile))
-		// Asked in the app since they were written.
-		let isForgotten = settings.forgottenCopies.map { asked in Store.date(privateFile).map { $0 <= asked } ?? false } ?? false
-		if !isForgotten { kept += try list(Store.optional(privateFile).flatMap(Vault.opened)) }
+		func list(_ data: Data) throws -> [Clips.Clip] { try JSONDecoder().decode([Clips.Clip].self, from: data) }
+		// Asked in the app since they were written. The plain ones go with their dates, and the pinned ones stay.
+		Store.forget(privateFile, asked: settings.forgottenCopies)
+		for end in [settings.forgottenCopies, Clips.Limits(settings).end(Date())] { forgetDamaged(end) }
+		var kept = Store.kept(plainFile) { try list($0) } ?? []
+		// Closed with a key that is gone, they can be read no more; what opens and holds no list is damaged.
+		kept += Store.kept(privateFile) { try Vault.opened($0).map { try list($0) } ?? [] } ?? []
 		return try Clips(
 			kept.sorted { $0.at > $1.at }, limits: .init(settings), rules: ClipRules(json: Store.data("clipboard.json")), now: now)
+	}
+
+	/// Forgets the damaged lists written before a date: they hold copied texts, and stay no longer than those.
+	static func forgetDamaged(_ end: Date?) {
+		guard let end else { return }
+		for file in [plainFile, privateFile] {
+			do { try UserFile.forgetAside(file, writtenBy: end) } catch { Store.log.error("a damaged list is not forgotten: \(error)") }
+		}
 	}
 
 	static var now: Double { Date().timeIntervalSinceReferenceDate }
@@ -46,6 +56,8 @@ enum ClipStore {
 		} else {
 			try Vault.closed(JSONEncoder().encode(hidden)).write(to: privateFile, options: [.atomic, .completeFileProtection])
 		}
+		// The pictures of a damaged list are not known: they stay with it.
+		if !UserFile.aside(plainFile).isEmpty { return }
 		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
 			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
 		}

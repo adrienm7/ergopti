@@ -19,7 +19,7 @@ only; each README opens with the command that recovers them.
    passes merged dev a dozen times each, so they could not be replayed commit
    by commit and had to be squashed.
 2. Push every hour and dispatch
-   `gh workflow run ci.yml --ref fix/<os> -f os_lanes=<os>`. A pass is done
+   `gh workflow run ci.yml --ref fix/<os> -f os_lanes=<os> -f scope=complete`. A pass is done
    only when its lane and Common are green. On 28 October the Windows pass
    stopped with 3 unit groups red and the Linux pass with the RPM and AppImage
    installed-data checks red; the coordinator had to fix both before the

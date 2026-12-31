@@ -26,17 +26,17 @@
  * USAGE:
  *   node tools/ci/verdicts/run-timing.cjs <run-id> [--top N]
  *   node tools/ci/verdicts/run-timing.cjs --step-summary [--top N]   (in GitHub Actions)
- * Needs an authenticated `gh`. Pages are 30 jobs: a larger page makes the API
- * answer 502 on runs with several hundred jobs.
+ * Needs an authenticated `gh`. The page size is the shared one
+ * (github-api-page.cjs): the API answers 502 for larger pages.
  * ==============================================================================
  */
 
 'use strict';
 
 const { escapeTableCell: cell } = require('../../lib/text/text-escape.cjs');
+const { API_PAGE_SIZE: PAGE_SIZE } = require('../runner/github-api-page.cjs');
 
 const REPOSITORY = 'adrienm7/ergopti';
-const PAGE_SIZE = 30;
 const DEFAULT_TOP = 15;
 // The job summary shows more steps: it is read once per run, in a browser.
 const SUMMARY_TOP = 40;

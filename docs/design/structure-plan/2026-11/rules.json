@@ -515,7 +515,7 @@
 		[
 			"keyboard",
 			{
-				"regex": "^(virtual_hid_update|legacy_rules_cleanup)$"
+				"regex": "^(virtual_hid_update|legacy_rules_cleanup|emoji_picker)$"
 			}
 		],
 		[

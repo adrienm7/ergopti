@@ -44,7 +44,7 @@ local function run(body)
 			picker_parameter_fields = function(_, items, binding)
 				world.fields_for = { items = items, binding = binding }
 				return { send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p", default_count = 3,
-					vision_choices = "i", language_choices = "l", edit_current_label = "e" }
+					vision_choices = "i", edit_current_label = "e" }
 			end,
 			prompt_action_parameter = function(_, binding, action, spec, picked, publication, commit)
 				world.prompts[#world.prompts + 1] = { binding = binding, action = action, spec = spec, picked = picked,
@@ -126,8 +126,8 @@ helpers.describe("the tap key rows", function()
 			helpers.assert_eq(options.items, { "the items" })
 			helpers.assert_eq(world.fields_for.binding, "tap_key__right")
 			helpers.assert_eq({ options.send_vocabulary, options.parameter_strings, options.prompt_choices,
-				options.default_count, options.vision_choices, options.language_choices, options.edit_current_label },
-				{ "v", "s", "p", 3, "i", "l", "e" })
+				options.default_count, options.vision_choices, options.edit_current_label },
+				{ "v", "s", "p", 3, "i", "e" })
 		end)
 	end)
 

@@ -135,7 +135,7 @@ end)
 -- ===================================================
 
 helpers.describe("a regeneration request while the switch forbids it", function()
-	helpers.it("is refused while Ergopti does not use Karabiner", function()
+	helpers.it("is refused while the app does not use Karabiner", function()
 		with_remap({ enabled = false }, function(remap, calls)
 			assert_refused(remap, calls, "integration-disabled")
 			helpers.assert_eq(calls.log_count("debug", "integration is disabled"), 1)
@@ -232,11 +232,11 @@ helpers.describe("a regeneration request behind a paused or absent runtime", fun
 		end)
 	end)
 
-	helpers.it("is refused until Ergopti's own runtime is admitted", function()
+	helpers.it("is refused until the app's own runtime is admitted", function()
 		with_remap(nil, function(remap, calls)
 			local admitted = false
 			remap._owned.paths = { RUNTIME_OWNED = "shared" }
-			helpers.assert_true(remap._owned.selected(), "this scenario runs Ergopti's own runtime")
+			helpers.assert_true(remap._owned.selected(), "this scenario runs the app's own runtime")
 			assert_refused(remap, calls, "owned-runtime-not-admitted")
 			remap._owned.owner = { admitted = function() return admitted end }
 			assert_refused(remap, calls, "owned-runtime-not-admitted")

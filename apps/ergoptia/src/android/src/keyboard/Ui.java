@@ -167,18 +167,18 @@ final class Ui {
 		return t;
 	}
 
+	private static final View.AccessibilityDelegate BUTTON = new View.AccessibilityDelegate() {
+		@Override
+		public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
+			super.onInitializeAccessibilityNodeInfo(v, n);
+			n.setClassName(android.widget.Button.class.getName());
+		}
+	};
+
 	/** What a press on this view does; a screen reader then calls it a button, whatever it is made of. */
 	static void tap(View v, View.OnClickListener act) {
 		v.setOnClickListener(act);
-		v.setAccessibilityDelegate(
-			new View.AccessibilityDelegate() {
-				@Override
-				public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
-					super.onInitializeAccessibilityNodeInfo(v, n);
-					n.setClassName(android.widget.Button.class.getName());
-				}
-			}
-		);
+		v.setAccessibilityDelegate(BUTTON);
 	}
 
 	/** Tells the search of a line that no row says, as a choice made of pictures. */

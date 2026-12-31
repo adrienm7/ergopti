@@ -28,7 +28,7 @@ local Policy         = require("keyboard.engine.caps_word_auto_off")
 local Timings        = require("core.timing.engine.timings")
 local LOG = "capsword"
 
--- The copy Hammerspoon carries, else the one Ergopti ships.
+-- The copy Hammerspoon carries, else the one the app ships.
 local MODULES = { "hs._asm.undocumented.touchdevice", "vendor.hs_asm.undocumented.touchdevice" }
 
 -- The native watchers of the running session, retained so none is collected.

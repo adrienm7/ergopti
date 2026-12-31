@@ -199,11 +199,12 @@ local original_complete, original_show, original_post = Window.complete, Window.
 local original_owned_post = Http.post_stream_owned
 assert(type(original_owned_post) == "function", "production owned streaming POST capability is required")
 local pull_operation
-local model_session, session_starts = nil, 0
+-- The binary install shows its own session in the same window before the pull.
+local model_session, session_starts = nil, { ollama_install = 0, ollama_model = 0 }
 Window.show = function(options)
 	local session = original_show(options)
-	-- The runtime install shows a window of its own before the model's
-	if options.kind == "ollama_model" then model_session, session_starts = session, session_starts + 1 end
+	session_starts[options.kind] = session_starts[options.kind] + 1
+	if options.kind == "ollama_model" then model_session = session end
 	return session
 end
 Window.complete = function(session, succeeded, message, failure_receipt)
@@ -292,13 +293,13 @@ local ok, diagnostic = xpcall(function()
 	assert(model_consents == 0 and pull_dispatches == 0 and chat_dispatches == 0,
 		"missing preflight sends no inference or unconsented pull")
 	checkpoint("explicit-model-pull")
-	local windows_before = window_calls.show
 	assert(Offer.handle(initial_missing, { current = function()
 		return not expired and Engine.is_enabled() and Engine.get_base_url() == configured_origin
 			and native_services[1].operation:is_running() == true
 	end }) == true, "existing offer handles independent explicit model consent")
-	assert(model_consents == 1 and pull_dispatches == 1 and session_starts == 1
-		and model_session ~= nil and window_calls.show == windows_before + 1, "one explicit model consent, exact progress session and real pull dispatch")
+	assert(model_consents == 1 and pull_dispatches == 1 and session_starts.ollama_install == 1
+		and session_starts.ollama_model == 1 and model_session ~= nil and window_calls.show == 2,
+		"one explicit model consent, exact progress session after the install's and real pull dispatch")
 	assert(pull_timeout == 86400000, "existing production 24-hour pull deadline preserved")
 	wait_until(function() return pull_terminal end)
 	assert(pull_result == true and Download.is_active() == false, "actual NDJSON pull successfully completed")

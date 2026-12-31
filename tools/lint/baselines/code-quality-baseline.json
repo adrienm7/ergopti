@@ -5,8 +5,8 @@
 		"total": 17425,
 		"complex_function": 2988,
 		"dead_export": 371,
-		"long_function": 4867,
-		"duplicate_block": 3287,
+		"long_function": 4862,
+		"duplicate_block": 3284,
 		"long_file": 5605,
 		"import_cycle": 307
 	},
@@ -7638,8 +7638,8 @@
 			"long_function": 3
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_cache_lifecycle.lua": {
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 2,
+			"long_function": 4
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_deferred_buffer_snapshot.lua": {
 			"duplicate_block": 6,
@@ -12875,9 +12875,7 @@
 			"complex_function": 1
 		},
 		"tools/ci/drills/rename-drill.cjs": {
-			"complex_function": 1,
-			"dead_export": 1,
-			"duplicate_block": 2
+			"complex_function": 1
 		},
 		"tools/ci/release/managed-ollama-handoff.cjs": {
 			"long_file": 1,
@@ -15074,11 +15072,6 @@
 		},
 		"tools/test/test-windows-script-chords-follow-their-slot.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
-			"duplicate_block": 3,
-			"long_file": 15,
-			"long_function": 5
 		},
 		"tools/test/test-xkb-row-options.cjs": {
 			"duplicate_block": 2

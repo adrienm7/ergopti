@@ -117,7 +117,7 @@ for Mode in ["recovery", "interleaved", "split"]
 _KLRDS_ErgonomicScopeEquivalence(Mode := "ordinary") {
 	Db := _WJFM_OpenMemory()
 	try {
-		AssertTrue(KLW_VK_FINGER.Has(65), "the fixture key must have a real finger assignment")
+		AssertTrue(FingerByScanCode().Has(30), "the fixture key must have a real finger assignment")
 		AssertTrue(KLR_LoadSchema(Db))
 		Sql :=
 			_KLRDC_TypingBatch(1, "2026-01-01 23:59:00.000", "2026-01-01", "scope.exe", ["a", "a"])

@@ -483,7 +483,7 @@ def main():
         "cleanup_phase": None,
         "native_executed": False,
         "scope": "actual Engine/Coordinator/EventLoop; daemon entrypoint and physical GUI excluded",
-        "profile_scope": "private Ergopti XDG/config/data/models; inherited HOME retained; Ollama may create its ordinary ~/.ollama key",
+        "profile_scope": "private app's XDG/config/data/models; inherited HOME retained; Ollama may create its ordinary ~/.ollama key",
         "external_fixture_ceiling_ms": 900000,
         "cleanup_ceiling_ms": 30000,
     }

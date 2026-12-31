@@ -602,7 +602,7 @@
 				var cell = escapeHtml(itemText(section, schema, column, item[column], t));
 				if (section.id === 'permissions' && index === columns.length - 1) {
 					// `not_used`: the feature needing it is switched off, so there is
-					// nothing to grant (the macOS remap guardian while Ergopti does not
+					// nothing to grant (the macOS remap guardian while the app does not
 					// use Karabiner)
 					if (
 						item.state !== 'granted' &&

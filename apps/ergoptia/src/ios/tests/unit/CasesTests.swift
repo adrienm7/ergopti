@@ -11,7 +11,7 @@ final class CasesTests: XCTestCase {
 	private func typist() throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: try Fixtures.words(), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(), target: field)
 	}
 
 	func testTheWordAroundTheCursorGoesThroughTheCases() throws {
@@ -21,6 +21,19 @@ final class CasesTests: XCTestCase {
 			XCTAssertTrue(typist.recase(isHeld: true))
 			XCTAssertEqual("\(field.before)|\(field.after)", "un \(word) chaud", "the cursor stays in its word")
 		}
+	}
+
+	/// « ß » has two capitals: the cursor stays between the same letters.
+	func testTheCursorFollowsAWordThatGetsLonger() throws {
+		let typist = try typist()
+		(field.before, field.after) = ("eine Straß", "e hier")
+		for word in ["STRASS|E", "strass|e"] {
+			XCTAssertTrue(typist.recase(isHeld: true))
+			XCTAssertEqual("\(field.before)|\(field.after)", "eine \(word) hier")
+		}
+		(field.before, field.after) = ("ΟΔ", "ΟΣ")
+		XCTAssertTrue(typist.recase(isHeld: true))
+		XCTAssertEqual("\(field.before)|\(field.after)", "οδ|ος", "the sigma that ends a word")
 	}
 
 	func testASelectionGoesThroughTheCases() throws {

@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import ergopti.taphold.Binding;
 import ergopti.taphold.TapHoldData;
@@ -100,9 +101,9 @@ final class Roles {
 		return l.toArray(new String[0]);
 	}
 
-	/** The actions of the gestures, without those a key above already does, nor the text to type in. */
+	/** The actions of the gestures, without those a key above already does. */
 	private static String[] taps(String[] first, String[] actions) {
-		List<String> done = Arrays.asList(Gestes.NONE, "back", "delete", "enter", "tab", "lock", Bottom.TEXT);
+		List<String> done = Arrays.asList(Gestes.NONE, "back", "delete", "enter", "tab", "lock");
 		List<String> l = new ArrayList<String>(Arrays.asList(first));
 		for (int i = 0; i < Gestes.IDS.length; i++) if (!done.contains(Gestes.IDS[i])) l.add(actions[i]);
 		return l.toArray(new String[0]);
@@ -195,18 +196,19 @@ final class Roles {
 		return all;
 	}
 
-	private static String name(String[] ids, String[] names, String id) {
-		return names[Math.max(0, Arrays.asList(ids).indexOf(id))];
+	private static String name(Context c, String[] ids, String[] names, String id) {
+		return Needs.given(id) != null ? Needs.name(c, id) : names[Math.max(0, Arrays.asList(ids).indexOf(id))];
 	}
 
 	/** What a key does, in one line. */
-	static String said(SharedPreferences p, String id) {
+	static String said(Context c, String id) {
+		SharedPreferences p = Store.prefs(c);
 		String tap = tap(p, id),
 			hold = hold(p, id);
-		StringBuilder b = new StringBuilder(name(TAPS, TAP_NAMES, tap));
-		if (!hold.equals(ITSELF)) b.append(" ; maintenue : ").append(name(HOLDS, HOLD_NAMES, hold));
+		StringBuilder b = new StringBuilder(name(c, TAPS, TAP_NAMES, tap));
+		if (!hold.equals(ITSELF)) b.append(" ; maintenue : ").append(name(c, HOLDS, HOLD_NAMES, hold));
 		String twice = p.getString(againKey(id, SECOND_PRESS, false), shownAgain(p, id, SECOND_PRESS, false));
-		if (!twice.equals(NOTHING)) b.append(" ; deux fois : ").append(name(TAPS_AGAIN, TAP_AGAIN_NAMES, twice));
+		if (!twice.equals(NOTHING)) b.append(" ; deux fois : ").append(name(c, TAPS_AGAIN, TAP_AGAIN_NAMES, twice));
 		return b.toString();
 	}
 

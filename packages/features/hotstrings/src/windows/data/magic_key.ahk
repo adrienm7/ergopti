@@ -9,7 +9,7 @@
 ; AZERTY, « ; » on QWERTY, the manifest default elsewhere) and every
 ; user-facing text shows « ★ (configured character) ». Both implementations
 ; read common/hotstrings/data/magic_key.json and replay
-; common/tests/corpus/hotstrings/magic_key_vectors.json.
+; common/tests/corpus/hotstrings/magic_key.cases.json.
 ; ==============================================================================
 
 

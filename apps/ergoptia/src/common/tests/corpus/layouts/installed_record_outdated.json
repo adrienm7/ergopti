@@ -14,7 +14,7 @@
 		{
 			"id": "../evil",
 			"member": "\"../evil\" : {\"id\":\"../evil\",\"sha256\":\"x\",\"version\":\"1\",\"size\":1}",
-			"detail": "the key is not a layout id"
+			"detail": "'../evil' is not a layout id"
 		},
 		{
 			"id": "ergopti_v1",
@@ -39,7 +39,7 @@
 		{
 			"id": "_LayoutCatalogueRecordSource",
 			"member": "\"_LayoutCatalogueRecordSource\" : {\"id\":\"_LayoutCatalogueRecordSource\",\"sha256\":\"x\",\"version\":\"1\",\"size\":1}",
-			"detail": "the key is not a layout id"
+			"detail": "'_LayoutCatalogueRecordSource' is not a layout id"
 		},
 		{
 			"id": "retired_unicode",

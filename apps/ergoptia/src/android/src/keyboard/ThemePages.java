@@ -104,8 +104,8 @@ final class ThemePages {
 	/** Copies the theme, sends it, or wears the one that was copied. */
 	void share() {
 		ui.link(
-			"Copier le thème",
-			"Couleurs et forme des touches, en une ligne",
+			Shared.Texts.THEMES_COPY,
+			Shared.Texts.THEMES_COPY_HINT,
 			"",
 			new Act() {
 				void run() {
@@ -115,7 +115,7 @@ final class ThemePages {
 			}
 		);
 		ui.link(
-			"Envoyer le thème",
+			Shared.Texts.THEMES_SEND,
 			"",
 			"",
 			new Act() {
@@ -123,21 +123,21 @@ final class ThemePages {
 					ui.a.startActivity(
 						Intent.createChooser(
 							new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text()),
-							"Envoyer le thème"
+							Shared.Texts.THEMES_SEND
 						)
 					);
 				}
 			}
 		);
 		ui.link(
-			"Coller un thème reçu",
-			"Le texte copié remplace les couleurs",
+			Shared.Texts.THEMES_PASTE,
+			Shared.Texts.THEMES_PASTE_HINT,
 			"",
 			new Act() {
 				void run() {
 					Map<String, Object> theme = ThemeText.read(copied());
 					if (theme == null) {
-						ui.say("Aucun thème dans le texte copié");
+						ui.say(Shared.Texts.THEMES_NONE);
 						return;
 					}
 					ThemeText.wear(prefs, theme);

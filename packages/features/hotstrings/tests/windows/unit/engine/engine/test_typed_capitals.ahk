@@ -50,9 +50,16 @@ _HTC_UpperVariants() {
 			Text .= (A_Index > 1 ? "|" : "") . Item
 		return Text
 	}
-	AssertTrue(Join(GenerateUppercaseVariants("A,B,", Symbols)) == "A,B,|A1B,|A2B,|A,B1|A,B2")
+	AssertTrue(Join(GenerateUppercaseVariants("A,B,", Symbols)) == "A,B,|A,B1|A,B2|A1B,|A1B1|A1B2|A2B,|A2B1|A2B2",
+		"each sign as it is or shifted, all as they are first")
+	AssertEqual(81, GenerateUppercaseVariants(",,,,", Symbols).Length, "four signs take every form")
+	AssertTrue(Join(GenerateUppercaseVariants("A,,,,,", Symbols)) == "A,,,,,",
+		"beyond four signs only the trigger as it is, or its forms would freeze the start")
 	AssertTrue(Join(GenerateUppercaseVariants("AB", Symbols)) == "AB")
 	AssertTrue(Join(GenerateUppercaseVariants("A,", 0)) == "A,", "no table, no other form")
+	AssertTrue(Join(GenerateTitleVariants(",AB", Symbols)) == "1ab|2ab")
+	AssertTrue(Join(GenerateTitleVariants("aB,", Symbols)) == "Ab,")
+	AssertTrue(Join(GenerateTitleVariants("1B", Symbols)) == "1b", "a digit has no capital")
 }
 Test("typed capitals: each punctuation mark has its shifted forms in turn (typed-capitals)", _HTC_UpperVariants)
 

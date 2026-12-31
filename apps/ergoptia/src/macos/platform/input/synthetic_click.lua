@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Clicks at screen coordinates for a workflow's « click » step and the
 --- anti-sleep auto-clicker: count pairs of down and up events of one button,
---- each tagged by the synthetic input owner so Ergopti's own taps recognise
+--- each tagged by the synthetic input owner so the app's own taps recognize
 --- them, with the click state Quartz needs to read a double or triple click as
 --- one.
 ---

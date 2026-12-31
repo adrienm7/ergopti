@@ -55,6 +55,8 @@ const XCODE_LICENSE = 'tools/dev/run-app/macos-accept-xcode-license.sh';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+// The TOML reader the scrubber, the folder reader and the collisions share.
+const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
 const TODO_COVERAGE = 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json';
@@ -147,6 +149,7 @@ function fixture(name, { onDev = false } = {}) {
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
+		TOML_READER,
 		TODO_SUMMARY,
 		TODO_COVERAGE,
 		...TODO_SUMMARY_SOURCES,

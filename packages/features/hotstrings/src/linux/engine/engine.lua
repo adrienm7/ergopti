@@ -63,6 +63,7 @@ end
 local Shared = require("hotstrings.engine.matcher")
 local Perf = require("core.logger.engine.perf_counters")
 local TypedWord = require("hotstrings.engine.catalogue.typed_word")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 
 local M = setmetatable({}, { __index = Shared })
 
@@ -171,9 +172,11 @@ function M.new(...)
 	--- @param caret string|nil What the reset means for the last word typed: "here",
 	---   "elsewhere" or "unsure" (the default) as for typed_word.lua, "word_deleted"
 	---   for Ctrl+Backspace, "gone" when the buffer no longer reads what is on screen.
+	---   Only "here" leaves the typography rules the text that precedes the caret.
 	function engine:reset(at_boundary, at_line_start, ai_effect, caret)
+		caret = caret or (pausing and "here") or "unsure"
+		if caret ~= "here" then TypographyLayer.forget() end
 		if typed_word then
-			caret = caret or (pausing and "here") or "unsure"
 			if caret == "gone" then
 				typed_word:leave("", true, "unsure", nil)
 			else
@@ -271,6 +274,7 @@ function M.new(...)
 	--- alone to the AI context, whatever the hotstring word-reset options decide.
 	function engine:navigated()
 		self:forget_hand_typed()
+		TypographyLayer.forget()
 		if ai_context then ai_context:navigated() end
 	end
 

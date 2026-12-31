@@ -5,7 +5,7 @@
  * MODULE: Hotstring Editor — Only The Trigger Field Records Raw Keys
  * DESCRIPTION:
  * Maintainer decision of 2026-11-25: the layout emulation and the hotstrings
- * stay active in every Ergopti window and text field; only a field that records
+ * stay active in every app window and text field; only a field that records
  * a trigger, a key or a shortcut receives the raw keys. The editor page used to
  * tell the daemon « focused » for the whole window, so the Linux capture gate
  * withheld the emulation and the hotstrings in the replacement field too (Arch

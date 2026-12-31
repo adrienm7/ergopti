@@ -25,7 +25,6 @@ GestureSendKeysErrorText(Kind) => Kind
 SendKeysVocabularyJson() => "[]"
 LLM_Menu_PromptChoices() => []
 LLM_Vision_BackendChoices() => []
-LLM_Translate_ShippedChoices() => []
 GestureClearPickedParameter() => 0
 ; The production focus step (PCK-16) against the passive controller.
 WebView_TakeFocus(Controller) => (Controller.MoveFocus(0), true)

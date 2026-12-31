@@ -1,10 +1,10 @@
 ﻿; tests/unit/ai/servers/test_ollama_owned_only.ahk
 
 ; ==============================================================================
-; MODULE: Ergopti Runs Only Its Own Ollama
+; MODULE: The App Runs Only Its Own Ollama
 ; DESCRIPTION:
 ; A user's own Ollama is never selected, reused, started or stopped: the stock
-; port is refused, a listener Ergopti does not own never reads as ready, and the
+; port is refused, a listener the app does not own never reads as ready, and the
 ; installed owned runtime restarts silently for an AI already on.
 ; ==============================================================================
 
@@ -106,7 +106,7 @@ _OOO_ForeignListenerNeverReady() {
 	AssertEqual(1, Own["ready"], "only the owned listener is ready")
 	AssertEqual("ready", Own["state"])
 }
-Test("Ollama owned only: a listener Ergopti does not own is never ready (ollama-owned-only)", _OOO_ForeignListenerNeverReady)
+Test("Ollama owned only: a listener the app does not own is never ready (ollama-owned-only)", _OOO_ForeignListenerNeverReady)
 
 _OOO_BootRestartsOwnedSilently() {
 	Boot := _OOO_DoCheck(false, false, false)
@@ -164,7 +164,7 @@ _OOO_ReadyIntentIgnoresSaves() {
 }
 Test("Ollama owned only: an ordinary save never retires the READY daemon (ollama-owned-only)", _OOO_ReadyIntentIgnoresSaves)
 
-/** The shipped enable probe with the daemon admitted as Ergopti's own: real curl. */
+/** The shipped enable probe with the daemon admitted as the app's own: real curl. */
 _LLM_Menu_EnableOwnedProbe(Callback, Owner) {
 	return _LLM_Menu_EnableProbe(Callback, Owner, , , (*) => true)
 }
@@ -177,7 +177,7 @@ _OOO_EnableStartsOwnedInsteadOfProbing() {
 		_LLM_ManagedBootstrap := 0
 		_LLM_Menu_EnableProbe((*) => 0, 0, (*) => Probes += 1, (*) => Starts += 1)
 		AssertEqual(0, Probes, "with no owner nothing at that port is consulted")
-		AssertEqual(1, Starts, "enabling starts Ergopti's own daemon first")
+		AssertEqual(1, Starts, "enabling starts the app's own daemon first")
 	} finally {
 		_LLM_ManagedBootstrap := Saved
 	}

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Final-result hotstrings (macOS)
 --- DESCRIPTION:
---- Replays the shared final_result_vectors.json corpus through the real registry
+--- Replays the shared final_result.cases.json corpus through the real registry
 --- and expander (try_expand, the arbitration the event tap also reaches), with a
 --- virtual screen fed by the replacement transaction. The tap owns the completing
 --- event, so a key that fires nothing is what reaches the application. The same
@@ -19,11 +19,11 @@ local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/final_result_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/final_result.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "final_result_vectors.json must be valid JSON")
+	return assert(require("core.text.engine.json").decode(raw), "final_result.cases.json must be valid JSON")
 end
 
 --- Builds a live registry and expander with the OS-facing collaborators stubbed.
@@ -114,7 +114,7 @@ end
 
 local CORPUS = load_corpus()
 
-helpers.describe("macOS expander: the shared final_result_vectors.json corpus", function()
+helpers.describe("macOS expander: the shared final_result.cases.json corpus", function()
 	local matrix = CORPUS.matrix
 	for _, personal_auto in ipairs(matrix.personal_auto) do
 		for _, bundled_auto in ipairs(matrix.bundled_auto) do

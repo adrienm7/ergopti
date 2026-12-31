@@ -11,7 +11,7 @@
 ;    an override is one case-folded trigger and completion kind registered by
 ;    several sections with different outputs; a mask is an identity entry
 ;    (arrê > arrê) hiding a shorter, lower-ranked entry ending its trigger. Both
-;    replay common/tests/corpus/hotstrings/collision_report_vectors.json.
+;    replay common/tests/corpus/hotstrings/collision_report.cases.json.
 ; 2. One order: trigger length, then effective priority, then registration
 ;    order (project-hotstring-collision-order); the reason names the deciding
 ;    step, a personal entry outranking a bundled one being its own reason.

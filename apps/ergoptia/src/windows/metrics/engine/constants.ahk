@@ -2,8 +2,11 @@
 
 ; ==============================================================================
 ; MODULE: Keystats Runtime Constants
-; DESCRIPTION: Shared limits for the resident journal and its ingestion tests.
+; DESCRIPTION: Shared limits for the resident journal and its ingestion tests, and
+; the one words-per-minute formula of the driver.
 ; ==============================================================================
+
+#Include %A_LineFile%\..\..\..\_generated\wpm_canon.ahk
 
 class KeystatsConst {
     static INGEST_TICK_MS           := 5000     ; Background ingest tick.
@@ -39,4 +42,18 @@ class KeystatsConst {
     ; end of the file. Reading 64 KB covers thousands of recent INSERTs while keeping
     ; startup I/O O(1) regardless of total file size (which can reach 100+ MB).
     static DATA_SQL_SCAN_TAIL_BYTES := 65536
+}
+
+/**
+ * Words per minute, the canon of common/metrics/engine/metrics.lua: every
+ * surface of the driver divides here, so none can count words another way.
+ * @param {Number} Chars Characters typed.
+ * @param {Number} DurationMs Time they took.
+ * @param {Number} CharsPerWord Characters of one word.
+ * @returns {Number} Unrounded; 0 without a character or without time.
+ */
+KL_Wpm(Chars, DurationMs, CharsPerWord := WpmCharsPerWord()) {
+	if (Chars <= 0 || DurationMs <= 0)
+		return 0
+	return (Chars / CharsPerWord) / (DurationMs / 60000)
 }

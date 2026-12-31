@@ -1685,7 +1685,7 @@
 		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
@@ -1694,10 +1694,10 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/magic_key.cases.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/template.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_linux_loader_delegates_toml_codec.lua": {
@@ -5557,7 +5557,7 @@
 			"slash": 3
 		},
 		"tools/test/test-linux-deb-package-owner.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"slash": 6
@@ -7013,7 +7013,7 @@
 			"slash": 12
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"hop": 1
@@ -7112,10 +7112,6 @@
 		"tools/test/test-windows-stable-signing-retirement.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {

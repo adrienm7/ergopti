@@ -24,7 +24,7 @@ import time
 
 
 APP_ID = "ergopti-wayland-focus-proof"
-TITLE = "Ergopti native Wayland focus"
+TITLE = "The app's native Wayland focus"
 DRIVER = Path(__file__).resolve().parents[3]
 LUA_WORKER = r"""
 package.path = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;' .. package.path

@@ -95,7 +95,9 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
-const { commonGeneratorToolProblems } = require('./lib/common-job-tools.cjs');
+const CommonJobTools = require('./lib/common-job-tools.cjs');
+const { commonGeneratorToolProblems } = CommonJobTools;
+const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY =
@@ -178,21 +180,7 @@ function macStageProblems(source) {
 		return ['Mac stage source refused: ' + error.message];
 	}
 }
-/** The timings of every Common lot, kept whatever its result: the verdict reads them. */
-const TIMINGS_STEP = Object.freeze({
-	name: 'Retain shared validation timings, including interrupted runs',
-	condition: "always() && steps.common-lot.outputs.suite == 'js'",
-	body: [
-		'      - name: Retain shared validation timings, including interrupted runs',
-		"        if: always() && steps.common-lot.outputs.suite == 'js'",
-		'        uses: actions/upload-artifact@v4',
-		'        with:',
-		'          name: core-js-timings-${{ steps.common-lot.outputs.feature }}',
-		'          path: ${{ runner.temp }}/ergopti-js-suite-*/timings.ndjson',
-		'          if-no-files-found: warn',
-		'          overwrite: true'
-	].join('\n')
-});
+const { PYTHON_PACKAGES_STEP, TIMINGS_STEP } = require('./lib/ci-common-lot-steps.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -619,6 +607,7 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
+	[COMMON_BOX, 'shared-validation', PYTHON_PACKAGES_STEP.name, PYTHON_PACKAGES_STEP.condition],
 	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,
@@ -2137,6 +2126,8 @@ function rootProblems(files) {
 			problems.push('Retained plan binding differs: ' + key);
 	if (bound.env.CI_OS_SELECTION !== "${{ inputs.os_lanes || 'all' }}")
 		problems.push('Retained plan selection differs.');
+	if (bound.env.CI_SCOPE !== "${{ inputs.scope || 'complete' }}")
+		problems.push('Retained plan scope differs.');
 	for (const [name, command] of COMMON_FORMAT_CHECKS) {
 		const matches = files.flatMap((entry) =>
 			pipeline.jobsOfText(entry.text, entry.rel).flatMap((job) =>
@@ -2321,6 +2312,7 @@ function callerInputProblems(id, inputs) {
 // publication secrets only on a push: the release job cannot run otherwise.
 const PUBLICATION_INPUTS = [
 	['os_lanes', "${{ inputs.os_lanes || 'all' }}"],
+	['scope', "${{ inputs.scope || 'complete' }}"],
 	['lane_results', '${{ toJSON(needs) }}']
 ];
 const PUBLICATION_SECRETS = [
@@ -3373,6 +3365,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
 ];
 
+const commonChecks = loadInventory(repoPaths.REPO_ROOT).checks;
 function commonProblems(files) {
 	const problems = commonPlanProblems(files);
 	const entry = files.find((file) => file.rel === ENTRY);
@@ -3640,7 +3633,7 @@ function commonProblems(files) {
 		problems.push(
 			...commonSiteProblems(common.text),
 			...commonVerdictProblems(common.text),
-			...commonGeneratorToolProblems(common.text)
+			...commonGeneratorToolProblems(common.text, commonChecks)
 		);
 	return problems;
 }
@@ -3664,8 +3657,10 @@ for (const [label, from, to] of [
 	]
 ])
 	mustCatch(label, COMMON_BOX, from, to, (files) =>
-		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text)
+		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text, commonChecks)
 	);
+const commonBox = pipeline.files().find((file) => file.rel === COMMON_BOX);
+CommonJobTools.mustRefuseUnprovidedTools(commonBox.text, commonChecks);
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],
@@ -6575,6 +6570,7 @@ const MAC_REPORTER_CELLS = require('../ci/verdicts/macos-stage-roles.cjs')
 		run_id: '1',
 		event_name: 'push',
 		release: false,
+		complete: false,
 		scenarios: ['clean']
 	})
 	.filter((cell) => cell.role === 'launcher-native');
@@ -7013,6 +7009,7 @@ function manualLaneProblems(files) {
 		'CI_REF: ${{ github.ref }}',
 		'CI_RELEASE: ${{ steps.meta.outputs.release }}',
 		'CI_PR_BASE: ${{ github.event.pull_request.base.sha }}',
+		'CI_SCOPE: ${{ inputs.scope }} CI_BASE_BRANCH: ${{ inputs.base }}',
 		...['windows', 'macos', 'linux'].map(
 			(os) => `CI_LANE_${os.toUpperCase()}: \${{ steps.lanes.outputs.lane_${os} }}`
 		)
@@ -7052,7 +7049,7 @@ function manualLaneProblems(files) {
 		pipeline.stepField(check[0].body, 'run') !==
 			'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json' ||
 		pipeline.stepField(check[0].body, 'env') !==
-			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
+			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_SCOPE: ${{ inputs.scope }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
 	) {
 		problems.push(
 			'the manual verdict must pass the actual complete needs receipt to the same selector owner'
@@ -7061,6 +7058,7 @@ function manualLaneProblems(files) {
 	if (
 		!caller ||
 		!caller.body.includes("      os_lanes: ${{ inputs.os_lanes || 'all' }}\n") ||
+		!caller.body.includes("      scope: ${{ inputs.scope || 'complete' }}\n") ||
 		!caller.body.includes('      lane_results: ${{ toJSON(needs) }}\n')
 	)
 		problems.push(
@@ -7074,6 +7072,9 @@ function manualLaneProblems(files) {
 errors.push(...manualLaneProblems(pipeline.files()));
 for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
+	['CI_SCOPE: ${{ inputs.scope }}', 'CI_SCOPE: changed'],
+	['CI_BASE_BRANCH: ${{ inputs.base }}', 'CI_BASE_BRANCH: main'],
+	["      scope: ${{ inputs.scope || 'complete' }}\n", '      scope: complete\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
 	['node tools/ci/scope/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
 	['node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],

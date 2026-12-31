@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed Python Trace Fixture
 --- DESCRIPTION:
---- Replays one installation of Ergopti's own Python over scripted effects and
+--- Replays one installation of the app's own Python over scripted effects and
 --- writes down every effect in order, so a test states the whole transaction:
 --- what ran, what did not, and what the caller was told. Each effect can be
 --- replaced; the default one succeeds.

@@ -419,11 +419,17 @@ helpers.describe("AI managed Ollama submenu", function()
 			rows = submenu(world, OLLAMA)
 			for index, row in ipairs(rows) do greyed[index] = row.disabled == true end
 			helpers.assert_eq(greyed, { false, true, true, true, false, true })
-			helpers.assert_eq(world.last("install.is_installed")[1], "ollama")
+			helpers.assert_eq(world.last("install.is_installed"), { "ollama", false, n = 2 })
 			helpers.assert_eq(rows[1].fn(), true)
 			helpers.assert_eq(world.last("install.select_ollama"), { nil, n = 1 })
 			world.answers["install.select_ollama"] = "asked"
 			helpers.assert_eq(rows[1].fn(), false)
+		end)
+	end)
+
+	helpers.it("issue-122: asks for the runtime's files only while the AI is off", function()
+		with_root({ state = { llm_enabled = false } }, function(world) submenu(world, OLLAMA)
+			helpers.assert_eq(world.last("install.is_installed"), { "ollama", true, n = 2 })
 		end)
 	end)
 
