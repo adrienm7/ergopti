@@ -553,10 +553,6 @@
 			"sample": "' could not be written",
 			"systems": ["linux", "windows"]
 		},
-		"text:884d34a77447c034": {
-			"sample": "Les plus utilisés",
-			"systems": ["android", "ios"]
-		},
 		"text:8a9d95a9a069ca3d": {
 			"sample": "source is not a regular file",
 			"systems": ["linux", "macos"]

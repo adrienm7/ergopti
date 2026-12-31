@@ -48,12 +48,12 @@ argument or type is found by a Mac alone: `ios-keyboard.yml` with `what: build`
 says it in some minutes, and runs for each push of dev that reaches the app.
 Ask for it before any change of these folders is joined.
 
-A page of the app or of the keyboard is tested alone in `tests/screens/`
+A page of the app or of the keyboard is tested alone in `apps/ergoptia/src/ios/tests/screens/`
 (`what: screens`): `Reader` gives what VoiceOver reads, in its order, and touches
 a button by its identifier. Assert what the user sees or hears, and what a touch
 keeps: a test that only shows a view counts for nothing. No keyboard is opened
 there, and no text is typed: the search and the names are written by `Keys`. What
-needs the real keyboard stays in `tests/ui/`.
+needs the real keyboard stays in `apps/ergoptia/src/ios/tests/ui/`.
 
 Only the simulator run on Apple silicon notes which of their lines run, and it refuses nothing. The
 job « Add up the lines the simulators ran » lists them by file on the page of the

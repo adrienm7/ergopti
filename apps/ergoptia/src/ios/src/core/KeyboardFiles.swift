@@ -16,10 +16,10 @@ public struct KeyboardFiles: Sendable {
 	public let own: URL
 	/// Whether this is the keyboard: without full access it only reads the files of the app.
 	private let isKeyboard: Bool
-	private let said: Said
+	private let log: Said
 
 	public init(carried: Carried, shared: URL, own: URL, isKeyboard: Bool, said: @escaping Said) {
-		(self.carried, self.shared, self.own, self.isKeyboard, self.said) = (carried, shared, own, isKeyboard, said)
+		(self.carried, self.shared, self.own, self.isKeyboard, self.log) = (carried, shared, own, isKeyboard, said)
 	}
 
 	private var settingsFile: URL { shared.appendingPathComponent("settings.json") }
@@ -48,7 +48,7 @@ public struct KeyboardFiles: Sendable {
 	@discardableResult
 	public func kept<Content>(_ file: URL, movesAside: Bool = true, _ parse: (Data) throws -> Content) -> Content? {
 		UserFile.read(file, movesAside: movesAside, failed: { error, place in
-			said("\(file.lastPathComponent) cannot be read, now \(place?.lastPathComponent ?? "where it was")", "\(error)")
+			log("\(file.lastPathComponent) cannot be read, now \(place?.lastPathComponent ?? "where it was")", "\(error)")
 		}, parse)
 	}
 
@@ -69,13 +69,13 @@ public struct KeyboardFiles: Sendable {
 	/// Forgets a file written before the user asked to, and its damaged versions.
 	public func forget(_ file: URL, asked: Date?) {
 		guard let asked else { return }
-		do { try UserFile.forget(file, writtenBy: asked) } catch { said("\(file.lastPathComponent) is not forgotten", "\(error)") }
+		do { try UserFile.forget(file, writtenBy: asked) } catch { log("\(file.lastPathComponent) is not forgotten", "\(error)") }
 	}
 
 	/// The same for its damaged versions alone.
 	func forgetAside(_ file: URL, asked: Date?) {
 		guard let asked else { return }
-		do { try UserFile.forgetAside(file, writtenBy: asked) } catch { said("a damaged \(file.lastPathComponent) is not forgotten", "\(error)") }
+		do { try UserFile.forgetAside(file, writtenBy: asked) } catch { log("a damaged \(file.lastPathComponent) is not forgotten", "\(error)") }
 	}
 
 	/// Whether the words learned were damaged and set aside.
@@ -130,7 +130,7 @@ public struct KeyboardFiles: Sendable {
 	/// The layout to type with: that of the settings, or the usual one when its file is damaged or gone.
 	public func typed(_ settings: Settings) throws -> Layout {
 		do { return try layout(settings.layout, settings) } catch {
-			said("the layout \(settings.layout) cannot be read", "\(error)")
+			log("the layout \(settings.layout) cannot be read", "\(error)")
 			return try layout(Settings.usualLayout)
 		}
 	}
@@ -139,7 +139,7 @@ public struct KeyboardFiles: Sendable {
 	public func layout(_ id: String) throws -> Layout {
 		guard KeyboardFiles.isOwn(id) else { return try Layout(id: id, json: carried.data("layouts/\(id).json")) }
 		if let own = kept(ownLayout(id), movesAside: !isKeyboard, { try Layout(id: id, json: $0) }) { return own }
-		said("the imported layout cannot be read, the usual one stands in for it", nil)
+		log("the imported layout cannot be read, the usual one stands in for it", nil)
 		return try layout(Settings.usualLayout)
 	}
 
