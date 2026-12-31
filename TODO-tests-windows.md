@@ -803,8 +803,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       hotkeys from the script, so that no key can reach them before it can answer
       (`apps/ergoptia/docs/memory/windows-ahk.md`, `project-ahk-key-before-the-first-statement`). Proven under Wine only.
       Quit the installed driver, set CapsLock to Backspace on a tap, Escape on a double tap and Ctrl on hold, leave the
-      keyboard alone and run `node tools/diagnostics/start-under-keys.cjs
-      --probes=tools/diagnostics/start-under-keys-ergopti.json --starts=50 -- <command line of the driver>`. No start may go wrong. Then type as usual for a day, reloading now and then: every tap-hold, layer and shortcut
+      keyboard alone and run `node tools/diagnostics/windows/start-under-keys.cjs
+      --probes=tools/diagnostics/windows/start-under-keys-ergopti.json --starts=50 -- <command line of the driver>`. No start may go wrong. Then type as usual for a day, reloading now and then: every tap-hold, layer and shortcut
       answers as before.
 - [ ] <!-- field-point: release_quiet_pc --> **[RELEASE] Before publishing, on a quiet PC with no resident driver:**
       the whole AHK suite, `npm run test:ahk-tray-rows-read-as-text`, every live check including

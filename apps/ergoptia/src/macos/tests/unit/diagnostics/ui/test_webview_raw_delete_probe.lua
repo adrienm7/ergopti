@@ -13,7 +13,7 @@ local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
 local repo = driver:sub(1, #driver - #ids["ergoptia.macos"] - 1)
-local SCRIPT = repo .. "/" .. ids.tools .. "/diagnostics/macos_webview_raw_delete.lua"
+local SCRIPT = repo .. "/" .. ids.tools .. "/diagnostics/macos/windows/macos_webview_raw_delete.lua"
 
 --- Builds the one native window the probe asks for.
 local function native_view(world)

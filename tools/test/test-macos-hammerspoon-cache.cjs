@@ -56,7 +56,7 @@ check('the pin sits beside the version and every copy of it agrees', () => {
 	assert(pin, 'HAMMERSPOON_SHA256 must be pinned next to HAMMERSPOON_VERSION');
 	assert(BUILD.indexOf('HAMMERSPOON_SHA256=') > BUILD.indexOf('HAMMERSPOON_VERSION='));
 	const cold = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/macos_cold_bootstrap.py'),
+		path.join(ROOT, 'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'),
 		'utf8'
 	);
 	assert.equal(cold.match(/^HAMMERSPOON_ARCHIVE_SHA256 = "([0-9a-f]{64})"$/m)?.[1], pin);
@@ -75,7 +75,7 @@ check('the cache lives outside the directory every build wipes', () => {
 	// The cold receiver verifies the zip the build kept, so it reads the same
 	// folder: fc39ea4b95 moved the cache and the receiver still read the old one.
 	const cold = fs.readFileSync(
-		path.join(ROOT, 'tools/diagnostics/macos_cold_bootstrap.py'),
+		path.join(ROOT, 'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'),
 		'utf8'
 	);
 	assert.match(cold, /^HAMMERSPOON_CACHE = REPOSITORY \/ "build\/cache\/hammerspoon"$/m);

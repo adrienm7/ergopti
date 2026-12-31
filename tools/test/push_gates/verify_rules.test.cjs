@@ -113,14 +113,14 @@ const CASES = {
 	},
 	'macos-tooltip-canvas': {
 		yes: [
-			'{tools}/diagnostics/macos_tooltip_canvas.py',
-			'{tools}/diagnostics/macos_webview_binding.py',
-			'{tools}/diagnostics/macos_action_picker_pool.py',
-			'{tools}/diagnostics/macos_layout_manager_pool.py',
-			'{tools}/diagnostics/macos_permission_dialog_pool.py',
-			'{tools}/diagnostics/macos_metrics_apps_page.py',
-			'{tools}/diagnostics/macos_webview_raw_delete.lua',
-			'{tools}/diagnostics/macos_owned_process.py',
+			'{tools}/diagnostics/macos/windows/macos_tooltip_canvas.py',
+			'{tools}/diagnostics/macos/windows/macos_webview_binding.py',
+			'{tools}/diagnostics/macos/windows/macos_action_picker_pool.py',
+			'{tools}/diagnostics/macos/windows/macos_layout_manager_pool.py',
+			'{tools}/diagnostics/macos/windows/macos_permission_dialog_pool.py',
+			'{tools}/diagnostics/macos/windows/macos_metrics_apps_page.py',
+			'{tools}/diagnostics/macos/windows/macos_webview_raw_delete.lua',
+			'{tools}/diagnostics/macos/processes/macos_owned_process.py',
 			'{tools}/test/run-macos-tooltip-canvas-tests.cjs',
 			'{ergoptia.shared}/ui/metrics_apps/index.html',
 			'{ergoptia.macos}/metrics/ui/metrics_apps/init.lua'
@@ -143,7 +143,7 @@ const CASES = {
 	},
 	hs: {
 		yes: [
-			'{tools}/diagnostics/macos_action_picker_pool_observer.lua',
+			'{tools}/diagnostics/macos/windows/macos_action_picker_pool_observer.lua',
 			'{ergoptia.macos}/a.sh',
 			'{ergoptia.shared}/tests/a.json',
 			'{ergoptia.shared}/a.lua'

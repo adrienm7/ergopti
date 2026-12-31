@@ -68,7 +68,7 @@ const ELSEWHERE = new Map([
 		'the macOS job lays its folder out again, the dependencies beside it'
 	],
 	[
-		repoPaths.rel('tools', 'diagnostics', 'macos_managed_ollama_serve_test.py'),
+		repoPaths.rel('tools', 'diagnostics', 'macos/ollama/tests/macos_managed_ollama_serve_test.py'),
 		'the line belongs to a program the test writes elsewhere'
 	],
 	[

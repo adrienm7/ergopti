@@ -21,7 +21,7 @@ import traceback
 import uuid
 from xml.parsers.expat import ExpatError
 
-BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
+BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274/session/hs274_native_build.py"
 BASE_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
 PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
 
@@ -3491,7 +3491,7 @@ def preflight(repository, owner, seconds):
     # These are current executable dependencies, never a loader for an arbitrary
     # script supplied by a caller. Complete source acquisition and staging belong to the explicit compile entry.
     expected = {
-        "tools/diagnostics/hs274_native_build.py": BASE_SHA256,
+        "tools/diagnostics/hs274/session/hs274_native_build.py": BASE_SHA256,
         "tools/build/remap_runtime_patch.py": PROVIDER_SHA256,
     }
     try:

@@ -32,7 +32,7 @@ PINS = (
     "apps/ergoptia/src/common/platform/focus/application_notifier_core.lua",
     "apps/ergoptia/src/common/core/ui/engine/window_titles.lua",
     rel("lab.ui", "apps.manifest.json"),
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
     "tools/diagnostics/native_hs_program_providers/run_native.py",
     "tools/diagnostics/native_notification_constructors/fixture.lua",
     "tools/diagnostics/native_notification_constructors/run_native.py",

@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
 const r = require('./lib/repo.cjs');
 const { METHOD, checkout } = require('./lib/lease-checkout.cjs');
-const lease = h.fresh('lease_silence_xctest_evidence.cjs');
+const lease = h.fresh('macos/xctest/lease_silence_xctest_evidence.cjs');
 
 const EPOCH = { candidate: r.CANDIDATE, run_id: '7', run_attempt: '2', architecture: 'arm64' };
 

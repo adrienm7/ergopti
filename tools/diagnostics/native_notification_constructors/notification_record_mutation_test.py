@@ -29,7 +29,7 @@ class Census(unittest.TestCase):
             here / "receipt.py",
             here / "fixture.lua",
             here.parent / "native_hs_program_providers/run_native.py",
-            here.parent / "macos_owned_process.py",
+            here.parent / "macos/processes/macos_owned_process.py",
         ):
             self.assertIn(path.relative_to(ROOT).as_posix(), subject.PINS)
         names = [pin.rsplit("/", 1)[-1] for pin in subject.PINS]

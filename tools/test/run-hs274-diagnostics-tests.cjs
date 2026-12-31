@@ -109,7 +109,14 @@ function run(label, command, args) {
 	return true;
 }
 
-const entries = fs.readdirSync(DIAGNOSTICS);
+// Each file of the diagnostics by its name, at the folder that holds it.
+const places = new Map(
+	fs
+		.readdirSync(DIAGNOSTICS, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => [entry.name, path.relative(ROOT, entry.parentPath).split(path.sep).join('/')])
+);
+const entries = [...places.keys()];
 for (const name of Object.keys(EXCLUDED)) {
 	if (!entries.includes(name))
 		failures.push({
@@ -129,7 +136,7 @@ for (const suite of suites) {
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		places.get(suite),
 		'-p',
 		suite
 	]);
@@ -145,7 +152,7 @@ try {
 			'-Wextra',
 			'-Werror',
 			'-pthread',
-			path.join('tools', 'diagnostics', source),
+			path.join(places.get(source), source),
 			'-o',
 			binary
 		]);

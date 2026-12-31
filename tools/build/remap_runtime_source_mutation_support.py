@@ -299,10 +299,10 @@ class World(types.ModuleType):
         sources = {
             (BUILD_REL + "/remap_runtime_patch.py"): PROVIDER,
             (BUILD_REL + "/remap_runtime_producer.py"): PRODUCER,
-            (DIAGNOSTICS_REL + "/hs274_stream_patch.py"): STREAM,
+            (DIAGNOSTICS_REL + "/hs274/native/hs274_stream_patch.py"): STREAM,
             (BUILD_REL + "/remap_runtime_auth_transport.py"): AUTH_TRANSPORT,
             TRANSPORT_PATH: VHD_TRANSPORT,
-            (DIAGNOSTICS_REL + "/hs274_raw_patch.py"): "RAW = True\n",
+            (DIAGNOSTICS_REL + "/hs274/native/hs274_raw_patch.py"): "RAW = True\n",
         }
         pinned = {}
         for name in ("DEPENDENCIES", "VHD_DEPENDENCIES"):

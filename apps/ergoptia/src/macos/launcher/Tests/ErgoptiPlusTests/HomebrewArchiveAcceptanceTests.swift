@@ -56,7 +56,7 @@ final class HomebrewArchiveAcceptanceTests: XCTestCase {
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 		process.arguments = ["python3", Self.repositoryURL.appendingPathComponent(
-			"tools/diagnostics/macos_brew_archive_acceptance.py").path,
+			"tools/diagnostics/macos/update/macos_brew_archive_acceptance.py").path,
 			Self.repositoryURL.path, receiptURL.path, "--fixture-parent", root.path, "--evidence-directory", evidenceDirectory.path]
 		process.environment = NativeFixtureChildEnvironment.make()
 		process.currentDirectoryURL = root

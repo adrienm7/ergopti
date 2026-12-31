@@ -17,7 +17,7 @@ import run_native_probe as subject
 
 class BootstrapCallerControls(unittest.TestCase):
     def test_actual_ownership_pin_accepts_current_source_and_refuses_changed_bytes(self):
-        path = Path(__file__).resolve().parents[1] / "macos_owned_process.py"
+        path = Path(__file__).resolve().parents[1] / "macos/processes/macos_owned_process.py"
         raw = path.read_bytes()
         with mock.patch("subprocess.Popen", side_effect=AssertionError("native child forbidden")):
             ownership = subject.pinned_module(path, "ownership")
@@ -95,7 +95,10 @@ class BootstrapCallerControls(unittest.TestCase):
                                 "--scratch",
                                 str(scratch),
                                 "--owner-library",
-                                str(Path(__file__).resolve().parents[1] / "macos_owned_process.py"),
+                                str(
+                                    Path(__file__).resolve().parents[1]
+                                    / "macos/processes/macos_owned_process.py"
+                                ),
                                 "--inventory-library",
                                 str(
                                     Path(__file__).resolve().parents[1]

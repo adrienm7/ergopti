@@ -302,7 +302,7 @@ local function migrated_from_intel_without_native_python(ctx)
 end
 
 --- The preference keys and the tilde paths.toml of releases before the
---- namespaced settings (tools/diagnostics/macos_launch_gate.py: upgraded,
+--- namespaced settings (tools/diagnostics/macos/launch/macos_launch_gate.py: upgraded,
 --- tilde_paths).
 --- @param ctx table
 local function legacy_settings_and_tilde_paths(ctx)

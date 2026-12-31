@@ -17,7 +17,7 @@ const { ROOT, BUNDLE } = require('./lib/envelope.cjs');
 const { MODULE } = require('./lib/harness.cjs');
 const h = require('./lib/harness.cjs');
 const r = require('./lib/repo.cjs');
-const lease = h.fresh('lease_silence_xctest_evidence.cjs');
+const lease = h.fresh('macos/xctest/lease_silence_xctest_evidence.cjs');
 
 const SUITE = 'KarabinerLeaseWorkerTests';
 const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';

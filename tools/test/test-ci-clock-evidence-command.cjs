@@ -215,7 +215,7 @@ function checkoutDefaultsToThisOne() {
 
 /** Runs a program in a child process with the other reader replaced. */
 function child(program, args, sources = {}) {
-	const reader = require.resolve('../diagnostics/native_pac_source_evidence.cjs');
+	const reader = require.resolve('../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
 	const preload = path.join(root, 'preload.cjs');
 	fs.writeFileSync(
 		preload,

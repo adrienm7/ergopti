@@ -22,7 +22,7 @@ def main(arguments=None):
             "--scratch",
             str(args.output),
             "--owner-library",
-            str(root / "tools/diagnostics/macos_owned_process.py"),
+            str(root / "tools/diagnostics/macos/processes/macos_owned_process.py"),
             "--inventory-library",
             str(root / "tools/diagnostics/native_hs_program_providers/run_native.py"),
         ]

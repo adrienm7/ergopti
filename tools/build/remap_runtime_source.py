@@ -53,103 +53,103 @@ DEPENDENCIES = (
         "fd8893ef0b9f954a7fcabc7aadf29815874c9cc2695dd3157916e2cea3bd3c97",
     ),
     (
-        "tools/diagnostics/hs274-key-element.hpp",
+        "tools/diagnostics/hs274/native/hs274-key-element.hpp",
         "ef68fa1f4298e083db35a25fecfddee111ea1ffc2a1ba3da7d9774daf36c50fa",
     ),
     (
-        "tools/diagnostics/hs274-key-state.hpp",
+        "tools/diagnostics/hs274/native/hs274-key-state.hpp",
         "9133395b8d53ad75f2bb8d3af28b848d95541c5988571273a772168b9efd5196",
     ),
     (
-        "tools/diagnostics/hs274-keyboard-type-observation.hpp",
+        "tools/diagnostics/hs274/native/hs274-keyboard-type-observation.hpp",
         "b3b33d36bc5d5be0c49c15dd2a0a5ca64408fdcf2977239bde18414f1b898b72",
     ),
     (
-        "tools/diagnostics/hs274-observation-control.hpp",
+        "tools/diagnostics/hs274/native/hs274-observation-control.hpp",
         "d87b01502239b91e295c62ad91b6f762018fe2e67622331d403fcea7445dde9f",
     ),
     (
-        "tools/diagnostics/hs274-raw-capture.hpp",
+        "tools/diagnostics/hs274/native/hs274-raw-capture.hpp",
         "b90e7624b41073781484e64424522d44453e3c5dde8b8509243c052da9ff2fe3",
     ),
     (
-        "tools/diagnostics/hs274-stream-ack.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-ack.hpp",
         "d663ed8fe8f0ee287677de0df56d848974b0c82d6e8d7db08107b68c5d61b657",
     ),
     (
-        "tools/diagnostics/hs274-stream-baseline-client.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-baseline-client.hpp",
         "f9a113d1e51198af55be58e27d771e8709130ae7f59491e4f83c79a11e0b851f",
     ),
     (
-        "tools/diagnostics/hs274-stream-baseline-pages.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-baseline-pages.hpp",
         "5da218872769de7b1a340e091c4c2997cd06f085d499e43cf6f1469f5a8c6e60",
     ),
     (
-        "tools/diagnostics/hs274-stream-baseline-probe.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-baseline-probe.hpp",
         "971afe7cec94acbf7aec951a6cbe0cc12feb0cdced4b4843553702c222d38e4f",
     ),
     (
-        "tools/diagnostics/hs274-stream-cli.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-cli.hpp",
         "674aae5284c7d4d1c6ea65dae898741a63922d595caeb5cc8559ce47eee47c67",
     ),
     (
-        "tools/diagnostics/hs274-stream-clock.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-clock.hpp",
         "87932db6521a4ff1d021ea54cb8272bed821e594bd46cdfc13f8e73cd24ac612",
     ),
     (
-        "tools/diagnostics/hs274-stream-input.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-input.hpp",
         "6c5ce472ba51dda797474a9516a8066bcca75a3f1dd4ed71dbeba26b3a0025d0",
     ),
     (
-        "tools/diagnostics/hs274-stream-inventory.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-inventory.hpp",
         "367e61a0ddf3099af06e86dd426446d7812d397b565eb4a6da9d7e06592e1e18",
     ),
     (
-        "tools/diagnostics/hs274-stream-key-policy.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-key-policy.hpp",
         "2e759f31407f32f9faa25ce4223ce6c14a7b146744fe314cfb8c3c66627d3192",
     ),
     (
-        "tools/diagnostics/hs274-stream-native-binding.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-native-binding.hpp",
         "a429505ab76e6b712a5b562d116f5118fae8e6f1d41e9c96f2cf40d258b95a56",
     ),
     (
-        "tools/diagnostics/hs274-stream-native-boundary.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-native-boundary.hpp",
         "a3f4e3188c454aeb316669c0bf665b16869e93a15cb970a278847ce28e1f5d21",
     ),
     (
-        "tools/diagnostics/hs274-stream-native-control.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-native-control.hpp",
         "4c01f9abe35570908bdcd5c1ce3e9a3ed4eed663ad2bcfdc9fb77ee2f637af29",
     ),
     (
-        "tools/diagnostics/hs274-stream-native-fault.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-native-fault.hpp",
         "00854bd67fa166570b32752e75e5fe4b1d2099bb9a7f6ee98c70f7f2da313e9e",
     ),
     (
-        "tools/diagnostics/hs274-stream-protocol.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-protocol.hpp",
         "f9b501bc7604e7c698a96a8e8c58acd10f65ebb1552c7aef9bfee1142bf01f12",
     ),
     (
-        "tools/diagnostics/hs274-stream-readiness.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-readiness.hpp",
         "6c6cac21b54538e421c6a25dfbe9f31c3a552432eed6a98a28ab02f1727604d8",
     ),
     (
-        "tools/diagnostics/hs274-stream-runtime.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-runtime.hpp",
         "c80d280df04dacd1143556ced7d0b2ab1498a3c61df3aaf90736b6c523e78c2b",
     ),
     (
-        "tools/diagnostics/hs274-stream-session.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-session.hpp",
         "3bda2fb54ee5a6833c7672a36f41e1822a29e7d77ccbad39c99f8c95abddeefd",
     ),
     (
-        "tools/diagnostics/hs274-stream-source.hpp",
+        "tools/diagnostics/hs274/native/hs274-stream-source.hpp",
         "67b144f1604fe53649162210805d19641663974f74e643812a74e0fc51fb71a1",
     ),
     (
-        "tools/diagnostics/hs274_raw_patch.py",
+        "tools/diagnostics/hs274/native/hs274_raw_patch.py",
         "52202e991ad12e0aae5806ecb093c4018318517c8f07d774ef3d4e730f218423",
     ),
     (
-        "tools/diagnostics/hs274_stream_patch.py",
+        "tools/diagnostics/hs274/native/hs274_stream_patch.py",
         "7df485fc0cbcb6bb16b3e8d3d67ebacebc0da9b0840abe7b308bb45fb809011b",
     ),
 )
@@ -421,8 +421,8 @@ def capture_dependencies(repository, absolute_deadline):
                     "tools/build/remap_runtime_producer.py",
                     "tools/build/remap_runtime_queue_fence.hpp",
                     "tools/build/remap_runtime_auth_transport.py",
-                    "tools/diagnostics/hs274_raw_patch.py",
-                    "tools/diagnostics/hs274_stream_patch.py",
+                    "tools/diagnostics/hs274/native/hs274_raw_patch.py",
+                    "tools/diagnostics/hs274/native/hs274_stream_patch.py",
                     "tools/build/remap_runtime_parent.hpp",
                     "tools/build/remap_runtime_identity.hpp",
                     "tools/build/remap_runtime_inventory.hpp",
@@ -430,7 +430,7 @@ def capture_dependencies(repository, absolute_deadline):
                     "tools/build/remap_runtime_auth.hpp",
                     "tools/build/remap_runtime_auth_policy.hpp",
                 )
-                + tuple("tools/diagnostics/" + name for name in STREAM_HEADERS)
+                + tuple("tools/diagnostics/hs274/native/" + name for name in STREAM_HEADERS)
             )
         ),
         "dependency_unreleased",
@@ -460,10 +460,10 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
     provider = load_fixed(
         "fixed_owned_source_provider", by_path["tools/build/remap_runtime_patch.py"]
     )
-    load_fixed("hs274_raw_patch", by_path["tools/diagnostics/hs274_raw_patch.py"])
+    load_fixed("hs274_raw_patch", by_path["tools/diagnostics/hs274/native/hs274_raw_patch.py"])
     producer = load_fixed("fixed_owned_producer", by_path["tools/build/remap_runtime_producer.py"])
     stream = load_fixed(
-        "fixed_owned_source_stream", by_path["tools/diagnostics/hs274_stream_patch.py"]
+        "fixed_owned_source_stream", by_path["tools/diagnostics/hs274/native/hs274_stream_patch.py"]
     )
     transport = load_fixed(
         "fixed_owned_source_transport",
@@ -580,7 +580,7 @@ def _assemble_outputs(originals, dependencies, absolute_deadline):
     ].data
     for name in STREAM_HEADERS:
         path = "src/share/" + name
-        source = by_path["tools/diagnostics/" + name].data
+        source = by_path["tools/diagnostics/hs274/native/" + name].data
         owned_projection = {
             "hs274-stream-runtime.hpp": producer.owned_stream_runtime,
             "hs274-stream-source.hpp": producer.owned_inventory_source,

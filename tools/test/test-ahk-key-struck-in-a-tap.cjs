@@ -32,7 +32,7 @@ const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 
 const LABEL = 'a tap-hold key struck again as its tap types';
-const STRIKER = path.join(__dirname, '..', 'diagnostics', 'strike-in-a-tap.ahk');
+const STRIKER = path.join(__dirname, '..', 'diagnostics', 'windows/strike-in-a-tap.ahk');
 // A loaded machine boots the driver in minutes.
 const LIFETIME_MS = 420_000;
 const LEDGER = 'ERGOPTI_STRUCK_IN_A_TAP_LEDGER';

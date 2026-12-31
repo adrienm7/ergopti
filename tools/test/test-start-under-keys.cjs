@@ -36,7 +36,7 @@ const {
 	faultsOf,
 	oddsOfMissing,
 	startUnderKeys
-} = require('../diagnostics/start-under-keys.cjs');
+} = require('../diagnostics/windows/start-under-keys.cjs');
 const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');

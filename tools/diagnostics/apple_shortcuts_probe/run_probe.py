@@ -647,7 +647,7 @@ def main():
     require(sys.platform == "darwin" and sys.version_info >= (3, 13))
     require(re.fullmatch("[0-9a-f]{40}", args.source_sha) is not None)
     root = args.source_root.resolve()
-    owner_path = root / "tools/diagnostics/macos_owned_process.py"
+    owner_path = root / "tools/diagnostics/macos/processes/macos_owned_process.py"
     script = Path(__file__).with_name("discover.js").resolve()
     constants_source = script.with_name("sdk_constants.c")
     source_files = (owner_path, Path(__file__).resolve(), script, constants_source)

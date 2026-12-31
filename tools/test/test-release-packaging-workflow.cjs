@@ -1164,7 +1164,7 @@ for (const [guard, application] of [
 	if (macosSmokeStep === null) continue;
 	for (const token of [
 		`node ${repoPaths.rel('tools.build')}/macos-release-archives.cjs --ci-install`,
-		`python3 ${repoPaths.rel('tools')}/diagnostics/macos-release-launch.py ${application}`
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos-release-launch.py ${application}`
 	]) {
 		if (!macosSmokeStep.includes(token)) {
 			errors.push(`${guard} must exercise the extracted package: ${token}`);

@@ -313,7 +313,7 @@ runs:
             test ! -e /Applications/Ergoptia.app
             node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
                 > "$RUNNER_TEMP/release-install.json"
-            python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
+            python3 tools/diagnostics/macos/launch/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
         '
 
     - name: Retain packaged application startup evidence

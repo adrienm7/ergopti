@@ -55,7 +55,7 @@ DiagnosticChild_Run(Script, Arguments, Folder, TimeoutMs := TEST_NATIVE_SETTLE_T
 }
 
 ; A script of the diagnostics tools, by its file name.
-DiagnosticChild_Tool(Name) => RepoPaths.Abs("tools") . "\diagnostics\" . Name
+DiagnosticChild_Tool(Name) => RepoPaths.Abs("tools") . "\diagnostics\windows\" . Name
 
 ; A private folder for one case; the caller removes it.
 DiagnosticChild_Folder(Name) {

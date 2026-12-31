@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-stream-runtime.hpp
+// tools/diagnostics/hs274/native/hs274-stream-runtime.hpp
 // Owned native bridge; all access belongs to the shared dispatcher.
 #pragma once
 

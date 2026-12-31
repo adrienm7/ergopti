@@ -4,7 +4,7 @@
 --- damage the entries the native host already had.
 local helpers = require("tests.helpers")
 
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos_cold_bootstrap.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/launch/macos_cold_bootstrap.lua")
 local CONFIG = { driver = "/private/driver", shared = "/private/shared", result = "/private/result.json" }
 
 helpers.describe("cold bootstrap module search path", function()

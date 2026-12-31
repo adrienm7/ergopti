@@ -9,7 +9,7 @@ M.KEY = "__ergopti_native_script_scope_probe"
 M.FIELDS = { "locale", "log_level", "error_dialog", "reading_font", "reading_spacing", "confirm_quit",
 	"dock_icon_with_windows" }
 
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs_script_scope_native.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/hammerspoon/hs_script_scope_native.lua")
 local BEFORE = { locale = "en", log_level = 2, error_dialog = false, reading_font = "system",
 	reading_spacing = "normal", confirm_quit = false, dock_icon_with_windows = false }
 local RECOMMENDED = { locale = "de", log_level = "debug", error_dialog = true, reading_font = "atkinson",

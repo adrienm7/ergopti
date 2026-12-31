@@ -30,7 +30,7 @@ for a hotkey, a tap-hold, an answer of the program's own clock, and that no key 
 down. To try another program on Windows, or under Wine with `--wine`:
 
 ```bash
-node tools/diagnostics/start-under-keys.cjs --probes=tools/diagnostics/start-under-keys-ergopti.json --starts=20 -- <command line>
+node tools/diagnostics/windows/start-under-keys.cjs --probes=tools/diagnostics/windows/start-under-keys-ergopti.json --starts=20 -- <command line>
 ```
 
 Of the driver before its cure, 18 starts of 24 and 9 of 16 went wrong under Wine. A

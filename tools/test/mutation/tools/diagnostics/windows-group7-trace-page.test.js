@@ -129,7 +129,7 @@ test('the command line writes one new receipt or names the refusal', (t) => {
 	const stdout = encode(parts());
 	const input = h.write(directory, 'stdout', stdout);
 	const out = directory + '/receipt.json';
-	const call = (...args) => h.cli('windows_group7_trace.cjs', args);
+	const call = (...args) => h.cli('windows/windows_group7_trace.cjs', args);
 	const good = call(input, '3', EXPECTED.sequence, out);
 	assert.equal(good.status, 0, good.stderr);
 	assert.equal(
