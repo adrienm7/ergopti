@@ -34,7 +34,8 @@ global ENTRY_PROBE_PARTS := [ReloadTakeOver_Own, ReloadTakeOver_OwnKeys, ReloadT
 	BootHotkeyWindowClose, _InstallNativeStartupTray, RegisterAllHotstrings, HotstringPrefixWatcherInit,
 	ReloadTimingKeysServed, MF_StartFocusRefresh, BootProfile_Step, ConfigRegistryCacheFlushPending,
 	SuspendWatchdogStart, LLM_Menu_ActivateRuntime, HealthCheck_StartWindowControl, ReportShortcut_Init,
-	PerfCount, PerfBudget_Report, LoggerDebug, PerfCounters_Flush, HSE_DeferredRegistrationStart, TimerArmOneShotMs, KL_IngestStart]
+	PerfCount, PerfBudget_Report, LoggerDebug, PerfCounters_Flush, HSE_DeferredRegistrationStart, TimerArmOneShotMs, KL_IngestStart,
+	HotPath_TimerSpan]
 global ENTRY_PROBE_OUTER_PARTS := [KeyboardArbiterEnsureForLedger, PauseLayoutSwitch_ApplyStartup,
 	ProxyOverride_ScheduleSealAtStart, HTTP_ScheduleCurlCheck, _Updater_ArmRecoveryMaintenanceAfterReady,
 	_Updater_ArmInheritedSwapFailureNotice, LegacyRename_ArmAfterReady, LegacyRename_TakeInheritedRetire,
@@ -69,6 +70,9 @@ EntryProbe_ArmParts() {
 }
 
 EntryProbe_AsClone() {
+	; A pause pressed just before ready rebuilds the menu and leaves its languages for later.
+	if EntryProbe.Scenario == "other"
+		global _LangMenuBuildPending := true
 	EntryReplace(DevSource_Root, (*) => "<clone>")
 	EntryReplace(DevSource_Resolution, (*) => Map("root", "<clone>", "origin", "the test"))
 	EntryReplace(DevSource_GitDir, (Root) => Root . "\.git")
@@ -181,6 +185,7 @@ EntryProbe_AfterReady() {
 		EntryFact("started", EntryProbe_Steady(Started))
 	for Started, Times in ENTRY_PROBE_LATER
 		EntryFact("later", (Times == 1 ? "once " : "again and again ") . Started)
+	EntryFact("layout_poll_ms", _LAYOUT_POLL_INTERVAL_MS)
 	; Windows would otherwise start talking to a screen reader nobody uses.
 	EntryFact("screen_reader_flag", IUIAutomationActivateScreenReader)
 	EntryProbe_NetFact()

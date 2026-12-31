@@ -19,7 +19,7 @@ const { load, fakeProcess } = loader;
 const SCRIPT = 'dev/ahk/bench-ahk-startup.cjs';
 const APP = identifiers.app.ahk;
 const STEM = products.manifest.products.app.current.file_stem;
-const PUMP = 'while !TickExpired(_StartupSmokePumpStarted, 650)';
+const PUMP = 'StartupSmokeBoot.PumpAsWizard()';
 const BROWSER = 'if _DriverStartupSmokeDir == ""\n\tWebView_BeginBrowserWarmup()';
 const ENTRY = `Boot() {\n}\nBusy() {\n}\n${PUMP}\n${BROWSER}\n`;
 

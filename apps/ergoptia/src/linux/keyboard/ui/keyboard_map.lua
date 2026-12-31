@@ -28,6 +28,9 @@ M.bridge_name = KeyboardMap.BRIDGE_NAME
 
 local OS = "linux"
 
+-- What the map is told of the tap dances when no tap-hold is drawn: nothing asks.
+local NO_DANCE = { fields = {}, hold_of = error }
+
 local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, name = "keyboard map", receive = KeyboardMap.RECEIVE })
 
 
@@ -100,14 +103,18 @@ function M.snapshot(state)
 	local TapHolds, Gestures = require("tap_hold.engine.manager"), require("gestures.engine.manager")
 	local paused = type(state.is_paused) == "function" and state.is_paused() == true
 	local name, levels = require("keyboard.ui.typed_layout").now()
+	-- nil when the tap-hold engine never started: it then holds no key and no pair.
+	local remaps = TapHolds.feature_enabled() ~= nil
 	local map = KeyboardMap.new({
 		os = OS, paused = paused, layout = name, levels = levels,
 		label = Gestures.get_action_label,
 		hold_label = function(modifiers) return KeyNames.combo_label(modifiers, OS, I18n.get) end,
-		dance = { fields = TapHolds.tap_dance_fields(), hold_of = dance_hold_of(TapHolds) },
+		dance = remaps and { fields = TapHolds.tap_dance_fields(), hold_of = dance_hold_of(TapHolds) } or NO_DANCE,
 	})
-	add_tap_holds(map, TapHolds, not paused)
-	add_pairs(map, TapHolds, not paused)
+	if remaps then
+		add_tap_holds(map, TapHolds, not paused)
+		add_pairs(map, TapHolds, not paused)
+	end
 	add_shortcuts(map, not paused)
 	map:sequences(require("shortcuts.engine.sequences").list())
 	map:gestures(Gestures.get_all_actions(), not paused and Gestures.is_enabled() == true,

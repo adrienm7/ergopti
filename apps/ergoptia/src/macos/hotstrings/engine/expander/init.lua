@@ -875,10 +875,10 @@ function M.get_trigger_char()
 end
 
 --- Arms the same one-shot owner for a Karabiner tap or a gesture action.
---- @return boolean accepted
+--- @return boolean accepted False too for a session whose remap engine never loaded.
 function M.arm_one_shot_shift()
-	if not _started or CoreState.processing_paused == true or not SyntheticInput.admission_open() then return false end
 	local remap = package.loaded["keyboard.engine"]
+	if remap == nil or not _started or CoreState.processing_paused == true or not SyntheticInput.admission_open() then return false end
 	assert(type(remap) == "table" and type(remap.get_sticky_timeout) == "function",
 		"one-shot Shift requires the initialized remap configuration")
 	-- The engine boundary: 0 is no time limit, anything else refused fails fast.
@@ -3215,7 +3215,7 @@ local function build_tap_copy()
 		defer = SyntheticInput.defer_after_callback,
 		event_flags = function(event) return event:getFlags() end,
 		event_chars = function(event) return event:getCharacters(true) end,
-		key_config = require("tap_hold.engine.deployed_tap")(function() return require("keyboard.engine"), require("keyboard.engine.runtime.generator") end),
+		key_config = require("tap_hold.engine.deployed_tap")(function() local remap = package.loaded["keyboard.engine"]; return remap, remap and require("keyboard.engine.runtime.generator") end),
 		tap_wait_ms = function(key_id) return require("keyboard.engine.runtime.generator").last_tap_waits()[key_id] or 0 end,
 		log = log,
 		checker = checker,

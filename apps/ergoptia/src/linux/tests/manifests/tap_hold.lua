@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.keyboard.tap_hold.test_without_remapping",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_armed_modifiers",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_dance_holds",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_key_table",

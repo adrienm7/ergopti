@@ -26,7 +26,7 @@ global LAYOUT_ROWS_POLICY_IDS := ["number_row", "top_row", "home_row", "bottom_r
  * Shift keys belong to no row; the space bar row is never emulated by row.
  * @param {Map} Registry Decoded common/layouts/data/keycodes/physical_keys.json.
  * @returns {Map} Row id -> Array of KeyboardEvent.code, left to right.
- * @throws {TypeError} When the registry lacks its keys.
+ * @throws {TypeError} When the registry lacks its keys, or a key of a row its column.
  */
 LayoutRowsPolicyKeys(Registry) {
 	global LAYOUT_ROWS_POLICY_IDS
@@ -42,9 +42,13 @@ LayoutRowsPolicyKeys(Registry) {
 				|| (SendName is String && SendName != "") || !(Key.Get("geometry", 0) is Map)
 			continue
 		Iso := Key["geometry"].Get("iso", 0)
-		if !(Iso is Map) || !(Iso.Get("row", 0) is Integer) || Iso["row"] < 1 || Iso["row"] > LAYOUT_ROWS_POLICY_IDS.Length
+		Row := Iso is Map ? Iso.Get("row", 0) : 0
+		if !(Row is Integer) || Row < 1 || Row > LAYOUT_ROWS_POLICY_IDS.Length
 			continue
-		Columns[LAYOUT_ROWS_POLICY_IDS[Iso["row"]]].Push([Iso["col"], Code])
+		Column := Iso.Get("col", "")
+		if !(Column is Number)
+			throw TypeError("The layout rows need the column of the key " . Code . ".")
+		Columns[LAYOUT_ROWS_POLICY_IDS[Row]].Push([Column, Code])
 	}
 	Rows := Map()
 	for Row, Entries in Columns {

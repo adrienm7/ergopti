@@ -119,6 +119,7 @@ return {
 	"tests.unit.core.lifecycle.startup.test_app_identity_migration_contract",
 	"tests.unit.core.lifecycle.startup.test_deleted_folder_start",
 	"tests.unit.core.lifecycle.startup.test_literal_module_loader",
+	"tests.unit.core.lifecycle.startup.test_daemon_without_remapping",
 	"tests.unit.core.lifecycle.startup.test_run_origin",
 	"tests.unit.core.lifecycle.startup.test_stage_owner_contract",
 	"tests.unit.core.logger.test_boot_profiler_stages",

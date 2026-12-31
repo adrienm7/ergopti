@@ -153,7 +153,9 @@ local function environment(world, options)
 			error("module '" .. name .. "' refused to load", 2)
 		end
 		local value
-		if Fakes.REAL[name] and not (options.modules and options.modules[name]) then
+		if options.answers and options.answers[name] ~= nil then
+			value = options.answers[name]
+		elseif Fakes.REAL[name] and not (options.modules and options.modules[name]) then
 			value = load_real(name)
 		else
 			local spec = specs[name]
@@ -187,6 +189,7 @@ end
 --- @param options table|nil
 ---   modules table Per-module field overrides, merged over the defaults.
 ---   refuse  table Module names whose require raises.
+---   answers table Module name to what its require returns, whatever its type.
 ---   env     table Extra or removed (false) environment variables.
 ---   files   table Path to file text, and `dirs` path to entry names.
 ---   hs      table Fields replacing the `hs` stub's.

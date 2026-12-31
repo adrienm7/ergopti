@@ -53,6 +53,13 @@ function M.register(hook)
 	_last = M.available(hook)
 end
 
+--- Answers « not available » for the rest of the session: the engine never
+--- started, so no state of the capture remaps anything.
+function M.withdraw()
+	require("menu.engine.capabilities").register(CAPABILITY, OWNER, function() return false end)
+	_hook = nil
+end
+
 
 
 

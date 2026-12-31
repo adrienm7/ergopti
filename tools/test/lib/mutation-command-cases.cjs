@@ -26,6 +26,7 @@ const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 
 const COPIED = [
 	'manifest/paths.json',
+	'manifest/products.json',
 	'package.json',
 	...['lib', 'mutation', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
 ];

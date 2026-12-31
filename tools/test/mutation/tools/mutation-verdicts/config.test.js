@@ -16,6 +16,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import configModule from '../../../../mutation/config.cjs';
+import products from '../../../../lib/product/products.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { CONFIG_SUFFIX, readConfig } = configModule;
@@ -68,6 +69,26 @@ test('globs include, then `!` excludes, and placeholders are expanded', () => {
 	assert.equal(mutate(`${tools}/deeper/kept.cjs`), false);
 	assert.equal(mutate('elsewhere.cjs'), false);
 	assert.equal(tests('anything'), true, 'a target without tests lets its lane own them all');
+});
+
+test('a file named after a product is written with the name its manifest gives', () => {
+	const entry = `${expand('{tools}')}/${products.name('app', 'file_stem')}.ahk`;
+	const { targets, equivalents } = read(
+		config({
+			targets: [target({ mutate: ['{tools}/{app.file_stem}.ahk'] })],
+			equivalents: [equivalent({ file: '{tools}/{app.file_stem}.ahk' })]
+		})
+	);
+	assert.equal(targets[0].mutate(entry), true);
+	assert.equal(equivalents[0].file, entry);
+	assert.throws(
+		() => read(config({ equivalents: [equivalent({ file: '{app.no_such_name}.ahk' })] })),
+		/products\.app has no "no_such_name"/
+	);
+	assert.throws(
+		() => read(config({ equivalents: [equivalent({ file: '{no.such.place}/a.ahk' })] })),
+		/unknown path id "no\.such\.place"/
+	);
 });
 
 test('a plain path is one file, not a nested repository git lists with a slash', () => {

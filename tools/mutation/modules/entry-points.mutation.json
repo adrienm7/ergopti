@@ -106,7 +106,7 @@
 			"lane": "linux",
 			"mutate": [
 				"{apps.package}/src/linux/{encryptor,encryptor_core}.lua",
-				"{ergoptia.linux}/tap_hold/ui/{menu_tap_holds,dance_rows,delay_prompts,keyboards_editor,remap_capability,home_row,user_file}.lua",
+				"{ergoptia.linux}/tap_hold/ui/{menu_tap_holds,dance_rows,delay_prompts,keyboards_editor,remap_capability,without_remapping,home_row,user_file}.lua",
 				"{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua"
 			],
 			"tests": [
@@ -125,7 +125,8 @@
 		{
 			"lane": "windows",
 			"mutate": [
-				"{ergoptia.windows}/*.ahk",
+				"{ergoptia.windows}/{app.file_stem}.ahk",
+				"{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke_boot.ahk",
 				"{ergoptia.shared}/settings/data/features/{caps_word_auto_off,number_row,layout_rows,pause_switch}_policy.ahk",
 				"{ergoptia.shared}/core/network/data/failure.ahk",
 				"{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
@@ -1588,6 +1589,298 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is the type of a separator."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "SetWorkingDir(A_ScriptDir) ; Set the working directory where the script is located",
+			"original": "SetWorkingDir(A_ScriptDir)",
+			"replacement": "",
+			"reason": "AutoHotkey already starts a script in its own folder, and nothing changes it before this line."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "global _ReloadInheritedLaunchTick := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next statement always writes the answer of ReloadTimingTakeInherited(), which returns on every path."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_SecondLaunchReason := \"\"",
+			"original": "_SecondLaunchReason := \"\"",
+			"replacement": "",
+			"reason": "Each of the two takeovers writes it before reading it, and the refusal window reads it only when a launch yields after one of them; a lock that failed shows another text."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_SecondLaunchReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Each of the two takeovers writes it before reading it, and the refusal window reads it only when a launch yields after one of them; a lock that failed shows another text."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_DriverMutexHandle := DllCall(\"CreateMutexW\", \"Ptr\", 0, \"Int\", 0, \"Str\", _DriverMutexName, \"Ptr\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Asking for the mutex at its creation only takes it one line earlier: a free one is then waited for at once, a held one is not taken, and no code releases it before the process ends, when Windows frees it whatever the number of takes."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "\"UInt\", _DriverOnlyWaits && !_DriverAfterReload ? DRIVER_MUTEX_WAIT_MS : 0, \"UInt\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A free mutex is taken at once and a held one is then waited for during seconds. An owner that leaves within this millisecond gives the same driver as one that left a millisecond before the first wait."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "global TapHold := Map(\"keys\", Map())",
+			"original": "\"keys\"",
+			"replacement": "\"\"",
+			"reason": "Until LoadTapHoldToml() replaces this map, its readers go through TapHoldIsEnabled() and TapHoldIsConfigured(), which answer no with an empty « keys » as without one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "global _GCM := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its readers ask whether it is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if UIASW_IsWorkerInvocation()",
+			"original": "UIASW_IsWorkerInvocation()",
+			"replacement": "(true)",
+			"reason": "UIASW_WorkerMain() asks the same question first and returns for a driver."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if KLPF_IsWorkerInvocation()",
+			"original": "KLPF_IsWorkerInvocation()",
+			"replacement": "(true)",
+			"reason": "KLPF_WorkerMain() looks for the same flag first and returns for a driver."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if (_PersonalHsData is Map and _PersonalHsData.Has(\"sections_order\")) {",
+			"original": "(_PersonalHsData is Map and _PersonalHsData.Has(\"sections_order\"))",
+			"replacement": "(true)",
+			"reason": "Without the list of sections the loop raises inside this try, which has nothing else left to do."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if (_PersonalHsData is Map and _PersonalHsData.Has(\"sections_order\")) {",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Without the list of sections the loop raises inside this try, which has nothing else left to do."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_BootConfigApplied, (TapHold is Map && TapHold.Has(\"keys\")) ? TapHold[\"keys\"].Count : 0))",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "LoadTapHoldToml() always answers a map with its keys, so both sides are true."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_BootConfigApplied, (TapHold is Map && TapHold.Has(\"keys\")) ? TapHold[\"keys\"].Count : 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LoadTapHoldToml() always answers a map with its keys, so this side is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "and Features[\"hotstrings\"].Has(ConfigLeaf.DISTANCES_REDUCTION)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The features manifest declares this group, so every side of the condition is true."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "and Features[\"hotstrings\"][ConfigLeaf.DISTANCES_REDUCTION].Has(\"space_around_symbols\"))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The features manifest declares this group, so every side of the condition is true."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "ReplaceFn := 0, ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "ReplaceFn := 0, ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "Existing := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "It is only compared with the stub wanted, which is neither text."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "ReadFn := 0, CreateOnly := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The port is used only when it has a Call method: neither number has one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "static StageSequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only tells two stage files apart: it still grows at each publication."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "StageSequence += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only tells two stage files apart: it still grows at each publication."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "StagePath := \"\"",
+			"original": "StagePath := \"\"",
+			"replacement": "",
+			"reason": "The first statements of the try write it, and none of them can raise before that."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "StagePath := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first statements of the try write it, and none of them can raise before that."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "Observed := HasMethod(ReadFn, \"Call\") ? ReadFn.Call(StagePath) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a reading port it is only asked whether it is a text: neither boolean is one."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_LangMenuRef := \"\"",
+			"original": "_LangMenuRef := \"\"",
+			"replacement": "",
+			"reason": "The menu build writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "_LangMenuRef := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The menu build writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if !(_BootHotstringsReceipt is Map) || !_BootHotstringsReceipt.Get(\"committed\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every receipt of RegisterAllHotstrings() says whether it was committed, so the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "SetTimer(ShellRunner_CheckWinPsAtStart, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "AutoHotkey reads its due timers on a clock that moves by 10 ms or more, so both periods fall due together, and the function depends on nothing armed around this line."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "HTTP_ScheduleCurlCheck(_LLM_Menu.Get(\"enabled\", false))",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The AI state holds « enabled » from its declaration on, so the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if (_BootCpuMs >= 0)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A process that has booted has used some milliseconds of processor: the reading is -1 or well above 1."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if (_BootCpuMs >= 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A process that has booted has used some milliseconds of processor: the reading is -1 or well above 1."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "SetTimer(UIASW_WarmStart, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "AutoHotkey reads its due timers on a clock that moves by 10 ms or more, so both periods fall due together, and the function depends on nothing armed around this line."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "SetTimer(TooltipPositionWarmStart, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "AutoHotkey reads its due timers on a clock that moves by 10 ms or more, so both periods fall due together, and the function depends on nothing armed around this line."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "if _DriverStartupSmokeDir == \"\"",
+			"original": "_DriverStartupSmokeDir == \"\"",
+			"replacement": "(true)",
+			"reason": "The probe ended its process above, so the folder is always empty here."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "global _PENDING_KEYBOARD_HKL := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LayoutPollTick() compares it with a layout Windows gave, which is neither number."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "hseSup := (IsSet(HSE_Suppressed)) ? HSE_Suppressed : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The engine sets the variable when it loads, so this side is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/{app.file_stem}.ahk",
+			"source": "pwSup := (IsSet(_PrefixWatcherSuppressed)) ? _PrefixWatcherSuppressed : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The prefix watcher sets the variable when it loads, so this side is never taken."
 		}
 	]
 }

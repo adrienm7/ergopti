@@ -4,7 +4,7 @@
 --- MODULE: The Owners A Start Registers For Its End
 --- DESCRIPTION:
 --- A quit with capabilities absent, the owners the start creates itself, a start
---- refused by the tap-holds, and the wrap selection a pause or a capturing
+--- whose hook keeps a refused tap-hold engine, and the wrap selection a pause or a capturing
 --- window must end.
 --- ==============================================================================
 
@@ -18,10 +18,10 @@ local TRAY = { "--device", "/d", "--config", "/c", "--tray" }
 local REFUSED = "Tap-hold initialization refused; refusing input capture"
 local UNSETTLED = "Tap-hold startup cleanup remains unacknowledged"
 
---- Boots a daemon whose tap-holds refuse, its metrics flush settling after some
+--- Boots a daemon whose hook keeps the refused engine, its metrics flush settling after some
 --- polls, and records how the retirement ran.
 local function refused_tap_holds(polls, extra, body)
-	World.run({ tap_hold_starts = false, prepare = function(world)
+	World.run({ tap_hold_starts = false, tap_hold_kept = true, prepare = function(world)
 		world.hook_running = true
 		local asked = 0
 		package.loaded["metrics.engine.keystats"].stop = function()
@@ -49,7 +49,7 @@ helpers.describe("a quit of a daemon without optional capabilities", function()
 	end)
 
 	helpers.it("asks nothing of an input gate a refused start never built", function()
-		World.run({ tap_hold_starts = false }, function(world)
+		World.run({ tap_hold_starts = false, tap_hold_kept = true }, function(world)
 			helpers.assert_eq(world.logged("error", "Shutdown owner"), false)
 		end)
 	end)
@@ -100,7 +100,7 @@ helpers.describe("a quit and the owners the start created", function()
 	end)
 end)
 
-helpers.describe("a start the tap-holds refuse", function()
+helpers.describe("a start whose hook keeps the tap-hold engine it refused", function()
 	helpers.it("retires its owners at once when all answer, then refuses", function()
 		refused_tap_holds(0, nil, function(world)
 			helpers.assert_eq(world.crash:find(REFUSED, 1, true), 1, world.crash)

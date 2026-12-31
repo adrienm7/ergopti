@@ -175,7 +175,7 @@ _PSAB_BootReloadCapabilityIsExplicit() {
 	Assert(RegExMatch(Source,
 		'if !EnsurePersonalShortcutsFile\(ScriptInformation\["PersonalAhkPath"\],\s*'
 			. '_PersonalShortcutsBootAllowsReload\(A_IsCompiled,\s*'
-			. '_DriverStartupSmokeDir != "" and EnvGet\("ERGOPTI_STARTUP_SMOKE_BOOTSTRAP"\) != "1"\)\)'),
+			. 'StartupSmokeBoot\.SkipsFirstReload\(_DriverStartupSmokeDir\)\)\)'),
 		"boot keeps compiled ownership while the explicit cold-source observer may follow Reload")
 	Assert(InStr(Policy, "return !IsCompiled && !IsStartupSmoke") > 0,
 		"only an ordinary source-mode boot can reload a newly generated include")

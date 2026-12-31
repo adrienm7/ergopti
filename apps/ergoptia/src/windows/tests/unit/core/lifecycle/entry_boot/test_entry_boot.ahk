@@ -123,6 +123,15 @@ _EB_ReleasedEntry() {
 	return ".ergopti_entry_released.tmp"
 }
 
+; The entry for a user who deleted the optional accessibility library.
+_EB_EntryWithoutUia() {
+	Text := FileRead(_EB_Driver() . "\" . _EB_App() . ".ahk", "UTF-8")
+	Text := StrReplace(Text, "#Include *i vendor/UIA.ahk", "", true, &Included)
+	AssertEqual(1, Included, "the entry includes the library once, if it is there")
+	_EB_Write(_EB_Driver() . "\.ergopti_entry_released.tmp", Text)
+	return ".ergopti_entry_released.tmp"
+}
+
 ; What a driver running from this checkout keeps beside itself: its choice for its next
 ; start (a boot under test loads the whole AI graph) and, where no git folder tells a
 ; developer's checkout, the file that names its folders.
@@ -191,7 +200,8 @@ _EB_Run(Root, Scenario, Options, Extra) {
 	Driver := _EB_Driver()
 	Wrapper := Driver . "\.ergopti_entry_probe.tmp"
 	; The other choices are those of a released driver once it is ready.
-	Released := Scenario == "released" || Scenario == "other"
+	Compact := Scenario == "compact"
+	Released := Scenario == "released" || Scenario == "other" || Compact
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
 	_EB_Recover(Driver)
 	Beside := _EB_BesideDriver(Driver)
@@ -206,7 +216,7 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_parts.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_builds.ahk`n"
 		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
-		. "EntryProbe_Arm()`n#Include " . (Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
+		. "EntryProbe_Arm()`n#Include " . (Compact ? _EB_EntryWithoutUia() : Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
 	Restore := _EB_Environment(Root, Scenario, Extra)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
@@ -303,7 +313,7 @@ _EB_HealthyProcess(Boot) {
 	for Name, Value in Map("pid_is_own", "1", "priority", "32768", "suspended", "1",
 			"menu_mask", "vkFFsc000", "key_delay", "0", "send_mode", "Event",
 			"icon_hidden", "0", "working_dir_is_driver", "1", "mutex_handle", "0", "mutex_decision", "exempt",
-			"boot_icon_hidden", "1", "boot_priority", "32768", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
+			"boot_icon_hidden", "1", "boot_priority", "32768", "boot_hotkey_limit", "150", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
 			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "start_environment", "cleanup,ready,terminal", "shortcut_order", "1", "writes_open", "0",
 			"title_is_worker", "0", "click_shows", "nothing", "click_ports", "0,0,0,0")
 		_EB_Fact(Boot, Name, Value)
@@ -313,7 +323,7 @@ _EB_HealthyProcess(Boot) {
 }
 
 _EB_HealthyState(Boot) {
-	for Name, Value in Map("phase", "ready", "ready_flags", "1,0,0,1,1,1", "caps_layer", "0,0",
+	for Name, Value in Map("phase", "ready", "menu_delays", "120,16", "ready_flags", "1,0,0,1,1,1", "caps_layer", "0,0",
 			"magic_key", "§", "space_around", "[ ]", "own_section", "1", "separator_section", "0",
 			"own_section_enabled", "1", "first_name", "Camille",
 			"booting_flags", "0,1,0,1", "booting_commands", "0", "booting_space", "[ ]")

@@ -130,6 +130,7 @@ global ENTRY_BOOT_SERVED := [
 	'WPMTrayReadout_BootStart()',
 	'KLWV_WarmSchedule("<data>\config\metrics", 20000)',
 	'AltGrFamilyStartFollowing()',
+	'HotPath_TimerSpan("Layout.Poll", CheckKeyboardLayoutChange)',
 	'LayoutRegistryWatch_Start(CheckKeyboardLayoutChange)',
 	'KeyboardHookGuard_Start()',
 	'MenuRenderer_BetweenRows(KeyboardHookGuard_ServeHook)'
@@ -175,6 +176,7 @@ _EB_Started() {
 	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
 	_EB_Fact(Boot, "inspected", "1")
 	_EB_Fact(Boot, "screen_reader_flag", "0")
+	_EB_Fact(Boot, "layout_poll_ms", "1000")
 	_EB_Fact(Boot, "revealed_as", _EB_App() . " (pausiert)")
 	_EB_Fact(Boot, "error_net", "ErgoptiGlobalErrorHandler")
 	; The logs close last: they still take what the driver says while it leaves.

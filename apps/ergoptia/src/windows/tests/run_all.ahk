@@ -229,6 +229,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../core/logger/engine/boot_profiler.ahk
 #Include ../core/lifecycle/engine/boot_hotkey_window.ahk
 #Include ../diagnostics/engine/field_run/startup_smoke.ahk
+#Include ../diagnostics/engine/field_run/startup_smoke_boot.ahk
 #Include ../diagnostics/engine/reports/snapshot.ahk
 #Include ../diagnostics/engine/reports/issue_link.ahk
 #Include ../diagnostics/engine/reports/redact.ahk
@@ -943,6 +944,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_interrupted.ahk
 #Include unit/diagnostics/engine/field_run/test_startup_smoke.ahk
+#Include unit/diagnostics/engine/field_run/test_startup_smoke_boot.ahk
 #Include unit/diagnostics/engine/test_test_progress_edges.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_pure.ahk
 #Include unit/diagnostics/engine/input_probe/test_input_probe_owner.ahk

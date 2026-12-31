@@ -36,7 +36,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+			"sha256": "d704631fb8101d935e2678bb207f2f3e3e55c0acfaff842e8ead53268f5119e0"
 		},
 		{
 			"id": "macos-undo",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "30a201a05defc13b34f49e7a5bdf627dcd25e9ba10974898733359c8109ee563"
+			"sha256": "034afa16fae002ebc5fe3ad001c578772092c8bd77a83a29760881aea8a6e476"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -78,7 +78,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "452ebd3e1ed3b3e48c0a3f4b52e1d1edef6737cc0142e4785620e38c28f6adc6"
+			"sha256": "d704631fb8101d935e2678bb207f2f3e3e55c0acfaff842e8ead53268f5119e0"
 		},
 		{
 			"id": "linux-dead-capture",

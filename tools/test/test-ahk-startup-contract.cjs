@@ -71,8 +71,10 @@ if (!entry.includes('EnsurePersonalShortcutsFile(ScriptInformation["PersonalAhkP
 }
 const smokeReady = entry.indexOf('_DriverBootPhase := "ready"');
 const smokeMenuBuild = entry.indexOf('if !BuildTrayMenuDeferred()');
-const smokePublicationReceipt = entry.indexOf('_DriverStartupSmokeInspectShell.Call()');
-const smokeExit = entry.indexOf('DllCall("ExitProcess", "UInt", 0)', smokeReady);
+const smokePublicationReceipt = entry.indexOf(
+	'StartupSmokeBoot.Inspect(_DriverStartupSmokeInspectShell?)'
+);
+const smokeExit = entry.indexOf('StartupSmokeBoot.Finish(_DriverStartupSmokeDir', smokeReady);
 if (
 	smokeReady < 0 ||
 	smokeMenuBuild < 0 ||

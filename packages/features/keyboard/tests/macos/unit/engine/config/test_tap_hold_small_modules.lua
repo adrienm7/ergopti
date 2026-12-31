@@ -94,6 +94,11 @@ local function deployed_cases()
 			helpers.assert_eq({ read("tab") }, {})
 		end
 	end)
+
+	helpers.it("answers nothing for the whole session when the remap engine never loaded", function()
+		local read = require("tap_hold.engine.deployed_tap")(function() return nil end)
+		helpers.assert_eq({ pcall(read, "tab") }, { true })
+	end)
 end
 
 local KEYS = {
