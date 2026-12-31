@@ -17,31 +17,43 @@ import XCTest
 final class EmbeddedProcessExitWatchFileTests: XCTestCase {
 	/// Every open descriptor, those of no file type among them: a process watch is one.
 	private func open() -> Int { (0..<4_096).filter { fcntl($0, F_GETFD) != -1 }.count }
-	private func assertOpen(comesBackTo count: Int, _ message: String, line: UInt = #line) {
+	/// The dispatch library may open or close a file of its own at any moment: many watches at once tell theirs from
+	/// it, with half of them as the line between held and given back.
+	private static let watches = 8
+	private static let half = watches / 2
+
+	private func assertGivenBack(since count: Int, _ message: String, line: UInt = #line) {
 		let deadline = ProcessInfo.processInfo.systemUptime + 5
-		while open() != count && ProcessInfo.processInfo.systemUptime < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
-		XCTAssertEqual(open(), count, message, line: line)
+		while open() >= count + Self.half && ProcessInfo.processInfo.systemUptime < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
+		XCTAssertLessThan(open(), count + Self.half, message, line: line)
 	}
 
-	func testAWatchHoldsOneFileUntilItIsOverOrGivenUp() throws {
+	func testAWatchHoldsOneFileUntilItIsGivenUp() throws {
 		let child = try VHIDReportChild()
-		// The dispatch machinery opens its own files at its first use.
-		makeEmbeddedProcessExitMonitor(processIdentifier: child.identifier) { _ in }?.cancel()
-		usleep(LauncherTimings.testGuardianRetireSettle.microseconds)
-		let before = open()
 		for dropped in [false, true] {
-			var monitor = makeEmbeddedProcessExitMonitor(processIdentifier: child.identifier) { _ in XCTFail("given up") }
-			XCTAssertEqual(open(), before + 1)
-			if dropped { monitor = nil } else { monitor?.cancel() }
-			assertOpen(comesBackTo: before, "given up, dropped: \(dropped)")
+			let before = open()
+			var monitors = (0..<Self.watches).map { _ in
+				makeEmbeddedProcessExitMonitor(processIdentifier: child.identifier) { _ in XCTFail("given up") }
+			}
+			XCTAssertFalse(monitors.contains { $0 == nil })
+			XCTAssertTrue((before + Self.half..<before + Self.watches + Self.half).contains(open()), "one file each")
+			if dropped { monitors = [] } else { monitors.forEach { $0?.cancel() } }
+			assertGivenBack(since: before, "given up, dropped: \(dropped)")
+			monitors = []
 		}
-		let heard = expectation(description: "the end")
-		let monitor = makeEmbeddedProcessExitMonitor(processIdentifier: child.identifier) { _ in heard.fulfill() }
-		child.kill()
-		wait(for: [heard], timeout: 10)
-		// Ending the child closes the one pipe end the test held for it: the watch's file is gone too.
-		assertOpen(comesBackTo: before - 1, "heard, and the watch still held by its owner")
-		XCTAssertNotNil(monitor)
+	}
+
+	func testAWatchGivesItsFileBackOnceTheEndIsHeard() throws {
+		let before = open()
+		var monitors: [EmbeddedProcessExitMonitoring?] = []
+		for _ in 0..<Self.watches {
+			let child = try VHIDReportChild(), heard = expectation(description: "the end")
+			monitors.append(makeEmbeddedProcessExitMonitor(processIdentifier: child.identifier) { _ in heard.fulfill() })
+			child.kill()
+			wait(for: [heard], timeout: 10)
+		}
+		assertGivenBack(since: before, "heard, and the watches still held by their owner")
+		XCTAssertFalse(monitors.contains { $0 == nil })
 	}
 
 	func testAWatchThatCannotBePlacedIsWrittenInTheLog() throws {
