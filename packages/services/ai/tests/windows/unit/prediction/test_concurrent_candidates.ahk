@@ -280,6 +280,37 @@ _LCC_RefusedKeyIsNeverRetried() {
 }
 Test("LLM concurrent candidates: a refused credential is never retried", _LCC_RefusedKeyIsNeverRetried)
 
+; A spawn that is refused fails before the launch of the next candidate: the budget
+; and a refused key hold there too.
+_LCC_FailuresDuringTheLaunch() {
+	Refused := Map("reason", "http_401", "status", 401, "message", "")
+	_LCC_WithRequest(3, false, Failing.Bind("http 500", 6, "the retries of the first one spend the whole budget"))
+	_LCC_WithRequest(3, false, Failing.Bind(Refused, 1, "no other candidate is sent with a refused key"))
+	_LCC_WithRequest(3, false, FirstOnly)
+	Failing(Failure, Expected, Label, State, Calls, Tooltip) {
+		State["dispatch_fn"] := (Temp, OnSuccess, OnFail, Tokens := 0) => (Calls.Push(Tokens), OnFail.Call(Failure))
+		_LLM_Engine_DispatchConcurrent(State)
+		AssertEqual(6, State["max_attempts"], "setup: two attempts for each of three candidates")
+		AssertEqual(Expected, Calls.Length, Label)
+		AssertEqual(0, State["in_flight"])
+		AssertTrue(State["concurrent_done"], "and the request ends")
+		AssertEqual(0, Tooltip.Finals().Length)
+	}
+	FirstOnly(State, Calls, Tooltip) {
+		Send := State["dispatch_fn"]
+		State["dispatch_fn"] := Once
+		_LLM_Engine_DispatchConcurrent(State)
+		AssertEqual(4, Calls.Length, "one refused at once is replaced")
+		AssertEqual(3, State["in_flight"], "beside its two siblings")
+		Once(Temp, OnSuccess, OnFail, Tokens := 0) {
+			Send.Call(Temp, OnSuccess, OnFail, Tokens)
+			if Calls.Length == 1
+				OnFail.Call("http 500")
+		}
+	}
+}
+Test("LLM concurrent candidates: a failure during the launch keeps the budget", _LCC_FailuresDuringTheLaunch)
+
 
 
 

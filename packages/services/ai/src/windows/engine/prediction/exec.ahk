@@ -1942,7 +1942,9 @@ _LLM_Engine_DispatchConcurrent(state) {
 	state["launching"] := true
 	try {
 		Loop state["requested"] {
-			if !_LLM_Engine_IsCurrent(state)
+			; The retries of a candidate that failed at once spend the same budget, and
+			; a refused key ends it.
+			if !_LLM_Engine_IsCurrent(state) || state["attempt_index"] > state["max_attempts"]
 				break
 			_LLM_Engine_LaunchCandidate(state, 0)
 		}

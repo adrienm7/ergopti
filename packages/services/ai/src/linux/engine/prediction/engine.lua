@@ -1430,7 +1430,11 @@ function M.predict(context, output_context, override, automatic)
 			end
 			-- The first call sends the remaining candidates at once, without
 			-- waiting for any answer; a refill goes alone.
-			if not refill and request_index < requested and request_current(false) then dispatch() end
+			-- A candidate that failed at once was already replaced, or its key refused.
+			if not refill and not concurrent.stopped and #candidates + concurrent.inflight < requested
+				and request_index < max_attempts and request_current(false) then
+				dispatch()
+			end
 			return
 		end
 		if dispatched == false and not terminal_seen and dispatch_index == request_index and request_current(false) then

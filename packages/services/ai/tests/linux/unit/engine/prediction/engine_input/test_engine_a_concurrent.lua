@@ -243,3 +243,43 @@ World.it("sends no other candidate once the user typed again", asks(3), function
 	helpers.assert_eq(w.rows(), {})
 	helpers.assert_eq(#w.chats, 1)
 end)
+
+
+
+
+
+-- ====================================
+-- ====================================
+-- ======= 4/ Failing At Launch =======
+-- ====================================
+-- ====================================
+
+--- Makes a backend answer some of its chats with a failure before it returns.
+local function fail_at_once(w, failure, which)
+	w.on.chat = function(chat)
+		if not which or which(#w.chats) then chat.done(nil, failure) end
+	end
+end
+
+World.it("spends no more than the budget when every candidate fails at once", asks(3), function(w)
+	fail_at_once(w, "HTTP 500")
+	w.engine.predict(TEXT)
+	helpers.assert_eq(#w.chats, 6)
+	helpers.assert_eq(w.engine.is_predicting(), false)
+end)
+
+World.it("replaces a candidate that failed at once beside its siblings", asks(3), function(w)
+	fail_at_once(w, "HTTP 500", function(count) return count == 1 end)
+	w.engine.predict(TEXT)
+	helpers.assert_eq(#w.chats, 4, "the replacement and the two siblings")
+	for index = 2, 4 do w.chats[index].done(ANSWERS[index - 1]) end
+	helpers.assert_eq(#w.rows(), 3)
+	helpers.assert_eq(#w.chats, 4)
+end)
+
+World.it("sends no other candidate once the key is refused at once", asks(3), function(w)
+	fail_at_once(w, "HTTP 401")
+	w.engine.predict(TEXT)
+	helpers.assert_eq(#w.chats, 1)
+	helpers.assert_eq(w.engine.is_predicting(), false)
+end)
