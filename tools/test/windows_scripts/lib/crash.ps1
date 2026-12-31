@@ -70,7 +70,7 @@ Runs one of the writers with these arguments; gives what it refused with, its fi
 #>
 function Write-Crash([string]$Script, [hashtable]$Arguments = @{}) {
 	$Said = ''
-	$ErrorActionPreference = 'Continue'; Set-StrictMode -Off; $global:LASTEXITCODE = 0
+	$ErrorActionPreference = 'Continue'; $WarningPreference = 'SilentlyContinue'; Set-StrictMode -Off; $global:LASTEXITCODE = 0
 	try { $Loose = & (Get-RepoPath 'ergoptia.windows' 'vendor', "$Script.ps1") -MappingName map @Arguments } catch { $Said = $_.Exception.Message }
 	Assert-Equal $Loose $null 'what is printed beside the receipt'
 	$Files = [ordered]@{}
@@ -90,6 +90,11 @@ function Assert-Unwritten($Run, [string]$Said) { Assert-Equal @($Run.said, $Run.
 What both writers share: the memory they read, and one whole file for each report.
 #>
 function Test-CrashWriter([string]$Script, [hashtable]$Arguments, [string]$Added) {
+	Test-Case "$Script writes nine levels of a field, and no more" {
+		$World.Reports = "$($World.Folder)/deep"
+		Set-Crash ('{"timestamp":"' + $World.At + '","git_hash":"a","_transport_reports_dir":"' + $World.Reports + '","deep":' + ('{"n":' * 12) + '1' + ('}' * 12) + '}')
+		Assert-Equal @([regex]::Matches((Write-Crash $Script $Arguments).files[0], '"n":')).Count 9
+	}
 	Test-Case "$Script writes the report in its order, under its own time" {
 		$World.Reports = "$($World.Folder)/new/reports"
 		$Crash = [ordered]@{ zeta = "caf$([char]0xe9)"; timestamp = $World.At; _transport_script_dir = '/s'; _transport_reports_dir = $World.Reports; git_hash = 'abc'; deep = @{ a = @{ b = @{ c = @{ d = @{ e = @{ f = 1 } } } } } }; list = @(1) }

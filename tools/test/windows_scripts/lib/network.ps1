@@ -20,7 +20,8 @@ public static class Net1 {
 	public static List<string> Asked = new List<string>();
 	public static NativeAnswer Pac, Wpad;
 	public static Func<int, object> Settings;
-	public static void Clear() { Asked.Clear(); Pac = new NativeAnswer(); Wpad = new NativeAnswer { Location = "http://wpad.example/wpad.dat" }; Settings = null; }
+	public static Action During;
+	public static void Clear() { Asked.Clear(); Pac = new NativeAnswer(); Wpad = new NativeAnswer { Location = "http://wpad.example/wpad.dat" }; Settings = null; During = null; }
 }
 public static class ErgoptiWindowsProxyConfig { public static object Read(int bytes) { Net1.Asked.Add("settings " + bytes); return Net1.Settings(bytes); } }
 public static class ErgoptiNativeProxyEx { public static int CleanupReserveMilliseconds = 250; }
@@ -29,6 +30,7 @@ public static class ErgoptiNetworkPac {
 	public static NativeAnswer Discover(int bytes, long deadline, int reserve) { Net1.Asked.Add("discover " + bytes + " " + deadline + " " + reserve); return Net1.Wpad; }
 	public static NativeAnswer Execute(string program, string digest, string url, string host, string pac, long deadline, int reserve, int script, int proxy, int heap, int queries, int hops) {
 		Net1.Asked.Add(string.Join(" ", System.IO.Path.GetFileName(program), digest, url, host, pac, deadline, reserve, script, proxy, heap, queries, hops));
+		if (Net1.During != null) Net1.During();
 		return Net1.Pac;
 	}
 }

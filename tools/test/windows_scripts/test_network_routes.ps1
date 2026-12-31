@@ -36,6 +36,7 @@ Asks for a route over an environment and settings; gives « source kind endpoint
 function Find-Route([string]$Url = 'https://a.example/', $Environment = @{}, $Settings = (New-Settings), [int]$Budget = 60000, [string]$Policy = $PolicyFile, [string]$Defaults = $DefaultsFile) {
 	[Net1]::Asked.Clear()
 	Write-Fixture $World.Manifest $(if ($World.Text) { $World.Text } else { $Good })
+	if ($World.Raw) { [System.IO.File]::WriteAllBytes($World.Manifest, $World.Raw) }
 	$World.Settings = $Settings
 	$World.Table = [Collections.Hashtable]::new([StringComparer]::Ordinal); if ($Environment -is [hashtable]) { foreach ($Key in $Environment.Keys) { $World.Table[$Key] = $Environment[$Key] } }
 	# Two names that differ by their case alone cannot stand in one literal: « name=value ».
@@ -72,9 +73,11 @@ Test-Case 'the environment is read in its order, for its scheme, less its bypass
 	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 'one:1'; no_proxy = 'a.example' }) 'environment_bypass direct  none'
 	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 'one:1'; NO_PROXY = 'a.example' }) 'environment_bypass direct  none'
 	Assert-Equal (Find-Route 'https://a.example/' @('https_proxy=one:1', 'no_proxy=b.example', 'NO_PROXY=a.example')) (& $Relay 'one') 'the first bypass that is written'
+	Assert-Equal (Find-Route 'https://a.example/' @('https_proxy=one:1', 'no_proxy=', 'NO_PROXY=a.example')) 'environment_bypass direct  none' 'a list that is empty is none'
+	Assert-Equal (Find-Route 'https://mutated/' @{ https_proxy = 'one:1' }) (& $Relay 'one')
 	Assert-Equal @([Net1]::Asked) @() 'Windows is not asked'
 	Assert-Equal (Find-Route 'https://a.example/' @{ https_proxy = 7 }) 'refused dotnet invalid_configuration unknown'
-	foreach ($Table in @{ https_proxy = 'socks5://a:1' }, @{ https_proxy = 'a:1'; no_proxy = 7 }, @{ https_proxy = 'a:1'; no_proxy = '*.x' }) { Assert-Equal (Find-Route 'https://a.example/' $Table) 'refused wininet invalid_configuration unknown' }
+	foreach ($Table in @{ https_proxy = 'socks5://a:1' }, @{ https_proxy = 'a:1'; no_proxy = 7 }, @{ https_proxy = 'a:1'; no_proxy = 0 }, @{ https_proxy = 'a:1'; no_proxy = '*.x' }) { Assert-Equal (Find-Route 'https://a.example/' $Table) 'refused wininet invalid_configuration unknown' }
 	$env:https_proxy = 'mine:1'
 	try { $Answer = Resolve-ErgoptiNativeNetworkRoutes 'https://a.example/' 60000 { throw 'never' } $null $PolicyFile $DefaultsFile } finally { $env:https_proxy = $null }
 	Assert-Equal $Answer.Routes[0].Endpoint 'http://mine:1/' 'that of the process, when no other is given'
@@ -91,6 +94,9 @@ Test-Case 'the settings of Windows are followed while they stay the same' {
 	$World.Turn = 0
 	Assert-Equal (Find-Route -Settings { $World.Turn++; New-Settings @{ Proxy = $(if ($World.Turn -eq 1) { 'old:1' } else { 'new:1' }) } }) 'system_proxy proxy http://new:1/ current_user_proxy_only' 'settings that changed are read again'
 	Assert-Equal $World.Turn 4
+	$World.Turn = 0
+	Assert-Equal (Find-Route -Settings { $World.Turn++; New-Settings @{ Ok = $World.Turn -eq 1 } }) 'refused wininet invalid_configuration unknown' 'settings that cannot be read a second time'
+	Assert-Equal (Find-Route -Settings (New-Settings @{ Ok = 1 })) 'refused wininet invalid_configuration unknown'
 	[Net1]::Settings = { param($Bytes) New-Settings @{ Proxy = "own${Bytes}:1" } }
 	Assert-Equal (Resolve-ErgoptiNativeNetworkRoutes 'https://a.example/' 60000 $null { } $PolicyFile $DefaultsFile).Routes[0].Endpoint 'http://own65536:1/' 'the reader of Windows, when no other is given'
 }
@@ -118,6 +124,7 @@ Test-Case 'a PAC is asked with the whole address, inside its limits' {
 	Assert-Equal @([Net1]::Asked | ForEach-Object { $_ -replace ' \d+ 250', ' <deadline> 250' })[1] 'discover 65536 <deadline> 250'
 	Assert-Equal ([Net1]::Asked[2] -match ' http://wpad\.example/wpad\.dat ') $true 'the PAC that was found'
 	Assert-Equal (Find-Route -Settings (New-Settings @{ PacUrl = 'ftp://x/' })) 'refused wininet invalid_configuration unknown'
+	Assert-Equal (Find-Route -Settings (New-Settings @{ PacUrl = 'ftp://x/' }) -Budget 1400) 'refused wininet invalid_configuration unknown' 'a wrong address is told, however little time is left'
 }
 
 Test-Case 'a PAC that cannot be used leaves the direct route, and says at which step' {
@@ -172,7 +179,22 @@ Test-Case 'the PAC program must be the one that was built' {
 		}
 		$World.Text = $Good.PadRight(65536)
 		Assert-Equal (Find-Route -Settings $Pac) 'native_direct direct  none'
-	} finally { $World.Text = $null }
+		$World.Text = $Good.Replace('{', '{"note":"~",')
+		foreach ($Bytes in @([byte]0xff), [byte[]](0xc3, 0xa9)) {
+			$World.Raw = [byte[]]@(foreach ($Byte in [System.Text.Encoding]::ASCII.GetBytes($World.Text)) { if ($Byte -eq 126) { $Bytes } else { $Byte } })
+			Assert-Equal (Find-Route -Settings $Pac) $(if ($Bytes.Count -eq 1) { 'refused wininet invalid_configuration unknown' } else { 'native_direct direct  none' }) 'letters that are not UTF-8'
+		}
+		$World.Raw = [byte[]](@(0xef, 0xbb, 0xbf) + [System.Text.Encoding]::ASCII.GetBytes($Good))
+		Assert-Equal (Find-Route -Settings $Pac) 'refused wininet invalid_configuration unknown' 'nor a file with a mark the build never writes'
+	} finally { $World.Text = $null; $World.Raw = $null }
+}
+
+Test-Case 'what names the PAC program is held while it runs, then let go' {
+	[Net1]::Clear()
+	$Taken = { try { [System.IO.File]::Open($World.Manifest, 'Open', 'ReadWrite', 'None').Dispose(); 'free' } catch { 'held' } }
+	[Net1]::During = [Action] { $World.Then = & $Taken }
+	Assert-Equal @((Find-Route -Settings $Pac), $World.Then, (& $Taken)) @('native_direct direct  none', 'held', 'free')
+	[Net1]::Clear()
 }
 
 Test-Case 'the rules of a PAC are those the program was made for' {
@@ -197,6 +219,8 @@ Test-Case 'a request without its limits is refused' {
 	foreach ($Value in '0', '"5"', '2147484', '-1') { Write-Fixture "$($World.Folder)/d.json" ('{"release_sources":{"proxy_resolve_timeout_sec":' + $Value + '}}'); Assert-Equal (Find-Route -Defaults "$($World.Folder)/d.json") 'refused wininet invalid_configuration unknown' "a lookup of $Value" }
 	Write-Fixture "$($World.Folder)/d.json" '{"release_sources":{"proxy_resolve_timeout_sec":2147483}}'
 	Assert-Equal (Find-Route -Defaults "$($World.Folder)/d.json") 'system_direct direct  none'
+	Write-Fixture "$($World.Folder)/d.json" '{"release_sources":{"proxy_resolve_timeout_sec":1}}'
+	Assert-Equal (Find-Route -Defaults "$($World.Folder)/d.json") 'system_direct direct  none' 'one second is a time'
 }
 
 Complete-Test

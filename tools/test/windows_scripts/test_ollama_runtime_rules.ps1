@@ -168,4 +168,14 @@ Test-Case 'a relay is asked once, for a time, and never outlives its answer' {
 	Assert-Equal (Invoke-OllamaRelayProbe 'C:\relay.exe' 'x' 1) @{ ExitCode = $null; Stdout = $null }
 }
 
+Test-Case 'a route that is not whole stops the start, and is not guessed' {
+	. (Get-RepoPath 'ergoptia.windows' 'vendor', 'ergopti_route_plan.ps1')
+	$World.Route = @{ Kind = 'proxy'; Endpoint = 'http://p:1/'; Source = 'system_proxy' }
+	$Ask = { Get-ErgoptiOwnedProxyEnvironment @('https://a.example') { @{ Ok = $true; Routes = @($World.Route) } } { } { $true } }
+	Assert-Equal (& $Ask).Proxy 'http://p:1'
+	$World.Route.Remove('Source')
+	$Proxy = 'nothing'; try { $Proxy = (& $Ask).Proxy } catch { }
+	Assert-Equal $Proxy 'nothing'
+}
+
 Complete-Test

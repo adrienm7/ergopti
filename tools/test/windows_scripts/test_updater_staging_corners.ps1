@@ -99,4 +99,10 @@ Test-Case 'a file of its own that it cannot erase is owed, by its name' {
 	}
 }
 
+Test-Case 'without a trusted digest, the file is not even read' {
+	New-Staging @{ DIGEST = $null }; [Shared]::Unreadable = 'new.exe'
+	try { $Run = Invoke-Staging } finally { [Shared]::Clear() }
+	Assert-Equal (Get-Step $Run) 'verify file_read unknown'
+}
+
 Complete-Test

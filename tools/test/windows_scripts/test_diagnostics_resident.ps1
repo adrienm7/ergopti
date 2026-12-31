@@ -92,7 +92,7 @@ Test-Case 'the app that owns the input is named, once it is proved to be the sam
 }
 
 Test-Case 'observations of another shape or time are refused' {
-	Assert-Unsent @({ $Sent.schema_version = 2 }, { $Sent.more = 1 }, { $Sent.Remove('rows'); $Sent.other = $Rows }, { $Sent.captured_at_filetime = 5 }, { $Sent.captured_at_filetime = "$HostStarted" }, { $Sent.captured_at_filetime = $HostStarted - 1 }, { $Sent.captured_at_filetime = [System.DateTime]::UtcNow.AddHours(1).ToFileTimeUtc() }, { $Sent.rows = $Rows[0..2] }, { $Sent.rows = $Rows + $Rows[0] }, { $Rows[1] = $Rows[0] })
+	Assert-Unsent @({ $Sent.schema_version = 2 }, { $Sent.more = 1 }, { $Version = $Sent.schema_version; $Sent.Remove('schema_version'); $Sent.Schema_Version = $Version }, { $Sent.Remove('rows'); $Sent.other = $Rows }, { $Sent.captured_at_filetime = 5 }, { $Sent.captured_at_filetime = "$HostStarted" }, { $Sent.captured_at_filetime = $HostStarted - 1 }, { $Sent.captured_at_filetime = [System.DateTime]::UtcNow.AddHours(1).ToFileTimeUtc() }, { $Sent.rows = $Rows[0..2] }, { $Sent.rows = $Rows + $Rows[0] }, { $Rows[1] = $Rows[0] })
 	Assert-Sent @({ $Sent.captured_at_filetime = $HostStarted })
 	New-Session @{ resident_observations = @{ schema_version = 1; captured_at_filetime = $HostStarted; rows = @() } } @{ resident_observation_fields = @{} }
 	Write-Fixture "$($World.Session)/cancel" ''
@@ -102,7 +102,12 @@ Test-Case 'observations of another shape or time are refused' {
 Test-Case 'a row says only what is closed and technical' {
 	Assert-Unsent @({ $Ai.more = 1 }, { $Ai.Remove('errors'); $Ai.other = @() }, { $Ai.id = 'other' }, { $Ai.id = 'AI' }, { $Ai.status = 'SKIP' }, { $Ai.scope = 'all' }, { $Ai.evidence_class = 'physical' }, { $Ai.status = 'FAIL'; $Ai.reason = 'because' }, { $Ai.scenario_qualified = $false }, { $Ai.scenario_qualified = 1 }, { $Ai.duration_ms = '0' }, { $Ai.duration_ms = -1 }, { $Ai.duration_ms = 120001 }, { $Ai.preconditions = $Preconditions[0..1] }, { $Ai.preconditions = @($Preconditions[0..1]) + 'other' }, { $Ai.preconditions = @($Preconditions[0..1]) + $Preconditions[0] },
 		{ $Ai.values.more = 1 }, { $Ai.values.Remove('identity_handle_debt') }, { $Ai.values.Remove('identity_handle_debt'); $Ai.values.path = 0 }, { $Ai.values.identity_handle_debt = 'C:\' }, { $Ai.status = 'FAIL'; $Ai.values.identity_handle_debt = -2 })
-	Assert-Sent @({ $Ai.duration_ms = 120000 }, { $Ai.preconditions = $Preconditions[2], $Preconditions[0], $Preconditions[1] }, { $Ai.status = 'UNRUN'; $Ai.scope = 'unexecuted'; $Ai.values.identity_handle_debt = -1 })
+	Assert-Sent @({ $Ai.status = 'FAIL'; $Ai.values.managed_owner_present = 0; $Ai.values.live_identity = 0 }, { $Ai.duration_ms = 120000 }, { $Ai.preconditions = $Preconditions[2], $Preconditions[0], $Preconditions[1] }, { $Ai.status = 'UNRUN'; $Ai.scope = 'unexecuted'; $Ai.values.identity_handle_debt = -1 })
+}
+
+Test-Case 'a name in another case is another name' {
+	$Rename = { param($Table, $From, $To) $Kept = $Table[$From]; $Table.Remove($From); $Table[$To] = $Kept }
+	Assert-Unsent @({ . $Rename $Sent 'rows' 'Rows' }, { . $Rename $Ai 'id' 'ID' }, { . $Rename $Ai.values 'live_identity' 'Live_Identity' })
 }
 
 Test-Case 'a pass needs what proves it' {

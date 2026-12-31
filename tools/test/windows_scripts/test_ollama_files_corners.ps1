@@ -163,4 +163,46 @@ Test-Case 'an empty folder of the archive is made too' {
 	Assert-Equal @((Get-WindowsTree "$ManagedFolder\.stage-$Ticket") -ccontains 'kept/empty') @($true)
 }
 
+Test-Case 'folders are made before what they hold, however many there are' {
+	New-Disk
+	$Entries = [ordered]@{ 'ollama.exe' = 'x' }
+	$Entries[((1..20 | ForEach-Object { "d$_" }) -join '/') + '/end'] = 'x'
+	New-Release $Entries
+	Assert-Equal (New-Stage).phase 'prepared'
+}
+
+Test-Case 'two names that are one are told first' {
+	New-Disk
+	$Entries = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::Ordinal)
+	foreach ($Name in 'ollama.exe', 'a', 'A', '../x') { $Entries.Add($Name, 'x') }
+	New-Release $Entries
+	Assert-Refused { Read-Archive } 'The archive has colliding native paths.'
+}
+
+Test-Case 'what is left of a file that is too long is one whole block' {
+	New-Disk
+	New-Release ([ordered]@{ 'ollama.exe' = 'x' * 70000 })
+	try { [void](Use-Root { param($Root)
+				$Archive = Read-OllamaPinnedArchive 'C:\app\releases.json' $World.Catalogue 'windows-amd64' 'C:\Profiles\me\Downloads\archive.zip' 0 0
+				try { $Archive.entries[0].bytes = [long]65536; Prepare-OllamaManagedStage $Root $Archive $Ticket } finally { Close-OllamaPinnedArchive $Archive } }) } catch { $null = $_ }
+	Assert-Equal ([System.IO.FileInfo]::new([Drive]::At("$ManagedFolder\.stage-$Ticket\ollama.exe"))).Length ([long]65536)
+}
+
+Test-Case 'a receipt that says nothing is told by what it lacks' {
+	New-Disk
+	Use-Root { }
+	Write-WindowsFile "$ManagedFolder\root-owner.json" '{}'
+	$Said = ''; try { Use-Root { } } catch { $Said = $_.Exception.Message }
+	Assert-Equal ($Said -match "'kind'") $true $Said
+}
+
+Test-Case 'an identity nobody gave is an empty one' {
+	New-Disk
+	$Id = Use-Root { param($Root) $Root.identity }
+	Write-WindowsFile "$ManagedFolder\.cleanup-$Ticket.json" ([ordered]@{ kind = 'ollama-cleanup'; ticket = $Ticket; identity = ''; root_identity = $Id; manifest_sha256 = '' } | ConvertTo-Json)
+	[Spoken]::Clear()
+	& { $ErrorActionPreference = 'Continue'; Set-StrictMode -Off; & $Files -Action cleanup -ManagedRoot $ManagedFolder -TicketId $Ticket }
+	Assert-Equal ([Spoken]::Out().Substring(1) | ConvertFrom-Json).phase 'retired'
+}
+
 Complete-Test

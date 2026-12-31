@@ -21,7 +21,7 @@ Test-Case 'a session gives one archive that says all it did' {
 	$Unrun = 'UNRUN unexecuted native_collector_not_implemented'
 	$Says = @('PASS automatic closed_technical_projection', 'PASS automatic component_hashes_and_native_binding_observed', 'PASS native_synthetic owned_synthetic_edit_value', 'PASS native_synthetic synthetic_window_rendered', $Unrun, 'UNRUN unexecuted dedicated_install_start_model_consent_required', $Unrun, $Unrun, $Unrun, $Unrun, 'PASS physical explicit_guided_observation', 'FAIL physical explicit_guided_observation', 'PASS automatic components_unchanged_during_collection', 'PASS automatic owned_window_and_control_files_retired')
 	Assert-Equal (Get-Says $Run @($Run.rows.Keys)) $Says
-	foreach ($Row in $Run.progress.results) { Assert-Equal @($Row.preconditions, $Row.error_code) @(@('exact_component_identity', 'owned_session'), 0) }
+	foreach ($Row in $Run.progress.results) { Assert-Equal @($Row.preconditions, $Row.error_code, $Row.duration_ms) @(@('exact_component_identity', 'owned_session'), 0, $(if ($Row.id -in $Native) { 20 } else { 0 })) $Row.id }
 	$Owner = @{ observation = 'UNRUN'; reason = 'host_owner_observation_unavailable'; isolated_input_allowed = $false }
 	Assert-Equal @($Run.rows.redaction.receipt, $Run.rows.components.receipt, $Run.rows.native_uia.receipt, $Run.rows.native_render.receipt, $Run.rows.hotstrings.receipt, $Run.rows.modifiers.receipt, $Run.rows.physical_text.receipt) @(@{ raw_logs_exported = $false; personal_data_exported = $false; clipboard_exported = $false }, @{ dll_sha256 = (& $World.Hash "$($World.Parts)/native_owner").ToLowerInvariant(); source_fingerprint_sha256 = 'ab' * 32 }, @{ ok = $true; pattern_id = 10002 }, @{ width = 640; height = 220; dpi = 144; actual_tooltip_qualified = $false; physical_visual_qualified = $false }, $Owner, $Owner, $null)
 	Assert-Equal $Run.rows.cleanup.receipt @{ scope = 'owned_window_and_control_files'; window_retired = $true; operations_unfinished = @(@{ operation = 'host_worker_retirement'; state = 'awaiting_host_ack'; pid = $PID; input_free = $true }); errors = @(); user_configuration_touched = $false; clipboard_touched = $false; external_servers_touched = $false }
@@ -139,6 +139,47 @@ Test-Case 'the user is waited for, until they stop or time runs out' {
 	New-Session; Write-Fixture "$($World.Session)/cancel" ''
 	$Run = Start-Collector
 	Assert-Equal @((Get-Says $Run 'components', 'native_uia', 'component_stability', 'physical_text'), $World.Naps, $Run.files.ContainsKey('cancel'), $Run.code) @(@('SKIP automatic component_provenance_incomplete', 'UNRUN unexecuted collector_did_not_execute', 'UNRUN unexecuted collector_did_not_execute', $Skipped), 0, $false, 0)
+}
+
+Test-Case 'the app follows it from its first step, and no file stays held' {
+	New-Session
+	$World.Meanwhile = { if ($World.Naps -eq 1) { $World.Middle = [System.IO.File]::ReadAllText("$($World.Session)/progress.json"); $World.Known = [System.IO.File]::ReadAllText("$($World.Session)/manifest.json") } }
+	$Run = Start-Collector
+	Assert-Equal @($Run.code, [Host]::Files, [Host]::Made[0], $Run.rows.cleanup.duration_ms) @(0, 0, 'manifest.json', 0)
+	$Middle = Read-Json $World.Middle
+	Assert-Equal @($Middle.schema_version, $Middle.phase, (Read-Json $World.Known).components.Count) @(1, 'collecting', 6) 'the components are told as soon as they are known'
+	Assert-Equal @([Host]::Told | Where-Object { $_ -match 'file_identity' }).Count 0 'its native half is there since the first run, and is not loaded again'
+}
+
+Test-Case 'a request is whole text, with or without a mark before it' {
+	foreach ($Marked in $true, $false) {
+		New-Session
+		$File = "$($World.Session)/request.json"
+		$Text = [System.IO.File]::ReadAllText($File)
+		if ($Marked) { [System.IO.File]::WriteAllText($File, $Text, [System.Text.UTF8Encoding]::new($true)); $Run = Start-Collector; Assert-Equal @($Run.said, $Run.code) @('', 0); continue }
+		$Bytes = [System.Text.Encoding]::Latin1.GetBytes($Text.TrimEnd().TrimEnd('}') + ',"more":"' + [char]0xff + '"}')
+		[System.IO.File]::WriteAllBytes($File, $Bytes)
+		Assert-Equal ((Start-Collector).said -ne '') $true
+		New-Session; $File = "$($World.Session)/request.json"
+		$Bytes = [System.Text.Encoding]::Latin1.GetBytes([System.IO.File]::ReadAllText($File).TrimEnd().TrimEnd('}') + ',"more":"' + [char]0xff + '"}')
+		[System.IO.File]::WriteAllBytes($File, [byte[]](@(0xef, 0xbb, 0xbf) + $Bytes))
+		$Run = Start-Collector
+		Assert-Equal @($Run.said, $Run.code) @('', 0) 'after a mark, one damaged letter that nothing reads stops nothing'
+	}
+}
+
+Test-Case 'the window is closed before the user is waited for' {
+	New-Session; [System.IO.File]::Delete("$($World.Session)/physical.json")
+	$World.Meanwhile = { param($Wait) if ($Wait -eq 100) { $World.Closed = [Host]::Told.Contains('window let go'); Write-Fixture "$($World.Session)/cancel" '' } }
+	Assert-Equal @((Start-Collector).code, $World.Closed) @(0, $true)
+	New-Session; [Host]::Fault = 'forms'
+	$Run = Start-Collector
+	Assert-Equal @($Run.code, (Get-Says $Run $Native)) @(0, @($Failed, $Failed)) 'and none was opened without its library'
+}
+
+Test-Case 'the time is over at its last millisecond' {
+	New-Session; [Host]::ExitsAfter = 0; [System.IO.File]::Delete("$($World.Session)/physical.json")
+	Assert-Equal @((Start-Collector).code, [Host]::Now) @(0, [long]120000)
 }
 
 Complete-Test

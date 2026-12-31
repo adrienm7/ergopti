@@ -104,4 +104,16 @@ Test-Case 'a file that breaks as it is closed is owed too' {
 	}
 }
 
+Test-Case 'a script that starts with a mark, or that does not read, is refused' {
+	New-Program
+	$File = [Drive]::At('C:\app\ollama_managed_files.ps1')
+	[System.IO.File]::WriteAllText($File, [System.IO.File]::ReadAllText($File), [System.Text.UTF8Encoding]::new($true))
+	Assert-Equal (Invoke-Program).code 1
+	New-Program
+	Write-WindowsFile 'C:\app\ollama_managed_acquisition.ps1' 'if ('
+	Assert-Equal (Invoke-Program).lines[0].failure_evidence.EndsWith(' Captured acquisition source cannot be parsed.') $true
+	New-Program
+	Assert-Equal (Invoke-Program @{ VendorDirectory = 'vendor|x' }).lines[0].failure_evidence $Source 'nor a folder Windows cannot name'
+}
+
 Complete-Test

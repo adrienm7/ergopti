@@ -48,4 +48,8 @@ Test-Case 'only the window of the process that asked is read' {
 	Assert-Equal (Read-Window { [System.IO.File]::Delete("$($World.Session)/uia-target.json") }).said.stage 'target_receipt'
 }
 
+Test-Case 'a provider Windows does not take is told as such' {
+	Assert-Equal (Read-Window { [Host]::Fault = 'register' }).said.stage 'proxy_registration'
+}
+
 Complete-Test

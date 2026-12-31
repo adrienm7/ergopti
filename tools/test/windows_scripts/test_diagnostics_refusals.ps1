@@ -90,6 +90,16 @@ Test-Case 'a file it did not write is never written over' {
 	foreach ($Change in { Write-Fixture "$($World.Session)/progress.json" 'mine' }, { $Path = "$($World.Session)/progress.json"; Write-Fixture $Path ([System.IO.File]::ReadAllText($Path).Replace('PASS', 'FAIL')) }, { [Host]::Identities['progress.json'] = 1, 2, 4 }, { [Host]::Identities['progress.json'] = 1, 1, 3 }, { [Host]::Identities['progress.json'] = 9, 2, 3 }) { $World.Change = $Change; Assert-Equal (& $Say) @($true, 0) "$Change" }
 }
 
+Test-Case 'what is wrong at the very end is said by the script itself' {
+	New-Session; [System.IO.File]::Delete("$($World.Session)/physical.json")
+	$World.Meanwhile = { param($Wait) if ($Wait -eq 100) { Write-Fixture "$($World.Session)/manifest.json" 'mine'; Write-Fixture "$($World.Session)/cancel" '' } }
+	Assert-Equal (Start-Collector).said 'Foreign diagnostic output refused.'
+	New-Session; $World.Meanwhile = { Write-Fixture "$($World.Session)/progress.json" 'mine' }
+	Assert-Equal (Start-Collector).said 'Duplicate collection result.' 'a check that was said is not said again'
+	New-Session @{} @{ checks = @(($SharedContract | Microsoft.PowerShell.Utility\ConvertFrom-Json).checks | Where-Object { $_ -ne 'cleanup' }) }
+	Assert-Equal (Start-Collector).said 'Invalid collection result.'
+}
+
 Test-Case 'a file the app is reading is waited for' {
 	foreach ($Row in @(32, 200, $true, 200), @(33, 1, $true, 1), @(32, 201, $false, 201), @(5, 1, $false, 1)) {
 		New-Session; [Host]::Busy = 'progress.json'; [Host]::BusyCode = $Row[0]; [Host]::BusyFor = $Row[1]
@@ -139,6 +149,54 @@ Test-Case 'a control file that cannot be removed is said' {
 	New-Session; $World.Stuck = 'request.json'
 	$Run = Start-Collector
 	Assert-Equal @((Get-Says $Run 'cleanup'), $Run.rows.cleanup.receipt.errors, $Run.rows.cleanup.receipt.operations_unfinished[0], $Run.rows.cleanup.receipt.operations_unfinished.Count) @('FAIL automatic owned_cleanup_debt', @(@{ operation = 'control_file_retirement'; error_code = $Code }), @{ operation = 'control_file'; name = 'request.json' }, 2)
+}
+
+# A size or a moment of a file that no case can choose otherwise.
+function Get-Item([string]$LiteralPath) {
+	if ($World.OnItem) { $Said = & $World.OnItem $LiteralPath; if ($null -ne $Said) { return $Said } }
+	return Microsoft.PowerShell.Management\Get-Item -LiteralPath $LiteralPath
+}
+
+Test-Case 'an archive may weigh all it is allowed, and not one byte more' {
+	foreach ($Row in @(5000, ''), @(5001, 'Diagnostic archive exceeds its bound.')) {
+		New-Session @{} @{ max_archive_bytes = 5000 }
+		$World.Weight = $Row[0]; $World.OnItem = { param($Path) if ($Path.EndsWith('.partial')) { [pscustomobject]@{ Length = $World.Weight } } }
+		Assert-Equal (Start-Collector).said $Row[1] "$($Row[0]) bytes"
+	}
+	$World.OnItem = $null
+}
+
+Test-Case 'a check that was said is not said again when what follows it fails' {
+	New-Session
+	$World.OnItem = { param($Path) if ($Path.EndsWith('native_manifest')) { Write-Fixture "$($World.Session)/manifest.json" 'mine' } }
+	$Run = Start-Collector
+	$World.OnItem = $null
+	Assert-Equal @($Run.rows.components.status, (Read-Json $Run.files['failure.json']).reason, $Run.files['manifest.json']) @('PASS', $Error1, 'mine')
+}
+
+Test-Case 'an answer too long to be read is let go' {
+	New-Session; [void](Start-Collector)
+	New-Session; Write-Fixture "$($World.Session)/physical.json" ' '.PadRight($World.Rules.max_output_bytes + 1)
+	$Run = Start-Collector
+	Assert-Equal @($Run.code, [Host]::Files, $Run.files.ContainsKey('physical.json')) @(1, 0, $false)
+}
+
+Test-Case 'the app is told a failure even when no archive can be made' {
+	New-Session @{ version = '1.2' }; Write-Fixture $World.Archive 'mine'; $World.Archive = '/absent'
+	$Run = Start-Collector
+	Assert-Equal @($Run.said, $Run.progress.phase) @('Existing archive refused.', 'failed')
+}
+
+Test-Case 'a contract that misses a part is refused, and is not guessed' {
+	New-Session
+	$World.Rules.Remove('deadline_ms'); Write-Fixture "$($World.Parts)/contract.json" ($World.Rules | ConvertTo-Json -Depth 6)
+	$Run = Start-Collector
+	Assert-Equal @($Run.code, $Run.rows.components.status) @(1, 'FAIL')
+}
+
+Test-Case 'every check is said, wherever the clean-up stands in the list' {
+	New-Session @{ version = '1.2' } @{ checks = @('cleanup') + @(($SharedContract | Microsoft.PowerShell.Utility\ConvertFrom-Json).checks | Where-Object { $_ -ne 'cleanup' }) }
+	Assert-Failed (Start-Collector) 'the clean-up first'
 }
 
 Complete-Test

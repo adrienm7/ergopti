@@ -95,4 +95,27 @@ Test-Case 'a folder that is gone hides none of the others' {
 	Assert-Equal (Get-WindowsTree $ManagedFolder) @('root-owner.json', 'versions')
 }
 
+Test-Case 'a journal holds its lines and nothing around them' {
+	Assert-Equal (Remove-ByJournal { param($Bytes) , ([byte[]](0xef, 0xbb, 0xbf) + $Bytes) }) 'refused' 'a mark before them'
+	Assert-Equal (Remove-ByJournal { param($Bytes) , ($Bytes + [System.Text.Encoding]::ASCII.GetBytes("  `n")) }) 'refused' 'a blank one after them'
+}
+
+Test-Case 'of two folders that are wrong, the shortest name is told' {
+	New-Disk
+	New-Release ([ordered]@{ 'ollama.exe' = 'program'; 'a/b/y' = '1'; 'c/x' = '2' })
+	[void](New-Stage)
+	$File = [Drive]::At($Journal)
+	$Lines = [System.IO.File]::ReadAllText($File).TrimEnd("`n").Split("`n")
+	$Of = { param($Line, $Path) ($Line | ConvertFrom-Json).kind -match '^directory' -and ($Line | ConvertFrom-Json).path -ceq $Path }
+	$Moved = @($Lines | Select-Object -Skip 1 | Where-Object { & $Of $_ 'c' })
+	$Others = @($Lines | Select-Object -Skip 1 | Where-Object { -not (& $Of $_ 'c') -and -not ((& $Of $_ 'a/b') -and $_.Contains('owned')) })
+	$Rank = 0
+	$Text = (@($Lines[0]) + @($Others + $Moved | ForEach-Object { $Rank++; $_ -creplace '"sequence":\d+', "`"sequence`":$Rank" })) -join "`n"
+	[System.IO.File]::WriteAllText($File, "$Text`n")
+	$Folder = [Drive]::At("$Stage\c"); [System.IO.Directory]::Move($Folder, "$($World.Folder)/moved"); [void][System.IO.Directory]::CreateDirectory($Folder); [Drive]::SetList("$Stage\c", $Private)
+	$Native = 'Ergopti.Ollama.ManagedNative' -as [type]
+	$Held = $Native::OpenRegularFile($Journal, $false); $Identity = $Native::Identity($Held.SafeFileHandle.DangerousGetHandle()); $Held.Dispose()
+	Assert-Refused { Use-Root { param($Root) Remove-OllamaPartialStage $Root $Ticket $Identity (Get-Digest ([System.IO.File]::ReadAllBytes($File))) } } 'Partial cleanup refuses a replacement child directory.'
+}
+
 Complete-Test

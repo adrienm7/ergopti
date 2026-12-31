@@ -16,24 +16,26 @@ namespace ErgoptiDiagnosticPrivate { public class Identity { public long VolumeS
 Add-Doubles @'
 using System; using System.Collections.Generic; using System.Threading.Tasks;
 public static class Host {
-	public static long Now; public static List<string> Told = new List<string>(); public static string Fault, Library, Output, Errors, Value, Busy, Taken; public static int Exit, ExitsAfter, Owner, Id, BusyFor, BusyCode; public static bool Password, Retires, Gone, Leaves; public static int[] Patterns; public static DateTime Started; public static Diagnostics.ProcessStartInfo Info; public static Dictionary<string, long[]> Identities = new Dictionary<string, long[]>();
-	public static void Clear() { Now = 0; Told.Clear(); Fault = ""; Output = "{\"ok\":true,\"pattern_id\":10002}"; Errors = ""; Value = ""; Busy = ""; Taken = ""; BusyFor = 0; BusyCode = 32; Exit = 0; ExitsAfter = 2; Owner = 42; Id = 42; Password = false; Retires = true; Gone = false; Leaves = false; Patterns = new[] { 10014, 10002 }; Started = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc); Info = null; Identities.Clear(); }
+	public static long Now; public static List<string> Told = new List<string>(), Made = new List<string>(); public static string Fault, Library, Output, Errors, Value, Busy, Taken; public static int Exit, ExitsAfter, Owner, Id, BusyFor, BusyCode, Files; public static bool Password, Retires, Gone, Leaves; public static int[] Patterns; public static DateTime Started; public static Diagnostics.ProcessStartInfo Info; public static Dictionary<string, long[]> Identities = new Dictionary<string, long[]>();
+	public static void Clear() { Now = 0; Told.Clear(); Made.Clear(); Fault = ""; Output = "{\"ok\":true,\"pattern_id\":10002}"; Errors = ""; Value = ""; Busy = ""; Taken = ""; BusyFor = 0; Files = 0; BusyCode = 32; Exit = 0; ExitsAfter = 2; Owner = 42; Id = 42; Password = false; Retires = true; Gone = false; Leaves = false; Patterns = new[] { 10014, 10002 }; Started = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc); Info = null; Identities.Clear(); }
 	public static void Fail(string at) { if (Fault == at) throw new InvalidOperationException(at); }
 	public static long[] Of(string path) { long[] at; if (!Identities.TryGetValue(System.IO.Path.GetFileName(path), out at)) at = new long[] { 1, 2, 3 }; return at; }
 }
-public static class ErgoptiDiagnosticUiaProxy { public static void Register(object name) { Host.Told.Add("registered " + name); } }
+public static class ErgoptiDiagnosticUiaProxy { public static void Register(object name) { Host.Fail("register"); Host.Told.Add("registered " + name); } }
 public class ProxyLibrary { public string GetName() { return "providers"; } }
 namespace Reflection { public static class Assembly {
-	public static object Load(string name) { Host.Told.Add("load " + name); Host.Fail("load"); return null; }
+	public static object Load(string name) { Host.Told.Add("load " + name); Host.Fail("load"); if (name.StartsWith("System.Windows.Forms")) Host.Fail("forms"); return null; }
 	public static object LoadFrom(string path) { Host.Told.Add("from " + path); if (path.EndsWith("ergopti_diagnostics_file_identity.dll")) { System.Reflection.Assembly.LoadFrom(Host.Library).GetType("ErgoptiDiagnosticPrivate.FileIdentityV1").GetField("Of").SetValue(null, new Func<string, long[]>(Host.Of)); return null; } return new ProxyLibrary(); }
 } }
 namespace IO { public static class File {
 	public static System.IO.FileStream Open(string path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) {
 		var name = System.IO.Path.GetFileName(path); if (name == Host.Busy && access == System.IO.FileAccess.ReadWrite && mode == System.IO.FileMode.Open && Host.BusyFor-- > 0) { Host.Told.Add("busy"); throw new Held(Host.BusyCode); }
-		return System.IO.File.Open(path, mode, access, share);
+		return new Tracked(path, mode, access, share);
 	}
-	public static void Move(string from, string to) { if (System.IO.Path.GetFileName(to) == Host.Taken) System.IO.File.WriteAllText(to, "foreign"); System.IO.File.Move(from, to); }
-} public class Held : System.IO.IOException { public Held(int code) : base("held", unchecked((int)0x80070000) | code) { } } }
+	public static void Move(string from, string to) { Host.Made.Add(System.IO.Path.GetFileName(to)); if (System.IO.Path.GetFileName(to) == Host.Taken) System.IO.File.WriteAllText(to, "foreign"); System.IO.File.Move(from, to); }
+} /// A file that says how many like it are open.
+public class Tracked : System.IO.FileStream { bool gone; public Tracked(string path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) : base(path, mode, access, share) { Host.Files++; } protected override void Dispose(bool disposing) { if (disposing && !gone) { gone = true; Host.Files--; } base.Dispose(disposing); } }
+public class Held : System.IO.IOException { public Held(int code) : base("held", unchecked((int)0x80070000) | code) { } } }
 namespace Runtime.InteropServices { public static class RuntimeEnvironment { public static string GetRuntimeDirectory() { return "/net"; } } }
 namespace Diagnostics {
 	public class Stopwatch { long from = Host.Now; public static Stopwatch StartNew() { return new Stopwatch(); } public long ElapsedMilliseconds { get { return Host.Now - from; } } }

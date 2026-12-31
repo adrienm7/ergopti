@@ -160,7 +160,11 @@ public static class Windows {
 }
 namespace IO {
 	public static class Path {
-		public static string Combine(string left, string right) { return right.Length > 1 && right[1] == ':' || right.StartsWith("\\") ? right : left == "" ? right : left.EndsWith("\\") ? left + right : right == "" ? left : left + "\\" + right; }
+		public static string Combine(string left, string right) {
+			// The .NET of Windows PowerShell refuses these here.
+			if ((left + right).IndexOfAny(new[] { '"', '<', '>', '|' }) >= 0) throw new ArgumentException("Illegal characters in path.");
+			return right.Length > 1 && right[1] == ':' || right.StartsWith("\\") ? right : left == "" ? right : left.EndsWith("\\") ? left + right : right == "" ? left : left + "\\" + right;
+		}
 		public static string GetFullPath(string path) { return Windows.Full(path); }
 		public static string GetFileName(string path) { return path.Substring(path.LastIndexOfAny(new[] { '\\', '/' }) + 1); }
 		public static string GetPathRoot(string path) { return path.Substring(0, 3); }

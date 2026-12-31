@@ -19,6 +19,8 @@ Test-Case 'the assembly beside the script is loaded once' {
 		$Said = . (& $File $Name)
 		Assert-Equal @($Said, [Loads]::Take()) @($null, "$Vendor/$Name.dll;") $Name
 	}
+	[void](. "$Vendor/ergopti_network_routes.ps1")
+	Assert-Equal ([Loads]::Take()) "$Vendor/ergopti_windows_proxy_config.dll;$Vendor/ergopti_native_proxy_ex.dll;$Vendor/ergopti_network_pac.dll;" 'the rules bring what they ask Windows with'
 	Add-Doubles (@($Scripts.Values | Sort-Object | ForEach-Object { "public class $_ { }" }) -join "`n")
 	foreach ($Name in $Scripts.Keys) {
 		$Said = . (& $File $Name)

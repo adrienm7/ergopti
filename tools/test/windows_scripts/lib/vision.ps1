@@ -64,7 +64,7 @@ namespace System {
 		public static Task<T> AsTask<T>(IAsyncOperation<T> operation) { return Task.Run(() => { System.Threading.Thread.Sleep(5); return operation.Get(); }); }
 	}
 }
-namespace Windows.Globalization { public class Language { public string Tag; public Language(string tag) { Tag = tag; } } }
+namespace Windows.Globalization { public class Language { public string Tag; public Language(string tag) { if (tag == "") throw new Exception("no language"); Tag = tag; } } }
 namespace Windows.Storage {
 	using Windows.Foundation;
 	public enum FileAccessMode { Read, ReadWrite }
@@ -87,7 +87,7 @@ namespace Windows.Media.Ocr {
 		public IAsyncOperation<OcrResult> RecognizeAsync(Windows.Graphics.Imaging.SoftwareBitmap bitmap) {
 			See.Told.Add("text by " + Of); var result = new OcrResult();
 			foreach (var line in See.Lines.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)) { var made = new OcrLine(); foreach (var word in line.Split(' ')) { var part = word.Split(','); Func<int, double> at = i => double.Parse(part[i], System.Globalization.CultureInfo.InvariantCulture); made.Words.Add(new OcrWord { Text = part[0], BoundingRect = new Rect { X = at(1), Y = at(2), Width = at(3), Height = at(4) } }); } result.Lines.Add(made); }
-			return new Later<OcrResult> { Make = () => result };
+			return new Later<OcrResult> { Make = () => { See.Fail("text"); return result; } };
 		}
 	}
 }
@@ -100,6 +100,11 @@ function Join-Path([string]$Path, [string]$ChildPath) {
 	return Microsoft.PowerShell.Management\Join-Path $Path $ChildPath
 }
 function Get-Process([int]$Id) { if ($Id -ne 77) { throw "No process $Id." }; $World.Looked++; if ($World.Looked -le $World.Lives) { return 'the parent' } }
+# An answer is there whole or not at all: it takes its name once it is written.
+function Move-Item([string]$LiteralPath, [string]$Destination, [switch]$Force) {
+	$World.Early = $World.Early -or [System.IO.File]::Exists($Destination)
+	Microsoft.PowerShell.Management\Move-Item @PSBoundParameters
+}
 function Start-Sleep([int]$Milliseconds) {
 	Assert-Equal $Milliseconds 25
 	$World.Naps++
@@ -115,11 +120,12 @@ function Start-Session([Collections.IDictionary]$Requests = @{}, [int]$Lives = 1
 	$World.Queue = "$($World.Folder)/$([System.Guid]::NewGuid().ToString('N'))"
 	[void][System.IO.Directory]::CreateDirectory($World.Queue)
 	foreach ($Name in $Requests.Keys) { Write-Fixture "$($World.Queue)/$Name" $(if ($Requests[$Name] -is [string]) { $Requests[$Name] } else { $Requests[$Name] | ConvertTo-Json -Depth 6 }) }
-	$World.Looked = 0; $World.Lives = $Lives; $World.Naps = 0; $World.Meanwhile = $Meanwhile
+	$World.Looked = 0; $World.Early = $false; $World.Lives = $Lives; $World.Naps = 0; $World.Meanwhile = $Meanwhile
 	$ErrorActionPreference = 'Continue'; Set-StrictMode -Off; $global:LASTEXITCODE = 0
 	$Loose = & $Worker -QueueDir $World.Queue -ParentPid 77 -PollMs 25
 	Assert-Equal @($Loose, $World.Naps) @($null, [Math]::Min($Lives, $World.Naps))
 	$World.Status = $LASTEXITCODE
+	Assert-Equal $World.Early $false 'an answer that is seen before it is whole'
 	$Files = @{}
 	foreach ($File in [System.IO.Directory]::GetFiles($World.Queue)) { $Files[[System.IO.Path]::GetFileName($File)] = [System.IO.File]::ReadAllText($File) }
 	return $Files
@@ -133,5 +139,6 @@ function Ask-Worker($Request) {
 	$Files = Start-Session @{ 'one.req.json' = $Request }
 	Assert-Equal @($Files.Keys | Sort-Object) @('one.res.json', 'ready.json') 'the files that stay'
 	$World.Answer = $Files['one.res.json']
+	Assert-Equal ([System.IO.File]::ReadAllBytes("$($World.Queue)/one.res.json")[0]) ([byte]123) 'the first byte of an answer'
 	return $World.Answer | ConvertFrom-Json -AsHashtable
 }

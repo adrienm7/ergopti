@@ -85,4 +85,11 @@ Test-Case 'a crash that is not whole in memory is refused, and its memory let go
 	Assert-Equal (Write-Crash $Script).files.Count 1 'exactly the most allowed'
 }
 
+Test-Case 'memory is told in gigabytes, however much there is' {
+	$System = $World.System
+	$World.System = @{ BuildNumber = 1; TotalVisibleMemorySize = 1000000000000; FreePhysicalMemory = 2000000000000 }
+	try { $Report = Get-Report } finally { $World.System = $System }
+	Assert-Equal @($Report.ram_total_gb, $Report.ram_free_gb) @('953674.32', '1907348.63')
+}
+
 Complete-Test

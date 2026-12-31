@@ -85,6 +85,9 @@ Test-Case 'the stack is asked for exactly this request' {
 	[void](Send-One @{} @{ user_agent = ''; headers = @(); body = '' })
 	$Spec = [ErgoptiWinHttpTransport]::Spec
 	Assert-Equal @($Spec.UserAgent, $Spec.HeaderNames, $Spec.HeaderValues, $Spec.Body) @($null, $null, $null, $null)
+	[void](Send-One @{} @{ headers = @([pscustomobject]@{ name = 'N'; value = 'V' }); body = 'x' })
+	$Spec = [ErgoptiWinHttpTransport]::Spec
+	Assert-Equal @($Spec.HeaderNames, $Spec.HeaderValues, $Spec.Body) @(@('N'), @('V'), [byte[]](120)) 'one header and one letter are sent too'
 	[void](Send-One @{} @{ user_agent = 7; progress_path = 7 })
 	Assert-Equal @([ErgoptiWinHttpTransport]::Spec.UserAgent, [ErgoptiWinHttpTransport]::Spec.ProgressPath) @($null, $null)
 }
@@ -105,7 +108,7 @@ function Assert-Unsent([string]$Message, [hashtable]$Reply = @{}, [hashtable]$Ch
 }
 
 Test-Case 'only an exact relay is spoken to' {
-	foreach ($Row in @('http://a.example:1', 'a.example:1'), @('http://a.example/', 'a.example:80'), @('http://[::1]:3128/', '[::1]:3128'), @("http://caf$([char]0xe9).example:65535/", 'xn--caf-dma.example:65535')) {
+	foreach ($Row in @('http://a.example:1', 'a.example:1'), @('http://a.example/', 'a.example:80'), @('http://mutated:1', 'mutated:1'), @('http://[::1]:3128/', '[::1]:3128'), @("http://caf$([char]0xe9).example:65535/", 'xn--caf-dma.example:65535')) {
 		[void](Send-One @{} @{} @{ Kind = 'proxy'; Endpoint = $Row[0] })
 		Assert-Equal ([ErgoptiWinHttpTransport]::Spec.ProxyEndpoint) $Row[1]
 	}
@@ -121,6 +124,9 @@ Test-Case 'the headers that count are those of the last answer' {
 	$Read = { param($Raw, $Status = 200) (Send-One @{ RawHeaders = $Raw; Status = $Status }).headers }
 	Assert-Equal (& $Read "HTTP/1.1 407 No`r`nOld: 1`r`n`r`nHTTP/1.1 201 Yes`r`nX-Two:  a:b `r`n: no name`r`nx-two: last`r`nno colon`r`nE:`r`n`r`n" 201) @{ status = 201; headers = @{ 'x-two' = 'last'; e = '' } }
 	Assert-Equal (& $Read "HTTP/2 200`nA: b`n`nnot a block`nC: d") @{ status = 200; headers = @{ a = 'b' } }
+	Assert-Equal (& $Read "HTTP/1.1 200 OK`r`n`r`n") @{ status = 200; headers = @{} } 'an answer without headers'
+	Assert-Equal (& $Read "noise`n`nHTTP/1.1 200 OK`nA: b`n`n") @{ status = 200; headers = @{ a = 'b' } }
+	Assert-Equal (Send-One @{ Completed = $false; RawHeaders = "noise`n`n" }).headers @{ status = 0; headers = @{} }
 	foreach ($Code in 0, 31, 127) { Assert-Unsent 'Native response header syntax was refused.' @{ RawHeaders = "HTTP/1.1 200 OK`nA: b$([char]$Code)c`n`n" } }
 }
 
