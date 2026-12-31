@@ -121,6 +121,8 @@ abstract class WebPage extends Activity {
 
 	// ----- The page -----
 
+	// The page is a script of the application: the view opens nothing else (its address, its policy, its files).
+	@android.annotation.SuppressLint("SetJavaScriptEnabled")
 	private void begin() {
 		ready = false;
 		try {
