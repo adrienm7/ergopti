@@ -82,6 +82,8 @@ for step in "${STEPS[@]}"; do
 	git add -u
 	phase "$step-record" node "$CARRY"
 	git add -u
-	phase "$step-commit" git commit -m "$(node "$CODEMOD" "--step=$step" --subject)"
+	# join_dev.sh finds the renames of dev by this line.
+	phase "$step-commit" git commit -m "$(node "$CODEMOD" "--step=$step" --subject)" \
+		-m "${RENAME_LINE:-Rename-Step}: $step"
 done
 echo "[names] done; the logs are in $LOGS"

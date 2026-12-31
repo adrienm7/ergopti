@@ -30,13 +30,18 @@ file, and carries the record of what the checks read. It stops when a step finds
 something the second time.
 
 A checkout that takes the renamed tree needs `npm install`: the links of
-`node_modules` lead to the former folders of our packages. A branch that merges the renamed tree runs the same script again: it
-renames what the branch brought. Before that merge, raise Git's limit, or it
-compares too few files to follow the renames:
+`node_modules` lead to the former folders of our packages.
+
+A branch that left before the renames joins the renamed dev with one command:
 
 ```sh
-git config merge.renameLimit 20000
+git fetch origin dev
+bash <(git show origin/dev:tools/maintainer/renames/join_dev.sh)
 ```
+
+It merges dev as it was before the renames, renames the branch with the same tools,
+records the renames of dev as merged, then merges the rest. It stops at a true
+conflict: resolve it, commit, and run it again.
 
 The `folders` step has nothing to do with hyphens, and shares their tools: code
 that several systems or programs use is in a folder called `common`, and the gate

@@ -35,3 +35,6 @@ A move file holds:
 
 `drill.sh` rehearses a move in a scratch worktree (rename-folder.md, Drill).
 `follow.sh` brings a branch over a move that landed after it left.
+`app-names.sh` gives the application its own name, and `join_dev.sh` brings a
+branch over it and over the underscores
+([underscores.md](../../../docs/tooling/underscores.md)).

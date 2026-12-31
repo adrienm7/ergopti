@@ -117,7 +117,9 @@ take_step() {
 	phase "$step-record" carry
 	git add -u
 	requalification > "$LOGS/body.txt"
-	phase "$step-commit" git commit -m "$(codemod "--step=$step" --subject)" -m "$(cat "$LOGS/body.txt")"
+	# join_dev.sh finds the renames of dev by this line.
+	phase "$step-commit" git commit -m "$(codemod "--step=$step" --subject)" -m "$(cat "$LOGS/body.txt")" \
+		-m "${RENAME_LINE:-Rename-Step}: $step"
 }
 
 main "$@"
