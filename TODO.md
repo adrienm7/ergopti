@@ -337,21 +337,26 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md), table « Lots to finish ». Started again on
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
       What is ready is joined on the `mutation/integration-` branches.
-  - [ ] **State on 31 December, 21:00 (Paris): what is really left.** The lots are all written; until the weekly quota is
-        renewed (5 January) the containers mostly measure, with small tests and repairs only.
-    - [ ] **To land on `dev`, in this order:** `round_mutation` (it holds `integration-21` and `22`), `integration-23`, then
-          `integration-24` (the updater repairs and the equivalents of Linux and macOS, judged again). An item below that one
+  - [ ] **State on 31 December, 23:15 (Paris): what is really left.** The lots are all written; the containers measure, write
+        the tests their survivors need, then measure again. To resume from another session: `RESUME-MUTATION.md` on the branch
+        `coordination`, which names every branch, what to watch for when it is joined and where the verdicts are kept.
+    - [ ] **To land on `dev`, in this order:** `round_mutation` (`integration-21` and `22`, then `integration-23` and
+          `integration-24`, joined to it on 31 December: the updater repairs and the equivalents of Linux and macOS, judged again). An item below that one
           of them repairs leaves this list when it lands.
     - [ ] **To join in `integration-25`,** once `dev` holds 23: `maintainer_decisions`, `coverage_windows_end`,
           `settings-windows-fin`, `ai-windows-engine-fin`, `tools-maintainer-mutation-fin`, `menu_windows_frame_b`,
           `repairs_diagnostics`, `repairs_ai_menu`, `repairs_shell`, `repairs_entry_points`, `repairs_todo_leftovers`,
-          `repairs_lua_web_b`, `repairs_windows_network` and the `proof_windows_*`. All are on GitHub or end there. Linux
+          `repairs_lua_web_b`, `repairs_windows_network`, `metrics-linux-fin` and the `proof_windows_*`. All are on GitHub or end there. Linux
           without its tap-hold engine was written twice (entry points and leftovers): keep one.
     - [ ] **Being measured again from nothing** with the tool that confirms each kill alone, about 100,000 Windows mutants:
           hotstrings, gestures, shortcuts, keyboard, processes, core, menu, statistics, settings, diagnostics; also the AI
           engine and menu, the Linux AI and 34 sources of the tools. A survivor gets a test or a written reason.
-    - [ ] **Known survivors:** 4 in `manifest_menu.ahk` (parts 3 to 8 of 8 judged, parts 1 and 2 left); 10 mutants of the
-          Windows entry file are not judged.
+    - [ ] **Finished with that tool:** the whole menu engine and the tray adapter of Windows (`menu_windows_frame_b`), the
+          recording of the statistics (`proof_windows_metrics_ingest`). Still to be judged: 184 very slow mutants of
+          `migrate.ahk` (about a day of machine) and 10 of the Windows entry file.
+    - [ ] **Known survivors:** 4 in the Linux clipboard, `field_report.lua` lines 25, 35 and 36.
+    - [ ] **The clipboard, measured again** since four lots had lost its tests: Linux is done (99.87 % of 2,986); macOS and
+          Windows remain (`core-macos`, `menu-windows`, `menu-windows-tray-clipboard`, with `--file='**/clipboard/**'`).
     - [ ] **Equivalents of Windows whose place moved:** 19 numbers, 7 to read, 19 that name nothing or a change twice; then
           switch on the check that watches the places (`replay/equivalents_moved_places` on `coordination`).
     - [ ] **Coverage:** Windows is at 99.92 %, 128 lines left (menu 76, AI 18, settings 8, updater 3, statistics 1, and 22
@@ -361,6 +366,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
           `KLWV_Close` and `KLWV_Hide` without `Critical`; `json_extract` without `json_valid` in the statistics
           `reader/db.ahk`; the helper `RemapLeaseGuardian.swift` closes `~/Library/LaunchAgents` to everyone else on macOS 11
           and 12; the typing-through-a-reload check misses its deadline on a loaded host.
+    - [ ] **Also seen:** `network-retry.sh` of macOS drops a lone `*` proxy exception; the builder of the Linux managed HTTP
+          snapshot does not name its bound of 20,000 files; `-Layouts/1.0` and `-Changelog/1.0` name a version that never
+          existed.
     - [ ] **For the maintainer:** renew the reading seals of `remap_runtime_build.py` and of the files that depend on it, to
           land its simplification? Without an answer the version of `dev` stays.
     - [ ] **After the last landing:** measure once more what the coverage and the renames changed.
