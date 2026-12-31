@@ -46,6 +46,23 @@ struct ScreenVisionMatchOptions {
 	var displayScale: Double? = nil
 }
 
+extension ScreenVisionMatchOptions {
+	/// The options of a request, nil when one is missing or a scale is impossible.
+	init?(request: Any?) {
+		guard let raw = request as? [String: Any],
+			let threshold = (raw["threshold"] as? NSNumber)?.doubleValue,
+			let scales = (raw["scales"] as? [NSNumber])?.map({ $0.doubleValue }), !scales.isEmpty, scales.allSatisfy({ $0 > 0 }),
+			let minPx = raw["coarse_min_px"] as? Int,
+			let margin = (raw["coarse_margin"] as? NSNumber)?.doubleValue,
+			let candidates = raw["coarse_candidates"] as? Int
+		else { return nil }
+		let known = (raw["display_scales"] as? [NSNumber])?.map({ $0.doubleValue }) ?? []
+		guard known.allSatisfy({ ScreenVisionMatcher.percent($0) != nil }) else { return nil }
+		self.init(threshold: threshold, scales: scales, coarseMinPx: minPx,
+			coarseMargin: margin, coarseCandidates: candidates, displayScales: known)
+	}
+}
+
 /// One match, its top-left corner in image pixels.
 struct ScreenVisionHit: Equatable {
 	let x: Int
@@ -139,11 +156,11 @@ enum ScreenVisionMatcher {
 		return ScreenVisionGray(width: w, height: h, pixels: out)
 	}
 
-	/// A display scale in whole percent, nil when it is not a multiple of 1 %.
-	private static func percent(_ scale: Double) -> Int? {
+	/// A display scale in whole percent, nil when it is not a multiple of 1 % or is under it.
+	fileprivate static func percent(_ scale: Double) -> Int? {
 		guard scale > 0, scale <= 1000 else { return nil }
 		let rounded = (scale * 100 + 0.5).rounded(.down)
-		guard abs(scale * 100 - rounded) <= 1e-6 else { return nil }
+		guard rounded >= 1, abs(scale * 100 - rounded) <= 1e-6 else { return nil }
 		return Int(rounded)
 	}
 

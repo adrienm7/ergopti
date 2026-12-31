@@ -219,25 +219,12 @@ enum ScreenVisionWorker {
 	// ======= 3/ Matching ==================
 	// ======================================
 
-	private static func matchOptions(_ raw: [String: Any]?) -> ScreenVisionMatchOptions? {
-		guard let raw = raw,
-			let threshold = (raw["threshold"] as? NSNumber)?.doubleValue,
-			let scales = (raw["scales"] as? [NSNumber])?.map({ $0.doubleValue }), !scales.isEmpty,
-			let minPx = raw["coarse_min_px"] as? Int,
-			let margin = (raw["coarse_margin"] as? NSNumber)?.doubleValue,
-			let candidates = raw["coarse_candidates"] as? Int
-		else { return nil }
-		let known = (raw["display_scales"] as? [NSNumber])?.map({ $0.doubleValue }) ?? []
-		return ScreenVisionMatchOptions(threshold: threshold, scales: scales, coarseMinPx: minPx,
-			coarseMargin: margin, coarseCandidates: candidates, displayScales: known)
-	}
-
 	/// Finds every template of a request in a gray image; hits are in that image's pixels.
 	/// displayScale is the display scale of that image (pixels per point), nil when the caller does not know it;
 	/// a template that recorded its capture scale is then matched at their exact ratio.
 	private static func match(_ gray: ScreenVisionGray, _ request: [String: Any],
 		displayScale: Double?) -> ([[String: Any]], [String: String])? {
-		guard let options = matchOptions(request["options"] as? [String: Any]) else { return nil }
+		guard let options = ScreenVisionMatchOptions(request: request["options"]) else { return nil }
 		var hits: [[String: Any]] = []
 		var refused: [String: String] = [:]
 		for template in (request["templates"] as? [[String: Any]]) ?? [] {
