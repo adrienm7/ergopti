@@ -35,7 +35,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
-const { OUT, TEST_APK, run } = require('./build-apk.cjs');
+const { TEST_APK } = require('./build-apk.cjs');
 const wordFiles = require('./word-files.cjs');
 const {
 	CLASSES,
@@ -46,6 +46,7 @@ const {
 	describeApp,
 	sdkFolder
 } = require('./run-tests.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const BENCH = path.join(OUT, 'bench-classes');
@@ -71,6 +72,14 @@ const SAMPLED = `<?xml version="1.0" encoding="UTF-8"?>
 </configuration>
 `;
 
+/**
+ * How the benchmarks run, so that a count is the same from one run to the next. Without the first, the compiler leaves
+ * out some objects, or not, as the load of the machine lets it. The usual collector counts whole regions of memory, and
+ * the serial one leaves dead space between two cleanings unless it packs at each: the same code cost up to 90 KB more or
+ * less, near a budget.
+ */
+const COUNTED = ['-XX:-DoEscapeAnalysis', '-XX:+UseSerialGC', '-XX:MarkSweepAlwaysCompactCount=1'];
+
 /** Runs one of the benchmarks, and reads what it printed. */
 async function runPart(part, entries, where) {
 	const result = path.join(OUT, `bench-${part}.tsv`);
@@ -83,8 +92,7 @@ async function runPart(part, entries, where) {
 		: [];
 	fs.rmSync(result, { force: true });
 	const failure = await beside(part, [
-		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
-		'-XX:-DoEscapeAnalysis',
+		...COUNTED,
 		...recorder,
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${path.join(OUT, 'sdk')}`],
 		...[WORDS, `-Dbench.out=${result}`, '-cp', classpath(entries)],
@@ -179,7 +187,7 @@ function over(rows, { slack, most }) {
 		const allowed = row.unit === 'B' ? limit * (1 + slack / PERCENT) : limit;
 		return row.median <= allowed
 			? []
-			: [`${name}: ${shown(row.median, row.unit)}, for ${shown(limit, row.unit)} at most`];
+			: [`${name}: ${shown(row.median, row.unit)}, for ${shown(allowed, row.unit)} at most`];
 	});
 }
 

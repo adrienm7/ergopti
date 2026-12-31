@@ -140,6 +140,7 @@ final class ScreenVisionMatcherTests: XCTestCase {
 			let t = try template(corpus, vector["template"] as! String)
 			let overrides = (vector["options"] as? [String: Any]) ?? [:]
 			let result = ScreenVisionMatcher.find(image, t, try options(corpus, threshold: nil, overrides: overrides))
+			XCTAssertEqual(result.uniform, vector["reason"] as? String == "template_uniform", "\(id) uniform")
 			guard let expect = vector["expect"] as? [String: Any] else {
 				XCTAssertNil(result.hit, "\(id) must not match")
 				continue

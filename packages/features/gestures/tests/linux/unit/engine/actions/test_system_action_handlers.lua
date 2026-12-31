@@ -31,6 +31,7 @@ helpers.describe("system actions handed to their owners (system-handlers)", func
 			helpers.assert_eq(Actions.HANDLERS.take_note(seen.deps), "noted")
 			helpers.assert_true(calls.note == seen.deps.run_background)
 			helpers.assert_eq(Actions.HANDLERS.hotstring_palette(seen.deps), "open hotstring_palette")
+			helpers.assert_eq(Actions.HANDLERS.emoji_picker(seen.deps), "open emoji_picker")
 			Actions.HANDLERS.spotlight_mouse(seen.deps)
 			helpers.assert_eq(calls.spot, true)
 		end)

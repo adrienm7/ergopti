@@ -86,7 +86,7 @@ public final class KeySearch {
 	}
 
 	/** The scores are ten times the logarithm of a share of a billion words: this is the score of all of them. */
-	private static final int ALL = 90;
+	private static final int ALL = Limits.SCORE_WHOLE;
 	private static final String ELIDED = "aeiouyh";
 
 	private final Letters letters;
@@ -207,6 +207,24 @@ public final class KeySearch {
 			}
 		});
 		return all.size() > count ? new ArrayList<Found>(all.subList(0, count)) : all;
+	}
+
+	/**
+	 * The same words, the whole ones in the order of the sentence before. One the engine offers in no language, « l’ami »
+	 * or a word of the user, keeps its place.
+	 */
+	public List<Found> words(Context context, int count, WordEngine engine) {
+		List<Found> found = words(context, count);
+		Map<String, Found> whole = new HashMap<String, Found>();
+		for (Found one : found) if (one.whole) whole.put(letters.toLower(one.text), one);
+		if (whole.size() < 2) return found;
+		List<Found> ranked = new ArrayList<Found>();
+		for (WordEngine.Suggestion next : engine.rank(context, new ArrayList<String>(whole.keySet()), count))
+			ranked.add(whole.get(letters.toLower(next.text)));
+		int next = 0;
+		for (int i = 0; i < found.size(); i++)
+			if (found.get(i).whole && ranked.contains(found.get(i))) found.set(i, ranked.get(next++));
+		return found;
 	}
 
 	private static void keep(Map<String, Found> best, String word, Found found) {

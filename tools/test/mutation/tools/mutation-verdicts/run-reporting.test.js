@@ -107,6 +107,19 @@ test('the budget is not spent until its last millisecond is past', { skip }, () 
 	assert.match(run('--budget=1').said, /\{"killed":1,"not run":2\}; 2 left out$/m);
 });
 
+test('the files of another system are named, and do not fail the run', { skip }, () => {
+	const elsewhere = { state: 'not judged on this system', capped: true };
+	shop.scenario({ verdicts: { '1 -> 2': elsewhere } });
+	const { said, status } = run();
+	assert.match(said, /^Mutation score 100\.00 % over 3 of 3 mutants/m);
+	assert.match(
+		said,
+		/^1 mutant\(s\) are in files built for another system, to judge there: a\.lua$/m
+	);
+	assert.doesNotMatch(said, /left out/);
+	assert.equal(status, 0, said);
+});
+
 test('a sample takes distinct mutants spread over the list', { skip }, () => {
 	shop.scenario();
 	run('--sample=2');

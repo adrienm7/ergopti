@@ -164,15 +164,14 @@ function readsCheckoutOnce(Impact) {
 	const mentions = () =>
 		git.calls.filter((args) => args[0] === 'grep' && args.some((arg) => arg.startsWith('tools/[')))
 			.length;
-	const facts = ({ closure, domains, siteClosure }) => ({ closure, domains, siteClosure });
-	const read = Impact.repositoryPortsReader();
+	const read = files.map((changed) => Impact.repositoryPorts(changed));
 	git.calls = [];
-	const shared = files.map((changed) => facts(read(changed)));
-	const once = mentions();
-	assert.ok(once > 0, 'the checkout is read');
-	const apart = files.map((changed) => facts(Impact.repositoryPorts(changed)));
-	assert.equal(mentions(), once * (files.length + 1), 'one reader searches the checkout once');
-	assert.deepEqual(shared, apart, 'and answers as separate reads do');
+	for (const [index, changed] of files.entries()) {
+		const again = Impact.repositoryPorts(changed);
+		assert.equal(again.closure, read[index].closure, changed[0]);
+		assert.equal(again.siteClosure, read[0].siteClosure, changed[0]);
+	}
+	assert.equal(mentions(), 0, 'what the checkout alone decides is not searched again');
 }
 
 /** A script reaches what runs it by name, after npm, in a workflow or an action. */
@@ -209,7 +208,9 @@ function failures(Impact, base) {
 	const has = (flag) => (args) => args[0] === 'grep' && args.includes(flag);
 	failing(has('-o'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
 	const port = () => Impact.quotedReadPort(['notes/a/b']);
-	failing(has('-l'), 2, port, /planted git grep -l/);
+	// One process searches the projections once: only a planner that has not yet can fail there.
+	const unread = () => planner().quotedReadPort(['notes/a/b']);
+	failing(has('-l'), 2, unread, /planted git grep -l/);
 	failing(has('-z'), 2, port, /planted git grep -I/);
 	failing(has('-f'), 2, () => Impact.siteReadPort(['notes/a'], new Set()), /planted git grep/);
 	git.fails = (args) => (has('-f')(args) ? 1 : undefined);

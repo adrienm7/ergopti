@@ -505,6 +505,8 @@
 				"dist": {
 					"HotstringEditor.svelte": true,
 					"HotstringEditor.svelte.d.ts": true,
+					"casing.d.ts": true,
+					"casing.js": true,
 					"editor_model.d.ts": true,
 					"editor_model.js": true,
 					"index.d.ts": true,
@@ -930,24 +932,22 @@
 							"list.txt": true,
 							"words.txt": true
 						},
-						"caps_word.json": true,
-						"dates.json": true,
 						"emoji.json": true,
-						"gestures.json": true,
 						"hotstrings.json": true,
 						"look.json": true,
-						"mail.json": true,
 						"settings": {
 							"choices.json": true,
 							"pages.json": true
 						},
 						"shapes.json": true,
-						"themes.json": true,
-						"typing.json": true
+						"themes.json": true
 					}
 				},
 				"package.json": true,
 				"src": {
+					"common": {
+						"emoji_catalogue.js": true
+					},
 					"node": {
 						"index.js": true
 					}

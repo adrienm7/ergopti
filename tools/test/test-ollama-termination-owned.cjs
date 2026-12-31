@@ -12,7 +12,7 @@
  * ROOT CAUSE ENCODED:
  * The macOS launch path ran `pkill -f '[o]llama serve'` before every start
  * (item 120, formerly 46/47/48). That killed any `ollama serve` on the Mac,
- * including one the user started outside Ergopti. a8d2b45196 replaced it with
+ * including one the user started outside the app. a8d2b45196 replaced it with
  * the owned foreground daemon but added no guard, so the broad kill could come
  * back in any driver without a failing test.
  *

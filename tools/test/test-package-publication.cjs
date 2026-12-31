@@ -346,6 +346,12 @@ async function documentsAsked(realFetch) {
 			{ npm: [entry('old')], pypi: [python], byHand: ['@ergopti/new'] },
 			'only the package npm already knows is sent; the first version waits for a person'
 		);
+		globalThis.fetch = async (url) => ({ status: url.includes('/fresh/') ? 200 : 404 });
+		assert.deepEqual(
+			(await Plan.unpublished({ npm: [], pypi: [python, { ...python, name: 'other' }] })).pypi,
+			[{ ...python, name: 'other' }],
+			'a version PyPI holds is not sent again'
+		);
 		globalThis.fetch = async (url) => ({ status: url.endsWith('/1.0.0') ? 404 : 503 });
 		await assert.rejects(
 			Plan.unpublished({ npm: [entry('old')], pypi: [] }),

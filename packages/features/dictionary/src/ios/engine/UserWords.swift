@@ -146,6 +146,23 @@ public final class UserWords {
 		words.keys.sorted { $0.lexicographicallyPrecedes($1) }.map(UserWords.text)
 	}
 
+	/// A word remembered: how many times it was typed, its place among all the uses, and whether its correction was taken back.
+	public typealias Known = (word: String, times: Int, last: Int, isKept: Bool)
+
+	/// Every word remembered, the most typed first.
+	public func known() -> [Known] {
+		words.map { (UserWords.text($0.key), $0.value.times, $0.value.last, $0.value.kept) }.sorted { ($0.times, $0.last) > ($1.times, $1.last) }
+	}
+
+	/// Makes a word known as if it had been typed that many times, whatever was known of it.
+	public func restore(_ word: Units, times: Int, isKept: Bool) {
+		precondition(times >= 1, "a known word was typed")
+		guard let lower = learnable(word) else { return }
+		clock += 1
+		set(lower, Use(times: times, last: clock, kept: isKept))
+		while words.count + pairCount > maxEntries { dropLeastUsed() }
+	}
+
 	/// What frequent use adds to a gain, or nil when it is not learned yet.
 	private func extra(_ use: Use?) -> Int? {
 		guard let use, use.times >= minTimes else { return nil }

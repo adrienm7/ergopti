@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Runtime Host Adapter (Hammerspoon)
 --- DESCRIPTION:
---- The operating-system boundary of the runtimes Ergopti starts on demand
+--- The operating-system boundary of the runtimes the app starts on demand
 --- (ai/engine/runtimes/mtplx.lua, ai/engine/runtimes/control.lua): the
 --- processor and macOS version, files, child processes, loopback HTTP and
 --- timers. The engine modules hold no hs.* call, and the tests replace this

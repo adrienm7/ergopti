@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Input Source Broker Regression Tests
 --- DESCRIPTION:
---- Proves that Ergopti owns Hammerspoon's setter-only input-source callback once
+--- Proves that the app owns Hammerspoon's setter-only input-source callback once
 --- and multiplexes every subsystem through that single native owner.
 --- ==============================================================================
 

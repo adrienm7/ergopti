@@ -225,6 +225,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "pick_color" })
 	Items.Push({ Kind: "action", Id: "open_emoji_picker" })
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
+	Items.Push({ Kind: "action", Id: "emoji_picker" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
@@ -328,6 +329,7 @@ GestureActionCatalogueData() {
 	Actions["doc_start"] := { Family: "sg", LabelKey: "sg_actions.doc_start", Parameter: "", Confirm: false }
 	Actions["double_click"] := { Family: "sg", LabelKey: "sg_actions.double_click", Parameter: "", Confirm: false }
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
+	Actions["emoji_picker"] := { Family: "sg", LabelKey: "sg_actions.emoji_picker", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
 	Actions["end"] := { Family: "sg", LabelKey: "sg_actions.end", Parameter: "", Confirm: false }
 	Actions["enter"] := { Family: "sg", LabelKey: "sg_actions.enter", Parameter: "", Confirm: false }

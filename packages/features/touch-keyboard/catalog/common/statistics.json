@@ -1,0 +1,35 @@
+{
+	"_comment": "The page of the typing statistics of the phones: Android compiles it in, iOS reads it. periods are the days a figure adds up, today included; a day older than the longest one is erased. figures are the lines of a period, in their order: the code computes each by its id, as the metrics service does on a computer. unit follows the value.",
+	"periods": [
+		{ "days": 1, "name": "Aujourd’hui" },
+		{ "days": 7, "name": "7 derniers jours" },
+		{ "days": 30, "name": "30 derniers jours" },
+		{ "days": 365, "name": "365 derniers jours" }
+	],
+	"figures": [
+		{
+			"id": "speed",
+			"name": "Vitesse",
+			"unit": " mots par minute",
+			"how": "Un mot compte cinq caractères, espaces comprises. Une longue pause ne compte pas. Le texte écrit par une hotstring ou une suggestion compte."
+		},
+		{
+			"id": "keys",
+			"name": "Touches",
+			"unit": "",
+			"how": "Chaque appui qui écrit ou qui efface."
+		},
+		{
+			"id": "errors",
+			"name": "Erreurs",
+			"unit": "",
+			"how": "Chaque appui sur Effacer, et sa part de toutes les touches."
+		},
+		{
+			"id": "time",
+			"name": "Temps de frappe",
+			"unit": "",
+			"how": "Le temps entre deux touches, sans les longues pauses."
+		}
+	]
+}

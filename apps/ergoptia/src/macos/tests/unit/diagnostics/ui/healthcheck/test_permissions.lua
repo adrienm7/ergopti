@@ -130,7 +130,7 @@ helpers.describe("healthcheck: remap approval state", function()
 			end)
 	end)
 
-	helpers.it("reports the helper as not used while Ergopti does not use Karabiner", function()
+	helpers.it("reports the helper as not used while the app does not use Karabiner", function()
 		with_permissions({ accessibility = { true }, screen_recording = { true }, guardian = "not_used" },
 			function(H)
 				helpers.assert_eq(states_of(H.collect_permissions(IDS)).login_items, "not_used")

@@ -47,6 +47,7 @@ const { publicUrl } = require('../../build/build-site-static.cjs');
 const { derived } = require('../../lib/host/derived-cache.cjs');
 const KeyboardForms = require('../../lib/layouts/keyboard-forms.cjs');
 const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-table-pack.cjs');
+const { TREE_READER, treeText } = require('../../lib/layouts/analysis/corpus-tree-pack.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../../lib/layouts/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
@@ -1153,19 +1154,21 @@ function corpusSource(id, table, licence) {
 		'',
 		TABLE_READER,
 		'',
+		TREE_READER,
+		'',
 		'// eslint-disable-next-line no-var',
 		'var LAYOUT_ANALYSIS_CORPORA = typeof LAYOUT_ANALYSIS_CORPORA === "object" ? LAYOUT_ANALYSIS_CORPORA : {};',
-		`LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}] = {"chars":${tableText(table.chars, patterns)},` +
-			`"bigrams":${tableText(table.bigrams, patterns)},"trigrams":${tableText(table.trigrams, patterns)}` +
+		`LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}] = ${treeText(table, patterns)};`,
+		`Object.assign(LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}], {` +
 			(table.breaks
-				? `,"breaks":{"chars":${tableText(table.breaks.chars, patterns)},` +
+				? `"breaks":{"chars":${tableText(table.breaks.chars, patterns)},` +
 					`"bigrams":${tableText(table.breaks.bigrams, patterns)},` +
-					`"trigrams":${tableText(table.breaks.trigrams, patterns)}}`
+					`"trigrams":${tableText(table.breaks.trigrams, patterns)}},`
 				: '') +
-			(table.analysers ? `,"analysers":${analyserText(table.analysers, patterns)}` : '') +
-			`,"references":${JSON.stringify(table.references)}` +
+			(table.analysers ? `"analysers":${analyserText(table.analysers, patterns)},` : '') +
+			`"references":${JSON.stringify(table.references)}` +
 			(table.words ? `,"words":${tableText(table.words, patterns)}` : '') +
-			'};',
+			'});',
 		''
 	].join('\n');
 }

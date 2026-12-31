@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed Python Native Ports (Linux)
 --- DESCRIPTION:
---- The daemon's own effects behind Ergopti's Python (registry.lua
+--- The daemon's own effects behind the app's Python (registry.lua
 --- managed_python): what the download, tar and rm are asked, how a child that
 --- was never admitted is settled, which folder is recognized as the one
 --- created, and what the install window is told. The transaction that uses

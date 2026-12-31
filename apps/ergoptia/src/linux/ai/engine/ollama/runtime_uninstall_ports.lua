@@ -78,27 +78,27 @@ function M.new(llm, deps)
 		delete_models = function(done)
 			local models, known = llm.get_cached_models_status()
 			if known ~= true or type(models) ~= "table" then
-				Logger.error(LOG, "The models to delete are not known: Ergopti's Ollama is not running.")
+				Logger.error(LOG, "The models to delete are not known: the app's Ollama is not running.")
 				return done(false)
 			end
 			return require("ai.engine.ollama.runtime_uninstall").delete_each(models, llm.delete_model,
 				function(ok, refused)
-					if ok then Logger.info(LOG, "Deleted %d model(s) of Ergopti's Ollama.", #models)
+					if ok then Logger.info(LOG, "Deleted %d model(s) of the app's Ollama.", #models)
 					else Logger.error(LOG, "The model '%s' could not be deleted.", tostring(refused)) end
 					return done(ok)
 				end)
 		end,
 		stop = function(done)
 			local stopped = llm.stop_runtime() == true
-			if not stopped then Logger.error(LOG, "Ergopti's Ollama did not stop; nothing is removed.") end
+			if not stopped then Logger.error(LOG, "The app's Ollama did not stop; nothing is removed.") end
 			return done(stopped)
 		end,
 		remove_files = function(_, done)
 			local folder = runtime()
 			if type(folder) ~= "string" or folder == "" then return done(false) end
-			local operation = retention.remove({ folder }, process(), timeout_ms, "Ergopti's Ollama", done)
+			local operation = retention.remove({ folder }, process(), timeout_ms, "Managed Ollama", done)
 			if operation == nil then
-				Logger.error(LOG, "The removal of Ergopti's Ollama could not start.")
+				Logger.error(LOG, "The removal of the app's Ollama could not start.")
 				return done(false)
 			end
 		end,
@@ -124,12 +124,12 @@ end
 --- @param deps table|nil Port dependencies (tests).
 --- @param on_done function|nil Receives the sequence's result.
 function M.uninstall(llm, remove_models, notify, i18n_get, deps, on_done)
-	Logger.start(LOG, "Uninstalling Ergopti's Ollama (models %s)…", remove_models and "removed" or "kept")
+	Logger.start(LOG, "Uninstalling the app's Ollama (models %s)…", remove_models and "removed" or "kept")
 	require("ai.engine.ollama.runtime_uninstall").run(remove_models, M.new(llm, deps), function(result)
 		if result.ok then
-			Logger.success(LOG, "Ergopti's Ollama is uninstalled.")
+			Logger.success(LOG, "The app's Ollama is uninstalled.")
 		else
-			Logger.error(LOG, "The uninstall of Ergopti's Ollama stopped at its '%s' step.", tostring(result.step))
+			Logger.error(LOG, "The uninstall of the app's Ollama stopped at its '%s' step.", tostring(result.step))
 		end
 		local title = i18n_get(result.ok and "ollama.uninstall.done_title" or "ollama.uninstall.failed_title")
 		local ok, sent = pcall(notify, i18n_get(result.message), { title = title, level = result.ok and "success" or "error" })

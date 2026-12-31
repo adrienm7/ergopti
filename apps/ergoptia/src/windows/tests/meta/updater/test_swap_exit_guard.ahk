@@ -93,7 +93,7 @@ _TUSEG_AckGuardsExitIntent() {
 	Assert(InStr(ExitBody, "_Updater_IntentOwner(TransactionId)") > 0
 		and InStr(ExitBody, "_Updater_ExitIntentStillAuthorized(Owner)") > 0
 		and InStr(ExitBody, "ExitApp(0)") > 0,
-		"ExitApp must revalidate suspend state plus the exact live intent owner")
+		"ExitApp must revalidate the exact live intent owner")
 	PublishPos := InStr(ExitBody,
 		"_Updater_PublishExitInvocation(TransactionId, Owner)")
 	ExitPos := InStr(ExitBody, "ExitApp(0)", , PublishPos)
@@ -148,18 +148,17 @@ _TUSEG_ChildWaitsForFinalExitAndExactParent() {
 Test("updater swap: child waits for FinalExit and exact parent before mutation",
 	_TUSEG_ChildWaitsForFinalExitAndExactParent)
 
-_TUSEG_PauseBetweenAckAndOnExitRevokesEveryBoundary() {
+_TUSEG_EveryBoundaryReadsTheChild() {
 	global UPDATER_SWAP_SYNCHRONIZE
 	HelperBody := _DriverFuncBody("_Updater_ExitIntentStillAuthorized")
-	Assert(HelperBody != "" and InStr(HelperBody, "SuspendedOverride") > 0
-		and InStr(HelperBody, 'Owner["ProcessHandle"]') > 0,
-		"the shared authorization seam must check injected pause state and the exact child handle")
+	Assert(HelperBody != "" and InStr(HelperBody, 'Owner["ProcessHandle"]') > 0,
+		"the shared authorization must check the exact child handle")
 	for FunctionName in ["_Updater_RequestExitForIntent",
 		"_Updater_SignalFinalExitForIntent",
 		"_Updater_TransferExitIntentAfterShutdownGates"] {
 		Body := _DriverFuncBody(FunctionName)
 		Assert(InStr(Body, "_Updater_ExitIntentStillAuthorized") > 0,
-			FunctionName . " must revalidate pause and child liveness independently")
+			FunctionName . " must revalidate child liveness independently")
 	}
 
 	ProcessHandle := DllCall("OpenProcess", "UInt", UPDATER_SWAP_SYNCHRONIZE,
@@ -168,14 +167,11 @@ _TUSEG_PauseBetweenAckAndOnExitRevokesEveryBoundary() {
 		"positive control: the test needs a live exact process handle")
 	try {
 		Owner := Map("ProcessHandle", ProcessHandle)
-		Assert(_Updater_ExitIntentStillAuthorized(Owner, false),
-			"Ack-time authorization must accept an unsuspended live exact child")
-		Assert(!_Updater_ExitIntentStillAuthorized(Owner, true),
-			"a Pause landing before OnExit must revoke the same owner without suspending the test suite")
+		Assert(_Updater_ExitIntentStillAuthorized(Owner), "a live exact child is accepted")
 	} finally {
 		_Updater_CloseNativeSwapHandle(ProcessHandle)
 	}
 }
 
-Test("updater swap: Pause between Ack and OnExit revokes request, signal, and transfer",
-	_TUSEG_PauseBetweenAckAndOnExitRevokesEveryBoundary)
+Test("updater swap: request, signal and transfer each read the exact child again",
+	_TUSEG_EveryBoundaryReadsTheChild)

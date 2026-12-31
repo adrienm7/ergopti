@@ -12,17 +12,17 @@ final class Eraser {
 	static final String SPEED = "backSpeed",
 		WORDS = "backWords",
 		SLIDE = "backSlide";
-	static final int SPEED_USUAL = 100;
+	static final int SPEED_USUAL = Shared.Tuning.ERASER_SPEED_USUAL;
 	/** How far a finger goes for each word, in dp. */
-	static final int STEP = 22;
+	static final int STEP = Shared.Tuning.ERASER_STEP;
 	/** The wait between two letters, at first then once the finger clearly stays; after so many of them, words. */
-	private static final int SLOW_MS = 75,
+	private static final int SLOW_MS = Shared.Tuning.ERASER_SLOW_MS,
 		FAST_MS = 35,
 		WORD_MS = 170,
 		FAST_AFTER = 12,
 		WORDS_AFTER = 30;
 	/** What a slide may remove at most: nobody means more, and the application copies it all. */
-	private static final int MOST = 2000;
+	private static final int MOST = Shared.Tuning.ERASER_MOST;
 	private static final int PERCENT = 100;
 
 	private final Clavier k;
@@ -99,5 +99,5 @@ final class Eraser {
 	}
 
 	/** The longest thing Backspace removes at once, in characters: an emoji made of several. */
-	private static final int LETTER = 24;
+	private static final int LETTER = Shared.Tuning.ERASER_LETTER;
 }

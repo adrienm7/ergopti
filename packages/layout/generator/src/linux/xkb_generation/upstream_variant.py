@@ -222,7 +222,7 @@ def main() -> int:
                 stale.append(name)
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8", newline="\n")
+        path.write_bytes(text.encode("utf-8"))
     if stale:
         print(f"stale: {', '.join(stale)}; run {Path(__file__).name}", file=sys.stderr)
     return 1 if stale else 0

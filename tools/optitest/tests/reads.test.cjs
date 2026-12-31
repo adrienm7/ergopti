@@ -61,6 +61,31 @@ test('an entry covers its file, its name anywhere, and every folder below its ow
 		assert.equal(held.ownersOf(file), null, file);
 });
 
+test('a file is covered as soon as an entry says so, and has an owner then', () => {
+	const held = new Entry.Coverage();
+	const files = ['top.lua', 'LICENSE', 'a/LICENSE', 'a/b/x.lua', 'a/b/y.lua', 'a/b/x.toml'];
+	const covered = () => {
+		const names = files.filter((file) => held.covers(file));
+		assert.deepEqual(
+			names,
+			files.filter((file) => held.ownersOf(file) !== null)
+		);
+		return names;
+	};
+	assert.deepEqual(covered(), []);
+	const steps = {
+		'*.lua': ['top.lua'],
+		'**/LICENSE': ['top.lua', 'LICENSE', 'a/LICENSE'],
+		'a/b/y.lua': ['top.lua', 'LICENSE', 'a/LICENSE', 'a/b/y.lua'],
+		'a/*.lua': ['top.lua', 'LICENSE', 'a/LICENSE', 'a/b/x.lua', 'a/b/y.lua'],
+		'a/b/*.toml': files
+	};
+	for (const [entry, expected] of Object.entries(steps)) {
+		held.add(entry, 'reader');
+		assert.deepEqual(covered(), expected, entry);
+	}
+});
+
 test('a folder counts the files of each extension it holds, itself and below', () => {
 	assert.deepEqual(
 		Object.fromEntries(Entries.census(['a/b/x.lua', 'a/y.lua', 'a/Makefile', 'z.lua'])),

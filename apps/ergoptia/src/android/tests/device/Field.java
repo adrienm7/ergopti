@@ -53,6 +53,20 @@ public class Field extends Activity {
 		);
 	}
 
+	/** The size this page takes when the screen turns: one that is no longer shown may take it too, or keep the former. */
+	@Override
+	public void onConfigurationChanged(android.content.res.Configuration c) {
+		super.onConfigurationChanged(c);
+		Log.i("Probe", action() + " turns to " + c.screenWidthDp + " x " + c.screenHeightDp);
+	}
+
+	/** When this page is no longer the one of the user, to compare with what the keyboard does then. */
+	@Override
+	public void onWindowFocusChanged(boolean has) {
+		super.onWindowFocusChanged(has);
+		Log.i("Probe", action() + (has ? " has" : " loses") + " the window");
+	}
+
 	/** What this page answers to. */
 	String action() {
 		return "probe.FIELD";

@@ -1,6 +1,6 @@
 ---
 name: adversarial-audit
-description: Audit one Ergopti driver (AutoHotkey or Hammerspoon) adversarially with reproducible evidence and a findings.json, without implementing fixes. Use for robustness audits, latent-bug hunts, "fais un audit AHK", "fais un audit Hammerspoon", "cherche les bugs latents", "audit the Windows driver"; use perf-profiling for performance-only audits and implement-audit-findings to fix an existing audit.
+description: Audit one Ergoptia driver (AutoHotkey or Hammerspoon) adversarially with reproducible evidence and a findings.json, without implementing fixes. Use for robustness audits, latent-bug hunts, "fais un audit AHK", "fais un audit Hammerspoon", "cherche les bugs latents", "audit the Windows driver"; use perf-profiling for performance-only audits and implement-audit-findings to fix an existing audit.
 ---
 
 # Adversarial audit

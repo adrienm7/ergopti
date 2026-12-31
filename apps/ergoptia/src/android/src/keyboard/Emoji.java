@@ -5,7 +5,6 @@ import android.graphics.Paint;
 import java.io.IOException;
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -16,13 +15,13 @@ final class Emoji {
 	/** The names of the skin tones, in the order of their characters. */
 	private static final String[] TONES = Shared.Emoji.TONES;
 	/** Words of the search that stand in every sentence and would bring an emoji each time. */
-	private static final String VAGUE =
+	static final String VAGUE =
 		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
 	private static final int FIRST_TONE = 0x1f3fb;
 	/** The least letters of a word that names an emoji. */
-	static final int SHORTEST = 3;
+	static final int SHORTEST = Shared.Tuning.EMOJI_SEARCH_SHORTEST;
 	/** The least letters of a keyword that names an emoji. */
-	private static final int KEYWORD = 4;
+	private static final int KEYWORD = Shared.Tuning.EMOJI_SEARCH_KEYWORD;
 
 	/** What the font of the phone can draw; a test gives its own. */
 	interface Font {
@@ -46,86 +45,52 @@ final class Emoji {
 		final List<Group> groups = new ArrayList<Group>();
 		private final List<Emoji> all = new ArrayList<Emoji>();
 		private final Font font;
-		private boolean searchable;
+		private EmojiNames names;
 
 		Catalog(String list, Font font) {
 			this.font = font;
 			Group g = null;
 			int line = 0;
-			for (String l : list.split("\n")) {
-				if (l.startsWith("# ")) {
+			for (int from = 0, to; from < list.length(); from = to + 1) {
+				to = list.indexOf('\n', from);
+				if (to < 0) to = list.length();
+				if (list.startsWith("# ", from)) {
 					// The first line gives the versions.
-					if (line++ > 0) groups.add((g = new Group(l.substring(2))));
+					if (line++ > 0) groups.add((g = new Group(list.substring(from + 2, to))));
 					continue;
 				}
-				String[] f = l.split("\t");
-				Emoji e = new Emoji(all.size(), f[0], f[1], f.length > 2 ? f[2].split(" ") : new String[0]);
+				int name = list.indexOf('\t', from) + 1,
+					tones = list.indexOf('\t', name) + 1;
+				boolean toned = tones > 0 && tones <= to;
+				Emoji e = new Emoji(
+					all.size(),
+					list.substring(from, name - 1),
+					list.substring(name, toned ? tones - 1 : to),
+					toned ? list.substring(tones, to) : ""
+				);
 				all.add(e);
 				e.shown = font.draws(e.text);
 				if (e.shown) g.emojis.add(e);
 			}
 		}
 
-		/** Adds the words of the search, one line for each emoji of the list. */
-		void words(String text) {
-			String[] lines = text.split("\n");
-			if (lines.length != all.size()) throw new IllegalArgumentException(
-				lines.length + " lines of words for " + all.size() + " emojis"
-			);
-			for (Emoji e : all) {
-				String l = lines[e.at];
-				int bar = l.indexOf('|');
-				e.names = " " + l.substring(0, bar).replace(";", " ; ") + " ";
-				e.words = " " + l.substring(bar + 1) + " ";
-			}
-			naming = naming();
-			searchable = true;
-		}
-
-		/**
-		 * The hash of every word that names an emoji by itself, in order. A letter asks whether its word is one: nearly
-		 * always it is not, and the names of all the emojis need no reading to say so. Two words of one hash only cost the
-		 * full search.
-		 */
-		private int[] naming;
-
-		private int[] naming() {
-			int[] found = new int[1 << 12];
-			int count = 0;
-			for (Emoji e : all)
-				for (String text : new String[] { e.names, e.words })
-					for (int from = 1, to; (to = text.indexOf(' ', from)) >= 0; from = to + 1) {
-						if (to == from || text.charAt(from) == ';') continue;
-						// A word of a longer name says too little; a keyword says enough from four letters on.
-						boolean alone =
-							text == e.words
-								? to - from >= KEYWORD
-								: (from == 1 || text.charAt(from - 2) == ';') &&
-									(to == text.length() - 1 || text.charAt(to + 1) == ';');
-						if (!alone) continue;
-						if (count == found.length) found = Arrays.copyOf(found, 2 * count);
-						found[count++] = text.substring(from, to).hashCode();
-					}
-			Arrays.sort(found, 0, count);
-			int kept = 0;
-			for (int i = 0; i < count; i++) if (i == 0 || found[i] != found[i - 1]) found[kept++] = found[i];
-			return Arrays.copyOf(found, kept);
+		/** Adds the words of the search. */
+		void words(byte[] file) {
+			names = new EmojiNames(file, all.size());
 		}
 
 		/** The emojis a word names by itself, the usual ones first; none for a word that says too little. */
 		List<Emoji> named(String word, EmojiUses uses, int most) {
 			List<Emoji> r = new ArrayList<Emoji>();
 			String w = Words.fold(word);
-			if (!searchable || w.length() < SHORTEST || Arrays.binarySearch(naming, w.hashCode()) < 0) return r;
-			if (VAGUE.contains(" " + w + " ")) return r;
+			// A word of a longer name says too little; a keyword says enough from four letters on.
+			boolean keyword = w.length() >= KEYWORD;
+			if (names == null || w.length() < SHORTEST || !names.alone(w, keyword) || VAGUE.contains(" " + w + " ")) return r;
+			byte[] slots = names.found(w, true);
 			for (Emoji e : find(w, uses)) {
 				if (r.size() == most) break;
-				if (
-					e.names.contains("; " + w + " ;") ||
-					e.names.startsWith(" " + w + " ;") ||
-					e.names.endsWith("; " + w + " ") ||
-					(w.length() >= KEYWORD && e.words.contains(" " + w + " "))
-				) r.add(e);
+				int own = slots[e.at] & 0xff;
+				if (names.length(e.at, own) == 1 || (keyword && (own & EmojiNames.KEYWORDS) != 0)) r.add(e);
 			}
 			return r;
 		}
@@ -139,7 +104,7 @@ final class Emoji {
 		/** The emoji without skin tone, then each of its tones that the font can draw. */
 		List<String> tones(Emoji e) {
 			List<String> l = new ArrayList<String>();
-			for (String t : e.tones) if (font.draws(t)) l.add(t);
+			if (e.toned()) for (String t : e.tones.split(" ")) if (font.draws(t)) l.add(t);
 			if (!l.isEmpty()) l.add(0, e.text);
 			return l;
 		}
@@ -152,14 +117,23 @@ final class Emoji {
 			final String[] asked = split(typed);
 			List<Found> l = new ArrayList<Found>();
 			if (asked.length == 0) return new ArrayList<Emoji>();
-			String[] wholes = new String[asked.length],
-				starts = new String[asked.length];
-			for (int i = 0; i < asked.length; i++) wholes[i] = (starts[i] = " " + asked[i]) + " ";
+			byte[][] wholes = new byte[asked.length][],
+				starts = new byte[asked.length][];
+			for (int i = 0; i < asked.length; i++) {
+				wholes[i] = names.found(asked[i], true);
+				starts[i] = names.found(asked[i], false);
+			}
 			for (Emoji e : all) {
 				if (!e.shown) continue;
 				boolean whole = e.has(wholes);
 				if (whole || e.has(starts)) l.add(
-					new Found(e, whole, uses.score(e.text), EmojiUses.usual(e.text), e.length(asked, whole ? " " : ""))
+					new Found(
+						e,
+						whole,
+						uses.score(e.text),
+						EmojiUses.usual(e.text),
+						names.length(e.at, e.all(whole ? wholes : starts))
+					)
 				);
 			}
 			Collections.sort(l);
@@ -195,11 +169,11 @@ final class Emoji {
 
 	final String text, name;
 	private final int at;
-	private final String[] tones;
+	/** Between spaces: they are only told apart for the emoji held. */
+	private final String tones;
 	private boolean shown;
-	private String names, words;
 
-	private Emoji(int at, String text, String name, String[] tones) {
+	private Emoji(int at, String text, String name, String tones) {
 		this.at = at;
 		this.text = text;
 		this.name = name;
@@ -232,7 +206,11 @@ final class Emoji {
 	/** The same list, ready for a search. */
 	static synchronized Catalog searchable(Context c) {
 		Catalog l = catalog(c);
-		if (!l.searchable) l.words(read(c, "emoji-words.txt"));
+		if (l.names == null) try {
+			l.words(Store.bytes(c, "emoji-names.bin"));
+		} catch (IOException e) {
+			throw new IllegalStateException("emoji names", e);
+		}
 		return l;
 	}
 
@@ -245,7 +223,7 @@ final class Emoji {
 	}
 
 	boolean toned() {
-		return tones.length > 0;
+		return !tones.isEmpty();
 	}
 
 	/** The name of the emoji as written, with its skin tones. */
@@ -258,21 +236,17 @@ final class Emoji {
 		return b.toString();
 	}
 
-	/** Whether each of these texts is in the names or in the words. */
-	private boolean has(String[] asked) {
-		for (String w : asked) if (!names.contains(w) && !words.contains(w)) return false;
+	/** Whether each of the words asked is in the names or in the keywords. */
+	private boolean has(byte[][] asked) {
+		for (byte[] slots : asked) if (slots[at] == 0) return false;
 		return true;
 	}
 
-	/** How many words the shortest name with all these words has. */
-	private int length(String[] asked, String end) {
-		int least = Integer.MAX_VALUE;
-		for (String n : names.split(";")) {
-			boolean all = true;
-			for (String w : asked) all &= n.contains(" " + w + end);
-			if (all) least = Math.min(least, n.split(" ").length);
-		}
-		return least;
+	/** The names that have all the words asked. */
+	private int all(byte[][] asked) {
+		int r = -1;
+		for (byte[] slots : asked) r &= slots[at];
+		return r;
 	}
 
 	/** The words of a text without accents nor capitals; make-emoji.mjs writes those of the emojis the same way. */

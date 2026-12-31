@@ -112,6 +112,15 @@ assert.equal(
 	0
 );
 
+// Our own side is shown with the family it belongs to, but for the web sites'.
+const ours = { description: 'Ours.', strengths: ['Quick.'], weaknesses: [], best_for: 'All.' };
+const withOurs = (dir) => ({ ...file(dir), file: { competitors: [], ours } });
+assert.deepEqual(
+	problems([withOurs('apps/beta')]),
+	missing('apps/beta', 'Ours.', 'Quick.', 'All.')
+);
+assert.deepEqual(problems([withOurs('apps/site')]), []);
+
 // The product's own words are translated beside the product, not where it is named.
 assert.deepEqual(
 	problems([

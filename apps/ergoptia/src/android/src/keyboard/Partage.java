@@ -18,7 +18,7 @@ public final class Partage extends ContentProvider {
 		return c.getPackageName() + ".partage";
 	}
 
-	private static final String GIVEN = "given-";
+	static final String GIVEN = "given-";
 
 	/**
 	 * A file for the picture about to be given, under a name that never served: the address an application received for
@@ -28,15 +28,24 @@ public final class Partage extends ContentProvider {
 		return fresh(c, GIVEN, type);
 	}
 
-	/** The same; the name says whether what it will hold is encrypted (Sealed). */
 	static File fresh(android.content.Context c, String name, String type) {
+		return fresh(c, name, type, true);
+	}
+
+	/**
+	 * The same.
+	 *
+	 * @param name Says whether what it will hold is encrypted (Sealed).
+	 * @param alone Whether those before go away: the pictures given together stay together.
+	 */
+	static File fresh(android.content.Context c, String name, String type, boolean alone) {
 		File[] old = c.getCacheDir().listFiles();
 		long at = System.currentTimeMillis();
 		if (old != null) for (File f : old) {
 			String n = f.getName();
 			if (!n.startsWith(GIVEN) && !n.startsWith(Sealed.GIVEN)) continue;
 			at = Math.max(at, Long.parseLong(n.substring(n.indexOf('-') + 1, n.indexOf('.'))) + 1);
-			if (!f.delete()) android.util.Log.w("Clavier", "picture not deleted");
+			if (alone && !f.delete()) android.util.Log.w("Clavier", "picture not deleted");
 		}
 		return new File(c.getCacheDir(), name + at + "." + type);
 	}

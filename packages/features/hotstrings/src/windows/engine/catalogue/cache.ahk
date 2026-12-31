@@ -306,6 +306,29 @@ HotstringsSeedLanguageCategoryGates(GateTarget) {
 	}
 }
 
+; The gates HotstringsSeedLanguageCategoryGates seeds that no static manifest row
+; declares: the menu's native groups, then the language packs. Whoever reads the
+; manifest alone does not know them, so the restore and the loader of config.toml
+; both ask here. Each once listed the language packs only, and the French family
+; the menu keeps among its native groups (french_distancesreduction) stayed off
+; after a restore, then was offered for deletion as an unused setting.
+; @returns {Array} The keys under [category_enabled].
+HotstringsUndeclaredCategoryGates() {
+	Gates := []
+	Groups := MenuManifest_LoadHotstringGroups(), CategoryGroups := _MG_LoadSubCategories()
+	for Categories in [Groups.standard, Groups.ergopti] {
+		for Category in Categories {
+			if !ManifestFindEntryByPath("category_enabled." . CategoryGroups[Category])
+				Gates.Push(CategoryGroups[Category])
+		}
+	}
+	for Pack in HotstringsLanguageCategories() {
+		for Category in Pack["categories"]
+			Gates.Push(Category["v2"])
+	}
+	return Gates
+}
+
 ; Native display name of a language pack's locale, from the generated locale
 ; table (itself built from common/core/i18n/data/locale_names.json). A pack naming a
 ; locale the table lacks is a broken index, not a row to label with a raw code.

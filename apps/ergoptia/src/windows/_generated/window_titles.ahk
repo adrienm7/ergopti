@@ -31,6 +31,7 @@ class WindowApp {
 	static CHANGELOG := "changelog"
 	static CONFIG_CLEANUP := "config_cleanup"
 	static DOWNLOAD_WINDOW := "download_window"
+	static EMOJI_PICKER := "emoji_picker"
 	static EMULATION_PICKER := "emulation_picker"
 	static ERGOTYPE := "ergotype"
 	static ERROR_DIALOG := "error_dialog"

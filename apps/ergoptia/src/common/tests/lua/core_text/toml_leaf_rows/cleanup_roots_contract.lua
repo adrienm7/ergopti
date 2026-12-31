@@ -36,12 +36,13 @@ local DIFFERENT = {
 --- check of a removal is there for a decoder and a scanner that disagree.
 --- @param after string Text decoded in place of the candidate.
 --- @param run function
-local function reading_candidate_as(after, run)
+--- @param at_once boolean|nil Whether the source itself is misread too.
+local function reading_candidate_as(after, run, at_once)
 	local Codec = require("core.text.engine.toml_codec")
 	local decode, calls = Codec.decode_with_shapes, 0
 	Codec.decode_with_shapes = function(source)
 		calls = calls + 1
-		return decode(calls % 2 == 0 and after or source)
+		return decode((at_once or calls % 2 == 0) and after or source)
 	end
 	local ok, detail = pcall(run)
 	Codec.decode_with_shapes = decode
@@ -115,6 +116,13 @@ local function register_scan(helpers, tools)
 			helpers.assert_eq(detail, case[2], case[3])
 			refuses(case[1], { "a" }, case[2], case[3] .. ", through render")
 		end
+		-- No text the decoder reads leaves a value open to the scanner: a decoder that
+		-- misread one must still not have its roots proven.
+		reading_candidate_as("a=1\n", function()
+			local receipt, detail = Roots.scan("a=[\n")
+			helpers.assert_nil(receipt)
+			helpers.assert_eq(detail, "unterminated TOML assignment")
+		end, true)
 	end)
 end
 

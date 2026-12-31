@@ -6,7 +6,7 @@
 --- Each Accessibility read an application leaves unanswered holds the main
 --- thread for the whole 0.5 s messaging timeout. The caret cascade asked up to
 --- seven reads plus two focused-window reads per render, so the field run's
---- hotstring preview over Ergopti's own selftest window held the main thread
+--- hotstring preview over the app's own selftest window held the main thread
 --- 2515 ms (2026-10-31 14:13:39). One render now stops at the first unanswered
 --- read, the application is not asked again for a short cooldown, and this
 --- process's own windows are never asked (tooltip-anchor-unanswered-ax).

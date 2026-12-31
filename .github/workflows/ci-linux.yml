@@ -2052,7 +2052,7 @@ jobs:
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv libgtk-3-0 libxtst6 dbus xvfb
         timeout-minutes: 20
 
-      # Every tray dialog is Ergopti's own GTK window (linux/core/ui/ui/dialog_host.lua),
+      # Every tray dialog is Ergoptia's own GTK window (linux/core/ui/ui/dialog_host.lua),
       # never the host's zenity or kdialog. The live profile runs the real public
       # consumers (text prompt, application and folder choosers, the menu's error
       # dialog) under five caption policies, reads each mapped window's caption
@@ -2081,13 +2081,13 @@ jobs:
             luajit apps/ergoptia/src/linux/tests/hardware/run_dialog_keyboard_walk.lua
         timeout-minutes: 5
 
-      # The user XKB installer runs on Ergopti's own Python, downloaded once on
+      # The user XKB installer runs on Ergoptia's own Python, downloaded once on
       # consent. The live probe drives the production path (managed HTTP
       # download of the pinned python-build-standalone archive, size and SHA-256
       # checks, unpack, publication by rename) in a private data folder, runs the
       # published interpreter, and checks a second request downloads nothing.
       # LuaJIT and luv come from the owned dialog host's prerequisites above.
-      - name: Ergopti's own Python downloads, verifies and runs
+      - name: The app's own Python downloads, verifies and runs
         if: ${{ !cancelled() && matrix.shard == 'desktop-webview' }}
         working-directory: apps/ergoptia/src/linux
         run: |
@@ -2395,7 +2395,7 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 'network-ai' }}
         run: python3 apps/ergoptia/src/linux/tests/hardware/core/run_managed_ollama_route_plan.py
         timeout-minutes: 3
-      # Enabling the AI beside a system Ollama starts Ergopti's own on its port; a PAC
+      # Enabling the AI beside a system Ollama starts Ergoptia's own on its port; a PAC
       # the lookup child cannot download warns, then the pull goes direct; a dead first
       # PAC relay walks on to DIRECT or a live relay (Ollama stand-in, system Duktape).
       - name: Qualify the owned Ollama start and PAC-unreachable pull
@@ -2509,7 +2509,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL https://ollama.com/install.sh | sh
-          # The Linux client asks only Ergopti's own port (defaults.json); a
+          # The Linux client asks only Ergoptia's own port (defaults.json); a
           # daemon the installer may start on the stock port is left alone.
           port="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["llm_ollama_owned_port"])' apps/ergoptia/src/common/ai/data/defaults.json)"
           (OLLAMA_HOST="127.0.0.1:$port" ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &) || true

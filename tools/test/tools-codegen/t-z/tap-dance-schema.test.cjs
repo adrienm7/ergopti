@@ -77,6 +77,9 @@ test('a splice that would not be JSON is refused', () => {
 	tree.write(SPEC, spec(2));
 	tree.write(SCHEMA, schema('').replace(/\n}\n$/, '\n'));
 	assert.throws(() => generate(), SyntaxError);
+	// So is a file cut down to the two bounds, which are still found in it.
+	tree.write(SCHEMA, `${block('hold_layer')}${T}"hold_modifier": {}\n}\n`);
+	assert.throws(() => generate(), SyntaxError);
 });
 
 test('the command writes a stale schema once and reports a current one', () => {

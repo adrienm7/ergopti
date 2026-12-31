@@ -246,4 +246,4 @@ _PGFL_Sibling(Home) {
 Test("Purge of the files: another computer's purge cleans this one's file (purge-files)",
 	JournalHome_Run.Bind(_PGFL_Run.Bind(_PGFL_Sibling)))
 
-Test("Purge of the files: with the metrics off too (purge-files)", ChildCases_Run.Bind("journal\purge_while_off_body.ahk", 6))
+Test("Purge of the files: with the metrics off too (purge-files)", ChildCases_Run.Bind("journal\purge_while_off_body.ahk", 7))

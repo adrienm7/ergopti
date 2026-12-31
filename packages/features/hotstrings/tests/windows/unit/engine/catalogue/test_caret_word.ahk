@@ -4,7 +4,7 @@
 ; MODULE: Word at the Caret Tests (Windows)
 ; DESCRIPTION:
 ; Replays the corpus the macOS and Linux suites replay
-; (common/tests/corpus/hotstrings/caret_word_vectors.json), reads the probe
+; (common/tests/corpus/hotstrings/caret_word.cases.json), reads the probe
 ; worker's payload over a scripted text range, and finds the field VS Code writes
 ; beside a copied line in a real clipboard format.
 ; ==============================================================================
@@ -13,7 +13,7 @@
 
 _CWT_Vectors() {
 	global _SharedDir
-	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\caret_word_vectors.json", "UTF-8"))["vectors"]
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\caret_word.cases.json", "UTF-8"))["vectors"]
 	AssertTrue(Vectors.Length > 20, "the corpus is read")
 	for Vector in Vectors {
 		Sides := StrSplit(Vector["text"], "|")

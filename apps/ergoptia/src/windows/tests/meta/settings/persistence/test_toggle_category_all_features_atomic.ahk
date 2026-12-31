@@ -1,33 +1,16 @@
 ﻿; apps/ergoptia/src/windows/tests/meta/settings/persistence/test_toggle_category_all_features_atomic.ahk
 
 ; ==============================================================================
-; MODULE: ToggleCategoryAllFeatures Atomicity Meta Test
+; MODULE: Live Rebuild Stays Interruptible Meta Test
 ; DESCRIPTION:
-; Static source guard for finding F39 (live-toggle-critical-window-too-narrow).
+; RebuildHotstringsLive does ~1.3 s of registration plus a recursive scan of the
+; personal files and extensions. A caller that holds Critical across it starves
+; the keyboard hook past LowLevelHooksTimeout, and Windows then silently DROPS
+; physical keystrokes (F-01, audit 2026-07-20). F33 removed Critical from its
+; body; only a scan of every caller can see one wrapping the call from outside.
 ;
-; ToggleCategoryAllFeatures's live-category branch used to mutate live Maps
-; during snapshot/restore and ApplyMasterGatesToFeatures(). A keystroke landing
-; in that multi-loop window could observe transiently inconsistent Features/
-; TapHold state via a concurrent #HotIf/InputHook evaluation.
-;
-; The fix builds and persists detached candidates first, then publishes all
-; live Map references inside one short Critical("On") span released in a
-; finally block. No tree walk or I/O runs while the hook is held.
-;
-; UPPER BOUND (F-01, audit 2026-07-20 second pass): the Critical span must
-; STOP before TOML_Write + RebuildHotstringsLive(). F33 removed Critical from
-; RebuildHotstringsLive precisely because that span does ~1.3 s of
-; registration plus a recursive personal-hotstrings + extensions rescan, and
-; holding Critical across it starves the LL keyboard hook past
-; LowLevelHooksTimeout so Windows silently DROPS physical keystrokes. That
-; guarantee is TRANSITIVE, so F33's own test — which only asserts Critical is
-; absent from RebuildHotstringsLive's body — could not see this caller
-; re-wrapping the call from the outside. Both bounds are pinned here.
-;
-; Meta-static rather than behavioral: the synchronous headless harness cannot
-; reproduce the cooperative-threading preemption this guards against, so the
-; STRUCTURAL guarantee (candidate construction before one atomic reference
-; publish) is what we pin.
+; That a category switch is published in one uninterruptible step (F39) is
+; checked by running it, in unit/settings/engine/persistence/test_master_gates.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -35,43 +18,9 @@
 
 
 
-; ===================================================
-; ===================================================
-; ======= 1/ Atomicity assertion ====================
-; ===================================================
-; ===================================================
-
-_TCAF_LiveToggleIsAtomic() {
-	Body := _StripFullLineComments(_DriverFuncBody("ToggleCategoryAllFeatures"))
-	Builder := _StripFullLineComments(_DriverFuncBody("_ConfigBuildCategoryIntentPlan"))
-	Publish := _StripFullLineComments(_DriverFuncBody("_ConfigPublishDesiredState"))
-	Assert(Body != "" && Builder != "" && Publish != "", "all transaction phases must exist")
-	Assert(InStr(Body, "if !ConfigCommitBuilt(") > 0 && InStr(Body, "_ConfigBuildCategoryIntentPlan.Bind(") > 0,
-		"the category candidate must be built only after config admission")
-	Assert(InStr(Builder, "MasterGateDesiredFeatures(") > 0 && InStr(Builder, "MasterGateDesiredTapHold(") > 0,
-		"both candidates must originate from retained intent, never an already-gated snapshot")
-	Assert(InStr(Builder, "ApplyMasterGatesToFeatures(") > 0 && InStr(Builder, "_ConfigPublishDesiredState.Bind(") > 0,
-		"the detached projection must complete before publication is offered to the gateway")
-	Assert(InStr(Builder, 'Critical("On")') == 0, "manifest reads cannot run under Critical")
-	CritPos := InStr(Publish, 'Critical("On")')
-	ReleasePos := InStr(Publish, "finally Critical(")
-	for Assignment in ["Patch.target[Patch.key] := Patch.value", "TapHold := CandidateTapHold", "CategoryEnabled := CandidateCategories"] {
-		Pos := InStr(Publish, Assignment)
-		Assert(CritPos > 0 && Pos > CritPos && ReleasePos > Pos, "every runtime reference swap must be atomic")
-	}
-	for Forbidden in ["ApplyMasterGatesToFeatures(", "ConfigCommit", "RebuildHotstringsLive(", "ReloadPreservingSuspend("]
-		Assert(InStr(Publish, Forbidden) == 0, "publication must remain memory-only: " . Forbidden)
-	Assert(InStr(Body, 'Critical("On")') == 0 && InStr(Body, "RebuildHotstringsLive(") > 0,
-		"native rebuilding must remain outside the Critical publication window")
-}
-Test("config_io: ToggleCategoryAllFeatures publishes detached candidates atomically (F39)", _TCAF_LiveToggleIsAtomic)
-
-
-
-
 ; ==========================================================
 ; ==========================================================
-; ======= 2/ No caller holds Critical across the rebuild ====
+; ======= 1/ No caller holds Critical across the rebuild ====
 ; ==========================================================
 ; ==========================================================
 

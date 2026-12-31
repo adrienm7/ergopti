@@ -196,6 +196,23 @@ test('an index without language packs lists the common files only', () => {
 	}
 });
 
+test('an extension is for every language when the index has no pack', () => {
+	const { files, dirs } = catalogueTree();
+	const tool = tagger({
+		files: { ...files, [path.join(CAT, '_index.toml')]: '[languages]' },
+		dirs
+	});
+	const extensions = tool.exports.catalogueFiles().filter(({ file }) => file.startsWith(REGISTRY));
+	assert.deepEqual(
+		extensions.map(({ language, group }) => [language, group]),
+		[
+			[null, 'ay'],
+			[null, 'zed'],
+			[null, 'bee']
+		]
+	);
+});
+
 const FILE_A = path.join(CAT, 'a.toml');
 const FILE_B = path.join(CAT, 'b.toml');
 /**

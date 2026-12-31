@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Disabled Karabiner Startup Rule Removal Tests
 --- DESCRIPTION:
---- Proves that a persisted « Ergopti uses Karabiner » off removes the marked
+--- Proves that a persisted « The app uses Karabiner » off removes the marked
 --- ErgoptiPlus rules through the byte-preserving remover at startup, without
 --- building a generation, allocating a lease token, starting a watchdog or
 --- touching any stock Karabiner process. A refused removal leaves the file to

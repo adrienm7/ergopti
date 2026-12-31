@@ -151,7 +151,7 @@ local function build_transport()
 		local length = library.xcb_get_image_data_length(reply)
 		local data = library.xcb_get_image_data(reply)
 		-- 24- and 32-bit visuals are 4 bytes per pixel, blue first, on every
-		-- little-endian X server Ergopti runs on.
+		-- little-endian X server the app runs on.
 		if (depth ~= 24 and depth ~= 32) or length < width * height * 4 then
 			ffi.C.free(reply)
 			return nil, "capture_unsupported_visual"

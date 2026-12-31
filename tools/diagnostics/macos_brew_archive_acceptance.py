@@ -1337,7 +1337,7 @@ def refuse_foreign_running_apps():
     )
     require(
         running.returncode == 1 and not running.stdout and not running.stderr,
-        "Foreign running Ergopti app prevents generated uninstall/quit hooks",
+        "Foreign running app prevents generated uninstall/quit hooks",
     )
     running_ids = subprocess.run(
         [

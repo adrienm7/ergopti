@@ -19,9 +19,12 @@
 
 const assert = require('node:assert/strict');
 const { rel, expand } = require('#paths');
-const { sharedRel } = require('../lib/paths.cjs');
+const { APP_REL, sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { COUNTED_DATA } = require('../ci/scope/impact-classes.cjs');
+const { narrowing } = require('../ci/scope/run-level.cjs');
+const { pageSources } = require('../ci/scope/page-sources.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const SHARED = sharedRel() + '/';
@@ -121,11 +124,34 @@ function drivers() {
 	gives(SHARED + 'a.dat', 'shared', ALL, shared);
 }
 
+/** A phone keyboard builds apart: a computer lane runs only when its own source reads the app. */
+function phones() {
+	for (const [token, title] of [
+		['ergoptia.android', 'the Android app'],
+		['ergoptia.ios', 'the iOS keyboard']
+	]) {
+		const tree = rel(token);
+		const file = tree + '/src/a.txt';
+		gives(file, 'phone', [], title);
+		gives(file, 'phone', ['linux'], title, {}, ports({ linux: [tree + '/src'] }));
+		// The folders above the app are no read of it, nor is a source all lanes share.
+		gives(file, 'phone', [], title, {}, ports({ macos: [APP], shared: [file] }));
+	}
+}
+
 function tools() {
 	const file = TOOLS + 'codegen/a.cjs';
 	gives(file, 'tools', [], 'Common only');
 	const closure = { windows: new Set([file]), macos: none(), linux: new Set([file]) };
 	gives(file, 'tools', ['windows', 'linux'], 'run by the lane', {}, ports({}, { closure }));
+}
+
+/** The folder of the application is too broad a name to count as a read of its docs. */
+function applicationDocs() {
+	const folder = expand('{ergoptia.docs}');
+	const file = folder + '/features.md';
+	gives(file, 'docs', [], 'docs', {}, ports({ linux: [APP_REL] }));
+	gives(file, 'docs', ['linux'], READ, {}, ports({ linux: [folder] }));
 }
 
 /** A lane source reading a package counts, whatever narrower class takes the file. */
@@ -159,6 +185,23 @@ function siteIfRead(file, unread) {
 	siteSays(file, true, 'read by a site source', { read: true });
 }
 
+/** The files that build the site before a push, and when their readers are searched. */
+function sitePages() {
+	const page = rel('site', 'src', 'web', 'a.svelte');
+	const driver = expand('{ergoptia.linux}/init.lua');
+	const asked = [];
+	const readPort = (read) => (files) => (asked.push(...files), () => read);
+	const said = (files, read = false) => pageSources(files, Impact, readPort(read));
+	assert.deepEqual(said([page, driver]), [page]);
+	assert.deepEqual(said([rel('tools') + '/a.js', 'package.json', expand('{site}/tests/a.js')]), []);
+	assert.deepEqual(said([SHARED + 'a.toml', 'a.js']), []);
+	assert.deepEqual(said([SHARED + 'ui/a.css']), [SHARED + 'ui/a.css']);
+	assert.deepEqual(asked, [], 'nothing is searched while the place answers');
+	assert.deepEqual(said([driver]), []);
+	assert.deepEqual(said([driver], true), [driver]);
+	assert.deepEqual(asked, [driver, driver]);
+}
+
 function siteChain() {
 	const workflows = rel('github.workflows');
 	siteSays(workflows + '/release.yml', false, 'a workflow no CI lane runs');
@@ -180,6 +223,16 @@ function siteChain() {
 	siteIfRead(rel('docs') + '/a.json', 'docs');
 	siteIfRead('README.md', 'docs');
 	siteSays(rel('site') + '/a.js', true, 'site source');
+	const [data] = COUNTED_DATA;
+	siteSays(data, true, 'site source');
+	siteSays(data, false, 'the number of tests the site states', { testCounts: [data] });
+	siteSays('manifest/formats.json', false, 'a register Common checks');
+	// What a package's drivers and keyboards compile, tests included, builds no page.
+	const inPackage = rel('packages') + '/group/name/';
+	for (const name of ['tests/a.ahk', 'a.lua', 'A.swift', 'a.java', 'a.kt'])
+		siteIfRead(inPackage + name, 'package driver source no site page reads');
+	for (const name of ['a.js', 'a.css', 'a.json', 'a.lua.js'])
+		siteSays(inPackage + name, true, 'unclassified path');
 	const unread = 'shared data no site page reads';
 	siteIfRead(SHARED + 'hotstrings/data/a.toml', unread);
 	siteIfRead(SHARED + 'tests/a.json', unread);
@@ -193,6 +246,8 @@ function siteChain() {
 	for (const name of ['a.ahk', 'a.lua']) {
 		siteIfRead(SHARED + 'core/' + name, 'shared driver source no site page reads');
 	}
+	for (const token of ['ergoptia.android', 'ergoptia.ios'])
+		siteIfRead(rel(token) + '/src/a.html', 'phone source no site page reads');
 	siteSays(SHARED + 'ui/a.html', true, 'shared UI, data or locales');
 	const tool = TOOLS + 'codegen/a.cjs';
 	siteSays(tool, false, 'not run by the site jobs');
@@ -236,6 +291,21 @@ function plans() {
 	);
 }
 
+/** The first file that reaches each phone keyboard is its reason to run; none leaves it out. */
+function phonePlans() {
+	const given = { ...ports(), siteClosure: none(), siteRead: () => false };
+	const reached = (files) => {
+		const { android, ios } = Impact.planImpact(files, given);
+		return { android, ios };
+	};
+	const doc = rel('docs') + '/a.json';
+	const android = rel('ergoptia.android') + '/src/a.txt';
+	const ios = rel('ergoptia.ios') + '/src/a.txt';
+	assert.deepEqual(reached([doc]), { android: '', ios: '' });
+	assert.deepEqual(reached([doc, android, android + '2']), { android, ios: '' });
+	assert.deepEqual(reached([doc, ios, ios + '2']), { android: '', ios });
+}
+
 /** A folder whose name only starts like another follows none of that folder's rules. */
 function neighbours() {
 	const unclassified = ['unclassified path', { full: true }];
@@ -264,7 +334,7 @@ function neighbours() {
 function helpers() {
 	assert.deepEqual(Impact.namesOf('a/b/c.lua'), ['a/b/c.lua', 'a/b']);
 	assert.deepEqual(Impact.namesOf('a.lua'), ['a.lua']);
-	const narrow = (event, ref, release) => Impact.narrowing({ event, ref, release });
+	const narrow = (event, ref, release, scope) => narrowing({ event, ref, release, scope });
 	const publishing = { narrow: false, reason: 'a publishing run runs every lane' };
 	assert.deepEqual(narrow('pull_request', 'refs/pull/1/merge', 'true'), publishing);
 	assert.deepEqual(narrow('pull_request', 'x', 'false'), { narrow: true, reason: 'pull request' });
@@ -274,7 +344,27 @@ function helpers() {
 		reason: 'only a dev push or a pull request narrows the lanes'
 	};
 	assert.deepEqual(narrow('push', 'refs/heads/main', 'false'), complete);
-	assert.deepEqual(narrow('workflow_dispatch', 'refs/heads/dev', 'false'), complete);
+	const manual = (ref, scope, release = 'false') =>
+		narrow('workflow_dispatch', ref, release, scope);
+	assert.deepEqual(manual('refs/heads/work', 'changed'), {
+		narrow: true,
+		reason: 'manual run of a branch'
+	});
+	assert.deepEqual(manual('refs/heads/work', 'complete'), {
+		narrow: false,
+		reason: 'a complete manual run'
+	});
+	assert.deepEqual(manual('refs/heads/work', 'changed', 'true'), publishing);
+	// Their runs are proofs of what is released, so no choice narrows them.
+	for (const ref of ['refs/heads/dev', 'refs/heads/main', 'refs/tags/v1.0.0'])
+		assert.deepEqual(manual(ref, 'changed'), {
+			narrow: false,
+			reason: 'only the manual run of a working branch narrows the lanes'
+		});
+	for (const scope of [undefined, '', 'Changed', 'all'])
+		assert.throws(() => manual('refs/heads/work', scope), {
+			message: 'Invalid manual CI scope: ' + scope
+		});
 }
 
 /** What a workflow or script text names among the tracked tools files. */
@@ -286,6 +376,11 @@ function textReads() {
 	const tools = Impact.toolsIndex([...files, ...fixtures]);
 	assert.deepEqual(tools.folders.get(TOOLS + 'test/fixtures'), fixtures);
 	assert.equal(tools.folders.has(TOOLS + 'test/a.cjs'), false);
+	// A script that joins its way up to the root names no file.
+	assert.equal(Impact.siteToolClosure().has(''), false);
+	// Every folder above a file holds it, the top one too.
+	for (const folder of [TOOLS + 'test', TOOLS.slice(0, -1)])
+		assert.deepEqual(tools.folders.get(folder), [...files, ...fixtures], folder);
 	const named = (text, from = TOOLS + 'test/from.cjs') => Impact.toolsNamedBy(text, from, tools);
 	for (const file of files) {
 		const bare = file.replace(/(?:\/index)?\.(?:cjs|js|mjs|json)$/, '');
@@ -379,10 +474,14 @@ infrastructure();
 documents();
 site();
 drivers();
+phones();
 tools();
+applicationDocs();
 packages();
+sitePages();
 siteChain();
 plans();
+phonePlans();
 neighbours();
 helpers();
 textReads();

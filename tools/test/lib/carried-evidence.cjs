@@ -65,8 +65,8 @@ function reachOf(files, selection, checks, { isAlwaysRun, ownerOf }) {
 /**
  * What createCarrier asks, answered by the planner's own selection.
  * @param {object} planner checks (the JS inventory), sourcesOf, ownerOf (the gate that
- *   covers another), readFile (the text of a file, empty when absent), and verify-change's changedFiles, diffTextReader, selectGates and
- *   changeCheckIds.
+ *   covers another), readFile (the text of a file, empty when absent), and verify-change's
+ *   changedFiles, diffTextReader, selectPushGates and changeCheckIds.
  * @returns {{changedSince: Function, isBound: Function, reached: Function}}
  */
 function selectionSince({ checks, sourcesOf, ownerOf, readFile, ...planner }) {
@@ -92,7 +92,7 @@ function selectionSince({ checks, sourcesOf, ownerOf, readFile, ...planner }) {
 			const changedText = planner.diffTextReader(`${commit}..HEAD`);
 			const isReached = reachOf(
 				changed,
-				planner.selectGates(changed, { changedText }),
+				planner.selectPushGates(changed, { changedText }),
 				planner.changeCheckIds(changed, changedText),
 				{ isAlwaysRun, ownerOf }
 			);

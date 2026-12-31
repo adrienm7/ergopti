@@ -17,7 +17,7 @@ import { assertVerdict } from './lib/expect.cjs';
 
 const { vectors } = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'hotstrings', 'typography_vectors.json'),
+		repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'hotstrings', 'typography.cases.json'),
 		'utf8'
 	)
 );

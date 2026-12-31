@@ -52,7 +52,8 @@ const DECLARED = /^menus?\//;
 const nameOf = (file) => (file.startsWith(`${CORPUS}/`) ? file.slice(CORPUS.length + 1) : file);
 
 /**
- * Whether a text names a table: its file, its quoted stem, or its folder and stem.
+ * Whether a text names a table: its file, its quoted stem, or its folder and stem. A
+ * file written after another folder is that folder's table, whatever it is called.
  * @param {string} text Source of a test.
  * @param {string} table Path of the table.
  * @returns {boolean}
@@ -60,9 +61,16 @@ const nameOf = (file) => (file.startsWith(`${CORPUS}/`) ? file.slice(CORPUS.leng
 function names(text, table) {
 	const stem = path.posix.basename(table, '.json');
 	const folder = path.posix.basename(path.posix.dirname(table));
-	return [`${stem}.json`, `"${stem}"`, `'${stem}'`, `${folder}/${stem}`].some((name) =>
-		text.includes(name)
-	);
+	for (let at = text.indexOf(stem); at !== -1; at = text.indexOf(stem, at + 1)) {
+		const [, above, joint] = /([\w.-]*)([\\/]*)$/.exec(text.slice(Math.max(0, at - 200), at));
+		const after = text.slice(at + stem.length);
+		if (joint === '' && above !== '') continue;
+		if (joint !== '' && above === folder && !/^[\w-]/.test(after)) return true;
+		if (after.startsWith('.json') && (joint === '' || above === '')) return true;
+		if (joint === '' && ['"', "'"].some((mark) => text[at - 1] === mark && after[0] === mark))
+			return true;
+	}
+	return false;
 }
 
 /**
@@ -136,7 +144,12 @@ assert.deepEqual(
 	'through a contract that registers another'
 );
 assert.ok(names("read('tables')", 'c/x/tables.json') && names('x/tables', 'c/x/tables.json'));
-assert.ok(!names('more_tables', 'c/x/tables.json'), 'a longer name is another table');
+for (const other of ['more_tables', 'more_tables.json', 'x/tables_more'])
+	assert.ok(!names(other, 'c/x/tables.json'), `${other}: a longer name is another table`);
+for (const other of ['corpus/y/tables.json', '"corpus\\\\y\\\\tables.json"'])
+	assert.ok(!names(other, 'c/x/tables.json'), `${other}: the same name in another folder`);
+for (const own of ['corpus\\x\\tables.json', 'folder .. "/tables.json"', '`${folder}/tables.json`'])
+	assert.ok(names(own, 'c/x/tables.json'), `${own}: names the table`);
 
 // 2/ The tables of the repository.
 const files = repositoryFiles();

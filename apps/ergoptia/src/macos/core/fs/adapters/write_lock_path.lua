@@ -25,7 +25,7 @@ local NativePath = require("core.fs.engine.native_path")
 local AppDirs = require("core.fs.engine.app_dirs")
 
 M.SUFFIX = ".ergoptiplus-write-lock-v1"
--- Relative to the home folder, inside the one Ergopti root.
+-- Relative to the home folder, inside the one app root.
 M.DIRECTORY = AppDirs.macos.support_relative .. "/write-locks"
 
 local FNV64_OFFSET_BASIS = -3750763034362895579 -- 0xcbf29ce484222325 as a signed integer

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Expansion-delay corpus (time-gate-corpus)
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/time_gate_vectors.json through the
+--- Replays common/tests/corpus/hotstrings/time_gate.cases.json through the
 --- macOS delay gate. The expansion delay is the time between the LAST LETTER OF
 --- THE INPUT and the EXPANDER: the magic key when the trigger ends with it, else
 --- the end character that completes the trigger. The keyDown tap measures the
@@ -16,7 +16,7 @@
 local helpers = require("tests.helpers")
 
 local function read_vectors()
-	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/time_gate_vectors.json"), "r"))
+	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/time_gate.cases.json"), "r"))
 	local raw = fh:read("*a")
 	fh:close()
 	local ok, corpus = pcall(require("hs").json.decode, raw)

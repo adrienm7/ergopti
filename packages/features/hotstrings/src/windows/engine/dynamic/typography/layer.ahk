@@ -230,11 +230,12 @@ TypographyLayer_Hold(Buffer) {
 /**
  * Follows a Backspace.
  * @param {String} Char The character it took from the buffer, "" when that was empty.
+ * @param {Boolean} LeftEmpty Whether the buffer is empty now.
  */
-TypographyLayer_Backspaced(Char) {
+TypographyLayer_Backspaced(Char, LeftEmpty := false) {
 	global _TypographyLayer
 	if IsObject(_TypographyLayer) && IsObject(_TypographyLayer.Engine)
-		Typography_Backspaced(_TypographyLayer.Engine, Char)
+		Typography_Backspaced(_TypographyLayer.Engine, Char, LeftEmpty)
 }
 
 /**
@@ -258,7 +259,7 @@ TypographyLayer_Undone(Text) {
 }
 
 /**
- * Forgets the text: another field has the focus.
+ * Forgets the text: the caret moved elsewhere, or another field has the focus.
  */
 TypographyLayer_Forget() {
 	global _TypographyLayer

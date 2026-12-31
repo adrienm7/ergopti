@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Field Check Login Items Definition
 --- DESCRIPTION:
---- The one-click « what starts Ergopti or Hammerspoon at login » check over
+--- The one-click « what starts the app or Hammerspoon at login » check over
 --- scripted ports and scripted `sfltool dumpbtm`, grep and plutil output:
---- 1. the dumpbtm parser keeps only entries that name Ergopti or Hammerspoon,
+--- 1. the dumpbtm parser keeps only entries that name the app or Hammerspoon,
 ---    only the current user's records, and reads enabled state and location;
 --- 2. each entry is counted as this copy or another copy by its location, and
 ---    is unknown when either location is missing;
@@ -148,7 +148,7 @@ end
 -- ==============================
 
 helpers.describe("login items: the dumpbtm parser", function()
-	helpers.it("keeps only the entries that name Ergopti or Hammerspoon", function()
+	helpers.it("keeps only the entries that name the app or Hammerspoon", function()
 		local entries = load_checks().parse_btm(DUMP)
 		local identifiers = {}
 		for _, entry in ipairs(entries) do identifiers[#identifiers + 1] = entry.identifier end

@@ -1037,7 +1037,7 @@ end
 --- holds `selected` characters selected after the caret. A browser's address
 --- bar completes « abc » to « abc|def.com » with the suffix selected; the first
 --- Backspace only clears that selection, so the trigger kept a character
---- (maintainer, 2026-12-09). Replays inline_completion_erase_vectors.json.
+--- (maintainer, 2026-12-09). Replays inline_completion_erase.cases.json.
 --- @param erase integer Characters of typed text to erase.
 --- @param selected integer Characters selected in the focused field.
 --- @return integer backspaces

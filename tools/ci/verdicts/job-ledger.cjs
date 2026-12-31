@@ -72,7 +72,8 @@ function readJobs(listings, readApis) {
  * @param {(endpoints: string[]) => object[]} [io.readApis] Several reads at once.
  * @param {(sha: string) => boolean} io.descends Whether HEAD descends from a commit.
  * @returns {Record<string, {base: string|null, run: string,
- *   red: {run: string, job: string, conclusion: string}|null}>}
+ *   red: {run: string, sha: string, job: string, jobs: string[], conclusion: string}|null}>}
+ *   red.job is the first of red.jobs, every red job of the part in that run.
  */
 function readLedger(repository, parts, { readApi, readApis, descends }) {
 	const readMany = readApis || ((endpoints) => endpoints.map(readApi));
@@ -107,10 +108,17 @@ function readLedger(repository, parts, { readApi, readApis, descends }) {
 				const { proof, red } = parts[part];
 				const entry = ledger[part];
 				if (entry.red === null) {
-					const job = lists[index].find(
+					const failed = lists[index].filter(
 						(candidate) => RED.includes(candidate.conclusion) && red(candidate.name)
 					);
-					if (job) entry.red = { run: String(run.id), job: job.name, conclusion: job.conclusion };
+					if (failed.length > 0)
+						entry.red = {
+							run: String(run.id),
+							sha: run.head_sha,
+							job: failed[0].name,
+							jobs: failed.map((job) => job.name),
+							conclusion: failed[0].conclusion
+						};
 				}
 				if (lists[index].some((job) => job.name === proof && job.conclusion === 'success')) {
 					entry.base = run.head_sha;

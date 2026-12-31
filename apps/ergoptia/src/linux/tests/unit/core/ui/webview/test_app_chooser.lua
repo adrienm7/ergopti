@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Application chooser for open_app (Linux)
 --- DESCRIPTION:
---- The dialog an open_app binding is configured with: Ergopti's own file dialog
+--- The dialog an open_app binding is configured with: the app's own file dialog
 --- over the system's desktop entries, answered with the desktop-file id gtk-launch
 --- takes, and nothing when the user cancels or picks something else.
 ---

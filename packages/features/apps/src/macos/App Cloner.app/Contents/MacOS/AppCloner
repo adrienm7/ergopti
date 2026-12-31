@@ -175,12 +175,12 @@ IMPORT_CHECK_TIMEOUT_SECONDS = 60
 def cloner_python_refusal(app_root, cloner_python):
     """Return why the managed Python cannot run App Cloner, or None.
 
-    The interpreter is the versionless link Ergopti's Apps menu passes after
+    The interpreter is the versionless link the app's Apps menu passes after
     installing the pinned PyObjC (ai/engine/ensure-managed-pyobjc.sh); the
     modules it must import are that installer's own import check.
     """
     if not cloner_python.startswith("/") or os.path.basename(cloner_python) != "python3":
-        return "no managed Python link (open App Cloner from the Ergopti menu)"
+        return "no managed Python link (open App Cloner from the app's menu)"
     if not os.access(cloner_python, os.X_OK):
         return "the managed Python link does not resolve to an interpreter"
     manifest_path = os.path.join(

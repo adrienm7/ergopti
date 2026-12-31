@@ -95,7 +95,7 @@ final class EmojiStyles {
 			seen.setScaleType(ImageView.ScaleType.FIT_START);
 			seen.setAdjustViewBounds(true);
 			seen.setMaxHeight(ui.px(DRAWN));
-			String size = s.size + ", " + s.share + " % des emojis";
+			String size = s.size() + ", " + s.share + " % des emojis";
 			l.addView(line(d, s.id, s.name, size + "\n" + s.credit, now, seen));
 		}
 		l.addView(line(d, EmojiStyle.OWN, SAID_OWN, "Une police d’emojis en couleurs (.ttf)", now, null));

@@ -298,8 +298,8 @@ _PLCQ_Library() {
 	global _VendorDir
 	Saved := _VendorDir
 	Rows := [0, 0, Map("values", Map()), Map("values", Map())]
-	State := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040, "_LLM_TerminalOutputRecords", Map(),
-		"_LLM_TerminalOutputUnknown", 0, "_HSE_TerminalOwner", Map("Id", 31), "_HSE_TerminalReplayPending", 0, "_LLM_NavEventOwnerPort", 0)
+	State := Map("_LLM_NavEventOwnerStarted", true, "_LLM_NavEventOwnerModule", 4040,
+		"_HSE_TerminalOwner", Map("Id", 31), "_HSE_TerminalReplayPending", 0, "_LLM_NavEventOwnerPort", 0)
 	for Key in _NDG_Busy()
 		State[Key] := false
 	Path := "C:\driver\vendor\ergopti_nav_owner.dll"

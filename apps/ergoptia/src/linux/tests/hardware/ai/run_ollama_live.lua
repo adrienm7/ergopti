@@ -14,7 +14,7 @@
 ---   5. the remote-API backend and its "Test" probe, pointed at Ollama's own
 ---      OpenAI-compatible endpoint, which speaks the dialect Cerebras does.
 ---
---- Usage (from the driver root, with lua-luv installed and Ergopti's own Ollama
+--- Usage (from the driver root, with lua-luv installed and the app's own Ollama
 --- serving on llm_ollama_owned_port; a user's Ollama on the stock port is never used):
 ---   luajit tests/hardware/ai/run_ollama_live.lua <model-tag>
 --- Exit 0 = all five verified; 1 = a failure; 2 = no environment.

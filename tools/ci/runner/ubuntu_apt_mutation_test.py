@@ -70,7 +70,7 @@ class Constants(unittest.TestCase):
 
     def test_the_deadlines_and_retries_are_the_documented_ones(self):
         self.assertEqual(owner.APT_COMMAND_TIMEOUT_SECONDS, 20 * 60)
-        self.assertEqual(owner.APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS, 10 * 60)
+        self.assertEqual(owner.APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS, (120, 240, 480))
         self.assertEqual(owner.APT_DOWNLOAD_ATTEMPTS, 3)
         self.assertEqual(owner.APT_DOWNLOAD_BACKOFF_SECONDS, (15, 30))
 

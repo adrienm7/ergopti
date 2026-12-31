@@ -189,3 +189,24 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 1. **No action required** on the filter implementation — both drivers correctly block secrets before any disk write.
 2. **Consider stripping `text` and `events[].r` fields** before writing `data.sql` if plaintext storage is ever deemed unacceptable. The aggregator (n-gram walker) only needs keycode and delay metadata, not the character itself.
 3. **Monitor the AX observer attach latency** on macOS — on Apple Silicon the observer typically attaches within one event-tap callback. On Intel the latency can occasionally reach 50 ms. The belt-and-suspenders bundle-ID check covers this window.
+
+---
+
+## Phone keyboards
+
+The Android and iOS keyboards count on their own (`Stats.java`, `Statistics.swift`), with the definitions of the
+computers and the same replayed vectors. None of the layers above exists there:
+
+- **On by default,** unlike the computers, by decision of the maintainer: only numbers are kept. The setting « Statistiques
+  de frappe » turns it off, and the speed in the bar stays off until asked for.
+- **Numbers only.** One record per day holds five numbers: keys, errors, milliseconds of typing, characters the
+  keyboard wrote by itself and characters these replaced. No text, no n-gram, no application, no time of day. A day
+  older than the longest period shown (a year) is erased.
+- **Never in a private field.** Android: every password type, a locked screen, and a field that asks for no
+  personalized learning. iOS: a secure field, where the system replaces the keyboard anyway; iOS tells of no other
+  private field. The searches inside our own pages are not counted either.
+- **On the device only.** Android: a private preferences file, outside the settings, the exported backups and the
+  copies of the system. iOS: the folder of the keyboard, and the container shared with the app once full access is
+  given. Nothing sends them.
+- **Erased from their page.** On Android at once, also for the open keyboard. On iOS at once in the app, and in the
+  keyboard the next time it opens or closes.

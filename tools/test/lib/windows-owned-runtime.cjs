@@ -13,7 +13,7 @@
  * 1. The managed root must be one folder inside a direct child of the user's
  *    LocalApplicationData (Open-OllamaManagedRoot refuses anything else), so
  *    the profile is a private ergopti-relay-e2e-<random> folder there, standing
- *    for the Ergopti root, with the managed root inside it, never the driver's
+ *    for the app's root, with the managed root inside it, never the driver's
  *    own runtime folder.
  * 2. Exactly one production file differs: the WinINet reader in a private copy of
  *    the vendor folder answers the fake network's settings, because the real one

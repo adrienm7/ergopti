@@ -37,6 +37,86 @@ function M.register(helpers)
 		return Session.new(options), context, options, source
 	end
 
+	--- A session over two files, the second named as a companion.
+	--- @param main string The main file's text.
+	--- @param companion string The companion's text.
+	--- @return table session
+	--- @return table context `{ files, refused }`: a refused path is never published.
+	--- @return table options
+	local function two_files(main, companion)
+		local context = { files = { ["/cfg/config.toml"] = main, ["/cfg/tap_hold.toml"] = companion }, refused = {} }
+		local function target(path)
+			return {
+				path = path, stamp = "20261229_120000",
+				collect = function(_, mark) mark("kept") end,
+				read = function(name) return context.files[name], context.files[name] and "ok" or "absent" end,
+				create_backup = function(name, content) context.files[name] = content; return true end,
+				publish = function(name, content)
+					if context.refused[name] then return false, "refused" end
+					context.files[name] = content
+					return true
+				end,
+			}
+		end
+		local options = target("/cfg/config.toml")
+		options.companions = { target("/cfg/tap_hold.toml") }
+		return Session.new(options), context, options
+	end
+
+	helpers.describe("cleanup session over companion files", function()
+		local KEPT, STALE = "[kept]\nvalue = 1\n", "[kept]\nvalue = 1\n[old]\nvalue = 2\n"
+		helpers.it("lists both files, then cleans each one with its own exact backup", function()
+			local session, context = two_files(STALE, STALE)
+			local preview = session:handle("ready")
+			helpers.assert_eq(preview.path, "/cfg/config.toml\n/cfg/tap_hold.toml")
+			helpers.assert_eq(#preview.keys, 2)
+			local result = session:handle({ action = "clean", session = preview.session })
+			helpers.assert_eq({ result.status, result.removed, #result.keys }, { "removed", 2, 0 })
+			local backups = {}
+			for path in result.backup:gmatch("[^\n]+") do backups[#backups + 1] = path end
+			helpers.assert_eq(#backups, 2)
+			for index, path in ipairs({ "/cfg/config.toml", "/cfg/tap_hold.toml" }) do
+				helpers.assert_eq(context.files[path], KEPT)
+				helpers.assert_eq(context.files[backups[index]], STALE)
+			end
+		end)
+		helpers.it("names only the file that has something to clean", function()
+			local alone = two_files(KEPT, STALE):handle("ready")
+			helpers.assert_eq({ alone.status, alone.path, #alone.keys }, { "ready", "/cfg/tap_hold.toml", 1 })
+			local none = two_files(KEPT, KEPT):handle("ready")
+			helpers.assert_eq({ none.status, none.path }, { "empty", "/cfg/config.toml" })
+		end)
+		helpers.it("a companion that cannot be judged never closes the main file's cleanup", function()
+			local session, context = two_files(STALE, "[broken\n")
+			local preview = session:handle("ready")
+			helpers.assert_eq({ preview.status, preview.path, #preview.keys }, { "ready", "/cfg/config.toml", 1 })
+			helpers.assert_eq(session:handle({ action = "clean", session = preview.session }).status, "removed")
+			helpers.assert_eq(context.files["/cfg/tap_hold.toml"], "[broken\n")
+		end)
+		helpers.it("reports what was removed when the companion refuses, and keeps the rest listed", function()
+			local session, context = two_files(STALE, STALE)
+			local token = session:handle("ready").session
+			context.refused["/cfg/tap_hold.toml"] = true
+			local result = session:handle({ action = "clean", session = token })
+			helpers.assert_eq({ result.status, result.removed, #result.keys }, { "removed", 1, 1 })
+			helpers.assert_eq(result.path, "/cfg/tap_hold.toml", "the setting still listed belongs to this file")
+			helpers.assert_eq(context.files["/cfg/tap_hold.toml"], STALE)
+			helpers.assert_eq(session:handle({ action = "clean", session = token }), nil, "a refresh comes first")
+			context.refused = {}
+			helpers.assert_eq(#session:handle({ action = "refresh", session = token }).keys, 1)
+			helpers.assert_eq(session:handle({ action = "clean", session = token }).removed, 1)
+			helpers.assert_eq(context.files["/cfg/tap_hold.toml"], KEPT)
+		end)
+		helpers.it("touches no companion once the main file refuses", function()
+			local session, context = two_files(STALE, STALE)
+			local token = session:handle("ready").session
+			context.files["/cfg/config.toml"] = STALE .. "added = 3\n"
+			local result = session:handle({ action = "clean", session = token })
+			helpers.assert_eq(result.status, "changed")
+			helpers.assert_eq(context.files["/cfg/tap_hold.toml"], STALE)
+		end)
+	end)
+
 	helpers.describe("shared configuration cleanup session", function()
 		helpers.it("opens without scanning and cancellation makes every later request inert", function()
 			local session, context, options, source = fixture(3)

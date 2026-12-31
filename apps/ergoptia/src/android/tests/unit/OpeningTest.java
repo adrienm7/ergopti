@@ -21,6 +21,8 @@ public class OpeningTest extends Bench {
 	@Test
 	public void everyStepIsNoted() throws Exception {
 		start(1170);
+		// They are read on another thread, however long that takes.
+		ready();
 		idle();
 		v.draw(
 			new android.graphics.Canvas(

@@ -38,7 +38,7 @@ local function with_integrity(callback)
 end
 
 local function swallowed(count, cause, decisions)
-	return "keystroke_integrity: " .. count .. " typed key(s) swallowed: Ergopti consumed them and " .. cause
+	return "keystroke_integrity: " .. count .. " typed key(s) swallowed: the app consumed them and " .. cause
 		.. " (key decisions of the last 10 s: " .. decisions .. ")."
 end
 

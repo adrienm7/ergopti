@@ -1,0 +1,12 @@
+{
+	"_comment": "How far the engine of the dictionary reads, in words or names, and the score of all the words of a language: the scores are ten times the logarithm of a share of a billion words. codegen-phone-constants-swift.cjs writes it for the two phones.",
+	"conjugation": {
+		"reach": 3
+	},
+	"subject": {
+		"longest": 4
+	},
+	"score": {
+		"whole": 90
+	}
+}

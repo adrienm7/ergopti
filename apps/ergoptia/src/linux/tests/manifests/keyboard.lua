@@ -24,6 +24,8 @@ return {
 	"tests.unit.keyboard.tap_hold.engine.test_engine_roll_memory",
 	"tests.unit.keyboard.test_busy_pair_engine",
 	"tests.unit.keyboard.test_decided_key_steps",
+	"tests.unit.keyboard.test_emoji_picker_bridge",
+	"tests.unit.keyboard.test_emoji_picker_session",
 	"tests.unit.keyboard.test_pair_chord_settings_read",
 	"tests.unit.keyboard.test_pair_delivery_frame",
 	"tests.unit.keyboard.test_pair_editor_commands",
@@ -52,6 +54,7 @@ return {
 	"tests.unit.keyboard.test_undecided_key_refusals",
 	"tests.unit.keyboard.test_waiting_first_key_alone",
 	"tests.unit.keyboard.test_waiting_key_costs",
+	"tests.unit.menu.test_tap_hold_menu_timings",
 	"tests.unit.menu.shortcuts.test_bindable_slot_rows",
 	"tests.unit.menu.shortcuts.test_caps_word_auto_off_rows",
 	"tests.unit.menu.shortcuts.test_extension_shortcut_rows",
@@ -69,4 +72,5 @@ return {
 	"tests.unit.shortcuts.caps_word.test_auto_off_reads",
 	"tests.unit.shortcuts.caps_word.test_auto_off_writes",
 	"tests.unit.shortcuts.text_actions.test_wrap_on_type_reentry",
+	"tests.unit.keyboard.test_tap_copy_revoked_proofs",
 }

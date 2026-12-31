@@ -132,9 +132,13 @@ public struct Emojis: Sendable {
 
 	/// The words of a text without accents nor capitals, as those of the emojis are written.
 	static func split(_ text: String) -> [String] {
-		let plain = text.lowercased().replacingOccurrences(of: "œ", with: "oe").replacingOccurrences(of: "æ", with: "ae")
+		fold(text).unicodeScalars.split { !$0.isLetterOrDigit }.map { String(String.UnicodeScalarView($0)) }
+	}
+
+	/// A text as a search compares it: without capitals or accents.
+	static func fold(_ text: String) -> String {
+		text.lowercased().replacingOccurrences(of: "œ", with: "oe").replacingOccurrences(of: "æ", with: "ae")
 			.replacingOccurrences(of: "ß", with: "ss").folding(options: .diacriticInsensitive, locale: nil)
-		return plain.unicodeScalars.split { !$0.isLetterOrDigit }.map { String(String.UnicodeScalarView($0)) }
 	}
 
 	/// The lines where a word begins like this one, and how it stands there.
