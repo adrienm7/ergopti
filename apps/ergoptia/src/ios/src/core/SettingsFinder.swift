@@ -14,7 +14,7 @@ public struct SettingsFinder: Sendable {
 		public let help: String
 		/// What hides it as the settings are, or nil.
 		let condition: SettingsCatalog.Condition?
-		fileprivate let asName, asRest: String
+		fileprivate let asName, asRest, asChoices: String
 
 		/// - Parameter words: What else finds it: the names of its choices.
 		public init(id: String, page: String, title: String, name: String, help: String = "", words: [String] = []) {
@@ -27,12 +27,15 @@ public struct SettingsFinder: Sendable {
 			(self.id, self.page, self.title, self.name, self.help, self.condition) = (id, page, title, name, help, condition)
 			asName = " " + SettingsFinder.plain(name)
 			asRest = " " + SettingsFinder.plain(([help, title] + words).joined(separator: " "))
+			asChoices = " " + SettingsFinder.plain(words.joined(separator: " ")) + " "
 		}
 	}
 
 	/// How well a word answers, from the beginning of a name to the inside of its help.
 	private enum Mark {
 		static let begins = Tuning.Finder.begins
+		/// The very word of a choice, asked alone, wants that choice: « sombre » finds the theme before a line that names it.
+		static let choice = Tuning.Finder.choice
 		static let inName = Tuning.Finder.inName
 		static let insideName = Tuning.Finder.insideName
 		static let inRest = Tuning.Finder.inRest
@@ -96,7 +99,8 @@ public struct SettingsFinder: Sendable {
 		for word in words {
 			let mayErr = forgives && word.count >= forgiven
 			let marks = [
-				(Mark.begins, line.asName.hasPrefix(" " + word)), (Mark.inName, line.asName.contains(" " + word)),
+				(Mark.begins, line.asName.hasPrefix(" " + word)), (Mark.choice, words.count == 1 && line.asChoices.contains(" \(word) ")),
+				(Mark.inName, line.asName.contains(" " + word)),
 				(Mark.insideName, line.asName.contains(word)), (Mark.inRest, line.asRest.contains(" " + word)),
 				(Mark.insideRest, line.asRest.contains(word)), (Mark.inRest, mayErr && isNear(line.asName, word)),
 				(Mark.insideRest, mayErr && isNear(line.asRest, word))

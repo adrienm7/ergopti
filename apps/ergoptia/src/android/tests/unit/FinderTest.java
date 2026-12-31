@@ -72,6 +72,8 @@ public class FinderTest extends Options {
 			{ "vibraiton", "Vibration" },
 			{ "duree appui long", "Durée de l’appui long" },
 			{ "sombre", "Thème" },
+			{ "clair", "Thème" },
+			{ "theme nuit", "Thème de nuit" },
 			{ "hauteur touches", "Hauteur des touches" },
 			{ "mots d’un fichier", "Ajouter les mots d’un fichier" },
 			{ "ajouter un mot", "Ajouter un mot" },

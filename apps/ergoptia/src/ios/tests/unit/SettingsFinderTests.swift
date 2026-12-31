@@ -17,7 +17,7 @@ final class SettingsFinderTests: XCTestCase {
 		] {
 			XCTAssertEqual(finder.find(asked).first?.name, name, asked)
 		}
-		XCTAssertTrue(finder.find("sombre").contains { $0.id == "theme" }, "a choice finds its setting")
+		for choice in ["sombre", "clair"] { XCTAssertEqual(finder.find(choice).first?.id, "theme", "a choice finds its setting: \(choice)") }
 		XCTAssertTrue(finder.find("monokai").allSatisfy { $0.page == "look" })
 		for nothing in ["", " ★ ", "zzzz", "wxyzwxyz"] { XCTAssertTrue(finder.find(nothing).isEmpty, nothing) }
 		XCTAssertLessThanOrEqual(finder.find("e").count, SettingsFinder.most)

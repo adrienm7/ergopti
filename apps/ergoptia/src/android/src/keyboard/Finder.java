@@ -21,7 +21,7 @@ final class Finder {
 		final String behind;
 		/** The same name may stand twice in a page: which one it is, from 0. */
 		final int nth;
-		private final String asName, asRest;
+		private final String asName, asRest, asChoices;
 
 		Line(int page, String title, String section, String name, String help, String words, String behind, int nth) {
 			this.page = page;
@@ -32,6 +32,7 @@ final class Finder {
 			this.nth = nth;
 			asName = " " + plain(name);
 			asRest = " " + plain(help + " " + section + " " + title + " " + words);
+			asChoices = " " + plain(words) + " ";
 		}
 	}
 
@@ -127,21 +128,26 @@ final class Finder {
 		return many ? w.substring(0, w.length() - 1) : w;
 	}
 
-	/** How well a line answers, 0 when a word is missing. */
+	/**
+	 * How well a line answers, 0 when a word is missing. The very word of a choice, asked alone, wants that choice:
+	 * « sombre » finds the theme before a line that only names it.
+	 */
 	private static int mark(Line l, String[] words, int mistakes) {
 		int all = 0;
 		for (String w : words) {
 			int here = l.asName.startsWith(" " + w)
 				? 8
-				: l.asName.contains(" " + w)
-					? 6
-					: l.asName.contains(w)
-						? 4
-						: l.asRest.contains(" " + w)
-							? 2
-							: l.asRest.contains(w)
-								? 1
-								: 0;
+				: words.length == 1 && l.asChoices.contains(" " + w + " ")
+					? Shared.Tuning.FINDER_CHOICE
+					: l.asName.contains(" " + w)
+						? 6
+						: l.asName.contains(w)
+							? 4
+							: l.asRest.contains(" " + w)
+								? 2
+								: l.asRest.contains(w)
+									? 1
+									: 0;
 			if (here == 0 && mistakes > 0 && w.length() >= FORGIVEN) here = near(l.asName, w) ? 2 : near(l.asRest, w) ? 1 : 0;
 			if (here == 0) return 0;
 			all += here;

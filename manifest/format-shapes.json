@@ -6570,6 +6570,7 @@
 				"fields.wide": ["number"],
 				"finder": ["table"],
 				"finder.begins": ["number"],
+				"finder.choice": ["number"],
 				"finder.forgiven": ["number"],
 				"finder.inName": ["number"],
 				"finder.inRest": ["number"],
