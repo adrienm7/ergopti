@@ -7,12 +7,12 @@
 | cache.ahk | 799 | `{"killed":783,"equivalent":10,"invalid":5,"survived":1}` | 1 |
 | manifest.ahk | 993 | `{"killed":984,"equivalent":9}` | 0 |
 | frames.ahk | 274 | `{"killed":253,"equivalent":13,"timeout":8}` | 0 |
-| ledger_catalog.ahk | not finished | | |
+| ledger_catalog.ahk | 103 | `{"killed":100,"equivalent":2,"timeout":1}` | 0 |
 | partial.ahk | not finished | | |
 | ngrams.ahk | not finished | | |
 | manifest_json.ahk | not finished | | |
 
-Total of the finished files: `{"killed":5997,"timeout":41,"equivalent":116,"invalid":11,"survived":4}`
+Total of the finished files: `{"killed":6097,"timeout":42,"equivalent":118,"invalid":11,"survived":4}`
 
 - db.ahk:822, occurrence 1, boolean: `false` -> `true` in `if !Restarted && IsSet(loaded_snapshot) && loaded_snapshot.Get("replaced", false) {`: survived
 - db.ahk:823, occurrence 1, statement: `LoggerInfo("KLReader", "A device ledger was replaced while it was read; it is read again.")` -> `(removed)` in `LoggerInfo("KLReader", "A device ledger was replaced while it was read; it is read again.")`: survived
