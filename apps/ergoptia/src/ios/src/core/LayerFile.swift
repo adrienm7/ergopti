@@ -79,7 +79,7 @@ public struct LayerFile {
 	}
 
 	private static let meta = "_meta", version = "schema_version", names = "layers", every = "all"
-	static let keys = "keystroke:"
+	static let keys = "keystroke:", phone = "phone:"
 	private static let call = "call:", count = "repeat_count:", nothing = "none", primary = "primary"
 	private static let type = "invalid_value_type", field = "unknown_field", absent = "unavailable_on_os"
 
@@ -255,7 +255,7 @@ public struct LayerFile {
 			return nil
 		}
 		if what.hasPrefix(Self.keys) { return areChords(what.dropFirst(Self.keys.count)) ? nil : "invalid_keystroke" }
-		return words.actions[what] == nil ? "unknown_action" : nil
+		return words.actions[what] == nil && !what.hasPrefix(Self.phone) ? "unknown_action" : nil
 	}
 
 	private func areChords(_ text: Substring) -> Bool {
@@ -277,6 +277,8 @@ public struct LayerFile {
 			let chords = try chords(what.dropFirst(Self.keys.count))
 			return Binding(action: nil, count: 0, chords: chords, form: Self.keys + chords.joined(separator: ","))
 		}
+		// An action only the phones have: a computer leaves the key alone and says so.
+		if what.hasPrefix(Self.phone) { return Binding(action: what, count: 0, chords: [], form: what) }
 		guard let action = words.actions[what] else { preconditionFailure(what) }
 		let does = action.does[system], again = action.repeats ? "@repeat" : ""
 		if does.isEmpty { throw Failure(code: Self.absent, reason: action.reason) }

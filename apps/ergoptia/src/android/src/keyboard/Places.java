@@ -102,11 +102,6 @@ final class Places {
 			KeyEvent.KEYCODE_PAGE_DOWN,
 			"Insert",
 			KeyEvent.KEYCODE_INSERT,
-			// As the layer of navigation names them.
-			"Escape",
-			KeyEvent.KEYCODE_ESCAPE,
-			"Enter",
-			KeyEvent.KEYCODE_ENTER,
 		};
 		for (int i = 0; i < others.length; i += 2) SENT.put((String) others[i], (Integer) others[i + 1]);
 		for (int i = 0; i < 12; i++) SENT.put("F" + (i + 1), KeyEvent.KEYCODE_F1 + i);

@@ -385,10 +385,12 @@ public class KeysTest extends Fingers {
 		Assert.assertEquals("+dpad_left -dpad_left", received());
 		tap("KeyI", "KeyW", "KeyV", "alt_gr");
 		Assert.assertEquals(
-			"+dpad_left/shift -dpad_left/shift +move_home/ctrl -move_home/ctrl +move_end -move_end +enter -enter +escape -escape",
+			"+dpad_left/shift -dpad_left/shift +move_home/ctrl -move_home/ctrl +escape -escape",
 			received()
 		);
-		// Three words at once, then one again; what moves a window does nothing, and writes nothing.
+		// The keyboard opens the line itself: an Enter would send the message of some applications.
+		eq("un deux\n");
+		// Three words at once, then one again; what moves a window on a computer moves the keyboard, and writes nothing.
 		tap("Digit3", "KeyJ", "KeyJ", "KeyN");
 		String word = "+dpad_left/ctrl -dpad_left/ctrl";
 		Assert.assertEquals(String.join(" ", word, word, word, word), received());
@@ -397,7 +399,7 @@ public class KeysTest extends Fingers {
 		event(KeyEvent.ACTION_DOWN, "KeyL", 1);
 		up("KeyL", "left_alt");
 		Assert.assertEquals("+dpad_right -dpad_right +dpad_right -dpad_right", received());
-		eq("un deux");
+		eq("un deux\n");
 		tap("left_alt");
 		Assert.assertEquals("+del -del", received());
 	}
@@ -666,27 +668,67 @@ public class KeysTest extends Fingers {
 		Assert.assertEquals("off the layer it is a letter", "u", text());
 	}
 
+	private void layer(String... keys) throws Exception {
+		for (int i = 0; i < keys.length; i += 2) LayerPick.choose(k, k.layout().id, keys[i], keys[i + 1]);
+	}
+
 	@Test
 	public void theUserChangesTheLayer() throws Exception {
-		roles(
-			Navigation.KEY + "KeyQ",
-			"redo",
-			Navigation.KEY + "KeyK",
-			Navigation.LETTER,
-			Navigation.KEY + "KeyL",
-			Navigation.NONE
-		);
-		Assert.assertEquals("!redo", Navigation.on(Store.prefs(k), "KeyQ"));
+		roles();
+		layer("KeyQ", "redo", "KeyK", Navigation.LETTER, "KeyL", Gestes.NONE, "KeyT", "text=a\nb");
+		Assert.assertEquals("redo", Navigation.of(k, k.layout().id).of("KeyQ", false).action);
 		down("left_alt");
-		tap("KeyK", "KeyL");
+		tap("KeyK", "KeyL", "KeyT");
 		up("left_alt");
-		Assert.assertEquals("n", text());
-		Assert.assertEquals("Ctrl + Maj + →", Navigation.said("KeyP"));
-		for (String key : Navigation.keys()) {
-			Assert.assertFalse(key, Navigation.said(key).isEmpty());
-			for (String v : Navigation.VALUES) keeps(Navigation.KEY + key, v);
-		}
-		Assert.assertFalse(Known.takes(Navigation.KEY + "KeyK", "fly"));
+		Assert.assertEquals("na\nb", text());
+		Assert.assertEquals(4, Navigation.changed(k, k.layout().id));
+		// One file holds them all, and another layout keeps its own.
+		Assert.assertEquals(java.util.Arrays.asList("own-1"), Navigation.own(k));
+		Assert.assertEquals("own-1", Navigation.chosen(Store.prefs(k), k.layout().id));
+		Assert.assertEquals(Shared.Navigation.FILE, Navigation.chosen(Store.prefs(k), "bepo"));
+		for (String key : new String[] { "KeyQ", "KeyK", "KeyL", "KeyT" }) layer(key, Navigation.ADVISED);
+		Assert.assertEquals(0, Navigation.changed(k, k.layout().id));
+	}
+
+	/** What a version before the files kept, a setting for each key, becomes a file once, and is set aside. */
+	@Test
+	public void theOldSettingsBecomeAFile() throws Exception {
+		roles();
+		Store.prefs(k)
+			.edit()
+			.putString("nav_KeyQ", "redo")
+			.putString("nav_KeyK", "letter")
+			.putString("nav_KeyL", "none")
+			.putString("nav_KeyJ", "delete")
+			.putString("nav_alt_gr", "tab")
+			.putString("nav_KeyI", "")
+			.commit();
+		Navigation.convert(k);
+		for (String key : Store.prefs(k).getAll().keySet()) Assert.assertFalse(key, key.startsWith(Navigation.OLD));
+		HeldLayer layer = Navigation.of(k, "bepo");
+		Assert.assertEquals("redo", layer.of("KeyQ", false).action);
+		Assert.assertNull(layer.of("KeyK", false));
+		Assert.assertEquals(Gestes.NONE, layer.of("KeyL", false).action);
+		Assert.assertEquals("delete", layer.of("KeyJ", false).action);
+		Assert.assertEquals("tab", layer.of("AltRight", false).action);
+		Assert.assertEquals("selectleft", layer.of("KeyI", false).action);
+		Assert.assertTrue(new java.io.File(Navigation.folder(k), "navigation-avant.json").isFile());
+		// A second start changes nothing.
+		String file = Navigation.text(k, "own-navigation");
+		Navigation.convert(k);
+		Assert.assertEquals(file, Navigation.text(k, "own-navigation"));
+		// A backup carries the file, and one of a version before is read as well.
+		String backup = Backup.write(k);
+		Navigation.write(k, "own-navigation", "");
+		Backup.plan(k, backup).apply(k);
+		Assert.assertEquals(file, Navigation.text(k, "own-navigation"));
+		org.json.JSONObject old = new org.json.JSONObject(backup);
+		old.remove("layers");
+		old.getJSONObject("texts").put("nav_KeyQ", "undo");
+		Backup.plan(k, old.toString()).apply(k);
+		Assert.assertEquals("undo", Navigation.of(k, "bepo").of("KeyQ", false).action);
+		Assert.assertFalse(Known.takes(Navigation.OLD + "KeyK", "fly"));
+		Assert.assertFalse(Known.takes(Navigation.EVERYWHERE, "../x"));
 	}
 
 	// ----- The settings -----
@@ -725,13 +767,10 @@ public class KeysTest extends Fingers {
 		row(all, "Ses touches");
 		window = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
 		shot(window.getWindow().getDecorView(), "physical_layer");
-		Assert.assertNotNull(Navigation.said("KeyI"), says(window.getWindow().getDecorView(), "Conseillé : Maj + ←"));
+		Assert.assertNotNull(says(window.getWindow().getDecorView(), "Conseillé : Sélectionner à gauche"));
 		window.dismiss();
-		Store.prefs(k)
-			.edit()
-			.putBoolean(HomeKeys.ON, true)
-			.putString(Navigation.KEY + "KeyK", "undo")
-			.commit();
+		Store.prefs(k).edit().putBoolean(HomeKeys.ON, true).commit();
+		LayerPick.choose(k, Store.layout(k).id, "KeyK", "undo");
 		a.show(Reglages.PHYSICAL);
 		settle();
 		shot(all, "physical_page");

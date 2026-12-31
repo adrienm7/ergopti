@@ -1,8 +1,16 @@
 {
-	"_comment": "What a layer of the computers does on a phone (layers.toml, layer_actions.toml). reads is the system whose entries a phone reads, layer the layer a held key opens, file the one Ergopti ships. actions gives each action of the computers its action of gestures.json; without one, unknown names the line of whys that says so; keys names that of keys sent as they are. chords are keys written as they are that a phone has an action for. heading begins the file of a layer changed on a phone. borrows: a key the layer leaves free takes what the layer puts on another one, which a phone does not show. selecting gives each move the one that selects, for « Sélectionner » kept on. limits says why an action of androidOnly waits for no finger on iOS; test-touch-keyboard-data.cjs holds the lists together.",
+	"_comment": "What a layer of the computers does on a phone (layers.toml, layer_actions.toml). reads is the system whose entries a phone reads, layer the layer a held key opens, file the one Ergopti ships. actions gives each action of the computers its action of gestures.json; without one, unknown names the line of whys that says so; keys names that of keys sent as they are. phone begins the value of an action that only the phones have, which the computers leave alone; unsent are the modifiers no phone gives to a field; keyboardGroups are the groups of actions the keyboard does itself, whatever keys a computer sends for them. chords are keys written as they are that a phone has an action for. heading begins the file of a layer changed on a phone. borrows: a key the layer leaves free takes what the layer puts on another one, which a phone does not show. selecting gives each move the one that selects, for « Sélectionner » kept on. limits says why an action of androidOnly waits for no finger on iOS; test-touch-keyboard-data.cjs holds the lists together.",
 	"reads": "linux",
 	"layer": "nav",
 	"file": "ergopti",
+	"phone": "phone:",
+	"unsent": ["meta", "fn"],
+	"keyboardGroups": ["window", "media"],
+	"advised": "Conseillé : {action}",
+	"nothing": "Rien",
+	"letter": "La lettre de la touche",
+	"times": "{n} fois la suivante",
+	"unwritten": "Cette couche n’a pas pu être enregistrée",
 	"unknown": "phone",
 	"keys": "keys",
 	"heading": [

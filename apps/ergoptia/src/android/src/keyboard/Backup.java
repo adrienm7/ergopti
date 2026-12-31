@@ -44,7 +44,9 @@ final class Backup {
 
 	/** Whether a file carries the learned words: off until asked for, since they tell a lot of who typed them. */
 	static final String WORDS = "backupWords";
-	private static final String LEARNED = "learned";
+	private static final String LEARNED = "learned",
+		/** The layers of the user: a file of a version before them has none. */
+		LAYERS = "layers";
 
 	private Backup() {}
 
@@ -60,7 +62,10 @@ final class Backup {
 		JSONObject yes = new JSONObject(),
 			numbers = new JSONObject(),
 			texts = new JSONObject(),
-			layouts = new JSONObject();
+			layouts = new JSONObject(),
+			layers = new JSONObject();
+		Navigation.convert(c);
+		for (String id : Navigation.own(c)) layers.put(id, Navigation.text(c, id));
 		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet()) {
 			Object v = e.getValue();
 			// Only what is known to be a setting: a copied text or a password another part of the keyboard would keep here
@@ -79,6 +84,7 @@ final class Backup {
 			.put("numbers", numbers)
 			.put("texts", texts)
 			.put("layouts", layouts)
+			.put(LAYERS, layers)
 			.toString(1);
 	}
 
@@ -87,7 +93,7 @@ final class Backup {
 
 		/** Every setting as it would be, those of this phone alone included. */
 		final Map<String, Object> after = new HashMap<String, Object>();
-		private final JSONObject layouts;
+		private final JSONObject layouts, layers;
 		/** The learned words of the file, or null. */
 		final JSONObject learned;
 		/** How many settings this version does not have, or that hold something else here. */
@@ -96,6 +102,7 @@ final class Backup {
 		private Plan(Context c, String file) throws JSONException {
 			JSONObject o = Store.json(file);
 			layouts = o.getJSONObject("layouts");
+			layers = o.has(LAYERS) ? o.getJSONObject(LAYERS) : new JSONObject();
 			learned = o.optJSONObject(LEARNED);
 			if (o.getInt("format") != FORMAT) throw new JSONException("version inconnue");
 			for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
@@ -114,6 +121,12 @@ final class Backup {
 				if (!k.matches("own-[a-z0-9-]*")) throw new JSONException("nom de disposition");
 				Layout.parse(k, layouts.getJSONObject(k).toString());
 			}
+			for (Iterator<String> i = layers.keys(); i.hasNext(); ) {
+				String k = i.next();
+				if (!Navigation.isOwn(k) || !HeldLayer.read(layers.getString(k)).isWritable()) throw new JSONException(
+					"couche " + k
+				);
+			}
 			String now = o.getJSONObject("texts").optString("layout", Shared.Defaults.LAYOUT);
 			boolean known = layouts.has(now);
 			if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
@@ -127,7 +140,13 @@ final class Backup {
 				String k = i.next();
 				Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString());
 			}
+			for (Iterator<String> i = layers.keys(); i.hasNext(); ) {
+				String k = i.next();
+				Navigation.write(c, k, layers.getString(k));
+			}
 			Worn.put(Store.prefs(c), after);
+			// The settings of a version before become a file at once.
+			Navigation.convert(c);
 		}
 	}
 

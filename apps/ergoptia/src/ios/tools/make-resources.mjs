@@ -445,7 +445,11 @@ function layers() {
 	);
 	fs.writeFileSync(
 		path.join(RESOURCES, 'navigation.json'),
-		JSON.stringify({ ...makeData.navigation, repeats: FILES.gestures.repeats })
+		JSON.stringify({
+			...makeData.navigation,
+			repeats: FILES.gestures.repeats,
+			known: FILES.gestures.actions.map(({ id }) => id)
+		})
 	);
 	fs.mkdirSync(path.join(RESOURCES, 'layers'), { recursive: true });
 	fs.copyFileSync(

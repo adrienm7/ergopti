@@ -33,6 +33,8 @@ final class LayerFile {
 		final List<String> chords;
 		/** The way every loader writes it: « keystroke:ctrl+End@repeat », « call:… », « repeat_count:3 » or « none ». */
 		final String form;
+		/** The value as the file has it. */
+		String written;
 
 		private Binding(String action, int count, List<String> chords, String form) {
 			this.action = action;
@@ -326,7 +328,9 @@ final class LayerFile {
 			return;
 		}
 		try {
-			keys.put(key, read((String) value));
+			Binding b = read((String) value);
+			b.written = (String) value;
+			keys.put(key, b);
 		} catch (Failure f) {
 			refuse(f.getMessage(), layer, section, key, f.reason);
 		}
@@ -348,7 +352,10 @@ final class LayerFile {
 			);
 		} else if (what.startsWith(KEYS)) {
 			if (!areChords(what.substring(KEYS.length()))) throw new Failure("invalid_keystroke", "");
-		} else if (!ACTIONS.containsKey(what)) throw new Failure("unknown_action", "");
+		} else if (!ACTIONS.containsKey(what) && !what.startsWith(Shared.Navigation.PHONE)) throw new Failure(
+			"unknown_action",
+			""
+		);
 	}
 
 	private static boolean areChords(String text) {
@@ -375,6 +382,8 @@ final class LayerFile {
 			List<String> chords = chords(what.substring(KEYS.length()));
 			return new Binding(null, 0, chords, KEYS + join(chords));
 		}
+		// An action only the phones have: a computer leaves the key alone and says so.
+		if (what.startsWith(Shared.Navigation.PHONE)) return new Binding(what, 0, new ArrayList<String>(), what);
 		int at = ACTIONS.get(what);
 		String does = Shared.LayerVocabulary.ACTIONS_DOES[at][system];
 		if (does.isEmpty()) throw new Failure(ABSENT, Shared.LayerVocabulary.ACTIONS_REASON[at]);

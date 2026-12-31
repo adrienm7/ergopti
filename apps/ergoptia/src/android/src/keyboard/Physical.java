@@ -414,33 +414,35 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 		k.act(action);
 	}
 
-	/** A key of the layer: see Navigation.on. */
+	/** The layer of the layout that is written with. */
+	private HeldLayer navigation() {
+		return Navigation.of(k, k.layout().id);
+	}
+
+	/** A key of the layer. */
 	private void layer(String name, boolean again) {
-		String what = Navigation.on(Store.prefs(k), name);
-		if (what.startsWith(Navigation.ACTION)) {
-			String action = what.substring(Navigation.ACTION.length());
-			if (!again || Layers.repeats(action)) act(action);
+		String code = Navigation.code(name);
+		// A physical keyboard has the key another one would borrow from.
+		HeldLayer.Deed d = navigation().binding(code) == null ? null : navigation().of(code, false);
+		if (d == null || HeldLayer.why(d) != null || Gestes.NONE.equals(d.action)) return;
+		if (d.count > 0) {
+			times = d.count;
 			return;
 		}
-		if (what.equals("-")) return;
-		if (what.startsWith("#")) {
-			times = Integer.parseInt(what.substring(1));
-			return;
-		}
-		boolean counted = what.endsWith("*");
-		if (again && !counted) return;
-		String[] all = (counted ? what.substring(0, what.length() - 1) : what).split(",");
-		for (int i = 0; i < all.length; i++) for (int n = i < all.length - 1 || !counted ? 1 : times; n > 0; n--) chord(
-			all[i]
-		);
+		if (again && !d.repeats) return;
+		int n = d.repeats ? times : 1;
 		times = 1;
+		for (; n > 0; n--) {
+			if (!d.isSent()) act(d.action);
+			else for (String chord : d.chords) chord(chord);
+		}
 	}
 
 	private void chord(String keys) {
 		int state = state();
 		String[] f = keys.split("\\+");
 		for (int i = 0; i < f.length - 1; i++) state |= Places.state("left_" + f[i]);
-		int key = Places.sent(f[f.length - 1]);
+		int key = Places.sent(Navigation.name(f[f.length - 1]));
 		emit(KeyEvent.ACTION_DOWN, key, 0, state, 0);
 		emit(KeyEvent.ACTION_UP, key, 0, state, 0);
 	}
@@ -505,7 +507,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 
 	@Override
 	public boolean layerMaps(String layer, String key) {
-		return Navigation.on(Store.prefs(k), key) != null;
+		return navigation().binding(Navigation.code(key)) != null;
 	}
 
 	// ----- What the letters of the home row give -----

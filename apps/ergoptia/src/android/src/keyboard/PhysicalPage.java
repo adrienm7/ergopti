@@ -90,8 +90,7 @@ final class PhysicalPage {
 
 	/** The layer of navigation, whose many keys stand in a window of their own. */
 	static void navigation(Ui ui, Act again) {
-		int own = 0;
-		for (String key : Navigation.keys()) if (!ui.prefs.getString(Navigation.KEY + key, "").isEmpty()) own++;
+		int own = Navigation.changed(ui.a, Store.layout(ui.a).id);
 		ui.link(
 			"Ses touches",
 			own == 0

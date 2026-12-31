@@ -47,6 +47,7 @@ public class HeldLayerTest {
 			HeldLayer.Deed d = layer.of(x.getString("key"), x.getBoolean("selecting"));
 			Assert.assertEquals(x.getString("name"), x.getString("android"), said(d));
 		}
+		Assert.assertTrue(Navigation.advised(RuntimeEnvironment.getApplication()).errors.isEmpty());
 		// No key of the layer Ergopti ships is grey on Android, and each action is one a gesture may do.
 		for (String code : advised.codes()) {
 			HeldLayer.Deed d = advised.of(code, false);

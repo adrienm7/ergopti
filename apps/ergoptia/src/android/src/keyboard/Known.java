@@ -51,6 +51,11 @@ final class Known {
 				return v instanceof String && Gestes.takes((String) v);
 			}
 		},
+		LAYER = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && (Navigation.isOwn((String) v) || LayerFile.isName((String) v));
+			}
+		},
 		ENGINE = new Rule() {
 			boolean takes(Object v) {
 				return (
@@ -270,7 +275,10 @@ final class Known {
 				put(or(Roles.TAPS_AGAIN), Roles.againKey(id, press, false));
 				put(one(Roles.HOLDS_AGAIN), Roles.againKey(id, press, true));
 			}
-		for (String key : Navigation.keys()) put(or(with(Navigation.VALUES, Navigation.ADVISED)), Navigation.KEY + key);
+		// A backup of a version before the files still holds them; they become a file once read.
+		BEGINNINGS.put(Navigation.OLD, or(with(LayerPick.ids().toArray(new String[0]), Navigation.ADVISED)));
+		put(LAYER, Navigation.EVERYWHERE);
+		BEGINNINGS.put(Navigation.CHOSEN, LAYER);
 		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));

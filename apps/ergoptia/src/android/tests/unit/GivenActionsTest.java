@@ -534,6 +534,6 @@ public class GivenActionsTest extends Options {
 		Assert.assertTrue(Known.takes(Roles.tapKey("caps_lock"), "link=ergopti.fr"));
 		Assert.assertFalse(Known.takes(Roles.tapKey("caps_lock"), "link"));
 		Assert.assertFalse(Known.takes(Roles.holdKey("caps_lock"), "link=ergopti.fr"));
-		Assert.assertTrue(Known.takes(Navigation.KEY + "KeyD", "text=a"));
+		Assert.assertTrue(Known.takes(Navigation.OLD + "KeyD", "text=a"));
 	}
 }

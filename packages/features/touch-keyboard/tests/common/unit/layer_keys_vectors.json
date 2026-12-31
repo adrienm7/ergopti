@@ -16,7 +16,11 @@
 						"AltRight": "escape",
 						"KeyG": "keystroke:ctrl+ArrowLeft",
 						"KeyH": "mute",
-						"KeyJ": "keystroke:F5,F6"
+						"KeyJ": "keystroke:F5,F6",
+						"KeyW": "phone:undo",
+						"KeyE": "phone:fly",
+						"KeyR": "keystroke:meta+KeyA",
+						"KeyT": "phone:left"
 					},
 					"linux": {
 						"KeyQ": "arrow_left"
@@ -246,6 +250,38 @@
 			"selecting": false,
 			"android": "do:mute",
 			"ios": "why:system"
+		},
+		{
+			"name": "an action only the phones have",
+			"layer": "own",
+			"key": "KeyW",
+			"selecting": false,
+			"android": "do:undo",
+			"ios": "do:undo"
+		},
+		{
+			"name": "one no version has",
+			"layer": "own",
+			"key": "KeyE",
+			"selecting": false,
+			"android": "why:phone",
+			"ios": "why:phone"
+		},
+		{
+			"name": "keys with the key of the system",
+			"layer": "own",
+			"key": "KeyR",
+			"selecting": false,
+			"android": "why:phone",
+			"ios": "why:keys"
+		},
+		{
+			"name": "a move written as an action of the phones",
+			"layer": "own",
+			"key": "KeyT",
+			"selecting": true,
+			"android": "again:selectleft",
+			"ios": "why:selects"
 		},
 		{
 			"name": "the entry of the system read",

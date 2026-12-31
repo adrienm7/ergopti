@@ -34,6 +34,8 @@ public struct NavigationRules: Decodable {
 	let limits: [Limit]
 	/// The actions a held key does again, those of gestures.json.
 	let repeats: [String]
+	/// Every action of the keyboard.
+	let known: [String]
 	let whys: [Why]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(NavigationRules.self, from: json) }
@@ -75,6 +77,10 @@ public struct HeldLayer {
 		let borrowed = rules.borrows.first { $0.code == code }.flatMap { keys[$0.from] }
 		guard let key = keys[code] ?? borrowed else { return nil }
 		if key.count > 0 { return .count(key.count) }
+		if let own = key.action, own.hasPrefix(LayerFile.phone) {
+			let action = String(own.dropFirst(LayerFile.phone.count))
+			return rules.known.contains(action) ? act(action, false, selecting) : .refused(rules.unknown)
+		}
 		if let name = key.action ?? named(key.chords) {
 			guard let does = rules.actions.first(where: { $0.id == name })?.does, !does.isEmpty else { return .refused(rules.unknown) }
 			return act(does, words.actions[name]?.repeats == true, selecting)

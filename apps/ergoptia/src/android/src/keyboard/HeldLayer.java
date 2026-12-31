@@ -21,7 +21,7 @@ final class HeldLayer {
 		final boolean repeats;
 		/** How many times the next action runs, or 0. */
 		final int count;
-		/** The keys to send, each « modifier+modifier+Key ». */
+		/** The keys to send, each « modifier+modifier+Key », also those of an action a field does by itself. */
 		final List<String> chords;
 
 		private Deed(String action, boolean repeats, int count, List<String> chords) {
@@ -29,6 +29,11 @@ final class HeldLayer {
 			this.repeats = repeats;
 			this.count = count;
 			this.chords = chords;
+		}
+
+		/** Whether a field does it at the keys of a computer: the others only the keyboard knows. */
+		boolean isSent() {
+			return !chords.isEmpty();
 		}
 	}
 
@@ -57,15 +62,31 @@ final class HeldLayer {
 		if (b == null && borrowed >= 0) b = keys.get(Shared.Navigation.BORROWS_FROM[borrowed]);
 		if (b == null) return null;
 		if (b.count > 0) return new Deed(null, false, b.count, NO_KEYS);
+		if (b.action != null && b.action.startsWith(Shared.Navigation.PHONE)) {
+			String own = b.action.substring(Shared.Navigation.PHONE.length());
+			return Gestes.takes(own) ? deed(own, false, NO_KEYS, selecting) : new Deed(null, false, 0, NO_KEYS);
+		}
 		String name = b.action == null ? named(b.chords) : b.action;
 		if (name != null) {
 			int at = Arrays.asList(Shared.LayerVocabulary.ACTIONS_ID).indexOf(name);
 			String does = Shared.Navigation.ACTIONS_DOES[at];
 			if (does.isEmpty()) return new Deed(null, false, 0, NO_KEYS);
-			return deed(does, Shared.LayerVocabulary.ACTIONS_REPEATS[at], selecting);
+			String group = Shared.LayerVocabulary.ACTIONS_GROUP[at];
+			boolean sent = !LineEdit.has(does) && !Arrays.asList(Shared.Navigation.KEYBOARD_GROUPS).contains(group);
+			return deed(does, Shared.LayerVocabulary.ACTIONS_REPEATS[at], sent ? b.chords : NO_KEYS, selecting);
 		}
+		for (String chord : b.chords)
+			for (String modifier : Shared.Navigation.UNSENT)
+				if (("+" + chord).contains("+" + modifier + "+")) return new Deed(null, false, 0, NO_KEYS);
 		int own = Arrays.asList(Shared.Navigation.CHORDS_KEYS).indexOf(LayerFile.join(b.chords));
-		return own < 0 ? new Deed(null, false, 0, b.chords) : deed(Shared.Navigation.CHORDS_DOES[own], false, selecting);
+		return own < 0
+			? new Deed(null, false, 0, b.chords)
+			: deed(Shared.Navigation.CHORDS_DOES[own], false, b.chords, selecting);
+	}
+
+	/** What the file says of a key, or null for one it leaves free. */
+	LayerFile.Binding binding(String code) {
+		return keys.get(code);
 	}
 
 	/** Every key the layer gives something to. */
@@ -86,10 +107,15 @@ final class HeldLayer {
 		return null;
 	}
 
-	private static Deed deed(String action, boolean repeats, boolean selecting) {
+	private static Deed deed(String action, boolean repeats, List<String> chords, boolean selecting) {
 		int twin = selecting ? Arrays.asList(Shared.Navigation.SELECTING_ID).indexOf(action) : -1;
 		String done = twin < 0 ? action : Shared.Navigation.SELECTING_DOES[twin];
-		return new Deed(done, repeats || Layers.repeats(done), 0, NO_KEYS);
+		return new Deed(done, repeats || Layers.repeats(done), 0, chords);
+	}
+
+	/** The line that says a reason. */
+	static String reason(String why) {
+		return Shared.Navigation.WHYS_NAME[Arrays.asList(Shared.Navigation.WHYS_ID).indexOf(why)];
 	}
 
 	/** Why this phone cannot do it, as one of the reasons of navigation.json; or null. */

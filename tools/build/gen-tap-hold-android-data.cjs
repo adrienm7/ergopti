@@ -6,16 +6,15 @@
  * DESCRIPTION:
  * Writes {tap_hold.package}/_generated/android/engine/TapHoldData.java: what the
  * Java tap-hold engine decides with, the place of every key of a physical
- * keyboard, and the recommended navigation layer.
+ * keyboard, and the names of the keys.
  *
  * FEATURES & RATIONALE:
  * 1. The tap-hold data is the one the browser engine reads (collect() of
  *    gen-tap-hold-web-data.cjs), so both engines decide with the same numbers.
  * 2. The Linux kernel of Android gives each key the code of evdev, which the
  *    registry of physical keys names: no table of places is typed on Android.
- * 3. The layer is the one of Linux, whose shortcuts are those of Android's text
- *    fields. A window action, sent there with the system key, does nothing on a
- *    phone: its key is kept silent rather than writing a letter.
+ * 3. The keyboard reads the layers themselves from their files (LayerFile.java):
+ *    only the names that differ between the engines and these files are here.
  *
  * USAGE:
  *     node {tools.build}/gen-tap-hold-android-data.cjs
@@ -27,7 +26,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Layers = require('../lib/layouts/keymap-layers.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const { collect, SOURCES } = require('./gen-tap-hold-web-data.cjs');
@@ -39,11 +37,6 @@ const OUT = repoPaths.abs(
 	'engine',
 	'TapHoldData.java'
 );
-/** The system whose shortcuts Android's text fields share. */
-const PLATFORM = 'linux';
-/** The system key, whose shortcuts Android keeps for itself. */
-const SYSTEM_KEY = 'meta';
-
 /** The home row modifiers and the tap dances, which the browser engine does not have. */
 const HOME_ROW = shared('tap_hold', 'data', 'home_row.toml');
 const SHARED_FILE = shared('tap_hold', 'data', 'shared_file.toml');
@@ -64,25 +57,12 @@ function keys(nameOf) {
 		.map(([code, { evdev }]) => `${evdev} ${nameOf(code)}`);
 }
 
-/** What one key of the layer does: « keys, joined by commas », « * » when a count repeats it, « #n » or « - ». */
-function layerValue(code, value) {
-	if (value.kind === 'repeat_count') return `#${value.count}`;
-	if (value.kind !== 'keystroke') throw new Error(`layer key ${code}: ${value.kind} is not sent`);
-	if (value.chords.some(({ mods }) => mods.includes(SYSTEM_KEY))) return '-';
-	const chords = value.chords.map(({ mods, key }) => [...mods, key].join('+')).join(',');
-	return chords + (value.repeatable ? '*' : '');
-}
-
-/** The recommended layers, « layer key value »; the wheel is none of the keyboard's. */
-function layers(nameOf) {
-	const file = fs.readFileSync(Layers.RECOMMENDED_PATH, 'utf8');
-	const resolved = Layers.loadLayers(file, PLATFORM, Layers.loadContext());
-	if (!resolved.ok) throw new Error(resolved.errors.map(Layers.errorSignature).join(', '));
-	return Object.entries(resolved.layers).flatMap(([layer, bindings]) =>
-		Object.entries(bindings)
-			.filter(([code]) => !code.startsWith('Wheel'))
-			.map(([code, value]) => `${layer} ${nameOf(code)} ${layerValue(code, value)}`)
-	);
+/** The keys an engine names in its own way, « name code », as the layer files name them. */
+function codes(nameOf) {
+	const registry = JSON.parse(fs.readFileSync(SOURCES.physicalKeys, 'utf8')).keys;
+	return Object.keys(registry)
+		.filter((code) => nameOf(code) !== code)
+		.map((code) => `${nameOf(code)} ${code}`);
 }
 
 /** The constants of the home row: its settings, its keys by hand, its orders. */
@@ -186,8 +166,8 @@ ${lines('ONE_SHOT_RESULTS', results)}
 ${lines('PRESET', preset)}
 	/** « evdev name » of every key of a keyboard. */
 ${lines('KEYS', keys(nameOf))}
-	/** « layer key what », where what is keys to send, « #n » a count, or « - » nothing. */
-${lines('LAYERS', layers(nameOf))}
+	/** « name code » of the keys the engines name in their own way. */
+${lines('CODES', codes(nameOf))}
 ${homeRow(nameOf)}
 ${dances()}
 
