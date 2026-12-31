@@ -408,6 +408,7 @@ async function stepsNotHere(run) {
 		const left = await run('refused', { steps: [{ run: 'echo run_updater_live.sh' }, upload] });
 		assert.deepEqual([left.notHere.length, left.failed], [1, []]);
 		assert.equal((await run('unmade', { steps: [upload] })).failed.length, 1);
+		assert.equal((await needing('proof', 'linux_update_proof.py')).notHere.length, 1);
 		process.env.GH_TOKEN = 'gho_planted';
 		assert.equal((await needing('answered', 'run_changelog_live.lua')).notHere.length, 0);
 	} finally {

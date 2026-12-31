@@ -70,7 +70,7 @@ const HOST_NEEDS = [
 	},
 	{
 		// A host may hold a word its own proxy replaces: GitHub refuses it from a container.
-		trace: /run_changelog_live\.lua|run_updater_live\.sh/,
+		trace: /run_changelog_live\.lua|run_updater_live\.sh|linux_update_proof\.py/,
 		isHere: () => GITHUB_TOKEN_SHAPE.test(process.env.GH_TOKEN ?? ''),
 		reason: 'GitHub answers it only with a token, and GH_TOKEN holds none'
 	},
