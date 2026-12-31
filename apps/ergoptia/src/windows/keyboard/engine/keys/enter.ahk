@@ -30,6 +30,19 @@ _EnterHoldModKey() {
 	return ResolveHoldModifierKey(TapHoldHoldModifier(TapHold, "enter"), "enter")
 }
 
+; Whether the text before this press of Enter must change before the key goes out.
+; Enter alone reads its tap-hold first, as the hook asks on every press: a key
+; with a role of its own is dispatched by the variants above.
+; @param HotkeyName {String} The hotkey the hook is asking about.
+; @returns {Boolean}
+_EnterWaitsForText(HotkeyName) {
+	if InStr(HotkeyName, "^") or InStr(HotkeyName, "+")
+		return HotstringSendChordClaim()
+	Tap := TapHoldTapAction(TapHold, "enter")
+	return (Tap == "" or Tap == "enter") and TapHoldHoldModifier(TapHold, "enter") == ""
+		and TapHoldHoldLayer(TapHold, "enter") == "" and HotstringEndKeyClaim(0x0D, "`n")
+}
+
 
 
 
@@ -105,10 +118,13 @@ _EnterOnOwnAutoRepeat(ThisHotkey) {
 
 ; With no tap-hold on the key Enter stays native, except for the press that
 ; completes a hotstring: the expansion must land before the key submits the line.
-; The criterion reads the tap-hold first, as the hook runs it on every Enter.
-_EnterOnTapOnlyHoldNoneTapActionSet(ThisHotkey) {
-	if !HotstringCompleteEndKey("`n")
-		TapHoldEmitKeyTap("Enter")
+; The shortcuts that send, or that start a new line where Enter sends, wait too:
+; the last word is corrected before one reaches the application.
+_EnterOnTextThatWaits(ThisHotkey) {
+	if HotstringCompleteEndKey("`n")
+		return
+	HotstringEndKeyPassed(0x0D)
+	TapHoldEmitKeyTap("Enter")
 }
 
 
@@ -150,6 +166,8 @@ EnterHotkeys() {
 	; there is no hold behavior. No ~ so the native Enter is not also sent.
 	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "enter") != "" and TapHoldTapAction(TapHold, "enter") != "enter" and TapHoldHoldModifier(TapHold, "enter") == "" and TapHoldHoldLayer(TapHold, "enter") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
 	Keys.Create("$SC01C", (ThisHotkey) => _EnterDispatch())
-	Keys := CreatedHotkeys((ThisHotkey) => (TapHoldTapAction(TapHold, "enter") == "" or TapHoldTapAction(TapHold, "enter") == "enter") and TapHoldHoldModifier(TapHold, "enter") == "" and TapHoldHoldLayer(TapHold, "enter") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x0D, "`n"))
-	Keys.Create("$SC01C", _EnterOnTapOnlyHoldNoneTapActionSet)
+	Keys := CreatedHotkeys((ThisHotkey) => not LayerEnabled and not TapHoldKanaAltGrHeld() and _EnterWaitsForText(ThisHotkey))
+	Keys.Create("$SC01C", _EnterOnTextThatWaits)
+	Keys.Create("$^SC01C", (ThisHotkey) => HotstringSendAfterCorrection("Ctrl"))
+	Keys.Create("$+SC01C", (ThisHotkey) => HotstringSendAfterCorrection("Shift"))
 }

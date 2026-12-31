@@ -1465,62 +1465,6 @@
 			"reason": "A kept record can never pass the guard again: resuming it replaces the reload timer with a new handle or nil, and the scheduler reports a refusal instead of raising."
 		},
 		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "not known or cost < known",
-			"replacement": "true",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "-",
-			"replacement": "+",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if a.score ~= b.score then return a.score > b.score end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
 			"file": "{ergoptia.linux}/settings/engine/preferences/owned_programs.lua",
 			"source": "assert(value:sub(1, 1) == \"/\" and not value:find(\"\\0\", 1, true), \"invalid \" .. M.PREFIX_ENV)",
 			"original": "1",
@@ -3303,14 +3247,6 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "The kind test of tap_hold_values: only a tap-hold entry has a `key`, and reading the report at nil gives nil, which passes the assertion and sets no value."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "The stand-in for a missing first letter: _read refuses a text without a character of the charset (an empty one, or stray continuation bytes), so every word that reaches _exists has one."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",

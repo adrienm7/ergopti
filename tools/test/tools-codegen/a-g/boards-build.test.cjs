@@ -123,11 +123,12 @@ test('of two letters never written, the left one is touched', () => {
 	);
 });
 
-test('on a board without a letter, each one is held for on the first key', () => {
+test('on a board with a comma alone, each letter is held for on its key', () => {
 	const slots = [{ key: 0, direction: null }];
-	const places = tool.placesOf(new Map(), slots);
-	assert.deepEqual([...places.keys()], CHARACTERS);
-	for (const place of places.values()) assert.deepEqual(place, { ...slots[0], extra: HOLD });
+	const places = tool.placesOf(new Map([[0, { tap: ',' }]]), slots);
+	assert.deepEqual([...places.keys()].sort(), [...new Set([',', ...CHARACTERS])].sort());
+	for (const [character, place] of places)
+		assert.deepEqual(place, character === ',' ? slots[0] : { ...slots[0], extra: HOLD });
 });
 
 /** The layout a keyboard of today is named after. */

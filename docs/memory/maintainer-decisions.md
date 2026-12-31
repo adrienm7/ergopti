@@ -844,8 +844,10 @@ agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-auto
   dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
   driver would have to expand. German, Spanish and Italian wait for a curated
   word list.
-- Off by default (`hotstrings.dictionary.autocorrect` and `.completion`), French
-  only by default (`languages = ["fr"]`). A word of any language typed in the
+- The correction is on by default since 2026-12-30, on the computers as on the
+  phones, in the languages of the computer (`languages = ["system"]`), and only once
+  their words are there; the completion stays off. A language the computer has and
+  no release has words for is silent. A written choice always wins. A word of any language typed in the
   window in front is never corrected, and a typed language without a dictionary
   turns autocorrection off in that window.
 - Lowest priority: a hotstring, a hotstring preview and an AI prediction all
@@ -4280,7 +4282,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
 - **Exports in the app.** The app windows keep a strict content policy (no
   `'unsafe-eval'`), so the hosts build XKB and KLC with the native Lua export
   step (`composer/export_step.lua`, `lua_export`): macOS and Linux in process,
-  Windows through the pinned, restricted Lua 5.4 exe `ergopti_lua_export`.
+  Windows through the pinned, restricted Lua 5.4 exe (`lua_host`, which also runs the word engine).
   fengari stays the site's runner.
 - **One format of record.** The Ergopti TOML source is saved and compiled to
   XKB, KLC and `.keylayout`; the export section has one « Format » drop-down and
@@ -5271,6 +5273,18 @@ never in the published site.
 
 Action: add no second look to keyviz; `test-site-unused-files.cjs` refuses a file of the site nothing uses,
 `test-site-design.cjs` a color outside the tokens.
+
+## The computers have one word engine, learn at first and wait for their words (2026-12-29)
+
+The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
+
+- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
+  waiting for trials on real machines.
+- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
+- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
+  (`hotstrings.dictionary.learn`).
+
+Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.
 
 ## Shared first: one Rust core, data generated, adapters only (2026-12-27)
 

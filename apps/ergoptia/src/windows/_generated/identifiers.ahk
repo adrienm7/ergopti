@@ -66,12 +66,17 @@ class Identifiers {
 		static REQUEST_KEY := "onboarding_import_request"
 		static SOURCES_FILE := "hotstrings/data/import_sources.json"
 	}
+	class ClipboardHistory {
+		static STORE := "clipboard-history"
+		static PICTURE_FORMAT := "ergopti-clipboard-picture-1"
+		static WINDOWS_KEY_PURPOSE := "ergopti-clipboard-history"
+	}
 	class Locales {
 		static SYSTEM_FALLBACK := "en"
 	}
 	class WindowsVendor {
-		static LUA_EXPORT_EXE := "ergopti_lua_export.exe"
-		static LUA_EXPORT_IDENTITY := "ergopti_lua_export.json"
+		static LUA_HOST_EXE := "lua_host.exe"
+		static LUA_HOST_IDENTITY := "lua_host.json"
 	}
 	; The product names of the user texts, by {@name} placeholder.
 	class ProductNames {

@@ -115,6 +115,20 @@ local function private_file()
 	return path
 end
 
+--- Runs `use` on a private file holding these bytes, which is then removed.
+--- @param bytes string
+--- @param use function fn(path) -> boolean
+--- @return boolean
+function M.with_private_file(bytes, use)
+	local path = private_file()
+	if not path then return false end
+	local file = io.open(path, "wb")
+	local written = file ~= nil and file:write(bytes) ~= nil and file:close() == true
+	local used = written and use(path) == true
+	os.remove(path)
+	return used
+end
+
 --- Takes the clipboard with every saved target.
 --- @param targets table Ordered { { name, data } }.
 --- @param reported boolean|nil True to learn which formats applications take.

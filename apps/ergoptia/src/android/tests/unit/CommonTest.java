@@ -47,6 +47,7 @@ public class CommonTest {
 		given.add(all.getJSONArray("domains").join(",").replace("\"", ""));
 		for (String limit : "times shortest longest most_words most_pairs most_addresses".split(" "))
 			given.add(all.getJSONObject("limits").getString(limit));
+		given.add(all.getString("usual"));
 		ReplayLearnedCases replay = new ReplayLearnedCases(given.toArray(new String[0]));
 		int asked = 0;
 		JSONArray stories = all.getJSONArray("stories");

@@ -44,7 +44,7 @@ return function(helpers)
 			eq({ Migration.relocated(report, "/h/old", { step }) }, { "/h/new", step })
 		end)
 
-		helpers.it("leaves a former folder nothing left where the setting names it", function()
+		helpers.it("leaves a former folder nothing left, and names one no more that only its emptied remains hold", function()
 			local step = { from_dir = "/h/old", to_dir = "/h/new" }
 			local removed = { moved = {}, backed_up = {}, kept = {}, removed = { "/h/other" } }
 			eq({ Migration.relocated(removed, "/h/old", { step }) }, {})

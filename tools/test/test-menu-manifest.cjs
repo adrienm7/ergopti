@@ -349,6 +349,7 @@ function checkChoiceProjection() {
 	try {
 		for (const relativePath of [
 			'tools/build/build-menu-manifest.js',
+			repoPaths.rel('tools.build', 'clipboard-menu-choices.cjs'),
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
@@ -365,6 +366,7 @@ function checkChoiceProjection() {
 			repoPaths.rel('lab.ui', 'update_channels.js'),
 			repoPaths.rel('updater', 'data/defaults.json'),
 			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('ergoptia.shared', 'clipboard/clipboard.json'),
 			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const target = path.join(fixture, relativePath);
@@ -5760,10 +5762,11 @@ console.log(
 	try {
 		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), { recursive: true });
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
-		fs.copyFileSync(
-			path.join(REPO_ROOT, 'tools/build/build-menu-manifest.js'),
-			path.join(fixture, 'tools/build/build-menu-manifest.js')
-		);
+		for (const name of ['build-menu-manifest.js', 'clipboard-menu-choices.cjs'])
+			fs.copyFileSync(
+				path.join(REPO_ROOT, 'tools/build', name),
+				path.join(fixture, 'tools/build', name)
+			);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
 		});
@@ -6247,10 +6250,11 @@ console.log(
 			recursive: true
 		});
 		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
-		fs.copyFileSync(
-			path.join(REPO_ROOT, 'tools/build/build-menu-manifest.js'),
-			path.join(fixture, 'tools/build/build-menu-manifest.js')
-		);
+		for (const name of ['build-menu-manifest.js', 'clipboard-menu-choices.cjs'])
+			fs.copyFileSync(
+				path.join(REPO_ROOT, 'tools/build', name),
+				path.join(fixture, 'tools/build', name)
+			);
 		fs.cpSync(path.join(REPO_ROOT, 'tools/lib'), path.join(fixture, 'tools/lib'), {
 			recursive: true
 		});
@@ -8684,6 +8688,7 @@ console.log(
 	try {
 		for (const rel of [
 			'tools/build/build-menu-manifest.js',
+			repoPaths.rel('tools.build', 'clipboard-menu-choices.cjs'),
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
@@ -8698,6 +8703,7 @@ console.log(
 			...MANIFEST_DEPENDENCIES,
 			'tools/lib/_generated/config_keys.cjs',
 			repoPaths.rel('updater', 'data/schedule.js'),
+			repoPaths.rel('ergoptia.shared', 'clipboard/clipboard.json'),
 			repoPaths.rel('i18n', 'data/locales/en.json')
 		]) {
 			const destination = path.join(fixture, rel);

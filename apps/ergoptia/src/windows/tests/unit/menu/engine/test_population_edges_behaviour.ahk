@@ -69,6 +69,36 @@ _PEB_Create() {
 Test("menu population edges: a submenu is deferred and re-armed with its own builder",
 	(*) => _PEB_Sampling(() => _MDC_Run(_PEB_Create)))
 
+; The dictionary says at every start which languages wait for their words: only
+; the submenu that shows them is built again, never the tray.
+_PEB_Stale() {
+	global _TrayRootRequestedGeneration, _MenuDeferredLatest
+	State := {Open: false, Later: [], Row: "one"}
+	Say(List) => MenuDeferred_Stale(List, () => State.Open, (Fn, DelayMs) => State.Later.Push([Fn, DelayMs]))
+	AssertFalse(Say("peb_never"), "a list that was never published has nothing to build again")
+	Retired := MenuDeferred_Create((Target) => Target.Add("retired", (*) => 0), "peb_stale")
+	Child := MenuDeferred_Create((Target) => Target.Add(State.Row, (*) => 0), "peb_stale")
+	try {
+		AssertFalse(Say("peb_stale"), "a submenu that waits for its first open is left to it")
+		AssertTrue(MenuDeferred_Build(Child.Handle))
+		Before := _TrayRootRequestedGeneration
+		State.Row := "two", State.Open := true
+		AssertFalse(Say("peb_stale"))
+		AssertEqual("one", _MDC_FirstCaption(Child), "an open menu keeps its rows")
+		AssertEqual(1, State.Later.Length)
+		AssertEqual(TimingsGet("ui", "menu_badge_close_poll_ms"), State.Later[1][2])
+		State.Open := false
+		AssertTrue(State.Later[1][1].Call(), "it is armed once the menu has closed")
+		AssertEqual(t("common.loading"), _MDC_FirstCaption(Child))
+		AssertTrue(MenuDeferred_Build(Child.Handle))
+		AssertEqual("two", _MDC_FirstCaption(Child), "its next open draws what is true then")
+		AssertEqual(t("common.loading"), _MDC_FirstCaption(Retired), "the submenu it replaced is left alone")
+		AssertEqual(Before, _TrayRootRequestedGeneration, "the tray is not built again")
+	} finally _MenuDeferredLatest.Delete("peb_stale")
+}
+Test("menu population edges: a stale submenu is built again at its next open, alone (computers-joined)",
+	(*) => _PEB_Sampling(() => _MDC_Run(_PEB_Stale)))
+
 _PEB_BuildAccounting() {
 	Build := (Target) => Target.Add("row", (*) => 0)
 	Child := MenuDeferred_Create(Build, "peb_counted")

@@ -73,6 +73,7 @@ local function with_subject(assignments, scenario)
 		helpers.assert_eq(subject.stop(), true)
 	end)
 end
+with_subject = require("tests.support.shortcuts.user_slots").only(with_subject)
 
 helpers.describe("★ key slot: ordinary persistence owner", function()
 	helpers.it("owns one editable logical slot and preserves physical explicit none", function()

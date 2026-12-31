@@ -166,5 +166,6 @@ function M.with_configurable(callback)
 		})
 	end)
 end
+M.with_configurable = require("tests.support.shortcuts.user_slots").only(M.with_configurable)
 
 return M

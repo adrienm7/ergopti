@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="learned_words.title"></title>
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script src="../i18n.js"></script>
+	</head>
+	<body>
+		<header>
+			<h1 data-i18n="learned_words.title"></h1>
+			<p class="note" data-i18n="learned_words.intro"></p>
+			<p id="state" class="state" hidden></p>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
+		</header>
+		<main>
+			<form id="adding" class="bar" novalidate>
+				<p class="field">
+					<label for="word" data-i18n="learned_words.add_label"></label>
+					<input
+						type="text"
+						id="word"
+						autocomplete="off"
+						spellcheck="false"
+						aria-describedby="status"
+					/>
+				</p>
+				<button type="submit" id="add" class="primary" data-i18n="learned_words.add"></button>
+				<button type="button" id="ban" data-i18n="learned_words.ban"></button>
+			</form>
+			<section role="region" aria-labelledby="count">
+				<p class="field">
+					<label for="search" data-i18n="learned_words.search"></label>
+					<input type="search" id="search" autocomplete="off" spellcheck="false" />
+				</p>
+				<h2 id="count" class="count" aria-live="polite"></h2>
+				<p id="empty" hidden></p>
+				<table id="words" class="words" aria-labelledby="count">
+					<thead>
+						<tr>
+							<th scope="col" data-i18n="learned_words.column_word"></th>
+							<th scope="col" data-i18n="learned_words.column_times"></th>
+							<td></td>
+						</tr>
+					</thead>
+					<tbody id="list"></tbody>
+				</table>
+				<section role="region" id="never" aria-labelledby="never-count" hidden>
+					<h2 id="never-count" class="count" aria-live="polite"></h2>
+					<table class="words" aria-labelledby="never-count">
+						<tbody id="never-list"></tbody>
+					</table>
+				</section>
+				<button type="button" id="more" data-i18n="learned_words.more" hidden></button>
+			</section>
+			<section role="region" id="confirm" class="confirm" aria-labelledby="confirm-text" hidden>
+				<p id="confirm-text" data-i18n="learned_words.confirm"></p>
+				<p class="bar">
+					<button type="button" id="keep" data-i18n="common.cancel"></button>
+					<button type="button" id="erase" data-i18n="learned_words.forget_all"></button>
+				</p>
+			</section>
+		</main>
+		<footer class="bar">
+			<button type="button" id="import" data-i18n="learned_words.import"></button>
+			<button type="button" id="export" data-i18n="learned_words.export"></button>
+			<button type="button" id="forget-all" data-i18n="learned_words.forget_all"></button>
+			<button type="button" id="close" data-i18n="common.close"></button>
+		</footer>
+		<script src="script.js"></script>
+	</body>
+</html>

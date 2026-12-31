@@ -21,6 +21,7 @@ local STEPS = {
 	"gestures.engine.restore_all_overrides", "metrics.engine.shutdown",
 	"core.network.engine.vscode_bridge.stop_server", "ai.ui.menu.terminate_helper_processes",
 	"ai.ui.menu.terminate_orphan_mlx_server", "watcher.stop", "diagnostics.ui.report_shortcut.stop",
+	"clipboard.engine.history_owner.stop",
 	"core.lifecycle.engine.driver_control.stop", "diagnostics.engine.field_run.field_run.stop",
 	"menu.ui.stop_watchers",
 }
@@ -31,6 +32,7 @@ local function answer_true() return true end
 local function loaded_owners(overrides)
 	local preload = {
 		["metrics.engine"] = { shutdown = answer_true },
+		["clipboard.engine.history_owner"] = { stop = answer_true },
 		["core.network.engine.vscode_bridge"] = { stop_server = answer_true },
 		["ai.ui.menu"] = {
 			stop_mlx_server = function(done) done(true); return true end,
@@ -99,7 +101,7 @@ helpers.describe("root teardown order", function()
 		helpers.assert_eq(table.concat(named, " "), "step_boot-ready-setting step_launcher-guard "
 			.. "step_karabiner-local step_keymap step_gestures step_shortcuts step_gesture-overrides "
 			.. "step_keystats step_vscode-bridge step_llm-helper-processes step_script-watcher-1 "
-			.. "step_report-shortcut step_driver-control step_field-run step_menu-watchers "
+			.. "step_report-shortcut step_clipboard-history step_driver-control step_field-run step_menu-watchers "
 			.. "step_logger-drain-announcement")
 	end)
 
@@ -151,6 +153,8 @@ local FAILURES = {
 		stop_watchers = World.ABSENT } }, detail = "ui.menu.stop_watchers is unavailable" },
 	{ step = "report-shortcut", modules = { ["diagnostics.ui.report_shortcut"] = {
 		stop = function() return false end } } },
+	{ step = "clipboard-history", owner = "clipboard.engine.history_owner",
+		fields = { stop = function() return false end } },
 	{ step = "driver-control", modules = { ["core.lifecycle.engine.driver_control"] = {
 		stop = function() return false end } } },
 	{ step = "field-run", modules = { ["diagnostics.engine.field_run.field_run"] = {

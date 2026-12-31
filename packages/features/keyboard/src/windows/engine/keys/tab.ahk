@@ -201,8 +201,10 @@ _TabOnGenericTapOnlyHoldNone(ThisHotkey) {
 _TabOnGenericTapOnlyHoldNone2(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
-	if !HotstringCompleteEndKey("`t")
-		TapHoldEmitKeyTap("Tab")
+	if HotstringCompleteEndKey("`t")
+		return
+	HotstringEndKeyPassed(0x09)
+	TapHoldEmitKeyTap("Tab")
 }
 
 

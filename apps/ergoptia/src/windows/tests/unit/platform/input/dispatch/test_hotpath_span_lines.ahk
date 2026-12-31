@@ -100,6 +100,7 @@ _HSL_EveryPathCarriesItsSpan() {
 		["_LAY_SelectActiveLayout", "layout.switch"],
 		["_SpaceTap", "hotstring.expand"],
 		["HotstringCompleteEndKey", "hotstring.expand"],
+		["_PrefixCorrectBeforeKey", "hotstring.expand"],
 	]
 	for _, Site in Sites {
 		Body := _StripFullLineComments(_DriverFuncBody(Site[1]))
@@ -108,8 +109,9 @@ _HSL_EveryPathCarriesItsSpan() {
 		Assert(InStr(Body, 'HotPath_SpanDone("' . Site[2] . '"') > 0,
 			Site[1] . " must close the « " . Site[2] . " » span")
 	}
-	; The InputHook's typing path and its held-back end key both dispatch inside
-	; the hook file (the first inside a long callback); each dispatch is paired.
+	; The InputHook's typing path and its held-back end key dispatch inside the
+	; hook file (the first inside a long callback, the last for the correction of
+	; the word that key ends); each dispatch is paired.
 	Src := _StripFullLineComments(_DriverFileSource("inputhook.ahk"))
 	Opens := 0, Closes := 0, Position := 1
 	while (Position := InStr(Src, 'HotPath_SpanTrace("hotstring.expand")', , Position)) {
@@ -121,8 +123,8 @@ _HSL_EveryPathCarriesItsSpan() {
 		Closes += 1
 		Position += 1
 	}
-	AssertEqual(2, Opens, "both InputHook dispatch sites must open the expansion span")
-	AssertEqual(2, Closes, "both InputHook dispatch sites must close the expansion span")
+	AssertEqual(3, Opens, "all InputHook dispatch sites must open the expansion span")
+	AssertEqual(3, Closes, "all InputHook dispatch sites must close the expansion span")
 }
 
 Test("hotpath-span-lines: DEBUG writes the paired [Span] TRACE and DONE lines with the outcome", _HSL_DebugWritesThePair)

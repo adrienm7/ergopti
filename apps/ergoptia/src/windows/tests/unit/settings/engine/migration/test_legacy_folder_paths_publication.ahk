@@ -235,6 +235,10 @@ _LFU_KeptEntriesStayNamed() {
 			"kept", [Map("from", "C:\old\mine", "to", "C:\new\mine", "reason", "remove_failed")])
 		LegacyFolderPublishPathsFile(Path, Rules, Report)
 		AssertEqual("ConfigDirPath = 'C:/new/config/'`nLogsDirPath = 'C:\new\mine\logs'`n", _LFU_Read(Path))
+		; The same for the very folder a rule names.
+		Emptied := Map("from", "C:\old\config", "to", "C:\old\config", "reason", "remove_failed")
+		Settled := LegacyFolderSettleRewrites([Rules[1]], Map("moved", [], "backed_up", [], "kept", [Emptied]))
+		AssertEqual(1, Settled.Length, "an emptied folder that would not go is named no more")
 	}
 }
 Test("legacy paths.toml: an entry that stayed keeps the name the file gives it", _LFU_KeptEntriesStayNamed)

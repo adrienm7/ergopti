@@ -525,7 +525,8 @@ LegacyFolderSettleRewrites(Rules, Report) {
 		for Rule in Rules {
 				if Rule.Has("source") {
 						Row := LegacyFolderOutcomeOf(Report, Rule["source"], &Kind)
-						if (Kind == "kept")
+						; An emptied folder that would not go holds nothing: it is named no more.
+						if (Kind == "kept" && Row["reason"] != "remove_failed")
 								continue
 						if (Kind == "moved" || Kind == "backed_up") {
 								; A folder chosen below the old one is where its ancestor went.
