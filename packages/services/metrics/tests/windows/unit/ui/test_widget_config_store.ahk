@@ -270,22 +270,6 @@ _KLCW_Compensate(Home) {
 }
 Test("Widget place: a refused preference puts the place back (widget-config-place)", WidgetHome_Run.Bind(_KLCW_Compensate))
 
-; The preference is refused, then the place that should go back is too.
-_KLCW_PlaceStays(Home) {
-	Home.Accept := 0, Keep := Home.Keep, Asked := 0
-	Once(Key, Value) => ++Asked == 1 && Keep(Key, Value)
-	for Save in [() => WPMWidget_ToggleGraphConfig(Home.Writer, Home.Notify, Once),
-		() => WPMWidget_SaveConfig(false, true, 1, 2, Home.Writer, Home.Notify, Once)] {
-		Asked := 0, Home.Notices.Length := 0, JournalHome_ForgetLines(Home)
-		AssertEqual(false, Save.Call())
-		AssertEqual(2, Asked, "setup: the place was to go back")
-		AssertEqual(1, Home.Notices.Length, "the user hears of the preference, once")
-		AssertEqual(_KLCW_Place(), WidgetHome_Stored(Home), "what shows is what is stored")
-	}
-}
-Test("Widget place: a place that cannot go back is not told as a second failure (widget-config-place)",
-	WidgetHome_Run.Bind(_KLCW_PlaceStays))
-
 _KLCW_Reset(Home) {
 	Moved := ""
 	Reset := () => WPMWidget_ResetPosition(Home.Keep, Home.Notify, () => {x: 70, y: 80}, () => {x: 71, y: 81},

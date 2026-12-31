@@ -1572,14 +1572,19 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal/test_tail.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_append_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_clean_held.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_copy_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_walk.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_document_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_fire_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_foreign_purge.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_foreign_stages.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_history_receipts.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_home_lists.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_leftovers.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_limits.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_job_answers.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_job_state.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_left_copies.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_owner_edges.ahk"] := true
@@ -1587,11 +1592,13 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_purge_damaged.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_files.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_foreign_damaged.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rows.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rule.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_steps.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_torn.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_words.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_receipt_ends.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_recovery_refusals.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_refusal_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_request_edges.ahk"] := true
@@ -1602,6 +1609,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_timestamp_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_today_log_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_unit_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_window_doubt.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_worker_edges.ahk"] := true
 		Names["unit/metrics/engine/metrics/test_and_locale_honesty.ahk"] := true
 		Names["unit/metrics/engine/metrics/test_apps_editor.ahk"] := true
@@ -1803,8 +1811,10 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_ngram_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_rebuild_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_rebuild_ends.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_replaced_ledger.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_replay_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_typing_pages.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_upgrade_failure.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_usage_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_warm_build.ahk"] := true
 		Names["unit/metrics/engine/system/test_network_transitions.ahk"] := true
@@ -1858,8 +1868,11 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/view_edges/test_page_steps.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_successors.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_reset_retry.ahk"] := true
+		Names["unit/metrics/engine/view_edges/test_untold_pages.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_window_lookup.ahk"] := true
 		Names["unit/metrics/engine/walker/test_character_counts.ahk"] := true
+		Names["unit/metrics/engine/walker/test_history_limit.ahk"] := true
+		Names["unit/metrics/engine/walker/test_row_shape.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_chain.ahk"] := true
 		Names["unit/metrics/engine/walker/test_typing_counters.ahk"] := true
 		Names["unit/metrics/engine/walker/test_walker_batch.ahk"] := true
@@ -1870,6 +1883,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_metrics_commands.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_menu.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_row_turns.ahk"] := true
+		Names["unit/metrics/ui/test_vault_dialogs.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows_transfer.ahk"] := true
 		Names["unit/metrics/ui/test_widget_burst_rules.ahk"] := true
@@ -1882,6 +1896,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_widget_hidden_tick.ahk"] := true
 		Names["unit/metrics/ui/test_widget_kept_choices.ahk"] := true
 		Names["unit/metrics/ui/test_widget_moments.ahk"] := true
+		Names["unit/metrics/ui/test_widget_put_back.ahk"] := true
 		Names["unit/metrics/ui/test_widget_samples.ahk"] := true
 		Names["unit/metrics/ui/test_widget_steps.ahk"] := true
 		Names["unit/metrics/ui/test_widget_surfaces.ahk"] := true
@@ -3808,14 +3823,19 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_tail.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_append_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_clean_held.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_copy_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_walk.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_document_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_fire_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_purge.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_stages.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_history_receipts.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_home_lists.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_leftovers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_limits.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_state.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_left_copies.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_owner_edges.ahk
@@ -3823,11 +3843,13 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_damaged.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_files.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_foreign_damaged.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rule.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_torn.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_words.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_receipt_ends.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_recovery_refusals.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_refusal_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_request_edges.ahk
@@ -3838,6 +3860,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_timestamp_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_today_log_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_unit_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_window_doubt.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_worker_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/metrics/test_and_locale_honesty.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/metrics/test_apps_editor.ahk
@@ -4039,8 +4062,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ngram_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_rebuild_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_rebuild_ends.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_replaced_ledger.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_replay_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_typing_pages.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_upgrade_failure.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_usage_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_warm_build.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_network_transitions.ahk
@@ -4094,8 +4119,11 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_successors.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_reset_retry.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_untold_pages.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_window_lookup.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_character_counts.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_history_limit.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_row_shape.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_chain.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_typing_counters.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_walker_batch.ahk
@@ -4106,6 +4134,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_commands.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_menu.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_row_turns.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_dialogs.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows_transfer.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_burst_rules.ahk
@@ -4118,6 +4147,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_hidden_tick.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_kept_choices.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_moments.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_put_back.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_samples.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_surfaces.ahk

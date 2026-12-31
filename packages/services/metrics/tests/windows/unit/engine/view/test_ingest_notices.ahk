@@ -101,31 +101,6 @@ _DWI_Notify(Home) {
 }
 Test("Dashboard news: stored rows reach the painted pages (news-notify)", Dashboard_Run.Bind(_DWI_Notify))
 
-; An entry whose window is closed and opened again while its number is read, as a
-; click may do between two lines.
-class _DWI_Leaving extends Map {
-	Get(Name, Default*) {
-		if Name = "epoch" && this.HasOwnProp("Leave") {
-			Leave := this.DeleteProp("Leave")
-			Leave()
-		}
-		return super.Get(Name, Default*)
-	}
-}
-
-_DWI_Reopened(Home) {
-	Entry := _DWI_Leaving()
-	for Name, Value in _DWI_Painted(Home)
-		Entry[Name] := Value
-	KLWV.metrics_dir := Home.Root, KLWV.windows := Map("apps", Entry), Next := 0
-	Entry.Leave := () => Next := Dashboard_Window(Home, "apps", 9, "first_paint_done", true)
-	Dashboard_Logged(Home), KLWV_NotifyIngest("manifest")
-	AssertTrue(IsObject(Next), "setup: the window was replaced meanwhile")
-	AssertEqual("/  ", _DWI_Left(Home) . " " . Next.Get("pending_ingest_mode", "") . " " . Entry.Get("pending_ingest_mode", ""), "news of the old window starts nothing for the new one")
-	AssertFalse(InStr(Dashboard_Logged(Home), "coalesced_windows"), "nor is it counted as told")
-}
-Test("Dashboard news: a window opened again meanwhile is not told in place of the old (news-reopened)", Dashboard_Run.Bind(_DWI_Reopened))
-
 _DWI_Resume(Home) {
 	Entry := _DWI_Painted(Home), Dashboard_Window(Home, "typing")
 	KLWV_OnSuspendResume()

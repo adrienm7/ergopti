@@ -15,6 +15,8 @@ _KLSW_CallbacksReachMetrics() {
 	SavedBatch := KLW.batch
 	SavedDevice := Keystats._device_id_lit
 	SavedApp := KLHook.prev_app
+	; The last lock stays open: left so, the next test sees a locked computer.
+	SavedPassive := KLHook.passive, SavedSuspend := KLHook.suspend_tick
 	F := _KLSO_Fixture()
 	KLWatch.system_events := F.Owner
 	KLWatch.system_failure_reported := false
@@ -57,6 +59,7 @@ _KLSW_CallbacksReachMetrics() {
 		KLW.batch := SavedBatch
 		Keystats._device_id_lit := SavedDevice
 		KLHook.prev_app := SavedApp
+		KLHook.passive := SavedPassive, KLHook.suspend_tick := SavedSuspend
 	}
 }
 
