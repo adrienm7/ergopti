@@ -237,6 +237,8 @@ final class LeaseGuardianForeignFileTests: XCTestCase {
 		defer { Darwin.close(holder) }
 		_ = ergoptiFlock(holder, LOCK_EX | LOCK_NB)
 		XCTAssertFalse(legacyGuardianIsHealthy(fixture.paths))
+		// A Mac refuses every lock on a pipe: left here, it would look like a guardian that never leaves.
+		XCTAssertEqual(unlink(fixture.paths.singletonLock), 0)
 	}
 
 	func testNoOpenLockIsNeverAGuardianAtWork() {

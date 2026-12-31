@@ -129,7 +129,8 @@ final class LeaseSessionStage {
 	/// Waits until the other end of this descriptor has left.
 	static func waitForHangUp(_ descriptor: Int32, line: UInt = #line) {
 		LeaseGuardianFixture.until("the other side left", line: line) {
-			var item = pollfd(fd: descriptor, events: 0, revents: 0)
+			// A Mac says nothing at all about a descriptor nothing was asked of, not even that its other end left.
+			var item = pollfd(fd: descriptor, events: Int16(POLLIN), revents: 0)
 			return Darwin.poll(&item, 1, 0) == 1 && item.revents & Int16(POLLHUP) != 0
 		}
 	}
