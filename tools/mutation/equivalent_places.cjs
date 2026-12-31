@@ -14,7 +14,9 @@
  * 2. A file is listed again only when its text, its entries or the tool changed since
  *    the record: listing them all takes over a minute, and needs Go, Python and
  *    PowerShell.
- * 3. --write never blesses a number that moved. The remedy is to judge the change the
+ * 3. Two entries naming one change are refused: the reason of one would go on
+ *    excusing it after the other was corrected or taken out.
+ * 4. --write never blesses a number that moved. The remedy is to judge the change the
  *    reason describes, to correct the number, and to run the check again. --judged
  *    records the numbers as they stand, for a list whose every moved entry was judged.
  *
@@ -81,7 +83,8 @@ function looksOf(entries) {
 	const looks = new Map();
 	for (const entry of entries) {
 		const key = lookKey(entry);
-		if (!looks.has(key)) looks.set(key, { entry, numbers: [] });
+		if (!looks.has(key)) looks.set(key, { entry, numbers: [], count: 0 });
+		looks.get(key).count += 1;
 		if (entry.occurrence !== undefined) looks.get(key).numbers.push(entry.occurrence);
 	}
 	return looks;
@@ -93,18 +96,26 @@ const told = ([from, to]) =>
 		? `${from} is gone or not to be told from its neighbors`
 		: `${from} is ${to} now`;
 
+/** The numbers several entries give, or that they give none. */
+function repeated(numbers) {
+	const twice = numbers.filter((number, index) => numbers.indexOf(number) !== index);
+	return twice.length > 0 ? `occurrence ${[...new Set(twice)].join(', ')}` : 'without a number';
+}
+
 /** Judges the entries of one file against its present text. */
 function judgeFile({ source, mutants, entries, known }) {
 	const marks = marksByLook(source, mutants);
 	const faults = [];
 	const places = {};
-	for (const [key, { entry, numbers }] of looksOf(entries)) {
+	for (const [key, { entry, numbers, count }] of looksOf(entries)) {
 		const present = marks.get(key) || [];
 		const highest = Math.max(1, ...numbers);
 		const recorded = known?.places[key];
 		const former = recorded && unpackPlaces(recorded);
 		const { state, moves } =
 			numbers.length > 0 ? judgeNumbers(former, numbers, present) : { state: 'kept', moves: [] };
+		if (new Set(numbers).size < numbers.length || count > Math.max(1, numbers.length))
+			faults.push({ kind: 'twice', entry, text: repeated(numbers) });
 		if (state === 'moved') faults.push({ kind: 'moved', entry, text: moves.map(told).join(', ') });
 		else if (highest > present.length)
 			faults.push({
@@ -153,12 +164,17 @@ function checkConfig(config, record) {
 
 /** Which faults keep a record from being written: a place never recorded is what it is for. */
 const refuses = (judged) => (fault) =>
-	fault.kind === 'nothing' || (fault.kind === 'moved' && !judged);
+	['nothing', 'twice'].includes(fault.kind) || (fault.kind === 'moved' && !judged);
 
 /** One fault, as a line. */
 function describe({ kind, entry, file, text }) {
 	const cut = (value) => value.replace(/\s+/g, ' ').slice(0, SHOWN);
-	const kinds = { moved: 'MOVED', nothing: 'NAMES NOTHING', new: 'NOT RECORDED' };
+	const kinds = {
+		moved: 'MOVED',
+		nothing: 'NAMES NOTHING',
+		twice: 'NAMED TWICE',
+		new: 'NOT RECORDED'
+	};
 	return (
 		`${kinds[kind]} ${file}: ${cut(entry.original)} -> ${cut(entry.replacement) || '(removed)'} ` +
 		`in « ${cut(entry.source)} »: ${text}`

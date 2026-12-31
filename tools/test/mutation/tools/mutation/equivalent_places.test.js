@@ -123,6 +123,21 @@ test('an entry that names no change is refused, and nothing records it', { skip 
 	})
 );
 
+test('two entries for one change are refused, and nothing records them', { skip }, () =>
+	inShop(({ shop, check, list }) => {
+		list(1, 3, 3, 1);
+		const twice = line('NAMED TWICE', 'occurrence 3, 1');
+		assert.deepEqual(check('--write', '--judged'), { status: 1, lines: [twice, counts(1, 1, 0)] });
+		assert.equal(fs.existsSync(path.join(shop.root, RECORD)), false);
+		shop.write(SOURCE, refusals('ready'));
+		const unnumbered = line('NAMED TWICE', 'without a number');
+		list(undefined, undefined);
+		assert.deepEqual(check(), { status: 1, lines: [unnumbered, counts(1, 1, 0)] });
+		list(1, undefined);
+		assert.equal(check('--write').lines[0], unnumbered);
+	})
+);
+
 test('an entry without a number is checked for its change alone', { skip }, () =>
 	inShop(({ shop, check, list, record }) => {
 		shop.write(SOURCE, refusals('ready'));
