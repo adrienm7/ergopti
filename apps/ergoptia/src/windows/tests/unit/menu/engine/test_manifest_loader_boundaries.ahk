@@ -17,7 +17,7 @@ _TMLX_WithFolder(Body) {
 	global _SharedDir
 	Saved := _SharedDir
 	Dir := A_Temp . "\menu_tmlx_" . A_ScriptHwnd . "_" . A_TickCount
-	DirCreate(Dir . "\menu\data")
+	DirCreate(Dir . "\menu\_generated")
 	try {
 		_SharedDir := Dir
 		_TMLB_WithRoot(false, () => Body.Call(Dir . "\menu\_generated\menu_manifest.json"))
