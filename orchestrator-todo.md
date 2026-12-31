@@ -50,9 +50,8 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 - [ ] **Incognito windows of Chrome** (`computer_widgets`, before the 2.0): the title carries no mark (seen in a real Chromium, 24 languages), the name for
       screen readers does. Texts corrected at once. Windows statistics, and the clipboard history of Linux: read that name, proven on GitHub's Windows
       machines (Chrome, Edge). Mac: to try.
-- [ ] **FIRST in the next landing: a password of Chrome on Linux could be taken as ordinary text** (sign-in window in front, Orca or the start option on):
-      repair 6f91136fa2, branch `chrome_password_focus` to come from `computer_widgets`.
-- [ ] **Chrome on Linux**: its fields are now known without any option (b1703e707d; +10 to +30 MB in Chrome). Left: pages over 4,096 elements, the address bar.
+- [ ] **Chrome on Linux: DONE, being pushed** (`chrome_password_focus` 0b7ca09ffc first, then `computer_widgets`): fields, large pages, address bar and
+      passwords known without any option. The password fault cannot be shown on `dev` with Chromium 159.
 - [ ] **Start on its SHA**: the live checks `private-windows-chrome` and `private-windows-edge` (complete run, Windows lane).
 - [ ] **One shared list of private window titles** (Windows lacks six languages): `computer_widgets`, in the same push as its sentence.
 - [ ] **Phone ports of the quick answers** (Java, Swift): a session of their own once the shared cases of `computers-joined` exist.
@@ -156,6 +155,8 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 
 ## To try on real machines
 
+- [ ] **Chrome, Edge and one Electron program on Linux** (GNOME, KDE Wayland, with Orca): hotstrings and statistics work in a page and in the address bar.
+- [ ] **Private windows** on a real Mac and a real Windows PC: type in one (Chrome, Edge, Brave, Opera, Vivaldi), the statistics must not grow.
 - [ ] **Capture and bin, on a phone** (`cb1e23a9fe`): a screenshot stays offered after closing, waiting two minutes, changing application; typing makes it a
       small picture at the end of the bar, erasing brings it back whole; the cross sends it away until a newer one; « Proposer la dernière copie pendant »; the bin,
       « Annuler », long press « Tout effacer, épinglés compris ». iPhone: the same with a copied text; a screenshot must be copied first.
