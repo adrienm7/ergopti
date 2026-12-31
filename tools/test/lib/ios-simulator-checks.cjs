@@ -20,7 +20,8 @@ const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
 const { memoryOf } = require('../../lib/ios-memory.cjs');
-const { quiet, quietOf } = require('../../lib/quiet-mac.cjs');
+const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
+const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { FIGURES, PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
 
@@ -128,6 +129,37 @@ function checkTurned() {
 		`${at('18:40.000')}, iOS never asked for ours`
 	]);
 	assert.deepEqual(lostOf(turned), [turned[2]]);
+}
+
+/** A runner killed before its first test, as run 52884016559 wrote it, says why and may start again; a test never. */
+function checkXcode() {
+	const killed =
+		'\tKeyboardUITests-Runner (56629) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: Test crashed with signal kill.))';
+	const ended = { stdout: 'Resolve Package Graph\n\n', stderr: `Testing failed:\n${killed}\n` };
+	assert.equal(faultsOf(ended, 60), `${killed}\nTesting failed:`);
+	assert.equal(faultsOf({ stdout: 'a\nb\n\nc\n' }, 2), 'b\nc');
+	const broken = { stdout: 'x.swift:1: error: no\nx failed\ny failed', stderr: '' };
+	assert.equal(faultsOf(broken, 1), 'x.swift:1: error: no\nx failed');
+	assert.ok(hasNotBegun(killed));
+	assert.ok(hasNotBegun('The test runner failed to initialize for UI testing.'));
+	assert.ok(
+		!hasNotBegun(`Test Case '-[A b]' started.\n${killed}`),
+		'a test that began has its verdict'
+	);
+	assert.ok(!hasNotBegun('** TEST EXECUTE FAILED **'));
+}
+
+/** What is stopped in a simulator is what no test needs alone, and the busiest programs say whose they are. */
+function checkBusiest() {
+	const services =
+		'12\t0\tcom.apple.mediaanalysisd\n13\t0\tcom.apple.diagnosticd\n-\t0\tcom.apple.apsd';
+	assert.deepEqual(idleOf(services), ['com.apple.mediaanalysisd']);
+	const runtime = '/Library/Developer/CoreSimulator/Volumes/iOS/RuntimeRoot/usr/libexec';
+	const list = ` %CPU    RSS COMM\n138.0 454472 ${runtime}/mediaanalysisd\n 73.2  80288 /usr/libexec/diagnosticd\n  1.0 1 /last`;
+	assert.equal(
+		busiestOf(list, 3),
+		' %CPU    RSS COMM\n138.0 454472 mediaanalysisd, of the simulator\n 73.2  80288 diagnosticd'
+	);
 }
 
 /** More than one engine after the tests is a keyboard that was closed: what holds it is kept, or why it is not known. */
@@ -315,6 +347,8 @@ module.exports = Object.freeze({
 	checkEarly,
 	checkHidden,
 	checkTurned,
+	checkXcode,
+	checkBusiest,
 	checkMemory,
 	checkLines,
 	checkOpenings,

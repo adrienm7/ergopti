@@ -50,4 +50,29 @@ function quietOf(loads, every, cores) {
 	return `${isCalm ? 'calm' : 'the Mac is still busy'} after ${seconds} s, load ${loaded} for ${cores} cores`;
 }
 
-module.exports = Object.freeze({ quiet, quietOf });
+/** The services of a simulator that no test needs: the one that looks at its photos took more than a core of an Intel Mac. */
+const IDLE = /\S*\.mediaanalysisd\b\S*$/;
+
+/** Those of them a simulator runs, from « launchctl list ». */
+const idleOf = (list) => list.split('\n').flatMap((line) => IDLE.exec(line)?.[0] ?? []);
+
+/** Where the programs of a simulator are, on the Mac that runs it. */
+const SIMULATED = '/CoreSimulator/';
+
+/**
+ * Names the busiest programs, and which of them are those of the simulator.
+ * @param {string} list What « ps -Aro pcpu,rss,comm » wrote, the busiest first.
+ * @param {number} most How many lines are given, with the one that names the columns.
+ */
+const busiestOf = (list, most) =>
+	list
+		.split('\n')
+		.slice(0, most)
+		.map((line) => {
+			const [, figures, path] = /^(\s*\S+\s+\S+\s+)(\/.*)$/.exec(line) ?? [];
+			if (!path) return line;
+			return `${figures}${path.split('/').at(-1)}${path.includes(SIMULATED) ? ', of the simulator' : ''}`;
+		})
+		.join('\n');
+
+module.exports = Object.freeze({ busiestOf, idleOf, quiet, quietOf });

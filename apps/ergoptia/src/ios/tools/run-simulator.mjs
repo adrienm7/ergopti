@@ -45,10 +45,11 @@ import { keepLines, pictures, summary } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { faultsOf, hasNotBegun } = lib('ios-xcode.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
-const { quiet, quietOf } = lib('quiet-mac.cjs');
+const { busiestOf, idleOf, quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
@@ -76,8 +77,6 @@ const AROUND = { before: 2_000, after: 12_000 * MAC.slower };
 /** What makes Xcode note the lines that run, and the keyboard keep its own (RunLines.swift). */
 const NOTED = MAC.slower === 1 ? ['-enableCodeCoverage', 'YES'] : [];
 const KEEPS = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) COVERED'; // system-api: a build setting of Xcode
-/** What Xcode says when its test runner gave up before the first test. */
-const NOT_BEGUN = 'failed to initialize for UI testing'; // system-api: a message of Xcode
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
 const OPENING = [15, 45, 90];
 /** The simulator that gives the figures, how often its keyboard is opened with no process yet, then with the
@@ -131,11 +130,7 @@ async function xcodebuild(name, args, timeout) {
 		console.log(`${name}: ${Math.round((Date.now() - started) / 1000)} s`);
 	} catch (error) {
 		fs.writeFileSync(log, `${error.stdout}\n${error.stderr}`);
-		const lines = [...new Set(`${error.stdout}`.split('\n'))];
-		const errors = lines.filter((line) => line.includes('error:'));
-		const failures = lines.filter((line) => !line.includes('error:') && line.includes('failed'));
-		// Every error, in whichever file; what failed because of them is only the end of the story.
-		console.error([...errors, ...failures.slice(0, SHOWN.failures)].join('\n'));
+		console.error(faultsOf(error, SHOWN.failures));
 		throw new Error(`${name} ${error.killed ? 'was stopped' : 'failed'}, see ${log}`, {
 			cause: error.code
 		});
@@ -156,7 +151,7 @@ async function runTests(name, args, result) {
 	} catch (error) {
 		const log = path.join(RESULTS, `${name}.log`);
 		const said = fs.readFileSync(log, 'utf8');
-		if (!said.includes(NOT_BEGUN) || said.includes('Test Case ')) throw error;
+		if (!hasNotBegun(said)) throw error;
 		console.log(`${name}: no test began, once more`);
 		fs.renameSync(log, path.join(RESULTS, `${name}-not-begun.log`));
 		fs.rmSync(result, { recursive: true, force: true });
@@ -164,8 +159,20 @@ async function runTests(name, args, result) {
 	}
 }
 
-/** Waits until the Mac has a core to spare, and says on the page of the run when it never had one. */
-async function calm() {
+/**
+ * Waits until the Mac has a core to spare, and says on the page of the run when it never had one.
+ * @param {string} device The simulator that is on, whose services that no test needs are stopped first.
+ */
+async function calm(device) {
+	for (const service of idleOf(simctl('spawn', device, 'launchctl', 'list'))) {
+		try {
+			simctl('spawn', device, 'launchctl', 'remove', service);
+			console.log(`${service} is stopped in the simulator`);
+		} catch (error) {
+			// The tests are only slower with it.
+			console.error(`${service} goes on in the simulator: ${error.message}`);
+		}
+	}
 	const loads = await quiet({
 		...CALM,
 		cores: os.cpus().length,
@@ -176,13 +183,13 @@ async function calm() {
 	console.log(told);
 	if (loads.at(-1) > os.cpus().length) summary(`**${told}: what follows is slower than it is.**\n`);
 	// A Mac that stays busy makes our keyboard late, and iOS then shows its own: this says who takes the time.
-	const busiest = spawnSync('ps', ['-Aceo', 'pcpu,rss,comm', '-r'], {
+	const busiest = spawnSync('ps', ['-Aro', 'pcpu,rss,comm'], {
 		encoding: 'utf8',
 		timeout: MINUTE
 	});
 	// The tests do without it.
 	if (busiest.error || busiest.status !== 0) console.error('the busiest programs are not known');
-	else console.log(busiest.stdout.split('\n').slice(0, SHOWN.programs).join('\n'));
+	else console.log(busiestOf(busiest.stdout, SHOWN.programs));
 }
 
 /**
@@ -360,7 +367,7 @@ async function runFigures() {
 async function measureRelease(device) {
 	prepare(device, built('Release'));
 	// A simulator that just started leaves the Mac busy, and a figure would tell that.
-	await calm();
+	await calm(device);
 	const opening = Date.now();
 	for (const ground of ['', 'image'])
 		for (let i = 0; i < MEASURED.openings + MEASURED.again; i += 1) {
@@ -451,7 +458,7 @@ async function runPart(part, app) {
 			prepare(device, app);
 			await open(name, device);
 			measure(`${name}-opened`);
-			await calm();
+			await calm(device);
 			await runTests(
 				name,
 				[

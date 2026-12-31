@@ -44,6 +44,7 @@ const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 const {
+	checkBusiest,
 	checkEarly,
 	checkHidden,
 	checkLines,
@@ -52,7 +53,8 @@ const {
 	checkParts,
 	checkQuiet,
 	checkTouchTimes,
-	checkTurned
+	checkTurned,
+	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
@@ -436,6 +438,8 @@ checkOpenings();
 checkHidden();
 checkTurned();
 checkMemory();
+checkXcode();
+checkBusiest();
 checkEarly();
 checkQuiet();
 checkTouchTimes();
