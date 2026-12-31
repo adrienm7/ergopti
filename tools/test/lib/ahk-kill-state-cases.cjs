@@ -66,7 +66,8 @@ function stateOver(suite, changed) {
 		fs.mkdirSync(path.dirname(at), { recursive: true });
 		fs.writeFileSync(at, `${lines.join('\n')}\n`);
 	}
-	return openRunner(suite, ['unit/test_apart.ahk']).killStates()('unit/test_killer.ahk');
+	const states = openRunner(suite, ['unit/test_apart.ahk']).killStates();
+	return states.state('unit/test_killer.ahk');
 }
 
 /** What changes the state of a kill, and what does not. */

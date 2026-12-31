@@ -322,6 +322,27 @@ test('tests red without any mutant too kill none', { skip }, () =>
 	})
 );
 
+test('a test behind one that is red by itself judges all the same', { skip }, () =>
+	play(async ({ open, mutants, ran, replan }) => {
+		const lane = await open();
+		for (const id of [FAST, SLOW]) lane.tests.get(id).ms = 1;
+		replan((plan) => {
+			// Every run stops at the first test; the other is red alone with the mutant.
+			plan.tests.TestFast.red = Array.from({ length: 20 }, (_, index) => index + 1);
+			plan.tests.TestSlow.red = [1, 2];
+		});
+		const { log } = console;
+		console.log = () => {};
+		try {
+			ran();
+			const verdict = await lane.judgeMutant(0, mutants[0], [FAST, SLOW]);
+			assert.deepEqual(verdict, { state: 'killed', tests: [SLOW] });
+		} finally {
+			console.log = log;
+		}
+	})
+);
+
 test('a test has ten times its usual time under a mutant, ten seconds at least', { skip }, () =>
 	play(async ({ open, mutants, each }) => {
 		const lane = await open();

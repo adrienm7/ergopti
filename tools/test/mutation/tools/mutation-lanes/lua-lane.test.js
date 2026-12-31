@@ -330,3 +330,25 @@ test('a command that cannot be found is reported by the memory wrapper', { skip 
 	assert.equal(status, 127);
 	assert.match(output, /^limited: .*ergopti-no-such-command/);
 });
+
+test('the state of a test changes with the fixture it names and never runs', { skip }, () => {
+	const extra = {
+		'tests/unit/test_named': 'assert(require("mod").double(2) == 4, "tests/fixtures/child.lua")',
+		'tests/fixtures/child': 'return 1'
+	};
+	return withLane(async ({ lane, options, repo }) => {
+		const state = (one) =>
+			[unit('test_named'), unit('test_double')].map((name) => one.hashOf(name));
+		const before = state(lane);
+		const log = console.log;
+		console.log = () => {};
+		try {
+			write(repo, { [`${ROOT}/tests/fixtures/child.lua`]: 'return 2' });
+			const [named, other] = state(await openLuaLane(options));
+			assert.notEqual(named, before[0]);
+			assert.equal(other, before[1]);
+		} finally {
+			console.log = log;
+		}
+	}, extra);
+});
