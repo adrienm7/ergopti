@@ -61,7 +61,7 @@ final class OwnedProgramSystemAnswerTests: XCTestCase {
 	func testEachRefusalBeforeTheGuardianIsSaidAndGivenBack() throws {
 		let program = try script("printf 'V1 HELD\\n' >&3")
 		_ = bridge(program) { _ in }
-		let cases: [(SystemCall, Int, Int32)] = [
+		let cases: [(AnsweredCall, Int, Int32)] = [
 			(.socketpair, 1, EPERM), (.socketpair, 1, EMFILE), (.actionsInit, 1, ENOMEM), (.attributesInit, 1, ENOMEM), (.attributesSetFlags, 1, EINVAL),
 			(.actionsAddDuplicate, 1, EBADF), (.actionsAddOpen, 1, ENOMEM), (.actionsAddOpen, 2, ENOMEM), (.actionsAddOpen, 3, ENOMEM),
 			(.duplicateText, 1, ENOMEM), (.duplicateText, 2, ENOMEM), (.duplicateText, 3, ENOMEM),

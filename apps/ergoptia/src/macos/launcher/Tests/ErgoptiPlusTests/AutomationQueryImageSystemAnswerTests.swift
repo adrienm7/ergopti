@@ -23,7 +23,7 @@ final class AutomationQueryImageSystemAnswerTests: XCTestCase {
 	override func setUpWithError() throws { own = try FileManager.default.destinationOfSymbolicLink(atPath: "/proc/self/exe") }
 
 	/// - Parameter looks: The looks at the file by its name and at the held one, counted from one, that show another file.
-	private func looked<Value>(_ looks: [(SystemCall, Int)], _ body: () -> Value) -> Value {
+	private func looked<Value>(_ looks: [(AnsweredCall, Int)], _ body: () -> Value) -> Value {
 		SystemAnswer.during({ answers in
 			for (call, turn) in looks {
 				answers.give(call, at: turn...turn, when: { [own] in call == .lstat ? $0.text == own : $0.place == own }, .status(another))
@@ -35,12 +35,12 @@ final class AutomationQueryImageSystemAnswerTests: XCTestCase {
 	func testEveryLookAtTheFileCounts() throws {
 		let files = steadyOpenFileCount()
 		XCTAssertTrue(looked([]) { system.image(own) != nil })
-		for look in [(SystemCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
+		for look in [(AnsweredCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
 			XCTAssertTrue(looked([look]) { system.image(own) == nil }, "held at the look \(look)")
 		}
 		let image = try XCTUnwrap(system.image(own))
 		XCTAssertTrue(looked([]) { image.current() })
-		for look in [(SystemCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
+		for look in [(AnsweredCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
 			XCTAssertFalse(looked([look]) { image.current() }, "current at the look \(look)")
 		}
 		XCTAssertEqual(steadyOpenFileCount(), files + 1, "only the held one is open")
@@ -103,7 +103,7 @@ final class AutomationQueryImageSystemAnswerTests: XCTestCase {
 		XCTAssertFalse(image.matches(other))
 		for number: pid_t in [-1, 0, 1] { XCTAssertFalse(image.matches(number), "\(number)") }
 		// Three looks at the name before the child, one at the file it runs, three after.
-		for look in [(SystemCall.fstat, 1), (.lstat, 1), (.lstat, 4), (.fstat, 3), (.lstat, 5)] {
+		for look in [(AnsweredCall.fstat, 1), (.lstat, 1), (.lstat, 4), (.fstat, 3), (.lstat, 5)] {
 			XCTAssertFalse(looked([look]) { image.matches(copy) }, "the look \(look)")
 		}
 		// Another program under the name and the marks of this one.

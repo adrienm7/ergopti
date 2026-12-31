@@ -23,7 +23,7 @@ import XCTest
 @testable import ErgoptiPlus
 
 /// A function of the system whose answer a test can choose.
-enum SystemCall: String, CaseIterable {
+enum AnsweredCall: String, CaseIterable {
 	case actionsInit = "posix_spawn_file_actions_init", actionsDestroy = "posix_spawn_file_actions_destroy"
 	case actionsAddDuplicate = "posix_spawn_file_actions_adddup2", actionsAddOpen = "posix_spawn_file_actions_addopen"
 	case attributesInit = "posix_spawnattr_init", attributesDestroy = "posix_spawnattr_destroy"
@@ -91,9 +91,9 @@ final class SystemAnswer {
 	}
 
 	private final class Rule {
-		let call: SystemCall, turns: ClosedRange<Int>, concerns: (SystemSubject) -> Bool, answer: Answer
+		let call: AnsweredCall, turns: ClosedRange<Int>, concerns: (SystemSubject) -> Bool, answer: Answer
 		var met = 0
-		init(_ call: SystemCall, _ turns: ClosedRange<Int>, _ concerns: @escaping (SystemSubject) -> Bool, _ answer: Answer) {
+		init(_ call: AnsweredCall, _ turns: ClosedRange<Int>, _ concerns: @escaping (SystemSubject) -> Bool, _ answer: Answer) {
 			self.call = call; self.turns = turns; self.concerns = concerns; self.answer = answer
 		}
 	}
@@ -102,20 +102,20 @@ final class SystemAnswer {
 	private nonisolated(unsafe) static var kept: [SystemAnswer] = []
 
 	private let owner = pthread_self()
-	private var rules: [Rule] = [], counts: [SystemCall: Int] = [:]
+	private var rules: [Rule] = [], counts: [AnsweredCall: Int] = [:]
 	/// The calls whose answers are for every thread: a queue's own work is on none that a test could name.
-	private var everywhere: Set<SystemCall> = []
+	private var everywhere: Set<AnsweredCall> = []
 	private let turn = DispatchSemaphore(value: 1)
 	private var answering: pthread_t?
 
 	/// Answers `call` at the turns of `turns`, counted from one among the calls that `concerns` accepts.
-	func give(_ call: SystemCall, at turns: ClosedRange<Int> = 1...Int.max, when concerns: @escaping (SystemSubject) -> Bool = { _ in true }, _ answer: Answer) {
+	func give(_ call: AnsweredCall, at turns: ClosedRange<Int> = 1...Int.max, when concerns: @escaping (SystemSubject) -> Bool = { _ in true }, _ answer: Answer) {
 		if [.openat, .foundationRead].contains(call) { FoundationCalls.share() }
 		rules.append(Rule(call, turns, concerns, answer))
 	}
 	/// Answers, or only counts, `call` on every thread of this process.
-	func watchEveryThread(for call: SystemCall) { everywhere.insert(call) }
-	func count(_ call: SystemCall) -> Int { counts[call] ?? 0 }
+	func watchEveryThread(for call: AnsweredCall) { everywhere.insert(call) }
+	func count(_ call: AnsweredCall) -> Int { counts[call] ?? 0 }
 	/// Changes the time of the clocks that never go back.
 	func pass(_ time: @escaping (TimeInterval) -> TimeInterval) {
 		FoundationCalls.share()
@@ -164,7 +164,7 @@ final class SystemAnswer {
 	static func leave() { current = nil }
 
 	/// The answers of this thread, unless it is this fixture that calls the system.
-	private static func asked(_ call: SystemCall) -> SystemAnswer? {
+	private static func asked(_ call: AnsweredCall) -> SystemAnswer? {
 		guard let answers = current, answers.answering != pthread_self(),
 			pthread_equal(answers.owner, pthread_self()) != 0 || answers.everywhere.contains(call) else { return nil }
 		return answers
@@ -175,11 +175,11 @@ final class SystemAnswer {
 		defer { answering = nil; turn.signal() }
 		return body()
 	}
-	static func answer(to call: SystemCall, _ subject: () -> SystemSubject) -> Answer? {
+	static func answer(to call: AnsweredCall, _ subject: () -> SystemSubject) -> Answer? {
 		guard let answers = asked(call) else { return nil }
 		return answers.alone { answers.choose(call, subject) }
 	}
-	private func choose(_ call: SystemCall, _ subject: () -> SystemSubject) -> Answer? {
+	private func choose(_ call: AnsweredCall, _ subject: () -> SystemSubject) -> Answer? {
 		counts[call, default: 0] += 1
 		guard rules.contains(where: { $0.call == call }) else { return nil }
 		let asked = subject()

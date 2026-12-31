@@ -168,7 +168,7 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 		identity.st_size -= 1
 		let copy = ManagedPTYSnapshot(descriptor: file, path: source, directory: folder.path, identity: identity), sum = hash(Data(repeating: 97, count: 5000))
 		XCTAssertFalse(SystemAnswer.during({ answers in
-			for call in [SystemCall.fstat, .lstat] { answers.give(call, .status { $0.st_size -= 1 }) }
+			for call in [AnsweredCall.fstat, .lstat] { answers.give(call, .status { $0.st_size -= 1 }) }
 		}) { _ in copy.verified(sha256: sum) })
 	}
 
@@ -207,7 +207,7 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 	func testAReceiptOfSomebodyElseIsNotOpened() throws {
 		makeReceipt()
 		let before = steadyOpenFileCount()
-		let cases: [(String, SystemCall, Change)] = [
+		let cases: [(String, AnsweredCall, Change)] = [
 			("owner", .fstat, { $0.st_uid += 1 }), ("disk under its name", .lstat, { $0.st_dev += 1 }), ("file under its name", .lstat, { $0.st_ino += 1 }),
 		]
 		for (name, call, change) in cases {
@@ -220,7 +220,7 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 		makeReceipt()
 		let receipt = try XCTUnwrap(ManagedPTYReceipt(path("receipt")))
 		defer { Darwin.close(receipt.descriptor) }
-		func isPublished(_ call: SystemCall, _ answer: SystemAnswer.Answer) -> Bool { SystemAnswer.during({ $0.give(call, answer) }) { _ in receipt.publish(["a": 1]) } }
+		func isPublished(_ call: AnsweredCall, _ answer: SystemAnswer.Answer) -> Bool { SystemAnswer.during({ $0.give(call, answer) }) { _ in receipt.publish(["a": 1]) } }
 		XCTAssertFalse(isPublished(.lstat, .status { $0.st_dev += 1 }), "another disk")
 		XCTAssertFalse(isPublished(.lstat, .status { $0.st_ino += 1 }), "another file")
 		XCTAssertFalse(isPublished(.lseek, .error(EIO)))
@@ -264,7 +264,7 @@ final class ManagedPTYSystemRefusalTests: XCTestCase {
 	func testAGuardianThatCannotBePreparedIsNeverStarted() throws {
 		XCTAssertEqual(try bridge(good).exit, 0)
 		let before = steadyOpenFileCount()
-		let refusals: [(SystemCall, (SystemSubject) -> Bool)] = [
+		let refusals: [(AnsweredCall, (SystemSubject) -> Bool)] = [
 			(.actionsInit, { _ in true }), (.attributesInit, { _ in true }), (.attributesSetFlags, { _ in true }), (.actionsAddDuplicate, { $0.size == 3 }),
 			(.actionsAddDuplicate, { $0.size == 1 }), (.actionsAddOpen, { $0.number == 0 }), (.actionsAddOpen, { $0.number == 2 }),
 			(.duplicateText, { $0.text == "--managed-pty-guardian" }), (.duplicateText, { $0.text.hasPrefix("PATH=") }),

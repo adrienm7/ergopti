@@ -68,7 +68,7 @@ final class ManagedPTYSystemAnswerTests: XCTestCase {
 		let result = inProcessRole {
 			SystemAnswer.during({ answers in
 				prepare(answers, say)
-				for call in [SystemCall.setsid, .getsid] { answers.give(call, .value(Int(getpid()))) }
+				for call in [AnsweredCall.setsid, .getsid] { answers.give(call, .value(Int(getpid()))) }
 			}) { answers in
 				used = answers
 				return ManagedPTYWorker.run(arguments: ["launcher", "--managed-pty-guardian", String(milliseconds)])

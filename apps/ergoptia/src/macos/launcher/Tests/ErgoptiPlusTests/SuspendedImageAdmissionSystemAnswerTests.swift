@@ -50,7 +50,7 @@ final class SuspendedImageAdmissionSystemAnswerTests: XCTestCase {
 
 	func testAGuardianWithoutItsOwnSessionOrStreamsEndsAtOnce() throws {
 		let unusable: Int32 = 70
-		for (name, call, turn) in [("session", SystemCall.setsid, 1), ("input read", .control, 1), ("input changed", .control, 2), ("output read", .control, 3)] {
+		for (name, call, turn) in [("session", AnsweredCall.setsid, 1), ("input read", .control, 1), ("input changed", .control, 2), ("output read", .control, 3)] {
 			let ended = try scene.inside(prepare: { $0.give(call, at: turn...turn, .error(EPERM)) })
 			XCTAssertEqual(ended.exit, unusable, name)
 			XCTAssertEqual(ended.said, [], name)
