@@ -29,10 +29,7 @@ MIN_XKEYBOARDCONFIG="2.45.0"
 # historical /usr/share/X11/xkb becomes a compatibility symlink to it.
 VERSIONED_DATA_DIR="/usr/share/xkeyboard-config-2"
 
-RED=$(printf '\033[31m')
-GREEN=$(printf '\033[32m')
 YELLOW=$(printf '\033[33m')
-BOLD=$(printf '\033[1m')
 NO_COLOR=$(printf '\033[0m')
 
 # ---------------------------------------------------------------------------

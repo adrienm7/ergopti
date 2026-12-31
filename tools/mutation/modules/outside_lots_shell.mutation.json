@@ -454,48 +454,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/install.sh",
-			"source": "apt:luv)      echo \"lua-luv\" ;;",
-			"original": "apt:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "dnf:luv)      echo \"luajit2.1-luv lua5.1-luv compat-lua-luv\" ;;",
-			"original": "dnf:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "zypper:luv)   echo \"luajit-luv lua51-luv\" ;;",
-			"original": "zypper:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "pacman:luv)   echo \"lua51-luv luajit-luv\" ;;",
-			"original": "pacman:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "xbps:luv)     echo \"lua51-luv\" ;;",
-			"original": "xbps:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
-			"source": "apk:luv)      echo \"lua5.1-luv\" ;;",
-			"original": "apk:luv",
-			"replacement": "__never__",
-			"reason": "The three modules the script installs this way are lfs, posix and lgi: no caller asks this table for luv, which has its own path."
-		},
-		{
-			"file": "{ergoptia.linux}/install.sh",
 			"source": "_install_required_package \"${pkg_mgr}\" \"${package_name}\" >/dev/null 2>&1 || true",
 			"original": "||",
 			"replacement": "&&",
@@ -740,27 +698,6 @@
 		},
 		{
 			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
-			"source": "RED=$(printf '\\033[31m')",
-			"original": "RED=$(printf '\\033[31m')",
-			"replacement": ":",
-			"reason": "No line of this script writes in that color: the variable is never read."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
-			"source": "GREEN=$(printf '\\033[32m')",
-			"original": "GREEN=$(printf '\\033[32m')",
-			"replacement": ":",
-			"reason": "No line of this script writes in that color: the variable is never read."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
-			"source": "BOLD=$(printf '\\033[1m')",
-			"original": "BOLD=$(printf '\\033[1m')",
-			"replacement": ":",
-			"reason": "No line of this script writes in bold: the variable is never read."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/detect_installation_method.sh",
 			"source": "b[$i]=${b[$i]:-0}",
 			"original": "b[$i]=${b[$i]:-0}",
 			"replacement": ":",
@@ -830,55 +767,6 @@
 			"original": "echo unknown",
 			"replacement": ":",
 			"reason": "Every caller compares the family with the known ones, and an empty text goes to the same last branch as the word unknown."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "apt) echo x11-xkb-utils ;;",
-			"original": "apt",
-			"replacement": "__never__",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "dnf) echo xorg-x11-xkb-utils ;;",
-			"original": "dnf",
-			"replacement": "__never__",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "pacman) echo xorg-xkbcomp ;;",
-			"original": "pacman",
-			"replacement": "__never__",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "zypper | apk | xbps) echo xkbcomp ;;",
-			"original": "zypper | apk | xbps",
-			"replacement": "__never__",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "if [ \"$method\" = legacy ] && [ -z \"$wanted\" ]; then",
-			"original": "if ",
-			"replacement": "if ! ",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "if [ \"$method\" = legacy ] && [ -z \"$wanted\" ]; then",
-			"original": "=",
-			"replacement": "!=",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "wanted=$(xkbcomp_package)",
-			"original": "wanted=$(xkbcomp_package)",
-			"replacement": ":",
-			"reason": "The function is asked only when xkbcli_package knew no package, which happens for an unknown family alone, and it then knows none either."
 		},
 		{
 			"file": "{ergopti.linux.xkb_installation}/install.sh",
@@ -973,13 +861,6 @@
 			"original": "LOG_INDENT=\"${LOG_INDENT%   }\"",
 			"replacement": ":",
 			"reason": "The next section title sets the indentation again before any line that uses it."
-		},
-		{
-			"file": "{ergopti.linux.xkb_installation}/install.sh",
-			"source": "DRIVERS_ROOT=\"$REPO_DIR/$TARGET_DIR\"",
-			"original": "DRIVERS_ROOT=\"$REPO_DIR/$TARGET_DIR\"",
-			"replacement": ":",
-			"reason": "Only a local copy reads this folder afterwards, and it assigns its own: a remote one lists its versions through Git."
 		},
 		{
 			"file": "{ergopti.linux.xkb_installation}/install.sh",

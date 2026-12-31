@@ -117,11 +117,6 @@
 			"reason": "linux-installer"
 		},
 		{
-			"file": "{ergoptia.linux}/vendor/fetch_vendor.sh",
-			"count": 22,
-			"reason": "linux-installer"
-		},
-		{
 			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
 			"count": 7,
 			"reason": "shell-script-path-fakes"

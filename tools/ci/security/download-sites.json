@@ -153,15 +153,6 @@
 			"why": "a tarball update the user started from the update notice or the Versions window"
 		},
 		{
-			"path": "apps/ergoptia/src/linux/vendor/fetch_vendor.sh",
-			"counts": {
-				"curl_to_file": 1
-			},
-			"trigger": "user_action",
-			"guard": "Usage: bash vendor/fetch_vendor\\.sh",
-			"why": "a developer script run by hand to vendor Lua libraries; the driver never runs it"
-		},
-		{
 			"path": "apps/ergoptia/src/macos/updater/adapters/release_stage.sh",
 			"counts": {
 				"curl_to_file": 1,

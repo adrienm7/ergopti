@@ -298,16 +298,6 @@ xkbcli_package() {
     esac
 }
 
-xkbcomp_package() {
-    case "$(pkg_family)" in
-        apt) echo x11-xkb-utils ;;
-        dnf) echo xorg-x11-xkb-utils ;;
-        pacman) echo xorg-xkbcomp ;;
-        zypper | apk | xbps) echo xkbcomp ;;
-        *) echo "" ;;
-    esac
-}
-
 # True when /usr or / is mounted read-only (an immutable distribution), read
 # from /proc/mounts itself: no text tool is needed for four fields.
 usr_mounted_read_only() {
@@ -374,9 +364,6 @@ ensure_xkb_compiler() {
         return 0
     fi
     wanted=$(xkbcli_package)
-    if [ "$method" = legacy ] && [ -z "$wanted" ]; then
-        wanted=$(xkbcomp_package)
-    fi
     warn "Aucun compilateur XKB (xkbcli) n'est installé : sans lui, l'installeur ne peut pas prouver que la disposition fonctionne."
     if [ -z "$wanted" ]; then
         info "Gestionnaire de paquets inconnu : la disposition sera installée sans vérification."
@@ -789,7 +776,6 @@ else
     printf '%s\n' "$INSTALLER_DIR" >> .git/info/sparse-checkout
     run_step "Téléchargement de l'installeur" "Installeur récupéré" \
         git checkout "$SELECTED_BRANCH"
-    DRIVERS_ROOT="$REPO_DIR/$TARGET_DIR"
     INSTALLER_SCRIPTS_DIR="$REPO_DIR/$INSTALLER_DIR"
 fi
 

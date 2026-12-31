@@ -655,7 +655,7 @@
 			"os": "linux",
 			"tool": "curl",
 			"programs": ["curl"],
-			"used_for": "HTTP (`linux/core/network/adapters/system_proxy_probe.lua:183`, `linux/core/network/engine/managed_http.lua:256`, `linux/vendor/fetch_vendor.sh:170`)",
+			"used_for": "HTTP (`linux/core/network/adapters/system_proxy_probe.lua:183`, `linux/core/network/engine/managed_http.lua:256`)",
 			"today": "Pinned private runtime in the AppImage, .deb, .rpm, release tarball and the Arch recipe that repacks it (`tools/build/PKGBUILD`) (staged on the oldest supported LTS, `tools/build/stage-linux-private-runtime.sh`) and the Flatpak (pinned sources), run from there only (`linux/settings/engine/preferences/owned_programs.lua`); dev-only: source checkout uses host packages",
 			"current_class": "PIN",
 			"version_needed": "7.68+",

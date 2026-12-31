@@ -1,7 +1,8 @@
 # vendor/
 
-Third-party Lua libraries bundled with the Linux driver so the test suite and
-runtime have no external dependency on the system LuaRocks tree.
+The third-party Lua libraries the Linux driver uses. Every package carries them in
+its private runtime; a source checkout takes them from the system. This folder
+holds no library: it only documents them.
 
 ## Dependencies
 
@@ -38,15 +39,6 @@ luarocks install lgi
 luarocks install http
 ```
 
-### Option C — Vendored (self-contained, no system deps)
-
-```bash
-bash vendor/fetch_vendor.sh
-```
-
-This downloads each rock into `vendor/<name>/`. The daemon and test runner
-inject `vendor/?.lua;vendor/?/init.lua` into `package.path` automatically.
-
 ## Runtime behaviour when deps are missing
 
 The daemon is designed to degrade gracefully:
@@ -58,5 +50,3 @@ The daemon is designed to degrade gracefully:
 | `posix`            | Signal handlers (SIGINT/SIGTERM/SIGHUP) are not installed. |
 | `lgi`              | Webview rendering disabled; pure-Lua bridge mode only. Tray menu falls back to `yad`. |
 | `http`             | `http_client` falls back to blocking `curl` via `io.popen`. |
-
-Vendor libraries are not committed to the repository.

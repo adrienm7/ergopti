@@ -299,7 +299,7 @@ if $INSTALL_SERVICE && ! $SETUP_PERMS_ONLY; then
 	# Validate both formats before installing files or requesting permissions.
 	# A newline, carriage return or tab cannot be represented by either owner.
 	startup_unit_exec="$(ergopti_systemd_exec "$startup_wrapper")" || exit 1
-	startup_desktop_exec="$(ergopti_desktop_exec "$startup_wrapper")" || exit 1
+	ergopti_desktop_exec "$startup_wrapper" >/dev/null || exit 1
 	for startup_path in "${SYSTEMD_DIR}/ergoptia.service" \
 		"${CONFIG_ROOT}/autostart/ergoptia-standalone.desktop"; do
 		if [ -L "$startup_path" ] || { [ -e "$startup_path" ] && [ ! -f "$startup_path" ]; }; then
@@ -1054,27 +1054,21 @@ _lua_module_installed() {
 
 _lua_module_candidates() {
 	case "$1:$2" in
-		apt:luv)      echo "lua-luv" ;;
 		apt:lfs)      echo "lua-filesystem" ;;
 		apt:posix)    echo "lua-posix" ;;
 		apt:lgi)      echo "lua-lgi" ;;
-		dnf:luv)      echo "luajit2.1-luv lua5.1-luv compat-lua-luv" ;;
 		dnf:lfs)      echo "lua5.1-filesystem compat-lua-filesystem luajit2.1-filesystem" ;;
 		dnf:posix)    echo "lua5.1-posix compat-lua-posix luajit2.1-posix" ;;
 		dnf:lgi)      echo "lua-lgi-compat" ;;
-		zypper:luv)   echo "luajit-luv lua51-luv" ;;
 		zypper:lfs)   echo "luajit-luafilesystem lua51-luafilesystem" ;;
 		zypper:posix) echo "luajit-luaposix lua51-luaposix" ;;
 		zypper:lgi)   echo "luajit-lgi lua51-lgi" ;;
-		pacman:luv)   echo "lua51-luv luajit-luv" ;;
 		pacman:lfs)   echo "lua51-filesystem" ;;
 		pacman:posix) echo "lua51-posix" ;;
 		pacman:lgi)   echo "lua51-lgi" ;;
-		xbps:luv)     echo "lua51-luv" ;;
 		xbps:lfs)     echo "lua51-luafilesystem" ;;
 		xbps:posix)   echo "lua51-luaposix" ;;
 		xbps:lgi)     echo "lua51-lgi" ;;
-		apk:luv)      echo "lua5.1-luv" ;;
 		apk:lfs)      echo "lua5.1-filesystem" ;;
 		apk:posix)    echo "lua5.1-posix" ;;
 		apk:lgi)      echo "lua5.1-lgi" ;;

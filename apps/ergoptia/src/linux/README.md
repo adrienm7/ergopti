@@ -79,7 +79,7 @@ linux/
     fakes/ fixtures/          Port fakes and static inputs
     e2e/run_e2e.lua           corpus-driven end-to-end harness
     hardware/ distro/         Native probes, never run by the unit suite
-  vendor/                     Bundled third-party Lua libs (not in git)
+  vendor/                     Third-party Lua libs, documented (none is stored here)
 ```
 
 > ⚠ **Eleven of the 22 adapters have no production consumer** (≈ 1 750 lines):

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2273,
-		"total": 10582,
-		"app": 10017,
+		"files": 2269,
+		"total": 10567,
+		"app": 10002,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -1041,9 +1041,6 @@
 		},
 		"apps/ergoptia/src/linux/tray/adapters/menu.lua": {
 			"app": 4
-		},
-		"apps/ergoptia/src/linux/vendor/fetch_vendor.sh": {
-			"app": 1
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
 			"app": 2
@@ -4239,7 +4236,7 @@
 			"app": 1
 		},
 		"tools/ci/security/download-sites.json": {
-			"app": 65,
+			"app": 64,
 			"lab": 1
 		},
 		"tools/ci/security/shipped-av-surface.cjs": {
