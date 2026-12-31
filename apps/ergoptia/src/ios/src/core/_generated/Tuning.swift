@@ -10,6 +10,12 @@ public enum Tuning {
 		public static let opening: Int = 1000
 	}
 
+	public enum Dictation {
+		public static let hastyMs: Int = 500
+		public static let hastyMost: Int = 3
+		public static let endlessMs: Int = 3600000
+	}
+
 	public enum Turns {
 		public static let doubt: Int = 20
 		public static let memory: Int = 200
@@ -66,11 +72,6 @@ public enum Tuning {
 	public enum EmojiSearch {
 		public static let shortest: Int = 3
 		public static let keyword: Int = 4
-	}
-
-	public enum Learned {
-		public static let shortest: Int = 3
-		public static let most: Int = 3000
 	}
 
 	public enum Eraser {
@@ -253,15 +254,34 @@ public enum Tuning {
 	public enum Hotstrings {
 		public static let shortest: Int = 2
 		public static let ownPriority: Int = 1000
+		public static let sealed: Int = 40
 		public static let maxShiftedSigns: Int = 4
+	}
+
+	public enum Typography {
+		public static let placeMost: Int = 32
+		public static let quotes: String = "«»"
+		public static let quoteSpace: String = " "
+		public static let signSpaces: [String] = ["? ", "! ", "; ", ": "]
+		public static let afterSign: [String] = ["??!.…,)]»”\"'", "!?!.…,)]»”\"'", ":\"«“", ";"]
+		public static let noBreak: String = "  "
+		public static let beforeSpacedSign: String = ".)]»”’…%€$°*+\"'"
+		public static let beforeGluedSign: String = ")»”’…%€$°"
+		public static let wordChars: String = "/\\@_=<>{}#&|~^`[+$"
+		public static let lineMarkers: [String] = [" = ", "==", "!=", "~=", ":=", "<=", ">=", "+=", "=>", "->", "()", "</", "/>", "&&", "||", "${", "$(", "::", "`"]
+		public static let urlSchemes: [String] = ["data", "file", "ftp", "http", "https", "mailto", "sftp", "ssh", "tel", "ws", "wss"]
 	}
 
 	public enum MacLayout {
 		public static let deepest: Int = 8
 		public static let shown: Int = 40
+		public static let modifiers: [String] = ["Shift", "Option", "Control"]
 		public static let name: String = "</?([A-Za-z][A-Za-z0-9]*)"
 		public static let known: String = "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])"
 		public static let entity: String = "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+		public static let attribute: String = "[ \\t\\n\\x0B\\f\\r]+([A-Za-z_:][A-Za-z0-9_:.-]*)[ \\t\\n\\x0B\\f\\r]*=[ \\t\\n\\x0B\\f\\r]*([\"'])"
+		public static let end: String = "[ \\t\\n\\x0B\\f\\r]*(/?)>"
+		public static let number: String = "[ \\t\\n\\x0B\\f\\r]*([+-]?)(0[xX])?([0-9A-Fa-f]+)[ \\t\\n\\x0B\\f\\r]*"
 	}
 
 	public enum Predictor {
@@ -374,5 +394,21 @@ public enum Tuning {
 		public static let least: Int = 2
 		public static let shown: Int = 16
 		public static let found: Int = 100
+	}
+
+	public enum Learned {
+		public static let times: Int = 2
+		public static let shortest: Int = 3
+		public static let longest: Int = 40
+		public static let mostWords: Int = 3000
+		public static let mostPairs: Int = 6000
+		public static let mostAddresses: Int = 0
+		public static let saveAfterMs: Int = 3000
+		public static let importMostBytes: Int = 1048576
+		public static let usualTimes: Int = 5
+		public static let exportFile: String = "learned-words.txt"
+		public static let fileHeader: String = "# learned words, version "
+		public static let fileVersion: Int = 1
+		public static let mostTimes: Int = 999999
 	}
 }

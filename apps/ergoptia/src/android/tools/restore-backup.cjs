@@ -146,7 +146,7 @@ function main() {
 	shell('bmgr', 'enable', 'true');
 	const transport = localTransport(shell('bmgr', 'list', 'transports'));
 	console.log(shell('bmgr', 'transport', transport).trim());
-	const tells = Number(shell('getprop', 'ro.build.version.sdk')) >= TELLS_HOW_SINCE;
+	const tells = Phone.api() >= TELLS_HOW_SINCE;
 	const problems = [];
 	for (const way of WAYS) {
 		const wrong = follow(way, transport, tells);

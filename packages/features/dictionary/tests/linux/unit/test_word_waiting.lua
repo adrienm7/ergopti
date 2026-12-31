@@ -61,6 +61,7 @@ local function with_owner(body)
 			decode_json = function() return { layouts = {}, board = {}, languages = { { code = "en" }, { code = "fr" } } } end, defer = function(fn) fn() end,
 			now_ms = function() return 0 end, keyboard = function() return nil end,
 			key_text = function() return nil end,
+			statistics = function() return { follow = function() end } end,
 			locales = function() return state.locales end,
 			changed = function() state.changes = state.changes + 1 end,
 			files = function(arrived)

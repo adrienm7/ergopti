@@ -49,9 +49,7 @@ _LIN_Activate() {
 	OnMessage(WM_INPUTLANGCHANGEREQUEST, Record)
 	try {
 		Window.Show("w120 h60")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000) != 0,
-			"the test window takes the foreground")
+		TestWindowInFront(Window.Hwnd)
 		AssertEqual(true, LayoutInstallActivate(KLID), "Windows loads its own US layout")
 		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !Seen.Length && A_TickCount < Deadline

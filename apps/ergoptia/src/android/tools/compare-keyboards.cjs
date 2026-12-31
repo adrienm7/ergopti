@@ -17,8 +17,12 @@
  * 3. A deed done on a screen that did not turn is not counted: Android forgets a turn asked from the
  *    Home screen, and Android 14 sometimes one asked before it: a keyboard was then left eight times
  *    upright, where nothing goes wrong. The turn is asked each time, with the page there.
+ * 4. Android 14 sometimes believes a keyboard shown that nobody sees, when the page turns as it comes: no
+ *    touch brings it then, even with the bare keyboard. That is one failure to open, counted as such, and the
+ *    page is left and opened again, so that one loss does not take the seven tries that follow.
  *
- * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
+ * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs android|ours|bare   (after build-probe.cjs),
+ *         then judge
  * ==============================================================================
  */
 
@@ -37,8 +41,8 @@ const COMPARED = path.join(OUT, 'compared');
 const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
-/** The time it gives itself, under the twelve minutes of its step: stopped from outside, it would leave its page over the next test. */
-const GIVEN_MS = 600000;
+/** The time it gives itself, under the eight minutes of its step: stopped from outside, it would leave its page over the next test. */
+const GIVEN_MS = 360000;
 const ANEW = 'stays with a page made anew';
 /** The least a keyboard may be: what it does badly too is the part of Android. */
 const BARE = `${APP}.probe/probe.Plain`;
@@ -113,6 +117,17 @@ function open(page, api, turn) {
 	return seen();
 }
 
+/**
+ * Opens a page, and once more from the Home screen when no keyboard came, as a person does.
+ * @returns {{first: boolean, now: boolean}} Whether the first touch brought the keyboard, and whether it is there now.
+ */
+function openAtLast(page, api, turn) {
+	if (open(page, api, turn)) return { first: true, now: true };
+	shell('input', 'keyevent', 'KEYCODE_HOME');
+	sleep(SETTLE_MS);
+	return { first: false, now: open(page, api, turn) };
+}
+
 /** What Android believes of the keyboard, for who looks for the cause of a loss. */
 const believed = [];
 function note(when) {
@@ -139,6 +154,9 @@ function tellMore(api) {
 
 const LEAVES = 'leaves the Home screen free, on its side';
 const AGAIN = 'opens again, on its side';
+/** Whether the first touch brings the keyboard, in a page that stays and in one made anew. */
+const OPENS = 'opens upright';
+const OPENS_ANEW = 'opens anew';
 const TURNS_TOO = 'stays with a page that turns';
 
 /** Whether the page keeps its keyboard once turned on its side, or null when the screen did not turn. */
@@ -168,22 +186,23 @@ const VISITS = [
 		}
 	},
 	{
-		deeds: [TURNS_TOO],
+		deeds: [OPENS, TURNS_TOO],
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Field', api, UPRIGHT)) return [null];
-			return [keptOnItsSide(api)];
+			const { first, now } = openAtLast('Field', api, UPRIGHT);
+			return [first, now ? keptOnItsSide(api) : null];
 		}
 	},
 	{
-		deeds: [ANEW],
+		deeds: [OPENS_ANEW, ANEW],
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Remade', api, UPRIGHT)) return [null];
+			const { first, now } = openAtLast('Remade', api, UPRIGHT);
+			if (!now) return [first, null];
 			note('before the turn');
 			const kept = keptOnItsSide(api);
 			note('after the turn');
-			return [kept];
+			return [first, kept];
 		}
 	}
 ];
@@ -240,53 +259,81 @@ function worse(ours, other) {
  */
 const untried = (counts) => Object.keys(counts).filter((deed) => counts[deed].tried === 0);
 
-function main() {
+/** The keyboards tried, each by a run of its own: together they took nearly all the time one step has. */
+const WHO = {
+	android() {
+		const found = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
+		if (!found) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
+		return found;
+	},
+	ours: () => SERVICE,
+	bare: () => BARE
+};
+const JUDGE = 'judge';
+const resultOf = (who) => path.join(COMPARED, `${who}.json`);
+
+/** Tries one keyboard, and keeps what it counted. */
+function tryOne(who) {
 	fs.mkdirSync(COMPARED, { recursive: true });
-	const api = Number(shell('getprop', 'ro.build.version.sdk'));
-	const other = Phone.keyboards().find((id) => id !== SERVICE && /latin/i.test(id));
-	if (!other) throw new Error(`Android brings no other keyboard among ${Phone.keyboards()}`);
+	// The count of an earlier run must not be judged in the place of this one
+	fs.rmSync(resultOf(who), { force: true });
+	const api = Phone.api();
+	const keyboard = WHO[who]();
 	const [gestures] = MODES;
 	Systems.useMode(gestures);
-	const table = {};
 	const end = Date.now() + GIVEN_MS;
-	const late = () => Date.now() > end;
-	const cut = [];
 	tellMore(api);
 	try {
-		for (const keyboard of [other, SERVICE, BARE]) {
-			shell('ime', 'enable', keyboard);
-			shell('ime', 'set', keyboard);
-			sleep(SETTLE_MS);
-			believed.push(`==== ${keyboard}`);
-			const visits = VISITS.filter(({ deeds }) => keyboard !== BARE || deeds.includes(ANEW));
-			const { counts, whole } = count(visits, api, late);
-			table[keyboard] = counts;
-			if (!whole) cut.push(keyboard);
-			for (const [deed, { good, tried }] of Object.entries(counts))
-				console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
-			putBack(api);
-		}
+		shell('ime', 'enable', keyboard);
+		shell('ime', 'set', keyboard);
+		sleep(SETTLE_MS);
+		const visits = VISITS.filter(({ deeds }) => keyboard !== BARE || deeds.includes(ANEW));
+		const { counts, whole } = count(visits, api, () => Date.now() > end);
+		fs.writeFileSync(resultOf(who), JSON.stringify({ keyboard, counts, whole }, null, '\t'));
+		for (const [deed, { good, tried }] of Object.entries(counts))
+			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
+		if (!whole)
+			throw new Error(`${GIVEN_MS / 60000} minutes were not enough: ${keyboard} not wholly tried`);
 	} finally {
 		// Whatever stopped it, the phone is given back and what was seen is kept
-		fs.writeFileSync(path.join(COMPARED, 'believed.txt'), believed.join('\n'));
-		fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
+		fs.writeFileSync(path.join(COMPARED, `${who}-believed.txt`), believed.join('\n'));
 		putBack(api);
 	}
-	if (cut.length > 0)
-		throw new Error(
-			`${GIVEN_MS / 60000} minutes were not enough: ${cut.join(', ')} not wholly tried`
-		);
-	if (Object.values(table[other]).every(({ good }) => good === 0))
-		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);
-	for (const keyboard of [other, SERVICE]) {
-		const never = untried(table[keyboard]);
+}
+
+/**
+ * Compares the keyboards once each was tried; one that was not, or not wholly, leaves nothing to compare.
+ * @param {Object<string, {keyboard: string, counts: object, whole: boolean}|null>} results What each run kept.
+ * @returns {string[]} The deeds our keyboard does less well than Android's own.
+ */
+function judge(results) {
+	for (const who of Object.keys(WHO))
+		if (!results[who]?.whole) throw new Error(`The keyboard « ${who} » was not wholly tried`);
+	const { android, ours } = results;
+	if (Object.values(android.counts).every(({ good }) => good === 0))
+		throw new Error(`${android.keyboard} does nothing well: the comparison sees no keyboard`);
+	for (const { keyboard, counts } of [android, ours]) {
+		const never = untried(counts);
 		if (never.length > 0) throw new Error(`${keyboard} never tried: ${never.join(', ')}`);
 	}
-	const faults = worse(table[SERVICE], table[other]);
-	for (const deed of faults) console.log(`RED  less often than ${other}: ${deed}`);
+	return worse(ours.counts, android.counts);
+}
+
+function main() {
+	const [, , what] = process.argv;
+	if (Object.hasOwn(WHO, what)) return tryOne(what);
+	if (what !== JUDGE) throw new Error(`Say which: ${[...Object.keys(WHO), JUDGE].join(', ')}`);
+	const kept = Object.keys(WHO).filter((who) => fs.existsSync(resultOf(who)));
+	const faults = judge(
+		Object.fromEntries(kept.map((who) => [who, JSON.parse(fs.readFileSync(resultOf(who), 'utf8'))]))
+	);
+	for (const deed of faults) console.log(`RED  less often than the keyboard of Android: ${deed}`);
 	if (faults.length > 0) process.exitCode = 1;
 }
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ GIVEN_MS, TIMES, VISITS, count, drawn, keyed, untried, worse });
+module.exports = Object.freeze({
+	...{ GIVEN_MS, JUDGE, TIMES, VISITS, WHO },
+	...{ count, drawn, judge, keyed, untried, worse }
+});

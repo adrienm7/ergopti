@@ -30,7 +30,9 @@
  * 3. Single-resolver rule: the AHK driver must reach the tree through the one
  *    _ExtensionsDir global. Three independent derivations is what let the sites
  *    drift apart in the first place.
- * 4. Ratchet: the pre-reorg literal may not reappear anywhere in the driver or
+ * 4. An example, not a feature: the demo pack documents how to write an
+ *    extension, so no package of the three systems may carry it.
+ * 5. Ratchet: the pre-reorg literal may not reappear anywhere in the driver or
  *    the build tooling.
  * ==============================================================================
  */
@@ -43,6 +45,7 @@ const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cj
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { examplePackageProblems } = require('./lib/example-extension.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 
@@ -357,38 +360,20 @@ for (const rel of LUA_DISCOVERY_OWNERS) {
 	assertIsExtensionsTree(`${rel} ("${matches[0][1]}")`, appPath('common', matches[0][1]));
 }
 
-// ─── 4. The Windows bundler ships the tree ───────────────────────────────────
+// ─── 4. The demo pack is an example: no application ships it ─────────────────
 
-const bundler = read('tools/build/build_static_bundle.py');
-const bundleManifest = read('tools/build/windows_bundle_manifest.json');
-if (!bundler || !bundleManifest) {
-	errors.push('tools/build/build_static_bundle.py or windows_bundle_manifest.json is unreadable.');
-} else {
-	const trees = JSON.parse(bundleManifest).include.filter((entry) =>
-		/(?:^|\/)extensions$/.test(entry.source)
+const example = repoPaths.rel('ergoptia.extensions', path.dirname(ANCHOR_REL));
+errors.push(...examplePackageProblems(example, entry || ''));
+notes.push('no application ships the example extension');
+
+// The bundler must not silently skip a declared tree: that is what kept CI green.
+const bundler = read('tools/build/build_static_bundle.py') || '';
+if (/WARN: missing/.test(bundler) || !/include source '.*' does not exist/.test(bundler)) {
+	errors.push(
+		'build_static_bundle.py must refuse a missing include source instead of ' +
+			'warning and continuing. A declared tree is a runtime dependency of the ' +
+			'compiled driver, so a missing one must fail the build.'
 	);
-	if (trees.length !== 1) {
-		errors.push(
-			`windows_bundle_manifest.json declares ${trees.length} extensions trees — the .exe must ship exactly one.`
-		);
-	} else {
-		assertIsExtensionsTree('bundle manifest include', path.join(ROOT, trees[0].source));
-		if (trees[0].dest !== trees[0].source) {
-			errors.push(
-				`windows_bundle_manifest.json ships the extensions tree at ${trees[0].dest}, ` +
-					`not at ${trees[0].source} where _ExtensionsDir resolves it.`
-			);
-		}
-	}
-
-	// The bundler must not silently skip a declared tree: that is what kept CI green.
-	if (/WARN: missing/.test(bundler) || !/include source '.*' does not exist/.test(bundler)) {
-		errors.push(
-			'build_static_bundle.py must refuse a missing include source instead of ' +
-				'warning and continuing. A declared tree is a runtime dependency of the ' +
-				'compiled driver, so a missing one must fail the build.'
-		);
-	}
 }
 
 // ─── 5. Ratchet: the pre-reorg literal must not come back ────────────────────

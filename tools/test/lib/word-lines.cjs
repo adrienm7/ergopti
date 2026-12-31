@@ -39,7 +39,9 @@ const CHANGES = new Set([
 	'keep',
 	'forget',
 	'min-times',
-	'reload'
+	'reload',
+	'rules',
+	'vocabulary'
 ]);
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));

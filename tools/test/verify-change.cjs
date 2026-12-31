@@ -67,6 +67,7 @@ const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisite
 const WineGate = require('./lib/wine-gate.cjs');
 const { DEV_PUSH_COMMANDS, RENAME_DRILL_RULE, withSiteGate } = require('./lib/dev-push-gates.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
+const { diffTextReader } = require('./lib/diff-text.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/modules/commit-scopes.cjs');
@@ -1151,6 +1152,8 @@ function driverTestScope(files, changedText) {
 			// navigation layer (layouts) by the tap-hold manager's (2026-12-23).
 			if (Features.isSharedData(file) && !Features.isMultiFeatureData(file))
 				for (const test of readers.testsReading(driver, file)) selected.add(test);
+			for (const test of readers.testsSpelling(driver, file, changedText?.(file) ?? ''))
+				selected.add(test);
 			if (fileDomains.size > 0 || !named.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
 			const naming = readers.testsReading(driver, file);
@@ -1344,29 +1347,6 @@ function scopeGates(selected, files, changedText, inventory) {
 		js.sample = js.checks.slice(0, 3);
 	}
 	return omitCoveredGates(selected);
-}
-
-/**
- * Reads the changed lines of one file, for multi-feature data files.
- * @param {string|null} range Git range, or null for the working tree.
- * @returns {(file: string) => string} Reader of added and removed lines.
- */
-function diffTextReader(range) {
-	return (file) => {
-		const args = range
-			? ['diff', '-U0', '--no-color', '--end-of-options', range, '--', file]
-			: ['diff', '-U0', '--no-color', 'HEAD', '--', file];
-		const out = execFileSync('git', args, {
-			cwd: REPO_ROOT,
-			encoding: 'utf8',
-			maxBuffer: 1 << 26,
-			stdio: ['ignore', 'pipe', 'pipe']
-		});
-		return out
-			.split('\n')
-			.filter((line) => /^[+-]/.test(line) && !/^(\+\+\+|---) /.test(line))
-			.join('\n');
-	};
 }
 
 /**

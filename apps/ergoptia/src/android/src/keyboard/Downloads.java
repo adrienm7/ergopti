@@ -231,7 +231,7 @@ abstract class Downloads {
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException("SHA-256", e);
 		} finally {
-			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+			Store.drop(part);
 		}
 	}
 

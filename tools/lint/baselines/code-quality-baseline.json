@@ -4,10 +4,10 @@
 		"files": 4056,
 		"total": 17366,
 		"complex_function": 2976,
-		"dead_export": 364,
+		"dead_export": 362,
 		"long_function": 4856,
 		"duplicate_block": 3279,
-		"long_file": 5584,
+		"long_file": 5583,
 		"import_cycle": 307
 	},
 	"files": {
@@ -2231,9 +2231,6 @@
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/local_server_scan_fake.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/linux/tests/support/ai/engine/profile_preferences_canonical_fixture.lua": {
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/support/ai/engine/runtime/engine_acquisition_fixture.lua": {
@@ -10351,7 +10348,6 @@
 			"long_function": 4
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_preferences_canonical.lua": {
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/ollama/test_model_warmup.lua": {
@@ -13552,7 +13548,7 @@
 			"long_function": 1
 		},
 		"tools/test/ci-pipeline.cjs": {
-			"long_file": 2,
+			"long_file": 1,
 			"long_function": 1
 		},
 		"tools/test/compiled-upgrade-contract.cjs": {
@@ -13846,10 +13842,6 @@
 		},
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/screen-reader/phrases.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
 		},
 		"tools/test/screen-reader/readers.cjs": {
 			"dead_export": 1

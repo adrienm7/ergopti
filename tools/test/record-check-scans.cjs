@@ -246,6 +246,9 @@ const unescaped = (text) =>
 		'latin1'
 	).toString('utf8');
 
+/** The source of a module Python ran from its cache, any other file as it is. */
+const sourceOf = (file) => file.replace(/__pycache__\/([^/]+?)\.[^/]+\.pyc$/, '$1.py');
+
 /**
  * The repository files a trace read. strace names the file behind each descriptor,
  * so a path relative to any folder is already complete. A program that only copies
@@ -278,7 +281,7 @@ async function filesRead(trace, roots = Guard.checkouts()) {
 		const opened = /O_RDONLY.*= \d+<([^>]+)>$/.exec(call);
 		if (!opened || call.includes('O_DIRECTORY') || COPIES.has(programs.get(pid))) continue;
 		const root = roots.find((folder) => opened[1].startsWith(`${folder}/`));
-		if (root) files.add(unescaped(opened[1].slice(root.length + 1)));
+		if (root) files.add(sourceOf(unescaped(opened[1].slice(root.length + 1))));
 	}
 	return [...files];
 }

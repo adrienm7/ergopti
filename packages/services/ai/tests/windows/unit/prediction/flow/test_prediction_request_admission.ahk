@@ -299,9 +299,7 @@ _LXA_WithFocusedField(EditOptions, Body) {
 	try {
 		Field := Window.AddEdit("w200 " . EditOptions)
 		Window.Show("w220 h60")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
-			"the fixture window takes the foreground")
+		TestWindowInFront(Window.Hwnd)
 		ControlFocus(Field.Hwnd)
 		AssertEqual(Field.Hwnd, WIGetFocusedControlToken(), "the fixture field has the focus")
 		Critical("On")

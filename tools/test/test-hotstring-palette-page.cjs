@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./support/search-status-page.cjs');
 const Dom = require('./support/listbox-page-dom.cjs');
 
 const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
@@ -82,6 +83,7 @@ sandbox.window = sandbox;
 sandbox.addEventListener = (name, callback) =>
 	(windowListeners[name] = windowListeners[name] || []).push(callback);
 vm.createContext(sandbox);
+loadSearchStatus(sandbox);
 for (const file of ['host_bridge.js', 'page_locale.js', 'i18n.js'])
 	vm.runInContext(fs.readFileSync(path.join(shared, 'ui', file), 'utf8'), sandbox);
 for (const file of pageScripts)

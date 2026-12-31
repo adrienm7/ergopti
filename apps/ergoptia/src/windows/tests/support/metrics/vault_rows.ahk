@@ -24,7 +24,7 @@ _VaultRows_Body(Body, Home) {
 	Seen := {Calls: [], Args: Map(), Answers: Map("copy", true)}
 	Ports := Map()
 	for Name in ["confirm", "show_code", "copy", "ask", "inform", "refuse", "choose_save", "choose_open", "choose_folder",
-		"changed", "opened"]
+		"changed", "opened", "ask_secret", "choose", "busy"]
 		Ports[Name] := _VaultRows_Dialog.Bind(Seen, Name)
 	try {
 		_ConfigDir := Home.Config . "\"

@@ -49,7 +49,7 @@ end
 
 --- @param system table { bridge = function(host, window) -> the page's bridge, folder = where the
 ---   choices are kept, doubles = function(host) -> the collaborators of this system, by module.
----   host = { files, keys, requests = { { address, done } }, visited, copied } }
+---   host = { files, keys, out_of_reach = whether the key store answers nothing, requests = { { address, done } }, visited, copied } }
 return function(system)
 	local function with_window(files, body) return with_opened(system, files, body) end
 	local path = system.folder .. "/gif_search.json"
@@ -74,6 +74,18 @@ return function(system)
 				helpers.assert_eq(host.pushed.answer.body, "{}")
 				send(session, { action = "key", site = "giphy", key = "" })
 				helpers.assert_eq(host.keys, {}, "the key leaves the key store")
+			end)
+		end)
+
+		helpers.it("keeps no key and searches nothing while the key store is out of reach", function()
+			with_window({ [path] = '{"on":true}' }, function(host, session)
+				host.out_of_reach = true
+				send(session, { action = "key", site = "giphy", key = SECRET })
+				helpers.assert_eq({ host.pushed.notice, host.keys }, { "key_refused", {} })
+				host.out_of_reach = false
+				send(session, { action = "key", site = "giphy", key = SECRET })
+				helpers.assert_eq(host.pushed.notice, "key_kept")
+				host.out_of_reach = true
 			end)
 		end)
 

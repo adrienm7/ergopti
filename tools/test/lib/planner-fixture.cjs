@@ -44,6 +44,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/gate-failures.cjs'),
 	repoPaths.rel('tools.test', 'lib/file-naming.cjs'),
 	repoPaths.rel('tools.test', 'lib/driver-test-readers.cjs'),
+	repoPaths.rel('tools.test', 'lib/diff-text.cjs'),
 	repoPaths.rel('tools.test', 'lib/gate-evidence.cjs'),
 	repoPaths.rel('tools.test', 'lib/static-gates.cjs'),
 	repoPaths.rel('tools.test', 'lib/job-slots.cjs'),

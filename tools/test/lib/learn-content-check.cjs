@@ -273,7 +273,18 @@ function figureProblems(line, known) {
 /** The links the body may hold: to a page of the site, to the web, or to its own headings. */
 const LINK = /^(?:(?:term|article|layout|page):|https:\/\/|#)/;
 
-/** Problems of the links, data keys, demo and figure lines of the body. */
+/** Problems of the lines of one kind that only name what they show. */
+function namedLineProblems(body, kind, names) {
+	const problems = [];
+	for (const [line] of body.matchAll(new RegExp(`^::${kind}(?![a-z]).*$`, 'gm'))) {
+		const name = new RegExp(`^::${kind}\\{name="([^"]+)"\\}$`).exec(line.trim());
+		if (!name) problems.push(`malformed ${kind} line ${line}`);
+		else if (!names.has(name[1])) problems.push(`unknown ${kind} ${name[1]}`);
+	}
+	return problems;
+}
+
+/** Problems of the links, data keys, demo, file and figure lines of the body. */
 function bodyReferenceProblems(body, known) {
 	const problems = [];
 	for (const [, scheme, target] of body.matchAll(/\]\((term|article|layout|page):([^)\s]*)/g)) {
@@ -285,11 +296,8 @@ function bodyReferenceProblems(body, known) {
 		if (!LINK.test(target)) problems.push(`link ${target} has no scheme the site knows`);
 	for (const [, key] of body.matchAll(/\{\{data:([^}]*)\}\}/g))
 		if (!known.dataKeys.has(key)) problems.push(`data key ${key} is not in data-keys.json`);
-	for (const [line] of body.matchAll(/^::demo.*$/gm)) {
-		const name = /^::demo\{name="([^"]+)"\}$/.exec(line.trim());
-		if (!name) problems.push(`malformed demo line ${line}`);
-		else if (!known.demos.has(name[1])) problems.push(`unknown demo ${name[1]}`);
-	}
+	problems.push(...namedLineProblems(body, 'demo', known.demos));
+	problems.push(...namedLineProblems(body, 'file', known.shownFiles));
 	for (const [line] of body.matchAll(/^::figure.*$/gm))
 		problems.push(...figureProblems(line, known));
 	return problems;
@@ -343,7 +351,7 @@ const FRONT_MATTER_CHECKS = [
  * Checks one content file.
  * @param {object} file `{kind, locale, name, text, english}`; `english` is the text of the English
  *   page a translation follows, whose facts complete it.
- * @param {object} known `{slugs, planned, pages, demos, figures, dataKeys, languages, measured,
+ * @param {object} known `{slugs, planned, pages, demos, shownFiles, figures, dataKeys, languages, measured,
  *   today}`: the slugs written and planned per content folder, the registries and today's date.
  * @returns {string[]} The problems found, empty when the file is valid.
  */

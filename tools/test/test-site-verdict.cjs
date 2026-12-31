@@ -105,7 +105,7 @@ async function unreadableCheckout() {
 		const { readApi } = reader(v.model);
 		await assert.rejects(
 			() => subject.verifyBundles(v.files, v.env, { artifact, readApi }),
-			/\n.*\.git/
+			/\nfatal: not a git repository/
 		);
 	});
 }

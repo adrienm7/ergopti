@@ -24,7 +24,7 @@
 _HCK_World(Overrides := {}) {
 	World := { Playing: true, Recording: false, Replay: false, Scalar: 0, Field: [], Hook: [], Selected: "", Wrapped: false, Gate: true, InGame: true, Debug: false,
 		Match: "", Terminal: false, Waiting: false, Expired: false, Combo: "", UserCode: false, Repeat: "", Reminder: false, Typography: "",
-		Fired: true, Notepad: false, Held: "", Breaks: "", Pauses: false }
+		Fired: true, Notepad: false, Held: "", Breaks: "", Pauses: false, Guarded: false }
 	for Name, Value in Overrides.OwnProps()
 		World.DefineProp(Name, { Value: Value })
 	return World
@@ -87,8 +87,12 @@ _HCK_Type(World := {}, State := Map(), Char := "a", IH := 0, Args*) {
 		[_ResolveFireCategory, (Spec) => "category " . Spec.Trigger], [_HSE_QueueFireLog, Step("journal")], [_PrefixCommitPostFireEffect, Step("after")]]
 	Body() {
 		HSE_DispatchMatch.DefineProp("Call", { Call: Dispatch })
-		try _OnPrefixChar(IH, Char, Args*)
-		finally HSE_DispatchMatch.DeleteProp("Call")
+		try {
+			if World.Guarded
+				_OnPrefixCharGuarded(IH, Char)
+			else
+				_OnPrefixChar(IH, Char, Args*)
+		} finally HSE_DispatchMatch.DeleteProp("Call")
 	}
 	Result := { World: World }
 	Kept() {
@@ -170,6 +174,10 @@ _HCK_Wrapped() {
 	AssertTrue(InStr(Key.Calls, Before . " wrap:mot|round" . Rest) == 1, "a refused wrap types the symbol")
 	AssertExact(1, Key.World.Held, "and no other key can come before it again")
 	AssertTrue(InStr(_HCK_Type({}, , "(").Calls, Before . Rest) == 1, "nothing was selected")
+	Hooked := "hook:1 " . StrReplace(Before, "|0|0", "|0|1", , , 1)
+	Hooked := StrReplace(Hooked, " field:", " field: hook:1") . " wrap:mot|round"
+	AssertTrue(InStr(_HCK_Type({ Guarded: true, Selected: "mot", Wrapped: true }, , "(", {}).Calls, Hooked) == 1,
+		"the keyboard hook's guard lets other keys in while the selection is wrapped")
 	AssertTrue(InStr(_HCK_Type({ Breaks: "selection" }, , "(").Calls, Before . " error:PrefixWatcher|broken" . Rest) == 1, "what was typed is never logged")
 	AssertExact(Before . " field:", _HCK_Type({ Field: [true, false] }, , "(").Calls, "the field changed while it was read")
 	AssertExact(Before . " field:", _HCK_Type({ Pauses: true }, , "(").Calls, "or the driver was paused")

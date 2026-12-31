@@ -111,3 +111,15 @@ _EDF_Texts() {
 	}
 }
 Test("editor damaged file: both messages name the file (editor-damaged-file)", _EDF_Texts)
+
+_EDF_NoOrder() {
+	Good := _PBL_Text("# a note")
+	Refuse(This, Data, &Detail) {
+		Detail := "candidate sections_order is not an Array"
+		return false
+	}
+	Fault := _EXP_WithPorts(Map(_PersonalTomlCanonicalSectionOrder, Refuse), () => PersonalTomlContentFault(Good))
+	AssertTrue(IsObject(Fault), "a file whose sections have no order cannot be saved")
+	AssertExact(0, Fault.Line, "and no line of it is at fault")
+}
+Test("editor damaged file: sections without an order are a fault of no line (editor-damaged-file)", _EDF_NoOrder)

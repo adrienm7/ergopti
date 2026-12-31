@@ -307,7 +307,11 @@ function hiddenByFold(i) {
 // 5/ Rendering
 // ============================================================
 
-function render() {
+/**
+ * Draws the list.
+ * @param {boolean} [byUser] - Whether a search or a fold asked for it: the count is then said.
+ */
+function render(byUser = false) {
 	const list = el('list');
 	list.innerHTML = '';
 	visible = [];
@@ -375,7 +379,12 @@ function render() {
 
 	el('empty').hidden = renderedActions > 0;
 	if (!el('empty').hidden) el('empty').textContent = strings.noResults;
-	el('count').textContent = visible.length ? String(visible.length) : '';
+	// In words: a number alone says nothing to a listener. It also says that nothing
+	// matches: a reader keeps quiet on a line shown together with its text (#empty).
+	SearchStatus[byUser ? 'tellFound' : 'tell'](
+		el('count'),
+		pageString('common.search_results').replace('{1}', String(visible.length))
+	);
 	el('search').setAttribute('aria-controls', listboxIds.join(' '));
 	// No option is named until the highlight below names one, when any is pickable.
 	el('search').setAttribute('aria-activedescendant', '');
@@ -512,7 +521,7 @@ function toggleFold(i) {
 	if (collapsed.has(i)) collapsed.delete(i);
 	else collapsed.add(i);
 	const refocus = document.activeElement && document.activeElement.dataset.entry === String(i);
-	render();
+	render(true);
 	// render() rebuilds the rows: the keyboard stays on the heading it folded.
 	if (refocus) focusHeading(i);
 }
@@ -573,7 +582,7 @@ function tocGoto(i) {
 	for (const h of ancestorsOf(i)) collapsed.delete(h);
 	el('search').value = '';
 	closeToc(false);
-	render();
+	render(true);
 	focusHeading(i);
 	const heading = el('list').querySelector('.heading-row[data-entry="' + i + '"]');
 	if (heading) heading.scrollIntoView({ block: 'start' });
@@ -1233,7 +1242,7 @@ function onPageKeydown(e) {
 document.addEventListener('DOMContentLoaded', function () {
 	el('search').addEventListener('input', function () {
 		fieldPoints = true;
-		render();
+		render(true);
 	});
 	// Taking the focus, the field is read as itself, by its name and role.
 	el('search').addEventListener('focus', function () {

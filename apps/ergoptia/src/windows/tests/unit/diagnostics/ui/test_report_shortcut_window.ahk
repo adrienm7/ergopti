@@ -22,8 +22,7 @@ _RSW_OwnWindow() {
 	Window := Gui("+ToolWindow", "report shortcut probe")
 	try {
 		Window.Show("x10 y10 w120 h60")
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0)
+		TestWindowInFront(Window.Hwnd)
 		AssertEqual(true, _ReportShortcut_OwnWindowActive())
 		Runs := []
 		AssertTrue(ReportShortcut_Claims("^+r", , () => Runs.Push(1)), "our own window keeps the chord")

@@ -110,8 +110,7 @@ _GShot_NoActiveWindow(World) {
 	Window := Gui(, "gshot hidden")
 	try {
 		Window.Show("w100 h100")
-		WinActivate(Window.Hwnd)
-		AssertTrue(WinWaitActive(Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0)
+		TestWindowInFront(Window.Hwnd)
 		WinSetStyle("-0x10000000", Window.Hwnd)
 		AssertEqual(0, WMGetFocused()["hwnd"], "the fixture leaves no active window")
 		GestureScreenshotWindow("save")

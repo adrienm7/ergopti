@@ -397,8 +397,8 @@ assert.deepEqual(archiveFaults('unstable-tests.yml', 'set: native-tools', 'set: 
 	'unstable-tests.yml stress: native-tools is not restored before its install'
 ]);
 assert.deepEqual(
-	archiveFaults('android-emulator.yml', 'steps.archives.outputs', 'steps.a.outputs'),
-	['android-emulator.yml build: android is kept wrongly']
+	archiveFaults('install-android-tools/action.yml', 'steps.archives.outputs', 'steps.a.outputs'),
+	['action.yml action: android is kept wrongly']
 );
 const siteInstall =
 	'Install production site browsers\n        timeout-minutes: 30\n        run: ' + browserCommand;

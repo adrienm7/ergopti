@@ -5,6 +5,7 @@
 ; DESCRIPTION:
 ; FSWriteBytesStrict writes the bytes it is given, none included. The native write
 ; refuses a length of zero, so an empty buffer emptied the file and then threw.
+; FSRequireLength tells a write that a full disk lost when the file closed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -29,3 +30,20 @@ _TEBW_EmptyBuffer() {
 	} finally DirDelete(Dir, true)
 }
 Test("file system: an empty byte write empties the file without failing (empty-byte-write)", _TEBW_EmptyBuffer)
+
+_TEBW_LostBytes() {
+	Path := A_Temp . "\test_lost_bytes_" . A_ScriptHwnd . "_" . A_TickCount
+	Handle := FileOpen(Path, "w")
+	try {
+		; Fewer bytes than AutoHotkey keeps in memory before it writes to the disk
+		Handle.RawWrite(Buffer(3, 0x41))
+		FSRequireLength(Handle, 3, Path)
+		AssertEqual(3, FileGetSize(Path), "the bytes in memory reached the disk")
+		Handle.RawWrite(Buffer(3, 0x42))
+		AssertThrows(() => FSRequireLength(Handle, 7, Path), "a byte the disk did not take")
+	} finally {
+		Handle.Close()
+		FileDelete(Path)
+	}
+}
+Test("file system: bytes a full disk lost are no finished write (full-disk-write)", _TEBW_LostBytes)

@@ -21,10 +21,12 @@ const SOURCE = abs('metrics', 'catalog', 'common', 'vault.json');
 function generate(value) {
 	const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
 	data.recovery.salt_bytes = value;
+	const files = { [SOURCE]: JSON.stringify(data) };
 	let published = null;
 	load('metrics/codegen-metrics-vault.cjs', {
-		files: { [SOURCE]: JSON.stringify(data) },
+		files,
 		modules: {
+			'../../lib/flat-constants.cjs': load('../lib/flat-constants.cjs', { files }).exports,
 			'../../lib/host/generated-outputs.cjs': {
 				publish: (_label, outputs) => (published = outputs)
 			}

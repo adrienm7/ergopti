@@ -9,16 +9,14 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 /**
- * The word engine at its limits, as EngineLimitsTests, EngineDataTests and UserWordsTests hold the one of iOS to them:
- * damaged data, a text that holds no word, a word nobody may offer, and a full memory.
+ * The word engine at its limits, beside what every engine answers alike (the limits of context.cases.json): the
+ * reasons of a refusal, two words of text alone, and what only the phones ask.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public class EngineLimitsTest {
 
-	private static final Rules.Strength NORMAL = Rules.Strength.NORMAL,
-		EAGER = Rules.Strength.EAGER,
-		QUIET = Rules.Strength.QUIET;
+	private static final Rules.Strength NORMAL = Rules.Strength.NORMAL;
 	private static Vocabulary french;
 
 	@BeforeClass
@@ -45,20 +43,13 @@ public class EngineLimitsTest {
 		Assert.fail("not refused: " + reason);
 	}
 
-	private static WordEngine french(UserWords user, List<KeyNeighbours.Key> keys) throws Exception {
-		return Tiny.engine(french, user, keys);
-	}
-
 	private static WordEngine french() throws Exception {
-		return french(null, new ArrayList<KeyNeighbours.Key>());
+		return Tiny.engine(french, null, new ArrayList<KeyNeighbours.Key>());
 	}
 
-	private static String text(WordEngine.Correction c) {
-		return c == null ? null : c.text;
-	}
-
-	private static String correct(WordEngine e, String before, String next, Rules.Strength how) throws Exception {
-		return text(e.correct(Tiny.place(before), next, how, null));
+	private static String corrected(WordEngine e, Context at, String next) {
+		WordEngine.Correction made = e.correct(at, next, NORMAL, null);
+		return made == null ? null : made.text;
 	}
 
 	// ----- The data -----
@@ -121,25 +112,6 @@ public class EngineLimitsTest {
 		Assert.assertFalse(v.knows("moulx"));
 	}
 
-	/** The endings of a verb have a form for each person. */
-	@Test
-	public void aConjugationIsWhole() throws Exception {
-		String toml = Tiny.read("languages/context.toml"),
-			cut = toml.replace("\"suis es est sommes êtes sont /", "\"suis es est sommes êtes /");
-		Assert.assertNotEquals(toml, cut);
-		Vocabulary v = Tiny.words(Tiny.dictionary("50\tmot", "mo\tmot", ""), Tiny.context("60:mot", "^\t60:0", 0));
-		refused("one form for each of 6 persons", () ->
-			new WordEngine(
-				Tiny.letters(),
-				new Rules(cut),
-				Collections.singletonList(v),
-				Collections.singletonList(v),
-				new KeyNeighbours(new ArrayList<KeyNeighbours.Key>()),
-				new UserWords(Tiny.letters(), Tiny.rules())
-			)
-		);
-	}
-
 	// ----- What the user taught -----
 
 	private static UserWords memory(int most, int longest, int times) throws Exception {
@@ -151,64 +123,6 @@ public class EngineLimitsTest {
 
 	private static void type(UserWords to, String before, String word) throws Exception {
 		to.learn(Tiny.place(before), word);
-	}
-
-	@Test
-	public void whatIsNoWordIsNotLearned() throws Exception {
-		UserWords l = memory(5000, 5, 1);
-		for (String t : new String[] { "", "a1", "日本", "abcdef" }) {
-			type(l, "je ", t);
-			l.keep(t);
-		}
-		Assert.assertEquals("[]", l.words().toString());
-		type(l, "je ", "abcde");
-		Assert.assertEquals("1\t1\tabcde\n1\t2\tje abcde\n", l.save());
-		type(l, "longueur ", "ab");
-		Assert.assertFalse("the word before is too long as well", l.save().contains("longueur"));
-	}
-
-	/** The least typed goes first, then the oldest: a pair as well as a word. */
-	@Test
-	public void theLeastUsedGoesFirst() throws Exception {
-		UserWords l = memory(3, 30, 1);
-		for (String w : new String[] { "un", "un", "deux", "trois" }) type(l, "", w);
-		Assert.assertEquals("[deux, trois, un]", l.words().toString());
-		type(l, "", "quatre");
-		Assert.assertEquals("« deux » is the oldest of those typed once", "[quatre, trois, un]", l.words().toString());
-		type(l, "un ", "un");
-		Assert.assertEquals("the pair took the place of « trois »", "[quatre, un]", l.words().toString());
-		type(l, "un ", "quatre");
-		Assert.assertEquals("2\t8\tquatre\n3\t6\tun\n1\t9\tun quatre\n", l.save());
-	}
-
-	@Test
-	public void aForgottenWordLeavesNoPair() throws Exception {
-		UserWords l = memory(4, 30, 1);
-		for (String[] p : new String[][] {
-			{ "un ", "deux" },
-			{ "deux ", "trois" },
-			{ "un ", "trois" },
-		})
-			type(l, p[0], p[1]);
-		l = memory(5000, 30, 1);
-		for (String[] p : new String[][] {
-			{ "un ", "deux" },
-			{ "deux ", "trois" },
-			{ "un ", "trois" },
-		})
-			type(l, p[0], p[1]);
-		l.forget("a1");
-		l.forget("quatre");
-		Assert.assertEquals("[deux, trois]", l.words().toString());
-		l.forget("Deux");
-		Assert.assertEquals("[trois]", l.words().toString());
-		Assert.assertFalse(l.save().contains("deux"));
-		Assert.assertTrue(l.save().contains("un trois"));
-		l.forget("trois");
-		Assert.assertEquals("", l.save());
-		type(l, "un ", "deux");
-		l.clear();
-		Assert.assertEquals("", l.save());
 	}
 
 	@Test
@@ -229,22 +143,8 @@ public class EngineLimitsTest {
 		for (String bad : new String[] { "1\t2", "1\t2\tmot\tother", "1\t2\tmot\tkept\tx" })
 			refused("malformed", () -> again.load("1\t1\tbon\n" + bad));
 		for (String bad : new String[] { "x\t2\tmot", "1\tx\tmot" }) refused("x", () -> again.load(bad));
-	}
-
-	/** Each doubling of the times brings a word forward, up to a limit. */
-	@Test
-	public void aWordTypedOftenComesFirst() throws Exception {
-		UserWords l = memory(5000, 30, 2);
-		for (int i = 0; i < 4; i++) type(l, "", "zorbla");
-		for (int i = 0; i < 200; i++) type(l, "", "zorblo");
-		for (int i = 0; i < 90; i++) type(l, "", "zorblu");
-		type(l, "", "zorbly");
-		StringBuilder b = new StringBuilder();
-		for (WordEngine.Suggestion s : french(l, new ArrayList<KeyNeighbours.Key>()).suggest(Tiny.place("zorb"), NORMAL))
-			b.append(s.text).append(' ');
-		Assert.assertTrue(b.toString(), b.toString().indexOf("zorblo") < b.toString().indexOf("zorbla"));
-		Assert.assertTrue(b.toString(), b.toString().indexOf("zorblu") < b.toString().indexOf("zorbla"));
-		Assert.assertFalse(b.toString(), b.toString().contains("zorbly"));
+		again.clear();
+		Assert.assertEquals("", again.save());
 	}
 
 	// ----- Offers -----
@@ -258,18 +158,6 @@ public class EngineLimitsTest {
 		Assert.assertNotEquals(first, e.nextLetters(Tiny.place("je c")));
 	}
 
-	/** A word that is never offered is written by no correction either; held too long, it is the user's own. */
-	@Test
-	public void aWordNeverOffered() throws Exception {
-		WordEngine e = french();
-		Assert.assertEquals("règle", correct(e, "Ma regle", null, NORMAL));
-		e.setCoarse(Collections.singletonMap("fr", Arrays.asList("règle", "maison", "zut")));
-		Assert.assertNull(correct(e, "Ma regle", null, NORMAL));
-		Assert.assertEquals("des bananes", correct(e, "Je mange desbananes", null, NORMAL));
-		Assert.assertNotEquals("maison", correct(e, "La maisno", null, NORMAL));
-		Assert.assertEquals("maison", correct(e, "La maisoonn", null, NORMAL));
-	}
-
 	@Test
 	public void aWordThatLacksItsAccents() throws Exception {
 		WordEngine e = french();
@@ -281,37 +169,6 @@ public class EngineLimitsTest {
 	}
 
 	// ----- Corrections -----
-
-	/** A word that only the user has is right, whatever comes next. */
-	@Test
-	public void aWordOfTheUserStays() throws Exception {
-		UserWords l = new UserWords(Tiny.letters(), Tiny.rules());
-		Assert.assertNotNull(correct(french(l, new ArrayList<KeyNeighbours.Key>()), "la maisno", "est", EAGER));
-		for (int i = 0; i < 5; i++) type(l, "", "maisno");
-		Assert.assertNull(correct(french(l, new ArrayList<KeyNeighbours.Key>()), "la maisno", "est", EAGER));
-	}
-
-	/** Of two letters that may be doubled by mistake, none says which: the word is left as it is. */
-	@Test
-	public void twoDoubledLettersAreNotGuessed() throws Exception {
-		WordEngine two = Tiny.engine(
-				Tiny.dictionary("60\tballote balotte", "ba\tballote balotte", ""),
-				Tiny.context("60:mot", "^\t60:0", 2)
-			),
-			one = Tiny.engine(Tiny.dictionary("60\tballote", "ba\tballote", ""), Tiny.context("60:mot", "^\t60:0", 1));
-		Assert.assertNull(correct(two, "mot ballotte", null, QUIET));
-		Assert.assertEquals("ballote", correct(one, "mot ballotte", null, QUIET));
-	}
-
-	/** « cote » is « coté » or « cotes »: what a list alone says of the first weighs less than the word seen there. */
-	@Test
-	public void aFormSeenThereIsLikelierThanAnAccentOnlyListed() throws Exception {
-		WordEngine e = Tiny.engine(
-			Tiny.dictionary("60\tcotes", "co\tcote cotes", "cote\tcoté"),
-			Tiny.context("70:les est\n60:cotes\n0:cote", "^\t60:0\n0\t80:2\n2\t80:1", 0)
-		);
-		Assert.assertEquals("cotes", correct(e, "les cote", "est", EAGER));
-	}
 
 	// ----- Keys -----
 
@@ -329,5 +186,22 @@ public class EngineLimitsTest {
 		keys = new KeyNeighbours(Arrays.asList(a.aimed(.25f, -.25f)));
 		Assert.assertEquals(0, keys.squareFrom('a', .75f, .25f), 0);
 		Assert.assertEquals(.125f, keys.squareFrom('a', .5f, .5f), 0);
+	}
+
+	@Test
+	public void whatIsListed() throws Exception {
+		WordEngine e = Tiny.engine(Tiny.dictionary("60\tcoeur", "co\tcoeur", ""), Tiny.context("60:des", "^\t60:0", 1));
+		Assert.assertTrue(e.isListed("cœur") && e.isListed("coeur"));
+		Assert.assertFalse(e.isListed("cœurs"));
+	}
+
+	/** Two words are enough for a subject right before its verb; what stands further away is unknown, and opens nothing. */
+	@Test
+	public void twoWordsOfText() throws Exception {
+		WordEngine e = french();
+		Assert.assertEquals("as", corrected(e, new Context("", "tu", "a"), "fait"));
+		Assert.assertEquals("parle", corrected(e, new Context("il", "me", "parles"), "fort"));
+		Assert.assertNull(corrected(e, new Context("", "me", "parle"), "fort"));
+		Assert.assertEquals("bonjour", e.join(new Context("", "bon", "jour"), "tout", NORMAL).text);
 	}
 }

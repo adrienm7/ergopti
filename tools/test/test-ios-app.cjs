@@ -23,6 +23,7 @@
  * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
  *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
  * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
+ * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
  * ==============================================================================
  */
 
@@ -40,14 +41,28 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
 const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
-const { testsOf } = require('../lib/ios-parts.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
-const { checkLines, checkOpenings, checkParts } = require('./lib/ios-simulator-checks.cjs');
+const {
+	checkBuild,
+	checkBusiest,
+	checkEarly,
+	checkHidden,
+	checkLines,
+	checkMemory,
+	checkNames,
+	checkOpenings,
+	checkParts,
+	checkQuiet,
+	checkTouchTimes,
+	checkTurned,
+	checkXcode
+} = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -139,7 +154,12 @@ function checkPackageJob() {
 	const { jobs, on } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, [
+		'simulator',
+		'build',
+		'figures',
+		'ipa'
+	]);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const { machine } = on.workflow_dispatch.inputs;
@@ -168,7 +188,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -402,8 +422,7 @@ function checkBackups() {
 	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
 		'own: taken is false, asked true'
 	]);
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
-	assert.ok(testsOf(read('tests', 'ui', 'KeyboardUITests.swift')).includes(CHOOSES), CHOOSES);
+	assert.ok(read('tests', 'ui', 'KeyboardUITests.swift').includes(`func ${CHOOSES}()`), CHOOSES);
 	assert.match(
 		read('src', 'shared', 'Store.swift'),
 		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
@@ -416,7 +435,6 @@ function checkBackups() {
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],
@@ -447,7 +465,7 @@ function checkMeasured() {
 		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
 	}
 	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
-	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost.log`'])
+	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
 		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
 	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
 		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
@@ -458,7 +476,17 @@ checkBackups();
 checkMeasured();
 checkLines();
 checkOpenings();
+checkHidden();
+checkTurned();
+checkMemory();
+checkXcode();
+checkBusiest();
+checkEarly();
+checkQuiet();
+checkTouchTimes();
 checkParts();
+checkBuild();
+checkNames();
 checkScope();
 checkPlan();
 checkJob();

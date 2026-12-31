@@ -33,9 +33,7 @@ _KAV_RunInEdit(InitialText, Body) {
 	TargetEdit := Target.AddEdit("w260 h40", InitialText)
 	try {
 		Target.Show("w300 h90")
-		WinActivate("ahk_id " . Target.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
-			"the isolated edit must own focus before injecting a test key")
+		TestWindowInFront(Target.Hwnd)
 		TargetEdit.Focus()
 		SendMessage(0xB1, -1, -1, TargetEdit.Hwnd)
 		ActivitySimulation := true

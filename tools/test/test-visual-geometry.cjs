@@ -29,7 +29,7 @@ const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
 const { dropReplacedNavigations, loadSitePage, settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
-const { addressesIn, together } = require('./lib/visual-geometry/walks.cjs');
+const { addressesIn, dealViews, together } = require('./lib/visual-geometry/walks.cjs');
 const {
 	REPEATED,
 	collector,
@@ -239,7 +239,8 @@ for (const check of [
 	checkArguments,
 	checkAddresses,
 	checkCommittedList,
-	checkWrittenExceptions
+	checkWrittenExceptions,
+	checkDealtViews
 ])
 	check();
 /** A page that never answers fails its walk by name instead of holding it. */
@@ -248,6 +249,17 @@ const checkFrozenPage = () =>
 		() => together([{ route: '/frozen', language: 'en' }], 1, () => new Promise(() => {}), 50),
 		/Walk of \/frozen, en: no answer in 50 ms/
 	);
+
+/** Each view is looked at once, by whichever worker reaches it first. */
+function checkDealtViews() {
+	const takes = dealViews();
+	const views = [0, 1, 2, 3, 4];
+	assert.ok(takes(0, 0), 'the first worker takes the first view');
+	const second = views.filter((view) => takes(0, view));
+	assert.deepEqual(second, [1, 2, 3, 4], 'the others go on while it is looked at');
+	assert.ok(!views.some((view) => takes(0, view)), 'no view is looked at twice');
+	assert.ok(takes(1, 0), 'another document of the page has views of its own');
+}
 
 /** A page is opened by its own requests: the browser's « networkidle » may never come. */
 async function checkOpening() {

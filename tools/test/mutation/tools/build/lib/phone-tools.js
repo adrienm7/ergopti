@@ -30,7 +30,6 @@ import { load } from '../../lib/load-source.js';
 const worlds = new Map();
 globalThis.phoneToolWorlds = worlds;
 let imported = 0;
-const PROGRAMS = 'node:child_process';
 
 /** A module whose exports are those of an object of the test. */
 function standIn(address, specifier) {
@@ -45,12 +44,7 @@ registerHooks({
 	resolve(specifier, context, next) {
 		const world = worlds.get(context.parentURL);
 		if (world && Object.hasOwn(world, specifier)) return standIn(context.parentURL, specifier);
-		const found = next(specifier, context);
-		// A module the tool keeps beside it starts programs too: the test answers there as well.
-		if (!world?.[PROGRAMS] || !specifier.startsWith('./')) return found;
-		const url = `${found.url}?run=${++imported}`;
-		worlds.set(url, { [PROGRAMS]: world[PROGRAMS] });
-		return { ...found, url };
+		return next(specifier, context);
 	}
 });
 
@@ -75,23 +69,23 @@ export function sandbox(t) {
 	return { root, at, plant, read, json, paths };
 }
 
-const APPS = { android: 'ergoptia.android', ios: 'ergoptia.ios' };
-
-/** A file of the tools of one application, repository-relative. */
-export const toolOf = (system, name) => repoPaths.rel(APPS[system], 'tools', name);
-
 /**
- * The link of the tools to a phone, whole, over an adb of the test.
- * @param {Function} spawnSync The adb that answers.
- * @param {object} paths The paths phone.cjs is given.
- * @returns {object} The module, by the address phone.cjs asks for.
+ * The link to the phone over a scripted adb, by the id phone.cjs asks for it with.
+ * @param {Function} spawnSync What answers for adb.
+ * @param {object} paths The paths phone.cjs sees.
+ * @returns {Record<string, object>} The fake to give to load().
  */
-export function adbLink(spawnSync, paths) {
+export function linkOver(spawnSync, paths = repoPaths) {
 	const { exports } = load(repoPaths.rel('tools.lib', 'adb-link.cjs'), {
 		fakes: { child_process: { spawnSync } }
 	});
 	return { [paths.abs('tools.lib', 'adb-link.cjs')]: exports };
 }
+
+const APPS = { android: 'ergoptia.android', ios: 'ergoptia.ios' };
+
+/** A file of the tools of one application, repository-relative. */
+export const toolOf = (system, name) => repoPaths.rel(APPS[system], 'tools', name);
 
 /**
  * Imports an ES module that acts as it is read, as if it were started by itself.

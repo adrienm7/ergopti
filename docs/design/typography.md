@@ -102,40 +102,48 @@ again. A straight quote restored this way also keeps its closing one straight.
 
 ## Languages
 
-`hotstrings.typography.language` is `fr` (default) or any other of the 21 interface
-languages. One visible choice was preferred to following the language packs: the
-packs are off by default, both can be on, and switching one on for its
-abbreviations would change the quotes without a word. A choice per application can
-come later.
+`hotstrings.typography.language` is `fr` (default), any other of the 21 interface
+languages, or `fr-CA`, the French of Canada. One visible choice was preferred to
+following the language packs: the packs are off by default, both can be on, and
+switching one on for its abbreviations would change the quotes without a word. A
+choice per application can come later.
 
-| Language   | Quotes | Inner quotes | `--` | `'` at a word start |
-| ---------- | ------ | ------------ | ---- | ------------------- |
-| Dansk      | “…”    |              | –    |                     |
-| Deutsch    | „…“    | ‚…‘          | –    |                     |
-| English    | “…”    |              | —    | ‘                   |
-| Español    | «…»    | “…”          | —    |                     |
-| Français   | «…»    | “…”          | —    |                     |
-| Italiano   | «…»    | “…”          | —    |                     |
-| Nederlands | “…”    |              | –    | ’                   |
-| Norsk      | «…»    |              | –    |                     |
-| Polski     | „…”    | «…»          | –    |                     |
-| Português  | “…”    |              | —    |                     |
-| Svenska    | ”…”    |              | –    | ’                   |
-| Türkçe     | “…”    |              | —    | ‘                   |
-| Čeština    | „…“    | ‚…‘          | –    |                     |
-| Русский    | «…»    | „…“          | —    |                     |
-| Українська | «…»    | „…“          | —    |                     |
-| עברית      | ”…”    |              | –    |                     |
-| العربية    | «…»    | “…”          | —    |                     |
-| हिन्दी     | “…”    |              | —    | ‘                   |
-| 中文       | “…”    |              | —    | ‘                   |
-| 日本語     | 「…」  | 『…』        | —    |                     |
-| 한국어     | “…”    |              | —    | ‘                   |
+| Language          | Quotes | Inner quotes | `--` | `'` at a word start |
+| ----------------- | ------ | ------------ | ---- | ------------------- |
+| Dansk             | “…”    |              | –    |                     |
+| Deutsch           | „…“    | ‚…‘          | –    |                     |
+| English           | “…”    |              | —    | ‘                   |
+| Español           | «…»    | “…”          | —    |                     |
+| Français          | «…»    | “…”          | —    |                     |
+| Français (Canada) | «…»    | “…”          | —    |                     |
+| Italiano          | «…»    | “…”          | —    |                     |
+| Nederlands        | “…”    |              | –    | ’                   |
+| Norsk             | «…»    |              | –    |                     |
+| Polski            | „…”    | «…»          | –    |                     |
+| Português         | “…”    |              | —    |                     |
+| Svenska           | ”…”    |              | –    | ’                   |
+| Türkçe            | “…”    |              | —    | ‘                   |
+| Čeština           | „…“    | ‚…‘          | –    |                     |
+| Русский           | «…»    | „…“          | —    |                     |
+| Українська        | «…»    | „…“          | —    |                     |
+| עברית             | ”…”    |              | –    |                     |
+| العربية           | «…»    | “…”          | —    |                     |
+| हिन्दी            | “…”    |              | —    | ‘                   |
+| 中文              | “…”    |              | —    | ‘                   |
+| 日本語            | 「…」  | 『…』        | —    |                     |
+| 한국어            | “…”    |              | —    | ‘                   |
 
 No inner quotes: the language nests single quotes, which have their own key. Only
-French puts spaces inside its quotes and before `? ! : ;`. The table above, « Rules »,
+French puts spaces inside its quotes and before `? ! : ;`. In Canada it does so inside
+its quotes and before `:` alone: `Oui! Non? « Oui » : bien.` A space the user types
+before the other signs stays as it was typed. The table above, « Rules »,
 describes French and English; the other languages follow the same rules with these
 marks.
+
+A written variety such as `fr-CA` has rules of its own but no translation: its name is
+one of the `variants` of `locale_names.json`, which only the settings about how the
+user writes offer. The space after the magic key reads the same profiles, so a language
+that puts a space before a sign is said once, in `typography.json`.
 
 - **Source**: the quotes are those of Unicode CLDR 49 (`cldr-misc-full`,
   `delimiters.json`), with three exceptions. Spanish takes «…» first, as the RAE
@@ -144,6 +152,9 @@ marks.
   with the writing direction; CLDR has ”…“. Dutch takes “…”, the double mark of the
   key that is typed; CLDR has ‘…’, and usage is divided. Danish follows CLDR, though
   »…« and „…“ are current in print.
+- **Source of the signs in Canada**: the Office québécois de la langue française
+  (<https://vitrinelinguistique.oqlf.gouv.qc.ca/22039/la-typographie/espacement/espacement-avant-et-apres-les-signes-de-ponctuation-et-les-symboles>).
+  It accepts a thin space before `? ! ;` in careful typography, and writes none otherwise.
 - **Not checked against an authority**: the dashes and the leading apostrophes, which
   follow common usage. No native speaker has reviewed the table.
 - **A mark that changes side**: “ opens in English and closes in German, Czech, Russian

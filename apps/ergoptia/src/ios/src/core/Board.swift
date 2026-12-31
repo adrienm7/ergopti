@@ -614,12 +614,15 @@ public struct Board: Sendable {
 
 	// ======= Last rows =======
 
-	/// The letters whose key the drawn keyboard lacks: under the thumbs of a split one, or beyond its columns.
+	/// The letters whose key the drawn keyboard lacks, in the order of a computer keyboard: under the thumbs of a split one, or
+	/// beyond its columns.
 	private mutating func putExtra(_ layout: Layout, isWhole: Bool, isLastHidden: Bool) {
 		var known = Set(keys.compactMap(\.code)).union(["Space"])
 		if !isWhole { for row in [Board.digits, Board.upper, Board.home, Board.lower] { known.formUnion(row) } }
 		if isLastHidden { known.formUnion([Board.upper[11], Board.home[11]]) }
-		let left = layout.rows.keys.filter { !known.contains($0) && layout.isWanted($0) }.sorted()
+		let order = Board.rows.flatMap { $0 }
+		let left = layout.rows.keys.filter { !known.contains($0) && layout.isWanted($0) }
+			.sorted { (order.firstIndex(of: $0) ?? order.count, $0) < (order.firstIndex(of: $1) ?? order.count, $1) }
 		if left.isEmpty { return }
 		let unit = min(Board.mostExtra, width / Float(left.count))
 		let start = (width - unit * Float(left.count)) / 2
@@ -641,7 +644,7 @@ public struct Board: Sendable {
 			}
 		}
 		if parts.allSatisfy(\.isEmpty) { parts = [[.init(kind: .space, width: 4), .init(kind: .back, width: 1)]] }
-		func has(_ kind: KeyKind) -> Bool { row.has(kind) || keys.contains { $0.kind == kind } }
+		func has(_ kind: KeyKind) -> Bool { parts.joined().contains { $0.kind == kind } || keys.contains { $0.kind == kind } }
 		if !has(.star) { parts[0].insert(.init(kind: .star, width: 1.2), at: min(1, parts[0].count)) }
 		let center = shape.gap > 0 ? Board.centerRows(shape.center).flatMap(\.cells) : []
 		if !has(.back), !center.contains(where: { $0.kind == .back }) {

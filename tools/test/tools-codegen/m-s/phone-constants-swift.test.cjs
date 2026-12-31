@@ -55,9 +55,9 @@ test('the numbers of the dictionary are whole in Java', () => {
 
 test('both phones hold every value of the shared files', () => {
 	const java = makeData.sharedClass();
-	for (const { type, source, output } of FILES.slice(0, 2)) {
-		const data =
-			type === 'Tuning' ? makeData.tuning() : JSON.parse(fs.readFileSync(source, 'utf8'));
+	const joined = { Tuning: makeData.tuning(), Texts: makeData.texts() };
+	for (const { type, output } of FILES.slice(0, 2)) {
+		const data = joined[type];
 		const swift = fs.readFileSync(output, 'utf8');
 		const block = new RegExp(`static final class ${type} \\{\\n([\\s\\S]*?)\\n\\t\\}`).exec(
 			java

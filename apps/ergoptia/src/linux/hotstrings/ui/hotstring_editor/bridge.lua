@@ -692,12 +692,11 @@ end
 
 --- Hands the page the result of `metrics.backup_now`
 --- (common/metrics/engine/transfer/backup_job.lua describes it).
---- @param result table { ok, folder, copied, reason }
+--- @param result table { ok, folder, reason }
 --- @return boolean
 local function show_backup_result(result, context)
 	return call_page(context, "metricsBackupResult", {
 		ok = result.ok, folder = result.folder, reason = result.reason,
-		copied = Json.array(result.copied),
 	}, "The statistics copy's result could not reach the hotstring editor.")
 end
 

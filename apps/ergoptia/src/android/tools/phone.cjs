@@ -23,8 +23,14 @@ const SERVICE = `${APP}/keyboard.Clavier`;
 const WAIT_MS = 1000;
 const TRIES = 20;
 const shell = (...args) => adb(['shell', ...args]).toString();
+/** What the phone says of itself: a question that changes nothing there, so it is asked again when the link breaks. */
+const told = (...args) => read(['shell', ...args]);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const tap = ({ x, y }) => shell('input', 'tap', String(x), String(y));
+
+let version;
+/** The version of Android, asked once: no phone changes it during a test. */
+const api = () => (version ??= Number(told('getprop', 'ro.build.version.sdk')));
 
 /** Asks again until there is an answer. */
 function until(what, ask) {
@@ -40,8 +46,8 @@ function until(what, ask) {
 const TURNED_BY_COMMAND_SINCE = 31;
 
 /** Turns the screen. */
-function turnTo(api, { rotation }) {
-	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
+function turnTo(version, { rotation }) {
+	if (version >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
 	else shell('settings', 'put', 'system', 'user_rotation', rotation);
 }
 
@@ -51,13 +57,13 @@ const OPENED_MS = 1500;
 
 /** Opens a page of the probe, and waits until it is there. */
 function openPage(page) {
-	const says = Number(shell('getprop', 'ro.build.version.sdk')) >= OPENS_AND_SAYS_SINCE;
+	const says = api() >= OPENS_AND_SAYS_SINCE;
 	shell('am', 'start', ...(says ? ['-W'] : []), '-n', `${APP}.probe/probe.${page}`);
 	if (!says) sleep(OPENED_MS);
 }
 
 /** The keyboards Android knows. */
-const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
+const keyboards = () => told('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
 
 /** Installs a file of out/. */
 const install = (file) => adb(['install', '-r', path.join(OUT, file)]);
@@ -89,7 +95,7 @@ function listen() {
 function keepWhy(folder, logged) {
 	fs.writeFileSync(path.join(folder, 'red.png'), adb(['exec-out', 'screencap', '-p']));
 	for (const service of ['input_method', 'window', 'activity'])
-		fs.writeFileSync(path.join(folder, `red-${service}.txt`), shell('dumpsys', service));
+		fs.writeFileSync(path.join(folder, `red-${service}.txt`), told('dumpsys', service));
 	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
 }
 
@@ -135,6 +141,7 @@ module.exports = Object.freeze({
 	...{ APP, OUT, SERVICE, WAIT_MS },
 	...{
 		adb,
+		api,
 		choose,
 		crashes,
 		install,
@@ -146,6 +153,7 @@ module.exports = Object.freeze({
 		shell,
 		sleep,
 		tap,
+		told,
 		turnTo,
 		until
 	}

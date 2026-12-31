@@ -574,7 +574,7 @@ _TSRO_ClipboardRestoreObservation(Mode) {
 			AssertTrue(CBClipboardOwner.active.Has(Token))
 			State["throw"] := false
 			State["sequence"] := Mode == "unavailable-foreign" ? 43 : 42
-			AssertTrue(CB_RetryRestoreDebt())
+			AssertTrue(_CBT_PaysDebt())
 		} else if Mode == "stale" {
 			AssertEqual(0, State["reads"], "a stale generation cannot inspect or restore a newer request")
 			AssertFalse(CBClipboardOwner.restore_debt)

@@ -92,12 +92,10 @@ H.describe("statistics submenu actions", function()
 		end
 	end)
 
-	H.it("each vault row runs its own command and follows its changes (menu-vault)", function()
+	H.it("the vault row runs its command and follows its changes (menu-vault)", function()
 		Menu.with({}, function(menu)
-			for _, label in ipairs({ "code de secours", "Transférer", "Importer", "Garder une copie" }) do
-				menu.row(label).fn()
-			end
-			H.assert_eq(names(menu.calls), { "vault.show_code", "vault.transfer", "vault.import", "vault.backup" })
+			menu.row("code de secours").fn()
+			H.assert_eq(names(menu.calls), { "vault.show_code" })
 			H.assert_true(rawequal(menu.vault_changed, menu.on_menu_changed))
 		end)
 	end)

@@ -14,6 +14,7 @@
 
 local helpers = require("tests.helpers")
 local Child = require("metrics.engine.journal.sqlite_child")
+local Host = require("tests.support.metrics.engine.storage.child_host")
 
 -- These cases drive the real sqlite3 CLI, which every CI image installs:
 -- its absence is a broken host, never a skipped case.
@@ -186,9 +187,13 @@ helpers.describe("persistent sqlite3 child", function()
 
 	helpers.it("ends a child that wrote out of frame before the next call", function()
 		local db, dir = scratch_db()
-		helpers.assert_eq(Child.run("sqlite3", db, ".system (sleep 0.2; echo late) &", RUN).status, "ok")
+		-- Said once this call has its answer, and before the next one is made.
+		local answered, said = dir .. "/answered", dir .. "/said"
+		helpers.assert_eq(Child.run("sqlite3", db, ".system (until [ -e " .. answered .. " ]; do sleep 0.01; done; echo late; : > "
+			.. said .. ") &", RUN).status, "ok")
 		local pid = Child.pid()
-		sh("sleep 0.5")
+		sh(": > " .. answered)
+		Host.made(said)
 		local result = Child.run("sqlite3", db, "SELECT 3;", RUN)
 		helpers.assert_eq(result.output, "3\n", "late bytes never join another call's output")
 		helpers.assert_true(Child.pid() ~= pid, "the child that wrote them was replaced")

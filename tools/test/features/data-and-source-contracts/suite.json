@@ -1536,7 +1536,7 @@
 		},
 		{
 			"id": "linux-swift-launcher-build",
-			"ordinal": 1489,
+			"ordinal": 1490,
 			"name": "a change of the launcher compiles its tests on Linux before a push, and a host without Swift says so",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-swift-launcher-build.cjs"],

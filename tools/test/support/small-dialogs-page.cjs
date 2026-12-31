@@ -22,6 +22,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { loadSearchStatus } = require('./search-status-page.cjs');
 const { shared } = require('../../lib/paths.cjs');
 const { withMutant } = require('./mutant-sandbox.cjs');
 
@@ -229,7 +230,7 @@ function makeDocument(page, missing) {
  * @param {string} options.bridge The only message handler the host registers.
  * @param {object} [options.globals] More globals, set before the script runs.
  * @param {string[]} [options.missing] Ids the document does not have.
- * @returns {object} { context, document, el, messages, errors, timers, windowFire }
+ * @returns {object} { context, document, el, messages, errors, timers, settle, windowFire }
  */
 function loadPage(page, { bridge, globals = {}, missing = [] }) {
 	const document = makeDocument(page, missing);
@@ -258,6 +259,7 @@ function loadPage(page, { bridge, globals = {}, missing = [] }) {
 	const run = (parts) =>
 		vm.runInContext(readUi(...parts), context, { filename: path.join(UI, ...parts) });
 	run(['host_bridge.js']);
+	const settle = page === 'emulation_picker' ? loadSearchStatus(context) : null;
 	run([page, 'script.js']);
 	return {
 		context,
@@ -266,6 +268,7 @@ function loadPage(page, { bridge, globals = {}, missing = [] }) {
 		messages,
 		errors,
 		timers,
+		settle,
 		windowFire(type) {
 			for (const handler of windowListeners[type] || []) handler(makeEvent(type, context));
 		}

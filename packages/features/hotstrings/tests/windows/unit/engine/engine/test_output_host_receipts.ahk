@@ -214,8 +214,7 @@ _HOR_RealWindow() {
 	Window.Show("w220 h60")
 	Pid := DllCall("GetCurrentProcessId", "UInt")
 	try {
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
+		TestWindowInFront(Window.Hwnd)
 		Identity := _OutputHostForegroundIdentity()
 		AssertTrue(Identity["Hwnd"] == Window.Hwnd && Identity["Pid"] == Pid && Identity.Count == 2)
 		Metadata := _OutputHostReadMetadata(Window.Hwnd, Pid)

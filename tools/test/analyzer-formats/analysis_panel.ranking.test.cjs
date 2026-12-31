@@ -131,6 +131,35 @@ async function changedMeanwhile() {
 	assert.equal(counts.ranked.at(-1).opts.weights.sfb, 40);
 }
 
+/** What an analysis fills says it is on its way, from the change to the drawing. */
+async function busy() {
+	const { page, counts, until, panel, told, $, show } = opened();
+	const parts = ['.la-panel-metrics', '.la-panel-ngrams-box', '.la-panel-analysers'];
+	const isBusy = () => {
+		const said = parts.map((part) => $(part).closest('[aria-busy]').getAttribute('aria-busy'));
+		assert.equal(new Set(said).size, 1, 'every part says the same');
+		return said[0] === 'true';
+	};
+	panel.update(page.documentOf(), 'a');
+	assert.ok(isBusy(), 'during the pause');
+	await until(() => counts.ranked.length === 1);
+	assert.ok(isBusy(), 'while the library is ranked');
+	assert.equal($('.la-panel-score').closest('[aria-busy]'), null, 'what is going on is read');
+	// The run an edit leaves behind ends before the edit's own.
+	panel.update(page.documentOf('azerty'), 'a');
+	await until(() => told.length === 1 || !assert.ok(isBusy(), 'until the last run draws'));
+	await page.settle();
+	assert.ok(!isBusy(), 'drawn');
+	await show(page.documentOf('azerty'));
+	assert.ok(!isBusy(), 'the same analysis again changes nothing');
+	panel.update(page.documentOf('colemak_dh'), 'a');
+	panel.node.open = false;
+	await page.settle();
+	assert.ok(!isBusy(), 'a folded panel awaits nothing');
+	panel.update(page.documentOf(), 'a');
+	assert.ok(!isBusy(), 'nor does an edit under it');
+}
+
 // ===============================================
 // ======= 2/ The published ranking ==============
 // ===============================================
@@ -280,6 +309,7 @@ module.exports = async () => {
 	await resumed();
 	await folded();
 	await changedMeanwhile();
+	await busy();
 	await published();
 	await publishedLate();
 	await references();

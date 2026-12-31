@@ -379,20 +379,24 @@ final class Ui {
 		b.setProgressBackgroundTintList(ColorStateList.valueOf(dim));
 		l.addView(b, new LinearLayout.LayoutParams(-1, -2));
 		b.setOnSeekBarChangeListener(
-			new SeekBar.OnSeekBarChangeListener() {
+			new Slid() {
 				public void onProgressChanged(SeekBar x, int p, boolean user) {
 					String shown = min + p * step + unit;
 					v.setText(shown);
 					if (user) then.chosen(min + p * step);
 				}
-
-				public void onStartTrackingTouch(SeekBar x) {}
-
-				public void onStopTrackingTouch(SeekBar x) {}
 			}
 		);
 		put(l);
 		if (lines != null) lines.line(name, "", "", l);
+	}
+
+	/** Where a bar was dragged to, at each step: neither the landing of the finger nor its leaving changes anything. */
+	abstract static class Slid implements SeekBar.OnSeekBarChangeListener {
+
+		public final void onStartTrackingTouch(SeekBar x) {}
+
+		public final void onStopTrackingTouch(SeekBar x) {}
 	}
 
 	/** A row that opens the list of its choices. */

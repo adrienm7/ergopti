@@ -171,3 +171,14 @@ _TSAR_Erasure() {
 	AssertEqual("erasing before the text requires an atomic, admission-guarded output", Done["error"])
 }
 Test("text sender: an erasure goes with its text or not at all (text-sender-atomic-reports)", _TSAR_Erasure)
+
+_TSAR_Finalizer() {
+	Ran := []
+	Done := _TSAR_Send(Map("atomic_commit", (*) => (*) => Ran.Push(1)))
+	AssertEqual(1, Ran.Length, "what a commit leaves to do is done once")
+	AssertEqual("", Done["log"])
+	Done := _TSAR_Send(Map("atomic_commit", (*) => _TSAR_Fails.Bind("no window")))
+	AssertTrue(Done["ok"], "the text is on screen: it is never sent again")
+	AssertContains(Done["log"], "text finalizer failed: no window")
+}
+Test("text sender: what follows a commit may fail without the text (text-sender-atomic-reports)", _TSAR_Finalizer)

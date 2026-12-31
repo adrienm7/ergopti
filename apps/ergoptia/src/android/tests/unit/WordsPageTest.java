@@ -208,16 +208,16 @@ public class WordsPageTest extends Options {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		Shadows.shadowOf(k.getContentResolver()).registerOutputStream(u, out);
 		a.onActivityResult(WordsPage.EXPORT, Activity.RESULT_OK, new Intent().setData(u));
-		Assert.assertEquals("Zorblax\t3\nvert\t2\n", out.toString("UTF-8"));
+		Assert.assertEquals("# learned words, version 1\nZorblax\t3\nvert\t2\n", out.toString("UTF-8"));
 		press(root(), "Tout oublier");
 		Assert.assertEquals("[]", known());
 		Shadows.shadowOf(k.getContentResolver()).registerInputStream(
 			u,
-			new ByteArrayInputStream((out.toString("UTF-8") + "\r\ncode42\t7\nlibellule\n").getBytes("UTF-8"))
+			new ByteArrayInputStream((out.toString("UTF-8") + "\r\ncode42\t7\nlibellule\t5\n").getBytes("UTF-8"))
 		);
 		a.onActivityResult(WordsPage.IMPORT, Activity.RESULT_OK, new Intent().setData(u));
 		settle();
-		Assert.assertNotNull(says(root(), "3 mots ajoutés, 1 ligne laissée"));
+		Assert.assertNotNull(says(root(), "Mots ajoutés : 3\nLignes qui ne sont pas des mots : 1"));
 		Assert.assertEquals("[libellule, Zorblax, vert]", known());
 		press(root(), "Annuler");
 		press(root(), "Annuler");
@@ -290,10 +290,13 @@ public class WordsPageTest extends Options {
 	public void otherFiles() throws Exception {
 		taught("Zorblax", 3);
 		Assert.assertEquals(null, imported("12\n\n--\n"));
-		Assert.assertEquals("Aucun mot à ajouter dans ce fichier", ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals(Shared.Texts.LEARNED_IMPORT_EMPTY, ShadowToast.getTextOfLatestToast());
 		Assert.assertEquals("[Zorblax]", known());
-		Assert.assertEquals("1 mot ajouté, 2 lignes laissées", imported("libellule\tbeaucoup\n12\nun deux\n"));
-		Assert.assertEquals("1 mot ajouté", imported("papillon\n"));
+		Assert.assertEquals(
+			"Mots ajoutés : 1\nLignes qui ne sont pas des mots : 2",
+			imported("libellule\tbeaucoup\n12\nun deux\n")
+		);
+		Assert.assertEquals("Mots ajoutés : 1", imported("papillon\n"));
 		press(root(), "Récents");
 		Assert.assertTrue(high("libellule") < high("papillon"));
 		p.edit().putBoolean(Learned.ON, false).commit();
@@ -304,9 +307,64 @@ public class WordsPageTest extends Options {
 		);
 	}
 
+	/** The words of a file join those known: the larger count stays, and what was sent away here stays away. */
+	@Test
+	public void joinedFile() throws Exception {
+		taught("Zorblax", 3, "vert", 9, "bleu", 2);
+		new Learned(k).ban("bleu");
+		String file = "# learned words, version 1\nZorblax\t8\nvert\t2\nbleu\t50\nmauve\t4\n!rouge\n";
+		Assert.assertEquals(
+			"Mots ajoutés : 1\nMots tapés plus souvent : 1\nMots à ne jamais proposer : 1\nMots déjà présents : 2",
+			imported(file)
+		);
+		Learned l = new Learned(k);
+		Assert.assertEquals("[vert, Zorblax, mauve]", l.known().toString());
+		Assert.assertEquals("[bleu, rouge]", l.banned().toString());
+		String joined = "# learned words, version 1\nvert\t9\nZorblax\t8\nmauve\t4\n!bleu\n!rouge\n";
+		Assert.assertEquals(joined, l.share());
+		described("Fermer ce message");
+		Assert.assertNull("the same file changes nothing more", imported(file));
+		Assert.assertEquals("Mots déjà présents : 5", ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals(joined, new Learned(k).share());
+	}
+
+	/** A file that is too big, that is no text or that comes from a later version is left alone, and why is said. */
+	@Test
+	public void refusedFiles() throws Exception {
+		taught("Zorblax", 3);
+		Assert.assertNull(imported("# learned words, version 2\nmauve\t4\n"));
+		Assert.assertEquals(Shared.Texts.LEARNED_IMPORT_NEWER, ShadowToast.getTextOfLatestToast());
+		Assert.assertNull(imported(new byte[] { 'm', 'o', 't', (byte) 0xe9, '\n' }));
+		Assert.assertEquals(Shared.Texts.LEARNED_IMPORT_NOT_TEXT, ShadowToast.getTextOfLatestToast());
+		byte[] big = new byte[Shared.Tuning.LEARNED_IMPORT_MOST_BYTES + 1];
+		java.util.Arrays.fill(big, (byte) 'a');
+		Assert.assertNull(imported(big));
+		Assert.assertEquals(Shared.Texts.LEARNED_IMPORT_TOO_BIG, ShadowToast.getTextOfLatestToast());
+		Assert.assertEquals("[Zorblax]", known());
+	}
+
+	/** Every word sent away can leave in a file too, when no other is known. */
+	@Test
+	public void onlyWordsSentAway() throws Exception {
+		taught("Zorblax", 3);
+		new Learned(k).ban("Zorblax");
+		a.show(Reglages.WORDS);
+		settle(a);
+		Assert.assertEquals("# learned words, version 1\n!zorblax\n", new Learned(k).share());
+		row("Exporter les mots");
+		Assert.assertEquals(
+			"learned-words.txt",
+			Shadows.shadowOf(a).getNextStartedActivityForResult().intent.getStringExtra(Intent.EXTRA_TITLE)
+		);
+	}
+
 	private String imported(String text) throws Exception {
-		Uri u = Uri.parse("content://org.test/" + text.length());
-		Shadows.shadowOf(k.getContentResolver()).registerInputStream(u, new ByteArrayInputStream(text.getBytes("UTF-8")));
+		return imported(text.getBytes("UTF-8"));
+	}
+
+	private String imported(byte[] file) throws Exception {
+		Uri u = Uri.parse("content://org.test/" + file.length);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStream(u, new ByteArrayInputStream(file));
 		a.onActivityResult(WordsPage.IMPORT, Activity.RESULT_OK, new Intent().setData(u));
 		settle(a);
 		return FilesTest.undone(root());

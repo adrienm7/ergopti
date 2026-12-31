@@ -51,6 +51,14 @@ function M.append(path, content)
 	assert(file:close())
 end
 
+--- What the daily copy of purge_copy_ports.lua holds of one device's ledger.
+--- @param world table The case's world.
+--- @param device_id string
+--- @return string
+function M.copied(world, device_id)
+	return (shell("tar -xOf " .. quote(world.temporary .. "/cloud") .. "/*-macos-*.backup " .. quote("./" .. device_id .. "/data.sql")))
+end
+
 --- A row as the hot path journals it.
 function M.journal_line(ts, text)
 	return json.encode({ type = "typing", timestamp = ts, app = "Editor", text = text,

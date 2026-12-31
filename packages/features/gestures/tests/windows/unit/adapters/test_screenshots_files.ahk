@@ -180,8 +180,7 @@ _GShot_ActiveWindow(Mode, World, Root) {
 	Window := Gui("+AlwaysOnTop -DPIScale", "gshot fixture")
 	try {
 		Window.Show("x40 y50 w321 h213")
-		WinActivate(Window.Hwnd)
-		AssertTrue(WinWaitActive(Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the fixture window must be active")
+		TestWindowInFront(Window.Hwnd)
 		WinGetPos(, , &W, &H, Window.Hwnd)
 		GestureScreenshotWindow(Mode)
 		_GShot_WaitFor(() => World.Notes.Length > 0)

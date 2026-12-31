@@ -389,26 +389,31 @@ public class PagesLimitsTest extends Bench {
 		for (File f : folder.listFiles()) if (!f.getName().startsWith("meme-")) words = f;
 		Store.write(words, "{ broken");
 		Assert.assertEquals("", Memes.all(k).get(0).words);
-		// Damaged before, the words are set aside; what stands in their place meanwhile stops only what comes.
-		final File place = words;
+		Assert.assertTrue(words.delete());
+		// Nothing can be written: those that were lost are still shown.
+		File part = new File(folder, "words.part");
+		VaultTest.stuck(part);
+		Store.write(words, "{ broken");
+		Assert.assertEquals("", Memes.all(k).get(0).words);
+		Assert.assertFalse(words.exists());
+		Assert.assertTrue(new File(part, "in").delete() && part.delete());
+		// What stands in the way came while the picture was read.
+		final File way = words;
 		try {
 			Memes.add(
 				k,
 				new ByteArrayInputStream(png()) {
 					@Override
-					public synchronized int read(byte[] b, int from, int n) {
-						if (!place.isDirectory()) try {
-							VaultTest.stuck(place);
-						} catch (IOException e) {
-							throw new AssertionError(e);
-						}
-						return super.read(b, from, n);
+					public synchronized int read(byte[] to, int at, int n) {
+						int r = super.read(to, at, n);
+						if (r < 0 && !new File(way, "in").mkdirs()) throw new AssertionError(way);
+						return r;
 					}
 				},
 				"chat"
 			);
 			Assert.fail("words not saved");
-		} catch (IOException e) {
+		} catch (java.io.IOException e) {
 			Assert.assertEquals("words not saved", e.getMessage());
 		}
 		Assert.assertFalse(new File(folder, "coming.part").exists());

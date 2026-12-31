@@ -106,6 +106,56 @@ public class GifsTest extends Bench {
 		Assert.assertFalse(Web.Source.GIPHY.ready(Store.prefs(a)));
 	}
 
+	/** An answer that comes after the one of a newer search changes nothing. */
+	@Test
+	public void anOlderAnswerIsDropped() throws Exception {
+		start(1170);
+		ready();
+		final java.util.concurrent.CountDownLatch slow = new java.util.concurrent.CountDownLatch(1);
+		Web.Net before = Web.net;
+		Web.net = (address, most) -> {
+			try {
+				if (address.contains("q=ancien")) slow.await();
+			} catch (InterruptedException e) {
+				throw new IOException(e);
+			}
+			return "{\"data\":[]}".getBytes("UTF-8");
+		};
+		try {
+			Store.prefs(k)
+				.edit()
+				.putBoolean(Web.ON, true)
+				.putString(Web.KEY + "giphy", "secret")
+				.putString(Web.SOURCE, "GIPHY")
+				.commit();
+			ShadowLooper.idleMainLooper();
+			after("ancien");
+			k.tool(9);
+			Gifs page = (Gifs) fr.getChildAt(2);
+			TextView state = (TextView) org.robolectric.util.ReflectionHelpers.getField(page, "state");
+			state.performClick();
+			((PageInput) org.robolectric.util.ReflectionHelpers.getField(page, "search")).set("nouveau");
+			Runnable asking = (Runnable) org.robolectric.util.ReflectionHelpers.getField(page, "asking");
+			asking.run();
+			for (int i = 0; i < 400 && !state.getText().toString().startsWith("Rien"); i++) {
+				Thread.sleep(25);
+				ShadowLooper.idleMainLooper();
+			}
+			String said = state.getText().toString();
+			Assert.assertTrue(said, said.startsWith("Rien pour « nouveau »"));
+			slow.countDown();
+			java.util.concurrent.ExecutorService work =
+				(java.util.concurrent.ExecutorService) org.robolectric.util.ReflectionHelpers.getField(page, "work");
+			work.shutdown();
+			Assert.assertTrue(work.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS));
+			ShadowLooper.idleMainLooper();
+			Assert.assertEquals(said, state.getText().toString());
+		} finally {
+			slow.countDown();
+			Web.net = before;
+		}
+	}
+
 	/** Nothing goes on the Internet before the option is on and the page is opened. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")

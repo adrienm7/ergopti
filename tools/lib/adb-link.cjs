@@ -11,6 +11,8 @@
  * 1. The link broke for 0.7 s on 2026-12-30 as a log was read, and the red run
  *    looked like a fault of the keyboard. A read is asked once more; what acts on the
  *    phone never is.
+ * 2. On 2026-12-31 the phone closed one question of a run before it answered. adb then
+ *    leaves with 255 and says nothing, so the error gives that status.
  * ==============================================================================
  */
 
@@ -40,7 +42,7 @@ function adb(args, options = {}) {
 	if (result.status !== 0)
 		throw new Error(
 			`${isCut() ? 'The link to the emulated phone is cut, which is no fault of the keyboard. ' : ''}` +
-				`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`
+				`adb ${args.join(' ')} failed (${result.status}): ${result.stderr}${result.stdout}`
 		);
 	return result.stdout;
 }

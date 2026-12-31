@@ -127,6 +127,7 @@ local function file_ports()
 			if status ~= "ok" and status ~= "absent" then return nil, tostring(detail or status) end
 			return Writer.publish_if_unchanged(path, content, nil, { status = status, content = current })
 		end,
+		remove = function(path) return os.remove(path) end,
 	}
 end
 
@@ -222,6 +223,7 @@ end
 local _binding = Binding.new({
 	logger = Logger,
 	log = LOG,
+	system = "linux",
 	defaults = read_defaults,
 	json = { encode = Json.encode, decode = function(text)
 		local ok, value = pcall(Json.decode_lossless, text)
@@ -241,6 +243,19 @@ local _binding = Binding.new({
 --- @return table|nil owner
 --- @return string|nil error
 function M.owner() return _binding.owner() end
+
+--- Undoes a restore the daemon did not finish, before anything reads the settings.
+function M.recover()
+	-- The store was already read for the folder of the settings, and may be one of the files put back
+	if _binding.recover(ConfigPaths.get_config_dir()) then require("core.fs.adapters.storage").reload() end
+end
+
+--- Tells the user once that recover() undid a cut restore.
+function M.tell_undone()
+	_binding.tell_undone(function(key)
+		return require("platform.system.notifier").send(require("core.i18n.engine.i18n").get(key), { level = "warning" })
+	end)
+end
 
 M._list = list
 M._default_roots = default_roots

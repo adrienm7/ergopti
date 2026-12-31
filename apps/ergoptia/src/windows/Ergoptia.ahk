@@ -763,15 +763,14 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 #Include metrics/engine/privacy/roi_prune.ahk
 #Include metrics/engine/privacy/trigger_roi.ahk
 
-; Bundled extension shortcut menus — each defines BuildExtMenu_<id>().
-; ``*i`` keeps the driver runnable if an extension is removed without
-; updating this list. NOTE: one ``..`` only — this file lives in
-; apps/ergoptia/src/windows/, so ``..\extensions`` is the real tree. The
-; previous ``..\..\extensions`` resolved to static/extensions/, which has not
-; existed since the static/ reorg, and ``*i`` suppressed the include error, so
-; BuildExtMenu_ergopti_demo() was never defined and the extensions submenu never
-; rendered.
+; The menu of the demo extension, which defines BuildExtMenu_ergopti_demo().
+; The demo is the example the documentation shows: a run from the sources lists
+; it, and the compiled exe carries neither its code nor its files. ONE ``..``
+; only: this file lives in apps/ergoptia/src/windows/. A path that leads
+; nowhere is silent under ``*i`` (tools/test/test-extensions-path-resolves.cjs).
+;@Ahk2Exe-IgnoreBegin
 #Include *i ..\extensions\ergopti-demo\shortcuts\menu.ahk
+;@Ahk2Exe-IgnoreEnd
 #Include metrics/engine/reader/reader.ahk
 #Include metrics/engine/journal/prefetch.ahk
 #Include metrics/engine/view/webview.ahk
@@ -1028,6 +1027,7 @@ I18nPreload()
 BootProfile_StageEnd("i18n", "locale " . I18nGetLocale())
 BootProfile_Mark("i18n locale preloaded")
 ConfigNotifyOlderSchemaAtBoot()
+ConfigBackup_TellUndone()
 
 ; Load tooltip visual constants from common/core/ui/data/tooltip/constants.toml so the
 ; runtime values stay in sync with the TOML single source of truth.

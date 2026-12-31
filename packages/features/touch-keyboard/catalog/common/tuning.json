@@ -4,6 +4,11 @@
 		"sent": 600,
 		"opening": 1000
 	},
+	"dictation": {
+		"hastyMs": 500,
+		"hastyMost": 3,
+		"endlessMs": 3600000
+	},
 	"turns": {
 		"doubt": 20,
 		"memory": 200,
@@ -55,10 +60,6 @@
 	"emojiSearch": {
 		"shortest": 3,
 		"keyword": 4
-	},
-	"learned": {
-		"shortest": 3,
-		"most": 3000
 	},
 	"eraser": {
 		"step": 22,
@@ -220,14 +221,22 @@
 	},
 	"hotstrings": {
 		"shortest": 2,
-		"ownPriority": 1000
+		"ownPriority": 1000,
+		"sealed": 40
+	},
+	"typography": {
+		"placeMost": 32
 	},
 	"macLayout": {
 		"deepest": 8,
 		"shown": 40,
+		"modifiers": ["Shift", "Option", "Control"],
 		"name": "</?([A-Za-z][A-Za-z0-9]*)",
 		"known": "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])",
-		"entity": "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+		"entity": "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));",
+		"attribute": "[ \\t\\n\\x0B\\f\\r]+([A-Za-z_:][A-Za-z0-9_:.-]*)[ \\t\\n\\x0B\\f\\r]*=[ \\t\\n\\x0B\\f\\r]*([\"'])",
+		"end": "[ \\t\\n\\x0B\\f\\r]*(/?)>",
+		"number": "[ \\t\\n\\x0B\\f\\r]*([+-]?)(0[xX])?([0-9A-Fa-f]+)[ \\t\\n\\x0B\\f\\r]*"
 	},
 	"predictor": {
 		"wholeLeast": 7,

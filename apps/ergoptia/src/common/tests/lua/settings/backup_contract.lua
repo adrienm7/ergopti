@@ -7,84 +7,7 @@
 --- shared updater defaults.
 local M = {}
 
---- An in-memory file tree implementing the owner's I/O ports.
---- @return table fs { files, dirs, io, writes, refuse }
-local function memory_fs()
-	local fs = { files = {}, dirs = { ["/"] = 1 }, writes = {}, refuse = {} }
-	local next_inode = 1
-	local function parent(path) return path:match("^(.*)/[^/]+$") or "/" end
-	function fs.add_dir(path)
-		while path ~= "" and path ~= "/" and not fs.dirs[path] do
-			next_inode = next_inode + 1
-			fs.dirs[path] = next_inode
-			path = parent(path)
-		end
-	end
-	function fs.add_file(path, content)
-		fs.add_dir(parent(path))
-		fs.files[path] = content
-	end
-	fs.io = {
-		directory_status = function(path) return fs.dirs[path] and "present" or "absent" end,
-		directory_identity = function(path)
-			if not fs.dirs[path] then return nil, "absent" end
-			return { dev = 1, ino = fs.dirs[path] }
-		end,
-		list = function(dir)
-			dir = dir:gsub("/+$", "")
-			if not fs.dirs[dir] then return nil, "absent" end
-			local entries, seen = {}, {}
-			for path in pairs(fs.files) do
-				local name = path:sub(#dir + 2)
-				if path:sub(1, #dir + 1) == dir .. "/" and not name:find("/", 1, true) then
-					entries[#entries + 1] = { name = name, kind = "file" }
-				end
-			end
-			for path in pairs(fs.dirs) do
-				local name = path:sub(#dir + 2)
-				if path:sub(1, #dir + 1) == dir .. "/" and name ~= "" and not name:find("/", 1, true)
-					and not seen[name] then
-					seen[name] = true
-					entries[#entries + 1] = { name = name, kind = "dir" }
-				end
-			end
-			for _, name in ipairs(fs.links or {}) do
-				if parent(name) == dir then entries[#entries + 1] = { name = name:match("([^/]+)$"), kind = "other" } end
-			end
-			return entries
-		end,
-		read = function(path)
-			if fs.refuse[path] == "read" then return nil, "permission denied" end
-			local content = fs.files[path]
-			if content == nil then return nil, "absent" end
-			return content
-		end,
-		make_dir = function(path)
-			fs.add_dir(path:gsub("/+$", ""))
-			return true
-		end,
-		make_dir_exclusive = function(path)
-			if fs.dirs[path] or fs.files[path] then return nil, "exists" end
-			fs.add_dir(path)
-			return true
-		end,
-		create = function(path, content)
-			if fs.refuse[path] == "write" then return nil, "disk full" end
-			if not fs.dirs[parent(path)] then return nil, "parent absent" end
-			if fs.files[path] ~= nil then return nil, "exists" end
-			fs.files[path] = content
-			fs.writes[#fs.writes + 1] = path
-			return true
-		end,
-		replace = function(path, content)
-			if fs.refuse[path] == "write" then return nil, "disk full" end
-			fs.files[path] = content
-			fs.writes[#fs.writes + 1] = path
-			return true
-		end,
-	}
-	return fs
-end
+local memory_fs = require("tests.lua.backup.memory_fs")
 
 --- A JSON codec for manifests: the real one is the driver's; this one only has
 --- to round-trip what the owner writes.
@@ -119,10 +42,12 @@ local function quiet_logger()
 end
 
 --- @param helpers table Test helpers of the driver suite.
---- @param env table { defaults = decoded common/updater/data/defaults.json }
+--- @param env table { defaults = decoded common/updater/data/defaults.json,
+---   code_questions = the cases of common/tests/corpus/backup/code_question_vectors.json }
 function M.register(helpers, env)
 	local Backup = require("updater.engine.config_backup.core")
-	local rules = assert(Backup.rules(env.defaults))
+	-- The computer whose code the cases bring in, unless one names another
+	local HOST = "linux"
 
 	local function fixture(opts)
 		opts = opts or {}
@@ -143,7 +68,7 @@ function M.register(helpers, env)
 		local logger = quiet_logger()
 		local json = codec()
 		local owner = Backup.new({
-			rules = rules,
+			rules = assert(Backup.rules(env.defaults, opts.system or HOST)),
 			roots = opts.roots or {
 				{ id = "config", dir = "/cfg/" },
 				{ id = "settings_store", file = "/state/storage.json" },
@@ -168,6 +93,9 @@ function M.register(helpers, env)
 		table.sort(out)
 		return table.concat(out, ",")
 	end
+
+	require("tests.lua.backup.backup_code_contract").register(helpers, fixture, env.code_questions)
+	require("tests.lua.backup.backup_cut_contract").register(helpers, fixture)
 
 	helpers.describe("shared configuration backup (config_backup)", function()
 		helpers.it("backs up the filesystem root when it is the configuration directory", function()
@@ -294,12 +222,13 @@ function M.register(helpers, env)
 			helpers.assert_eq(owner.latest("pre_install").id, record.id)
 		end)
 		helpers.it("reads its rules from the shared updater defaults", function()
+			local rules = assert(Backup.rules(env.defaults, HOST))
 			helpers.assert_eq(rules.folder, "backups")
 			helpers.assert_true(rules.excluded[rules.folder] == true, "the backups folder is excluded")
 			local broken = { config_backup = { folder = "backups", manifest = "backup.json",
 				kinds = { pre_install = "a", pre_restore = "b" }, include_extensions = { ".toml" },
 				exclude_dirs = {} } }
-			helpers.assert_eq(Backup.rules(broken), nil)
+			helpers.assert_eq(Backup.rules(broken, HOST), nil)
 		end)
 
 		helpers.it("copies every configuration file, and only those, before writing its manifest", function()
@@ -317,6 +246,61 @@ function M.register(helpers, env)
 			helpers.assert_eq(fs.writes[#fs.writes], record.path .. "/backup.json", "the manifest is written last")
 			helpers.assert_eq(record.tag, "v0.0.0-dev.139")
 			helpers.assert_eq(record.created_at, "2026-09-30T10:15:00Z")
+		end)
+
+		helpers.it("copies the layouts and the code the user wrote, and brings them back", function()
+			local owner, fs = fixture()
+			local own = {
+				["/cfg/layouts/user_mine.keylayout"] = "<keyboard/>",
+				["/cfg/autohotkey/personal_shortcuts.ahk"] = "#b::Run(\"notepad\")",
+				["/cfg/personal_dynamic_hotstrings.lua"] = "return {}",
+			}
+			for path, content in pairs(own) do fs.add_file(path, content) end
+			local record = assert(owner.create("pre_install"))
+			for path in pairs(own) do fs.files[path] = "changed by the new version" end
+			assert(owner.restore(record.id))
+			for path, content in pairs(own) do helpers.assert_eq(fs.files[path], content, path) end
+		end)
+
+		helpers.it("takes to another computer what it can use, and nothing else (config-travel)", function()
+			local owner, fs = fixture()
+			fs.add_file("/cfg/layouts/user_mine.keylayout", "<keyboard/>")
+			-- The keys of the AI providers (Windows, Linux) and what this computer alone chose (Linux)
+			local own = { "api_entries.json", "api_keys.json", "storage.json" }
+			for _, name in ipairs(own) do fs.add_file("/cfg/" .. name, "of this computer") end
+			fs.add_file("/cfg/metrics/by_device/x/device.json", "{}")
+			local config = fs.files["/cfg/config.toml"]
+			assert(owner.copy_out("/work/settings"))
+			helpers.assert_eq(fs.files["/work/settings/config.toml"], config)
+			helpers.assert_eq(fs.files["/work/settings/layouts/user_mine.keylayout"], "<keyboard/>")
+			for _, name in ipairs(own) do helpers.assert_nil(fs.files["/work/settings/" .. name], name) end
+			helpers.assert_nil(fs.files["/work/settings/metrics/by_device/x/device.json"])
+			-- A file made elsewhere brings neither its keys nor its own backups
+			for _, name in ipairs(own) do fs.add_file("/work/settings/" .. name, "of another computer") end
+			fs.add_file("/work/settings/backups/old/backup.json", "{}")
+			fs.files["/cfg/config.toml"] = "what is here"
+			fs.add_file("/cfg/only_here.toml", "stays")
+			local ok, reason, pre = owner.bring_in("/work/settings")
+			helpers.assert_nil(reason)
+			helpers.assert_true(ok)
+			helpers.assert_eq(fs.files["/cfg/config.toml"], config)
+			helpers.assert_eq(fs.files["/cfg/only_here.toml"], "stays")
+			for _, name in ipairs(own) do helpers.assert_eq(fs.files["/cfg/" .. name], "of this computer", name) end
+			helpers.assert_nil(fs.files["/cfg/backups/old/backup.json"])
+			helpers.assert_eq(pre.kind, "pre_restore")
+			helpers.assert_eq(fs.files[pre.path .. "/config/config.toml"], "what is here", "what is replaced is kept")
+			assert(owner.restore(pre.id))
+			helpers.assert_eq(fs.files["/cfg/config.toml"], "what is here")
+		end)
+
+		helpers.it("brings in nothing from a folder without a configuration (config-travel)", function()
+			local owner, fs = fixture()
+			local config = fs.files["/cfg/config.toml"]
+			local ok, reason = owner.bring_in("/nowhere")
+			helpers.assert_eq(ok, false)
+			helpers.assert_eq(reason, "missing")
+			helpers.assert_eq(fs.files["/cfg/config.toml"], config)
+			helpers.assert_nil(owner.latest("pre_restore"))
 		end)
 
 		helpers.it("does not copy a file root twice when it lies in the configuration folder", function()
@@ -503,6 +487,10 @@ function M.register(helpers, env)
 				port.writes = port.writes + 1
 				if port.refuse then return nil, "store refused" end
 				port.value = port.drop and "other" or content
+				return true
+			end
+			function port.remove()
+				port.value = nil
 				return true
 			end
 			return port

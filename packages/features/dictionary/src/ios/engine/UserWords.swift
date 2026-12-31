@@ -106,13 +106,13 @@ public final class UserWords {
 	public func isKept(_ lower: Units) -> Bool { words[lower]?.kept ?? false }
 
 	/// Asked when too many are kept: there is one to drop.
-	private func dropLeastUsed() {
+	private func dropLeastUsed(pairsFirst: Bool = false) {
 		var least: (before: Units?, word: Units, use: Use)?
 		func weigh(_ before: Units?, _ word: Units, _ use: Use) {
 			if let known = least, !use.isLess(than: known.use) { return }
 			least = (before, word, use)
 		}
-		for (word, use) in words { weigh(nil, word, use) }
+		if !pairsFirst || pairCount == 0 { for (word, use) in words { weigh(nil, word, use) } }
 		for (before, after) in pairs { for (word, use) in after { weigh(before, word, use) } }
 		if let before = least!.before { dropPair(before, least!.word) } else { dropWord(least!.word) }
 	}
@@ -164,7 +164,8 @@ public final class UserWords {
 		guard let lower = learnable(word) else { return }
 		clock += 1
 		set(lower, Use(times: times, last: clock, kept: isKept))
-		while words.count + pairCount > maxEntries { dropLeastUsed() }
+		// A word asked for costs a pair before it costs another word.
+		while words.count + pairCount > maxEntries { dropLeastUsed(pairsFirst: true) }
 	}
 
 	/// What frequent use adds to a gain, or nil when it is not learned yet.

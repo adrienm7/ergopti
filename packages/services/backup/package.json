@@ -1,0 +1,8 @@
+{
+	"name": "@ergopti/backup",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Saves settings, hotstrings, layouts, learned words and statistics in one encrypted file, and brings them back on another computer.",
+	"license": "MIT",
+	"main": "src/common/backup_job.lua"
+}

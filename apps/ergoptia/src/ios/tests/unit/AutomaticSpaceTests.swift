@@ -20,7 +20,7 @@ final class AutomaticSpaceTests: XCTestCase {
 	}
 
 	/// A keyboard that knows one hotstring, and takes no word for a mistake.
-	private func typist(_ hotstring: (trigger: String, output: String)?, isFrench: Bool = true) throws -> Typist {
+	private func typist(_ hotstring: (trigger: String, output: String)?, language: String = "fr") throws -> Typist {
 		let hotstrings = Hotstrings()
 		if let hotstring {
 			hotstrings.add(
@@ -28,7 +28,7 @@ final class AutomaticSpaceTests: XCTestCase {
 		}
 		let typist = Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
-			words: try Fixtures.words(offered: [isFrench ? "fr" : "en"]), target: field)
+			words: try Fixtures.words(offered: [language == "en" ? "en" : "fr"], phone: [language]), target: field)
 		typist.options.correction = .off
 		return typist
 	}
@@ -52,7 +52,7 @@ final class AutomaticSpaceTests: XCTestCase {
 			func text(_ name: String) throws -> String { try XCTUnwrap(each[name] as? String, name) }
 			if try AutomaticSpaceTests.elsewhere.contains(text("field")) { continue }
 			let (name, typed, written) = (try text("name"), try text("typed"), each["written"] as? String)
-			let typist = try typist(written.map { (typed, $0) }, isFrench: XCTUnwrap(each["french"] as? Bool))
+			let typist = try typist(written.map { (typed, $0) }, language: text("language"))
 			let isOn = try XCTUnwrap(each["enabled"] as? Bool)
 			let isStar = try text("source") == "star"
 			typist.options.hasSpaceAfterStar = isStar && isOn

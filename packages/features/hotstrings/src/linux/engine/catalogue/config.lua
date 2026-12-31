@@ -2495,9 +2495,23 @@ function M.set_category_gates_enabled(targets, enabled)
 	return committed, refusal
 end
 
+--- The sections to turn on with a category's gate: all of them when none is on.
+--- @param id string
+--- @return table Array of section names the configuration can hold.
+local function sections_to_open(id)
+	local names = {}
+	for _, name in ipairs(own_sections(id)) do
+		if M.is_section_checked(id, name) then return {} end
+		if addressable(name) then names[#names + 1] = name end
+	end
+	return names
+end
+
 --- Sets whole category gates and exact sections supplied by one extension.
 --- A bound native feature participates in the same durable transaction without
---- changing unrelated sections of its common category.
+--- changing unrelated sections of its common category. A category keeps the
+--- sections the user chose; when none of them is on, as in an extension just
+--- added, opening its gate would write nothing, so they are all turned on.
 --- @param targets table Dense whole-category ids.
 --- @param bound table Dense `{ group, section }` bindings.
 --- @param enabled boolean Explicit target state.
@@ -2508,10 +2522,10 @@ function M.set_extension_sections_enabled(targets, bound, enabled)
 	if refusal then return false, refusal end
 	local inventory = {}
 	for id in pairs(_categories) do inventory[id] = known_sections(id) end
-	-- This driver's existing extension commands preserve each whole pack's
-	-- section choices while switching its category gate.
 	if type(targets) == "table" then
-		for _, id in ipairs(targets) do if inventory[id] then inventory[id] = {} end end
+		for _, id in ipairs(targets) do
+			if inventory[id] then inventory[id] = enabled == true and sections_to_open(id) or {} end
+		end
 	end
 	local changes, reason = BulkScope.plan(inventory, targets, enabled, bound)
 	if not changes then return false, reason end

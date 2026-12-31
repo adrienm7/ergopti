@@ -30,7 +30,7 @@ const dictionary = (...parts) => repoPaths.abs('dictionary.package', ...parts);
 const LIMITS = dictionary('catalog', 'common', 'limits.json');
 const rel = (file) => path.relative(repoPaths.REPO_ROOT, file).split(path.sep).join('/');
 
-const { tuning } = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
+const { texts, tuning } = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
 
 const NAME = /^[a-z][A-Za-z0-9]*$/;
 
@@ -143,8 +143,9 @@ function write(output, text) {
 
 if (require.main === module) {
 	const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+	const joined = { Tuning: tuning, Texts: texts };
 	for (const file of FILES)
-		write(file.output, render(file, file.type === 'Tuning' ? tuning() : read(file.source)));
+		write(file.output, render(file, joined[file.type]?.() ?? read(file.source)));
 	const java = dictionary('_generated', 'android', 'engine', 'Limits.java');
 	write(java, renderJava(java, read(LIMITS)));
 	console.log('[OK] Generated the shared constants of the phone keyboards.');
