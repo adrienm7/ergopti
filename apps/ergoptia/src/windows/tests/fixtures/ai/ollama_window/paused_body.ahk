@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_paused_body.ahk
+﻿; tests/fixtures/ai/ollama_window/paused_body.ahk
 
 ; ==============================================================================
 ; MODULE: Download Window During A Pause Child
@@ -10,9 +10,9 @@
 
 #Requires AutoHotkey v2.0
 
-#Include %A_LineFile%\..\ollama_window_standins.ahk
-#Include %A_LineFile%\..\ollama_window_delivery_cases.ahk
-#Include %A_LineFile%\..\ollama_window_message_cases.ahk
+#Include %A_LineFile%\..\standins.ahk
+#Include %A_LineFile%\..\delivery_cases.ahk
+#Include %A_LineFile%\..\message_cases.ahk
 
 /** Runs every armed timer; the page receives what is due. */
 _LOWZ_Turn() {

@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_message_cases.ahk
+﻿; tests/fixtures/ai/ollama_window/message_cases.ahk
 
 ; ==============================================================================
 ; MODULE: Ollama Download Window Message Cases

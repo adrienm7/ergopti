@@ -1,4 +1,4 @@
-﻿; tests/fixtures/ai/ollama_window_standins.ahk
+﻿; tests/fixtures/ai/ollama_window/standins.ahk
 
 ; ==============================================================================
 ; MODULE: Ollama Download Window Stand-Ins
