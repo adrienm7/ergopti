@@ -136,6 +136,7 @@ npm run ci:local                                 # the jobs what HEAD adds to or
 npm run ci:local -- --range=<commit>..<commit>
 npm run ci:local -- --complete                   # every job, as a complete run
 npm run ci:local -- --only='^linux/install'      # these jobs, and what they need
+npm run ci:local -- --only='^linux/install' --row=Flatpak   # one row of them
 ```
 
 On a Linux host with Docker, this runs the CI's own jobs from its own workflow

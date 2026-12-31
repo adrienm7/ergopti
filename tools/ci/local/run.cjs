@@ -22,6 +22,8 @@
  *     npm run ci:local -- --range=<commit>..<commit>
  *     npm run ci:local -- --complete                    every job, as a manual run
  *     npm run ci:local -- --only='^linux/install'       these jobs and what they need
+ *     npm run ci:local -- --only='^linux/install' --row=Flatpak
+ *                                                       only the rows of it with this name
  *     npm run ci:local -- --again --jobs=2 --keep       no reuse, two at once, folders kept
  *
  * EXIT CODES: 0 every job ran green, 1 a job is red, 2 green but not everything ran.
@@ -74,7 +76,7 @@ const git = (...args) =>
 
 /** The options of the command line. */
 function options(argv) {
-	const known = ['range', 'only', 'jobs'];
+	const known = ['range', 'only', 'row', 'jobs'];
 	const flags = new Set(['--complete', '--again', '--keep']);
 	for (const argument of argv)
 		if (!flags.has(argument) && !known.some((name) => argument.startsWith(`--${name}=`)))
@@ -82,6 +84,8 @@ function options(argv) {
 	const [from, to] = cliOption('range', 'origin/dev..HEAD').split('..');
 	if (!from || !to) throw new Error('--range is <commit>..<commit>.');
 	const only = cliOption('only', '');
+	const row = cliOption('row', '');
+	if (row && !only) throw new Error('--row names rows of the jobs --only asks for.');
 	const jobs = Number(cliOption('jobs', Math.max(1, Math.floor(Slots.hostJobs() / CORES_PER_JOB))));
 	if (!Number.isSafeInteger(jobs) || jobs < 1) throw new Error('--jobs is a positive number.');
 	return {
@@ -91,6 +95,7 @@ function options(argv) {
 		isAgain: argv.includes('--again'),
 		isKept: argv.includes('--keep'),
 		only: only ? new RegExp(only) : null,
+		row: row ? new RegExp(row) : null,
 		jobs
 	};
 }
@@ -239,9 +244,19 @@ function stateOf({ result, notHere }) {
 	return notHere.length > 0 ? STATE.partial : STATE.green;
 }
 
+/** Whether a row belongs to a job asked for by name and is not one of the rows asked for. */
+function isOtherRow({ only, row }, { id, title }) {
+	return row !== null && /\/\d+$/.test(id) && only.test(id) && !row.test(title);
+}
+
 /** What runs one job of the graph, or takes its kept result. */
 function starter({ asked, place, journal, environment }) {
 	return async (task) => {
+		if (isOtherRow(asked, task)) {
+			const other = { id: task.id, title: task.title, state: STATE.notHere, outputs: {} };
+			journal.report({ ...other, reason: 'not asked for (--row)' });
+			return other;
+		}
 		const name = task.id.replaceAll('/', '_');
 		const kept = place.at('results', `${name}.json`);
 		if (fs.existsSync(kept)) {
@@ -335,4 +350,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { CACHE, EXIT, jobFolder, summarize };
+module.exports = { CACHE, EXIT, isOtherRow, jobFolder, summarize };
