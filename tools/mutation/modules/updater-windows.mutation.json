@@ -2310,13 +2310,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "Updater_ConfigureManagedFailurePresenter(Contract, Presenter, RetireFn := (*) => 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "Key := _JsonParseString(&Stdout, &Position, true)",
 			"original": "true",
 			"replacement": "false",
