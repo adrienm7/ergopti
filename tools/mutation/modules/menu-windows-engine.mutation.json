@@ -278,6 +278,14 @@
 			"source": "if ProbeToken",
 			"original": "ProbeToken",
 			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Every caller names its menu by a text, and MenuDeferred_ProbeStep returns at once on a zero token, so timing the prologue outside a deferred build only joins two texts nobody reads."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if ProbeToken",
+			"original": "ProbeToken",
+			"replacement": "(true)",
 			"occurrence": 3,
 			"reason": "MenuDeferred_ProbeStep returns at once on a zero token, so timing the render of a list outside a deferred build does nothing."
 		},
