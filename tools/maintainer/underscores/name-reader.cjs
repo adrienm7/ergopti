@@ -269,6 +269,24 @@ function tellWord(name, { before, after, offset }, tell) {
 	else if (isString(before, after)) tell('quoted', name, offset);
 }
 
+/** A name as a Lua pattern writes it, each hyphen escaped: `user%-list%.json`. */
+const LUA_NAME = /\w+(?:%-\w+)+(?:%\.\w+)*/g;
+/** The text such a pattern looks for: neither the escapes nor the anchor at its end. */
+const withoutLuaEscapes = (text) => text.replace(/%(?=\W)|\$(?=["'])/g, '');
+
+/** Renames the names Lua patterns hold, by the same evidence as the others. */
+function renameLuaNames(text, folder, index, isNamer) {
+	return text.replace(LUA_NAME, (match, offset) => {
+		const name = withoutLuaEscapes(match);
+		const end = offset + match.length;
+		const before = withoutLuaEscapes(text.slice(Math.max(0, offset - AROUND), offset));
+		const after = withoutLuaEscapes(text.slice(end, end + AROUND));
+		if (!index.names.has(name) || isForeign(name, before, after)) return match;
+		const isRenamed = decide(name, { before, after, folder }, index, isNamer);
+		return isRenamed ? match.replaceAll('%-', '_') : match;
+	});
+}
+
 /**
  * A text with the renamed names it holds.
  * @param {string} text
@@ -295,7 +313,8 @@ function renameIn(text, file, index, { isNamer = false, tell = () => {} } = {}) 
 		if (said === null) tellWord(name, { before, after, offset }, tell);
 		return said ? underscored(word) : word;
 	};
-	return renamePatterns(text.replace(WORD, rename), index, tell);
+	const words = text.replace(WORD, rename);
+	return renamePatterns(renameLuaNames(words, folder, index, isNamer), index, tell);
 }
 
 // How a list of tests gives the start of their file names: `/^edit-history-/`, `'bug-csv-'`,

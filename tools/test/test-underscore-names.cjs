@@ -138,6 +138,11 @@ function references() {
 		['/\\bbuild-[\\w.-]+\\.(?:sh|cjs)\\b/', '/\\bbuild_[\\w.-]+\\.(?:sh|cjs)\\b/'],
 		['/\\bbuild-one\\.sh\\b/', '/\\bbuild_one\\.sh\\b/'],
 		['.\\\\build-one.sh', '.\\\\build_one.sh'],
+		// A Lua pattern escapes each hyphen.
+		['path:match("^(.*)/main/build%-one%.sh$")', 'path:match("^(.*)/main/build_one%.sh$")'],
+		['find("/tap%-hold/plain%.js$")', 'find("/tap_hold/plain%.js$")'],
+		['find("a tap%-hold key")', 'find("a tap%-hold key")'],
+		['find("user%-list%.json$")', 'find("user%-list%.json$")'],
 		// A link of a page, and the argument of a call that builds a path.
 		['[one](main/engine-core.js)', '[one](main/engine_core.js)'],
 		["path.join(ROOT, BUILD, 'tap-hold')", "path.join(ROOT, BUILD, 'tap_hold')"],
