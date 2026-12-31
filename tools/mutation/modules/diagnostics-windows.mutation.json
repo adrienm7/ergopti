@@ -302,13 +302,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
-			"source": "try LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
-			"original": "LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
-			"replacement": "",
-			"reason": "the catch is unreachable: pushing a handle onto an array does not raise"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
 			"source": "Cloaked := 0",
 			"original": "Cloaked := 0",
 			"replacement": "",

@@ -246,3 +246,104 @@ _SALG_UnresolvedReason(Folder) {
 	AssertContains(Said, 'cannot be resolved', 'a missing executable is named as the reason')
 }
 Test('startup gaps: a missing executable is refused with its reason', _SALG_WithFolder.Bind(_SALG_UnresolvedReason))
+
+; The toggle in a private profile while one step answers otherwise. Returns the
+; reasons logged, the messages shown and whether a menu was rebuilt.
+_SALG_Toggle(Folder, Answers) {
+	global _DriverStartupSmokeDir
+	Had := IsSet(_DriverStartupSmokeDir) ? [_DriverStartupSmokeDir] : []
+	Out := { notices: [], rebuilt: 0, result: "", lines: "" }
+	try {
+		_DriverStartupSmokeDir := Folder
+		Out.lines := CoreCapturedLog(() => _LMDB_Watching(Answers, (Log) =>
+			Out.result := StartAtLoginToggle(() => Out.rebuilt += 1, (Args*) => Out.notices.Push(Args[1]), (*) => 0)))
+	} finally _DriverStartupSmokeDir := Had.Length ? Had[1] : unset
+	return Out
+}
+
+_SALG_ToggleRefusals(Folder) {
+	Opened := []
+	Off := (*) => false
+	for Row in [
+		[Map("StartupOtherSourceConfigured", (*) => true), "Another startup command is configured", "failed"],
+		[Map("StartAtLoginEnabled", Off, "SetStartupFolder", Off), "Startup shortcut creation was not confirmed", "failed"],
+		[Map("StartAtLoginEnabled", (*) => true, "SetStartupFolder", Off), "Startup shortcut change was not confirmed", "failed"],
+		[Map("StartAtLoginEnabled", (*) => true, "SetStartupFolder", (*) => true), "Windows did not confirm the requested startup state", "failed"],
+		[Map("StartAtLoginEnabled", Off, "SetStartupFolder", (*) => true, "StartupFolderEnabled", Off, "Run", (Page, *) => Opened.Push(Page)),
+			"waits for the user's approval", "approval"],
+	] {
+		Out := _SALG_Toggle(Folder, Row[1])
+		AssertEqual(0, Out.result, Row[2])
+		AssertEqual(1, CoreCapturedLogCount(Out.lines, "[Startup]", Row[2]), Row[2])
+		AssertEqual(1, Out.notices.Length)
+		AssertEqual(t("dialog.start_at_login." . Row[3]), Out.notices[1])
+		AssertEqual(0, Out.rebuilt, "the menu shows no change that did not happen")
+	}
+	AssertEqual(1, Opened.Length, "the page that holds the approval is opened, once")
+	AssertEqual("ms-settings:startupapps", Opened[1])
+}
+Test("startup gaps: a change Windows does not confirm is told, never shown as done", _SALG_WithFolder.Bind(_SALG_ToggleRefusals))
+
+_SALG_FromTheMenu(Folder) {
+	global _DriverStartupSmokeDir
+	Had := IsSet(_DriverStartupSmokeDir) ? [_DriverStartupSmokeDir] : []
+	try {
+		_DriverStartupSmokeDir := Folder
+		_LMDB_Watching(Map("RebuildTrayMenu", (*) => 0, "NotifyStartAtLogin", (*) => 0), Clicked)
+	} finally _DriverStartupSmokeDir := Had.Length ? Had[1] : unset
+	Clicked(Log) {
+		AssertFalse(StartAtLoginEnabled())
+		AssertTrue(ToggleStartAtLogin("the item", 1))
+		AssertTrue(StartAtLoginEnabled(), "one click starts the driver with Windows")
+		AssertTrue(ToggleStartAtLogin("the item", 1))
+		AssertFalse(StartAtLoginEnabled(), "a second one stops it")
+		_LMDB_Take(Log)
+		Lines := CoreCapturedLog(() => _LMDB_Watching(Map("StartupFolderEnabled", (*) => _OGW_Raise("no access")), (Ignored) =>
+			AssertFalse(StartAtLoginEnabled(), "a state that cannot be read shows as off")))
+		AssertEqual(1, CoreCapturedLogCount(Lines, "[ERROR] [Startup]", "Startup state could not be read: no access"))
+	}
+}
+Test("startup gaps: the menu item switches the start with Windows on and off", _SALG_WithFolder.Bind(_SALG_FromTheMenu))
+
+; A shortcut another program replaced, or that stays there, is never counted as removed.
+_SALG_RemovalRefusals(Folder) {
+	Command := StartupLaunchCommand(false, Folder . "\host.exe", "")
+	Shortcuts := Folder . "\shortcuts", Link := Shortcuts . "\mine.lnk"
+	DirCreate(Shortcuts)
+	AssertTrue(SetStartupShortcut(true, Link, Command["target"], "", Command["directory"]))
+	Owned := StartupOwnedShortcuts(Shortcuts, Command)
+	AssertEqual(1, Owned.Length)
+	for Row in [[Map("StartupOwnedShortcuts", (*) => Owned, "_StartupShortcutReceipt", (*) => false), "command changed before removal"],
+		[Map("SetStartupShortcut", (*) => false), "removal was not confirmed"], [Map("FSDelete", (*) => false), "shortcut removal failed"]] {
+		Said := ""
+		try _LMDB_Watching(Row[1], (Log) => SetStartupFolder(false, Shortcuts, Command))
+		catch as Err
+			Said := Err.Message
+		AssertContains(Said, Row[2])
+		AssertTrue(FileExist(Link), "the shortcut is still there")
+	}
+	AssertTrue(SetStartupFolder(false, Shortcuts, Command))
+	AssertFalse(FileExist(Link))
+}
+Test("startup gaps: a shortcut that cannot be removed is an error (startup-removal)", _SALG_WithFolder.Bind(_SALG_RemovalRefusals))
+
+; Files beside the shortcuts, and shortcuts that launch more than one script, are no
+; other copy of the driver.
+_SALG_OtherSources(Folder) {
+	Shortcuts := Folder . "\shortcuts"
+	DirCreate(Shortcuts)
+	Command := StartupLaunchCommand(false, Folder . "\host.exe", "")
+	FileAppend("[.ShellClassInfo]", Shortcuts . "\desktop.ini")
+	FileCreateShortcut(Folder . "\host.exe", Shortcuts . "\flags.lnk", Folder, '/restart "' . Folder . '\driver.ahk"')
+	Read := []
+	AssertFalse(StartupOtherSourceConfigured(Shortcuts, Command, (*) => "", (Path, *) => Read.Push(Path)))
+	AssertEqual(0, Read.Length, "neither is read as a copy of the driver")
+	AssertTrue(SetStartupShortcut(true, Shortcuts . "\mine.lnk", Command["target"], "", Command["directory"]))
+	AssertFalse(StartupOtherSourceConfigured(Shortcuts, Command, (*) => "", (Path, *) => (Read.Push(Path), "")))
+	AssertEqual(0, Read.Length, "nor is the shortcut of this very copy")
+}
+Test("startup gaps: only a shortcut to one script can be another copy", _SALG_WithFolder.Bind(_SALG_OtherSources))
+
+; The approval of a shortcut nobody has ever switched off in Windows is empty.
+Test("startup gaps: a shortcut Windows knows nothing about is approved", () =>
+	AssertTrue(StartupApprovalEnabled(_StartupReadApproval("ergopti-no-such-shortcut-" . A_TickCount . ".lnk"))))

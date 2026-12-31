@@ -155,3 +155,102 @@ _MFA_RefusedFontKeepsTheSystemFont() {
 }
 Test("tray menu font answers: a popup whose font is refused keeps the system font",
 	(*) => _TMFL_With("dyslexic", _MFA_RefusedFontKeepsTheSystemFont))
+
+; Runs Body while Windows answers Value to each call of Name in Dll, and returns those calls.
+_MFA_Refused(Dll, Name, Value, Body) {
+	Target := _MSC_Target(Dll, Name)
+	return _MSC_Only(_MSC_Recorded(DllCall, Body, (Args) => _MSC_Is(Args, Target) ? { Value: Value } : 0), Target)
+}
+
+_MFA_FaceRefused() {
+	global _TrayMenuFont
+	Face := ""
+	Lines := CoreCapturedLog(() => _MFA_Refused("gdi32", "AddFontResourceExW", 0,
+		() => Face := _TrayMenuFont_Face("dyslexic")))
+	AssertEqual(0, Face, "the menu keeps the system font")
+	AssertContains(_TrayMenuFont.Refused["dyslexic"], "AddFontResourceEx refused")
+	AssertEqual(0, _TrayMenuFont.Loaded.Count)
+	AssertEqual(1, CoreCapturedLogCount(Lines, "ERROR", "The tray menu keeps the system font: "))
+}
+Test("tray menu font answers: a face Windows refuses leaves the system font", (*) => _TMFL_With("dyslexic", _MFA_FaceRefused))
+
+_MFA_NoVisualStyle() {
+	global _TrayMenuFont
+	Theme := "", Active := _MSC_Target("uxtheme", "IsThemeActive")
+	Calls := _MSC_Recorded(DllCall, () => Theme := _TrayMenuFont_Theme(), (Args) => _MSC_Is(Args, Active) ? { Value: 0 } : 0)
+	AssertEqual(0, Theme)
+	AssertEqual(0, _MSC_Only(Calls, _MSC_Target("uxtheme", "OpenThemeData")).Length)
+	AssertTrue(_TrayMenuFont.ThemeOpened, "and Windows is not asked again for each row")
+}
+Test("tray menu font answers: without visual styles no theme is opened", (*) => _TMFL_With("dyslexic", _MFA_NoVisualStyle))
+
+_MFA_RowRefused() {
+	global _TrayMenuFont
+	M := _TMFL_Menu(), Handle := M.Handle
+	Face := _TrayMenuFont_Face("dyslexic")
+	AssertEqual(0, _TrayMenuFont_ReadItem(Handle, 99), "a row that is not there is not read")
+	Lines := CoreCapturedLog(() => _MFA_Refused("user32", "SetMenuItemInfoW", 0,
+		() => TrayMenuFont_ConvertPopup(Handle, Face)))
+	AssertTrue(CoreCapturedLogCount(Lines, "ERROR", "could not be owner-drawn", "Windows draws it.") > 0)
+	AssertEqual(0, _TrayMenuFont.Items.Count, "a row Windows still draws is not ours to paint")
+	AssertFalse(_TMFL_OwnerDrawn(M))
+}
+Test("tray menu font answers: a row that cannot be converted stays Windows' own", (*) => _TMFL_With("dyslexic", _MFA_RowRefused))
+
+_MFA_ForgottenRow() {
+	global _TrayMenuFont
+	M := _TMFL_Menu(), Handle := M.Handle
+	TrayMenuFont_ConvertPopup(Handle, _TrayMenuFont_Face("dyslexic"))
+	Tokens := _TrayMenuFont.MenuTokens[Handle]
+	Item := _TrayMenuFont.Items[Tokens[1]]
+	Key := SubStr(Item.Text, InStr(Item.Text, "&") + 1, 1)
+	AssertEqual(Item.Position, TrayMenuFont_MnemonicPosition(Handle, Key), "control: « " . Key . " » in « " . Item.Text . " »")
+	Tokens.InsertAt(1, 999999)
+	AssertEqual(Item.Position, TrayMenuFont_MnemonicPosition(Handle, Key), "a row already forgotten hides none of the others")
+}
+Test("tray menu font answers: a forgotten row does not hide the keys of the others",
+	(*) => _TMFL_With("dyslexic", _MFA_ForgottenRow))
+
+; The theme has no color for the row: the text keeps one that can be read on it.
+_MFA_NoThemeColor(Tokens) {
+	global _TrayMenuFont
+	Colors(Dark) {
+		Answers := Map("IsThemeActive", 1, "OpenThemeData", 0x77, "DrawThemeBackground", 0, "CloseThemeData", 0,
+			"GetThemeColor", 1)
+		Targets := []
+		for Name, Value in Answers
+			Targets.Push({ Target: _MSC_Target("uxtheme", Name), Value: Value })
+		Answer(Args) {
+			for Each in Targets
+				if _MSC_Is(Args, Each.Target)
+					return { Value: Each.Value }
+			return 0
+		}
+		SetColor := _MSC_Target("gdi32", "SetTextColor"), Seen := []
+		Paint() {
+			for State in [0, 2]
+				Seen.Push(_MSC_Only(_MSC_Recorded(DllCall, _TMFS_Draw.Bind(Tokens[1], State), Answer), SetColor)[1][5])
+			_MSC_Recorded(DllCall, _TrayMenuFont_ReleaseTheme, Answer)
+		}
+		_TrayMenuFont_ReleaseTheme()
+		_LMDB_Watching(Map("TrayMenuStyle_IsDark", (*) => Dark), (Log) => Paint())
+		return Seen
+	}
+	Dark := Colors(true)
+	AssertEqual(TRAY_MENU_STYLE_DARK_TEXT, Dark[1])
+	AssertEqual(TRAY_MENU_STYLE_DARK_TEXT_DISABLED, Dark[2], "a grayed row of a dark menu")
+	Light := Colors(false)
+	AssertEqual(DllCall("GetSysColor", "int", 7, "uint"), Light[1])
+	AssertEqual(DllCall("GetSysColor", "int", 17, "uint"), Light[2], "a grayed row of a light menu")
+}
+Test("tray menu font answers: a theme without a text color keeps a readable one", (*) => _TMFS_With(_MFA_NoThemeColor))
+
+_MFA_LostBitmap(Tokens) {
+	global _TrayMenuFont
+	_TrayMenuFont.Items[Tokens[1]].Bitmap := 0x1234
+	Blend := _MSC_Target("msimg32", "AlphaBlend")
+	Calls := _MSC_Recorded(DllCall, () => _TMFS_Draw(Tokens[1], 0))
+	AssertTrue(_MSC_Only(Calls, _MSC_Target("gdi32", "GetObjectW")).Length > 0, "setup: the icon is asked")
+	AssertEqual(0, _MSC_Only(Calls, Blend).Length, "an icon that no longer exists paints nothing")
+}
+Test("tray menu font answers: an icon that is gone is not painted", (*) => _TMFS_With(_MFA_LostBitmap))

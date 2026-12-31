@@ -16,6 +16,7 @@ import test from 'node:test';
 
 import { childInclude, tellChildren } from '../../../../mutation/ahk-child.cjs';
 import { instrument, REACHED, readLogs, recording } from '../../../../mutation/ahk-recorder.cjs';
+import { listPlaces, recorderScript, recordPlaces } from '../../../../mutation/ahk-statements.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
 import wine from '../../../lib/wine-host.cjs';
 import { foldersOf, runAhk, skip, textsOf } from './lib/wine-script.js';
@@ -89,6 +90,30 @@ test('the last error of Windows stays the one the script reads', { skip }, async
 		'FileOpen("*", "w").Write(A_LastError)'
 	);
 	assert.equal(output, '1234');
+});
+
+test('a fixture that answers ProcessExist itself still tells its lines', { skip }, async () => {
+	const { output, lines } = await runAhk(
+		(folder) => ({
+			script: [
+				'%QUIET%',
+				'#Include source.ahk',
+				SAY,
+				'State := { Answer: 0 }',
+				'ProcessExist(*) => State.Answer'
+			].join('\n'),
+			files: {
+				'recorder.ahk': recorderScript(wine.windowsPath(folder)),
+				'source.ahk': recordPlaces(SOURCE, listPlaces(SOURCE), 1, '#Include recorder.ahk')
+			}
+		}),
+		(folder, output) => ({
+			output,
+			lines: textsOf(folder, '').filter((text) => /^\d+\n/.test(text))
+		})
+	);
+	assert.equal(output, '4 4');
+	assert.equal(lines.length, 1);
 });
 
 const RUNNER = [

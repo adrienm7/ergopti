@@ -268,3 +268,15 @@ _TSN_QuitRunsTheQuitConfirmation() {
 	}
 }
 Test("tray startup answers: an admitted quit runs the quit confirmation", _TSN_QuitRunsTheQuitConfirmation)
+
+_TSN_OwnMenu() {
+	Shown := []
+	Gate := TrayStartupClick(() => true, , (*) => 0, (*) => 0)
+	Original := Menu.Prototype.GetOwnPropDesc("Show")
+	Menu.Prototype.DefineProp("Show", { Call: (This, *) => Shown.Push(This) })
+	try AssertEqual(0, Gate.OnTrayMessage(0, 0x202, 0x404, A_ScriptHwnd))
+	finally Menu.Prototype.DefineProp("Show", Original)
+	AssertEqual(1, Shown.Length)
+	AssertTrue(Shown[1] == A_TrayMenu, "a click on the icon opens the driver's own menu")
+}
+Test("tray startup answers: a primary click opens the tray menu", _TSN_OwnMenu)

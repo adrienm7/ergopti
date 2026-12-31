@@ -56,6 +56,11 @@
 				},
 				{
 					"ask": "starting",
+					"value": "qx",
+					"answer": []
+				},
+				{
+					"ask": "starting",
 					"value": "zor",
 					"answer": ["Zorblax"]
 				},
@@ -291,6 +296,48 @@
 					"ask": "known",
 					"value": "",
 					"answer": ["macc", "mabb", "madd", "maee", "maaa"]
+				}
+			]
+		},
+		{
+			"name": "no more following words than asked",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "vert",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 5
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "bleu",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 4
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "rouge",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"do": "learn",
+					"before": "zorblax",
+					"word": "jaune",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "following",
+					"value": "zorblax",
+					"answer": ["vert", "bleu", "rouge"]
 				}
 			]
 		},
@@ -899,6 +946,10 @@
 				{
 					"do": "forget_address",
 					"value": "x@y.fr"
+				},
+				{
+					"do": "address",
+					"value": "pas une adresse"
 				},
 				{
 					"ask": "list_addresses",

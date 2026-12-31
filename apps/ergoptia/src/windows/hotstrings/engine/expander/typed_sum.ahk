@@ -328,9 +328,6 @@ TypedSum_Of(Before, DecimalComma) {
 		return ""
 	if (Parser.At <= Signs.Length || !Parser.Worked)
 		return ""
-	; Infinity, and the NaN only an infinity can bring.
-	if (Value != Value || Abs(Value) > 1.7976931348623157e308)
-		return ""
 	Result := _TypedSum_Plain(Value)
 	if (StrLen(Result) > 2 * TYPED_SUM_DIGITS)
 		return ""
