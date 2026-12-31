@@ -33,9 +33,17 @@ const ordinal = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * A tree of sources: its tracked files, their text, and the name a file has in
- * the identity (its own, or the one a move gives it).
- * @typedef {{files: Iterable<string>, read: (file: string) => string, nameOf: (file: string) => string}} SourceTree
+ * the identity (its own, or the one a move gives it). `home` is the native folder, for a caller
+ * that read it in the builder; without it, the folder of the .def file the manifest lists.
+ * @typedef {{files: Iterable<string>, read: (file: string) => string, nameOf: (file: string) => string, home?: string}} SourceTree
  */
+
+/** The folder of the .def file a manifest lists: the native folder of the navigation owner. */
+function folderOfExports({ fingerprint_files: listed }) {
+	const exported = listed.find((file) => file.endsWith('.def'));
+	if (!exported) throw new Error('The navigation owner lists no .def file.');
+	return path.posix.dirname(exported);
+}
 
 /**
  * Get-SourceRecipeFingerprint of the navigation owner's builder: each source by
@@ -46,11 +54,9 @@ const ordinal = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
  * @param {SourceTree} tree The sources.
  * @returns {object} The fields the identity fills.
  */
-function navigationOwner(manifest, { files, read, nameOf }) {
+function navigationOwner(manifest, { files, read, nameOf, home = folderOfExports(manifest) }) {
 	const listed = manifest.fingerprint_files;
-	const exported = listed.find((file) => file.endsWith('.def'));
-	if (!exported) throw new Error('The navigation owner lists no .def file.');
-	const folder = `${path.posix.dirname(exported)}/`;
+	const folder = `${home}/`;
 	const sources = [...files].filter(
 		(file) =>
 			file.startsWith(folder) &&

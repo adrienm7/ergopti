@@ -118,10 +118,12 @@ function navigationOwnerPin(builder, holder, _lib, builderPath) {
 	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
 	if (!folder) return null;
 	const manifest = JSON.parse(holder);
-	// Its folder is found by the .def file it exports from: without one, no value.
-	if (!manifest.fingerprint_files.some((file) => file.endsWith('.def'))) return null;
-	const tree = sourcesUnder(path.join(root, folder[1].replaceAll('\\', '/')), root);
-	const fields = navigationOwner(manifest, tree);
+	const home = folder[1].replaceAll('\\', '/');
+	const besides = manifest.fingerprint_files?.filter((file) => !file.startsWith(`${home}/`));
+	const own = path.relative(root, builderPath).split(path.sep).join('/');
+	// The builder is the one source beside its folder; it rejects any other list.
+	if (JSON.stringify(besides) !== JSON.stringify([own])) return null;
+	const fields = navigationOwner(manifest, { ...sourcesUnder(path.join(root, home), root), home });
 	// The builder rejects a manifest whose list differs from the tree's.
 	return JSON.stringify(manifest.fingerprint_files) === JSON.stringify(fields.fingerprint_files)
 		? fields.source_fingerprint_sha256
