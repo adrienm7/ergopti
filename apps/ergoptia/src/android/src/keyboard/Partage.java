@@ -45,7 +45,7 @@ public final class Partage extends ContentProvider {
 			String n = f.getName();
 			if (!n.startsWith(GIVEN) && !n.startsWith(Sealed.GIVEN)) continue;
 			at = Math.max(at, Long.parseLong(n.substring(n.indexOf('-') + 1, n.indexOf('.'))) + 1);
-			if (alone && !f.delete()) Logger.warn("share", "picture not deleted");
+			if (alone) Store.drop(f);
 		}
 		return new File(c.getCacheDir(), name + at + "." + type);
 	}

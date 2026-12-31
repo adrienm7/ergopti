@@ -22,3 +22,5 @@ KeyCombinationOwnsHotkey() => KeyListed("on", "pair")
 KeyCombinationFireHotkey() => KeyNote(KeyCombinationHotkeysDeclared() ? "pair" : "undeclared_pair")
 KeyCombinationOwnsAltGrSuffix(Native) => KeyListed("on", Native ? "native_suffix" : "suffix")
 KeyCombinationFireAltGrSuffix(Native) => KeyNote(Native ? "native_suffix" : "suffix")
+KeyCombinationSyncHotkeys() => 0
+KeyCombinationTakesHotkey(*) => IsSet(Features) && KeyCombinationOwnsHotkey()

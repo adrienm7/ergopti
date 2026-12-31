@@ -123,6 +123,33 @@
 				]
 			},
 			{
+				"id": "the_signs_inside_a_word",
+				"steps": [
+					["write", 0, "c'", 1],
+					["write", 0, "d’", 1],
+					["write", 0, "e-f", 1],
+					["write", 0, "!", 1]
+				]
+			},
+			{
+				"id": "a_text_that_begins_with_spaces",
+				"steps": [
+					["write", 0, " ", 1],
+					["write", 0, " ", 1],
+					["erase", 1],
+					["write", 0, " ", 1],
+					["write", 0, "a", 2]
+				]
+			},
+			{
+				"id": "a_text_that_is_only_removed",
+				"steps": [
+					["write", 0, "ab", 1],
+					["write", 1, "", 1],
+					["write", 1, "", 0]
+				]
+			},
+			{
 				"id": "another_field_knows_nothing",
 				"steps": [["write", 0, "a", 1], ["forget"], ["erase", 0], ["write", 0, "b", 2]]
 			}

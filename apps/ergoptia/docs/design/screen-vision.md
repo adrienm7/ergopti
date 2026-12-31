@@ -43,7 +43,8 @@ shared code pinned by shared corpora, so a hit means the same thing on every OS.
   `capture_permission_missing`, `capture_no_x_display`,
   `capture_wayland_region`, `capture_unsupported_visual`, `capture_refused`,
   `capture_empty`, `no_foreground_window`, `ocr_engine_missing`,
-  `ocr_language_missing`, `ocr_timeout`, `ocr_failed`, `template_uniform`).
+  `ocr_language_missing`, `ocr_timeout`, `ocr_failed`, `template_uniform`,
+  `invalid_request` for scales no search can use).
   A caller shows it translated and never fails silently.
 
 ## Capture scale and matching ratio

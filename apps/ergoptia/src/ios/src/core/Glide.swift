@@ -56,7 +56,7 @@ final class Glide {
 		(self.trace, total) = Glide.cut(trace)
 		step = total / Float(Glide.points - 1)
 		self.most = most
-		places = [Place](repeating: Place(), count: Int(letters.all.max() ?? 0) + 1)
+		places = [Place](repeating: Place(), count: Int(letters.all.max()!) + 1)
 		for letter in letters.all {
 			let plain = letters.fold([letter]).first.map(UInt16.init)
 			places[Int(letter)] = Place(own: keys[letter], bare: plain == letter ? nil : plain.flatMap { keys[$0] })

@@ -49,10 +49,7 @@ final class LogHeader {
 		for (Map.Entry<String, ?> e : p.getAll().entrySet())
 			try {
 				JSONObject row = SharedPages.row(e.getKey());
-				if (row != null && row.has("default") && !same(row, e.getValue()) && known(row, e.getValue())) l.put(
-					e.getKey(),
-					e.getValue()
-				);
+				if (row != null && !same(row, e.getValue()) && known(row, e.getValue())) l.put(e.getKey(), e.getValue());
 			} catch (JSONException x) {
 				throw new IllegalStateException("setting " + e.getKey(), x);
 			}

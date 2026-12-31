@@ -167,7 +167,7 @@ test('the modifiers are listed with their mode and keys, held by default', async
 		'  ul class=le-list',
 		'  input type=text id=le-mod-id placeholder=modifier identifier',
 		'  select id=le-mod-mode',
-		'  input type=text id=le-mod-keys placeholder=ScrollLock',
+		'  input type=text id=le-mod-keys placeholder=IntlBackslash',
 		'  button type=button id=le-mod-add "Add"'
 	]);
 	assert.deepEqual(choices(page, '#le-mod-mode'), [

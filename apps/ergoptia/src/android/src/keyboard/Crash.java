@@ -25,8 +25,7 @@ final class Crash implements Thread.UncaughtExceptionHandler {
 	public void uncaughtException(Thread t, Throwable e) {
 		try {
 			Logger.error("crash", "The keyboard stopped on the thread « " + t.getName() + " »: " + told(e, WHOLE));
-			Logger j = Logger.now();
-			if (j != null) j.saveAll();
+			Logger.now().saveAll();
 		} finally {
 			if (then != null) then.uncaughtException(t, e);
 		}

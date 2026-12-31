@@ -8,10 +8,8 @@
 	import Scroller from '#lib/components/site/Scroller.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import { isLongTitle } from '#lib/js/tables.js';
 	import { COMPARISONS, ROUTES } from '#lib/navigation.js';
-
-	/** Past this many letters, a column's title needs more room to stay under five lines. */
-	const LONG_TITLE = 30;
 
 	let { data } = $props();
 	const { t, number, link } = pageTranslator();
@@ -49,6 +47,20 @@
 	</p>
 </Section>
 
+{#snippet measured(row)}
+	<tr class:ours={row.ours}>
+		<th scope="row">{row.name}</th>
+		{#each row.values as { value, best, digits }, i (i)}
+			<td class="amount">
+				{#if best}<strong>{number(value, { minimumFractionDigits: digits })}</strong>{:else}{number(
+						value,
+						{ minimumFractionDigits: digits }
+					)}{/if}
+			</td>
+		{/each}
+	</tr>
+{/snippet}
+
 <Section
 	tone="alt"
 	kicker={t('compare.layouts.measures.kicker')}
@@ -57,31 +69,24 @@
 >
 	{#each data.tables as table (table.id)}
 		<h3>{language(table)}</h3>
-		<Scroller label={language(table)}>
+		<Scroller label={language(table)} stuck>
 			<table class="matrix">
 				<thead>
 					<tr>
 						<th scope="col">{t('compare.layouts.layout')}</th>
 						<th class="amount" scope="col">{t('compare.layouts.score')}</th>
 						{#each table.metrics as metric (metric.id)}
-							<th class="amount" class:long={metric.name.length > LONG_TITLE} scope="col"
+							<th class="amount" class:long={isLongTitle(metric.name)} scope="col"
 								>{metric.name} ({metric.unit})</th
 							>
 						{/each}
 					</tr>
+					{#each table.rows.filter((row) => row.ours) as row (row.id)}{@render measured(row)}{/each}
 				</thead>
 				<tbody>
-					{#each table.rows as row (row.id)}
-						<tr class:ours={row.ours}>
-							<th scope="row">{row.name}</th>
-							{#each row.values as { value, best, digits }, i (i)}
-								<td class="amount">
-									{#if best}<strong>{number(value, { minimumFractionDigits: digits })}</strong
-										>{:else}{number(value, { minimumFractionDigits: digits })}{/if}
-								</td>
-							{/each}
-						</tr>
-					{/each}
+					{#each table.rows.filter((row) => !row.ours) as row (row.id)}{@render measured(
+							row
+						)}{/each}
 				</tbody>
 			</table>
 		</Scroller>
@@ -164,11 +169,6 @@
 		h3 {
 			font-size: var(--title-small);
 			margin-block-start: 3rem;
-		}
-
-		.ours th {
-			color: var(--accent);
-			font-weight: 700;
 		}
 
 		td {

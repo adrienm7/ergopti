@@ -5,6 +5,7 @@ locale: en
 title: Is it worth changing your keyboard layout?
 summary: To type faster, no, because nothing proves you will. To move your fingers less, yes, and that part is measured, with far fewer same-finger pairs than QWERTY and much less travel. The price is a few weeks of slow typing. For many people, staying on QWERTY is the right answer.
 description: What you really gain by leaving QWERTY for Colemak, Dvorak or another layout, what it costs, what no study proves, and when not to bother.
+category: layouts
 sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines and Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747
@@ -27,7 +28,7 @@ related_terms:
 related:
   - article:how-to-choose-a-keyboard-layout
   - article:how-to-learn-a-new-keyboard-layout
-  - post:dvorak-claims-and-the-fable-of-the-keys
+  - article:dvorak-claims-and-the-fable-of-the-keys
   - article:what-is-a-good-typing-speed
 keywords:
   - is it worth learning colemak
@@ -61,7 +62,7 @@ alternatives is small beside the gap between any of them and QWERTY.
 ## Will you type faster?
 
 Nobody has shown that you will. The most famous promises, those made for Dvorak, rest on [weak
-evidence](post:dvorak-claims-and-the-fable-of-the-keys). If speed is your only reason, practice on QWERTY is the
+evidence](article:dvorak-claims-and-the-fable-of-the-keys). If speed is your only reason, practice on QWERTY is the
 safer bet: the weeks you lose by switching are certain, the gain is not.
 
 ## What about comfort, or pain?

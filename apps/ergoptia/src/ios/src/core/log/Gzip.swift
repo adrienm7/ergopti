@@ -25,14 +25,14 @@ enum Gzip {
 		#else
 			// Only the tests run elsewhere, where nothing compresses: blocks as they are make a file as readable.
 			var out = Data()
-			var left = data[...]
-			repeat {
-				let block = left.prefix(mostStored)
-				left = left.dropFirst(block.count)
+			// An empty file is one empty block.
+			for start in stride(from: 0, to: max(data.count, 1), by: mostStored) {
+				let block = data.dropFirst(start).prefix(mostStored)
 				let size = UInt16(block.count)
-				out += [left.isEmpty ? 1 : 0, UInt8(size & 0xFF), UInt8(size >> 8), UInt8(~size & 0xFF), UInt8(~size >> 8)]
+				let isLast = start + mostStored >= data.count
+				out += [isLast ? 1 : 0, UInt8(size & 0xFF), UInt8(size >> 8), UInt8(~size & 0xFF), UInt8(~size >> 8)]
 				out += block
-			} while !left.isEmpty
+			}
 			return out
 		#endif
 	}

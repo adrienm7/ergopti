@@ -68,9 +68,18 @@ function M.new(opts)
 	self.letters = Letters.new(opts.charset)
 	self.rules = Rules.new(opts.rules)
 	self.user = UserWords.new(self.letters, self.rules)
-	if opts.saved and opts.saved ~= "" then self.user:load(opts.saved) end
+	if opts.saved then self:remember(opts.saved) end
 	if opts.min_times then self.user:set_min_times(opts.min_times) end
 	return self
+end
+
+--- Takes what UserWords:save() gave the last time. A damaged text is refused whole, with an error.
+--- @param saved string
+function Service:remember(saved)
+	local understood, failure = pcall(self.user.load, self.user, saved)
+	if understood then return end
+	self.user:clear()
+	error(failure, 2)
 end
 
 --- Loads one language from the text of its dictionary and of its words in context.

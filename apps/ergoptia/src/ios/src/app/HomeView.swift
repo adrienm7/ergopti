@@ -154,7 +154,7 @@ struct PreviewView: UIViewRepresentable {
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {
-			fatalError("the preview cannot read its data: \(error)")
+			Log.fatal("preview", "The preview cannot read its data.", error)
 		}
 	}
 

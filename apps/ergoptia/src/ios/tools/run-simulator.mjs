@@ -22,34 +22,42 @@
  *    says them in its log (MEASURED), which no build that is given away does.
  * 7. An Intel Mac runs the same tests with more time for each wait. Its figures say
  *    so: they do not compare with those of Apple silicon.
+ * 8. Several Macs may share the tests: each part (ios-parts.cjs) builds
+ *    the app, makes its simulator and needs nothing of the others.
+ * 9. Each opening our keyboard was not shown for is told with how far it went
+ *    (ios-openings.cjs), and what the system said then is kept.
+ * 10. On Apple silicon the debug build notes which lines of the screens the tests run,
+ *    which nothing else can: Linux has no UIKit. An Intel Mac would open even later.
  *
- * USAGE: node run-simulator.mjs [device type]...
+ * USAGE: node run-simulator.mjs [part]...    every part of an Apple Mac without one
+ *        node run-simulator.mjs build        whether the app and its tests compile, and no more
  * ==============================================================================
  */
 
-import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { promisify } from 'node:util';
 import repoPaths from '#paths';
+import { keepLines, pictures, summary } from './keep-results.mjs';
+import { xcode } from './xcode.mjs';
 
-const load = createRequire(import.meta.url);
-const { figuresOf, tableOf } = load(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
-const { backupFaults } = load(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
+const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
+const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { CHOOSES, backupFaults } = lib('ios-backups.cjs');
+const { memoryOf } = lib('ios-memory.cjs');
+const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
+const { DEVICES, readRun, shareOf, testsOf } = lib('ios-parts.cjs');
+const { busiestOf, idleOf, quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
-const DEVICES = ['iPhone 17', 'iPad Air 11-inch (M3)'];
 const MAX_OUTPUT = 1 << 28;
-/**
- * How many lines are shown: the end of the keyboard's log is enough to see how it stopped, and the steps named as
- * failed come after the errors that made them fail.
- */
-const SHOWN = { log: 1500, failures: 60 };
+/** How many are shown: the busiest programs, and the openings that were lost. */
+const SHOWN = { programs: 8, lost: 4 };
 const MINUTE = 60_000;
 /** The Mac, as the figures name it, and how many times longer than Apple silicon it may take. */
 const MAC =
@@ -64,20 +72,33 @@ const LIMITS = {
 	tests: 22 * MINUTE * MAC.slower
 };
 /** How long a simulator that just started may stay busy, and how often it is asked. */
-const CALM = { longest: 6 * MINUTE, every: 10_000 };
-/** How far back the log of the keyboard is kept: the whole time of the tests. */
-const LAST = `${30 * MAC.slower}m`;
-/** What Xcode says when its test runner gave up before the first test. */
-const NOT_BEGUN = 'failed to initialize for UI testing'; // system-api: a message of Xcode
+const CALM = { longest: 12 * MINUTE, every: 10_000 };
+/** What is kept of the system's log around an opening that was lost, in milliseconds: all of it takes minutes to read. */
+const AROUND = { before: 2_000, after: 12_000 * MAC.slower };
+/** What makes Xcode note the lines that run, and the keyboard keep its own (RunLines.swift). */
+const NOTED = MAC.slower === 1 ? ['-enableCodeCoverage', 'YES'] : [];
+const KEEPS = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) COVERED'; // system-api: a build setting of Xcode
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
 const OPENING = [15, 45, 90];
 /** The simulator that gives the figures, how often its keyboard is opened with no process yet, then with the
  * process kept, and for how long. */
-const MEASURED = { type: DEVICES[0], openings: 3, again: 6, seconds: 12 * MAC.slower };
+const MEASURED = { type: DEVICES.iphone, openings: 3, again: 6, seconds: 12 * MAC.slower };
+/** How often the keyboard is opened before the tests until it is shown, and how long each opening is given. */
+const WARMED = { tries: 3, seconds: 12 * MAC.slower };
 /** The test that types for the figures: it has nothing to add to a debug build. */
-const TYPING = 'KeyboardUITests/KeyboardUITests/testTypesForTheMeasures';
+const TYPING = 'testTypesForTheMeasures';
+/** The other tests, as their source has them. */
+const TESTS = testsOf(
+	fs.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'), 'utf8')
+).filter((test) => test !== TYPING);
+const only = (test) => `-only-testing:KeyboardUITests/KeyboardUITests/${test}`;
 /** The identifier of the app, as make-project.mjs gave it to the project. */
 const APP_ID = fs.readFileSync(path.join(OUT, 'app-id.txt'), 'utf8').trim();
+
+const { xcodebuild, runTests } = xcode(RESULTS, {
+	SLOWER: String(MAC.slower),
+	KEYBOARD: `${APP_ID}.keyboard`
+});
 
 /** Runs a command of the simulators, and says how long it took when it was long. */
 function simctl(...args) {
@@ -94,66 +115,36 @@ function simctl(...args) {
 }
 
 /**
- * Runs xcodebuild, its complete output in a file and its end on the console when it fails.
- * @param {string} name What the log is called.
- * @param {string[]} args Arguments.
- * @param {number} timeout The longest it may last, in milliseconds.
+ * Waits until the Mac has a core to spare, and says on the page of the run when it never had one.
+ * @param {string} device The simulator that is on, whose services that no test needs are stopped first.
  */
-async function xcodebuild(name, args, timeout) {
-	const started = Date.now();
-	const log = path.join(RESULTS, `${name}.log`);
-	try {
-		const { stdout } = await promisify(execFile)('xcodebuild', args, {
-			maxBuffer: MAX_OUTPUT,
-			timeout,
-			// xcodebuild hands it to the UI tests without its first words.
-			env: { ...process.env, TEST_RUNNER_SLOWER: String(MAC.slower) }
-		});
-		fs.writeFileSync(log, stdout);
-		console.log(`${name}: ${Math.round((Date.now() - started) / 1000)} s`);
-	} catch (error) {
-		fs.writeFileSync(log, `${error.stdout}\n${error.stderr}`);
-		const lines = [...new Set(`${error.stdout}`.split('\n'))];
-		const errors = lines.filter((line) => line.includes('error:'));
-		const failures = lines.filter((line) => !line.includes('error:') && line.includes('failed'));
-		// Every error, in whichever file; what failed because of them is only the end of the story.
-		console.error([...errors, ...failures.slice(0, SHOWN.failures)].join('\n'));
-		throw new Error(`${name} ${error.killed ? 'was stopped' : 'failed'}, see ${log}`, {
-			cause: error.code
-		});
+async function calm(device) {
+	for (const service of idleOf(simctl('spawn', device, 'launchctl', 'list'))) {
+		try {
+			simctl('spawn', device, 'launchctl', 'remove', service);
+			console.log(`${service} is stopped in the simulator`);
+		} catch (error) {
+			// The tests are only slower with it.
+			console.error(`${service} goes on in the simulator: ${error.message}`);
+		}
 	}
-}
-
-/**
- * Runs UI tests. A runner that gave up before the first test is started once more: a simulator still busy with its start
- * makes it wait too long for the accessibility of iOS. A test that failed is never run again.
- * @param {string} name What the log is called.
- * @param {string[]} args Arguments.
- * @param {string} result Where Xcode keeps the pictures of the tests.
- */
-async function runTests(name, args, result) {
-	const run = () => xcodebuild(name, [...args, '-resultBundlePath', result], LIMITS.tests);
-	try {
-		await run();
-	} catch (error) {
-		const log = path.join(RESULTS, `${name}.log`);
-		const said = fs.readFileSync(log, 'utf8');
-		if (!said.includes(NOT_BEGUN) || said.includes('Test Case ')) throw error;
-		console.log(`${name}: no test began, once more`);
-		fs.renameSync(log, path.join(RESULTS, `${name}-not-begun.log`));
-		fs.rmSync(result, { recursive: true, force: true });
-		await run();
-	}
-}
-
-/** Waits until the Mac has a core to spare: a simulator goes on for minutes after it says it has started. */
-async function calm() {
-	const started = Date.now();
-	while (os.loadavg()[0] > os.cpus().length && Date.now() - started < CALM.longest)
-		await wait(CALM.every);
-	console.log(
-		`calm after ${Math.round((Date.now() - started) / 1000)} s, load ${os.loadavg()[0].toFixed(1)}`
-	);
+	const loads = await quiet({
+		...CALM,
+		cores: os.cpus().length,
+		load: () => os.loadavg()[0],
+		wait
+	});
+	const told = quietOf(loads, CALM.every, os.cpus().length);
+	console.log(told);
+	if (loads.at(-1) > os.cpus().length) summary(`**${told}: what follows is slower than it is.**\n`);
+	// A Mac that stays busy makes our keyboard late, and iOS then shows its own: this says who takes the time.
+	const busiest = spawnSync('ps', ['-Aro', 'pcpu,rss,comm'], {
+		encoding: 'utf8',
+		timeout: MINUTE
+	});
+	// The tests do without it.
+	if (busiest.error || busiest.status !== 0) console.error('the busiest programs are not known');
+	else console.log(busiestOf(busiest.stdout, SHOWN.programs));
 }
 
 /**
@@ -204,32 +195,62 @@ async function open(name, device) {
 		throw new Error('the app ended while the keyboard was opening, see its crash report');
 }
 
-/** Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. */
-function diagnose(name, device) {
-	const ask = (...args) => {
-		try {
-			return simctl('spawn', device, ...args);
-		} catch (error) {
-			return `${args[0]}: ${error.message}`;
-		}
-	};
-	const predicate = `process == "Keyboard" OR eventMessage CONTAINS "${APP_ID}.keyboard"`;
-	fs.writeFileSync(
-		path.join(RESULTS, `${name}-keyboard.log`),
-		[
-			ask('pluginkit', '-m', '-v', '-p', 'com.apple.keyboard-service'),
-			ask('defaults', 'read', '-g', 'AppleKeyboards'),
-			ask('defaults', 'read', 'com.apple.keyboard.preferences'),
+/** What a program of the simulator says, or why it said nothing. */
+function ask(device, ...args) {
+	try {
+		return simctl('spawn', device, ...args);
+	} catch (error) {
+		return `${args[0]}: ${error.message}`;
+	}
+}
+
+/** Keeps which keyboards the simulator knows and how it was told to treat them. */
+function keepState(name, device) {
+	const told = [
+		ask(device, 'pluginkit', '-m', '-v', '-p', 'com.apple.keyboard-service'),
+		ask(device, 'defaults', 'read', '-g', 'AppleKeyboards'),
+		ask(device, 'defaults', 'read', 'com.apple.keyboard.preferences')
+	];
+	fs.writeFileSync(path.join(RESULTS, `${name}-state.log`), told.join('\n\n'));
+}
+
+/**
+ * Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. Says each opening
+ * it was not shown for, and keeps what the whole system said during the first of them, which differ in their cause.
+ * @param {string} name What the logs are called.
+ * @param {string} device A simulator that is on.
+ * @param {number} since When the tests began, in milliseconds.
+ */
+function diagnose(name, device, since) {
+	keepState(name, device);
+	crashes(name);
+	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
+	const lost = lostOf(openings);
+	const count = `${name}: ${openings.length} openings, ${lost.length} lost`;
+	// Those that came too: how long iOS waits is between the two.
+	console.log([count, ...openings.map(verdictOf)].join('\n'));
+	if (lost.length === 0) return;
+	// Seen even when the tests passed: an Intel Mac opens the field again.
+	summary(`- ${[count, ...lost.map(verdictOf)].join('\n  - ')}\n`);
+	// The log writes the hour of the Mac, and takes it back the same way.
+	const at = (time) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
+	const ours = `process IN {"Keyboard", "App"} OR eventMessage CONTAINS "${APP_ID}.keyboard"`;
+	// The tests themselves write two lines out of three.
+	const predicate = `(${ours}) AND NOT subsystem BEGINSWITH "com.apple.dt.xctest"`;
+	for (const [i, opening] of lost.slice(0, SHOWN.lost).entries())
+		fs.writeFileSync(
+			path.join(RESULTS, `${name}-lost-${i + 1}.log`),
 			ask(
-				...['log', 'show', '--style', 'compact', '--last', LAST],
-				...['--predicate', `subsystem == "${APP_ID}.keyboard"`]
-			),
-			ask('log', 'show', '--style', 'compact', '--info', '--last', LAST, '--predicate', predicate)
-				.split('\n')
-				.slice(-SHOWN.log)
-				.join('\n')
-		].join('\n\n')
-	);
+				device,
+				...['log', 'show', '--style', 'compact', '--info', '--predicate', predicate],
+				...['--start', at(beganAt(opening) - AROUND.before)],
+				...['--end', at(beganAt(opening) + AROUND.after)]
+			)
+		);
+}
+
+/** Keeps the crash reports of the app and of its keyboard. */
+function crashes(name) {
 	const reports = path.join(os.homedir(), 'Library', 'Logs', 'DiagnosticReports');
 	if (!fs.existsSync(reports)) return;
 	for (const file of fs.readdirSync(reports).filter((report) => /^(Keyboard|App)-/.test(report)))
@@ -237,51 +258,25 @@ function diagnose(name, device) {
 }
 
 /**
- * Says what our keyboard holds in memory, as iOS counts it before it ends a keyboard that holds too much.
- * A simulator's programs are programs of the Mac, whose own tool measures them.
+ * Says what our keyboard holds in memory (ios-memory.cjs).
  * @param {string} moment What had just happened.
  * @returns {number} How many word services are alive: one for the keyboard open now, or none.
  */
 function measure(moment) {
+	const options = { encoding: 'utf8', timeout: MINUTE * MAC.slower, maxBuffer: MAX_OUTPUT };
 	try {
-		const run = (...args) =>
-			execFileSync(args[0], args.slice(1), { encoding: 'utf8', timeout: MINUTE });
-		const pid = run('pgrep', '-n', '-f', 'Keyboard.appex/Keyboard').trim();
-		const report = run('sudo', 'footprint', '-p', pid);
-		fs.writeFileSync(path.join(RESULTS, `memory-${moment}.log`), report);
-		const lines = report.split('\n').filter((line) => /phys_footprint/.test(line));
-		console.log(`memory ${moment}: ${lines.map((line) => line.trim()).join(', ')}`);
-		// Which objects are alive: a keyboard closed long ago should not be.
-		const heap = run('sudo', 'heap', '-s', pid);
-		fs.writeFileSync(path.join(RESULTS, `heap-${moment}.log`), heap);
-		const ours = heap
-			.split('\n')
-			.filter((line) => /KeyboardViewController|KeyboardView|WordService/.test(line));
-		console.log(ours.join('\n'));
-		return Number(/^\s*(\d+)\s.*\sWordService\s/m.exec(heap)?.[1] ?? 0);
+		return memoryOf(moment, {
+			run: (program, ...args) => execFileSync(program, args, options),
+			keep: (name, text) => fs.writeFileSync(path.join(RESULTS, `${name}.log`), text),
+			say: console.log
+		});
 	} catch (error) {
 		console.error(`memory ${moment}: not measured, ${error.message}`);
 		return 0;
 	}
 }
 
-/** Takes the pictures of one result out, each under the name its test gave it. */
-function pictures(result) {
-	const folder = `${result}-pictures`;
-	execFileSync('xcrun', [
-		...['xcresulttool', 'export', 'attachments'],
-		...['--path', result, '--output-path', folder]
-	]);
-	const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));
-	for (const { exportedFileName, suggestedHumanReadableName } of manifest.flatMap(
-		(test) => test.attachments
-	)) {
-		const name = /^(?:iphone|ipad)-[a-z-]+/.exec(suggestedHumanReadableName)?.[0];
-		if (name) fs.copyFileSync(path.join(folder, exportedFileName), path.join(SHOTS, `${name}.png`));
-	}
-}
-
-const types = process.argv.length > 2 ? process.argv.slice(2) : DEVICES;
+const { parts, builds } = readRun(process.argv.slice(2));
 for (const folder of [RESULTS, SHOTS]) {
 	fs.rmSync(folder, { recursive: true, force: true });
 	fs.mkdirSync(folder, { recursive: true });
@@ -317,16 +312,23 @@ const built = (configuration) =>
 	path.join(BUILD, 'Build', 'Products', `${configuration}-iphonesimulator`, 'App.app');
 
 /**
- * Opens and types with a release build, and keeps the figures its keyboard says. The first opening needs the process of
+ * Opens and types with a release build, and keeps the figures its keyboard says. It is built before the simulator is
+ * made: beside one, a hosted Intel Mac had not finished after 30 minutes. The first opening needs the process of
  * the keyboard gone, which only its end does: the app is ended first, so that iOS sees no keyboard that crashed.
  * The app alone is ended for the later openings, which show what the process keeps from one to the next.
- * @param {string} device A simulator that is on.
  */
-async function measureRelease(device) {
+async function runFigures() {
 	await build('build-release', 'Release', [
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MEASURED' // system-api: a build setting of Xcode
 	]);
-	simctl('install', device, built('Release'));
+	await onSimulator(MEASURED.type, measureRelease);
+}
+
+/** @param {string} device A simulator that is on, with nothing installed. */
+async function measureRelease(device) {
+	prepare(device, built('Release'));
+	// A simulator that just started leaves the Mac busy, and a figure would tell that.
+	await calm(device);
 	const opening = Date.now();
 	for (const ground of ['', 'image'])
 		for (let i = 0; i < MEASURED.openings + MEASURED.again; i += 1) {
@@ -337,32 +339,41 @@ async function measureRelease(device) {
 			await wait(MEASURED.seconds * 1000);
 		}
 	const opened = keyboardLog('figures-opened', device, opening);
+	keepState('figures-opened', device);
 	const typing = Date.now();
-	await runTests(
+	const result = path.join(RESULTS, 'figures-typing.xcresult');
+	const fault = await runTests(
 		'figures-typing',
 		[
 			'test-without-building',
 			...project,
-			...['-configuration', 'Release', '-destination', `id=${device}`, `-only-testing:${TYPING}`]
+			...['-configuration', 'Release', '-destination', `id=${device}`, only(TYPING)]
 		],
-		path.join(RESULTS, 'figures-typing.xcresult')
+		{ result, timeout: LIMITS.tests }
+	).then(
+		() => null,
+		(error) => error
 	);
-	const figures = figuresOf(opened, keyboardLog('figures-typed', device, typing), MAC.name);
+	// Kept before the fault is told: a keyboard that did not come leaves nothing else.
+	const typed = keyboardLog('figures-typed', device, typing);
+	diagnose('figures', device, typing);
+	if (fs.existsSync(result)) pictures(result, SHOTS);
+	const figures = figuresOf(opened, fault ? null : typed, MAC.name);
 	fs.writeFileSync(path.join(RESULTS, 'figures.json'), `${JSON.stringify(figures, null, '\t')}\n`);
 	const table = tableOf(figures);
 	console.log(table);
-	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
+	summary(table);
+	if (fault) throw fault;
+	const early = earlyOf(opened);
+	if (early.length > 0) throw new Error(`read before the keys were drawn: ${early.join('; ')}`);
 }
 
-/**
- * Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds.
- * @param {string} [relation] How the names of the logs are compared; with BEGINSWITH and the app, those of both.
- */
-function keyboardLog(name, device, since, relation = '==', writer = `${APP_ID}.keyboard`) {
+/** Keeps and gives what the app and its keyboard wrote in their log since a moment, in milliseconds. */
+function keyboardLog(name, device, since) {
 	const log = simctl(
 		...['spawn', device, 'log', 'show', '--style', 'compact'],
 		...['--start', `@${Math.floor(since / 1000)}`],
-		...['--predicate', `subsystem ${relation} "${writer}"`]
+		...['--predicate', `subsystem IN {"${APP_ID}", "${APP_ID}.keyboard"}`]
 	);
 	fs.writeFileSync(path.join(RESULTS, `${name}.log`), log);
 	return log;
@@ -377,57 +388,96 @@ const endApp = (device) => end('xcrun', 'simctl', 'terminate', device, APP_ID);
 /** Ends the process of the keyboard, which iOS keeps after the app. */
 const endKeyboard = () => end('pkill', '-f', 'Keyboard.appex/Keyboard');
 
-await build('build', 'Debug', []);
-const app = built('Debug');
-let failed = 0;
-for (const type of types) {
-	const name = type.split(' ')[0].toLowerCase();
-	const result = path.join(RESULTS, `${name}.xcresult`);
-	const started = Date.now();
-	let device;
+/** Makes a simulator for some work, and removes it whatever happens. */
+async function onSimulator(type, work) {
+	const device = create(type);
 	try {
-		device = create(type);
-		prepare(device, app);
-		await open(name, device);
-		measure('opened');
-		await calm();
-		await runTests(
-			name,
-			[
-				'test-without-building',
-				...project,
-				'-destination',
-				`id=${device}`,
-				`-skip-testing:${TYPING}`
-			],
-			result
-		);
-	} catch (error) {
-		failed += 1;
-		console.error(error.message);
+		await work(device);
 	} finally {
-		if (device) {
-			const engines = measure('tested');
-			if (engines > 1) {
-				failed += 1;
-				console.error(`${engines} closed keyboards are still in memory`);
-			}
-			diagnose(name, device);
-			const faults = backupFaults(
-				keyboardLog(`${name}-backups`, device, started, 'BEGINSWITH', APP_ID)
-			);
-			if (faults.length > 0) {
-				failed += 1;
-				console.error(`backups of iOS:\n${faults.join('\n')}`);
-			}
-			if (type === MEASURED.type)
-				await measureRelease(device).catch((error) => {
-					failed += 1;
-					console.error(`no figures: ${error.message}`);
-				});
-		}
-		if (fs.existsSync(result)) pictures(result);
-		if (device) simctl('delete', device);
+		simctl('delete', device);
 	}
 }
-process.exitCode = failed ? 1 : 0;
+
+/** Refuses a run that did not pass every test it was asked: Xcode calls a name it does not know a success. */
+function checkRan(name, tests) {
+	const log = fs.readFileSync(path.join(RESULTS, `${name}.log`), 'utf8');
+	const missing = tests.filter((test) => !log.includes(`KeyboardUITests ${test}]' passed`));
+	if (missing.length > 0) throw new Error(`${name}: not run: ${missing.join(', ')}`);
+}
+
+/**
+ * Has iOS start the process of the keyboard again just before the tests: it ended it while the Mac became calm, and the
+ * first field then waited 4.7 s for a line of ours (run 52904877795). Nothing is excused: a keyboard that is lost here is
+ * told with the others, and ended with its process, since iOS keeps in memory the one it never showed.
+ */
+async function warm(name, device) {
+	for (let i = 0; i < WARMED.tries; i += 1) {
+		const since = Date.now();
+		endApp(device);
+		simctl('launch', device, APP_ID, '-tries');
+		await wait(WARMED.seconds * 1000);
+		const last = openingsOf(keyboardLog(`${name}-warmed`, device, since)).at(-1);
+		console.log(`${name}, before the tests: ${last ? verdictOf(last) : 'no field was touched'}`);
+		if (last?.shown !== undefined) return;
+		endApp(device);
+		endKeyboard();
+	}
+}
+
+/** Refuses a run whose log does not prove what iOS takes in its backups; only the part that asks it both ways can tell. */
+function checkBackups(name, tests, device, since) {
+	if (!tests.includes(CHOOSES)) return;
+	const faults = backupFaults(keyboardLog(`${name}-backups`, device, since));
+	if (faults.length > 0) throw new Error(`backups of iOS:\n${faults.join('\n')}`);
+}
+
+/**
+ * Types with the keyboard as the tests of a part do, on its simulator.
+ * @param {object} part What readPart() gave.
+ * @param {string} app The built app.
+ */
+async function runPart(part, app) {
+	const { name, type } = part;
+	const tests = shareOf(TESTS, part);
+	const result = path.join(RESULTS, `${name}.xcresult`);
+	await onSimulator(type, async (device) => {
+		const since = Date.now();
+		try {
+			prepare(device, app);
+			await open(name, device);
+			measure(`${name}-opened`);
+			await calm(device);
+			await warm(name, device);
+			await runTests(
+				name,
+				[
+					...['test-without-building', ...project, '-destination', `id=${device}`, ...NOTED],
+					...tests.map(only)
+				],
+				{ result, timeout: LIMITS.tests }
+			);
+			checkRan(name, tests);
+			checkBackups(name, tests, device, since);
+		} finally {
+			const engines = measure(`${name}-tested`);
+			diagnose(name, device, since);
+			if (NOTED.length > 0) keepLines({ name, device, app, build: BUILD, results: RESULTS });
+			if (fs.existsSync(result)) pictures(result, SHOTS);
+			if (engines > 1) {
+				process.exitCode = 1;
+				console.error(`${name}: ${engines} closed keyboards are still in memory`);
+			}
+		}
+	});
+}
+
+if (builds) await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
+for (const part of parts) {
+	try {
+		if (part.device) await runPart(part, built('Debug'));
+		else await runFigures();
+	} catch (error) {
+		process.exitCode = 1;
+		console.error(`${part.name}: ${error.message}`);
+	}
+}

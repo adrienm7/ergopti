@@ -8,7 +8,7 @@ made_for: [en]
 summary: Canary is an English keyboard layout made by an online community and released in 2022. It favors rolls, where one hand types letters in a flow, and spares the little fingers. All the vowels sit on the right.
 description: Where the Canary keyboard layout comes from, why it favors rolls, what it does well, and what it costs.
 related_terms: [roll, angle-mod, colemak-dh, hand-balance]
-related: [post:row-stagger-canary-apt-angle-mod, post:rolls-or-alternation]
+related: [article:row-stagger-canary-apt-angle-mod, article:rolls-or-alternation]
 sources:
   - title: Canary README
     url: https://github.com/Apsu/Canary

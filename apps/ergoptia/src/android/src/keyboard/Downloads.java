@@ -230,7 +230,7 @@ abstract class Downloads {
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException("SHA-256", e);
 		} finally {
-			if (part.exists() && !part.delete()) Logger.warn("downloads", part + " not deleted");
+			Store.drop(part);
 		}
 	}
 

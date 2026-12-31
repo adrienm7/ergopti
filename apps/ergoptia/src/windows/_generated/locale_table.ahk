@@ -43,3 +43,11 @@ LocaleTableData() {
 		{ Code: "ko", Tag: "[KO]", Name: "한국어"          },
 	]
 }
+
+; The written varieties of a language that have no translation of their own: the
+; interface cannot be shown in one.
+LocaleVariantData() {
+	return [
+		{ Code: "fr-CA", Tag: "[FR-CA]", Name: "Français (Canada)" },
+	]
+}

@@ -18,6 +18,16 @@ _CHV_Shared(Path) {
 _CHV_Rules() => _CHV_Shared("clipboard\clipboard.json")
 _CHV_Vectors() => _CHV_Shared("tests\corpus\clipboard\history_vectors.json")
 
+; The settings a history starts from, with what a case changes.
+_CHV_Settings(Changes := 0) {
+	Settings := _CHV_Vectors()["settings"]
+	if Changes is Map {
+		for Name, Value in Changes
+			Settings[Name] := Value
+	}
+	return Settings
+}
+
 ; The id of the copy a story names by its text.
 _CHV_Id(History, Text) {
 	for Clip in History.Clips {
@@ -67,7 +77,7 @@ _CHV_Step(History, Step, State) {
 }
 
 _CHV_Kinds() {
-	History := ClipboardHistory(_CHV_Rules(), 0, (*) => 0), Kinds := _CHV_Vectors()["kinds"]
+	History := ClipboardHistory(_CHV_Rules(), _CHV_Settings(), (*) => 0), Kinds := _CHV_Vectors()["kinds"]
 	AssertTrue(Kinds.Length > 20, "the corpus was read")
 	for Sample in Kinds
 		AssertEqual(Sample["kind"] == "code", History.IsCode({ text: Sample["text"], length: ClipboardHistory_Length(Sample["text"]), picture: 0 }) ? true : false, "« " . Sample["text"] . " »")
@@ -78,7 +88,7 @@ _CHV_Stories() {
 	static NOON := 1798761600000
 	Rules := _CHV_Rules(), Vectors := _CHV_Vectors(), Checked := 0
 	for Story in Vectors["stories"] {
-		History := ClipboardHistory(Rules, Story.Get("settings", 0), (*) => 0)
+		History := ClipboardHistory(Rules, _CHV_Settings(Story.Get("settings", 0)), (*) => 0)
 		State := { at: NOON, names: Map(), removed: [] }
 		for Index, Step in Story["steps"] {
 			State.at := Step.Get("at", State.at)
@@ -96,16 +106,17 @@ _CHV_Stories() {
 }
 Test("clipboard history: every shared story keeps the same copies (clipboard-history)", _CHV_Stories)
 
-_CHV_Settings() {
-	Expected := _CHV_Vectors()["settings"], Usual := ClipboardHistory_UsualSettings(_CHV_Rules())
-	for Name, Value in Expected
-		AssertEqual(Value, Usual[Name], Name)
+_CHV_Defaults() {
+	Expected := _CHV_Settings()
 	; The settings of a new configuration are the usual ones of the shared rules.
 	Defaults := ManifestBuildFeaturesMap()
 	Read := ClipboardHistory_ReadSettings((Path) => (Found := FeatureLocateV2(Defaults, Path), Found["v2_node"][Found["key"]]))
 	AssertTrue(Read["enabled"], "the history is on by default")
 	for Name, Value in Expected
 		AssertEqual(Value, Read["settings"][Name], "default of " . Name)
-	AssertThrows(() => ClipboardHistory(_CHV_Rules(), Map("no_such_setting", 1), (*) => 0), "an unknown setting is refused")
+	AssertEqual(Expected.Count, Read["settings"].Count, "every setting has its default")
+	History := ClipboardHistory(_CHV_Rules(), Expected)
+	AssertThrows(() => History.Configure(Map("no_such_setting", 1)), "an unknown setting is refused")
+	AssertThrows(() => ClipboardHistory(_CHV_Rules(), 0), "a history without its settings is refused")
 }
-Test("clipboard history: a new configuration starts from the shared settings (clipboard-history)", _CHV_Settings)
+Test("clipboard history: a new configuration starts from the shared settings (clipboard-history)", _CHV_Defaults)

@@ -8,7 +8,8 @@ let package = Package(
 	platforms: [.iOS(.v16), .macOS(.v13)],
 	products: [
 		.library(name: "ErgoptiDictionary", targets: ["ErgoptiDictionary"]),
-		.executable(name: "vocabulary-image", targets: ["VocabularyImageTool"])
+		.executable(name: "vocabulary-image", targets: ["VocabularyImageTool"]),
+		.executable(name: "word-replay", targets: ["ReplayContextCases"])
 	],
 	targets: [
 		.target(name: "ErgoptiDictionary", path: "src/ios/engine"),

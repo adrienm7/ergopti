@@ -106,7 +106,7 @@ public final class KeyboardModel {
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 	/// The big keys of the layout, or nil for the usual ones.
-	private var bigKeys: BigKeys?
+	private(set) var bigKeys: BigKeys?
 	/// The same while they are on the screen.
 	public var big: BigKeys? { page == .signs || page == .numbers ? nil : bigKeys }
 	/// Where each thumb goes on them.
@@ -388,7 +388,7 @@ public final class KeyboardModel {
 		func without(_ signs: String, _ text: Substring) -> Substring {
 			text.prefix(text.count - text.reversed().prefix(while: signs.contains).count)
 		}
-		let opened = without("\"'([{", before[...])
+		let opened = without("\"'([{", Substring(before))
 		let left = without(" \t\u{00A0}\u{202F}", opened)
 		guard let last = left.last, last != "\n" else { return true }
 		return left.count < opened.count && without("\"')]}", left).last.map(".!?…".contains) ?? false
@@ -451,12 +451,10 @@ public final class KeyboardModel {
 	public func signs(over key: Key) -> [String] {
 		guard let now = value(key) else { return [] }
 		let signs: [String]
-		if key.kind == .text {
-			signs = FieldKeys.choices(now)
-		} else if key.kind == .character, let code = key.code {
+		if key.kind == .character, let code = key.code {
 			signs = Held.signs(typist.layout, code: code, now: now, own: settings.held(typist.layout.id)[code], accents: settings.letterAccents)
 		} else {
-			return []
+			signs = FieldKeys.choices(now)
 		}
 		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
 	}
@@ -908,6 +906,9 @@ public final class KeyboardModel {
 		return (offers.isEmpty ? [] : [offers]) + rows.map { $0.sorted { board.keys[$0].x < board.keys[$1].x }.map { .key($0) } }
 	}
 
+	/// A finger is on the big keys, or the last one left them.
+	public func bigKeysTouched(_ isTouched: Bool) { bigKeys?.touched(isTouched) }
+
 	/// The keyboard goes away: what waits is let go, and no light moves.
 	public func bigKeysLeave() {
 		bigKeys?.clear()
@@ -987,7 +988,7 @@ public final class KeyboardModel {
 		let spread = reach(at: time)
 		if near.kind != .character || spread == 0 || likely.isEmpty { return near }
 		if fromCenter(near) < KeyboardModel.heart * KeyboardModel.heart { return near }
-		return scores(atX: x, y: y, likely: likely, ratio: ratio, spread: spread).max { $0.score < $1.score }?.key ?? near
+		return scores(atX: x, y: y, likely: likely, ratio: ratio, spread: spread).max { $0.score < $1.score }?.key
 	}
 
 	/// How likely each letter is under a finger: the logarithm of its chance, but for what all of them share.
@@ -996,9 +997,8 @@ public final class KeyboardModel {
 			let aim = aim(key)
 			let dx = x - key.x - key.width / 2 - aim.x
 			let dy = (y - key.y - key.height / 2 - aim.y) * ratio
-			let value = value(key)
-			let isLetter = value.map { $0.count == 1 && $0.first!.isLetter } ?? false
-			let chance = isLetter ? KeyboardModel.rare + (likely[Casing.lower(value!)] ?? 0) : KeyboardModel.sign
+			let letter = value(key).flatMap { $0.count == 1 && $0.first!.isLetter ? $0 : nil }
+			let chance = letter.map { KeyboardModel.rare + (likely[Casing.lower($0)] ?? 0) } ?? KeyboardModel.sign
 			return (key, log(chance) - (dx * dx + dy * dy) / (2 * spread * spread))
 		}
 	}

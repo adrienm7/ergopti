@@ -161,6 +161,7 @@ const STUDIO_SCRIPTS = [
 	'layout_optimizer/optimizer_core.js',
 	'layout_optimizer/optimizer_runner.js',
 	...PAGE_PARTS,
+	'page_turn.js',
 	'layout_optimizer/optimizer_page.js'
 ];
 

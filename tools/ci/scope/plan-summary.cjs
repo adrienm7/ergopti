@@ -16,6 +16,9 @@ const CommonScope = require('./common-scope.cjs');
 const { COMPLETE_ONLY } = require('./complete-only.cjs');
 const { LANE_TITLES } = require('./part-plan.cjs');
 
+// The names a persisted plan field keeps, below publication-plan's bound.
+const MAX_CARRIED = 3500;
+
 /** What a branch run is compared with, and what that leaves unproven. */
 function baseLines({ branch, sha }) {
 	return [
@@ -134,4 +137,15 @@ function summaryTable(scope, { lanes, site, android, ios, common, features, base
 	return lines.join('\n');
 }
 
-module.exports = { summaryTable };
+/** The older reds as one plan field: their names, cut with a count past its bound. */
+function carriedNames(reds) {
+	const kept = [];
+	for (const red of reds) {
+		if ([...kept, red].join(', ').length > MAX_CARRIED) break;
+		kept.push(red);
+	}
+	const more = reds.length - kept.length;
+	return kept.join(', ') + (more > 0 ? ' and ' + more + ' more' : '');
+}
+
+module.exports = { carriedNames, summaryTable };

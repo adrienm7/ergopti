@@ -57,9 +57,9 @@ final class Opening {
 
 	/** Writes each step in the log, the first time the keys leave the screen: the slow ones are over by then. */
 	static void tell() {
-		Logger j = Logger.now();
-		if (told || j == null) return;
+		if (told) return;
 		told = true;
+		Logger j = Logger.now();
 		for (int i = 0; i < NAMES.length; i++) if (ENDED[i] != 0) {
 			final String name = NAMES[i];
 			final long from = (BEGAN[i] - BEGAN[CREATED]) / 1000,

@@ -270,7 +270,8 @@ _KLWF_Case(Mode) {
 			if Trim(Line) != ""
 				_TestPrint("# live-worker-child " . Line)
 		AssertEqual(1, State.Calls, "The actual process tree must settle within its bound")
-		AssertEqual(0, State.Code, "The public producer and detached snapshot must agree on ongoing foreground time")
+		AssertEqual(0, State.Code, "The public producer and detached snapshot must agree on ongoing foreground time: "
+			. State.ErrorText . State.Output)
 		AssertEqual("", State.ErrorText)
 		AssertContains(State.Output, "PASS live-worker-foreground " . Mode)
 	} catch as Err {

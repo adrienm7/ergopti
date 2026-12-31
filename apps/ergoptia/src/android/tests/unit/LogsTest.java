@@ -78,7 +78,7 @@ public class LogsTest extends Bench {
 		field(TEXT);
 	}
 
-	private static void detail(boolean on) {
+	static void detail(boolean on) {
 		Store.prefs(app()).edit().putBoolean(Logger.DETAILED, on).commit();
 		ShadowLooper.idleMainLooper();
 	}
@@ -99,20 +99,20 @@ public class LogsTest extends Bench {
 		return l;
 	}
 
-	private static List<JSONObject> of(String kind) throws Exception {
+	static List<JSONObject> of(String kind) throws Exception {
 		List<JSONObject> l = new ArrayList<JSONObject>();
 		for (JSONObject o : lines()) if (o.getString("k").equals(kind)) l.add(o);
 		return l;
 	}
 
 	/** The plain log as one text. */
-	private static String plain() throws Exception {
+	static String plain() throws Exception {
 		StringBuilder b = new StringBuilder();
 		for (JSONObject o : of("log")) b.append(o.getString("line")).append('\n');
 		return b.toString();
 	}
 
-	private static void holds(String text) throws Exception {
+	static void holds(String text) throws Exception {
 		Assert.assertTrue(plain(), plain().contains(text));
 	}
 
@@ -264,7 +264,7 @@ public class LogsTest extends Bench {
 	}
 
 	private static Trace.Touch touch(JSONObject o) throws Exception {
-		Trace.Touch t = new Trace.Touch(o.getInt("n"), o.getLong("ms"));
+		Trace.Touch t = new Trace.Touch(null, o.getInt("n"), o.getLong("ms"));
 		t.up = o.getLong("up");
 		t.late = o.getLong("late");
 		t.board = o.getInt("board");
@@ -914,7 +914,7 @@ public class LogsTest extends Bench {
 
 	// ----- Leaving the phone -----
 
-	private static View find(View v, String text) {
+	static View find(View v, String text) {
 		if (v instanceof TextView && text.contentEquals(((TextView) v).getText())) return v;
 		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
 			View found = find(((ViewGroup) v).getChildAt(i), text);
@@ -924,14 +924,14 @@ public class LogsTest extends Bench {
 	}
 
 	/** Lets the thread of the log do what it was asked, then the page. */
-	private static void waited() throws Exception {
+	static void waited() throws Exception {
 		final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
 		Logger.now().later(l::countDown);
 		Assert.assertTrue(l.await(1, TimeUnit.MINUTES));
 		ShadowLooper.idleMainLooper();
 	}
 
-	private static Reglages open(int page) {
+	static Reglages open(int page) {
 		return Robolectric.buildActivity(Reglages.class, new Intent().putExtra(Reglages.PAGE, page)).setup().get();
 	}
 
@@ -1011,7 +1011,7 @@ public class LogsTest extends Bench {
 		Assert.assertTrue(said("Logs not gathered") && said("Logs not erased"));
 	}
 
-	private static boolean said(String text) {
+	static boolean said(String text) {
 		for (ShadowLog.LogItem i : ShadowLog.getLogsForTag("Clavier")) if (i.msg.startsWith(text)) return true;
 		return false;
 	}

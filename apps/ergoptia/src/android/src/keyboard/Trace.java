@@ -131,6 +131,8 @@ final class Trace {
 	/** One finger, from its landing to its lifting. */
 	static final class Touch {
 
+		/** The logs it began in, which tell of it even once the setting went off. */
+		final Trace from;
 		final int number;
 		/** When it landed and lifted, on the clock of the touches; how late the keyboard heard of the landing. */
 		final long down;
@@ -147,7 +149,8 @@ final class Trace {
 		final List<String> near = new ArrayList<String>();
 		final List<Double> chances = new ArrayList<Double>();
 
-		Touch(int number, long down) {
+		Touch(Trace from, int number, long down) {
+			this.from = from;
 			this.number = number;
 			this.down = up = down;
 		}
@@ -176,6 +179,8 @@ final class Trace {
 	private boolean asked;
 	/** Whether what is typed in this field may be kept, and whether the keys write in a page of ours meanwhile. */
 	private boolean open, aside;
+	/** Whether the setting went off: a finger still down then leaves nothing. */
+	private boolean over;
 	private int touches, boards;
 	private String board = "";
 	private long boardAt;
@@ -267,7 +272,7 @@ final class Trace {
 
 	/** Begins to follow a finger; null in a field that keeps nothing. */
 	Touch lands(long at) {
-		return open() ? new Touch(++touches, at) : null;
+		return open() ? new Touch(this, ++touches, at) : null;
 	}
 
 	/** The keys as they stand: said when they change, and now and then, since the oldest files go. */
@@ -323,6 +328,7 @@ final class Trace {
 	}
 
 	void lifts(final Touch t) {
+		if (over) return;
 		add(
 			new LogLine("touch") {
 				void fields(JsonWriter j) throws IOException {
@@ -568,6 +574,7 @@ final class Trace {
 	/** The setting went off. */
 	void ends() {
 		open = false;
+		over = true;
 		flush();
 	}
 }

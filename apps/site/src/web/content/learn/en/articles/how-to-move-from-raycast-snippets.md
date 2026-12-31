@@ -5,6 +5,7 @@ locale: en
 title: How do you move your Raycast snippets to Ergoptia?
 summary: Run Raycast’s Export Snippets command, then drop the file on Ergoptia’s import window. Keywords, dates, the clipboard, the selection and the cursor position come across. Arguments that ask for a value do not, nor do snippets without a keyword.
 description: 'Move your Raycast snippets to Ergoptia: the command that exports them, what is imported, what is not, and why you can keep Raycast for the rest.'
+category: text-expansion
 sources:
   - title: Import from Raycast
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/raycast.md

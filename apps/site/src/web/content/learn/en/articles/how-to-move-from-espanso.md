@@ -5,6 +5,7 @@ locale: en
 title: How do you move from Espanso to Ergoptia?
 summary: 'Drop Espanso’s match folder on Ergoptia’s import window: there is nothing to export. Triggers, dates, the clipboard and the cursor position come across. Forms, scripts, regular expressions and rules for one application do not.'
 description: 'Move your Espanso matches to Ergoptia: which folder to give, what is imported, what is not, and when it is better to keep Espanso.'
+category: text-expansion
 sources:
   - title: Import from Espanso
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/espanso.md

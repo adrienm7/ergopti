@@ -303,8 +303,8 @@ final class Web {
 	static void clear(Context c) {
 		File[] l = folder(c).listFiles();
 		if (l == null) return;
-		for (File f : l) if (!f.delete()) Logger.warn("web", "old picture not deleted");
-		if (!folder(c).delete()) Logger.warn("web", "old folder not deleted");
+		for (File f : l) Store.drop(f);
+		Store.drop(folder(c));
 	}
 
 	/** The words to search for a text: those that end it, four at most, without crossing a stop. */

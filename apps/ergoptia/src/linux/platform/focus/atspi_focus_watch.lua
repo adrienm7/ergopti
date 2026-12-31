@@ -210,6 +210,7 @@ function M.new(options)
 	function watcher.pump()
 		if not active or failed or not transport then return false end
 		if operation and not operation:is_running() then fail("worker unavailable"); return false end
+		local owner = transport
 		local bytes, frames, exhausted = 0, 0, false
 		for read = 1, MAX_FRAMES do
 			-- A previous bounded drain may retain complete frames even when the
@@ -222,6 +223,9 @@ function M.new(options)
 				frames = frames + 1
 				local ok, message = pcall(Json.decode, line)
 				if not ok or not consume(message) then fail("invalid native receipt"); break end
+				-- A frame's callback may have stopped this watcher, or started it
+				-- again on another pipe: the rest of this read is nobody's.
+				if not active or transport ~= owner then return false end
 			end
 			if failed then break end
 			if frames == MAX_FRAMES then exhausted = true; break end
@@ -310,8 +314,9 @@ function M.new(options)
 				break
 			end
 			local left_ms = deadline - now_ms()
-			-- A listener told of a changed field may have stopped this watcher.
-			if left_ms < 0 or not transport then break end
+			-- A listener told of a changed field may have stopped this watcher,
+			-- whose pipe stays until its worker has ended.
+			if left_ms < 0 or not active or not transport then break end
 			pause(math.max(1, math.ceil(left_ms)))
 		end
 		publish(nil)

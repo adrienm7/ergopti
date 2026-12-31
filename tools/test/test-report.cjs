@@ -387,9 +387,9 @@ try {
 				'missing footer has unavailable counts',
 				parsed.counts_available === false && parsed.passed === null && parsed.failed === null
 			);
-			const expectedExit = nativeExit === null ? 1 : nativeExit;
+			const expectedExit = nativeExit || 1;
 			check(
-				'file-only incomplete summary refuses; wrapped native exit remains exact',
+				'an incomplete summary refuses; a failing native exit remains exact',
 				result.status === expectedExit
 			);
 			const json = JSON.parse(fs.readFileSync(receipt, 'utf8'));
@@ -1266,14 +1266,15 @@ function testTimingUtf8() {
 				'valid UTF-8 survives prefix and multibyte child chunk boundaries',
 				split.result.status === 0 && split.json.timings[0].name === name
 			);
-			const bad = Buffer.concat([record(Buffer.from([0xff])), footer]);
+			const badRow = record(Buffer.from([0xff]));
+			const bad = Buffer.concat([badRow, footer]);
 			const native = launch(bad, 'child', 7);
 			check(
 				'UTF-8 timing refusal preserves an existing native failure',
 				native.result.status === 7 && native.json.exit_code === 7
 			);
 			assert.deepStrictEqual(native.json.timing_errors, ['Timing input line 1: invalid UTF-8']);
-			const human = launch(Buffer.concat([Buffer.from([0xff, 0x0a]), valid]), 'child', 0, bad);
+			const human = launch(Buffer.concat([Buffer.from([0xff, 0x0a]), valid]), 'child', 0, badRow);
 			check(
 				'ordinary binary stdout and timing-shaped stderr are not machine rows',
 				human.result.status === 0

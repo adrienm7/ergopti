@@ -18,6 +18,10 @@ node ./tools/test/verify-change.cjs --all --diagnose  # classify extra historica
 node ./tools/test/verify-change.cjs --range=<base>..HEAD  # every file of a range
 ```
 
+`npm run ci:local` is the other half: it runs the jobs of the CI themselves
+(installers, packages, distributions, Python versions) in containers on a Linux
+host with Docker; see `docs/tooling/ci-and-releases.md`.
+
 It reads the working tree (or a range), maps each file to the gates that can
 catch a regression in it, prints that reasoning, then runs them and exits
 non-zero on failure. Prefer it over remembering the table below.
@@ -55,8 +59,8 @@ Three selections are added to the file rules:
   The complete suites run in CI and with `--all`. A tap-hold change ran 458
   AHK tests in about 4 min on the maintainer's PC.
 - **One queue over the cores**: the JS checks run over one queue, longest first
-  (`unit-durations.json`, which only orders them; refresh it from full runs
-  with `node tools/test/update-unit-durations.cjs <journals and logs>`), and
+  (`unit-durations.json`, which only orders them; `npm run update:unit-durations`
+  refreshes it from dev's last CI run, for a check added, split or made faster), and
   the Lua files in short shards (`run-lua-shards.cjs`), all under the same job
   slots (`tools/test/lib/job-slots.cjs`). To run a complete Lua suite the same way:
   `node tools/test/run-lua-shards.cjs --driver=macos --all` (or `linux`).

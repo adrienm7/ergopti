@@ -2,6 +2,18 @@
 	"_comment": "What becomes of a selected text on every phone keyboard. quoted: between guillemets, or without them. bare: without its accents. tidy: one space between two words, none at the ends of a line.",
 	"cases": [
 		{
+			"text": "  ",
+			"quoted": "«\u00a0\u00a0»  ",
+			"bare": "  ",
+			"tidy": ""
+		},
+		{
+			"text": "« oui",
+			"quoted": "«\u00a0« oui\u00a0»",
+			"bare": "« oui",
+			"tidy": "« oui"
+		},
+		{
 			"text": "oui",
 			"quoted": "«\u00a0oui\u00a0»",
 			"bare": "oui",
