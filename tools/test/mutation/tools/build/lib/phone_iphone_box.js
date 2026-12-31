@@ -32,6 +32,9 @@ const choice = (id, name = id) => ({ id, name });
 const shared = (rows) => ({
 	look: { accents: [], sets: [] },
 	shapes: {},
+	themes: { groups: [], ready: [] },
+	typing: { accents: {} },
+	'settings/profiles': { profiles: [] },
 	arrangements: { actions: [choice('enter', 'Entrée')], androidOnly: [], bottom: [] },
 	gestures: {
 		moves: [{ id: 'up', name: 'Haut', two: 'copy' }],
@@ -50,13 +53,21 @@ const shared = (rows) => ({
  *   those of this one; `first` when no build came before.
  */
 export function plantPhone(box, { both, own, first }) {
-	box.plant(`${IOS}/data/settings.toml`, stringify({ pages: [{ rows: own }], skipped: {} }));
+	box.plant(
+		`${IOS}/data/settings.toml`,
+		stringify({ profiles: {}, pages: [{ rows: own }], skipped: {} })
+	);
 	for (const [name, value] of Object.entries(shared(both)))
 		box.plant(`${TOUCH}/catalog/common/${name}.json`, value);
 	const clipboard = { days: [{ count: 7, name: 'A week' }], kinds: ['text'], usual: 7 };
 	box.plant('clipboard.package/catalog/common/clipboard.json', clipboard);
 	box.plant('keyboard.package/catalog/common/wrap_symbols/wrap_symbols.json', { groups: [] });
 	box.plant(`${ANDROID}/tools/layout-pack.mjs`, `export * from ${JSON.stringify(PACK)};\n`);
+	box.plant(`${ANDROID}/tools/make-data.cjs`, 'module.exports = { statistics: () => ({}) };');
+	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`);
+	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', '{}');
+	for (const language of ['french', 'english'])
+		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`);
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '{}');
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, '{}');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', '{}');
@@ -77,8 +88,9 @@ export function assets(box) {
 	box.plant(`${out}/layouts/o.txt`, `one\t${writeLayout(layout)}\n`);
 	box.plant(`${out}/hotstrings/dates.tsv`);
 	box.plant(`${out}/index.json`, [['one', 'One']]);
-	const texts = ['scores.tsv', 'emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt'];
+	const texts = ['scores.tsv', 'emoji-list.txt', 'emoji-license.txt', 'braille/fr.json'];
 	for (const name of ['boards.json', ...texts]) box.plant(`${out}/${name}`);
 	box.plant(`${out}/android-only/large.bin`, 'large');
-	box.plant(`${ANDROID}/out/cases.tsv`);
+	for (const name of ['cases', 'braille', 'braille-likely'])
+		box.plant(`${ANDROID}/out/${name}.tsv`);
 }

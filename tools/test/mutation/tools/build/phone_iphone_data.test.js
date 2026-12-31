@@ -46,10 +46,10 @@ test('the keyboard carries what it reads, and nothing else the Android build mad
 		const { error, box } = await made(t, { first });
 		assert.equal(error, undefined);
 		assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-			...['boards.json', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
+			...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
 			...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
 			...['layouts', 'magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json'],
-			...['words', 'wraps.json']
+			...['statistics.json', 'typing.json', 'words', 'wraps.json']
 		]);
 	}
 });
@@ -137,7 +137,7 @@ test('a slider may begin at either end, and each thing the keyboard keeps may be
 	];
 	assert.equal(await refusal(t, { own }), undefined);
 	assert.equal(
-		await refusal(t, { own: [{ id: 'preview', type: 'slot' }] }),
+		await refusal(t, { own: [{ id: 'preview', type: 'slot', label: 'Preview' }] }),
 		'settings.toml: preview is no sound slot'
 	);
 });
@@ -147,16 +147,20 @@ test('the project is written again over the one before', async (t) => {
 	box.plant(`${IOS}/project.yml`, 'id: ${APP_ID}\n');
 	box.plant(`${IOS}/data/release.json`, { name: '1.2.3', code: 45 });
 	box.plant(`${IOS}/out/project.yml`, 'old');
+	const manifest = {
+		reverse_dns: { current: 'org.example' },
+		products: { app: { current: { display: 'Shown', asset_stem: 'shown' } } }
+	};
+	const names = await runModule(t, toolOf('ios', 'app-names.mjs'), {
+		env: { GITHUB_RUN_NUMBER: '' },
+		fakes: { '#paths': { default: box.paths }, '#products': { default: { manifest } } }
+	});
 	const { error } = await runModule(t, toolOf('ios', 'make-project.mjs'), {
 		fakes: {
 			'node:child_process': { execFileSync: () => '' },
 			'#paths': { default: box.paths },
-			'#products': {
-				manifest: {
-					reverse_dns: { current: 'org.example' },
-					products: { app: { current: { display: 'Shown' } } }
-				}
-			}
+			'./app-names.mjs': names.module,
+			'./make-icon.mjs': { ICON: 'Icon', writeIcon: async () => {} }
 		}
 	});
 	assert.equal(error, undefined);

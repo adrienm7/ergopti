@@ -126,7 +126,7 @@ function bundled(t, { fresh = false } = {}) {
 	if (fresh) fs.rmSync(world.out(), { recursive: true });
 	const { console: said } = world.run('type-from-bundle.cjs', {
 		fakes: {
-			'./build-bundle.cjs': {
+			'./bundletool.cjs': {
 				TEST_APKS: 'test.apks',
 				bundletool: (args) => {
 					asked.push(...args);

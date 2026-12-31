@@ -25,6 +25,13 @@ import { sandbox, toolOf } from './lib/phone-tools.js';
 const APP = 'ergoptia.android';
 const FLOOR_FILE = `${APP}/tests/coverage.json`;
 const HEAD = 'GROUP,PACKAGE,CLASS,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED';
+/** The packages whose coverage counts. */
+const OURS = [
+	...['keyboard', 'ergopti.dictionary', 'ergopti.taphold', 'ergopti.shortcuts'],
+	'ergopti.workflows'
+]
+	.map((name) => `${name}.*`)
+	.join(':');
 /** One row of JaCoCo: a class, then its branches and its lines, missed and covered. */
 const row = (name, ...counts) => `g,keyboard,${name},${counts.join(',')}`;
 const table = (...rows) => `${[HEAD, ...rows].join('\n')}\n`;
@@ -76,6 +83,7 @@ function tool(t, options = {}) {
 	box.plant(FLOOR_FILE, floor);
 	for (const [name, text] of Object.entries(tests ?? { OneTest: 'public class OneTest {}' }))
 		box.plant(`${APP}/tests/unit/${name}.java`, text);
+	box.plant(`${APP}/tests/pictures/Scenes.java`, 'class Scenes {}');
 	box.plant('kept/sdk-1.jar');
 	if (main) fs.mkdirSync(box.at('out'));
 	plant(box);
@@ -94,7 +102,7 @@ function tool(t, options = {}) {
 			os: { tmpdir: () => box.at(), availableParallelism: () => 1 },
 			[box.at('tools.lib', 'android-app.cjs')]: { reaches: () => true },
 			'./libraries.cjs': { files: (use) => files[use], runTool: (start) => (ended = start()) },
-			'./build-apk.cjs': { OUT: box.at('out'), run: world.run },
+			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
 			'./lint-app.cjs': { lint: () => {} },
 			'./word-files.cjs': { refuse: () => {} }
 		}
@@ -112,7 +120,7 @@ test('each suite gets the folders of the cases every system replays, and little 
 	const [tests, classes] = [out('test-classes'), out('classes')];
 	const features = (...parts) => box.at('packages', 'features', ...parts);
 	const agent = (name) =>
-		`-javaagent:agent.jar=destfile=${out(`coverage-${name}.exec`)},includes=keyboard.*:ergopti.dictionary.*:ergopti.taphold.*,inclnolocationclasses=true`;
+		`-javaagent:agent.jar=destfile=${out(`coverage-${name}.exec`)},includes=${OURS},inclnolocationclasses=true`;
 	const java = calls.filter(([program]) => program === 'java');
 	assert.deepEqual(java[0], [
 		...['java', agent('suites-1'), '-XX:TieredStopAtLevel=1', '-XX:ReservedCodeCacheSize=240m'],
@@ -150,6 +158,7 @@ test('the tests are compiled against this build, and its budgets checked last', 
 			...['-nowarn', '-encoding', 'UTF-8', '-d', box.at('out', 'test-classes')],
 			...['-classpath', joined('t.jar', archive, 'api.jar', box.at('out', 'classes'))],
 			path.join('tests', 'unit', 'OneTest.java'),
+			path.join('tests', 'pictures', 'Scenes.java'),
 			box.at('dictionary.package', 'tests', 'android', 'unit', 'ReplayLearnedCases.java')
 		]
 	]);
