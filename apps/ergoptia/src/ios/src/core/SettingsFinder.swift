@@ -63,6 +63,7 @@ public struct SettingsFinder: Sendable {
 
 	/// The setting that hides a line for now, or nil for one in sight.
 	public func behind(_ line: Line, _ settings: Settings) -> Line? {
+		if settings.isLeftToKeyboards(line.id) { return lines.first { $0.id == Settings.keyboardsName } }
 		guard let condition = line.condition, !settings.holds(condition) else { return nil }
 		let cause = setters[condition.id] ?? condition.id
 		return lines.first { $0.id == cause }.map { behind($0, settings) ?? $0 }

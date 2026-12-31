@@ -291,9 +291,6 @@
 	"androidOnly": [
 		"all",
 		"voice",
-		"nextkeyboard",
-		"prevkeyboard",
-		"keyboards",
 		"backtab",
 		"selectleft",
 		"selectright",

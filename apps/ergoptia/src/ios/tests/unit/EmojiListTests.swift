@@ -55,6 +55,9 @@ final class EmojiListTests: XCTestCase {
 		XCTAssertEqual(emojis.named("salut toi", uses: [:], max: 5), ["👋"])
 		XCTAssertEqual(emojis.named("salut", uses: [:], max: 5), [], "a part of a name says too little")
 		XCTAssertEqual(emojis.named("tres", uses: [:], max: 5), [])
+		XCTAssertEqual(emojis.named("minou", uses: [:], max: 5, names: [1]), ["🐱"])
+		XCTAssertEqual(emojis.named("minou", uses: [:], max: 5, names: [0]), [], "a name in another language")
+		XCTAssertEqual(emojis.named("felin", uses: [:], max: 5, names: []), ["🐱", "🐶"], "a word of no language")
 	}
 
 	/// Two uses count more than one, and an old habit gives way to a new one.

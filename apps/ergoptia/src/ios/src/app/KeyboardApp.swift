@@ -121,7 +121,7 @@ final class AppModel: ObservableObject {
 		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
 	}
 
-	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
+	var layoutName: String { name(ofLayout: settings.layout) }
 
 	// ======= Layouts of the user's own =======
 
@@ -140,6 +140,11 @@ final class AppModel: ObservableObject {
 	/// Removes a layout that was brought, with the keys changed in it.
 	func remove(layout id: String) {
 		do {
+			// The keyboards that had it keep their languages.
+			for var keyboard in settings.keyboards.all where settings.hasKeyboards && keyboard.layout == id {
+				keyboard.layout = Settings.usualLayout
+				change { $0.change(keyboard) }
+			}
 			if settings.layout == id { settings.layout = Settings.usualLayout }
 			settings.forgetKeys(of: id)
 			try Store.remove(layout: id)

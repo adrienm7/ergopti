@@ -84,6 +84,7 @@ LinearGradient
 List
 Logger
 Menu
+NLLanguage
 NLLanguageRecognizer
 NSLayoutConstraint
 NSMutableParagraphStyle
@@ -216,6 +217,7 @@ leadingAnchor
 leftAnchor
 moveRow
 needsInputModeSwitchKey
+primaryLanguage
 register
 requestSupplementaryLexicon
 rightAnchor

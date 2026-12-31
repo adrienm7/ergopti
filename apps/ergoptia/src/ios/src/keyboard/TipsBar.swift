@@ -25,6 +25,11 @@ final class TipsBar: UIView {
 	var layoutName = "" {
 		didSet { if layoutName != oldValue { shown = nil } }
 	}
+	/// How a screen reader says the keyboard in use, for who has several: the button then goes to the next one, and lists
+	/// all of them once held.
+	var keyboardSaid: String? {
+		didSet { if keyboardSaid != oldValue { shown = nil } }
+	}
 	/// Whether the screen may cut the keyboard in two.
 	var isWide = false {
 		didSet { if isWide != oldValue { shown = nil } }
@@ -53,6 +58,8 @@ final class TipsBar: UIView {
 	/// An offer was held, and the user answered.
 	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
+	/// The button of the keyboard was held.
+	var onKeyboards: (() -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
 	/// Beside the offers, so that they never hide the way to the emojis.
@@ -367,11 +374,22 @@ final class TipsBar: UIView {
 		}
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onButton?(kind) })
 		button.accessibilityLabel = KeySign.name(kind)
-		if kind == .layouts { button.accessibilityValue = layoutName }
+		if kind == .layouts, let said = keyboardSaid, !isShort {
+			button.accessibilityLabel = Texts.Keyboards.button.with("keyboard", said)
+			button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldName)))
+			button.accessibilityCustomActions = [
+				UIAccessibilityCustomAction(name: Texts.Keyboards.mine) { [weak self] _ in
+					self?.onKeyboards?()
+					return true
+				}
+			]
+		} else if kind == .layouts { button.accessibilityValue = layoutName }
 		if kind == .quiet { button.accessibilityValue = isOn ? "Activé" : "Désactivé" }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
 		return button
 	}
+
+	@objc private func heldName(_ press: UILongPressGestureRecognizer) { if press.state == .began { onKeyboards?() } }
 
 	private func offer(_ tip: Tip) -> UIView {
 		let offer = OfferView(tip: tip, look: look, choices: choices)

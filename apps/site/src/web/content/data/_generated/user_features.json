@@ -431,10 +431,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "iOS tells no keyboard which application it writes in.",
+						"fr": "iOS ne dit à aucun clavier dans quelle application il écrit."
+					}
 				}
 			},
 			"on": {
@@ -452,7 +455,8 @@
 						"fr": "Nom et langues toujours sur Espace"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{

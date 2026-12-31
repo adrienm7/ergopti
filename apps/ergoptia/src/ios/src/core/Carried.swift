@@ -49,14 +49,14 @@ public struct Carried: Sendable {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
 	}
 
-	/// Gives the user's own hotstrings, then those of the families that are on.
+	/// Gives the user's own hotstrings, then those of the families that are on and of use for the keyboard in use.
 	public func fill(_ hotstrings: Hotstrings, _ settings: Settings) throws {
 		for own in settings.hotstrings {
 			let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
 			hotstrings.add(
 				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
 		}
-		for family in try families() where settings.isOn(family) {
+		for family in try families() where settings.isUsed(family) {
 			try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
 		}
 	}

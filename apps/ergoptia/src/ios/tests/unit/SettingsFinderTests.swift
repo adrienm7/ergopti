@@ -64,13 +64,18 @@ final class SettingsFinderTests: XCTestCase {
 	/// The search says of each line it shows what hides it: a setting that is nowhere stopped the app, or left it unsaid.
 	func testEveryLineFoundSaysWhatHidesIt() throws {
 		let catalog = try catalog()
-		let settings = try Settings(catalog)
+		let one = try Settings(catalog)
+		var several = one
+		several.take(keyboards: "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\"]}]")
 		let layouts = SettingsFinder.Line(id: Settings.layoutName, page: "layouts", title: "Disposition", name: "Disposition utilisée")
-		let finder = SettingsFinder(catalog, others: [layouts])
-		for page in catalog.pages where page.isHidden != true {
-			for row in page.rows {
-				for line in finder.find(row.label) where line.id == row.id {
-					XCTAssertEqual(finder.behind(line, settings) == nil, settings.shows(row), row.id)
+		let keyboards = SettingsFinder.Line(id: Settings.keyboardsName, page: "keyboards", title: "Mes claviers", name: "Mes claviers")
+		let finder = SettingsFinder(catalog, others: [layouts, keyboards])
+		for settings in [one, several] {
+			for page in catalog.pages where page.isHidden != true {
+				for row in page.rows {
+					for line in finder.find(row.label) where line.id == row.id {
+						XCTAssertEqual(finder.behind(line, settings) == nil, settings.shows(row), row.id)
+					}
 				}
 			}
 		}

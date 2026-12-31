@@ -84,7 +84,7 @@ struct SettingsPageView: View {
 				}
 			} else {
 				Picker(row.label, selection: .init(get: { model.settings[id(row)] }, set: { model.settings[id(row)] = $0 })) {
-					ForEach(row.choices(with: model.settings[id(row)]), id: \.value) { Text($0.name).tag($0.value) }
+					ForEach(model.choices(row, with: model.settings[id(row)]), id: \.value) { Text($0.name).tag($0.value) }
 				}
 			}
 		case .slider:
@@ -146,7 +146,7 @@ struct SettingsPageView: View {
 	/// How the choice in force is called.
 	private func name(_ row: SettingsCatalog.Row) -> String {
 		let value = model.settings[id(row)]
-		return row.choices(with: value).first { $0.value == value }?.name ?? ""
+		return model.choices(row, with: value).first { $0.value == value }?.name ?? ""
 	}
 
 	private func text(_ row: SettingsCatalog.Row) -> Binding<String> {
@@ -165,7 +165,7 @@ private struct ChoicePage: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		List(row.choices(with: model.settings[id]), id: \.value) { choice in
+		List(model.choices(row, with: model.settings[id]), id: \.value) { choice in
 			let isChosen = model.settings[id] == choice.value
 			Button {
 				model.settings[id] = choice.value

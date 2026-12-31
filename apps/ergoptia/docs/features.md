@@ -24,7 +24,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | --- | --- | --- | --- | --- | --- |
 | [Hundreds of layouts](#phone-layouts) | In another form | In another form | In another form | Yes | Yes |
 | [A word drawn with one finger](#swipe-typing) | No | No | No | Yes | Yes |
-| [Several keyboards, several languages](#several-keyboards) | In another form | In another form | In another form | Yes | Not yet |
+| [Several keyboards, several languages](#several-keyboards) | In another form | In another form | In another form | Yes | Yes |
 | [Keyboards of big keys](#big-keys) | No | No | No | Yes | Yes |
 | [Morse code](#morse-keyboard) | No | No | No | Yes | Yes |
 | [Braille with six dots](#braille-keyboard) | No | No | No | Yes | Yes |
@@ -75,6 +75,8 @@ Settings: Write a word by drawing it · Backspace takes a drawn word back whole
 A list of keyboards, each with its layout and its languages, and one slide to go from one to another. Hold Space, slide up, lift on the keyboard wanted: the letters, the words offered, the corrections, the dictation and the reading aloud all follow. The button of the layout goes to the next one. The same layout can be there twice with other languages, and each application can keep its keyboard.
 
 For example: AZERTY for French and German, QWERTY for English: hold Space, slide up, and the next word is corrected in English.
+
+- iOS: iOS tells no keyboard which application it writes in.
 
 Settings: Name and languages always on Space · Each application keeps its keyboard
 

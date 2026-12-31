@@ -76,6 +76,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// Values it may have besides, which are offered elsewhere than in its list, and how each is called.
 		let alsoValues: [Value]?
 		let alsoNames: [String]?
+		/// Whether it is an action, which may also go to one keyboard of the user.
+		public let isAction: Bool?
 		public let min: Int?
 		public let max: Int?
 		public let step: Int?
@@ -112,7 +114,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text), (.row, .text): return true
-			case (.choice, _): return values!.contains(value) || alsoValues?.contains(value) ?? false
+			case (.choice, _): return values!.contains(value) || alsoValues?.contains(value) ?? false || isAction == true && Settings.goesToKeyboard(value)
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= min! && number <= max!
 			default: return false
@@ -134,6 +136,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let id: String
 		public let name: String
 		public let hint: String
+		/// The one it writes, or nothing.
+		public let language: String
 		public let on: Bool
 	}
 
@@ -165,6 +169,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 	/// What may stand in a row of keys, and the rows ready to be taken.
 	public let actions: [RowKeys.Action]
 	public let rows: [RowKeys.Model]
+	/// What both phones hold of several keyboards.
+	public let keyboards: OwnKeyboards.Rules
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
 }
@@ -224,6 +230,9 @@ public struct Settings: Equatable, Sendable {
 		var held: [String: [String: String]]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
 		var foreign: [String: SettingsCatalog.Value]?
+		/// The keyboards of who has several, as `OwnKeyboards.text` writes them, and which one is in use.
+		var keyboards: String?
+		var keyboard: String?
 	}
 
 	/// A hotstring of the user's own.
@@ -244,8 +253,14 @@ public struct Settings: Equatable, Sendable {
 	/// The themes made by hand, by name.
 	let ready: [String: Palette.Ready]
 	/// The letters with their accents.
-	public let letterAccents: [String]
+	let everyoneAccents: [String]
 	var saved: Saved
+	public let keyboardRules: OwnKeyboards.Rules
+	/// The keyboards of the user, or nil for who has one: read once, since each key asks for its languages.
+	var list: OwnKeyboards? {
+		// Three texts and lists of texts: nothing there that JSON cannot hold.
+		didSet { saved.keyboards = list.map { try! $0.text() } }
+	}
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
@@ -263,9 +278,13 @@ public struct Settings: Equatable, Sendable {
 		}
 		(self.rows, self.followed) = (rows, followed)
 		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
-		letterAccents = catalog.letterAccents
+		everyoneAccents = catalog.letterAccents
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
+		keyboardRules = catalog.keyboards
+		// A list that cannot be read goes, and leaves the layout in use with the languages of before.
+		list = saved.keyboards.flatMap { try? OwnKeyboards(text: $0, catalog.keyboards) }
+		if list == nil { (saved.keyboards, saved.keyboard) = (nil, nil) }
 		self.saved = saved
 	}
 
@@ -283,6 +302,7 @@ public struct Settings: Equatable, Sendable {
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
 			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
+			if list != nil, let language = Settings.language(id) { return .flag(keyboard.languages.contains(language)) }
 			if let own = saved.values[id] { return own }
 			guard let other = followed[id] else { return usual }
 			if let wide = row.wideDefault, !isChosen(other) { return wide }
@@ -303,8 +323,8 @@ public struct Settings: Equatable, Sendable {
 
 	// ======= Choices made over the keys =======
 
-	private mutating func turned(_ id: String) {
-		if id == Settings.layoutName || rows[id]?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
+	mutating func turned(_ id: String) {
+		if Settings.aside.contains(id) || rows[id]?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
 	}
 
 	/// What the user chose over the keys. iOS lets a keyboard without full access write nowhere but in its own folder: the
@@ -323,18 +343,25 @@ public struct Settings: Equatable, Sendable {
 
 	/// Follows what the user chose over the keys.
 	public mutating func follow(_ choices: Choices) {
-		for (id, choice) in choices.made where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
+		// From the last name to the first, « keyboards » comes before the « keyboard » that is one of them.
+		for (id, choice) in choices.made.sorted(by: { $0.key > $1.key }) where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
 	}
 
 	/// Changes a setting over the keys, and notes it.
 	public mutating func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Choices) {
+		if list != nil, id == Settings.layoutName, case .text(let layout) = value {
+			return choose(.text(try! keyboards(with: layout).text()), for: Settings.keyboardsName, in: &choices)
+		}
 		choices.made[id] = .init(value: value, turn: saved.turns?[id] ?? 0)
 		write(value, to: id)
 	}
 
 	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
-		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
-			saved.values[id] = value
+		switch (id, value) {
+		case (Settings.layoutName, .text(let layout)): use(layout)
+		case (Settings.keyboardsName, .text(let text)): if take(keyboards: text) { use(keyboard.layout) }
+		case (Settings.keyboardName, .text(let one)): take(keyboard: one)
+		default: if accepts(value, for: id) { saved.values[id] = value }
 		}
 	}
 
@@ -362,7 +389,9 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	/// Whether a row says something with the other settings as they are.
-	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map(holds) ?? true }
+	public func shows(_ row: SettingsCatalog.Row) -> Bool {
+		!isLeftToKeyboards(row.id) && row.when.map(holds) ?? true
+	}
 
 	/// Whether what a row depends on is so.
 	func holds(_ condition: SettingsCatalog.Condition) -> Bool {
@@ -396,14 +425,16 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	public var layout: String {
-		get { saved.layout ?? Settings.usualLayout }
+		get { list == nil ? saved.layout ?? Settings.usualLayout : keyboard.layout }
 		set {
+			if list != nil { list = keyboards(with: newValue) }
 			use(newValue)
 			turned(Settings.layoutName)
+			turned(Settings.keyboardsName)
 		}
 	}
 
-	private mutating func use(_ layout: String) {
+	mutating func use(_ layout: String) {
 		saved.recent = [layout] + recentLayouts.filter { $0 != layout }.prefix(Settings.mostRecent - 1)
 		saved.layout = layout
 	}
@@ -506,18 +537,19 @@ public struct Settings: Equatable, Sendable {
 	/// Takes all the choices of other settings. What was forgotten stays so, and nothing chosen over the keys comes back.
 	public mutating func replace(by other: Settings) {
 		let now = saved
-		saved = other.saved
+		(list, saved) = (other.list, other.saved)
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
 		(saved.forgottenStatistics, saved.forgottenTouches) = (now.forgottenStatistics, now.forgottenTouches)
 		saved.turns = now.turns
-		for id in [Settings.layoutName] + rows.keys { turned(id) }
+		for id in Settings.aside + rows.keys { turned(id) }
 	}
 
 	/// Everything as it was at first; what was forgotten stays so.
 	public mutating func reset() {
+		list = nil
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
 			forgottenCopies: saved.forgottenCopies, forgottenTouches: saved.forgottenTouches, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
-		for id in [Settings.layoutName] + rows.keys { turned(id) }
+		for id in Settings.aside + rows.keys { turned(id) }
 	}
 }

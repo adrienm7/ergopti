@@ -130,6 +130,7 @@ enum KeySign {
 		case .clips: return "doc.on.clipboard"
 		case .settings: return "gearshape"
 		case .layouts: return "keyboard"
+		case .nextOwn: return "keyboard.badge.ellipsis"
 		case .undo: return "arrow.uturn.backward"
 		case .redo: return "arrow.uturn.forward"
 		case .speak: return "speaker.wave.2"
@@ -179,6 +180,7 @@ enum KeySign {
 		case .clips: return "Presse-papiers"
 		case .settings: return "Réglages du clavier"
 		case .layouts: return "Choix de la disposition"
+		case .nextOwn: return Texts.Keyboards.next
 		case .undo: return "Annuler"
 		case .redo: return "Rétablir"
 		case .speak: return "Lire à voix haute"

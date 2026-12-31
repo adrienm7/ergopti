@@ -142,6 +142,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.heldUses = Store.heldUses()
 		Memory.log("with its data")
 		laps.end("the rest")
+		tellLanguage()
 		build()
 		laps.end("views")
 		Store.log.notice("built in \(laps.text, privacy: .public)")
@@ -175,7 +176,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func offerEmojis() {
 		let all = allEmojis()
 		let uses = Store.emojiUses()
-		model.typist.emojisNamed = { all.named($0, uses: uses, max: $1) }
+		model.typist.emojisNamed = { [weak self] in all.named($0, uses: uses, max: $1, names: self?.model.settings.emojiNames) }
 	}
 
 	private func allEmojis() -> Emojis {
@@ -256,6 +257,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			self?.changed()
 		}
 		bar.onButton = { [weak self] kind in self?.press(kind) }
+		bar.onKeyboards = { [weak self] in
+			self?.model.listKeyboards()
+			self?.changed()
+		}
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.frame = view.bounds
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -512,12 +517,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		likely = model.typist.nextLetters()
 		(bar.keysHaveEmojis, bar.isWriting) = (model.keysHaveEmojis, model.typist.isWriting)
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
-		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
+		(bar.layoutName, bar.isWide) = (model.title?.short ?? model.typist.layout.name, model.mode.isWide)
+		bar.keyboardSaid = model.said
 		switch model.page {
 		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
-		case .emojis, .clips, .layouts: bar.showPageButtons()
+		case .emojis, .clips, .layouts, .keyboards: bar.showPageButtons()
 		}
 		showSpeed()
 		placeWords()
@@ -665,6 +671,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// A button of the bar does what its key would.
 	private func press(_ kind: KeyKind) {
+		if kind == .layouts, model.settings.hasKeyboards {
+			// Beside the keys, the button that says the keyboard goes to the next one; under a page, it leads to them.
+			if model.page.isList { model.listKeyboards() } else { go(1) }
+			return changed()
+		}
 		let key = Key(kind: kind)
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
 		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
@@ -689,6 +700,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .deleteForward: deleteForward(1)
 		case .deleteWordForward: deleteForward(model.nextWord)
 		case .lastLayout: if let last = model.settings.recentLayouts.dropFirst().first { use(layout: last) }
+		case .ownKeyboard(let steps): go(steps)
+		case .givenKeyboard(let id):
+			// One that is gone leaves the keyboard in use.
+			if model.settings.keyboards.all.contains(where: { $0.id == id }) { use(keyboard: id) }
 		}
 	}
 
@@ -698,7 +713,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			saying = "Rien à lire ici"
 			return
 		}
-		speech.toggle(text, rate: Double(model.settings.number("voiceRate")) / 100)
+		speech.toggle(text, rate: Double(model.settings.number("voiceRate")) / 100, languages: model.settings.spoken)
 	}
 
 	private func move(_ by: Int) {
@@ -793,7 +808,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		if text != nil { model.start(.search) } else {
 			startField()
 			// Closing the search goes back to the list it was opened from.
-			if let list = [Page.emojis, .clips, .layouts].first(where: { $0.tag == page.tag }), !shown.isList { model.show(list) }
+			if let list = [Page.emojis, .clips, .layouts, .keyboards].first(where: { $0.tag == page.tag }), !shown.isList { model.show(list) }
 		}
 		place()
 		changed()
@@ -805,6 +820,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		switch page {
 		case .emojis: return emojiPage()
 		case .layouts: return layoutPage()
+		case .keyboards: return keyboardsPage()
 		default: return clipPage()
 		}
 	}
@@ -853,6 +869,64 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		} catch {
 			Store.log.error("layout \(id) not read: \(error)")
 		}
+	}
+
+	/// Goes so many places further among the keyboards of the user.
+	private func go(_ steps: Int) {
+		let settings = model.settings
+		if settings.hasKeyboards { use(keyboard: settings.keyboards.keyboard(steps, after: settings.keyboard.id).id) }
+	}
+
+	/// Types with another keyboard of the user, in its languages.
+	private func use(keyboard id: String) {
+		let before = model.settings.keyboard
+		do {
+			let layout = try Store.layout(model.settings.keyboards.keyboard(id).layout, model.settings)
+			closePage()
+			choose(.text(id), for: "keyboard")
+			startField()
+			if Set(model.settings.keyboard.languages) == Set(before.languages) { model.use(layout) } else {
+				let learned = words.learned
+				words = try Self.keptWords.value(for: Chosen(settings: model.settings, wishes: wishesDate)) {
+					let words = try Store.words(model.settings)
+					// What was learned since the keyboard opened is not written yet.
+					try words.remember(learned)
+					return words
+				}
+				placed = nil
+				let settings = model.settings
+				hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
+				model.use(layout, words, hotstrings)
+			}
+			tellLanguage()
+			keys.tell()
+		} catch {
+			Store.log.error("the keyboard \(id, privacy: .public) is not used: \(error)")
+		}
+	}
+
+	/// Tells iOS the main language of the keyboard, which it gives to the application.
+	private func tellLanguage() { if let language = model.settings.spoken.first { primaryLanguage = language } }
+
+	func keyboardView(_ view: KeyboardView, namesLayout id: String) -> String { layoutNames[id] ?? id }
+
+	/// How every layout is called, read for who has several keyboards.
+	private lazy var layoutNames: [String: String] = {
+		do { return Dictionary(try Store.layouts().map { ($0.id, $0.name) }) { first, _ in first } } catch {
+			fatalError("the layouts cannot be read: \(error)")
+		}
+	}()
+
+	private func keyboardsPage() -> PageView {
+		let page = KeyboardsPage(settings: model.settings, names: layoutNames, look: look) { [weak self] in
+			self?.model.show(.layouts)
+			self?.changed()
+		}
+		page.onKeyboard = { [weak self] id in
+			self?.use(keyboard: id)
+			self?.changed()
+		}
+		return page
 	}
 
 	private func layoutPage() -> PageView {
@@ -959,6 +1033,7 @@ extension Page {
 		case .emojis: return 4
 		case .clips: return 5
 		case .layouts: return 6
+		case .keyboards: return 7
 		}
 	}
 }

@@ -53,8 +53,10 @@ final class KeyboardUITests: XCTestCase {
 	/// Starts the app with these settings and no others, so that no test depends on the one before.
 	/// - Parameter values: « "id": value », as a file of settings holds them.
 	/// - Parameter layout: The layout of the library to type with, the usual one when nil.
-	private func launch(_ values: String = "", layout: String? = nil) {
-		let chosen = layout.map { "\"layout\": \"\($0)\", " } ?? ""
+	/// - Parameter keyboards: The list of who has several, as the settings store it; none when nil.
+	private func launch(_ values: String = "", layout: String? = nil, keyboards: String? = nil) {
+		let list = keyboards.map { "\"keyboards\": \"\($0.replacingOccurrences(of: "\"", with: "\\\""))\", " } ?? ""
+		let chosen = list + (layout.map { "\"layout\": \"\($0)\", " } ?? "")
 		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}", "-slower", "\(KeyboardUITests.slower)"]
 		app.launch()
 	}
@@ -238,6 +240,56 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
 		XCTAssertEqual(key("KeyQ").label.lowercased(), "a", "the keys are those of the layout chosen")
 		picture("azerty")
+	}
+
+	/// Several keyboards: the button of the bar goes to the next one, a finger held on the space bar goes up to another, and
+	/// a long press on the button lists them.
+	func testChangesBetweenSeveralKeyboards() {
+		launch(
+			layout: "azerty",
+			keyboards: """
+				[{"id":"k1","layout":"azerty","languages":["fr","de"]},{"id":"k2","layout":"qwerty","languages":["en"]},\
+				{"id":"k3","layout":"bepo","languages":["fr"]}]
+				""")
+		_ = open("try")
+		picture("keyboards")
+		let (place, name) = (key("KeyQ"), app.buttons["bar-layouts"])
+		XCTAssertEqual(place.label.lowercased(), "a")
+		openPage("layouts")
+		XCTAssertTrue(has(place, "q"), "the button goes to the next keyboard")
+		picture("keyboards-told")
+		let space = key("space")
+		let middle = space.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+		middle.press(forDuration: 1, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -space.frame.height)))
+		XCTAssertTrue(has(place, "b"), "the finger went up to the one after")
+		XCTAssertTrue(name.waitForExistence(timeout: KeyboardUITests.patience))
+		name.press(forDuration: 1)
+		XCTAssertTrue(app.tables["keyboards"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("keyboards-list")
+		app.cells["keyboard-k1"].tap()
+		XCTAssertTrue(has(place, "a"), "the list goes to any of them")
+	}
+
+	/// Whether a key comes to write this letter.
+	private func has(_ key: XCUIElement, _ letter: String) -> Bool {
+		let writes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label ==[c] %@", letter), object: key)
+		return XCTWaiter().wait(for: [writes], timeout: KeyboardUITests.patience) == .completed
+	}
+
+	/// The menu offers a second keyboard to who has one, and lists them from then on.
+	func testListsTheKeyboardsInTheMenu() {
+		let add = app.descendants(matching: .any).matching(identifier: "keyboard-add").firstMatch
+		reach(add)
+		picture("menu-one-keyboard")
+		launch(
+			layout: "azerty",
+			keyboards: "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\"]},{\"id\":\"k2\",\"layout\":\"qwerty\",\"languages\":[\"en\"]}]")
+		let second = app.descendants(matching: .any).matching(identifier: "keyboard-k2").firstMatch
+		reach(second)
+		picture("menu-keyboards")
+		second.tap()
+		XCTAssertTrue(key("keyboard-remove").waitForExistence(timeout: KeyboardUITests.patience) || key("keyboard-layout").exists)
+		picture("menu-keyboard")
 	}
 
 	/// Its own key hides it, and the field, which was never left, calls it back: in run 52839650263 it did not come the third

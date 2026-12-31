@@ -12,8 +12,8 @@
  * 1. The tests are read from their source and dealt one by one: a new test falls
  *    in exactly one part, with no list to keep up to date.
  * 2. An Intel Mac needs three hours for all of them (run 52765549495) and is given
- *    at once: eight share them. The iPad draws more and is slower there: ten of its
- *    tests did not end in 90 minutes (run 52884016559), so it is cut in four. Apple
+ *    at once: nine share them. The iPad draws more and is slower there: ten of its
+ *    tests did not end in 90 minutes (run 52884016559), so it is cut in five. Apple
  *    silicon is scarce, and faster: three.
  * 3. The figures are a part of their own. Their release build, beside a simulator,
  *    was stopped after 30 minutes on that run.
@@ -28,7 +28,7 @@ const FIGURES = 'figures';
 /** What only builds the app with its tests, and types nothing. */
 const BUILD = 'build';
 /** How many Intel Macs share the tests of each. */
-const INTEL_SHARES = Object.freeze({ iphone: 3, ipad: 4 });
+const INTEL_SHARES = Object.freeze({ iphone: 3, ipad: 5 });
 /** Those a workflow runs on each kind of Mac. */
 const PARTS = Object.freeze({
 	apple: [...Object.keys(DEVICES), FIGURES],
@@ -42,7 +42,7 @@ const PARTS = Object.freeze({
 
 /**
  * Reads the name of a part.
- * @param {string} name « iphone », « ipad-2-of-4 » or « figures ».
+ * @param {string} name « iphone », « ipad-2-of-5 » or « figures ».
  * @returns {{name: string, device: string, type: string, index: number, count: number}|{name: string, device: null}}
  *   Which share of the tests it runs, on which simulator; no device for the figures, which choose theirs.
  * @throws When no part has this name.

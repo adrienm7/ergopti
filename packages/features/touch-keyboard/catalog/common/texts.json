@@ -44,6 +44,9 @@
 		"cancel": "Annuler",
 		"keep": "Enregistrer",
 		"gone": "retiré",
+		"next": "Mon clavier suivant",
+		"notFound": "Aucun clavier ne correspond",
+		"wordless": "pas encore de mots sur ce téléphone : les touches écrivent, sans proposition ni correction",
 		"one": "Clavier",
 		"oneHelp": "Sa disposition et ses langues"
 	},

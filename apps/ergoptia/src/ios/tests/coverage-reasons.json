@@ -35,6 +35,23 @@
 				"why": "caller"
 			}
 		],
+		"OwnKeyboards.swift": [
+			{
+				"at": "guard let place = place(id) else { preconditionFailure(\"no keyboard \\(id)\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(!isFull(rules), \"no more keyboards\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(all.count > 1, \"the last keyboard stays\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
 		"Settings.swift": [
 			{
 				"at": "guard let row = rows[id], let usual = row.default else { preconditionFailure(\"no setting \\(id)\") }",

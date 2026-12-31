@@ -19,10 +19,14 @@ public struct OwnKeyboards: Equatable, Sendable {
 		public struct Language: Decodable, Sendable {
 			public let id: String
 			public let input: Input
+			/// The letters with an accent it writes, the most frequent first.
+			public let accents: String
 		}
 
 		public let most: Int
 		public let rise, row: Double
+		/// How far a finger slides along the space bar to change of keyboard, where that moves no cursor, in points.
+		public let slide: Double
 		public let shownMs: Int
 		public let byApp: String
 		/// What the identity of a keyboard and the code of a language look like.
@@ -31,11 +35,10 @@ public struct OwnKeyboards: Equatable, Sendable {
 
 		private enum CodingKeys: String, CodingKey {
 			case most, rise, row, id, code, languages
+			case slide = "slide_dp"
 			case shownMs = "shown_ms"
 			case byApp = "by_app"
 		}
-
-		public init(json: Data) throws { self = try JSONDecoder().decode(Rules.self, from: json) }
 	}
 
 	/// One of them.
@@ -58,6 +61,16 @@ public struct OwnKeyboards: Equatable, Sendable {
 
 		/// What a screen reader says: « AZERTY, Français, Allemand ».
 		public func said(layout: String, languages names: [String]) -> String { ([name ?? layout] + names).joined(separator: ", ") }
+
+		/// Whether what is of one language, or of none, is of use there.
+		public func serves(_ language: String) -> Bool { language.isEmpty || languages.contains(language) }
+
+		/// A letter with its accents, those of its languages first and the others in the order everyone has.
+		/// - Parameter usual: The letter, then its accents.
+		public func accents(_ usual: String, _ known: [Rules.Language]) -> String {
+			let own = languages.flatMap { id in known.filter { $0.id == id }.flatMap(\.accents) }.filter(usual.dropFirst().contains)
+			return (Array(usual.prefix(1)) + own + Array(usual.dropFirst())).reduce(into: "") { if !$0.contains($1) { $0.append($1) } }
+		}
 
 		/// The ways to write it needs: « letters » for all the languages written so, then each language that converts. More than
 		/// one means a key that goes from one to the other.
@@ -102,20 +115,16 @@ public struct OwnKeyboards: Equatable, Sendable {
 		return String(decoding: try encoder.encode(all), as: UTF8.self)
 	}
 
-	private static func number(_ id: String) -> Int? {
-		guard id.hasPrefix(mark), id.wholeMatch(of: /k[1-9][0-9]{0,8}/) != nil else { return nil }
-		return Int(id.dropFirst(mark.count))
-	}
-
 	private func place(_ id: String) -> Int? { all.firstIndex { $0.id == id } }
+
+	/// Where one of the list is; whoever changes it took it from there.
+	private func placed(_ id: String) -> Int {
+		guard let place = place(id) else { preconditionFailure("no keyboard \(id)") }
+		return place
+	}
 
 	/// The keyboard of this id; the first when it is gone.
 	public func keyboard(_ id: String) -> Keyboard { all[place(id) ?? 0] }
-
-	/// Every language typed on one of them, whose files the phone keeps.
-	public var languages: [String] {
-		all.flatMap(\.languages).reduce(into: []) { found, code in if !found.contains(code) { found.append(code) } }
-	}
 
 	// ======= Changing of keyboard =======
 
@@ -153,23 +162,25 @@ public struct OwnKeyboards: Equatable, Sendable {
 
 	public func isFull(_ rules: Rules) -> Bool { all.count >= rules.most }
 
-	/// The number after the greatest: one that left is not given again while a later one is there.
-	private var fresh: String { "\(OwnKeyboards.mark)\(1 + (all.compactMap { OwnKeyboards.number($0.id) }.max() ?? 0))" }
+	/// The number after the greatest: one that left is not given again while a later one is there. What reads a list lets in
+	/// no other id than these, and none without a keyboard.
+	private func fresh(_ rules: Rules) -> String {
+		precondition(!isFull(rules), "no more keyboards")
+		return "\(OwnKeyboards.mark)\(1 + all.map { Int($0.id.dropFirst(OwnKeyboards.mark.count))! }.max()!)"
+	}
 
 	/// Adds a keyboard at the end.
 	@discardableResult
 	public mutating func add(layout: String, languages: [String], _ rules: Rules) -> Keyboard {
-		precondition(!isFull(rules), "no more keyboards")
-		all.append(Keyboard(id: fresh, layout: layout, languages: languages))
+		all.append(Keyboard(id: fresh(rules), layout: layout, languages: languages))
 		return all[all.count - 1]
 	}
 
 	/// Adds the same keyboard after it.
 	@discardableResult
 	public mutating func copy(_ id: String, _ rules: Rules) -> Keyboard {
-		precondition(!isFull(rules), "no more keyboards")
-		let (place, one) = (place(id) ?? 0, keyboard(id))
-		all.insert(Keyboard(id: fresh, layout: one.layout, languages: one.languages, name: one.name), at: place + 1)
+		let (place, one) = (placed(id), keyboard(id))
+		all.insert(Keyboard(id: fresh(rules), layout: one.layout, languages: one.languages, name: one.name), at: place + 1)
 		return all[place + 1]
 	}
 
@@ -177,19 +188,17 @@ public struct OwnKeyboards: Equatable, Sendable {
 	/// - Returns: The keyboard in use from then on.
 	public mutating func remove(_ id: String, now: String) -> String {
 		precondition(all.count > 1, "the last keyboard stays")
-		guard let place = place(id) else { return now }
+		let place = placed(id)
 		all.remove(at: place)
 		return id == now ? all[min(place, all.count - 1)].id : now
 	}
 
 	public mutating func move(_ id: String, to place: Int) {
-		guard let from = self.place(id) else { return }
-		all.insert(all.remove(at: from), at: place)
+		all.insert(all.remove(at: placed(id)), at: place)
 	}
 
 	/// Puts a changed keyboard in the place of the one of its id.
 	public mutating func change(_ one: Keyboard) {
-		guard let place = place(one.id) else { preconditionFailure("no keyboard \(one.id)") }
-		all[place] = one
+		all[placed(one.id)] = one
 	}
 }

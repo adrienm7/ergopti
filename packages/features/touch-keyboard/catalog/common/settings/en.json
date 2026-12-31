@@ -988,6 +988,8 @@
 		"Passer à l’un de mes claviers…": "Go to one of my keyboards…",
 		"Passer au clavier {keyboard}": "Go to the keyboard {keyboard}",
 		"Mon clavier suivant": "My next keyboard",
+		"Aucun clavier ne correspond": "No keyboard matches",
+		"pas encore de mots sur ce téléphone : les touches écrivent, sans proposition ni correction": "no words on this phone yet: the keys write, without suggestion nor correction",
 		"Mon clavier précédent": "My previous keyboard",
 		"Choisir parmi mes claviers": "Choose among my keyboards",
 		"Changer de clavier": "Change keyboard"

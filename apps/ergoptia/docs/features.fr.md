@@ -24,7 +24,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
-| [Plusieurs claviers, plusieurs langues](#several-keyboards) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Plusieurs claviers, plusieurs langues](#several-keyboards) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Oui |
 | [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Oui |
 | [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Oui |
@@ -75,6 +75,8 @@ Réglages : Écrire un mot en le traçant · Effacer retire tout un mot tracé
 Une liste de claviers, chacun avec sa disposition et ses langues, et un glissé pour passer de l’un à l’autre. Maintenir Espace, glisser vers le haut, relâcher sur le clavier voulu : les lettres, les mots proposés, les corrections, la dictée et la lecture à voix haute suivent. Le bouton de la disposition passe au suivant. La même disposition peut y être deux fois avec d’autres langues, et chaque application peut garder son clavier.
 
 Par exemple : AZERTY pour le français et l’allemand, QWERTY pour l’anglais : maintenir Espace, glisser vers le haut, et le mot suivant est corrigé en anglais.
+
+- iOS : iOS ne dit à aucun clavier dans quelle application il écrit.
 
 Réglages : Nom et langues toujours sur Espace · Chaque application garde son clavier
 

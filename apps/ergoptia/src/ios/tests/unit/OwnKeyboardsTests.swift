@@ -21,6 +21,8 @@ final class OwnKeyboardsTests: XCTestCase {
 		struct Title: Decodable { let keyboard, layout, shown, said: String; let names: [String] }
 		struct Above: Decodable { let list: [String]; let now: String; let rows: Int; let shown: [String]; let all: Bool }
 		struct Over: Decodable { let up: Double; let rows: Int; let row: Int? }
+		struct Accents: Decodable { let languages: [String]; let usual, first: String }
+		struct Serves: Decodable { let language: String; let languages: [String]?; let serves: Bool }
 		struct Inputs: Decodable { let keyboard: String; let inputs: [String] }
 
 		let texts: [Text]
@@ -31,13 +33,15 @@ final class OwnKeyboardsTests: XCTestCase {
 		let over: [Over]
 		let languages: [OwnKeyboards.Rules.Language]
 		let inputs: [Inputs]
+		let accents: [Accents]
+		let serves: [Serves]
 	}
 
 	private func cases() throws -> Cases {
 		try JSONDecoder().decode(Cases.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/keyboards_vectors.json")))
 	}
 
-	private func rules() throws -> OwnKeyboards.Rules { try OwnKeyboards.Rules(json: Data(Fixtures.text("keyboards.json").utf8)) }
+	private func rules() throws -> OwnKeyboards.Rules { try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)).keyboards }
 
 	private func one(_ line: String) -> OwnKeyboards.Keyboard {
 		let fields = line.split(separator: " ", maxSplits: 3).map(String.init)
@@ -115,6 +119,19 @@ final class OwnKeyboardsTests: XCTestCase {
 		}
 		XCTAssertGreaterThanOrEqual(all.over.count, 8)
 		for item in all.over { XCTAssertEqual(OwnKeyboards.row(up: item.up, rows: item.rows, rules), item.row, "\(item)") }
+	}
+
+	func testWhatIsOfALanguageFollowsTheKeyboard() throws {
+		let (all, rules) = (try cases(), try rules())
+		func keyboard(_ languages: [String]) -> OwnKeyboards.Keyboard { .init(id: "k1", layout: "x", languages: languages) }
+		XCTAssertGreaterThanOrEqual(all.accents.count, 7)
+		for item in all.accents { XCTAssertEqual(keyboard(item.languages).accents(item.usual, rules.languages), item.first, "\(item)") }
+		XCTAssertGreaterThanOrEqual(all.serves.count, 5)
+		// Without languages there is no list, and everything is of use: the settings answer before a keyboard is asked.
+		for item in all.serves {
+			guard let languages = item.languages else { XCTAssertTrue(item.serves); continue }
+			XCTAssertEqual(keyboard(languages).serves(item.language), item.serves, "\(item)")
+		}
 	}
 
 	func testALanguageMayNeedAWayToWriteOfItsOwn() throws {

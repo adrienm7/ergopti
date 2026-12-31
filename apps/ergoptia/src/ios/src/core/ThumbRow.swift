@@ -9,6 +9,8 @@ public enum KeyKind: String, Sendable, CaseIterable {
 	case character, text
 	case space, back, word, shift, alt, page, emoji, star, enter, globe, left, right, hide, tab, clips, settings, layouts
 	case undo, redo, speak, copy, paste, delete, up, down, hands, caps, cut, stand
+	/// Goes to the next keyboard of the user, where the globe goes to that of another application.
+	case nextOwn = "nextkeyboard"
 	/// Leaves the text as it is typed, or not any more.
 	case quiet
 	case deleteWord = "deleteword"

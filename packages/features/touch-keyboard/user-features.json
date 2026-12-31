@@ -63,7 +63,13 @@
 					"see": "layout-emulation"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "iOS tells no keyboard which application it writes in.",
+						"fr": "iOS ne dit à aucun clavier dans quelle application il écrit."
+					}
+				}
 			},
 			"text": {
 				"en": {

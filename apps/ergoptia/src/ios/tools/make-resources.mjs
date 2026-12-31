@@ -260,6 +260,7 @@ function action(id, usual, label, nothing) {
 		default: list.some((action) => action.id === usual) ? usual : 'none',
 		values: list.map((action) => action.id),
 		names: list.map((action) => (action.id === 'none' ? nothing : action.name)),
+		isAction: true,
 		label
 	};
 }
@@ -444,7 +445,8 @@ function settings() {
 			profiles: profiles(OWN.profiles),
 			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
-			rows: bottom
+			rows: bottom,
+			keyboards: common('keyboards')
 		})
 	);
 	const { families } = common('hotstrings');

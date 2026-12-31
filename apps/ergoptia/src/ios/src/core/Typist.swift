@@ -274,8 +274,8 @@ public final class Typist {
 	public var options = Options()
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
-	let hotstrings: Hotstrings
-	let words: WordService?
+	private(set) var hotstrings: Hotstrings
+	private(set) var words: WordService?
 	let rules: TypingRules
 	private weak var target: TextTarget?
 	/// The signs that go around a selection.
@@ -341,6 +341,13 @@ public final class Typist {
 		self.words = words
 		capitals = words?.capitals ?? Capitals(shortened: [], titles: [], openings: "")
 		self.target = target
+	}
+
+	/// Writes in other languages from now on: what the words before made cannot be taken back.
+	func speak(_ words: WordService, _ hotstrings: Hotstrings) {
+		moved()
+		(self.words, self.hotstrings) = (words, hotstrings)
+		(ended, capitals) = ([], words.capitals)
 	}
 
 	/// Another field, or another place in it: nothing before can be taken back.

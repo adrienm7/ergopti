@@ -60,6 +60,8 @@ public struct Backup: Sendable {
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
 	/// What begins the name of the keys changed in a layout, and that of the signs of their long press.
 	private static let (ownKeys, held) = ("own_", "long_")
+	/// The keyboards of the user, and which one is in use.
+	private static let (keyboards, keyboard) = (Settings.keyboardsName, Settings.keyboardName)
 
 	/// What a file gives.
 	public let settings: Settings
@@ -97,6 +99,7 @@ public struct Backup: Sendable {
 		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty { file.texts[ownKeys + id] = try json(keys) }
 		for (id, keys) in saved.held ?? [:] where !keys.isEmpty { file.texts[held + id] = try json(keys) }
 		file.texts[layout] = settings.layout
+		(file.texts[keyboards], file.texts[keyboard]) = (saved.keyboards, saved.keyboard)
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
 			file.texts[hotstrings] = lines(own)
@@ -130,9 +133,17 @@ public struct Backup: Sendable {
 		let chosen = file.texts[Backup.layout] ?? Settings.usualLayout
 		guard known(chosen) || layouts[chosen] != nil else { throw KeyboardDataError("disposition absente : \(chosen)") }
 		settings.layout = chosen
+		if let text = file.texts[Backup.keyboards] {
+			// Taken whole or not at all: without its list, the file still says a layout and languages.
+			guard settings.take(keyboards: text) else { throw KeyboardDataError("claviers illisibles") }
+			for keyboard in settings.keyboards.all where !known(keyboard.layout) && layouts[keyboard.layout] == nil {
+				throw KeyboardDataError("disposition absente : \(keyboard.layout)")
+			}
+			settings.take(keyboard: file.texts[Backup.keyboard] ?? "")
+		}
 		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
 			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
-		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
+		for (name, value) in values where !Settings.aside.contains(name) && !Backup.local.contains(name) {
 			switch (name, value) {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
