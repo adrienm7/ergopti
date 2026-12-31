@@ -394,6 +394,11 @@ local function traverse(backend, retain_focus)
 	if #scoped > 0 then
 		ok, traversal_error = pcall(function()
 			for _, window in ipairs(scoped) do visit(window, 2) end
+			-- Chrome shows its window empty until something asks what only a reader of the
+			-- screen asks. The attributes are such a question: the tree is there at the next walk.
+			if visited == #scoped and not failed and type(backend.identity) == "function" then
+				for _, window in ipairs(scoped) do backend.identity(window) end
+			end
 		end)
 		for _, window in ipairs(scoped) do owned[#owned + 1] = window end
 	else

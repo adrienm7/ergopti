@@ -114,6 +114,30 @@ helpers.describe("AT-SPI focus query", function()
 		helpers.assert_eq(answer(page(), text, password), { nil, false }, "nor do two fields")
 	end)
 
+	-- A real Chromium 159 shows its window without a child until its attributes are asked.
+	helpers.it("wakes the window that shows nothing, and no other (chrome-empty-window-2026-12-31)", function()
+		local asked = {}
+		local function answer(window)
+			local desktop = { id = "desktop", children = { { id = "browser", children = { window } } } }
+			local fake = backend(desktop)
+			fake.active = function(node) return node.active == true end
+			fake.identity = function(node)
+				asked[#asked + 1] = node.id
+				if node == window then node.children = { { id = "field", focused = true, role = 79 } } end
+				return { name = "", attributes = {} }
+			end
+			AtspiFocus._set_backend_for_test(fake)
+			return { AtspiFocus.get_role() }
+		end
+		local window = { id = "window", active = true }
+		helpers.assert_eq(answer(window), { nil, false }, "nothing is known yet")
+		helpers.assert_eq(answer(window), { 79, true }, "the next walk finds the field")
+		helpers.assert_eq(asked, { "window", "field" })
+		answer({ id = "window", active = true, children = { { id = "label", role = 29 } } })
+		answer({ id = "window", active = false })
+		helpers.assert_eq(#asked, 2, "neither a window with a child nor one in the background is asked")
+	end)
+
 	helpers.it("searches the whole desktop when no window is active", function()
 		-- No window manager: nothing is ACTIVE, and two focused fields stay an
 		-- ambiguity rather than a guess.
