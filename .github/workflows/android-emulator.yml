@@ -111,8 +111,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-          yes | "$tools/sdkmanager" --licenses > /dev/null || true
-          "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
+          bash tools/ci/runner/retry-network.sh tools/ci/runner/install-android-sdk.sh platform-tools emulator "$IMAGE"
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
           # Before Android 12 no command plugs a keyboard: the phone has one of its own

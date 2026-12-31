@@ -2,12 +2,13 @@
 
 /**
  * ==============================================================================
- * TEST MODULE: Git Reads Of The Workflows Survive A Short Outage
+ * TEST MODULE: Downloads Of The Workflows Survive A Short Outage
  * DESCRIPTION:
  * On 2026-12-27 a hosted Mac could not resolve github.com for about three minutes.
  * The only git fetch of its build step had one attempt: the release run stopped there.
  * Two publishing steps also took any failure of Git for « the branch does not exist »
- * and started an empty one.
+ * and started an empty one. On 2026-12-31 Google cut the download of a phone's image:
+ * sdkmanager had one attempt too, and the tests of that Android never began.
  * ==============================================================================
  */
 
@@ -24,6 +25,7 @@ const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const HELPER = 'retry-network.sh';
 const SCRIPT = path.join(repoPaths.abs('tools.ci'), 'runner', HELPER);
+const SDK = 'install-android-sdk.sh';
 
 // Reads that keep one command of their own, by the file and what tells the line.
 const OWN = [
@@ -32,9 +34,11 @@ const OWN = [
 ];
 const READS = /\bgit\s(?:-C\s+(?:"[^"]*"|\S+)\s+)?(?:fetch|clone|pull|ls-remote)\s/;
 
-/** The lines of a workflow that read from a Git host, without its comments. */
-const readsOf = (text) =>
-	text.split('\n').filter((line) => READS.test(line) && !/^\s*(?:#|echo\b)/.test(line));
+/** The lines of a text that hold this and are no comment. */
+const linesOf = (text, what) =>
+	text.split('\n').filter((line) => what.test(line) && !/^\s*(?:#|echo\b)/.test(line));
+/** The lines of a workflow that read from a Git host. */
+const readsOf = (text) => linesOf(text, READS);
 
 // 1/ Every one goes through the helper, or is a known one.
 const folder = `${repoPaths.rel('github')}/`;
@@ -57,6 +61,21 @@ for (const file of files)
 	}
 assert.ok(read > OWN.length, 'the workflows read from Git hosts');
 assert.equal(used.size, OWN.length, 'an exception that no line needs any more');
+
+// The packages of Android have a script, which only the helper runs.
+let installs = 0;
+for (const file of files) {
+	const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
+	assert.deepEqual(linesOf(text, /\bsdkmanager\b/), [], `${file} downloads by itself: use ${SDK}`);
+	for (const line of linesOf(text, new RegExp(SDK.replace('.', '\\.')))) {
+		installs++;
+		assert.match(line, new RegExp(`${HELPER} \\S*${SDK} `), `${file} has one attempt:${line}`);
+	}
+}
+assert.ok(installs > 0, 'the workflows install packages of Android');
+assert.deepEqual(linesOf('# sdkmanager\n\t"$tools/sdkmanager" --install a', /\bsdkmanager\b/), [
+	'\t"$tools/sdkmanager" --install a'
+]);
 
 assert.deepEqual(
 	readsOf(
@@ -114,8 +133,38 @@ try {
 	assert.equal(never.calls.filter((call) => call === 'reach').length, 5);
 	assert.match(never.stderr, /::error::reach failed 5 times, last with status 128/);
 	assert.equal(run(0).status, 64, 'no command');
+
+	// 3/ The packages of Android: a manager that leaves half an archive when it is cut.
+	const home = path.join(scratch, 'sdk');
+	const bin = path.join(home, 'cmdline-tools', 'latest', 'bin');
+	fs.mkdirSync(bin, { recursive: true });
+	const manager =
+		'#!/usr/bin/env bash\n[ "$1" = --install ] || exit 0\nshift\n' +
+		'half="$ANDROID_HOME/.downloadIntermediates/image.zip"\n' +
+		'echo "manager $*$([ -e "$half" ] && echo " with half")" >> "$CALLS"\n' +
+		'mkdir -p "$ANDROID_HOME/.downloadIntermediates" && touch "$half"\n' +
+		'[ "$(grep -c "^manager" "$CALLS")" -gt "$FAILURES" ] || exit 1\n' +
+		'[ -z "${FORGETS:-}" ] || exit 0\n' +
+		'for one in "$@"; do mkdir -p "$ANDROID_HOME/${one//;//}" && touch "$ANDROID_HOME/${one//;//}/package.xml"; done\n';
+	fs.writeFileSync(path.join(bin, 'sdkmanager'), manager, { mode: 0o755 });
+	const install = (failures, env = {}) => {
+		for (const name of ['tools', 'image'])
+			fs.rmSync(path.join(home, name), { recursive: true, force: true });
+		Object.assign(process.env, { ANDROID_HOME: home, FORGETS: '', ...env });
+		return run(failures, path.join(path.dirname(SCRIPT), SDK), 'tools', 'image;android-26');
+	};
+	const said = 'manager tools image;android-26';
+	const cut = install(1);
+	assert.equal(cut.status, 0, cut.stderr);
+	assert.deepEqual(cut.calls, [said, 'sleep 15', said], 'no attempt meets what the last one left');
+	assert.equal(install(9).status, 1, 'a lasting refusal stays red');
+	const lost = install(0, { FORGETS: 'yes' });
+	assert.equal(lost.status, 1, 'a manager that says yes and installs nothing');
+	assert.match(lost.stderr, /::error::tools is not installed/);
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });
 }
 
-console.log(`[OK] ${read} Git reads of the workflows survive a short outage.`);
+console.log(
+	`[OK] ${read} Git reads and ${installs} installs of Android in the workflows survive a short outage.`
+);
