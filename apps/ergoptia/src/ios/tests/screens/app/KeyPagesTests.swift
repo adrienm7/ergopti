@@ -77,7 +77,8 @@ final class KeyPagesTests: AppPageTests {
 	func testChoosesTheSignsOfALongPress() throws {
 		let model = try open(HeldView())
 		try enter("held-\(Self.key)")
-		XCTAssertFalse(try XCTUnwrap(screen.views(UITextField.self).first?.text).isEmpty, "it shows the signs of now")
+		let written = screen.views(UITextField.self).compactMap(\.text)
+		XCTAssertFalse(try XCTUnwrap(written.first).isEmpty, "it shows the signs of now")
 		try write("à â à", in: "held-signs")
 		try enter("held-save")
 		XCTAssertEqual(model.settings.held(Self.layout), [Self.key: "à â"], "a sign asked twice is offered once")
