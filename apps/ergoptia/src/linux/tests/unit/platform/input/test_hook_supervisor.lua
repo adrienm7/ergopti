@@ -200,6 +200,42 @@ helpers.describe("hook supervisor: the real hook after a silent retirement", fun
 	end)
 end)
 
+helpers.describe("hook supervisor: what follows a restart", function()
+	--- Polls until the stopped hook runs again, and returns the errors logged.
+	local function restarted(restored)
+		local errors, logger = {}, helpers.make_logger_stub()
+		logger.error = function(_, message, ...) errors[#errors + 1] = string.format(message, ...) end
+		local Supervisor = helpers.load_module_with_dependency("platform.input.hook_supervisor", "core.logger.engine.shim", logger)
+		local hook, now = fake_hook(), 0
+		local supervisor = Supervisor.new({ hook = hook, restored = restored, now_ms = function() return now end,
+			restart = function() hook.running = true; return true end })
+		hook.running, hook.stop = false, { deliberate = false, reason = "capture_retired", detail = "refused" }
+		supervisor.poll()
+		errors, now = {}, Supervisor.RESTART_BACKOFF_MS[1]
+		helpers.assert_eq(supervisor.poll(), "restarted")
+		return errors
+	end
+
+	helpers.it("hook-supervisor: tells its owner once, and logs nothing when that goes well", function()
+		local told = 0
+		helpers.assert_eq(restarted(function() told = told + 1 end), {})
+		helpers.assert_eq(told, 1)
+	end)
+
+	helpers.it("hook-supervisor: logs what the owner could not do, and keeps the hook", function()
+		helpers.assert_eq(restarted(function() error("no buffer", 0) end),
+			{ "What was typed before the restart could not be forgotten: no buffer." })
+	end)
+
+	helpers.it("hook-supervisor: refuses to be created without that owner, at its caller's line", function()
+		local Supervisor = helpers.load_module("platform.input.hook_supervisor")
+		local options = { hook = fake_hook(), restart = function() end, now_ms = function() end }
+		local ran, message = pcall(function() Supervisor.new(options) end)
+		helpers.assert_eq(ran, false)
+		helpers.assert_true(message:match("test_hook_supervisor%.lua:%d+: hook_supervisor: restored must be a function$") ~= nil, message)
+	end)
+end)
+
 helpers.describe("hook supervisor: a refused window never stops capture", function()
 	helpers.it("hook-supervisor: keeps the hook running and starts no shutdown when native acquisition is refused", function()
 		require("tests.support.core.input_owner_fixture").with_session({ position_bits = true,
