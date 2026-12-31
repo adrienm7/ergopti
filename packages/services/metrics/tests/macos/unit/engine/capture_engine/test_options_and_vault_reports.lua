@@ -69,6 +69,14 @@ helpers.describe("metrics options", function()
 		end)
 	end)
 
+	World.it("tells the transfer where this Mac keeps its statistics", function(w)
+		with_options(w, function(seen)
+			package.loaded["metrics.engine.journal.log_manager"].local_paths = function(...) return { ... } end
+			w.engine.set_options({})
+			helpers.assert_eq(seen.ports.local_paths(), { w.state.LOG_DIR, w.state.CACHE_DIR })
+		end)
+	end)
+
 	World.it("says so when the words an older version saved stay on the disk", function(w)
 		with_options(w, function(seen)
 			seen.scrub = false

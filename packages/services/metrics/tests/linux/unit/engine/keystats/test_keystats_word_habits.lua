@@ -35,6 +35,36 @@ local function five(w, type_once)
 	return candidates(w)
 end
 
+helpers.describe("keystats lends the typed words to the completions", function()
+	local READER = "metrics.engine.reader.word_reader"
+
+	--- Runs a case whose reader of words writes down what it is asked.
+	local function lending(body)
+		return function(w)
+			local previous, asked = package.loaded[READER], {}
+			local function answer(name) return function(...) asked[#asked + 1] = { name, ... }; return name end end
+			package.loaded[READER] = { days = answer("days"), of_day = answer("words") }
+			local ok, failure = pcall(body, w, asked)
+			package.loaded[READER] = previous
+			if not ok then error(failure, 0) end
+		end
+	end
+
+	World.it("from its own store, over the days asked", lending(function(w, asked)
+		helpers.assert_eq({ w.kl.word_days(30), w.kl.day_words("2026-03-10") }, { "days", "words" })
+		local today = os.date("*t")
+		helpers.assert_eq(asked, {
+			{ "days", asked[1][2], os.date("%Y-%m-%d", os.time({ year = today.year, month = today.month, day = today.day - 30, hour = 12 })) },
+			{ "words", asked[1][2], "2026-03-10" },
+		})
+		helpers.assert_eq(asked[1][2], w.db_path)
+	end))
+
+	World.it("and nothing while the statistics are off", lending(function(w, asked)
+		helpers.assert_eq({ w.kl.word_days(30) or "none", w.kl.day_words("2026-03-10") or "none", #asked }, { "none", "none", 0 })
+	end), { consent = false })
+end)
+
 helpers.describe("keystats offers a repeated word as a hotstring", function()
 	World.it("stores the word once with its application and instant, and no context", function(w)
 		local found = five(w, function() helpers.assert_eq(text(w, "word "), true) end)

@@ -61,6 +61,19 @@ end
 
 local function no_preparation() end
 
+helpers.describe("the ciphers of the vault", function()
+	helpers.it("are lent to the backup file, those that seal the vault itself", function()
+		with_opened(no_preparation, function()
+			local cipher = require(VAULT).cipher()
+			helpers.assert_eq((cipher.digest("abc"):gsub(".", function(sign) return ("%02x"):format(sign:byte()) end)),
+				"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+			local Aes = require("core.crypto.aes_cbc")
+			helpers.assert_true(rawequal(cipher.aes_encrypt, Aes.encrypt) and rawequal(cipher.aes_decrypt, Aes.decrypt))
+			helpers.assert_eq({ #cipher.random(32), cipher.random(32) == cipher.random(32) }, { 32, false })
+		end)
+	end)
+end)
+
 helpers.describe("a vault file the disk refuses", function()
 	helpers.it("is a locked vault with the disk's reason, never replaced by a new one", function()
 		with_opened(function(disk) disk.answers[FILE] = { nil, "error", "Permission denied" } end,
