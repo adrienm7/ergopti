@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/core/thread_cycles.ahk
 
 ; Runs Body with an empty registry, restoring the published owner and SubMenus.
 _MDC_Run(Body) {
@@ -19,7 +20,7 @@ _MDC_Run(Body) {
 	SavedSubMenus := IsSet(SubMenus) ? SubMenus : unset
 	_MenuDeferredChildren := Map(), _MenuPopulationPublished := false, _MenuPopulationBuilding := false
 	SubMenus := Map()
-	try Body.Call()
+	try TestWithThreadCycles(Body)
 	finally {
 		_MenuDeferredChildren := SavedChildren
 		_MenuPopulationPublished := SavedPublished, _MenuPopulationBuilding := SavedBuilding
