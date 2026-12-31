@@ -76,9 +76,9 @@ on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as be
       the screen; read by itself where Android allows it without the access to all files, else chosen once with the photo picker; iOS: photo picker.
 - [ ] **RULE of the maintainer, 31 December, 23:19: a list of names is ONE column**, never several, on phones and tablets: name in full, language under it, drawing at a
       fixed place (window « Dispositions »: session of `phone_keyboards`; all other lists of the settings: `phone_settings`). Grids only for themes, emojis, sounds.
-- [ ] **`dev` is 2b7effe7ee** (accepted 23:22). Next small push: 4f23e7feb8 + the two repairs of the site just below, then `round_mutation`.
-- [ ] **Site, two reds that hold the release** (job « Install and launch »): names of a comparison hidden under the head in browsers up to Chromium 143 to 146 and WebKit 26
-      (reproduced with 143); button of /download that grows when the size comes.
+- [ ] **`dev` is 2b7effe7ee**; b4c43c9baea is in its hook since 23:32 (4f23e7feb8, both site repairs that held the release, the tablet remarks in TODO.md). Once
+      accepted: cancel the dev run 53014959808 (its reds: iOS, Lua coverage, Windows lines, stress Windows 1/4 and 2/4, Orca part 3, install and launch twice; all
+      repaired or given), then `round_mutation`.
 - [ ] **A customised layout is a layout of its own** (maintainer, 31 December, 23:20; both phones; session of `phone_keyboards`): the first changed key creates
       « Ergopti (personnalisée) » in the list, selected and named everywhere, the original intact; rename, duplicate, edit, share, delete with Undo, reset;
       changes made before become one; computers: check that the layout editor does not lie in the same way.
