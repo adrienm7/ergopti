@@ -1521,6 +1521,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_purge_damaged.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_files.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_foreign_damaged.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rows.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rule.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_steps.ahk"] := true
@@ -3584,6 +3585,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_damaged.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_files.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_foreign_damaged.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rule.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_steps.ahk
