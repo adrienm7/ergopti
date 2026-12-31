@@ -149,7 +149,8 @@ final class TipsBar: UIView {
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
-	func show(_ tips: [Tip]) {
+	func show(_ all: [Tip]) {
+		let tips = Tip.ordered(all)
 		if tips == shown { return }
 		announce(Tip.announced(in: tips, after: shown ?? []))
 		shown = tips
@@ -168,7 +169,10 @@ final class TipsBar: UIView {
 	private func fillLetters() {
 		let tips = shown ?? []
 		let hasOffers = !tips.isEmpty && !showsButtons
-		if hasOffers { return fill(tips.map(offer), isOffered: true, hasArrow: !choices.stays && (choices.keepsArrow || !isWriting)) }
+		if hasOffers {
+			let hasArrow = !choices.stays && (choices.keepsArrow || !isWriting)
+			return fill(tips.filter { !$0.isSmall }.map(offer), small: tips.filter(\.isSmall).map(offer), isOffered: true, hasArrow: hasArrow)
+		}
 		let buttons = choices.buttons(isWide: isWide, hasEmojis: keysHaveEmojis, needsGlobe: hasGlobe)
 		fill(buttons.map { button($0) }, hasArrow: !tips.isEmpty)
 	}
@@ -197,10 +201,11 @@ final class TipsBar: UIView {
 	/// The offers in sight, for a light that goes over what one sees.
 	var inSight: [Tip] {
 		layoutIfNeeded()
-		return zip(shown ?? [], offers).filter { $1.frame.minX < scroll.bounds.maxX }.map(\.0)
+		return offers.filter { $0.tip.isSmall || $0.frame.minX < scroll.bounds.maxX }.map(\.tip)
 	}
 
-	private var offers: [OfferView] { stack.arrangedSubviews.compactMap { $0 as? OfferView } }
+	/// Those that slide, then the small ones, which stay at the end of the bar.
+	private var offers: [OfferView] { (stack.arrangedSubviews + always.arrangedSubviews).compactMap { $0 as? OfferView } }
 
 	/// Rings the offers the light is on.
 	func light(_ isLit: (Int) -> Bool) {
@@ -255,11 +260,16 @@ final class TipsBar: UIView {
 	}
 
 	/// The right end beside the offers: the way to the emojis, the buttons that stay, and the name of the layout last.
-	private func fillAlways(_ kinds: [KeyKind]) {
-		always.isHidden = kinds.isEmpty
+	private func fillAlways(_ kinds: [KeyKind], small: [UIView]) {
+		always.isHidden = kinds.isEmpty && small.isEmpty
 		always.distribution = .fill
 		for view in always.arrangedSubviews { view.removeFromSuperview() }
 		var width: CGFloat = 0
+		for view in small {
+			view.widthAnchor.constraint(equalToConstant: TipsBar.target).isActive = true
+			width += TipsBar.target
+			always.addArrangedSubview(view)
+		}
 		for kind in kinds {
 			let isName = kind == .layouts
 			let button = button(kind, isShort: !isName)
@@ -306,7 +316,7 @@ final class TipsBar: UIView {
 		NSLayoutConstraint.deactivate(widths)
 		widths = []
 		fitted = scroll.bounds.size
-		let offers = offers
+		let offers = offers.filter { !$0.tip.isSmall }
 		stackFill.isActive = offers.isEmpty
 		stackStart.constant = TipsBar.inset
 		let height = fitted.height - CGFloat(choices.over)
@@ -325,16 +335,16 @@ final class TipsBar: UIView {
 		NSLayoutConstraint.activate(widths)
 	}
 
-	private func fill(_ views: [UIView], isOffered: Bool = false, hasArrow: Bool = false) {
+	private func fill(_ views: [UIView], small: [UIView] = [], isOffered: Bool = false, hasArrow: Bool = false) {
 		fillStart(hasArrow: hasArrow)
 		filled = bounds.width
 		let emojis: [KeyKind] = isOffered && choices.keepsEmojis && !keysHaveEmojis ? [.emoji] : []
 		let ends = isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) + (choices.hasName ? [.layouts] : []) : []
-		let others = (isOffered ? emojis.count + ends.count : views.count) + (hasArrow ? 1 : 0)
+		let others = (isOffered ? emojis.count + ends.count + small.count : views.count) + (hasArrow ? 1 : 0)
 		let hasQuiet = isQuiet.map { isOn in
 			choices.showsQuiet(isOn: isOn, beside: others, isOffered: isOffered, in: Double(bounds.width - lentWidth - speedPlace.constant))
 		}
-		fillAlways(emojis + (hasQuiet == true ? [.quiet] : []) + ends)
+		fillAlways(emojis + (hasQuiet == true ? [.quiet] : []) + ends, small: small)
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
 		stack.distribution = isOffered ? .fill : .fillEqually
 		stack.spacing = isOffered ? CGFloat(choices.gap) : TipsBar.inset

@@ -55,6 +55,8 @@ public struct Tip: Equatable, Sendable {
 		case sum
 		/// What was just copied, or what it holds: the text to write, which the bar may show shorter.
 		case copied(String)
+		/// Not a text: refuses what was copied, which the bar offers no more.
+		case refuse
 		/// The text to write for the name being typed, which it takes the place of.
 		case saved(String)
 		/// The hotstring that would have written what was just typed: a tap only makes it leave.
@@ -73,6 +75,8 @@ public struct Tip: Equatable, Sendable {
 	public let removed: String
 	/// The key the user chose to end a word, when it writes this one.
 	fileprivate(set) var taker: Typist.Options.Taker?
+	/// Whether only its drawing is shown, after the words; its label is for a screen reader.
+	public internal(set) var isSmall = false
 
 	init(label: String, kind: Kind, removed: String) { (self.label, self.kind, self.removed) = (label, kind, removed) }
 
@@ -84,6 +88,9 @@ public struct Tip: Equatable, Sendable {
 		default: return taker
 		}
 	}
+
+	/// The offers as the bar shows them: the small ones end it, where no word pushes them out of sight.
+	public static func ordered(_ tips: [Tip]) -> [Tip] { tips.filter { !$0.isSmall } + tips.filter(\.isSmall) }
 
 	/// Whether it is never cut: half a code is no use.
 	public var isWhole: Bool {
@@ -345,6 +352,7 @@ public final class Typist {
 
 	/// Another field, or another place in it: nothing before can be taken back.
 	public func startField() {
+		isBegun = false
 		leave()
 		refused = []
 		mended = [:]
@@ -418,8 +426,12 @@ public final class Typist {
 
 	/// Replaces the end of the text.
 	/// - Parameter remove: The UTF-16 units to remove; the app removes whole characters.
+	/// Whether a key or the bar wrote in this field since it was entered.
+	public private(set) var isBegun = false
+
 	private func put(_ remove: Int, _ text: String) {
 		guard let target else { return }
+		isBegun = true
 		(changed.written, changed.removed) = (changed.written + text.unicodeScalars.count, changed.removed + remove)
 		var left = remove
 		var text = text
@@ -1250,7 +1262,7 @@ public final class Typist {
 			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
 			recased = text
 			return
-		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
+		case .pad, .signals, .refuse: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:
 			put(tip.removed.utf16.count, tip.label)

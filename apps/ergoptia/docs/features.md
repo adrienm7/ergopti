@@ -352,13 +352,13 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Pictures are kept for a week and texts for a month on a computer, on a phone the last thousand with no time limit, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.
+Copied texts and pictures stay at hand, to paste them again. Pictures are kept for a week and texts for a month on a computer, on a phone the last thousand with no time limit, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. One touch on the bin empties all but the pinned ones, and can be undone. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.
 
 On at the start.
 
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
-Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copied texts · Number of texts kept · Longest text · Total length of the texts · Time a copied code is kept · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures · Links without trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copied texts · Number of texts kept · Longest text · Total length of the texts · Time a copied code is kept · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures · Links without trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Offer the last copy for · Links without trackers · Copies pasted together · Keep the copied pictures · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 

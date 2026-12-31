@@ -78,7 +78,7 @@ jobs:
     name: Type on Android ${{ matrix.api }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 61
+    timeout-minutes: 66
     strategy:
       # Each system answers for itself
       fail-fast: false
@@ -205,6 +205,11 @@ jobs:
         if: always() && steps.phone.outcome == 'success'
         run: node apps/*/src/android/tools/hold-backspace.cjs
 
+      - name: Take a capture and find it in the bar until it is refused
+        timeout-minutes: 5
+        if: always() && steps.phone.outcome == 'success' && matrix.api != 26
+        run: node apps/*/src/android/tools/offer-capture.cjs
+
       - name: Count its frames, its memory and its work while hidden
         timeout-minutes: 5
         if: always() && steps.phone.outcome == 'success' && matrix.api == 34
@@ -237,6 +242,7 @@ jobs:
             apps/*/src/android/out/compared/
             apps/*/src/android/out/keyboard/
             apps/*/src/android/out/e2e/
+            apps/*/src/android/out/offered/
             apps/*/src/android/out/frames/
             apps/*/src/android/out/opening/
             apps/*/src/android/out/held/

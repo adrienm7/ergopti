@@ -1,7 +1,9 @@
 {
 	"_comment": "The situations a phone keyboard may be in, and the settings that may have a value of their own there. A setting has its general value everywhere until an exception is set for one situation; only exceptions are stored, under « situation@setting », and config.toml has one table for each situation, [phone.situations.<id>]. A situation with a physical keyboard comes before that of the screen. Android compiles this into Shared.Situations, iOS into settings.json.",
 	"_limit": "The setting wideFrom holds the width of the window, in dp or in points, from which a screen is wide. steady: how much narrower a wide window must get to be narrow again, so that a window sized by hand near the limit does not make the keys come and go.",
+	"_drawing": "This screen drawn beside the limit, in dp or in points. room: how much of the width the widest limit takes, so that its mark stays inside.",
 	"limit": { "steady": 24 },
+	"drawing": { "high": 56, "line": 2, "round": 6, "dash": 4, "room": 0.96 },
 	"table": "phone.situations",
 	"mark": "@",
 	"situations": [

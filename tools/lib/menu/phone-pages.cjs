@@ -195,6 +195,9 @@ function read(repoPaths, system) {
 	return { ...own, situations: situationsOf(touch('situations.json'), own, system, texts) };
 }
 
+/** The setting that says from which width a screen is wide. */
+const LIMIT = 'wideFrom';
+
 /** Whether a row holds one value for every screen, which an exception may then replace. */
 const isGeneral = (row) => 'default' in row && !row.perMode;
 
@@ -205,10 +208,10 @@ const isGeneral = (row) => 'default' in row && !row.perMode;
  * @param {{pages: object}} own The settings of the system.
  * @param {string} system One of PHONES.
  * @param {object} texts As forSystem takes them.
- * @returns {{limit: object, table: string, mark: string, situations: object[], lacks: object[], usual: object[], rows: string[], pages: string[]}}
+ * @returns {{limit: object, drawing: object, table: string, mark: string, situations: object[], lacks: object[], usual: object[], rows: string[], pages: string[]}}
  */
 function situationsOf(file, { pages }, system, texts) {
-	const { limit, table, mark, usual, pages: listed } = file;
+	const { limit, drawing, table, mark, usual, pages: listed } = file;
 	const { reasonOf, called } = lacking(system, texts);
 	const all = file.situations.map((item) => {
 		const where = `situations.json: ${item.id}`;
@@ -234,7 +237,13 @@ function situationsOf(file, { pages }, system, texts) {
 			return { situation, setting, value };
 		});
 	});
+	// The widest limit a user may choose, which the drawing keeps inside.
+	const { max: most } = Object.values(pages)
+		.flat()
+		.flatMap((section) => section.rows)
+		.find(({ id }) => id === LIMIT);
 	return {
+		drawing: { ...drawing, most },
 		...{ limit, table, mark, rows, usual: own, pages: listed },
 		situations: all.filter(({ reason }) => !reason),
 		lacks: all.filter(({ reason }) => reason)

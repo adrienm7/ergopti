@@ -17,6 +17,8 @@ abstract class Tip implements Runnable {
 	boolean change;
 	/** Whether it stands after the words, which leave it its room: the emoji of the word. */
 	boolean behind;
+	/** Whether only its drawing is shown, after the words; its label is for a screen reader. */
+	boolean small;
 	/** Whether it is never cut: half a code is no use. */
 	boolean whole;
 	/** The key the user chose to end a word, « ★ » or a space, when it writes this one; else null. */

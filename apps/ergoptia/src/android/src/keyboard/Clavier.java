@@ -8,6 +8,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
@@ -117,6 +118,7 @@ public class Clavier
 				captured();
 			}
 		};
+		clips.told();
 		Opening.ends(Opening.CLIPS);
 		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
@@ -241,7 +243,7 @@ public class Clavier
 			!EmojiUses.COUNTS.equals(key) &&
 			!EmojiUses.TONES.equals(key) &&
 			!HeldUses.COUNTS.equals(key) &&
-			!"captureSeen".equals(key)
+			!Offered.UNTIL.equals(key)
 		) {
 			changed = true;
 			physical.changed(key);
@@ -952,7 +954,10 @@ public class Clavier
 		view.shift = view.alt = 0;
 		view.byHand = false;
 		view.discreet(password);
-		if (!restarting) view.fresh();
+		if (!restarting) {
+			view.fresh();
+			begun = false;
+		}
 		view.mods.clear();
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
@@ -996,6 +1001,10 @@ public class Clavier
 	private String token = "";
 	/** Whether the bar is made again because the keys just wrote. */
 	private boolean wrote;
+	/** Whether the keys wrote in this field since it was entered: what was copied is then offered small, after the words. */
+	private boolean begun;
+	/** The copy offered small, added once the words are. */
+	private Tip aside;
 
 	/** Changed by the settings when they rewrote the learned words. */
 	static final String LEARNED = "learnedAt";
@@ -1833,7 +1842,7 @@ public class Clavier
 		token = "";
 		view.used();
 		auto();
-		wrote = true;
+		wrote = begun = true;
 		tips();
 		wrote = false;
 		view.invalidate();
@@ -2509,7 +2518,32 @@ public class Clavier
 		if (!said.isEmpty()) view.announceForAccessibility(said);
 	}
 
+	/** The form the last copy takes in the bar for now. */
+	private Offered.Form form() {
+		if (!begun) return Offered.Form.FULL;
+		InputConnection c = connection();
+		boolean empty =
+			c != null && TextUtils.isEmpty(c.getTextBeforeCursor(1, 0)) && TextUtils.isEmpty(c.getTextAfterCursor(1, 0));
+		return Offered.form(true, true, empty);
+	}
+
+	/** Refuses what was copied last. */
+	private final Runnable refusal = new Runnable() {
+		public void run() {
+			captures.done();
+			clips.used();
+			tips();
+			view.invalidate();
+		}
+	};
+
 	private void offer() {
+		aside = null;
+		suggest();
+		if (aside != null) view.tips.add(aside);
+	}
+
+	private void suggest() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
 		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC, false) != null);
@@ -2531,15 +2565,24 @@ public class Clavier
 			);
 			return;
 		}
-		if (captures.picture != null && !locked) {
+		// The last thing copied is offered alone, a screenshot or a copy.
+		boolean shot = !locked && captures.offers() && captures.at >= clips.last(),
+			copy = !shot && !secret && typing == null && !numbers && clips.freshest() != null;
+		Offered.Form form = shot || copy ? form() : Offered.Form.NONE;
+		if (shot) {
 			final boolean direct = takes(captures.mime);
-			l.add(
-				new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
-					public void run() {
-						capture(direct);
-					}
+			Tip t = new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
+				public void run() {
+					capture(direct);
 				}
-			);
+			};
+			if (form == Offered.Form.SMALL) {
+				t.small = t.behind = true;
+				aside = t;
+			} else {
+				l.add(t);
+				l.add(ClipTips.refuse(refusal));
+			}
 		}
 		view.likely.clear();
 		view.writing = false;
@@ -2574,8 +2617,13 @@ public class Clavier
 		else if (!w.equals(token)) token = "";
 		seen = around();
 		if (!sparing) view.likely.putAll(words.next(before()));
-		if (w.isEmpty()) ClipTips.add(l, Store.prefs(this), clips, this);
-		else ClipTips.named(l, clips, w, this);
+		if (!w.isEmpty()) ClipTips.named(l, clips, w, this);
+		if (copy && form == Offered.Form.SMALL) aside = ClipTips.small(Store.prefs(this), clips, this);
+		else if (copy) {
+			int had = l.size();
+			ClipTips.add(l, Store.prefs(this), clips, this);
+			if (l.size() > had) l.add(ClipTips.refuse(refusal));
+		}
 		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS)
 			? 0
 			: Store.prefs(this).getInt("tips", Shared.Defaults.TIPS);
@@ -3801,7 +3849,19 @@ public class Clavier
 		closeList();
 		raise();
 		clips.tidy();
-		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
+		final ClipPage page = new ClipPage(this, clips, this, view.colors, view.getWidth());
+		list = page;
+		// The screenshot offered is a copy like the others there, at its place in time.
+		captures.keep(
+			clips,
+			new Captures.Given() {
+				public void got(java.io.File f, String mime) {
+					page.filtered();
+				}
+
+				public void lost() {}
+			}
+		);
 		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.high()));
 	}
 

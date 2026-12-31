@@ -11,14 +11,6 @@ import android.widget.TextView;
 /** The width of this screen beside the one from which a screen is wide: the mark moves with the slider under it. */
 final class WidthPicture extends View implements OnSharedPreferenceChangeListener {
 
-	private static final float HIGH = 56,
-		LINE = 2,
-		ROUND = 6,
-		DASH = 4;
-	/** How much of the width the widest limit takes, so that its mark stays inside. */
-	private static final float ROOM = .96f;
-	private static final int MOST = 900;
-
 	private final Ui ui;
 	private final float width;
 	private final TextView words;
@@ -32,7 +24,7 @@ final class WidthPicture extends View implements OnSharedPreferenceChangeListene
 		setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 		width = getResources().getDisplayMetrics().widthPixels / ui.dp;
 		p.setStyle(Paint.Style.STROKE);
-		p.setStrokeWidth(LINE * ui.dp);
+		p.setStrokeWidth(Shared.Situations.DRAWING_LINE * ui.dp);
 		say();
 	}
 
@@ -65,19 +57,32 @@ final class WidthPicture extends View implements OnSharedPreferenceChangeListene
 
 	@Override
 	protected void onMeasure(int w, int h) {
-		setMeasuredDimension(MeasureSpec.getSize(w), ui.px(HIGH));
+		setMeasuredDimension(MeasureSpec.getSize(w), ui.px(Shared.Situations.DRAWING_HIGH));
 	}
 
 	@Override
 	protected void onDraw(Canvas c) {
-		float line = LINE * ui.dp,
-			unit = (getWidth() * ROOM) / Math.max(MOST, width),
+		float line = Shared.Situations.DRAWING_LINE * ui.dp,
+			unit = (getWidth() * Shared.Situations.DRAWING_ROOM) / Math.max(Shared.Situations.DRAWING_MOST, width),
 			at = limit() * unit;
 		p.setPathEffect(null);
 		p.setColor(ui.ink);
-		c.drawRoundRect(line, 3 * line, width * unit, getHeight() - 3 * line, ROUND * ui.dp, ROUND * ui.dp, p);
+		c.drawRoundRect(
+			line,
+			3 * line,
+			width * unit,
+			getHeight() - 3 * line,
+			Shared.Situations.DRAWING_ROUND * ui.dp,
+			Shared.Situations.DRAWING_ROUND * ui.dp,
+			p
+		);
 		// A dash, not a color alone, tells the limit from the screen.
-		p.setPathEffect(new DashPathEffect(new float[] { DASH * ui.dp, DASH * ui.dp }, 0));
+		p.setPathEffect(
+			new DashPathEffect(
+				new float[] { Shared.Situations.DRAWING_DASH * ui.dp, Shared.Situations.DRAWING_DASH * ui.dp },
+				0
+			)
+		);
 		p.setColor(ui.hot);
 		c.drawLine(at, 0, at, getHeight(), p);
 	}

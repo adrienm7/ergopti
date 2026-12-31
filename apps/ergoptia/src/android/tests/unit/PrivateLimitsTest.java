@@ -476,7 +476,7 @@ public class PrivateLimitsTest extends Bench {
 	@Test
 	public void aPictureGoneMeanwhileHasNoLine() throws Exception {
 		open();
-		Clips.Clip x = clips.expect(new File(k.getCacheDir(), "a.png"), "image/png");
+		Clips.Clip x = clips.expect(new File(k.getCacheDir(), "a.png"), "image/png", ClipTimes.now());
 		clips.keep(x);
 		Assert.assertTrue(clips.all.isEmpty());
 		Files.createDirectories(Clips.pictures(k).toPath());

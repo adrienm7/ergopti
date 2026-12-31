@@ -42,6 +42,20 @@ public class OldestTest extends Bench {
 		);
 	}
 
+	/** Before Android 9 nothing empties the clipboard: an empty text takes its place. */
+	@Test
+	public void theClipboardEmptied() throws Exception {
+		start(1170);
+		android.content.ClipboardManager board = (android.content.ClipboardManager) k.getSystemService(
+			android.content.Context.CLIPBOARD_SERVICE
+		);
+		board.setPrimaryClip(android.content.ClipData.newPlainText("", "un"));
+		Clips c = (Clips) f(k, "clips");
+		Assert.assertNotNull(c.leave());
+		Assert.assertEquals("", board.getPrimaryClip().getItemAt(0).getText().toString());
+		Assert.assertNull("nothing is left to empty", c.leave());
+	}
+
 	@Test
 	public void opened() throws Exception {
 		start(1170);

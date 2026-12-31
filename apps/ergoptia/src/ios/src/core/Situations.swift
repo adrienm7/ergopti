@@ -21,7 +21,13 @@ public struct Situations: Decodable, Sendable {
 		let steady: Double
 	}
 
+	/// The measures of this screen drawn beside the limit, in points: `room` is the share of the width the widest limit takes.
+	public struct Drawing: Decodable, Sendable {
+		public let high, line, round, dash, room, most: Double
+	}
+
 	let limit: Limit
+	public let drawing: Drawing
 	let table, mark: String
 	public let situations, lacks: [Situation]
 	let usual: [Usual]

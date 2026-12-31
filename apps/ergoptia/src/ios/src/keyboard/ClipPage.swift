@@ -121,11 +121,28 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	private let grid: UICollectionView
 	private let choose = UIButton(type: .system)
 	private let sort = UIButton(type: .system)
-	private let bin = UIButton(type: .system)
+	private let bin = Bin(type: .system)
 	private let together = UIStackView()
 	/// The pinned copies while the user puts them in order, and the copy being named.
 	private var order: ClipOrder? { didSet { showChoice() } }
 	private var named: String?
+	/// What was just emptied, while it can be taken back.
+	private struct Undo {
+		let mark: UUID
+		let said: String
+		let board: (@MainActor () -> Void)?
+		let isDone: Bool
+	}
+	private var undo: Undo? { didSet { showChoice() } }
+
+	/// The bin, which a finger finds a little beyond its edges.
+	private final class Bin: UIButton {
+		static let least = CGFloat(Tuning.Clips.touch)
+
+		override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+			bounds.insetBy(dx: min(0, (bounds.width - Bin.least) / 2), dy: min(0, (bounds.height - Bin.least) / 2)).contains(point)
+		}
+	}
 
 	/// - Parameter notice: What to say when there is nothing to show, for instance that iOS asks for full access.
 	init(clips: Clips, settings: Settings, notice: String, look: Look) {
@@ -144,7 +161,14 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 			self?.fill()
 		}
 		dress(sort, "arrow.up.arrow.down", Texts.Clips.order, "clips-order") { [weak self] in self?.putInOrder() }
-		dress(bin, "trash", "Vider", "clips-bin") { [weak self] in self?.askToEmpty() }
+		dress(bin, "trash", Texts.Clips.empty, "clips-bin") { [weak self] in self?.empty(hasBoard: true) { $0.clear() } }
+		bin.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+		bin.accessibilityCustomActions = [
+			UIAccessibilityCustomAction(name: Texts.Clips.emptyAll) { [weak self] _ in
+				self?.empty(hasBoard: true) { $0.clear(withPinned: true) }
+				return true
+			}
+		]
 		together.distribution = .fillEqually
 		grid.backgroundColor = .clear
 		grid.register(Cell.self, forCellWithReuseIdentifier: Cell.id)
@@ -192,10 +216,10 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		if search != nil { endOrder() }
 		let isEmpty = whole == nil && found.isEmpty
 		grid.backgroundView = isEmpty ? notice(asked.isEmpty ? empty : Texts.Clips.noneWith.with("asked", asked)) : nil
-		(choose.isEnabled, bin.isEnabled) = (!clips.all.isEmpty, !clips.all.isEmpty)
+		choose.isEnabled = !clips.all.isEmpty
 		// One alone has no order.
 		sort.isHidden = clips.pinned.count < 2
-		together.isHidden = (chosen == nil && whole == nil && order == nil) || search != nil
+		together.isHidden = (chosen == nil && whole == nil && order == nil && undo == nil) || search != nil
 		grid.reloadData()
 	}
 
@@ -240,6 +264,16 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 					self?.fill()
 				})
 		}
+		if let undo {
+			let label = UILabel()
+			label.text = undo.said
+			label.textAlignment = .center
+			label.adjustsFontSizeToFitWidth = true
+			label.textColor = UIColor(look.palette.inkOnBack)
+			together.addArrangedSubview(label)
+			if undo.isDone { together.addArrangedSubview(plain("Annuler", "clips-undo") { [weak self] in self?.takeBack() }) }
+			return
+		}
 		guard let chosen else { return }
 		let joins = clips.rules.joins
 		let texts = chosen.compactMap { id in clips.all.first { $0.id == id } }.map(given)
@@ -254,13 +288,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 				showChoice()
 			})
 		] as [(String, String, () -> Void)] {
-			var configuration = UIButton.Configuration.plain()
-			configuration.title = title
-			configuration.titleLineBreakMode = .byTruncatingTail
-			configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
-			let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in act() })
-			button.accessibilityIdentifier = id
-			together.addArrangedSubview(button)
+			together.addArrangedSubview(plain(title, id, act))
 		}
 	}
 
@@ -303,8 +331,51 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 
 	// ======= Emptying =======
 
-	/// Says the room the copies take, and asks which ones go.
-	private func askToEmpty() {
+	/// Forgets some copies at once, and offers for some seconds to take it back.
+	/// - Parameter hasBoard: Whether the clipboard of iOS goes too.
+	private func empty(hasBoard: Bool, _ act: (inout Clips) -> Void) {
+		close()
+		endOrder()
+		(whole, chosen) = (nil, nil)
+		let had = clips.all.count
+		let board = hasBoard ? ClipStore.emptyBoard(clips.all) : nil
+		ClipStore.forgetDamaged(Date())
+		change(act)
+		let isDone = clips.all.count < had || board != nil
+		let said = isDone ? Texts.Clips.emptied : Texts.Clips.emptyAlready
+		let mark = UUID()
+		undo = Undo(mark: mark, said: said, board: board, isDone: isDone)
+		fill()
+		UIAccessibility.post(notification: .announcement, argument: said)
+		DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(Tuning.Clips.undoMs)) { [weak self] in
+			if self?.undo?.mark == mark { self?.settle() }
+		}
+	}
+
+	private func takeBack() {
+		guard let undo else { return }
+		self.undo = nil
+		change { $0.restore() }
+		undo.board?()
+	}
+
+	/// What went comes back no more: the files of its pictures go.
+	private func settle() {
+		guard undo != nil else { return }
+		undo = nil
+		change { $0.settle() }
+	}
+
+	override func didMoveToWindow() {
+		super.didMoveToWindow()
+		if window == nil { settle() }
+	}
+
+	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { askWhatGoes() } }
+
+	/// Says the room the copies take, and offers what one touch leaves: the pinned ones too, or the pictures alone.
+	private func askWhatGoes() {
+		close()
 		endOrder()
 		fill()
 		let column = UIStackView()
@@ -318,30 +389,29 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		title.textColor = UIColor(look.palette.inkOnBack)
 		column.addArrangedSubview(title)
 		func answer(_ text: String, _ id: String, _ act: @escaping () -> Void) {
-			var configuration = UIButton.Configuration.plain()
-			configuration.title = text
-			configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
-			let button = UIButton(
-				configuration: configuration,
-				primaryAction: UIAction { [weak column] _ in
-					column?.removeFromSuperview()
-					act()
-				})
-			button.accessibilityIdentifier = id
+			let button = plain(text, id) { [weak column] in
+				column?.removeFromSuperview()
+				act()
+			}
 			column.addArrangedSubview(button)
 		}
 		if clips.all.contains(where: { $0.picture != nil && !$0.isPinned }) {
-			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in
-				self?.change { clips in for clip in clips.all where clip.picture != nil && !clip.isPinned { clips.remove(clip.id) } }
-			}
+			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in self?.empty(hasBoard: false) { $0.clearPictures() } }
 		}
-		answer(Texts.Clips.clear, "clips-empty") { [weak self] in
-			ClipStore.forgetDamaged(Date())
-			self?.change { $0.clear() }
-		}
+		answer(Texts.Clips.emptyAll, "clips-empty-all") { [weak self] in self?.empty(hasBoard: true) { $0.clear(withPinned: true) } }
 		answer(Texts.Clips.clearNothing, "clips-empty-not") {}
 		column.backgroundColor = UIColor(look.palette.back)
 		fillBody(column)
+	}
+
+	private func plain(_ text: String, _ id: String, _ act: @escaping () -> Void) -> UIButton {
+		var configuration = UIButton.Configuration.plain()
+		configuration.title = text
+		configuration.titleLineBreakMode = .byTruncatingTail
+		configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
+		let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in act() })
+		button.accessibilityIdentifier = id
+		return button
 	}
 
 	// ======= Cards =======

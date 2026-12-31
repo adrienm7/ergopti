@@ -13,7 +13,7 @@ final class ClipLimits {
 	/** Kept as long as any other copy; and never kept. */
 	static final int LIKE_OTHERS = -1,
 		NEVER = 0;
-	private static final int MINUTE_MS = 60000;
+	static final int MINUTE_MS = 60000;
 	private static final long DAY = 86400000L;
 	/** No code with the spaces around it is longer: what is, is not judged each time the list is saved. */
 	private static final int CODE_LONGEST = 64;

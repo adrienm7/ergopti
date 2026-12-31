@@ -2172,7 +2172,7 @@ final class KeyboardView extends View {
 		for (Tip e : tips)
 			if (e.behind) {
 				words--;
-				kept += tipWidth(e.label) + 3 * across;
+				kept += (e.small ? Shared.Tuning.BAR_BUTTON * dp : tipWidth(e.label)) + 3 * across;
 			}
 		// On a narrow screen the last words are left out, then the first one is cut (Tip.share).
 		float most = TIP_WIDEST * dp;
@@ -2185,7 +2185,7 @@ final class KeyboardView extends View {
 			int word = 0;
 			if (!typing || !shownTools) for (Tip e : tips) {
 				if (full && !e.behind) continue;
-				float pic = e.picture == null ? 0 : (high - 2 * over) * PICTURE_WIDE;
+				float pic = e.picture == null ? 0 : e.small ? tall : (high - 2 * over) * PICTURE_WIDE;
 				if (e.icon != null) pic = tall;
 				// Only what the star key writes right now wears its colors and its sign; what Space will write, those of Enter
 				// and the sign of Space. What was typed is only recalled when the user asks for it.
@@ -2208,12 +2208,12 @@ final class KeyboardView extends View {
 				// The label comes last: the pencil keeps its letters, which cut() measures with.
 				float fw = tipWidth(from),
 					lw = tipWidth(e.label);
-				String s = sign ? "" : e.behind || e.whole ? e.label : cut(e.label, most);
-				lw = sign ? 0 : p.measureText(s);
+				String s = sign || e.small ? "" : e.behind || e.whole ? e.label : cut(e.label, most);
+				lw = sign || e.small ? 0 : p.measureText(s);
 				float number = chord.isEmpty() || drawn.size() >= NUMBERS ? 0 : NUMBER * dp + across,
 					// The coloured part of a sign reaches the border: it is its own margin.
 					before = signed && part ? 0 : across,
-					apart = pic > 0 && !sign ? across : 0,
+					apart = pic > 0 && !sign && !e.small ? across : 0,
 					sw = before + pic + apart + number + fw + lw + (sign && part ? 0 : across);
 				if (!changes && !e.behind) {
 					int i = word++;
@@ -2281,9 +2281,11 @@ final class KeyboardView extends View {
 				pills.add(r);
 				RectF touch = made(boxesMade, tipBoxes.size());
 				touch.set(r.left - across / 2, top, r.right + across / 2, bottom);
+				// A drawing alone is narrow: a finger gets more than it sees.
+				if (e.small) touch.right = Math.max(touch.right, touch.left + Shared.Tuning.BAR_BUTTON * dp);
 				tipBoxes.add(touch);
 				drawn.add(e);
-				x = r.right + across;
+				x = touch.right + across / 2;
 			}
 			if (pass == 0 && !changes) seen = Tip.share(
 				natural,
@@ -2510,6 +2512,8 @@ final class KeyboardView extends View {
 
 	/** What a suggestion is and what writes it, for a screen reader. */
 	private static String spoken(Tip t) {
+		// A drawing alone is a button.
+		if (t.small) return t.label;
 		if (t.left != null) return "Hotstring : " + t.label + (t.starred() ? ", touche " + t.left : "");
 		String kind = t.sure ? "Correction" : "Suggestion";
 		return kind + (t.bySpace() ? ", avec Espace : " : " : ") + t.label + (t.byStar() ? ", touche " + t.taker : "");

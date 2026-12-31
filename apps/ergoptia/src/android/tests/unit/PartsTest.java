@@ -106,7 +106,7 @@ public class PartsTest extends Bench {
 		copy("Bonjour, votre code est 482913 : https://exemple.fr/a?utm_source=sms&id=2");
 		shot(fr, "clip_parts_bar");
 		Assert.assertEquals("482913", v.tips.get(1).label);
-		// The margins follow the gap of the keys, so all three fit this narrow screen; the code alone is never cut.
+		// The cross that refuses them keeps its room: on this narrow screen the link gives its own. The code is never cut.
 		java.util.List<?> boxes = (java.util.List<?>) g("tipBoxes");
 		Assert.assertEquals(3, boxes.size());
 		float code = ((RectF) boxes.get(1)).width();
@@ -123,10 +123,10 @@ public class PartsTest extends Bench {
 		Store.prefs(k).edit().putBoolean(ClipParts.ON, false).commit();
 		k.f.e.clear();
 		copy("Écrire à a@b.fr");
-		Assert.assertEquals(1, v.tips.size());
-		// Alone, the same code has all the room it wants: it had it between the two others as well.
-		copy("482913");
-		Assert.assertTrue("the code was whole", code >= ((RectF) ((java.util.List<?>) g("tipBoxes")).get(0)).width());
+		Assert.assertEquals("the copy and its cross", 2, v.tips.size());
+		java.lang.reflect.Method wide = KeyboardView.class.getDeclaredMethod("tipWidth", String.class);
+		wide.setAccessible(true);
+		Assert.assertTrue("the code was whole", code > (float) wide.invoke(v, "482913"));
 	}
 
 	/** The key « Coller » gives the links as the bar does, and leaves every other paste to the application. */

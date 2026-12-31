@@ -31,9 +31,12 @@ final class Captures {
 		void captured();
 	}
 
-	private static final int FRESH_S = 180,
-		THUMB = 96,
-		SMALLER = 8;
+	private static final int THUMB = 96,
+		SMALLER = 8,
+		SECOND_MS = 1000;
+	/** A picture still being written is asked for again, some times. */
+	private static final int RETRY_MS = Shared.Tuning.CLIPS_CAPTURE_RETRY_MS,
+		RETRIES = Shared.Tuning.CLIPS_CAPTURE_TRIES;
 	static final String PERMISSION =
 		Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : Manifest.permission.READ_EXTERNAL_STORAGE;
 
@@ -51,15 +54,17 @@ final class Captures {
 	private final Host host;
 	private final Handler hand = new Handler();
 	private ContentObserver observer;
-	private long seen;
+	/** The times a picture that could not be read may still be asked for. */
+	private int left;
 	Bitmap picture;
+	/** When it was taken. */
+	long at;
 	Uri uri;
 	String mime;
 
 	Captures(Context c, Host host) {
 		this.c = c;
 		this.host = host;
-		seen = Store.prefs(c).getLong("captureSeen", 0);
 	}
 
 	static boolean allowed(Context c) {
@@ -72,7 +77,10 @@ final class Captures {
 	void start() {
 		stop();
 		if (!allowed(c)) {
+			// The bar was made just before.
+			boolean offered = picture != null;
 			drop();
+			if (offered) host.captured();
 			return;
 		}
 		observer = new ContentObserver(hand) {
@@ -81,6 +89,7 @@ final class Captures {
 				look();
 			}
 		};
+		left = RETRIES;
 		c.getContentResolver().registerContentObserver(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, observer);
 		look();
 	}
@@ -90,6 +99,18 @@ final class Captures {
 			c.getContentResolver().unregisterContentObserver(observer);
 			observer = null;
 		}
+		hand.removeCallbacks(again);
+	}
+
+	private final Runnable again = new Runnable() {
+		public void run() {
+			look();
+		}
+	};
+
+	/** Whether there is one to offer, neither used, nor refused, nor too old. */
+	boolean offers() {
+		return picture != null && Offered.lives(Store.prefs(c), at, false);
 	}
 
 	private void drop() {
@@ -99,10 +120,7 @@ final class Captures {
 
 	/** The offered screenshot was used or refused: it is not offered again. */
 	void done() {
-		if (uri != null) {
-			seen = ContentUris.parseId(uri);
-			Store.prefs(c).edit().putLong("captureSeen", seen).apply();
-		}
+		if (uri != null) Offered.close(Store.prefs(c), at);
 		drop();
 	}
 
@@ -135,25 +153,28 @@ final class Captures {
 						MediaStore.Images.Media._ID,
 						MediaStore.Images.Media.DATA,
 						MediaStore.Images.Media.MIME_TYPE,
+						MediaStore.Images.Media.DATE_ADDED,
 					};
 					Cursor q = null;
 					Uri found = null;
 					String type = null;
+					long taken = 0;
 					try {
 						q = r.query(
 							MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
 							cols,
 							MediaStore.Images.Media.DATE_ADDED + " > ?",
-							new String[] { String.valueOf(System.currentTimeMillis() / 1000 - FRESH_S) },
+							new String[] { String.valueOf((ClipTimes.now() - Offered.life(Store.prefs(c), false)) / SECOND_MS) },
 							MediaStore.Images.Media.DATE_ADDED + " DESC"
 						);
 						while (q != null && q.moveToNext() && found == null) {
 							String path = String.valueOf(q.getString(1)).toLowerCase(java.util.Locale.ROOT);
 							if (path.contains("screenshot") || path.contains("screen_shot") || path.contains("capture")) {
-								if (q.getLong(0) != seen) {
-									found = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
-									type = q.getString(2);
-								} else break;
+								taken = q.getLong(3) * SECOND_MS;
+								// The last one alone is offered: once used or refused, none before it is.
+								if (!Offered.lives(Store.prefs(c), taken, false)) break;
+								found = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, q.getLong(0));
+								type = q.getString(2);
 							}
 						}
 					} catch (SecurityException e) {
@@ -163,15 +184,21 @@ final class Captures {
 					}
 					final Uri u = found;
 					final String m = type == null ? "image/png" : type;
+					final long when = taken;
 					final Bitmap b = u == null || u.equals(uri) ? picture : thumb(r, u);
 					hand.post(
 						new Runnable() {
 							public void run() {
-								if (u == null || b == null) drop();
-								else {
+								if (u == null) drop();
+								// Still being written: the one before is offered meanwhile.
+								else if (b == null) {
+									if (observer != null && left-- > 0) hand.postDelayed(again, RETRY_MS);
+								} else {
 									uri = u;
 									mime = m;
 									picture = b;
+									at = when;
+									left = RETRIES;
 								}
 								host.captured();
 							}
@@ -186,7 +213,7 @@ final class Captures {
 		try {
 			return ThumbnailUtils.extractThumbnail(small(open(r, u), SMALLER), THUMB, THUMB);
 		} catch (IOException e) {
-			return null; // Still being written: the observer calls again.
+			return null;
 		}
 	}
 
@@ -236,13 +263,24 @@ final class Captures {
 		void lost();
 	}
 
-	/** Copies the screenshot where Partage may hand it to the application being typed in, and keeps it with the copied texts. */
-	void take(final Clips clips, final Given then) {
-		final Uri from = uri;
-		final String type = mime;
+	/** The same as `keep`, for who uses it: it is offered no more. */
+	void take(Clips clips, Given then) {
+		Uri from = uri;
+		String type = mime;
+		long when = at;
 		done();
+		keep(clips, from, type, when, then);
+	}
+
+	/** Keeps the screenshot offered with the copied texts, where it is not yet, and leaves it offered. */
+	void keep(Clips clips, Given then) {
+		if (offers() && clips.captured(at) == null) keep(clips, uri, mime, at, then);
+	}
+
+	/** Copies the screenshot where Partage may hand it to the application being typed in, and keeps it with the copied texts. */
+	private void keep(final Clips clips, final Uri from, final String type, long when, final Given then) {
 		final File f = Partage.fresh(c, type.endsWith("jpeg") ? "jpg" : type.endsWith("webp") ? "webp" : "png");
-		final Clips.Clip k = clips.expect(f, type);
+		final Clips.Clip k = clips.captured(when) != null ? null : clips.expect(f, type, when);
 		work.execute(
 			new Runnable() {
 				@Override

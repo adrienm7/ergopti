@@ -2194,6 +2194,14 @@
 				"words": "coller, lien, traceurs, mise en forme",
 				"rows": [
 					{
+						"type": "choice",
+						"id": "offerMinutes",
+						"label": "Proposer la dernière copie pendant",
+						"help": "Elle reste dans la barre, même clavier fermé puis rouvert, jusqu’à son usage",
+						"choices": "clipboard.offerMinutes",
+						"default": 10
+					},
+					{
 						"type": "switch",
 						"id": "clipParts",
 						"label": "Proposer une partie de la copie",

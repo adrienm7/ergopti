@@ -201,7 +201,8 @@ phone, so with the scan codes and the times a Bluetooth one gives. Since Android
 layout of the language of the keyboard in use, so an AZERTY one with ours: Ctrl and the place of Q then selects all.
 `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
 `tools/type-in-fields.cjs` in the fields of real applications. `tools/hold-backspace.cjs` holds Backspace in a web page and in a field that
-shows nothing of its text, and counts what is gone. `tools/measure-frames.cjs` reads what Android itself counts while
+shows nothing of its text, and counts what is gone. `tools/offer-capture.cjs` takes a real capture
+and looks for it in the bar until it is refused. `tools/measure-frames.cjs` reads what Android itself counts while
 a sentence is typed: frames, memory shown and hidden, and the processor used once hidden, which fails when it is not at rest.
 
 `tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run

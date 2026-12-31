@@ -622,6 +622,10 @@
 			"label": "Total length of the texts",
 			"help": "The oldest leave first. The larger it is, the more memory the keyboard takes"
 		},
+		"offerMinutes": {
+			"label": "Offer the last copy for",
+			"help": "It stays in the bar, even once the keyboard was closed and opened again, until it is used"
+		},
 		"clipParts": {
 			"label": "Offer a part of the copy",
 			"help": "A link, address, telephone, code, date or amount found in the copied text, to paste alone from the bar"
