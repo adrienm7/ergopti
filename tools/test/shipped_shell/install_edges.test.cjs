@@ -16,6 +16,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const { openCases } = require('../lib/planted-cases.cjs');
 const {
 	NATIVE,
@@ -28,7 +30,7 @@ const {
 	text
 } = require('./lib/install_world.cjs');
 const { record, refusals } = require('./lib/install_refusal.cjs');
-const { LUV } = require('./lib/fedora_world.cjs');
+const { LUV, plantFedoraCheckout } = require('./lib/fedora_world.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const { SLUG } = require('./lib/product_names.cjs');
 
@@ -135,6 +137,56 @@ function prefixes() {
 		const settings = path.join(at.config, SLUG, 'hotstrings');
 		for (const folder of [path.join(at.library, '_shared'), settings])
 			assert.equal(fs.statSync(folder).mode & 0o777, 0o755, folder);
+	});
+}
+
+/** What the user, or their environment, already decided. */
+function choices() {
+	check('an update leaves the rights of the folders of the user as they set them', () => {
+		const at = plantInstaller(cases);
+		at.stub('systemctl', 'exit 1');
+		assert.equal(at.run(['--no-deps']).status, 0);
+		const folders = [
+			path.join(at.config, SLUG, 'hotstrings'),
+			...[at.command, at.service, at.login].map((file) => path.dirname(file))
+		];
+		for (const folder of folders) fs.chmodSync(folder, 0o700);
+		assert.equal(at.run(['--no-deps']).status, 0);
+		for (const folder of folders) assert.equal(fs.statSync(folder).mode & 0o777, 0o700, folder);
+	});
+
+	refused(
+		'a path no desktop entry can hold is refused before the copy',
+		(at) => ({
+			args: ['--prefix', path.join(at.home, '100%'), '--no-deps'],
+			env: { ERGOPTI_DESKTOP_DIRECT_EXEC: 'true' }
+		}),
+		(at) => {
+			assert.deepEqual(fs.readdirSync(path.join(at.home, '100%')), []);
+			return 'Unsupported desktop executable path.\n';
+		}
+	);
+	/** Runs it where nothing it says can be written. */
+	const silent = (at, args) => {
+		const full = fs.openSync('/dev/full', 'w');
+		const run = spawnSync(bashExecutable(), [at.script, ...args], {
+			cwd: at.base,
+			env: at.env,
+			stdio: ['ignore', 'pipe', full]
+		});
+		fs.closeSync(full);
+		return run.status;
+	};
+	check('a refusal that cannot be written keeps its status', () => {
+		const foreign = plantInstaller(cases);
+		plant(path.join(foreign.driver, 'native_modules', 'x.so'));
+		assert.equal(silent(foreign, QUICK), 1);
+		const fedora = plantFedoraCheckout(cases);
+		plant(path.join(fedora.driver, 'native_modules', 'x.so'));
+		assert.equal(silent(fedora, ['--no-service']), 1);
+		const bare = plantInstaller(cases, { checkout: true });
+		bare.lacks('cc');
+		assert.equal(silent(bare, ['--no-service']), 1);
 	});
 }
 
@@ -261,6 +313,7 @@ function receipts() {
 try {
 	sources();
 	prefixes();
+	choices();
 	neighbors();
 	receipts();
 } finally {

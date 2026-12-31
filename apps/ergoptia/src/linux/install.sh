@@ -98,6 +98,13 @@ _section() {
 	printf '=== %s ===\n' "$title"
 }
 
+# Makes a folder of the user that is not there yet. `install -d` alone also gives a
+# folder already there the default rights, and an update opened to everyone what the
+# user had closed. The settings folder is made by migrate_canonical_packs.
+_ensure_user_folder() {
+	[ -d "$1" ] || install -d "$1"
+}
+
 # Prints one option line of --help: the option in its column, then its message.
 # @param $1 Option as typed.
 # @param $2 Message name.
@@ -1280,8 +1287,7 @@ fi
 # Create destination directories.
 install -d "${LIB_DIR}/linux"
 install -d "${DEST_SHARED}"
-install -d "${BIN_DIR}"
-install -d "${CONFIG_DIR}"
+_ensure_user_folder "${BIN_DIR}"
 
 # The pre-v2 standalone installer copied complete canonical packs into the user
 # override directory. Classify those copies against the still-installed OLD
@@ -1534,7 +1540,7 @@ if $INSTALL_SERVICE; then
 	AUTOSTART_FILE="${AUTOSTART_DIR}/ergoptia-standalone.desktop"
 	STARTUP_OWNER="xdg"
 
-	install -d "${SYSTEMD_DIR}"
+	_ensure_user_folder "${SYSTEMD_DIR}"
 
 	# THE unit, copied from the tree rather than re-declared here. This block used
 	# to write its own copy — one of six across five files — and they disagreed on
@@ -1641,7 +1647,7 @@ if $INSTALL_SERVICE; then
 
 	# XDG is the sole owner only on hosts where systemd is absent.
 	if [ "${STARTUP_OWNER}" = "xdg" ]; then
-		install -d "${AUTOSTART_DIR}"
+		_ensure_user_folder "${AUTOSTART_DIR}"
 		AUTOSTART_TMP="$(mktemp "${AUTOSTART_DIR}/.ergopti-autostart.XXXXXX")"
 		write_autostart_entry() {
 			cat << AUTOSTART
