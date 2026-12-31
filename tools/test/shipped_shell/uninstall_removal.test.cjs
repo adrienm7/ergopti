@@ -334,7 +334,7 @@ function rollbacks() {
 		);
 	});
 	for (const [name, make] of [
-		['another file', (lua) => `echo foreign > ${lua}`],
+		['another file', (lua) => `echo foreign > ${lua}; chmod 640 ${lua}`],
 		['a link', (lua) => `ln -s nowhere ${lua}`],
 		[
 			'a link to the same content',
