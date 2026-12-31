@@ -64,8 +64,15 @@ final class OwnedProgramCustodyTests: XCTestCase {
 	/// A driver that no longer hears cannot be told of anything: its program does not outlive that.
 	func testADriverThatStopsListeningLosesItsProgram() throws {
 		let guardian = try LauncherRoleProcess([guardianFlag], socket: true)
+		let words = try request("echo ran > \"$0/ran\"; sleep 60")
+		#if os(Linux)
 		XCTAssertEqual(shutdown(guardian.control, Int32(SHUT_RD)), 0)
-		guardian.say(try request("echo ran > \"$0/ran\"; sleep 60"))
+		guardian.say(words)
+		#else
+		// A Mac drops without an error what is said to a side that only stopped reading: there the driver is gone.
+		guardian.say(words)
+		guardian.vanish()
+		#endif
 		XCTAssertEqual(guardian.exit(), 0)
 		XCTAssertNil(text("ran"))
 		guardian.end()

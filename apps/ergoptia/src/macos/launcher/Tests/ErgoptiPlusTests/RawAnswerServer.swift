@@ -11,7 +11,7 @@ import Darwin
 import Foundation
 @testable import ErgoptiPlus
 
-/// Accepts one connection, says the same bytes whatever it hears, then closes it or keeps it open.
+/// Says the same bytes to each connection whatever it hears, one after the other, then closes it or keeps it open.
 final class RawAnswerServer: @unchecked Sendable {
 	private let listener: ManagedHTTPLocalServerSocket
 
@@ -23,19 +23,32 @@ final class RawAnswerServer: @unchecked Sendable {
 		listener = try ManagedHTTPLocalServerSocket()
 		let descriptor = listener.descriptor
 		Thread.detachNewThread {
-			let client = accept(descriptor, nil, nil)
-			guard client >= 0 else { return }
-			var heard = [UInt8](repeating: 0, count: 4096)
-			_ = Darwin.read(client, &heard, heard.count)
-			_ = bytes.withUnsafeBytes { Darwin.write(client, $0.baseAddress!, bytes.count) }
-			let line = Data("X-More: 1\r\n".utf8)
-			while trickles, line.withUnsafeBytes({ Darwin.write(client, $0.baseAddress!, line.count) }) > 0 {
-				usleep(LauncherTimings.testPoll.microseconds)
+			// Apple tries a refused handshake again: every connection gets the same words, until the socket is closed.
+			while case let client = accept(descriptor, nil, nil), client >= 0 {
+				var heard = [UInt8](repeating: 0, count: 4096)
+				_ = Darwin.read(client, &heard, heard.count)
+				_ = Self.say(bytes, to: client)
+				let line = Data("X-More: 1\r\n".utf8)
+				while trickles, Self.say(line, to: client) > 0 {
+					usleep(LauncherTimings.testPoll.microseconds)
+				}
+				// The other side leaves first when the answer is not one it waits for.
+				if staysOpen { while Darwin.read(client, &heard, heard.count) > 0 {} }
+				Darwin.close(client)
 			}
-			// The other side leaves first when the answer is not one it waits for.
-			if staysOpen { while Darwin.read(client, &heard, heard.count) > 0 {} }
-			Darwin.close(client)
 		}
+	}
+
+	/// Says it to a side that may have left, which must end the wait and not the tests.
+	private static func say(_ bytes: Data, to client: Int32) -> Int {
+		#if os(Linux)
+		let flags = Int32(MSG_NOSIGNAL)
+		#else
+		let flags: Int32 = 0
+		var quiet: Int32 = 1
+		_ = setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &quiet, socklen_t(MemoryLayout<Int32>.size))
+		#endif
+		return bytes.withUnsafeBytes { Darwin.send(client, $0.baseAddress!, bytes.count, flags) }
 	}
 
 	func url(_ scheme: String) -> URL { URL(string: "\(scheme)://127.0.0.1:\(listener.port)/a")! }

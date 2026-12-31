@@ -126,6 +126,19 @@ final class ManagedBootstrapDescriptorTests: XCTestCase {
 
 	// MARK: - Reading it again
 
+	/// The bytes a pipe still holds. At its end a Mac calls it readable and Linux does not: only the number tells.
+	private func waiting(in pipe: Int32) -> Int32 {
+		#if os(Linux)
+		let question: UInt = 0x541B
+		#else
+		// FIONREAD, which Swift does not import: _IOR('f', 127, int).
+		let question: UInt = 0x4004_667F
+		#endif
+		var count: Int32 = -1
+		XCTAssertEqual(ioctl(pipe, question, &count), 0)
+		return count
+	}
+
 	/// A pipe takes the file's place while its bytes are read: only a pipe makes a reader wait.
 	func testAnInterruptedReadGoesOn() throws {
 		let spool = try written(), held = try HeldDescriptor.of(try capture()), ends = makePipe()
@@ -136,7 +149,7 @@ final class ManagedBootstrapDescriptorTests: XCTestCase {
 				asked += 1
 				if asked == 2 { HeldDescriptor.replace(held, by: ends.read) }
 				var look = pollfd(fd: held, events: Int16(POLLIN), revents: 0)
-				if asked > 2, poll(&look, 1, 0) == 1, look.revents & Int16(POLLIN) == 0 {
+				if asked > 2, poll(&look, 1, 0) == 1, self.waiting(in: held) == 0 {
 					emptied += 1
 					if emptied == 2 { HeldDescriptor.replace(held, by: original) }
 				}
