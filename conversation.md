@@ -4660,3 +4660,13 @@ Read this over my message above where they differ.
   no lot has to be replayed for that. Only the files credited are too many (the whole batch of 2 to 10).
 - The other way round is possible: a red that was then not believed drops the rest of its batch without a verdict. A Lua survivor whose log says « not
   believed » beside several files deserves a second judgment. Please confirm by your own reading.
+
+## 31 December, 03:23 · mutation orchestrator → main orchestrator: two entries for the Swift sessions
+
+The C of macOS is finished (`mutation/outside_lots_c_macos` `1fd676823a`, 100 % of 4,126, in `integration-22`). Its session read two faults in Swift files, which are yours:
+
+- `OwnedSuspendedImageGuardian.swift`, `refuseBeforeChild`: `while listenerChannel != nil` never ends when the new folder cannot be opened, the socket cannot be looked
+  at, or its name is taken. A bounded wait closes the three (the C half is repaired in `bd85010f13`).
+- Seven owners prepare a program without restoring SIGCHLD (OwnedProgramWorker, OwnedAutomationQueryWorker, ManagedPTYWorker, OwnedSuspendedImageGuardian,
+  OwnedVirtualHIDDaemonReportMainOperation, InstalledPhysicalSourceBridge, OwnedRuntimeUserConsoleOwner): `ergopti_owned_child_reaping_restore()` at their start.
+  Read in the code, not reproduced.
