@@ -207,7 +207,6 @@ _PFK_StaleTemps(Home) {
 Test("Stage cleanup: an unfinished file of a dead writer is removed (cleanup-stale-temps)", PrefetchHome_Run.Bind(_PFK_StaleTemps))
 
 _PFK_Paths(Home) {
-	global _SharedDir
 	Digest := StrReplace(Format("{:064}", 0), "0", "a")
 	Path(Which, Folder, Hash := unset) => RegExReplace(KLPF_PrefetchPath(Which, Folder, Hash?), "^.*_v3_")
 	AssertEqual(Digest . "_typing.json " . Digest . "_apps.json", Path("typing", "C:\m", (*) => Digest) . " " . Path("apps", "C:\m", (*) => Digest))
@@ -222,12 +221,6 @@ _PFK_Paths(Home) {
 	One := KLPF_NewOwnerId()
 	AssertTrue(RegExMatch(One, "^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$") && One != KLPF_NewOwnerId(), One)
 	AssertEqual("0 0", KLPF_WorkerFlagIndex() . " " . KLPF_IsWorkerInvocation(), "this process is no worker")
-	Saved := _SharedDir
-	try {
-		_SharedDir := Home.Root . "shared"
-		AssertEqual(_SharedDir . "\ui\metrics_apps\", KLPF_AssetsDir("apps"), "a missing folder is still named")
-	} finally _SharedDir := Saved
-	AssertTrue(FileExist(KLPF_AssetsDir("typing") . "index.html") != "")
 }
 _PFK_Hash(Answer, *) => Answer
 Test("Stage cleanup: each store and dashboard has its own files (cleanup-paths)", PrefetchHome_Run.Bind(_PFK_Paths))

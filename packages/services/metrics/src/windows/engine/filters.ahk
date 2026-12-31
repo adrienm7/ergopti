@@ -649,25 +649,18 @@ _MF_StartFocusWinEvents(AllowUnderHarness := false) {
 		try LoggerError("MetricsFilters", "Focus event callback could not be created: {1}; polling instead.", Err.Message)
 		return false
 	}
-	Hooks := []
-	for Event in [MF_EVENT_SYSTEM_FOREGROUND] {
-		Hook := 0
-		try Hook := WIInstallEventHook(Event, Callback)
-		catch as Err
-			try LoggerError("MetricsFilters", "SetWinEventHook raised for event 0x{1:X}: {2}.", Event, Err.Message)
-		if !Hook {
-			try LoggerError("MetricsFilters", "Focus event 0x{1:X} could not be hooked; polling instead.", Event)
-			if !_MF_ReleaseFocusHooks(Hooks, Callback, , , &Remaining) {
-				MetricsFocusCache.hooks := Remaining
-				MetricsFocusCache.event_callback := Callback
-			}
-			return false
-		}
-		Hooks.Push(Hook)
+	Hook := 0
+	try Hook := WIInstallEventHook(MF_EVENT_SYSTEM_FOREGROUND, Callback)
+	catch as Err
+		try LoggerError("MetricsFilters", "SetWinEventHook raised for event 0x{1:X}: {2}.", MF_EVENT_SYSTEM_FOREGROUND, Err.Message)
+	if !Hook {
+		try LoggerError("MetricsFilters", "Focus event 0x{1:X} could not be hooked; polling instead.", MF_EVENT_SYSTEM_FOREGROUND)
+		CallbackFree(Callback)
+		return false
 	}
 	PreviousCritical := Critical("On")
 	try {
-		MetricsFocusCache.hooks := Hooks
+		MetricsFocusCache.hooks := [Hook]
 		MetricsFocusCache.event_callback := Callback
 		MetricsFocusCache.event_mode := true
 	} finally {
@@ -698,7 +691,7 @@ _MF_StopFocusWinEvents(RemoveFn := 0, FreeFn := 0) {
 	return Removed
 }
 
-; Partial installation and normal teardown obey the same callback ownership rule.
+; A hook that stays keeps its callback; the callback goes once no hook can call it.
 _MF_ReleaseFocusHooks(Hooks, Callback, RemoveFn := 0, FreeFn := 0, &Remaining := unset) {
 	Remaining := []
 	AllRemoved := true

@@ -1466,27 +1466,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/sql.ahk",
-			"source": "if (rawJson = \"\")",
-			"original": "(rawJson = \"\")",
-			"replacement": "(false)",
-			"reason": "an encoded value is never empty"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/sql.ahk",
-			"source": "if (rawJson = \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "no encoded value is this word without quotes"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/sql.ahk",
-			"source": "rawJson := \"{}\"",
-			"original": "\"{}\"",
-			"replacement": "\"\"",
-			"reason": "an encoded value is never empty, so this is never reached"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/sql.ahk",
 			"source": "KL_SlotNullableNumber(Slots, \"battery_level\", KL_GetMap(e, \"battery_level\", \"\"))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -5166,28 +5145,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
-			"source": "Names .= (Names == \"\" ? \"\" : \"`n\") . Family",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "The first family then gets a line break before it, and the empty name this makes in the sorted list is skipped by the check three lines below: the same lines are written in the same order."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
-			"source": "if (Family == \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No family in the list is empty (no family gives an empty text, which splits into no item), so the check drops nothing; phase names are fixed words of the code and none has this text as its family."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
-			"source": "if (Family == \"\")",
-			"original": "(Family == \"\")",
-			"replacement": "(false)",
-			"reason": "No family in the list is ever empty: no family gives an empty text, which splits into no item, and a family without a name joins to nothing, so the check is never true."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
 			"source": "PhaseStats_MaybeFlush(Store := 0, NowMs := unset) {",
 			"original": "0",
 			"replacement": "1",
@@ -5290,14 +5247,6 @@
 			"original": "IsSet(Started)",
 			"replacement": "(true)",
 			"reason": "Started is assigned by the first statement of the try block, from a clock read that does not fail, so it is always set in the finally."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/view/webview.ahk",
-			"source": "if KLWV.warm_hosts.Has(which)",
-			"original": "KLWV.warm_hosts.Has(which)",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "Filling warm_hosts is the last step that can throw (the log line after it has its own try), and line 490 refused an earlier entry, so in the catch there is never one to delete."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/webview.ahk",
@@ -6093,14 +6042,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "no call in the block raises an OSError: opening and reading answer an empty text when the system refuses, so this branch is never taken"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",

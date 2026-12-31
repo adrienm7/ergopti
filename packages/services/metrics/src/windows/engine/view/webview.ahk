@@ -506,8 +506,6 @@ KLWV_Hide(which, GuiObj) {
 			"webview", Entry["webview"], "udir", Entry["udir"], "reuse_key", Entry["reuse_key"])
 		try LoggerDebug("Keystats", "Dashboard {1} session retired; native host retained.", which)
 	} catch as Err {
-		if KLWV.warm_hosts.Has(which)
-			KLWV.warm_hosts.Delete(which)
 		KLWV.windows[which] := Entry
 		KLWV_Close(which)
 		try LoggerError("Keystats", "Dashboard {1} host retention failed: {2}.", which, Err.Message)

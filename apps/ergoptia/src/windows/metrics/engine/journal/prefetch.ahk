@@ -44,17 +44,6 @@
 ; ==================================
 ; ==================================
 
-; Resolve the dashboard assets folder for a given page key (« typing »
-; or « apps »). The dashboards live under
-; ``<repo>/apps/ergoptia/src/common/ui/metrics_<key>/``.
-KLPF_AssetsDir(which) {
-		global _SharedDir
-		base := _SharedDir . "\ui\metrics_" . which . "\"
-		loop files, base, "D"
-				return A_LoopFileFullPath . "\"
-		return base
-}
-
 ; The prefetch file is written to the system temp folder to avoid
 ; polluting the repository with generated runtime data. The page reads
 ; it via a file:// URL extracted from the #prefetch= hash fragment
@@ -2067,10 +2056,7 @@ KLPF_SystemKeycodeLayout() {
 						cp := cp & 0x7FFF
 				if (cp <= 0)
 						continue
-				ch := Chr(cp)
-				if (ch = "")
-						continue
-				out[String(sc)] := ch
+				out[String(sc)] := Chr(cp)
 		}
 		return out
 }

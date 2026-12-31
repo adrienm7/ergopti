@@ -35,15 +35,12 @@ KL_LedgerVersionOf(Head) {
 ; @return {Boolean} False for a ledger that cannot be read: its reader reports it.
 KL_LedgerIsNewer(Path) {
 	static Reported := Map()
-	try {
-		Ledger := FSOpenRead(Path)
-		if !IsObject(Ledger)
-			return false
-		; Characters, never fewer than the bytes that hold the first line.
-		try Head := Ledger.Read(RegistryLimitsCount("limits", "ledger_head_bytes"))
-		finally Ledger.Close()
-	} catch OSError
+	Ledger := FSOpenRead(Path)
+	if !IsObject(Ledger)
 		return false
+	; Characters, never fewer than the bytes that hold the first line.
+	try Head := Ledger.Read(RegistryLimitsCount("limits", "ledger_head_bytes"))
+	finally Ledger.Close()
 	Version := KL_LedgerVersionOf(Head)
 	if Version <= LEDGER_VERSION {
 		if Reported.Has(Path)

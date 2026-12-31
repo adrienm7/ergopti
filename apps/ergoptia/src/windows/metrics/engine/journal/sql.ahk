@@ -69,8 +69,6 @@ KL_BuildInsertTyping(e, id) {
     ; text and events_json are the only columns holding what the user literally
     ; typed, so they are the only ones sealed; the aggregates stay in clear.
     rawJson := KL_JsonEncode(KL_GetMap(e, "events", ""))
-    if (rawJson = "")
-        rawJson := "{}"
 
     Slots := KL_EventSlots(e, id)
     Slots["app"] := String(KL_GetMap(e, "app", "Unknown"))

@@ -165,8 +165,6 @@ class PhaseStatsStore {
 			Names .= (Names == "" ? "" : "`n") . Family
 		Lines := 0
 		for Family in StrSplit(Sort(Names), "`n") {
-			if (Family == "")
-				continue
 			Entry := Families[Family]
 			Rows := []
 			for Name, Value in Entry.Phases
