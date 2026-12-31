@@ -2252,6 +2252,7 @@
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
+				"phrases": "The phrases you type often, to offer a hotstring: a fingerprint and a number first, then the phrase, encrypted, at the fifth time. You can turn this off.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
 				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. A password you copied stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window.",
