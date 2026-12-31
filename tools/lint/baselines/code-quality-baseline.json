@@ -1718,7 +1718,7 @@
 		"packages/features/shortcuts/src/linux/ui/user_action_editor.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
+		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
@@ -4138,13 +4138,13 @@
 			"import_cycle": 1,
 			"long_file": 3
 		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/tap_hold/ui/tap_holds_status.lua": {
+		"packages/features/tap-hold/src/macos/ui/tap_holds_status.lua": {
 			"dead_export": 2
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/boot_scenarios.lua": {

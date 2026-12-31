@@ -1487,6 +1487,18 @@
 		{
 			"to": "{ergoptia.windows}/gestures/ui",
 			"from": ["{gestures}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/tap_hold/ui",
+			"from": ["{tap_hold.package}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/tap_hold/ui",
+			"from": ["{tap_hold.package}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/tap_hold/ui",
+			"from": ["{tap_hold.package}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],

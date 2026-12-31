@@ -637,7 +637,7 @@
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
+		"packages/features/tap-hold/src/linux/ui/menu_tap_holds.lua": {
 			"lab": 2
 		},
 		"apps/ergoptia/src/linux/tests/distro/e2e_install.sh": {
@@ -1493,7 +1493,7 @@
 		"apps/ergoptia/src/macos/settings/engine/paths.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
 			"app": 2,
 			"lab": 1
 		},
