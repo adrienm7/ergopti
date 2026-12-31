@@ -57,6 +57,7 @@
 				"{dictionary.package}/tests/common/unit/word_host_vectors.json",
 				"{dictionary.package}/tests/common/unit/learned_vectors.json",
 				"{dictionary.package}/tests/common/unit/system_languages_vectors.json",
+				"{dictionary.package}/tests/common/unit/word_files_vectors.json",
 				"{dictionary.package}/tests/android/unit/context.cases.json"
 			]
 		},

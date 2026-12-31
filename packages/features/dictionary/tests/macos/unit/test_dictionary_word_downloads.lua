@@ -21,6 +21,7 @@ local UPDATER = "updater.engine"
 local CRYPTO = "core.crypto.crypto"
 local LOGGERS = { "core.logger.engine.logger", "core.logger.engine.shim" }
 local FAILED = "error dictionary.word_files The words of fr were not downloaded: %s."
+local AWAITED = "warn dictionary.word_files The words of fr are not published yet; they are asked for again later."
 local STORAGE = "https://storage.example.org/fr.gz"
 
 -- Loaded now with the runner's own logger, so none of them keeps a case's.
@@ -180,14 +181,14 @@ local function failure_cases()
 			"a redirect away from HTTPS" },
 		{ "a redirect says nowhere", { status = 302, headers = { [1] = "Location" } }, "HTTP 302 " },
 		{ "the addresses lead to each other", REDIRECTED, "HTTP 301 " },
-		{ "the server has no such file", { status = 404, headers = {}, body = "" }, "HTTP 404 " },
+		{ "the server has no such file", { status = 404, headers = {}, body = "" } },
 		{ "there is no network", { status = 0, error = "offline" }, "HTTP 0 offline" },
 		{ "another file comes", { status = 200, headers = {}, body = "a page" },
 			("the answer has 6 bytes, not %d"):format(#Words.PACKED) },
 	}) do
 		helpers.it("keeps nothing and says why when " .. case[1], function()
 			downloading(serving({ [Words.URL] = case[2] }), function(world)
-				helpers.assert_eq(world.lines[#world.lines], FAILED:format(case[3]))
+				helpers.assert_eq(world.lines[#world.lines], case[3] and FAILED:format(case[3]) or AWAITED)
 				helpers.assert_eq(world.arrived, {})
 				helpers.assert_eq(Words.names(world.folder), {})
 				helpers.assert_eq(#world.asked, case[2] == REDIRECTED and 4 or 1, "three redirects at most")

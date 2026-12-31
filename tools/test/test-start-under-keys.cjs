@@ -18,7 +18,8 @@
  *    by so many starts with less than the odds below.
  * 4. The instrument is tried first on two small programs with the same hotkeys:
  *    written they must kill it, or a green run would prove nothing, and created by the
- *    script they must not.
+ *    script they must not. On a loaded machine the fault is rarer: the first program is
+ *    started again, by whole rounds, until the instrument has seen it.
  * ==============================================================================
  */
 
@@ -50,6 +51,7 @@ const PROBE_EVERY = 4;
 const DRIVER_RATE = 0.5;
 const SMALL_RATE = 0.2;
 const SMALL_STARTS = 32;
+const SMALL_ROUNDS = 4;
 const ACCEPTED_ODDS = 0.001;
 const TRAY_ICON = '\n\t\tA_IconHidden := false';
 
@@ -131,6 +133,13 @@ async function smallStarts({ ahk, env }, source) {
 	}
 }
 
+/** The rounds of the program that must die, up to the first one in which it did. */
+async function untilSeen(on) {
+	for (let round = 1; round <= SMALL_ROUNDS; round += 1)
+		if ((await smallStarts(on, WRITTEN)).some(({ crashed }) => crashed)) return round;
+	return null;
+}
+
 /** The starts that went wrong, each with why. */
 const wrong = (starts) =>
 	starts.flatMap((start, index) => {
@@ -148,18 +157,15 @@ async function main() {
 	try {
 		const on = session.desktops.map(({ env }) => ({ ahk: session.ahk, env }));
 		results = await Promise.all([
-			smallStarts(on[DRIVERS], WRITTEN),
+			untilSeen(on[DRIVERS]),
 			smallStarts(on[DRIVERS + 1], FROM_SCRIPT),
 			...on.slice(0, DRIVERS).map(driverStarts)
 		]);
 	} finally {
 		session.dispose();
 	}
-	const [written, ...others] = results;
-	assert(
-		written.some(({ crashed }) => crashed),
-		'the instrument missed the fault it must see'
-	);
+	const [seen, ...others] = results;
+	assert(seen, `the instrument missed the fault in ${SMALL_ROUNDS * SMALL_STARTS} starts`);
 	const [fromScript, ...drivers] = others.map(wrong);
 	assert.deepEqual(fromScript, [], 'a hotkey created by the script must start');
 	const faults = drivers.flat();

@@ -70,14 +70,67 @@ from the shared catalog.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
 - [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
-      names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
-      number of touches counted for real questions.
+      names, the common settings first, a search that knows the competitors' words, the keyboard shown by the button at the
+      bottom right and never two at once, and the number of touches counted for real questions.
 - [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
       changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
       setting, a page or everything, as on the computers.
 - [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
       (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
       is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Search of GIFs on iOS, as on Android**: off until the user turns it on, with the user's own free key for Klipy
+      or GIPHY. The privacy page then says that the keyboard never uses the Internet, except to search GIFs, that this
+      is off by default and what it needs; its text and the code land together.
+- [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
+      first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+- [ ] **Screen time on phones, as RescueTime does** (`phone_screen_time`): the application is also a tracker, with the time
+      by application, the switches from one to another, categories and goals, as on the computers and on the same shared
+      module; the most complete parity between Android and iOS, each impossible figure with its proof. The makers' layers
+      that kill applications in the background must not make a hole: the system's own records are read again, and a page
+      « Fonctionnement en arrière-plan » opens the battery settings.
+- [ ] **Import a layout on phones** (`phone_layout_lab`): one button « Importer une disposition » for every format the Lab
+      reads, and more; a `.kbe` is encrypted, so the page says how to export it from KbdEdit. Nothing is coded twice.
+- [ ] **The Lab's layout editor inside the phone applications** (`phone_layout_lab`): create or change a layout, try it and
+      use it at once in the keyboard, without the Internet.
+- [ ] **A block of text shortcuts on phones** (`phone_edit_block`): one button gives, in place of the letters and like a
+      numpad, the arrows, the moves and the selection by word, copy, cut, paste, select all, undo and more; its keys can
+      be changed. iOS lets a keyboard move the cursor but not select: what is impossible there is not shown.
+- [ ] **The computers' editor of personal hotstrings inside the phone applications** (`phone_hotstring_editor`): the same
+      page, not a copy, to see, search and add them; « Ajouter une hotstring » as a button of the keyboard's bar, filled
+      from the selection or the last word; and a chip « + hotstring » among the suggestions of a word just typed.
+- [ ] **Layers under the thumb on phones** (`phone_edit_block`): while the space bar is held, each key gives its value on
+      the navigation layer of the computers, and a slide still moves the cursor; one finger holds, another touches. Any key
+      can hold any layer. Fast typing must never open one by mistake.
+      The layer is Ergopti's whole one at first, and the user changes it with the layer editor and file of the computers.
+- [ ] **The highest accessibility, and the font of the keys** (`phone_accessibility`): AAA checked by machine on every screen
+      and theme of the phones, a spoken name on every button, targets large enough, themes for color-blind people, and the
+      keys written in our font, Atkinson Hyperlegible, a font for dyslexia, any font of the system or a file of the user.
+- [ ] **A bin on the clipboard page of the phones** that empties it in one touch, pinned copies kept, with « Annuler ».
+- [ ] **Handwriting on phones** (`phone_handwriting`): a writing area in place of the letters, for a pen or a finger, whose
+      ink becomes text on the device itself, in the 21 languages. The engine that reads it is studied first.
+- [ ] **What the keyboard opens on**: the letters at first, or dictation, handwriting or another panel, by application and
+      when a pen is used; a setting, and a long press on the button of a panel.
+- [ ] **The settings decided on 31 December**: names of applications on at first, contacts proposed once by the setup, copied
+      texts kept without limit of time, no reassuring sentence in the settings: the privacy page says it.
+- [ ] **Detailed logs on phones, and a keyboard that learns from its user** (`phone_logs`): a switch « Logs détaillés » records
+      times and exact touches, never a password, and one button shares the file. What would help everyone enters the
+      keyboard once approved; what is personal feeds an engine, on the device alone, for each user.
+- [ ] **The keyboard only under the text field's own pane** on a wide screen, so that the menu beside stays in sight; the user
+      chooses when.
+- [ ] **A capture offered in the bar stays there** when the keyboard is closed and opened again, until it is used, refused or old.
+- [ ] **The same menus, pages and keyboard on Android and iOS**: what a system cannot do stays in its place, grayed, with
+      « — non disponible sur iOS »; one list draws both, and a gate compares them.
+- [ ] **A catalog of navigation layers**, on computers and phones: Ergopti's at first, those of other projects such as
+      Miryoku where their license allows, and the user's own. A layer is a file apart from the layout, with an entry of its own.
+      A layout file may also carry its own layer. The choice is kept by layout: its own, none, one of the catalog, the
+      user's own, or an import.
+- [ ] **The page of personal hotstrings drawn again**: icons in place of the big buttons, the search on one line, a calm
+      list in place of the table, one scale of spaces. While an abbreviation is typed nothing expands, on every system, and
+      a button ★ stands at the right of its field.
+- [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
+      local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
+      fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
+      caution only, for the maintainer to decide.
 - [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
       the maintainer never saw it; its delay becomes a setting.
 - [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
@@ -91,8 +144,23 @@ from the shared catalog.
       in French and English (`leftovers-rest`).
 - [ ] **Our own copy of the German and Dutch noun lists** outside the Git tree, with their authors and license, refreshed
       by one command before a release (`words-languages-rest`).
+- [ ] **V3: the application becomes a launcher too**, as Raycast or Alfred: files, applications, bookmarks, calendar and
+      settings found from one bar on the three computers. It builds on the common search package and the Rust engine;
+      it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
+- [ ] **The result of a sum on the computers, shown and written by Tab** (`typed_sums`, on `computers-joined`): three
+      choices, show it (at first), write it, or off; powers, functions, constants and products without their sign;
+      « Prix : 19,99 × 3 = » gives nothing today because of its x.
+- [ ] **Quick answers after « = »** (`computers-joined`, after the sums): units, currencies with the day of their rate, the
+      time in another city, dates and more, each with its switch, its example, its feature and its guide.
+- [ ] **Themes for every window of the applications** (`ui_themes`): easy to change, import, make and share.
+- [ ] **Metrics of phones and tablets as complete as the computers'** (`phone_metrics`): where the fingers land, the most
+      frequent mistakes, the most typed words, in the same format.
+- [ ] **Every feature listed by the machine and documented** (`feature_guides`): a window, an entry of a menu or a setting
+      without a feature stops the build; a guide for each; tables against the competitors filled from the same list.
+- [ ] **Widgets of one's own, apart from « Metrics »** (`computer_widgets`, `phone_widgets_android`, `phone_widgets_ios`):
+      figures, text, image, clock and buttons put together by the user, on the computers and the phones.
 
 ## Remaining code work
 
@@ -187,7 +255,7 @@ it only shrinks.
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
       build machine, and the tests take an iPad for its inner screen.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+Dates, CapsWord and typography while typing on iOS are in 2.0 (`docs/plans/common_features.md`). After it comes the drawing of the areas
 learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation
@@ -542,7 +610,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the code scanning alerts.
+- [ ] Read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,
