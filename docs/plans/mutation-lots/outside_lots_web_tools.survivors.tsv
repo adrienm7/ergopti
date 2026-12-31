@@ -15,7 +15,6 @@ file	line	state	operator	original	replacement
 {packages}/features/hotstrings/src/node/installed_catalog.js	26	uncovered	string	'..'	''
 {packages}/features/hotstrings/src/node/installed_catalog.js	39	uncovered	return	catalog.listSections(language)	undefined
 {packages}/features/hotstrings/src/node/installed_catalog.js	49	uncovered	return	catalog.readSection(id)	undefined
-{packages}/features/touch-keyboard/src/node/index.js	70	survived	string	''	'mutated'
 {packages}/layout/layout-optimot/src/common/index.js	18	uncovered	string	'1.8.1'	''
 {packages}/layout/layout-optimot/src/common/index.js	25	uncovered	string	'iso'	''
 {packages}/layout/layout-optimot/src/common/index.js	31	uncovered	string	'../../optimot.keylayout'	''

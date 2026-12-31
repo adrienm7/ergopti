@@ -45,12 +45,12 @@ mutant, the equivalent ones included.
 
 | Part measured             |    Mutants |       Score | Equivalent |    Open |
 | ------------------------- | ---------: | ----------: | ---------: | ------: |
-| Pages and package entries |      1,820 |     98.46 % |         16 |      12 |
+| Pages and package entries |      1,820 |     98.46 % |         17 |      11 |
 | Statistics pages          |      2,505 |     99.24 % |         14 |       5 |
 | Releases and updates      |      5,090 |     96.60 % |        125 |      48 |
 | Linux lanes and records   |      2,698 |     96.59 % |         53 |      39 |
 | Python scripts            |      1,775 |     97.46 % |         37 |       8 |
-| **Both parts**            | **13,888** | **97.43 %** |    **245** | **112** |
+| **Both parts**            | **13,888** | **97.43 %** |    **246** | **111** |
 
 Seven mutants of `hotstrings/src/node/installed_catalog.js` and three of `layout-optimot/src/common/index.js` are listed
 as uncovered: the files they read are laid beside them only when the package is made, so their tests run on a copy, or

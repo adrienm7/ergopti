@@ -470,6 +470,14 @@
 		},
 		{
 			"file": "{packages}/features/touch-keyboard/src/node/index.js",
+			"source": "const [names, others = ''] = (words[list.length] ?? '').split('|');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 2,
+			"reason": "A list longer than the words is refused just below, whatever its last names are."
+		},
+		{
+			"file": "{packages}/features/touch-keyboard/src/node/index.js",
 			"source": "return Infinity;",
 			"original": "Infinity",
 			"replacement": "undefined",
