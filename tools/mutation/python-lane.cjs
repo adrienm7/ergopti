@@ -31,6 +31,7 @@ const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { Confirmations, FAILED_ONCE } = require('./confirm.cjs');
 const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
+const { isolated } = require('./isolate.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { removeTree } = require('./sandbox.cjs');
 
@@ -77,10 +78,14 @@ function recordingPython(python, folder, digests) {
 	return path.join(folder, 'bin');
 }
 
-/** One python_server.py, answering one request at a time. */
+/**
+ * One python_server.py, answering one request at a time. The tests it runs can signal what
+ * they started, and never every process of the user (isolate.cjs).
+ */
 class Server {
 	constructor(python, cwd, env) {
-		this.child = spawn(python, [path.join(__dirname, 'python_server.py')], {
+		const [program, ...rest] = isolated([python, path.join(__dirname, 'python_server.py')]);
+		this.child = spawn(program, rest, {
 			cwd,
 			env: { ...process.env, ...env },
 			stdio: ['pipe', 'pipe', 'inherit']

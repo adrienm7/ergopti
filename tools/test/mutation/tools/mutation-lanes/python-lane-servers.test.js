@@ -10,6 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -103,17 +104,48 @@ test('a request whose server never starts is refused and says so', { skip }, () 
 			const late = new Promise((resolve) => setTimeout(resolve, 10000, 'no answer').unref());
 			await assert.rejects(
 				Promise.race([made.server(0, 'judge').request({}), late]),
-				/the Python server ended: Error: spawn .*ENOENT/
+				// The script that starts it names the missing program in the output of the run.
+				/the Python server ended: 125$/
 			);
 		})
 	)
 );
 
+test('a request whose server has no folder to run in is refused and says so', { skip }, () =>
+	withLane(async ({ made, root }) => {
+		fs.rmSync(root, { recursive: true });
+		const late = new Promise((resolve) => setTimeout(resolve, 10000, 'no answer').unref());
+		await assert.rejects(
+			Promise.race([made.server(0, 'judge').request({}), late]),
+			/the Python server ended: Error: spawn .*ENOENT/
+		);
+	})
+);
+
+const refuses =
+	skip ||
+	(process.platform !== 'linux' && 'only Linux refuses it') ||
+	(spawnSync('luajit', ['-v']).error && 'needs luajit');
+
+test('a server reaches its own processes, never every one of the user', { skip: refuses }, () => {
+	// Signal 0 only asks whether there is a process to signal.
+	const ask = `bash -c 'kill -0 -1 2>/dev/null; all=$?; kill -0 $$; echo "[$all,$?]"; read -r _'`;
+	return withInterpreter(`case "$1" in *python_server.py) ${ask} ;; esac\nexit 0`, () =>
+		withLane(async ({ made }) => {
+			// The answer may come before the question: the server is asked at once.
+			assert.deepEqual(await made.server(0, 'judge').request({}), [1, 0]);
+		})
+	);
+});
+
+/** The interpreter a server was started with. */
+const interpreterOf = ({ child }) => child.spawnargs.at(-2);
+
 test('mutants are judged by the ordinary interpreter, measures by a recorder', { skip }, () =>
 	withLane(({ made, base }) => {
-		assert.equal(made.server(0, 'judge').child.spawnfile, made.python);
+		assert.equal(interpreterOf(made.server(0, 'judge')), made.python);
 		const recorder = path.join(base, 'python-0', 'bin', 'python3');
-		assert.equal(made.server(0, 'measure').child.spawnfile, recorder);
+		assert.equal(interpreterOf(made.server(0, 'measure')), recorder);
 		assert.equal(made.server(0, 'measure'), made.server(0, 'measure'));
 	})
 );

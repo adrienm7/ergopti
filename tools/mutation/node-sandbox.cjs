@@ -25,6 +25,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
+const { isolated } = require('./isolate.cjs');
 const { stopTree } = require('./process-tree.cjs');
 const { openFolders, removeTree, temporaryFolder } = require('./sandbox.cjs');
 
@@ -150,13 +151,15 @@ class NodeSandbox {
 	}
 
 	/**
-	 * Runs one check; its whole process group ends with it.
+	 * Runs one check; its whole process group ends with it. It can signal what it started,
+	 * and never every process of the user (isolate.cjs).
 	 * @returns {Promise<{status: number|null, timedOut: boolean, ms: number}>}
 	 */
 	run(args, extra, timeoutMs) {
 		return new Promise((resolve, reject) => {
 			const started = Date.now();
-			const child = spawn(process.execPath, args, {
+			const [program, ...rest] = isolated([process.execPath, ...args]);
+			const child = spawn(program, rest, {
 				cwd: this.root,
 				env: this.environment(extra),
 				detached: true,

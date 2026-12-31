@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -242,6 +243,26 @@ process.exit(Number(process.env.SAID));`
 		assert.equal(result.timedOut, false);
 		assert.ok(result.ms >= 0 && result.ms < 20000, String(result.ms));
 		assert.equal(read(root, 'said'), '7');
+	})
+);
+
+const refuses =
+	(process.platform !== 'linux' && 'only Linux refuses it') ||
+	(spawnSync('luajit', ['-v']).error && 'needs luajit');
+
+test(
+	'a check reaches its own processes, never every one of the user',
+	{ skip: refuses },
+	later(async ({ root, sandbox }) => {
+		// Signal 0 only asks whether there is a process to signal.
+		write(root, {
+			'ask.cjs': `const asked = (id) => {
+	try { return process.kill(id, 0); } catch (error) { return error.code; }
+};
+require('node:fs').writeFileSync('said', [asked(-1), asked(process.pid)].join());`
+		});
+		assert.equal((await sandbox.run(['ask.cjs'], {}, 20000)).status, 0);
+		assert.equal(read(root, 'said'), 'ESRCH,true');
 	})
 );
 
