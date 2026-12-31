@@ -49,7 +49,7 @@ const clean = page.ClipboardLinks.open(data);
 /** A value of the page's context as one of this one. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-test('the phones start from the settings the computers start from', () => {
+test('the phones start from the settings the computers start from, but for those the vectors name', () => {
 	const MEGABYTE = 1024 * 1024;
 	const pages = JSON.parse(
 		fs.readFileSync(
@@ -70,7 +70,8 @@ test('the phones start from the settings the computers start from', () => {
 		if (value?.id?.startsWith?.('clip') && 'default' in value) phone[value.id] = value.default;
 		return value;
 	});
-	const { settings } = vectors;
+	const { settings, phone_settings: own } = vectors;
+	for (const [id, value] of Object.entries(own)) assert.notEqual(value, settings[id], id);
 	assert.deepEqual(
 		{
 			days: phone.clipDays,
@@ -86,7 +87,7 @@ test('the phones start from the settings the computers start from', () => {
 			pictureSize: phone.clipPicturesEach * MEGABYTE,
 			pictureTotal: phone.clipPicturesTotal * MEGABYTE
 		},
-		settings
+		{ ...settings, ...own }
 	);
 });
 

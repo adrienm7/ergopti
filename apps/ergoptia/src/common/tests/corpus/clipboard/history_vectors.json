@@ -37,7 +37,7 @@
 		},
 		{
 			"id": "limits",
-			"rule": "Every limit is a setting: days (-1 nothing, 0 everything), longest, most (0 no limit), heaviest, codeMinutes and sensitiveMinutes (-1 as long as the others), private; the settings of each application give their defaults, the same ones. A copy goes once the moment of its end is reached.",
+			"rule": "Every limit is a setting: days (-1 nothing, 0 everything), longest, most (0 no limit), heaviest, codeMinutes and sensitiveMinutes (-1 as long as the others), private; the settings of each application give their defaults, the same ones except those of phone_settings: a phone keeps its last thousand texts whatever their age. A copy goes once the moment of its end is reached.",
 			"was": "iOS reads them as constants."
 		},
 		{
@@ -70,6 +70,7 @@
 		"pictureSize": 16777216,
 		"pictureTotal": 268435456
 	},
+	"phone_settings": { "days": 0 },
 	"kinds": [
 		{
 			"text": "https://ergopti.fr/",
