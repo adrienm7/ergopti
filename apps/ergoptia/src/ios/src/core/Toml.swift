@@ -39,7 +39,7 @@ struct Toml {
 
 	private typealias Sign = Unicode.Scalar
 	private static let mark: Sign = "\u{FEFF}"
-	private static let inlineEnds: Set<Sign> = [",", "]", "}", "#", " ", "\t", "\r", "\n"]
+	private static let inlineEnds = Set(",]}# \t\r\n".unicodeScalars)
 
 	private(set) var entries: [Entry] = []
 	/// The numbers of the lines that say nothing, from 1.
