@@ -2178,6 +2178,23 @@ function M.start_flush(device_id, payload)
 			.. "\nCOMMIT;\n.output stdout\nSELECT 1;\n"
 	end
 
+	--- Names why the flush is held back, once: its retries say nothing.
+	local function tell(cause, format, ...)
+		if state.told == cause then return end
+		state.told = cause
+		Logger.error(LOG, format, ...)
+	end
+
+	--- Composes the data transaction. A row that cannot be rendered holds back every row
+	--- of the flush.
+	local function composed_sql()
+		local composed, body = pcall(compose)
+		if composed then return body end
+		tell("compose", "A statistics flush cannot be rendered as its statements (%s); it is kept and tried again.",
+			ErrorDescription.describe(body))
+		return nil
+	end
+
 	local function resolve()
 		dispatch("resolve", "SELECT COUNT(*) FROM meta WHERE key='" .. token .. "' AND value='committed';")
 	end
@@ -2211,8 +2228,8 @@ function M.start_flush(device_id, payload)
 		elseif state.phase == "resolve_retry" then resolve()
 		elseif state.phase == "cleanup_retry" then cleanup()
 		elseif state.phase == "compose_retry" then
-			local composed, body = pcall(compose)
-			if composed then sql = body; dispatch("commit", sql) end
+			sql = composed_sql()
+			if sql then dispatch("commit", sql) end
 		end
 		return true
 	end
@@ -2235,18 +2252,18 @@ function M.start_flush(device_id, payload)
 			local value = digits and tonumber(digits)
 			if not value or value % 1 ~= 0 or value > EventIdPolicy.MAX_EXACT_LUA_CURSOR - count then
 				state.phase = "reservation_retry"
+				tell("reservation", "Event ID reservation was not acknowledged.")
 				if state.stopped then finish(false, "SQLite ID reservation was not acknowledged") end
 				return state.done
 			end
 			first_id = value
 			token = "linux_flush_commit:" .. string.format("%.0f:%.0f", first_id, count)
-			local composed, body = pcall(compose)
-			if not composed then
+			sql = composed_sql()
+			if not sql then
 				state.phase = "compose_retry"
 				if state.stopped then finish(false, "SQLite flush composition was refused") end
 				return state.done
 			end
-			sql = body
 			if state.stopped then finish(false, "SQLite flush stopped before its data transaction")
 			else dispatch("commit", sql) end
 		elseif state.phase == "commit" then
