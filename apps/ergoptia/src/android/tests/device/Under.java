@@ -29,9 +29,8 @@ public class Under extends InputMethodService {
 	private static final int HIGH = 280;
 
 	private String way = DECLARED;
-	/** Whether the keys are at the right; how wide they are, in percent of the screen. */
+	/** Whether the keys are under the right half of the screen, or the left one. */
 	private boolean right = true;
-	private int share = 50;
 	private FrameLayout whole;
 	private View keys;
 	private BroadcastReceiver answers;
@@ -58,13 +57,12 @@ public class Under extends InputMethodService {
 		super.onDestroy();
 	}
 
-	/** « floating:right:50 » chooses; « state » tells. */
+	/** « floating:right » chooses; « state » tells. */
 	private String answer(String what) throws JSONException {
 		if (!what.equals("state")) {
 			String[] f = what.split(":");
 			way = f[0];
 			right = f[1].equals("right");
-			share = Integer.parseInt(f[2]);
 			if (whole != null) lay();
 			return "done";
 		}
@@ -128,7 +126,7 @@ public class Under extends InputMethodService {
 		android.util.DisplayMetrics m = getResources().getDisplayMetrics();
 		keys.setLayoutParams(
 			new FrameLayout.LayoutParams(
-				(m.widthPixels * share) / 100,
+				m.widthPixels / 2,
 				Math.round(HIGH * m.density),
 				Gravity.BOTTOM | (right ? Gravity.RIGHT : Gravity.LEFT)
 			)

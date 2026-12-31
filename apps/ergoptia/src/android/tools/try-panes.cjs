@@ -24,7 +24,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
-const { ask } = require('./type-on-systems.cjs');
+const { SETTLE_MS, ask } = require('./type-on-systems.cjs');
 const { APP, OUT, adb, openPage, shell, sleep, tap, until } = Phone;
 
 const FOLDER = path.join(OUT, 'panes');
@@ -34,11 +34,8 @@ const SCREEN = { size: '2560x1600', density: '320' };
 const WAYS = ['declared', 'floating', 'mixed'];
 const KINDS = ['view', 'web'];
 const GIVES_WAY = ['resize', 'pan', 'nothing'];
-/** The half of the screen under the pane of the text, and that of the first of two applications. */
-const [UNDER_PANE, UNDER_FIRST] = ['right:50', 'left:50'];
 /** Android parts the screen for « beside » since its version 12L. */
-const PARTS_SINCE = 32;
-const SETTLE_MS = 2000;
+const PARTS_SINCE = 32; // system-api: the number of Android 12L
 
 const state = (action) => JSON.parse(ask(action, 'state'));
 
@@ -48,9 +45,9 @@ function hidden([, top, , bottom], keys) {
 	return Math.round((100 * Math.max(0, under)) / Math.max(1, bottom - top));
 }
 
-/** Opens the keyboard on the field and tells what became of both. */
-function measure(name, where, way) {
-	ask('UNDER', `${way}:${where}`);
+/** Opens the keyboard on the field, under the half of the screen at this side, and tells what became of both. */
+function measure(name, side, way) {
+	ask('UNDER', `${way}:${side}`);
 	ask('PANES', 'show');
 	until(`The keyboard for ${name}`, () => state('UNDER').shown);
 	sleep(SETTLE_MS);
@@ -80,9 +77,9 @@ function measure(name, where, way) {
 }
 
 /** Closes the keyboard, so that the next row begins as this one. */
-function close() {
+function close(name) {
 	if (state('UNDER').shown) shell('input', 'keyevent', 'KEYCODE_BACK');
-	until('The closed keyboard', () => !state('UNDER').shown);
+	until(`The keyboard closed after ${name}`, () => !state('UNDER').shown);
 	sleep(SETTLE_MS);
 }
 
@@ -105,18 +102,18 @@ function main() {
 	try {
 		shell('wm', 'size', SCREEN.size);
 		shell('wm', 'density', SCREEN.density);
-		until('The keyboard of the probe', () => Phone.keyboards().includes(SERVICE));
+		until(`${SERVICE} among the keyboards`, () => Phone.keyboards().includes(SERVICE));
 		shell('ime', 'enable', SERVICE);
 		shell('ime', 'set', SERVICE);
-		shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1');
+		shell('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1'); // system-api: a setting of Android
 		openPage('Panes');
 		// Android starts a keyboard at the first field that asks for it.
-		until('The answer of the keyboard', () => {
+		until(`An answer of ${SERVICE}`, () => {
 			ask('PANES', 'show');
 			return ask('UNDER', 'state');
 		});
-		until('The first keyboard', () => state('UNDER').shown);
-		close();
+		until(`${SERVICE} on the screen`, () => state('UNDER').shown);
+		close(SERVICE);
 		for (const kind of KINDS)
 			for (const adjust of GIVES_WAY)
 				for (const way of WAYS) {
@@ -124,8 +121,8 @@ function main() {
 					row(rows, name, () => {
 						ask('PANES', `make:${kind}:${adjust}`);
 						sleep(SETTLE_MS);
-						const found = measure(name, UNDER_PANE, way);
-						close();
+						const found = measure(name, 'right', way);
+						close(name);
 						return found;
 					});
 				}
@@ -137,9 +134,9 @@ function main() {
 				const name = `${api}-two-applications-${way}`;
 				row(rows, name, () => {
 					const alone = Number(ask('FIELD', 'height'));
-					const found = measure(name, UNDER_FIRST, way);
+					const found = measure(name, 'left', way);
 					const other = { otherBefore: alone, otherAfter: Number(ask('FIELD', 'height')) };
-					close();
+					close(name);
 					return { ...found, ...other };
 				});
 			}
