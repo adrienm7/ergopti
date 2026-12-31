@@ -109,7 +109,7 @@ static void write_set(FILE *file, const Set *set) {
 	const char *separator = "";
 	/* By byte: the bits of a very long file are more than an int counts. */
 	for (int at = 0; at < set->size; at++)
-		for (int bit = 0; bit < 8 && set->bits[at] >> bit; bit++)
+		for (int bit = 0; set->bits[at] >> bit; bit++)
 			if (set->bits[at] >> bit & 1) {
 				fprintf(file, "%s%d", separator, at * 8 + bit);
 				separator = ",";
