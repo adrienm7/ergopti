@@ -80,6 +80,14 @@ helpers.describe("leave my text alone in the daemon", function()
 		end)
 	end
 
+	helpers.it("(leave-text-alone) turns over with its action, which succeeds both ways", function()
+		on_daemon(function(_, Quiet)
+			local turn = require("shortcuts.engine.actions.own_features").handlers(function() return false end).leave_text_alone
+			helpers.assert_eq({ turn(), Quiet.is_on() }, { true, true })
+			helpers.assert_eq({ turn(), Quiet.is_on() }, { true, false })
+		end)
+	end)
+
 	helpers.it("(leave-text-alone) tells the user of each change", function()
 		on_daemon(function(world, Quiet)
 			local texts = require("core.i18n.engine.i18n")

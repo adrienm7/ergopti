@@ -1357,6 +1357,68 @@
 			]
 		},
 		{
+			"name": "a full list of words never to propose takes no more, and counts what it leaves out",
+			"steps": [
+				{
+					"do": "never",
+					"value": "locala"
+				},
+				{
+					"do": "never",
+					"value": "localb"
+				},
+				{
+					"do": "never",
+					"value": "localc"
+				},
+				{
+					"do": "never",
+					"value": "locald"
+				},
+				{
+					"do": "never",
+					"value": "locale"
+				},
+				{
+					"do": "never",
+					"value": "localf"
+				},
+				{
+					"do": "never",
+					"value": "localg"
+				},
+				{
+					"do": "never",
+					"value": "localh"
+				},
+				{
+					"do": "never",
+					"value": "locali"
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/!machin/!bidule/!locala/",
+					"answer": ["", "0", "0", "1", "1", "0", "1"]
+				},
+				{
+					"ask": "never",
+					"value": "",
+					"answer": [
+						"bidule",
+						"locala",
+						"localb",
+						"localc",
+						"locald",
+						"locale",
+						"localf",
+						"localg",
+						"localh",
+						"locali"
+					]
+				}
+			]
+		},
+		{
 			"name": "a list without its first line is read with patience",
 			"steps": [
 				{

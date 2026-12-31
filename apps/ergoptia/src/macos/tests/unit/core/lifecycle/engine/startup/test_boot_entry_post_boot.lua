@@ -187,6 +187,15 @@ helpers.describe("once ready", function()
 		helpers.assert_eq(owned[2], "abort")
 	end)
 
+	helpers.it("starts the clipboard history with the pause, and boots without it when it cannot start", function()
+		local HISTORY = "clipboard.engine.history_owner"
+		local world = World.booted()
+		local options = world:calls(HISTORY .. ".start")[1][1]
+		helpers.assert_true(options.paused == world.loaded["shortcuts.engine.script_control"].is_paused)
+		world = World.booted({ modules = { [HISTORY] = { start = function() error("no pasteboard", 0) end } } })
+		helpers.assert_true(world:called("menu.engine.ui_restore.restore"), "what follows still starts")
+	end)
+
 	helpers.it("watches the folders and ignores what it writes itself", function()
 		local world = World.booted()
 		local watched = world:calls(WATCHERS .. ".start")[1][1]
