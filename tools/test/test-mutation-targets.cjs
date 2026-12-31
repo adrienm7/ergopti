@@ -3455,6 +3455,13 @@ suite('18/ Metrics Chart Values', () => {
 		assert.equal(page.defaults.font.lineHeight, 1.5);
 	});
 
+	test('takes the smallest font a page can have', () => {
+		const style = { ...reading_style, fontSize: '1px', letterSpacing: '0.5px' };
+		const ctx = {};
+		load_plugin({ style }).plugin('ergoptiChartReading').beforeDraw({ ctx });
+		assert.equal(ctx.letterSpacing, '0.5em');
+	});
+
 	test('refuses a page with no font size to read', () => {
 		assert.throws(
 			() =>
