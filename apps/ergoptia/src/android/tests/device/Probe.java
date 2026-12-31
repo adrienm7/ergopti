@@ -56,6 +56,11 @@ public final class Probe extends Instrumentation {
 			return "done";
 		}
 		if (what.equals("opening")) return opening();
+		if (what.startsWith("busy:")) {
+			// « busy:bread » : months of typing, and a note that says « bread ».
+			Busy.write(getTargetContext(), what.split(":")[1]);
+			return "done";
+		}
 		if (what.startsWith("turn-")) {
 			// « turn-on:roles » : what a switch of the settings does.
 			String[] f = what.split(":");

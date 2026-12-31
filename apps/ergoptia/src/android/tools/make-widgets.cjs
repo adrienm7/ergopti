@@ -204,4 +204,4 @@ function assets() {
 	].join(BLOCK);
 }
 
-module.exports = { CLASSES, assets, classes, files, receivers };
+module.exports = { CLASSES, assets, classes, files, receivers, widgets };

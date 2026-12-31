@@ -40,6 +40,7 @@ function checkSystems({ jobs, on }) {
 		'compare-keyboards.cjs',
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
+		'show-widgets.cjs',
 		'measure-frames.cjs',
 		'measure-opening.cjs',
 		'restore-backup.cjs'
