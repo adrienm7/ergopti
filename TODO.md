@@ -34,9 +34,9 @@ Do not start these again. Each leaves the list once it is on `dev`.
   - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
-- [ ] **`ahk-reload-prepared` fails now and then** until the hotkeys are created from the script
-      (« Small repairs », Windows). The other tests that did are repaired
-      (`unstable-tests-causes`).
+- [ ] **`ahk-reload-prepared` was red once more** after the hotkeys were created from the script, cause unknown:
+      its next red names the thread that waits (`project-ahk-reload-goes-silent-under-wine`). The other tests that
+      failed now and then are repaired (`unstable-tests-causes`).
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
@@ -258,8 +258,6 @@ Theme 6.
       declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
 - [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
       AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
-- [ ] **Two more tests go red under load:** « scalar dispatch: one-shot disabled-magic-astral »
-      (`test_suppressive_capture_settlement.ahk`, seen by two lots) and « Native clipboard open: null-to-own ».
 - [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
       for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
