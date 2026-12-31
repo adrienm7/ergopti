@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Units of a Component
  * DESCRIPTION:
- * Lists what of a Svelte component a check can execute, and the JavaScript the
- * site's test harness makes of it, with the map from one to the other.
+ * Lists what of a Svelte component, or of a script with runes, a check can execute,
+ * and the JavaScript the site's test harness makes of it, with the map from one to the other.
  *
  * FEATURES & RATIONALE:
  * 1. The script of a component is counted like any other one. In its markup, a
@@ -18,7 +18,7 @@
 
 'use strict';
 
-const { treeOf, UnitCollector } = require('./script-units.cjs');
+const { scriptUnits, treeOf, UnitCollector } = require('./script-units.cjs');
 const { segmentsOf } = require('./source-map.cjs');
 
 const SHOWN =
@@ -34,6 +34,8 @@ const SIDES = [
 	'fragment'
 ];
 const BLOCK = /Block$/;
+/** What the harness compiles for: a render first, then a page. */
+const SIDES_RUN = ['server', 'client'];
 /** The harness gives the plain image in place of the optimizer's element. */
 const OPTIMIZED = /<(\/?)enhanced:img\b/g;
 
@@ -103,7 +105,7 @@ function readComponent(source, file) {
 	for (const node of markupNodes(tree.fragment)) countMarkup(collector, node);
 	const own = shifts(source);
 	const text = source.replace(OPTIMIZED, '<$1img');
-	const compiled = ['server', 'client'].map((generate) => {
+	const compiled = SIDES_RUN.map((generate) => {
 		const { js } = compile(text, {
 			filename: file,
 			generate,
@@ -111,10 +113,31 @@ function readComponent(source, file) {
 			css: generate === 'client' ? 'injected' : 'external',
 			cssHash: ({ filename }) => `svelte-${sha(filename).slice(0, 8)}`
 		});
-		const segments = segmentsOf(js.map, js.code, [text]).map(({ at, from }) => [at, own(from)]);
-		return { code: js.code, segments };
+		return mapped(js, text, own);
 	});
 	return { units: told(collector.units(), compiled), compiled };
+}
+
+/**
+ * Reads a script with runes, which runs compiled too.
+ * @param {string} source Its text.
+ * @param {string} file Its repository path, which the harness names it by.
+ * @returns {{units: object, compiled: {code: string, segments: [number, number][]}[]}}
+ */
+function readRunes(source, file) {
+	const { compileModule } = require('svelte/compiler');
+	const compiled = SIDES_RUN.map((generate) =>
+		mapped(compileModule(source, { filename: file, generate, dev: false }).js, source)
+	);
+	return { units: told(scriptUnits(source, file), compiled), compiled };
+}
+
+/** A compiled text, and where each of its segments comes from. */
+function mapped({ code, map }, text, own = (offset) => offset) {
+	return {
+		code,
+		segments: segmentsOf(map, code, [text]).map(({ at, from }) => [at, own(from)])
+	};
 }
 
 /** The units the map of a compiled text can tell. */
@@ -143,4 +166,4 @@ function told(units, compiled) {
 
 const sha = (text) => require('node:crypto').createHash('sha256').update(text).digest('hex');
 
-module.exports = { readComponent };
+module.exports = { readComponent, readRunes };

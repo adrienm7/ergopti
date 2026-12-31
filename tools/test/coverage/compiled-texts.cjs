@@ -26,6 +26,9 @@ const digest = (text) => createHash('sha256').update(text).digest('hex');
 
 // A shorter line, such as a brace, is only the next one: it is found anywhere.
 const TELLING_LENGTH = 12;
+const GLOB = 'import.meta.glob(';
+/** No length: the line is another one. */
+const LOST = -1;
 
 /** The index of the first pair whose first number is not under a value. */
 function firstFrom(pairs, value) {
@@ -61,6 +64,13 @@ function linesOf(text) {
 	});
 }
 
+/** How far a line is still the original one: the bundler writes a glob's files in its place. */
+function keptLength(line, original) {
+	if (line === original) return line.length;
+	const at = original.indexOf(GLOB);
+	return at >= TELLING_LENGTH && line.startsWith(original.slice(0, at)) ? at : LOST;
+}
+
 /** The lines a changed text kept, in order: where each is in it and in the original. */
 function keptLines(changed, original) {
 	const theirs = linesOf(original);
@@ -70,9 +80,10 @@ function keptLines(changed, original) {
 		const telling = line.trim().length >= TELLING_LENGTH;
 		const last = telling ? theirs.length : Math.min(next + 1, theirs.length);
 		let index = next;
-		while (index < last && theirs[index].line !== line) index += 1;
+		let length = LOST;
+		while (index < last && (length = keptLength(line, theirs[index].line)) === LOST) index += 1;
 		if (index === last) continue;
-		kept.push([start, theirs[index].start, line.length]);
+		kept.push([start, theirs[index].start, length]);
 		next = index + 1;
 	}
 	return kept;
