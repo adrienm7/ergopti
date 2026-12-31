@@ -202,9 +202,6 @@ class WPMWidget {
     ; Derived state refreshed by the tick.
     static _last_wpm      := 0
     static _last_tick     := 0
-    static _last_hs       := false
-    static _last_ai       := false
-    static _last_ac       := false
     ; Timestamps of the last HS/AI/AC keystroke (for source_color_duration logic).
     static _last_hs_tick      := 0
     static _last_ai_tick      := 0
@@ -326,9 +323,6 @@ WPMWidget_Push(is_hs := false, is_ai := false, is_ac := false, category := "", s
 		WPMWidget._last_tick := now_t
 		WPMWidget._last_input_ms := now_t
 		WPMWidget._lone_modifier := 0
-		WPMWidget._last_hs := is_hs
-		WPMWidget._last_ai := is_ai
-		WPMWidget._last_ac := is_ac
 		if is_hs {
 			WPMWidget._last_hs_tick := now_t
 			WPMWidget._last_hs_category := (category != "") ? category : "magickey"
@@ -881,13 +875,9 @@ WPMWidget_Tick() {
     ; A_TickCount read here is a second, unobserved clock in the same tick.
     if WPMWidget.editing
         wpm := WPMWidget_SimulatedWpm(now / 1000)
-    ; Zero means no source event, not an event in a later UInt32 era.
-    has_hs := last_hs is Integer && last_hs > 0 && last_hs <= now
-        && _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS
-    has_ai := last_ai is Integer && last_ai > 0 && last_ai <= now
-        && _WPMWidget_TickDelta(now, last_ai) < WPMWidgetConst.COLOR_HOLD_MS
-    has_ac := last_ac is Integer && last_ac > 0 && last_ac <= now
-        && _WPMWidget_TickDelta(now, last_ac) < WPMWidgetConst.COLOR_HOLD_MS
+    has_hs := _WPMWidget_SourceHeld(now, last_hs)
+    has_ai := _WPMWidget_SourceHeld(now, last_ai)
+    has_ac := _WPMWidget_SourceHeld(now, last_ac)
 
     ; Update graph history.
     WPMWidget._graph_hist.Push(wpm)

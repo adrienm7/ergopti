@@ -894,13 +894,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "WPMWidget._last_ai := is_ai",
-			"original": "WPMWidget._last_ai := is_ai",
-			"replacement": "",
-			"reason": "the field is read by tests only"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "latest   := 0",
 			"original": "0",
 			"replacement": "1",
@@ -940,27 +933,6 @@
 			"original": "Candidate := 0",
 			"replacement": "",
 			"reason": "the refused surface is dropped the same way"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ai) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ac) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
