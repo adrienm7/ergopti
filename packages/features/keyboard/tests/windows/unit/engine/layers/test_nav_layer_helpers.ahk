@@ -143,6 +143,27 @@ _NL_ImmediateInterposedKeySeesLayer() {
 }
 Test("tap-hold layer: an interposed key before the threshold observes the active layer (tap-hold-layer-immediate)", _NL_ImmediateInterposedKeySeesLayer)
 
+; A 20 ms brush of a key held as the layer typed its tap: AltGr, Win, right Ctrl
+; and left Alt with Backspace asked only for the longest tap, while Linux and
+; macOS refuse what is shorter than the shared minimum on every key.
+_NL_ImmediateBounce(ElapsedMs, ExpectedTap) {
+	global TAP_MIN_DURATION_MS, LayerEnabled := false
+	SavedMin := TAP_MIN_DURATION_MS
+	try {
+		TAP_MIN_DURATION_MS := 50
+		_NL_ImmediateReset([1000, 1000 + ElapsedMs], [true])
+		Result := TapHoldOwnImmediateLayer("alt_gr", "SC138", 0.2,
+			_NL_ImmediateWait, _NL_ImmediateIsDown, _NL_ImmediateNow,
+			_NL_ImmediateActivate, _NL_ImmediateDisable)
+		AssertEqual(ExpectedTap, Result["tap"] ? true : false)
+		AssertFalse(LayerEnabled, "the layer ends with the press, whatever its length")
+	} finally TAP_MIN_DURATION_MS := SavedMin
+}
+Test("tap-hold layer: a release sooner than the shortest tap is a bounce (layer-hold-bounce)",
+	_NL_ImmediateBounce.Bind(49, false))
+Test("tap-hold layer: a release at the shortest tap is a tap (layer-hold-bounce)",
+	_NL_ImmediateBounce.Bind(50, true))
+
 _NL_ImmediateReleaseWaitRearmsWhileHeld() {
 	global _NL_ImmediateOrder, LayerEnabled := false
 	_NL_ImmediateReset([3000, 5400], [false, true], [true])

@@ -283,8 +283,11 @@ TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, WaitReleaseFn := 0,
 
 		ElapsedMs := TickElapsed(StartedAt, TickNowFn.Call())
 		Suspended := IsSuspendedFn.Call()
+		; A release sooner than the shared tap minimum is a key bounce, as for a key
+		; held as a modifier: owned here, no key held as the layer can miss it.
 		Tap := Released and ReleaseProved and !Suspended and !A_IsSuspended
-			and TapHoldOwnerCurrent(Owner) and ElapsedMs <= TapThresholdSec * 1000
+			and TapHoldOwnerCurrent(Owner) and ElapsedMs >= TapMinDurationMs()
+			and ElapsedMs <= TapThresholdSec * 1000
 		if (Tap && IsObject(CancelTapFn)) {
 			GuardMs := TapThresholdSec * 1100
 			if (GuardMs < 250)

@@ -33,6 +33,7 @@ TapHoldOwnerCurrent(Owner) => IsObject(Owner) && Owner.Epoch == World.Epoch
 _TapHoldClaimPress(KeyId) => Out("claim " . KeyId)
 _TapHoldEndPressClaim(KeyId) => Out("end " . KeyId)
 TickElapsed(Start, Now) => Now - Start
+TapMinDurationMs() => 0
 KS_WaitReleased(KeyName, TimeoutSec) {
 	Out("wait " . KeyName . " " . TimeoutSec . " layer=" . LayerEnabled)
 	Step := World.Waits.RemoveAt(1)
