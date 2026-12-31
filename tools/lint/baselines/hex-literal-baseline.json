@@ -10,8 +10,8 @@
 	"apps/ergoptia/src/common/hotstrings/data/catalogue/magickey.toml": 1,
 	"apps/ergoptia/src/common/metrics/data/wpm_widget/constants.toml": 11,
 	"apps/ergoptia/src/common/settings/data/config_schema/examples/hotstrings_config.example.toml": 6,
-	"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml": 1,
-	"apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-symbols.toml": 1,
+	"apps/ergoptia/src/common/extensions/ergopti-demo/hotstrings/demo-phrases.toml": 1,
+	"apps/ergoptia/src/common/extensions/ergopti-demo/hotstrings/demo-symbols.toml": 1,
 	"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/clone_app.sh": 2,
 	"apps/ergoptia/src/macos/apps/App Cloner.app/Contents/Resources/make_shortcut.sh": 1
 }

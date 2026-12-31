@@ -5,12 +5,7 @@
 		{
 			"source": "apps/ergoptia/src/common",
 			"dest": "apps/ergoptia/src/common",
-			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the metrics schema and the config migrations registry."
-		},
-		{
-			"source": "apps/ergoptia/src/extensions",
-			"dest": "apps/ergoptia/src/extensions",
-			"why": "Extension packs enumerated through _ExtensionsDir: manifest.toml, hotstring TOMLs and the shortcuts/menu.ahk whose presence adds the pack's tray submenu."
+			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the extension packs enumerated through _ExtensionsDir, the metrics schema and the config migrations registry."
 		},
 		{
 			"source": "packages/layout/layouts/catalog/common",

@@ -246,7 +246,7 @@ function wrongStarts({ kind, starts = {} }, dir, files) {
 	const named = Object.entries(starts);
 	if (named.length && kind !== 'app') return ['only an application has « starts »'];
 	return named
-		.filter(([side, at]) => !at.startsWith(`src/${side}/`) || !files.has(`${dir}/${at}`))
+		.filter(([side, at]) => at.split('/')[1] !== side || !files.has(`${dir}/${at}`))
 		.map(([side, at]) => `${side} starts « ${at} », which is no file of its own folder`);
 }
 

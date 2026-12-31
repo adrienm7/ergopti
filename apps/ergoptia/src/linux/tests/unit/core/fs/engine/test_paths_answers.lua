@@ -247,7 +247,7 @@ helpers.describe("paths: the extension folders", function()
 
 	helpers.it("come bundled first, then installed, shipped, and the user's last", function()
 		with_registry(function() return { "/layout/a", "/layout/b" } end, function(Fresh, errors)
-			helpers.assert_eq(Fresh.extension_roots(), { Fresh.shared_root() .. "/../extensions", "/layout/a", "/layout/b",
+			helpers.assert_eq(Fresh.extension_roots(), { Fresh.shared_root() .. "/extensions", "/layout/a", "/layout/b",
 				"/shipped", "/config/extensions" })
 			helpers.assert_eq(errors, {})
 		end)
@@ -256,7 +256,7 @@ helpers.describe("paths: the extension folders", function()
 	helpers.it("still load without an unreadable layouts record, reported once per reason", function()
 		local reason = "record cut short"
 		with_registry(function() error(reason, 0) end, function(Fresh, errors)
-			local expected = { Fresh.shared_root() .. "/../extensions", "/shipped", "/config/extensions" }
+			local expected = { Fresh.shared_root() .. "/extensions", "/shipped", "/config/extensions" }
 			helpers.assert_eq(Fresh.extension_roots(), expected)
 			helpers.assert_eq(Fresh.extension_roots(), expected)
 			helpers.assert_eq(#errors, 1, "every hotstring reload asks again")

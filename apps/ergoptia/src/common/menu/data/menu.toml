@@ -3280,7 +3280,7 @@ i18n = "menu.extensions.header"
 
 # Unrestricted since 2026-08-04. The old "ahk" restriction said the row "scans a
 # Windows extensions directory", which described the reader and not the feature:
-# the directory is apps/ergoptia/src/extensions, it is part of this repository,
+# the directory is apps/ergoptia/src/common/extensions, it is part of this repository,
 # it ships to all three drivers, and the demo extension in it has carried a
 # shortcuts/menu.lua beside its menu.ahk since it was written. The format was
 # cross-platform from the start and only AHK had a scanner. Both Lua drivers now

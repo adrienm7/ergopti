@@ -23,7 +23,7 @@ local function entries()
 			urlevent = { openURL = function(url) calls[#calls + 1] = { "open", url } end },
 		},
 	}, { __index = _G })
-	local path = helpers.driver_root() .. "/../extensions/ergopti-demo/shortcuts/menu.lua"
+	local path = helpers.driver_root() .. "/../common/extensions/ergopti-demo/shortcuts/menu.lua"
 	local chunk
 	if setfenv then
 		chunk = assert(loadfile(path))

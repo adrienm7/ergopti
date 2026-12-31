@@ -112,7 +112,7 @@ helpers.describe("settings window and live extensions", function()
 		local _, world = boot({ files = { [OWN .. "_index.toml"] = "i" } })
 		local setup = world:calls(WINDOW .. ".setup")[1][1]
 		helpers.assert_eq(setup.personal_dir, "/cfg/PersonalHotstringsDir/")
-		helpers.assert_eq(setup.extensions_dir, helpers.driver_root() .. "../extensions")
+		helpers.assert_eq(setup.extensions_dir, helpers.driver_root() .. "../common/extensions")
 		helpers.assert_eq(setup.language_packs()[1].id, "fr")
 	end)
 

@@ -1,4 +1,4 @@
---- static/extensions/ergopti-demo/shortcuts/menu.lua
+--- common/extensions/ergopti-demo/shortcuts/menu.lua
 ---
 --- Demo extension shortcut menu — Hammerspoon driver.
 --- This file is loaded in a sandboxed context. The function `add_item(item)`

@@ -98,6 +98,11 @@
 				"ergoptia/src/common/ai/data/validate_*.py",
 				"ergoptia/src/common/core/network/native/**"
 			]
+		},
+		{
+			"group": "demonstration-pack",
+			"reason": "The demonstration pack ships with the Windows driver only, as before the packs moved into the shared tree; the user's own packs are read from the configuration folder.",
+			"patterns": ["**/common/extensions/**"]
 		}
 	]
 }

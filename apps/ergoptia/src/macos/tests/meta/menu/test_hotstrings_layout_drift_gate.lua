@@ -117,7 +117,7 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- The extensions row. A first pass on 2026-08-04 removed it from this list on
 	-- the manifest's word that it "scans a Windows extensions directory" and that
 	-- neither Lua driver ships one. Both halves were false: the directory is
-	-- apps/ergoptia/src/extensions, part of this repository and shipped to all
+	-- apps/ergoptia/src/common/extensions, part of this repository and shipped to all
 	-- three drivers, and macOS has scanned it all along — hotstring_counter.lua
 	-- walks ext_root for manifest.toml + hotstrings/*.toml and builder.lua renders
 	-- the section under this very header. The row was restricted out of a menu that

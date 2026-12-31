@@ -511,7 +511,7 @@ const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').files
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'apps/ergoptia/src/extensions',
+	'apps/ergoptia/src/common/extensions',
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -1112,7 +1112,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
 			'drop',
-			'apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			'apps/ergoptia/src/common/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],

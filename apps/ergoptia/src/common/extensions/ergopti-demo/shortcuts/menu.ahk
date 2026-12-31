@@ -1,4 +1,4 @@
-﻿; static/extensions/ergopti-demo/shortcuts/menu.ahk
+﻿; common/extensions/ergopti-demo/shortcuts/menu.ahk
 ;
 ; Demo extension — AHK shortcuts menu.
 ; Must define BuildExtMenu_ergopti_demo(ExtMenu, ExtName) which the loader

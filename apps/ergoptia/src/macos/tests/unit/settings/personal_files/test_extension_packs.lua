@@ -61,7 +61,7 @@ helpers.describe("Extension packs: discovery roots and scanning", function()
 				extension_roots = function() return { "/installed/generation" } end,
 				shipped_extension_root = function() return { pack = "/app/layouts/registry/ergopti" } end,
 			}
-			helpers.assert_eq(Packs.roots(), { "/app/common/../extensions", "/installed/generation",
+			helpers.assert_eq(Packs.roots(), { "/app/common/extensions", "/installed/generation",
 				{ pack = "/app/layouts/registry/ergopti" }, "/user/extensions" })
 		end)
 	end)
@@ -76,7 +76,7 @@ helpers.describe("Extension packs: discovery roots and scanning", function()
 				shipped_extension_root = function() return nil end,
 			}
 			local errors, roots = capturing_errors(Packs.roots)
-			helpers.assert_eq(roots, { "/app/common/../extensions", "/user/extensions" },
+			helpers.assert_eq(roots, { "/app/common/extensions", "/user/extensions" },
 				"a corrupt installed record costs its layouts' packs, never the bundled or user ones")
 			helpers.assert_eq(#errors, 1)
 			helpers.assert_true(errors[1]:find("schema version 99", 1, true) ~= nil, errors[1])

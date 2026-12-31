@@ -217,9 +217,8 @@ end
 
 --- The directories extension packs are installed into, in precedence order.
 ---
---- The bundled root is a SIBLING of common and of this driver, not a child of
---- either: extensions are shipped to all three drivers from one place, which is
---- why the Windows driver's `_ExtensionsDir` points at the same directory. The
+--- The bundled root is a folder of common, so the three drivers find the packs in
+--- one place: the Windows driver's `_ExtensionsDir` points at the same directory. The
 --- committed layout generations come next. The user root comes last, preserving
 --- its precedence over bundled and layout-installed packs with the same id. It is
 --- the `extensions` folder of the effective configuration directory, as on macOS
@@ -230,9 +229,8 @@ function M.extension_roots()
 	local roots = {}
 	local shared = M.shared_root()
 	if shared then
-		-- common/../extensions — resolved from the shared root because that is the
-		-- one anchor already probed for existence above.
-		roots[#roots + 1] = shared .. "/../extensions"
+		-- Below the shared root, the one anchor already probed for existence above.
+		roots[#roots + 1] = shared .. "/extensions"
 	end
 	-- Resolve lazily: the layout registry itself imports Paths at module load.
 	local LayoutRegistry = require("layouts.engine.registry.registry")

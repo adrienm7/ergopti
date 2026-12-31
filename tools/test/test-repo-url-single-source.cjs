@@ -64,7 +64,7 @@ const CODE_EXTENSIONS = new Set([
 
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
-const EXAMPLE_EXTENSION = /^apps\/ergoptia\/src\/extensions\//;
+const EXAMPLE_EXTENSION = /^apps\/ergoptia\/src\/common\/extensions\//;
 // The Linux layout installer users pipe from GitHub: it runs before anything
 // else is fetched, so it cannot read the defaults and holds the one typed copy,
 // which the check below pins to them.
@@ -180,7 +180,7 @@ for (const file of [
 		`${file} must retain both production rules and every occurrence`
 	);
 }
-const extension = 'apps/ergoptia/src/extensions/example.lua';
+const extension = 'apps/ergoptia/src/common/extensions/example.lua';
 assert.deepEqual(violations(extension, canonicalUrl), []);
 assert.equal(
 	violations(extension, repeatedForeignUrl).length,
@@ -216,8 +216,8 @@ for (const [name, file, text, count] of [
 	['test-like directory', `${SP}/common/test_owner/repository_url.lua`, canonicalUrl, 1],
 	['test-like filename', `${SP}/common/test.lua`, foreignUrl, 1],
 	['other Lua test directory', `${SP}/macos/test/repository_url.lua`, canonicalUrl, 1],
-	['standalone example', `${SP}/extensions/example.lua`, canonicalUrl, 0],
-	['standalone example foreign URL', `${SP}/extensions/example.lua`, foreignUrl, 1]
+	['standalone example', `${SP}/common/extensions/example.lua`, canonicalUrl, 0],
+	['standalone example foreign URL', `${SP}/common/extensions/example.lua`, foreignUrl, 1]
 ]) {
 	assert.equal(violations(file, text).length, count, `repository source role: ${name}`);
 }
@@ -295,7 +295,7 @@ const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
 const IDENTIFIER_EXEMPT =
-	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(extensions|common\/core\/text\/engine\/identifiers\.lua|common\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
+	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(common\/extensions\/|common\/core\/text\/engine\/identifiers\.lua|common\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {

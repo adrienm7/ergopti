@@ -109,7 +109,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.android`               | `apps/ergoptia/src/android`                                              | `{ergoptia}/src/android`                                   |
 | `ergoptia.ios`                   | `apps/ergoptia/src/ios`                                                  | `{ergoptia}/src/ios`                                       |
 | `ergoptia.docs`                  | `apps/ergoptia/docs`                                                     | `{ergoptia}/docs`                                          |
-| `ergoptia.extensions`            | `apps/ergoptia/src/extensions`                                           | `{ergoptia}/src/extensions`                                |
+| `ergoptia.extensions`            | `apps/ergoptia/src/common/extensions`                                    | `apps/ergoptia/src/common/extensions`                      |
 | `layouts.kalamine`               | `packages/layout/layouts/docs/history/kalamine`                          | `{layouts}/docs/history/kalamine`                          |
 | `ai`                             | `apps/ergoptia/src/common/ai`                                            | `{ergoptia.shared}/ai`                                     |
 | `i18n`                           | `apps/ergoptia/src/common/core/i18n`                                     | `{ergoptia.shared}/core/i18n`                              |
