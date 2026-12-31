@@ -255,9 +255,10 @@ function commit(message) {
  * Replays groups on a clean tree.
  * @param {object[]} groups In the order they land.
  * @param {{commit: boolean, gen: boolean}} opts
- * @param {Object<string, string>} names As editsOf reads them.
+ * @param {{names: Object<string, string>, observed: string[]}} list What else the list
+ *   says: the names as editsOf reads them, and the checks to observe in any case.
  */
-function replayAll(groups, opts, names) {
+function replayAll(groups, opts, { names, observed }) {
 	const dirty = git('status', '--porcelain', '--untracked-files=no');
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
 	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'), (key, value) =>
@@ -285,7 +286,7 @@ function replayAll(groups, opts, names) {
 		const ids = JSON.parse(fs.readFileSync(current, 'utf8'));
 		const moves = steps.flatMap((places) => [...places]);
 		fs.writeFileSync(carried, JSON.stringify({ ids, moves }));
-		node(programOf(RECORDER), `--carried=${carried}`, `--moved-since=${start.commit}`);
+		node(programOf(RECORDER), `--carried=${carried}`, `--moved-since=${start.commit}`, ...observed);
 		stageAll();
 		commit(RECORDED);
 	});
@@ -361,7 +362,7 @@ function lowerRatchets() {
  */
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
-	const { groups, names } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
+	const { groups, ...list } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
 	if (opts.list) {
 		for (const { id, kind, message } of groups) console.log(`${id} (${kind}): ${message}`);
 		return;
@@ -369,7 +370,7 @@ function main() {
 	const unknown = opts.groups.filter((id) => !groups.some((group) => group.id === id));
 	if (unknown.length) throw new Error(`Unknown group: ${unknown.join(', ')}.`);
 	const wanted = groups.filter(({ id }) => opts.groups.includes(id));
-	if (opts.apply) replayAll(wanted, opts, names);
+	if (opts.apply) replayAll(wanted, opts, list);
 	else for (const group of wanted) KINDS[group.kind](group, []);
 }
 

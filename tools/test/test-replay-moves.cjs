@@ -31,6 +31,7 @@ const {
 	snapshot
 } = require('../lib/modules/move-fixups.cjs');
 const { parseMap } = require('../lib/modules/path-moves.cjs');
+const { loadInventory } = require('./lib/change-features.cjs');
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
@@ -212,7 +213,11 @@ try {
 
 // The list itself.
 const moves = repoPaths.abs('tools.maintainer', 'moves');
-const { groups, names } = JSON.parse(fs.readFileSync(path.join(moves, 'groups.json'), 'utf8'));
+const { groups, names, observed } = JSON.parse(
+	fs.readFileSync(path.join(moves, 'groups.json'), 'utf8')
+);
+const checks = new Set(loadInventory(repoPaths.REPO_ROOT).checks.map(({ id }) => id));
+for (const id of observed) assert.ok(checks.has(id), `${id} is a check of the suite`);
 for (const id of Object.values(names))
 	assert.ok(repoPaths.rel(id), `${id} is a path of the manifest`);
 assert.equal(new Set(groups.map(({ id }) => id)).size, groups.length, 'one name per group');

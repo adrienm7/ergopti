@@ -52,7 +52,8 @@ Everything is data in `tools/maintainer/moves/`:
    the run), and stages everything.
 
 6. Records what the checks read. A check whose record was up to date before the moves
-   keeps it, its paths moved; only the others are observed again.
+   keeps it, its paths moved; only the others are observed again, with those that
+   `observed` names in groups.json: their reads depend on where a file stands.
 
 ## When a replay stops
 
