@@ -390,6 +390,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				completion = state.dictionary_completion,
 				languages = state.dictionary_languages,
 				disabled_apps = state.dictionary_disabled_apps,
+				next_word = state.dictionary_next_word,
 			} },
 		}) do
 			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)

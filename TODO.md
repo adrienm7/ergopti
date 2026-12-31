@@ -173,6 +173,9 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       list them in the bundle manifest through `manifest/paths.json`; write the AutoHotkey client: checked downloads,
       correction at Space applied only if nothing was typed since, completion, learning, Backspace keeps. ShellRunner
       gives a running child no stdin and ignores OnChunk.
+- [ ] **Windows, the next-word model:** `words_host.c` reads only the `.txt` and `.toml` files of the shared tree
+      and the driver downloads no language file: read `next_word.bin` in the host (`next_word.lua` runs in its Lua 5.4)
+      and download it beside the words, then drop `platform_reason.next_word_model_is_not_on_windows`.
 - [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
       `wordsBold`, `learn` (on), `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
       « Masquer les gros mots » (off), and the switch of the grammar.

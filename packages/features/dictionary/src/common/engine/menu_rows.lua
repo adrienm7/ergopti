@@ -5,8 +5,9 @@
 --- DESCRIPTION:
 --- The row data macOS and Linux draw for the `hotstring_dictionary_languages`
 --- list row of common/menu/data/menu.toml: « Langues du dictionnaire » with a
---- checkbox per shipped dictionary, then « Désactiver dans <application> » for
---- the window in front. Windows builds the same rows in
+--- checkbox per shipped dictionary, « Modèle du mot suivant » with a checkbox
+--- per language written that has one, its size said before it is downloaded,
+--- then « Désactiver dans <application> » for the window in front. Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
@@ -66,16 +67,45 @@ function M.feature_rows(opts)
 	return rows
 end
 
+--- A size in megabytes, as the menu says it before a download: whole, rounded up, so that no locale needs its decimal
+--- separator and a small file never reads as none.
+local MEGABYTE = 1000 * 1000
+
+--- The row of the next-word models: one checkbox for each language written that has one, its size said.
+local function model_row(opts)
+	local t = opts.t
+	local items, names = {}, {}
+	for _, code in ipairs(opts.available) do
+		local bytes = holds(opts.languages, code) and opts.model_bytes(code) or nil
+		if bytes ~= nil then
+			local checked = holds(opts.next_word, code)
+			if checked then names[#names + 1] = opts.name(code) end
+			local size = ("%d"):format(math.ceil(bytes / MEGABYTE))
+			items[#items + 1] = {
+				label = (fill(t("menu.hotstrings.dictionary.next_word_item"), opts.label(code)):gsub("{2}", size)),
+				checked = checked,
+				action = function() return opts.set_next_word(M.toggled(opts.next_word, code)) end,
+			}
+		end
+	end
+	if #items == 0 then return nil end
+	local summary = #names > 0 and table.concat(names, ", ") or t("menu.hotstrings.typed_languages_none")
+	return { label = LabelValue.compose(t, t("menu.hotstrings.dictionary.next_word"), summary), items = items }
+end
+
 --- The rows of the dictionary list.
 --- @param opts table { t, available = sorted language codes, languages = selected codes,
 ---   label = function(code) -> row label, name = function(code) -> name in a summary,
+---   next_word = codes whose next-word model is kept, model_bytes = function(code) -> its size or nil when none,
 ---   app = front application identity or nil, app_name = its shown name,
----   disabled_apps = list, set_languages = function(list), set_disabled_apps = function(list) }
+---   disabled_apps = list, set_languages = function(list), set_next_word = function(list),
+---   set_disabled_apps = function(list) }
 --- @return table rows
 function M.rows(opts)
-	if type(opts.set_languages) ~= "function" or type(opts.set_disabled_apps) ~= "function" then
-		error("The dictionary rows need their set_languages and set_disabled_apps ports.")
+	for _, port in ipairs({ "set_languages", "set_disabled_apps", "set_next_word", "model_bytes" }) do
+		if type(opts[port]) ~= "function" then error("The dictionary rows need their " .. port .. " port.") end
 	end
+	if type(opts.next_word) ~= "table" then error("The dictionary rows need the next-word models kept.") end
 	local t = opts.t
 	local items, names = {}, {}
 	for _, code in ipairs(opts.available) do
@@ -86,6 +116,7 @@ function M.rows(opts)
 	end
 	local summary = #names > 0 and table.concat(names, ", ") or t("menu.hotstrings.typed_languages_none")
 	local rows = { { label = LabelValue.compose(t, t("menu.hotstrings.dictionary.languages"), summary), items = items } }
+	rows[#rows + 1] = model_row(opts)
 	if opts.app ~= nil then
 		rows[#rows + 1] = {
 			label = fill(t("menu.hotstrings.dictionary.app_disable"), opts.app_name or opts.app),

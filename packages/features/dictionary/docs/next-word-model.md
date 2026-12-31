@@ -60,9 +60,11 @@ mixed one (21.5 % and 34.7 %). In Spanish, Italian and Portuguese it finds fewer
 than the counts (16.8 % and 29.6 %, 19.6 % and 34.6 %, 18.8 % and 32.1 %), and
 only mixed with them more. German and Dutch gain most, from the weakest counts.
 
-The models stay in this repository: the npm package of the dictionary leaves
-them out (`files` of its `package.json`), and so do the phone language files,
-until an engine reads them.
+Each release publishes a language's model beside its words, as
+`<stem>-next-word-<code>.bin` (`tools/lib/published-words.cjs`), and
+`word_downloads.json` gives its size and SHA-256 under `next_word`. No app
+carries one, and neither does the npm package of the dictionary (`files` of its
+`package.json`): a computer downloads the model of a language it writes in.
 
 ## The maintainer's choices
 
@@ -144,6 +146,18 @@ a server, quiet, a step and 50 candidates took 2.17 ms (2.80 ms for 99 % of
 them) in Lua 5.4, 1.72 ms (2.43) in LuaJIT interpreted and 0.23 ms (0.63)
 compiled; a language held 6.2 MB in Lua 5.4 and 4.4 MB in LuaJIT, the
 embeddings read from the file as they are needed.
+
+On macOS and Linux the word engine completes a word and corrects it, and has
+no bar of next words: the model weighs again the completions of a word from
+the words before it. The step runs on a turn of its own once a word is typed
+(`word_owner.lua`), never on the key, and a completion is weighed only once the
+step of its sentence is done; the weighing alone is far under the 2 ms of a
+word with two mistakes. The Linux driver keeps `next_word.lua` compiled: only
+the modules under `dictionary.engine.words` run interpreted. The setting
+`hotstrings.dictionary.next_word` lists the languages whose model is kept, on
+at first on both, and the menu says each one's size before it is downloaded.
+Windows has none yet: its resident word host reads text files only, and its
+menu says so.
 
 Every reader replays `tests/common/unit/next_word_vectors.json`, written by
 `tools/build/write-next-word-cases.py`: a small model in hexadecimal, the order

@@ -1887,6 +1887,23 @@ type = "array"
 enum_values = ["en", "fr"]
 description_key = "menu.hotstrings.dictionary.languages"
 
+# The languages whose next-word model is downloaded and kept, among those the
+# layer writes in (next-word-model.md of the dictionary's docs): each one has its
+# own download, which the menu sizes before it comes, and the user may remove
+# it. It weighs again the completions of a word from the words before it. Not
+# on Windows: its word engine host reads text files only.
+[[features.hotstrings.dictionary]]
+id = "next_word"
+platforms = ["hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"] }
+reason_key = "platform_reason.next_word_model_is_not_on_windows"
+default = ["en", "fr"]
+recommended = ["en", "fr"]
+family = "setting"
+type = "array"
+enum_values = ["en", "fr"]
+description_key = "menu.hotstrings.dictionary.next_word"
+
 # Applications where the layer stays silent, by the identity
 # `typed_languages_apps` uses (the executable on Windows, the bundle identifier
 # on macOS, the WM class or app_id on Linux), on top of the shipped terminals

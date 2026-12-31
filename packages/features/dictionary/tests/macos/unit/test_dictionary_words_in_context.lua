@@ -86,7 +86,7 @@ helpers.describe("dictionary layer (macOS) starting the word engine shared with 
 		end)
 		layer.configure({ autocorrect = true, completion = false })
 		helpers.assert_eq(starts.count, 1)
-		helpers.assert_eq(starts.asked, { table.pack("follow", { "fr" }, { { "en" }, { "de" } }) })
+		helpers.assert_eq(starts.asked, { table.pack("follow", { "fr" }, { { "en" }, { "de" } }, { "fr" }) })
 	end)
 
 	helpers.it("keeps the shipped dictionaries when the word engine does not start", function()

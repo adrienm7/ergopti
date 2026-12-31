@@ -38,10 +38,12 @@ M.PATH = {
 	completion = KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
 	languages = KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
 	disabled_apps = KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
+	next_word = KEY.HOTSTRINGS_DICTIONARY_NEXT_WORD,
 }
 
 -- Leaf name → its expected Lua type once decoded.
-local LEAF_TYPES = { autocorrect = "boolean", completion = "boolean", languages = "table", disabled_apps = "table" }
+local LEAF_TYPES = { autocorrect = "boolean", completion = "boolean", languages = "table", disabled_apps = "table",
+	next_word = "table" }
 
 local _settings = nil
 
@@ -77,10 +79,10 @@ local function sorted_copy(list)
 	return copy
 end
 
---- Resolves the four leaves of a decoded configuration.
+--- Resolves the five leaves of a decoded configuration.
 --- @param document table Decoded config.toml.
 --- @param mark function|nil Cleanup mark(...segments) for every leaf kept.
---- @return table settings { autocorrect, completion, languages, disabled_apps }
+--- @return table settings { autocorrect, completion, languages, disabled_apps, next_word }
 local function resolve(document, mark)
 	local hotstrings = ConfigOutdated.settings_table(document[KEY.HOTSTRINGS], { KEY.HOTSTRINGS }, Logger) or {}
 	local section = ConfigOutdated.settings_table(hotstrings[LEAF.DICTIONARY],
@@ -129,19 +131,19 @@ function M.refresh()
 		return false
 	end
 	_settings = value
-	Logger.debug(LOG, "Dictionary settings: autocorrect=%s completion=%s languages=%s disabled_apps=%d.",
+	Logger.debug(LOG, "Dictionary settings: autocorrect=%s completion=%s languages=%s disabled_apps=%d next_word=%s.",
 		tostring(value.autocorrect), tostring(value.completion), table.concat(value.languages, ","),
-		#value.disabled_apps)
+		#value.disabled_apps, table.concat(value.next_word, ","))
 	return true
 end
 
 --- The settings, read once. An unreadable file keeps the layer off until a
 --- refresh succeeds, and says so.
---- @return table { autocorrect, completion, languages, disabled_apps }
+--- @return table { autocorrect, completion, languages, disabled_apps, next_word }
 function M.current()
 	if _settings == nil and not M.refresh() then
 		Logger.error(LOG, "Dictionary configuration is unreadable; the layer stays off until a refresh succeeds.")
-		_settings = { autocorrect = false, completion = false, languages = {}, disabled_apps = {} }
+		_settings = { autocorrect = false, completion = false, languages = {}, disabled_apps = {}, next_word = {} }
 	end
 	return _settings
 end

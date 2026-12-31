@@ -37,6 +37,7 @@ The main components they include. The full notices travel with each package and 
 - [12dicts](http://wordlist.aspell.net/12dicts/), English words: public domain
 - [AGID](http://wordlist.aspell.net), forms of the English words: its author's own license, shipped with the dictionary
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords), word frequencies, adapted: CC BY-SA 4.0
+- [Tatoeba](https://tatoeba.org) sentences (CC BY 2.0 FR) and [Global Voices](https://globalvoices.org) articles (CC BY 3.0), through [OPUS](https://opus.nlpl.eu) (J. Tiedemann, 2012): the words in context and the next-word models learned from them, adapted: CC BY-SA 4.0
 
 ## Names of others
 

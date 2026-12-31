@@ -590,6 +590,7 @@ time_activation_seconds = 0.75
 autocorrect = false
 completion = false
 languages = ["fr"]
+next_word = ["en", "fr"]
 disabled_apps = []
 
 

@@ -6,10 +6,11 @@ These are complete projections of the shared configuration and action catalogues
 
 Each unchecked row is a triage item, not a confirmed missing feature. To update this queue, edit the manifest and run `node tools/codegen/settings/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
-## windows — 115 paths not declared
+## windows — 116 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
+- [ ] `hotstrings.dictionary.next_word` (setting; declared: macos, linux; reason: `platform_reason.next_word_model_is_not_on_windows`)
 - [ ] `llm.models.user_models` (setting; declared: macos; reason: `platform_reason.llm_saved_user_models_are_macos`)
 - [ ] `llm.models.mlx` (setting; declared: macos; reason: `platform_reason.llm_mlx_is_apple_silicon`)
 - [ ] `llm.navigation.arrow_nav_enabled` (setting; declared: macos; reason: `platform_reason.arrow_navigation_is_macos`)

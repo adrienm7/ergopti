@@ -24,10 +24,12 @@ local MANIFEST = "menu.engine.manifest_reader"
 require(SETTINGS)
 
 local HEADER = "[hotstrings.dictionary]\n"
-local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }, disabled_apps = {} }
+local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }, disabled_apps = {},
+	next_word = { "en", "fr" } }
 local PATHS = {
 	autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
 	languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
+	next_word = "hotstrings.dictionary.next_word",
 }
 
 
@@ -112,13 +114,14 @@ local function read_cases()
 
 	helpers.it("dictionary settings refresh reads the file, sorts its lists and says what is in force", function()
 		with_settings({ config = HEADER
-			.. 'autocorrect = true\ncompletion = true\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n' },
+			.. 'autocorrect = true\ncompletion = true\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n'
+			.. 'next_word = ["fr"]\n' },
 		function(Settings, lines)
 			helpers.assert_eq(Settings.refresh(), true)
 			helpers.assert_eq(Settings.current(), { autocorrect = true, completion = true, languages = { "en", "fr" },
-				disabled_apps = { "Gimp", "zed" } })
+				disabled_apps = { "Gimp", "zed" }, next_word = { "fr" } })
 			helpers.assert_eq(lines, { "debug dictionary.settings Dictionary settings: autocorrect=true completion=true "
-				.. "languages=en,fr disabled_apps=2." })
+				.. "languages=en,fr disabled_apps=2 next_word=fr." })
 		end)
 	end)
 
@@ -153,7 +156,7 @@ local function read_shape_cases()
 		local cases = {
 			{ "autocorrect", '"yes"' }, { "completion", "1" }, { "languages", '"fr"' }, { "languages", '["en", ""]' },
 			{ "languages", "[1]" }, { "languages", '["en", 2]' }, { "disabled_apps", "true" },
-			{ "disabled_apps", '{ gimp = "x" }' },
+			{ "disabled_apps", '{ gimp = "x" }' }, { "next_word", '"fr"' }, { "next_word", '["fr", 2]' },
 		}
 		for _, case in ipairs(cases) do
 			local leaf, value = case[1], case[2]
@@ -181,17 +184,22 @@ local function read_shape_cases()
 
 	helpers.it("dictionary settings keep a stored false over a default that is on", function()
 		with_settings({ config = HEADER .. "autocorrect = false\n", manifest = {
-			default_for = function(path) if path == PATHS.languages or path == PATHS.disabled_apps then return {} end; return true end,
+			default_for = function(path)
+				if path == PATHS.languages or path == PATHS.disabled_apps or path == PATHS.next_word then return {} end
+				return true
+			end,
 		} }, function(Settings)
-			helpers.assert_eq(Settings.current(), { autocorrect = false, completion = true, languages = {}, disabled_apps = {} })
+			helpers.assert_eq(Settings.current(),
+				{ autocorrect = false, completion = true, languages = {}, disabled_apps = {}, next_word = {} })
 		end)
 	end)
 
 	helpers.it("dictionary settings mark exactly the stored leaves they keep", function()
 		with_settings({}, function(Settings)
 			helpers.assert_eq(marks_of(Settings, HEADER .. "autocorrect = false\ncompletion = true\nlanguages = []\n"
-				.. 'disabled_apps = ["gimp"]\nunknown = 1\n'), { "hotstrings/dictionary/autocorrect",
-				"hotstrings/dictionary/completion", "hotstrings/dictionary/disabled_apps", "hotstrings/dictionary/languages" })
+				.. 'disabled_apps = ["gimp"]\nnext_word = []\nunknown = 1\n'), { "hotstrings/dictionary/autocorrect",
+				"hotstrings/dictionary/completion", "hotstrings/dictionary/disabled_apps", "hotstrings/dictionary/languages",
+				"hotstrings/dictionary/next_word" })
 			helpers.assert_eq(marks_of(Settings, HEADER .. "completion = true\n"), { "hotstrings/dictionary/completion" })
 			helpers.assert_eq(marks_of(Settings, ""), {})
 		end)
@@ -231,7 +239,7 @@ helpers.describe("dictionary settings over an unreadable file", function()
 			reads = reads + 1
 			return nil, "error", "permission denied"
 		end } }, function(Settings, lines)
-			local off = { autocorrect = false, completion = false, languages = {}, disabled_apps = {} }
+			local off = { autocorrect = false, completion = false, languages = {}, disabled_apps = {}, next_word = {} }
 			helpers.assert_eq(Settings.current(), off, "no language either: the defaults are not in force")
 			helpers.assert_eq(#lines, 2)
 			helpers.assert_contains(lines[1], "error dictionary.settings Dictionary configuration refresh refused: ")

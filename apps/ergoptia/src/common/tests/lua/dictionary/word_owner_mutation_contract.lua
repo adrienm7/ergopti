@@ -9,87 +9,11 @@
 --- ==============================================================================
 
 local Recorder = require("tests.lua.dictionary.recorder")
+local Fixture = require("tests.lua.dictionary.word_owner_fixture")
 
-local OWNER = "dictionary.engine.word_owner"
-local LEARNED = "/private/learned.txt"
-local INITIALIZED = "success dictionary.words Words in context initialized (2 learned word(s))."
-
---- The engine double: every call recorded, a load made of world.slices pauses.
-local function service_double(world)
-	local service = {}
-	for _, name in ipairs({ "remove_language", "set_languages", "set_keys", "learn", "keep", "correct", "suggest" }) do
-		service[name] = function(_, ...)
-			world.calls[#world.calls + 1] = { name, ... }
-			return world[name]
-		end
-	end
-	function service.learned() return { "a", "b" } end
-	function service.engine_now() return world.engine end
-	function service.save() return "learned words" end
-	function service.add_packed(_, code, text, step)
-		world.calls[#world.calls + 1] = { "add_packed", code, text }
-		for _ = 1, world.slices do step() end
-		if world.load_failure then error(world.load_failure, 0) end
-	end
-	return service
-end
-
---- A private copy of the owner and the world it acts on, not initialized.
-local function new_owner()
-	local logger, lines = Recorder.logger()
-	local world = { lines = lines, calls = {}, deferred = {}, stored = {}, synced = {}, written = {}, write_answer = true,
-		slices = 0, clock = 1000, layout = "azerty", files = {
-			["/shared/word_keyboards.json"] = "keyboards", ["/shared/charset.txt"] = "charset", ["/shared/context.toml"] = "rules",
-			[LEARNED] = "saved" } }
-	local owner = Recorder.with_modules({
-		[OWNER] = false, ["core.logger.engine.shim"] = logger,
-		["dictionary.engine.words.service"] = { new = function(given) world.given = given; return service_double(world) end },
-		["dictionary.engine.words.data.keys"] = { of_rows = function(rows) return { keys_of = rows } end },
-	}, function() return require(OWNER) end)
-	world.ports = {
-		shared_dir = "/shared", learned_path = LEARNED,
-		read = function(path) return world.files[assert(path, "a path to read")] end,
-		write = function(path, text) world.written[#world.written + 1] = { path, text }; return world.write_answer end,
-		decode_json = function(text) return { layouts = { azerty = text .. " azerty", qwerty = text .. " qwerty" } } end,
-		defer = function(fn) world.deferred[#world.deferred + 1] = fn end,
-		now_ms = function() world.clock = world.clock + 7; return world.clock end,
-		keyboard = function() return world.layout end,
-		files = function(arrived)
-			world.arrived = arrived
-			return {
-				stored = function(_, code) return world.stored[code] end,
-				sync = function(_, codes) world.synced[#world.synced + 1] = codes end,
-			}
-		end,
-	}
-	return owner, world
-end
-
---- An initialized owner; `codes` have their words on this computer.
-local function initialized(codes)
-	local owner, world = new_owner()
-	for _, code in ipairs(codes or {}) do
-		world.stored[code] = "/words/" .. code
-		world.files["/words/" .. code] = code .. " words"
-	end
-	owner.init(world.ports)
-	Recorder.take(world.lines)
-	return owner, world
-end
-
---- Runs the loop turns asked for, those they ask for included.
-local function run_loop(world)
-	while #world.deferred > 0 do table.remove(world.deferred, 1)() end
-end
-
---- The calls of one name, in order.
-local function calls_of(world, name)
-	local out = {}
-	for _, call in ipairs(world.calls) do
-		if call[1] == name then out[#out + 1] = { (table.unpack or unpack)(call, 2) } end
-	end
-	return out
-end
+local LEARNED, INITIALIZED = Fixture.LEARNED, Fixture.INITIALIZED
+local new_owner, initialized, run_loop, calls_of = Fixture.new_owner, Fixture.initialized, Fixture.run_loop,
+	Fixture.calls_of
 
 
 
@@ -185,10 +109,14 @@ local function register_loading(helpers)
 	local eq = helpers.assert_eq
 	helpers.it("follows the languages chosen, then those typed besides, each once", function()
 		local owner, world = initialized()
-		owner.follow({ "fr", "en", "fr" }, { { "en", "de" }, false, { "de", "es" } })
+		owner.follow({ "fr", "en", "fr" }, { { "en", "de" }, false, { "de", "es" } }, { "de", "en" })
 		eq(world.synced, { { "fr", "en", "de", "es" } })
+		eq(world.models_synced, { { "en" } }, "the models kept of the languages offered only")
 		eq(world.calls, { { "set_languages", { "fr", "en" }, { "de", "es" } } })
 		eq({ world.deferred, world.lines }, { {}, {} }, "no words are here yet")
+		local ok, failure = pcall(owner.follow, { "fr" }, {})
+		helpers.assert_true(not ok and tostring(failure):find("next-word models kept too", 1, true) ~= nil,
+			tostring(failure))
 	end)
 
 	helpers.it("loads the languages one after the other, the chosen first, a slice per turn", function()

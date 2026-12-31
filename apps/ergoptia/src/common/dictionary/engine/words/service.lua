@@ -26,6 +26,7 @@ local Vocabulary = require("dictionary.engine.words.data.vocabulary")
 local UserWords = require("dictionary.engine.words.user_words")
 local Engine = require("dictionary.engine.words.engine")
 local Packed = require("dictionary.engine.words.packed")
+local NextWord = require("dictionary.engine.next_word")
 
 local M = {}
 local Service = {}
@@ -33,6 +34,8 @@ Service.__index = Service
 
 --- How much of the text before the cursor the engine reads: its last words.
 local BEFORE_MOST = 120
+--- context.toml gives the share of the next-word model in percent.
+local PERCENT = 100
 
 --- @param opts table { charset = text of charset.txt, rules = text of context.toml, keys = Keys, saved = text of
 ---   UserWords:save() or nil, min_times = integer or nil }
@@ -40,7 +43,8 @@ local BEFORE_MOST = 120
 function M.new(opts)
 	assert(type(opts.charset) == "string" and type(opts.rules) == "string", "words service: charset and rules")
 	assert(type(opts.keys) == "table", "words service: the keys of the layout in use")
-	local self = setmetatable({ languages = {}, offered = {}, typed = {}, keys = opts.keys, grammar = true }, Service)
+	local self = setmetatable({ languages = {}, models = {}, offered = {}, typed = {}, keys = opts.keys, grammar = true },
+		Service)
 	self.letters = Letters.new(opts.charset)
 	self.rules = Rules.new(opts.rules)
 	self.user = UserWords.new(self.letters, self.rules)
@@ -66,10 +70,51 @@ function Service:add_packed(code, text, step)
 	self:add_language(code, dictionary, context, step)
 end
 
---- Forgets a language no longer written.
+--- Forgets a language no longer written, and its next-word model.
 function Service:remove_language(code)
 	self.languages[code] = nil
+	self.models[code] = nil
 	self.engine = nil
+end
+
+--- The next-word model of the first language offered that has one: the others' words keep the counts alone.
+local function model_now(self)
+	for _, code in ipairs(self.offered) do
+		if self.models[code] then return self.models[code] end
+	end
+	return nil
+end
+
+--- Reads the next-word model of a language loaded (next_word.lua), the words then weighed again with it.
+--- @param code string A language loaded.
+--- @param bytes string The bytes of its next_word.bin.
+--- @param step function|nil Called now and then while it reads, to let typing go on.
+--- @return boolean|nil true, or nil and why the model is refused
+--- @return string|nil
+function Service:add_model(code, bytes, step)
+	local vocabulary = self.languages[code]
+	if not vocabulary then error("a next-word model for " .. code .. ", whose words are not loaded", 2) end
+	local model, why = NextWord.read(bytes, vocabulary.words, vocabulary.predicted,
+		function(word) return vocabulary:place_of(word) end,
+		{ mixed = self.rules:number("next_word.mixed") / PERCENT, step = step })
+	if not model then return nil, why end
+	self.models[code] = model
+	if self.engine then self.engine:set_next_word(model_now(self)) end
+	return true
+end
+
+--- Forgets the next-word model of a language: its words rank by the counts alone again.
+function Service:remove_model(code)
+	self.models[code] = nil
+	if self.engine then self.engine:set_next_word(model_now(self)) end
+end
+
+--- Reads with the next-word model the sentence before the cursor, so that the words offered next need no step of
+--- it: to call after a word, off the key press.
+--- @return boolean Whether a step was needed.
+function Service:prepare_next(before)
+	local engine = self:engine_now()
+	return engine ~= nil and engine:prepare_next(self:context_of(before))
 end
 
 --- The languages words are offered in, and those typed besides: a word of any of them is never corrected.
@@ -111,6 +156,7 @@ function Service:engine_now()
 	if #offered == 0 then return nil end
 	self.engine = Engine.new(self.letters, self.rules, offered, guards, self.keys, self.user)
 	self.engine:set_grammar(self.grammar)
+	self.engine:set_next_word(model_now(self))
 	return self.engine
 end
 

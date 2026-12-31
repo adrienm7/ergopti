@@ -4,6 +4,7 @@
 --- common/tests/corpus/dictionary/next_word_vectors.json, which torch computed:
 --- the order of the words after a sentence, the counts alone without a model,
 --- and each model it refuses with its line. Java and Swift replay the same file.
+--- Then the word engine of the computers, which weighs its completions again.
 
 local Json = require("core.text.engine.json")
 local NextWord = require("dictionary.engine.next_word")
@@ -116,8 +117,71 @@ local function refused_cases(helpers)
 	end
 end
 
+-- The words of the cases as a language of their own, the likeliest first, so that the model fits it.
+local Language = require("tests.lua.dictionary.words_language")
+local BEFORE, STRENGTH, COUNT = "Le ", "eager", 5
+
+local function service()
+	local scored = {}
+	for i, word in ipairs(DOCUMENT.words) do scored[i] = { 70 - i, word } end
+	return Language.service(scored)
+end
+
+--- The order the reader gives the words the counts offer after BEFORE, each with the share its score stands for.
+local function expected_order(words)
+	local engine = words:engine_now()
+	local model = engine.next_word
+	engine:set_next_word(nil)
+	local candidates = {}
+	for i, offer in ipairs(engine:suggest(words:context_of(BEFORE), STRENGTH, #DOCUMENT.words)) do
+		candidates[i] = { offer.text:lower(), 10 ^ (offer.score / 10) }
+	end
+	engine:set_next_word(model)
+	local expected = {}
+	for i, entry in ipairs(NextWord.weigh(model, { "^", "le" }, candidates)) do
+		if i <= COUNT then expected[i] = entry[1] end
+	end
+	return table.concat(expected, " ")
+end
+
+--- The engine of the computers: its completions weighed again once the sentence is read, and the counts otherwise.
+local function engine_cases(helpers)
+	helpers.it("next word: the engine weighs the words offered again once the sentence is read", function()
+		local words = service()
+		local counts = table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " ")
+		helpers.assert_eq(#words:suggest(BEFORE, STRENGTH, COUNT), COUNT, "the counts offer enough words")
+		helpers.assert_eq(words:prepare_next(BEFORE), false, "without a model, nothing to read")
+		helpers.assert_eq(words:add_model("fr", MODEL), true, "the model fits the words")
+		helpers.assert_eq(table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " "), counts,
+			"a sentence not read yet keeps the counts: a key press never waits for a step")
+		helpers.assert_eq(words:prepare_next(BEFORE), true, "read after the word")
+		helpers.assert_eq(words:prepare_next(BEFORE), false, "and once only")
+		local weighed = table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " ")
+		helpers.assert_true(weighed ~= counts, "the model changed the order")
+		helpers.assert_eq(weighed, expected_order(words), "the order of the reader")
+		words:remove_model("fr")
+		helpers.assert_eq(table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " "), counts,
+			"without its model, the counts again")
+	end)
+	helpers.it("next word: the engine keeps the counts when a model is refused, and says why", function()
+		local words = service()
+		local counts = table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " ")
+		local done, why = words:add_model("fr", MODEL:sub(1, -2))
+		helpers.assert_eq(done, nil, "refused")
+		helpers.assert_eq(why, "a next-word model cut short or of other sizes", "its line")
+		helpers.assert_eq(words:prepare_next(BEFORE), false, "no model to read with")
+		helpers.assert_eq(table.concat(words:suggest(BEFORE, STRENGTH, COUNT), " "), counts, "the counts")
+	end)
+	helpers.it("next word: a model needs the words of its language loaded", function()
+		local ok, failure = pcall(function() return service():add_model("en", MODEL) end)
+		helpers.assert_true(not ok and tostring(failure):find("whose words are not loaded", 1, true) ~= nil,
+			tostring(failure))
+	end)
+end
+
 return function(helpers)
 	weighed_cases(helpers)
 	step_cases(helpers)
 	refused_cases(helpers)
+	engine_cases(helpers)
 end

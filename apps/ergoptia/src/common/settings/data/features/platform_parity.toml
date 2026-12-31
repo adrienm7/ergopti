@@ -212,6 +212,10 @@ technical = "Apple Shortcuts run through the macOS shortcuts command; Windows an
 kind = "os_api"
 technical = "Windows and the Linux notification daemons let no application dismiss another application's notifications; the equivalent action opens the notification centre."
 
+[reasons."platform_reason.next_word_model_is_not_on_windows"]
+kind = "not_yet"
+technical = "The Windows word engine runs in `words_host.c`, a resident Lua 5.4 host whose `read_data` reads only the `.txt` and `.toml` files of the shared tree, and the Windows driver downloads no language file: reading `next_word.bin` needs a binary read in the host and a download of the model. Possible, not delivered."
+
 [reasons."platform_reason.ai_benchmark_runs_on_macos"]
 kind = "not_yet"
 technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (the ai-keystroke benchmark measures it from a checkout)."

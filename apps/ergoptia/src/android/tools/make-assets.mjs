@@ -264,7 +264,8 @@ const { release_download: RELEASES } = repoPaths.manifest;
  * The files of the languages, published beside the APK, and the list the app holds of them:
  * where they are, then the name, size and SHA-256 of each. A release has a place for them (ANDROID_RELEASE_TAG), and an
  * app built by hand may carry them (word-files.cjs). The computers download the same files
- * (published-words.cjs), whose sizes and digests codegen-word-downloads.cjs lists for them.
+ * (published-words.cjs), whose sizes and digests codegen-word-downloads.cjs lists for them. The next-word models are
+ * published beside them for the computers; the app never carries one.
  */
 function downloads() {
 	const folder = path.join(OUT, 'languages');
@@ -276,6 +277,15 @@ function downloads() {
 		const packed = publishedWords.packedWords(language);
 		const file = publishedWords.assetName(products.name('app', 'asset_stem'), language);
 		fs.writeFileSync(path.join(folder, file), packed);
+		const model = publishedWords.nextWordModel(language);
+		if (model)
+			fs.writeFileSync(
+				path.join(
+					folder,
+					publishedWords.modelAssetName(products.name('app', 'asset_stem'), language)
+				),
+				model
+			);
 		const listed = carried ? wordFiles.carriedName(file) : file;
 		if (carried) fs.writeFileSync(path.join(ASSETS, 'words', listed), packed);
 		return [language, listed, packed.length, publishedWords.digestOf(packed)].join('\t');

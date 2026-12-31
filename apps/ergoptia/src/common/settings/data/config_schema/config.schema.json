@@ -200,6 +200,11 @@
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 1 }
+						},
+						"next_word": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "enum": ["en", "fr"] }
 						}
 					}
 				},

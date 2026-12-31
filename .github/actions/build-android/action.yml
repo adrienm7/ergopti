@@ -131,6 +131,7 @@ runs:
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
           ${{ runner.temp }}/android-apk/*-android-words-*.gz
+          ${{ runner.temp }}/android-apk/*-next-word-*.bin
         if-no-files-found: error
         retention-days: 7
 

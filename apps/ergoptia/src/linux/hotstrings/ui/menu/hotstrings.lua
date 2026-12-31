@@ -1146,12 +1146,17 @@ local function _manifest_hotstring_rows(ctx, config)
 			local function dictionary_changed(name, list)
 				return language_changed(DictionarySettings.set(name, list))
 			end
+			local Dictionary = require("dictionary.engine")
+			local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
+			local read = require("core.fs.adapters.file_system").read
+			local sizes = Dictionary.model_sizes(data_dir, read)
 			return require("dictionary.engine.menu_rows").rows({
 				t = i18n_safe,
-				available = require("dictionary.engine").available_languages(
-					require("core.fs.engine.paths").shared("dictionary/data"),
-					require("core.fs.adapters.file_system").read),
+				available = Dictionary.available_languages(data_dir, read),
 				languages = settings.languages,
+				next_word = settings.next_word,
+				model_bytes = function(code) return sizes[code] end,
+				set_next_word = function(list) return dictionary_changed("next_word", list) end,
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
 				disabled_apps = settings.disabled_apps,

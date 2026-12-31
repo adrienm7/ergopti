@@ -28,6 +28,10 @@
   gli amico » is « con gli amici ».
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
+- On macOS and Linux, a model of the next word, downloaded for each language written, orders the ends of a word from
+  the words before it: in German the first word offered is right 20.8 times in 100 instead of 15.7, in French 24.1
+  instead of 21.4. The menu says its size before it comes, and each language can do without it. A model of an older
+  format, cut short or of other words is refused with a line that says why, and the counts alone rank the words.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
 - On the computers, the words a correction weighs are looked up once in each language rather than for each candidate:
   a word with two mistakes takes 0.67 ms instead of 0.86 in the middle, 1.99 ms instead of 2.17 at the slowest

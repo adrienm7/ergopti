@@ -260,6 +260,25 @@ function Context:back(place)
 	return index == self.cut and self.opening or ""
 end
 
+--- The stretch of words before the typed one, as a next-word model reads it: where it starts (START, or BREAK
+--- when the text before is not known), then its words, the last one last.
+--- @return table
+function Context:stretch()
+	local back, place = {}, 0
+	while true do
+		local word = self:back(place)
+		if word == M.START or word == M.BREAK or word == "" then
+			back[#back + 1] = word == "" and M.BREAK or word
+			break
+		end
+		back[#back + 1] = word
+		place = place + 1
+	end
+	local out = {}
+	for i = #back, 1, -1 do out[#out + 1] = back[i] end
+	return out
+end
+
 --- The context of the previous word, for another one in its place; what stood further away is forgotten.
 function Context:of_previous()
 	return M.new("", self.third, self.first == "" and M.BREAK or self.first, "", {})

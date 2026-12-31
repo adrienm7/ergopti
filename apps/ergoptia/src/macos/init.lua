@@ -2476,6 +2476,7 @@ if keymap.set_dictionary_settings({
 	completion = boot_saved_prefs.dictionary_completion,
 	languages = boot_saved_prefs.dictionary_languages,
 	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
+	next_word = boot_saved_prefs.dictionary_next_word,
 }) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end

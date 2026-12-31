@@ -16,13 +16,14 @@ local INFLATE = "dictionary.engine.words.data.inflate"
 local DIR = "/words"
 local EFFECTS = { "list", "ensure_dir", "fetch", "size", "sha256", "read", "write", "defer", "rename", "delete", "arrived" }
 
-local function offer_of(code)
+local function offer_of(code, kind)
 	return { code = code, url = "https://example.org/" .. code, bytes = 10, sha256 = code .. " digest",
-		name = "words-" .. code .. "-bb.txt" }
+		name = kind == "MODELS" and "next-word-" .. code .. "-bb.bin" or "words-" .. code .. "-bb.txt" }
 end
 
 --- The files of `codes` over recorded effects; `settle` ends the download that runs.
-local function files_over(codes, names)
+--- @param kind string|nil WORDS by default, or MODELS: a kind of packed.lua.
+local function files_over(codes, names, kind)
 	local logger, lines = Recorder.logger()
 	local world = { lines = lines, names = names or {}, fetched = {}, deleted = {}, written = {}, renamed = {}, arrived = {},
 		deferred = {}, unpacked = "words", made = true, size = 10, packed = "packed", write_answer = true, delete_answer = true,
@@ -37,15 +38,15 @@ local function files_over(codes, names)
 		end },
 	}, function() return require(FILES) end)
 	local offers = {}
-	for i, code in ipairs(codes) do offers[i] = offer_of(code) end
+	for i, code in ipairs(codes) do offers[i] = offer_of(code, kind) end
 	world.deps = {
-		dir = DIR, offers = offers,
+		dir = DIR, offers = offers, kind = require("dictionary.engine.words.packed")[kind or "WORDS"],
 		list = function() return world.names end,
 		ensure_dir = function() return world.made end,
 		fetch = function(url, path, bytes, done) world.fetched[#world.fetched + 1] = { url, path, bytes }; world.settle = done end,
 		size = function() return world.size end,
 		sha256 = function(path, done)
-			if world.digest then done(world.digest[1], world.digest[2]) else done(path:match("words%-(%l%l)") .. " digest") end
+			if world.digest then done(world.digest[1], world.digest[2]) else done(path:match("%-(%l%l)%-bb") .. " digest") end
 		end,
 		read = function() return world.packed end,
 		write = function(path, text) world.written[#world.written + 1] = { path, text }; return world.write_answer end,
@@ -90,6 +91,9 @@ local function register_construction(helpers)
 			eq(refused(function(deps) deps.dir = dir end), "word files: an absolute folder")
 		end
 		eq(refused(function(deps) deps.offers = nil end), "word files: the offers of this version")
+		for _, kind in ipairs({ false, { packed = true } }) do
+			eq(refused(function(deps) deps.kind = kind or nil end), "word files: a kind of packed.lua")
+		end
 	end)
 
 	helpers.it("finds the words of a language: those offered, else the first by name", function()
@@ -122,6 +126,32 @@ local function register_queue(helpers)
 		eq({ world.arrived, #world.fetched }, { { "fr", "en" }, 2 })
 		files:sync({ "fr", "en" })
 		eq(#world.fetched, 2, "words in place are not downloaded again")
+	end)
+
+	helpers.it("keeps a next-word model as it comes, under its own names, once checked", function()
+		local files, world = files_over({ "fr" }, { "words-fr-aa.txt", "next-word-fr-aa.bin" }, "MODELS")
+		eq(files:names_of("fr"), { "next-word-fr-aa.bin" }, "the words are another kind")
+		files:sync({ "fr" })
+		eq(world.fetched, { { "https://example.org/fr", "/words/next-word-fr-bb.bin.part", 10 } })
+		eq(world.lines, { "start dictionary.word_files Downloading the next-word model of fr (10 bytes)…" })
+		Recorder.take(world.lines)
+		world.settle(true)
+		eq({ world.gunzip, world.written }, { nil, {} }, "nothing to unpack")
+		eq(world.renamed, { { "/words/next-word-fr-bb.bin.part", "/words/next-word-fr-bb.bin" } })
+		eq(world.deleted, { "/words/next-word-fr-bb.bin.part.gz", "/words/next-word-fr-bb.bin.part",
+			"/words/next-word-fr-aa.bin" }, "the earlier model leaves, the words stay")
+		eq({ world.arrived, world.lines }, { { "fr" },
+			{ "success dictionary.word_files The next-word model of fr in place (10 bytes downloaded)." } })
+	end)
+
+	helpers.it("says a next-word model was not downloaded", function()
+		local files, world = files_over({ "fr" }, {}, "MODELS")
+		world.size = 9
+		files:sync({ "fr" })
+		Recorder.take(world.lines)
+		world.settle(true)
+		eq(world.lines, { "error dictionary.word_files The next-word model of fr was not downloaded: "
+			.. "the file is not 10 bytes." })
 	end)
 
 	helpers.it("keeps the earlier words of a language written until the new ones are in place", function()

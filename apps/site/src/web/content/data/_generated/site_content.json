@@ -4226,6 +4226,7 @@
 						"In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con gli amico » is « con gli amici ».",
 						"Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».",
 						"The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.",
+						"On macOS and Linux, a model of the next word, downloaded for each language written, orders the ends of a word from the words before it: in German the first word offered is right 20.8 times in 100 instead of 15.7, in French 24.1 instead of 21.4. The menu says its size before it comes, and each language can do without it. A model of an older format, cut short or of other words is refused with a line that says why, and the counts alone rank the words.",
 						"On the computers, a word with two mistakes is looked for about five times faster, with the same answers.",
 						"On the computers, the words a correction weighs are looked up once in each language rather than for each candidate: a word with two mistakes takes 0.67 ms instead of 0.86 in the middle, 1.99 ms instead of 2.17 at the slowest hundredth, with the same answers.",
 						"French, English, German, Spanish, Italian, Portuguese and Dutch carry a model of the next word beside their words, for the engines to read once the shared core does: mixed with the counts, it finds the first word 24.4 % of the time instead of 21.4 % in French, 18.6 % instead of 15.7 % in German, 20.4 % instead of 19.3 % in English, 19.1 % instead of 17.7 % in Spanish, 23.0 % instead of 21.7 % in Italian, 20.7 % instead of 19.3 % in Portuguese, 21.3 % instead of 17.8 % in Dutch.",
@@ -4294,6 +4295,33 @@
 						"returns": {
 							"type": "table",
 							"description": "Sorted language codes."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/dictionary/src/common/engine/init.lua"
+					},
+					{
+						"name": "model_sizes",
+						"kind": "function",
+						"signature": "model_sizes(data_dir, read_file)",
+						"description": "The size of the next-word model of each language a release publishes one for (word_downloads.json), which the\nmenu says before it is downloaded.",
+						"params": [
+							{
+								"name": "data_dir",
+								"type": "string",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "read_file",
+								"type": "function",
+								"optional": false,
+								"description": "read_file(path): string|nil, the driver's file reader."
+							}
+						],
+						"returns": {
+							"type": "table",
+							"description": "code -> bytes"
 						},
 						"throws": [],
 						"deprecated": false,
@@ -19587,6 +19615,48 @@
 							"uinput"
 						],
 						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.next_word",
+					"id": "next_word",
+					"family": "setting",
+					"type": "array",
+					"default": [
+						"en",
+						"fr"
+					],
+					"recommended": [
+						"en",
+						"fr"
+					],
+					"enum_values": [
+						"en",
+						"fr"
+					],
+					"active_by_default": false,
+					"label": "Next-word model",
+					"label_key": "menu.hotstrings.dictionary.next_word",
+					"platforms": {
+						"windows": {
+							"available": false,
+							"reason": "Not on Windows yet: its word engine reads text files only, so the words are ranked by their counts alone."
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						]
 					}
 				},
 				{
@@ -39822,6 +39892,14 @@
 			"status": null,
 			"gaps": [
 				{
+					"kind": "feature",
+					"path": "hotstrings.dictionary.next_word",
+					"label": "Next-word model",
+					"status": "unavailable",
+					"reason": "Not on Windows yet: its word engine reads text files only, so the words are ranked by their counts alone.",
+					"finding": null
+				},
+				{
 					"kind": "menu",
 					"path": "debug_tests_menu.ai_runtime_benchmark",
 					"label": "Benchmark the AI runtimes",
@@ -53106,11 +53184,11 @@
 			"macos": 300,
 			"linux": 281
 		},
-		"settings": 409,
+		"settings": 410,
 		"settings_per_os": {
 			"windows": 296,
-			"macos": 372,
-			"linux": 352
+			"macos": 373,
+			"linux": 353
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -53144,8 +53222,8 @@
 		"tests": {
 			"js_checks": 1483,
 			"windows_ahk_files": 3925,
-			"macos_lua_files": 5696,
-			"linux_lua_files": 3432,
+			"macos_lua_files": 5697,
+			"linux_lua_files": 3433,
 			"shared_lua_files": 4
 		}
 	},

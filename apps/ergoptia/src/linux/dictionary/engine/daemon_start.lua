@@ -36,8 +36,8 @@ local function start_words(data_dir, defer)
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = require("core.logger.engine.monotonic").now_ms,
-		files = function(arrived)
-			return require("dictionary.engine.word_downloads").files(listed, release, defer, arrived)
+		files = function(arrived, kind)
+			return require("dictionary.engine.word_downloads").files(listed, release, defer, arrived, kind)
 		end,
 		-- The layout the daemon emulates; the system's own layout is not known here.
 		keyboard = function()

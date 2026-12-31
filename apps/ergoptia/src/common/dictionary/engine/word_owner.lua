@@ -21,6 +21,11 @@
 ---    written after a few new ones, when a correction is taken back and when
 ---    the layer is turned off.
 --- 4. Typed text is never logged.
+--- 5. The next-word model of a language the user keeps (next_word.lua) is a
+---    download of its own, read once the words of its language are loaded, a
+---    slice per loop turn too. It reads the sentence after each word, on a
+---    later loop turn: a key press weighs the words with it only once the
+---    sentence is read, and never waits for it.
 --- ==============================================================================
 
 local M = {}
@@ -28,6 +33,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local Service = require("dictionary.engine.words.service")
 local Keys = require("dictionary.engine.words.data.keys")
+local Packed = require("dictionary.engine.words.packed")
 
 local LOG = "dictionary.words"
 
@@ -37,6 +43,16 @@ local LEARNED_SAVE_EVERY = 20
 local _ports = nil
 local _service = nil
 local _files = nil
+-- The next-word models: their files, the languages that keep one, those read, the read in progress.
+local _models = nil
+local _model_codes = {}
+local _models_read = {}
+local _refused = {}
+local _reading = nil
+-- The text whose sentence the model reads on the next loop turn.
+local _preparing = nil
+-- The steps of the models, defined with them below: the words call them once loaded or come again.
+local read_next, read_model, model_arrived
 -- The languages whose words the service holds, and the load in progress: { code, routine }.
 local _loaded = {}
 local _loading = nil
@@ -62,7 +78,7 @@ end
 
 --- @param ports table { shared_dir = "<common>/dictionary/data", learned_path, read(path) -> text|nil,
 ---   write(path, text) -> boolean, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
----   files(arrived) -> word_files object,
+---   files(arrived, kind) -> word_files object of a kind of packed.lua,
 ---   keyboard() -> the id of the layout in use, nil when it is not known }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
@@ -77,7 +93,8 @@ function M.init(ports)
 	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports),
 		saved = ports.learned_path and ports.read(ports.learned_path) or nil })
 	_ports = ports
-	_files = ports.files(function(code) M.arrived(code) end)
+	_files = ports.files(function(code) M.arrived(code) end, Packed.WORDS)
+	_models = ports.files(function(code) model_arrived(code) end, Packed.MODELS)
 	Logger.success(LOG, "Words in context initialized (%d learned word(s)).", #_service:learned())
 	return true
 end
@@ -131,6 +148,7 @@ function M.load(code)
 			_service:set_languages(_offered, _typed)
 			Logger.success(LOG, "Words of %s loaded in %.0f ms.", code, _ports.now_ms() - started)
 			load_next()
+			read_next()
 		else
 			_ports.defer(slice)
 		end
@@ -144,9 +162,98 @@ function M.arrived(code)
 	if _loading and _loading.code == code then _loading = nil end
 	if _loaded[code] then
 		_loaded[code] = nil
+		_models_read[code] = nil
 		_service:remove_language(code)
 	end
+	_refused[code] = nil
 	load_next()
+end
+
+local function keeps_model(code)
+	for _, kept in ipairs(_model_codes) do
+		if kept == code then return true end
+	end
+	return false
+end
+
+--- Reads the models kept whose words and file are here, one after the other.
+read_next = function()
+	for _, code in ipairs(_model_codes) do read_model(code) end
+end
+
+--- Reads the next-word model of a language once its words and its model are both here, a slice per loop turn, after
+--- the one being read. A model refused leaves the words ranked by the counts alone, says why, and is not read again
+--- until another file or other words come.
+read_model = function(code)
+	if _reading or not (_loaded[code] and keeps_model(code)) or _models_read[code] or _refused[code] then return end
+	local path = _models:stored(code)
+	if not path then return end
+	local bytes = _ports.read(path)
+	if not bytes then
+		_refused[code] = true
+		Logger.error(LOG, "The next-word model of %s cannot be read.", code)
+		return
+	end
+	local started = _ports.now_ms()
+	local reading = { code = code }
+	reading.routine = coroutine.create(function() return _service:add_model(code, bytes, coroutine.yield) end)
+	_reading = reading
+	Logger.start(LOG, "Reading the next-word model of %s…", code)
+	local function slice()
+		if _reading ~= reading then return end
+		local resumed, done, why = coroutine.resume(reading.routine)
+		if coroutine.status(reading.routine) ~= "dead" then
+			_ports.defer(slice)
+			return
+		end
+		_reading = nil
+		if not resumed or not done then
+			_refused[code] = true
+			Logger.error(LOG, "The next-word model of %s was not read: %s.", code, tostring(resumed and why or done))
+		else
+			_models_read[code] = true
+			Logger.success(LOG, "Next-word model of %s read in %.0f ms.", code, _ports.now_ms() - started)
+		end
+		read_next()
+	end
+	_ports.defer(slice)
+end
+
+--- The next-word model of a language came: it is read, in place of the one of an earlier version.
+model_arrived = function(code)
+	if _reading and _reading.code == code then _reading = nil end
+	_refused[code] = nil
+	if _models_read[code] then
+		_models_read[code] = nil
+		_service:remove_model(code)
+	end
+	read_next()
+end
+
+--- Follows the languages whose next-word model the user keeps: the missing ones come, the others leave.
+--- @param codes table Codes among those written.
+local function follow_models(codes)
+	_model_codes = codes
+	for code in pairs(_models_read) do
+		if not keeps_model(code) then
+			_models_read[code] = nil
+			_service:remove_model(code)
+		end
+	end
+	if _reading and not keeps_model(_reading.code) then _reading = nil end
+	_models:sync(codes)
+	read_next()
+end
+
+--- Reads the sentence of a text with the next-word model on a later loop turn, once for the same text.
+local function prepare_later(before)
+	if next(_models_read) == nil or _preparing == before then return end
+	_preparing = before
+	_ports.defer(function()
+		if _preparing ~= before then return end
+		_preparing = nil
+		_service:prepare_next(before)
+	end)
 end
 
 --- Follows the languages the user writes: those words are offered in, and those typed besides.
@@ -157,7 +264,7 @@ function M.set_languages(offered, typed)
 	_offered, _typed = offered, typed
 	for code in pairs(_loaded) do
 		if not wanted(code) then
-			_loaded[code] = nil
+			_loaded[code], _models_read[code] = nil, nil
 			_service:remove_language(code)
 		end
 	end
@@ -175,14 +282,17 @@ end
 function M.release()
 	if _ports == nil then return end
 	for code in pairs(_loaded) do _service:remove_language(code) end
-	_loaded, _loading = {}, nil
+	_loaded, _loading, _models_read, _refused, _reading, _preparing = {}, nil, {}, {}, nil, nil
 	M.save()
 end
 
---- Follows the languages of the settings: those words are offered in, then those typed anywhere besides.
+--- Follows the languages of the settings: those words are offered in, then those typed anywhere besides, and the
+--- next-word models kept among those offered.
 --- @param languages table Codes, in the order chosen.
 --- @param typed_lists table Lists of codes typed, the global one and those of each application.
-function M.follow(languages, typed_lists)
+--- @param models table Codes whose next-word model the user keeps.
+function M.follow(languages, typed_lists, models)
+	if type(models) ~= "table" then error("the words owner follows the next-word models kept too", 2) end
 	local offered, typed, seen = {}, {}, {}
 	for _, code in ipairs(languages) do
 		if not seen[code] then seen[code] = true; offered[#offered + 1] = code end
@@ -193,6 +303,13 @@ function M.follow(languages, typed_lists)
 		end
 	end
 	M.set_languages(offered, typed)
+	local kept = {}
+	for _, code in ipairs(offered) do
+		for _, model in ipairs(models) do
+			if model == code then kept[#kept + 1] = code end
+		end
+	end
+	follow_models(kept)
 end
 
 --- The best word to finish the one being typed, or nil when it is that word already.
@@ -200,6 +317,7 @@ end
 --- @param before string The text before the cursor, ending with them.
 function M.best_ending(word, before, strength)
 	local best = _service:suggest(before, strength, 1)[1]
+	prepare_later(before)
 	if best == nil or best == word then return nil end
 	return best
 end
@@ -228,6 +346,8 @@ end
 --- Learns the word that ends the text: at an end of word, never in a private field.
 function M.learn(before)
 	_service:learn(before)
+	-- The next word most often follows a space: its sentence is read before its first letter.
+	prepare_later(before .. " ")
 	taught()
 end
 
@@ -241,6 +361,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _service, _files, _loaded, _loading, _offered, _typed, _unsaved = nil, nil, nil, {}, nil, {}, {}, 0
+	_models, _model_codes, _models_read, _refused, _reading, _preparing = nil, {}, {}, {}, nil, nil
 	_keyboards, _keyboard = nil, nil
 end
 

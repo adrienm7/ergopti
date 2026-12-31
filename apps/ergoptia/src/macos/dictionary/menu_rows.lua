@@ -7,7 +7,7 @@
 --- (common/menu/data/menu.toml hotstrings_dictionary_group): the two feature
 --- switches hotstrings.dictionary.autocorrect and .completion, and the list row
 --- hotstring_dictionary_languages, whose rows common/dictionary/engine/menu_rows.lua
---- builds. A change is saved, then published to the layer through the keymap
+--- builds, the next-word models kept among them. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
 --- ==============================================================================
 
@@ -28,19 +28,21 @@ local FIELD = {
 	completion = "dictionary_completion",
 	languages = "dictionary_languages",
 	disabled_apps = "dictionary_disabled_apps",
+	next_word = "dictionary_next_word",
 }
 
---- The four settings as the menu state holds them (nil: the manifest default).
+--- The five settings as the menu state holds them (nil: the manifest default).
 local function published(state)
 	return {
 		autocorrect = state[FIELD.autocorrect], completion = state[FIELD.completion],
 		languages = state[FIELD.languages], disabled_apps = state[FIELD.disabled_apps],
+		next_word = state[FIELD.next_word],
 	}
 end
 
---- Saves one setting and publishes the four to the layer.
+--- Saves one setting and publishes the five to the layer.
 --- @param ctx table Menu context (state, save_prefs, keymap, updateMenu).
---- @param key string autocorrect, completion, languages or disabled_apps.
+--- @param key string autocorrect, completion, languages, disabled_apps or next_word.
 --- @param value any The new value.
 --- @return boolean committed
 local function commit(ctx, key, value)
@@ -73,13 +75,14 @@ function M.feature_rows(ctx)
 	})
 end
 
---- « Langues du dictionnaire » and « Désactiver dans <application> ».
+--- « Langues du dictionnaire », « Modèle du mot suivant » and « Désactiver dans <application> ».
 --- @param ctx table Menu context.
 --- @return table rows
 function M.languages(ctx)
 	local WindowInfo = require("platform.focus.window_info")
 	local front = WindowInfo.frontmost_application()
 	local settings = DictionaryLayer.settings()
+	local sizes = DictionaryLayer.model_sizes()
 	return SharedRows.rows({
 		t = i18n.get,
 		available = DictionaryLayer.available_languages(),
@@ -89,7 +92,10 @@ function M.languages(ctx)
 		app = front and front.bundle_id or nil,
 		app_name = front and WindowInfo.frontmost_application_name() or nil,
 		disabled_apps = settings.disabled_apps,
+		next_word = settings.next_word,
+		model_bytes = function(code) return sizes[code] end,
 		set_languages = function(list) return commit(ctx, "languages", list) end,
+		set_next_word = function(list) return commit(ctx, "next_word", list) end,
 		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 	})
 end

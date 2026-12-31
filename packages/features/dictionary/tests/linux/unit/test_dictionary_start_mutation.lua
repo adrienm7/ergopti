@@ -173,9 +173,11 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			}, function()
 				started({ languages = {}, apps = {} }, function(ports, daemon)
 					local function arrived() end
-					helpers.assert_eq(daemon.words.started.files(arrived), "files")
-					helpers.assert_eq({ asked.n, asked[2] }, { 4, case[2] })
-					helpers.assert_true(rawequal(asked[3], daemon.defer) and rawequal(asked[4], arrived))
+					local kind = require("dictionary.engine.words.packed").MODELS
+					helpers.assert_eq(daemon.words.started.files(arrived, kind), "files")
+					helpers.assert_eq({ asked.n, asked[2] }, { 5, case[2] })
+					helpers.assert_true(rawequal(asked[3], daemon.defer) and rawequal(asked[4], arrived)
+						and rawequal(asked[5], kind), "the kind of the files goes through")
 					helpers.assert_eq(type(asked[1].languages), "table")
 				end)
 			end)

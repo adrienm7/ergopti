@@ -20,7 +20,6 @@ local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.logger")
-local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
 local LOG = "dictionary.word_downloads"
@@ -86,10 +85,11 @@ function M.ports(data_dir)
 		local _, committed = TimerScheduler.after(0, fn)
 		if committed ~= true then Logger.error(LOG, "A slice of the words could not be scheduled.") end
 	end
-	local function files(arrived)
+	local function files(arrived, kind)
 		return WordFiles.new({
 			dir = ConfigPaths.cache_dir() .. "/dictionary/words",
-			offers = Packed.offers(listed, release),
+			kind = kind,
+			offers = kind.offers(listed, release),
 			list = function(dir)
 				if not FileSystem.exists(dir) then return nil end
 				local names = require("core.fs.engine.dir").try_entries(dir)

@@ -87875,7 +87875,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 409,
+			"value": 410,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -87883,11 +87883,11 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 352,
+			"value": 353,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 372,
+			"value": 373,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
@@ -87899,11 +87899,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 3432,
+			"value": 3433,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 5696,
+			"value": 5697,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -89391,7 +89391,7 @@
 			"unit": null
 		},
 		"platforms.ergoptia.windows.gaps.count": {
-			"value": 1,
+			"value": 2,
 			"unit": null
 		},
 		"ranks.en.count": {

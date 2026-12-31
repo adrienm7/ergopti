@@ -9,7 +9,9 @@
  * line, the dictionary without its completions, then its words in context,
  * packed. The Android build uploads it (make-assets.mjs) and the computers'
  * drivers download it (codegen-word-downloads.cjs lists its size and SHA-256),
- * so both read the same bytes: one source for both.
+ * so both read the same bytes: one source for both. Beside it, the next-word
+ * model of a language that has one (« <stem>-next-word-<code>.bin »), as the
+ * trainer wrote it: a download of its own, which no app carries.
  * ==============================================================================
  */
 
@@ -73,7 +75,27 @@ function packedWords(code) {
  */
 const assetName = (stem, code) => `${stem}-android-words-${code}.gz`;
 
+/**
+ * The name of a language's next-word model in a release.
+ * @param {string} stem The products' asset stem.
+ * @param {string} code fr, en…
+ * @returns {string}
+ */
+const modelAssetName = (stem, code) => `${stem}-next-word-${code}.bin`;
+
+/**
+ * The next-word model of one language, as train-next-word.py wrote it, or null when it has none.
+ * @param {string} code fr, en…
+ * @returns {Buffer|null}
+ */
+function nextWordModel(code) {
+	const folder = LANGUAGES[code];
+	if (!folder) throw new Error(`no published words for « ${code} »`);
+	const file = catalog('languages', folder, 'next_word.bin');
+	return fs.existsSync(file) ? fs.readFileSync(file) : null;
+}
+
 /** @param {Buffer} bytes @returns {string} Their SHA-256. */
 const digestOf = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-module.exports = { LANGUAGES, assetName, digestOf, packedWords };
+module.exports = { LANGUAGES, assetName, digestOf, modelAssetName, nextWordModel, packedWords };

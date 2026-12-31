@@ -14,13 +14,17 @@ local Recorder = require("tests.lua.dictionary.recorder")
 local MODULE = "dictionary.engine.word_downloads"
 local TAG = "dictionary.word_files"
 local DIGEST = string.rep("ab", 32)
+local MODEL_DIGEST = string.rep("cd", 32)
 local LISTED = { release_download = "https://example.org/{tag}/{asset}",
-	languages = { { code = "fr", asset = "words-fr.gz", bytes = 10, sha256 = DIGEST } } }
+	languages = { { code = "fr", asset = "words-fr.gz", bytes = 10, sha256 = DIGEST,
+		next_word = { asset = "next-word-fr.bin", bytes = 20, sha256 = MODEL_DIGEST } } } }
+local Packed = require("dictionary.engine.words.packed")
 
 --- Runs body with the module over recorded owners.
 --- @param version string|nil The release that runs.
 --- @param body function body(ports, world)
-local function with_ports(version, body)
+--- @param kind table|nil A kind of packed.lua, the words when nil.
+local function with_ports(version, body, kind)
 	local world = { files = {}, deleted = {}, commands = {}, digests = {}, asked = {}, delete_answer = true, run_answer = true }
 	local logger, lines = Recorder.logger()
 	world.lines = lines
@@ -52,7 +56,7 @@ local function with_ports(version, body)
 		["core.fs.engine.native_directory"] = { entries = function(dir) return world.folder and world.folder[dir] end },
 		["core.fs.engine.no_replace_move"] = { move = world.move },
 	}, function()
-		world.answer = require(MODULE).files(LISTED, version, world.defer, world.arrived)
+		world.answer = require(MODULE).files(LISTED, version, world.defer, world.arrived, kind or Packed.WORDS)
 		body(world.ports, world)
 	end)
 end
@@ -99,6 +103,14 @@ local function register_computer()
 			end
 		end)
 		with_ports(nil, function(ports) helpers.assert_eq(ports.offers, {}, "a build no release published") end)
+	end)
+
+	helpers.it("offers the next-word models of the release beside the words, as they come", function()
+		with_ports("1.2.3", function(ports)
+			helpers.assert_true(rawequal(ports.kind, Packed.MODELS), "the kind of the models")
+			helpers.assert_eq(ports.offers, { { code = "fr", url = "https://example.org/v1.2.3/next-word-fr.bin",
+				bytes = 20, sha256 = MODEL_DIGEST, name = "next-word-fr-cdcdcdcdcdcdcdcd.bin" } })
+		end, Packed.MODELS)
 	end)
 
 	helpers.it("makes the folder with its parents, and says whether it could", function()

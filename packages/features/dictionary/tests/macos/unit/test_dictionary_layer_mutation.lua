@@ -40,6 +40,7 @@ local function port_starts()
 		helpers.assert_eq(layer.SETTING, {
 			autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
 			languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
+			next_word = "hotstrings.dictionary.next_word",
 		})
 	end)
 
@@ -111,19 +112,22 @@ local function port_settings()
 	helpers.it("takes the manifest default of each absent setting", function()
 		local layer, world = new_layer()
 		helpers.assert_eq(layer.settings(), DEFAULTS, "before any publication")
-		world.defaults = { autocorrect = true, completion = true, languages = { "en" }, disabled_apps = { "com.example.Mail" } }
+		world.defaults = { autocorrect = true, completion = true, languages = { "en" }, disabled_apps = { "com.example.Mail" },
+			next_word = { "en" } }
 		layer.configure({})
 		helpers.assert_eq(layer.settings(), world.defaults)
-		local given = { autocorrect = false, completion = false, languages = { "fr", "en" }, disabled_apps = { "a", "b" } }
+		local given = { autocorrect = false, completion = false, languages = { "fr", "en" }, disabled_apps = { "a", "b" },
+			next_word = {} }
 		layer.configure(given)
 		helpers.assert_eq(layer.settings(), given, "a published false wins over a default that is on")
 		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: autocorrect false, completion false, "
-			.. "languages fr,en, 2 disabled application(s).")
+			.. "languages fr,en, 2 disabled application(s), next-word models .")
 	end)
 
 	helpers.it("refuses malformed settings with their reason and keeps those in force", function()
 		local layer, world = new_layer()
-		local in_force = { autocorrect = true, completion = false, languages = { "en" }, disabled_apps = { "a" } }
+		local in_force = { autocorrect = true, completion = false, languages = { "en" }, disabled_apps = { "a" },
+			next_word = { "en" } }
 		layer.configure(in_force)
 		Recorder.take(world.lines)
 		local cases = {
@@ -135,6 +139,8 @@ local function port_settings()
 			{ { languages = { 1 } }, "dictionary settings: languages[1] is not a non-empty string" },
 			{ { disabled_apps = true }, "dictionary settings: disabled_apps must be a list" },
 			{ { disabled_apps = { "a", "b", {} } }, "dictionary settings: disabled_apps[3] is not a non-empty string" },
+			{ { next_word = "fr" }, "dictionary settings: next_word must be a list" },
+			{ { next_word = { "fr", 2 } }, "dictionary settings: next_word[2] is not a non-empty string" },
 		}
 		local position = nil
 		for _, case in ipairs(cases) do

@@ -50,6 +50,7 @@ M.SETTING = {
 	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
 	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
 	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
+	next_word = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_NEXT_WORD,
 }
 
 -- End characters that never finish a correctable word, as on Windows: an
@@ -99,7 +100,7 @@ local function string_list(value, label)
 end
 
 --- Normalises published settings, the manifest default standing for an absent value.
---- @param raw table { autocorrect, completion, languages, disabled_apps }
+--- @param raw table { autocorrect, completion, languages, disabled_apps, next_word }
 --- @return table
 local function normalised(raw)
 	if type(raw) ~= "table" then error("dictionary settings must be a table", 2) end
@@ -116,6 +117,9 @@ local function normalised(raw)
 	local apps = raw.disabled_apps
 	if apps == nil then apps = default_of(ConfigKeys.LEAF.DISABLED_APPS) end
 	out.disabled_apps, out.disabled_set = string_list(apps, ConfigKeys.LEAF.DISABLED_APPS)
+	local models = raw.next_word
+	if models == nil then models = default_of("next_word") end
+	out.next_word = string_list(models, "next_word")
 	return out
 end
 
@@ -207,7 +211,7 @@ local function follow_words()
 	local typed = LanguageFilter.settings()
 	local lists = { typed.languages }
 	for _, list in pairs(typed.apps or {}) do lists[#lists + 1] = list end
-	_words.follow(settings().languages, lists)
+	_words.follow(settings().languages, lists, settings().next_word)
 end
 
 --- Drops the dictionaries and the application watcher.
@@ -294,13 +298,13 @@ function M.mark_ready()
 end
 
 --- Publishes the hotstrings.dictionary settings: loads, keeps or releases.
---- @param raw table { autocorrect, completion, languages, disabled_apps }; nil fields are the defaults.
+--- @param raw table { autocorrect, completion, languages, disabled_apps, next_word }; nil fields are the defaults.
 --- @return boolean committed
 function M.configure(raw)
 	_settings = normalised(raw)
-	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s).",
-		tostring(_settings.autocorrect), tostring(_settings.completion),
-		table.concat(_settings.languages, ","), #_settings.disabled_apps)
+	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s), "
+		.. "next-word models %s.", tostring(_settings.autocorrect), tostring(_settings.completion),
+		table.concat(_settings.languages, ","), #_settings.disabled_apps, table.concat(_settings.next_word, ","))
 	if wanted() then
 		schedule_load()
 		if _engine ~= nil then follow_words() end
@@ -325,7 +329,14 @@ end
 function M.settings()
 	local s = settings()
 	return { autocorrect = s.autocorrect, completion = s.completion,
-		languages = s.languages, disabled_apps = s.disabled_apps }
+		languages = s.languages, disabled_apps = s.disabled_apps, next_word = s.next_word }
+end
+
+--- The size of the next-word model of each language a release publishes one for (menu rows).
+--- @return table code -> bytes
+function M.model_sizes()
+	if _deps == nil then error("dictionary layer: model_sizes before init", 2) end
+	return Dictionary.model_sizes(_deps.data_dir, _deps.read_file)
 end
 
 --- The languages with a shipped dictionary (menu rows).

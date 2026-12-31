@@ -37,6 +37,7 @@ Les principaux composants qu’ils contiennent. Les mentions complètes accompag
 - [12dicts](http://wordlist.aspell.net/12dicts/), mots anglais : domaine public
 - [AGID](http://wordlist.aspell.net), formes des mots anglais : licence de son auteur, jointe au dictionnaire
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords), fréquence des mots, adaptée : CC BY-SA 4.0
+- Phrases de [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR) et articles de [Global Voices](https://globalvoices.org) (CC BY 3.0), par [OPUS](https://opus.nlpl.eu) (J. Tiedemann, 2012) : les mots en contexte et les modèles du mot suivant appris d’eux, adaptés : CC BY-SA 4.0
 
 ## Noms des autres
 

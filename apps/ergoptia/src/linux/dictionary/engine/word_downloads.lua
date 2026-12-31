@@ -13,7 +13,6 @@ local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.shim")
-local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
 local LOG = "dictionary.word_downloads"
@@ -73,8 +72,9 @@ end
 --- @param version string|nil The release version that runs, nil for a build no release published.
 --- @param defer function(fn) Runs fn on a later turn of the daemon's loop.
 --- @param arrived function(code) Told once the words of a language are in place.
+--- @param kind table A kind of packed.lua: the words, or the next-word models.
 --- @return table word_files object
-function M.files(listed, version, defer, arrived)
+function M.files(listed, version, defer, arrived, kind)
 	local Paths = require("settings.engine.paths")
 	local FileDigest = require("core.fs.adapters.file_digest")
 	local ShellRunner = require("core.process.adapters.shell_runner")
@@ -83,7 +83,8 @@ function M.files(listed, version, defer, arrived)
 	local luv = require("luv")
 	return WordFiles.new({
 		dir = Paths.data("dictionary/words"),
-		offers = Packed.offers(listed, version),
+		kind = kind,
+		offers = kind.offers(listed, version),
 		list = list,
 		ensure_dir = function(dir)
 			return ShellRunner.run(SystemCommands.path("mkdir") .. " -p " .. ShellRunner.quote(dir) .. " 2>/dev/null")

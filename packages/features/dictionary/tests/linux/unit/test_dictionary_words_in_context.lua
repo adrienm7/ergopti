@@ -108,7 +108,8 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 	helpers.it("follows the languages of the settings, and lets them go when both switches are off", function()
 		local layer, state = words_ready(function(s) s.typed_lists = { { "en" }, { "de", "fr" } } end)
 		layer.apply_settings("test")
-		helpers.assert_eq(state.words.calls, { { n = 3, "follow", { "fr" }, { { "en" }, { "de", "fr" } } } })
+		helpers.assert_eq(state.words.calls,
+			{ { n = 4, "follow", { "fr" }, { { "en" }, { "de", "fr" } }, state.settings.next_word } })
 		Recorder.take(state.words.calls)
 		state.settings.autocorrect, state.settings.completion = false, false
 		helpers.assert_eq(layer.apply_settings("test"), "off")
@@ -142,7 +143,7 @@ local function files_over(names)
 		return require(WORD_FILES)
 	end)
 	state.files = Files.new({
-		dir = DIR, offers = { OFFER },
+		dir = DIR, offers = { OFFER }, kind = require("dictionary.engine.words.packed").WORDS,
 		list = function() return state.names end,
 		ensure_dir = function() return true end,
 		fetch = function(url, path, bytes, done) event("fetch", url, path, bytes); state.fetched = done end,

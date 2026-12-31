@@ -630,7 +630,8 @@
 				"hotstrings.dictionary.autocorrect",
 				"hotstrings.dictionary.completion",
 				"hotstrings.dictionary.languages",
-				"hotstrings.dictionary.disabled_apps"
+				"hotstrings.dictionary.disabled_apps",
+				"hotstrings.dictionary.next_word"
 			],
 			"registered": "yes",
 			"production_caller": "yes",
@@ -645,7 +646,9 @@
 				"apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 				"packages/features/dictionary/tests/linux/unit/test_dictionary_layer.lua",
 				"packages/features/dictionary/tests/linux/unit/test_dictionary_settings.lua",
-				"packages/features/dictionary/tests/linux/unit/test_dictionary_daemon.lua"
+				"packages/features/dictionary/tests/linux/unit/test_dictionary_daemon.lua",
+				"packages/features/dictionary/tests/linux/unit/test_dictionary_settings_mutation.lua",
+				"packages/features/dictionary/tests/linux/unit/test_word_owner_models.lua"
 			]
 		},
 		"shortcut_sequences": {

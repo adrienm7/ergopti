@@ -16,6 +16,7 @@
 --- ==============================================================================
 
 local Recorder = require("tests.lua.dictionary.recorder")
+local Packed = require("dictionary.engine.words.packed")
 
 local WORD_FILES = "dictionary.engine.word_files"
 local WORD_OWNER = "dictionary.engine.word_owner"
@@ -46,7 +47,7 @@ local function downloads(change)
 	local logger, lines = Recorder.logger()
 	local state = { lines = lines, fetched = {}, written = {}, placed = {}, arrived = {}, later = {} }
 	local deps = {
-		dir = DIR, offers = { offer("fr"), offer("en") },
+		dir = DIR, offers = { offer("fr"), offer("en") }, kind = Packed.WORDS,
 		list = function() return state.placed end,
 		ensure_dir = function() return true end,
 		fetch = function(url, _, _, done) state.fetched[#state.fetched + 1] = url; state.answer = done end,
@@ -96,7 +97,9 @@ local function owner_world()
 		defer = function(fn) world.later[#world.later + 1] = fn end,
 		now_ms = function() return 0 end,
 		keyboard = function() return nil end,
-		files = function(arrived)
+		-- The words of fr once stored; no next-word model.
+		files = function(arrived, kind)
+			if kind ~= Packed.WORDS then return { stored = function() return nil end, sync = function() end } end
 			world.arrived = arrived
 			return { stored = function(_, code) return world.stored and code == "fr" and "/words/words-fr.txt" or nil end,
 				sync = function() end }

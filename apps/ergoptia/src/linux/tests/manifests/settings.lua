@@ -59,6 +59,7 @@ return {
 	"tests.unit.dictionary.test_word_downloads_mutation",
 	"tests.unit.dictionary.test_word_files_mutation",
 	"tests.unit.dictionary.test_word_owner_mutation",
+	"tests.unit.dictionary.test_word_owner_models",
 	"tests.unit.onboarding.test_answers_mutation",
 	"tests.unit.onboarding.test_bridge_defaults_mutation",
 	"tests.unit.onboarding.test_bridge_callable_capabilities_mutation",

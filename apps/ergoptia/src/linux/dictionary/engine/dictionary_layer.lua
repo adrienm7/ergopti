@@ -196,7 +196,7 @@ function M.apply_settings(reason)
 		release(reason)
 		return "off"
 	end
-	_ports.words.follow(settings.languages, _ports.typed_language_lists())
+	_ports.words.follow(settings.languages, _ports.typed_language_lists(), settings.next_word)
 	local languages = languages_to_load(settings)
 	local key = table.concat(languages, ",")
 	if _engine ~= nil and _loaded_key == key then

@@ -36,26 +36,59 @@ function M.of_name(name)
 	return name:match("^words%-(%l%l)%-(%x+)%.txt$")
 end
 
---- The files a release offers, for the version a computer runs.
---- @param listed table The decoded word_downloads.json.
---- @param version string|nil The release version that runs, « 1.2.3 »; nil for a build that no release publishes.
---- @return table { { code, url, bytes, sha256, name } } in the order listed; empty without a version.
-function M.offers(listed, version)
+--- What a next-word model of a language is named once checked (next_word.lua reads it as it is).
+local function model_name(code, digest)
+	assert(code:match("^%l%l$"), "packed words: a language code is two letters")
+	assert(digest:match("^%x+$") and #digest >= NAMED, "packed words: a digest in hexadecimal")
+	return "next-word-" .. code .. "-" .. digest:sub(1, NAMED):lower() .. ".bin"
+end
+
+--- The language of a model this module named, or nil for another file.
+local function of_model_name(name)
+	return name:match("^next%-word%-(%l%l)%-(%x+)%.bin$")
+end
+
+--- The files a release offers of one kind: each entry, or what it names under a key.
+local function offers_of(listed, version, key, name_of)
 	assert(type(listed) == "table" and type(listed.languages) == "table", "packed words: the list of the downloads")
 	local out = {}
 	if version == nil then return out end
 	assert(type(version) == "string" and version:match("^v?%d+%.%d+%.%d+[%w%.%-]*$"), "packed words: a release version")
 	-- A release is tagged with its version after a v, as the updater reads it (updater/engine/channels.lua).
 	local tag = "v" .. version:gsub("^v", "")
-	for _, entry in ipairs(listed.languages) do
-		assert(type(entry.bytes) == "number" and entry.bytes > 0, "packed words: the size of " .. tostring(entry.code))
-		assert(type(entry.sha256) == "string" and #entry.sha256 == 64, "packed words: the digest of " .. tostring(entry.code))
-		local url = listed.release_download:gsub("{tag}", tag):gsub("{asset}", entry.asset)
-		out[#out + 1] = { code = entry.code, url = url, bytes = entry.bytes, sha256 = entry.sha256:lower(),
-			name = M.file_name(entry.code, entry.sha256) }
+	for _, listed_entry in ipairs(listed.languages) do
+		local entry = key and listed_entry[key] or listed_entry
+		if entry ~= nil then
+			local code = listed_entry.code
+			assert(type(entry.bytes) == "number" and entry.bytes > 0, "packed words: the size of " .. tostring(code))
+			assert(type(entry.sha256) == "string" and #entry.sha256 == 64, "packed words: the digest of " .. tostring(code))
+			local url = listed.release_download:gsub("{tag}", tag):gsub("{asset}", entry.asset)
+			out[#out + 1] = { code = code, url = url, bytes = entry.bytes, sha256 = entry.sha256:lower(),
+				name = name_of(code, entry.sha256) }
+		end
 	end
 	return out
 end
+
+--- The files a release offers, for the version a computer runs.
+--- @param listed table The decoded word_downloads.json.
+--- @param version string|nil The release version that runs, « 1.2.3 »; nil for a build that no release publishes.
+--- @return table { { code, url, bytes, sha256, name } } in the order listed; empty without a version.
+function M.offers(listed, version)
+	return offers_of(listed, version, nil, M.file_name)
+end
+
+--- The next-word models a release offers, for the languages that have one (their entry's next_word).
+--- @return table As offers() gives them.
+local function model_offers(listed, version)
+	return offers_of(listed, version, "next_word", model_name)
+end
+
+--- The two kinds of files a computer keeps for a language, as word_files.lua takes them: the words, packed, which
+--- come first, and the next-word model, kept as it comes.
+M.WORDS = { offers = M.offers, of_name = M.of_name, packed = true, what = "words", title = "Words", were = "were" }
+M.MODELS = { offers = model_offers, of_name = of_model_name, packed = false, what = "next-word model",
+	title = "The next-word model", were = "was" }
 
 --- The dictionary and the words in context of an unpacked file.
 --- @param text string

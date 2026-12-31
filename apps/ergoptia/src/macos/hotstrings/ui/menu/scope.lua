@@ -93,12 +93,13 @@ local OWNERS = {
 	-- « Applications sans hotstrings », published with them (language_filter.lua).
 	{ key = "hotstrings_disabled_apps", language = true },
 	{ key = "hotstrings_personal_only_apps", language = true },
-	-- « Dictionnaire »: the layer reads its four leaves together
+	-- « Dictionnaire »: the layer reads its five leaves together
 	-- (dictionary/engine/dictionary_layer.lua), so apply_values publishes them as one.
 	{ key = "dictionary_autocorrect", dictionary = require("settings.engine.keys").LEAF.AUTOCORRECT },
 	{ key = "dictionary_completion", dictionary = require("settings.engine.keys").LEAF.COMPLETION },
 	{ key = "dictionary_languages", dictionary = "languages" },
 	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
+	{ key = "dictionary_next_word", dictionary = "next_word" },
 }
 -- « Typographie à la frappe »: published together too.
 for _, name in ipairs(TypographySettings.LEAVES) do

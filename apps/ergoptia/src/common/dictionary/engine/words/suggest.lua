@@ -13,6 +13,7 @@ local Letters = require("dictionary.engine.words.data.letters")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
 local U = require("dictionary.engine.words.util")
+local NextWord = require("dictionary.engine.next_word")
 
 local M = {}
 
@@ -156,6 +157,45 @@ local function offer_learned(self, places, learned_after, typed, offers)
 	end
 end
 
+--- Weighs the words to offer again by a next-word model (next_word.lua), or by the counts alone.
+--- @param model table|nil A model read for the first language offered, nil for none.
+function M:set_next_word(model)
+	self.next_word = model
+end
+
+--- Reads the sentence before the cursor with the next-word model, so that the words offered next weigh it without a
+--- wait: to call after a word, off the key press.
+--- @return boolean Whether a step was needed.
+function M:prepare_next(context)
+	local model = self.next_word
+	if model == nil then return false end
+	local tokens = context:stretch()
+	if model:is_ready(tokens) then return false end
+	model:prepare(tokens)
+	return true
+end
+
+--- The words that may be offered, weighed again by the next-word model when it read the sentence already: a key
+--- press never waits for a step of the model (Engine:prepare_next). The order of those below the least score stays.
+local function weighed_again(self, context, ranked, least)
+	local model = self.next_word
+	if model == nil then return ranked end
+	local tokens = context:stretch()
+	if not model:is_ready(tokens) then return ranked end
+	local most = self.rules:number("next_word.candidates")
+	local candidates, entries = {}, {}
+	for _, entry in ipairs(ranked) do
+		if #candidates == most or entry.score < least then break end
+		local share = self.likelihood[max(0, min(CERTAIN_SCORE, entry.score))]
+		candidates[#candidates + 1] = { entry.text, share }
+		entries[entry.text] = entry
+	end
+	local out = {}
+	for i, weighed in ipairs(NextWord.weigh(model, tokens, candidates)) do out[i] = entries[weighed[1]] end
+	for i = #candidates + 1, #ranked do out[#out + 1] = ranked[i] end
+	return out
+end
+
 --- The words to offer, best first: the next word after a space, else the endings of the typed letters, a mistake
 --- among them forgiven.
 --- @param context table Context.
@@ -183,7 +223,7 @@ function M:suggest(context, strength, count)
 	offers.best[typed] = nil
 	if typed == "" and context:starts_sentence() then shape = Letters.TITLE end
 	local least = self.rules:number("suggestion.min_score", strength)
-	for _, entry in ipairs(Contest.ranked(offers)) do
+	for _, entry in ipairs(weighed_again(self, context, Contest.ranked(offers), least)) do
 		if #chosen == count or entry.score < least then break end
 		-- A coarse word leaves its place to the next one.
 		if self:is_offered(entry.text, context.typed) then

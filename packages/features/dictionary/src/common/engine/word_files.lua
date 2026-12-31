@@ -21,6 +21,8 @@
 ---    without network or disk; the file is unpacked in Lua (data/inflate.lua),
 ---    a slice per loop turn, so no computer needs a program for it.
 --- 5. A build that no release publishes downloads nothing: its tag is nil.
+--- 6. Two kinds (packed.lua): the words, packed, and the next-word model, kept
+---    as it comes; each has its own object, its own names and its own queue.
 --- ==============================================================================
 
 local M = {}
@@ -37,7 +39,8 @@ local LOG = "dictionary.word_files"
 local PART = ".part"
 local PACKED = ".gz"
 
---- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
+--- @param deps table { dir, kind = Packed.WORDS or Packed.MODELS, offers = its offers for this version,
+---   list(dir) -> names|nil, ensure_dir(dir) -> boolean,
 ---   fetch(url, path, bytes, done(ok, why)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
 ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
 ---   rename(from, to) -> ok, why,
@@ -50,16 +53,17 @@ function M.new(deps)
 	end
 	if type(deps.dir) ~= "string" or deps.dir:sub(1, 1) ~= "/" then error("word files: an absolute folder", 2) end
 	if type(deps.offers) ~= "table" then error("word files: the offers of this version", 2) end
+	if deps.kind ~= Packed.WORDS and deps.kind ~= Packed.MODELS then error("word files: a kind of packed.lua", 2) end
 	local offered = {}
 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
-	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil }, Files)
+	return setmetatable({ deps = deps, kind = deps.kind, offered = offered, queue = {}, running = nil }, Files)
 end
 
 --- The files of a language on this computer, by name.
 function Files:names_of(code)
 	local out = {}
 	for _, name in ipairs(self.deps.list(self.deps.dir) or {}) do
-		local of = Packed.of_name(name)
+		local of = self.kind.of_name(name)
 		if of == code then out[#out + 1] = name end
 	end
 	table.sort(out)
@@ -81,7 +85,7 @@ end
 function Files:clear(code, but)
 	for _, name in ipairs(self:names_of(code)) do
 		if name ~= but and not self.deps.delete(self.deps.dir .. "/" .. name) then
-			Logger.error(LOG, "The earlier words %s could not be deleted.", name)
+			Logger.error(LOG, "The earlier %s %s could not be deleted.", self.kind.what, name)
 		end
 	end
 end
@@ -94,10 +98,10 @@ function Files:finish(offer, ok, why)
 	self.deps.delete(part)
 	if ok then
 		self:clear(offer.code, offer.name)
-		Logger.success(LOG, "Words of %s in place (%d bytes downloaded).", offer.code, offer.bytes)
+		Logger.success(LOG, "%s of %s in place (%d bytes downloaded).", self.kind.title, offer.code, offer.bytes)
 		self.deps.arrived(offer.code)
 	else
-		Logger.error(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
+		Logger.error(LOG, "The %s of %s %s not downloaded: %s.", self.kind.what, offer.code, self.kind.were, tostring(why))
 	end
 	self.running = nil
 	self:next()
@@ -114,7 +118,9 @@ function Files:check(offer, coming)
 			self:finish(offer, false, "its SHA-256 differs: " .. tostring(why or digest))
 			return
 		end
-		self:unpack(offer, coming)
+		if self.kind.packed then self:unpack(offer, coming) return end
+		local renamed, rename_why = self.deps.rename(coming, self.deps.dir .. "/" .. offer.name)
+		self:finish(offer, renamed, rename_why)
 	end)
 end
 
@@ -145,8 +151,8 @@ function Files:next()
 		self:finish(offer, false, "the folder " .. self.deps.dir .. " cannot be made")
 		return
 	end
-	local coming = self.deps.dir .. "/" .. offer.name .. PART .. PACKED
-	Logger.start(LOG, "Downloading the words of %s (%d bytes)…", offer.code, offer.bytes)
+	local coming = self.deps.dir .. "/" .. offer.name .. PART .. (self.kind.packed and PACKED or "")
+	Logger.start(LOG, "Downloading the %s of %s (%d bytes)…", self.kind.what, offer.code, offer.bytes)
 	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why)
 		if not ok then self:finish(offer, false, why) return end
 		self:check(offer, coming)

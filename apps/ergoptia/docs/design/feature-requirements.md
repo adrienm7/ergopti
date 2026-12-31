@@ -162,6 +162,7 @@ two disagree in either direction.
 | `hotstrings.dictionary.autocorrect`                           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.next_word`                             | —               | `evdev`, `uinput`                      | n/a                  |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typography.apostrophe`                            | —               | `evdev`, `uinput`                      | —                    |

@@ -13,8 +13,11 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local MODULE = "dictionary.engine.word_downloads"
 local DIGEST = string.rep("ab", 32)
+local MODEL_DIGEST = string.rep("cd", 32)
 local LIST = '{"release_download":"https://example.org/{tag}/{asset}","languages":[{"code":"fr","asset":"words-fr.gz",'
-	.. '"bytes":4,"sha256":"' .. DIGEST .. '"}]}'
+	.. '"bytes":4,"sha256":"' .. DIGEST .. '","next_word":{"asset":"next-word-fr.bin","bytes":8,"sha256":"'
+	.. MODEL_DIGEST .. '"}}]}'
+local Packed = require("dictionary.engine.words.packed")
 
 --- The files of the Mac: contents by path, every write recorded.
 local function file_system_of(world)
@@ -81,7 +84,7 @@ local RELEASE = { kind = "release", version = "1.2.3" }
 --- Runs body with the ports of the files of words.
 local function with_files(body)
 	with_ports(RELEASE, function(ports, world)
-		ports.files(function() end)
+		ports.files(function() end, Packed.WORDS)
 		body(world.ports, world)
 	end)
 end
@@ -166,7 +169,7 @@ local function register_files()
 	helpers.it("offers the files of the release that runs, none to any other build", function()
 		with_ports(RELEASE, function(ports, world)
 			local function arrived() end
-			helpers.assert_eq(ports.files(arrived), "word files")
+			helpers.assert_eq(ports.files(arrived, Packed.WORDS), "word files")
 			helpers.assert_eq(world.ports.dir, "/cache/dictionary/words")
 			helpers.assert_eq(world.ports.offers, { { code = "fr", url = "https://example.org/v1.2.3/words-fr.gz", bytes = 4,
 				sha256 = DIGEST, name = "words-fr-abababababababab.txt" } })
@@ -175,10 +178,19 @@ local function register_files()
 		end)
 		for _, identity in ipairs({ { kind = "development", version = "1.2.3" }, 3, false }) do
 			with_ports(identity, function(ports, world)
-				ports.files(function() end)
+				ports.files(function() end, Packed.WORDS)
 				helpers.assert_eq(world.ports.offers, {}, tostring(identity))
 			end)
 		end
+	end)
+
+	helpers.it("offers the next-word models of the release beside the words, as they come", function()
+		with_ports(RELEASE, function(ports, world)
+			ports.files(function() end, Packed.MODELS)
+			helpers.assert_true(rawequal(world.ports.kind, Packed.MODELS), "the kind of the models")
+			helpers.assert_eq(world.ports.offers, { { code = "fr", url = "https://example.org/v1.2.3/next-word-fr.bin",
+				bytes = 8, sha256 = MODEL_DIGEST, name = "next-word-fr-cdcdcdcdcdcdcdcd.bin" } })
+		end)
 	end)
 
 	helpers.it("lists and makes a folder", function()

@@ -6196,6 +6196,17 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "hotstrings.dictionary.next_word",
+					"name": {
+						"en": "Next-word model",
+						"fr": "Modèle du mot suivant"
+					},
+					"systems": [
+						"macos",
+						"linux"
+					]
 				}
 			],
 			"repeated": {
@@ -6207,7 +6218,7 @@
 				"en": {
 					"name": "Typos corrected offline",
 					"summary": "A dictionary on the computer fixes typing mistakes and offers the end of a word.",
-					"details": "It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed.",
+					"details": "It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed; a model downloaded for each language orders the ends offered from the words before.",
 					"example": "bonjuor becomes “bonjour”.",
 					"keywords": [
 						"autocorrect",
@@ -6219,7 +6230,7 @@
 				"fr": {
 					"name": "Fautes de frappe corrigées hors ligne",
 					"summary": "Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots.",
-					"details": "Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés.",
+					"details": "Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés ; un modèle téléchargé pour chaque langue range les fins proposées d’après les mots d’avant.",
 					"example": "bonjuor devient « bonjour ».",
 					"keywords": [
 						"correction",
