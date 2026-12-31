@@ -23,6 +23,7 @@ EnvGet(Name) => Story.Ask("environment", "", Name)
 FSChangeNotificationOpen(Folder, Deep, Filter) => Story.Ask("watch", "notice", Tidy(Folder) . "," . Deep . "," . Filter)
 FSChangeNotificationTaken(Notice) => Story.Ask("changed", 1, Notice)
 FSChangeNotificationClose(Notice) => Story.Ask("unwatch", 1, Notice)
+#Include ..\..\..\..\_generated\repo_paths.ahk
 #Include ..\..\..\..\core\logger\engine\tick_count.ahk
 #Include ..\..\..\..\core\text\engine\json.ahk
 #Include ..\..\..\..\core\lifecycle\engine\dev_source.ahk
