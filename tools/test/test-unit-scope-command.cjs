@@ -51,7 +51,7 @@ function replayed(lane, row, list) {
 		assert.deepEqual([...new Set(listed.map(group))], [row]);
 		return listed;
 	}
-	const driver = repoPaths.expand(`{ergoptia.${lane}}`);
+	const driver = `${Features.APP_ROOT}/${lane}`;
 	const common = repoPaths.expand('{ergoptia.shared}');
 	const inventory = trackedUnder([Features.APP_ROOT])
 		.filter((file) => Features.isRunnableTest(file, lane))
