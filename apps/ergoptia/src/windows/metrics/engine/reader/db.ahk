@@ -1530,9 +1530,7 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 						return true
 				; Damaged, it counts for nothing, as a sealed row does. Its place is told,
 				; never its keys.
-				try LoggerWarn("KLReader",
-						"Typing row left out of the totals, it holds no character where one is due (device={1} id={2}).",
-						DeviceId, EventId)
+				try LoggerWarn("KLReader", "Typing row left out of the totals, it holds no character where one is due (device={1} id={2}).", DeviceId, EventId)
 				ClearJson := "[]"
 				DecodedEvents := []
 				return true

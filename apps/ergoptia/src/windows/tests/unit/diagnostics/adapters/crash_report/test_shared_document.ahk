@@ -39,7 +39,7 @@ _CRSD_Names() {
 	for Name in Data["not_report_names"]
 		AssertEqual(0, _CrashReport_ParseName(Name), "'" . Name . "' is not a report name")
 }
-; The worker names the files: tools/test/test-crash-worker-partial-write.cjs replays the same vectors.
+; The worker names the files: test-crash-worker-partial-write.cjs replays the same vectors.
 Test("crash report: the shared file names are recognized (crash-report-shared-document)", _CRSD_Names)
 
 _CRSD_Retention() {

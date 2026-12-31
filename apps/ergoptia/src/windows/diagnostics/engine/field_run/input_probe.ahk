@@ -392,13 +392,6 @@ _IP_OpenTarget(&Refusal := "") {
 	}
 }
 
-; What the log says of a check whose window was not opened.
-; @param Refusal {String} paused | skipped | foreground
-; @returns {String}
-_IP_NotOpenedText(Refusal) {
-	return Refusal == "foreground" ? "the check window could not take the focus" : Refusal
-}
-
 ; Pure authority is separate from the geometric predicate, which is also used
 ; to prove a private destination while the driver is paused.
 ; @param Owner {Object} The exact factory-owned native target.
@@ -794,7 +787,11 @@ InputProbe_RunSendComparison(Reps := 0) {
 		Target := _IP_OpenTarget(&Refusal)
 		if !Target {
 			Result["reason"] := Refusal
-			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: {1}.", _IP_NotOpenedText(Refusal))
+			if (Refusal == "foreground") {
+				try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: the check window could not take the focus.")
+				return Result
+			}
+			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: {1}.", Refusal)
 			return Result
 		}
 		Frequency := PerfClockFrequency()
@@ -1016,7 +1013,11 @@ InputProbe_RunHookOrder() {
 		Target := _IP_OpenTarget(&Refusal)
 		if !Target {
 			Result["reason"] := Refusal
-			try LoggerWarn(INPUT_PROBE_TAG, "Hook order check aborted: {1}.", _IP_NotOpenedText(Refusal))
+			if (Refusal == "foreground") {
+				try LoggerWarn(INPUT_PROBE_TAG, "Hook order check aborted: the check window could not take the focus.")
+				return Result
+			}
+			try LoggerWarn(INPUT_PROBE_TAG, "Hook order check aborted: {1}.", Refusal)
 			return Result
 		}
 		; The adapter owns an always-true variant, so probing never replaces

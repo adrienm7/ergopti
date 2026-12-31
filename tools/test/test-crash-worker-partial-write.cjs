@@ -13,12 +13,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { spawnBashScript } = require('../lib/host/git-bash.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const VENDOR = path.join(__dirname, '../../apps/ergoptia/src/windows/vendor');
 // The names the three systems give a report.
-const VECTORS = path.join(
-	VENDOR,
-	'../../common/tests/corpus/diagnostics/crash_report_vectors.json'
+const VECTORS = repoPaths.abs(
+	'ergoptia.shared',
+	'tests/corpus/diagnostics/crash_report_vectors.json'
 );
 const SCRIPT = path.join(__dirname, 'test_crash_worker_partial_write.ps1');
 const RUNTIME =
