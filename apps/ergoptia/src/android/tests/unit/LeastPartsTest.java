@@ -207,22 +207,22 @@ public class LeastPartsTest extends Bench {
 	/** The width of the keyboard by its place. */
 	@Test
 	public void theWidthOfAPlace() {
-		Stand s = new Stand(prefs(), false);
-		float[] all = new float[Stand.PLACES.length];
+		Stand s = new Stand(prefs(), Posture.UPRIGHT);
+		float[] all = new float[Shared.Modes.MODES_ID.length];
 		for (int i = 0; i < all.length; i++) {
-			s.use(Stand.PLACES[i]);
+			s.use(Shared.Modes.MODES_ID[i]);
 			s.set(Stand.SIDE_WIDTH, 280);
 			s.set(Stand.FLOAT_WIDTH, 310);
 			all[i] = s.width(1000, 2);
 		}
-		assertArrayEquals(new float[] { 1000, 560, 560, 620 }, all, 0);
+		assertArrayEquals(new float[] { 1000, 560, 560, 1000, 620 }, all, 0);
 		assertEquals(300, s.width(300, 2), 0);
 	}
 
 	/** The card of the places: its sliders write in the unit of their setting, and its button forgets all of them. */
 	@Test
 	public void theCardOfThePlaces() {
-		Stand s = new Stand(prefs(), false);
+		Stand s = new Stand(prefs(), Posture.UPRIGHT);
 		s.use(Stand.FLOAT);
 		Activity a = Robolectric.buildActivity(Reglages.class).setup().get();
 		LinearLayout l = new LinearLayout(a);
@@ -231,7 +231,8 @@ public class LeastPartsTest extends Bench {
 		ui.begin(l);
 		Stands.settings(
 			ui,
-			false,
+			Posture.UPRIGHT,
+			true,
 			new Act() {
 				void run() {
 					again[0]++;
@@ -275,10 +276,17 @@ public class LeastPartsTest extends Bench {
 	@Test
 	public void fromThePlacesToTheSettings() {
 		int[] seen = new int[1];
-		Stands.Over o = new Stands.Over(c, Palette.of(c), new Stand(prefs(), false), where -> {}, () -> seen[0]++);
+		Stands.Host none = new Stands.Host() {
+			public void chosen(String mode) {}
+
+			public Act resizes() {
+				return null;
+			}
+		};
+		Stands.Over o = new Stands.Over(c, Palette.of(c), new Stand(prefs(), Posture.UPRIGHT), true, none, () -> seen[0]++);
 		List<TextView> texts = new ArrayList<>();
 		walk(o, new ArrayList<>(), texts);
-		for (TextView t : texts) if ("Régler sa taille".contentEquals(t.getText())) t.performClick();
+		for (TextView t : texts) if (Shared.Modes.TEXTS_SIZES.contentEquals(t.getText())) t.performClick();
 		assertEquals(1, seen[0]);
 	}
 

@@ -213,7 +213,7 @@ public class SettingEdgesTest extends Options {
 		open(1170);
 		Class<?> still = ReflectionHelpers.loadClass(getClass().getClassLoader(), "keyboard.ThemeEditor$Still");
 		ViewGroup g = (ViewGroup) ReflectionHelpers.callConstructor(still, ClassParameter.from(Ui.class, new Ui(a)));
-		AimsPicture aims = new AimsPicture(a, AimsPicture.shown(new Ui(a), false, a));
+		AimsPicture aims = new AimsPicture(a, AimsPicture.shown(new Ui(a), Posture.UPRIGHT, a));
 		int[] touched = new int[1];
 		for (ViewGroup w : new ViewGroup[] { g, aims }) {
 			View inside = new View(a);
@@ -245,7 +245,7 @@ public class SettingEdgesTest extends Options {
 			Aims.forget(k);
 			LinearLayout l = new LinearLayout(a);
 			Ui ui = page(l);
-			KeyboardView w = AimsPicture.shown(ui, false, a);
+			KeyboardView w = AimsPicture.shown(ui, Posture.UPRIGHT, a);
 			w.aims.field(true);
 			for (int i = 0; i < n; i++) {
 				w.aims.touch(code, "x", 0, 0, .1f, .1f);

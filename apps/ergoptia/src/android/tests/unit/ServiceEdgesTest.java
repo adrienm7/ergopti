@@ -80,7 +80,7 @@ public class ServiceEdgesTest extends Bench {
 				for (View w : new View[] { fr, v }) if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
 				Stage s = new Stage(k, fr, v, k);
 				ReflectionHelpers.setField(View.class, s, "mContext", x);
-				ReflectionHelpers.callInstanceMethod(s, "read", ClassParameter.from(boolean.class, false));
+				ReflectionHelpers.callInstanceMethod(s, "read", ClassParameter.from(Posture.class, Posture.UPRIGHT));
 				ReflectionHelpers.callInstanceMethod(s, "dress");
 				Stand now = s.stand();
 				assertSame(now, s.stand());

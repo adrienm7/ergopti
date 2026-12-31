@@ -333,7 +333,7 @@ public class SettingsLimitsTest extends Bench {
 		a = page();
 		open(Reglages.CENTER);
 		tap(all(), "Passer à deux mains");
-		Assert.assertEquals(Mode.SPLIT, Mode.now(prefs(), true));
+		Assert.assertEquals(Mode.SPLIT, Mode.now(prefs(), Posture.UNFOLDED));
 		Assert.assertNull(says(all(), "Passer à deux mains"));
 	}
 

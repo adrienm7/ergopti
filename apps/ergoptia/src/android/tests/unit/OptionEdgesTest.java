@@ -71,7 +71,7 @@ public class OptionEdgesTest extends Options {
 			turn(Reglages.SIZE);
 			assertEquals("the sizes keep the one looked at", m, f("mode"));
 			turn(Reglages.LAYOUTS);
-			assertEquals(Mode.now(p, false), f("mode"));
+			assertEquals(Mode.now(p, Posture.UPRIGHT), f("mode"));
 		}
 	}
 

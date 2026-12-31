@@ -51,7 +51,7 @@ public class ScreenEdgesTest extends Bench {
 			Practice p = Robolectric.buildActivity(Practice.class).setup().get();
 			View root = p.getWindow().getDecorView();
 			assertFalse(board, words(p).isEmpty());
-			String hand = "hand" + Mode.now(prefs(), false).key;
+			String hand = "hand" + Mode.now(prefs(), Posture.UPRIGHT).key;
 			assertTrue(pushed(root, "Passer à la main gauche"));
 			assertEquals(1, prefs().getInt(hand, 0));
 			assertTrue(pushed(root, "Passer à la main droite"));
