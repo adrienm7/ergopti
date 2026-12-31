@@ -17,6 +17,12 @@ final class ManagedPACReadEdgeTests: XCTestCase {
 	private var servers: [ManagedHTTPLocalServer] = []
 	private var soon: TimeInterval { ProcessInfo.processInfo.systemUptime + 20 }
 
+	/// The test's own object lives as long as the whole run, and so would its servers.
+	override func tearDown() {
+		for server in servers { XCTAssertTrue(server.stop()) }
+		servers = []
+	}
+
 	private func owner(_ url: URL) throws -> ManagedPACSourceOwner {
 		ManagedPACSourceOwner(initial: try ManagedPACSource.Authority(url), deadline: soon, certificates: [])
 	}

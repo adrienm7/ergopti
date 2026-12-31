@@ -31,9 +31,12 @@ final class AutomationQueryImageSystemAnswerTests: XCTestCase {
 		}) { _ in body() }
 	}
 
+	/// How often this program's own file is open: openFileCount leaves it out.
+	private func openProgramCount() -> Int { (0..<min(getdtablesize(), 4096)).filter(isRunningProgram).count }
+
 	/// One changed look, before, between or after the others, and the file is not this program's.
 	func testEveryLookAtTheFileCounts() throws {
-		let files = steadyOpenFileCount()
+		let files = steadyOpenFileCount(), held = openProgramCount()
 		XCTAssertTrue(looked([]) { system.image(own) != nil })
 		for look in [(AnsweredCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
 			XCTAssertTrue(looked([look]) { system.image(own) == nil }, "held at the look \(look)")
@@ -43,7 +46,8 @@ final class AutomationQueryImageSystemAnswerTests: XCTestCase {
 		for look in [(AnsweredCall.fstat, 1), (.lstat, 1), (.lstat, 2), (.fstat, 2), (.lstat, 3)] {
 			XCTAssertFalse(looked([look]) { image.current() }, "current at the look \(look)")
 		}
-		XCTAssertEqual(steadyOpenFileCount(), files + 1, "only the held one is open")
+		XCTAssertEqual(steadyOpenFileCount(), files)
+		XCTAssertEqual(openProgramCount(), held + 1, "only the held one is open")
 	}
 
 	/// The same file with other bytes is not the same program.
