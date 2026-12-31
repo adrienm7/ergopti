@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REACHED, readReached, watchReached } = require('../mutation/swift/cage.cjs');
-const { MAX_NAMES_BYTES, judgeRuns, runsOf } = require('../mutation/swift-lane.cjs');
+const { MAX_NAMES_BYTES, judgeAttempts, judgeRuns, runsOf } = require('../mutation/swift-lane.cjs');
 const Woven = require('../mutation/swift/woven-build.cjs');
 
 const CAGE = path.join(__dirname, '../mutation/swift/cage.sh');
@@ -391,9 +391,35 @@ async function checkVerdicts() {
 	assert.deepEqual(selection, [['a', 'b'], ['c']], 'the selection is left as it was');
 }
 
+/** Checks that one stall of the machine is no verdict: what counts happens each time. */
+async function checkAttempts() {
+	const red = { status: 1 };
+	const late = { status: null, timedOut: true };
+	const green = { status: 0 };
+	const lacking = { status: 1, needsMac: true };
+	const cases = [
+		[[late, green], 'survived', 'a run that is late once and then passes notices nothing'],
+		[[late, late], 'timeout', 'a run that is late each time does'],
+		[[late, red], 'killed', 'a run that never passes notices the mutant, late or not'],
+		[[red, late], 'timeout'],
+		[[red, red], 'killed'],
+		[[red, green], 'survived'],
+		[[green], 'survived', 'a run that passes is not repeated'],
+		[[lacking], 'needs a Mac'],
+		[[late, lacking], 'needs a Mac']
+	];
+	for (const [answers, verdict, why] of cases) {
+		const left = [...answers];
+		assert.equal(await judgeAttempts(async () => left.shift(), 2), verdict, why);
+		assert.equal(left.length, 0, `${verdict}: every answer was asked for`);
+	}
+	assert.equal(await judgeAttempts(async () => late, 1), 'timeout', 'one attempt may be asked for');
+}
+
 async function main() {
 	checkRefusals();
 	checkRuns();
+	await checkAttempts();
 	await checkVerdicts();
 	checkCage();
 	if (!Woven.toolchain()) {
