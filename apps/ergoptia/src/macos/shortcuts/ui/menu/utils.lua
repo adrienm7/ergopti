@@ -303,7 +303,7 @@ end
 --- label may contain a `%`, which gsub reads as a capture reference in the
 --- REPLACEMENT string and would raise "invalid use of '%'".
 --- @param label string The human-readable action label.
---- @return string The localised title.
+--- @return string The localized title.
 function M.action_parameter_title(label)
 	local template = i18n.get("dialog.gestures.param_title")
 	local at = template:find("{1}", 1, true)
@@ -318,7 +318,7 @@ end
 --- @param gestures table The gestures facade (llm_vision_choices).
 --- @param title string The prompt's title.
 --- @param prior string The value shown first.
---- @return string|nil value Nil when the user cancelled.
+--- @return string|nil value Nil when the user canceled.
 function M.ask_vision_parameter(gestures, title, prior)
 	local Vision = require("ai.engine.prediction.vision")
 	local choices = gestures.llm_vision_choices()
@@ -351,7 +351,7 @@ end
 --- @param question_key string Locale key of the question.
 --- @param options table Array of { value, key } (key: the option's locale key).
 --- @param prior string|nil The stored value.
---- @return string|nil value Nil when the user cancelled.
+--- @return string|nil value Nil when the user canceled.
 local function choose_option(title, question_key, options, prior)
 	local ordered, labels = {}, {}
 	for _, option in ipairs(options) do
@@ -376,7 +376,7 @@ local OUTPUT_OPTIONS = {
 --- @param action string The action being configured.
 --- @param title string The prompt's title.
 --- @param prior string The stored value.
---- @return string|nil value Nil when the user cancelled.
+--- @return string|nil value Nil when the user canceled.
 function M.ask_command_parameter(gestures, action, title, prior)
 	local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 	local stored = UserActionParameter.parse("command", prior) or {}
@@ -404,7 +404,7 @@ end
 --- @param action string The action being configured.
 --- @param title string The prompt's title.
 --- @param prior string The stored value.
---- @return string|nil value Nil when the user cancelled or nothing can be listed.
+--- @return string|nil value Nil when the user canceled or nothing can be listed.
 function M.ask_apple_shortcut_parameter(gestures, action, title, prior)
 	local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 	local stored = UserActionParameter.parse("apple_shortcut", prior) or {}
@@ -441,7 +441,7 @@ end
 --- @param title string The prompt's title.
 --- @param prior string|nil The stored workflow id.
 --- @param workflows table|nil The workflow owner (tests).
---- @return string|nil value The workflow id; nil when cancelled or none exists.
+--- @return string|nil value The workflow id; nil when canceled or none exists.
 function M.ask_workflow_parameter(gestures, action, title, prior, workflows)
 	workflows = workflows or require("shortcuts.engine.workflows")
 	local choices = workflows.choices()
@@ -470,7 +470,7 @@ end
 --- @param action string The action being configured.
 --- @param title string The prompt's title.
 --- @param prior string|nil The stored reference.
---- @return string|nil value The reference; nil when cancelled.
+--- @return string|nil value The reference; nil when canceled.
 function M.ask_menu_item_parameter(gestures, action, title, prior)
 	local Ref = require("menu.engine.item_ref")
 	local rows = require("gestures.engine.actions").menu_item_rows()
@@ -508,7 +508,7 @@ end
 --- @param spec string Its parameter kind.
 --- @param title string The prompt's title.
 --- @param prior string The value shown first.
---- @return string|nil value Nil when the user cancelled.
+--- @return string|nil value Nil when the user canceled.
 function M.ask_parameter_value(gestures, action, spec, title, prior)
 	if spec == "llm_vision" then return M.ask_vision_parameter(gestures, title, prior) end
 	local prompt = gestures.parameter_prompt(action)
@@ -540,7 +540,7 @@ end
 
 --- Prompts for an action's required parameter and stores it against `binding`.
 ---
---- Some actions (open_url, search_web) carry no useful behaviour without a value:
+--- Some actions (open_url, search_web) carry no useful behavior without a value:
 --- their handlers read get_action_parameter(binding, action) and silently do
 --- nothing when it is empty. Any menu that can assign such an action must collect
 --- the value first, or it hands the user a binding that looks configured and does
@@ -611,9 +611,9 @@ function M.prompt_action_parameter(gestures, binding, action, spec, picked, muta
 	return committed == true
 end
 
---- Greys the picker rows whose catalogue requirement is proven absent: an
+--- Grays the picker rows whose catalogue requirement is proven absent: an
 --- action that needs the AI ("ai:on" in common/shortcuts/data/actions/actions.toml,
---- the agent's manual actions) stays visible and greyed, with the AI-off hint
+--- the agent's manual actions) stays visible and grayed, with the AI-off hint
 --- (dialog.action_picker.requires_ai) as its reason, while the AI is switched
 --- off. Read at each open, so switching the AI on offers them again without a
 --- reload.

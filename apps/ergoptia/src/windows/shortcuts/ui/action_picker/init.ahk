@@ -62,7 +62,7 @@ ShowKeyboardSlotPicker(Prefix) {
 ; Without a Slot, OnConfirm also runs while the picker is open: false keeps
 ; it open for another pick, any other answer closes it. Items, when given,
 ; replaces the catalogue's picker items for a slot that takes gesture actions
-; but greys or leaves out some of them (a key chord).
+; but grays or leaves out some of them (a key chord).
 ShowActionPicker(Title, Current, OnConfirm, ShowNative := false, BindingId := "", Slot := 0, Items := 0) {
 		AfterClose := 0
 		if (Slot is Map) {

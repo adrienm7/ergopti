@@ -78,7 +78,7 @@ _SC_GroupBuilders() {
 }
 
 ; « Raccourcis personnels », declared by personal_shortcuts_group: one switch per
-; part personal_shortcuts.ahk registered, or the greyed hint when it registered
+; part personal_shortcuts.ahk registered, or the grayed hint when it registered
 ; none. « ↳ Éditer le fichier… » is its child row in the Shortcuts menu itself.
 _SC_PersonalShortcutsSubmenu() {
 	return MenuRenderer_Build("personal_shortcuts_group", "Shortcuts", "", "",
@@ -218,7 +218,7 @@ _SC_CapsWordTerminatorToggle(Key, *) {
 }
 
 ; « Raccourcis de gestion du script », declared by script_control_group: its
-; switch, the restore of its preset, the clear to the system's behaviour, then
+; switch, the restore of its preset, the clear to the system's behavior, then
 ; one row per slot. Its title in the Shortcuts submenu is ticked while the
 ; switch is on (checked_when), which only the switch row can change.
 ; @param Options {Map} Scope ports for tests; the real config otherwise.
@@ -295,7 +295,7 @@ _SC_ExtensionRows() {
 			if !(ExtMenu is Menu)
 				return []
 			; « <extension> (n) »: the entries its menu file added, separators and
-			; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
+			; grayed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
 			; counts). A failed, empty or missing builder left only its marker row,
 			; and the title keeps the bare name: no driver counts such an extension.
 			ExtLabel := ExtMenu.ObservedOutcome == "populated"
@@ -327,7 +327,7 @@ _SC_ExtensionDisposeOwnedMenus(OwnedMenus) {
 }
 
 ; How many entries an extension's menu holds, counted in its « (n) » title: its
-; native items that are neither separators nor greyed, as the Lua drivers count.
+; native items that are neither separators nor grayed, as the Lua drivers count.
 _SC_ExtensionEntryCount(MenuObj) {
 	static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
 	Count := 0
@@ -875,7 +875,7 @@ _SC_ObserveExtensionMenu(ExtId, ExtName, ExtMenu) {
 		if (BuildFailed or _ExtMenuItemCount(ExtMenu) == 0) {
 			if !BuildFailed
 				LoggerError("Extensions", "BuildExtMenu for '{1}' added no items — extension menu is empty.", ExtId)
-			; A label and nothing else: the renderer draws it inert and greyed,
+			; A label and nothing else: the renderer draws it inert and grayed,
 			; which is exactly what a marker is.
 			MarkerOutcome := BuildFailed ? "failed" : "empty"
 		}

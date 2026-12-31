@@ -1463,6 +1463,18 @@
 		{
 			"to": "{ergoptia.windows}/hotstrings/ui",
 			"from": ["{hotstrings}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/shortcuts/ui",
+			"from": ["{shortcuts}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/shortcuts/ui",
+			"from": ["{shortcuts}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/shortcuts/ui",
+			"from": ["{shortcuts}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
