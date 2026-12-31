@@ -1222,23 +1222,14 @@ body {
 /* ================================ */
 /* ================================ */
 
-/* A disclosure bar is drawn 28 px tall while its summary keeps the 44 px
-   target: the summary overflows the bar by 8 px above and below, and the gap
-   between two bars leaves room for both overflows. */
-:root {
-	--disclosure-bar: 1.75rem;
-	--disclosure-overflow: calc(var(--theme-target-min) / 2 - var(--disclosure-bar) / 2);
-	--disclosure-gap: calc(var(--theme-target-min) - var(--disclosure-bar) + 0.125rem);
-}
-
+/* A disclosure bar is as tall as the target of its summary, which fills it: its
+   words stand in the middle. Smaller than its summary, pulled over it by negative
+   margins, it held them 4 px too low. */
 details.cmd-help,
 details.tpl-panel {
 	background: var(--tag-bg);
 	border-radius: 0.375rem;
-	/* Room above for the summary's overflow: this margin collapses with the
-	   10 px under the field before, so it carries the overflow plus that gap. */
-	margin-block-start: calc(var(--disclosure-overflow) + 0.625rem);
-	margin-bottom: var(--disclosure-gap);
+	margin-block: 0.5rem;
 	padding: 0 0.625rem;
 }
 
@@ -1252,7 +1243,6 @@ details.tpl-panel summary {
 	font-weight: 500;
 	gap: 0.25rem;
 	list-style: none;
-	margin-block: calc(var(--disclosure-bar) / 2 - var(--theme-target-min) / 2);
 	min-height: var(--theme-target-min);
 }
 
@@ -1564,6 +1554,12 @@ details.tpl-panel.tpl-disabled summary {
 .results-box > .btn {
 	justify-self: start;
 }
+/* The choices of one question touch: their targets already hold the room between
+   their words. */
+.results-pick {
+	gap: 0;
+	padding-block: 0;
+}
 .results-pick p {
 	align-items: center;
 	display: flex;
@@ -1615,6 +1611,7 @@ details.tpl-panel.tpl-disabled summary {
 
 .tpl-item,
 .tpl-token {
+	align-content: center;
 	background: var(--surface);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.375rem;

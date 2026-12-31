@@ -109,6 +109,19 @@ const PROOFS = Object.freeze({
 		page: (style) =>
 			`<details id="planted" class="card" style="${style}"><summary>How it works</summary><p>Text</p></details>`
 	},
+	// The hotstring editor's « Variables et actions » (2026-12-31).
+	'off-middle': {
+		bad: 'padding:12px 12px 4px',
+		good: 'padding:8px 12px',
+		page: (style) => `<button id="planted" style="${style}">Variables and actions</button>`
+	},
+	// Its two choices of one question, 52 px apart (2026-12-31).
+	'loose-choices': {
+		bad: 'margin-top:30px',
+		good: '',
+		page: (style) =>
+			`<fieldset><p><label><input type="radio" name="pick">Choose in a list</label></p><p id="planted" style="${style}"><label><input type="radio" name="pick">Take one at random</label></p></fieldset>`
+	},
 	'cut-word': {
 		bad: 'width:32px;overflow-wrap:anywhere',
 		good: 'width:200px',
