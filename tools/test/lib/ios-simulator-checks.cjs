@@ -309,7 +309,7 @@ function checkParts() {
 		assert.ok(shareOf(tests, part).length <= 8, `${part.name} ends within the time of its job`);
 	assert.deepEqual(readRun([BUILD]), { parts: [], builds: true });
 	assert.deepEqual(readRun([FIGURES]), { parts: [readPart(FIGURES)], builds: false });
-	assert.deepEqual(readRun([SCREENS]), { parts: [readPart(SCREENS)], builds: true });
+	assert.deepEqual(readRun([SCREENS]), { parts: [readPart(SCREENS)], builds: false });
 	assert.deepEqual(readRun([]), { parts: apple.map(readPart), builds: true });
 	assert.throws(() => readRun([BUILD, 'ipad']), /no part « build »/);
 	for (const name of ['', 'watch', 'iphone-0-of-3', 'iphone-4-of-3', 'iphone-1', 'figures-1-of-2'])

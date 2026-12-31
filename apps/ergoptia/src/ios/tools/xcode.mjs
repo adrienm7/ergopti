@@ -11,7 +11,7 @@
  * ==============================================================================
  */
 
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -21,6 +21,23 @@ import repoPaths from '#paths';
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { faultsOf, hasNotBegun } = lib('ios-xcode.cjs');
 const MAX_OUTPUT = 1 << 28;
+const MINUTE = 60_000;
+
+/** Ends a program that may not be there. */
+export function end(program, ...args) {
+	const ended = spawnSync(program, args, { encoding: 'utf8', timeout: MINUTE });
+	if (ended.error) throw ended.error;
+}
+/**
+ * Names the project and one of its schemes, as xcodebuild takes them.
+ * @param {string} out The folder of make-project.mjs, where Xcode builds too.
+ * @param {string} scheme One of project.yml.
+ * @returns {string[]} The arguments.
+ */
+export const inScheme = (out, scheme) => [
+	...['-project', path.join(out, 'Keyboard.xcodeproj'), '-scheme', scheme],
+	...['-derivedDataPath', path.join(out, 'build'), '-skipPackagePluginValidation']
+];
 
 /**
  * Prepares Xcode for one run.

@@ -165,6 +165,9 @@ async function simulated(
 	return { ...said, box, calls, about, tests: tried, read };
 }
 
+/** An error as a program gives it. */
+const failure = (more) => Object.assign(new Error('Command failed'), more);
+
 test('the keyboard is tried on both devices, one after the other', async (t) => {
 	const { error, code, calls, about, tests, out, box, read } = await simulated(t);
 	assert.equal(error, undefined);
@@ -172,9 +175,11 @@ test('the keyboard is tried on both devices, one after the other', async (t) => 
 	assert.match(calls[0], /^defaults write .* ConnectHardwareKeyboard -bool NO$/);
 	assert.match(calls[1], /^xcodebuild build-for-testing /);
 	assert.deepEqual(
-		about('build-for-testing').map((line) => /-configuration (\w+)/.exec(line)[1]),
-		['Debug', 'Release'],
-		'the app is built once to be tried, and once to be measured'
+		about('build-for-testing').map((line) =>
+			/-scheme (\w+) .*-configuration (\w+)/.exec(line).slice(1).join(' ')
+		),
+		['App Debug', 'Screens Debug', 'App Release'],
+		'the app is built once to be tried, with its screens after it, and once to be measured'
 	);
 	assert.equal(tests().length, 2);
 	const { mac, grounds } = JSON.parse(read('figures.json'));
@@ -236,7 +241,10 @@ test('the screens are shown alone: no keyboard is prepared, and one that was not
 	const argv = ['screens'];
 	const { error, code, about, calls } = await simulated(t, { argv });
 	assert.deepEqual([error, code], [undefined, undefined]);
-	assert.deepEqual(about('build-for-testing').length, 1);
+	assert.deepEqual(
+		about('build-for-testing').map((line) => /-scheme (\w+)/.exec(line)[1]),
+		['Screens']
+	);
 	const [tests, ...more] = about('test-without-building');
 	assert.deepEqual(more, []);
 	assert.deepEqual(tests.match(/-only-testing:\S+/g), [
@@ -254,6 +262,21 @@ test('the screens are shown alone: no keyboard is prepared, and one that was not
 	});
 	assert.equal(lost.code, 1);
 	assert.match(lost.err.at(-1), /^screens: screens: not run: ClipTests testListsTheCopies$/);
+});
+
+test('a test of a screen that does not build is red, and the keyboard is still tried', async (t) => {
+	const { error, code, err, tests } = await simulated(t, {
+		argv: ['screens', 'iphone', 'ipad'],
+		answer: (line) =>
+			line.includes('build-for-testing') && line.includes('-scheme Screens')
+				? failure({ stdout: 'Reader.swift: error: two of one name\n', stderr: '', code: 65 })
+				: undefined
+	});
+	assert.deepEqual([error, code], [undefined, 1]);
+	assert.equal(tests().length, 2);
+	assert.equal(err[0], 'Reader.swift: error: two of one name');
+	assert.match(err[1], /^screens: build-screens failed, see /);
+	assert.equal(err.length, 2);
 });
 
 test('a folder iOS treats otherwise than asked is red, and named', async (t) => {
@@ -274,13 +297,14 @@ test('a folder iOS treats otherwise than asked is red, and named', async (t) => 
 	assert.equal(other, undefined, 'a part that does not ask proves nothing');
 });
 
-/** An error as a program gives it. */
-const failure = (more) => Object.assign(new Error('Command failed'), more);
-
 test('asked to build alone, it makes no simulator and types nothing', async (t) => {
 	const { error, code, calls, about } = await simulated(t, { argv: ['build'] });
 	assert.deepEqual([error, code], [undefined, undefined]);
-	assert.equal(about('build-for-testing').length, 1, 'the app with its tests, once');
+	assert.deepEqual(
+		about('build-for-testing').map((line) => /-scheme (\w+)/.exec(line)[1]),
+		['App', 'Screens'],
+		'the app with every test it has'
+	);
 	assert.deepEqual([about('simctl'), about('test-without-building')], [[], []]);
 	assert.ok(calls.length > 0);
 });

@@ -35,8 +35,9 @@ function checkScreens() {
 		const { type, sources } = targets[bundle];
 		assert.equal(type, 'bundle.unit-test');
 		assert.ok(sources.some((source) => source.path.endsWith(`/tests/screens/${folder}`)));
-		assert.ok(schemes.App.test.targets.includes(bundle), `${bundle} is run`);
-		assert.deepEqual(schemes.App.build.targets[bundle], ['test'], `${bundle} is built`);
+		assert.ok(schemes.Screens.test.targets.includes(bundle), `${bundle} is run`);
+		assert.deepEqual(schemes.Screens.build.targets[bundle], ['test'], `${bundle} is built`);
+		assert.ok(!(bundle in schemes.App.build.targets), `${bundle} stops no test of the keyboard`);
 	}
 	const folder = repoPaths.abs('ergoptia.ios', 'tests', 'screens');
 	const said = screenTestsOf(folder);

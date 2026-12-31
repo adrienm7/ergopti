@@ -69,12 +69,13 @@ function readPart(name) {
 /**
  * Reads what a run is asked.
  * @param {string[]} names The parts, all those of an Apple Mac without one, or « build » alone.
- * @returns {{parts: object[], builds: boolean}} What readPart() gives of each, and whether the app to try is built.
+ * @returns {{parts: object[], builds: boolean}} What readPart() gives of each, none to build alone, and whether the app
+ *   to try is built.
  */
 function readRun(names) {
 	const isBuild = names.length === 1 && names[0] === BUILD;
 	const parts = isBuild ? [] : (names.length > 0 ? names : PARTS.apple).map(readPart);
-	return { parts, builds: isBuild || parts.some(({ name }) => name !== FIGURES) };
+	return { parts, builds: isBuild || parts.some(({ device }) => device) };
 }
 
 /**

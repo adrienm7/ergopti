@@ -42,7 +42,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import repoPaths from '#paths';
 import { checkRan, keepCrashes, keepLines, pictures, summary } from './keep-results.mjs';
-import { xcode } from './xcode.mjs';
+import { end, inScheme, xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
@@ -81,6 +81,7 @@ const AROUND = { before: 2_000, after: 12_000 * MAC.slower };
 /** What makes Xcode note the lines that run, and the keyboard keep its own (RunLines.swift). */
 const NOTED = MAC.slower === 1 ? ['-enableCodeCoverage', 'YES'] : [];
 const KEEPS = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) COVERED'; // system-api: a build setting of Xcode
+const KEPT = NOTED.length > 0 ? [...NOTED, KEEPS] : [];
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
 const OPENING = [15, 45, 90];
 /** The simulator that gives the figures, how often its keyboard is opened with no process yet, then with the
@@ -282,17 +283,16 @@ execFileSync('defaults', [
 	...['write', 'com.apple.iphonesimulator'],
 	...['ConnectHardwareKeyboard', '-bool', 'NO']
 ]);
-const project = [
-	...['-project', path.join(OUT, 'Keyboard.xcodeproj'), '-scheme', 'App'],
-	...['-derivedDataPath', BUILD, '-skipPackagePluginValidation']
-];
+const project = inScheme(OUT, 'App');
+/** The tests of the screens, apart: one that does not build stops none of the keyboard. */
+const screens = inScheme(OUT, 'Screens');
 /** Builds the app and its tests, in one configuration. */
-const build = (name, configuration, conditions) =>
+const build = (name, configuration, conditions, scheme = project) =>
 	xcodebuild(
 		name,
 		[
 			'build-for-testing',
-			...project,
+			...scheme,
 			...['-configuration', configuration, ...conditions],
 			...['-destination', 'generic/platform=iOS Simulator'],
 			// Xcode then builds the other files and targets, and the compiler checks the other files of its batch.
@@ -375,11 +375,6 @@ function keyboardLog(name, device, since) {
 	return log;
 }
 
-/** Ends a program that may not be there. */
-function end(program, ...args) {
-	const ended = spawnSync(program, args, { encoding: 'utf8', timeout: MINUTE });
-	if (ended.error) throw ended.error;
-}
 const endApp = (device) => end('xcrun', 'simctl', 'terminate', device, APP_ID);
 /** Ends the process of the keyboard, which iOS keeps after the app. */
 const endKeyboard = () => end('pkill', '-f', 'Keyboard.appex/Keyboard');
@@ -460,15 +455,18 @@ async function runPart(part, app) {
 	});
 }
 
+const buildScreens = () => build('build-screens', 'Debug', KEPT, screens);
+
 /** Runs the tests that show one screen at a time: they open no keyboard. */
 async function runScreens({ name }, app) {
+	await buildScreens();
 	await onSimulator(DEVICES.iphone, async (device) => {
 		try {
 			simctl('bootstatus', device, '-b');
 			await runTests(
 				name,
 				[
-					...['test-without-building', ...project, '-destination', `id=${device}`, ...NOTED],
+					...['test-without-building', ...screens, '-destination', `id=${device}`, ...NOTED],
 					...Object.keys(BUNDLES).map((bundle) => `-only-testing:${bundle}`)
 				],
 				{ result: path.join(RESULTS, `${name}.xcresult`), timeout: LIMITS.tests }
@@ -481,7 +479,8 @@ async function runScreens({ name }, app) {
 	});
 }
 
-if (builds) await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
+if (builds) await build('build', 'Debug', KEPT);
+if (parts.length === 0) await buildScreens();
 for (const part of parts) {
 	try {
 		if (part.name === SCREENS) await runScreens(part, built('Debug'));

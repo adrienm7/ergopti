@@ -143,10 +143,18 @@ schemes:
       targets:
         App: all
         KeyboardUITests: [test]
+    test:
+      config: Debug
+      targets: [KeyboardUITests]
+    archive:
+      config: Release
+  # Apart: a screen test that does not build stops no test of the keyboard.
+  Screens:
+    build:
+      targets:
+        App: [test]
         AppTests: [test]
         KeyboardTests: [test]
     test:
       config: Debug
-      targets: [KeyboardUITests, AppTests, KeyboardTests]
-    archive:
-      config: Release
+      targets: [AppTests, KeyboardTests]
