@@ -169,35 +169,40 @@ local function lost_row_cases()
 	end)
 end
 
---- The other conversion: one column of one table.
+--- The other conversion: some columns of one table.
 local function replace_cases()
 	local head = "INSERT OR IGNORE INTO events_system (device_id, id, metadata_json)"
 	local function event(value) return head .. " VALUES ('d', 1, " .. value .. ");" end
 	local function replaced(sql, answer, reason)
 		local asked = {}
-		local text, changed, kept = Rewrite.replace_value(sql, "events_system", "metadata_json", function(value, field)
-			asked[#asked + 1] = { value, field("device_id"), field("absent") }
+		local text, changed, kept = Rewrite.replace_columns(sql, "events_system", function(field)
+			asked[#asked + 1] = { field("metadata_json") or false, field("device_id"), field("absent") }
 			return answer, reason
 		end)
 		return { text or false, changed or false, kept or false }, asked
 	end
 
-	helpers.it("(ledger-rewrite-edge) replaces one column and hands the replacer its row", function()
-		local result, asked = replaced(event("'old'"), "new")
+	helpers.it("(ledger-rewrite-edge) replaces the columns named and hands the replacer the row", function()
+		local result, asked = replaced(event("'old'"), { metadata_json = "'new'" })
 		helpers.assert_eq(result, { event("'new'"), 1, 0 })
+		helpers.assert_eq((replaced(event("'old'"), { metadata_json = "NULL", id = "7" })),
+			{ (event("NULL"):gsub("1", "7")), 2, 0 })
 		helpers.assert_eq(asked, { { "old", "d" } })
-		helpers.assert_eq((replaced(event("'old'"), nil)), { event("'old'"), 0, 0 })
+		for _, nothing in ipairs({ false, {} }) do
+			helpers.assert_eq((replaced(event("'old'"), nothing or nil)), { event("'old'"), 0, 0 })
+		end
 	end)
 
-	helpers.it("(ledger-rewrite-edge) asks nothing about another table or an empty value", function()
-		for _, sql in ipairs({ event("NULL"), "COMMIT;", (event("'old'"):gsub("events_system", "events_other")) }) do
-			local result, asked = replaced(sql, "new")
+	helpers.it("(ledger-rewrite-edge) asks nothing about another table and reads an empty value as none", function()
+		helpers.assert_eq(select(2, replaced(event("NULL"))), { { false, "d" } })
+		for _, sql in ipairs({ "COMMIT;", (event("'old'"):gsub("events_system", "events_other")) }) do
+			local result, asked = replaced(sql, { metadata_json = "'new'" })
 			helpers.assert_eq({ result, #asked }, { { sql, 0, 0 }, 0 }, sql)
 		end
 	end)
 
 	helpers.it("(ledger-rewrite-edge) gives the reason of a row it cannot replace", function()
-		helpers.assert_eq((replaced(head .. " VALUES ('d');", "new")), { false, "unreadable row", false })
+		helpers.assert_eq((replaced(head .. " VALUES ('d');", { metadata_json = "'new'" })), { false, "unreadable row", false })
 		helpers.assert_eq((replaced(event("'old'"), nil, "no hash")), { false, "no hash", false })
 	end)
 end
@@ -301,10 +306,10 @@ local function head_cases()
 		helpers.assert_eq(converted(beyond), { false, "unsupported statement on events_typing", false })
 		helpers.assert_eq(Rewrite.holds(within, padded(81, sealed("clear")), cipher()), true)
 		helpers.assert_eq(Rewrite.holds(beyond, padded(82, sealed("clear")), cipher()), false)
-		local function upper(value) return value:upper() end
-		local replaced, changed = Rewrite.replace_value(within, "events_typing", "text", upper)
+		local function upper(field) return { text = "'" .. field("text"):upper() .. "'" } end
+		local replaced, changed = Rewrite.replace_columns(within, "events_typing", upper)
 		helpers.assert_eq({ replaced, changed }, { padded(81, "'CLEAR'"), 1 })
-		helpers.assert_eq({ Rewrite.replace_value(beyond, "events_typing", "text", upper) }, { beyond, 0, 0 })
+		helpers.assert_eq({ Rewrite.replace_columns(beyond, "events_typing", upper) }, { beyond, 0, 0 })
 	end)
 
 	helpers.it("(ledger-rewrite-edge) refuses a sealed table read into another one", function()

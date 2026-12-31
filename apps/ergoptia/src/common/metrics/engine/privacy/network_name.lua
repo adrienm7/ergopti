@@ -74,11 +74,14 @@ end
 function M.statement_converter(hash)
 	-- Loaded here: the writer of every event reads the rule above, never a ledger.
 	local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
+	local SqliteLiteral = require("core.fs.engine.sqlite.literal")
 	return function(sql)
 		if not sql:find(QUOTED_FIELD, 1, true) then return sql, 0, 0 end
-		return LedgerRewrite.replace_value(sql, M.TABLE, "metadata_json", function(value, field)
-			if field("action") ~= M.ACTION then return nil end
-			return M.scrub_text(value, hash)
+		return LedgerRewrite.replace_columns(sql, M.TABLE, function(field)
+			local value = field("metadata_json")
+			if value == nil or field("action") ~= M.ACTION then return nil end
+			local text, reason = M.scrub_text(value, hash)
+			return text and { metadata_json = "'" .. SqliteLiteral.escape(text) .. "'" }, reason
 		end)
 	end
 end

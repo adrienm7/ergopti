@@ -11,13 +11,8 @@
 
 --- The process that owns the scenario; the parent owns SQLite.
 local function child()
-	local driver = assert(arg[3])
-	local shared = driver .. "/../common"
-	package.path = table.concat({ driver .. "/?.lua", driver .. "/?/init.lua", shared .. "/?.lua",
-		shared .. "/?/init.lua", package.path }, ";")
-	local json = require("core.text.engine.json")
-	local world = require("tests.support.keystats.network_name_world").new(
-		require("tests.helpers"), arg[2], shared .. "/metrics/data/db/")
+	package.path = arg[3] .. "/?.lua;" .. package.path
+	local world = require("tests.support.keystats.network_name_world").of_child()
 	local result = { kind = "done", before = world.snapshot() }
 
 	world.hash_refused = true
@@ -54,7 +49,7 @@ local function child()
 	result.reads_again = world.reads
 	result.log = table.concat(world.log, "\n")
 	world.close()
-	print(json.encode(result))
+	print(require("core.text.engine.json").encode(result))
 end
 
 if arg and arg[0] and arg[0]:match("test_network_name_cleanup%.lua$") then
@@ -63,30 +58,13 @@ if arg and arg[0] and arg[0]:match("test_network_name_cleanup%.lua$") then
 end
 
 local helpers = require("tests.helpers")
-local quote = require("core.text.engine.utils_core").shell_quote
+local World = require("tests.support.keystats.network_name_world")
 local source = assert(debug.getinfo(1, "S").source):gsub("^@", "")
-
-local PARENT = [=[
-import importlib.util, json, sys, tempfile
-from pathlib import Path
-driver = Path(sys.argv[1]).resolve()
-path = driver / 'tests' / 'support' / 'keystats' / 'rebuild_sqlite_bridge.py'
-spec = importlib.util.spec_from_file_location('rebuild_bridge', path)
-bridge = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bridge)
-with tempfile.TemporaryDirectory(prefix='network-names-') as folder:
-    print(json.dumps(bridge.run_fixture(sys.argv[2], Path(sys.argv[3]).resolve(), driver, folder)))
-]=]
 
 helpers.describe("cleanup of the stored Wi-Fi names (network-names)", function()
 	helpers.it("(network-names) hashes them once, everywhere, and leaves a refused file as it was", function()
-		local lua = os.getenv("LUA") or arg[-1]
-		local pipe = assert(io.popen(table.concat({ "python3 -c", quote(PARENT), quote(helpers.driver_root()), quote(lua), quote(source),
-			"2>&1" }, " "), "r"))
-		local output = pipe:read("*a")
-		helpers.assert_true(pipe:close() == true, output)
-		local result = require("core.text.engine.json").decode(output)
-		local before, names = result.before, require("tests.support.keystats.network_name_world").NAMES
+		local result = World.run_child(helpers, source)
+		local before, names = result.before, World.NAMES
 		helpers.assert_true(before.ledger and before.cache:find(names[1], 1, true) ~= nil and before.cache == before.copy)
 
 		-- Nothing changes, and nothing is recorded, when a name cannot be hashed.

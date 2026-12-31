@@ -2534,6 +2534,7 @@ function M.start(script_control)
 		-- catch up on any today.log entries written by a previous keystats
 		-- session that did not get flushed before exit.
 		require("metrics.engine.privacy.network_name_cleanup").start()
+	require("metrics.engine.privacy.filtered_rows_cleanup").start(CoreState, PrivacyContext.private_keywords())
 		return true
 	end, physical_lifecycle_snapshot)
 end

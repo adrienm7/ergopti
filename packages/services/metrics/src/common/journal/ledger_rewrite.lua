@@ -43,6 +43,9 @@ local trim = require("core.text.engine.utils_core").trim
 --- Bytes read per block.
 local REWRITE_BLOCK_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
 
+--- Why no step can start: a fixed text, as every other reason.
+M.NO_LEDGER = "the ledger is missing"
+
 local INSERT_PREFIX = "^INSERT OR IGNORE INTO ([%w_]+)%s*%("
 
 
@@ -309,31 +312,31 @@ function M.insert_row(sql)
 	end
 end
 
---- Replaces one text column of a statement that inserts into one table, on
---- whichever device the row was written.
+--- Replaces columns of a statement that inserts into one table, on whichever
+--- device the row was written.
 --- @param sql string One complete statement, with the blanks and comments before it.
 --- @param table_name string Every other statement is returned as it is.
---- @param column string
---- @param replace function fn(value, field) -> string|nil, reason: the text to store
----   instead, nil to leave it; field(name) reads another text column of the row.
+--- @param replace function fn(field) -> { [column] = SQL literal }|nil, reason: nil
+---   leaves the row; field(name) reads a text column of the row.
 --- @return string|nil sql The statement to store, nil when it cannot be converted.
 --- @return integer|string changed Values replaced, or the reason of the refusal.
 --- @return integer|nil kept Always 0: nothing here depends on a key.
-function M.replace_value(sql, table_name, column, replace)
+function M.replace_columns(sql, table_name, replace)
 	local start = code_start(sql)
 	if sql:sub(start, start + 80):match(INSERT_PREFIX) ~= table_name then return sql, 0, 0 end
 	local row, unreadable = read_row(sql, start)
 	if not row then return nil, unreadable end
-	local function field(name)
+	local literals, reason = replace(function(name)
 		local position = row.index[name]
 		return position and SqliteLiteral.decode(trimmed(sql, row.values[position])) or nil
-	end
-	local value = field(column)
-	if value == nil then return sql, 0, 0 end
-	local text, reason = replace(value, field)
+	end)
 	if reason then return nil, reason end
-	if text == nil then return sql, 0, 0 end
-	return splice(sql, row.values, { [row.index[column]] = "'" .. SqliteLiteral.escape(text) .. "'" }), 1, 0
+	local replaced, changed = {}, 0
+	for column, literal in pairs(literals or {}) do
+		replaced[row.index[column]], changed = literal, changed + 1
+	end
+	if changed == 0 then return sql, 0, 0 end
+	return splice(sql, row.values, replaced), changed, 0
 end
 
 

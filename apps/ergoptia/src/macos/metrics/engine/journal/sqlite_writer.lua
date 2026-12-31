@@ -45,6 +45,7 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 -- the two drivers cannot drift on which columns a conversion may rewrite.
 local Migration  = require("metrics.engine.privacy.text_migration_core")
 local NetworkName = require("metrics.engine.privacy.network_name")
+local StoredRowChanges = require("metrics.engine.journal.stored_row_changes")
 local Crypto = require("core.crypto.crypto")
 local MediaStore = require("metrics.engine.media.store")
 local Literal = require("core.fs.engine.sqlite.literal")
@@ -1031,44 +1032,47 @@ function M.clear_rich_text(device_id)
 	return true
 end
 
---- Changes the stored fields of every event of one action, in one transaction.
---- @param action string The events_system.action to change.
---- @param convert function fn(metadata_json) -> string|nil, reason: the text to
----   store instead, nil to leave the row; a reason refuses the whole change.
---- @param target table { path = string|nil: a database file other than the cache,
----   skipped when absent; record = table|nil: { key, value } of the meta row written with it }
+--- Changes one database in one transaction: all of it, or nothing.
+--- @param target table { path = another database file, skipped when absent, record = its { key, value } in meta }
+--- @param change function fn(db, run) -> integer: the rows changed; run(sql) raises on a refusal.
 --- @return integer|nil changed Rows changed, nil when nothing was.
-function M.replace_event_metadata(action, convert, target)
+local function change_database(target, change)
 	local db = _db
 	if target.path then
 		if fs.attributes(target.path) == nil then return 0 end
 		db = sqlite3.open(target.path)
 	end
 	if not db then return nil end
-	local function run(sql) return db:exec(sql) == sqlite3.OK end
+	local function run(sql) assert(db:exec(sql) == sqlite3.OK) end
 	local changed, begun = 0, false
 	local done = pcall(function()
-		assert(run(Migration.SECURE_DELETE_SQL))
-		assert(run("BEGIN IMMEDIATE;"))
+		run(Migration.SECURE_DELETE_SQL)
+		run("BEGIN IMMEDIATE;")
 		begun = true
-		local rows = {}
-		for row in db:nrows("SELECT rowid AS position, metadata_json FROM events_system WHERE action='"
-			.. Literal.escape(action) .. "' AND metadata_json IS NOT NULL;") do rows[#rows + 1] = row end
-		for _, row in ipairs(rows) do
-			local text, reason = convert(row.metadata_json)
-			assert(reason == nil)
-			if text then
-				assert(run(string.format("UPDATE events_system SET metadata_json='%s' WHERE rowid=%d;",
-					Literal.escape(text), row.position)))
-				changed = changed + 1
-			end
-		end
-		if target.record then assert(run(Queries.render("meta.set", "native", target.record))) end
-		assert(run("COMMIT;"))
+		changed = change(db, run)
+		if target.record then run(Queries.render("meta.set", "native", target.record)) end
+		run("COMMIT;")
 	end)
 	if not done and begun then pcall(run, "ROLLBACK;") end
 	if target.path then pcall(db.close, db) end
 	return done and changed or nil
+end
+
+--- Changes the stored fields of every event of one action, in one transaction.
+--- @param action string The events_system.action to change.
+--- @param convert function As stored_row_changes.metadata takes it.
+--- @param target table As change_database takes it.
+--- @return integer|nil changed Rows changed, nil when nothing was.
+function M.replace_event_metadata(action, convert, target)
+	return change_database(target, function(db, run) return StoredRowChanges.metadata(db, run, action, convert) end)
+end
+
+--- Applies the filters to the stored rows of this device, in one transaction.
+--- @param rule table What metrics.engine.journal.filtered_rows rule() answers.
+--- @param target table As change_database takes it.
+--- @return integer|nil changed Rows changed, nil when nothing was.
+function M.erase_filtered_rows(rule, target)
+	return change_database(target, function(db, run) return StoredRowChanges.filter(db, run, _device_id, rule) end)
 end
 
 --- Reads one meta key. The migration stores its resume cursor there so a restart

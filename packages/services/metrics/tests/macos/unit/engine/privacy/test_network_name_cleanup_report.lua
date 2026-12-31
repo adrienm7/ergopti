@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local CLEANUP = "metrics.engine.privacy.network_name_cleanup"
-local OWNED = { CLEANUP, "core.logger.engine.logger", "core.events.timer_scheduler", "core.crypto.crypto",
+local OWNED = { CLEANUP, "metrics.engine.privacy.stored_rows_cleanup", "core.logger.engine.logger", "core.events.timer_scheduler", "core.crypto.crypto",
 	"metrics.engine.journal.sqlite_writer", "metrics.engine.journal.log_manager",
 	"metrics.engine.privacy.text_migration", "core.fs.adapters.ledger_rewrite_files",
 	"metrics.engine.journal.ledger_rewrite" }

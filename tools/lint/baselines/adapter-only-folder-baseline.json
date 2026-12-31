@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1534,
-		"total": 14642,
+		"files": 1533,
+		"total": 14639,
 		"number_constant": 2019,
 		"word_list": 680,
-		"text": 10883,
+		"text": 10880,
 		"regex": 1060
 	},
 	"files": {
@@ -5185,10 +5185,7 @@
 			"text": 8
 		},
 		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
-			"text": 19
-		},
-		"packages/services/metrics/src/macos/engine/privacy/network_name_cleanup.lua": {
-			"text": 1
+			"text": 17
 		},
 		"packages/services/metrics/src/macos/engine/privacy/text_cipher.lua": {
 			"text": 2

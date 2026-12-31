@@ -1976,11 +1976,11 @@ end
 
 --- What a rewrite of this device's ledger needs from its owner. A purge's own
 --- rewrite goes first.
---- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
+--- @return table|nil { path = string, journal_path = string, is_idle = function } nil before init or during a rebuild.
 function M.ledger_for_rewrite()
 	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
 	return {
-		path = _paths.data_sql_path,
+		path = _paths.data_sql_path, journal_path = _paths.today_log_path,
 		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() and not IdRepair.is_running() end,
 	}
 end

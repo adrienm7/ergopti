@@ -20,12 +20,13 @@ local Maintenance = require("metrics.engine.maintenance")
 local FileSystem = require("core.fs.adapters.file_system")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local LedgerScrub = require("core.fs.adapters.ledger_scrub")
+local FilteredRows = require("metrics.engine.journal.filtered_rows")
 
 local SEALED_SUFFIX = ".sealed"
 
---- Suffixes of the stages the vault seal, the network name cleanup and the repair of
---- the row numbers write, and of the file that repair keeps for a while.
-local OTHER_STAGES = { ".migrating", ".network-names", ".ids", ".before-repair" }
+--- Suffixes of the stages the vault seal, the two cleanups of stored rows and the
+--- repair of the row numbers write, and of the file that repair keeps for a while.
+local OTHER_STAGES = { ".migrating", ".network-names", FilteredRows.STAGE_SUFFIX, ".ids", ".before-repair" }
 
 --- @return table|nil lines { { at, text, stays } }, nil when the file cannot be read.
 local function judged_lines(path, purges, zone)

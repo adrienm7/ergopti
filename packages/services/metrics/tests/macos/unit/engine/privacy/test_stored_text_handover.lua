@@ -23,7 +23,7 @@ local NETWORK = "Home Network"
 --- database would hold afterwards.
 local function cleaned(stored)
 	local written, slices = {}, {}
-	helpers.with_fresh_modules({ CLEANUP, WRITER, SCHEDULER, MIGRATION, "core.crypto.crypto",
+	helpers.with_fresh_modules({ CLEANUP, PREFIX .. "privacy.stored_rows_cleanup", WRITER, SCHEDULER, MIGRATION, "core.crypto.crypto",
 		PREFIX .. "journal.log_manager", PREFIX .. "journal.ledger_rewrite", "core.fs.adapters.ledger_rewrite_files",
 		"core.logger.engine.logger" }, function()
 		local loaded = package.loaded

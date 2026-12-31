@@ -14,6 +14,7 @@ local World = require("tests.support.metrics.engine.engine_ports_world")
 local CONTROL = { is_paused = function() return false end }
 local DUTIES = { "metrics.adapters.private_copies", "metrics.adapters.transfer_host",
 	"metrics.engine.journal.purge_offline", "metrics.engine.privacy.network_name_cleanup",
+	"metrics.engine.privacy.filtered_rows_cleanup",
 	"metrics.engine.privacy.vault", "metrics.engine.capture.host_signature" }
 
 --- Replaces what the engine owes beside the capture by a list of what it asked for.
@@ -28,6 +29,7 @@ local function install_duties(duties)
 		maintain = note("transfer"), purge_ports = note("ports") }
 	package.loaded["metrics.engine.journal.purge_offline"] = { start = note("offline purge") }
 	package.loaded["metrics.engine.privacy.network_name_cleanup"] = { start = note("network names") }
+	package.loaded["metrics.engine.privacy.filtered_rows_cleanup"] = { start = note("filtered rows") }
 	package.loaded["metrics.engine.privacy.vault"] = { stop_waiting = note("vault wait"),
 		keyring = function() return {} end }
 end

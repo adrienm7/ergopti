@@ -22,7 +22,6 @@
 local hs     = hs
 local Logger = require("core.logger.engine.logger")
 local InitGuard = require("core.lifecycle.engine.init_guard")
-local i18n   = require("core.i18n.engine.i18n")
 local SecureFieldDetector = require("platform.focus.secure_field_detector")
 local TimerScheduler = require("core.events.timer_scheduler")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
@@ -58,13 +57,6 @@ local _last_win_time        = 0
 local PrivateWindow = require("metrics.engine.view.private_window")
 local PrivacyContext = require("metrics.engine.privacy.context")
 local ConfigKeys = require("settings.engine.keys")
-
-local function get_private_keywords()
-	local localized = i18n.get("keystats.category_private")
-	if localized ~= "keystats.category_private" then
-		return { localized }
-	end
-end
 
 
 
@@ -373,7 +365,7 @@ function M.sample_physical_context(owner, token)
 			local ok_title, title = read(function() return window:title() end)
 			if not current() then return false end
 			if ok_title and type(title) == "string" then
-				local ok_keywords, keywords = read(get_private_keywords)
+				local ok_keywords, keywords = read(PrivacyContext.private_keywords)
 				if not current() then return false end
 				if ok_keywords then
 					local ok_private, private = read(function() return PrivateWindow.matches(title, keywords) end)
@@ -1077,7 +1069,7 @@ function M.update_private_status()
 	end
 	-- What the filters say of the window left, asked before its flags are replaced.
 	local left_allowed = PrivacyContext.allows_logging(_state)
-	_state.is_private_window = PrivateWindow.matches(title, get_private_keywords())
+	_state.is_private_window = PrivateWindow.matches(title, PrivacyContext.private_keywords())
 	require_modifier_settlement()
 
 	observe_window_identity(win)
@@ -1139,7 +1131,7 @@ local function refresh_private_classification_for_resume()
 	local win = hs.window.focusedWindow()
 	local title = win and win:title() or nil
 	if win and type(title) ~= "string" then return false end
-	_state.is_private_window = PrivateWindow.matches(title or "", get_private_keywords())
+	_state.is_private_window = PrivateWindow.matches(title or "", PrivacyContext.private_keywords())
 	require_modifier_settlement()
 	return true
 end

@@ -11,6 +11,7 @@
 local helpers = require("tests.helpers")
 
 local OWNED = { "metrics.engine.privacy.network_name_cleanup", "core.logger.engine.logger",
+	"metrics.engine.privacy.stored_rows_cleanup",
 	"core.events.timer_scheduler", "core.crypto.crypto", "metrics.engine.journal.sqlite_writer",
 	"metrics.engine.journal.log_manager", "metrics.engine.privacy.text_migration",
 	"core.fs.adapters.ledger_rewrite_files", "metrics.engine.journal.ledger_rewrite" }
@@ -58,7 +59,7 @@ local function with_cleanup(scenario)
 				return { discard = function() world.discarded = world.discarded + 1 end }
 			end,
 		}
-		package.loaded["metrics.engine.journal.ledger_rewrite"] = { new = function(options)
+		package.loaded["metrics.engine.journal.ledger_rewrite"] = { NO_LEDGER = "the ledger is missing", new = function(options)
 			world.rewrites, world.budget = world.rewrites + 1, options.budget_ms
 			return {
 				step = function()

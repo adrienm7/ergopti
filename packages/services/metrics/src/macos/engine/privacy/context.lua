@@ -14,6 +14,22 @@ function M.is_system_auth(bundle_id)
 	return SYSTEM_AUTH_BUNDLE_IDS[bundle_id or ""] == true
 end
 
+--- The names the rows give the system's password dialogs: that of their file,
+--- which is the end of their identity.
+--- @return table names
+function M.system_auth_names()
+	local names = {}
+	for bundle_id in pairs(SYSTEM_AUTH_BUNDLE_IDS) do names[#names + 1] = bundle_id:match("[^.]+$") end
+	return names
+end
+
+--- The mark of a private window in the user's language, beside the shared ones.
+--- @return table|nil keywords
+function M.private_keywords()
+	local localized = require("core.i18n.engine.i18n").get("keystats.category_private")
+	return localized ~= "keystats.category_private" and { localized } or nil
+end
+
 --- Whether nothing may be kept of an application, its time included: one of the
 --- system's password dialogs, or one the user excluded.
 --- @param state table Filter configuration.
