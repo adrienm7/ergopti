@@ -29,6 +29,7 @@ $World.Rules = {
 $World.Transport = {
 	function New-ErgoptiWinHttpAttemptEngine($Given, $Answer) {
 		$World.Answer = $Answer
+		$World.Whole = @([int]::MinValue, ([long][int]::MinValue - 1) | ForEach-Object { Test-ErgoptiManagedInt32 $_ })
 		$Made = [pscustomobject]@{ Given = $Given }
 		$Made | Add-Member ScriptMethod GetRemainingBudget { return 55 }
 		$Made | Add-Member ScriptMethod ObserveCapability { return @{ sspi = $World.Sspi; tls_backend = 'schannel' } }
@@ -87,6 +88,10 @@ Test-Case 'the input is refused by the rule it breaks' {
 		Assert-Equal (Send-Request @{ $Name = [int]::MaxValue }) '0 200' "$Name at the most Windows can hold"
 		Assert-Equal (Send-Request @{ $Name = [int]::MaxValue + 1 }) $Input0 "$Name past it"
 	}
+}
+
+Test-Case 'a whole number is one Windows can hold, the least one too' {
+	Assert-Equal @((Send-Request), $World.Whole) @('0 200', @($true, $false))
 }
 
 Test-Case 'the steps go to a file that is named, never elsewhere' {

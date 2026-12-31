@@ -47,6 +47,13 @@ Test-Case 'an answer is found wherever it stands' {
 	foreach ($Raw in 'words', '', $null) { Assert-Equal (Send-One $Raw @() '' $false 0) @{ status = 0; headers = @{} } "« $Raw »" }
 }
 
+Test-Case 'a relay needs a name, which a mark no one sees is not' {
+	[ErgoptiWinHttpTransport]::Spec = $null
+	$Given = [pscustomobject]@{ started_tick = 0; deadline_ms = 5000; user_agent = $null }
+	Assert-Refused { (New-ErgoptiWinHttpAttemptEngine $Given @{}).InvokeRoute([Uri]'https://a.example/', @{ Kind = 'proxy'; Endpoint = "http://$([char]0x200e)/" }, 'GET', $false, $false) } 'Exception calling "InvokeRoute" with "5" argument(s): "The exact proxy relay was refused."'
+	Assert-Equal ([ErgoptiWinHttpTransport]::Spec) $null
+}
+
 Test-Case 'the engine gives its seven calls, not what it is made of' {
 	$Engine = New-ErgoptiWinHttpAttemptEngine ([pscustomobject]@{}) @{}
 	Assert-Equal @($Engine.PSObject.Methods | Where-Object { $_ -is [Management.Automation.PSScriptMethod] } | ForEach-Object { $_.Name } | Sort-Object) @('ChildQuiesced', 'GetFailureReceipt', 'GetNativeRemainingBudget', 'GetRemainingBudget', 'InvokeRoute', 'ObserveCapability', 'TestFailover')

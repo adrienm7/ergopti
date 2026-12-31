@@ -56,6 +56,19 @@ Test-Case 'a range that ends inside a byte still compares the whole bytes before
 	Assert-Equal (Test-ErgoptiAddressRange '10.0.0.127' '10.0.0.0/25') $true
 }
 
+Test-Case 'a range is compared the same by a caller that is stricter' {
+	Set-StrictMode -Version Latest
+	Assert-Equal (Test-ErgoptiAddressRange '127.0.0.1' '127.0.0.0/8') $true 'as the download of Ollama does'
+}
+
+Test-Case 'an address needs a name, which a mark no one sees is not' {
+	$Unseen = "http://$([char]0x200e)/"
+	Assert-Refused { Get-ErgoptiDestination $Unseen } 'Private destination was refused.'
+	Assert-Refused { Get-ErgoptiHttpRelay $Unseen $Rules } 'Private relay capability was refused.'
+	$Suffix = New-Rules { $args[0].loopback.dns_suffixes = @('corp') }
+	Assert-Equal @((Test-ErgoptiLoopback 'http://corp/' $Suffix), (Test-ErgoptiLoopback 'http://a.corp/' $Suffix)) @($false, $true) 'an ending alone is not a name before it'
+}
+
 Test-Case 'the settings of Windows are taken as they are, or refused' {
 	$Good = @{ Ok = $true; Absent = $false; AutoDetect = $false; PacUrl = ''; Proxy = ''; Bypass = '' }
 	Assert-Equal (Get-ErgoptiProxyConfigIdentity ([pscustomobject]$Good)) '[false,false,"","",""]'
