@@ -43,6 +43,20 @@ The kinds of files and the switches are in `config_backup.personal_code` of
 `packages/services/updater/catalog/common/defaults.json`. The actions that start a program
 are those marked `launches` in `packages/features/actions/catalog/common/actions.toml`.
 
+## A restore that is cut
+
+- What a restore replaces is saved first, in the `backups` folder of the settings, and the
+  last message says in which folder.
+- `backups/restore-unfinished.json` exists from before the first file is written until after
+  the last one. A write that fails puts everything back at once. After a power cut, the next
+  start puts everything back before it reads the settings. The settings are then all the old
+  ones or all the new ones.
+- Words and statistics are only ever added, before the settings: a cut can leave them added,
+  and restoring again adds nothing twice.
+
+`packages/services/updater/src/common/engine/config_backup/unfinished.lua` does it, and
+`src/windows/engine/config_backup_unfinished.ahk` on Windows.
+
 ## Data
 
 `catalog/common/backup.json` holds the constants of the format: they are already on

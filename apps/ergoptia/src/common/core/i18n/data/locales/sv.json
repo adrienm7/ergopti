@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "De inlärda orden läses fortfarande. Försök igen om en stund.",
 	"dialog.backup.ask_secret": "Lösenord eller återställningskod",
 	"dialog.backup.made": "Fil från {date}, skapad på {system}. Den innehåller:",
+	"dialog.backup.kept_in": "De ersatta inställningarna finns i: {folder}",
 	"dialog.backup.has_settings": "Inställningar, hotstringar, layouter, personliga uppgifter och personlig kod",
 	"dialog.backup.has_words": "Inlärda ord",
 	"dialog.backup.has_statistics": "Statistik",

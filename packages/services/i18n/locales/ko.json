@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "학습한 단어를 아직 읽는 중입니다. 잠시 후 다시 시도하세요.",
 	"dialog.backup.ask_secret": "비밀번호 또는 복구 코드",
 	"dialog.backup.made": "{date} 파일, {system}에서 만듦. 내용:",
+	"dialog.backup.kept_in": "바뀌기 전 설정이 보관된 위치: {folder}",
 	"dialog.backup.has_settings": "설정, 핫스트링, 키보드 배열, 개인 정보, 개인 코드",
 	"dialog.backup.has_words": "학습한 단어",
 	"dialog.backup.has_statistics": "통계",

@@ -47,7 +47,7 @@ ConfigBackup_CopyOut(ConfigDir, Folder) => (Called("settings of", ConfigDir), Pu
 ConfigBackup_HoldsCode(ConfigDir, Folder) => Child.answers.Get("code", "")
 ConfigBackup_BringIn(ConfigDir, Folder, Rules?, ClockFn?, WithCode := "") => (Called("settings to", ConfigDir, Read(Folder . "\config.toml"), "code:" . WithCode), Map("ok", Child.answers.Get("settings", true)))
 ; The transaction of updater/engine/config_restore.ahk: the reload is handed over once the files are there.
-ConfigRestore_Run(Replace, Report, Schedule) => Replace.Call()["ok"] && Schedule.Call(Called.Bind("reload")) == 1
+ConfigRestore_Run(Replace, Report, Schedule) => Replace.Call()["ok"] && (Report.Call(Map("phase", "restored", "backup_path", "D:\kept")), true) && Schedule.Call(Called.Bind("reload")) == 1
 KL_Mig_ReadMarker() => Child.answers.Get("marker", "vault:" . KL_VAULT_FolderId)
 _KL_JournalEnter() => Called("enter") ? Map() : 0
 _KL_JournalLeave(Scope) => Called("leave")

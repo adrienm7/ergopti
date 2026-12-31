@@ -23,7 +23,7 @@
 ; ==========================
 ; ==========================
 
-t(Key) => Key == "dialog.backup.saved" ? "saved in {file}" : Key == "dialog.backup.restored" ? "{words} words" : Key
+t(Key) => Key == "dialog.backup.saved" ? "saved in {file}" : Key == "dialog.backup.restored" ? "{words} words" : Key == "dialog.backup.kept_in" ? "kept in {folder}" : Key
 KL_Enc_IsSealing() => Child.answers.Get("sealing", false)
 KL_VaultKeeper_Create(&Reason := "") => (Called("create"), KL_Vault_Create(&Reason) != "")
 KL_VaultKeeper_IsNoted() => Child.answers.Get("noted", false)
@@ -82,7 +82,7 @@ Case_FromOneToAnother() {
 	Text := Calls()
 	Same(1, InStr(Text, "choose_open " . BRING . ", ask_secret, choose " . BRING . " common.cancel, busy "), Text)
 	Same(true, InStr(Child.lastBody, "dialog.backup.has_words`n• dialog.backup.has_statistics`n`ndialog.backup.replaces") > 0)
-	Same("inform " . BRING . " 7 words, reload", SubStr(Text, InStr(Text, "inform")), "it starts again once the message is read")
+	Same("inform " . BRING . " 7 words`n`nkept in D:\kept, reload", SubStr(Text, InStr(Text, "inform")), "it starts again once the message is read")
 	Same("-- own`n -- already here`n", Read(Folder . "\by_device\own\data.sql") . " " . Read(Folder . "\by_device\second\data.sql"))
 	Child.answers["secrets"] := [PASSWORD], Child.answers["reload"] := 0
 	BackupMenu_Restore()

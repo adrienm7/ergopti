@@ -46,6 +46,7 @@ function M.register(helpers, env)
 			if directories[path] then return { dev = 1, ino = 1 } end
 			return nil, "absent"
 		end
+		double.remove = function() return true end
 		double.make_dir_exclusive = function(path)
 			if directories[path] then return nil, "exists" end
 			directories[path] = true

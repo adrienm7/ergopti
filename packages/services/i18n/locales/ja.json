@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "学習した単語をまだ読み込んでいます。少し待ってから、もう一度お試しください。",
 	"dialog.backup.ask_secret": "パスワードまたは復旧コード",
 	"dialog.backup.made": "{date} のファイル、{system} で作成。内容:",
+	"dialog.backup.kept_in": "置き換えられた設定の保存先: {folder}",
 	"dialog.backup.has_settings": "設定、ホットストリング、キー配列、個人情報、個人用コード",
 	"dialog.backup.has_words": "学習した単語",
 	"dialog.backup.has_statistics": "統計",

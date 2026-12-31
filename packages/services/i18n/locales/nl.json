@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "De geleerde woorden worden nog gelezen. Probeer het zo meteen opnieuw.",
 	"dialog.backup.ask_secret": "Wachtwoord of herstelcode",
 	"dialog.backup.made": "Bestand van {date}, gemaakt op {system}. Het bevat:",
+	"dialog.backup.kept_in": "De vervangen instellingen staan in: {folder}",
 	"dialog.backup.has_settings": "Instellingen, hotstrings, indelingen, persoonlijke gegevens en persoonlijke code",
 	"dialog.backup.has_words": "Geleerde woorden",
 	"dialog.backup.has_statistics": "Statistieken",

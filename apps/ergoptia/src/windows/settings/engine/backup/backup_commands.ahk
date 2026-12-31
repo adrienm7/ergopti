@@ -225,7 +225,8 @@ _BackupMenu_Bring(Opened, Accepted, WithCode := "") {
 	}
 	; The old settings cannot be written meanwhile: ConfigRestore_Run holds them until the restart
 	KL_VaultMenu_Port("inform", Title,
-		_BackupMenu_Text("restored", Map("words", IsObject(Result["words"]) ? Result["words"].Added : 0)))
+		_BackupMenu_Text("restored", Map("words", IsObject(Result["words"]) ? Result["words"].Added : 0))
+		. (Result["replaced"] != "" ? "`n`n" . _BackupMenu_Text("kept_in", Map("folder", Result["replaced"])) : ""))
 	return Driver.Restart() || _BackupMenu_Refuse("restore_title", "restart-refused", "restart_failed")
 }
 
@@ -306,6 +307,9 @@ class BackupDriver {
 	; The restart that waits for the message of a restore, 0 when none does.
 	Reload := 0
 
+	; The folder that keeps the settings a restore replaced, "" before one.
+	Replaced := ""
+
 	SaveSettings(Folder) {
 		global _ConfigDir
 		return ConfigBackup_CopyOut(_ConfigDir, Folder)
@@ -318,7 +322,11 @@ class BackupDriver {
 
 	RestoreSettings(Folder, System, WithCode) {
 		global _ConfigDir
-		return ConfigRestore_Run(() => ConfigBackup_BringIn(_ConfigDir, Folder, , , WithCode), (*) => 0, ObjBindMethod(this, "_Keep"))
+		return ConfigRestore_Run(() => ConfigBackup_BringIn(_ConfigDir, Folder, , , WithCode), ObjBindMethod(this, "_Note"), ObjBindMethod(this, "_Keep"))
+	}
+
+	_Note(Phase) {
+		this.Replaced := Phase.Get("backup_path", "")
 	}
 
 	_Keep(Reload) {

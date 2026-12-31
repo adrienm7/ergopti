@@ -12,7 +12,7 @@
 ; What the program's other parts answer.
 class _BkJ_Ports {
 	AppVersion := "2.0.0", Ready := true, Text := "# learned words, version 1`nergoptique`t4`n"
-	Brought := "", Settings := "", System := "", Order := ""
+	Brought := "", Replaced := "", Settings := "", System := "", Order := ""
 	SaveSettings(Folder) {
 		DirCreate(Folder . "\config")
 		FileAppend("[a]`nb = 1`n", Folder . "\config\config.toml", "UTF-8-RAW")

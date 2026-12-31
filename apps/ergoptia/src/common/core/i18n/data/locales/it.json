@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Le parole apprese sono ancora in lettura. Riprovare tra un momento.",
 	"dialog.backup.ask_secret": "Password o codice di recupero",
 	"dialog.backup.made": "File del {date}, creato su {system}. Contiene:",
+	"dialog.backup.kept_in": "Le impostazioni sostituite sono conservate in: {folder}",
 	"dialog.backup.has_settings": "Impostazioni, hotstring, layout, informazioni e codice personali",
 	"dialog.backup.has_words": "Parole apprese",
 	"dialog.backup.has_statistics": "Statistiche",

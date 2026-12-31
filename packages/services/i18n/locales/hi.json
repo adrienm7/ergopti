@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "सीखे गए शब्द अभी पढ़े जा रहे हैं। थोड़ी देर में दोबारा कोशिश करें।",
 	"dialog.backup.ask_secret": "पासवर्ड या रिकवरी कोड",
 	"dialog.backup.made": "{date} की फ़ाइल, {system} पर बनी। इसमें है:",
+	"dialog.backup.kept_in": "बदली गई सेटिंग्स यहाँ रखी गई हैं: {folder}",
 	"dialog.backup.has_settings": "सेटिंग्स, हॉटस्ट्रिंग, लेआउट, निजी जानकारी और निजी कोड",
 	"dialog.backup.has_words": "सीखे गए शब्द",
 	"dialog.backup.has_statistics": "आँकड़े",

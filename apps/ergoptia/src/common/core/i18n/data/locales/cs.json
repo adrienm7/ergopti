@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Naučená slova se ještě načítají. Zkuste to za chvíli znovu.",
 	"dialog.backup.ask_secret": "Heslo nebo záchranný kód",
 	"dialog.backup.made": "Soubor z {date}, vytvořený v systému {system}. Obsahuje:",
+	"dialog.backup.kept_in": "Nahrazená nastavení jsou uložena zde: {folder}",
 	"dialog.backup.has_settings": "Nastavení, hotstringy, rozložení, osobní údaje a osobní kód",
 	"dialog.backup.has_words": "Naučená slova",
 	"dialog.backup.has_statistics": "Statistiky",

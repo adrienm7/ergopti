@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Las palabras aprendidas todavía se están leyendo. Hay que volver a intentarlo en un momento.",
 	"dialog.backup.ask_secret": "Contraseña o código de recuperación",
 	"dialog.backup.made": "Archivo del {date}, hecho en {system}. Contiene:",
+	"dialog.backup.kept_in": "Los ajustes reemplazados se guardan en: {folder}",
 	"dialog.backup.has_settings": "Ajustes, hotstrings, distribuciones, información y código personales",
 	"dialog.backup.has_words": "Palabras aprendidas",
 	"dialog.backup.has_statistics": "Estadísticas",

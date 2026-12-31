@@ -34,8 +34,9 @@ deux, personne ne peut l’ouvrir.
 
 <!-- translates: 6f5829e707c5 -->
 
-Une sauvegarde peut contenir des fichiers `.ahk` et `.lua`, que le programme exécute, des workflows,
-qui peuvent lancer une commande, et des touches liées à une action qui lance un programme.
+Une sauvegarde peut contenir des fichiers `.ahk` et `.lua`, que le programme exécute. Elle peut
+aussi contenir des workflows, qui peuvent lancer une commande, et des touches liées à une action
+qui lance un programme.
 Une restauration :
 
 - lit donc la liste de l’archive avant de l’ouvrir, et refuse une entrée qui sort de son
@@ -51,6 +52,22 @@ Une restauration :
 Les sortes de fichiers et ces réglages sont dans `config_backup.personal_code` de
 `packages/services/updater/catalog/common/defaults.json`. Les actions qui lancent un programme
 sont celles marquées `launches` dans `packages/features/actions/catalog/common/actions.toml`.
+
+## Une restauration coupée
+
+<!-- translates: 4ab13f73b9d4 -->
+
+- Ce qu’une restauration remplace est d’abord gardé, dans le dossier `backups` des réglages,
+  et le dernier message dit dans quel dossier.
+- `backups/restore-unfinished.json` existe depuis l’instant avant le premier fichier écrit
+  jusqu’à l’instant après le dernier. Une écriture qui échoue remet tout en place aussitôt.
+  Après une coupure de courant, le démarrage suivant remet tout en place avant de lire les
+  réglages. Les réglages sont alors tous les anciens ou tous les nouveaux.
+- Les mots et les statistiques sont seulement ajoutés, avant les réglages : une coupure peut
+  les laisser ajoutés, et une nouvelle restauration n’ajoute rien deux fois.
+
+`packages/services/updater/src/common/engine/config_backup/unfinished.lua` s’en charge, et
+`src/windows/engine/config_backup_unfinished.ahk` sous Windows.
 
 ## Données
 

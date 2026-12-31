@@ -260,9 +260,9 @@ local function restore(ports, opened, with_code, work, finish)
 			if not computers then return finish(nil, statistics_reason) end
 			local words, words_reason = restore_words(ports, opened, work)
 			if not words then return finish(nil, words_reason) end
-			local settings, settings_reason = ports.restore_settings(settings_folder, opened.note.system, with_code)
+			local settings, settings_reason, replaced = ports.restore_settings(settings_folder, opened.note.system, with_code)
 			if not settings then return finish(nil, settings_reason or "settings-failed") end
-			finish({ computers = computers, words = words })
+			finish({ computers = computers, words = words, replaced = replaced and replaced.path })
 		end)
 	end)
 end
@@ -294,7 +294,8 @@ end
 ---   save_settings = function(folder) -> boolean, reason: copies them into a new folder,
 ---   holds_code = function(folder) -> { code = boolean, launchers = count }|false|nil, reason: the code
 ---     and the keys that start a program they bring and that are not here,
----   restore_settings = function(folder, system, with_code) -> boolean, reason: from the system that made them,
+---   restore_settings = function(folder, system, with_code) -> boolean, reason, { path }: from the system that
+---     made them, and where what they replaced is kept,
 ---   words_ready = function() -> boolean, words = function() -> string|nil, reason: "" when none,
 ---   bring_words = function(text) -> table|nil, reason }
 --- @return table jobs { save, open, restore }
@@ -321,7 +322,7 @@ function M.new(ports)
 			Steps.with_work(ports, on_done, function(work, finish) open(ports, path, secret, work, finish) end)
 		end,
 		--- @param opened table From open().
-		--- @param on_done function ({ computers = { added, kept }, words }), ({ asks_code = { code, launchers } })
+		--- @param on_done function ({ computers = { added, kept }, words, replaced = the folder of what was replaced }), ({ asks_code = { code, launchers } })
 		---   when nothing changed because someone must answer about its code, or (nil, reason).
 		--- @param with_code boolean|nil That answer: whether personal code comes too.
 		restore = function(opened, on_done, with_code)

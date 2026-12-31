@@ -21,7 +21,7 @@
 ; ============================
 ; ============================
 
-_UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
+_UpdBkr_Block() => Map("folder", "saves", "manifest", "list.json", "unfinished", "cut.json", "kinds", Map("pre_install", "before", "pre_restore", "undo"),
 	"include_extensions", [".TOML", ".json"], "exclude_dirs", ["saves", "Counts"],
 	"personal_code", Map("extensions", [".json"], "files", ["w.toml"], "settings_file", "a.toml", "switches", ["x.on"]))
 
@@ -60,6 +60,8 @@ _UpdBkr_Rules() {
 		[(Block, All) => All["config_backup"] := [], NoBlock],
 		[(Block, All) => Block.Delete("folder"), NoName],
 		[(Block, All) => Block["folder"] := "a\b", NoName],
+		[(Block, All) => Block.Delete("unfinished"), "config_backup does not name the file of an unfinished restore"],
+		[(Block, All) => Block["unfinished"] := "a/b", "config_backup does not name the file of an unfinished restore"],
 		[(Block, All) => Block.Delete("manifest"), NoName],
 		[(Block, All) => Block["manifest"] := "", NoName],
 		[(Block, All) => Block.Delete("kinds"), NoKind],

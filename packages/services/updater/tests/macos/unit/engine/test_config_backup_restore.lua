@@ -106,17 +106,36 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 		{ "hs.settings refuses the API entries", "settings_set", "llm_api_state_v1" },
 	}
 	for _, case in ipairs(halfway) do
-		helpers.it("reports a half restore and keeps the replaced bytes when " .. case[1], function()
+		helpers.it("undoes a restore it cannot finish and keeps the replaced bytes when " .. case[1], function()
 			backed_up_then_changed(function(owner, record, world)
 				world.fail[case[2]] = function(path) if path == case[3] then return "refused" end end
 				local restored, reason, pre = owner.restore(record.id)
 				helpers.assert_eq({ restored, reason }, { false, "write" })
+				helpers.assert_eq({ world.files[CONFIG], world.files[HOTSTRINGS], world.store.llm_api_state_v1.active_id },
+					{ "second", "new words", "b" }, "nothing is half restored")
 				helpers.assert_eq(world.files[pre.path .. "/config/config.toml"], "second")
 				helpers.assert_eq(world.files[pre.path .. "/config/hotstrings/personal.toml"], "new words")
 				helpers.assert_true(world.files[pre.path .. "/api_entries/api_entries.json"] ~= nil)
 			end)
 		end)
 	end
+
+	helpers.it("undoes at the start a restore the power cut (config-cut)", function()
+		World.with({ files = { [CONFIG] = "first" }, store = { llm_api_state_v1 = { version = 1, active_id = "a" } } }, function(Backup, world)
+			local owner = assert(Backup.owner())
+			local record = assert(owner.create("pre_install", {}))
+			world.files[CONFIG], world.store.llm_api_state_v1 = "second", nil
+			world.fail.remove = function() error("power cut", 0) end
+			helpers.assert_eq(pcall(owner.restore, record.id), false)
+			world.fail.remove = nil
+			helpers.assert_eq(world.files[CONFIG], "first")
+			Backup.recover()
+			helpers.assert_eq({ world.files[CONFIG], world.store.llm_api_state_v1 }, { "second" })
+			world.files[CONFIG] = "third"
+			Backup.recover()
+			helpers.assert_eq(world.files[CONFIG], "third")
+		end)
+	end)
 
 	helpers.it("leaves a file that turned unreadable after it was saved", function()
 		backed_up_then_changed(function(owner, record, world)

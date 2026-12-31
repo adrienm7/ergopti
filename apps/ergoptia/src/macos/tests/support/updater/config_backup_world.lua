@@ -100,6 +100,12 @@ local function file_system(world)
 		world.files[path] = content
 		return true, "created"
 	end
+	function port.remove_exact(path)
+		local why = failure(world, "remove", path)
+		if why then return false, why end
+		world.files[path] = nil
+		return true
+	end
 	function port.write_if_unchanged(path, content, expected)
 		world.writes[#world.writes + 1] = { path = path, content = content, expected = expected }
 		local why = failure(world, "write", path)
@@ -162,6 +168,7 @@ local function install_fakes(world, options)
 	package.loaded["core.fs.adapters.json_codec"] = { encode = Json.encode,
 		decode = options.decode or function(text) return Json.decode(text) end }
 	package.loaded["core.fs.adapters.storage"] = {
+		delete_exact = function(key) world.store[key] = nil; return true end,
 		read_exact = function(key)
 			if failure(world, "settings_read", key) then return false, nil end
 			return true, world.store[key]
@@ -186,7 +193,7 @@ function M.with(options, body)
 		"core.fs.adapters.storage" }, function()
 		local world, seen = new_world(options), {}
 		install_fakes(world, options)
-		package.loaded["updater.engine.config_backup.core"] = { rules = Core.rules,
+		package.loaded["updater.engine.config_backup.core"] = { rules = Core.rules, marker = Core.marker,
 			new = function(built) seen.options = built; return Core.new(built) end }
 		local previous = rawget(_G, "hs")
 		_G.hs = { fs = { mkdir = world.mkdir } }

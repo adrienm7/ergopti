@@ -20,7 +20,7 @@ end
 helpers.describe("configuration backup rules", function()
 	helpers.it("(backup-rules) reads the block into rules", function()
 		local rules = assert(Core.rules(World.defaults()))
-		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json",
+		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json", unfinished = "cut.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
 			extensions = { ".toml", ".json", ".lua" }, excluded = { backups = true, metrics = true }, device_files = {},
 			personal_code = { extensions = { ".lua" }, files = { "w.json" }, settings_file = "a.toml", switches = { "x.on" } } })
@@ -48,6 +48,7 @@ helpers.describe("configuration backup rules", function()
 		for _, bad in ipairs({ "", ".", "..", "a/b", "a\\b", 7 }) do
 			refused(function(b) b.folder = bad end, names)
 			refused(function(b) b.manifest = bad end, names)
+			refused(function(b) b.unfinished = bad end, "config_backup does not name the file of an unfinished restore")
 		end
 		local kinds = "config_backup needs two distinct kind prefixes"
 		refused(function(b) b.kinds = "x" end, kinds)
@@ -162,7 +163,7 @@ helpers.describe("configuration backup construction", function()
 		refuses(function(o) o.roots = {} end, "config_backup needs its roots")
 		refuses(function(o) o.io = nil end, "config_backup needs its file ports")
 		for _, name in ipairs({ "list", "read", "make_dir", "make_dir_exclusive", "create", "directory_status",
-			"directory_identity", "replace" }) do
+			"directory_identity", "replace", "remove" }) do
 			refuses(function(o) o.io[name] = nil end, "config_backup needs its file ports")
 		end
 		refuses(function(o) o.json = nil end, "config_backup needs a JSON codec")
@@ -176,9 +177,11 @@ helpers.describe("configuration backup construction", function()
 
 	helpers.it("(backup-roots) refuses a root that is not one absolute place or native port", function()
 		local absolute = "config_backup roots are absolute folders or files, or named native ports"
-		local function port() return { read = function() end, replace = function() end } end
+		local function port() return { read = function() end, replace = function() end, remove = function() end } end
 		for _, root in ipairs({ { id = "b", dir = "rel" }, { id = "b", file = "rel" }, { id = "b", dir = 7 },
-			{ id = "b", port = { replace = port().replace }, name = "n" }, { id = "b", port = { read = port().read }, name = "n" },
+			{ id = "b", port = { replace = port().replace, remove = port().remove }, name = "n" },
+			{ id = "b", port = { read = port().read, remove = port().remove }, name = "n" },
+			{ id = "b", port = { read = port().read, replace = port().replace }, name = "n" },
 			{ id = "b", port = port() }, { id = "b", port = port(), name = "a/b" }, { id = "b", port = port(), name = ".." } }) do
 			refuses(function(o) o.roots[2] = root end, absolute)
 		end
@@ -215,6 +218,29 @@ local function binding_ports(change)
 end
 
 helpers.describe("configuration backup binding", function()
+	helpers.it("(config-cut) undoes a cut restore at the start, and builds nothing when there is none", function()
+		local built, tree = 0, World.tree({ ["/cfg/a.toml"] = "new", ["/cfg/b.toml"] = "added" })
+		local change = function(p)
+			p.file_ports = function() return tree.io end
+			p.clock = function() return { stamp = World.STAMP, iso = World.ISO } end
+			p.default_roots = function() built = built + 1; return { { id = "config", dir = "/cfg" } } end
+			for _, level in ipairs({ "start", "success", "info" }) do p.logger[level] = function() end end
+		end
+		local ports, lines = binding_ports(change)
+		local binding = Binding.new(ports)
+		helpers.assert_eq({ binding.recover("/cfg"), built }, { false, 0 })
+		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "old", nil
+		local pre = assert(binding.owner().create("pre_restore", {}))
+		tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"] = "new", "added"
+		tree.files["/cfg/backups/cut.json"] = Json.encode({ schema_version = 1, pre = pre.id,
+			added = { { root = "config", path = "b.toml" } } })
+		helpers.assert_true(binding.recover("/cfg"), table.concat(lines, "\n"))
+		helpers.assert_eq({ tree.files["/cfg/a.toml"], tree.files["/cfg/b.toml"], tree.files["/cfg/backups/cut.json"] }, { "old" })
+		ports.defaults = function() return nil, "unread" end
+		helpers.assert_eq(Binding.new(ports).recover("/cfg"), false)
+		helpers.assert_contains(lines[#lines], "A cut restore cannot be looked for")
+	end)
+
 	helpers.it("(backup-binding) refuses a missing port", function()
 		local function refuses(change, text)
 			local ok, reason = pcall(Binding.new, (binding_ports(change)))

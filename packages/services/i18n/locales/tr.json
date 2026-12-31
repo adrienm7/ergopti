@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Öğrenilen kelimeler hâlâ okunuyor. Birazdan yeniden deneyin.",
 	"dialog.backup.ask_secret": "Parola veya kurtarma kodu",
 	"dialog.backup.made": "{date} tarihli dosya, {system} üzerinde oluşturuldu. İçindekiler:",
+	"dialog.backup.kept_in": "Değiştirilen ayarlar burada saklanıyor: {folder}",
 	"dialog.backup.has_settings": "Ayarlar, hotstring’ler, düzenler, kişisel bilgiler ve kişisel kod",
 	"dialog.backup.has_words": "Öğrenilen kelimeler",
 	"dialog.backup.has_statistics": "İstatistikler",

@@ -52,7 +52,7 @@ end
 ---     warn = function(title, body): tells without waiting for the user, as nobody asked for it now,
 ---   wanted, reload, read_mark, write_mark, now_ms = the ports of vault_keeper.lua,
 ---   copy_out = function(folder) -> count|nil, reason, holds_code = function(folder) -> table|false|nil, reason,
----   bring_in = function(folder, with_code) -> boolean, reason: the settings,
+---   bring_in = function(folder, with_code) -> boolean, reason, { path }: the settings,
 ---     as updater/engine/config_backup/core.lua gives them,
 ---   list = function(folder) -> table, listed: the names in a folder, none when it does not exist, and
 ---   listed false when it exists but the disk refused to list it,

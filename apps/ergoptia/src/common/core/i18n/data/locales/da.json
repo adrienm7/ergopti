@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "De lærte ord er stadig ved at blive læst. Prøv igen om et øjeblik.",
 	"dialog.backup.ask_secret": "Adgangskode eller gendannelseskode",
 	"dialog.backup.made": "Fil fra {date}, lavet på {system}. Den indeholder:",
+	"dialog.backup.kept_in": "De erstattede indstillinger er gemt i: {folder}",
 	"dialog.backup.has_settings": "Indstillinger, hotstrings, layouts, personlige oplysninger og personlig kode",
 	"dialog.backup.has_words": "Lærte ord",
 	"dialog.backup.has_statistics": "Statistik",

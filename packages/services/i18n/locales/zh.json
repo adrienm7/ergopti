@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "仍在读取已学习的词语。请稍后重试。",
 	"dialog.backup.ask_secret": "密码或恢复代码",
 	"dialog.backup.made": "文件日期：{date}，创建于 {system}。内容：",
+	"dialog.backup.kept_in": "被替换的设置保存在：{folder}",
 	"dialog.backup.has_settings": "设置、热字串、键盘布局、个人信息和个人代码",
 	"dialog.backup.has_words": "已学习的词语",
 	"dialog.backup.has_statistics": "统计数据",

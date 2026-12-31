@@ -140,7 +140,7 @@ _Backup_KeyOf(Text) {
 ; @param WithCode {Boolean|String} Whether its personal code comes too, "" when nobody was asked.
 ; @returns {Map|String} asks_code alone (code, launchers) when nothing changed because someone
 ;   must answer about its code, or computers (added, kept) and words (what BringWords answered, "" when
-;   the file holds none), or "" with a reason.
+;   the file holds none) and replaced (the folder of what was replaced), or "" with a reason.
 Backup_Restore(MetricsDir, Opened, Ports, &Reason := "", WithCode := "") {
 	return _KL_Transfer_WithWork(_Backup_RestoreIn.Bind(MetricsDir, Opened, Ports, WithCode), &Reason)
 }
@@ -172,5 +172,5 @@ _Backup_RestoreIn(MetricsDir, Opened, Ports, WithCode, Work) {
 	if !Ports.RestoreSettings(_BackupJob_Settings(Work), Note["system"], WithCode)
 		_KL_Transfer_Refuse("settings-failed")
 	LoggerSuccess("Backup", "Backup restored: {1} computer(s) added.", Computers["added"])
-	return Map("computers", Computers, "words", Words)
+	return Map("computers", Computers, "words", Words, "replaced", Ports.Replaced)
 }

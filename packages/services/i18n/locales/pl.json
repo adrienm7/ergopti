@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Nauczone słowa są jeszcze wczytywane. Spróbuj ponownie za chwilę.",
 	"dialog.backup.ask_secret": "Hasło lub kod odzyskiwania",
 	"dialog.backup.made": "Plik z {date}, utworzony w systemie {system}. Zawiera:",
+	"dialog.backup.kept_in": "Zastąpione ustawienia są zachowane w: {folder}",
 	"dialog.backup.has_settings": "Ustawienia, hotstringi, układy, dane osobiste i kod osobisty",
 	"dialog.backup.has_words": "Nauczone słowa",
 	"dialog.backup.has_statistics": "Statystyki",

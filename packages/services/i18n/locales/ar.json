@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "ما زالت الكلمات المتعلَّمة قيد القراءة. أعد المحاولة بعد لحظات.",
 	"dialog.backup.ask_secret": "كلمة المرور أو رمز الاسترداد",
 	"dialog.backup.made": "ملف بتاريخ {date}، أُنشئ على {system}. يحتوي على:",
+	"dialog.backup.kept_in": "الإعدادات المستبدلة محفوظة في: {folder}",
 	"dialog.backup.has_settings": "الإعدادات والاختصارات النصية والتخطيطات والمعلومات والشيفرة الشخصية",
 	"dialog.backup.has_words": "الكلمات المتعلَّمة",
 	"dialog.backup.has_statistics": "الإحصاءات",

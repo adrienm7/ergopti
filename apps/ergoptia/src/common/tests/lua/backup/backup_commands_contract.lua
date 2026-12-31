@@ -55,7 +55,7 @@ local function world(changes, answers)
 			open = function(path, secret, on_done) say("opening", path, secret) on_done({ note = NOTE }) end,
 			restore = function(_, on_done, with_code)
 				say("restoring", tostring(with_code))
-				on_done({ words = { added = 7 } })
+				on_done({ words = { added = 7 }, replaced = "/kept" })
 			end,
 		},
 		changed = function() say("changed") end,
@@ -131,6 +131,7 @@ local function restore_cases(helpers)
 		helpers.assert_true(was_said(said, "opened") ~= nil)
 		helpers.assert_contains(said[#said], "restart|restored")
 		helpers.assert_contains(said[#said], "7")
+		helpers.assert_contains(said[#said], "kept_in{size}{file}{n}{words}/kept{system}", "where what was there is kept")
 	end)
 
 	helpers.it("(backup-commands) changes nothing before the answer", function()

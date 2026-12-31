@@ -47,7 +47,7 @@ local M = {}
 ---                           this driver; log_text is the one error line of a refusal.
 ---   overrides     function  () -> table | nil. Test seam: { roots, io, clock }.
 --- }
---- @return table binding { owner = function() -> owner | nil, reason }
+--- @return table binding { owner = function() -> owner | nil, reason, recover = function(config_dir) -> undone }
 function M.new(ports)
 	assert(type(ports) == "table" and type(ports.logger) == "table" and type(ports.log) == "string",
 		"config_backup_binding needs a logger and a log tag")
@@ -92,6 +92,22 @@ function M.new(ports)
 			logger = ports.logger,
 			log = ports.log,
 		}), nil
+	end
+
+	--- Undoes a restore the program did not finish. The start calls it on every run, so the
+	--- roots are only built when there is something to undo.
+	--- @param config_dir string The configuration folder.
+	--- @return boolean undone
+	function binding.recover(config_dir)
+		local rules, err = Shared.rules(ports.defaults())
+		if not rules then
+			ports.logger.error(ports.log, "A cut restore cannot be looked for: %s.", tostring(err))
+			return false
+		end
+		local _, status = ports.file_ports().read(Shared.marker(config_dir, rules))
+		if status == "absent" then return false end
+		local owner = binding.owner()
+		return owner ~= nil and owner.recover()
 	end
 
 	return binding

@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Die gelernten Wörter werden noch gelesen. In einem Moment erneut versuchen.",
 	"dialog.backup.ask_secret": "Passwort oder Wiederherstellungscode",
 	"dialog.backup.made": "Datei vom {date}, erstellt unter {system}. Sie enthält:",
+	"dialog.backup.kept_in": "Die ersetzten Einstellungen liegen hier: {folder}",
 	"dialog.backup.has_settings": "Einstellungen, Hotstrings, Tastaturbelegungen, persönliche Angaben und persönlicher Code",
 	"dialog.backup.has_words": "Gelernte Wörter",
 	"dialog.backup.has_statistics": "Statistiken",

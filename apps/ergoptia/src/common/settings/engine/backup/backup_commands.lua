@@ -162,7 +162,9 @@ bring = function(ports, opened, with_code)
 		if not result then return refuse(ports, "restore_title", reason, "restore_failed") end
 		if result.asks_code then return ask_code(ports, opened, result.asks_code) end
 		if (opened.note.computers or 0) > 0 then ports.opened() end
-		ports.restart(sentence(ports, "restore_title"), sentence(ports, "restored", { words = result.words.added or 0 }), function()
+		local said = sentence(ports, "restored", { words = result.words.added or 0 })
+		if result.replaced then said = said .. "\n\n" .. sentence(ports, "kept_in", { folder = result.replaced }) end
+		ports.restart(sentence(ports, "restore_title"), said, function()
 			refuse(ports, "restore_title", "restart-refused", "restart_failed")
 		end)
 	end, with_code)

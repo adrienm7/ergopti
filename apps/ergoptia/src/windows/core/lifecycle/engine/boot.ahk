@@ -109,6 +109,9 @@ if !DirExist(_ConfigDir) {
 global _LogsDir := LoggerResolveLogsDir(
 		_PathsOverrides.Get(AppDirsLogsOverrideKey(), ""), _DefaultLogsDir)
 
+; A restore of the settings a power cut stopped is undone before any of them is read.
+ConfigBackup_Recover(_ConfigDir)
+
 ; Before the first of these files is read.
 ReloadHandover_KeepFiles(_ConfigDir, _LogsDir)
 

@@ -50,7 +50,7 @@ local function computer(root)
 		machine.order[#machine.order + 1] = "settings"
 		machine.with_code = with_code
 		machine.settings, machine.system = read(folder .. "/config/config.toml"), system
-		return true
+		return true, nil, { path = "/kept" }
 	end
 	function ports.words_ready() return machine.ready end
 	function ports.words()

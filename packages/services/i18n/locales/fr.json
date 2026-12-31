@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Les mots appris sont encore en cours de lecture. Réessayer dans un instant.",
 	"dialog.backup.ask_secret": "Mot de passe ou code de secours",
 	"dialog.backup.made": "Fichier du {date}, fait sous {system}. Il contient :",
+	"dialog.backup.kept_in": "Les réglages remplacés sont gardés dans : {folder}",
 	"dialog.backup.has_settings": "Réglages, hotstrings, dispositions, informations et code personnels",
 	"dialog.backup.has_words": "Mots appris",
 	"dialog.backup.has_statistics": "Statistiques",

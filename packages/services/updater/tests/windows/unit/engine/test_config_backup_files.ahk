@@ -397,8 +397,13 @@ Test("Settings backup: the newest whole one is offered (config-backup-files)", (
 
 ; Runs Fn while each file is put back by a plain copy, the native replacement
 ; having its own tests; Held is the one file another program keeps open.
-_UpdBkf_Replacing(Folder, Fn, Held := "") {
+; @param CutAt {Integer} The replacement a power cut stops, 0 for none.
+_UpdBkf_Replacing(Folder, Fn, Held := "", CutAt := 0) {
+	Calls := 0
 	Replace(This, Source, Root, Relative, &Detail) {
+		Calls += 1
+		if Calls == CutAt
+			throw Error("power cut")
 		AssertEqual(Folder, Root)
 		if Relative == Held {
 			Detail := "another program holds it"
@@ -410,8 +415,85 @@ _UpdBkf_Replacing(Folder, Fn, Held := "") {
 	; Named parameters: a list of arguments would lose the variable of the reason.
 	FSCopyReplaceAtomic.DefineProp("Call", {Call: Replace})
 	try return Fn.Call()
-	finally FSCopyReplaceAtomic.DeleteProp("Call")
+	catch Error as Err {
+		if !(Err.Message == "power cut")
+			throw Err
+	} finally FSCopyReplaceAtomic.DeleteProp("Call")
 }
+
+; The settings under Folder, without its backups.
+_UpdBkf_Image(Folder) {
+	Image := ""
+	loop files Folder . "\*", "FR" {
+		if !InStr(A_LoopFileFullPath, "\backups\")
+			Image .= SubStr(A_LoopFileFullPath, StrLen(Folder) + 2) . "=" . FileRead(A_LoopFileFullPath, "UTF-8") . " "
+	}
+	return Image
+}
+
+_UpdBkf_Dies(*) {
+	throw Error("power cut")
+}
+
+; Runs Body with a file function that stops the program.
+_UpdBkf_Stopped(Victim, Body) => UpdaterDoubles_With([[Victim, _UpdBkf_Dies]], Body)
+
+; Stops Bring at a file (0: elsewhere), then starts the program again.
+_UpdBkf_CutThenStart(Folder, Rules, Bring, CutAt) {
+	Marker := Folder . "\backups\" . Rules["unfinished"]
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, Bring, , CutAt))
+	if CutAt
+		AssertTrue(FileExist(Marker) != "", "cut at file " . CutAt)
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertFalse(FileExist(Marker) || ConfigBackup_Recover(Folder, Rules), "the next start has nothing to undo")
+}
+
+_UpdBkf_Untouched(Folder, Rules) => UpdaterLog_Of(() => AssertFalse(ConfigBackup_Recover(Folder, Rules)))
+
+; A restore that stops in the middle (power, disk) leaves either all the old settings or all the new ones.
+_UpdBkf_Cut(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work", Marker := Folder . "\backups\" . Rules["unfinished"]
+	Prepare() {
+		DirDelete(Folder, true)
+		for Name in ["a.toml", "b.toml", "same\only.toml"]
+			_UpdBkf_Write(Folder . "\" . Name, "old")
+		for Name in ["a.toml", "b.toml", "new\c.toml", "z.toml"]
+			_UpdBkf_Write(Work . "\" . Name, "new")
+	}
+	Bring() => ConfigBackup_BringIn(Folder, Work, Rules, _UpdBkf_Clock())
+	Prepare(), Old := _UpdBkf_Image(Folder)
+	AssertTrue(_UpdBkf_Replacing(Folder, Bring)["ok"])
+	New := _UpdBkf_Image(Folder)
+	AssertTrue(New != Old && !FileExist(Marker))
+	; Stops before the marker, at each file, and before the marker goes away
+	Stops := [[FSWriteDurable, 0]]
+	loop 4
+		Stops.Push([0, A_Index])
+	Stops.Push([FSDeleteStrict, 0])
+	for Stop in Stops {
+		Prepare()
+		_UpdBkf_CutThenStart(Folder, Rules, Stop[1] ? _UpdBkf_Stopped.Bind(Stop[1], Bring) : Bring, Stop[2])
+		AssertEqual(Old, _UpdBkf_Image(Folder), "cut " . A_Index)
+	}
+	; A file the disk refuses: the others are put back at once
+	Prepare(), Result := 0
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => Result := Bring(), "b.toml"))
+	AssertEqual("write " . Old, Result["reason"] . " " . _UpdBkf_Image(Folder))
+	AssertFalse(FileExist(Marker))
+	; A marker nobody can trust touches nothing
+	Id := ConfigBackup_Create(Folder, "pre_restore", , , Rules, _UpdBkf_Clock(9))["id"]
+	_UpdBkf_Write(Folder . "\a.toml", "changed"), Kept := _UpdBkf_Image(Folder)
+	for Text in ["text", '{"schema_version":2,"pre":"' . Id . '","added":[]}', '{"schema_version":1,"pre":"' . Id . '","added":["../x"]}',
+		'{"schema_version":1,"pre":"' . Id . '"}', '{"schema_version":1,"pre":"gone","added":[]}'] {
+		_UpdBkf_Write(Marker, Text)
+		_UpdBkf_Untouched(Folder, Rules)
+		AssertEqual(Kept, _UpdBkf_Image(Folder), Text)
+	}
+	_UpdBkf_Write(Marker, '{"schema_version":1,"pre":"' . Id . '","added":[]}')
+	AssertTrue(_UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertEqual(Old, _UpdBkf_Image(Folder))
+}
+Test("Settings backup: a restore cut in the middle leaves all the old settings (config-cut)", () => _UpdBkf_With(_UpdBkf_Cut))
 
 _UpdBkf_Restored(Folder, Rules) {
 	_UpdBkf_Write(Folder . "\config.toml", "old"), _UpdBkf_Write(Folder . "\sub\a.toml", "old a")
@@ -471,7 +553,7 @@ _UpdBkf_NotRestored(Folder, Rules) {
 	AssertEqual(false, Result["ok"])
 	AssertEqual("write", Result["reason"])
 	AssertEqual(Undo, Result["pre"]["path"])
-	AssertEqual("old a|new b", FileRead(Folder . "\a.toml") . "|" . FileRead(Folder . "\b.toml"))
+	AssertEqual("new a|new b", FileRead(Folder . "\a.toml") . "|" . FileRead(Folder . "\b.toml"), "nothing is half restored")
 	AssertEqual("new a", FileRead(Undo . "\config\a.toml"))
 }
 Test("Settings backup: one that cannot be put back says where the settings are (config-backup-files)",

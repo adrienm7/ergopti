@@ -102,7 +102,7 @@ _ConfigBackup_LaunchSuffixes() {
 
 ; Whether a text could hold such a key. An escape can spell any name.
 _ConfigBackup_MayLaunch(Text) {
-	if RegExMatch(Text, "\\[uUx]")
+	if InStr(Text, "\u") || InStr(Text, "\x")
 		return true
 	for _, Suffix in _ConfigBackup_LaunchSuffixes()
 		if InStr(Text, Suffix, true)

@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "המילים שנלמדו עדיין נקראות. יש לנסות שוב בעוד רגע.",
 	"dialog.backup.ask_secret": "סיסמה או קוד שחזור",
 	"dialog.backup.made": "קובץ מתאריך {date}, נוצר ב-{system}. הוא מכיל:",
+	"dialog.backup.kept_in": "ההגדרות שהוחלפו נשמרות ב: {folder}",
 	"dialog.backup.has_settings": "הגדרות, קיצורים, פריסות, מידע אישי וקוד אישי",
 	"dialog.backup.has_words": "מילים שנלמדו",
 	"dialog.backup.has_statistics": "סטטיסטיקות",

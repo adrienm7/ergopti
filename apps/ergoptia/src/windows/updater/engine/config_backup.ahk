@@ -40,7 +40,7 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 
 ; Reads and validates the config_backup block of the shared updater defaults.
 ; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
-; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map), device_files (Map),
+; @returns {Map} folder, manifest, unfinished, kinds (Map), extensions (Array), excluded (Map), device_files (Map),
 ;   code_extensions (Array), code_files (Array), settings_file, code_switches (Array).
 ; @throws {Error} When the block is missing or invalid.
 ConfigBackup_Rules(Defaults?) {
@@ -54,6 +54,8 @@ ConfigBackup_Rules(Defaults?) {
 		if !Block.Has(Key) || !_ConfigBackup_IsName(Block[Key])
 			throw Error("config_backup needs a folder and a manifest name")
 	}
+	if !_ConfigBackup_IsName(Block.Get("unfinished", ""))
+		throw Error("config_backup does not name the file of an unfinished restore")
 	if !Block.Has("kinds") || !(Block["kinds"] is Map)
 		throw Error("config_backup needs two distinct kind prefixes")
 	Kinds := Block["kinds"]
@@ -101,7 +103,7 @@ ConfigBackup_Rules(Defaults?) {
 	for _, Name in Code["files"]
 		if !_ConfigBackup_IsName(Name) || !_ConfigBackup_EndsWith(Extensions, Name)
 			throw Error("config_backup copies no such file of personal code")
-	return Map("folder", Block["folder"], "manifest", Block["manifest"],
+	return Map("folder", Block["folder"], "manifest", Block["manifest"], "unfinished", Block["unfinished"],
 		"kinds", Map("pre_install", Kinds["pre_install"], "pre_restore", Kinds["pre_restore"]),
 		"extensions", Extensions, "excluded", Excluded, "device_files", DeviceFiles,
 		"code_extensions", Code["extensions"], "code_files", Code["files"], "settings_file", Code["settings_file"], "code_switches", Code["switches"])
@@ -434,23 +436,10 @@ ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := Co
 		try LoggerError("ConfigBackup", "Restore refused: the current configuration could not be backed up ({1}).", Err.Message)
 		return Map("ok", false, "reason", "backup", "pre", 0)
 	}
-	if !_ConfigBackup_WriteBack(Record["path"] . "\config", Record["files"], ConfigDir, Pre)
+	if !_ConfigBackup_WriteBack(Record["path"] . "\config", Record["files"], ConfigDir, Pre, Rules)
 		return Map("ok", false, "reason", "write", "pre", Pre)
 	try LoggerSuccess("ConfigBackup", "Configuration restored from {1} ({2} file(s)).", Record["path"], Record["files"].Length)
 	return Map("ok", true, "reason", "", "pre", Pre)
-}
-
-; Writes the copies of a backup over the current configuration.
-; @param Pre {Map} The backup of what is replaced, named when a write fails.
-_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre) {
-	for _, Relative in Files {
-		if !FSCopyReplaceAtomic(_ConfigBackup_Join(Source, Relative), ConfigDir, Relative, &Detail) {
-			try LoggerError("ConfigBackup", "Restore failed writing '{1}': {2}; the replaced configuration is in {3}.",
-				Relative, Detail, Pre["path"])
-			return false
-		}
-	}
-	return true
 }
 
 
@@ -519,7 +508,7 @@ ConfigBackup_BringIn(ConfigDir, Source, Rules := ConfigBackup_Rules(), ClockFn :
 		try LoggerError("ConfigBackup", "Saved configuration refused: the current one could not be backed up ({1}).", Err.Message)
 		return Map("ok", false, "reason", "backup", "pre", 0)
 	}
-	if !_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre)
+	if !_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre, Rules)
 		return Map("ok", false, "reason", "write", "pre", Pre)
 	try LoggerSuccess("ConfigBackup", "Saved configuration brought in ({1} file(s)).", Files.Length)
 	return Map("ok", true, "reason", "", "pre", Pre)

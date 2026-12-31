@@ -8494,6 +8494,7 @@
 	"dialog.backup.words_not_ready": "Вивчені слова ще читаються. Спробуйте ще раз за мить.",
 	"dialog.backup.ask_secret": "Пароль або код відновлення",
 	"dialog.backup.made": "Файл від {date}, створений у {system}. Він містить:",
+	"dialog.backup.kept_in": "Замінені налаштування збережено тут: {folder}",
 	"dialog.backup.has_settings": "Налаштування, хотстринги, розкладки, особисті дані та особистий код",
 	"dialog.backup.has_words": "Вивчені слова",
 	"dialog.backup.has_statistics": "Статистика",
