@@ -76,6 +76,8 @@ releases on GitHub, which learns the address of the phone as any site does, and 
 | `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |
 | `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                                 | When the user turns the option on |
+| `POST_NOTIFICATIONS`                                   | The speed at the top of the screen, the summaries and the reminders, made on the phone   | When the user turns one on        |
+| `POST_PROMOTED_NOTIFICATIONS`                          | The same speed as a chip, from Android 16 on                                             | Never: Android grants it          |
 
 ## The store page
 

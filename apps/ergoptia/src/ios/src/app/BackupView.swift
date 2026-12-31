@@ -83,7 +83,9 @@ struct BackupView: View {
 		.navigationTitle(Place.backup.title)
 		.fileExporter(isPresented: $isExporting, document: document, contentType: .json, defaultFilename: BackupView.name) { result in
 			switch result {
-			case .success: model.notice = "Sauvegarde enregistrée."
+			case .success:
+				model.notice = "Sauvegarde enregistrée."
+				model.noteSaved()
 			case .failure(let error): model.problem = "Sauvegarde non écrite : \(error.localizedDescription)"
 			}
 		}

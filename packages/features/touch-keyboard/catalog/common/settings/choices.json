@@ -559,5 +559,47 @@
 			"id": "en_contracted",
 			"name": "Anglais abrégé"
 		}
+	],
+	"noticeDays": [
+		{
+			"id": "all",
+			"name": "Tous les jours"
+		},
+		{
+			"id": "work",
+			"name": "Du lundi au vendredi"
+		},
+		{
+			"id": "end",
+			"name": "Samedi et dimanche"
+		},
+		{
+			"id": "1",
+			"name": "Lundi"
+		},
+		{
+			"id": "2",
+			"name": "Mardi"
+		},
+		{
+			"id": "3",
+			"name": "Mercredi"
+		},
+		{
+			"id": "4",
+			"name": "Jeudi"
+		},
+		{
+			"id": "5",
+			"name": "Vendredi"
+		},
+		{
+			"id": "6",
+			"name": "Samedi"
+		},
+		{
+			"id": "7",
+			"name": "Dimanche"
+		}
 	]
 }

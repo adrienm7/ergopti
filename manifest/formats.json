@@ -756,6 +756,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-notices",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/notices.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-practice",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/practice.json"],
 			"version": 1

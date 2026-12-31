@@ -6284,6 +6284,27 @@
 				"second.weights": ["string"]
 			}
 		},
+		"touch-keyboard-notices": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"kinds": ["list"],
+				"kinds[]": ["table"],
+				"kinds[].at": ["string"],
+				"kinds[].fact": ["string"],
+				"kinds[].id": ["string"],
+				"kinds[].least": ["number"],
+				"kinds[].opens": ["string"],
+				"kinds[].rest": ["number"],
+				"kinds[].text": ["string"],
+				"kinds[].title": ["string"],
+				"rules": ["table"],
+				"rules.days": ["number"],
+				"rules.grace": ["number"],
+				"rules.latest": ["number"],
+				"rules.stride": ["number"]
+			}
+		},
 		"touch-keyboard-practice": {
 			"version": 1,
 			"shape": {
@@ -6316,7 +6337,9 @@
 				"rows": ["table"],
 				"rows.*": ["table"],
 				"rows.*.help": ["string"],
-				"rows.*.label": ["string"]
+				"rows.*.label": ["string"],
+				"texts": ["table"],
+				"texts.*": ["string"]
 			}
 		},
 		"touch-keyboard-settings-pages": {
@@ -6583,6 +6606,13 @@
 				"links": ["table"],
 				"links.schemes": ["list"],
 				"links.schemes[]": ["string"],
+				"live": ["table"],
+				"live.every": ["number"],
+				"live.graphHeight": ["number"],
+				"live.graphWidth": ["number"],
+				"live.icon": ["number"],
+				"live.margin": ["number"],
+				"live.unit": ["number"],
 				"loops": ["table"],
 				"loops.back": ["number"],
 				"loops.chosen": ["number"],
@@ -6843,6 +6873,25 @@
 				"loops.turns[]": ["string"],
 				"morse": ["table"],
 				"morse.key": ["string"],
+				"notices": ["table"],
+				"notices.access": ["string"],
+				"notices.allow": ["string"],
+				"notices.bubble": ["string"],
+				"notices.channelLive": ["string"],
+				"notices.channelSilent": ["string"],
+				"notices.channelSound": ["string"],
+				"notices.given": ["string"],
+				"notices.go": ["string"],
+				"notices.later": ["string"],
+				"notices.missing": ["string"],
+				"notices.page": ["string"],
+				"notices.refused": ["string"],
+				"notices.speed": ["string"],
+				"notices.stop": ["string"],
+				"notices.summary": ["string"],
+				"notices.unit": ["string"],
+				"notices.waiting": ["string"],
+				"notices.why": ["string"],
 				"pen": ["table"],
 				"pen.how": ["string"],
 				"pen.zone": ["string"],

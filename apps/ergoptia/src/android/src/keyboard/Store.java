@@ -385,13 +385,19 @@ final class Store {
 		}
 	}
 
-	static Hotstrings hotstrings(Context c) {
+	/** Those that come with the application, of the families turned on; none of the user's own. */
+	static Hotstrings shipped(Context c) {
 		Hotstrings h = new Hotstrings();
 		try {
 			for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}
+		return h;
+	}
+
+	static Hotstrings hotstrings(Context c) {
+		Hotstrings h = shipped(c);
 		for (String s : mine(c).split("\n")) {
 			int i = s.indexOf('=');
 			if (

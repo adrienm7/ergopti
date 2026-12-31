@@ -47,6 +47,11 @@ const SPEED_CASES = repoPaths.abs(
 	'metrics',
 	'tests/common/unit/live_wpm_produced_text_vectors.json'
 );
+/** When a notification of the phones is due. */
+const NOTICE_CASES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/notice_vectors.json'
+);
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
@@ -165,7 +170,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing'];
+const TEXTS = ['emoji', 'mail', 'typing', 'notices'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -459,7 +464,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, NOTICE_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

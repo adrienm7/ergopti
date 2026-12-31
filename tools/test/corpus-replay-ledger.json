@@ -66,6 +66,11 @@
 					"windows",
 					"macos",
 					"linux"
+				],
+				"packages/features/touch-keyboard/tests/common/unit/notice_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
 				]
 			}
 		},

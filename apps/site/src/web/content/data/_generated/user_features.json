@@ -11734,6 +11734,456 @@
 			}
 		},
 		{
+			"id": "phone-speed-outside",
+			"module": "packages/features/touch-keyboard",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "speed-display",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "speed-display",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "speed-display",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS lets a keyboard draw nothing outside its own keys.",
+						"fr": "iOS ne laisse un clavier rien dessiner hors de ses touches."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "statusSpeed",
+					"name": {
+						"en": "Speed at the top of the screen",
+						"fr": "Vitesse en haut de l’écran"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "statusChip",
+					"name": {
+						"en": "Number in a chip",
+						"fr": "Nombre dans une pastille"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "speedBubble",
+					"name": {
+						"en": "Speed in a bubble",
+						"fr": "Vitesse dans une bulle"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "The speed outside the phone keyboard",
+					"summary": "A number beside the clock, or a small bubble above the keys, shows the words per minute.",
+					"details": "It is there only while typing, changes at most once a second, and leaves a moment after the last key. A silent notification draws the curve of the last minute. Nothing shows for a password, in a private field or on a locked screen. A tile of the quick settings turns it on and off. It is off at first.",
+					"keywords": [
+						"wpm",
+						"speed",
+						"status bar",
+						"bubble"
+					]
+				},
+				"fr": {
+					"name": "La vitesse hors du clavier du téléphone",
+					"summary": "Un nombre à côté de l’heure, ou une petite bulle au-dessus des touches, montre les mots par minute.",
+					"details": "Elle n’est là que pendant la frappe, change au plus une fois par seconde et part un instant après la dernière touche. Une notification silencieuse dessine la courbe de la dernière minute. Rien ne se montre pour un mot de passe, dans un champ privé ni sur un écran verrouillé. Une tuile des réglages rapides la coupe et la remet. C’est coupé au départ.",
+					"keywords": [
+						"vitesse",
+						"mots par minute",
+						"barre d’état",
+						"bulle"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-notifications",
+			"module": "packages/features/touch-keyboard",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": {
+						"en": "The hotstring of the day, an old backup and the words to review. The summaries would show old figures.",
+						"fr": "La hotstring du jour, la sauvegarde ancienne et les mots à relire. Les bilans montreraient d’anciens chiffres."
+					}
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "noticeMost",
+					"name": {
+						"en": "A day, at most",
+						"fr": "Par jour, au plus"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeSound",
+					"name": {
+						"en": "With the sound of the phone",
+						"fr": "Avec le son du téléphone"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeDay",
+					"name": {
+						"en": "Summary of the day",
+						"fr": "Bilan du jour"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeDayHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeDayDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeWeek",
+					"name": {
+						"en": "Summary of the last 7 days",
+						"fr": "Bilan de la semaine"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeWeekHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeWeekDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeTrick",
+					"name": {
+						"en": "Hotstring of the day",
+						"fr": "Hotstring du jour"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeTrickHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeTrickDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeExercise",
+					"name": {
+						"en": "Exercise of the day",
+						"fr": "Exercice du jour"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeExerciseHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeExerciseDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeReady",
+					"name": {
+						"en": "Language ready",
+						"fr": "Langue prête"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeReadyHour",
+					"name": {
+						"en": "From",
+						"fr": "À partir de"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeReadyDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "noticeBackup",
+					"name": {
+						"en": "Backup reminder",
+						"fr": "Rappel de sauvegarde"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeBackupHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeBackupDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeWords",
+					"name": {
+						"en": "Learned words reminder",
+						"fr": "Rappel des mots appris"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeWordsHour",
+					"name": {
+						"en": "Hour",
+						"fr": "Heure"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "noticeWordsDays",
+					"name": {
+						"en": "Days",
+						"fr": "Jours"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Notifications chosen one by one",
+					"summary": "A summary of the day or the week, an old backup, words to review or a hotstring to try.",
+					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.",
+					"keywords": [
+						"notification",
+						"summary",
+						"reminder",
+						"backup"
+					]
+				},
+				"fr": {
+					"name": "Des notifications choisies une par une",
+					"summary": "Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer.",
+					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.",
+					"keywords": [
+						"notification",
+						"bilan",
+						"rappel",
+						"sauvegarde"
+					]
+				}
+			}
+		},
+		{
 			"id": "layout-emulation",
 			"module": "packages/layout/layouts",
 			"category": "layout",
@@ -16838,6 +17288,8 @@
 						"typing-statistics",
 						"private-statistics",
 						"speed-display",
+						"phone-speed-outside",
+						"phone-notifications",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-physical-shortcuts",

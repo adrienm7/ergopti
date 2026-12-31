@@ -56,7 +56,7 @@ test('the numbers of the dictionary are whole in Java', () => {
 test('both phones hold every value of the shared files', () => {
 	const java = makeData.sharedClass();
 	const joined = { Tuning: makeData.tuning(), Texts: makeData.texts() };
-	for (const { type, output } of FILES.slice(0, 2)) {
+	for (const { type, output, without = [] } of FILES.slice(0, 2)) {
 		const data = joined[type];
 		const swift = fs.readFileSync(output, 'utf8');
 		const block = new RegExp(`static final class ${type} \\{\\n([\\s\\S]*?)\\n\\t\\}`).exec(
@@ -67,6 +67,8 @@ test('both phones hold every value of the shared files', () => {
 			.reduce((sum, [, values]) => sum + Object.keys(values).length, 0);
 		assert.ok(count > 0);
 		assert.equal(block.match(/static final /g).length, count, `${type} of Android`);
-		assert.equal(swift.match(/static let /g).length, count, `${type} of iOS`);
+		// What iOS lets no keyboard do is left out by name, and the name must still be there.
+		const left = without.reduce((sum, part) => sum + Object.keys(data[part]).length, 0);
+		assert.equal(swift.match(/static let /g).length, count - left, `${type} of iOS`);
 	}
 });

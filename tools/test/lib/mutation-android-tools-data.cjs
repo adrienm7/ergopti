@@ -50,7 +50,8 @@ const SHARED = {
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
 	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
-	texts: { stats: { empty: 'Rien' } },
+	texts: { stats: { empty: 'Rien' }, notices: { channelLive: 'Speed' } },
+	notices: { rules: { days: 7 }, kinds: [{ id: 'noticeDay', at: 'hour', title: 'Today' }] },
 	mail: { most: 1 },
 	chords: { least: 2 },
 	drawn: { elision: 20 },
@@ -96,7 +97,8 @@ const REAL = [
 	['dictionary.package', 'catalog/common/constants.toml'],
 	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
-	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
+	[`${products.name('app', 'slug')}.shared`, 'metrics/data/wpm_widget/constants.toml']
 ];
 
 /**

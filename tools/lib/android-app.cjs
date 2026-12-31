@@ -71,6 +71,10 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		// The times of the statistics, how long a workflow may wait, and what one may hold.
 		'{ergoptia.shared}/core/timing/data/constants.toml',
+		// How the readouts of the live speed look on the computers.
+		'{ergoptia.shared}/metrics/data/wpm_widget/constants.toml',
+		// When a notification is due: the cases both phones replay.
+		'{packages}/features/touch-keyboard/tests/common/unit/notice_vectors.json',
 		'{workflows}/catalog/common/steps.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',

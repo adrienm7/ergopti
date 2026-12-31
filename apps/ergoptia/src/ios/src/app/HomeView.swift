@@ -25,6 +25,19 @@ struct HomeView: View {
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif
 			.sheet(item: $model.replacement) { ReplaceView(replacement: $0) }
+			.alert(
+				Texts.Notices.access, isPresented: .init(get: { model.asksToNotify != nil }, set: { if !$0 { model.asksToNotify = nil } }),
+				presenting: model.asksToNotify
+			) { turned in
+				Button(Texts.Notices.go) { model.answer(notify: true, for: turned) }
+				Button(Texts.Notices.later, role: .cancel) { model.answer(notify: false, for: turned) }
+			} message: { _ in
+				Text(Texts.Notices.why)
+			}
+			.task { await model.planNotices() }
+			.onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+				Task { await model.planNotices() }
+			}
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")

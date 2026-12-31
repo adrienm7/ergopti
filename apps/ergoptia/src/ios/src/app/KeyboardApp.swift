@@ -2,6 +2,7 @@
 
 import KeyboardCore
 import SwiftUI
+@preconcurrency import UserNotifications
 
 @main
 struct KeyboardApp: App {
@@ -25,9 +26,15 @@ final class AppModel: ObservableObject {
 	/// What the keyboard counted, and when it said so.
 	@Published var counted: (statistics: Statistics, date: Date)?
 	let statisticsRules: StatisticsRules
+	let notices: Notices
+	/// What iOS answered when it was asked to let the app notify.
+	@Published var noticeAccess = UNAuthorizationStatus.notDetermined
+	/// The notifications just turned on, while the user is told why iOS will ask for the permission.
+	@Published var asksToNotify: [String]?
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			follow(noticesOf: oldValue)
 		}
 	}
 	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
@@ -65,6 +72,7 @@ final class AppModel: ObservableObject {
 			// Those the keyboard has done are of no more use.
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
+			notices = try Store.notices()
 			var settings = try Store.settings(catalog)
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }

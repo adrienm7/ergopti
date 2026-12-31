@@ -362,6 +362,7 @@ final class BackupPage {
 			} finally {
 				o.close();
 			}
+			NoticeFacts.savedOn(ui.a, java.time.LocalDate.now());
 			ui.say("Réglages exportés");
 		} else return false;
 		return true;

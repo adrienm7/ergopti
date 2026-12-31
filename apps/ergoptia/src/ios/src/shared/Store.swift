@@ -62,6 +62,7 @@ enum Store {
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
 	private static var touchesFile: URL { ownFolder.appendingPathComponent("touches.json") }
+	private static var noticedFile: URL { ownFolder.appendingPathComponent("noticed.json") }
 	private static let statisticsName = "statistics.json"
 	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
 	/// The same numbers for the app to show: the keyboard writes them there only with full access.
@@ -354,6 +355,13 @@ enum Store {
 	}
 
 	// ======= Statistics =======
+
+	/// What the notifications remember; nothing yet at first.
+	static func noticed() -> Noticed { json(noticedFile, Noticed.self) ?? Noticed() }
+
+	static func save(_ noticed: Noticed) throws { try JSONEncoder().encode(noticed).write(to: noticedFile, options: .atomic) }
+
+	static func notices() throws -> Notices { try Notices(json: Data(text("notices.json").utf8)) }
 
 	static func statisticsRules() throws -> StatisticsRules { try StatisticsRules(json: data("statistics.json")) }
 

@@ -1,0 +1,309 @@
+{
+	"_comment": "When a notification of the phones is due, and what the number of the live speed says: Java and Swift replay these cases. plans: now is local time; facts are those of today and of the days after, the last ones standing for the rest of the week when there are fewer; on gives the hour and the days of each kind turned on; sent the day each last came; due what comes, in order. live: each look is a time, the speed of the moment and when the last key was, in ms; shown is what stands after it, -1 for nothing.",
+	"plans": [
+		{
+			"name": "all is off at installation",
+			"now": "2026-12-29T19:00",
+			"most": 5,
+			"on": {},
+			"sent": {},
+			"facts": [
+				{ "dayKeys": 4210, "daySpeed": 58, "dayMinutes": 34, "streakAtRisk": 9, "goal": 1 }
+			],
+			"due": []
+		},
+		{
+			"name": "the summary of the day comes at its hour, its numbers in groups of three",
+			"now": "2026-12-29T19:00",
+			"most": 1,
+			"on": { "noticeDay": { "hour": 20, "days": "all" } },
+			"sent": {},
+			"facts": [{ "dayKeys": 4210, "daySpeed": 58, "dayMinutes": 34 }, {}],
+			"due": [
+				{
+					"id": "noticeDay",
+					"at": "2026-12-29T20:00",
+					"title": "Bilan du jour",
+					"text": "58 mots par minute, 4\u202f210 touches, 34 min de frappe."
+				}
+			]
+		},
+		{
+			"name": "a day of too few keys has no summary",
+			"now": "2026-12-29T19:00",
+			"most": 1,
+			"on": { "noticeDay": { "hour": 20, "days": "all" } },
+			"sent": {},
+			"facts": [{ "dayKeys": 99, "daySpeed": 58, "dayMinutes": 1 }, {}],
+			"due": []
+		},
+		{
+			"name": "one missed by less than an hour comes now",
+			"now": "2026-12-29T20:59",
+			"most": 1,
+			"on": { "noticeDay": { "hour": 20, "days": "all" } },
+			"sent": {},
+			"facts": [{ "dayKeys": 100, "daySpeed": 40, "dayMinutes": 1 }, {}],
+			"due": [
+				{
+					"id": "noticeDay",
+					"at": "2026-12-29T20:59",
+					"title": "Bilan du jour",
+					"text": "40 mots par minute, 100 touches, 1 min de frappe."
+				}
+			]
+		},
+		{
+			"name": "one missed by an hour is gone",
+			"now": "2026-12-29T21:00",
+			"most": 1,
+			"on": { "noticeDay": { "hour": 20, "days": "all" } },
+			"sent": {},
+			"facts": [{ "dayKeys": 100, "daySpeed": 40, "dayMinutes": 1 }, {}],
+			"due": []
+		},
+		{
+			"name": "one that came today does not come again",
+			"now": "2026-12-29T20:10",
+			"most": 5,
+			"on": { "noticeDay": { "hour": 20, "days": "all" } },
+			"sent": { "noticeDay": "2026-12-29" },
+			"facts": [{ "dayKeys": 100, "daySpeed": 40, "dayMinutes": 1 }, {}],
+			"due": []
+		},
+		{
+			"name": "the summary of the week on Sunday alone",
+			"now": "2026-12-29T12:00",
+			"most": 1,
+			"on": { "noticeWeek": { "hour": 18, "days": "7" } },
+			"sent": {},
+			"facts": [{ "weekKeys": 21000, "weekSpeed": 61, "weekMinutes": 180 }],
+			"due": [
+				{
+					"id": "noticeWeek",
+					"at": "2027-01-03T18:00",
+					"title": "Bilan des 7 derniers jours",
+					"text": "61 mots par minute, 21\u202f000 touches, 180 min de frappe."
+				}
+			]
+		},
+		{
+			"name": "a goal reached before its hour waits for it",
+			"now": "2026-12-29T07:10",
+			"most": 1,
+			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
+			"sent": {},
+			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"due": [
+				{
+					"id": "noticeGoal",
+					"at": "2026-12-29T08:00",
+					"title": "Objectif atteint",
+					"text": "2\u202f000 touches aujourd’hui."
+				}
+			]
+		},
+		{
+			"name": "a goal reached after its hour comes at once",
+			"now": "2026-12-29T15:42",
+			"most": 1,
+			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
+			"sent": {},
+			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"due": [
+				{
+					"id": "noticeGoal",
+					"at": "2026-12-29T15:42",
+					"title": "Objectif atteint",
+					"text": "2\u202f000 touches aujourd’hui."
+				}
+			]
+		},
+		{
+			"name": "nothing comes by itself late in the evening",
+			"now": "2026-12-29T22:00",
+			"most": 1,
+			"on": { "noticeGoal": { "hour": 8, "days": "all" } },
+			"sent": {},
+			"facts": [{ "goal": 1, "dayKeys": 2000 }, {}],
+			"due": []
+		},
+		{
+			"name": "what still holds the next day comes then",
+			"now": "2026-12-29T22:30",
+			"most": 1,
+			"on": { "noticeReady": { "hour": 9, "days": "all" } },
+			"sent": {},
+			"facts": [{ "ready": 1 }, { "ready": 1 }, {}],
+			"due": [
+				{
+					"id": "noticeReady",
+					"at": "2026-12-30T09:00",
+					"title": "Langue prête",
+					"text": "Ses mots sont sur le téléphone : les suggestions s’en servent."
+				}
+			]
+		},
+		{
+			"name": "with one a day, the streak wins over the hotstring of the day that would come before it",
+			"now": "2026-12-29T08:00",
+			"most": 1,
+			"on": {
+				"noticeTrick": { "hour": 9, "days": "all" },
+				"noticeStreak": { "hour": 19, "days": "all" }
+			},
+			"sent": {},
+			"facts": [{ "trick": 1, "trigger": "bjr", "output": "bonjour", "streakAtRisk": 12 }, {}],
+			"due": [
+				{
+					"id": "noticeStreak",
+					"at": "2026-12-29T19:00",
+					"title": "Série de 12 jours",
+					"text": "Elle s’arrête ce soir sans quelques mots."
+				}
+			]
+		},
+		{
+			"name": "with two a day both come, in the order of their hours",
+			"now": "2026-12-29T08:00",
+			"most": 2,
+			"on": {
+				"noticeTrick": { "hour": 9, "days": "all" },
+				"noticeStreak": { "hour": 19, "days": "all" }
+			},
+			"sent": {},
+			"facts": [{ "trick": 1, "trigger": "bjr", "output": "bonjour", "streakAtRisk": 12 }, {}],
+			"due": [
+				{
+					"id": "noticeTrick",
+					"at": "2026-12-29T09:00",
+					"title": "Hotstring du jour",
+					"text": "bjr écrit « bonjour »."
+				},
+				{
+					"id": "noticeStreak",
+					"at": "2026-12-29T19:00",
+					"title": "Série de 12 jours",
+					"text": "Elle s’arrête ce soir sans quelques mots."
+				}
+			]
+		},
+		{
+			"name": "what came today counts in the most of the day",
+			"now": "2026-12-29T12:00",
+			"most": 1,
+			"on": { "noticeStreak": { "hour": 19, "days": "all" } },
+			"sent": { "noticeTrick": "2026-12-29" },
+			"facts": [{ "streakAtRisk": 12 }, {}],
+			"due": []
+		},
+		{
+			"name": "a short streak is not worth a word",
+			"now": "2026-12-29T12:00",
+			"most": 1,
+			"on": { "noticeStreak": { "hour": 19, "days": "all" } },
+			"sent": {},
+			"facts": [{ "streakAtRisk": 2 }, {}],
+			"due": []
+		},
+		{
+			"name": "on working days, Saturday and Sunday are left out",
+			"now": "2027-01-01T10:00",
+			"most": 1,
+			"on": { "noticeTrick": { "hour": 9, "days": "work" } },
+			"sent": {},
+			"facts": [
+				{ "trick": 1, "trigger": "bjr", "output": "bonjour" },
+				{ "trick": 1, "trigger": "bjr", "output": "bonjour" },
+				{ "trick": 1, "trigger": "bjr", "output": "bonjour" },
+				{ "trick": 1, "trigger": "bjr", "output": "bonjour" },
+				{}
+			],
+			"due": [
+				{
+					"id": "noticeTrick",
+					"at": "2027-01-04T09:00",
+					"title": "Hotstring du jour",
+					"text": "bjr écrit « bonjour »."
+				}
+			]
+		},
+		{
+			"name": "at the end of the week alone",
+			"now": "2027-01-01T10:00",
+			"most": 1,
+			"on": { "noticeTrick": { "hour": 9, "days": "end" } },
+			"sent": {},
+			"facts": [{ "trick": 1, "trigger": "bjr", "output": "bonjour" }],
+			"due": [
+				{
+					"id": "noticeTrick",
+					"at": "2027-01-02T09:00",
+					"title": "Hotstring du jour",
+					"text": "bjr écrit « bonjour »."
+				},
+				{
+					"id": "noticeTrick",
+					"at": "2027-01-03T09:00",
+					"title": "Hotstring du jour",
+					"text": "bjr écrit « bonjour »."
+				}
+			]
+		},
+		{
+			"name": "an old backup is told once a month",
+			"now": "2026-12-29T09:00",
+			"most": 1,
+			"on": { "noticeBackup": { "hour": 10, "days": "all" } },
+			"sent": { "noticeBackup": "2026-11-30" },
+			"facts": [{ "backupAge": 59 }, { "backupAge": 60 }, { "backupAge": 61 }],
+			"due": [
+				{
+					"id": "noticeBackup",
+					"at": "2026-12-30T10:00",
+					"title": "Sauvegarde ancienne",
+					"text": "Aucun fichier de sauvegarde depuis 60 jours."
+				}
+			]
+		},
+		{
+			"name": "none a day means none",
+			"now": "2026-12-29T09:00",
+			"most": 0,
+			"on": { "noticeTrick": { "hour": 10, "days": "all" } },
+			"sent": {},
+			"facts": [{ "trick": 1, "trigger": "bjr", "output": "bonjour" }],
+			"due": []
+		}
+	],
+	"live": [
+		{
+			"name": "it appears with the first speed, changes once a second at most, and leaves 3 s after the last key",
+			"looks": [
+				{ "at": 0, "speed": 0, "key": 0, "shown": -1 },
+				{ "at": 200, "speed": 12, "key": 200, "shown": 12 },
+				{ "at": 700, "speed": 40, "key": 700, "shown": 12 },
+				{ "at": 1199, "speed": 41, "key": 1199, "shown": 12 },
+				{ "at": 1200, "speed": 42, "key": 1200, "shown": 42 },
+				{ "at": 2200, "speed": 38, "key": 1200, "shown": 38 },
+				{ "at": 4200, "speed": 30, "key": 1200, "shown": 30 },
+				{ "at": 4201, "speed": 30, "key": 1200, "shown": -1 },
+				{ "at": 4300, "speed": 33, "key": 4300, "shown": 33 }
+			]
+		},
+		{
+			"name": "a field that is not counted takes it away at once",
+			"looks": [
+				{ "at": 0, "speed": 60, "key": 0, "shown": 60 },
+				{ "at": 100, "speed": 0, "key": 0, "shown": -1 }
+			]
+		},
+		{
+			"name": "a clock set back does not hold the number",
+			"looks": [
+				{ "at": 9000, "speed": 60, "key": 9000, "shown": 60 },
+				{ "at": 100, "speed": 50, "key": 100, "shown": 50 }
+			]
+		}
+	]
+}

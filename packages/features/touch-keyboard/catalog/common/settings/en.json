@@ -944,6 +944,128 @@
 		"statsBar": {
 			"label": "Speed in the bar",
 			"help": "Words per minute of the last seconds"
+		},
+		"noticeMost": {
+			"label": "A day, at most"
+		},
+		"noticeSound": {
+			"label": "With the sound of the phone",
+			"help": "Otherwise, they arrive silently"
+		},
+		"noticeDay": {
+			"label": "Summary of the day"
+		},
+		"noticeDayHour": {
+			"label": "Hour"
+		},
+		"noticeDayDays": {
+			"label": "Days"
+		},
+		"noticeWeek": {
+			"label": "Summary of the last 7 days"
+		},
+		"noticeWeekHour": {
+			"label": "Hour"
+		},
+		"noticeWeekDays": {
+			"label": "Days"
+		},
+		"noticeTrick": {
+			"label": "Hotstring of the day"
+		},
+		"noticeTrickHour": {
+			"label": "Hour"
+		},
+		"noticeTrickDays": {
+			"label": "Days"
+		},
+		"noticeExercise": {
+			"label": "Exercise of the day"
+		},
+		"noticeExerciseHour": {
+			"label": "Hour"
+		},
+		"noticeExerciseDays": {
+			"label": "Days"
+		},
+		"noticeReady": {
+			"label": "Language ready"
+		},
+		"noticeReadyHour": {
+			"label": "From"
+		},
+		"noticeReadyDays": {
+			"label": "Days"
+		},
+		"noticeBackup": {
+			"label": "Backup reminder"
+		},
+		"noticeBackupHour": {
+			"label": "Hour"
+		},
+		"noticeBackupDays": {
+			"label": "Days"
+		},
+		"noticeWords": {
+			"label": "Learned words reminder"
+		},
+		"noticeWordsHour": {
+			"label": "Hour"
+		},
+		"noticeWordsDays": {
+			"label": "Days"
+		},
+		"statusSpeed": {
+			"label": "Speed at the top of the screen",
+			"help": "A number beside the clock, and a silent notification with the curve"
+		},
+		"statusChip": {
+			"label": "Number in a chip",
+			"help": "From Android 16 on, if the phone accepts it"
+		},
+		"speedBubble": {
+			"label": "Speed in a bubble",
+			"help": "A small bubble above the keyboard, moved with a finger"
 		}
+	},
+	"texts": {
+		"Série de {streakAtRisk} jours": "{streakAtRisk} days in a row",
+		"Elle s’arrête ce soir sans quelques mots.": "The streak ends tonight without a few words.",
+		"Objectif atteint": "Goal reached",
+		"{dayKeys} touches aujourd’hui.": "{dayKeys} keys today.",
+		"Nouveau record": "New record",
+		"{record} mots par minute aujourd’hui, le meilleur jour jusqu’ici.": "{record} words per minute today, the best day so far.",
+		"Langue prête": "Language ready",
+		"Ses mots sont sur le téléphone : les suggestions s’en servent.": "Its words are on the phone: the suggestions use them.",
+		"Sauvegarde ancienne": "Old backup",
+		"Aucun fichier de sauvegarde depuis {backupAge} jours.": "No backup file for {backupAge} days.",
+		"Bilan des 7 derniers jours": "The last 7 days",
+		"{weekSpeed} mots par minute, {weekKeys} touches, {weekMinutes} min de frappe.": "{weekSpeed} words per minute, {weekKeys} keys, {weekMinutes} min of typing.",
+		"Bilan du jour": "Today",
+		"{daySpeed} mots par minute, {dayKeys} touches, {dayMinutes} min de frappe.": "{daySpeed} words per minute, {dayKeys} keys, {dayMinutes} min of typing.",
+		"{newWords} mots appris à relire": "{newWords} learned words to review",
+		"Garder les bons, oublier les autres.": "Keep the good ones, forget the others.",
+		"Exercice du jour": "Exercise of the day",
+		"Quelques mots, une minute.": "A few words, one minute.",
+		"Hotstring du jour": "Hotstring of the day",
+		"{trigger} écrit « {output} ».": "{trigger} writes “{output}”.",
+		"{speed} mots par minute": "{speed} words per minute",
+		"Notifications": "Notifications",
+		"Bilans et rappels, tous coupés au départ": "Summaries and reminders, all off at first",
+		"Accord du téléphone": "Permission of the phone",
+		"Il manque encore : rien ne s’affiche. Un appui le demande.": "Still missing: nothing is shown. A tap asks for it.",
+		"Donné": "Given",
+		"Demandé à la première activée": "Asked for at the first one turned on",
+		"MPM": "WPM",
+		"Vitesse de frappe": "Typing speed",
+		"Notifications silencieuses": "Silent notifications",
+		"Notifications avec le son": "Notifications with sound",
+		"Ne plus afficher": "Stop showing",
+		"Le téléphone va demander l’accord pour les notifications. Il sert à ce qui est activé sur cette page, et à rien d’autre.": "The phone will ask for permission to notify. It is used for what is turned on in this page, and nothing else.",
+		"Continuer": "Continue",
+		"Pas maintenant": "Not now",
+		"Le téléphone refuse les notifications de cette application.": "The phone refuses the notifications of this application.",
+		"Les autoriser dans les réglages du téléphone": "Allow them in the settings of the phone",
+		"Vitesse : {speed} mots par minute. Un appui change la bulle de côté.": "Speed: {speed} words per minute. A tap moves the bubble to the other side."
 	}
 }

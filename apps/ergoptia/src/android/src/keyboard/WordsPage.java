@@ -65,6 +65,8 @@ final class WordsPage {
 	void draw() {
 		Learned learned = new Learned(ui.a);
 		all = learned.all();
+		// The search draws the page too, and nobody reads it then.
+		if (host != null) NoticeFacts.reviewed(ui.a, all.size());
 		shown = SHOWN;
 		ui.note(Shared.Texts.WORDS_INTRO);
 		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);

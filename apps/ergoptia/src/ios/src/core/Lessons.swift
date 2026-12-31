@@ -3,8 +3,8 @@
 /// Training: the hotstring that would have written what was just typed in full (Lessons.java).
 struct Lessons {
 	/// Fewer keys saved are not worth the look.
-	private static let least = Tuning.Lessons.least
-	private static let shown = Tuning.Lessons.shown
+	static let least = Tuning.Lessons.least
+	static let shown = Tuning.Lessons.shown
 
 	/// The hotstrings by the last word of what they write.
 	private var byEnd: [String: [Hotstrings.Entry]] = [:]
@@ -16,7 +16,7 @@ struct Lessons {
 		}
 	}
 
-	private static func saves(_ entry: Hotstrings.Entry) -> Int {
+	static func saves(_ entry: Hotstrings.Entry) -> Int {
 		entry.output.unicodeScalars.count - entry.trigger.unicodeScalars.count
 	}
 

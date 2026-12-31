@@ -3103,6 +3103,115 @@
 			"covers": {
 				"phone": ["allSettings"]
 			}
+		},
+		{
+			"id": "phone-speed-outside",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["statusSpeed", "statusChip", "speedBubble"]
+			},
+			"systems": {
+				"windows": {
+					"see": "speed-display"
+				},
+				"macos": {
+					"see": "speed-display"
+				},
+				"linux": {
+					"see": "speed-display"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_only_its_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "The speed outside the phone keyboard",
+					"summary": "A number beside the clock, or a small bubble above the keys, shows the words per minute.",
+					"details": "It is there only while typing, changes at most once a second, and leaves a moment after the last key. A silent notification draws the curve of the last minute. Nothing shows for a password, in a private field or on a locked screen. A tile of the quick settings turns it on and off. It is off at first.",
+					"keywords": ["wpm", "speed", "status bar", "bubble"]
+				},
+				"fr": {
+					"name": "La vitesse hors du clavier du téléphone",
+					"summary": "Un nombre à côté de l’heure, ou une petite bulle au-dessus des touches, montre les mots par minute.",
+					"details": "Elle n’est là que pendant la frappe, change au plus une fois par seconde et part un instant après la dernière touche. Une notification silencieuse dessine la courbe de la dernière minute. Rien ne se montre pour un mot de passe, dans un champ privé ni sur un écran verrouillé. Une tuile des réglages rapides la coupe et la remet. C’est coupé au départ.",
+					"keywords": ["vitesse", "mots par minute", "barre d’état", "bulle"]
+				}
+			}
+		},
+		{
+			"id": "phone-notifications",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": [
+					"noticeMost",
+					"noticeSound",
+					"slot:notices",
+					"noticeDay",
+					"noticeDayHour",
+					"noticeDayDays",
+					"noticeWeek",
+					"noticeWeekHour",
+					"noticeWeekDays",
+					"noticeTrick",
+					"noticeTrickHour",
+					"noticeTrickDays",
+					"noticeExercise",
+					"noticeExerciseHour",
+					"noticeExerciseDays",
+					"noticeReady",
+					"noticeReadyHour",
+					"noticeReadyDays",
+					"noticeBackup",
+					"noticeBackupHour",
+					"noticeBackupDays",
+					"noticeWords",
+					"noticeWordsHour",
+					"noticeWordsDays"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "The hotstring of the day, an old backup and the words to review. The summaries would show old figures.",
+						"fr": "La hotstring du jour, la sauvegarde ancienne et les mots à relire. Les bilans montreraient d’anciens chiffres."
+					}
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Notifications chosen one by one",
+					"summary": "A summary of the day or the week, an old backup, words to review or a hotstring to try.",
+					"details": "All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.",
+					"keywords": ["notification", "summary", "reminder", "backup"]
+				},
+				"fr": {
+					"name": "Des notifications choisies une par une",
+					"summary": "Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer.",
+					"details": "Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.",
+					"keywords": ["notification", "bilan", "rappel", "sauvegarde"]
+				}
+			}
 		}
 	]
 }

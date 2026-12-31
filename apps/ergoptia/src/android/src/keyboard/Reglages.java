@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.service.quicksettings.TileService;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -68,7 +69,8 @@ public final class Reglages
 		HELD = 21,
 		PHYSICAL = 22,
 		STATS = 23,
-		WORKFLOWS = 24;
+		WORKFLOWS = 24,
+		NOTICES = 25;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -95,6 +97,7 @@ public final class Reglages
 		"Clavier physique",
 		"Statistiques de frappe",
 		Shared.Workflows.TITLE,
+		Shared.Texts.NOTICES_PAGE,
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -122,6 +125,7 @@ public final class Reglages
 		Icons.KEYS,
 		Icons.CHART,
 		Icons.BOLT,
+		Icons.BELL,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -139,6 +143,7 @@ public final class Reglages
 	private Ui ui;
 	private Dialogues ask;
 	private SharedPages settings;
+	private Consent consent;
 	private SharedPreferences prefs;
 	private int page;
 	private boolean wide, seen;
@@ -279,6 +284,18 @@ public final class Reglages
 			}
 		);
 		backup = new BackupPage(ui, undo, whole());
+		consent = new Consent(
+			this,
+			new Consent.Page() {
+				public void again() {
+					show(page);
+				}
+
+				public boolean imports() {
+					return page == BACKUP;
+				}
+			}
+		);
 		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
@@ -346,6 +363,7 @@ public final class Reglages
 
 	private void choose(Intent i) {
 		if (i == null) return;
+		if (TileService.ACTION_QS_TILE_PREFERENCES.equals(i.getAction())) i.setAction(null).putExtra(PAGE, STATS);
 		if (i.hasExtra(PAGE)) {
 			// Any application may open this page: a number that is none of ours opens the menu.
 			int asked = i.getIntExtra(PAGE, MENU);
@@ -642,6 +660,9 @@ public final class Reglages
 			case STATS:
 				settings.draw(mode, "stats");
 				break;
+			case NOTICES:
+				settings.draw(mode, "notices");
+				break;
 			case GESTURES:
 				gestures();
 				break;
@@ -818,6 +839,7 @@ public final class Reglages
 			STATS,
 			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
+		entry(NOTICES, Shared.Texts.NOTICES_SUMMARY);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
@@ -2018,6 +2040,7 @@ public final class Reglages
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
 		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
 		else if (slot.equals("stats")) StatsPage.rows(ui, System.currentTimeMillis(), again);
+		else if (slot.equals("notices")) consent.rows(ui);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("sequences")) new StrikesPage(ui, again).rows();
 		else if (slot.equals("system")) PhysicalPage.system(ui);
@@ -2438,6 +2461,10 @@ public final class Reglages
 
 	@Override
 	public void onRequestPermissionsResult(int q, String[] p, int[] r) {
+		if (q == Consent.ASKED) {
+			consent.answered();
+			return;
+		}
 		if (r.length == 0) {
 			// Left without an answer: the switch goes back to what is.
 			if (q == PHOTOS) show(page);
@@ -2503,6 +2530,10 @@ public final class Reglages
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
+		consent.changed(key);
+		if (key == null || Consent.concerns(key) || key.endsWith(Notices.HOUR) || key.endsWith(Notices.DAYS)) Told.arm(
+			this
+		);
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}

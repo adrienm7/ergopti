@@ -114,6 +114,8 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+/** How the readouts of the live speed look on the computers. */
+const READOUT = repoPaths.abs('ergoptia.shared', 'metrics/data/wpm_widget/constants.toml');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
@@ -210,13 +212,27 @@ const TIMINGS = Object.freeze({
 
 /** What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts. */
 function tuning() {
-	const { hotstrings, keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const { hotstrings, keystats, ui } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const { compact, graph, colors } = parse(fs.readFileSync(READOUT, 'utf8'));
 	const data = readJson(touch('tuning.json'));
 	return {
 		...data,
 		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
-		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
+		live: {
+			...data.live,
+			idle: ui.wpm_widget_idle_hide_ms,
+			samples: graph.history_samples,
+			top: graph.scale_max,
+			line: graph.height / graph.line_width,
+			width: compact.width,
+			height: compact.height,
+			radius: compact.corner_radius,
+			number: compact.number_font_size,
+			color: colors.bg_manual,
+			ink: colors.text_active
+		}
 	};
 }
 
@@ -239,6 +255,22 @@ function statistics() {
 		})
 	);
 	return { periods, figures, timings };
+}
+
+/** The notifications, each with the hour and the days its settings have until the user chooses. */
+function notices() {
+	const { rules, kinds } = readJson(touch('notices.json'));
+	const usual = new Map(settingsPages().declared.map((row) => [row.id, row.default]));
+	return {
+		rules,
+		// One that is on no page yet is known by its cases alone: nobody can turn it on.
+		kinds: kinds.map((kind) => ({
+			...kind,
+			offered: usual.has(kind.id),
+			hour: usual.get(`${kind.id}Hour`) ?? 0,
+			days: usual.get(`${kind.id}Days`) ?? 'all'
+		}))
+	};
 }
 
 const rowsOf = (pages) =>
@@ -314,6 +346,7 @@ function sharedClass() {
 		{
 			Settings: settingsTable(settingsPages().pages),
 			Statistics: statistics(),
+			Notices: notices(),
 			Workflows: workflows(),
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
@@ -324,4 +357,4 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });
+module.exports = Object.freeze({ settingsPages, sharedClass, notices, statistics, texts, tuning });

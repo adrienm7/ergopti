@@ -36,7 +36,7 @@ const { manifest, name: productName } = require('#products');
 const { jarArguments } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
-const { sharedClass } = require('./make-data.cjs');
+const { sharedClass, texts } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
 const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
@@ -105,7 +105,8 @@ function resources() {
 		application_id: `${manifest.reverse_dns.current}.clavier`,
 		version_code: String(VERSION.code),
 		version_name: VERSION_NAME,
-		app_label: manifest.products.app.current.display
+		app_label: manifest.products.app.current.display,
+		tile_speed: texts().notices.channelLive
 	};
 	const text = fs
 		.readFileSync(path.join(ANDROID, 'AndroidManifest.xml'), 'utf8')

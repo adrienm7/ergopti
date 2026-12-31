@@ -138,6 +138,32 @@ unless the user grants open access. It serves the on-screen keyboard only. Its
 memory limit is not written there: measure it on a device before choosing the
 size of the data.
 
+## Outside the keyboard: live speed and notifications
+
+Read on 2026-12-31. The two help pages below refuse an automated reader: what they
+say comes from the summary of a search engine, not from the page itself.
+
+- SwiftKey: its help says that notifications of tips and achievements come now and
+  then, and that a switch in « About » turns them off
+  (<https://support.microsoft.com/en-us/topic/8eb3e7c7-1f4a-4bae-9441-1d2e2692eb9d>).
+  They are on at first; ours are off, each with its hour and its days.
+- Grammarly: a report of the week, by email, each Monday
+  (<https://support.grammarly.com/hc/en-us/articles/360003816132>). Ours stays on
+  the phone.
+- A live number of words per minute exists on computers, for instance Live WPM on
+  Windows (<https://github.com/CodeStix/Live-WPM>). No search found one shown by a
+  phone keyboard outside its keys, which does not prove that none exists.
+
+What the systems allow:
+
+- Android 16 shows an ongoing notification as a chip with a short text when it
+  asks for it, has a title and draws no view of its own
+  (<https://developer.android.com/develop/ui/views/notifications/live-update>).
+  The user may refuse it.
+- iOS starts a Live Activity from the application in front or from an intent, and
+  its guide lets a keyboard draw nothing above its top edge. The nearest thing is
+  the speed in the bar of the keyboard.
+
 ## Language data
 
 « Yes » means it may be shipped in a free MIT application with its attribution.

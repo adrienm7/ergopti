@@ -2837,11 +2837,359 @@
 				]
 			},
 			{
+				"title": "Vitesse hors du clavier",
+				"help": "Mots par minute des dernières secondes, pendant la frappe seulement. Jamais dans un mot de passe, un champ privé, ni sur un écran verrouillé.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "statusSpeed",
+						"label": "Vitesse en haut de l’écran",
+						"help": "Un nombre à côté de l’heure, et une notification silencieuse avec la courbe",
+						"default": false,
+						"redraws": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "statusChip",
+						"label": "Nombre dans une pastille",
+						"help": "À partir d’Android 16, si le téléphone l’accepte",
+						"default": false,
+						"when": {
+							"id": "statusSpeed",
+							"in": [true]
+						},
+						"platforms": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "speedBubble",
+						"label": "Vitesse dans une bulle",
+						"help": "Une petite bulle au-dessus du clavier, à déplacer avec le doigt",
+						"default": false,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
 				"title": "Ce qui a été tapé",
 				"rows": [
 					{
 						"type": "slot",
 						"slot": "stats"
+					}
+				]
+			}
+		],
+		"notices": [
+			{
+				"title": "Notifications",
+				"help": "Aucune n’est activée au départ. Le téléphone demande son accord à la première activée. Rien ne sort de l’appareil.",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "noticeMost",
+						"label": "Par jour, au plus",
+						"unit": "",
+						"default": 1,
+						"min": 1,
+						"max": 5,
+						"step": 1
+					},
+					{
+						"type": "switch",
+						"id": "noticeSound",
+						"label": "Avec le son du téléphone",
+						"help": "Sinon, elles arrivent en silence",
+						"default": false
+					},
+					{
+						"type": "slot",
+						"slot": "notices"
+					}
+				]
+			},
+			{
+				"title": "Bilan du jour",
+				"help": "La vitesse, les touches et le temps de frappe du jour.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeDay",
+						"label": "Bilan du jour",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeDayHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 20,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeDay",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeDayDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeDay",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Bilan des 7 derniers jours",
+				"help": "Les mêmes nombres, sur 7 jours.",
+				"when": {
+					"id": "stats",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeWeek",
+						"label": "Bilan de la semaine",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeWeekHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 18,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeWeek",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeWeekDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "7",
+						"when": {
+							"id": "noticeWeek",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Hotstring du jour",
+				"help": "Une abréviation à découvrir et à essayer.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeTrick",
+						"label": "Hotstring du jour",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeTrickHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 9,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeTrick",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeTrickDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeTrick",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Exercice du jour",
+				"help": "Pour un clavier à grandes touches.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeExercise",
+						"label": "Exercice du jour",
+						"default": false,
+						"redraws": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slider",
+						"id": "noticeExerciseHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 9,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeExercise",
+							"in": [true]
+						},
+						"platforms": ["android"]
+					},
+					{
+						"type": "choice",
+						"id": "noticeExerciseDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "work",
+						"when": {
+							"id": "noticeExercise",
+							"in": [true]
+						},
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Langue prête",
+				"help": "Quand les mots d’une langue choisie sont arrivés.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeReady",
+						"label": "Langue prête",
+						"default": false,
+						"redraws": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slider",
+						"id": "noticeReadyHour",
+						"label": "À partir de",
+						"unit": " h",
+						"default": 8,
+						"min": 0,
+						"max": 21,
+						"step": 1,
+						"when": {
+							"id": "noticeReady",
+							"in": [true]
+						},
+						"platforms": ["android"]
+					},
+					{
+						"type": "choice",
+						"id": "noticeReadyDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "all",
+						"when": {
+							"id": "noticeReady",
+							"in": [true]
+						},
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Rappel de sauvegarde",
+				"help": "Quand le dernier fichier de sauvegarde a plus de 30 jours.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeBackup",
+						"label": "Rappel de sauvegarde",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeBackupHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 10,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeBackup",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeBackupDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "6",
+						"when": {
+							"id": "noticeBackup",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Rappel des mots appris",
+				"help": "Quand au moins 5 mots ont été appris depuis la dernière visite.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "noticeWords",
+						"label": "Rappel des mots appris",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "noticeWordsHour",
+						"label": "Heure",
+						"unit": " h",
+						"default": 10,
+						"min": 0,
+						"max": 23,
+						"step": 1,
+						"when": {
+							"id": "noticeWords",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "noticeWordsDays",
+						"label": "Jours",
+						"choices": "choices.noticeDays",
+						"default": "7",
+						"when": {
+							"id": "noticeWords",
+							"in": [true]
+						}
 					}
 				]
 			}

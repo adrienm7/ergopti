@@ -78,6 +78,12 @@ public class Clavier
 	private Clips clips;
 	private Typed typed;
 	private Stats stats;
+	/** The speed outside the keyboard, at the top of the screen and in a bubble; each made when it is first wanted. */
+	private final Live live = new Live();
+	private StatusSpeed status;
+	private Bubble bubble;
+	/** Whether this field shows them. */
+	private boolean statused, bubbled;
 	/** Whether the keys of this field are counted, wherever they do not write in a page of ours; and shown in the bar. */
 	private boolean counted, gauged;
 	/** How many characters were written and removed since a key or a suggestion began its work. */
@@ -123,6 +129,7 @@ public class Clavier
 		words = new Predictor(this);
 		Languages.arrived = new Runnable() {
 			public void run() {
+				NoticeFacts.ready(Clavier.this);
 				reread();
 				drawing.refresh(true);
 			}
@@ -160,6 +167,8 @@ public class Clavier
 			Languages.sync(Clavier.this);
 			Opening.ends(Opening.LANGUAGES);
 			EmojiStyle.sync(Clavier.this);
+			// Android forgets it when the phone starts again.
+			Told.arm(Clavier.this);
 		}
 	};
 
@@ -215,6 +224,7 @@ public class Clavier
 		hand.removeCallbacks(turned);
 		stopped();
 		hand.removeCallbacks(slowed);
+		away();
 		hand.removeCallbacks(tidying);
 		hand.removeCallbacks(settling);
 		stats.save();
@@ -254,6 +264,7 @@ public class Clavier
 				drawing.disown();
 			}
 			if (key == null || key.equals(Stats.ON) || key.equals(Stats.BAR)) counting();
+			if (StatusSpeed.ON.equals(key) || Bubble.ON.equals(key)) counting();
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				reread();
@@ -995,7 +1006,10 @@ public class Clavier
 		SharedPreferences p = Store.prefs(this);
 		counted = p.getBoolean(Stats.ON, Shared.Defaults.STATS) && !secret && learns;
 		gauged = counted && p.getBoolean(Stats.BAR, Shared.Defaults.STATS_BAR);
+		statused = counted && p.getBoolean(StatusSpeed.ON, Shared.Defaults.STATUS_SPEED);
+		bubbled = counted && p.getBoolean(Bubble.ON, Shared.Defaults.SPEED_BUBBLE);
 		listens();
+		outside();
 	}
 
 	/** Whether a key is counted now: what is typed in our own pages is not. */
@@ -1045,11 +1059,45 @@ public class Clavier
 	/** Tells the bar the speed of the moment, when the user wants it there. */
 	private void speed() {
 		if (view == null) return;
+		if (statused || bubbled) outside();
 		hand.removeCallbacks(slowed);
 		int now = gauged ? stats.speed(now()) : KeyboardView.NO_SPEED;
 		view.speed(now);
 		// A little after the silence: at its very end the speed still stands.
 		if (now > 0) hand.postDelayed(slowed, Shared.Statistics.TIMINGS_IDLE + STOPPED_MS);
+	}
+
+	/** Looks again at the speed outside the keyboard, while it stands. */
+	private final Runnable looking = new Runnable() {
+		public void run() {
+			outside();
+		}
+	};
+
+	/** Shows the speed outside the keyboard, for who wants it there: nothing runs once it is gone. */
+	private void outside() {
+		hand.removeCallbacks(looking);
+		int now = statused || bubbled ? live.look(now(), stats.speed(now()), stats.last()) : Live.HIDDEN;
+		if (now == Live.HIDDEN) {
+			away();
+			return;
+		}
+		hand.postDelayed(looking, Shared.Tuning.LIVE_EVERY);
+		if (!live.fresh()) return;
+		if (statused) {
+			if (status == null) status = new StatusSpeed(this);
+			status.show(now, live.past());
+		}
+		if (bubbled) {
+			if (bubble == null) bubble = new Bubble(this);
+			bubble.show(view, now);
+		}
+	}
+
+	private void away() {
+		hand.removeCallbacks(looking);
+		if (status != null) status.hide();
+		if (bubble != null) bubble.hide();
 	}
 
 	/** Counts the word that `ch` ends. */
@@ -1077,7 +1125,9 @@ public class Clavier
 		if (learnedWords.isDone()) learned().save();
 		if (view != null) view.aims.save();
 		hand.removeCallbacks(slowed);
+		away();
 		stats.save();
+		Told.closed(this);
 		clips.tidy();
 		captures.stop();
 		if (dictee.on()) dictee.stop();

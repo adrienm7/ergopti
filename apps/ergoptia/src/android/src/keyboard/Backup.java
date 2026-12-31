@@ -38,6 +38,8 @@ final class Backup {
 			name.startsWith(Web.KEY) ||
 			name.startsWith(Turns.KEY) ||
 			Practice.local(name) ||
+			Bubble.local(name) ||
+			name.equals(Consent.REFUSED) ||
 			Keyboards.named(name)
 		);
 	}

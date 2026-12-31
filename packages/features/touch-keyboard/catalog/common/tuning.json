@@ -240,6 +240,14 @@
 		"soft": 14,
 		"page": 120
 	},
+	"live": {
+		"every": 1000,
+		"icon": 24,
+		"margin": 8,
+		"unit": 12,
+		"graphWidth": 320,
+		"graphHeight": 96
+	},
 	"stats": {
 		"room": 64,
 		"value": 15

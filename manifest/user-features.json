@@ -120,6 +120,11 @@
 			"en": "iOS has its own spell checker, and lets no application add one.",
 			"fr": "iOS a son propre correcteur, et ne laisse aucune application en ajouter un."
 		},
+		"ios_only_its_keys": {
+			"state": "impossible",
+			"en": "iOS lets a keyboard draw nothing outside its own keys.",
+			"fr": "iOS ne laisse un clavier rien dessiner hors de ses touches."
+		},
 		"ios_microphone": {
 			"state": "impossible",
 			"en": "iOS keeps the microphone from every added keyboard. Its own dictation stays.",

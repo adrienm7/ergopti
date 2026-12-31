@@ -1086,6 +1086,8 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
 | [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
+| [La vitesse hors du clavier du téléphone](#phone-speed-outside) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
+| [Des notifications choisies une par une](#phone-notifications) | Non | Non | Non | Oui | Oui |
 
 <a id="typing-statistics"></a>
 
@@ -1118,6 +1120,27 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute. Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.
 
 Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie · Vitesse dans la barre
+
+<a id="phone-speed-outside"></a>
+
+### La vitesse hors du clavier du téléphone
+
+Un nombre à côté de l’heure, ou une petite bulle au-dessus des touches, montre les mots par minute. Elle n’est là que pendant la frappe, change au plus une fois par seconde et part un instant après la dernière touche. Une notification silencieuse dessine la courbe de la dernière minute. Rien ne se montre pour un mot de passe, dans un champ privé ni sur un écran verrouillé. Une tuile des réglages rapides la coupe et la remet. C’est coupé au départ.
+
+- iOS : iOS ne laisse un clavier rien dessiner hors de ses touches.
+
+Réglages : Vitesse en haut de l’écran · Nombre dans une pastille · Vitesse dans une bulle
+
+<a id="phone-notifications"></a>
+
+### Des notifications choisies une par une
+
+Un bilan du jour ou de la semaine, une sauvegarde ancienne, des mots à relire ou une hotstring à essayer. Toutes sont coupées au départ. Chacune a son interrupteur, son heure et ses jours, et un nombre limite celles d’une journée. Elles sont silencieuses, sauf si le son est activé, et un écran verrouillé ne montre aucun chiffre. Le téléphone ne demande son accord que lorsque la première est activée.
+
+- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : La hotstring du jour, la sauvegarde ancienne et les mots à relire. Les bilans montreraient d’anciens chiffres.
+
+Réglages : Par jour, au plus · Avec le son du téléphone · Bilan du jour · Heure · Jours · Bilan de la semaine · Heure · Jours · Hotstring du jour · Heure · Jours · Exercice du jour · Heure · Jours · Langue prête · À partir de · Jours · Rappel de sauvegarde · Heure · Jours · Rappel des mots appris · Heure · Jours
 
 ## Dispositions
 
@@ -1577,7 +1600,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [La vitesse hors du clavier du téléphone](#phone-speed-outside), [Des notifications choisies une par une](#phone-notifications), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Le clavier revient sur un nouveau téléphone](#phone-system-backup), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

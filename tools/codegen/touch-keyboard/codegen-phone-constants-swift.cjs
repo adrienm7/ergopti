@@ -41,7 +41,9 @@ const FILES = Object.freeze([
 		output: core('Tuning.swift'),
 		type: 'Tuning',
 		access: 'public ',
-		says: 'What both phone keyboards are tuned by.'
+		says: 'What both phone keyboards are tuned by.',
+		// The speed shown outside the keys: iOS lets no keyboard do it.
+		without: ['live']
 	},
 	{
 		source: touch('texts.json'),
@@ -97,8 +99,9 @@ const header = (output, source) => `// ${rel(output)}
  * @returns {string} Swift source.
  * @throws {Error} When a value has another kind, or a name is not written like the others.
  */
-function render({ source, output, type, access, says }, data) {
-	const enums = partsOf(data, path.basename(source)).map(([part, values]) => {
+function render({ source, output, type, access, says, without = [] }, data) {
+	const parts = partsOf(data, path.basename(source)).filter(([part]) => !without.includes(part));
+	const enums = parts.map(([part, values]) => {
 		const lines = Object.entries(values).map(([name, value]) => {
 			const { type: kind, text } = literal(value, `${path.basename(source)}: ${part}.${name}`);
 			return `\t\t${access}static let ${name}: ${kind} = ${text}`;

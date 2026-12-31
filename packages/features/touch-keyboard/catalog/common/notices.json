@@ -1,0 +1,106 @@
+{
+	"_comment": "The notifications of the phones: Android compiles them in, iOS reads them. kinds are in the order of their importance: when the user wants fewer in a day than there are, the first ones win. Each has three settings: its id, its id and « Hour », its id and « Days ». at is « hour » when it comes at that hour, « after » when it comes as soon as it is true, from that hour on. It comes when its fact is at least « least », and not again before « rest » days. {names} in a text are facts, numbers or texts; none is ever something the user typed. opens is the page a tap opens. rules: « after » kinds wait for the next day from the hour « latest »; one missed by less than « grace » minutes still comes; days is how far ahead they are planned, for a system that must be told in advance; the hotstring of a day is the one whose rank is its number since 1970 times stride, modulo how many there are.",
+	"rules": { "latest": 22, "grace": 60, "days": 7, "stride": 7919 },
+	"kinds": [
+		{
+			"id": "noticeStreak",
+			"at": "hour",
+			"fact": "streakAtRisk",
+			"least": 3,
+			"rest": 1,
+			"opens": "stats",
+			"title": "Série de {streakAtRisk} jours",
+			"text": "Elle s’arrête ce soir sans quelques mots."
+		},
+		{
+			"id": "noticeGoal",
+			"at": "after",
+			"fact": "goal",
+			"least": 1,
+			"rest": 1,
+			"opens": "stats",
+			"title": "Objectif atteint",
+			"text": "{dayKeys} touches aujourd’hui."
+		},
+		{
+			"id": "noticeRecord",
+			"at": "after",
+			"fact": "record",
+			"least": 1,
+			"rest": 1,
+			"opens": "stats",
+			"title": "Nouveau record",
+			"text": "{record} mots par minute aujourd’hui, le meilleur jour jusqu’ici."
+		},
+		{
+			"id": "noticeReady",
+			"at": "after",
+			"fact": "ready",
+			"least": 1,
+			"rest": 1,
+			"opens": "suggestions",
+			"title": "Langue prête",
+			"text": "Ses mots sont sur le téléphone : les suggestions s’en servent."
+		},
+		{
+			"id": "noticeBackup",
+			"at": "hour",
+			"fact": "backupAge",
+			"least": 30,
+			"rest": 30,
+			"opens": "backup",
+			"title": "Sauvegarde ancienne",
+			"text": "Aucun fichier de sauvegarde depuis {backupAge} jours."
+		},
+		{
+			"id": "noticeWeek",
+			"at": "hour",
+			"fact": "weekKeys",
+			"least": 100,
+			"rest": 1,
+			"opens": "stats",
+			"title": "Bilan des 7 derniers jours",
+			"text": "{weekSpeed} mots par minute, {weekKeys} touches, {weekMinutes} min de frappe."
+		},
+		{
+			"id": "noticeDay",
+			"at": "hour",
+			"fact": "dayKeys",
+			"least": 100,
+			"rest": 1,
+			"opens": "stats",
+			"title": "Bilan du jour",
+			"text": "{daySpeed} mots par minute, {dayKeys} touches, {dayMinutes} min de frappe."
+		},
+		{
+			"id": "noticeWords",
+			"at": "hour",
+			"fact": "newWords",
+			"least": 5,
+			"rest": 7,
+			"opens": "words",
+			"title": "{newWords} mots appris à relire",
+			"text": "Garder les bons, oublier les autres."
+		},
+		{
+			"id": "noticeExercise",
+			"at": "hour",
+			"fact": "exercise",
+			"least": 1,
+			"rest": 1,
+			"opens": "practice",
+			"title": "Exercice du jour",
+			"text": "Quelques mots, une minute."
+		},
+		{
+			"id": "noticeTrick",
+			"at": "hour",
+			"fact": "trick",
+			"least": 1,
+			"rest": 1,
+			"opens": "trick",
+			"title": "Hotstring du jour",
+			"text": "{trigger} écrit « {output} »."
+		}
+	]
+}

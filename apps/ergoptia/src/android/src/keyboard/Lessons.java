@@ -10,7 +10,7 @@ final class Lessons {
 
 	static final String ON = "lessons";
 	/** Fewer keys saved are not worth the look. */
-	private static final int LEAST = Shared.Tuning.LESSONS_LEAST;
+	static final int LEAST = Shared.Tuning.LESSONS_LEAST;
 
 	/** The hotstrings by the last word of what they write. */
 	private final Map<String, List<Hotstrings.Entry>> byEnd = new HashMap<String, List<Hotstrings.Entry>>();

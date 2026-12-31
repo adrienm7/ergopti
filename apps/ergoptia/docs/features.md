@@ -1086,6 +1086,8 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 | [Time in each application](#screen-time) | Yes | Yes | Yes | No | No |
 | [Private moments left out](#private-statistics) | Yes | Yes | Yes | Yes | Yes |
 | [The speed while typing](#speed-display) | Yes | Yes | Yes | Yes | Yes |
+| [The speed outside the phone keyboard](#phone-speed-outside) | In another form | In another form | In another form | Yes | Not possible |
+| [Notifications chosen one by one](#phone-notifications) | No | No | No | Yes | Yes |
 
 <a id="typing-statistics"></a>
 
@@ -1118,6 +1120,27 @@ Settings: Ignore private browsing · Ignore password fields · Ignore system aut
 A small floating window, the menu bar, or the bar of the phone keyboard shows the words per minute. On a computer, its place, its size and its colors can be chosen.
 
 Settings: Floating words-per-minute (WPM) widget · Color by input source · Include real-time graph · Words per minute (WPM) in menu bar · Color by input source · Speed in the bar
+
+<a id="phone-speed-outside"></a>
+
+### The speed outside the phone keyboard
+
+A number beside the clock, or a small bubble above the keys, shows the words per minute. It is there only while typing, changes at most once a second, and leaves a moment after the last key. A silent notification draws the curve of the last minute. Nothing shows for a password, in a private field or on a locked screen. A tile of the quick settings turns it on and off. It is off at first.
+
+- iOS: iOS lets a keyboard draw nothing outside its own keys.
+
+Settings: Speed at the top of the screen · Number in a chip · Speed in a bubble
+
+<a id="phone-notifications"></a>
+
+### Notifications chosen one by one
+
+A summary of the day or the week, an old backup, words to review or a hotstring to try. All are off at first. Each has its switch, its hour and its days, and one number caps how many come in a day. They are silent unless the sound is turned on, and a locked screen shows no figure. The phone asks for its permission only when the first one is turned on.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: The hotstring of the day, an old backup and the words to review. The summaries would show old figures.
+
+Settings: A day, at most · With the sound of the phone · Summary of the day · Hour · Days · Summary of the last 7 days · Hour · Days · Hotstring of the day · Hour · Days · Exercise of the day · Hour · Days · Language ready · From · Days · Backup reminder · Hour · Days · Learned words reminder · Hour · Days
 
 ## Layouts
 
@@ -1577,7 +1600,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [The speed outside the phone keyboard](#phone-speed-outside), [Notifications chosen one by one](#phone-notifications), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

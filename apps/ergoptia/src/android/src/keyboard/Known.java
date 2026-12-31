@@ -208,6 +208,7 @@ final class Known {
 		put(
 			YES,
 			Practice.OFFERED,
+			Consent.REFUSED,
 			"whole",
 			"captures",
 			Names.CONTACTS,
@@ -228,6 +229,7 @@ final class Known {
 		put(TEXT, EmojiStyle.STYLE);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(number(0, Memes.MOST), Memes.COUNT);
+		put(number(0, Integer.MAX_VALUE), Bubble.PLACE);
 		put(TONED, EmojiUses.TONES);
 		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");

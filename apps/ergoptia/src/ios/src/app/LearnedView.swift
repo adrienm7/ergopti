@@ -133,6 +133,7 @@ private struct WordsView: View {
 		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.plainText]) { result in
 			do { model.bring(try model.read(try result.get())) } catch { model.problem = Texts.Learned.importFailed }
 		}
+		.onAppear { model.noteWordsRead() }
 		.onDisappear { model.done = nil }
 	}
 

@@ -232,9 +232,28 @@ title = "Statistiques de frappe"
 symbol = "chart.bar"
 rows = [
 	{ id = "stats" },
-	{ id = "statsBar" },
+	{ id = "statsBar", help = "Mots par minute des dernières secondes. iOS ne laisse aucun clavier afficher un nombre hors de ses touches : ni en haut de l’écran, ni dans une bulle" },
 	{ id = "slot:stats", label = "Voir les statistiques" },
 	{ id = "slot:forgetStats", type = "action", forgets = "statistics", label = "Effacer les statistiques", help = "Le clavier les efface à sa prochaine ouverture" },
+]
+
+[[pages]]
+id = "notices"
+title = "Notifications"
+symbol = "bell"
+rows = [
+	{ id = "noticeMost" },
+	{ id = "noticeSound" },
+	{ id = "slot:notices", label = "Accord du téléphone" },
+	{ id = "noticeTrick" },
+	{ id = "noticeTrickHour" },
+	{ id = "noticeTrickDays" },
+	{ id = "noticeBackup" },
+	{ id = "noticeBackupHour" },
+	{ id = "noticeBackupDays" },
+	{ id = "noticeWords", needs = ["full_access"], help = "Leur nombre est celui de la dernière ouverture de l’application, et demande l’accès complet" },
+	{ id = "noticeWordsHour" },
+	{ id = "noticeWordsDays" },
 ]
 
 [[pages]]
@@ -416,6 +435,14 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
+# The app plans a notification when it opens, long before its hour: the figures of the day would be old ones by then.
+# Whether the keyboard may plan it when it closes is to try on a real device.
+noticeDay = "old figures"
+noticeDayHour = "see noticeDay"
+noticeDayDays = "see noticeDay"
+noticeWeek = "old figures"
+noticeWeekHour = "see noticeDay"
+noticeWeekDays = "see noticeDay"
 # Possible, and not written yet.
 wordsGerman = "the country of German, which has no dictionary here yet"
 

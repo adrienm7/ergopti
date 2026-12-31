@@ -76,6 +76,27 @@ public enum Texts {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
+	public enum Notices {
+		public static let page: String = "Notifications"
+		public static let summary: String = "Bilans et rappels, tous coupés au départ"
+		public static let speed: String = "{speed} mots par minute"
+		public static let unit: String = "MPM"
+		public static let channelLive: String = "Vitesse de frappe"
+		public static let channelSilent: String = "Notifications silencieuses"
+		public static let channelSound: String = "Notifications avec le son"
+		public static let stop: String = "Ne plus afficher"
+		public static let why: String = "Le téléphone va demander l’accord pour les notifications. Il sert à ce qui est activé sur cette page, et à rien d’autre."
+		public static let go: String = "Continuer"
+		public static let later: String = "Pas maintenant"
+		public static let refused: String = "Le téléphone refuse les notifications de cette application."
+		public static let allow: String = "Les autoriser dans les réglages du téléphone"
+		public static let access: String = "Accord du téléphone"
+		public static let missing: String = "Il manque encore : rien ne s’affiche. Un appui le demande."
+		public static let given: String = "Donné"
+		public static let waiting: String = "Demandé à la première activée"
+		public static let bubble: String = "Vitesse : {speed} mots par minute. Un appui change la bulle de côté."
+	}
+
 	public enum Themes {
 		public static let copy: String = "Copier le thème"
 		public static let copyHint: String = "Couleurs et forme des touches, en une ligne"

@@ -15,6 +15,10 @@
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <!-- Without a question too: the strength and the length the user gives to the vibration of the keys. -->
   <uses-permission android:name="android.permission.VIBRATE"/>
+  <!-- Asked only when the user turns a notification or the speed at the top of the screen on; without a question before Android 13. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <!-- Without a question: the speed as a chip, from Android 16 on, off until the user turns it on. -->
+  <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS"/>
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
@@ -24,6 +28,8 @@
   <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="true" android:backupAgent="keyboard.SystemBackup" android:fullBackupOnly="true" android:dataExtractionRules="@xml/transfer" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <!-- A long press on the tile of the speed. -->
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES"/></intent-filter>
     </activity>
     <activity android:name="keyboard.Practice" android:exported="false" android:configChanges="keyboard|keyboardHidden"/>
     <activity android:name="keyboard.Micro" android:exported="false" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity=""/>
@@ -35,8 +41,14 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <service android:name="keyboard.SpeedTile" android:label="{tile_speed}" android:icon="@drawable/notice" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+      <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true"/>
+    </service>
     <!-- Android calls it when a sensitive copy has had its time. -->
     <receiver android:name="keyboard.Forget" android:exported="false"/>
+    <!-- Android calls it at the hours of the notifications the user turned on. -->
+    <receiver android:name="keyboard.Told" android:exported="false"/>
     <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->
     <receiver android:name="keyboard.SystemLayouts" android:label="{app_label}" android:exported="true">
       <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS"/></intent-filter>

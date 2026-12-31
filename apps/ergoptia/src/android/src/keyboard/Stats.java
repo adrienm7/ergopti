@@ -249,6 +249,11 @@ final class Stats {
 		return (int) Math.floor(speed(n, Math.max(now - times[0], Shared.Statistics.TIMINGS_LEAST), WORD) + .5);
 	}
 
+	/** When a character was last written, 0 when none was in this field. */
+	long last() {
+		return lastWritten;
+	}
+
 	/** Writes the day, on another thread. */
 	void save() {
 		// Nothing left: the numbers were erased meanwhile.

@@ -36,6 +36,8 @@ const source = (name) => android('src', 'keyboard', `${name}.java`);
 const PERMISSIONS = Object.freeze([
 	'android.permission.ACCESS_NETWORK_STATE',
 	'android.permission.INTERNET',
+	'android.permission.POST_NOTIFICATIONS',
+	'android.permission.POST_PROMOTED_NOTIFICATIONS',
 	'android.permission.READ_CONTACTS',
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',

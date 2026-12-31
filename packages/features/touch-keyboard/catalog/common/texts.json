@@ -77,6 +77,26 @@
 		"stays": "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
 		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	},
+	"notices": {
+		"page": "Notifications",
+		"summary": "Bilans et rappels, tous coupés au départ",
+		"speed": "{speed} mots par minute",
+		"unit": "MPM",
+		"channelLive": "Vitesse de frappe",
+		"channelSilent": "Notifications silencieuses",
+		"channelSound": "Notifications avec le son",
+		"stop": "Ne plus afficher",
+		"why": "Le téléphone va demander l’accord pour les notifications. Il sert à ce qui est activé sur cette page, et à rien d’autre.",
+		"go": "Continuer",
+		"later": "Pas maintenant",
+		"refused": "Le téléphone refuse les notifications de cette application.",
+		"allow": "Les autoriser dans les réglages du téléphone",
+		"access": "Accord du téléphone",
+		"missing": "Il manque encore : rien ne s’affiche. Un appui le demande.",
+		"given": "Donné",
+		"waiting": "Demandé à la première activée",
+		"bubble": "Vitesse : {speed} mots par minute. Un appui change la bulle de côté."
+	},
 	"themes": {
 		"copy": "Copier le thème",
 		"copyHint": "Couleurs et forme des touches, en une ligne",
