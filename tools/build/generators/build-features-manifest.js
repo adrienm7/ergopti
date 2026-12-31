@@ -6,7 +6,7 @@
 //      projection of it (tools/lib/features/config-template-projection.cjs).
 //
 // Inputs:
-//   apps/ergoptia/src/common/settings/data/features/manifest.toml
+//   apps/ergoptia/catalog/common/settings/manifest.toml
 //   apps/ergoptia/src/common/tap_hold/data/defaults.toml
 //
 // Outputs:
@@ -37,11 +37,11 @@ import luaText from '../../lib/lua-literal.cjs';
 const { KEY } = configKeys;
 const { familyRuleViolations, NEUTRAL_VALUES } = familyRule;
 
-const { shared } = sharedPaths;
+const { shared, catalog, FEATURES_MANIFEST_REL } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..', '..');
 
-const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
+const MANIFEST_PATH = catalog(FEATURES_MANIFEST_REL);
 
 const OUT_AHK_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/windows/_generated');
 const OUT_HS_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/macos/_generated');
@@ -59,7 +59,7 @@ const LUA_PLATFORMS = ['hs', 'linux'];
 
 // Ultimate fallback default: a feature that declares no 'platforms' at any
 // ancestor level inherits this list. When adding a new driver, this list must
-// match the platforms enum in common/settings/data/features/manifest.schema.json.
+// match the platforms enum in schema/manifest.schema.json.
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 
 // =================================================
@@ -448,7 +448,7 @@ function ahkLiteral(value) {
 function renderAhkManifest(manifest, sections, features) {
 	const lines = [];
 	lines.push('; _generated/features_manifest.ahk');
-	lines.push('; AUTO-GENERATED from common/settings/data/features/manifest.toml.');
+	lines.push('; AUTO-GENERATED from catalog/common/settings/manifest.toml.');
 	lines.push('; DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.');
 	lines.push('');
 	lines.push('global FEATURES_MANIFEST := Map(');
@@ -573,7 +573,7 @@ function renderLuaManifest(manifest, sections, features, platform) {
 	const model = luaManifestModel(manifest, sections, features, platform);
 	const lines = [];
 	lines.push('--- _generated/features_manifest.lua');
-	lines.push('--- AUTO-GENERATED from common/settings/data/features/manifest.toml.');
+	lines.push('--- AUTO-GENERATED from catalog/common/settings/manifest.toml.');
 	lines.push('--- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.');
 	lines.push('---');
 	lines.push('--- NOTE (F-LOW-15): description_key is emitted here for structural');
@@ -667,7 +667,7 @@ function sharedLuaRow(f) {
 function renderSharedLuaData(manifest, sections, features) {
 	const lines = [];
 	lines.push('--- common/settings/_generated/manifest_data.lua');
-	lines.push('--- AUTO-GENERATED from common/settings/data/features/manifest.toml.');
+	lines.push('--- AUTO-GENERATED from catalog/common/settings/manifest.toml.');
 	lines.push('--- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.');
 	lines.push('---');
 	lines.push('--- The features manifest both Lua drivers load, written once. A driver does');
@@ -713,7 +713,7 @@ function renderSharedLuaData(manifest, sections, features) {
 function renderLuaDriverManifest(platform) {
 	return [
 		'--- _generated/features_manifest.lua',
-		'--- AUTO-GENERATED from common/settings/data/features/manifest.toml.',
+		'--- AUTO-GENERATED from catalog/common/settings/manifest.toml.',
 		'--- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.',
 		'---',
 		"--- This driver's features manifest: the table the macOS and Linux drivers share",

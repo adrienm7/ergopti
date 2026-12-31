@@ -27,12 +27,13 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath('common', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
 const LUA = appPath('common', 'shortcuts', 'engine', 'open_target.lua');
 const AHK = appPath('windows', 'shortcuts', 'engine', 'open_target.ahk');
-const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const ACTIONS = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 

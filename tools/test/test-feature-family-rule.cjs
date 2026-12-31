@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const paths = require('../lib/paths.cjs');
 const { familyRuleViolations } = require('../lib/features/feature-family-rule.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const REASON = 'A reason long enough to explain why this row is an exception.';
 
@@ -90,7 +91,7 @@ async function main() {
 	const { parse } = await import('smol-toml');
 	const manifest = parse(
 		fs
-			.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8')
+			.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 			.replace(
 				/^\[\[features\.([^\]]+)\]\]$/gm,
 				(_match, section) => `[[entries]]\nsection = "${section}"`

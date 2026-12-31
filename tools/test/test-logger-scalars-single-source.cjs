@@ -497,11 +497,11 @@ check(
 // because AHK global initializers run before any generated table is readable,
 // so the literal and the parity corpus are both pinned to the declaration here.
 {
-	const manifest = toml.parse(read('common/settings/data/features/manifest.toml'));
+	const manifest = toml.parse(read('catalog/common/settings/manifest.toml'));
 	const declared = (manifest.features?.script || []).find((entry) => entry.id === 'log_level');
 	const corpus = JSON.parse(read('common/tests/corpus/logger/parity_vectors.json'));
 	if (!declared) {
-		errors.push('common/settings/data/features/manifest.toml: script.log_level is not declared.');
+		errors.push('catalog/common/settings/manifest.toml: script.log_level is not declared.');
 	} else {
 		const ahk = (read('windows/core/logger/engine/logger.ahk').match(
 			/^global LOGGER_DEFAULT_LEVEL := "([A-Z]+)"$/m

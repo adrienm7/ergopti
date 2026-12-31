@@ -85,16 +85,6 @@
 			"why": "Its licence refuses commercial use, so the layout manager downloads it when the user asks and no installer holds its files (its index entry says distribution: download). The credited arrangement the Lab compares is analysis data and stays."
 		},
 		{
-			"name": "behavior-review-metadata",
-			"globs": [
-				"apps/ergoptia/src/common/settings/data/features/behaviors.json",
-				"**/common/settings/data/features/phone_parity.toml",
-				"**/common/settings/data/features/platform_parity.toml",
-				"**/common/settings/data/features/requirements.toml"
-			],
-			"why": "Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata."
-		},
-		{
 			"name": "shared-tests",
 			"globs": ["apps/ergoptia/src/common/tests/**"],
 			"why": "Cross-driver corpora and fixtures read only by the JS, Lua and AutoHotkey test suites, which run from the checkout."
@@ -148,7 +138,6 @@
 				"apps/ergoptia/src/common/ai/data/managed_python_release.json",
 				"apps/ergoptia/src/common/layouts/data/keycodes/evdev.json",
 				"apps/ergoptia/src/common/layouts/data/keycodes/hid_usages.json",
-				"apps/ergoptia/src/common/settings/data/features/linux_evidence.json",
 				"apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json",
 				"apps/ergoptia/src/common/ai/data/managed_ollama_release.json"
 			],

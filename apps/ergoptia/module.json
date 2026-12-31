@@ -21,8 +21,8 @@
 		"ios": true
 	},
 	"where": [
-		{ "task": "Add or move a row of the menu", "path": "src/common/menu/data/menu.toml" },
-		{ "task": "Add a setting and its default", "path": "src/common/settings/data" },
+		{ "task": "Add or move a row of the menu", "path": "catalog/common/menu/menu.toml" },
+		{ "task": "Add a setting and its default", "path": "catalog/common/settings/manifest.toml" },
 		{ "task": "Change a window every system shows", "path": "src/common/ui" },
 		{ "task": "Change how a driver reads files or the clock", "path": "src/common/core" },
 		{ "task": "Describe a feature to users", "path": "user-features.json" }

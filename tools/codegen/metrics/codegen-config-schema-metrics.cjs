@@ -31,10 +31,11 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const SCHEMA = path.join(SHARED, 'settings', 'data', 'config_schema', 'config.schema.json');
 
 // The block starts at the definition (two tabs deep, under $defs) and ends at

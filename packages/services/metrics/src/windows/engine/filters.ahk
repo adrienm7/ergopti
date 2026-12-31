@@ -46,7 +46,7 @@ class MetricsFilters {
 		; placeholders only: MetricsFiltersApplyManifestDefaults() overwrites
 		; them from the shared manifest before CS_Load() applies the user's config,
 		; so the effective default has exactly one declaration
-		; (common/settings/data/features/manifest.toml, [[features.metrics]]).
+		; (catalog/common/settings/manifest.toml, [[features.metrics]]).
 		;
 		; They used to be the defaults, hardcoded, alongside a SECOND set of
 		; manifest entries declaring the same three toggles AHK-only under

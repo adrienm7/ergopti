@@ -40,9 +40,10 @@ const fs = require('fs');
 const path = require('path');
 const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const SOURCE = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // The generated manifests, and the shape each one spells the table in.

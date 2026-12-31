@@ -69,7 +69,7 @@ const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CATALOGUE = catalogue.COMMON_DIR;
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
-const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 // Catalogue files that hold no [[section]] entries.
 const NOT_ENTRY_FILES = new Set(['_index.toml', 'defaults.toml']);

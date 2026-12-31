@@ -19,6 +19,7 @@ const products = require('../../../lib/product/products.cjs');
 const h = require('./video-harness.cjs');
 
 const SHARED = '/repo/apps/e/shared';
+const CATALOG = '/repo/apps/e/catalog';
 const HS = `${SHARED}/hs`;
 /** Folder of the app's pages among the site routes. */
 const APP_ROUTE = products.name('app', 'route');
@@ -199,6 +200,7 @@ function fixture() {
 			roots: { app: 'apps/e' },
 			anchors: {
 				'ergoptia.shared': '{app}/shared',
+				'ergoptia.catalog': '{app}/catalog',
 				'ergoptia.hotstrings_catalogue': '{ergoptia.shared}/hs',
 				site_demo: 'demo',
 				site_img: 'img',
@@ -272,7 +274,7 @@ function filesOf(f) {
 		[`${SHARED}/core/i18n/data/locales/fr.json`]: json(f.fr),
 		[`${SHARED}/menu/_generated/menu_manifest.json`]: json(f.manifest),
 		// Some shared files carry a BOM.
-		[`${SHARED}/settings/data/features/manifest.toml`]: `\uFEFF\uFEFF${json({ features: f.features })}`,
+		[`${CATALOG}/settings/manifest.toml`]: `\uFEFF\uFEFF${json({ features: f.features })}`,
 		[`${SHARED}/tap_hold/data/defaults.toml`]: json(f.tapHold),
 		[`${SHARED}/layouts/data/keycodes/key_names.json`]: json(f.keyNames),
 		[`${SHARED}/keyboard/data/wrap_symbols/wrap_symbols.json`]: json(f.wrap),

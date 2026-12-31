@@ -9,8 +9,8 @@ this file is current and that every path below exists.
 
 ## Tasks
 
-- Change the tray menu: [`apps/ergoptia/src/common/menu/data/menu.toml`](../apps/ergoptia/src/common/menu/data/menu.toml)
-- Add a feature setting or change its default: [`apps/ergoptia/src/common/settings/data/features/manifest.toml`](../apps/ergoptia/src/common/settings/data/features/manifest.toml)
+- Change the tray menu: [`apps/ergoptia/catalog/common/menu/menu.toml`](../apps/ergoptia/catalog/common/menu/menu.toml)
+- Add a feature setting or change its default: [`apps/ergoptia/catalog/common/settings/manifest.toml`](../apps/ergoptia/catalog/common/settings/manifest.toml)
 - Change code shared by every platform: [`apps/ergoptia/src/common`](../apps/ergoptia/src/common)
 - Change the Windows app (AutoHotkey): [`apps/ergoptia/src/windows`](../apps/ergoptia/src/windows)
 - Change the macOS app (Hammerspoon): [`apps/ergoptia/src/macos`](../apps/ergoptia/src/macos)
@@ -152,8 +152,8 @@ The engines the systems share, written once, in Rust. (package, `@ergopti/ergopt
 The application: the keyboard drivers of Windows, macOS and Linux, the phone keyboards of Android and iOS, and the code, data and windows they share. (app, `@ergopti/ergoptia`)
 
 - The module: [`apps/ergoptia`](../apps/ergoptia)
-- Add or move a row of the menu: [`apps/ergoptia/src/common/menu/data/menu.toml`](../apps/ergoptia/src/common/menu/data/menu.toml)
-- Add a setting and its default: [`apps/ergoptia/src/common/settings/data`](../apps/ergoptia/src/common/settings/data)
+- Add or move a row of the menu: [`apps/ergoptia/catalog/common/menu/menu.toml`](../apps/ergoptia/catalog/common/menu/menu.toml)
+- Add a setting and its default: [`apps/ergoptia/catalog/common/settings/manifest.toml`](../apps/ergoptia/catalog/common/settings/manifest.toml)
 - Change a window every system shows: [`apps/ergoptia/src/common/ui`](../apps/ergoptia/src/common/ui)
 - Change how a driver reads files or the clock: [`apps/ergoptia/src/common/core`](../apps/ergoptia/src/common/core)
 - Describe a feature to users: [`apps/ergoptia/user-features.json`](../apps/ergoptia/user-features.json)

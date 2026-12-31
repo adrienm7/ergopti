@@ -32,19 +32,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'settings',
-	'data',
-	'features',
-	'manifest.toml'
-);
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 // Floor on the total table count: a parse that stops matching would report zero
 // driver-namespaced tables and pass while reading nothing.

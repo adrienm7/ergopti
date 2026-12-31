@@ -5,7 +5,7 @@
  * MODULE: Metrics Privacy Defaults — Single Source
  * DESCRIPTION:
  * The three keystats privacy filters are declared once, in
- * `common/settings/data/features/manifest.toml` under
+ * `catalog/common/settings/manifest.toml` under
  * `[[features.metrics]]`, and every driver resolves its default from there.
  *
  * THE ROOT CAUSE THIS FREEZES:
@@ -40,20 +40,12 @@
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const P = (...parts) => path.join(ROOT, ...parts);
 
-const MANIFEST = P(
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'settings',
-	'data',
-	'features',
-	'manifest.toml'
-);
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const AHK_FILTERS = P('apps', 'ergoptia', 'src', 'windows', 'metrics', 'engine', 'filters.ahk');
 const AHK_LOADER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'shortcuts.ahk');
 const AHK_WRITER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'io.ahk');

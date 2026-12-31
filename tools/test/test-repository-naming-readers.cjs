@@ -181,7 +181,7 @@ assert.equal(
 	'a package names the trees from the folder of the applications'
 );
 for (const rel of [paths.MENU_SOURCE_REL, paths.FEATURES_MANIFEST_REL])
-	assert.ok(fs.statSync(paths.shared(rel)).isFile(), rel);
+	assert.ok(fs.statSync(paths.catalog(rel)).isFile(), rel);
 
 // ==============================
 // ======= 5/ Product names =======

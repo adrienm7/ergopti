@@ -66,10 +66,7 @@ for (const [value, recommended] of [
 
 // The declaration's own schema says which parameters and domains exist.
 const schema = JSON.parse(
-	fs.readFileSync(
-		repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.schema.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ergoptia.schema', 'manifest.schema.json'), 'utf8')
 );
 const shape = schema.$defs.configuration_scope.properties.action_parameters.properties;
 const restore = shape.restore.const;

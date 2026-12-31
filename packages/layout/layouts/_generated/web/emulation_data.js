@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Sources: apps/ergoptia/src/common/layouts/data/mac_keycodes.json, apps/ergoptia/src/common/layouts/data/keycodes/physical_keys.json,
-//          apps/ergoptia/src/common/settings/data/features/manifest.toml, packages/layout/layouts/catalog/common/index.json
+//          apps/ergoptia/catalog/common/settings/manifest.toml, packages/layout/layouts/catalog/common/index.json
 // Run: node tools/build/site/gen-layouts-web-emulation-data.cjs
 // ==========================================
 

@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
---- (common/menu/data/menu.toml hotstrings_dictionary_group): the two feature
+--- (catalog/common/menu/menu.toml hotstrings_dictionary_group): the two feature
 --- switches hotstrings.dictionary.autocorrect and .completion, and the list row
 --- hotstring_dictionary_languages, whose rows common/dictionary/engine/menu_rows.lua
 --- builds. A change is saved, then published to the layer through the keymap

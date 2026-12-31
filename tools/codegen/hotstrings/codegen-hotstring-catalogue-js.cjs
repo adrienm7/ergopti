@@ -46,7 +46,7 @@ const EXTENSION_DIR = path.join(
 	'common',
 	'ergopti'
 );
-const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const MAGIC_KEY_PATH = repoPaths.abs('hotstrings.catalog', 'common', 'magic_key.json');
 const PRIORITY_PATH = path.join(CATALOGUE_DIR, 'priority.json');
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
@@ -325,7 +325,7 @@ function buildSource(catalogue) {
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
 		`// Source: ${repoPaths.rel('hotstrings.catalog')}, packages/layout/layouts/catalog/common/ergopti/hotstrings,`,
-		`// ${sharedRel('settings/data/features/manifest.toml')}`,
+		`// ${repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml')}`,
 		'// Run: npm run codegen:hotstring-catalogue:js',
 		'// ==========================================',
 		'',

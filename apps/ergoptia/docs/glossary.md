@@ -431,7 +431,7 @@ ADR-001.
 
 **Codegen (Code Generation)**
 The build-time process that reads the authoritative TOML manifest
-(`common/settings/data/features/manifest.toml`) and emits driver-specific feature
+(`catalog/common/settings/manifest.toml`) and emits driver-specific feature
 registries and config templates. Run via `npm run build:manifest`. Generated
 files live under `_generated/` directories and are committed to the repository.
 See ADR-002.
@@ -455,7 +455,7 @@ modules are specified as JavaScript spec files and ported faithfully to each
 driver's runtime language. See ADR-005.
 
 **Features Manifest**
-The single authoritative TOML file (`common/settings/data/features/manifest.toml`) that
+The single authoritative TOML file (`catalog/common/settings/manifest.toml`) that
 declares all user-configurable features with their default values. All
 driver-specific feature registries are generated from this file. See ADR-002.
 
@@ -473,7 +473,7 @@ active language. Ergoptia supports 21 languages. All UI text must go through
 See the repository-wide language contract in `AGENTS.md`, the `i18n` skill, and ADR-007.
 
 **Manifest Schema**
-A JSON Schema file (`common/settings/data/features/manifest.schema.json`) that validates
+A JSON Schema file (`schema/manifest.schema.json`) that validates
 the structure of the features manifest. Prevents malformed entries from
 reaching the codegen step.
 

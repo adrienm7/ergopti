@@ -27,6 +27,7 @@ const vm = require('node:vm');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const LETTER_ROWS =
 	/^(?:Key[A-Z]|BracketLeft|BracketRight|Semicolon|Quote|Backslash|IntlBackslash|Comma|Period|Slash)$/;
@@ -68,7 +69,7 @@ for (const [id, cells] of Object.entries(layouts)) {
 }
 
 const manifest = TOML.parse(
-	fs.readFileSync(shared('settings/data/features/manifest.toml'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 );
 const setting = manifest.features.layout.find((entry) => entry.id === 'shortcut_layout');
 assert.deepEqual([...setting.enum_values].sort(), ['own', ...Object.keys(layouts)].sort());

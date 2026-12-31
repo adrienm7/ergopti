@@ -29,6 +29,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const paths = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 // PC key id -> macOS combo key id, by position on the board.
 const MAC_KEY = { alt_gr: 'rcmd', left_alt: 'lcmd', caps_lock: 'caps' };
@@ -69,7 +70,7 @@ async function main() {
 	const parse = (source) => tomlOwnData(parseSource(source));
 	const manifest = parse(
 		fs
-			.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8')
+			.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 			.replace(
 				/^\[\[features\.([^\]]+)\]\]$/gm,
 				(_match, section) => `[[entries]]\nsection = "${section}"`

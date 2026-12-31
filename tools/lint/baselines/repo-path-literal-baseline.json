@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2140,
-		"total": 9404,
-		"slash": 8028,
-		"hop": 892,
-		"piecewise": 445,
+		"total": 9394,
+		"slash": 8025,
+		"hop": 891,
+		"piecewise": 439,
 		"backslash": 39
 	},
 	"files": {
@@ -26,6 +26,30 @@
 		},
 		".signpath/artifact-configuration.xml": {
 			"slash": 1
+		},
+		"apps/ergoptia/catalog/common/menu/menu.toml": {
+			"slash": 6
+		},
+		"apps/ergoptia/catalog/common/settings/behaviors.json": {
+			"slash": 16
+		},
+		"apps/ergoptia/catalog/common/settings/linux_evidence.json": {
+			"slash": 318
+		},
+		"apps/ergoptia/catalog/common/settings/manifest.toml": {
+			"slash": 10
+		},
+		"apps/ergoptia/catalog/common/settings/platform_parity.toml": {
+			"slash": 47
+		},
+		"apps/ergoptia/catalog/common/settings/requirements.toml": {
+			"slash": 2
+		},
+		"apps/ergoptia/catalog/common/settings/shortcuts.toml": {
+			"slash": 1
+		},
+		"apps/ergoptia/schema/manifest.schema.json": {
+			"slash": 2
 		},
 		"apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml": {
 			"slash": 5
@@ -105,9 +129,6 @@
 		"apps/ergoptia/src/common/diagnostics/engine/snapshot.lua": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/common/menu/data/menu.toml": {
-			"slash": 6
-		},
 		"apps/ergoptia/src/common/menu/data/row_order.json": {
 			"slash": 2
 		},
@@ -128,27 +149,6 @@
 		},
 		"apps/ergoptia/src/common/settings/data/config_schema/migrations.toml": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"slash": 16
-		},
-		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
-			"slash": 318
-		},
-		"apps/ergoptia/src/common/settings/data/features/manifest.schema.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/common/settings/data/features/manifest.toml": {
-			"slash": 10
-		},
-		"apps/ergoptia/src/common/settings/data/features/platform_parity.toml": {
-			"slash": 47
-		},
-		"apps/ergoptia/src/common/settings/data/features/requirements.toml": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/common/settings/data/features/shortcuts.toml": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/common/settings/data/value_schema/value_check_vectors.json": {
 			"slash": 1
@@ -5028,8 +5028,7 @@
 			"slash": 1
 		},
 		"tools/test/test-feature-namespace-ratchet.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-feature-read-sites.js": {
 			"hop": 1,
@@ -5565,7 +5564,6 @@
 		},
 		"tools/test/test-linux-feature-parity.cjs": {
 			"hop": 1,
-			"piecewise": 2,
 			"slash": 11
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
@@ -6089,7 +6087,7 @@
 		},
 		"tools/test/test-menu-manifest.cjs": {
 			"hop": 2,
-			"slash": 78
+			"slash": 75
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
 			"hop": 1,
@@ -6117,8 +6115,8 @@
 			"hop": 1
 		},
 		"tools/test/test-menu-settings-help-review.cjs": {
-			"hop": 3,
-			"piecewise": 2,
+			"hop": 2,
+			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-menu-shown-rows-have-own-label.cjs": {
@@ -6192,7 +6190,7 @@
 		},
 		"tools/test/test-metrics-privacy-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 5,
+			"piecewise": 4,
 			"slash": 1
 		},
 		"tools/test/test-metrics-rebuild-banner.cjs": {
@@ -6382,8 +6380,7 @@
 			"hop": 1
 		},
 		"tools/test/test-platform-restrictions-explained.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-port-adapter-matrix.cjs": {
 			"hop": 1

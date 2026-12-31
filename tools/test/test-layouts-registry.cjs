@@ -522,7 +522,7 @@ check(
 		);
 		// The menu rows live in the tray-menu source, beside the generated manifest.
 		const manifest = parse(
-			fs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')
+			fs.readFileSync(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'), 'utf8')
 		);
 		manifest.menu = require('../lib/menu/menu-source.cjs').readMenuTables(parse);
 		assert.ok(!manifest.menu.hotstring_groups.standard.includes('distances_reduction'));

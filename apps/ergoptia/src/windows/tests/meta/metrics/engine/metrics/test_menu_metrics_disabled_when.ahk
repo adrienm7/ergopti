@@ -246,8 +246,9 @@ Test("menu-metrics-disabled-when: the manifest metrics switch reaches Windows (F
 ; 2026-10-31), so a regeneration cannot silently take the switch away from Windows.
 _MMDW_ManifestTomlSourceReachesAhk() {
 	SplitPath(A_ScriptDir, , &WinDir)
-	SplitPath(WinDir, , &EpDir)
-	TomlPath := EpDir . "\common\menu\data\menu.toml"
+	SplitPath(WinDir, , &SrcDir)
+	SplitPath(SrcDir, , &AppDir)
+	TomlPath := AppDir . "\catalog\common\menu\menu.toml"
 	Toml := ""
 	try Toml := FileRead(TomlPath, "UTF-8")
 	Assert(Toml != "", "menu.toml must be readable")

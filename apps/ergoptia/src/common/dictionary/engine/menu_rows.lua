@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Menu Rows (Shared)
 --- DESCRIPTION:
 --- The row data macOS and Linux draw for the `hotstring_dictionary_languages`
---- list row of common/menu/data/menu.toml: « Langues du dictionnaire » with a
+--- list row of catalog/common/menu/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front. Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.

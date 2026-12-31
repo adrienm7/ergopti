@@ -28,12 +28,13 @@ const fs = require('fs');
 const TOML = require('smol-toml');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const { driverFileDefining } = require('../lib/drivers/driver-source-owner.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const path = require('path');
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const LEAF = 'cascade_max_arrows';
 
-const manifest = TOML.parse(read(shared('settings/data/features/manifest.toml')));
+const manifest = TOML.parse(read(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')));
 const entry = (manifest.features.hotstrings || []).find((feature) => feature.id === LEAF);
 assert.ok(entry, `hotstrings.${LEAF} must be declared in the feature manifest`);
 

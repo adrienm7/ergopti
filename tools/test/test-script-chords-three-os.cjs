@@ -87,7 +87,7 @@ const SECTION = 'shortcuts.script_control';
 // ==================================================
 // ==================================================
 
-const manifestSource = read('common', 'settings', 'data', 'features', 'manifest.toml');
+const manifestSource = read('catalog', 'common', 'settings', 'manifest.toml');
 const manifest = manifestSource
 	? parse(
 			manifestSource.replace(

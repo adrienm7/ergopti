@@ -94,10 +94,18 @@ function appPath(...segments) {
 	return id ? repoPaths.abs(id, ...parts.slice(1)) : repoPaths.abs(APP_ID, ...parts);
 }
 
-// The tray-menu source (the [menu] tables) and the feature manifest, under
-// common/. Every reader names these constants instead of the literal paths.
-const MENU_SOURCE_REL = 'menu/data/menu.toml';
-const FEATURES_MANIFEST_REL = 'settings/data/features/manifest.toml';
+/**
+ * A file of the application's catalog: the menu and the settings, written by hand and read by
+ * the generators only.
+ * @param {...string} segments Path segments below catalog/common/.
+ * @returns {string} Its absolute path.
+ */
+const catalog = (...segments) => repoPaths.abs('ergoptia.catalog', ...segments);
+
+// The tray-menu source (the [menu] tables) and the feature manifest, in the catalog.
+// Every reader names these constants instead of the literal paths.
+const MENU_SOURCE_REL = 'menu/menu.toml';
+const FEATURES_MANIFEST_REL = 'settings/manifest.toml';
 
 module.exports = {
 	REPO_ROOT,
@@ -106,6 +114,7 @@ module.exports = {
 	shared,
 	sharedRel,
 	appPath,
+	catalog,
 	APP_REL,
 	TREE_NAMES,
 	TREES_REL,

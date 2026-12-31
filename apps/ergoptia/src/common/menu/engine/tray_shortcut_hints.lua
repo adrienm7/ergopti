@@ -19,7 +19,7 @@
 
 local M = {}
 
--- Top-level row id (common/menu/data/menu.toml) -> the action id its click
+-- Top-level row id (catalog/common/menu/menu.toml) -> the action id its click
 -- runs (common/shortcuts/data/actions/actions.toml).
 M.ACTIONS = {
 	suspend = "script_pause_toggle",

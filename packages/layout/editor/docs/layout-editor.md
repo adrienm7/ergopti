@@ -150,7 +150,7 @@ emulation_vectors.json` like `test-layout-source-emulation.cjs` does.
 5. `packages/layout/layouts/src/windows/ui/layout_manager/kbd_register.ahk` (new): the elevated helper below, `install <staging dir>` and
    `uninstall <dll>`.
 6. Menu (the row `open_layout_editor` left the layout menu on 2026-11-19: Ergopti Studio's top-level row opens the
-   same window): in `common/menu/data/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
+   same window): in `catalog/common/menu/menu.toml` row `open_layout_editor`, drop `platforms`, `unavailable` and `reason_key`
    (and the locale key `platform_reason.layout_editor_is_on_the_website_on_windows`); in `windows/menu/ui/builder/menu_init.ahk`
    bind `Commands[MenuCommand.OPEN_LAYOUT_EDITOR] := LayoutManager_OpenEditor` next to `LAYOUT_MANAGER` (line 700).
 

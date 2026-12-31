@@ -95,7 +95,7 @@ M.REFUSAL_LEGACY_CONFLICTS = "legacy_conflicts"
 -- Which manifest features reach Karabiner, from what this generator reads: each
 -- state field M.build_karabiner_json reads, mapped to the features it feeds.
 -- This mapping is the single source of the macOS `karabiner` requirement
--- (common/settings/data/features/requirements.toml); test-feature-requirements.cjs
+-- (catalog/common/settings/requirements.toml); test-feature-requirements.cjs
 -- fails when the generator reads a field missing here, when a field here is no
 -- longer read, and when a feature's declared `requires.macos` disagrees.
 -- Selectors: `a.b` one feature, `a.b.*` a section's features, `a.b.**` all

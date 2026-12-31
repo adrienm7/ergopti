@@ -58,7 +58,7 @@ runs every action it offers.
 
 - An action: `npm run new:action`, then its handler in each driver that has it
   and, for a system that cannot, its reason in the 21 locales and in
-  `common/settings/data/features/platform_parity.toml`.
+  `catalog/common/settings/platform_parity.toml`.
 - A key an editing action sends in a terminal: a row of
   `common/terminal_chords.toml`.
 - A named key of « send a key »: an entry of `common/send_keys.json`.

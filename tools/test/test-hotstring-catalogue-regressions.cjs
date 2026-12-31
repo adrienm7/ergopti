@@ -29,6 +29,7 @@ const {
 	type,
 	matcherClass
 } = require('../lib/hotstrings/hotstring-web-replay.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
@@ -39,7 +40,7 @@ const CORPUS = path.join(
 	'hotstrings',
 	'catalogue_regression.cases.json'
 );
-const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 
 /**
  * The sections « Restore recommended » turns on, as "group.section".

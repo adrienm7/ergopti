@@ -25,6 +25,7 @@ const {
 	sameButTestCounts,
 	changedScripts
 } = require('../ci/scope/impact-classes.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const WORKFLOWS = rel('github.workflows');
@@ -61,12 +62,12 @@ function registers() {
 	for (const file of [
 		'manifest/formats.json',
 		'manifest/format-shapes.json',
-		sharedRel('settings/data/features/phone_parity.toml'),
-		sharedRel('settings/data/features/linux_evidence.json')
+		repoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml'),
+		repoPaths.rel('ergoptia.catalog', 'settings/linux_evidence.json')
 	])
 		gives(file, 'tools', [], 'a register Common checks');
 	leaves('manifest/paths.json');
-	leaves(sharedRel('settings/data/features/manifest.toml'));
+	leaves(repoPaths.rel('ergoptia.catalog', 'settings/manifest.toml'));
 }
 
 /** A package's id is a plain word: only a call that resolves an id reads it. */

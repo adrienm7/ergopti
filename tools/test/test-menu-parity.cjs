@@ -3587,7 +3587,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		],
 		[
 			'foreign source policy',
-			"shared('menu/data/startup_tray.toml')",
+			"catalog('menu/startup_tray.toml')",
 			"shared('menu/data/foreign.toml')"
 		],
 		[
@@ -3700,6 +3700,7 @@ const linuxAiSources = {
 const {
 	nativeLinuxAiParentPublication
 } = require('../lib/menu/menu-native-llm-parent-binding.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 	linuxAiSources,
 	manifest,

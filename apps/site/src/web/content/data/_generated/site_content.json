@@ -14015,11 +14015,11 @@
 			"where": [
 				{
 					"task": "Add or move a row of the menu",
-					"path": "src/common/menu/data/menu.toml"
+					"path": "catalog/common/menu/menu.toml"
 				},
 				{
 					"task": "Add a setting and its default",
-					"path": "src/common/settings/data"
+					"path": "catalog/common/settings/manifest.toml"
 				},
 				{
 					"task": "Change a window every system shows",
@@ -14052,7 +14052,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `src/common/menu/data/menu.toml`: the menu, one declaration for the three\n  computers.\n- `src/common/settings/data/`: every setting, its type and its default.\n- `user-features.json`: what each feature gives the user, read by this page and by\n  the website.\n- `docs/store/`: the texts of the phone stores.\n\nA `_generated/` folder is written by `npm run gen`; never edit it by hand."
+						"markdown": "- `catalog/common/menu/menu.toml`: the menu, one declaration for the three\n  computers.\n- `catalog/common/settings/manifest.toml`: every setting, its type and its default.\n- `user-features.json`: what each feature gives the user, read by this page and by\n  the website.\n- `docs/store/`: the texts of the phone stores.\n\nA `_generated/` folder is written by `npm run gen`; never edit it by hand."
 					},
 					{
 						"heading": "Layout",
@@ -14068,7 +14068,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A row of the menu: declare it in `src/common/menu/data/menu.toml`, then run\n  `npm run gen`.\n- A setting: declare it and its default in `src/common/settings/data/`. The three\n  drivers and the menu read it from there.\n- A text of a window: add it to `en.json` of the package `i18n` first.\n- A feature: give it a package of its own below `packages/features/`, and only\n  its start here. The skill `shared-first` says the order of the work."
+						"markdown": "- A row of the menu: declare it in `catalog/common/menu/menu.toml`, then run\n  `npm run gen`.\n- A setting: declare it and its default in `catalog/common/settings/`. The three\n  drivers and the menu read it from there.\n- A text of a window: add it to `en.json` of the package `i18n` first.\n- A feature: give it a package of its own below `packages/features/`, and only\n  its start here. The skill `shared-first` says the order of the work."
 					},
 					{
 						"heading": "Competitors",
@@ -14536,7 +14536,7 @@
 			"name": "add-a-language",
 			"source": "docs/howto/add-a-language.md",
 			"title": "Add a language",
-			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/src/common/settings/data/features/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `packages/features/shortcuts/catalog/common/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
+			"summary": "The interface text lives once, in the `@ergopti/i18n` package; the drivers\nread a generated mount of it. Never edit the mount. The example below adds\nFinnish, `fi`.\n\n1. Add the code to the `order` array of\n   `packages/services/i18n/catalog/common/locale_order.json`, the one list of\n   locales. Add it at the same place to the `enum_values` of the typography\n   language in `apps/ergoptia/catalog/common/settings/manifest.toml`,\n   which offers every interface language in that order.\n2. Give it its native name and flag emoji in\n   `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left\n   script is detected from the native name, so nothing else marks the\n   direction.\n3. Create `packages/services/i18n/locales/<code>.json` from `en.json`, the\n   canonical key set, and translate every value. `npm run new:locale-key`\n   adds a key to every locale at once later on.\n4. Translate the texts that live beside their data, one entry per language:\n   - the descriptions of the hotstring packs, in\n     `packages/features/hotstrings/catalog/common/catalogue/`,\n     `packages/features/hotstrings/catalog/languages/` and\n     `packages/layout/layouts/catalog/common/ergopti/hotstrings/`;\n   - the quotes, dash and example of\n     `packages/features/hotstrings/catalog/common/typography.json`;\n   - the screen reading language of\n     `packages/features/shortcuts/catalog/common/ocr_languages.json`.\n5. Draw the flag: add a builder to `REGISTRY` in\n   `tools/locale/generate_flags.py`, then run\n   `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG\n   and BMP icons. Commit the new flag only: another Pillow version can redraw\n   the others by a few pixels.\n6. Add the code to the Linux menu flag outputs listed in\n   `tools/build/generators/generators.cjs`. Then run `npm run gen`, which regenerates the\n   mount, the Windows and macOS locale tables and the flag icons. It stops with\n   the name of any text step 4 left out.\n7. List what is still untranslated with `npm run i18n:missing -- --locale <code>`.\n8. Run the gates: `npm run test:locale-order`, `npm run test:locale-names`,\n   `npm run gen:check` and `node ./tools/test/verify-change.cjs`. Some driver\n   tests state the number of languages on purpose, so that none disappears\n   unseen: raise that number where the gate names it.",
 			"sections": []
 		},
 		{

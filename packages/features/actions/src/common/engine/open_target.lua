@@ -28,7 +28,7 @@ local TextUtils = require("core.text.engine.utils_core")
 
 --- The search URL the Lua drivers fall back to. The Windows driver reads the
 --- same default from the shortcuts.search feature
---- (common/settings/data/features/manifest.toml); test-open-target-vectors-shared
+--- (catalog/common/settings/manifest.toml); test-open-target-vectors-shared
 --- pins the two together.
 M.DEFAULT_SEARCH_URL = "https://www.google.com/search?q="
 

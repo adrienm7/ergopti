@@ -31,6 +31,7 @@
 const { rel, manifest } = require('#paths');
 const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../../lib/paths.cjs');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const SHARED = sharedRel() + '/';
@@ -53,8 +54,8 @@ const REGISTERS = Object.freeze([
 	'manifest/formats.json',
 	'manifest/format-shapes.json',
 	// What each phone has and which test proves a Linux feature: tables of the parity checks.
-	sharedRel('settings/data/features/phone_parity.toml'),
-	sharedRel('settings/data/features/linux_evidence.json')
+	repoPaths.rel('ergoptia.catalog', 'settings/phone_parity.toml'),
+	repoPaths.rel('ergoptia.catalog', 'settings/linux_evidence.json')
 ]);
 const REGISTER_REASON = 'a register Common checks';
 // The calls a driver resolves a manifest id with (repo_root.lua, repo_paths.ahk).
@@ -205,6 +206,8 @@ const CLASSES = Object.freeze([
 		(file) =>
 			file.startsWith(APP + '/') &&
 			!file.startsWith(rel('ergoptia.docs') + '/') &&
+			// Its menu and settings feed every driver: change-impact rates them as the shared tree.
+			!file.startsWith(rel('ergoptia.catalog') + '/') &&
 			!TREE_NAMES.some((tree) => file.startsWith(TREES_REL + '/' + tree + '/')),
 		quotedOnly('application', 'the application outside its driver trees')
 	],

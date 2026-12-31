@@ -1,5 +1,5 @@
 --- _generated/features_manifest.lua
---- AUTO-GENERATED from common/settings/data/features/manifest.toml.
+--- AUTO-GENERATED from catalog/common/settings/manifest.toml.
 --- DO NOT EDIT BY HAND — run `npm run build:manifest` to refresh.
 ---
 --- This driver's features manifest: the table the macOS and Linux drivers share

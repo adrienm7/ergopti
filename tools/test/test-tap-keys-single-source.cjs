@@ -26,10 +26,11 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const KEYS = appPath('common', 'shortcuts', 'data', 'actions', 'tap_keys.json');
-const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const AHK_LOGIC = appPath('windows', 'keyboard', 'engine', 'tap_keys.ahk');
 const AHK_HOTKEYS = appPath('windows', 'shortcuts', 'engine', 'tap_keys.ahk');
 const AHK_ENTRY = appPath('windows', 'Ergoptia.ahk');

@@ -41,7 +41,7 @@ const paths = require('#paths');
 const products = require('../lib/product/products.cjs');
 
 const LOCALES = paths.abs('i18n.package', 'locales');
-const MENU_TOML = paths.abs('ergoptia.shared', 'menu', 'data', 'menu.toml');
+const MENU_TOML = paths.abs('ergoptia.catalog', 'menu/menu.toml');
 const RUNTIME_NAMES = /autohotkey|hammerspoon/i;
 // The launcher's executable target, the one holding main.swift, whatever its folder is called.
 const LAUNCHER_TARGETS = paths.abs('ergoptia.shared', '..', 'macos', 'launcher', 'Sources');

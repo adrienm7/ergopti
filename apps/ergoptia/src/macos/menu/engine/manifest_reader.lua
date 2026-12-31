@@ -7,7 +7,7 @@
 --- driver: its logger, the generated manifest next to it, and the resolution of
 --- the one default that depends on this machine, the model backend. This is the
 --- macOS counterpart of the AHK `infra/manifest_reader.ahk`: both read the
---- manifest at `common/settings/data/features/manifest.toml`, so the cross-driver
+--- manifest at `catalog/common/settings/manifest.toml`, so the cross-driver
 --- feature defaults are a genuine single source.
 ---
 --- FEATURES & RATIONALE:

@@ -50,7 +50,7 @@ const settings = (nav = layer()) => ({
 	},
 	'/repo/layouts/data/layers.recommended.toml': { layers: { nav } },
 	'/repo/layouts/data/layer_actions.toml': { actions: { copy: {}, go: {}, sign: { sign: 'S!' } } },
-	'/repo/settings/data/features/manifest.toml': {
+	'/repo/catalog/settings/manifest.toml': {
 		features: {
 			gestures: [
 				{ id: 'tap3', type: 'action', recommended_per_platform: { ahk: 'copy', hs: 'go' } },
@@ -86,7 +86,10 @@ const load = (files = settings(), words = WORDS) =>
 		'../i18n/index.js': { translator: (language) => ({ t: (key) => `${language}:${key}` }) },
 		'./driver-files.server.js': {
 			readLocale: (language) => (['en', 'fr'].includes(language) ? words : {}),
-			repoPaths: { abs: (key) => (key === 'ergoptia.shared' ? '/repo' : key) }
+			repoPaths: {
+				abs: (key, file) =>
+					key === 'ergoptia.shared' ? '/repo' : `/repo/${key.split('.').pop()}/${file}`
+			}
 		},
 		'./layouts.server.js': {
 			actionBoard: (language, id, actions) => {

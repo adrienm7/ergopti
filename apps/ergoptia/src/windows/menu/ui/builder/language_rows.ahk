@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Language Menu Rows
 ; DESCRIPTION:
 ; The data of the hotstrings menu's hotstring_typed_languages and
-; hotstring_disabled_entries rows (common/menu/data/menu.toml), the same rows
+; hotstring_disabled_entries rows (catalog/common/menu/menu.toml), the same rows
 ; macOS and Linux draw from common/hotstrings/engine/language_menu.lua:
 ; « Je tape aussi en » with the application a hotstring last fired in, then
 ; « Ne plus jamais corriger « … » » on the last correction and « Mots jamais

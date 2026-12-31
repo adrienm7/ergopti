@@ -1,4 +1,4 @@
-# common/settings/data/features/requirements.toml
+# catalog/common/settings/requirements.toml
 # Closed vocabulary of what a feature can need outside its driver, per OS, and
 # the rules that derive each need from the drivers' code.
 #

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const paths = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 // Linux recommends exactly what Windows recommends (maintainer decision,
 // 2026-10-22). Each exception names a Windows value Linux cannot run, or must
@@ -91,7 +92,10 @@ async function main() {
 	const { parse: parseSource } = await import('smol-toml');
 	const tomlOwnData = require('./fixtures/toml-own-data.cjs');
 	const parse = (source) => tomlOwnData(parseSource(source));
-	const source = fs.readFileSync(paths.shared('settings/data/features/manifest.toml'), 'utf8');
+	const source = fs.readFileSync(
+		repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
+		'utf8'
+	);
 	const manifest = parse(
 		source.replace(
 			/^\[\[features\.([^\]]+)\]\]$/gm,

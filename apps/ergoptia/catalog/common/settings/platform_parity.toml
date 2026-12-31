@@ -1,4 +1,4 @@
-# common/settings/data/features/platform_parity.toml
+# catalog/common/settings/platform_parity.toml
 # What the platform parity table ({ergoptia.docs}/_generated/platform-parity-table.md) cannot derive
 # from the catalogues by itself. tools/lib/features/platform-parity.cjs reads it and
 # tools/test/test-linux-feature-parity.cjs fails on any entry that is missing,

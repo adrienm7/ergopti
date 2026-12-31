@@ -712,7 +712,7 @@ for (const [driver, spec] of Object.entries(DRIVER_SPEC)) {
 			`${driver}: menu rows built outside the renderer rose to ${outside} (baseline ` +
 				`${BASELINE[driver]}). A row created outside the renderer is a row no manifest describes — ` +
 				'it has no platforms field and no gate can compare it across drivers. Add the row to ' +
-				`common/settings/data/features/manifest.toml [menu.*] instead. Do NOT raise the baseline.\n` +
+				`catalog/common/settings/manifest.toml [menu.*] instead. Do NOT raise the baseline.\n` +
 				`      largest bypasses: ${worst.map(([f, n]) => `${f} (${n})`).join(', ')}`
 		);
 	}

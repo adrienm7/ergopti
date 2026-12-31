@@ -33,13 +33,14 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = appPath('common', 'settings', 'data', 'value_schema');
 const SCHEMA_PATH = path.join(DIR, 'value_schema.json');
 const VECTORS_PATH = path.join(DIR, 'value_check_vectors.json');
 const CHECK_PATH = path.join(DIR, 'value_check.js');
-const MANIFEST_PATH = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const TIMINGS_PATH = appPath('common', 'core', 'timing', 'data', 'constants.toml');
 const CONFIG_SCHEMA_PATH = appPath(
 	'common',

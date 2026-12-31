@@ -4,7 +4,7 @@
 // Drift gate for the shared tray-menu manifest
 // (common/menu/_generated/menu_manifest.json). The menu is a single shared file
 // both drivers read at runtime; its `feature` items reference canonical v2
-// feature paths declared in common/settings/data/features/manifest.toml, and every
+// feature paths declared in catalog/common/settings/manifest.toml, and every
 // item label is an i18n key resolved against common/core/i18n/data/locales/*.json. Those
 // references can silently drift (a renamed feature path, a removed locale key)
 // because nothing validated them — a stale `path` just renders a dead toggle,
@@ -44,22 +44,21 @@ const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 const REPO_ROOT = resolve(__dirname, '..', '..');
 const SHARED = repoPaths.abs('ergoptia.shared');
 const MENU_PATH = resolve(SHARED, 'menu/_generated/menu_manifest.json');
-const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 // The hand-edited tray-menu source: the [menu] tables live here, not in MANIFEST_PATH.
 const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');
+// Both compiler inputs, in the catalog.
+const CATALOG = repoPaths.abs('ergoptia.catalog');
+const COMPILER_SOURCES = ['settings/manifest.toml', 'menu/menu.toml'];
 
 /**
  * The feature manifest and the menu source as one TOML text, for a compiler
  * fixture that mutates either. Valid TOML: menu.toml holds only [menu].
- * @param {string} sharedDir The common/ tree to read.
+ * @param {string} catalogDir The catalog to read.
  * @returns {string} The combined source.
  */
-function combinedCompilerSource(sharedDir = SHARED) {
-	return (
-		readSourceFile(resolve(sharedDir, 'settings/data/features/manifest.toml')) +
-		'\n' +
-		readSourceFile(resolve(sharedDir, 'menu/data/menu.toml'))
-	);
+function combinedCompilerSource(catalogDir = CATALOG) {
+	return COMPILER_SOURCES.map((rel) => readSourceFile(resolve(catalogDir, rel))).join('\n');
 }
 
 /**
@@ -72,10 +71,10 @@ function combinedCompilerSource(sharedDir = SHARED) {
  */
 function writeCompilerSources(fixtureRoot, text) {
 	const fs = require('fs');
-	const sharedDir = resolve(fixtureRoot, 'apps/ergoptia/src/common');
-	for (const rel of ['settings/data/features/manifest.toml', 'menu/data/menu.toml']) {
-		fs.mkdirSync(dirname(resolve(sharedDir, rel)), { recursive: true });
-		fs.writeFileSync(resolve(sharedDir, rel), text);
+	const catalogDir = resolve(fixtureRoot, repoPaths.rel('ergoptia.catalog'));
+	for (const rel of COMPILER_SOURCES) {
+		fs.mkdirSync(dirname(resolve(catalogDir, rel)), { recursive: true });
+		fs.writeFileSync(resolve(catalogDir, rel), text);
 	}
 }
 const LOCALES_DIR = resolve(SHARED, 'core/i18n/data/locales');
@@ -351,7 +350,7 @@ function checkChoiceProjection() {
 			'tools/build/generators/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
-			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
+			'apps/ergoptia/catalog/common/menu/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
 				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
@@ -378,10 +377,7 @@ function checkChoiceProjection() {
 			path.join(fixture, 'node_modules/smol-toml'),
 			{ recursive: true }
 		);
-		const manifest = path.join(
-			fixture,
-			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
-		);
+		const manifest = path.join(fixture, 'apps/ergoptia/catalog/common/settings/manifest.toml');
 		const output = path.join(
 			fixture,
 			'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'
@@ -1504,7 +1500,7 @@ function checkNumericChoiceSchema() {
 	const assert = require('node:assert/strict');
 	const Ajv = require('ajv/dist/2020'); // Existing pinned package-lock dependency.
 	const schema = JSON.parse(
-		readSourceFile(resolve(SHARED, 'settings/data/features/manifest.schema.json'))
+		readSourceFile(repoPaths.abs('ergoptia.schema', 'manifest.schema.json'))
 	);
 	const validate = new Ajv({ strict: false }).compile(schema.$defs.feature_entry);
 	const corpus = JSON.parse(
@@ -5764,6 +5760,7 @@ console.log(
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-inert-caption-'));
 	try {
 		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), { recursive: true });
+		fs.cpSync(CATALOG, path.join(fixture, repoPaths.rel('ergoptia.catalog')), { recursive: true });
 		fs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });
 		fs.copyFileSync(
 			path.join(REPO_ROOT, 'tools/build/generators/build-menu-manifest.js'),
@@ -5783,16 +5780,13 @@ console.log(
 			{ recursive: true }
 		);
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
-		const manifest = path.join(
-			fixture,
-			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
-		);
+		const manifest = path.join(fixture, 'apps/ergoptia/catalog/common/settings/manifest.toml');
 		const output = path.join(
 			fixture,
 			'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'
 		);
 		const en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));
-		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));
+		const original = combinedCompilerSource(path.join(fixture, repoPaths.rel('ergoptia.catalog')));
 		const addition = corpus.rows
 			.map(
 				(row) =>
@@ -6251,9 +6245,8 @@ console.log(
 	];
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-caption-layout-'));
 	try {
-		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), {
-			recursive: true
-		});
+		fs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/common'), { recursive: true });
+		fs.cpSync(CATALOG, path.join(fixture, repoPaths.rel('ergoptia.catalog')), { recursive: true });
 		fs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });
 		fs.copyFileSync(
 			path.join(REPO_ROOT, 'tools/build/generators/build-menu-manifest.js'),
@@ -6273,15 +6266,12 @@ console.log(
 			{ recursive: true }
 		);
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
-		const manifest = path.join(
-			fixture,
-			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
-		);
+		const manifest = path.join(fixture, 'apps/ergoptia/catalog/common/settings/manifest.toml');
 		const output = path.join(
 			fixture,
 			'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'
 		);
-		const original = combinedCompilerSource(path.join(fixture, 'apps/ergoptia/src/common'));
+		const original = combinedCompilerSource(path.join(fixture, repoPaths.rel('ergoptia.catalog')));
 		const compile = (rows, extra = '') => {
 			const addition = rows
 				.map(
@@ -8705,7 +8695,7 @@ console.log(
 			'tools/build/generators/build-menu-manifest.js',
 			'tools/lib/menu/codegen-startup-tray.cjs',
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
-			'apps/ergoptia/src/common/menu/data/startup_tray.toml',
+			'apps/ergoptia/catalog/common/menu/startup_tray.toml',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			...JSON.parse(readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))).order.map(
 				(code) => repoPaths.rel('i18n', `data/locales/${code}.json`)
@@ -8733,10 +8723,7 @@ console.log(
 			{ recursive: true, dereference: true }
 		);
 		fs.writeFileSync(path.join(fixture, 'package.json'), '{"type":"module"}\n');
-		const manifest = path.join(
-			fixture,
-			'apps/ergoptia/src/common/settings/data/features/manifest.toml'
-		);
+		const manifest = path.join(fixture, 'apps/ergoptia/catalog/common/settings/manifest.toml');
 		const output = path.join(
 			fixture,
 			'apps/ergoptia/src/common/menu/_generated/menu_manifest.json'
@@ -9993,7 +9980,9 @@ console.log(
 {
 	const assert = require('node:assert/strict');
 	const startup = require('../lib/menu/codegen-startup-tray.cjs');
-	const policy = parseToml(readSourceFile(resolve(SHARED, 'menu/data/startup_tray.toml')));
+	const policy = parseToml(
+		readSourceFile(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'))
+	);
 	const root = JSON.parse(readSourceFile(MENU_PATH));
 	const codes = JSON.parse(
 		readSourceFile(resolve(SHARED, 'core/i18n/data/locale_order.json'))
@@ -10036,7 +10025,7 @@ console.log(
 	);
 	const clone = (value) => JSON.parse(JSON.stringify(value));
 	const parsedPolicy = parseTomlSource(
-		readSourceFile(resolve(SHARED, 'menu/data/startup_tray.toml'))
+		readSourceFile(repoPaths.abs('ergoptia.catalog', 'menu/startup_tray.toml'))
 	);
 	const parsedMenu = parseTomlSource(readSourceFile(MENU_SOURCE_PATH)).menu;
 	assert.equal(Object.getPrototypeOf(parsedPolicy), null, 'exercise genuine parser-owned records');
@@ -12560,7 +12549,7 @@ console.log(
 	);
 }
 
-// The tray menu is defined in one findable file, common/menu/data/menu.toml.
+// The tray menu is defined in one findable file, catalog/common/menu/menu.toml.
 // Its tables were interleaved with the feature tables of the feature manifest
 // until 2026-10-31, where a reader looking for a row had 9 500 lines to search;
 // a [menu] table back in that file would split the definition in two again.
@@ -12574,7 +12563,7 @@ console.log(
 	assert.deepEqual(
 		headers,
 		[],
-		'features/manifest.toml declares features only; [menu] tables belong in menu/data/menu.toml'
+		'settings/manifest.toml declares features only; [menu] tables belong in menu/menu.toml'
 	);
 	assert.equal(Object.hasOwn(parseToml(features), 'menu'), false);
 	const menu = parseToml(readSourceFile(MENU_SOURCE_PATH));

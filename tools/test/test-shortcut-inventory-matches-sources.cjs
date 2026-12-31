@@ -25,7 +25,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
-const { appPath } = require('../lib/paths.cjs');
+const { appPath, catalog } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -44,7 +44,7 @@ const PLATFORM = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 /** Manifest entries as { section, id, platforms }, headers rewritten so the
  *  array-of-tables nesting of TOML cannot hide a sub-section. */
 function manifestEntries() {
-	const source = read(SHARED, 'settings', 'data', 'features', 'manifest.toml');
+	const source = read(catalog('settings/manifest.toml'));
 	const records = parseToml(
 		source.replace(
 			/^\[\[features\.([^\]]+)\]\]$/gm,

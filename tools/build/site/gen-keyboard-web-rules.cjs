@@ -51,7 +51,7 @@ const OUT_RULES = path.join(PACKAGE_DIR, '_generated', 'web', 'text_rules.js');
 const SCRIPT = repoPaths.rel('tools.build', 'site', path.basename(__filename));
 
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 const VALUE_SCHEMA_PATH = shared('settings', 'data', 'value_schema', 'value_schema.json');
 const POLICY_PATH = shared('keyboard', 'engine', 'caps_word_auto_off.lua');
 const MAGIC_KEY_PATH = repoPaths.abs('hotstrings.catalog', 'common', 'magic_key.json');

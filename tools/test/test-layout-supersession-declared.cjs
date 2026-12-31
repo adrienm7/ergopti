@@ -36,10 +36,11 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
-const SCHEMA = appPath('common', 'settings', 'data', 'features', 'manifest.schema.json');
+const SOURCE = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
+const SCHEMA = repoPaths.abs('ergoptia.schema', 'manifest.schema.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATED_AHK = appPath('windows', '_generated', 'features_manifest.ahk');
 const CONSUMERS = [

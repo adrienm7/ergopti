@@ -5,7 +5,7 @@
  * MODULE: Tray Menu Source Reader
  * DESCRIPTION:
  * The one place a tool reads the hand-edited tray-menu source,
- * common/menu/data/menu.toml, whose [menu] tables build-menu-manifest.js
+ * catalog/common/menu/menu.toml, whose [menu] tables build-menu-manifest.js
  * compiles into menu_manifest.json. The tables lived in the feature manifest
  * until 2026-10-31; a tool that still needs both reads the feature manifest for
  * features and this module for the menu.
@@ -20,10 +20,10 @@
 'use strict';
 
 const fs = require('fs');
-const { shared, MENU_SOURCE_REL } = require('../paths.cjs');
+const { catalog, MENU_SOURCE_REL } = require('../paths.cjs');
 
 // Absolute path of the tray-menu source.
-const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);
+const MENU_SOURCE_PATH = catalog(MENU_SOURCE_REL);
 
 /**
  * Reads the menu source text.

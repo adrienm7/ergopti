@@ -83,7 +83,7 @@ const hiddenProfileRow = beforeInventory.menu.find(
 assert.ok(hiddenProfileRow, 'the restricted profile shortcut row must be inventoried');
 const hiddenProfileReasons = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json'),
+		path.join(ROOT, 'apps/ergoptia/catalog/common/menu/hidden_row_reasons.json'),
 		'utf8'
 	)
 );
@@ -134,7 +134,7 @@ assert.throws(
 			{
 				...JSON.parse(
 					fs.readFileSync(
-						path.join(ROOT, 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json'),
+						path.join(ROOT, 'apps/ergoptia/catalog/common/menu/hidden_row_reasons.json'),
 						'utf8'
 					)
 				),
@@ -351,17 +351,7 @@ assert.throws(
 	/Missing behavior translation/
 );
 
-const EVIDENCE_PATH = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'settings',
-	'data',
-	'features',
-	'linux_evidence.json'
-);
+const EVIDENCE_PATH = repoPaths.abs('ergoptia.catalog', 'settings/linux_evidence.json');
 const manifest = luaManifestSource('linux');
 const evidenceConfig = JSON.parse(fs.readFileSync(EVIDENCE_PATH, 'utf8'));
 
@@ -492,17 +482,7 @@ assert.strictEqual(
 const rows = build();
 const summary = summarize(rows);
 const canonical = fs.readFileSync(
-	path.join(
-		ROOT,
-		'apps',
-		'ergoptia',
-		'src',
-		'common',
-		'settings',
-		'data',
-		'features',
-		'manifest.toml'
-	),
+	repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'),
 	'utf8'
 );
 const declaredCount = [...canonical.matchAll(/^\[\[features\.[^\]]+\]\]$/gm)].length;

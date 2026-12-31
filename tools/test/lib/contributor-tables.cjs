@@ -31,7 +31,7 @@ const TABLES = new Set([
  */
 function isContributorTable(file) {
 	const parts = file.split('/');
-	return parts.slice(-4, -1).join('/') === 'settings/data/features' && TABLES.has(parts.at(-1));
+	return parts.at(-2) === 'settings' && TABLES.has(parts.at(-1));
 }
 
 module.exports = { isContributorTable };

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2268,
-		"total": 10635,
-		"app": 10070,
+		"files": 2265,
+		"total": 10623,
+		"app": 10058,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -50,6 +50,28 @@
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
+		},
+		"apps/ergoptia/catalog/common/menu/menu.toml": {
+			"app": 4,
+			"lab": 3
+		},
+		"apps/ergoptia/catalog/common/settings/behaviors.json": {
+			"app": 16
+		},
+		"apps/ergoptia/catalog/common/settings/linux_evidence.json": {
+			"app": 218
+		},
+		"apps/ergoptia/catalog/common/settings/manifest.toml": {
+			"app": 10
+		},
+		"apps/ergoptia/catalog/common/settings/platform_parity.toml": {
+			"app": 44
+		},
+		"apps/ergoptia/catalog/common/settings/shortcuts.toml": {
+			"app": 1
+		},
+		"apps/ergoptia/schema/manifest.schema.json": {
+			"app": 1
 		},
 		"apps/ergoptia/src/common/core/features.json": {
 			"app": 1
@@ -132,10 +154,6 @@
 		"apps/ergoptia/src/common/diagnostics/data/recent_issues.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/common/menu/data/menu.toml": {
-			"app": 4,
-			"lab": 3
-		},
 		"apps/ergoptia/src/common/platform/input/keycodes/core.lua": {
 			"app": 1
 		},
@@ -160,25 +178,7 @@
 		"apps/ergoptia/src/common/settings/data/config_schema/tap_hold.schema.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"app": 16
-		},
-		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
-			"app": 218
-		},
-		"apps/ergoptia/src/common/settings/data/features/manifest.schema.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/common/settings/data/features/manifest.toml": {
-			"app": 10
-		},
 		"apps/ergoptia/src/common/settings/data/features/pause_switch_policy.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/common/settings/data/features/platform_parity.toml": {
-			"app": 44
-		},
-		"apps/ergoptia/src/common/settings/data/features/shortcuts.toml": {
 			"app": 1
 		},
 		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_absent/migrations.toml": {
@@ -4108,7 +4108,7 @@
 			"app": 1
 		},
 		"tools/build/macos/macos-bundle-manifest.json": {
-			"app": 20
+			"app": 19
 		},
 		"tools/build/macos/macos-bundle-payload.cjs": {
 			"app": 1
@@ -4227,7 +4227,7 @@
 			"app": 2
 		},
 		"tools/build/windows/windows_bundle_manifest.json": {
-			"app": 117
+			"app": 115
 		},
 		"tools/ci/release/site-artifact.cjs": {
 			"app": 2
@@ -5619,9 +5619,6 @@
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"app": 4
 		},
-		"tools/test/test-feature-namespace-ratchet.cjs": {
-			"app": 1
-		},
 		"tools/test/test-feature-read-sites.js": {
 			"app": 1
 		},
@@ -5916,7 +5913,7 @@
 			"app": 9
 		},
 		"tools/test/test-linux-feature-parity.cjs": {
-			"app": 10
+			"app": 8
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"app": 11
@@ -6272,7 +6269,7 @@
 			"app": 1
 		},
 		"tools/test/test-menu-manifest.cjs": {
-			"app": 48
+			"app": 45
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
 			"app": 1,
@@ -6289,9 +6286,6 @@
 		},
 		"tools/test/test-menu-row-order-single-source.cjs": {
 			"app": 6
-		},
-		"tools/test/test-menu-settings-help-review.cjs": {
-			"app": 1
 		},
 		"tools/test/test-menu-shown-rows-have-own-label.cjs": {
 			"app": 1
@@ -6333,7 +6327,7 @@
 			"app": 2
 		},
 		"tools/test/test-metrics-privacy-single-source.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/test-metrics-speed-source-filters.cjs": {
 			"app": 1
@@ -6458,9 +6452,6 @@
 			"app": 1
 		},
 		"tools/test/test-personal-info-tags-single-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-platform-restrictions-explained.cjs": {
 			"app": 1
 		},
 		"tools/test/test-port-compliance.cjs": {

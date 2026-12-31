@@ -348,7 +348,7 @@ const MENU_SUBMENUS = {
 const menuManifest = JSON.parse(
 	readFileSync(join(SHARED_ROOT, 'menu/_generated/menu_manifest.json'), 'utf-8')
 );
-const featureTree = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features;
+const featureTree = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).features;
 /**
  * The description key of a feature row, found by its manifest path.
  * @param {string} path - e.g. "shortcuts.wrap_text_if_selected".
@@ -467,8 +467,8 @@ const navLayer = Object.entries(
 // ======= Recommended Win+letter shortcuts and their macOS twins =======
 // [[features.shortcuts]] is an array of tables; its keyboard/keys arrays hang
 // off whichever element precedes them, so collect them across elements.
-const shortcutTables = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features
-	.shortcuts;
+const shortcutTables = readToml(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml'))
+	.features.shortcuts;
 const shortcutRows = (field) => shortcutTables.flatMap((table) => table[field] ?? []);
 // A slot is named by its modifier's role (slot_roles.json): « meta » is Win on
 // Windows, « secondary » is Ctrl on macOS.

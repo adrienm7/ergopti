@@ -39,6 +39,7 @@ const path = require('path');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const { driverNames } = require('../lib/drivers/driver-roots.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCHEMA_PATH = shared('settings/data/config_schema/config.schema.json');
@@ -68,7 +69,7 @@ const KNOWN_GAPS = {};
 
 // The manifest is the single source of truth for which driver has which
 // top-level section.
-const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
+const MANIFEST_PATH = repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml');
 // The manifest names drivers as ahk / hs / linux; the trees are named windows /
 // macos / linux. One mapping, here, rather than a token in either vocabulary
 // that means "the other one".

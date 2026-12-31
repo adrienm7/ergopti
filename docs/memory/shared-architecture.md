@@ -136,7 +136,7 @@ both drivers carry installs them on the driver's class
 cases go in `common/tests/lua/driver_shared_logic_contract.lua`, which both
 suites register. Mind the 200-local limit of a big driver file (macOS
 `platform/remap/init.lua`): require inline there rather than add a local, and
-re-pin `common/settings/data/features/behaviors.json` when an owner file
+re-pin `catalog/common/settings/behaviors.json` when an owner file
 changes.
 
 ### project-lua-slow-segments-are-one-inventory
@@ -428,7 +428,7 @@ rendering but must not fork labels or help text.
 
 ### project-the-tray-menu-is-defined-in-menu-toml
 
-The tray menu is declared only in `common/menu/data/menu.toml`;
+The tray menu is declared only in `catalog/common/menu/menu.toml`;
 `npm run build:menu` compiles it into `menu_manifest.json`, which the three
 drivers read. A driver supplies the DATA of a named `list` provider and the
 handlers of declared commands, never a row of its own: the `dynamic` type,
@@ -446,7 +446,7 @@ ledger reach Karabiner through the injected remap facade (`_karabiner`),
 `platform.remap.ke_variables` and `karabiner_kc.log`, so the `karabiner` use is
 the generator's own `M.REQUIREMENT_STATE_FEATURES` (each `state.<field>` it
 reads) plus `M.REQUIREMENT_FACADE_FEATURES`. Linux and Windows uses come from
-the source signatures of `common/settings/data/features/requirements.toml`, with
+the source signatures of `catalog/common/settings/requirements.toml`, with
 comments stripped (a replaced `xdotool key` still named in a comment is no
 use). Action: when the generator reads a new state field or a module starts
 calling the facade or spawning a vocabulary program, map it to its features

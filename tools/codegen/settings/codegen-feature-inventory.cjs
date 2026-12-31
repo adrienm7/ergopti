@@ -27,7 +27,7 @@ const OUT_MD = repoPaths.rel('ergoptia.docs', '_generated/feature-inventory.md')
 const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', '_generated/behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
-const OUT_HIDDEN_REASONS = 'apps/ergoptia/src/common/menu/data/hidden_row_reasons.json';
+const OUT_HIDDEN_REASONS = 'apps/ergoptia/catalog/common/menu/hidden_row_reasons.json';
 
 /**
  * The relative link from a generated Markdown file to a repository file.
@@ -359,7 +359,7 @@ function render(...sources) {
 		'',
 		'This supplementary catalogue covers explicitly reviewed behaviors that need no separate setting or action. It is not an exhaustive product inventory or a native application delivery certificate. A declared behavior may have a documented limitation. Application Undo and automatic Backspace restoration are distinct.',
 		'',
-		'Edit `common/settings/data/features/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',
+		'Edit `catalog/common/settings/behaviors.json` after reviewing the named owners, then run `npm run codegen:feature-inventory`. Any changed owner file blocks generation until its source receipt is explicitly reviewed; generation never updates review hashes. These conservative whole-file hashes detect source drift, not semantic correctness or an unlisted capability.',
 		'',
 		'| Behavior | Windows | macOS | Linux |',
 		'| --- | --- | --- | --- |'

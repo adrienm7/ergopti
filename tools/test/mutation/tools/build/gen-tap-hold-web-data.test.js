@@ -24,7 +24,7 @@ const P = {
 	defaults: '/repo/shared/tap_hold/data/defaults.toml',
 	timings: '/repo/shared/core/timing/data/constants.toml',
 	schema: '/repo/shared/settings/data/value_schema/value_schema.json',
-	manifest: '/repo/shared/settings/data/features/manifest.toml',
+	manifest: `${fakeRepoPaths.abs('ergoptia.catalog')}/settings/manifest.toml`,
 	oneShot: '/repo/shared/tap_hold/data/one_shot_shift.json',
 	keys: '/repo/shared/layouts/data/keycodes/physical_keys.json',
 	engine: `${fakeRepoPaths.abs('ergoptia.linux')}/tap_hold/engine/engine.lua`

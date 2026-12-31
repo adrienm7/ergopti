@@ -148,7 +148,7 @@ for (const file of tapHoldSources) {
 			`${file}: a tap-hold change must run every tap-hold JS check`
 		);
 }
-const menuRow = `${APP}/common/menu/data/menu.toml`;
+const menuRow = rel('ergoptia.catalog', 'menu/menu.toml');
 const menuGates = selectGates([menuRow], {
 	changedText: () => '+[[rows]]\n+id = "tap_hold_key_delay"'
 });
@@ -377,14 +377,14 @@ const REPLAYS = [
 	],
 	// 3fa4d8a6df: a menu row drawn on macOS only changed the Windows row count.
 	[
-		['common/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
+		['../catalog/common/menu/menu.toml', 'macos/menu/engine/probe.lua'],
 		['ahk-suite', 'hs', 'linux', 'js']
 	],
 	// 0478b5622c: a Linux config read fix broke a Linux tap-hold test run in order.
 	[['linux/settings/engine/config_reader.lua'], ['cross-cutting', 'linux', 'hs', 'ahk-suite']]
 ];
 for (const [files, expected] of REPLAYS) {
-	const gates = selectGates(files.map((file) => `${APP}/${file}`));
+	const gates = selectGates(files.map((file) => path.posix.join(APP, file)));
 	for (const gate of expected)
 		check(gates.has(gate), `${files.join(', ')}: the 2026-12-16 replay must select ${gate}`);
 }

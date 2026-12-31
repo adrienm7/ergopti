@@ -24,7 +24,7 @@ const mod = require(
 
 const DOCS = repoPath('{ergoptia.docs}');
 
-const HIDDEN = `${repoPath('{ergoptia.shared}')}/menu/data/hidden_row_reasons.json`;
+const HIDDEN = `${repoPath('{ergoptia.catalog}')}/menu/hidden_row_reasons.json`;
 
 // ===============================
 // ===============================

@@ -9,7 +9,7 @@
 ---
 --- THE ROOT CAUSE ENCODED:
 --- The three drivers are supposed to read one privacy posture from
---- common/settings/data/features/manifest.toml. Linux could not: [sections.metrics]
+--- catalog/common/settings/manifest.toml. Linux could not: [sections.metrics]
 --- listed only ["ahk", "hs"], and the codegen emitted features_manifest.lua for
 --- Windows and macOS only. The driver had nowhere to read the flags FROM, so it
 --- had none of them. This suite fails if either half regresses — the manifest

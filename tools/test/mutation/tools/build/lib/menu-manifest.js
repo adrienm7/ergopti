@@ -39,9 +39,9 @@ export const TIMING = {
 
 /** Every source of a build that has nothing to refuse, by path. */
 export const SOURCES = {
-	'/shared/features.toml': '',
-	'/shared/menu.toml': '[menu]\n[[menu.main]]\ntype = "label"\ni18n = "a"\n',
-	'/shared/menu/data/startup_tray.toml': 'policy = 1',
+	'/catalog/features.toml': '',
+	'/catalog/menu.toml': '[menu]\n[[menu.main]]\ntype = "label"\ni18n = "a"\n',
+	'/catalog/menu/startup_tray.toml': 'policy = 1',
 	'/shared/core/i18n/data/locale_order.json': '{"order":["fr","en"]}',
 	'/shared/core/i18n/data/locales/en.json': '{"hello":"Hello {product}"}',
 	'/shared/core/i18n/data/locales/fr.json': '{"hello":"Bonjour"}',
@@ -93,6 +93,7 @@ export function loadMenuBuilder({
 			vm,
 			'../../lib/paths.cjs': {
 				shared: (...parts) => ['/shared', ...parts].join('/'),
+				catalog: (...parts) => ['/catalog', ...parts].join('/'),
 				MENU_SOURCE_REL: 'menu.toml',
 				FEATURES_MANIFEST_REL: 'features.toml'
 			},

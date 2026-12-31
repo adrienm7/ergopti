@@ -165,7 +165,9 @@ class DriverTestReaders {
 	}
 
 	findTooling(file) {
-		if (file.endsWith('.md') || file.startsWith(`${Features.APP_ROOT}/`)) return [];
+		// The catalog is judged as the shared tree: by the features its changed lines name.
+		const application = [Features.APP_ROOT, Features.CATALOG_ROOT];
+		if (file.endsWith('.md') || application.some((root) => file.startsWith(`${root}/`))) return [];
 		const spells = (line) => line.includes(path.basename(file)) && !/^\s*(?:;|--|\*)/.test(line);
 		const reads = (test) => this.checkout.readTracked(test).split('\n').some(spells);
 		return DRIVERS.map((driver) => [driver, this.testsReading(driver, file).filter(reads)]);

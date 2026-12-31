@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://ergopti.com/schema/manifest.schema.json",
 	"title": "Ergoptia features manifest",
-	"description": "JSON Schema for common/settings/data/features/manifest.toml — the single source of truth that drives first-boot config generation and tray-menu rendering in both drivers.",
+	"description": "JSON Schema for catalog/common/settings/manifest.toml — the single source of truth that drives first-boot config generation and tray-menu rendering in both drivers.",
 	"type": "object",
 	"additionalProperties": false,
 	"required": ["manifest", "sections", "features", "scopes"],

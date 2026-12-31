@@ -42,6 +42,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
@@ -178,7 +179,7 @@ if (criteria.some((criterion) => /^Row\["criterion"\]$/.test(criterion))) {
 
 const { parse } = require('smol-toml');
 const manifest = parse(
-	read(appPath('common', 'settings', 'data', 'features', 'manifest.toml')).replace(
+	read(repoPaths.abs('ergoptia.catalog', 'settings/manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_match, section) => `[[entries]]\nsection = "${section}"`
 	)

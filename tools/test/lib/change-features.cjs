@@ -38,11 +38,18 @@ const APP_ROOT = path.posix.dirname(
 // The shared tree first, then each driver tree: a domain is a feature when it
 // exists in at least two of them.
 const FEATURE_ROOTS = ['common', 'windows', 'macos', 'linux'];
+// The menu and the settings the generators read: their folders are shared features too.
+const CATALOG_ROOT = repoRel('ergoptia.catalog');
+// Every folder of a feature, with the tree that holds it.
+const FEATURE_FOLDERS = [
+	...FEATURE_ROOTS.map((root) => [root, `${APP_ROOT}/${root}/`]),
+	['common', `${CATALOG_ROOT}/`]
+];
 // Infrastructure folders present in every tree that are not product features.
 const NON_FEATURE_FOLDERS = new Set(['_generated', 'tests', 'vendor']);
 // Shared data files listing rows of many features; their changed lines name the
 // features they touch (a tap-hold row in menu.toml selects the tap-hold tests).
-const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`];
+const MULTI_FEATURE_DATA = [`${APP_ROOT}/common/menu/data/`, `${CATALOG_ROOT}/menu/`];
 
 // ==================================================
 // ==================================================
@@ -106,8 +113,7 @@ function featureDomains(repoRoot) {
  */
 function domainsOfFile(file, domains) {
 	if (file.endsWith('.md')) return [];
-	for (const root of FEATURE_ROOTS) {
-		const prefix = `${APP_ROOT}/${root}/`;
+	for (const [root, prefix] of FEATURE_FOLDERS) {
 		if (!file.startsWith(prefix)) continue;
 		const rest = file.slice(prefix.length).split('/');
 		// A shared corpus folder is the cross-driver contract of its feature.
@@ -212,7 +218,10 @@ function driverTestHelpers(trackedFiles, driver) {
  * @returns {boolean} Whether it sits in a data folder of a shared feature.
  */
 function isSharedData(file) {
-	return file.startsWith(`${APP_ROOT}/common/`) && file.includes('/data/');
+	return (
+		file.startsWith(`${CATALOG_ROOT}/`) ||
+		(file.startsWith(`${APP_ROOT}/common/`) && file.includes('/data/'))
+	);
 }
 
 // Layer folders inside a feature; the folder after them does not narrow it.
@@ -239,8 +248,8 @@ function isRunnableTest(file, driver) {
  * @returns {string|null} Sub-area folder name.
  */
 function subAreaOf(file, domain) {
-	for (const root of FEATURE_ROOTS) {
-		const prefix = `${APP_ROOT}/${root}/${domain}/`;
+	for (const [, folder] of FEATURE_FOLDERS) {
+		const prefix = `${folder}${domain}/`;
 		if (!file.startsWith(prefix)) continue;
 		const folders = file.slice(prefix.length).split('/').slice(0, -1);
 		const area = folders.find((folder) => !LAYER_FOLDERS.has(folder));
@@ -278,6 +287,7 @@ function alwaysCheckIds(inventory) {
 
 module.exports = {
 	APP_ROOT,
+	CATALOG_ROOT,
 	FEATURE_ROOTS,
 	alwaysCheckIds,
 	domainsInText,

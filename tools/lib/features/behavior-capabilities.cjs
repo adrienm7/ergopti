@@ -17,7 +17,7 @@ const crypto = require('crypto');
 const repoPaths = require('../repo-paths.cjs');
 
 const SYSTEMS = ['windows', 'macos', 'linux'];
-const CATALOGUE = repoPaths.rel('ergoptia.shared', 'settings/data/features/behaviors.json');
+const CATALOGUE = repoPaths.rel('ergoptia.catalog', 'settings/behaviors.json');
 
 /** Reject unrecognized fields instead of silently dropping declaration mistakes. */
 function keys(value, expected, label) {
