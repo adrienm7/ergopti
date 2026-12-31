@@ -85,6 +85,7 @@ export function load(name, options = {}) {
 	const fake = {
 		env: process.env,
 		platform: process.platform,
+		execPath: process.execPath,
 		argv: options.argv ?? ['node', file],
 		exitCode: undefined,
 		hrtime: options.hrtime ?? process.hrtime,
