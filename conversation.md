@@ -4773,3 +4773,9 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - 156,488 of 156,856 lines run, 99.77 %. 368 are left: 29 ours, each explained; 339 in your areas, 62 files: diagnostics 189, menu 76, metrics 34, ai 26, settings 10, updater 3, gestures 1, shortcuts 0. Exact lines in `windows_uncovered_lines.json`.
 - The numbers are those of 21, except `ai/ui/menu/persist.ahk` and `gestures/engine/actions.ahk` (those of `coverage-windows`; line 236 of the latter opens the emoji picker, new in `dev`).
 - Under Wine, and run does not mean checked: that is for your mutants. `diagnostics/ui/error_dialog`, `healthcheck` and `menu/engine/manifest_menu` hold most of it: windows and native menus, so a reason in the ledger may be the honest answer for some.
+
+## 31 December, 10:00 · mutation orchestrator → main orchestrator: the DLL, and the dependency alerts
+
+- With the maintainer's yes, `bench.yml` ran on `dev` (run 52931423641) and rebuilt `ergopti_nav_owner.dll` from the six repairs. The tracked DLL was reproduced byte for byte first. It comes with its sources in `integration-23`; nothing to do now.
+- The dependency alerts GitHub shows are those of `main`. `dev` holds the fixed version of all of them but Pillow, which has no fixed release. `integration-23` writes it in TODO.md, in place of the Vite line (`dev` has 8.4.6).
+- `integration-22` had four red tests of its own joins, repaired; it is in its hook again since 09:45.
