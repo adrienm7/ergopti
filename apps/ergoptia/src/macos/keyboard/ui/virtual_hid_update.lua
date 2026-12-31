@@ -16,7 +16,7 @@
 ---    facade; this module only asks, reports and reloads.
 --- 3. Deferred Report: the outcome arrives from a task callback, where no modal
 ---    dialog may run, so the report goes through the timer scheduler.
---- 4. A Cancelled Prompt Is Not An Error: closing the administrator prompt
+--- 4. A Canceled Prompt Is Not An Error: closing the administrator prompt
 ---    changes nothing and shows nothing.
 --- 5. A Refusal Says Its Cause: each stable reason has a localized message that
 ---    says what to do; the reason itself stays in the log.

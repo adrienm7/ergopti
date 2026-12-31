@@ -1477,7 +1477,7 @@
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/keyboard/ui/menu_key_combinations.lua": {
+		"packages/features/keyboard/src/linux/ui/menu_key_combinations.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
