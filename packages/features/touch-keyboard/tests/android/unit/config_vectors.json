@@ -208,6 +208,13 @@
 			"after": "o = { a = 1 }\nb = 1\nu.v = 1\nt.a = 1\nt.x = 2\n\n\n[z]\n"
 		},
 		{
+			"id": "beside-a-line-with-a-comment",
+			"before": "t.a = 1 # one\n",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "t.a = 1 # one\nt.x = 2\n"
+		},
+		{
 			"id": "beside-the-last-line",
 			"before": "t.a = 1",
 			"at": ["t", "x"],

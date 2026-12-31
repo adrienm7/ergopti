@@ -317,6 +317,17 @@ public class ConfigFileTest {
 		for (String s : new String[] { "secret", "a@example.com", "copied" }) Assert.assertFalse(s, all.contains(s));
 	}
 
+	/** A file somebody else wrote changes nothing that stays on this phone, a key or the network first of all. */
+	@Test
+	public void aFileChangesNothingThatStaysHere() {
+		String[] all = { Web.ON, "gifKey_klipy", Memes.COUNT, "note", "mine", "workflows", "own_azerty", "long_KeyA" };
+		for (String name : all)
+			for (Object v : new Object[] { true, 1L, "x" }) {
+				ConfigFile.Said s = new ConfigFile.Said(new Toml("").with(ConfigFile.path(name), v));
+				Assert.assertEquals(name, "{} 1", s.settings + " " + s.unknown.size());
+			}
+	}
+
 	// ----- The file of the phone -----
 
 	@Test

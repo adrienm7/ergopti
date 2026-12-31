@@ -155,11 +155,35 @@ public class OwnValuesTest extends Options {
 	public void aHeldButtonOpensItsPage() throws Exception {
 		open(1170);
 		for (String page : Shared.Menu.BUTTONS) Assert.assertTrue(page, Reglages.of(page) >= 0);
-		k.about(KeyboardView.CLIPS_TOOL);
-		Assert.assertEquals(
-			Reglages.CLIPS,
-			org.robolectric.Shadows.shadowOf(k).getNextStartedActivity().getIntExtra(Reglages.PAGE, -1)
+		Assert.assertThrows(IllegalStateException.class, () -> Reglages.of("none"));
+		org.robolectric.util.ReflectionHelpers.setField(v, "shownTools", true);
+		lay();
+		v.draw(
+			new android.graphics.Canvas(
+				android.graphics.Bitmap.createBitmap(1170, 900, android.graphics.Bitmap.Config.ARGB_8888)
+			)
 		);
+		android.graphics.RectF box = null;
+		java.util.List<?> tools = (java.util.List<?>) g("tools"),
+			boxes = (java.util.List<?>) g("toolBoxes");
+		for (int i = 0; i < boxes.size(); i++) if (tools.get(i).equals(KeyboardView.CLIPS_TOOL)) box =
+			(android.graphics.RectF) boxes.get(i);
+		Assert.assertNotNull(box);
+		org.robolectric.shadows.ShadowApplication phone = org.robolectric.Shadows.shadowOf(k.getApplication());
+		phone.clearNextStartedActivities();
+		ev(android.view.MotionEvent.ACTION_DOWN, box.centerX(), box.centerY());
+		org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		ev(android.view.MotionEvent.ACTION_UP, box.centerX(), box.centerY());
+		Assert.assertEquals(Reglages.CLIPS, phone.getNextStartedActivity().getIntExtra(Reglages.PAGE, -1));
+		Assert.assertNull("held, it does nothing else", phone.getNextStartedActivity());
+		// A screen reader, whose fingers explore, has it among the actions.
+		android.view.accessibility.AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
+		String name = KeyboardView.TOOL_NAMES[KeyboardView.CLIPS_TOOL];
+		int all = n.createAccessibilityNodeInfo(View.NO_ID).getChildCount();
+		for (int i = 0; i < all; i++) if (
+			name.contentEquals("" + n.createAccessibilityNodeInfo(i).getContentDescription())
+		) n.performAction(i, Spoken.DOES, null);
+		Assert.assertEquals(Reglages.CLIPS, phone.getNextStartedActivity().getIntExtra(Reglages.PAGE, -1));
 	}
 
 	/** The lines that fill a width, from the side a language begins at. */

@@ -288,7 +288,7 @@ final class KeyboardUITests: XCTestCase {
 	func testSaysWhyARowIsMissing() {
 		openSettings("feel")
 		let row = app.buttons["vibrateKind"].firstMatch
-		for _ in 0..<4 where !row.exists || !row.isHittable { app.swipeUp() }
+		reach(row)
 		XCTAssertTrue(row.label.contains("non disponible sur iOS"), row.label)
 		row.tap()
 		picture("missing-row")
