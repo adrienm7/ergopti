@@ -355,30 +355,6 @@
 		},
 		{
 			"file": "{tools.test}/run-linux-managed-http-phase.py",
-			"source": "if primary is None:",
-			"original": "primary is None",
-			"replacement": "False",
-			"occurrence": 3,
-			"reason": "Whether this cause replaces the first or is not kept, the verdict of one is written just below."
-		},
-		{
-			"file": "{tools.test}/run-linux-managed-http-phase.py",
-			"source": "primary = error",
-			"original": "primary = error",
-			"replacement": "pass",
-			"occurrence": 4,
-			"reason": "The verdict of one written just below decides the phase as this cause would."
-		},
-		{
-			"file": "{tools.test}/run-linux-managed-http-phase.py",
-			"source": "status = 1",
-			"original": "status = 1",
-			"replacement": "pass",
-			"occurrence": 2,
-			"reason": "The verdict of a failed phase is one whatever is written here: the cause that is kept already decides it."
-		},
-		{
-			"file": "{tools.test}/run-linux-managed-http-phase.py",
 			"source": "status = 1",
 			"original": "1",
 			"replacement": "2",
@@ -796,13 +772,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Neither text holds a line that gives credit or a word that is refused."
-		},
-		{
-			"file": "{tools.test}/run-linux-runtime-native.cjs",
-			"source": "if (completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18) {",
-			"original": "completed !== 82 || completed - ownedPostCompleted !== 64 || ownedPostCompleted !== 18",
-			"replacement": "false",
-			"reason": "Each part adds a fixed number once it passed, and one that did not has already ended the run: the sums are these."
 		},
 		{
 			"file": "{tools.test}/run-linux-runtime-native.cjs",
@@ -1375,13 +1344,6 @@
 		},
 		{
 			"file": "{tools.test}/run-linux-nix-native.cjs",
-			"source": "Math.min(chunk.length, Number(before.size) - offset),",
-			"original": "-",
-			"replacement": "+",
-			"reason": "The buffer bounds the read, and the file ends where its size says: the last read returns the same bytes."
-		},
-		{
-			"file": "{tools.test}/run-linux-nix-native.cjs",
 			"source": "if (offset < magic.length)",
 			"original": "<",
 			"replacement": "<=",
@@ -1407,20 +1369,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "No file has as many bytes as the largest exact number."
-		},
-		{
-			"file": "{tools.test}/run-linux-nix-native.cjs",
-			"source": "chunk = Buffer.alloc(64 * 1024);",
-			"original": "64",
-			"replacement": "65",
-			"reason": "The size of the buffer only says in how many reads the file is taken."
-		},
-		{
-			"file": "{tools.test}/run-linux-nix-native.cjs",
-			"source": "chunk = Buffer.alloc(64 * 1024);",
-			"original": "1024",
-			"replacement": "1025",
-			"reason": "The size of the buffer only says in how many reads the file is taken."
 		},
 		{
 			"file": "{tools.test}/run-linux-nix-native.cjs",

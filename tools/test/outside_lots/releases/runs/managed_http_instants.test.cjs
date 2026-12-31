@@ -61,7 +61,13 @@ linux('a file planted where a copy goes is not taken for it', async () => {
 		const copy = new RegExp(`ergopti-managed-native-[^/]+/${name}$`);
 		await planting(
 			(place) => copy.test(place),
-			() => refuses('prerequisites', { act: ({ started }) => assert.deepEqual(started, []) })
+			() =>
+				refuses('prerequisites', {
+					act({ started, at }) {
+						assert.deepEqual(started, []);
+						if (name === 'bin/curl') assert.equal(fs.readFileSync(at(name), 'utf8'), 'planted');
+					}
+				})
 		);
 	}
 });

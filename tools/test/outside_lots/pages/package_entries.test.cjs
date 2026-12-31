@@ -201,6 +201,12 @@ test('the next word follows the two before, else the last, else the start', () =
 		assert.deepEqual(fr.next(['none']), []);
 	}));
 
+test('a word typed with a straight apostrophe is followed as the curly one', () =>
+	dictionary({ 'context.txt': CONTEXT.replace('^ a\t', '^ l’a\t') }, ({ openDictionary }) => {
+		const fr = openDictionary('fr');
+		assert.deepEqual([fr.next(["L'a"]), fr.next(['l’a'])], [['ete'], ['ete']]);
+	}));
+
 test('the languages are the installed ones, and each has its context', () => {
 	dictionary({}, ({ listLanguages, openDictionary }) => {
 		assert.deepEqual(
@@ -288,10 +294,13 @@ test('twenty emojis are found at most, and a missing word is told', () => {
 });
 
 test('a letter of another script is folded the way it is typed', () =>
-	emoji({ [`${EMOJI}/words.txt`]: NAMES.replace('pouce', 'oeil strasse') }, ({ searchEmoji }) => {
-		const found = (text) => searchEmoji(text).map((one) => one.emoji);
-		assert.deepEqual([found('Œil'), found('Straße'), found('chÂt')[0]], [['👍'], ['👍'], '🐱']);
-	}));
+	emoji(
+		{ [`${EMOJI}/words.txt`]: NAMES.replace('pouce|œil', 'oeil strasse|') },
+		({ searchEmoji }) => {
+			const found = (text) => searchEmoji(text).map((one) => one.emoji);
+			assert.deepEqual([found('Œil'), found('Straße'), found('chÂt')[0]], [['👍'], ['👍'], '🐱']);
+		}
+	));
 
 test('the better an emoji answers, the sooner it comes, wherever the list has it', () => {
 	const found = (names, text) => {

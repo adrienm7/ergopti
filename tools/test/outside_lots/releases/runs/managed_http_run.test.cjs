@@ -20,6 +20,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const {
 	ROOT,
+	atTheEnd,
 	changingOnce,
 	linked,
 	linux,
@@ -177,6 +178,19 @@ function ownsEachProgram({ at, started }) {
 		assert.equal('NO_PROXY' in phase.env, step === 'output18');
 	});
 }
+
+linux('each program is lent its own time, to the millisecond', () =>
+	atTheEnd(async () => {
+		const lent = {};
+		const { status } = await qualify({}, ({ started }) => {
+			for (const phase of started) lent[stepOf(phase)] = phase.budget;
+		});
+		assert.equal(status, 0);
+		const { snapshot, output18, public30, ...others } = lent;
+		assert.deepEqual([snapshot, output18, public30], [150, 60, 900]);
+		assert.deepEqual([...new Set(Object.values(others))], [30]);
+	})
+);
 
 /** The proofs and the copies are kept for us alone. */
 function keepsItsProofs({ at, modern }) {

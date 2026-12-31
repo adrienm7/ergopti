@@ -24,7 +24,8 @@ const {
 	linux,
 	moving,
 	pipe,
-	movedPlaces
+	movedPlaces,
+	whenTouched
 } = require('../../support/native_run_world.cjs');
 const {
 	HEAD,
@@ -48,6 +49,32 @@ linux('a run whose time is over before it starts makes no folder', () =>
 				assert.ok(!fs.readdirSync(temporary).some((name) => name.startsWith('ergopti-updater')))
 		});
 	})
+);
+
+linux('a proof written as the time ends is not called passed', () =>
+	atTheEnd((late) =>
+		whenTouched(
+			'writeFileSync',
+			(place) => place.endsWith('QUALIFICATION.json'),
+			() => late(1200000000000n),
+			() => refuses('actual-allocation-lua5.4', {})
+		)
+	)
+);
+
+linux(
+	'the maker of the lent modules may ask whether all is as it was before they are there',
+	async () => {
+		let answered = false;
+		const { status } = await qualify({
+			provider({ asked }) {
+				asked.current();
+				answered = true;
+				return {};
+			}
+		});
+		assert.deepEqual([status, answered], [0, true]);
+	}
 );
 
 linux('a stop during a program is told as a stop, not as its failure', () =>
