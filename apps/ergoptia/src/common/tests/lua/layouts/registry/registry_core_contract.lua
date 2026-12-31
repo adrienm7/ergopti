@@ -179,9 +179,9 @@ local function download_cases(helpers)
 			{ status = 200, body = "abc", digest = SHA, times = 2 })
 		helpers.assert_eq(#requests, 1)
 		helpers.assert_eq(requests[1].url, "u/x/x.keylayout")
-		-- The agent names the product: read it where production declares it.
+		-- The agent names the product by the name it has today.
 		helpers.assert_eq(requests[1].headers["User-Agent"], Registry.USER_AGENT)
-		helpers.assert_true(Registry.USER_AGENT:match("%-Layouts/1%.0$") ~= nil)
+		helpers.assert_eq(Registry.USER_AGENT, require("core.text.engine.identifiers").product_names.app .. "-Layouts/1.0")
 		helpers.assert_eq(requests[1].timeout_ms, 900)
 		helpers.assert_eq(digested[1], "abc")
 		helpers.assert_eq(#answers, 1)

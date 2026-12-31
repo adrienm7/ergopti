@@ -623,7 +623,7 @@ _CLW_DoFetch(Context, Port := Map()) {
 		Req.Open("GET", Url, true)
 		Req.SetRequestHeader("Accept", Context.Stage == "feed"
 			? "application/atom+xml" : "application/vnd.github+json")
-		Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Changelog/1.0")
+		Req.SetRequestHeader("User-Agent", Identifiers.App.NAME . "-Changelog/1.0")
 		Req.SetTimeouts(UPDATER_HTTP_RESOLVE_TIMEOUT_MS,
 			CHANGELOG_CONNECT_TIMEOUT_MS - UPDATER_HTTP_RESOLVE_TIMEOUT_MS, 0,
 			CHANGELOG_SOURCE_TIMEOUT_MS - CHANGELOG_CONNECT_TIMEOUT_MS)

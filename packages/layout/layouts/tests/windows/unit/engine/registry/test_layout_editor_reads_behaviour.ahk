@@ -220,7 +220,7 @@ _LEW_CorpusDownloads() {
 		AssertEqual(1, Held.Length)
 		AssertFalse(FileExist(File), "the previous copy is cleared first")
 		AssertFalse(FileExist(File . ".download"))
-		AssertEqual(LAYOUT_REGISTRY_USER_AGENT, Held[1]["headers"]["User-Agent"])
+		AssertEqual(Identifiers.App.NAME . "-Layouts/1.0", Held[1]["headers"]["User-Agent"])
 		_LCB_Write(File . ".download", "abc")
 		Owner := { Path: File . ".download" }
 		Owner.DefineProp("Publish", { Call: (Self, To) => (FileMove(Self.Path, To, 1), true) })

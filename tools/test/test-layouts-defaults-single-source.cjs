@@ -429,27 +429,29 @@ check("every copy of the registry id rule is the index builder's", () => {
 	);
 });
 
-// Every registry request announces itself the same way; a second Lua copy of
-// the user agent drifts the day one of them is bumped.
+// Every registry request announces itself the same way, under the product's present
+// name: both clients went on sending the former one because each had it by hand.
 check("every copy of the registry user agent is the shared client's", () => {
 	const read = (rel) => fs.readFileSync(appPath(...rel.split('/')), 'utf8');
-	const shared = /^M\.USER_AGENT\s*=\s*"([^"]+)"$/m.exec(
-		read('common/layouts/engine/registry/registry_core.lua')
-	);
-	assert.ok(shared, 'common/layouts/engine/registry/registry_core.lua declares no M.USER_AGENT');
+	const shared =
+		/^M\.USER_AGENT = require\("core\.text\.engine\.identifiers"\)\.product_names\.app \.\. "([^"]+)"$/m.exec(
+			read('common/layouts/engine/registry/registry_core.lua')
+		);
+	assert.ok(shared, 'registry_core.lua declares no M.USER_AGENT that starts with the product name');
 	const catalogue = stripComments(read('common/layouts/engine/composer/catalogue.lua'), '.lua');
 	assert.ok(
-		!catalogue.includes(`"${shared[1]}"`),
+		!catalogue.includes(shared[1]),
 		'catalogue.lua repeats the user agent instead of Registry.USER_AGENT'
 	);
 	assert.ok(
 		catalogue.includes('Registry.USER_AGENT'),
 		'catalogue.lua does not announce itself as the registry client'
 	);
-	const windows = /^global LAYOUT_REGISTRY_USER_AGENT := "([^"]+)"$/m.exec(
-		read('windows/layouts/engine/keylayout/registry.ahk')
-	);
-	assert.ok(windows, 'layout_registry.ahk declares no LAYOUT_REGISTRY_USER_AGENT');
+	const windows =
+		/^global LAYOUT_REGISTRY_USER_AGENT := Identifiers\.App\.NAME \. "([^"]+)"$/m.exec(
+			read('windows/layouts/engine/keylayout/registry.ahk')
+		);
+	assert.ok(windows, 'registry.ahk declares no agent that starts with the product name');
 	assert.strictEqual(
 		windows[1],
 		shared[1],

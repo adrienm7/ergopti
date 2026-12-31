@@ -15,7 +15,7 @@ public sealed class ErgoptiWinHttpSpec
 {
     public string Url;
     public string Method;
-    public string UserAgent = "ErgoptiPlus";
+    public string UserAgent;
     // "" = DIRECT, otherwise host:port of one HTTP proxy.
     public string ProxyEndpoint = "";
     public string[] HeaderNames = new string[0];

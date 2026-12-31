@@ -227,7 +227,8 @@ helpers.describe("diagnostics probes (macOS)", function()
 			local _, answers = start(Probes)
 			local request = world.requests[1]
 			helpers.assert_eq(request.url, "https://api.github.com/rate_limit")
-			helpers.assert_eq(request.headers["User-Agent"], "ErgoptiPlus-Diagnostics")
+			helpers.assert_eq(request.headers["User-Agent"],
+				require("core.text.engine.identifiers").product_names.app .. "-Diagnostics")
 			request.callback({ status = 200, body = '{"resources":{"core":{"limit":60,"remaining":57}}}' })
 			local answer = answer_of(answers, "github_api")
 			helpers.assert_eq(answer.result.state, "ok")

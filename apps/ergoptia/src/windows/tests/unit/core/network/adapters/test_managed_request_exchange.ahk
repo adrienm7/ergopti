@@ -302,7 +302,7 @@ _ReqEx_Exchange(Worker) {
 		"request_id", Request.CleanupDebtId, "response_path", Request.BodyPath, "header_path", Request.HeaderPath, "progress_path", Worker.Folder . "progress.txt",
 		"policy_path", _SharedDir . "\core\network\data\proxy_policy.json", "defaults_path", _SharedDir . "\updater\data\defaults.json",
 		"route_path", _VendorDir . "\ergopti_network_routes.ps1", "max_response_bytes", 8388608, "max_header_bytes", 262144,
-		"connect_timeout_ms", 5000, "revocation_best_effort", 1, "fixed_proxy", "http://relay.invalid:8080",
+		"connect_timeout_ms", 5000, "user_agent", Identifiers.App.NAME, "revocation_best_effort", 1, "fixed_proxy", "http://relay.invalid:8080",
 		"started_tick", Request.DeadlineStart, "deadline_ms", 30000)
 	for Name, Value in Expected
 		AssertEqual(Value, Input[Name], "the child's " . Name)

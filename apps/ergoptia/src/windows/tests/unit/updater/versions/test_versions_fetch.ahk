@@ -92,7 +92,7 @@ _UVF_Sent(State, Browser) {
 		AssertTrue(Request.Method == "GET" && Request.Async, Stage)
 		AssertEqual(Urls[Stage], Request.Url)
 		AssertEqual(Accepts[Stage], Request.Headers["Accept"])
-		AssertTrue(RegExMatch(Request.Headers["User-Agent"], "^\w+-Changelog/1\.0$"), "GitHub refuses a request without a name")
+		AssertEqual(Identifiers.App.NAME . "-Changelog/1.0", Request.Headers["User-Agent"], "GitHub refuses a request without a name")
 		AssertEqual(15000, Request.DeadlineMs, "a source has fifteen seconds")
 		AssertTrue(Request.DeadlineStart >= Before && Request.DeadlineStart <= A_TickCount)
 		AssertTrue(Request.Timeouts.Length == 4 && Request.Timeouts[1] == UPDATER_HTTP_RESOLVE_TIMEOUT_MS

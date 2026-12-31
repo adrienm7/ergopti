@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2268,
-		"total": 10569,
-		"app": 10004,
+		"files": 2262,
+		"total": 10559,
+		"app": 9994,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -522,9 +522,6 @@
 		},
 		"apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json": {
 			"lab": 1
-		},
-		"apps/ergoptia/src/linux/diagnostics/ui/healthcheck/probes.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"app": 1
@@ -1152,7 +1149,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/probes.lua": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"app": 11
@@ -1862,7 +1859,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/diagnostics/ui/healthcheck/test_probes.lua": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/diagnostics/ui/healthcheck/test_report_issue.lua": {
 			"app": 4
@@ -2076,9 +2073,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/helpers.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
 		},
@@ -2170,7 +2164,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_winhttp_transport.cs": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
 			"app": 3
@@ -2649,9 +2643,6 @@
 		},
 		"apps/ergoptia/src/windows/tray/state_tip.ahk": {
 			"app": 4
-		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/vendor/WebView2.ahk": {
 			"app": 1
@@ -3322,9 +3313,6 @@
 		"packages/layout/layouts/src/common/engine/registry/entries.lua": {
 			"lab": 3
 		},
-		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
-			"app": 1
-		},
 		"packages/layout/layouts/src/linux/engine/registry/emulation.lua": {
 			"app": 1
 		},
@@ -3348,7 +3336,6 @@
 			"app": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
-			"app": 1,
 			"lab": 1
 		},
 		"packages/layout/layouts/src/windows/engine/layout.ahk": {
@@ -3801,9 +3788,6 @@
 		"packages/services/updater/src/common/engine/release_parser.lua": {
 			"app": 1
 		},
-		"packages/services/updater/src/common/engine/release_sources.lua": {
-			"app": 1
-		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
 			"app": 2
 		},
@@ -3885,9 +3869,6 @@
 		},
 		"packages/services/updater/tests/macos/unit/ui/changelog/test_release_install.lua": {
 			"app": 4
-		},
-		"packages/services/updater/tests/macos/unit/ui/changelog/test_release_sources.lua": {
-			"app": 1
 		},
 		"packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk": {
 			"app": 2

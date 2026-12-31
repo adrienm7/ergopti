@@ -24,9 +24,10 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
 
 ; The User-Agent GitHub requires on every API request
-global HC_PROBE_USER_AGENT := "ErgoptiPlus-Diagnostics"
+global HC_PROBE_USER_AGENT := Identifiers.App.NAME . "-Diagnostics"
 
 ; How often a probe asks its native child whether it answered
 global HC_PROBE_POLL_MS := 100

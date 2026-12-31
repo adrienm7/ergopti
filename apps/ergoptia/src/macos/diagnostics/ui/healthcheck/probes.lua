@@ -62,7 +62,7 @@ local SYSTEM_PROFILER = "/usr/sbin/system_profiler"
 local SYSCTL_KEYS = { "hw.model", "machdep.cpu.brand_string", "hw.logicalcpu" }
 
 -- The User-Agent GitHub requires on every API request
-local USER_AGENT = "ErgoptiPlus-Diagnostics"
+local USER_AGENT = require("core.text.engine.identifiers").product_names.app .. "-Diagnostics"
 
 
 

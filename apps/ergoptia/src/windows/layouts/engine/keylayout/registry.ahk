@@ -50,8 +50,8 @@ global LAYOUT_REGISTRY_ID_PATTERN := "^[a-z][a-z0-9_]*$"
 global LAYOUT_REGISTRY_PARTIAL_SUFFIX := ".download"
 
 ; User agent of every registry request: the one of the shared Lua client
-; (common/layouts/engine/registry/registry_core.lua), pinned by test-layouts-defaults-single-source.cjs.
-global LAYOUT_REGISTRY_USER_AGENT := "ErgoptiPlus-Layouts/1.0"
+; (common/layouts/engine/registry/registry_core.lua), by the product's present name.
+global LAYOUT_REGISTRY_USER_AGENT := Identifiers.App.NAME . "-Layouts/1.0"
 
 ; How often a running download is polled. Short enough that a layout is ready a
 ; tenth of a second after the child exits, long enough to cost nothing while it runs.

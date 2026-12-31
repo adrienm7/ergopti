@@ -30,9 +30,9 @@ M.ID_PATTERN = "^[a-z][a-z0-9_]*$"
 
 local NAME_PATTERN = "^[A-Za-z0-9._-]+$"
 local FOLDER_PATTERN = "^[A-Za-z0-9._/-]+$"
---- User agent of every registry request (the Windows client declares the same,
---- tools/test/test-layouts-defaults-single-source.cjs pins the copy).
-M.USER_AGENT = "ErgoptiPlus-Layouts/1.0"
+--- User agent of every registry request, by the product's present name (the Windows
+--- client declares the same).
+M.USER_AGENT = require("core.text.engine.identifiers").product_names.app .. "-Layouts/1.0"
 local TEMPLATE_PLACEHOLDERS = { "{owner}", "{repo}", "{branch}", "{folder}", "{path}" }
 
 

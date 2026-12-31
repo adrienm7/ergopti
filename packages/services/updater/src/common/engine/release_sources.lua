@@ -22,7 +22,7 @@ local M = {}
 M.SOURCE_API = "api"
 M.SOURCE_FEED = "atom_feed"
 
-local USER_AGENT = "ErgoptiPlus-Changelog/1.0"
+local USER_AGENT = Identifiers.product_names.app .. "-Changelog/1.0"
 local NAME_PATTERN = "^[A-Za-z0-9._-]+$"
 
 

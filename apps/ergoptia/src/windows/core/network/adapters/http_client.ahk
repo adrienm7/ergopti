@@ -1,6 +1,7 @@
 ﻿; core/network/adapters/http_client.ahk
 
 #Include %A_LineFile%\..\proxy_override.ahk
+#Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
 #Include %A_LineFile%\..\system_proxy_exceptions.ahk
 
 ; ==============================================================================
@@ -510,6 +511,8 @@ class CurlAsyncRequest {
 		Input .= ',"max_response_bytes":' . this.MaxResponseBytes
 		Input .= ',"max_header_bytes":' . HTTP_CURL_MAX_HEADER_BYTES
 		Input .= ',"connect_timeout_ms":' . this.ConnectTimeoutMs
+		; For a request that names nobody, and a redirect to another server, which carries no header.
+		Input .= ',"user_agent":' . JsonStringLiteral(Identifiers.App.NAME)
 		Input .= ',"revocation_best_effort":' . (this.RevocationBestEffort ? "true" : "false")
 		if !this.ManagedRouting && this.ProxySelected
 			Input .= ',"fixed_proxy":' . JsonStringLiteral(ProxyOverride_CarriesCredentials(this.Proxy) ? "override" : this.Proxy)
