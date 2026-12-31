@@ -184,6 +184,8 @@ _SNM_Pointers() {
 		AssertEqual("\.git", SubStr(Path, -5), "no checkout, no HEAD to read")
 	AssertEqual(2, _SNM_Reads("Q:\none").Length, "a drive has no folder above it")
 	AssertEqual("\\server\share\HEAD", _SNM_Reads("Q:\none", "gitdir: //server/share")[2])
+	AssertEqual("Q:\home\git\HEAD", _SNM_Reads("Q:\none", "gitdir: /home/git")[2], "a worktree made on Linux")
+	AssertEqual("Q:\none\..\git\HEAD", _SNM_Reads("Q:\none", "gitdir: ../git")[2], "a folder beside")
 }
 Test("diagnostic snapshot: nothing is read outside a checkout (snapshot-pointers)", _SNM_Pointers)
 

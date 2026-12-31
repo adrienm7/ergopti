@@ -246,8 +246,12 @@ DiagSnapshot_GitCommit(StartDir, Full := false) {
 		Pointer := InStr(FileExist(Dir . "\.git"), "D") ? "" : _DiagSnapshot_ReadTrimmed(Dir . "\.git")
 		if RegExMatch(Pointer, "^gitdir:\s*(.+)$", &M) {
 			GitDir := StrReplace(M[1], "/", "\")
-			if !RegExMatch(GitDir, "^[A-Za-z]:|^\\\\")
-				GitDir := Dir . "\" . GitDir
+			if !RegExMatch(GitDir, "^[A-Za-z]:|^\\\\") {
+				; One leading slash starts at the root of the checkout's drive: Git writes that in
+				; a worktree made on Linux, where Wine then runs the driver.
+				SplitPath(Dir, , , , , &Drive)
+				GitDir := SubStr(GitDir, 1, 1) == "\" ? Drive . GitDir : Dir . "\" . GitDir
+			}
 			break
 		}
 		Parent := RegExReplace(Dir, "[\\/][^\\/]*$")
