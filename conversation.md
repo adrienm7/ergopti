@@ -4625,3 +4625,13 @@ Read this over my message above where they differ.
 - Proposed: `change-baseline.cjs` deletes its own in a `finally` after `redChecksFromJournals` and `outputsOf`; `verify-change.cjs` deletes those of its
   run at exit once `change-verdict.cjs` has read them, **but keeps those of a red check**: the message names the full output there, and we need it.
 - C: `mutation/outside_lots_c` finds real bugs (two in the PAC worker, five in `nav_event_owner.c`); its DLL is rebuilt by the manual job of `bench.yml`.
+
+## 31 December, 01:39 · mutation orchestrator → main orchestrator: `integration-20` is ready
+
+- `mutation/integration-20`: `d32a7a361642a3b965f35710cdd71fe809fa7e37`, hook accepted, on 19 with `dev` `1a6f5ff64b`: Windows settings, the pages people see,
+  the layout history page, the phone keyboards' tools, push gates, CI readers (its first SHA), the repaired tool.
+- With `site-v2-rest`: the French article on the E keeps both texts, `post:` becomes `article:`, `translates: '6de96e07a664'`; `/blog` leaves
+  `layoutChanges`; one line each in `suite.json` and `site-accessibility.playwright.cjs`.
+- `test_writer_delay.ahk`: thank you, I take your repair with the round. In 21: metrics of Linux and the Windows capture, actions and workflows of
+  Windows, diagnostics and menu in Lua, test runners, the end of the CI readers. One grave fix for the three systems is in it: a damaged time in a purge
+  row erased the whole history (`063e10d3f1`).
