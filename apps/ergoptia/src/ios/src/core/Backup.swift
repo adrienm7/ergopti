@@ -88,7 +88,7 @@ public struct Backup: Sendable {
 				file.put(value, names[id] ?? id)
 			}
 		}
-		for (id, isOn) in saved.families { file.booleans[family + id] = isOn }
+		for (id, isOn) in saved.families { file.booleans[id == Dates.family ? id : family + id] = isOn }
 		func json<Keys: Encodable>(_ keys: Keys) throws -> String {
 			let encoder = JSONEncoder()
 			encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -149,6 +149,7 @@ public struct Backup: Sendable {
 				for (code, signs) in keys { settings.hold(code, of: String(name.dropFirst(Backup.held.count)), signs) }
 			case (_, .flag(let isOn)) where name.hasPrefix(Backup.family):
 				settings.set(family: String(name.dropFirst(Backup.family.count)), isOn)
+			case (Dates.family, .flag(let isOn)): settings.set(family: name, isOn)
 			case (_, .number(let color)) where Backup.colors.contains(name):
 				settings[name] = .text(String(format: "#%06x", UInt32(truncatingIfNeeded: color) & 0xFF_FFFF))
 			default:

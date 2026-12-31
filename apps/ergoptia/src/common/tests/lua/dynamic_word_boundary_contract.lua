@@ -51,6 +51,25 @@ return function(helpers)
                 end
             end)
         end)
+        helpers.it("writes each day of the shared cases, which the phones replay too", function()
+            local file = assert(io.open(require("core.fs.engine.paths").shared("tests/corpus/dynamic_hotstrings/date_vectors.json"), "rb"))
+            local corpus = assert(require("core.text.engine.json").decode(file:read("*a")))
+            file:close()
+            helpers.assert_true(#corpus.cases > 0, "the shared cases must be read")
+            for _, case in ipairs(corpus.cases) do
+                with_rules(function()
+                    local time = os.time({ year = case.day[1], month = case.day[2], day = case.day[3], hour = 12 })
+                    Engine.register_date_rules("★", function() return os.date("*t", time) end)
+                    local match = Engine.match_buffer(case.before, "dynamic", nil, true)
+                    local written = match and case.before:sub(1, #case.before - #match.rule.suffix) .. match.result
+                    if type(case.after) == "string" then
+                        helpers.assert_eq(written, case.after, case.before)
+                    else
+                        helpers.assert_nil(match, case.before)
+                    end
+                end)
+            end
+        end)
         helpers.it("keeps custom in-word and explicit at-command contracts", function()
             with_rules(function()
                 helpers.assert_true(Engine.add_rule("été", "custom", function() return "custom" end))

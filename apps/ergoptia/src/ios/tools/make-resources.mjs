@@ -165,7 +165,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail', 'typing'];
+const TEXTS = ['dates', 'emoji', 'mail', 'typing'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -450,7 +450,12 @@ function settings() {
 		})
 	);
 	const { families } = common('hotstrings');
-	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
+	// The dates have rules instead of lines, and stand after the families as on Android.
+	const { name, hint, on } = common('dates');
+	fs.writeFileSync(
+		path.join(RESOURCES, 'families.json'),
+		JSON.stringify([...families, { id: 'dates', name, hint, on }])
+	);
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(carried(name)));
 	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));

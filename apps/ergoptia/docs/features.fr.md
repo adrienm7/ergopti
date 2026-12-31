@@ -274,7 +274,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Mots proposés](#word-suggestions) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des emojis avec leur recherche](#emojis) | Oui | Oui | Oui | Oui | Oui |
 | [Ce qui a été copié](#clipboard-history) | Non | Non | Non | Oui | Oui |
-| [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
+| [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Oui |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
@@ -369,7 +369,7 @@ Une abréviation peut contenir la date du jour, un nom, une adresse ou le presse
 
 Par exemple : dt★ écrit la date du jour.
 
-- Android : La date seulement, une fois activée.
+- Android, iOS : La date seulement, une fois activée.
 
 Réglages : Date du jour · Date du jour à la française · Date du jour en toutes lettres · Saisir les premiers caractères de l’IBAN le complète automatiquement · Saisir les premiers chiffres du numéro de téléphone le complète automatiquement · Saisir les premiers chiffres du numéro de sécurité sociale le complète automatiquement · Hotstrings programmables · Informations personnelles, une lettre pour chacune
 

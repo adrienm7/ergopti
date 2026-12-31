@@ -19,6 +19,7 @@ WRITE FASTER
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
 • What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
+• Dates and personal details: An abbreviation can hold today’s date, a name, an address or the clipboard. The date only, once turned on.
 • The result of a sum: After an equals sign, the result comes by itself.
 • A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it. iOS does not leave the text selected.
 • Words it learns: A word typed several times is offered from then on.
@@ -38,7 +39,6 @@ STATISTICS
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window. On iOS, the floating window is that of the iPad.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

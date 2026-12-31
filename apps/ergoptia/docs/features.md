@@ -274,7 +274,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Suggested words](#word-suggestions) | In another form | In another form | In another form | Yes | Yes |
 | [Emojis with their search](#emojis) | Yes | Yes | Yes | Yes | Yes |
 | [What was copied before](#clipboard-history) | No | No | No | Yes | Yes |
-| [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
+| [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Yes |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
@@ -369,7 +369,7 @@ An abbreviation can hold today’s date, a name, an address or the clipboard. Th
 
 For example: td★ writes today’s date.
 
-- Android: The date only, once turned on.
+- Android, iOS: The date only, once turned on.
 
 Settings: Today’s date · Today’s date in the French form · Today’s date in full in French · Typing the first characters of your IBAN auto-completes it · Typing the first digits of your phone number auto-completes it · Typing the first digits of your social security number auto-completes it · Programmable hotstrings · Personal details from one letter each
 

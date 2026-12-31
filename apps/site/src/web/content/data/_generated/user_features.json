@@ -3453,10 +3453,13 @@
 					}
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "The date only, once turned on.",
+						"fr": "La date seulement, une fois activée."
+					}
 				}
 			},
 			"on": {

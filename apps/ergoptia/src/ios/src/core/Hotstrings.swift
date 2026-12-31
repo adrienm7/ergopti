@@ -81,6 +81,11 @@ public final class Hotstrings {
 
 	public var isRead: Bool { unread == nil }
 
+	/// Those that write today's date, when the user wants them.
+	var dates: Dates?
+	/// The day they write.
+	var today: () -> DateComponents = { Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .weekday], from: Date()) }
+
 	public func read() {
 		guard let fill = unread else { return }
 		unread = nil
@@ -169,7 +174,7 @@ public final class Hotstrings {
 		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
-	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
+	static func isInWord(_ c: Unicode.Scalar) -> Bool {
 		if quotes.contains(c) { return false }
 		return c.value > 127 || c == "@" || c == "_" || ("0"..."9").contains(c) || ("a"..."z").contains(c)
 			|| ("A"..."Z").contains(c)
@@ -238,7 +243,7 @@ public final class Hotstrings {
 
 	/// What typing `key` after `before` would replace, or nil when the key would be typed as it is.
 	public func match(_ before: String, _ key: String) -> Edit? {
-		guard case .edit(let edit, _) = decide(before, key) else { return nil }
+		guard case .edit(let edit, _) = decide(before, key) else { return dates?.match(before, key, on: today()) }
 		return edit
 	}
 
@@ -257,7 +262,7 @@ public final class Hotstrings {
 		case .mask(true): claimed = before + key
 		default: break
 		}
-		return nil
+		return dates?.match(before, key, on: today())
 	}
 
 	/// Where what the next key may complete begins.

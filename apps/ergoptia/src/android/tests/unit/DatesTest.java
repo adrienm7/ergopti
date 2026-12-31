@@ -19,24 +19,34 @@ public class DatesTest extends Bench {
 		return e == null ? null : before.substring(0, before.length() - e.remove) + e.insert;
 	}
 
+	/** The cases of the computers and of the iPhone (date_vectors.json). */
 	@Test
-	public void theThreeFormatsOfTheComputers() {
-		Calendar d = day(2026, Calendar.DECEMBER, 27);
-		Assert.assertEquals("Le 2026_12_27", of("Le td", d));
-		Assert.assertEquals("Le 27/12/2026", of("Le dt", d));
-		Assert.assertEquals("Le dimanche 27 décembre 2026", of("Le date", d));
-		Calendar first = day(2027, Calendar.JANUARY, 4);
-		Assert.assertEquals("04/01/2027", of("dt", first));
-		Assert.assertEquals("lundi 4 janvier 2027", of("date", first));
-		// A capital that opens a sentence still asks for the date.
-		Assert.assertEquals("dimanche 27 décembre 2026", of("Date", d));
+	public void everyCaseOfTheComputers() throws Exception {
+		org.json.JSONArray cases = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.corpus"), "dynamic_hotstrings", "date_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("cases");
+		Assert.assertTrue(cases.length() > 0);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject c = cases.getJSONObject(i);
+			org.json.JSONArray d = c.getJSONArray("day");
+			Assert.assertEquals(
+				c.toString(),
+				c.isNull("after") ? null : c.getString("after"),
+				of(c.getString("before"), day(d.getInt(0), d.getInt(1) - 1, d.getInt(2)))
+			);
+		}
 	}
 
 	@Test
-	public void onlyAWholeWordWithTheStar() {
+	public void onlyTheStarAndACapitalToo() {
 		Calendar d = day(2026, Calendar.DECEMBER, 27);
-		Assert.assertNull(of("update", d));
-		Assert.assertNull(of("std", d));
+		// A capital that opens a sentence still asks for the date.
+		Assert.assertEquals("dimanche 27 décembre 2026", of("Date", d));
 		Assert.assertNull(Dates.match("date", " ", d));
 		// The undo gives back what was typed, as for every hotstring.
 		Hotstrings.Edit e = Dates.match("Date", Hotstrings.MAGIC, d);
