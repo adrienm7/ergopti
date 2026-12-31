@@ -112,6 +112,9 @@ TestLearnedLimits_Offers() {
 	AssertEqual(0, Learned_Starting(Memory, Limits, Letters, "zzz", 9).Length, "nothing begins so")
 	_Learned_DropPair(Memory, "absent", "maison")
 	Learned_Restore(Memory, Letters, "la", "maison", 2, 1)
+	Learned_Restore(Memory, Letters, "la", "maisons", 1, 1)
+	AssertEqual("maison", _LearnedHost_Join(Learned_Following(Memory, Limits, Letters, "la", 1), " "),
+		"the word that follows most often, no more than asked")
 	Pairs := Memory.PairCount
 	_Learned_DropPair(Memory, "la", "absent")
 	AssertEqual(Pairs, Memory.PairCount, "a pair nobody typed is not counted as forgotten")
