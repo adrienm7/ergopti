@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "“{1}” er et valg: angiv den værdi, der skal vælges.",
 	"menu_command.error.value_forbidden": "“{1}” er ikke et valg: den tager ingen værdi.",
 	"menu_command.error.unknown_value": "“{1}” tilbyder ikke den værdi.",
+	"menu_command.error.click_only": "“{1}” lader personlig kode køre: kun et klik i menuen slår det til eller fra.",
 	"menu_command.refused.hidden": "dette menupunkt findes ikke på dette system",
 	"menu_command.refused.not_shown": "dette menupunkt vises ikke lige nu",
 	"menu_command.refused.per_entry": "dette menupunkt gentages for hver post og kan derfor ikke angives alene",

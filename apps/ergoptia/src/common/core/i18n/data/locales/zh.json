@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "“{1}”是选项：请指定要选择的值。",
 	"menu_command.error.value_forbidden": "“{1}”不是选项：不能指定值。",
 	"menu_command.error.unknown_value": "“{1}”没有这个值。",
+	"menu_command.error.click_only": "“{1}”允许运行个人代码：只有在菜单中点击才能打开或关闭它。",
 	"menu_command.refused.hidden": "此系统上没有该菜单项",
 	"menu_command.refused.not_shown": "该菜单项当前未显示",
 	"menu_command.refused.per_entry": "该菜单项在每个条目中重复出现，无法单独指定",

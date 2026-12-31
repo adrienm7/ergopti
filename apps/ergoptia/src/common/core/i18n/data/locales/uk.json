@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "«{1}» — вибір: вкажіть значення.",
 	"menu_command.error.value_forbidden": "«{1}» — не вибір: значення до нього незастосовне.",
 	"menu_command.error.unknown_value": "«{1}» не пропонує такого значення.",
+	"menu_command.error.click_only": "«{1}» дозволяє запускати особистий код: увімкнути чи вимкнути це можна лише клацанням у меню.",
 	"menu_command.refused.hidden": "цього пункту меню немає в цій системі",
 	"menu_command.refused.not_shown": "цей пункт меню зараз не показано",
 	"menu_command.refused.per_entry": "цей пункт меню повторюється для кожного запису, тому його не можна вказати окремо",

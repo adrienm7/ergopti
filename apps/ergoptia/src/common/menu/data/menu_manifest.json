@@ -76,7 +76,8 @@
 		{
 			"type": "feature",
 			"path": "hotstrings.dynamic.user_code",
-			"i18n": "menu.hotstrings.user_code.title"
+			"i18n": "menu.hotstrings.user_code.title",
+			"click_only": true
 		},
 		{
 			"type": "command",

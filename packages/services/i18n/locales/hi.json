@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "“{1}” एक विकल्प है: चुनने के लिए मान बताएँ।",
 	"menu_command.error.value_forbidden": "“{1}” विकल्प नहीं है: इस पर कोई मान लागू नहीं होता।",
 	"menu_command.error.unknown_value": "“{1}” यह मान नहीं देता।",
+	"menu_command.error.click_only": "“{1}” निजी कोड को चलने देता है: इसे केवल मेनू में एक क्लिक से चालू या बंद किया जा सकता है।",
 	"menu_command.refused.hidden": "यह मेनू आइटम इस सिस्टम पर मौजूद नहीं है",
 	"menu_command.refused.not_shown": "यह मेनू आइटम अभी दिखाई नहीं दे रहा है",
 	"menu_command.refused.per_entry": "यह मेनू आइटम हर प्रविष्टि के लिए दोहराया जाता है, इसलिए इसे अकेले नहीं चुना जा सकता",

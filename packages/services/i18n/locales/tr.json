@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "“{1}” bir seçimdir: seçilecek değeri belirtin.",
 	"menu_command.error.value_forbidden": "“{1}” bir seçim değildir: değer almaz.",
 	"menu_command.error.unknown_value": "“{1}” böyle bir değer sunmuyor.",
+	"menu_command.error.click_only": "“{1}” kişisel kodun çalışmasına izin verir: yalnızca menüdeki bir tıklama onu açar veya kapatır.",
 	"menu_command.refused.hidden": "bu menü öğesi bu sistemde yok",
 	"menu_command.refused.not_shown": "bu menü öğesi şu anda gösterilmiyor",
 	"menu_command.refused.per_entry": "bu menü öğesi her girdi için yinelenir, bu yüzden tek başına belirtilemez",

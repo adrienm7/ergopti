@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "«{1}» er et valg: angi verdien som skal velges.",
 	"menu_command.error.value_forbidden": "«{1}» er ikke et valg: den tar ingen verdi.",
 	"menu_command.error.unknown_value": "«{1}» tilbyr ikke denne verdien.",
+	"menu_command.error.click_only": "«{1}» lar personlig kode kjøre: bare et klikk i menyen slår det på eller av.",
 	"menu_command.refused.hidden": "dette menyelementet finnes ikke på dette systemet",
 	"menu_command.refused.not_shown": "dette menyelementet vises ikke nå",
 	"menu_command.refused.per_entry": "dette menyelementet gjentas for hver oppføring og kan derfor ikke angis alene",

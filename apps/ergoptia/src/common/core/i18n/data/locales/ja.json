@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "「{1}」は選択肢です。選ぶ値を指定してください。",
 	"menu_command.error.value_forbidden": "「{1}」は選択肢ではないため、値は指定できません。",
 	"menu_command.error.unknown_value": "「{1}」にその値はありません。",
+	"menu_command.error.click_only": "「{1}」は個人用コードの実行を許可します。オンとオフの切り替えは、メニューのクリックでのみできます。",
 	"menu_command.refused.hidden": "このメニュー項目はこのシステムにはありません",
 	"menu_command.refused.not_shown": "このメニュー項目は現在表示されていません",
 	"menu_command.refused.per_entry": "このメニュー項目は項目ごとに繰り返されるため、単独では指定できません",

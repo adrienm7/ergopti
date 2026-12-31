@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "«{1}» es una opción: indique el valor que seleccionar.",
 	"menu_command.error.value_forbidden": "«{1}» no es una opción: no admite ningún valor.",
 	"menu_command.error.unknown_value": "«{1}» no ofrece ese valor.",
+	"menu_command.error.click_only": "«{1}» permite ejecutar código personal: solo un clic en el menú lo activa o lo desactiva.",
 	"menu_command.refused.hidden": "este elemento del menú no existe en este sistema",
 	"menu_command.refused.not_shown": "este elemento del menú no se muestra ahora",
 	"menu_command.refused.per_entry": "este elemento del menú se repite en cada entrada, así que no puede designarse solo",

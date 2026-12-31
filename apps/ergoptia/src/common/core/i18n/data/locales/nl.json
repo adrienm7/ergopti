@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "“{1}” is een keuze: geef de te kiezen waarde op.",
 	"menu_command.error.value_forbidden": "“{1}” is geen keuze: het neemt geen waarde aan.",
 	"menu_command.error.unknown_value": "“{1}” biedt deze waarde niet.",
+	"menu_command.error.click_only": "“{1}” laat persoonlijke code uitvoeren: alleen een klik in het menu zet dit aan of uit.",
 	"menu_command.refused.hidden": "dit menu-item bestaat niet op dit systeem",
 	"menu_command.refused.not_shown": "dit menu-item wordt nu niet getoond",
 	"menu_command.refused.per_entry": "dit menu-item herhaalt zich per vermelding en kan dus niet los worden aangewezen",

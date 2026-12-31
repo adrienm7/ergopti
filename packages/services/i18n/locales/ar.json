@@ -6653,6 +6653,7 @@
 	"menu_command.error.value_required": "«{1}» خيار: حدّد القيمة المراد اختيارها.",
 	"menu_command.error.value_forbidden": "«{1}» ليس خيارًا: لا يقبل أي قيمة.",
 	"menu_command.error.unknown_value": "«{1}» لا يقدّم هذه القيمة.",
+	"menu_command.error.click_only": "«{1}» يسمح بتشغيل الشيفرة الشخصية: لا يفعّله أو يعطّله إلا نقرة في القائمة.",
 	"menu_command.refused.hidden": "عنصر القائمة هذا غير موجود على هذا النظام",
 	"menu_command.refused.not_shown": "عنصر القائمة هذا غير معروض حاليًا",
 	"menu_command.refused.per_entry": "عنصر القائمة هذا يتكرر لكل إدخال، لذا لا يمكن تحديده وحده",
