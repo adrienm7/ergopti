@@ -81,6 +81,8 @@ public final class WordService {
 	let writesFrench: Bool
 	/// How many languages the user writes.
 	private let count: Int
+	/// The one the user writes, when there is no other.
+	private let only: String?
 	private let unfixed: Set<String>
 	private let regions: [Region]
 	private let spacing: AutomaticSpace.Spacing
@@ -120,6 +122,7 @@ public final class WordService {
 			Set(text.split(separator: "\n").filter { !$0.hasPrefix("#") }.map(WordService.units))
 		})
 		count = offered.count
+		only = count == 1 ? offered.first : nil
 		unfixed = manners.unfixed.intersection(offered)
 		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
@@ -182,6 +185,9 @@ public final class WordService {
 
 	/// The language of the sentence that ends a text, for who writes several; nil when nothing tells it.
 	public func language(_ before: String) -> String? { count > 1 ? engine.language(of: context(before)) : nil }
+
+	/// The language a text ends in, the only one the user writes when there is one.
+	func written(_ before: String) -> String? { only ?? language(before) }
 
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
 

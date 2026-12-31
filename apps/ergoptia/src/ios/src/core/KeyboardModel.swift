@@ -611,9 +611,12 @@ public final class KeyboardModel {
 			// Only what the key writes alone or with Shift says where the finger aimed.
 			let isOwn = [[], .shift].contains(level ?? self.level)
 			if isOwn, let touch, typist.deadKey == nil { aims?.touch(key, value, x: touch.x, y: touch.y) }
+			if let code = key.code { typist.counter?.pressed(code, of: typist.layout.id) }
 			typist.type(value, touch: isOwn ? touch.map(scaled) : nil, time: time)
 			if KeyboardModel.apostrophes.contains(value) { leaveSigns() }
 		case .space:
+			typist.counter?.pressed("Space", of: typist.layout.id)
+			typist.counter?.ended(in: typist.language)
 			typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
 			leaveSigns()
 		case .star: typist.type(Hotstrings.magic)

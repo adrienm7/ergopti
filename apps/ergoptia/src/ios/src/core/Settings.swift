@@ -194,11 +194,11 @@ public enum Mode: String, CaseIterable, Sendable {
 /// The settings in force: what the user chose, else the defaults of the catalog.
 public struct Settings: Equatable, Sendable {
 	/// The layout until the user chooses.
-	public static let usualLayout = "ergopti"
-	private static let mostRecent = 10
+	public static let usualLayout = Touched.usualLayout
+	private static let mostRecent = Touched.mostRecent
 
 	/// The name of the choice of the layout, on which rows depend though no row holds it.
-	public static let layoutName = "layout"
+	public static let layoutName = Touched.Name.layout
 
 	struct Saved: Codable, Equatable, Sendable {
 		var layout: String?

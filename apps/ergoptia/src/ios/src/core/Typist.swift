@@ -312,6 +312,8 @@ public final class Typist {
 	public var counter: TypingCounter?
 	/// How many characters were written and removed since a key or an offer began its work.
 	private var changed = (written: 0, removed: 0)
+	/// What wrote them: a sign and a space that settle by themselves count with the corrections.
+	private var helper = Statistics.Helper.correction
 
 	public init(
 		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, rules: TypingRules, words: WordService?, wraps: Wraps = Wraps(),
@@ -423,15 +425,18 @@ public final class Typist {
 		isKey ? counted { put(end.utf16.count, text) } : put(end.utf16.count, text)
 	}
 
+	/// The language of what was just typed; nil when nothing tells it.
+	func language() -> String? { words?.written(target?.before ?? "") }
+
 	/// Counts what a key or an offer does. A key counts for one character: what it wrote besides, and what that took the
 	/// place of, is the work of the keyboard.
 	private func counted(isKey: Bool = true, _ work: () -> Void) {
 		guard let counter else { return work() }
 		if isKey { counter.key() }
-		changed = (0, 0)
+		(changed, helper) = ((0, 0), .correction)
 		work()
 		let own = isKey ? 1 : 0
-		if changed != (own, 0) { counter.wrote(changed.written, over: changed.removed + own) }
+		if changed != (own, 0) { counter.wrote(changed.written, over: changed.removed + own, by: helper) }
 	}
 
 	// ======= Keys =======
@@ -495,6 +500,7 @@ public final class Typist {
 			if edit == nil, take(line, with: key) { return }
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
+				helper = .hotstring
 				put(edit.remove, edit.insert)
 				last = Change(insert: edit.insert, restore: edit.restore, mend: nil)
 				if key == Hotstrings.magic, options.hasSpaceAfterStar { putOwnSpace() }
@@ -635,6 +641,7 @@ public final class Typist {
 	private func take(_ line: String, with key: String) -> Bool {
 		guard let (typed, word) = taken(line, by: key), let taker = Options.Taker(key: key) else { return false }
 		let end = taker == .space ? key : ""
+		helper = .completion
 		put(typed.utf16.count, word + end)
 		last = Change(insert: word + end, restore: typed + end, mend: nil)
 		return true
@@ -1141,7 +1148,11 @@ public final class Typist {
 	public func take(_ tip: Tip) {
 		switch tip.kind {
 		case .copied, .saved, .changed: write(tip)
-		default: counted(isKey: false) { write(tip) }
+		default:
+			counted(isKey: false) {
+				helper = .completion
+				write(tip)
+			}
 		}
 	}
 
@@ -1206,7 +1217,10 @@ public final class Typist {
 		guard let word = found.first else { return false }
 		let text = (isApart ? " " : "") + word
 		// The finger went down once, as for a key.
-		counted { put(0, text) }
+		counted {
+			helper = .completion
+			put(0, text)
+		}
 		if options.erasesDrawn { last = Change(insert: text, restore: "", mend: nil) }
 		drawn = (word, Array(found.dropFirst()))
 		return true

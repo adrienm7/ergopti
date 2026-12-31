@@ -102,7 +102,7 @@ final class StatisticsTests: XCTestCase {
 					counter.key(erases: isErased)
 					continue
 				}
-				counter.wrote(isErased ? 0 : 1, over: isErased ? 1 : 0)
+				counter.wrote(isErased ? 0 : 1, over: isErased ? 1 : 0, by: .hotstring)
 			}
 			time += Double(totals["time_ms"] ?? 0)
 			let day = today(counter)
@@ -143,7 +143,7 @@ final class StatisticsTests: XCTestCase {
 			for step in item.steps {
 				clock.now = start + step.at
 				for _ in 0..<(step.typed ?? 0) { counter.key() }
-				if let produced = step.produced { counter.wrote(produced, over: step.deletes ?? 0) }
+				if let produced = step.produced { counter.wrote(produced, over: step.deletes ?? 0, by: .hotstring) }
 			}
 			clock.now = start + item.read_at
 			XCTAssertEqual(counter.speed, item.wpm, item.id)
@@ -172,7 +172,7 @@ final class StatisticsTests: XCTestCase {
 		counter.listens = false
 		counter.key()
 		counter.key(erases: true)
-		counter.wrote(12, over: 3)
+		counter.wrote(12, over: 3, by: .hotstring)
 		XCTAssertEqual(counter.speed, 0)
 		clock.now += 900
 		counter.listens = true
@@ -241,6 +241,11 @@ final class StatisticsTests: XCTestCase {
 			let (model, counter) = try model(field)
 			type(typed, model)
 			check(field, counter, keys: typed.count, "\(message): \(field.before)")
+			// Each number the widgets split is of the helper that wrote it, and nothing is lost between them.
+			let day = today(counter)
+			XCTAssertEqual(day.saved.reduce(0, +), day.produced - day.replaced, message)
+			XCTAssertEqual(day.saved[Statistics.Helper.hotstring.rawValue] > 0, message == "a hotstring", message)
+			XCTAssertEqual(day.saved[Statistics.Helper.completion.rawValue], 0, message)
 		}
 		let field = Field()
 		let (model, counter) = try model(field)
@@ -248,6 +253,7 @@ final class StatisticsTests: XCTestCase {
 		model.take(try XCTUnwrap(model.typist.tips().first { $0.kind == .word }))
 		check(field, counter, keys: 4, "an offer: \(field.before)")
 		XCTAssertGreaterThan(today(counter).produced, 4)
+		XCTAssertEqual(today(counter).saved, [0, today(counter).produced - today(counter).replaced, 0])
 	}
 
 	func testADeadKeyWaitsForItsLetter() throws {
@@ -309,6 +315,67 @@ final class StatisticsTests: XCTestCase {
 		XCTAssertEqual([field.before.count, today(counter).keys, today(counter).errors], [3, 3, 0])
 		_ = model.press(Key(kind: .back), time: clock.now)
 		XCTAssertEqual([field.before.count, today(counter).keys, today(counter).errors], [2, 4, 1])
+	}
+
+	// ======= What the widgets add =======
+
+	func testEachHourHasItsNumbers() throws {
+		let counter = try counter()
+		counter.key()
+		clock.now += 200
+		counter.key(erases: true)
+		clock.now += 3_600_000
+		counter.key()
+		counter.wrote(5, over: 1, by: .completion)
+		let hours = try XCTUnwrap(counter.statistics.hours.values.first)
+		XCTAssertEqual(counter.statistics.hours.count, 1)
+		XCTAssertEqual(hours.keys.sorted().map { hours[$0]!.numbers }, [[2, 1, 200, 0, 0, 0, 0, 0], [1, 0, 0, 5, 1, 0, 4, 0]])
+		XCTAssertEqual(hours.values.reduce(Statistics.Day(), +), today(counter))
+	}
+
+	func testTheHoursLastLessThanTheDays() throws {
+		let counter = try counter()
+		counter.key()
+		clock.now += 86_400_000 * Double(try rules().widgets.hoursDays)
+		counter.key()
+		let saved = counter.saved()
+		XCTAssertEqual([saved.days.count, saved.hours.count], [2, 1])
+	}
+
+	func testEachHelperHasWhatItSaved() throws {
+		let counter = try counter()
+		counter.wrote(12, over: 3, by: .hotstring)
+		counter.wrote(4, over: 0, by: .completion)
+		counter.wrote(2, over: 3, by: .correction)
+		XCTAssertEqual(today(counter).saved, [9, 4, -1])
+	}
+
+	func testAFileOfAnEarlierVersionIsRead() throws {
+		let old = Data(#"{"days":{"2026-12-29":{"keys":5,"errors":1,"time":900,"produced":3,"replaced":1}}}"#.utf8)
+		let statistics = try JSONDecoder().decode(Statistics.self, from: old)
+		XCTAssertEqual(statistics.days["2026-12-29"]?.numbers, [5, 1, 900, 3, 1, 0, 0, 0])
+		XCTAssertEqual(statistics.hours, [:])
+		let wrong = Data(#"{"days":{},"hours":{"2026-12-29":{"3":[1,2]}}}"#.utf8)
+		XCTAssertThrowsError(try JSONDecoder().decode(Statistics.self, from: wrong))
+	}
+
+	func testTheKeysAreCountedForAWidgetAndNeverInAPassword() throws {
+		let field = Field()
+		let (model, counter) = try model(field)
+		func press() {
+			for key in [Key(kind: .character, code: "KeyA", text: nil, x: 0, y: 0, width: 1), Key(kind: .space)] {
+				clock.now += 100
+				_ = model.press(key, time: clock.now)
+			}
+		}
+		press()
+		XCTAssertNil(counter.tally)
+		counter.tally = Tally([.keys, .languages], most: 100)
+		press()
+		XCTAssertEqual(counter.tally?.keys, [model.typist.layout.id: ["KeyA": 1, "Space": 1]])
+		counter.listens = false
+		press()
+		XCTAssertEqual(counter.tally?.keys, [model.typist.layout.id: ["KeyA": 1, "Space": 1]])
 	}
 
 	// ======= The page =======

@@ -37,6 +37,8 @@ enum Fixtures {
 
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
 
+	static func widgets() throws -> WidgetCatalog { try WidgetCatalog(json: Data(text("widgets.json").utf8)) }
+
 	static func rules() throws -> TypingRules { try TypingRules(json: Data(text("typing.json").utf8)) }
 
 	/// A keyboard with its own settings, a few of them changed.

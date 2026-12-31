@@ -1,108 +1,5 @@
 // apps/ergoptia/src/ios/src/core/Palette.swift
 
-import Foundation
-
-/// A color, and what derives others from it.
-public struct Tone: Equatable, Decodable, Sendable {
-	public let red, green, blue: Double
-
-	public static let white = Tone(red: 1, green: 1, blue: 1)
-	public static let black = Tone(red: 0, green: 0, blue: 0)
-
-	init(red: Double, green: Double, blue: Double) {
-		self.red = red
-		self.green = green
-		self.blue = blue
-	}
-
-	/// - Parameter hex: « 6cb6ff ».
-	public init?(hex: String) {
-		guard hex.count == 6, let value = Int(hex, radix: 16) else { return nil }
-		func part(_ shift: Int) -> Double { Double(value >> shift & 255) / 255 }
-		self.init(red: part(16), green: part(8), blue: part(0))
-	}
-
-	/// « #6cb6ff ».
-	public var hex: String { parts.reduce("#") { $0 + String(format: "%02x", Int(($1 * 255).rounded())) } }
-
-	/// - Parameter hue: In degrees.
-	init(hue: Double, saturation: Double, value: Double) {
-		func part(_ offset: Double) -> Double {
-			let k = (offset + hue / 60).truncatingRemainder(dividingBy: 6)
-			return value - value * saturation * max(0, min(k, 4 - k, 1))
-		}
-		self.init(red: part(5), green: part(3), blue: part(1))
-	}
-
-	/// A color of the shared data, « #6cb6ff ».
-	public init(from decoder: Decoder) throws {
-		let text = try decoder.singleValueContainer().decode(String.self)
-		guard text.hasPrefix("#"), let tone = Tone(hex: String(text.dropFirst())) else { throw KeyboardDataError("no color: \(text)") }
-		self = tone
-	}
-
-	private var parts: [Double] { [red, green, blue] }
-
-	func mixed(with other: Tone, _ share: Double) -> Tone {
-		func part(_ path: KeyPath<Tone, Double>) -> Double { self[keyPath: path] * (1 - share) + other[keyPath: path] * share }
-		return Tone(red: part(\.red), green: part(\.green), blue: part(\.blue))
-	}
-
-	/// The relative luminance of WCAG.
-	var luminance: Double {
-		zip(parts, [0.2126, 0.7152, 0.0722]).reduce(0) { sum, part in
-			let (value, weight) = part
-			return sum + weight * (value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4))
-		}
-	}
-
-	public func contrast(with other: Tone) -> Double {
-		let (a, b) = (luminance, other.luminance)
-		return (max(a, b) + 0.05) / (min(a, b) + 0.05)
-	}
-
-	/// The color itself, or its nearest shade that reaches this contrast.
-	func readable(on ground: Tone, _ least: Double) -> Tone {
-		let end = Tone.black.contrast(with: ground) >= Tone.white.contrast(with: ground) ? Tone.black : .white
-		for step in 0..<Tone.steps {
-			let tried = shaded(toward: end, Double(step) / Double(Tone.steps))
-			if tried.contrast(with: ground) >= least { return tried }
-		}
-		return end
-	}
-
-	/// The same hue, fuller or brighter; a gray stays one.
-	func shade(saturation: Double, value: Double) -> Tone {
-		let high = parts.max()!
-		let range = high - parts.min()!
-		let isGray = high == 0 || range / high < Tone.gray
-		return Tone(hue: hue, saturation: isGray ? (high == 0 ? 0 : range / high) : saturation, value: value)
-	}
-
-	/// In degrees; 0 for a gray.
-	private var hue: Double {
-		let high = parts.max()!
-		let range = high - parts.min()!
-		if range == 0 { return 0 }
-		let sixth = high == red
-			? (green - blue) / range : high == green ? 2 + (blue - red) / range : 4 + (red - green) / range
-		return (sixth * 60 + 360).truncatingRemainder(dividingBy: 360)
-	}
-
-	private static let steps = Tuning.Palette.steps
-	/// Under this saturation a color is a gray, which must not take a hue.
-	private static let gray = Tuning.Palette.gray
-
-	/// A darker shade stays vivid, where black alone would turn orange into brown.
-	private func shaded(toward end: Tone, _ share: Double) -> Tone {
-		if end == .white { return mixed(with: end, share) }
-		let high = parts.max()!
-		let range = high - parts.min()!
-		guard high > 0, range / high > Tone.gray else { return mixed(with: end, share) }
-		return Tone(hue: hue, saturation: min(1, range / high + share), value: high * (1 - share))
-	}
-}
-
 /// Every color of the keyboard, made from two: an accent and a neutral. The
 /// others are lighter or darker shades of them, and each text color is moved
 /// until it reads well on what it stands on. No other file holds a color.
@@ -193,7 +90,7 @@ public struct Palette: Sendable {
 	static let ownKey = Tone(hex: "1f4d53")!
 	private static let ownSpecial = Tuning.Palette.ownSpecial
 	static let usualAccent = Tone(hex: "6cb6ff")!
-	static let neutral = Tone(hex: "14171a")!
+	static let neutral = Tone.neutral
 	/// The themes of one hue: that of the keys, then that of the accent, in degrees.
 	static let hues: [Theme: (keys: Double, accent: Double)] = [
 		.petrol: (187, 208), .blue: (218, 208), .violet: (265, 265), .rose: (325, 325), .red: (355, 355), .amber: (32, 38),
@@ -265,7 +162,7 @@ public struct Palette: Sendable {
 		if theme == .custom {
 			let key = own.key ?? ownKey
 			return Given(
-				top: own.top, back: own.back ?? ownBack, key: key, ink: own.ink ?? ink(on: key), accent: own.accent ?? usualAccent)
+				top: own.top, back: own.back ?? ownBack, key: key, ink: own.ink ?? Tone.ink(on: key), accent: own.accent ?? usualAccent)
 		}
 		if let hue = hues[theme] {
 			return Given(
@@ -295,7 +192,7 @@ public struct Palette: Sendable {
 		special = own.map { [key, back] in $0.special ?? key.mixed(with: back, Palette.ownSpecial) }
 			?? (commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands))
 		shadow = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.shadowLight : Palette.shadowDark)
-		accentInk = Palette.ink(on: accent)
+		accentInk = Tone.ink(on: accent)
 		deep = accent.readable(on: .white, Palette.deepContrast)
 		let chosen = own?.enter
 		vivid = chosen ?? key.mixed(with: Palette.enter(shade, back: back, key: key) ?? deep, Double(share) / 100)
@@ -335,11 +232,6 @@ public struct Palette: Sendable {
 	/// The accent of the app's own pages, as dark or as light as their text needs on white or on black.
 	public static func pageAccent(isDark: Bool) -> Tone {
 		usualAccent.readable(on: isDark ? neutral.mixed(with: .white, 0.15) : .white, textContrast)
-	}
-
-	/// The dark or the light text, whichever reads best on a color.
-	private static func ink(on ground: Tone) -> Tone {
-		neutral.contrast(with: ground) >= Tone.white.contrast(with: ground) ? neutral : .white
 	}
 
 	/// The shade of Enter, of the hue of the theme; nil for the accent.
@@ -412,7 +304,7 @@ public struct Palette: Sendable {
 	}
 
 	private func dress(on fill: Tone, isPill: Bool = false) -> Dress {
-		let best = ink.contrast(with: fill) >= Palette.textContrast ? ink : Palette.ink(on: fill)
+		let best = ink.contrast(with: fill) >= Palette.textContrast ? ink : Tone.ink(on: fill)
 		return Dress(fill: fill, ink: best.readable(on: fill, Palette.signContrast), isPill: isPill)
 	}
 
@@ -422,7 +314,7 @@ public struct Palette: Sendable {
 		let dress = isStar ? self.dress(.star) : self.dress(on: isLight ? self.dress(.enter).fill : special)
 		guard isLight else { return dress }
 		// Its text is written on that color too: one of medium brightness, on which no ink reads enough, moves.
-		let fill = dress.fill.readable(on: Palette.ink(on: dress.fill), Palette.textContrast)
+		let fill = dress.fill.readable(on: Tone.ink(on: dress.fill), Palette.textContrast)
 		return Dress(fill: fill, ink: dress.ink.readable(on: fill, Palette.textContrast))
 	}
 

@@ -270,16 +270,16 @@ final class SmallEdgesTests: XCTestCase {
 		var now = 1_700_000_000_000.0
 		let counter = TypingCounter(Statistics(), rules: try StatisticsRules(json: Data(Fixtures.text("statistics.json").utf8))) { now }
 		counter.listens = true
-		counter.wrote(1, over: 0)
+		counter.wrote(1, over: 0, by: .hotstring)
 		XCTAssertEqual(counter.speed, 0, "one character has no speed")
 		now += 1000
-		counter.wrote(10, over: 0)
+		counter.wrote(10, over: 0, by: .hotstring)
 		now += 1000
 		let before = counter.speed
-		counter.wrote(1, over: 6)
+		counter.wrote(1, over: 6, by: .hotstring)
 		let after = counter.speed
 		XCTAssertTrue(after > 0 && after < before, "\(after), \(before)")
-		counter.wrote(0, over: 100)
+		counter.wrote(0, over: 100, by: .hotstring)
 		XCTAssertEqual(counter.speed, 0)
 	}
 

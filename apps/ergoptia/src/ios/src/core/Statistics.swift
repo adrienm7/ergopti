@@ -5,6 +5,9 @@ import Foundation
 /// How much was typed each day, as the computers count it (the metrics service): numbers alone, never what was
 /// written, nor where.
 public struct Statistics: Codable, Equatable, Sendable {
+	/// What wrote in the place of the user, in the order of `saved`.
+	public enum Helper: Int, CaseIterable, Sendable { case hotstring, completion, correction }
+
 	/// What one day adds up to.
 	public struct Day: Codable, Equatable, Sendable {
 		/// The keys that write or erase, Backspace with them.
@@ -16,8 +19,36 @@ public struct Statistics: Codable, Equatable, Sendable {
 		/// The characters written by a hotstring, a correction or an offer, and those they took the place of.
 		public var produced = 0
 		public var replaced = 0
+		/// Of these, what each helper wrote less what it replaced; none is known of a day written by an earlier version.
+		public var saved = [Int](repeating: 0, count: Helper.allCases.count)
 
 		public init() {}
+
+		private enum Keys: String, CodingKey { case keys, errors, time, produced, replaced, saved }
+
+		public init(from decoder: Decoder) throws {
+			let day = try decoder.container(keyedBy: Keys.self)
+			keys = try day.decode(Int.self, forKey: .keys)
+			errors = try day.decode(Int.self, forKey: .errors)
+			time = try day.decode(Int.self, forKey: .time)
+			produced = try day.decode(Int.self, forKey: .produced)
+			replaced = try day.decode(Int.self, forKey: .replaced)
+			let saved = try day.decodeIfPresent([Int].self, forKey: .saved) ?? self.saved
+			guard saved.count == self.saved.count else { throw KeyboardDataError("a day with \(saved.count) helpers") }
+			self.saved = saved
+		}
+
+		/// The numbers of an hour, in the order of the shared cases: they are many, and names would weigh more than they do.
+		init(numbers: [Int]) throws {
+			guard numbers.count == 5 + saved.count else { throw KeyboardDataError("an hour of \(numbers.count) numbers") }
+			(keys, errors, time, produced, replaced) = (numbers[0], numbers[1], numbers[2], numbers[3], numbers[4])
+			saved = Array(numbers[5...])
+		}
+
+		var numbers: [Int] { [keys, errors, time, produced, replaced] + saved }
+
+		/// The characters the user did not have to type.
+		public var gain: Int { max(0, produced - replaced) }
 
 		static func + (one: Day, other: Day) -> Day {
 			var sum = one
@@ -26,12 +57,13 @@ public struct Statistics: Codable, Equatable, Sendable {
 			sum.time += other.time
 			sum.produced += other.produced
 			sum.replaced += other.replaced
+			sum.saved = zip(one.saved, other.saved).map(+)
 			return sum
 		}
 
 		/// The words per minute, with the text the keyboard wrote by itself.
 		public var speed: Double {
-			Statistics.speed(characters: keys + max(0, produced - replaced), milliseconds: Double(time))
+			Statistics.speed(characters: keys + gain, milliseconds: Double(time))
 		}
 	}
 
@@ -46,8 +78,25 @@ public struct Statistics: Codable, Equatable, Sendable {
 
 	/// Each day by its date, « 2026-12-29 », as the user's calendar had it.
 	public internal(set) var days: [String: Day] = [:]
+	/// The same numbers for each hour of the last days, by the date then by the hour.
+	public internal(set) var hours: [String: [Int: Day]] = [:]
 
 	public init() {}
+
+	private enum Keys: String, CodingKey { case days, hours }
+
+	public init(from decoder: Decoder) throws {
+		let file = try decoder.container(keyedBy: Keys.self)
+		days = try file.decode([String: Day].self, forKey: .days)
+		// An earlier version kept none.
+		hours = try (file.decodeIfPresent([String: [Int: [Int]]].self, forKey: .hours) ?? [:]).mapValues { try $0.mapValues(Day.init(numbers:)) }
+	}
+
+	public func encode(to encoder: Encoder) throws {
+		var file = encoder.container(keyedBy: Keys.self)
+		try file.encode(days, forKey: .days)
+		try file.encode(hours.mapValues { $0.mapValues(\.numbers) }, forKey: .hours)
+	}
 
 	/// The dates in the calendar of the computers, whatever that of the device.
 	private static var calendar: Calendar {
@@ -78,10 +127,18 @@ public struct Statistics: Codable, Equatable, Sendable {
 		return days.filter { $0.key >= first }.values.reduce(Day(), +)
 	}
 
-	/// Erases the days older than the longest period shown.
-	mutating func keep(days count: Int, until now: Date) {
+	/// Erases the days older than the longest period shown, and the hours that no widget shows any more.
+	mutating func keep(days count: Int, hoursOf hourly: Int, until now: Date) {
 		let first = Statistics.first(of: count, until: now)
 		days = days.filter { $0.key >= first }
+		let firstHourly = Statistics.first(of: hourly, until: now)
+		hours = hours.filter { $0.key >= firstHourly }
+	}
+
+	/// When the hour of a date began and ends, and its number in the day. One is counted twice the night the clocks go back.
+	static func hour(of date: Date) -> (from: Date, to: Date, number: Int) {
+		let hour = calendar.dateInterval(of: .hour, for: date)!
+		return (hour.start, hour.end, calendar.component(.hour, from: date))
 	}
 }
 
@@ -112,6 +169,12 @@ public struct StatisticsRules: Decodable, Sendable {
 	}
 
 	public let periods: [Period]
+	/// How much is kept for the widgets: the days hour by hour, the presses of the keys of a layout, and the copies.
+	public struct Widgets: Decodable, Sendable {
+		public let hoursDays, keysMost, clips: Int
+	}
+
+	public let widgets: Widgets
 	let figures: [Figure]
 	let timings: Timings
 
@@ -161,6 +224,9 @@ public final class TypingCounter {
 	}
 	private var previous: Double?
 	private var today: (from: Double, to: Double, name: String) = (0, 0, "")
+	private var hour: (from: Double, to: Double, number: Int) = (0, 0, 0)
+	/// The keys and the languages, only while a widget shows them.
+	public var tally: Tally?
 	private var stamps: [Stamp] = []
 	private var lastWritten: Double?
 
@@ -183,7 +249,12 @@ public final class TypingCounter {
 			let day = Statistics.bounds(of: Date(timeIntervalSince1970: now / 1000))
 			today = (day.from.timeIntervalSince1970 * 1000, day.to.timeIntervalSince1970 * 1000, day.name)
 		}
+		if now < hour.from || now >= hour.to {
+			let of = Statistics.hour(of: Date(timeIntervalSince1970: now / 1000))
+			hour = (of.from.timeIntervalSince1970 * 1000, of.to.timeIntervalSince1970 * 1000, of.number)
+		}
 		change(&statistics.days[today.name, default: Statistics.Day()])
+		change(&statistics.hours[today.name, default: [:]][hour.number, default: Statistics.Day()])
 		hasChanged = true
 	}
 
@@ -204,12 +275,14 @@ public final class TypingCounter {
 	}
 
 	/// The keyboard wrote characters by itself, in the place of others: those just typed, the key that asked for it included.
-	func wrote(_ count: Int, over replaced: Int) {
+	/// - Parameter helper: What wrote them.
+	func wrote(_ count: Int, over replaced: Int, by helper: Statistics.Helper) {
 		guard listens, count > 0 || replaced > 0 else { return }
 		let now = clock()
 		self.count(now) { day in
 			day.produced += count
 			day.replaced += replaced
+			day.saved[helper.rawValue] += count - replaced
 		}
 		var left = replaced
 		while left > 0, let last = stamps.last {
@@ -221,6 +294,14 @@ public final class TypingCounter {
 			stamps.removeLast()
 		}
 		record(count, now)
+	}
+
+	/// Which key of which layout was pressed, for the widget that shows them.
+	func pressed(_ code: String, of layout: String) { if listens { tally?.key(code, of: layout) } }
+
+	/// A word was ended in a language.
+	func ended(in language: () -> String?) {
+		if listens, tally?.countsLanguages == true, let language = language() { tally?.language(language) }
 	}
 
 	private func record(_ count: Int, _ now: Double) {
@@ -250,7 +331,7 @@ public final class TypingCounter {
 
 	/// What to write in the file, without the days too old to be shown.
 	public func saved() -> Statistics {
-		statistics.keep(days: rules.longest, until: Date(timeIntervalSince1970: clock() / 1000))
+		statistics.keep(days: rules.longest, hoursOf: rules.widgets.hoursDays, until: Date(timeIntervalSince1970: clock() / 1000))
 		hasChanged = false
 		return statistics
 	}

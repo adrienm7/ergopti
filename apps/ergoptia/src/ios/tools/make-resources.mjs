@@ -20,6 +20,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
+import { writeWidgets } from './make-widgets.mjs';
 import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
@@ -28,6 +29,8 @@ const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'l
 const { default: makeData } = await import(
 	pathToFileURL(path.join(ANDROID, 'tools', 'make-data.cjs'))
 );
+/** The names and the texts of the widgets, in the languages this keyboard speaks. */
+const LOCALES = repoPaths.abs('i18n.package', 'locales');
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const TOUCH = path.join(
 	repoPaths.abs('packages'),
@@ -51,6 +54,8 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
+/** What each widget shows for what a phone has stored: both phones answer the same. */
+const WIDGET_CASES = path.join(TOUCH, '..', '..', 'tests', 'common', 'unit', 'widget_vectors.json');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -66,6 +71,11 @@ const SHARED = [
 	'emoji-list.txt',
 	'emoji-license.txt'
 ];
+/**
+ * What the widgets carry in their own folder: iOS reads the names of their choices there, before any code runs.
+ */
+const WIDGETS = path.join(OUT, 'widgets');
+
 /** The languages with a vocabulary, and the folder of their context. */
 const LANGUAGES = { fr: 'french', en: 'english' };
 
@@ -449,7 +459,11 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
-	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
+	const { hoursDays, keysMost, clips } = common('widgets').limits;
+	fs.writeFileSync(
+		path.join(RESOURCES, 'statistics.json'),
+		JSON.stringify({ ...makeData.statistics(), widgets: { hoursDays, keysMost, clips } })
+	);
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
@@ -459,20 +473,44 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, FORM_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, FORM_CASES, WIDGET_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }
 
 const countOf = (pages) => pages.flatMap((page) => page.rows).length;
 
+/** Writes what the widgets read: the shared catalogue with the places of the keys, and what iOS asks them for. */
+function widgets() {
+	const catalog = common('widgets');
+	const analysis = JSON.parse(
+		fs.readFileSync(repoPaths.abs('analyzer', 'catalog/common/analysis_model.json'), 'utf8')
+	);
+	const { upper, home, lower } = FILES.shapes.rows;
+	fs.writeFileSync(
+		path.join(RESOURCES, 'widgets.json'),
+		JSON.stringify({
+			...catalog,
+			fingering: analysis.fingerings.standard,
+			rows: { upper, home, lower },
+			usualEmojis: common('emoji').usual.split(' '),
+			practice: common('practice').words,
+			warm: FILES.look.orange
+		})
+	);
+	writeWidgets(WIDGETS, catalog, (language) =>
+		JSON.parse(fs.readFileSync(path.join(LOCALES, `${language}.json`), 'utf8'))
+	);
+}
+
 /** Writes all that the keyboard carries. */
 function everything() {
-	fs.rmSync(RESOURCES, { recursive: true, force: true });
+	for (const old of [RESOURCES, WIDGETS]) fs.rmSync(old, { recursive: true, force: true });
 	fs.mkdirSync(RESOURCES, { recursive: true });
 	const count = settings();
 	wraps();
 	shared();
+	widgets();
 	words();
 	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
 }
