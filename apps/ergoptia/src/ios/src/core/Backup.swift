@@ -117,7 +117,7 @@ public struct Backup: Sendable {
 		if let chosen = saved.layout { named[layout] = .text(chosen) }
 		if let last = saved.recent { named[recent] = .text(last.joined(separator: ",")) }
 		if let own = saved.hotstrings {
-			named[hotstrings] = .text(own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined())
+			named[hotstrings] = .text(lines(own))
 		}
 		return named
 	}
@@ -251,12 +251,17 @@ public struct Backup: Sendable {
 		return names[name] == nil ? (name, value) : nil
 	}
 
-	/// One « abréviation = texte » per line.
-	private static func hotstrings(_ lines: String) -> [Settings.Own] {
+	static func lines(_ own: [Settings.Own]) -> String {
+		own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+	}
+
+	/// One « abréviation = texte » per line, like Mine.java; both replay own_vectors.json. The sign with its spaces ends the
+	/// abbreviation, which may hold one: « => ».
+	static func hotstrings(_ lines: String) -> [Settings.Own] {
 		lines.split(separator: "\n").compactMap { line in
-			guard let at = line.firstIndex(of: "=") else { return nil }
-			let trigger = line[..<at].trimmingCharacters(in: .whitespaces)
-			let output = line[line.index(after: at)...].trimmingCharacters(in: .whitespaces)
+			guard let sign = line.range(of: " = ") ?? line.range(of: "=") else { return nil }
+			let trigger = line[..<sign.lowerBound].trimmingCharacters(in: .whitespaces)
+			let output = line[sign.upperBound...].trimmingCharacters(in: .whitespaces)
 			return trigger.isEmpty || output.isEmpty
 				? nil : .init(trigger: trigger, output: output.replacingOccurrences(of: "\\n", with: "\n"))
 		}

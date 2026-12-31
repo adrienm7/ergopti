@@ -60,7 +60,7 @@ public struct Context: Sendable {
 	/// A word before the typed one, 0 for the previous one: `start` or `break` where the stretch of words begins, empty
 	/// beyond it.
 	func back(_ at: Int) -> Units {
-		if earlier.isEmpty { return at == 0 ? second : at == 1 ? first : at == 2 ? third : [] }
+		if earlier.isEmpty { return at == 0 ? second : at == 1 ? first : [] }
 		let place = earlier.count - 1 - at
 		return place >= cut ? earlier[place] : place == cut - 1 ? opening : []
 	}
@@ -180,11 +180,12 @@ public struct Context: Sendable {
 		previous == start || previous == `break` ? [] : older
 	}
 
-	/// The context of the previous word, for another one in its place; what stood further away is forgotten.
-	var ofPrevious: Context { Context(third, first.isEmpty ? Context.break : first, []) }
+	/// The context of the previous word, for another one in its place; what stood further away is forgotten. Asked when
+	/// `followsWord`: something always stands before a word, if only the start of the text.
+	var ofPrevious: Context { Context(third, first, []) }
 
 	/// Whether a word stands before the one being typed, not a mark.
-	var followsWord: Bool { second.first.map(Context.isLetter) ?? false }
+	var followsWord: Bool { Context.isLetter(second[0]) }
 
 	/// Whether the next word starts a sentence.
 	public var startsSentence: Bool { second == Context.start }

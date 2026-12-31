@@ -240,6 +240,32 @@ _PLCH_Child() {
 }
 Test("ProcessLifecycle: a child starts suspended, is resumed and is ended by its handle", _PLCH_Child)
 
+; The memory priority the system holds for a process, or "" for a system without one: Wine keeps none.
+_PLCH_MemoryPriority(Handle) {
+	Priority := Buffer(4, 0)
+	if !DllCall("Kernel32\GetProcessInformation", "Ptr", Handle, "Int", PLC_PROCESS_MEMORY_PRIORITY_CLASS,
+		"Ptr", Priority, "UInt", Priority.Size, "Int")
+		return ""
+	return NumGet(Priority, 0, "UInt")
+}
+
+_PLCH_LowerMemory() {
+	Child := _PLCH_Suspended()
+	try {
+		HasPriorities := _PLCH_MemoryPriority(Child.Process) != ""
+		AssertEqual(HasPriorities, PLC_LowerMemoryPriority(Child.Process), "accepted wherever the system has priorities")
+		AssertEqual(HasPriorities ? PLC_MEMORY_PRIORITY_LOW : "", _PLCH_MemoryPriority(Child.Process),
+			"Windows takes its pages first")
+	} finally {
+		PLC_TerminateProcessHandle(Child.Process)
+		_PLCH_Close(Child.Thread, Child.Process)
+	}
+}
+Test("ProcessLifecycle: Windows holds the lower memory priority (statistics-worker-memory)", _PLCH_LowerMemory)
+
+Test("ProcessLifecycle: a memory priority Windows refuses is answered, not raised (statistics-worker-memory)",
+	(*) => AssertEqual(false, PLC_LowerMemoryPriority(0)))
+
 _PLCH_BadChild() {
 	Room := Buffer(104, 0)
 	Say(Arguments*) => _PLCH_Refusal(() => PLC_CreateProcessWithInheritedHandles(Arguments*))

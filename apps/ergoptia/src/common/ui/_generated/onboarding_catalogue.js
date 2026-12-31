@@ -3763,6 +3763,21 @@
 										}
 									},
 									{
+										"value": "fr-CA",
+										"name": "Français (Canada)",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr-CA",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non? Oui: bien.",
+											"shown": "L’important, c’est le « détail »… Non? Oui : bien."
+										}
+									},
+									{
 										"value": "it",
 										"name": "Italiano",
 										"writes": [
@@ -6428,6 +6443,21 @@
 										}
 									},
 									{
+										"value": "fr-CA",
+										"name": "Français (Canada)",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr-CA",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non? Oui: bien.",
+											"shown": "L’important, c’est le « détail »… Non? Oui : bien."
+										}
+									},
+									{
 										"value": "it",
 										"name": "Italiano",
 										"writes": [
@@ -8502,6 +8532,21 @@
 										"example": {
 											"typed": "L'important, c'est le \"détail\"... Non ?",
 											"shown": "L’important, c’est le « détail »… Non ?"
+										}
+									},
+									{
+										"value": "fr-CA",
+										"name": "Français (Canada)",
+										"writes": [
+											{
+												"path": "hotstrings.typography.language",
+												"value": "fr-CA",
+												"default": "fr"
+											}
+										],
+										"example": {
+											"typed": "L'important, c'est le \"détail\"... Non? Oui: bien.",
+											"shown": "L’important, c’est le « détail »… Non? Oui : bien."
 										}
 									},
 									{

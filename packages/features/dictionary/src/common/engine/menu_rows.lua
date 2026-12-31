@@ -100,7 +100,7 @@ end
 --- The rows that say which languages do not answer yet, for want of their words.
 local function waiting_rows(opts)
 	local out = {}
-	for _, state in ipairs({ "coming", "missing" }) do
+	for _, state in ipairs({ "coming", "failed", "missing" }) do
 		local names = {}
 		for _, code in ipairs(opts.waiting[state]) do names[#names + 1] = opts.name(code) end
 		if #names > 0 then
@@ -116,7 +116,7 @@ end
 ---   this computer is set to,
 ---   label = function(code) -> row label, name = function(code) -> name in a summary,
 ---   app = front application identity or nil, app_name = its shown name,
----   waiting = { coming = codes, missing = codes } (word_owner.lua waiting),
+---   waiting = { coming = codes, failed = codes, missing = codes } (word_owner.lua waiting),
 ---   disabled_apps = list, set_languages = function(list), set_disabled_apps = function(list) }
 --- @return table rows
 function M.rows(opts)

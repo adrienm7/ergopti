@@ -31,7 +31,7 @@ const MINUTES = {
  * Projects one limit of the clipboard history: the values clipboard.json offers,
  * which the feature must repeat, named by a duration or counted in a unit.
  * @param {string} key The configuration key of the limit.
- * @param {(rules: object) => {list: object[], usual: number}} read The list and the default in clipboard.json.
+ * @param {(rules: object) => object[]} read The list in clipboard.json.
  * @param {object} words The key of each value that is a word.
  * @param {() => object} readRules Reads clipboard.json.
  * @param {string} [unit] The key of the unit that follows every other value.
@@ -40,7 +40,7 @@ function limitChoices(key, read, words, readRules, unit) {
 	return {
 		path: key,
 		project(feature) {
-			const { list, usual } = read(readRules());
+			const list = read(readRules());
 			// « Off » is the switch of the history, not one of its durations.
 			const values = list.map((entry) => entry.count).filter((value) => value !== -1 || words[-1]);
 			if (
@@ -48,10 +48,12 @@ function limitChoices(key, read, words, readRules, unit) {
 				// The feature lists them ascending, the menu in the order of clipboard.json.
 				JSON.stringify(feature.preset_values) !==
 					JSON.stringify([...values].sort((a, b) => a - b)) ||
-				feature.default !== usual ||
-				feature.recommended !== usual
+				!values.includes(feature.default) ||
+				feature.recommended !== feature.default
 			)
-				throw new Error(`${key}: the presets and the default are those of clipboard.json`);
+				throw new Error(
+					`${key}: the presets are those of clipboard.json, and the default is one of them`
+				);
 			return values.map((value) => {
 				if (words[value]) return { value, i18n: VALUE + words[value] };
 				if (!unit) throw new Error(`${key}: no word names ${value}`);
@@ -61,37 +63,17 @@ function limitChoices(key, read, words, readRules, unit) {
 	};
 }
 
-const MINUTE_MS = 60000;
-const MEGABYTE = 1024 * 1024;
 const LIMITS = {
-	days: [(r) => ({ list: r.days, usual: r.usualDays }), { ...DAYS, ...NO_LIMIT }],
-	most: [(r) => ({ list: r.counts, usual: r.most }), NO_LIMIT, 'copies'],
-	longest: [(r) => ({ list: r.lengths, usual: r.longest }), {}, 'characters'],
-	heaviest: [(r) => ({ list: r.weights, usual: r.heaviest }), {}, 'characters'],
-	code_minutes: [(r) => ({ list: r.codeMinutes, usual: r.codeMs / MINUTE_MS }), MINUTES],
-	sensitive_minutes: [
-		(r) => ({ list: r.sensitiveMinutes, usual: r.sensitiveMs / MINUTE_MS }),
-		{ ...MINUTES, 0: 'never' }
-	],
-	pictures_most: [
-		(r) => ({ list: r.pictureCounts, usual: r.pictures.usualCount }),
-		NO_LIMIT,
-		'pictures'
-	],
-	pictures_days: [
-		(r) => ({ list: r.pictureDays, usual: r.pictures.usualDays }),
-		{ ...DAYS, ...NO_LIMIT }
-	],
-	picture_megabytes: [
-		(r) => ({ list: r.pictureSizes, usual: r.pictures.heaviest / MEGABYTE }),
-		NO_LIMIT,
-		'megabytes'
-	],
-	pictures_megabytes: [
-		(r) => ({ list: r.pictureTotals, usual: r.pictures.heaviestTogether / MEGABYTE }),
-		NO_LIMIT,
-		'megabytes'
-	]
+	days: [(r) => r.days, { ...DAYS, ...NO_LIMIT }],
+	most: [(r) => r.counts, NO_LIMIT, 'copies'],
+	longest: [(r) => r.lengths, {}, 'characters'],
+	heaviest: [(r) => r.weights, {}, 'characters'],
+	code_minutes: [(r) => r.codeMinutes, MINUTES],
+	sensitive_minutes: [(r) => r.sensitiveMinutes, { ...MINUTES, 0: 'never' }],
+	pictures_most: [(r) => r.pictureCounts, NO_LIMIT, 'pictures'],
+	pictures_days: [(r) => r.pictureDays, { ...DAYS, ...NO_LIMIT }],
+	picture_megabytes: [(r) => r.pictureSizes, NO_LIMIT, 'megabytes'],
+	pictures_megabytes: [(r) => r.pictureTotals, NO_LIMIT, 'megabytes']
 };
 /**
  * The choice registries of the clipboard history, for a menu row to name.

@@ -339,4 +339,32 @@ public class NamesTest extends Bench {
 		Assert.assertEquals("the shortest, then by the alphabet", Arrays.asList("Zoa", "Zou", "Zoubir"), n.suggest("zo"));
 		Assert.assertEquals(Collections.singletonList("Zed"), n.suggest("ze"));
 	}
+
+	private boolean learnable(String word) {
+		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			Clavier.class,
+			k,
+			"learnable",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, word)
+		);
+	}
+
+	/** A long press learns a word nobody has: no name, no group of words, and nothing before the learned ones are read. */
+	@Test
+	public void whatALongPressMayLearn() throws Exception {
+		open(true, false);
+		Assert.assertTrue(learnable("Zorblax"));
+		Assert.assertFalse("a contact bears it", learnable("Kervadec"));
+		Assert.assertFalse("two words", learnable("Zorblax Truc"));
+		Object read = learned();
+		org.robolectric.util.ReflectionHelpers.setField(
+			k,
+			"learnedWords",
+			new java.util.concurrent.FutureTask<Learned>(() -> null)
+		);
+		org.robolectric.util.ReflectionHelpers.setField(k, "showing", true);
+		Assert.assertFalse("still being read", learnable("Zorblax"));
+		org.robolectric.util.ReflectionHelpers.setField(k, "showing", false);
+		org.robolectric.util.ReflectionHelpers.setField(k, "learnedWords", read);
+	}
 }

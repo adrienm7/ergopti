@@ -7,6 +7,9 @@
 - First version on npm: the web adapter and the catalog it reads, by family, with the license of each
   section that was built from data of others.
 
+- Typography while typing offers the French of Canada (`fr-CA`): a no-break space inside « » and
+  before a colon, none before `? ! ;`. `matcher/automatic_space.lua` now takes the languages of
+  `typography.json` as its second argument, instead of `spaced_language`.
 - Typography while typing still knows the text from before a pause once Backspace erased what
   was typed since, and forgets it at every caret move (`tests/common/unit/typography_pause.cases.json`).
 - `matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded,

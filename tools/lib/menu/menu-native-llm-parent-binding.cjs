@@ -726,6 +726,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 		PersonalFileMenu: 'menu.engine.personal_files',
 		Languages: 'hotstrings.engine.languages',
 		LocaleTable: '_generated.locale_table',
+		LocaleVariants: '_generated.locale_variants',
 		MagicKey: 'hotstrings.engine.magic_key',
 		MagicFrame: 'menu.engine.frames.magic_frame',
 		ParentSource: 'menu.engine.frames.parent_source',

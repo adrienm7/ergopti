@@ -158,6 +158,7 @@ final class TypistTests: XCTestCase {
 		let tips = typist.tips()
 		XCTAssertEqual(tips.first?.label, "règle")
 		XCTAssertEqual(tips.first?.kind, .correction)
+		XCTAssertEqual(tips.first?.writer, .space, "the bar shows the key that writes it")
 		typist.take(tips[1])
 		type(" ", typist)
 		XCTAssertEqual(field.before, "Ma regle ", "the word was kept from the bar")
@@ -168,6 +169,7 @@ final class TypistTests: XCTestCase {
 		type("bjr", typist)
 		let tip = try XCTUnwrap(typist.tips().first { $0.label == "bonjour" })
 		XCTAssertEqual(tip.kind, .hotstring(left: "★"))
+		XCTAssertEqual(tip.writer, .star)
 		typist.take(tip)
 		XCTAssertEqual(field.before, "bonjour ")
 	}
@@ -188,8 +190,13 @@ final class TypistTests: XCTestCase {
 		type("Ma regle ", typist)
 		(field.before, field.after) = ("Ma règle", " ")
 		typist.moved()
-		XCTAssertEqual(typist.tips().first?.label, "« regle »")
-		typist.take(typist.tips()[0])
+		let tips = typist.tips()
+		XCTAssertEqual(tips.first?.label, "« regle »")
+		// Held, what was typed may be learned; another word is known, and what nothing corrected was typed so.
+		XCTAssertEqual(typist.answers(tips[0]), [.learn("regle"), .keep])
+		XCTAssertEqual(typist.answers(tips[1]), [])
+		XCTAssertEqual(typist.answers(Tip(label: "maison", kind: .instead(after: "son"), removed: "mai")), [])
+		typist.take(tips[0])
 		XCTAssertEqual(field.before + field.after, "Ma regle ")
 	}
 
@@ -223,9 +230,10 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		let learned = words.learned
-		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+		func written(_ text: String, _ taker: Typist.Options.Taker, isQuiet: Bool = false) throws -> Typist {
 			let typist = try self.typist(learned: learned)
 			typist.options.taker = taker
+			typist.options.isQuiet = isQuiet
 			field.before = ""
 			type(text, typist)
 			return typist
@@ -240,6 +248,40 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
 		_ = try written("bjr★", .star)
 		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+		_ = try written("zor ", .space, isQuiet: true)
+		XCTAssertEqual(field.before, "zor ", "nothing changes by itself in an address")
+		_ = try written("zor★", .star, isQuiet: true)
+		XCTAssertEqual(field.before, "zorblax", "the star is asked for")
+	}
+
+	/// The text left alone, Space writes no other word than the one typed; the star is always meant.
+	func testTheStarAloneTakesAWordInATextLeftAlone() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois zorblax") }
+		for (taker, key, written) in [(Typist.Options.Taker.space, " ", "zor "), (.star, "★", "zorblax")] {
+			let typist = try typist(learned: words.learned)
+			typist.options.taker = taker
+			typist.options.isQuiet = true
+			field.before = ""
+			type("zor", typist)
+			XCTAssertEqual(typist.tips().contains { $0.writer == taker }, taker == .star)
+			type(key, typist)
+			XCTAssertEqual(field.before, written)
+		}
+	}
+
+	/// The star writes the hotstring and not the word learned: the bar says so.
+	func testTheBarNamesTheHotstringOfTheStarAlone() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois bjrolax") }
+		let typist = try typist(learned: words.learned)
+		typist.options.taker = .star
+		type("bjr", typist)
+		let tips = typist.tips()
+		XCTAssertTrue(tips.contains { $0.label == "bjrolax" && $0.writer == nil })
+		XCTAssertEqual(tips.filter { $0.writer == .star }.map(\.label), ["bonjour"])
+		type("★", typist)
+		XCTAssertEqual(field.before, "bonjour ")
 	}
 
 	/// The bar shows which key would write the learned word, with what it adds to the letters typed.
@@ -247,6 +289,7 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		for _ in 0..<3 { words.learn("je vois étagerbo") }
+		for _ in 0..<3 { words.learn("je vois bjrolax") }
 		let learned = words.learned
 		func offers(_ text: String, _ taker: Typist.Options.Taker) throws -> (typist: Typist, tips: [Tip]) {
 			let typist = try self.typist(learned: learned)
@@ -268,7 +311,28 @@ final class TypistTests: XCTestCase {
 		XCTAssertTrue(tapped.contains { $0.label == "Zorblax" && $0.writer == nil && $0.parts.left.isEmpty })
 		let bare = try XCTUnwrap(offers("etager", .star).tips.first)
 		XCTAssertEqual([bare.parts.typed, bare.parts.left], ["étager", "bo"], "the accents come with the word")
-		XCTAssertEqual(try offers("bjr", .star).tips.first?.kind, .hotstring(left: Hotstrings.magic), "a hotstring comes first")
+		let hotstring = try XCTUnwrap(offers("bjr", .star).tips.first)
+		XCTAssertEqual(hotstring.kind, .hotstring(left: Hotstrings.magic), "a hotstring comes first")
+		XCTAssertEqual(hotstring.writer, .star)
+		// A learned word that the letters of a hotstring begin leaves the star to it.
+		for _ in 0..<3 { words.learn("je vois bjrette") }
+		let both = try self.typist(learned: words.learned)
+		both.options.taker = .star
+		field.before = "bjr"
+		XCTAssertEqual(both.tips().filter { $0.writer == .star }.map(\.label), ["bonjour"])
+		both.type(Hotstrings.magic)
+		XCTAssertEqual(field.before, "bonjour ")
+		let corrected = try XCTUnwrap(offers("bonjuor", .tap).tips.first { $0.kind == .correction })
+		XCTAssertEqual(corrected.writer, .space)
+		// In the calm the user asked for, Space writes a space; the star, struck on purpose, still takes the word.
+		for (taker, written) in [(Typist.Options.Taker.space, "zor "), (.star, "zorblax")] {
+			let calm = try self.typist(learned: learned)
+			calm.options.taker = taker
+			calm.options.isQuiet = true
+			field.before = "zor"
+			calm.type(try XCTUnwrap(taker.key))
+			XCTAssertEqual(field.before, written)
+		}
 		XCTAssertFalse(try offers("vert", .space).tips.contains { $0.writer == .space }, "Space leaves a whole word alone")
 	}
 

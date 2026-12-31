@@ -108,6 +108,13 @@ helpers.describe("a pause (2)", function()
 		end
 	end)
 
+	helpers.it("hands the chords of the carried pause to the script chords", function()
+		with({ restore_paused = true }, function(world)
+			world.carry_chords("chords of pause time")
+			helpers.assert_eq(world.count("chords.carry"), 1)
+		end)
+	end)
+
 	helpers.it("survives a restart: the successor is told the daemon was paused", function()
 		with({ restore_paused = true, mappings = BTW }, function(world)
 			helpers.assert_eq(world.script.is_paused(), true)

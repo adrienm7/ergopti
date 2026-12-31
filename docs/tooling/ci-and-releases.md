@@ -129,6 +129,24 @@ with it by `-f base=<that branch>`; what the base itself changes beside `dev`
 is then proven by the run of the base, not by this one. Such a run never counts
 as a proof for `dev`, which reads the runs of `dev` alone.
 
+### Run the jobs before the push
+
+```bash
+npm run ci:local                                 # the jobs what HEAD adds to origin/dev starts
+npm run ci:local -- --range=<commit>..<commit>
+npm run ci:local -- --complete                   # every job, as a complete run
+npm run ci:local -- --only='^linux/install'      # these jobs, and what they need
+```
+
+On a Linux host with Docker, this runs the CI's own jobs from its own workflow
+files, several at a time, each in a container on a clean copy of the commit: the
+installers, the packages of each distribution, the oldest Python, the site and its
+browsers. There is no second list: a job added to a workflow is run here too.
+A step that this host cannot run, and every job of Windows or macOS, is printed
+with its reason; the command then ends with `NOT GREEN` and exit code 2. A job
+green on a commit is not run again on it (`--again` forgets that).
+The code is in `tools/ci/local/`.
+
 One timer is left, `dependency-advisories.yml` on Mondays: a flaw of a pinned
 dependency is published while nothing changes here.
 

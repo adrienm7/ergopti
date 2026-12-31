@@ -109,7 +109,8 @@ function shownTexts(files) {
 		for (const { id, product } of file.competitors) if (product) owner.set(id, { dir, product });
 	const add = (dir, texts) => texts.filter(Boolean).forEach((text) => shown.get(dir).add(text));
 	for (const { dir, module, file } of files) {
-		if (module !== NOT_SHOWN) add(dir, judgement(file.ours));
+		if (module !== NOT_SHOWN)
+			add(dir, [...judgement(file.ours), ...(file.ergopti ?? []).map(({ limit }) => limit)]);
 		for (const entry of file.competitors) {
 			const { dir: held, product } = owner.get(entry.id);
 			const compared = Boolean(product.category) && module !== NOT_SHOWN;

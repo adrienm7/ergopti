@@ -10,9 +10,9 @@ description: Where the Sturdy layout comes from, why Oxey wanted rolls and few c
 related_terms: [roll, bad-redirect, angle-mod, layout-optimizer]
 related:
   [
-    post:redirects-and-bad-redirects-sturdy,
-    post:rolls-or-alternation,
-    post:generated-or-hand-made-layouts
+    article:redirects-and-bad-redirects-sturdy,
+    article:rolls-or-alternation,
+    article:generated-or-hand-made-layouts
   ]
 sources:
   - title: Sturdy

@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Layout Engine Edge Cases
 ; DESCRIPTION:
-; The loaded table in full, the selection probe when its context moves under it,
-; and the arguments the wrappers pass on.
+; The loaded table in full, the number-row keys, the selection probe when its
+; context moves under it, and the arguments the wrappers pass on.
 ; ==============================================================================
 
 
@@ -39,17 +39,56 @@ _LE_edge_load() {
 
 _LE_edge_digit_keys() {
 	global _Digits
-	SendLevel(3)
+	LayoutHotkeys()
 	Expected := ""
 	for Index, Digit in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"] {
-		Name := Format("sc{:03x}", Index + 1)
-		SendInput("{" . Name . " down}{" . Name . " up}")
+		Name := Format("SC{:03X}", Index + 1)
+		for Edge in [Name, Name . " Up"]
+			_LE_Strike(Edge)
 		Expected .= "down " . Digit . "|up " . Digit . (Index < 10 ? "|" : "")
 	}
-	Started := A_TickCount
-	while _Digits.Length < 20 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
-		Sleep(10)
-	Eq(Expected, Join(_Digits), "each static digit variant sends its own digit")
+	Eq(Expected, Join(_Digits), "each digit hotkey sends its own digit")
+}
+
+; Runs what AutoHotkey would for one hotkey name: the first created variant whose criterion holds.
+; Otherwise the key stays the layout's, which only a case that expects it may read.
+_LE_Strike(Name) {
+	for Key in _Keys
+		if Key.name == Name && Key.criterion.Call(Name)
+			return Key.callback.Call(Name)
+	_Digits.Push("layout " . Name)
+}
+
+; Presses keys, bare then under Shift, and gives what each one did.
+_LE_RowPress(Codes, Setup) {
+	global _Digits, _RowMode, _RowOwned, _RowEdges, _RowKana
+	_Digits := [], _RowMode := Setup.mode
+	_RowOwned := Setup.HasOwnProp("owned"), _RowEdges := Setup.HasOwnProp("edges"), _RowKana := Setup.HasOwnProp("kana")
+	for Code in Codes
+		for Shift in ["", "+"]
+			_LE_Strike(Shift . Code)
+	return Join(_Digits)
+}
+
+_LE_edge_symbols_first() {
+	LayoutHotkeys()
+	Codes := ["SC002", "SC003", "SC004", "SC005", "SC006", "SC007", "SC008", "SC009", "SC00A", "SC00B"]
+	Expected := ""
+	for Code in Codes
+		Expected .= (A_Index > 1 ? "|" : "") . "symbol " . SubStr(Code, 3) . "|symbol " . SubStr(Code, 3) . "+"
+	Eq(Expected, _LE_RowPress(Codes, {mode: "symbols"}), "each digit key sends its own symbols-first level")
+	for Setup in [{mode: "symbols", owned: 1}, {mode: "symbols", kana: 1}, {mode: "native"}]
+		Eq("layout SC002|layout +SC002", _LE_RowPress(["SC002"], Setup), "the layout keeps its own level, case " . A_Index)
+}
+
+_LE_edge_row_edges() {
+	LayoutHotkeys()
+	Codes := ["SC029", "SC00C", "SC00D"]
+	Expected := "edge 029|edge 029+|edge 00C|edge 00C+|edge 00D|edge 00D+"
+	for Mode in ["symbols", "digits"]
+		Eq(Expected, _LE_RowPress(Codes, {mode: Mode, edges: 1}), "the edge keys swap their levels: " . Mode)
+	for Setup in [{mode: "digits"}, {mode: "digits", edges: 1, kana: 1}, {mode: "native", edges: 1}]
+		Eq("layout SC00C|layout +SC00C", _LE_RowPress(["SC00C"], Setup), "the layout keeps its own level, case " . A_Index)
 }
 
 _LE_edge_plain_remap() {

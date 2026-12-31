@@ -343,20 +343,17 @@ var LayoutEditorPage = (function () {
 	let keyView = null;
 
 	function keyName(code) {
-		return keyView ? LayerModel.keyLegend(code, keyView) : code;
+		if (!keyView) return code;
+		return LayoutEditorView.keyName(code, keyView.os ? [] : LayoutEditorModel.PLATFORMS, (os) =>
+			LayerModel.keyLegend(code, os ? { ...keyView, os } : keyView)
+		);
 	}
 
 	/** A modifier as the keycaps name it; one no key names keeps its id. */
 	function modifierLabel(mod) {
 		const code = MODIFIER_NAME_KEYS[mod];
-		if (!code) return mod;
-		const name = keyName(code);
-		if (name !== code) return name;
-		// A key each OS names its own way (Meta) when the view states no OS.
-		const names = LayoutEditorModel.PLATFORMS.map((os) =>
-			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
-		).filter((each) => each !== code);
-		return names.length ? [...new Set(names)].join(' / ') : mod;
+		const name = code && keyName(code);
+		return name && name !== code ? name : mod;
 	}
 
 	/** A chord as the keycaps name it: Ctrl + Maj + C. */
@@ -2121,14 +2118,16 @@ var LayoutEditorPage = (function () {
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
+		 * @param {object} mapping
+		 * @param {object} [d] - The document it belongs to, which names its dead keys.
 		 */
-		function spokenMapping(mapping) {
+		function spokenMapping(mapping, d = doc()) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
+				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, d);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2697,7 +2696,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -3007,9 +3006,8 @@ var LayoutEditorPage = (function () {
 			return found ? found : null;
 		}
 
-		/** What the shown layer draws on the keys (board_keys.js). */
-		function boardKeys() {
-			const layer = LayoutSourceIO.isPreserved(doc()) || state.shortcutView ? null : state.layer;
+		/** What a layer, the shown one unless told, draws on the keys (board_keys.js). */
+		function boardKeys(layer = editableLayer() ? state.layer : null) {
 			return LayoutEditorBoardKeys.reader({
 				doc: doc(),
 				layer,
@@ -3112,7 +3110,7 @@ var LayoutEditorPage = (function () {
 		// side slot), so keyviz updates its board in place and a focused key keeps
 		// the focus; its listeners are added once. boardDrawn holds the last
 		// drawing's configuration and each key's options before its heat colour.
-		const boardBox = el('div', { class: 'le-board', id: 'le-board' });
+		const boardBox = el('div', { class: 'le-board subject-blue', id: 'le-board' });
 		let boardDrawn = null;
 		/** The board key an event happened on, or null. */
 		const boardCode = (event) => {
@@ -3160,7 +3158,7 @@ var LayoutEditorPage = (function () {
 
 		/**
 		 * Draws the board as last built (board()) with the analysis panel's key
-		 * colours on the Studio's one heat scale, from blue (costs nothing) to red
+		 * shades on the board's heat scale, from faint (costs nothing) to deep
 		 * (the key that costs the most of this layout), and what each costs in its
 		 * name and tooltip, never by colour alone; the shortcut view shows no colours.
 		 */
@@ -3267,9 +3265,7 @@ var LayoutEditorPage = (function () {
 						base: { kind: 'dead', state: found.mapping.dead_key, terminator }
 					};
 				else if (label && !action) cells[key.code] = { base: { kind: 'text', text: label } };
-				// A mapping of this computer's system alone, seen from « All systems ».
-				const elsewhere = found && !state.platform && found.scope !== 'all';
-				const system = elsewhere && `(${tl(`scope.${found.scope}`)})`;
+				const systems = layerKeys.systems(key.code);
 				const classes = [];
 				if (found) classes.push(found.scope === 'all' ? 'le-mapped' : 'le-platform');
 				if (state.shortcutView)
@@ -3281,7 +3277,7 @@ var LayoutEditorPage = (function () {
 				if (Object.prototype.hasOwnProperty.call(remapped, key.code)) classes.push('le-remapped');
 				const name = keyAccessibleName(
 					key,
-					[held && holdWords, label, codeText, system].filter(Boolean).join(' '),
+					[held && holdWords, label, codeText, systems].filter(Boolean).join(' '),
 					positions.get(key.code),
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
@@ -3292,9 +3288,8 @@ var LayoutEditorPage = (function () {
 					// The full label, which a long one only shows here once fitted.
 					tooltip: state.shortcutView
 						? shortcutTitle(key.code, actsAs, overrides)
-						: label
-							? `${keyName(key.code)}: ${label}`
-							: keyName(key.code),
+						: `${keyName(key.code)}${label && `: ${label}`} ${systems}`.trimEnd(),
+					badge: layerKeys.badge(key.code),
 					...(action
 						? { action }
 						: label || dead || !codeText
@@ -3341,7 +3336,8 @@ var LayoutEditorPage = (function () {
 			];
 			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
 				sign: (code) => (keyView ? LayerModel.keySign(code, keyView) : ''),
-				says: (code) => `${keyName(code)} ${does(code)}`.trimEnd(),
+				says: (code) =>
+					[keyName(code), does(code), layerKeys.systems(code)].filter(Boolean).join(' '),
 				selected: state.selected,
 				choose: (code) => {
 					state.selected = code;
@@ -3357,6 +3353,7 @@ var LayoutEditorPage = (function () {
 							text: tl('board.usual_note', { hold: holdWords })
 						})
 					: null,
+				layerKeys.note(el, [...positions.keys(), ...media.map(({ code }) => code)]),
 				checkbox('le-function-row', tl('board.function_row'), functionRow, (shown) => {
 					state.functionRow = shown;
 					render();
@@ -3394,6 +3391,7 @@ var LayoutEditorPage = (function () {
 			box.append(el('summary', { text: tl('board.table') }));
 			if (!state.boardTableOpen) return box;
 			const layers = LayoutSourceIO.isPreserved(doc()) ? [] : LayoutEditorModel.layers(doc());
+			const readers = layers.map(({ id }) => boardKeys(id));
 			const head = el('tr', {}, [
 				el('th', { scope: 'col', text: tl('board.table_key') }),
 				...layers.map((layer) => el('th', { scope: 'col', text: layerName(layer) }))
@@ -3401,14 +3399,10 @@ var LayoutEditorPage = (function () {
 			const body = [...positions].map(([code, place]) =>
 				el('tr', {}, [
 					el('th', { scope: 'row', text: `${nameOf(code)} (${place})` }),
-					...layers.map((layer) => {
-						const found = LayoutEditorModel.mappingAt(
-							doc(),
-							layer.id,
-							code,
-							state.platform || null
-						);
-						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
+					...readers.map((reader) => {
+						const found = reader.mapping(code);
+						const does = found ? spokenMapping(found.mapping) : '';
+						return el('td', { text: `${does} ${reader.systems(code)}`.trim() });
 					})
 				])
 			);
@@ -3532,7 +3526,8 @@ var LayoutEditorPage = (function () {
 							text: tl('magic.table_add'),
 							onclick: () =>
 								apply(
-									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+									// The table is made for the key being edited: its panel goes on with it.
+									(d) => draft.follow(LayoutEditorModel.addMagicTable(d, magicTable.value.trim())),
 									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
@@ -3590,6 +3585,7 @@ var LayoutEditorPage = (function () {
 						scope: state.platform ? tl(`scope.${state.platform}`) : tl('scope.all')
 					})
 				}),
+				boardKeys().note(el, [code]),
 				kindSelect,
 				area,
 				el('p', { class: 'le-checks' }, [
@@ -4627,8 +4623,10 @@ var LayoutEditorPage = (function () {
 				? Promise.resolve().then(() => host.loadSources())
 				: Promise.resolve([]);
 			fillLoad = loaded.then(
-				(supplied) => {
+				async (supplied) => {
 					state.fillSources = LayoutSourceIO.fillSources(supplied);
+					// Reading them, then drawing them: the page gets a turn between the two.
+					await ERGOPTI_PAGE_TURN.nextTask();
 					render();
 				},
 				(error) => {
@@ -5019,7 +5017,7 @@ var LayoutEditorPage = (function () {
 				() => {},
 				{ id: 'le-mod-mode' }
 			);
-			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'ScrollLock' });
+			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'IntlBackslash' });
 			return el('section', { class: 'le-panel', id: 'le-modifiers' }, [
 				el('h2', { text: tl('modifier.title') }),
 				el('p', { class: 'le-note', text: tl('modifier.note') }),
@@ -5927,8 +5925,10 @@ var LayoutEditorPage = (function () {
 				stickers()
 			];
 			// A section a state hides is null: it must not reach the page as text.
+			view.holdTyped(root);
 			root.replaceChildren(...parts.filter(Boolean));
-			placeScoreChip();
+			view.giveTyped(root, [doc(), state.selected, state.layer, state.platform, state.deadKey]);
+			placeScoreChipNextFrame();
 			root.dispatchEvent(new CustomEvent('layout-editor:rendered', { detail: { doc: doc() } }));
 			if (analysisPanel) analysisPanel.update(doc(), lineage());
 			scheduleAutosave();
@@ -6026,19 +6026,7 @@ var LayoutEditorPage = (function () {
 		// placed again when it changes, on the next frame, never inside the
 		// observer: it writes layout, which raised « ResizeObserver loop
 		// completed with undelivered notifications ».
-		if (typeof ResizeObserver === 'function') {
-			let lastWidth = -1;
-			let frame = 0;
-			new ResizeObserver((entries) => {
-				const width = Math.round(entries[0].contentRect.width);
-				cancelAnimationFrame(frame);
-				frame = requestAnimationFrame(() => {
-					if (width === lastWidth) return;
-					lastWidth = width;
-					placeScoreChip();
-				});
-			}).observe(root);
-		}
+		LayoutEditorView.onWidthChange(root, placeScoreChipNextFrame);
 
 		// One persistent element for a host's side panel (the analysis of the Studio):
 		// re-inserted by every render, so what the host appends there survives.
@@ -6073,6 +6061,7 @@ var LayoutEditorPage = (function () {
 		]);
 		// The last result shown, redrawn when the locale arrives.
 		let chipResult = null;
+		let chipFrame = 0;
 
 		/**
 		 * Draws the chip for one analysis result (analysis_panel.js onResult), or
@@ -6140,10 +6129,16 @@ var LayoutEditorPage = (function () {
 			if (chipLive.textContent !== spoken) chipLive.textContent = spoken;
 		}
 
-		/** Keeps the chip just under the sticky toolbar, whose height follows its wrapping. */
-		function placeScoreChip() {
-			const bar = root.querySelector('.le-toolbar');
-			if (bar) root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
+		/**
+		 * Keeps the chip just under the sticky toolbar, whose height follows its wrapping:
+		 * read on the next frame, which lays the page out anyway, never inside a render.
+		 */
+		function placeScoreChipNextFrame() {
+			cancelAnimationFrame(chipFrame);
+			chipFrame = requestAnimationFrame(() => {
+				const bar = root.querySelector('.le-toolbar');
+				if (bar) root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
+			});
 		}
 
 		// The live analysis (layout_analysis/analysis_panel.js), when the page loads it.
@@ -6262,7 +6257,8 @@ var LayoutEditorPage = (function () {
 				// untouched first document is replaced; without that source it stays. The
 				// locale's arrival renames that document without touching it (i18n:applied).
 				const opened = replacements;
-				return loadFillSources().then(() => {
+				return loadFillSources().then(async () => {
+					await ERGOPTI_PAGE_TURN.nextTask();
 					const entry = (state.fillSources || []).find((source) => source.id === host.startFrom);
 					const touched = replacements !== opened || state.dirty || state.history.canUndo();
 					if (!entry || touched) return;

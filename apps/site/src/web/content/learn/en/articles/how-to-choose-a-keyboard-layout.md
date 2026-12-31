@@ -5,6 +5,7 @@ locale: en
 title: Which keyboard layout should you choose?
 summary: Choose a keyboard layout by what you type (English, French, both, or code). Look too at where you type it (your own computer or shared ones), which shortcuts you need, and your keyboard. Then compare a few candidates on the same text and settings, and pick the one whose trade-offs suit you.
 description: A neutral guide to choosing a keyboard layout by language, shortcuts, OS support, shared computers, hardware, goals and fair comparisons.
+category: layouts
 sources:
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts

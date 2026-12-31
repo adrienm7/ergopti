@@ -20,6 +20,7 @@ final class BrailleWords {
 
 	private let code: BrailleCode
 	private let more: BrailleCode.Contractions
+	/// Those of the line these cells go to, which holds this reader.
 	private weak var known: KnownWords?
 	/// Whether the words may be asked: not before they are read.
 	private var isReady = false

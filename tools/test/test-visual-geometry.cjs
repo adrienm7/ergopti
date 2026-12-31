@@ -27,7 +27,7 @@ const { WINDOWS } = require('./browser/app-windows-fixtures.cjs');
 const { AUDITED_ROUTES } = require('./browser/site-accessibility.playwright.cjs');
 const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
-const { dropReplacedNavigations, settleRequests } = require('./lib/site-visit.cjs');
+const { dropReplacedNavigations, loadSitePage, settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
 const { addressesIn, together } = require('./lib/visual-geometry/walks.cjs');
 const {
@@ -249,7 +249,34 @@ const checkFrozenPage = () =>
 		/Walk of \/frozen, en: no answer in 50 ms/
 	);
 
+/** A page is opened by its own requests: the browser's « networkidle » may never come. */
+async function checkOpening() {
+	const waits = [];
+	const reached = (state) => {
+		waits.push(state);
+		return state === 'networkidle' ? new Promise(() => {}) : Promise.resolve();
+	};
+	const page = {
+		goto: (_address, { waitUntil }) =>
+			reached(waitUntil).then(() => ({ ok: () => true, request: () => null })),
+		waitForLoadState: reached,
+		locator: () => ({ first: () => ({ waitFor: async () => {} }) }),
+		mainFrame: () => null,
+		frames: () => [],
+		evaluate: async () => {}
+	};
+	const limitMs = 5000;
+	await together(
+		[{ route: '/lab', language: 'en' }],
+		1,
+		() => loadSitePage(page, new Set(), '/lab'),
+		limitMs
+	);
+	assert.deepEqual(waits, ['load']);
+}
+
 checkSettling()
+	.then(checkOpening)
 	.then(checkFrozenPage)
 	.then(() =>
 		console.log(`Visual geometry: ${ALL_RULES.length} rules, their proofs and the list hold.`)

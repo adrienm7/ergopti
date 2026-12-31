@@ -2200,13 +2200,6 @@
 			"reason": "The answer for a letter that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
-			"file": "{tools.codegen}/site/codegen-site-history.cjs",
-			"source": ".reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Equal instants from Git in one time zone have the same strict ISO text, so keeping a or b gives the same date."
-		},
-		{
 			"file": "{tools.codegen}/site/codegen-site-layout-metrics.cjs",
 			"source": "if (typeof value !== 'number' || !Number.isFinite(value)) return value;",
 			"original": "||",

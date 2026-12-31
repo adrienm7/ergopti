@@ -1269,13 +1269,6 @@
 			"reason": "Text is appended as UTF-8 by default."
 		},
 		{
-			"file": "{tools}/ci/release/site-deploy-admission.cjs",
-			"source": "for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {",
-			"original": "/",
-			"replacement": "*",
-			"reason": "A larger page bound is never reached: the count checks end the census first."
-		},
-		{
 			"file": "{tools}/ci/windows/windows-test-replay.cjs",
 			"source": "fs.closeSync(descriptor);",
 			"original": "fs.closeSync(descriptor)",
@@ -1581,20 +1574,6 @@
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
-			"original": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&\n\t\t\t\t\tpath.posix.extname(joined + suffix)",
-			"replacement": "true",
-			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
 			"source": "for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))",
 			"original": "'/'",
 			"replacement": "''",
@@ -1621,13 +1600,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "no quote is open before the first one, so this start value is never read"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "if (!byPath.has(target)) byPath.set(target, []);",
-			"original": "!byPath.has(target)",
-			"replacement": "true",
-			"reason": "no two manifest anchors name the same path, so each list holds one id either way"
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",
@@ -1757,20 +1729,6 @@
 			"original": "{}",
 			"replacement": "undefined",
 			"reason": "spreading nothing adds what spreading an empty object adds"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "an unset base and any other text both fail the commit id pattern"
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "a pull request names no run: only a red part or a reused site would read it"
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",

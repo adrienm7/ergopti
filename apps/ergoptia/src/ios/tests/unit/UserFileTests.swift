@@ -40,6 +40,23 @@ final class UserFileTests: XCTestCase {
 		}
 	}
 
+	/// A folder that lets nothing move keeps the damaged file where it is; one that is gone holds none.
+	func testWhatCannotMoveStays() throws {
+		XCTAssertThrowsError(try UserFile.text(Data([0xFF, 0xFE, 0xFD])))
+		XCTAssertEqual(try UserFile.text(Data("é".utf8)), "é")
+		XCTAssertEqual(UserFile.aside(folder.appendingPathComponent("none/learned.tsv")), [])
+		try write("{")
+		var said: [URL?] = []
+		XCTAssertNil(
+			UserFile.read(file, failed: { said.append($1) }) { _ in
+				// Something else took it away while it was read: there is nothing left to move.
+				try FileManager.default.removeItem(at: self.file)
+				throw KeyboardDataError("damaged")
+			} as Data?)
+		XCTAssertEqual(said, [nil])
+		XCTAssertEqual(UserFile.aside(file), [])
+	}
+
 	/// Settings, choices, addresses and touches cut short give the usual ones.
 	func testEveryOtherFileGivesTheUsualOne() throws {
 		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
@@ -113,5 +130,44 @@ final class UserFileTests: XCTestCase {
 		XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
 		try UserFile.forget(file, writtenBy: Date(timeIntervalSinceNow: 60))
 		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+	}
+
+	/// The application may erase a file while the keyboard reads it: there is nothing left to set aside.
+	func testADamagedFileThatIsGoneIsNotSetAside() throws {
+		try write("{")
+		var places: [URL?] = []
+		let found: String? = UserFile.read(file, failed: { places.append($1) }) { _ in
+			try FileManager.default.removeItem(at: file)
+			throw KeyboardDataError("damaged")
+		}
+		XCTAssertNil(found)
+		XCTAssertEqual(places, [nil])
+		XCTAssertEqual(UserFile.aside(file), [])
+	}
+
+	func testAFolderThatIsNotThereHoldsNothingDamaged() {
+		XCTAssertEqual(UserFile.aside(folder.appendingPathComponent("never").appendingPathComponent("learned.tsv")), [])
+	}
+
+	/// Bytes that are no text are damage, not a text with holes.
+	func testBytesThatAreNoTextAreRefused() throws {
+		XCTAssertEqual(try UserFile.text(Data("é".utf8)), "é")
+		try Data([0x6D, 0xFF, 0x6F]).write(to: file)
+		XCTAssertNil(UserFile.read(file, failed: { XCTAssertNotNil($1, "\($0)") }, UserFile.text))
+		XCTAssertEqual(UserFile.aside(file).count, 1)
+	}
+
+	/// Half of the words would be written over all of them at the next closing.
+	func testADamagedTextIsRefusedWhole() throws {
+		let good = "4\t1\tzorblax\nparted\tbon jour\nbanned\tlyon\nday\t12\tzorblax\n"
+		let words = try Fixtures.words()
+		try words.remember(good)
+		XCTAssertEqual(words.learned, good)
+		for damage in ["x\t1\tmaison\n", "day\tx\tmaison\n"] {
+			XCTAssertThrowsError(try words.remember(good + damage))
+			XCTAssertEqual(words.learned, "")
+			try words.remember(good)
+			XCTAssertEqual(words.learned, good)
+		}
 	}
 }

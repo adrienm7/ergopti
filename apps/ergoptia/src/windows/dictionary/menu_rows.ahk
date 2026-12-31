@@ -64,7 +64,7 @@ _DictionaryMenuPushWaiting(Rows, Key, Codes) {
  * @param {String} App The application identity ("" for none); the last one a hotstring fired in when omitted.
  * @param {Array} DisabledApps The applications turned off; the setting when omitted.
  * @param {Func} WriteFn Port: WriteFn(Path, Value) persists one list, true once written.
- * @param {Object} Waiting { Coming, Missing } The languages without their words; those of the layer when omitted.
+ * @param {Object} Waiting { Coming, Failed, Missing } The languages without their words; those of the layer when omitted.
  * @param {Array} Locales The languages this computer is set to; those of Windows when omitted.
  * @returns {Array} The rows for the menu renderer.
  */
@@ -98,6 +98,7 @@ DictionaryMenuRows(Available := unset, Languages := unset, App := unset, Disable
 	Rows := [Map("label", LabelValue(t("menu.hotstrings.dictionary.languages"), _DictionaryMenuNamed(Available, Chosen)),
 		"items", Items)]
 	_DictionaryMenuPushWaiting(Rows, "menu.hotstrings.dictionary.words_coming", Waiting.Coming)
+	_DictionaryMenuPushWaiting(Rows, "menu.hotstrings.dictionary.words_failed", Waiting.Failed)
 	_DictionaryMenuPushWaiting(Rows, "menu.hotstrings.dictionary.words_missing", Waiting.Missing)
 	if App != "" {
 		; The row names the application, not its executable file (as the game keys do).

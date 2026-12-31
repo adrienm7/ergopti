@@ -43,7 +43,8 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(global
 				words: [
 					{ word: 'zorblax', times: 12 },
 					{ word: 'été', times: 5 }
-				]
+				],
+				never: ['machin']
 			});
 		},
 		ready: '#list button',
@@ -61,6 +62,7 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(global
 							shortest: 3,
 							longest: 40,
 							words: [],
+							never: [],
 							notice: 'forget_failed'
 						})
 					)

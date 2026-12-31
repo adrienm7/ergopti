@@ -62,9 +62,12 @@ public class SpellerTest extends Bench {
 	}
 
 	@Test
-	public void aMistakeIsUnderlinedWithItsCorrection() {
+	public void aMistakeIsUnderlinedWithItsCorrection() throws Exception {
 		Speller.Session x = session("fr_FR");
 		Assert.assertEquals("etait>était", underlined(x, "Elle etait partie."));
+		// The end of the reading is told after the first answer, and nobody waits for it here.
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
 		Assert.assertEquals("probleme>problème", underlined(x, "Il n’y a pas de probleme ici"));
 		Assert.assertEquals("", underlined(x, "Elle était partie hier soir, sans rien dire à personne."));
 		// The word alone, as older applications ask.

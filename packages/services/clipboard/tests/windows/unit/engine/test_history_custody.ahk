@@ -63,7 +63,7 @@ _CHC_With(Body) {
 }
 
 _CHC_Service(Folder, Settings := 0, Enabled := true) {
-	return ClipboardHistoryService(_CHC_Store(Folder), _CHV_Rules(), Enabled, Settings)
+	return ClipboardHistoryService(_CHC_Store(Folder), _CHV_Rules(), Enabled, _CHV_Settings(Settings))
 }
 
 _CHC_Place(Overrides := 0) {
@@ -248,7 +248,7 @@ class _CHC_WitnessStore extends _CHC_Store {
 _CHC_Abandon() {
 	Check(Folder) {
 		Store := _CHC_WitnessStore(Folder)
-		Service := ClipboardHistoryService(Store, _CHV_Rules(), true, 0), Service.Start()
+		Service := ClipboardHistoryService(Store, _CHV_Rules(), true, _CHV_Settings()), Service.Start()
 		Service.CopiedPicture("image/png", _CHC_Bytes(2 * KL_TRANSFER_SLICE_BYTES, 9), _CHC_Place())
 		Store.Pass(0.01)
 		Key := Service.Key, Before := KL_Vault_Hex(Key), Wiped := Format("{:0" . 2 * Key.Size . "}", 0)

@@ -474,6 +474,8 @@ module.exports = {
 	checkInflate,
 	checkModules,
 	checkPackedVectors,
+	LUA_ENGINES,
+	luaCommand,
 	regressionLines,
 	replayLua
 };

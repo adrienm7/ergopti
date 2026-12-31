@@ -5,6 +5,7 @@ locale: en
 title: How do you move your Alfred snippets to Ergoptia?
 summary: Export each collection from Alfred, or drop its snippets folder on Ergoptia’s import window. Keywords, dates, the clipboard and the cursor position come across. A snippet inside another one does not, nor does a snippet without a keyword.
 description: 'Move your Alfred snippets to Ergoptia: how to export a collection, what is imported, what is not, and why you can keep Alfred for the rest.'
+category: text-expansion
 sources:
   - title: Import from Alfred
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/alfred.md

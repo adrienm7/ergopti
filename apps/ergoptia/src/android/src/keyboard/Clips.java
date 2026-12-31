@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -213,8 +212,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Deletes the files of a picture whose line is gone, where no keyboard does it. */
 	static void forget(Context c, Clip k) {
-		for (String n : new String[] { k.picture, k.picture + THUMB })
-			if (!new File(pictures(c), n).delete()) Log.w("Clavier", "picture not deleted");
+		for (String n : new String[] { k.picture, k.picture + THUMB }) Store.drop(new File(pictures(c), n));
 	}
 
 	/** The small picture the page shows. */
@@ -311,11 +309,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 			kept.add(k.picture);
 			kept.add(k.picture + THUMB);
 		}
-		for (File f : files)
-			if (!kept.contains(f.getName()) && !ClipPictures.coming(f) && !f.delete()) Log.w(
-				"Clavier",
-				"screenshot not deleted"
-			);
+		for (File f : files) if (!kept.contains(f.getName()) && !ClipPictures.coming(f)) Store.drop(f);
 	}
 
 	/** The setting of how many texts are kept, what it is until the user chooses, and the most characters they hold together, pinned ones aside. */
@@ -389,17 +383,13 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Waits for the lists still to be written, so that the file tells the last one. */
 	private static void written() {
-		try {
+		Store.waited(
 			WRITER.submit(
 				new Runnable() {
 					public void run() {}
 				}
-			).get();
-		} catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
-		} catch (ExecutionException e) {
-			throw new IllegalStateException("clipboard history", e);
-		}
+			)
+		);
 	}
 
 	/** Whether Android will wake the application for a sensitive copy. */
@@ -475,9 +465,10 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		} catch (SecurityException e) {
 			return;
 		}
-		if (d == null || d.getItemCount() == 0) return;
-		ClipDescription s = d.getDescription();
-		boolean marked = s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE);
+		// Android gives what a copy is with every copy, and one thing at least in it.
+		if (d == null) return;
+		android.os.PersistableBundle said = d.getDescription().getExtras();
+		boolean marked = said != null && said.getBoolean(SENSITIVE);
 		String t = texts(d);
 		if (!t.isEmpty()) add(t, marked);
 		else if (days(c) >= 0 && takes(marked)) {
@@ -646,7 +637,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		Captures.copy(new FileInputStream(picture), picture(k));
 		Bitmap b = Captures.small(new FileInputStream(picture), SMALLER);
 		if (b == null) {
-			if (!picture(k).delete()) Log.w("Clavier", "screenshot not deleted");
+			Store.drop(picture(k));
 			return false;
 		}
 		OutputStream out = new FileOutputStream(thumbnail(k));

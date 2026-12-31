@@ -59,6 +59,10 @@ non-negative integer, and reads such a file as it is.
 | `inherit_defaults`        | boolean | Windows and Linux: lay the file over the shipped keys. macOS writes every key it binds.   |
 | `time_activation_seconds` | number  | The global delay, in seconds, in `0 < x <= 10`. Absent: `tap_hold.default_activation_ms`. |
 
+A delay, global or of one key, is applied in whole milliseconds on the three
+systems, half a millisecond upwards: `0.3005` waits 301 ms. The file keeps the
+number as it was written.
+
 `enabled`, `sticky_timeout_ms` and `lone_modifier_tap_max_ms` are `config.toml`
 `[tap_holds]` rows (below). A copy left here by a build before config.toml
 schema v22 is warned once as outdated and never read.

@@ -70,6 +70,7 @@ struct WordsView: View {
 		let learned = model.learned
 		let found = learned.found(search, order)
 		List {
+			if model.known?.known.isDamaged == true { Section { Text(Texts.Words.damaged) } }
 			if let done = model.done {
 				Section {
 					Text(done.what)
@@ -174,9 +175,6 @@ private struct AddressesView: View {
 		let known = model.addresses
 		let found = (known ?? []).filter { search.isEmpty || $0.localizedStandardContains(search) }
 		List {
-			if kind == .words, model.known?.known.isDamaged == true {
-				Text(Texts.Words.damaged)
-			}
 			Section {
 				if known == nil { Text(needsAccess) } else if found.isEmpty {
 					Text(search.isEmpty ? Texts.Words.nothingYet : Texts.Words.nothingFound)

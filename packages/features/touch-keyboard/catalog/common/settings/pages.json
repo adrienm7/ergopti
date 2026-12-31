@@ -1187,7 +1187,7 @@
 						"type": "switch",
 						"id": "frenchSpace",
 						"label": "Espace insécable avant ? ! : ;",
-						"help": "À la place de l’espace tapée, en français. Dans un SMS, un message qui en contient peut compter double",
+						"help": "En français, même quand le signe est tapé contre le mot : « Oui? » devient « Oui ? ». Dans un SMS, un message qui en contient peut compter double",
 						"default": false
 					},
 					{

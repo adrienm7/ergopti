@@ -86,8 +86,10 @@ helpers.describe("sqlite child: what a script and its output may weigh", functio
 			return count(section, key)
 		end
 		local ok, reason = pcall(with_child, function(child, dir, db)
+			-- Written at once by cat: a shell's own printf may write each line by itself
+			-- (bash), and the second one could then come after this call had its answer.
 			local program = stand_in(dir, "chatty", ANSWER_TOKENS
-				.. 'printf "%s\\nextra\\n" "${line#.print }";; esac; done')
+				.. 'printf "%s\\nextra\\n" "${line#.print }" > "$0.said"; cat "$0.said";; esac; done')
 			local result
 			local lines = Store.logged(function() result = child.run(program, db, "SELECT 1;", RUN) end)
 			helpers.assert_eq(result, { status = "lost", detail = "out of frame" })

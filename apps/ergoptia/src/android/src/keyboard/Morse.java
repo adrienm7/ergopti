@@ -3,8 +3,6 @@ package keyboard;
 import android.content.SharedPreferences;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
-import android.os.Handler;
-import android.os.Looper;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,13 +25,7 @@ final class Morse extends Way {
 
 	private final SharedPreferences prefs;
 	private final StringBuilder waiting = new StringBuilder();
-	private final Handler hand = new Handler(Looper.getMainLooper());
 	private ToneGenerator tone;
-	private final Runnable silence = new Runnable() {
-		public void run() {
-			end();
-		}
-	};
 
 	Morse(SharedPreferences prefs, Host host) {
 		super(host);
@@ -55,7 +47,7 @@ final class Morse extends Way {
 
 	@Override
 	void takes(String signal) {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		waiting.append(signal);
 		if (prefs.getBoolean(SOUND, Shared.Defaults.MORSE_SOUND)) beep(signal.equals(LONG) ? 3 * BEEP : BEEP);
 		if (waiting.length() > MOST) {
@@ -63,7 +55,7 @@ final class Morse extends Way {
 			host.refused();
 			return;
 		}
-		hand.postDelayed(silence, prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
+		silence.start(prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
 		host.waits();
 	}
 
@@ -75,16 +67,16 @@ final class Morse extends Way {
 	@Override
 	boolean back() {
 		if (waiting.length() == 0) return false;
-		hand.removeCallbacks(silence);
+		silence.stop();
 		waiting.setLength(waiting.length() - 1);
-		if (waiting.length() > 0) hand.postDelayed(silence, prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
+		if (waiting.length() > 0) silence.start(prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
 		host.waits();
 		return true;
 	}
 
 	@Override
 	void end() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		if (waiting.length() == 0) return;
 		String code = waiting.toString();
 		waiting.setLength(0);
@@ -95,7 +87,7 @@ final class Morse extends Way {
 
 	@Override
 	void clear() {
-		hand.removeCallbacks(silence);
+		silence.stop();
 		waiting.setLength(0);
 		if (tone != null) tone.release();
 		tone = null;

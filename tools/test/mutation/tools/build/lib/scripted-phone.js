@@ -162,11 +162,11 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 		globals: { Atomics: { wait: (_, __, ___, ms) => phone.slept.push(ms) } }
 	});
 	phone.keyboards.push(Phone.SERVICE, Phone.OTHER);
-	/** Runs another tool on this phone; `fakes` answers for the modules it adds. */
-	const run = (name, { main = true, fakes = {} } = {}) =>
+	/** Runs another tool on this phone; `argv` is what it is asked, `fakes` answers for the modules it adds. */
+	const run = (name, { main = true, argv = [], fakes = {} } = {}) =>
 		load(toolOf('android', name), {
 			main,
-			process: fakeProcess({ env }),
+			process: fakeProcess({ argv: ['node', name, ...argv], env }),
 			fakes: { fs, '#paths': box.paths, './phone.cjs': Phone, ...fakes }
 		});
 	const out = (...parts) => box.at('ergoptia.android', 'out', ...parts);
