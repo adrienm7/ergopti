@@ -25,7 +25,7 @@
 
 _LCH_CorpusDir() => _SharedDir . "\tests\corpus\layouts\composer\"
 
-_LCH_Text() => FileRead(_LCH_CorpusDir() . "composed.keylayout", "UTF-8-RAW")
+_LCH_Text() => FileRead(_LCH_CorpusDir() . "_generated\composed.keylayout", "UTF-8-RAW")
 
 _LCH_Declaration() => FileRead(_LCH_CorpusDir() . "composition.json", "UTF-8-RAW")
 

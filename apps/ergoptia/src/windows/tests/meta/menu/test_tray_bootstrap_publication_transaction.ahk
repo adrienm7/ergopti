@@ -59,7 +59,7 @@ _TBPI_CompiledAuthorityPrecedesPublication() {
 	Source := _DriverSourceNoComments()
 	Assert(InStr(Source, "#Include ../../common/menu/_generated/startup_tray_projection.ahk") > 0,
 		"the actual native helper must include the genuine generated shared owner")
-	ProjectionPath := _DriverProductionFileForSymbol("SharedStartupTrayProjection", _SharedDir)
+	ProjectionPath := _SharedDir . "\menu\_generated\startup_tray_projection.ahk"
 	Projection := _StripFullLineComments(FileRead(ProjectionPath, "UTF-8"))
 	Assert(Projection != "" && InStr(Projection, "SharedStartupTrayProjection(Locale)") > 0,
 		"the actual included generated shared owner must be readable and executable")

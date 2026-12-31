@@ -59,7 +59,7 @@ _TMLE_UnreadableFile() {
 	global _SharedDir
 	Saved := _SharedDir
 	Dir := A_Temp . "\menu_tmle_" . A_TickCount
-	DirCreate(Dir . "\menu\data")
+	DirCreate(Dir . "\menu\_generated")
 	File := Dir . "\menu\_generated\menu_manifest.json"
 	try {
 		_SharedDir := Dir

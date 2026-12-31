@@ -504,7 +504,7 @@ _TBPI_UnavailableLiveSourceBody() {
 	SavedDir := _SharedDir, SavedRoot := _MM_MANIFEST_ROOT_CACHE
 	CanonicalBytes := FileRead(_SharedDir . "\menu\_generated\menu_manifest.json", "UTF-8")
 	Private := A_Temp . "\ergopti-startup-authority-" . A_TickCount
-	DirCreate(Private . "\menu\data")
+	DirCreate(Private . "\menu\_generated")
 	try {
 		_SharedDir := Private
 		for Kind in ["missing", "empty", "malformed", "read-locked"] {

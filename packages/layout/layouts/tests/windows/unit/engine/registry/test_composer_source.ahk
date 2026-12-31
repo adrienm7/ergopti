@@ -31,7 +31,7 @@ _LCS_Keylayout() => FileRead(_LCS_CorpusDir() . "source.keylayout", "UTF-8-RAW")
 
 ; The Windows emulation table of the main fixture, as the page sends it.
 _LCS_Emulation() {
-	Text := FileRead(_LCS_CorpusDir() . "source_emulation.json", "UTF-8-RAW")
+	Text := FileRead(_LCS_CorpusDir() . "_generated\source_emulation.json", "UTF-8-RAW")
 	return JsonObjectMemberSpans(Text)["windows"]["text"]
 }
 
