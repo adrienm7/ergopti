@@ -3753,6 +3753,46 @@
 				"manipulators[].type": ["string"]
 			}
 		},
+		"keyboard-gif-sites": {
+			"version": 1,
+			"shape": {
+				"answered": ["number"],
+				"comment": ["string"],
+				"defaults": ["table"],
+				"defaults.on": ["boolean"],
+				"defaults.safe": ["boolean"],
+				"file": ["string"],
+				"key_entry": ["string"],
+				"limits": ["table"],
+				"limits.bytes": ["table"],
+				"limits.bytes.picture": ["number"],
+				"limits.bytes.search": ["number"],
+				"limits.timeout_ms": ["number"],
+				"picture_name": ["string"],
+				"picture_scheme": ["string"],
+				"picture_start_bytes": ["number"],
+				"pictures": ["list"],
+				"pictures[]": ["table"],
+				"pictures[].kind": ["string"],
+				"pictures[].starts": ["list"],
+				"pictures[].starts[]": ["string"],
+				"sites": ["list"],
+				"sites[]": ["table"],
+				"sites[].credit": ["string"],
+				"sites[].hint": ["string"],
+				"sites[].home": ["string"],
+				"sites[].id": ["string"],
+				"sites[].key": ["string"],
+				"sites[].key_page": ["string"],
+				"sites[].kind": ["string"],
+				"sites[].liked": ["string"],
+				"sites[].name": ["string"],
+				"sites[].rating": ["table"],
+				"sites[].rating.open": ["string"],
+				"sites[].rating.safe": ["string"],
+				"sites[].search": ["string"]
+			}
+		},
 		"keyboard-legacy-layer-keys": {
 			"version": 1,
 			"shape": {
@@ -7527,46 +7567,6 @@
 				"sets[].name": ["string"],
 				"sets[].sha256": ["string"],
 				"sets[].share": ["number"]
-			}
-		},
-		"keyboard-gif-sites": {
-			"version": 1,
-			"shape": {
-				"answered": ["number"],
-				"comment": ["string"],
-				"defaults": ["table"],
-				"defaults.on": ["boolean"],
-				"defaults.safe": ["boolean"],
-				"file": ["string"],
-				"key_entry": ["string"],
-				"limits": ["table"],
-				"limits.bytes": ["table"],
-				"limits.bytes.picture": ["number"],
-				"limits.bytes.search": ["number"],
-				"limits.timeout_ms": ["number"],
-				"picture_name": ["string"],
-				"picture_scheme": ["string"],
-				"picture_start_bytes": ["number"],
-				"pictures": ["list"],
-				"pictures[]": ["table"],
-				"pictures[].kind": ["string"],
-				"pictures[].starts": ["list"],
-				"pictures[].starts[]": ["string"],
-				"sites": ["list"],
-				"sites[]": ["table"],
-				"sites[].credit": ["string"],
-				"sites[].hint": ["string"],
-				"sites[].home": ["string"],
-				"sites[].id": ["string"],
-				"sites[].key": ["string"],
-				"sites[].key_page": ["string"],
-				"sites[].kind": ["string"],
-				"sites[].liked": ["string"],
-				"sites[].name": ["string"],
-				"sites[].rating": ["table"],
-				"sites[].rating.open": ["string"],
-				"sites[].rating.safe": ["string"],
-				"sites[].search": ["string"]
 			}
 		}
 	}
