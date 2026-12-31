@@ -6,13 +6,13 @@ Encryptor. Branch `mutation/outside_lots_shell_macos`, configuration
 
 ## State (30 December)
 
-99.47 % in the shell lane: 1,877 of 2,005 mutants killed, 111 proved equivalent one by one, 7 that do not load, and 10 the Lua
+99.47 % in the shell lane: 1,876 of 2,005 mutants killed, 112 proved equivalent one by one, 7 that do not load, and 10 the Lua
 tests kill. Nothing is left without a proof. The first run, with the checks that existed and the first new ones, left 376.
 
 | Script                         | Mutants | Killed | Equivalent | Killed by Lua only | Do not load |
 | ------------------------------ | ------: | -----: | ---------: | -----------------: | ----------: |
 | `ensure-mlx-deps.sh`           |     467 |    429 |         29 |                  9 |           0 |
-| `network-retry.sh`             |     369 |    355 |         10 |                  0 |           4 |
+| `network-retry.sh`             |     369 |    354 |         11 |                  0 |           4 |
 | `ensure-mtplx-deps.sh`         |     185 |    165 |         20 |                  0 |           0 |
 | `native_python_bootstrap.sh`   |     177 |    174 |          2 |                  1 |           0 |
 | `ensure-managed-pyobjc.sh`     |      93 |     89 |          2 |                  0 |           2 |

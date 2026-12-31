@@ -398,6 +398,13 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "if [ \"$code\" -lt 32 ]; then",
+			"original": "-lt",
+			"replacement": "-le",
+			"reason": "It only adds the space, written as \\u0020, which every JSON reader reads as the same space."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
 			"source": "[ -n \"$stage\" ] || return 1",
 			"original": " || return 1",
 			"replacement": "",
