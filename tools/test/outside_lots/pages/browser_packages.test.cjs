@@ -298,3 +298,12 @@ test('a layout is typed as its rows and its dead keys say', () => {
 	for (const odd of [undefined, { rows: {} }, { id: 'x' }, { id: 'x', rows: 'y' }])
 		assert.throws(() => create(odd), { message: 'layout try: a layout needs an id and its rows' });
 });
+
+test('a rule a table only inherits is no rule of the dead key', () => {
+	const file = repoPaths.abs('lab', SOURCES, 'common/layout_try/typing.js');
+	const { create } = pageScripts([file])('LAYOUT_TRY_TYPING');
+	const hat = Object.assign(Object.create({ a: 'â' }), { ' ': '^' });
+	const typist = create({ id: 'mine', rows: { D: [{ dead: 'hat' }], A: ['a'] }, dead: { hat } });
+	typist.press('D', {});
+	assert.equal(typist.press('A', {}).text, '^a');
+});

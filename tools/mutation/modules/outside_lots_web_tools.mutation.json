@@ -414,13 +414,6 @@
 			"reason": "Every count is doubled, so their order is the same, and only the order is read."
 		},
 		{
-			"file": "{lab}/src/common/layout_try/typing.js",
-			"source": "const rule = own(table, key) ? table[key] : undefined;",
-			"original": "own(table, key)",
-			"replacement": "true",
-			"reason": "What a table inherits is a function or an object without « dead »: neither is a rule, so it reads as no rule, as undefined does."
-		},
-		{
 			"file": "{packages}/analysis/corpus/src/node/index.js",
 			"source": "const { files } = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8'));",
 			"original": "'utf8'",
@@ -926,13 +919,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "A share of no text is no number, or endless: the list of the days keeps finite values only."
-		},
-		{
-			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
-			"source": "day.chars > 0 ? (day[`${source}_chars`] / day.chars) * 100 : null",
-			"original": "day.chars > 0",
-			"replacement": "true",
-			"reason": "The characters of a day are a count, never negative, and a share of no text is no finite number: the list of the days leaves it out as it does null."
 		},
 		{
 			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
