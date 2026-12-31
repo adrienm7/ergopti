@@ -304,6 +304,16 @@ test('--check-all is green when every step of the sequence can run', (t) => {
 	]);
 });
 
+test('--check-all runs when every reference belongs to a step', (t) => {
+	const own = REFERENCES.filter(({ resolution }) => resolution.oldRepo);
+	const { code, out, err } = run(planted(t), ['--check-all'], { plan: { references: own } });
+	assert.deepEqual([code, err], [0, []]);
+	assert.deepEqual(out.slice(1), [
+		'S07\tcore/new\t3\t0\t3\t0\t0',
+		'\n[OK] 1 steps, 3 references: the sequence runs without design work.'
+	]);
+});
+
 test('--check-all counts both names of a staged rename as local changes', (t) => {
 	const repo = planted(t);
 	repo.git('mv', 'notes.md', 'a-new-name-for-the-notes.md');
