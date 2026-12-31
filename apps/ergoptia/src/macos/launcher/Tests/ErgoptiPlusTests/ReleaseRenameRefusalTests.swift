@@ -41,9 +41,7 @@ final class ReleaseRenameRefusalTests: XCTestCase {
 
 	/// The launcher itself, started by a shell with the given words.
 	private func run(_ shell: String, _ arguments: [String]) throws -> (status: Int32, output: String) {
-		let programs = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
-		let program = try XCTUnwrap([programs, programs.deletingLastPathComponent()]
-			.map { $0.appendingPathComponent("ErgoptiPlus").path }.first(where: FileManager.default.isExecutableFile(atPath:)))
+		let program = try XCTUnwrap(KeyboardSourceSelectionFixture.launcherExecutable()).path
 		let process = Process(), output = Pipe()
 		process.executableURL = URL(fileURLWithPath: "/bin/sh")
 		process.arguments = ["-c", shell, "shell", program, kReleaseRenameFlag] + arguments
