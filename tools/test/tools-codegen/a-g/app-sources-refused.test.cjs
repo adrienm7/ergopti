@@ -65,9 +65,22 @@ test('an icon drawn at another size is not written', async () => {
 });
 
 test('more characters than chords a hand can make are refused, never given one twice', () => {
-	const { chords, table } = require(repoPaths.abs('tools.codegen', 'touch-keyboard', 'chords.cjs'));
-	const many = chords().map((_, i) => String.fromCodePoint(0x4e00 + i));
-	const given = table(many).map(({ fingers }) => fingers);
-	assert.equal(new Set(given).size, many.length);
-	assert.throws(() => table([...many, 'one more']), { message: 'more characters than chords' });
+	const { table } = require(repoPaths.abs('tools.codegen', 'touch-keyboard', 'chords.cjs'));
+	const refused = { message: 'more characters than chords' };
+	const characters = (many) =>
+		Array.from({ length: many }, (_, i) => String.fromCodePoint(0x4e00 + i));
+	// Eight fingers make 255 chords, and no hand makes them all.
+	assert.throws(() => table(characters(2 ** 8 - 1)), refused);
+	const accepts = (many) => {
+		try {
+			return table(characters(many)).length === many;
+		} catch (error) {
+			assert.equal(error.message, refused.message);
+			return false;
+		}
+	};
+	let most = 1;
+	while (accepts(most + 1)) most++;
+	const given = table(characters(most)).map(({ fingers }) => fingers);
+	assert.equal(new Set(given).size, most);
 });

@@ -123,10 +123,15 @@ test('of two letters never written, the left one is touched', () => {
 	);
 });
 
-test('on a board without a letter, each one is held for on the first key', () => {
+test('on a board without a letter, each one is held for on the key of the comma', () => {
 	const slots = [{ key: 0, direction: null }];
-	const places = tool.placesOf(new Map(), slots);
-	assert.deepEqual([...places.keys()], CHARACTERS);
+	const places = tool.placesOf(new Map([[0, { tap: ',' }]]), slots);
+	assert.deepEqual(places.get(','), slots[0]);
+	places.delete(',');
+	assert.deepEqual(
+		[...places.keys()],
+		CHARACTERS.filter((character) => character !== ',')
+	);
 	for (const place of places.values()) assert.deepEqual(place, { ...slots[0], extra: HOLD });
 });
 
