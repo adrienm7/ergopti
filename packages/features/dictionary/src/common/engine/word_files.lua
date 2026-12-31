@@ -23,6 +23,9 @@
 --- 5. A build that no release publishes downloads nothing: its tag is nil.
 --- 6. A download that failed is asked for again later, as long as its language is
 ---    written: a computer started without a network gets its words afterwards.
+--- 7. A release puts its files up after the application can be installed: the
+---    first time the server has no file for a language, it is not published yet,
+---    a warning; still missing at a later try, it is a fault.
 --- ==============================================================================
 
 local M = {}
@@ -39,12 +42,15 @@ local LOG = "dictionary.word_files"
 --- Why a system gives up a download it started: nothing would tell when it ends.
 M.UNFOLLOWED = "the end of the download could not be followed"
 
+--- What a server answers for a file it does not have.
+local NOT_FOUND = 404
+
 --- What a file is named while it comes, then once unpacked, beside the name it takes once checked.
 local PART = ".part"
 local PACKED = ".gz"
 
 --- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
----   fetch(url, path, bytes, done(ok, why, offline)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
+---   fetch(url, path, bytes, done(ok, why, offline, status)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
 ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
 ---   later(fn) runs fn once, when a failed download may be asked for again,
 ---   rename(from, to) -> ok, why,
@@ -60,7 +66,7 @@ function M.new(deps)
 	local offered = {}
 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
 	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil,
-		wanted = nil, retrying = false, refused = {}, on_failure = function() end }, Files)
+		wanted = nil, retrying = false, refused = {}, awaited = {}, on_failure = function() end }, Files)
 end
 
 --- The files of a language on this computer, by name.
@@ -125,9 +131,27 @@ function Files:clear(code, but)
 	end
 end
 
---- Ends the download in progress and starts the next one.
+--- Says why the words of a language did not come, once for each reason.
 --- @param offline boolean|nil Whether the computer has no network, which is no fault.
-function Files:finish(offer, ok, why, offline)
+--- @param status integer|nil What the server answered, when it did.
+function Files:tell(code, why, offline, status)
+	if status == NOT_FOUND and not self.awaited[code] then
+		-- Kept until the application ends; the next answer says whether the file came meanwhile.
+		self.awaited[code] = true
+		Logger.warn(LOG, "The words of %s are not published yet; they are asked for again later.", code)
+		-- Not the reason itself: the same answer again is told.
+		self.refused[code] = ""
+		return
+	end
+	-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
+	local report = self.refused[code] == why and Logger.debug or offline and Logger.info or Logger.error
+	self.refused[code] = why
+	report(LOG, "The words of %s were not downloaded: %s.", code, why)
+end
+
+--- Ends the download in progress and starts the next one.
+--- @param offline boolean|nil See tell(), as status.
+function Files:finish(offer, ok, why, offline, status)
 	local part = self.deps.dir .. "/" .. offer.name .. PART
 	-- What is left of a failed download; neither exists after a success.
 	self.deps.delete(part .. PACKED)
@@ -138,11 +162,7 @@ function Files:finish(offer, ok, why, offline)
 		self.refused[offer.code] = nil
 		self.deps.arrived(offer.code)
 	else
-		-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
-		local told = self.refused[offer.code] == tostring(why)
-		local report = told and Logger.debug or offline and Logger.info or Logger.error
-		self.refused[offer.code] = tostring(why)
-		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
+		self:tell(offer.code, tostring(why), offline, status)
 		self:retry()
 		self.on_failure()
 	end
@@ -194,8 +214,8 @@ function Files:next()
 	end
 	local coming = self.deps.dir .. "/" .. offer.name .. PART .. PACKED
 	Logger.start(LOG, "Downloading the words of %s (%d bytes)…", offer.code, offer.bytes)
-	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline)
-		if not ok then self:finish(offer, false, why, offline) return end
+	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline, status)
+		if not ok then self:finish(offer, false, why, offline, status) return end
 		self:check(offer, coming)
 	end)
 end

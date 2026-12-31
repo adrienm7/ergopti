@@ -35,7 +35,8 @@ local function refusal_of(operation)
 	return tostring(read and type(result) == "table" and result.error or "no reason")
 end
 
---- Downloads a file through the managed HTTP client and tells done(ok, why, offline) once its transfer is settled.
+--- Downloads a file through the managed HTTP client and tells done(ok, why, offline, status) once its transfer
+--- is settled. Word files say what an answer means: the client writes none of them as an error of its own.
 local function fetch(timeout_ms)
 	local HttpClient = require("core.network.adapters.http_client")
 	local NetworkFailure = require("core.network.engine.failure")
@@ -47,7 +48,8 @@ local function fetch(timeout_ms)
 	return function(url, path, bytes, done)
 		done = once(done)
 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
-			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
+			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true,
+				failure_log_level = "caller" }, function() end)
 		if not called or started ~= true or type(operation) ~= "table" then
 			done(false, "the download was not admitted: " .. (called and refusal_of(operation) or tostring(started)))
 			return
@@ -59,7 +61,7 @@ local function fetch(timeout_ms)
 			local read, result = pcall(operation.settled_result, operation)
 			if read and type(result) == "table" and result.ok == true and result.status == 200 then done(true)
 			elseif read and type(result) == "table" then
-				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt))
+				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt), result.status)
 			else done(false, "no result") end
 		end
 		local registered, accepted = pcall(operation.on_settled, operation, settled)
