@@ -65,4 +65,23 @@ helpers.describe("layout emulation preferences fail closed", function()
 			helpers.assert_eq(state[key], true)
 		end)
 	end)
+
+	helpers.it("binds the layout switch to the menu's own preferences and notices", function()
+		with_writer(function(writer, flat_key)
+			local Switch = require("layouts.engine.emulation.switch")
+			local install, ports, told = Switch.install, nil, {}
+			Switch.install = function(given) ports = given end
+			local key, state, saved = flat_key(KEY.LAYOUT_EMULATED_LAYOUT), {}, 0
+			local ran, failure = pcall(writer.bind_switch, state, function() saved = saved + 1; return true end,
+				function(...) told = { ... } end, function() end)
+			Switch.install = install
+			helpers.assert_true(ran, tostring(failure))
+			helpers.assert_eq(ports.choose("bepo"), true)
+			helpers.assert_eq({ saved, state[key], ports.settings().id }, { 1, "bepo", "bepo" })
+			ports.notify("Bépo", "info")
+			helpers.assert_eq({ told[1], told[2] == nil, told[3] }, { "Bépo", true, "info" })
+			install(ports)
+			Switch._reset_for_test()
+		end)
+	end)
 end)

@@ -165,16 +165,18 @@ end
 
 --- The leaves a layout choice writes, as the onboarding choice and the Windows
 --- layout manager (_LayMgrWeb_SelectionOperations) write them: the selection
---- only, never a layer switch. A choice of a layout also moves it to the head
---- of the recent layouts when the caller passes them
---- (layouts/engine/emulation/recents.lua); « None » leaves them as they are.
+--- only, never a layer switch. When the caller passes the settings in force, the
+--- recent layouts follow (layouts/engine/emulation/recents.lua): the layout
+--- chosen leads them, and the one left joins them.
 --- @param choice string "none", "ergopti", "ergopti_plus" or a registry id.
---- @param recents table|nil The recent layouts in force (M.resolve's recents).
+--- @param settings table|nil The settings in force (M.resolve's result).
 --- @return table|nil values path -> value; nil for an invalid choice.
-function M.choice_values(choice, recents)
+function M.choice_values(choice, settings)
 	local values = selection_values(choice)
-	if values ~= nil and recents ~= nil and choice ~= "none" then
-		values[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS] = Recents.after(recents, choice)
+	if values == nil or settings == nil then return values end
+	local recents = Recents.replacing(settings.recents, settings.id or "none", choice)
+	if choice ~= "none" or #recents ~= #settings.recents or recents[1] ~= settings.recents[1] then
+		values[KEY.LAYOUT_EMULATED_LAYOUT_RECENTS] = recents
 	end
 	return values
 end
@@ -276,13 +278,13 @@ end
 --- Publishes the choice of the emulated layout (M.choice_values) through the
 --- driver, or refuses an unknown choice with one error line.
 --- @param choice string
---- @param recents table The current recent layouts.
+--- @param settings table The settings in force (M.resolve's result).
 --- @param publish function publish(values) -> committed.
 --- @param logger table The driver's logger.
 --- @param tag string The driver's log tag.
 --- @return boolean committed
-function M.choose(choice, recents, publish, logger, tag)
-	local values = M.choice_values(choice, recents)
+function M.choose(choice, settings, publish, logger, tag)
+	local values = M.choice_values(choice, settings)
 	if values == nil then
 		logger.error(tag, "Refused emulated layout choice %s.", tostring(choice))
 		return false

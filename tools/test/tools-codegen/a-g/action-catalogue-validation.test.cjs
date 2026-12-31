@@ -156,7 +156,8 @@ const KINDS = [
 	'path',
 	'apple_shortcut',
 	'workflow',
-	'menu_item'
+	'menu_item',
+	'emulated_layout'
 ];
 
 test('every supported parameter kind is accepted', () => {

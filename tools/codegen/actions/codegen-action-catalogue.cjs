@@ -116,7 +116,8 @@ const PARAMETER_KINDS = new Set([
 	'path',
 	'apple_shortcut',
 	'workflow',
-	'menu_item'
+	'menu_item',
+	'emulated_layout'
 ]);
 
 const SG_FIELDS = new Set([

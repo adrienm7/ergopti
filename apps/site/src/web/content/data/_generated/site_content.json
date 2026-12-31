@@ -34525,6 +34525,94 @@
 			}
 		},
 		{
+			"path": "sg_actions.emulated_layout_next",
+			"kind": "single",
+			"label": "⏭️ Next emulated layout",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_previous",
+			"kind": "single",
+			"label": "⏮️ Previous emulated layout",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_last",
+			"kind": "single",
+			"label": "🔁 Last emulated layout used",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.emulated_layout_choose",
+			"kind": "single",
+			"label": "🌐 Emulate a given layout [configurable]",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.learned_words",
 			"kind": "single",
 			"label": "📖 Learned words",
@@ -54542,11 +54630,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 340,
+		"actions": 344,
 		"actions_per_os": {
-			"windows": 296,
-			"macos": 305,
-			"linux": 285
+			"windows": 300,
+			"macos": 309,
+			"linux": 289
 		},
 		"settings": 432,
 		"settings_per_os": {
@@ -54585,9 +54673,9 @@
 		],
 		"tests": {
 			"js_checks": 1505,
-			"windows_ahk_files": 3990,
-			"macos_lua_files": 5726,
-			"linux_lua_files": 3468,
+			"windows_ahk_files": 3991,
+			"macos_lua_files": 5727,
+			"linux_lua_files": 3469,
 			"shared_lua_files": 4
 		}
 	},

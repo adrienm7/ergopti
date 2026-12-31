@@ -90,6 +90,23 @@ EmulationRecents_After(Recents, Choice, Count := 0) {
 }
 
 /**
+ * The list once a layout replaces the one in force. The one left is recorded
+ * too when another owner (the onboarding, a hand edit) chose it: nothing else
+ * would offer it again.
+ * @param {Array} Recents The stored list.
+ * @param {String} Current The choice in force, "" when nothing is emulated.
+ * @param {String} Choice The choice that replaces it, "" for « None ».
+ * @param {Integer} Count The length; EmulationRecents_Count() when 0.
+ * @returns {Array} A new list.
+ */
+EmulationRecents_Replacing(Recents, Current, Choice, Count := 0) {
+	Known := false
+	for Id in Recents
+		Known := Known || Id == Current
+	return EmulationRecents_After(Known ? Recents : EmulationRecents_After(Recents, Current, Count), Choice, Count)
+}
+
+/**
  * The quick choices under « None »: the layout in force first, then the recent
  * ones the catalogue still offers, at most Count of them.
  * @param {String} Current The choice in force, "" when nothing is emulated.

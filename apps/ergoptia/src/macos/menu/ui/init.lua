@@ -1831,6 +1831,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if type(updateMenu) == "function" then updateMenu() end
 		return true
 	end)
+	require("layouts.engine.registry.emulation_preferences").bind_switch(state, save_prefs, notifications.notify,
+		function() if type(updateMenu) == "function" then updateMenu() end end)
 	-- A layout that changed while it is the emulated one reloads the emulation:
 	-- an uninstalled one stays chosen and stops, a reinstalled one resumes
 	-- (maintainer decision, 2026-11-12), and the menu shows its new state.
