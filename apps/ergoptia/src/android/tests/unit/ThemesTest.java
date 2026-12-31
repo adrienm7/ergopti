@@ -335,6 +335,12 @@ public class ThemesTest extends Bench {
 		while (all.next());
 	}
 
+	private static int drawn(List<View> tiles, ThemeTile more) {
+		int n = more.keys == null ? 0 : 1;
+		for (View t : tiles) if (((ThemeTile) t).keys != null) n++;
+		return n;
+	}
+
 	/** A card shows the user's own keyboard in its theme, once in view; the pictures come when they are there. */
 	@Test
 	@Config(qualifiers = "w390dp-h3400dp-notnight-hdpi")
@@ -351,7 +357,20 @@ public class ThemesTest extends Bench {
 		);
 		root.layout(0, 0, WIDE, 5000);
 		List<View> tiles = all(root, ThemeTile.class);
+		ThemeCards all = (ThemeCards) all(root, ThemeCards.class).get(0);
+		while (all.next());
+		Fond.WORK.submit(() -> {}).get();
+		ShadowLooper.idleMainLooper();
+		ThemeTile waits = all.card("paper", "", false);
+		waits.layout(0, 0, 1, 1);
+		waits.ready = true;
+		all.addView(waits);
+		int before = drawn(tiles, waits);
+		Assert.assertTrue("a frame is never held back", all.onPreDraw());
+		Assert.assertEquals("one card a frame", before + 1, drawn(tiles, waits));
+		all.removeView(waits);
 		cards(root);
+		Assert.assertTrue("nor is one without a card to draw", all.onPreDraw());
 		for (View t : tiles) {
 			Assert.assertNotNull(((ThemeTile) t).theme, ((ThemeTile) t).keys);
 			Assert.assertNull("no picture is on the phone", ((ThemeTile) t).scene);
