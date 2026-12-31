@@ -597,8 +597,14 @@ public class Bench {
 		);
 	}
 
+	/** Waits for a thread to end: what it holds until then would count in what is measured. */
+	private static void ended(String name) throws InterruptedException {
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals(name)) t.join();
+	}
+
 	/** What stays in memory for the learned words, for the dictionaries and for the hotstrings. */
 	private void memory() throws Exception {
+		ended("logs");
 		kept("memory: learned words", () -> {
 			Learned l = Store.waited(Learned.reading(service));
 			// The dictionaries ask for them, and some of what answers stays.
@@ -611,8 +617,7 @@ public class Bench {
 			Predictor p = new Predictor(service);
 			p.load(learned, () -> {});
 			while (!p.ready()) Thread.sleep(5);
-			// The thread that read them holds what it read until it ends.
-			for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+			ended("words");
 			return p;
 		});
 		kept("memory: hotstrings", () -> Store.hotstrings(service));
