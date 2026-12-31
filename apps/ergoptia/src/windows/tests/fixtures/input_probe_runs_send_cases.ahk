@@ -273,6 +273,36 @@ _Case_send_skipped() {
 	_H_Eq("skipped", Result["reason"], "the person's skip is the reason")
 	_H_Eq(1, _H.Sends.Length, "stops at the next admission")
 	_H_Eq(0, _InputProbeBusy, "released")
+	; Past the warm-up, the log says why the comparison stopped
+	_H_Reset()
+	_H.OnSend := (Keys) => _H.Sends.Length == 2 ? _H_Skip(Keys) : 0
+	_H_Eq("skipped", InputProbe_RunSendComparison(2)["reason"], "skipped in a measured repetition")
+	_H_Eq(1, _H_Logged("WARN InputProbe Send comparison aborted: skipped."), "the log says it was skipped")
+}
+
+; The window can be clicked before it has the keyboard.
+_Case_skipped_while_opening() {
+	global _H, _InputProbeBusy
+	for Check in [InputProbe_RunSendComparison.Bind(1), InputProbe_RunHookOrder] {
+		_H_Reset()
+		_H.OnWait := () => _H_Skip("")
+		Result := Check.Call()
+		_H_Eq("aborted:skipped:0", Result["state"] . ":" . Result["reason"] . ":" . Result["pass"], "check " . A_Index)
+		_H_Eq(1, _H_Logged("aborted: skipped."), "the log says it was skipped")
+		_H_Eq(0, _H_Logged("focus"), "and no lost focus")
+		_H_Eq(0, _H.Sends.Length, "nothing is typed")
+		_H_Eq(1, _H.Gui.Destroyed, "the window goes")
+		_H_Eq(0, _InputProbeBusy, "released")
+	}
+	; A skip wins over a pause that comes with it, as it does later in a check
+	_H_Reset()
+	_H.OnWait := () => (_H_Skip(""), Suspend(true))
+	_H_Eq("skipped", InputProbe_RunHookOrder()["reason"], "the person's answer is told first")
+	; The menu command says nothing of a check the person skipped
+	_H_Reset()
+	_H.Answers := ["Yes"], _H.OnWait := () => _H_Skip("")
+	InputProbe_SendComparisonCommand()
+	_H_Eq(1, _H.Boxes.Length, "only the question before the check")
 }
 
 _Case_send_paused() {

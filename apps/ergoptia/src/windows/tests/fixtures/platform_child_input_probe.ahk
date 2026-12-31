@@ -193,6 +193,10 @@ Close() {
 	if Current && Current.Handlers.Has("Close") && Current.Handlers["Close"]
 		Current.Handlers["Close"].Call(Current)
 }
+Skip() {
+	if Current && Current.Handlers.Has("Click") && Current.Handlers["Click"]
+		Current.Handlers["Click"].Call()
+}
 Fresh() {
 	global
 	Suspend(false)
@@ -251,7 +255,7 @@ Everywhere(Check, How) {
 	Suspend(false)
 }
 ; An act without the detail Plain gives once, nor the figures that change from one run to the next.
-Plainly(Act) => RegExReplace(RegExReplace(RegExReplace(Act, "^(gui|text|edit|font|on \w+ 1$).*", "build"), "^(evidence|start|success|warn) .*", "log"), "^level .*", "level")
+Plainly(Act) => RegExReplace(RegExReplace(RegExReplace(Act, "^(gui|text|edit|font|on \w+ 1$).*", "build"), "^(evidence|start|success|warn|info) .*", "log"), "^level .*", "level")
 
 One() => InputProbe_RunSendComparison(1)
 ; The two scenarios that hold something: the clipboard, then the rival's timer.
@@ -341,5 +345,6 @@ Commands() {
 
 ChildMain(Map("send", SendPlain, "hook", HookPlain, "send_pause", SendEach.Bind(Pause), "hook_pause", HookEach.Bind(Pause),
 	"open_pause", OpenEach.Bind(Pause), "open_unfocus", OpenEach.Bind(Unfocus), "open_close", OpenEach.Bind(Close),
+	"send_skip", SendEach.Bind(Skip), "hook_skip", HookEach.Bind(Skip),
 	"no_window", Refusal.Bind("gui"), "no_focus", Refusal.Bind("focus"), "removal", Refusal.Bind("removal"), "silent", Refusal.Bind("silent", 9),
 	"busy", Busy, "keys", Keys, "settling", Settling, "commands", Commands))

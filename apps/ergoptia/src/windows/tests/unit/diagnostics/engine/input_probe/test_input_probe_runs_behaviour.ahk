@@ -22,7 +22,7 @@
 _IPRB_CaseNames() {
 	static Names := ["admission", "refused_runs", "open_target", "open_target_refused",
 		"send_complete", "send_default_reps", "send_fail", "send_clipboard_refused", "send_no_window",
-		"send_focus_lost", "send_lost_in_warmup", "send_skipped", "send_paused",
+		"send_focus_lost", "send_lost_in_warmup", "send_skipped", "skipped_while_opening", "send_paused",
 		"rep_timing", "rep_deadline", "rep_refused", "rep_rival", "rep_parent",
 		"hook_complete", "hook_inconclusive", "hook_abort_each_phase", "hook_no_window",
 		"hook_removal_refused", "hook_proc", "hook_inject",

@@ -28,7 +28,7 @@ _H_Reset() {
 	_InputProbeHookFired := 0
 	_AHK_SendBatch := (Keys) => 0
 	_H := {Log: [], Down: Map(), Caps: false, Boxes: [], Answers: [], WaitActive: 1, Waits: [], Presented: [],
-		Owns: 0, OwnsCalls: 0, Gui: 0, Sends: [], Drop: "", Clipboard: "", ClipBusy: false, ClipImage: false,
+		OnWait: 0, Owns: 0, OwnsCalls: 0, Gui: 0, Sends: [], Drop: "", Clipboard: "", ClipBusy: false, ClipImage: false,
 		Token: 9, Saved: "snapshot", Published: true, Sequence: 41, Clip: [], Timers: [], Pending: 0,
 		Clock: 0, ClockStep: 10000, Hotkeys: [], Installs: 0, Removes: [], RemoveFails: false, NextCalls: [],
 		OnSend: 0, HookModel: _H_HookNominal, Views: [], Messages: []}
@@ -157,6 +157,8 @@ WMPresentWindow(Window) {
 InputProbeNativeWaitActive(Hwnd, Seconds) {
 	global _H
 	_H.Waits.Push([Hwnd, Seconds])
+	if IsObject(_H.OnWait)
+		_H.OnWait.Call()
 	return _H.WaitActive
 }
 

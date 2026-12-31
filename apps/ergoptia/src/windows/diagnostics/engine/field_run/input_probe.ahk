@@ -334,11 +334,14 @@ _IP_TryAcquire(AdmissionFn := 0) {
 }
 
 ; Opens the window the check types into and makes it the foreground window.
+; @param Refusal {String} Receives why there is none: paused | skipped | foreground.
 ; @returns {Map|Integer} { gui, edit, owner }, 0 when native target admission failed.
-_IP_OpenTarget() {
+_IP_OpenTarget(&Refusal := "") {
 	; Paused, no window is built at all
-	if A_IsSuspended
+	if A_IsSuspended {
+		Refusal := "paused"
 		return 0
+	}
 	Window := Gui("", WindowTitle(t("input_probe.title")))
 	; What happens, before anything is typed (field report 2026-12-09)
 	Window.AddText("w560", t("field_check.scratch.instruction"))
@@ -380,9 +383,20 @@ _IP_OpenTarget() {
 		Accepted := true
 		return Target
 	} finally {
-		if !Accepted
+		if !Accepted {
+			; The window can be skipped before it has the keyboard, and only its owner
+			; knows that it was
+			Refusal := Owner.Skipped ? "skipped" : A_IsSuspended ? "paused" : "foreground"
 			_IP_DestroyTarget(Target)
+		}
 	}
+}
+
+; What the log says of a check whose window was not opened.
+; @param Refusal {String} paused | skipped | foreground
+; @returns {String}
+_IP_NotOpenedText(Refusal) {
+	return Refusal == "foreground" ? "the check window could not take the focus" : Refusal
 }
 
 ; Pure authority is separate from the geometric predicate, which is also used
@@ -777,10 +791,10 @@ InputProbe_RunSendComparison(Reps := 0) {
 	Target := 0
 	try {
 		try LoggerStart(INPUT_PROBE_TAG, "Send comparison started ({1} repetition(s) per scenario).", Reps)
-		Target := _IP_OpenTarget()
+		Target := _IP_OpenTarget(&Refusal)
 		if !Target {
-			Result["reason"] := A_IsSuspended ? "paused" : "foreground"
-			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: the check window could not take the focus.")
+			Result["reason"] := Refusal
+			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: {1}.", _IP_NotOpenedText(Refusal))
 			return Result
 		}
 		Frequency := PerfClockFrequency()
@@ -815,7 +829,8 @@ InputProbe_RunSendComparison(Reps := 0) {
 						Rep := _IP_RunRep(Target, Spec, Mode, Frequency, Target["owner"])
 						if (Rep["kind"] == "foreground" || Rep["kind"] == "paused") {
 							Result["reason"] := Rep["kind"]
-							try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: {1}.", Rep["kind"])
+							_IP_SkippedReason(Target, Result)
+							try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: {1}.", Result["reason"])
 							return Result
 						}
 						Collected.Push(Rep)
@@ -998,10 +1013,10 @@ InputProbe_RunHookOrder() {
 			Result["reason"] := "paused"
 			return Result
 		}
-		Target := _IP_OpenTarget()
+		Target := _IP_OpenTarget(&Refusal)
 		if !Target {
-			Result["reason"] := A_IsSuspended ? "paused" : "foreground"
-			try LoggerWarn(INPUT_PROBE_TAG, "Hook order check aborted: the check window could not take the focus.")
+			Result["reason"] := Refusal
+			try LoggerWarn(INPUT_PROBE_TAG, "Hook order check aborted: {1}.", _IP_NotOpenedText(Refusal))
 			return Result
 		}
 		; The adapter owns an always-true variant, so probing never replaces

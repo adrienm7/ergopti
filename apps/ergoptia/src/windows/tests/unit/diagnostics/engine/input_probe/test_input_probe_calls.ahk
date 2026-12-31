@@ -373,6 +373,56 @@ global _IPC_SEND_PAUSE := "
 )"
 Test("input probe calls: a send comparison paused anywhere stops, and gives everything back (input-probe-calls)", _IPC_Expect.Bind("send_pause", _IPC_SEND_PAUSE))
 
+global _IPC_SEND_SKIP := "
+(LTrim
+	done::1:  < log, build, timer 0, status, on Close 0, on Click 0, destroy
+	aborted:skipped:0: log, closed, log < build, show w600, present, wait 3, focus, focus?
+	aborted:skipped:0: log, plan 1000/2, status, closed < log
+	aborted:skipped:0: log, status, closed < plan 1000/2
+	aborted:skipped:0: log, closed < status, focus?, clipboard restore, clock, timer 0
+	aborted:skipped:0: log, clipboard write, clipboard restore, closed < clipboard take
+	aborted:skipped:0: log, clipboard restore, closed < clipboard write, focus?, clock, read, status
+	aborted:skipped:0: log, caret 0 0, focus?, clipboard restore, closed < write
+	aborted:skipped:0: log, focus?, clipboard restore, closed < caret 0 0
+	aborted:skipped:0: log, type Input held, level, clock, clipboard restore, closed < level
+	aborted:skipped:0: log, level, clock, clipboard restore, closed < type Input held
+	aborted:skipped:0: log, clock, clipboard restore, closed < level, read
+	aborted:skipped:0: log, caret 0 0, focus?, log, clipboard restore, closed < write
+	aborted:skipped:0: log, focus?, log, clipboard restore, closed < caret 0 0
+	aborted:skipped:0: log, type Input held, level, clock, log, clipboard restore, closed < level
+	aborted:skipped:0: log, level, clock, log, clipboard restore, closed < type Input held
+	aborted:skipped:0: log, clock, log, clipboard restore, closed < level, read
+	aborted:skipped:0: log, status, clipboard restore, closed < status, log
+	aborted:skipped:0: log, caret 5 5, focus?, closed < write
+	aborted:skipped:0: log, focus?, closed < caret 5 5
+	aborted:skipped:0: log, timer 0, closed < timer -1, focus?, clock, read
+	aborted:skipped:0: log, type Input, level, clock, timer 0, closed < level
+	aborted:skipped:0: log, level, clock, timer 0, closed < type Input, focus?, type Event
+	aborted:skipped:0: log, clock, timer 0, closed < level, read
+	aborted:skipped:0: log, caret 5 5, focus?, log, closed < write
+	aborted:skipped:0: log, focus?, log, closed < caret 5 5
+	aborted:skipped:0: log, timer 0, log, closed < timer -1, focus?, clock, read
+	aborted:skipped:0: log, type Input, level, clock, timer 0, log, closed < level
+	aborted:skipped:0: log, level, clock, timer 0, log, closed < type Input, focus?, type Event
+	aborted:skipped:0: log, clock, timer 0, log, closed < level, read
+)"
+Test("input probe calls: a send comparison skipped anywhere is told as skipped (input-probe-calls)", _IPC_Expect.Bind("send_skip", _IPC_SEND_SKIP))
+
+global _IPC_HOOK_SKIP := "
+(LTrim
+	done::1:  < log, build, hook off 50, free 40, hotkey off, on Close 0, on Click 0, destroy
+	aborted:skipped:0: log, closed, log < build, show w600, present, wait 3, focus, focus?
+	aborted:skipped:0: log, callback _IP_HookProc Fast 3, free 40, hotkey off, closed < hotkey on
+	aborted:skipped:0: log, free 40, hotkey off, closed < callback _IP_HookProc Fast 3, focus?, hook off 50
+	aborted:skipped:0: log, plan 1000/4, status, hook off 50, free 40, hotkey off, closed < hook on
+	aborted:skipped:0: log, status, hook off 50, free 40, hotkey off, closed < plan 1000/4
+	aborted:skipped:0: log, hook off 50, free 40, hotkey off, closed < status, focus?, clock, sleep 1000, hook on, log
+	aborted:skipped:0: log, level, hook off 50, free 40, hotkey off, closed < level, focus?
+	aborted:skipped:0: log, level, clock, hook off 50, free 40, hotkey off, closed < inject Event at 1, inject Input at 1
+	aborted:skipped:0: log, clock, hook off 50, free 40, hotkey off, closed < level, clock
+)"
+Test("input probe calls: a hook check skipped anywhere is told as skipped (input-probe-calls)", _IPC_Expect.Bind("hook_skip", _IPC_HOOK_SKIP))
+
 global _IPC_HOOK_PAUSE := "
 (LTrim
 	aborted:paused:0:  < log
