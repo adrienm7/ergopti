@@ -50,6 +50,7 @@ _RSB_ValuesEndWhereTomlEndsThem() {
 		["an empty literal string is closed at once", "x = ['', 1]`ny = 1", "x 1-1 y 2-2"],
 		["the bracket right after a literal string counts", "x = ['a']`ny = 1", "x 1-1 y 2-2"],
 		["an unclosed literal string owns the rest of its line", "x = '[b`ny = 1", "x 1-1 y 2-2"],
+		["an array opened right after the equals sign may end lines later", "x=[1,`n2]`ny = 1", "x 1-2 y 3-3"],
 		["an inline table on two lines is one record", "x = {`na = 1 }`ny = 2", "x 1-2 y 3-3"],
 		["a multiline string opened on a later line marks its record", "x = [`n" . Three . "a" . Three . "`n]`ny = 1", "x 1-3m y 4-4"],
 		["an indented comment is no record", "  # note [`ny = 1", "y 2-2"]
