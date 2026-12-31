@@ -1084,7 +1084,7 @@ fi
 # package name used by the clean method.
 LEGACY_LAYOUT_ID=""
 if [ "$INSTALLER_SCRIPT" = "$SCRIPT_NAME_LEGACY" ]; then
-    LEGACY_SYMBOL_NAME=$(grep -m1 'xkb_symbols' "$XKB_FULL_PATH" | cut -d'"' -f2)
+    LEGACY_SYMBOL_NAME=$(grep -m1 'xkb_symbols' "$XKB_FULL_PATH" | cut -d'"' -f2 || true)
     if [ -z "$LEGACY_SYMBOL_NAME" ]; then
         fail "Erreur interne : section xkb_symbols illisible dans $XKB_FULL_PATH"
     fi

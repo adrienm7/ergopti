@@ -44,7 +44,19 @@ function endings() {
 			assert.deepEqual(fs.readdirSync(at.temporary), ['ergopti-install.log'], 'its folder goes');
 			assert.equal(at.asked().length, 1, 'nothing is started after it');
 		});
-
+	check('a layout without its symbols is named', () => {
+		const at = plantXkb(cases);
+		const file = path.join(at.version('v2_2_1'), 'Ergopti_v2_2_1.xkb');
+		fs.writeFileSync(file, 'nothing\n');
+		const run = at.run(FORCED);
+		assert.equal(run.status, 1);
+		assert.ok(
+			from(run, '❌').startsWith(
+				`❌ Erreur interne : section xkb_symbols illisible dans ${file}\n`
+			),
+			run.stdout
+		);
+	});
 	check('a question without a terminal to answer in is answered no, without an error', () => {
 		const at = plantXkb(cases);
 		fs.rmSync(path.join(at.tools, 'xkbcli'));
