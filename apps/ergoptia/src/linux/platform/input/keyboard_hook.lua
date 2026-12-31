@@ -246,6 +246,7 @@ for _, code in pairs(_locks.codes) do _locks.keys[code] = true end
 -- { emit, on_lost, owned }, `owned` when the session locked it itself. Kept in
 -- _locks, not a local of its own: this chunk is near LuaJIT's local budget.
 _locks.word = nil
+_locks.RETIRED = "keyboard capture retired"
 _locks.describe_failure = require("diagnostics.engine.reports.error_description").describe
 -- Caps Lock and AltGr presses the layout emulation holds a custom modifier on
 -- (start({ onHeldModifierKey })): the callback, and source key -> the press's
@@ -3999,7 +4000,7 @@ local function _retire_source_transaction(tx, reason)
 	if tx.authority then
 		-- First, while the daemon's device can still carry the unlock: a CapsLock left
 		-- locked types every later letter in capitals.
-		pcall(_locks.end_word, true, "keyboard capture retired")
+		pcall(_locks.end_word, true, _locks.RETIRED)
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
 			settled = called and acknowledged == true and settled
@@ -4032,7 +4033,7 @@ local function _retire_source_transaction(tx, reason)
 			_pending_events = {}
 			_absolute_motion.reset()
 			-- One whose unlock was refused above is given up with the output it needed.
-			_locks.end_word(false, "keyboard capture retired")
+			_locks.end_word(false, _locks.RETIRED)
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They

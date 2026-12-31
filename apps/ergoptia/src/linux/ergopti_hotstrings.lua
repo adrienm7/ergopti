@@ -4207,8 +4207,7 @@ local function main()
 		onDesync = function()
 			_undoable = nil
 			_last_offered = nil
-			-- Lost input means the text around the caret is a guess. First: a window that
-			-- cannot close must not leave the engine on a line nobody knows any more.
+			-- Lost input means the text around the caret is a guess, even if a window below cannot close.
 			engine:reset(false, nil, nil, "gone")
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
@@ -4253,14 +4252,10 @@ local function main()
 				keyboard_hook.emergency_stop("capture publication refused after a restart")
 				return false, "capture publication refused" .. (published and "" or ": " .. tostring(accepted))
 			end
-			-- Keys typed while the hook was down reached the desktop unseen. The hook runs:
-			-- an owner that cannot forget them must not count as a failed restart.
-			local forgotten, forget_error = pcall(hook_start_options.onDesync)
-			if not forgotten then
-				Logger.error(LOG, "What was typed before the hook restarted could not be forgotten: %s.", tostring(forget_error))
-			end
 			return true
 		end,
+		-- Keys typed while the hook was down reached the desktop unseen.
+		restored = hook_start_options.onDesync,
 	})
 	-- start() recreates capture and seeds CapsLock from the acquired keyboard.
 	-- Publish the selected inverse on that exact state before any input is pumped.

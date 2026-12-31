@@ -31,7 +31,7 @@ end
 local function supervised(restart)
 	local Supervisor = helpers.load_module("platform.input.hook_supervisor")
 	local hook, clock = fake_hook(), { now = 0 }
-	local supervisor = Supervisor.new({ hook = hook, restart = function() return restart(hook, clock) end,
+	local supervisor = Supervisor.new({ restored = function() end, hook = hook, restart = function() return restart(hook, clock) end,
 		now_ms = function() return clock.now end })
 	return supervisor, hook, clock, Supervisor
 end
@@ -137,7 +137,7 @@ helpers.describe("hook supervisor: the real hook after a silent retirement", fun
 			helpers.assert_true(s.writer._set_path_for_test(node) ~= false, "the retired writer accepts a controlled node")
 			local Supervisor = helpers.load_module("platform.input.hook_supervisor")
 			local clock = 0
-			local supervisor = Supervisor.new({ hook = s.hook, now_ms = function() return clock end,
+			local supervisor = Supervisor.new({ restored = function() end, hook = s.hook, now_ms = function() return clock end,
 				restart = function()
 					if Injector.reopen_fast_channel() ~= true then return false, "output" end
 					s.start_options.outputBroker = Injector.output_broker()
@@ -176,7 +176,7 @@ helpers.describe("hook supervisor: the real hook after a silent retirement", fun
 			helpers.assert_eq(stop.detail, "inject(): clipboard restoration failed")
 			local Supervisor = helpers.load_module("platform.input.hook_supervisor")
 			local clock, restarts = 0, 0
-			local supervisor = Supervisor.new({ hook = s.hook, now_ms = function() return clock end,
+			local supervisor = Supervisor.new({ restored = function() end, hook = s.hook, now_ms = function() return clock end,
 				restart = function()
 					restarts = restarts + 1
 					return s.hook.start(s.start_options) == true
@@ -218,7 +218,7 @@ helpers.describe("hook supervisor: a refused window never stops capture", functi
 				helpers.assert_true(s.hook.isRunning(), "the keyboard hook outlives the refused window")
 				local Supervisor = helpers.load_module("platform.input.hook_supervisor")
 				local restarted = false
-				local supervisor = Supervisor.new({ hook = s.hook, now_ms = function() return 0 end,
+				local supervisor = Supervisor.new({ restored = function() end, hook = s.hook, now_ms = function() return 0 end,
 					restart = function() restarted = true; return true end })
 				helpers.assert_eq(supervisor.poll(), "running", "nothing for the daemon to restart or shut down")
 				helpers.assert_eq(restarted, false)

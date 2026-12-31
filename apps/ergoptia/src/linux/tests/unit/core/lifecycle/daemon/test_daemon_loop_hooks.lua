@@ -67,7 +67,7 @@ local function supervised(names, facts, body)
 		local supervisor = require("platform.input.hook_supervisor")
 		local new = supervisor.new
 		package.loaded["platform.input.hook_supervisor"] = setmetatable({ new = function(options)
-			world.restart = options.restart
+			world.restart, world.restored = options.restart, options.restored
 			return new(options)
 		end }, { __index = supervisor })
 	end)
@@ -104,11 +104,12 @@ helpers.describe("the restart of a stopped hook", function()
 		end)
 	end)
 
-	helpers.it("keeps a hook that runs although what was typed could not be forgotten", function()
+	helpers.it("forgets the line even when a window on it cannot close", function()
 		supervised({ "preview" }, { mappings = { World.mapping("ab", "word", { is_word = true }) } }, function(world)
 			world.type("x ")
 			package.loaded["core.ui.ui.tooltip.preview"].hide = function() error("no display", 0) end
 			helpers.assert_eq({ world.restart() }, { true })
+			pcall(world.restored)
 			world.type("ab")
 			helpers.assert_eq(#world.injected, 0, "the line is unknown all the same")
 		end)
@@ -119,6 +120,7 @@ helpers.describe("the restart of a stopped hook", function()
 			port("hotstrings.engine.injector").output_broker = function() return { id = "reopened" } end
 			world.forget()
 			helpers.assert_eq({ world.restart() }, { true })
+			world.restored()
 			helpers.assert_eq(world.called("hook.start")[1][1].outputBroker, { id = "reopened" })
 			helpers.assert_eq(world.count("preview.hide"), 1)
 			helpers.assert_eq(world.count("prediction.cancel"), 1)
