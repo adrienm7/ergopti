@@ -192,7 +192,89 @@ public class ConfigFileTest {
 		}
 	}
 
+	/** A value read, then written again; one that cannot be read costs its line. */
+	@Test
+	public void bothPhonesReadTheSameValues() throws Exception {
+		JSONArray all = new JSONObject(published("config_vectors.json")).getJSONArray("values");
+		List<String> at = Arrays.asList("t", "v");
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject v = all.getJSONObject(i);
+			String said = v.getString("said");
+			Toml t = new Toml("[t]\nv = " + said);
+			Object read = t.get(at);
+			Assert.assertEquals(said, v.has("kept"), read != null);
+			if (read == null) Assert.assertEquals(said, 2, (int) t.broken.get(0));
+			else Assert.assertEquals(said, "[t]\nv = " + v.getString("kept") + "\n", new Toml("").with(at, read).text);
+		}
+	}
+
+	/** One value put in a file, or taken away. */
+	@Test
+	public void bothPhonesWriteTheSameLines() throws Exception {
+		JSONArray all = new JSONObject(published("config_vectors.json")).getJSONArray("lines");
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject v = all.getJSONObject(i);
+			Object value = v.has("value") ? value(v.get("value")) : null;
+			Assert.assertEquals(
+				v.getString("id"),
+				v.getString("after"),
+				new Toml(v.getString("before")).with(list(v.getJSONArray("at")), value).text
+			);
+		}
+	}
+
+	/** A color that lets something show through keeps how much. */
+	@Test
+	public void aColorThatShowsThrough() {
+		Map<String, Object> color = new HashMap<String, Object>();
+		color.put("cHot", 0x806cb6ff);
+		String s = ConfigFile.written("", color);
+		Assert.assertTrue(s, s.endsWith("[phone]\nc_hot = \"#806cb6ff\"\n"));
+		Assert.assertEquals(color, new ConfigFile.Said(new Toml(s)).settings);
+		Assert.assertFalse(new ConfigFile.Said(new Toml(s)).isNothing());
+		Assert.assertFalse(new ConfigFile.Said(new Toml("[other]\nx = 1\n")).isNothing());
+		Assert.assertTrue(new ConfigFile.Said(new Toml("junk\n")).isNothing());
+	}
+
+	/** A file that does not open leaves the settings as they are, and one that cannot be replaced is told in the log. */
+	@Test
+	public void aFileThatCannotBeUsed() throws Exception {
+		settings().edit().putInt("round", 12).commit();
+		File f = ConfigFile.file(app);
+		// A folder in its place, which no file replaces.
+		Assert.assertTrue(new File(f, "in").mkdirs());
+		ConfigFile.write(app);
+		Assert.assertTrue(told("not written"));
+		Assert.assertEquals(12, settings().getInt("round", 0));
+		Assert.assertTrue(new File(f, "in").delete() && f.delete());
+		Files.write(f.toPath(), "[phone]\nround = 9\n".getBytes("UTF-8"));
+		Assert.assertTrue(f.setReadable(false));
+		// The administrator of a machine reads everything.
+		org.junit.Assume.assumeFalse(f.canRead());
+		ConfigFile.open(app);
+		Assert.assertTrue(told("unreadable"));
+		Assert.assertEquals(12, settings().getInt("round", 0));
+		Assert.assertTrue(f.setReadable(true));
+	}
+
+	private static boolean told(String what) {
+		for (org.robolectric.shadows.ShadowLog.LogItem l : org.robolectric.shadows.ShadowLog.getLogsForTag("Clavier"))
+			if (l.msg.contains(what) && l.type == android.util.Log.ERROR) return true;
+		return false;
+	}
+
 	// ----- The names -----
+
+	@Test
+	public void theNamesOfAFile() {
+		String[][] all = {
+			{ "backWords", "back_words" },
+			{ "Round", "round" },
+			{ "row_Fold", "row_fold" },
+			{ "x2A", "x2_a" },
+		};
+		for (String[] n : all) Assert.assertEquals(n[1], ConfigFile.snake(n[0]));
+	}
 
 	/** Two settings in one place would overwrite each other, and one the file cannot name would be lost. */
 	@Test
@@ -225,9 +307,14 @@ public class ConfigFileTest {
 			.putString("mine", "adr = 1 rue de la Paix\n")
 			.putString("note", "copied")
 			.putString("own_azerty", "{\"KeyA\":[\"é\",null,null,null]}")
+			.putBoolean("own_bepo", true)
 			.putInt("round", 12)
 			.commit();
 		Assert.assertEquals(STAMP + "\n[phone]\nround = 12\n", ConfigFile.text(app));
+		String all = Backup.write(app);
+		Assert.assertTrue("a backup carries the keys of the user", all.contains("own_azerty"));
+		Assert.assertFalse("and nothing that is none", all.contains("own_bepo"));
+		for (String s : new String[] { "secret", "a@example.com", "copied" }) Assert.assertFalse(s, all.contains(s));
 	}
 
 	// ----- The file of the phone -----

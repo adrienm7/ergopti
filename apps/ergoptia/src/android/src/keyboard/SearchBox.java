@@ -179,7 +179,7 @@ final class SearchBox {
 
 	/** Draws a switch that can be changed right here, with the way to its page beside it; false for any other line. */
 	private boolean switched(final Finder.Line x) {
-		if (!x.isSwitch || !x.behind.isEmpty() || !(ConfigFile.usual(x.key) instanceof Boolean)) return false;
+		if (!x.isSwitch || !(ConfigFile.usual(x.key) instanceof Boolean)) return false;
 		LinearLayout row = (LinearLayout) ui
 			.toggle(x.name, where(x), x.key, (Boolean) ConfigFile.usual(x.key), null)
 			.getParent();

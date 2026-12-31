@@ -20,8 +20,21 @@ final class ConfigFileTests: XCTestCase {
 			let broken: [Int]
 		}
 
+		struct Reread: Decodable {
+			let said: String
+			let kept: String?
+		}
+
+		struct Line: Decodable {
+			let id, before, after: String
+			let at: [String]
+			let value: Int?
+		}
+
 		let written: [Written]
 		let read: [Read]
+		let values: [Reread]
+		let lines: [Line]
 	}
 
 	private let stamp = "[_meta]\nschema_version = \(ConfigNames.File.version)\n"
@@ -48,6 +61,21 @@ final class ConfigFileTests: XCTestCase {
 			if one.settings["last"] == nil { settings.saved.recent = nil }
 			XCTAssertEqual(try written(settings, one.before), one.after.replacingOccurrences(of: "{version}", with: String(ConfigNames.File.version)), one.id)
 		}
+	}
+
+	/// A value read, then written again; one that cannot be read costs its line.
+	func testBothPhonesReadTheSameValues() throws {
+		for one in try cases().values {
+			let toml = Toml("[t]\nv = " + one.said)
+			let read = toml[["t", "v"]]
+			XCTAssertEqual(read.map { Toml("").with(["t", "v"], $0).text }, one.kept.map { "[t]\nv = \($0)\n" }, one.said)
+			if one.kept == nil { XCTAssertEqual(toml.broken.first, 2, one.said) }
+		}
+	}
+
+	/// One value put in a file, or taken away.
+	func testBothPhonesWriteTheSameLines() throws {
+		for one in try cases().lines { XCTAssertEqual(Toml(one.before).with(one.at, one.value.map(Toml.Value.whole)).text, one.after, one.id) }
 	}
 
 	func testBothPhonesReadTheSame() throws {

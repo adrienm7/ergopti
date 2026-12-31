@@ -88,19 +88,14 @@ final class Changes {
 
 	/** Null when a setting that was never chosen takes its usual value. */
 	private static String line(JSONObject row, String key, Object a, Object b) {
-		try {
-			Object usual = row.get("default");
-			String was = said(row, a == null ? usual : a),
-				is = said(row, b == null ? usual : b);
-			if (was.equals(is)) return null;
-			// Its page says it of the keys of the pad, whose names are those of the letters elsewhere.
-			String of = key.startsWith(Pad.ON)
-				? "Pavé numérique, " + Hotstrings.lower(row.getString("label"))
-				: row.getString("label");
-			return of + " : " + was + " → " + is;
-		} catch (JSONException e) {
-			throw new IllegalStateException("settings " + key, e);
-		}
+		Object usual = row.opt("default");
+		String was = now(key, a == null ? usual : a),
+			is = now(key, b == null ? usual : b);
+		if (was.equals(is)) return null;
+		String label = row.optString("label");
+		// Its page says it of the keys of the pad, whose names are those of the letters elsewhere.
+		String of = key.startsWith(Pad.ON) ? "Pavé numérique, " + Hotstrings.lower(label) : label;
+		return of + " : " + was + " → " + is;
 	}
 
 	/** What a setting is until the user chooses, in words, or null where that depends on something else. */

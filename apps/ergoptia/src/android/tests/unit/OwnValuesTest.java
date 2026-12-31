@@ -86,9 +86,20 @@ public class OwnValuesTest extends Options {
 		a.show(Reglages.CHANGES);
 		settle(a);
 		Assert.assertTrue(words(a.getWindow().getDecorView()).contains(Shared.Texts.SETTINGS_CHANGES_NONE));
-		p.edit().putBoolean("vibrate", !Shared.Defaults.VIBRATE).putBoolean("caps", !Shared.Defaults.CAPS).commit();
+		p.edit()
+			.putBoolean("vibrate", !Shared.Defaults.VIBRATE)
+			.putBoolean("caps", !Shared.Defaults.CAPS)
+			.putInt("hold", Shared.Defaults.HOLD)
+			.commit();
 		a.show(Reglages.CHANGES);
 		settle(a);
+		int titles = words(a.getWindow().getDecorView()).split(Reglages.PAGES[Reglages.FEEL], -1).length;
+		p.edit().putBoolean("sound", !Shared.Defaults.SOUND).commit();
+		a.show(Reglages.CHANGES);
+		settle(a);
+		String said = words(a.getWindow().getDecorView());
+		Assert.assertFalse("the usual value is no change", said.contains("Durée de l’appui long"));
+		Assert.assertEquals("one title for two settings", titles, said.split(Reglages.PAGES[Reglages.FEEL], -1).length);
 		shot(a.getWindow().getDecorView(), "own_changes");
 		press(Reglages.CHANGES, "Vibration");
 		settle(a);
@@ -130,7 +141,13 @@ public class OwnValuesTest extends Options {
 			}
 		Assert.assertEquals(!Shared.Defaults.VIBRATE, p.getBoolean("vibrate", Shared.Defaults.VIBRATE));
 		Assert.assertEquals("vibration", field.getText().toString());
-		Assert.assertNotNull(showing(a.getWindow().getDecorView(), "Ouvrir « Sons et vibrations »"));
+		View way = showing(a.getWindow().getDecorView(), "Ouvrir « Sons et vibrations »");
+		Assert.assertNotNull(way);
+		way.performClick();
+		settle(a);
+		java.lang.reflect.Field page = Reglages.class.getDeclaredField("page");
+		page.setAccessible(true);
+		Assert.assertEquals(Reglages.FEEL, page.get(a));
 	}
 
 	/** A button of the bar acts when the finger leaves; held, it opens the page of its settings and does nothing else. */
@@ -143,5 +160,32 @@ public class OwnValuesTest extends Options {
 			Reglages.CLIPS,
 			org.robolectric.Shadows.shadowOf(k).getNextStartedActivity().getIntExtra(Reglages.PAGE, -1)
 		);
+	}
+
+	/** The lines that fill a width, from the side a language begins at. */
+	@Test
+	public void linesFromEitherSide() {
+		open(1170);
+		Flow l = new Flow(a, 10);
+		for (int i = 0; i < 3; i++) {
+			android.widget.TextView t = new android.widget.TextView(a);
+			t.setWidth(40);
+			t.setHeight(20);
+			l.addView(t);
+		}
+		int[][] left = {
+			{ 0, 50, 0 },
+			{ 60, 10, 60 },
+		};
+		for (int side : new int[] { View.LAYOUT_DIRECTION_LTR, View.LAYOUT_DIRECTION_RTL }) {
+			l.setLayoutDirection(side);
+			l.measure(View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+			l.layout(0, 0, 100, l.getMeasuredHeight());
+			for (int i = 0; i < 3; i++) {
+				View v = l.getChildAt(i);
+				Assert.assertEquals(i + " from " + side, left[side == View.LAYOUT_DIRECTION_RTL ? 1 : 0][i], v.getLeft());
+				Assert.assertEquals(i < 2 ? 0 : 30, v.getTop());
+			}
+		}
 	}
 }

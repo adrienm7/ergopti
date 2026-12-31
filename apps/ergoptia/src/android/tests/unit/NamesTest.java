@@ -289,6 +289,14 @@ public class NamesTest extends Bench {
 				says(Robolectric.buildActivity(Reglages.class).setup().get().getWindow().getDecorView(), answer)
 			);
 		}
+		// A choice made in the settings answers it too.
+		Store.prefs(a).edit().remove(Names.ASKED).putBoolean(Names.CONTACTS, false).commit();
+		Assert.assertNull(
+			says(
+				Robolectric.buildActivity(Reglages.class).setup().get().getWindow().getDecorView(),
+				Shared.Texts.SETUP_CONTACTS_SKIP
+			)
+		);
 	}
 
 	/** The applications are known at first: Android asks nothing for them, and their names go nowhere. */

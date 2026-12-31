@@ -225,7 +225,6 @@ final class KeyboardView extends View {
 			Integer tool = button;
 			pressed = null;
 			button = null;
-			if (t == null && tool == null) return;
 			buzz(HapticFeedbackConstants.LONG_PRESS);
 			if (t != null) t.held.run();
 			else host.about(tool);

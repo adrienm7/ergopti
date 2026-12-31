@@ -262,6 +262,10 @@
 				"why": "asked-by-android"
 			},
 			{
+				"at": "default void about(int tool) {}",
+				"why": "asked-by-android"
+			},
+			{
 				"at": "switch (k) {",
 				"missed": 1,
 				"why": "closed-list"

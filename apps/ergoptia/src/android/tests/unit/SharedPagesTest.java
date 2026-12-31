@@ -56,6 +56,8 @@ public class SharedPagesTest extends Options {
 		Assert.assertEquals(View.GONE, said.getVisibility());
 		row.performClick();
 		Assert.assertEquals(View.VISIBLE, said.getVisibility());
+		row.performClick();
+		Assert.assertEquals("a second press closes it", View.GONE, said.getVisibility());
 		Assert.assertNull(ConfigFile.usual("ai"));
 		// A slot tells the lines it lacks after those it draws, and only these.
 		Ui ui = new Ui(a);
@@ -103,6 +105,34 @@ public class SharedPagesTest extends Options {
 		for (View w : body())
 			if (w instanceof SeekBar && words(w).equals("Marge sur les côtés")) return ((SeekBar) w).getProgress();
 		throw new AssertionError("no slider for the sides");
+	}
+
+	/** The search is told of a line that another setting hides, and not of what code draws there, which has no name. */
+	@Test
+	public void hidden() throws Exception {
+		open(1170);
+		java.lang.reflect.Field f = SharedPages.class.getDeclaredField("pages");
+		f.setAccessible(true);
+		Object whole = f.get(null);
+		Ui ui = new Ui(a);
+		Finder of = new Finder();
+		ui.lines = of.reading(0, "");
+		ui.begin(new android.widget.LinearLayout(a));
+		try {
+			f.set(
+				null,
+				new JSONObject(
+					"{'x':[{'title':'Un','rows':[{'type':'switch','id':'one','label':'Premier','default':true}]}," +
+						"{'title':'Deux','when':{'id':'one','in':[false]},'rows':[{'type':'slot','slot':'none'}," +
+						"{'type':'switch','id':'two','label':'Second','default':true}]}]}"
+				)
+			);
+			new SharedPages(a, ui, null, null).draw(Mode.NARROW, "x");
+		} finally {
+			f.set(null, whole);
+		}
+		Assert.assertEquals(2, of.all.size());
+		Assert.assertEquals("Premier", of.find("second").get(0).behind);
 	}
 
 	/** Data that says something this version does not know stops the page rather than hide a setting. */

@@ -99,7 +99,7 @@ final class Ui {
 				" : " +
 				(usual == null ? Shared.Texts.SETTINGS_ORIGIN_ONLY : Shared.Texts.SETTINGS_ORIGIN.replace("{value}", usual))
 		);
-		if (android.os.Build.VERSION.SDK_INT >= 26) back.setTooltipText(back.getContentDescription());
+		back.setTooltipText(back.getContentDescription());
 		press(back, 0, px(TARGET / 2));
 		Ui.tap(
 			back,

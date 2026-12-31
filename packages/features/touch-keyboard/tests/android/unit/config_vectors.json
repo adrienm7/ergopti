@@ -1,5 +1,5 @@
 {
-	"_comment": "What config.toml becomes when these settings, by the names of Android, are written over the file before; and what a file gives. Both phones make the same bytes.",
+	"_comment": "What config.toml becomes when these settings, by the names of Android, are written over the file before; and what a file gives. « values »: what a value becomes once read and written again, or nothing when its line cannot be read. « lines »: the file once a value is put at a place or taken away. Both phones make the same bytes.",
 	"written": [
 		{
 			"id": "nothing-changed",
@@ -48,11 +48,211 @@
 			"broken": [3]
 		},
 		{
+			"id": "what-no-setting-may-hold-is-named",
+			"file": "[phone]\nround = 3000000000\nspace = -3000000000\nc_hot = \"red\"\nc_key = \"#12345\"\n\n[other.thing.here]\nlayout = \"bepo\"\n",
+			"settings": {},
+			"unknown": [
+				"phone.round",
+				"phone.space",
+				"phone.c_hot",
+				"phone.c_key",
+				"other.thing.here.layout"
+			],
+			"broken": []
+		},
+		{
+			"id": "a-color-that-hides-all-says-so-or-not",
+			"file": "[phone]\nc_hot = \"#FF6CB6FF\"\n",
+			"settings": { "cHot": "#6cb6ff" },
+			"unknown": [],
+			"broken": []
+		},
+		{
 			"id": "a-value-of-another-kind-is-named",
 			"file": "[phone]\nround = \"wide\"\nspace = 9\nround_x = 1\n",
 			"settings": { "space": 9 },
 			"unknown": ["phone.round", "phone.round_x"],
 			"broken": []
+		}
+	],
+	"values": [
+		{ "said": "true", "kept": "true" },
+		{ "said": "1_000", "kept": "1000" },
+		{ "said": "+5", "kept": "5" },
+		{ "said": "-7", "kept": "-7" },
+		{ "said": "0x1F", "kept": "31" },
+		{ "said": "0o17", "kept": "15" },
+		{ "said": "0b101", "kept": "5" },
+		{ "said": "0.5", "kept": "0.5" },
+		{ "said": "-1.5", "kept": "-1.5" },
+		{ "said": "[1,2]", "kept": "[1, 2]" },
+		{ "said": "[ \"a\", true, [0.5] ]", "kept": "[\"a\", true, [0.5]]" },
+		{ "said": "[]", "kept": "[]" },
+		{ "said": "[{ a = 1 }, 2]", "kept": "[2]" },
+		{ "said": "'a\\b'", "kept": "\"a\\\\b\"" },
+		{ "said": "\"a\\u00e9\\U0001F600\\t\"", "kept": "\"aé😀\\t\"" },
+		{ "said": "\"\\ud7ff\"", "kept": "\"퟿\"" },
+		{ "said": "\"\\ue000\"", "kept": "\"\"" },
+		{ "said": "\"\"\"a\\\n   b\"\"\"", "kept": "\"ab\"" },
+		{ "said": "\"\"\"\nl1\nl2\"\"\"", "kept": "\"l1\\nl2\"" },
+		{ "said": "\"\"\"a\"\"\"\"", "kept": "\"a\\\"\"" },
+		{ "said": "'''a\\b'''", "kept": "\"a\\\\b\"" },
+		{ "said": "\"\"\"\\t\"\"\"", "kept": "\"\\t\"" },
+		{ "said": "1 2" },
+		{ "said": "1__0" },
+		{ "said": "1_" },
+		{ "said": "_1" },
+		{ "said": "01" },
+		{ "said": "1." },
+		{ "said": "0x" },
+		{ "said": "9999999999999999999" },
+		{ "said": "\"open" },
+		{ "said": "'open" },
+		{ "said": "\"open\n" },
+		{ "said": "\"\"\"open" },
+		{ "said": "'''open" },
+		{ "said": "\"\"\"a\\ b\"\"\"" },
+		{ "said": "\"\"\"a\\  " },
+		{ "said": "\"\"\"a\\" },
+		{ "said": "\"\"\"a\\\f\"\"\"" },
+		{ "said": "\"a\\" },
+		{ "said": "\"\\x41\"" },
+		{ "said": "\"\\u00" },
+		{ "said": "\"\\u00zz\"" },
+		{ "said": "\"\\ud800\"" },
+		{ "said": "\"\\udfff\"" },
+		{ "said": "\"\\U00110000\"" },
+		{ "said": "" },
+		{ "said": "[1" },
+		{ "said": "[1 2]" },
+		{ "said": "{ a = 1" },
+		{ "said": "{ a 1 }" },
+		{ "said": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]" }
+	],
+	"lines": [
+		{
+			"id": "a-comment-ends-the-file",
+			"before": "[t]\nx = 1 # one",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "[t]\nx = 2 # one"
+		},
+		{
+			"id": "a-table-ends-the-file",
+			"before": "[t]",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[t]\nx = 1"
+		},
+		{
+			"id": "a-table-ends-a-file-of-windows",
+			"before": "[u]\r\n[t]",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[u]\r\n[t]\r\nx = 1"
+		},
+		{
+			"id": "the-lines-of-windows",
+			"before": "[t]\r\ny = 1\r\n",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[t]\r\nx = 1\r\ny = 1\r\n"
+		},
+		{
+			"id": "a-table-with-more-on-its-line",
+			"before": "[t] y\n",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[t] y\n\n[t]\nx = 1\n"
+		},
+		{
+			"id": "a-name-that-never-ends",
+			"before": "a = 1\n[t.",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "a = 1\n[t.\n\n[t]\nx = 1\n"
+		},
+		{
+			"id": "names-no-file-holds",
+			"before": "[t]\na{ = 1\na^ = 1\na: = 1\na! = 1\na@ = 1\n",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[t]\nx = 1\na{ = 1\na^ = 1\na: = 1\na! = 1\na@ = 1\n"
+		},
+		{
+			"id": "a-list-of-tables-takes-nothing",
+			"before": "[[t]]\ny = 1\n",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "[[t]]\ny = 1\n\n[t]\nx = 1\n"
+		},
+		{
+			"id": "an-inline-table",
+			"before": "o = { a = 1 }\nt = {y = 1}\n",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "o = { a = 1 }\nt = {y = 1,x = 2}\n"
+		},
+		{
+			"id": "an-empty-inline-table",
+			"before": "t = {}\n",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "t = {x = 2}\n"
+		},
+		{
+			"id": "beside-its-neighbor",
+			"before": "o = { a = 1 }\nb = 1\nu.v = 1\nt.a = 1\n\n\n[z]\n",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "o = { a = 1 }\nb = 1\nu.v = 1\nt.a = 1\nt.x = 2\n\n\n[z]\n"
+		},
+		{
+			"id": "beside-the-last-line",
+			"before": "t.a = 1",
+			"at": ["t", "x"],
+			"value": 2,
+			"after": "t.a = 1\nt.x = 2"
+		},
+		{
+			"id": "a-mark-alone",
+			"before": "﻿",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "﻿[t]\nx = 1\n"
+		},
+		{
+			"id": "a-file-whose-last-line-does-not-end",
+			"before": "a = 1",
+			"at": ["t", "x"],
+			"value": 1,
+			"after": "a = 1\n\n[t]\nx = 1\n"
+		},
+		{
+			"id": "a-name-with-a-space",
+			"before": "",
+			"at": ["t", "é a"],
+			"value": 1,
+			"after": "[t]\n\"é a\" = 1\n"
+		},
+		{
+			"id": "an-empty-name",
+			"before": "",
+			"at": ["t", ""],
+			"value": 1,
+			"after": "[t]\n\"\" = 1\n"
+		},
+		{
+			"id": "nothing-to-take-away",
+			"before": "[t]\ny = 1\n",
+			"at": ["t", "x"],
+			"after": "[t]\ny = 1\n"
+		},
+		{
+			"id": "the-last-of-an-inline-table",
+			"before": "t = { x = 1 }\n",
+			"at": ["t", "x"],
+			"after": "t = {}\n"
 		}
 	]
 }

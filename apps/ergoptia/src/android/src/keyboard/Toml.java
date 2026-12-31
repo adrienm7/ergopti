@@ -342,11 +342,9 @@ final class Toml {
 			char c = text.charAt(at++);
 			if (c != '\\' || quote != '"') b.append(c);
 			else if (at < text.length() && Character.isWhitespace(text.charAt(at))) {
-				int start = at;
 				blanks();
 				if (at < text.length() && !lineBreak(at)) throw new Unread();
 				while (at < text.length() && Character.isWhitespace(text.charAt(at))) at++;
-				if (at == start) throw new Unread();
 			} else escaped(b);
 		}
 		throw new Unread();

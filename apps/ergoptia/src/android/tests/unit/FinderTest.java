@@ -86,6 +86,18 @@ public class FinderTest extends Options {
 		}
 	}
 
+	/** What answers to a part of the words: the best first, each once, no more than asked. */
+	@Test
+	public void maybe() throws Exception {
+		simple();
+		Finder f = whole();
+		Assert.assertEquals(1, f.maybe("vibratoire vibrant", 1).size());
+		List<Finder.Line> l = f.maybe("vibratoire vibrant", 100);
+		Assert.assertEquals(l.size(), new HashSet<>(l).size());
+		Assert.assertTrue("" + l.size(), l.size() > 1);
+		Assert.assertTrue(f.maybe("a bc", 5).isEmpty());
+	}
+
 	/** Every line that is found opens its page, in sight, one kept for later or hidden by another setting too. */
 	@Test
 	public void everyLineOpens() throws Exception {
