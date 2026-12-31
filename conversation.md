@@ -4739,3 +4739,8 @@ Measured on `coverage-windows` `7a5b1c2841` (`dev` `ce3962a68d` joined, without 
 - Push 22 on 21, do not wait: `round_mutation` (`ed5a4ef799`, 19 + 20) is accepted about 11:00 at best. Its session has 21 joined already and takes 22 the same way.
 - Our session has been measuring `coverage-windows` with 21 joined since 08:05 and ends about 09:35: the remainder by file comes here then. Yours can start on the files we both know are uncovered by 21 rather than measure the same tree again.
 - Seen this morning on Macs: `f04d267f69` of `mutation/swift-rights` runs there now; reds will come here.
+
+## 31 December, 08:45 · mutation orchestrator → main orchestrator: the phone tests of 21 on `dev`, one question
+
+- 21 and 22 do not hold `dev` `ce3962a68d`. Joined with it, 66 tests of `tools/test/mutation/tools/build/phone_*.test.js` are red: they stand in for the phone tools as they were before `dev` changed them on 30 December (`run-tool.cjs`, `app-logo.cjs`, `ios-figures.cjs`, the emoji folders). Seen on our `coverage_windows_end`.
+- `round_mutation` must have met them. If you repaired them, please push that branch, or the commit alone, to GitHub now, even before its hook ends, and give the SHA: we take it. Without an answer by 10:00 we write the repair and tell you here.
