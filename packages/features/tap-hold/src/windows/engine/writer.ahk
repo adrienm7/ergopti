@@ -776,6 +776,8 @@ _TH_BuildDurationContent(KeyId, Seconds, ExpectedSource, ExpectedMasterPath, Pat
 	return Source
 }
 
+; The text of a first file, read back and compared with the model it was made from,
+; as TOML_BuildConfigDocumentCandidate does for every later one.
 _TH_DurationInitialImage(Data) {
 	if !(Data is Map) || !Data.Has("keys") || !(Data["keys"] is Map)
 		throw ValueError("Duration persistence needs a complete detached keys model")
@@ -783,15 +785,22 @@ _TH_DurationInitialImage(Data) {
 	InheritDefaults := Data.Get("inherit_defaults", false)
 	if !(InheritDefaults is Integer) || (InheritDefaults != 0 && InheritDefaults != 1)
 		throw ValueError("The inheritance flag needs strict Boolean intent")
-	Content := Chr(0xFEFF) . "[_meta]`nschema_version = " . TapHoldMigrationRegistry()["current"] . "`n`n"
+	Version := TapHoldMigrationRegistry()["current"]
+	Root := Map("inherit_defaults", TOML_Bool(InheritDefaults))
+	Content := Chr(0xFEFF) . "[_meta]`nschema_version = " . Version . "`n`n"
 	Content .= "[tap_hold]`n"
-	Content .= "inherit_defaults = " . TOML_RenderValue(TOML_Bool(InheritDefaults)) . "`n"
-	if Data.Has(ConfigLeaf.TIME_ACTIVATION_SECONDS)
-		Content .= "time_activation_seconds = " . TOML_RenderValue(Data[ConfigLeaf.TIME_ACTIVATION_SECONDS]) . "`n"
+	Content .= "inherit_defaults = " . TOML_RenderValue(Root["inherit_defaults"]) . "`n"
+	if Data.Has(ConfigLeaf.TIME_ACTIVATION_SECONDS) {
+		Root["time_activation_seconds"] := Data[ConfigLeaf.TIME_ACTIVATION_SECONDS]
+		Content .= "time_activation_seconds = " . TOML_RenderValue(Root["time_activation_seconds"]) . "`n"
+	}
+	if Data["keys"].Count
+		Root["keys"] := Map()
 	for KeyId, Entry in Data["keys"] {
 		if !(KeyId is String) || !(Entry is Map)
 			throw ValueError("Duration persistence cannot serialize an invalid key model")
 		Content .= "`n[tap_hold.keys." . TOML_RenderKey(KeyId) . "]`n"
+		Fields := Root["keys"][KeyId] := Map()
 		for Field, Value in Entry {
 			if !(Field is String)
 				throw ValueError("Duration persistence cannot serialize a non-string field")
@@ -801,9 +810,11 @@ _TH_DurationInitialImage(Data) {
 				Value := TOML_Bool(Value)
 			}
 			Content .= TOML_RenderKey(Field) . " = " . TOML_RenderValue(Value) . "`n"
+			Fields[Field] := Value
 		}
 	}
-	TOML_ParseDocument(Content)
+	if !TOML_SameValue(TOML_ParseDocument(Content), Map("_meta", Map("schema_version", Version), "tap_hold", Root))
+		throw ValueError("The first tap-hold file differs from its requested semantic model")
 	return Content
 }
 

@@ -166,6 +166,8 @@ _THWR_DelayContentRefusals(Target) {
 Test("tap-hold delay: a delay is written only from the file, key and config it was asked for",
 	() => _THWR_In(_THWR_DelayContentRefusals))
 
+_THWR_Renamed(Owner, Args*) => _THWR_Real(Owner, Args*) . "s"
+
 _THWR_InitialImage(Target) {
 	Data := Map("inherit_defaults", true, ConfigLeaf.TIME_ACTIVATION_SECONDS, 0.25,
 		"keys", Map("caps_lock", Map("enabled", false, "tap_action", "escape", "future_note", "kept"), "tab", Map()))
@@ -186,6 +188,10 @@ _THWR_InitialImage(Target) {
 		AssertEqual(Row[1], _THWR_Listen(_TH_DurationInitialImage.Bind(Row[2])).thrown, "model " . A_Index)
 	Broken := _THWR_Listen(_TH_DurationInitialImage.Bind(Data), [[TOML_RenderValue, (*) => '"open']])
 	Assert(Broken.thrown != "", "an image that is no TOML never leaves the writer")
+	Differs := "The first tap-hold file differs from its requested semantic model"
+	for Row in [[TOML_RenderValue, (*) => '"another"', "a value"], [TOML_RenderKey, _THWR_Renamed, "a name"]]
+		AssertEqual(Differs, _THWR_Listen(_TH_DurationInitialImage.Bind(Data), [[Row[1], Row[2]]]).thrown,
+			Row[3] . " written as another one is valid TOML, but not what the user has")
 }
 Test("tap-hold delay: the first file holds every key of the model, or is refused with the reason",
 	() => _THWR_In(_THWR_InitialImage))
