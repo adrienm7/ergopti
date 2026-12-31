@@ -204,7 +204,16 @@
 			"source": "\"Package.swift\",",
 			"original": "\"Package.swift\"",
 			"replacement": "\"\"",
-			"reason": "Package.swift already matches by its .swift suffix."
+			"occurrence": 1,
+			"reason": "In the census of the checkout, Package.swift is already kept by its .swift suffix; the name beside it, Package.resolved, is the one the list is needed for."
+		},
+		{
+			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"source": "\"Package.swift\",",
+			"original": "\"Package.swift\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "In the census of the staged copy, Package.swift is already kept by its .swift suffix, before its name is looked up."
 		},
 		{
 			"file": "{tools}/build/automation_query_ci_publisher.py",
@@ -225,21 +234,24 @@
 			"source": "resources.mkdir(parents=True, exist_ok=True)",
 			"original": "True",
 			"replacement": "False",
-			"reason": "The folder, or its parent, is created or present anyway."
-		},
-		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
-			"source": "require(sys.platform == \"darwin\" and sys.version_info >= (3, 13), \"native_ci_required\")",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "The interpreter version tuple is longer than the floor, so it is never equal."
+			"occurrence": 1,
+			"reason": "The signed helper of the same application was read just above, in Contents/MacOS: the parent Contents exists, so only Resources may have to be created."
 		},
 		{
 			"file": "{tools}/build/build-macos-managed-ollama.py",
 			"source": "while chunk := stream.read(1024 * 1024):",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "The read block size does not change the digest."
+			"occurrence": 1,
+			"reason": "The first factor of the read block: a digest fed in blocks of another size is the same digest."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "while chunk := stream.read(1024 * 1024):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second factor of the read block: a digest fed in blocks of another size is the same digest."
 		},
 		{
 			"file": "{tools}/build/build-macos-managed-ollama.py",
@@ -253,7 +265,8 @@
 			"source": "if group is not None:",
 			"original": "group is not None",
 			"replacement": "True",
-			"reason": "The group cannot be None there: an unregistered group raises earlier."
+			"occurrence": 2,
+			"reason": "Without a registered group, the wait above already ended on its first question to it: this place is only reached with one."
 		},
 		{
 			"file": "{tools}/build/build-macos-managed-ollama.py",
@@ -386,7 +399,16 @@
 			"source": "failures.append(\"original_phase_retirement_refused\")",
 			"original": "\"original_phase_retirement_refused\"",
 			"replacement": "\"\"",
-			"reason": "Only whether the list of failures is empty is read."
+			"occurrence": 1,
+			"reason": "A phase that is not ready: the list of failures is local and only asked whether it is empty, which an empty text in it does not change."
+		},
+		{
+			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
+			"source": "failures.append(\"original_phase_retirement_refused\")",
+			"original": "\"original_phase_retirement_refused\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A phase whose closure is incomplete: the list of failures is local and only asked whether it is empty, which an empty text in it does not change."
 		},
 		{
 			"file": "{tools}/build/core_sdk/receive_core_sdk.py",
@@ -435,7 +457,8 @@
 			"source": "attempt.receipt = None",
 			"original": "attempt.receipt = None",
 			"replacement": "pass",
-			"reason": "The receipt is assigned by the last statement of the try, so it is still None."
+			"occurrence": 1,
+			"reason": "The receipt is assigned by the last statement of the try: an error raised there finds it still None."
 		},
 		{
 			"file": "{tools}/build/core_sdk/run_core_sdk.py",
@@ -463,28 +486,32 @@
 			"source": "or url.path.rsplit(\"/\", 1)[-1] != manifest[\"file_name\"]",
 			"original": "1",
 			"replacement": "2",
-			"reason": "One or two splits from the right give the same last segment."
+			"occurrence": 1,
+			"reason": "The last segment of the address is the same after one split from the right or two."
 		},
 		{
 			"file": "{tools}/build/prepare_network_pac_sources.py",
 			"source": "\"OUTPUT_BYTES\": integer(policy[\"max_proxy_bytes\"], \"max_proxy_bytes\"),",
 			"original": "\"max_proxy_bytes\"",
 			"replacement": "\"\"",
-			"reason": "The line before reads the same value and raises first."
+			"occurrence": 2,
+			"reason": "The name is only the text of a refusal, and the line above already refused the same value, under the same name."
 		},
 		{
 			"file": "{tools}/build/prepare_network_pac_sources.py",
 			"source": "(output / \"pac_generated.h\").write_text(\"\\n\".join(header), encoding=\"utf-8\", newline=\"\\n\")",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
-			"reason": "Neither value translates line endings on write."
+			"occurrence": 2,
+			"reason": "The header is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		},
 		{
 			"file": "{tools}/build/prepare_network_pac_sources.py",
 			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
-			"reason": "Neither value translates line endings on write."
+			"occurrence": 2,
+			"reason": "The receipt is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		},
 		{
 			"file": "{tools}/build/verify-macos-managed-ollama-publication.py",
@@ -526,21 +553,40 @@
 			"source": "tmp_db.unlink(missing_ok=True)",
 			"original": "True",
 			"replacement": "False",
-			"reason": "The missing-file error is swallowed by the surrounding handler."
+			"occurrence": 2,
+			"reason": "The last removal of the work database is inside a handler that passes over any error, the one of a missing file included."
 		},
 		{
 			"file": "{tools}/format_toml.py",
 			"source": "current_array_index = -1",
 			"original": "-",
 			"replacement": "",
-			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+			"occurrence": 1,
+			"reason": "Before the first header no array is open, and the index is only read while an array is open, and opening one sets it."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array_index = -1",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "A section header closes the open array on the line above, and the index is only read while an array is open, and opening one sets it."
 		},
 		{
 			"file": "{tools}/format_toml.py",
 			"source": "current_array_index = -1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The array index and leading-blank skip are never consulted: blank lines are skipped again later."
+			"occurrence": 1,
+			"reason": "Before the first header (-2 in place of -1) no array is open, and the index is only read while an array is open, and opening one sets it."
+		},
+		{
+			"file": "{tools}/format_toml.py",
+			"source": "current_array_index = -1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A section header (-2 in place of -1) closes the open array on the line above, and the index is only read while an array is open, and opening one sets it."
 		},
 		{
 			"file": "{tools}/format_toml.py",
@@ -600,27 +646,6 @@
 		},
 		{
 			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "\"=\" in line and not stripped.startswith(\"#\")",
-			"replacement": "True",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "\"=\"",
-			"replacement": "\"\"",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
 			"source": "elif current_array is not None and current_array_index >= 0:",
 			"original": "and",
 			"replacement": "or",
@@ -638,7 +663,8 @@
 			"source": "if tomllib.loads(\"\\n\".join(lines) + \"\\n\") != original_values:",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
-			"reason": "The final newline does not change the decoded TOML."
+			"occurrence": 2,
+			"reason": "The file was parsed just above and its lines are only trimmed, so this second parse succeeds, and a last line ending changes no value."
 		},
 		{
 			"file": "{tools}/format_toml.py",

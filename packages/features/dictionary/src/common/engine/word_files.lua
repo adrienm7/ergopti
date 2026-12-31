@@ -60,7 +60,7 @@ function M.new(deps)
 	local offered = {}
 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
 	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil,
-		wanted = nil, retrying = false, refused = {} }, Files)
+		wanted = nil, retrying = false, refused = {}, on_failure = function() end }, Files)
 end
 
 --- The files of a language on this computer, by name.
@@ -88,6 +88,17 @@ end
 --- @return boolean
 function Files:expects(code)
 	return self.offered[code] ~= nil or self:stored(code) ~= nil
+end
+
+--- Whether the words of a language are not here because their last download failed; they are asked for again.
+--- @return boolean
+function Files:failed(code)
+	return self.refused[code] ~= nil and self:stored(code) == nil
+end
+
+--- @param listener function Told after each download that failed.
+function Files:follow_failures(listener)
+	self.on_failure = listener
 end
 
 --- Asks again later for the words still missing, once for every download that fails meanwhile.
@@ -133,6 +144,7 @@ function Files:finish(offer, ok, why, offline)
 		self.refused[offer.code] = tostring(why)
 		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
 		self:retry()
+		self.on_failure()
 	end
 	self.running = nil
 	self:next()

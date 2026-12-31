@@ -54019,10 +54019,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1484,
-			"windows_ahk_files": 3934,
-			"macos_lua_files": 5718,
-			"linux_lua_files": 3454,
+			"js_checks": 1489,
+			"windows_ahk_files": 3978,
+			"macos_lua_files": 5721,
+			"linux_lua_files": 3461,
 			"shared_lua_files": 4
 		}
 	},

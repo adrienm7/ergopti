@@ -5,8 +5,8 @@
  * MODULE: Mount Remaining Rules Tests
  * DESCRIPTION:
  * The ink a board measures on its page, to the hundredth of an em; a character
- * name asked for once while it is on its way; and what destroying a board stops
- * watching.
+ * name asked for once while it is on its way; what destroying a board stops
+ * watching; and how the legend of a later board opens.
  * ==============================================================================
  */
 
@@ -76,6 +76,23 @@ test('a name still on its way is not asked for again', async (t) => {
 	assert.equal(new Set(asked).size, asked.length, asked.join(' '));
 });
 
+test('a page that redraws the board while it names a character loses the magnifier only', (t) => {
+	let redrawn = false;
+	const { board, hover, magnifier } = mounted(t, {
+		characterName: () => {
+			if (!redrawn) {
+				redrawn = true;
+				board.update({});
+			}
+			return 'NAME';
+		}
+	});
+	assert.doesNotThrow(() => hover('KeyQ'));
+	assert.equal(redrawn, true);
+	hover('KeyW');
+	assert.equal(magnifier.hidden, false, 'the next key is magnified as before');
+});
+
 test('a destroyed board watches nothing of the page', (t) => {
 	const document = openPage(t);
 	const watching = new Set();
@@ -94,4 +111,30 @@ test('a destroyed board watches nothing of the page', (t) => {
 	assert.equal(watching.size, 1);
 	board.destroy();
 	assert.equal(watching.size, 0);
+});
+
+/** Mounts one more board on the page already open, and returns its legend. */
+function nextLegend() {
+	const board = mountKeyviz(document.createElement('div'), { model: AZERTY, geometry: ISO });
+	return board.element.querySelector('.keyviz-key-legend');
+}
+
+test('a board opened later in the session shows its legend as the reader left it', (t) => {
+	openPage(t);
+	const legend = nextLegend();
+	assert.equal(legend.open, false);
+	const leave = (open) => {
+		legend.open = open;
+		send(legend, 'toggle', { bubbles: false });
+	};
+	leave(true);
+	assert.equal(nextLegend().open, true);
+	leave(false);
+	assert.equal(nextLegend().open, false);
+});
+
+test('a page without a session store opens every board with its legend folded', (t) => {
+	openPage(t);
+	delete globalThis.sessionStorage;
+	assert.equal(nextLegend().open, false);
 });

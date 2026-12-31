@@ -21,6 +21,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local ProfilesFixture = require("tests.support.ai.profiles_fixture")
 local Fakes = require("tests.fakes")
 local Json = require("core.text.engine.json")
@@ -268,10 +269,7 @@ helpers.it("live mode refuses a FIFO configuration without blocking", function()
 		local path = dir .. "/live.json"
 		local made = os.execute("mkfifo '" .. path .. "'")
 		assert(made == 0 or made == true)
-		local exited, process = false, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-			exited = true; process:close()
-		end))
+		local writer = FifoWriter.start(path, source)
 		Paths.shared = function(relative)
 			if relative == "ai/data/live.json" then return path end
 			return original(relative)
@@ -279,7 +277,7 @@ helpers.it("live mode refuses a FIFO configuration without blocking", function()
 		local called, started = pcall(world.handlers.llm_live_prompt_toggle, "tap_3", "translate_en|1")
 		Paths.shared = original
 		os.remove(path); os.remove(dir)
-		while not exited do uv.run("once") end
+		writer.stop()
 		assert(called, started)
 		helpers.assert_eq(started, false, "live mode must not start from a special file")
 		helpers.assert_nil(world.engine.get_live())

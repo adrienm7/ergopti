@@ -210,6 +210,19 @@ local function cases_includes()
 	end)
 end
 
+--- A row id its own presence reader made invalid selects nothing.
+local function cases_included_row_id()
+	h.it("refuses a row id its own presence reader made invalid", function()
+		for _, id in ipairs({ 5, "" }) do
+			local root = { part = { { type = "---", id = "a" }, { type = "---", id = id } },
+				menu = { { type = "include", section = "part", row_id = "a", present_when = "on" }, END } }
+			local rows, lines = template(root, { getters = { on = function() root.menu[1].row_id = id; return true end } })
+			h.assert_nil(rows)
+			h.assert_eq(lines, { "error|Missing or ambiguous child-template row 'part." .. id .. "' — rows refused." })
+		end
+	end)
+end
+
 local OMITTED = "error|Invalid inert presentation include 'part' in 'menu' — presentation omitted."
 
 local HEADER_ROW = { label = "[H]", disabled = true }
@@ -278,6 +291,14 @@ local function cases_omitted_presentation()
 			} })
 			h.assert_eq(rows, { END_ROW }, "part " .. index)
 			h.assert_eq(lines, { OMITTED }, "part " .. index)
+		end
+	end)
+
+	h.it("looks for no section behind an include with an invalid row id", function()
+		for _, id in ipairs({ 5, "" }) do
+			local rows, lines = presented({ { type = "include", section = "absent", row_id = id } })
+			h.assert_eq(rows, { END_ROW })
+			h.assert_eq(lines, { OMITTED })
 		end
 	end)
 
@@ -358,6 +379,7 @@ function M.register(helpers)
 	h.describe("renderer templates: captions", cases_captions_2)
 	h.describe("renderer templates: captions", cases_captions_3)
 	h.describe("renderer templates: includes", cases_includes)
+	h.describe("renderer templates: includes", cases_included_row_id)
 	h.describe("renderer templates: omitted presentation", cases_omitted_presentation)
 	h.describe("renderer templates: omitted presentation", cases_omitted_presentation_2)
 	h.describe("renderer templates: provider status", cases_provider_status)

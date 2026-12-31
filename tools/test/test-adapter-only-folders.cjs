@@ -151,6 +151,23 @@ function selfTest() {
 	assert.equal(rises.length, 1, 'a new text in a system folder fails');
 }
 
+/** The functions of Windows that write a message, beside a dialog a person reads. */
+function selfTestWindowsLogs() {
+	const ahk = `${FIXTURE}/src/windows/engine/a.ahk`;
+	assert.deepEqual(
+		count(
+			ahk,
+			[
+				'LoggerWarn("Reader", "The history file could not be read: {1}.", Reason)',
+				'KLR_PrefetchDebug(Path, "The cache is refused because " . Reason)',
+				'MsgBox("Supprimer le mot suivant")'
+			].join('\n')
+		),
+		{ text: 1 },
+		'the log functions of Windows hold a developer message, a dialog does not'
+	);
+}
+
 runCli({
 	name: 'adapter-only folders',
 	baselineRel: BASELINE_REL,
@@ -160,7 +177,10 @@ runCli({
 	// What a generator writes is typed once, in its source.
 	exemptFiles: [BASELINE_REL, ...allOutputs()],
 	count,
-	selfTest,
+	selfTest: () => {
+		selfTest();
+		selfTestWindowsLogs();
+	},
 	riseHint:
 		"move it to the module's catalog/common (data) or the shared core (engine), generated into each system (skill shared-first), or mark a value of this system's own API with « system-api: <reason> » on its line"
 });

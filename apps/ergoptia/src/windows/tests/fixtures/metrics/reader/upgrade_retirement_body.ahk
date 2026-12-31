@@ -13,6 +13,9 @@
 #Include ../child_harness.ahk
 #Include ../../../../metrics/engine/reader/db.ahk
 
+class KLRLedgerSnapshotError extends Error {
+}
+
 class SQLiteConst {
 	static OK := 0
 }

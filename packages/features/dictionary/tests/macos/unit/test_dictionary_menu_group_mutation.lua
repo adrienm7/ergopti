@@ -45,7 +45,7 @@ local function with_rows(body)
 		lines = lines, events = {}, saves = true, applies = true,
 		settings = { correct = "auto", correct_send = true, completion = false, learn = true, languages = { "fr" },
 			disabled_apps = { "com.example.Mail" } },
-		waiting = { coming = {}, missing = {} },
+		waiting = { coming = {}, failed = {}, missing = {} },
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
@@ -146,7 +146,7 @@ local function register_shown_row_cases()
 
 	helpers.it("shows the languages whose words still come", function()
 		with_rows(function(Rows, world)
-			world.waiting = { coming = { "fr" }, missing = {} }
+			world.waiting = { coming = { "fr" }, failed = {}, missing = {} }
 			local row = Rows.languages(world.ctx)[2]
 			helpers.assert_eq(row, { label = "menu.hotstrings.dictionary.words_coming", disabled = true })
 		end)

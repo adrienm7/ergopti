@@ -51,6 +51,8 @@ local function with_owner(Recorder, body)
 	local files = {
 		stored = function(_, code) return state.stored[code] end,
 		expects = function() return true end,
+		failed = function() return false end,
+		follow_failures = function() end,
 		sync = function(_, codes) state.synced[#state.synced + 1] = codes end,
 		stop = function() state.stopped = true end,
 	}
@@ -152,7 +154,7 @@ local function leaving_cases(helpers, Recorder)
 			owner.release()
 			helpers.assert_nil(state.stopped)
 			helpers.assert_eq(owner.is_ready(), false)
-			helpers.assert_eq(owner.waiting(), { coming = {}, missing = {} })
+			helpers.assert_eq(owner.waiting(), { coming = {}, failed = {}, missing = {} })
 			local ok = pcall(owner.set_languages, {}, {})
 			helpers.assert_eq(ok, false, "languages need a started owner")
 		end)

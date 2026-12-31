@@ -241,11 +241,6 @@ _Updater_PublishOneClickRelease(Release, Request) {
 }
 
 _Updater_ActivateCachedRelease(Release, Request) {
-	; The self-update transaction still stops at a pause (its staging monitor,
-	; completion and swap), so an install asked while paused is refused visibly
-	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if _Updater_IsPaused()
-		return _Updater_RefuseInstallWhileSuspended()
 	if !_Updater_RequestMayPublish(Request)
 		return false
 	if !Updater_DownloadAndInstall(Release, Request)

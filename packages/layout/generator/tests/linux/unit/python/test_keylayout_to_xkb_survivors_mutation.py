@@ -42,6 +42,15 @@ class CommentTests(unittest.TestCase):
         self.assertEqual(result.key_symbols["AC01"][0], "a")
 
 
+class IntegerTests(unittest.TestCase):
+    def test_a_key_code_may_be_written_in_hexadecimal(self):
+        text = keylayout([[output("a")]])
+        for written in ("0x1A", "0X1a", "26"):
+            with self.subTest(written):
+                layout = converter.parse_keylayout(text.replace('code="0"', 'code="%s"' % written))
+                self.assertEqual(converter.unplaced_codes(layout, []), [26])
+
+
 class TerminatorLessStateTests(unittest.TestCase):
     """A state without a terminator types nothing on its own, never a word."""
 

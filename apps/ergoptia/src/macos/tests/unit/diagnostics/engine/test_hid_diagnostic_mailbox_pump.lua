@@ -31,6 +31,7 @@ local function pumped(body)
 				return {}, true
 			end,
 			cancel = function()
+				if seen.on_cancel then seen.on_cancel() end
 				if seen.cancel == "raise" then error("no timer", 0) end
 				return seen.cancel
 			end,
@@ -95,6 +96,81 @@ helpers.describe("HID mailbox: a callback from an earlier pump", function()
 				helpers.assert_eq(mailbox.start(), false)
 				helpers.assert_eq(mailbox.is_running(), false)
 			end
+		end)
+	end)
+end)
+
+--- Starts the pump with `nested` run while its scheduler arms the timer, then
+--- fires that timer over one pending record.
+--- @param nested function Receives (mailbox, seen); the pump is not yet armed.
+--- @return number pending Records the callback left.
+local function overtaken(nested)
+	local pending
+	pumped(function(mailbox, seen)
+		seen.every = function()
+			seen.every = nil
+			nested(mailbox, seen)
+			return {}, true
+		end
+		helpers.assert_eq(mailbox.start(), true)
+		mailbox.report_preview_provider_failure(1)
+		seen.pumps[1]()
+		pending = mailbox.status().pending
+	end)
+	return pending
+end
+
+--- Arms a timer whose native start did not commit.
+local function uncommitted() return {}, false end
+
+helpers.describe("HID mailbox: a pump overtaken while its timer is armed", function()
+	helpers.it("delivers when nothing came in between", function()
+		helpers.assert_eq(overtaken(function() end), 0)
+	end)
+
+	helpers.it("stays inert after another start, a stop or both", function()
+		helpers.assert_eq(overtaken(function(mailbox) mailbox.start() end), 1, "start")
+		helpers.assert_eq(overtaken(function(mailbox) mailbox.stop() end), 1, "stop")
+		helpers.assert_eq(overtaken(function(mailbox) mailbox.start(); mailbox.stop() end), 1, "start and stop")
+	end)
+
+	helpers.it("stays inert after a start that failed, and after two more it refused", function()
+		helpers.assert_eq(overtaken(function(mailbox, seen)
+			seen.every = uncommitted
+			mailbox.start()
+		end), 1, "one failed start")
+		helpers.assert_eq(overtaken(function(mailbox, seen)
+			seen.every, seen.cancel = uncommitted, false
+			for _ = 1, 3 do helpers.assert_eq(mailbox.start(), false) end
+		end), 1, "a failed start and two refused ones")
+	end)
+
+	helpers.it("stays inert after a start refused over the timer an earlier cleanup left", function()
+		pumped(function(mailbox, seen)
+			seen.every, seen.cancel = uncommitted, false
+			helpers.assert_eq(mailbox.start(), false)
+			local outer
+			-- While the leftover timer is canceled, a failed start leaves another
+			-- one behind: its cleanup is refused, so only the next start is counted.
+			local cancels = 0
+			seen.on_cancel = function()
+				cancels = cancels + 1
+				local rank = cancels
+				if rank == 1 then mailbox.start() end
+				seen.cancel = rank <= 2
+			end
+			local arms = 0
+			seen.every = function()
+				arms = arms + 1
+				if arms == 1 then return uncommitted() end
+				outer = seen.pumps[#seen.pumps]
+				helpers.assert_eq(mailbox.start(), false, "refused over the timer left behind")
+				return {}, true
+			end
+			helpers.assert_eq(mailbox.start(), true)
+			mailbox.report_preview_provider_failure(1)
+			outer()
+			helpers.assert_eq(mailbox.status().pending, 1)
 		end)
 	end)
 end)
