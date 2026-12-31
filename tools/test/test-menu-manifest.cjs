@@ -44,7 +44,8 @@ const parseToml = (source) => tomlOwnData(parseTomlSource(source));
 
 const REPO_ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
-const MENU_PATH = resolve(SHARED, 'menu/data/menu_manifest.json');
+const MENU_REL = repoPaths.rel('ergoptia.shared', 'menu/data/menu_manifest.json');
+const MENU_PATH = resolve(REPO_ROOT, MENU_REL);
 const MANIFEST_PATH = resolve(SHARED, 'settings/data/features/manifest.toml');
 // The hand-edited tray-menu source: the [menu] tables live here, not in MANIFEST_PATH.
 const { MENU_SOURCE_PATH } = require('../lib/menu/menu-source.cjs');
@@ -385,7 +386,7 @@ function checkChoiceProjection() {
 			fixture,
 			repoPath('{ergoptia.shared}/settings/data/features/manifest.toml')
 		);
-		const output = path.join(fixture, repoPath('{ergoptia.shared}/menu/data/menu_manifest.json'));
+		const output = path.join(fixture, MENU_REL);
 		fs.mkdirSync(path.dirname(manifest), { recursive: true });
 		fs.mkdirSync(path.dirname(output), { recursive: true });
 		const original = combinedCompilerSource();
@@ -4462,7 +4463,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const path = require('node:path');
 	const vm = require('node:vm');
 	const shared = repoPaths.abs('ergoptia.shared');
-	const declared = JSON.parse(readSourceFile(path.join(shared, 'menu/data/menu_manifest.json')));
+	const declared = JSON.parse(readSourceFile(MENU_PATH));
 	const expected = JSON.parse(
 		readSourceFile(path.join(shared, 'tests/corpus/menus/profile_section_headings.json'))
 	);
@@ -5790,7 +5791,7 @@ console.log(
 			fixture,
 			repoPath('{ergoptia.shared}/settings/data/features/manifest.toml')
 		);
-		const output = path.join(fixture, repoPath('{ergoptia.shared}/menu/data/menu_manifest.json'));
+		const output = path.join(fixture, MENU_REL);
 		const en = path.join(fixture, repoPaths.rel('i18n', 'data/locales/en.json'));
 		const original = combinedCompilerSource(path.join(fixture, repoPath('{ergoptia.shared}')));
 		const addition = corpus.rows
@@ -6284,7 +6285,7 @@ console.log(
 			fixture,
 			repoPath('{ergoptia.shared}/settings/data/features/manifest.toml')
 		);
-		const output = path.join(fixture, repoPath('{ergoptia.shared}/menu/data/menu_manifest.json'));
+		const output = path.join(fixture, MENU_REL);
 		const original = combinedCompilerSource(path.join(fixture, repoPath('{ergoptia.shared}')));
 		const compile = (rows, extra = '') => {
 			const addition = rows
@@ -8741,7 +8742,7 @@ console.log(
 			fixture,
 			repoPath('{ergoptia.shared}/settings/data/features/manifest.toml')
 		);
-		const output = path.join(fixture, repoPath('{ergoptia.shared}/menu/data/menu_manifest.json'));
+		const output = path.join(fixture, MENU_REL);
 		fs.mkdirSync(path.dirname(manifest), { recursive: true });
 		fs.mkdirSync(path.dirname(output), { recursive: true });
 		const toml = (rows) =>
