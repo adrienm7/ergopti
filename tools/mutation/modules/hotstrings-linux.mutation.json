@@ -28,13 +28,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
-			"source": "table.sort(groups, function(left, right) return left.id < right.id end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Category ids are unique table keys, so < and <= order them identically."
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/scope.lua",
 			"source": "local segments = KeyPath.parse(row.section, true)",
 			"original": "true",
 			"replacement": "false",

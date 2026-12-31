@@ -119,20 +119,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/common/matcher/init.lua",
-			"source": "if size == 1 then return true end",
-			"original": "size == 1",
-			"replacement": "false",
-			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
-		},
-		{
-			"file": "{hotstrings}/src/common/matcher/init.lua",
-			"source": "if size == 1 then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
-		},
-		{
-			"file": "{hotstrings}/src/common/matcher/init.lua",
 			"source": "local first = s:byte(1)",
 			"original": "1",
 			"replacement": "2",
@@ -319,13 +305,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Only a number is read as a time; false and true are both no time."
-		},
-		{
-			"file": "{hotstrings}/src/common/matcher/init.lua",
-			"source": "if is_single_codepoint(ch) then",
-			"original": "is_single_codepoint(ch)",
-			"replacement": "false",
-			"reason": "The split path yields the same codepoints as the one-character shortcut."
 		},
 		{
 			"file": "{hotstrings}/src/common/matcher/init.lua",

@@ -179,27 +179,54 @@ Test-Case 'a folder Windows does not let go is a failure of its own, or added to
 	}
 }
 
+# The table the watcher reads once at each look: a busy host can take long to give it a turn,
+# so a test waits for its looks and never for a time.
+Add-Doubles @'
+public class WatchedTransfer : System.Collections.Hashtable {
+	int looks;
+	public int Looks { get { return System.Threading.Volatile.Read(ref looks); } }
+	public WatchedTransfer(long held) { base["held"] = held; }
+	public override object this[object key] {
+		get { System.Threading.Interlocked.Increment(ref looks); return base[key]; }
+		set { base[key] = value; }
+	}
+}
+'@
+$MostWaitMs = 60000
+
 <#
 .SYNOPSIS
-Watches a capture while a body changes it; gives the lines printed.
+Waits until the watcher has read the capture as it is now, from start to end.
 #>
-function Watch-Progress([scriptblock]$Work, [int64]$Total = 200, [hashtable]$Transfer = @{ held = [int64]0 }) {
+function Wait-Look {
+	# The first look may have read the size before the last change.
+	$Seen = $World.Watched.Looks + 2
+	if (-not [System.Threading.SpinWait]::SpinUntil([Func[bool]] { $World.Watched.Looks -ge $Seen }, $MostWaitMs)) { throw 'The watcher looks no more.' }
+}
+
+<#
+.SYNOPSIS
+Watches a capture while it takes each size in turn; gives the lines printed.
+#>
+function Watch-Progress([int[]]$Sizes, [int64]$Held = 0) {
 	$Writer = [System.IO.StringWriter]::new()
 	Write-WindowsFile 'C:\capture.bin' ''
-	$Watcher = Start-OllamaArchiveProgress 'C:\capture.bin' $Total 5 $Writer $Transfer
-	try { & $Work } finally { Stop-OllamaArchiveProgress $Watcher }
+	$World.Watched = [WatchedTransfer]::new($Held)
+	$Watcher = Start-OllamaArchiveProgress 'C:\capture.bin' 200 5 $Writer $World.Watched
+	try {
+		Wait-Look
+		foreach ($Size in $Sizes) { [System.IO.File]::WriteAllBytes([Drive]::At('C:\capture.bin'), [byte[]]::new($Size)); Wait-Look }
+	} finally { Stop-OllamaArchiveProgress $Watcher }
 	return ,@($Writer.ToString().Trim().Split("`n") | ForEach-Object { $_.Trim() })
 }
 
 Test-Case 'the bar moves by whole percents, up only, and to the end' {
 	New-Disk
-	$Grow = { param($Bytes) [System.IO.File]::WriteAllBytes([Drive]::At('C:\capture.bin'), [byte[]]::new($Bytes)); [System.Threading.Thread]::Sleep(60) }
 	$Line = { param($Bytes) '{"phase":"transfer","bytes":' + $Bytes + ',"total":200}' }
-	Assert-Equal (Watch-Progress { [System.Threading.Thread]::Sleep(60); & $Grow 1; & $Grow 3; & $Grow 100; & $Grow 50; & $Grow 200 }) @((& $Line 0), (& $Line 3), (& $Line 100), (& $Line 200)) 'half a percent and a step back print nothing'
-	$Transfer = [hashtable]::Synchronized(@{ held = [int64]100 })
-	Assert-Equal (Watch-Progress { [System.Threading.Thread]::Sleep(60); & $Grow 50 } 200 $Transfer) @((& $Line 100), (& $Line 150)) 'the bytes already kept count'
-	Assert-Equal (Watch-Progress { [System.Threading.Thread]::Sleep(60); & $Grow 250 } 200)[-1] (& $Line 250)
-	Assert-Equal @((Watch-Progress { [System.Threading.Thread]::Sleep(60); & $Grow 250; & $Grow 400 } 200)).Count 2 'never past one hundred percent'
+	Assert-Equal (Watch-Progress 1, 3, 100, 50, 200) @((& $Line 0), (& $Line 3), (& $Line 100), (& $Line 200)) 'half a percent and a step back print nothing'
+	Assert-Equal (Watch-Progress 50 100) @((& $Line 100), (& $Line 150)) 'the bytes already kept count'
+	Assert-Equal (Watch-Progress 250) @((& $Line 0), (& $Line 250))
+	Assert-Equal (Watch-Progress 250, 400).Count 2 'never past one hundred percent'
 }
 
 Test-Case 'a bar that breaks is told, and never the failure of the download' {
