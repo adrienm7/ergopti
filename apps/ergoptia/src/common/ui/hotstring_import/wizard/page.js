@@ -44,13 +44,13 @@ var HOTSTRING_IMPORT_WIZARD_PARTS = (function () {
 	/**
 	 * Builds an element.
 	 * @param {string} tag - The tag.
-	 * @param {Object} [attributes] - Attributes; `text` sets the text, `on` the listeners.
+	 * @param {Object} attributes - Attributes; `text` sets the text, `on` the listeners.
 	 * @param {Array<Node|string>} [children] - The children.
 	 * @returns {HTMLElement} The element.
 	 */
 	function el(tag, attributes, children) {
 		const node = document.createElement(tag);
-		for (const [name, value] of Object.entries(attributes || {})) {
+		for (const [name, value] of Object.entries(attributes)) {
 			if (value === null || value === undefined || value === false) continue;
 			if (name === 'text') node.textContent = value;
 			else if (name === 'on')

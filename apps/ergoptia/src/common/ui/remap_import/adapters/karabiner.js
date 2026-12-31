@@ -92,7 +92,7 @@ REMAP_IMPORT_PARTS.KARABINER_MODS = {
 	/** The remap a basic manipulator makes. */
 	parts.readKarabiner = (manipulator, ctx) => {
 		const refused = refusal(manipulator, ctx);
-		const from = key(manipulator.from || {});
+		const from = key(manipulator.from);
 		if (refused) return { key: from, ...refused };
 		const { to = [], to_if_alone: alone = [], to_if_held_down: held = [] } = manipulator;
 		const tap = alone.length ? alone[0] : to[0];

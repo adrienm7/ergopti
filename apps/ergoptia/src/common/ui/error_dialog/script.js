@@ -80,7 +80,7 @@
 	function setStatus(text, kind) {
 		var status = document.getElementById('status');
 		status.textContent = text;
-		status.className = 'status ' + (kind || 'info');
+		status.className = 'status ' + kind;
 	}
 
 	/**

@@ -690,11 +690,7 @@
 		// heading at the level it is read at.
 		var headingTag = _headingTags(container, settings.topLevel);
 		if (!headingTag) return;
-		var leveled = {};
-		for (var name in settings) {
-			if (Object.prototype.hasOwnProperty.call(settings, name)) leveled[name] = settings[name];
-		}
-		leveled.headingTag = headingTag;
+		var leveled = Object.assign({}, settings, { headingTag: headingTag });
 		container.replaceChildren();
 		_renderBlocks(lines, container, leveled, false);
 	}

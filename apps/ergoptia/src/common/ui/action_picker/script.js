@@ -130,7 +130,6 @@ function pageString(key) {
 
 function init(data) {
 	if (initialized) return;
-	data = data || {};
 	strings.noResults = data.noResults || 'No matching action';
 
 	el('title').textContent = data.title || '';
@@ -834,19 +833,18 @@ function fillPromptChoices(value) {
 	count.value = current && current.numPredictions !== null ? String(current.numPredictions) : '';
 }
 
-// The vision choice an id names, or null.
-function findVisionChoice(value) {
-	for (const choice of visionChoices) if (choice.value === value) return choice;
-	return null;
+// The vision choice the backend list shows: its options are these choices.
+function shownVisionChoice() {
+	const { value } = el('param-vision-provider');
+	return visionChoices.find((choice) => choice.value === value);
 }
 
 // Shows the selected backend's default model, or that it needs one.
 function updateVisionModelHint() {
-	const choice = findVisionChoice(el('param-vision-provider').value);
-	el('param-vision-model').placeholder =
-		choice && choice.defaultModel
-			? (paramStrings.visionModelDefault || '{1}').replace('{1}', choice.defaultModel)
-			: paramStrings.visionModelRequired || '';
+	const { defaultModel } = shownVisionChoice();
+	el('param-vision-model').placeholder = defaultModel
+		? (paramStrings.visionModelDefault || '{1}').replace('{1}', defaultModel)
+		: paramStrings.visionModelRequired || '';
 }
 
 // Fills the backend choices and the model field from the binding's value.
@@ -883,8 +881,7 @@ function visionChoiceValue() {
 	const backend = el('param-vision-provider').value;
 	const model = trimmed(el('param-vision-model').value);
 	if (model !== '') return backend + '|' + model;
-	const choice = findVisionChoice(backend);
-	return choice && choice.defaultModel ? backend : null;
+	return shownVisionChoice().defaultModel ? backend : null;
 }
 
 // The value the prompt choices describe.

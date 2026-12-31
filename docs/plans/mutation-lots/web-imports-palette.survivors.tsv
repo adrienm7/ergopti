@@ -565,7 +565,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/remap_import/adapters/kanata.js	62	survived	string	'shift'	''
 {lab.ui}/remap_import/adapters/kanata.js	63	survived	string	'win'	''
 {lab.ui}/remap_import/adapters/kanata.js	64	survived	string	'win'	''
-{lab.ui}/remap_import/adapters/kanata.js	73	survived	condition	typeof value === 'string'	true
 {lab.ui}/remap_import/adapters/kanata.js	78	survived	logic	&&	||
 {lab.ui}/remap_import/adapters/kanata.js	79	survived	condition	Array.isArray(hold)	true
 {lab.ui}/remap_import/adapters/kanata.js	82	survived	condition	head === 'multi' && rest.every((part) => KANATA_MODS[part])	true
@@ -2108,7 +2107,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/wizard/found.js	46	uncovered	string	`${t('import.detected.copy_path')} ${tool.name}`	``
 {lab.ui}/hotstring_import/wizard/found.js	46	uncovered	string	'import.detected.copy_path'	''
 {lab.ui}/hotstring_import/wizard/found.js	60	uncovered	logic	||	&&
-{lab.ui}/hotstring_import/wizard/found.js	60	uncovered	logic	||	&&
 {lab.ui}/hotstring_import/wizard/found.js	62	uncovered	return	[location.base === 'HOME' ? '~' : `%${location.base}%`.replace(/^%(XDG_\w+)%$/, '$$$1')] .concat(location.segments) .joi	undefined
 {lab.ui}/hotstring_import/wizard/found.js	62	uncovered	condition	location.base === 'HOME'	true
 {lab.ui}/hotstring_import/wizard/found.js	62	uncovered	condition	location.base === 'HOME'	false
@@ -2650,7 +2648,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_palette/page/actions.js	23	survived	string	'hotstring_palette.action.copy'	''
 {lab.ui}/hotstring_palette/page/actions.js	24	survived	string	'hotstring_palette.action.edit'	''
 {lab.ui}/hotstring_palette/page/actions.js	25	survived	string	'hotstring_palette.action.share'	''
-{lab.ui}/hotstring_palette/page/actions.js	31	survived	condition	!entry	false
 {lab.ui}/hotstring_palette/page/actions.js	33	survived	number	0	1
 {lab.ui}/hotstring_palette/page/actions.js	34	survived	string	'hotstring_palette.actions_label'	''
 {lab.ui}/hotstring_palette/page/actions.js	36	survived	string	''	'mutated'
@@ -2854,9 +2851,6 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_import/plan/advise_losses.js	43	survived	boolean	false	true
 {lab.ui}/hotstring_import/plan/advise_losses.js	43	survived	logic	&&	||
 {lab.ui}/hotstring_import/wizard/finish.js	13	survived	statement	(function (parts) { 'use strict'; const { state, t } = parts; function onConfirm() { if (!state.planned) return; const a	void 0
-{lab.ui}/hotstring_import/wizard/finish.js	19	uncovered	condition	!state.planned	true
-{lab.ui}/hotstring_import/wizard/finish.js	19	uncovered	condition	!state.planned	false
-{lab.ui}/hotstring_import/wizard/finish.js	19	uncovered	negation	!	
 {lab.ui}/hotstring_import/wizard/finish.js	25	uncovered	statement	HotstringEditorPort.replace(applied.data)	void 0
 {lab.ui}/hotstring_import/wizard/finish.js	30	uncovered	statement	state.renamed.clear()	void 0
 {lab.ui}/hotstring_import/wizard/finish.js	31	uncovered	statement	state.excluded.clear()	void 0

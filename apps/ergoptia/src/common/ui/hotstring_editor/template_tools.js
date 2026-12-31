@@ -105,8 +105,7 @@ function onResultsChanged(count) {
 		onTemplateToggle();
 	}
 	box.disabled = count > 0 || templatePendingReason() !== null;
-	if (resultsFormCache)
-		document.getElementById('desc-template').textContent = templateDescription(box.checked);
+	document.getElementById('desc-template').textContent = templateDescription(box.checked);
 }
 
 /** Why a text cannot be one of several results, in plain words, or null. */

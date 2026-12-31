@@ -119,8 +119,7 @@ function setKind(kind, title, subtitle, session) {
 	document.body.classList.add('mode-' + mode, 'kind-' + kind);
 
 	const titleEl = document.getElementById('title');
-	const kindTitle = KIND_TITLE_KEYS[kind] ? _t(KIND_TITLE_KEYS[kind]) || kind : kind;
-	if (titleEl) titleEl.textContent = title || kindTitle || _t('download_window.title');
+	if (titleEl) titleEl.textContent = title || _t(KIND_TITLE_KEYS[kind]) || kind;
 
 	const subtitleEl = document.getElementById('subtitle');
 	if (subtitleEl) subtitleEl.textContent = subtitle || '';
