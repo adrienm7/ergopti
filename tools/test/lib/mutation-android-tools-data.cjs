@@ -112,7 +112,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/hotstrings.json`, {
 		families,
 		typedKeys: { enter: '\n' },
-		exchange: { file: 'a.toml' }
+		exchange: { file: 'a.toml' },
+		proposals: { most: 4 }
 	});
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
