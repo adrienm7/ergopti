@@ -26,11 +26,11 @@
 
 ; AHK v2 fat-arrow lambdas do not support try/catch, for-with-break, or
 ; multi-statement if blocks — extract everything into named functions.
-_MetaResolveGitRange() {
-	Head := _MetaGitRead("rev-parse --verify HEAD")
+_MetaResolveGitRange(Repository) {
+	Head := _MetaGitRead(Repository, "rev-parse --verify HEAD")
 	AssertEqual(0, Head.code, "commit audit requires Git and a readable HEAD")
 	for Ref in ["origin/dev", "origin/main"] {
-		Check := _MetaGitRead("rev-parse --verify --quiet " . Ref)
+		Check := _MetaGitRead(Repository, "rev-parse --verify --quiet " . Ref)
 		if Check.code = 0
 			return Ref . "..HEAD"
 		AssertEqual(1, Check.code, "only an absent upstream may select the local-history fallback")
@@ -40,10 +40,12 @@ _MetaResolveGitRange() {
 
 ; Arguments are fixed audit commands, never repository text. Each invocation
 ; owns its receipt so concurrent worktrees cannot substitute stale Git output.
-_MetaGitRead(Arguments) {
+; Git is told the repository and never started inside it: the console helper that
+; cmd starts there can outlive cmd, and Windows then refuses to delete the folder.
+_MetaGitRead(Repository, Arguments) {
 	TempFile := _FSWL_Path()
 	try {
-		Code := RunWait('cmd /d /c git ' . Arguments . ' > "' . TempFile . '" 2>nul', , "Hide")
+		Code := RunWait('cmd /d /c git -C "' . Repository . '" ' . Arguments . ' > "' . TempFile . '" 2>nul', , "Hide")
 		return {code: Code, output: FileRead(TempFile, "UTF-8")}
 	} finally {
 		if FileExist(TempFile)
@@ -51,8 +53,8 @@ _MetaGitRead(Arguments) {
 	}
 }
 
-_MetaCheckNoCoauthor() {
-	Result := _MetaGitRead("log " . _MetaResolveGitRange() . " --format=%B")
+_MetaCheckNoCoauthor(Repository) {
+	Result := _MetaGitRead(Repository, "log " . _MetaResolveGitRange(Repository) . " --format=%B")
 	AssertEqual(0, Result.code, "git log must succeed before commit content can be audited")
 	Body := Result.output
 	if Body = ""
@@ -76,11 +78,10 @@ _MetaCheckNoCoauthor() {
 		"Found 'Co-Authored-By' trailer in new commits (forbidden by conventions)")
 }
 
-Test("meta: no Co-Authored-By trailers in new commits", _MetaCheckNoCoauthor)
+Test("meta: no Co-Authored-By trailers in new commits", () => _MetaCheckNoCoauthor(A_WorkingDir))
 
 _MetaCoauthorFixture(Scenario) {
 	Root := _FSWL_Path() . "-commit-check"
-	PreviousDirectory := A_WorkingDir
 	OwnsRoot := false
 	try {
 		AssertFalse(DirExist(Root))
@@ -99,14 +100,12 @@ _MetaCoauthorFixture(Scenario) {
 			if Scenario = "synced"
 				AssertEqual(0, RunWait('git -C "' . Root . '" update-ref refs/remotes/origin/dev HEAD', , "Hide"))
 		}
-		SetWorkingDir(Root)
 		if Scenario = "forbidden" || Scenario = "missing"
-			AssertThrows(_MetaCheckNoCoauthor,
+			AssertThrows(_MetaCheckNoCoauthor.Bind(Root),
 				Scenario = "forbidden" ? "a short fresh clone must still inspect its commit" : "Git failure must not count as a passing audit")
 		else
-			_MetaCheckNoCoauthor()
+			_MetaCheckNoCoauthor(Root)
 	} finally {
-		SetWorkingDir(PreviousDirectory)
 		if OwnsRoot && DirExist(Root)
 			DirDelete(Root, true)
 	}
