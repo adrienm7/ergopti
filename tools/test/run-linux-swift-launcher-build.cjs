@@ -20,11 +20,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { expand } = require('../lib/repo-paths.cjs');
-const { prepare } = require('../mutation/swift/prepare-package.cjs');
-const { compile, toolchain } = require('../mutation/swift/woven-build.cjs');
 
 const ERRORS_TOLD = 20;
 const ERROR_LINE = /^\S.*\berror: /;
+
+// Loaded at the first call: they read the launcher's package, and verify-change loads this file for each change.
+const prepare = (target) => require('../mutation/swift/prepare-package.cjs').prepare(target);
+const compile = (...build) => require('../mutation/swift/woven-build.cjs').compile(...build);
+const toolchain = () => require('../mutation/swift/woven-build.cjs').toolchain();
 
 /** Why this host cannot compile the launcher, or nothing. */
 function unavailable(find = toolchain) {
