@@ -16,8 +16,8 @@ const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
 const h = require('./lib/harness.cjs');
 const { SOURCE } = h;
-const swift = h.fresh('swift_xctest_evidence.cjs');
-const notice = require(h.diagnostics('owned_program_xctest_notice.cjs'));
+const swift = h.fresh('macos/xctest/swift_xctest_evidence.cjs');
+const notice = require(h.diagnostics('macos/xctest/owned_program_xctest_notice.cjs'));
 
 const SUITE = 'OwnedProgramWorkerTests';
 const METHODS = [
@@ -317,10 +317,10 @@ test('main defaults to the process arguments and console', (t) => {
 
 test('the command line exits with the own verdict', (t) => {
 	const { log, verdict } = files(t, full());
-	const good = h.cli('owned_program_xctest_notice.cjs', [verdict, log, SOURCE]);
+	const good = h.cli('macos/xctest/owned_program_xctest_notice.cjs', [verdict, log, SOURCE]);
 	assert.equal(good.status, 0);
 	assert.equal(good.stdout, line('notice', SOURCE, COMPLETE) + '\n');
-	assert.equal(h.cli('owned_program_xctest_notice.cjs', []).status, 1);
+	assert.equal(h.cli('macos/xctest/owned_program_xctest_notice.cjs', []).status, 1);
 });
 
 test('the widest exit status is evidence', () => {

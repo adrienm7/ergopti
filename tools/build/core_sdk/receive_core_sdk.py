@@ -59,7 +59,7 @@ _REFUSED = []
 
 
 def _load_owner(repository):
-    path = repository / "tools/diagnostics/macos_owned_process.py"
+    path = repository / "tools/diagnostics/macos/processes/macos_owned_process.py"
     require = source.require
     require(path.resolve(strict=True) == path and path.is_file(), "Process guardian redirects")
     before = path.lstat()

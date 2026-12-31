@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const { readReceipt, HEADER, COMPLETE } = h.fresh('windows_group7_receipt.cjs');
+const { readReceipt, HEADER, COMPLETE } = h.fresh('windows/windows_group7_receipt.cjs');
 
 const BACKENDS = ['SendEvent', 'SendInput'];
 const CASES = ['long-text', 'unicode-text', 'clipboard-paste'];
@@ -205,7 +205,7 @@ test('the command line writes the receipt or names the refusal', (t) => {
 	const directory = h.tmp(t);
 	const input = h.write(directory, 'stdout', output());
 	const out = directory + '/receipt.json';
-	const call = (...args) => h.cli('windows_group7_receipt.cjs', args);
+	const call = (...args) => h.cli('windows/windows_group7_receipt.cjs', args);
 	const good = call(input, '3', 'idle', 'ahk-before-native', out);
 	assert.equal(good.status, 0, good.stderr);
 	assert.equal(

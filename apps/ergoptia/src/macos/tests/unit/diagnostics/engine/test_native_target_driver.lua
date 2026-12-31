@@ -5,7 +5,7 @@
 local helpers = require("tests.helpers")
 
 local TIMEOUT_NS = 2000000000
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274-target.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274/target/hs274-target.lua")
 local CONFIG = { target_request = "/private/request.json", target_response = "/private/response.json", target_pid = 42 }
 
 local function native(state)

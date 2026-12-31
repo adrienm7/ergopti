@@ -7,7 +7,7 @@ window. This also works while the application exposes only its notification-area
 icon. Use the x64 Windows PowerShell host and the executable's verified SHA-256:
 
 ```powershell
-powershell.exe -NoProfile -File tools/diagnostics/open_windows_diagnostics.ps1 `
+powershell.exe -NoProfile -File tools/diagnostics/windows/open_windows_diagnostics.ps1 `
     -TargetProcessId 1234 `
     -ExpectedExecutableSha256 '<64 hexadecimal characters>'
 ```

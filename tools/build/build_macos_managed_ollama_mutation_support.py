@@ -13,7 +13,7 @@ TOOL = HERE / "build-macos-managed-ollama.py"
 BUILDER = load(TOOL, "managed_ollama_producer")
 REAL_CONTRACT = json.loads((ROOT / BUILDER.RUNTIME_CONTRACT).read_text(encoding="utf-8"))
 RELEASE_DATA = f"{SHARED}/ai/data/ollama_release.json"
-OWNER_SOURCE = f"{DIAGNOSTICS}/macos_owned_process.py"
+OWNER_SOURCE = f"{DIAGNOSTICS}/macos/processes/macos_owned_process.py"
 BRIDGE = f"{SHARED}/core/network/native/go/native_http"
 SOURCES = [
     f"{BRIDGE}/transport.go",

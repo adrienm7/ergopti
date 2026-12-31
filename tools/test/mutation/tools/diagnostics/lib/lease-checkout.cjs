@@ -23,12 +23,12 @@ const SOURCE = fs.readFileSync(path.join(REPO, TEST_FILE), 'utf8');
 const WORKER = fs.readFileSync(path.join(REPO, WORKER_FILE), 'utf8');
 const EXTRA = [
 	rel('github.workflows', 'ci-macos.yml'),
-	rel('tools', 'diagnostics', 'lease_silence_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'run_lease_silence_native.sh'),
-	rel('tools', 'diagnostics', 'lease_silence_swift_child.sh'),
+	rel('tools', 'diagnostics', 'macos/xctest/lease_silence_xctest_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/run_lease_silence_native.sh'),
+	rel('tools', 'diagnostics', 'macos/xctest/lease_silence_swift_child.sh'),
 	rel('tools.test', 'test-lease-silence-xctest-evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/swift_xctest_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/native_pac_source_evidence.cjs'),
 	rel('tools.lib', 'closed-json.cjs')
 ];
 

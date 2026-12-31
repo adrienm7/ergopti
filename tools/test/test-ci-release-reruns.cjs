@@ -128,7 +128,7 @@ const MANAGED_PUBLICATION_SOURCES = [
 	repoPaths.rel('ai', 'data/managed_ollama_bootstrap.json'),
 	repoPaths.rel('ai', 'data/managed_ollama_environment.json'),
 	'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-	'tools/diagnostics/macos_owned_process.py',
+	'tools/diagnostics/macos/processes/macos_owned_process.py',
 	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_posix.go',
 	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_darwin.go',
 	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_linux.go',

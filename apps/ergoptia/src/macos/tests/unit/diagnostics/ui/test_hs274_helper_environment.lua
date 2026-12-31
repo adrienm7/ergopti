@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local RepoRoot = require("core.text.engine.repo_root")
 
 local DRIVER = helpers.driver_root():gsub("[/\\]+$", "")
-local FIXTURE = helpers.driver_root() .. RepoRoot.id_from_tree("tools", "diagnostics/hs274-helper-environment.lua")
+local FIXTURE = helpers.driver_root() .. RepoRoot.id_from_tree("tools", "diagnostics/hs274/target/hs274-helper-environment.lua")
 local CONFIG_PATH = assert(FIXTURE:match("^(.+)/[^/]+$")) .. "/helper-environment-config.json"
 local RUNNER = "core.process.adapters.shell_runner"
 local LOGGER = "core.logger.engine.logger"

@@ -10,7 +10,7 @@
 
 const assert = require('node:assert/strict');
 const h = require('./harness.cjs');
-const { readTrace } = h.fresh('windows_group7_trace.cjs');
+const { readTrace } = h.fresh('windows/windows_group7_trace.cjs');
 
 const EXPECTED = { samples: 3, sequence: 'ahk-before-native' };
 const MARKER = '0x00000000FFC3D42E';

@@ -143,7 +143,7 @@ local function with_diagnostic(scenario)
 		local environment = setmetatable({ hs = hs, package = { path = package.path } }, { __index = _G })
 		environment._G = environment
 		local ok, failure = xpcall(function()
-			assert(loadfile(root .. "/tools/diagnostics/macos_webview_binding.lua", "t", environment))()
+			assert(loadfile(root .. "/tools/diagnostics/macos/windows/macos_webview_binding.lua", "t", environment))()
 			h.probe = environment.ERGOPTI_WEBVIEW_BINDING_PROBE
 			function h.result() return h.writes["result.json.tmp"] end
 			scenario(h)

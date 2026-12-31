@@ -155,9 +155,11 @@ class Names(Base):
     def test_assembly_modules(self):
         wanted = {
             "fixed_owned_source_provider": self.dependency("remap_runtime_patch.py"),
-            "hs274_raw_patch": rel("tools", "diagnostics", "hs274_raw_patch.py"),
+            "hs274_raw_patch": rel("tools", "diagnostics", "hs274/native/hs274_raw_patch.py"),
             "fixed_owned_producer": self.dependency("remap_runtime_producer.py"),
-            "fixed_owned_source_stream": rel("tools", "diagnostics", "hs274_stream_patch.py"),
+            "fixed_owned_source_stream": rel(
+                "tools", "diagnostics", "hs274/native/hs274_stream_patch.py"
+            ),
             "fixed_owned_source_transport": self.dependency("remap_runtime_auth_transport.py"),
             "fixed_official_vhd_source_transport": self.dependency(
                 "remap_runtime_vhd_transport.py"

@@ -4,7 +4,7 @@
 --- about the focused window must stop the run, and each privacy filter applies.
 local helpers = require("tests.helpers")
 
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274-context.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274/target/hs274-context.lua")
 
 local function window_double(state)
 	local app = { name = function() return state.app_name end, pid = function() return state.app_pid end,

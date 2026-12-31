@@ -3,7 +3,10 @@
 
 /** Independent single-case transcript controls; these are not native execution receipts. */
 const assert = require('node:assert/strict');
-const { evaluate, context } = require('../diagnostics/lease_silence_xctest_evidence.cjs');
+const {
+	evaluate,
+	context
+} = require('../diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs');
 const name =
 	'-[ErgoptiPlusTests.KarabinerLeaseWorkerTests testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady]';
 const lines = [
@@ -135,7 +138,7 @@ check('invalid source run or architecture identity is refused', () => {
 passed += (() => {
 	'use strict';
 	const assert = require('node:assert/strict');
-	const judge = require('../diagnostics/lease_silence_xctest_evidence.cjs');
+	const judge = require('../diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs');
 	let passed = 0;
 	function check(name, fn) {
 		fn();
@@ -185,7 +188,7 @@ passed += (() => {
 	return passed;
 })();
 check('a second LF cannot qualify a direct-child status', () => {
-	const judge = require('../diagnostics/lease_silence_xctest_evidence.cjs');
+	const judge = require('../diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs');
 	assert.throws(() => judge.parseChildStatus('0\n\n'));
 });
 // The native cell refuses at "begin" when the frozen method or role hash
@@ -193,7 +196,7 @@ check('a second LF cannot qualify a direct-child status', () => {
 check('the frozen native method and role hashes match the checked-in Swift', () => {
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const judge = require('../diagnostics/lease_silence_xctest_evidence.cjs');
+	const judge = require('../diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs');
 	const launcher = path.join(__dirname, '../../apps/ergoptia/src/macos/launcher');
 	const test = fs.readFileSync(
 		path.join(launcher, 'Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift'),

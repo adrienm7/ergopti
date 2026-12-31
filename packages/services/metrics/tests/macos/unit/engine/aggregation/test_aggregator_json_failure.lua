@@ -64,7 +64,7 @@ helpers.describe('aggregate JSON serialization failure', function()
 import importlib.util,os,sys,tempfile,json
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location('bridge',root/'tools/diagnostics/hs274_persistence_test.py')
+spec=importlib.util.spec_from_file_location('bridge',root/'tools/diagnostics/hs274/session/tests/hs274_persistence_test.py')
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge);bridge.ROOT=root
 os.environ['ERGOPTI_PHYSICAL_SOURCE_ROOT']=str(root)
 with tempfile.TemporaryDirectory(prefix='ergopti-json-failure-') as tmp:

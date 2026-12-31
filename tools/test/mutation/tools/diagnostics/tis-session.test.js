@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const { validate } = h.fresh('tis_evidence_transport.cjs');
+const { validate } = h.fresh('macos/xctest/tis_evidence_transport.cjs');
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SESSION = 'a'.repeat(64);
@@ -311,11 +311,11 @@ test('descriptors are closed on success and refusal', (t) => {
 
 test('the command line reports the record count or one fixed error', (t) => {
 	const root = session(t);
-	const good = h.cli('tis_evidence_transport.cjs', [root, SESSION]);
+	const good = h.cli('macos/xctest/tis_evidence_transport.cjs', [root, SESSION]);
 	assert.equal(good.status, 0);
 	assert.equal(good.stdout, '[OK] Closed TIS diagnostic session: 2 records.\n');
 	for (const args of [[root], [root, SESSION, 'x'], [root, BUNDLE]]) {
-		const bad = h.cli('tis_evidence_transport.cjs', args);
+		const bad = h.cli('macos/xctest/tis_evidence_transport.cjs', args);
 		assert.equal(bad.status, 1, args.join(' '));
 		assert.equal(bad.stderr, '::error::TIS diagnostic session is incomplete or refused\n');
 		assert.equal(bad.stdout, '');

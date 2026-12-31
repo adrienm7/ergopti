@@ -4,7 +4,7 @@
 --- home, a stock runtime or a foreign executable must be recorded as an error.
 local helpers = require("tests.helpers")
 
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos_cold_bootstrap.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/launch/macos_cold_bootstrap.lua")
 local STUBS = { "ai.adapters.python_interpreter", "ai.adapters.native_bootstrap_pty",
 	"core.process.adapters.task_lifecycle", "ai.engine.local_servers.mlx_deps_checker", "updater.ui.download_window" }
 

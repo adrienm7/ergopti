@@ -438,7 +438,7 @@ class SDKRouteControls(unittest.TestCase):
     def protected_source_fixture(self, root):
         repository = Path(__file__).resolve().parents[2]
         for relative in (
-            "tools/diagnostics/hs274_native_build.py",
+            "tools/diagnostics/hs274/session/hs274_native_build.py",
             "tools/build/remap_runtime_source.py",
             "tools/build/remap_runtime_build.py",
             "tools/build/core_sdk/operational_core_source.py",

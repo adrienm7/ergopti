@@ -6,7 +6,7 @@ local helpers = require("tests.helpers")
 
 local NONCE = "0123456789abcdef0123456789abcdef"
 local KEY = "__ergopti_native_delayed_timer_probe"
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs_delayed_timer_native.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua")
 
 --- A delayed timer whose reading of its next trigger or whose stop can fail.
 local function delayed_timer(state)

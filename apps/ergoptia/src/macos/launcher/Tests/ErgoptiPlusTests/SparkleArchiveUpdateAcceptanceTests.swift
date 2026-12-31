@@ -297,7 +297,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			if let guardianReceipt {
 				var owner = URL(fileURLWithPath: #filePath)
 				for _ in 0..<8 { owner.deleteLastPathComponent() }
-				owner.appendPathComponent("tools/diagnostics/macos_owned_process.py")
+				owner.appendPathComponent("tools/diagnostics/macos/processes/macos_owned_process.py")
 				process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 				process.arguments = ["python3", owner.path, "run", guardianReceipt.path,
 					String(workerTimeout), "--", executable] + arguments
@@ -941,7 +941,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 	}
 
 	private func census(_ roots: [URL], root: URL) throws -> [[String: Any]] {
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let paths = try roots.map { try ownedCensusPath($0) }
 		let response = try run("/usr/bin/env", ["python3", helper.path, "census"] + paths, root: root, phase: .nativeProcessCensus)
 		guard let records = try JSONSerialization.jsonObject(with: Data(response.stdout.utf8)) as? [[String: Any]] else {
@@ -1210,7 +1210,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 		try manager.createSymbolicLink(at: alias, withDestinationURL: physicalParent)
 		let child = alias.appendingPathComponent("child")
 		try privateDirectory(child)
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let admission = "import importlib.util,sys; s=importlib.util.spec_from_file_location('owned_directory',sys.argv[1]); "
 			+ "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.private_directory(sys.argv[2]); print('admitted')"
 		// This independent parent alias reproduces the old real protocol refusal.
@@ -1373,7 +1373,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			let signer = ProcessInfo.processInfo.environment["SIGN_UPDATE"], manager.isExecutableFile(atPath: signer) else {
 			throw Failure.prerequisite("pinned-native-sparkle-tools")
 		}
-		let helper = repository.appendingPathComponent("tools/diagnostics/macos_sparkle_archive_fixture.py")
+		let helper = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py")
 		let www = root.appendingPathComponent("www")
 		try privateDirectory(www)
 		server = try OwnedProcess("/usr/bin/env", ["python3", helper.path, "serve", try ownedCensusPath(www), nonce], root: root, startupDiagnostics: true, serverDiagnostics: true)
@@ -1389,7 +1389,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			(1...65535).contains(port) else { throw Failure.evidence("private-loopback-server") }
 
 		let compiled = root.appendingPathComponent("compiled-child")
-		let childSource = repository.appendingPathComponent("tools/diagnostics/macos_sparkle_archive_child.swift")
+		let childSource = repository.appendingPathComponent("tools/diagnostics/macos/update/macos_sparkle_archive_child.swift")
 		_ = try run("/usr/bin/xcrun", ["swiftc", childSource.path, "-F", framework.bundleURL.deletingLastPathComponent().path,
 			"-framework", "Sparkle", "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks",
 			"-o", compiled.path], root: root)

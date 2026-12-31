@@ -33,7 +33,7 @@ const FILES = {
 	'portable_cases.json': 'f6f4f3a6bc475d353fa351dfdf288c4e2f267f5b6cb28f5227ef6efcdc19182b'
 };
 const DEPENDENCIES = {
-	'tools/diagnostics/macos_owned_process.py':
+	'tools/diagnostics/macos/processes/macos_owned_process.py':
 		'9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98',
 	'tools/diagnostics/apple_shortcuts_probe/run_probe.py':
 		'b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e'

@@ -158,7 +158,7 @@ def state(root, directory):
 def native_run(root, arguments, output, timeout=600):
     """Use the qualified native inherited-PGID owner, including interruption cleanup."""
     ownership = load_module(
-        root / "tools/diagnostics/macos_owned_process.py", "query_compiler_custody"
+        root / "tools/diagnostics/macos/processes/macos_owned_process.py", "query_compiler_custody"
     )
     native = ownership.NativeProcessGroups()
     group = None

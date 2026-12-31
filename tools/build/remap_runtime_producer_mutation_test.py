@@ -33,7 +33,7 @@ SUBJECT = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = SUBJECT
 SPEC.loader.exec_module(SUBJECT)
 
-DIAGNOSTICS = Path(__file__).resolve().parents[1] / "diagnostics"
+DIAGNOSTICS = Path(__file__).resolve().parents[1] / "diagnostics/hs274/native"
 SEPARATOR = "// --\n"
 REFUSAL = "Expected one fixed owned producer anchor"
 

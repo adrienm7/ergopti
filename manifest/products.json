@@ -134,7 +134,7 @@
 			"apps/site/src/web/content/learn/data-keys.json",
 			"apps/site/src/web/content/learn/pages.json",
 			"tools/control/request_driver_reload.sh",
-			"tools/diagnostics/macos_tis_register_probe.swift",
+			"tools/diagnostics/macos/text-input/macos_tis_register_probe.swift",
 			"tools/test/fixtures/windows_launch_child.cs",
 			".github/dependabot.yml",
 			".github/actions/build-macos/action.yml",

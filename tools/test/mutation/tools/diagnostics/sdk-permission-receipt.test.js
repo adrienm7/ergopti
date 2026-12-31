@@ -36,7 +36,7 @@ const EXTRA = [
 	rel('tools.test', 'test-macos-swift-launcher-ci.cjs'),
 	rel('tools.test', 'test-macos-native-selectors.cjs')
 ];
-const OWN = rel('tools', 'diagnostics', 'sdk_permission_xctest_evidence.cjs');
+const OWN = rel('tools', 'diagnostics', 'macos/xctest/sdk_permission_xctest_evidence.cjs');
 
 /** A clean checkout with the real observation sources, on a chosen host. */
 function make(t, env = {}) {
@@ -271,10 +271,14 @@ test('the command line hands its arguments to main and exits with the verdict', 
 		'host.cjs',
 		"Object.defineProperty(process, 'platform', { value: 'darwin' });\n"
 	);
-	const result = h.cli('sdk_permission_xctest_evidence.cjs', ['begin', r.CANDIDATE, 'never'], {
-		preload: [probe, host],
-		env: { GITHUB_ACTIONS: 'true', GITHUB_SHA: r.CANDIDATE }
-	});
+	const result = h.cli(
+		'macos/xctest/sdk_permission_xctest_evidence.cjs',
+		['begin', r.CANDIDATE, 'never'],
+		{
+			preload: [probe, host],
+			env: { GITHUB_ACTIONS: 'true', GITHUB_SHA: r.CANDIDATE }
+		}
+	);
 	assert.equal(result.status, 1);
 	assert.equal(result.stdout, `PROBE git rev-parse in ${REPO}\n`);
 	assert.equal(result.stderr, REFUSED + '\n');

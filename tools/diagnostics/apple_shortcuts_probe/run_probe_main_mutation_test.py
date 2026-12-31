@@ -26,7 +26,7 @@ SHA = "a" * 40
 SCRIPT = Path(subject.__file__).resolve()
 ROOT = repo_root(SCRIPT)
 NAMES = (
-    rel("tools", "diagnostics/macos_owned_process.py"),
+    rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
     rel("tools", "diagnostics/apple_shortcuts_probe/run_probe.py"),
     rel("tools", "diagnostics/apple_shortcuts_probe/discover.js"),
     rel("tools", "diagnostics/apple_shortcuts_probe/sdk_constants.c"),
@@ -169,7 +169,10 @@ class Command(unittest.TestCase):
         self.assertEqual(gits, [("git", ["git", "show", SHA + ":" + n], ROOT) for n in NAMES])
         self.assertEqual(
             self.located.call_args.args,
-            ("native_shortcuts_owner", ROOT / rel("tools", "diagnostics/macos_owned_process.py")),
+            (
+                "native_shortcuts_owner",
+                ROOT / rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
+            ),
         )
         self.assertIn(("executed", self.ownership), self.calls)
         self.assertEqual(

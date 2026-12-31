@@ -27,7 +27,7 @@ childProcess.execFileSync = (file, args, options) => {
 	const output = original(file, args, options);
 	return git.answer && args.includes('cat-file') ? git.answer(output) : output;
 };
-const base = require('../../diagnostics/native_pac_source_evidence.cjs');
+const base = require('../../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
 // The receiver keeps the function it loaded with: load it again, after the wrapper.
 delete require.cache[require.resolve('../../ci/verdicts/native_http_clock_evidence.cjs')];
 const evidence = require('../../ci/verdicts/native_http_clock_evidence.cjs');

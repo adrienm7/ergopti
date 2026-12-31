@@ -18,7 +18,7 @@ const h = require('./harness.cjs');
 const r = require('./repo.cjs');
 const { checkout } = require('./repo-scoped.cjs');
 const { SCOPES, INPUTS, REGRESSION } = require('./scopes.cjs');
-h.fresh('native_daemon_log_xctest_evidence.cjs');
+h.fresh('macos/xctest/native_daemon_log_xctest_evidence.cjs');
 
 const DAEMON_TEST = `${r.TESTS}/OwnedSuspendedImageTests.swift`;
 const EPOCH = { candidate: r.CANDIDATE, run_id: '4', run_attempt: '3', architecture: 'arm64' };
@@ -49,7 +49,7 @@ function sources(key) {
 
 const CASES = {
 	daemon: {
-		module: 'native_daemon_log_xctest_evidence.cjs',
+		module: 'macos/xctest/native_daemon_log_xctest_evidence.cjs',
 		scope: 'native-daemon-log-seven',
 		testFile: DAEMON_TEST,
 		passing: () => h.run({ [SCOPES.daemon.cls]: SCOPES.daemon.methods }),
@@ -62,7 +62,7 @@ const CASES = {
 		special: 'Logging source refused.'
 	},
 	numeric: {
-		module: 'native_logger_numeric_xctest_evidence.cjs',
+		module: 'macos/xctest/native_logger_numeric_xctest_evidence.cjs',
 		scope: 'native-logger-numeric-three',
 		testFile: `${r.TESTS}/${SCOPES.numeric.cls}.swift`,
 		passing: () => h.run({ [SCOPES.numeric.cls]: SCOPES.numeric.methods }),
@@ -75,7 +75,7 @@ const CASES = {
 		special: 'Numeric logger source refused.'
 	},
 	regression: {
-		module: 'native_logger_regression_xctest_evidence.cjs',
+		module: 'macos/xctest/native_logger_regression_xctest_evidence.cjs',
 		scope: 'native-logger-original-forty-two',
 		testFile: `${r.TESTS}/OwnedLogDirectoryTests.swift`,
 		passing: () => h.run(REGRESSION),
@@ -111,7 +111,7 @@ function register(key) {
 		for (const input of INPUTS[key])
 			assert.equal(hashed[input], r.hashes(root, [input])[input], input);
 		// The scope inputs come on top of the tracked source inventory.
-		const { sourceReceipt } = require(h.diagnostics('item36_xctest_evidence.cjs'));
+		const { sourceReceipt } = require(h.diagnostics('macos/xctest/item36_xctest_evidence.cjs'));
 		for (const [input, hash] of Object.entries(sourceReceipt(root, EPOCH.candidate).sources))
 			assert.equal(hashed[input], hash, input);
 		const unmatched = calls.filter((call) => call.args.includes('--error-unmatch'));
