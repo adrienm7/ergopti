@@ -60,6 +60,21 @@ World.it("reports a dismissal with what was shown", {}, function(w)
 	helpers.assert_eq(#w.dismissed, 1, "an offer is dismissed once")
 end)
 
+local on_dismissal
+World.it("keeps the request a dismissal observer starts", { ports = { on_dismiss = function() on_dismissal() end } }, function(w)
+	offer(w)
+	local dismissals = 0
+	on_dismissal = function()
+		dismissals = dismissals + 1
+		if dismissals == 1 then w.engine.predict(TEXT) end
+	end
+	w.engine.dismiss()
+	helpers.assert_eq(dismissals, 1, "one offer, one dismissal")
+	w.last().done(ANSWER)
+	helpers.assert_eq(w.rows(), { ANSWER }, "the offer of the new request is drawn")
+	helpers.assert_eq(w.engine.accept(1), true, "and can be accepted")
+end)
+
 World.it("reports no dismissal for a request that offered nothing", {}, function(w)
 	w.engine.predict(TEXT)
 	w.engine.dismiss()
