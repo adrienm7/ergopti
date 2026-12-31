@@ -4140,7 +4140,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 7,
+			"occurrence": 5,
 			"reason": "This is the answer of show_progress_ui when the window lacks its session functions. pull_model, its one caller, calls show_progress_ui as a statement and drops the answer; later window updates read owner.ui_session instead."
 		},
 		{
@@ -4148,7 +4148,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 8,
+			"occurrence": 6,
 			"reason": "This is the answer of show_progress_ui when the window returns no new session. pull_model, its one caller, calls show_progress_ui as a statement and drops the answer; later window updates read owner.ui_session instead."
 		},
 		{
@@ -4156,7 +4156,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 12,
+			"occurrence": 10,
 			"reason": "This is the answer of observe_retry_timer after a refused observation. All three callers of observe_retry_timer (cancel_retry_timer, the delivery of the timer and schedule_retry) call it as a statement."
 		},
 		{
@@ -4164,7 +4164,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 13,
+			"occurrence": 11,
 			"reason": "This is the answer of cancel_retry_timer after a refused stop. Only cancel_exact_operation keeps it, and pause_join and retain_current_waiters both drop the answer built from it."
 		},
 		{
@@ -4172,7 +4172,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 37,
+			"occurrence": 35,
 			"reason": "This is the answer of the warm-up's observe_settlement after a refused observation. deliver_owner and cancel_owner, its two callers, both call it as a statement."
 		},
 		{
@@ -4180,7 +4180,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 42,
+			"occurrence": 40,
 			"reason": "This is the answer of schedule_initial_refresh when the registry refuses to adopt the warm-up timer. The one call of schedule_initial_refresh, when the manager is created, is a statement."
 		},
 		{
@@ -4188,7 +4188,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 44,
+			"occurrence": 42,
 			"reason": "The false answered by schedule_initial_refresh after a refused arming goes to its only call, a bare statement when the manager is created, which drops it."
 		},
 		{
@@ -4196,7 +4196,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 46,
+			"occurrence": 44,
 			"reason": "This is the answer of the model-load check for an invalid model name, and check_model_loadable's two callers, the end of a pull and the model-list check, both call it as a bare statement."
 		},
 		{
@@ -4204,7 +4204,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 47,
+			"occurrence": 45,
 			"reason": "This is the answer of the model-load check when its body cannot be encoded, and check_model_loadable's two callers, the end of a pull and the model-list check, both call it as a bare statement."
 		},
 		{
@@ -4212,7 +4212,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 49,
+			"occurrence": 47,
 			"reason": "This is the answer of the model-load check when its HTTP owner is not adopted, and check_model_loadable's two callers, the end of a pull and the model-list check, both call it as a bare statement."
 		},
 		{
@@ -4220,7 +4220,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 50,
+			"occurrence": 48,
 			"reason": "This is the answer of the model-load check when its request is refused, and check_model_loadable's two callers, the end of a pull and the model-list check, both call it as a bare statement."
 		},
 		{
@@ -4228,7 +4228,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 58,
+			"occurrence": 56,
 			"reason": "Only the answer of maybe_release_pull_owner for an owner that must still wait changes, and all its calls are bare statements."
 		},
 		{
@@ -4236,7 +4236,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 59,
+			"occurrence": 57,
 			"reason": "This is the answer of the pull's cancel_retry_timer while the timer is still being armed; its two callers, do_retry and the pull's pause_join, call it as a bare statement."
 		},
 		{
@@ -4244,7 +4244,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 60,
+			"occurrence": 58,
 			"reason": "This is the answer of the pull's cancel_retry_timer after a refused cancellation; its two callers, do_retry and the pull's pause_join, call it as a bare statement."
 		},
 		{
@@ -4252,7 +4252,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 93,
+			"occurrence": 91,
 			"reason": "This is the answer of cancel_delete_timeout after a refused cancellation; finish_delete and the refused-timeout branch both call it as a bare statement."
 		},
 		{
@@ -4260,7 +4260,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 5,
+			"occurrence": 4,
 			"reason": "This is the answer of show_progress_ui once the window is shown. pull_model, its one caller, calls show_progress_ui as a statement and drops the answer; later window updates read owner.ui_session instead."
 		},
 		{
@@ -4268,7 +4268,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 7,
+			"occurrence": 6,
 			"reason": "This is the answer of release_retry_timer after a release. The settlement observer drops it and cancel_retry_timer passes it on to cancel_exact_operation, whose own answer nobody reads."
 		},
 		{
@@ -4276,7 +4276,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 8,
+			"occurrence": 7,
 			"reason": "This is the answer of observe_retry_timer after a registered observation. All three callers of observe_retry_timer (cancel_retry_timer, the delivery of the timer and schedule_retry) call it as a statement."
 		},
 		{
@@ -4284,7 +4284,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 9,
+			"occurrence": 8,
 			"reason": "This is the answer of release_requirement_waiter after a release. release_operation and pause_join, its two callers, both call it as a statement."
 		},
 		{
@@ -4292,7 +4292,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 10,
+			"occurrence": 9,
 			"reason": "This is the answer of release_operation after a release. Every caller of release_operation (timer release, settlement, command observer, exact cancel, timer delivery) calls it as a statement."
 		},
 		{
@@ -4300,7 +4300,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 11,
+			"occurrence": 10,
 			"reason": "This is the answer of cancel_owned_command for a command that had already settled. cancel_exact_operation is the only caller of cancel_owned_command, and both of its callers drop the answer built from it."
 		},
 		{
@@ -4308,7 +4308,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 12,
+			"occurrence": 11,
 			"reason": "This is the answer of cancel_owned_command for a command that settled inside its stop. cancel_exact_operation is the only caller of cancel_owned_command, and both of its callers drop the answer built from it."
 		},
 		{
@@ -4316,7 +4316,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 13,
+			"occurrence": 12,
 			"reason": "This is the answer of cancel_owned_command after an accepted and settled stop. cancel_exact_operation is the only caller of cancel_owned_command, and both of its callers drop the answer built from it."
 		},
 		{
@@ -4324,7 +4324,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 15,
+			"occurrence": 14,
 			"reason": "This is the answer of attach_requirement_waiter for a caller without a lifecycle to adopt it. check_requirements and delete_model both pass the lifecycle of the operation they began, and the registry gives every operation an adopt function, so the branch is never taken."
 		},
 		{
@@ -4332,7 +4332,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 22,
+			"occurrence": 21,
 			"reason": "This is the answer of refresh_installed_async while the warm-up timer is pending. get_installed_models drops it, and the warm-up delivery, which returns the answer, releases its owner first and so never takes this branch."
 		},
 		{
@@ -4340,7 +4340,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 23,
+			"occurrence": 22,
 			"reason": "This is the answer of refresh_installed_async while a list task is already owned. get_installed_models drops it, and the warm-up delivery, which returns the answer, cannot meet an older list task because the pending warm-up blocks every other refresh."
 		},
 		{
@@ -4348,7 +4348,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 28,
+			"occurrence": 27,
 			"reason": "This is the answer of release_owner after it gave the warm-up timer back. Every call of release_owner in schedule_initial_refresh is a statement."
 		},
 		{
@@ -4356,7 +4356,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 29,
+			"occurrence": 28,
 			"reason": "This is the answer of the warm-up's observe_settlement after a registered observation. deliver_owner and cancel_owner, its two callers, both call it as a statement."
 		},
 		{
@@ -4364,7 +4364,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 32,
+			"occurrence": 31,
 			"reason": "The true answered by schedule_initial_refresh once its timer is armed goes to its only call, a bare statement when the manager is created, which drops it."
 		},
 		{
@@ -4372,7 +4372,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 35,
+			"occurrence": 34,
 			"reason": "This is the answer of the model-load check once its request is sent, and check_model_loadable's two callers, the end of a pull and the model-list check, both call it as a bare statement."
 		},
 		{
@@ -4380,7 +4380,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 37,
+			"occurrence": 36,
 			"reason": "This is the answer of the pull's cancel_retry_timer after an accepted cancellation; its two callers, do_retry and the pull's pause_join, call it as a bare statement."
 		},
 		{
@@ -4388,7 +4388,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 49,
+			"occurrence": 48,
 			"reason": "This is the answer of cancel_delete_timeout after an accepted cancellation; finish_delete and the refused-timeout branch both call it as a bare statement."
 		},
 		{
