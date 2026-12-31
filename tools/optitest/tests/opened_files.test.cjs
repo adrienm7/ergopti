@@ -34,7 +34,11 @@ function run(t, script, files = ['a', 'b', 'c', 'd']) {
 	for (const name of files) fs.writeFileSync(path.join(root, name), 'text\n');
 	const journal = path.join(outside, 'journal');
 	const env = observedEnvironment(file, journal, [root]);
-	const { status, stderr } = spawnSync('sh', ['-c', script], { cwd: root, env, encoding: 'utf8' });
+	const { status, stderr } = spawnSync('/bin/sh', ['-c', script], {
+		cwd: root,
+		env,
+		encoding: 'utf8'
+	});
 	assert.equal(status, 0, stderr);
 	const { shared, parts } = readJournal(fs.readFileSync(journal, 'utf8'));
 	const named = (list) => [...list].map((one) => path.relative(root, one)).sort();
