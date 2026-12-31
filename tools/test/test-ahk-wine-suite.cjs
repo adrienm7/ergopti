@@ -89,6 +89,12 @@ assert.deepEqual(
 assert.equal(sorted.culprit, 'unit/b.ahk', 'the test that was running ended the process');
 assert.equal(sorted.complete.length, 2);
 assert.match(sorted.reason, /exited 5 .*boom/s);
+const deep = `not ok 0 - FATAL STARTUP ERROR: no such call.\r\n${'at a step\n'.repeat(200)}`;
+assert.match(
+	batches.sortBatch(batch, { ...crash, output: deep }).reason,
+	/before the end: FATAL STARTUP ERROR: no such call\. … .*at a step$/s,
+	'a long stack does not hide the error above it'
+);
 const silent = { tests: [], empty: false, status: 3, stopped: null, output: '' };
 assert.deepEqual(batches.sortBatch(batch, silent).lost, batch, 'a run without a plan ran nothing');
 assert.deepEqual(
