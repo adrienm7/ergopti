@@ -6454,7 +6454,7 @@
 		"tools/test/test-reason-keys-are-readable.cjs": {
 			"hop": 1
 		},
-		"tools/test/test-rebuild-sqlite-bridge.py": {
+		"tools/test/test_rebuild_sqlite_bridge.py": {
 			"hop": 1,
 			"slash": 1
 		},
