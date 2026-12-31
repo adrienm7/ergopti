@@ -133,7 +133,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
 			"repro": "npm run test:linux-runtime-native-registration",
-			"requires": ["python3"]
+			"requires": ["python3", "luajit"]
 		},
 		{
 			"id": "js-0192",

@@ -60,15 +60,15 @@ const LEFT_OUT = [
 	['{tools.test}/test-linux-native-dialog-titles.py', 'the Linux lane starts it with a desktop'],
 	[
 		'{tools.test}/test-linux-runtime-acceptance-diagnostics.py',
-		'test-linux-runtime-native-registration.cjs starts it with a source'
+		'linux-acceptance-diagnostics.cjs starts it with its source'
 	],
 	[
 		'{tools.test}/test-linux-runtime-boundary-diagnostics.py',
-		'is given the source of a Linux acceptance, by hand'
+		'linux-acceptance-diagnostics.cjs starts it with its source'
 	],
 	[
 		'{tools.test}/test-linux-runtime-checkpoint-flush.py',
-		'is given the sources of a Linux acceptance, by hand'
+		'linux-acceptance-diagnostics.cjs starts it with its source'
 	],
 	[
 		'{tools.test}/test-linux-updater-archive-snapshot.py',
@@ -76,7 +76,7 @@ const LEFT_OUT = [
 	],
 	[
 		'{tools.test}/test-linux-window-visible-search-diagnostics.py',
-		'is given the source of a Linux acceptance, by hand'
+		'linux-acceptance-diagnostics.cjs starts it with its source'
 	],
 	['{tools.test}/test-metrics-histogram-native.py', 'the Common lane starts it with its Lua'],
 	[

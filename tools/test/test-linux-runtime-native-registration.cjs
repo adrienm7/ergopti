@@ -13,6 +13,7 @@
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { checkAcceptanceDiagnostics } = require('./lib/linux-acceptance-diagnostics.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
@@ -361,33 +362,11 @@ function fakeRun({ platform = 'linux', change = (result) => result } = {}) {
 	return { status, calls, lines, errors };
 }
 
-/** Runs the materialized controlled manual diagnostics on their Linux host contract. */
-function validateDiagnosticProjection(root) {
-	if (process.platform !== 'linux') {
-		console.log('[DEFERRED] Controlled manual Linux diagnostics require the Linux preflight host.');
-		return;
-	}
-	const fixture = path.join(root, 'tools/test/test-linux-runtime-acceptance-diagnostics.py');
-	assert(fs.existsSync(fixture), 'the controlled diagnostics must be a durable repository fixture');
-	const result = spawnSync(
-		'python3',
-		['--', fixture, '--source', path.join(root, MANUAL_FIXTURES[1]), '--repository', root],
-		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
-	);
-	assert.ifError(result.error);
-	assert.equal(result.status, 0, result.stderr || result.stdout);
-	const receipt = result.stderr || '';
-	assert.equal((receipt.match(/^Ran 15 tests in /gm) || []).length, 1);
-	assert.equal((receipt.match(/^OK$/gm) || []).length, 1);
-	assert.doesNotMatch(receipt, /(?:skipped=|\bSKIP\b)/i);
-	console.log('PASS: Controlled manual Linux diagnostics: 15 tests.');
-}
-
 function main() {
 	validate(ROOT);
 	validateLiveOllama(ROOT);
 	validatePhysicalReceipt(ROOT);
-	validateDiagnosticProjection(ROOT);
+	checkAcceptanceDiagnostics();
 	for (const platform of ['darwin', 'win32']) {
 		const result = fakeRun({ platform });
 		assert.equal(result.status, 0);
