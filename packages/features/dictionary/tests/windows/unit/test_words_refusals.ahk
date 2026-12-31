@@ -139,6 +139,22 @@ TestWordFiles_WhatTheClientIsAsked() {
 }
 Test("word files: a download is bounded in time and in size (windows-words)", TestWordFiles_WhatTheClientIsAsked)
 
+TestWordFiles_NoAnswer() {
+	; A request that never left, as when the computer is offline.
+	Request := CurlAsyncRequest(), Told := 0
+	Request.ManagedTransport := true
+	Request.DefineProp("WaitForResponse", { Call: (*) => true })
+	_WordFiles_Follow(Request, (Answer*) => Told := Answer)
+	AssertEqual("0,no answer,0,0", _DT_Text(Told), "what is not known to be offline is not said to be")
+	Asked := 0
+	Read(Http, IsCurrent) => (Asked := Http == Request && IsCurrent.Call(), Map())
+	_HUI_With([[ManagedNetworkFailureWindows_FromTransport, Read], [ManagedNetworkFailureWindows_Kind, (*) => "offline"]],
+		() => _WordFiles_Follow(Request, (Answer*) => Told := Answer))
+	AssertTrue(Asked, "its own failure is read, whatever changed since")
+	AssertEqual("0,no answer,1,0", _DT_Text(Told), "the menu can say that the computer is offline")
+}
+Test("word files: a transfer without an answer is told, and why (windows-words)", TestWordFiles_NoAnswer)
+
 TestWordFiles_Later() {
 	Ran := 0, Fn := (*) => Ran += 1
 	WordFiles_Later(Fn)
@@ -191,6 +207,17 @@ TestWords_AnEngineThatDoesNotStart() {
 	_WDT_Owner(Check)
 }
 Test("words: an engine that does not start is started again later (windows-words)", TestWords_AnEngineThatDoesNotStart)
+
+TestWords_OneStartPlanned() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Log := _DCL_Log(() => (Trial.Owner._HostFailed("its pipe closed"), Trial.Owner._HostFailed("again")))
+		AssertContains(Log, "The word engine stopped: its pipe closed.")
+		AssertEqual(1, Trial.Laters.Length, "however many times it fails, one new start is planned")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: an engine that fails again before its new start plans no other (windows-words)", TestWords_OneStartPlanned)
 
 TestWords_ChangesWhileTheEngineOpens() {
 	Check(Trial) {
@@ -281,6 +308,54 @@ TestWords_TheKeysOfTheSystem() {
 }
 Test("words: the keys of the system's layout are read without pressing them (words-computers-menus)",
 	TestWords_TheKeysOfTheSystem)
+TestWords_TheLayoutTheDriverTypes() {
+	Selected := "", Ours := true
+	Now() => _HUI_With([[IsCategoryGated, (Category) => Category == "Layout"], [KeylayoutEmulation_SelectedId, () => Selected],
+		[ErgoptiLayout_LayoutIsSelected, () => Ours], [KS_ResolveKeyboardLayout, () => 77]], _WordsOwner_Keyboard)
+	AssertEqual("ergopti 0", Now().Id . " " . Now().Hkl, "both built-in variants have the same letters")
+	Selected := "bepo"
+	AssertEqual("bepo 0", Now().Id . " " . Now().Hkl)
+	Selected := "", Ours := false
+	AssertEqual(" 77", Now().Id . " " . Now().Hkl, "none typed by the driver: the system's own")
+}
+Test("words: the keys are those of the layout the driver types (words-computers-menus)", TestWords_TheLayoutTheDriverTypes)
+
+TestWords_TheMenuFollowsTheWords() {
+	global _SharedDir
+	Data := _SharedDir . "\dictionary\data"
+	Owner := WordsOwner_ForDriver(Data, ParseTomlFile(Data . "\constants.toml")["words.files"]), Stale := []
+	_HUI_With([[MenuDeferred_Stale, (Id) => Stale.Push(Id)]], () => Owner.Ports.ChangedFn.Call())
+	AssertEqual("hotstrings_menu", _DT_Text(Stale), "the menu that shows the words is drawn again")
+}
+Test("words: the menu is drawn again when the words change (words-computers-menus)", TestWords_TheMenuFollowsTheWords)
+
+TestWords_TheStatisticsOfThisComputer() {
+	Check(Trial) {
+		global _ConfigDir
+		_WDT_Ready(Trial)
+		Folder := KL_MetricsDirFor(_ConfigDir), Timers := [], Read := []
+		Reading := StatisticsWords_ForDriver(Trial.Owner, Map("days", 30, "quiet_ms", 0, "turn_s", 0.05, "refresh_s", 600))
+		Turn() => Timers.RemoveAt(1).Call()
+		Work() {
+			Reading.Follow(true)
+			Turn()
+			_WDT_Answer(Trial, "counted-days|2026-01-02", "ok", ["2026-01-02"])
+			Turn()
+			AssertEqual("counted-day|2026-01-02|bonjour|3", _WDT_Lines(Trial.Asked), "the engine is told what was counted")
+			MetricsShortcuts.enabled := false
+			AssertFalse(Reading.Check(), "statistics turned off are not read")
+		}
+		Enabled := MetricsShortcuts.enabled
+		MetricsShortcuts.enabled := true
+		try _HUI_With([[KLR_WordDays, (Dir, Count) => (Read.Push(Dir . " " . Count), ["2026-01-02"])],
+			[KLR_DayWords, (Dir, Day) => (Read.Push(Dir . " " . Day), [{ Token: "bonjour", Count: 3 }])],
+			[TimerArmOneShotMs, (Fn, Ms) => Timers.Push(Fn)]], Work)
+		finally MetricsShortcuts.enabled := Enabled
+		AssertEqual(Folder . " 30," . Folder . " 2026-01-02", _DT_Text(Read), "from the folder of the statistics")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: the statistics of this computer reach the word engine (statistics-words)", TestWords_TheStatisticsOfThisComputer)
 
 
 
@@ -358,3 +433,32 @@ TestWordsHost_AnAnswerThatEndsIt() {
 	_WHT_With(Check)
 }
 Test("words host: an answer may end the host (windows-words)", TestWordsHost_AnAnswerThatEndsIt)
+
+; Runs a turn of the host while one native call is refused, and checks that this alone ended it.
+_WRT_PipeRefuses(Why, Native, Refusal, Prepare := 0) {
+	Check(Host, Server, State) {
+		if Prepare
+			Prepare.Call(Host, Server)
+		AssertEqual(0, State.Failures.Length, Why . ": the host ran until then")
+		_CNF_Native(Native, (*) => (A_LastError := 5, Refusal), () => Host._Poll())
+		AssertEqual("1 1", State.Failures.Length . " " . State.Ended, Why . ": the owner is told once, and the program ended")
+		Host._Poll()
+		AssertEqual(1, State.Failures.Length, Why . ": nothing more comes from it")
+	}
+	_WHT_With(Check)
+}
+
+TestWordsHost_WindowsRefusesThePipe() {
+	Open(Host, Server) => (Host.Ask(["learn", "a"], (*) => 0), Host._Poll())
+	Asked(Host, Server) => (Host._Poll(), Host.Outgoing.Push({ Bytes: Buffer(1, 10), Size: 1, At: 0 }))
+	Answered(Host, Server) => (Open(Host, Server), Server.Answer("ok`n"))
+	_WRT_PipeRefuses("the pipe may not be opened", "CreateFileW", -1)
+	_WRT_PipeRefuses("nobody can say who serves it", "GetNamedPipeServerProcessId", 0)
+	_WRT_PipeRefuses("it would make the keyboard wait", "SetNamedPipeHandleState", 0)
+	_WRT_PipeRefuses("it takes nothing more", "WriteFile", 0, Asked)
+	_WRT_PipeRefuses("nobody can say what came", "PeekNamedPipe", 0, Open)
+	_WRT_PipeRefuses("what came cannot be read", "ReadFile", 0, Answered)
+	AssertThrows(() => _CNF_Native("CoCreateGuid", (*) => -2147467259, _WordsHost_Unique), "a pipe without a name of its own is not opened")
+}
+Test("words host: a pipe that Windows refuses ends the host, and its owner knows (windows-words)",
+	TestWordsHost_WindowsRefusesThePipe)

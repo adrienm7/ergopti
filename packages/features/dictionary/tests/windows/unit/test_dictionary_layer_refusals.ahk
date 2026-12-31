@@ -63,6 +63,43 @@ TestLayerRefusals_PredictionOnScreen() {
 Test("dictionary layer: an AI prediction on screen wins over a completion (dictionary-autocorrect)",
 	TestLayerRefusals_PredictionOnScreen)
 
+TestLayerRefusals_TabTakesWhatIsShown() {
+	Check(Trial) {
+		_DLT_Type("tres")
+		Shown := "", Completed := false
+		Holds(Char) => _HUI_With([[LLM_Tooltip_GetText, () => Shown], [DictionaryLayer_CompletionVisible, () => Completed]],
+			() => DictionaryLayer_HoldsEndKey(Char))
+		AssertTrue(Holds("`t"), "with nothing on screen, Tab waits for the correction")
+		Shown := "très bien"
+		AssertFalse(Holds("`t"), "Tab accepts the prediction shown")
+		AssertTrue(Holds("`n"), "Enter accepts nothing")
+		Shown := "", Completed := true
+		AssertFalse(Holds("`t"), "Tab accepts the completion shown")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: Tab takes what is shown before it corrects (words-computers-menus)", TestLayerRefusals_TabTakesWhatIsShown)
+
+TestLayerRefusals_OfferForAnEarlierText() {
+	Check(Trial) {
+		global HSE_Buffer, _DictionaryLayer, _PrefixInputContextGeneration, _PrefixContentGeneration
+		_DictionaryLayer.Choices.Correct := "offer"
+		Ask() => DictionaryLayer_CompletionItems(HSE_Buffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
+		_DLT_Type("tres")
+		Ask()
+		_DLT_Type("s")
+		Ask()
+		AssertEqual(2, Trial.Offers.Length, "each text is asked about")
+		Newer := _DictionaryLayer.Suggested, Best := Newer.Best
+		Trial.Offers[1].OnMade.Call({ Text: "très", Erase: 4, Kind: "accent" })
+		AssertTrue(_DictionaryLayer.Suggested == Newer && Newer.Best == Best, "an answer about an earlier text changes nothing")
+		AssertEqual(0, Trial.Suggestions.Length, "nor asks anything")
+	}
+	_LWT_With((*) => _DLT_With(Check))
+}
+Test("dictionary layer: a correction found for an earlier text is not offered (dictionary-autocorrect)",
+	TestLayerRefusals_OfferForAnEarlierText)
+
 TestLayerRefusals_KeysThatPassed() {
 	Check(Trial) {
 		_DLT_Type("il est zorblax")
@@ -127,6 +164,34 @@ TestLayerRefusals_WaitsAndForgets() {
 }
 Test("dictionary layer: the menu hears of the words that wait, the engine of those forgotten (learned-words)",
 	TestLayerRefusals_WaitsAndForgets)
+TestLayerRefusals_BootGivesItsWords() {
+	Check(Trial) {
+		global _DictionaryLayer, Features
+		Features := ManifestBuildFeaturesMap()
+		_DictionaryLayer := 0
+		Words := _DLT_Words(Trial), Forgotten := [], Log := ""
+		Words.Forget := (Self, Word) => Forgotten.Push(Word)
+		_HUI_With([[_DictionaryLayer_StartLearned, (*) => 0], [WordsOwner_ForDriver, (*) => Words], [TimerArmOneShotMs, (*) => 0]],
+			() => Log := _DCL_Log(DictionaryLayer_BootStart))
+		AssertFalse(InStr(Log, "could not start"), Log)
+		AssertTrue(_DictionaryLayer.Words == Words)
+		AssertTrue(_DictionaryLayer.Statistics is StatisticsWords, "the statistics feed them")
+		AssertEqual(1, Trial.Followed.Length + Trial.Released, "they follow the settings at once")
+		LearnedWords_Keep("wibbly")
+		LearnedWords_ForgetAll()
+		AssertEqual(1, Forgotten.Length, "and forget with the user")
+	}
+	_LWT_With((*) => _DLT_With(Check))
+}
+Test("dictionary layer: the boot gives it its words and follows the settings (words-computers-menus)",
+	TestLayerRefusals_BootGivesItsWords)
+
+TestLayerRefusals_WhatNoFileMayHold() {
+	Odd() => _HUI_With([[ManifestFindEntryByPath, (Path) => Map("type", "color")]], () => DictionaryChoices_Admits("a.b", 1))
+	AssertThrows(Odd, "a setting of a type the layer does not read is an error, not a value")
+	AssertThrows(() => Dictionary_ExcludedAppMatcher(_DT_DataDir(), "beos"), "a system without a list of applications")
+}
+Test("dictionary: a setting or a system it does not know is an error (dictionary-autocorrect)", TestLayerRefusals_WhatNoFileMayHold)
 
 
 
@@ -174,6 +239,17 @@ TestLearnedWords_FileRefused() {
 Test("learned words: a file that Windows refuses is told, and never said to be done (learned-words)",
 	TestLearnedWords_FileRefused)
 
+TestLearnedWords_NotSealed() {
+	Check(Dir) {
+		Computer := _LWT_Computer().Ports()
+		Ports := LearnedWords_Ports(Computer.Limits, Computer.Letters, Dir)
+		_HUI_With([[CryptoDpapiProtect, (*) => ""]], () => AssertFalse(Ports.Write.Call("zorblax")))
+		AssertFalse(FileExist(Dir . "\" . Computer.Limits["file"]), "words that cannot be sealed are never written in clear")
+	}
+	_WDT_InFolder(Check)
+}
+Test("learned words: what Windows cannot seal is not written (learned-words)", TestLearnedWords_NotSealed)
+
 TestLearnedWords_StartedOnce() {
 	_LWT_With((Computer) => AssertThrows(() => LearnedWords_Init(Computer.Ports()), "one owner"))
 	global _LearnedWords
@@ -191,8 +267,36 @@ TestLearnedWordsPage_RefusesWhatIsNotItsOwn() {
 	Said(Message) => Session.Handle(Message)["reply"]
 	AssertEqual("", Said(3), "a message of another shape is ignored")
 	AssertTrue(Said("ready") != "")
+	AssertEqual("", Said(Map("action", "forget_all", "session", "another page")), "a page of another opening is ignored")
+	global _LearnedWords
+	Saved := _LearnedWords
+	_LearnedWords := 0
+	try AssertEqual("", Said(Map("action", "add", "session", Session.Token, "word", "zorblax")), "nothing is added before the words are read")
+	finally _LearnedWords := Saved
 	AssertTrue(Session.Handle(Map("action", "cancel", "session", ""))["close"])
 	AssertEqual("", Said("ready"), "a closed page is told nothing more")
 }
 Test("learned words page: what is not a message of the page is ignored (learned-words)",
 	(*) => _LWT_With((*) => TestLearnedWordsPage_RefusesWhatIsNotItsOwn()))
+
+TestLearnedWordsPage_OpensItsWindow() {
+	Seen := { Name: "", Options: 0, Host: _LWP_Host() }, Calls := []
+	Open(Name, Options) {
+		Seen.Name := Name, Seen.Options := Options
+		return Seen.Host
+	}
+	Work() {
+		AssertTrue(LearnedWords_OpenWindow())
+		AssertEqual("learned_words", Seen.Name)
+		Seen.Options["OnReady"].Call(Seen.Host)
+		RegExMatch(Seen.Host.Scripts[1], '"session":"([^"]+)"', &Token)
+		for Action in ["export", "import"]
+			Seen.Options["OnMessage"].Call(Seen.Host, Map("action", Action, "session", Token[1]))
+	}
+	_HUI_With([[WebViewHost, "TryOpen", Open], [LearnedWords_ExportTo, (Text) => (Calls.Push("export " . Text), "")],
+		[LearnedWords_ImportFrom, () => (Calls.Push("import"), { Result: "", Text: "" })]], Work)
+	AssertEqual("export " . LearnedWords_Text() . ",import", _DT_Text(Calls), "its buttons ask Windows for a file")
+	AssertEqual(1, Seen.Host.Scripts.Length, "a choice given up says nothing")
+}
+Test("learned words page: its window asks Windows for the files (learned-words)",
+	(*) => _LWT_With((*) => TestLearnedWordsPage_OpensItsWindow()))

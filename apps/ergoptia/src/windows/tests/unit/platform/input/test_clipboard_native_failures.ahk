@@ -29,7 +29,7 @@ _CNF_Native(Name, Answer, Body) => _CNF_Natives(Map(Name, Answer), Body)
 _CNF_Natives(Answers, Body) {
 	Addresses := Map(), Counts := Map()
 	for Name in Answers
-		for Library in ["User32", "Kernel32"]
+		for Library in ["User32", "Kernel32", "Ole32"]
 			if Address := DllCall("GetProcAddress", "Ptr", DllCall("GetModuleHandle", "Str", Library, "Ptr"), "AStr", Name, "Ptr")
 				Addresses[Address] := Name
 	; A constant name reaches DllCall as its address.
