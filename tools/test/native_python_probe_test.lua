@@ -10,7 +10,7 @@ package.path = root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. packag
 local APP = require("core.fs._generated.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
 local Parser = assert(loadfile(repository .. "/" .. path_ids["ergoptia.macos"] .. "/ai/adapters/python_interpreter.lua"))()
-local locator = assert(loadfile(root .. "/" .. path_ids["ergoptia.shared"] .. "/core/lifecycle/engine/core/managed_python_locator.lua"))()
+local locator = assert(loadfile(root .. "/" .. path_ids["ergoptia.shared"] .. "/core/lifecycle/_generated/managed_python_locator.lua"))()
 local cases, assertions = 0, 0
 local function check(value, expected, label)
 	assert(value == expected, label or "private Python receiving assertion"); assertions = assertions + 1

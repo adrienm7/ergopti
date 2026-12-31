@@ -92,7 +92,7 @@ test('the table shows the name of each row, its mark, its proof and its reason',
 	const phones = (android, ios) => ({ phones: { android, ios } });
 	const proof = { status: 'partial', file: `${PHONE}/Keys.java`, reason: 'Two | at most.' };
 	const cells = { android: proof, ios: cannot, windows: cannot, macos: cannot, linux: cannot };
-	const link = path.posix.relative(repoPaths.rel('ergoptia.docs'), proof.file);
+	const link = path.posix.relative(repoPaths.rel('ergoptia.docs', '_generated'), proof.file);
 	const text = render(
 		[
 			row('feature', 'a.one', { label_key: 'one', ...phones(proof, cannot) }),

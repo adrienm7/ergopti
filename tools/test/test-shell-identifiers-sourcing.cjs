@@ -49,7 +49,7 @@ const { up } = require('./lib/path_spellings.cjs');
 const ROOT = repoPaths.REPO_ROOT;
 const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/_generated/identifiers.sh');
 const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
-const BUILD_LINE = matching.m`^\. "\$(?:REPO_ROOT|PROJECT_ROOT)/{ergoptia.shared}/core/text/data/identifiers\.sh"$`;
+const BUILD_LINE = matching.m`^\. "\$(?:REPO_ROOT|PROJECT_ROOT)/{ergoptia.shared}/core/text/_generated/identifiers\.sh"$`;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
 // install.sh names the shared tree by the variable common_folder.sh sets: the
 // folder's checkout name in a checkout, its package name in a release tarball.

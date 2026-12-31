@@ -330,7 +330,7 @@ runChecks(
 			for (const text of [collector, readSpelled(path.join(ROOT, MAC_SCRIPT))]) {
 				assert.match(
 					text,
-					matching.m`^\. "\$REPO_ROOT/{ergoptia.shared}/core/text/data/identifiers\.sh"$`
+					matching.m`^\. "\$REPO_ROOT/{ergoptia.shared}/core/text/_generated/identifiers\.sh"$`
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-git\.sh"$/m);
 			}
