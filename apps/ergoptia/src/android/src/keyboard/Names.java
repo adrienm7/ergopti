@@ -20,8 +20,8 @@ import java.util.TreeMap;
 
 /**
  * The names of the contacts and of the installed applications, as words the keyboard knows: offered from their first
- * letters, and never called a mistake. The contacts are off until the user turns them on, for Android asks first. They are read from Android into the
- * memory of the keyboard and written nowhere: turned off, they are gone.
+ * letters, and never called a mistake. The contacts are off until the user turns them on, for Android asks first. They
+ * are read from Android into the memory of the keyboard and written nowhere: turned off, they are gone.
  */
 final class Names {
 

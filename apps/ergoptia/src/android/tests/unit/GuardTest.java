@@ -404,6 +404,7 @@ public class GuardTest {
 	@Test
 	public void removedCopiesLeaveTheDisk() throws Exception {
 		field(TEXT, 0);
+		Store.prefs(t.k).edit().putInt("clipDays", 30).commit();
 		clips().add(screenshot(), "image/png");
 		clips().add("vieux");
 		Assert.assertEquals(2, Clips.pictures(t.k).list().length);

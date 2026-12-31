@@ -556,11 +556,9 @@ public class WindowsTest extends Options {
 		release();
 		open(1170);
 		Clips c = (Clips) f(k, "clips");
-		p.edit().putInt("clipDays", 0).commit();
+		p.edit().putInt("clipDays", -1).commit();
 		c.add("vieux");
-		c.all.get(0).at -= 400L * 86400000;
-		c.save();
-		Assert.assertEquals(1, c.all.size());
+		Assert.assertEquals("no copy is kept", 0, c.all.size());
 		p.edit()
 			.putBoolean("words_fr", false)
 			.putBoolean("words_en", false)
@@ -580,7 +578,8 @@ public class WindowsTest extends Options {
 		k.onStartInputView(k.i, false);
 		write("bonj");
 		Assert.assertTrue("French words are offered again: " + bar(), bar().contains(":bonjour;"));
-		Assert.assertEquals("copies are kept for a month again", 0, c.all.size());
+		c.add("neuf");
+		Assert.assertEquals("copies are kept again", 1, c.all.size());
 	}
 
 	private int at() {

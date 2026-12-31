@@ -224,6 +224,8 @@ public class GlideTest extends Bench {
 	}
 
 	private void names(String... all) throws Exception {
+		// Those of the applications, read on another thread, would take the place of these.
+		Store.prefs(k).edit().putBoolean(Names.APPS, false).commit();
 		Names n = new Names();
 		for (String s : all) n.add(s);
 		((Names.Reader) f(k, "named")).ended(null, n);
