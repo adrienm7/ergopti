@@ -1,0 +1,177 @@
+{
+	"_comment": "What the anti-sleep auto-clicker matcher refuses, and what it skips before it costs memory. Replayed by the shared Lua module on macOS and Linux, by its AutoHotkey twin and by the C# port of the Windows worker. ratio_vectors: the exact ratio [p, q] of a capture scale to a display scale among the known ones, or null; a display scale is a whole percent from 1 % to 1000 times. option_vectors: options put over the base ones, and the reason word the search answers with, or null when they are accepted. size_vectors: the match of template in image, whose only copy is the doubled one at (0, 1); a factor whose resized template cannot fit in the image is skipped without resizing it.",
+	"options": {
+		"threshold": 0.9,
+		"scales": [2],
+		"display_scales": [1, 1.25, 1.5, 1.75, 2, 2.5, 3],
+		"coarse_min_px": 6,
+		"coarse_margin": 0.15,
+		"coarse_candidates": 8
+	},
+	"template": [
+		[0, 90, 30, 60],
+		[150, 10, 210, 40],
+		[70, 250, 120, 20],
+		[230, 50, 180, 100]
+	],
+	"image": [
+		[200, 200, 200, 200, 200, 200, 200, 200],
+		[0, 0, 90, 90, 30, 30, 60, 60],
+		[0, 0, 90, 90, 30, 30, 60, 60],
+		[150, 150, 10, 10, 210, 210, 40, 40],
+		[150, 150, 10, 10, 210, 210, 40, 40],
+		[70, 70, 250, 250, 120, 120, 20, 20],
+		[70, 70, 250, 250, 120, 120, 20, 20],
+		[230, 230, 50, 50, 180, 180, 100, 100],
+		[230, 230, 50, 50, 180, 180, 100, 100]
+	],
+	"ratio_vectors": [
+		{
+			"id": "both_scales_under_one_percent",
+			"capture_scale": 0.000000001,
+			"display_scale": 0.000000001,
+			"known": [0.000000001, 1],
+			"expect": null
+		},
+		{
+			"id": "a_capture_scale_under_one_percent",
+			"capture_scale": 0.000000001,
+			"display_scale": 1,
+			"known": [0.000000001, 1],
+			"expect": null
+		},
+		{
+			"id": "a_display_scale_under_one_percent",
+			"capture_scale": 1,
+			"display_scale": 0.000000001,
+			"known": [0.000000001, 1],
+			"expect": null
+		},
+		{
+			"id": "a_scale_of_zero",
+			"capture_scale": 0,
+			"display_scale": 0,
+			"known": [0, 1],
+			"expect": null
+		},
+		{
+			"id": "a_scale_below_zero",
+			"capture_scale": -1,
+			"display_scale": -1,
+			"known": [-1, 1],
+			"expect": null
+		},
+		{
+			"id": "a_scale_that_is_no_whole_percent",
+			"capture_scale": 1.001,
+			"display_scale": 1.001,
+			"known": [1.001, 1],
+			"expect": null
+		},
+		{
+			"id": "a_scale_over_the_largest",
+			"capture_scale": 1000.01,
+			"display_scale": 1000.01,
+			"known": [1000.01, 1],
+			"expect": null
+		},
+		{
+			"id": "one_percent_is_the_least_scale",
+			"capture_scale": 0.01,
+			"display_scale": 1,
+			"known": [0.01, 1],
+			"expect": [100, 1]
+		},
+		{
+			"id": "a_thousand_is_the_largest_scale",
+			"capture_scale": 1,
+			"display_scale": 1000,
+			"known": [1, 1000],
+			"expect": [1000, 1]
+		}
+	],
+	"option_vectors": [
+		{
+			"id": "no_factor",
+			"options": { "scales": [] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_factor_of_zero",
+			"options": { "scales": [0] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_factor_below_zero",
+			"options": { "scales": [-0.5] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_bad_factor_after_a_good_one",
+			"options": { "scales": [2, 0] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_known_scale_under_one_percent",
+			"options": { "display_scales": [0.000000001] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_known_scale_of_zero",
+			"options": { "display_scales": [1, 0] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_known_scale_below_zero",
+			"options": { "display_scales": [-1] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_known_scale_that_is_no_whole_percent",
+			"options": { "display_scales": [1.001] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "a_known_scale_over_the_largest",
+			"options": { "display_scales": [1000.01] },
+			"reason": "invalid_request"
+		},
+		{
+			"id": "the_least_and_the_largest_known_scales",
+			"options": { "display_scales": [0.01, 1000] },
+			"reason": null
+		},
+		{
+			"id": "no_known_scale",
+			"options": { "display_scales": [] },
+			"reason": null
+		}
+	],
+	"size_vectors": [
+		{
+			"id": "a_huge_factor_is_skipped",
+			"options": { "scales": [1099511627776, 2] },
+			"expect": { "x": 0, "y": 1, "width": 8, "height": 8, "scale": 2 }
+		},
+		{
+			"id": "a_huge_factor_alone_finds_nothing",
+			"options": { "scales": [1099511627776] },
+			"expect": null
+		},
+		{
+			"id": "the_first_factor_too_large_is_skipped",
+			"options": { "scales": [4, 2] },
+			"expect": { "x": 0, "y": 1, "width": 8, "height": 8, "scale": 2 }
+		},
+		{
+			"id": "a_huge_exact_ratio_is_skipped",
+			"options": {
+				"scales": [2],
+				"display_scales": [0.01, 10],
+				"capture_scale": 0.01,
+				"display_scale": 10
+			},
+			"expect": null
+		}
+	]
+}
