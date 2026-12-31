@@ -216,9 +216,13 @@ withScratchRepository(({ root, write, remove, git }) => {
 			[at(`${shared}/ui/b.css`), 'red']
 		]
 	);
+});
 
-	// A file another program removes while the tree is read is not source any more.
-	const leaving = at('os_two/leaving.css');
+/** A file another program removes while the tree is read is not source any more. */
+function checkLeavingFile({ root, write, remove, git }) {
+	const leaving = `${hex.DRIVERS_REL}/common/ui/leaving.css`;
+	write(`${hex.DRIVERS_REL}/common/ui/stays.css`, 'a { b: #123456 }');
+	git('add', '-A');
 	const read = fs.readFileSync;
 	for (const scan of [hex.scanTree, hex.census]) {
 		const before = scan(root);
@@ -233,9 +237,11 @@ withScratchRepository(({ root, write, remove, git }) => {
 		} finally {
 			fs.readFileSync = read;
 		}
+		assert.ok(!fs.existsSync(path.join(root, leaving)), 'the file left during the scan');
 		git('add', '-A', '--', leaving);
 	}
-});
+}
+withScratchRepository(checkLeavingFile);
 
 // 13. The command line.
 const command = (...args) =>
