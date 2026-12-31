@@ -561,7 +561,7 @@ Redact_Prepare(Rules, Context) {
 ; @param Text {String}
 ; @returns {String}
 Redact_WithoutNul(Text) {
-	return RegExReplace(Text, "\x00", " ")
+	return RegExReplace(Text, "\x00", " ") ; system-api: the text functions of AutoHotkey stop at a NUL
 }
 
 ; Redacts one text with passes Redact_Prepare resolved.
