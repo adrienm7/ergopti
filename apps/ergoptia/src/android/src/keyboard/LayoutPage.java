@@ -73,14 +73,10 @@ public final class LayoutPage extends WebPage {
 
 	/** To bring a layout. */
 	static Intent brings(Context c) {
-		try {
-			return asks(c, about(c, "import"));
-		} catch (JSONException e) {
-			throw new IllegalStateException("import", e);
-		}
+		return brings(c, (String) null);
 	}
 
-	/** To bring the layout of a text another application shared. */
+	/** To bring the layout of a text another application shared; without one (null), nothing is put in its place. */
 	static Intent brings(Context c, String text) {
 		try {
 			return asks(c, about(c, "import").put("text", text));

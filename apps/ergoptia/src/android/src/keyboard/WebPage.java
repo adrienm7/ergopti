@@ -86,13 +86,18 @@ abstract class WebPage extends Activity {
 		setContentView(root);
 		if (android.os.Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
 			android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-			new android.window.OnBackInvokedCallback() {
-				public void onBackInvoked() {
-					back();
-				}
-			}
+			new Back()
 		);
 		begin();
+	}
+
+	/** Apart, since older versions do not know this class. */
+	final class Back implements android.window.OnBackInvokedCallback {
+
+		@Override
+		public void onBackInvoked() {
+			back();
+		}
 	}
 
 	@Override
@@ -293,9 +298,7 @@ abstract class WebPage extends Activity {
 		JSONObject with = opens();
 		if (again && kept().isFile()) try {
 			with.put("kept", Store.json(Store.text(kept())));
-		} catch (IOException e) {
-			android.util.Log.w("Clavier", "what a page kept", e);
-		} catch (JSONException e) {
+		} catch (IOException | JSONException e) {
 			android.util.Log.w("Clavier", "what a page kept", e);
 		}
 		send("open", with);

@@ -32,6 +32,7 @@ public class SumTest extends Bench {
 		gives("10 : 4 =", "2,5");
 		gives("7.5 + 0.1 =", "7.6");
 		gives("-3 − -5 =", "2");
+		gives("5 – 3 =", "2");
 		gives("1/3=", "0,333333333333");
 		gives("2-2=", "0");
 		gives("1 000 000 * 3 =", "3000000");

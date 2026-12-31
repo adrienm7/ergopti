@@ -70,10 +70,10 @@ public class RefusedTest {
 		Assert.assertEquals("layout ergopti", wrong(() -> Store.layout(c, "ergopti")));
 		File own = new File(OwnLayouts.folder(c), "own-1.json");
 		Files.write(own.toPath(), new byte[] { '[' });
-		Assert.assertEquals("index", wrong(() -> Store.items(c)));
+		Assert.assertEquals("layout own-1", wrong(() -> Store.items(c)));
 		// A folder where the file should be cannot be read at all.
 		Assert.assertTrue(own.delete() && own.mkdir());
-		Assert.assertEquals("index", wrong(() -> Store.items(c)));
+		Assert.assertEquals("layout own-1", wrong(() -> Store.items(c)));
 		Packs.Files broken = new Packs.Files() {
 			public InputStream open(String path) {
 				return new ByteArrayInputStream("a\t{\n".getBytes(StandardCharsets.UTF_8));

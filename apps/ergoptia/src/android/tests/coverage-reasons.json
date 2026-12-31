@@ -69,6 +69,12 @@
 				"why": "checked-json"
 			}
 		],
+		"AppPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
+				"why": "checked-json"
+			}
+		],
 		"Bottom.java": [
 			{
 				"at": "} catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(\"UTF-8\", e);",
@@ -283,6 +289,26 @@
 				"why": "own-folder"
 			}
 		],
+		"LayoutPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"import\", e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"layout \" + id, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(what, e);",
+				"why": "checked-json"
+			}
+		],
+		"LayoutRows.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"layout\", e);",
+				"why": "checked-json"
+			}
+		],
 		"Learned.java": [
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"learned words\", e);",
@@ -454,6 +480,10 @@
 		],
 		"Store.java": [
 			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"index\", e);",
+				"why": "shipped"
+			},
+			{
 				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"reading\", e);",
 				"why": "interrupted"
 			}
@@ -501,6 +531,12 @@
 			{
 				"at": "public void onAccuracyChanged(Sensor s, int accuracy) {}",
 				"why": "asked-by-android"
+			}
+		],
+		"WebPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"file\", e);",
+				"why": "checked-json"
 			}
 		],
 		"Workflows.java": [

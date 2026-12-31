@@ -501,4 +501,147 @@ public class OwnLayoutsTest extends Bench {
 		Assert.assertEquals(Shared.Defaults.LAYOUT, p().getString("layout", ""));
 		Assert.assertEquals("[Deux]", OwnLayouts.names(a).keySet().toString());
 	}
+
+	// ----- What is rarer -----
+
+	/** The files of the page come from the application, with the policy that refuses any other address. */
+	@Test
+	public void thePageGetsItsFiles() throws Exception {
+		LayoutPage a = open(LayoutPage.brings(app()), null);
+		android.webkit.WebResourceRequest asked =
+			(android.webkit.WebResourceRequest) java.lang.reflect.Proxy.newProxyInstance(
+				OwnLayoutsTest.class.getClassLoader(),
+				new Class<?>[] { android.webkit.WebResourceRequest.class },
+				(p, m, args) -> m.getName().equals("getUrl") ? Uri.parse(AppPage.address("layout", "fr")) : null
+			);
+		android.webkit.WebResourceResponse r = a.web.getWebViewClient().shouldInterceptRequest(a.web, asked);
+		Assert.assertEquals(200, r.getStatusCode());
+		Assert.assertEquals("text/html", r.getMimeType());
+		Assert.assertEquals(Shared.AppPages.POLICY, r.getResponseHeaders().get("Content-Security-Policy"));
+		Assert.assertTrue(r.getData().read() >= 0);
+	}
+
+	@Test
+	public void aKeyboardWithoutLanguageOpensThePage() throws Exception {
+		OwnKeyboards all = InUse.all(app());
+		all.change(new OwnKeyboards.One("k1", "bepo", new ArrayList<String>(), "Signes"));
+		InUse.write(app(), all, "k1");
+		OwnLayouts.keep(app(), layout("Une", "é").put("language", ""), new JSONObject(), null);
+		JSONObject o = opened(open(LayoutPage.brings(app()), null));
+		Assert.assertEquals(Shared.Defaults.DICTATION_LANGUAGE.split("-")[0], o.getString("language"));
+		JSONArray languages = o.getJSONArray("languages");
+		for (int i = 0; i < languages.length(); i++) Assert.assertNotEquals("", languages.getJSONArray(i).getString(0));
+	}
+
+	/** Android may have emptied the cache before the page was shown again: it opens on what brings another file. */
+	@Test
+	public void aFileThatWentIsAskedAgain() throws Exception {
+		File gone = new File(app().getCacheDir(), "gone.klc");
+		LayoutPage a = open(LayoutPage.brings(app(), gone, "gone.klc"), null);
+		Assert.assertFalse(opened(a).has("file"));
+		a.finish();
+		a.onDestroy();
+		LayoutPage none = open(LayoutPage.brings(app()), null);
+		none.finish();
+		none.onDestroy();
+		// Closed by the system and not by the user, the page keeps its file for its return.
+		File there = new File(app().getCacheDir(), "there.klc");
+		Files.write(there.toPath(), new byte[] { 1 });
+		open(LayoutPage.brings(app(), there, "there.klc"), null).onDestroy();
+		Assert.assertTrue(there.exists());
+	}
+
+	@Test
+	public void aPhoneWithoutRoomSaysWhy() throws Exception {
+		LayoutPage a = open(LayoutPage.brings(app()), null);
+		opened(a);
+		AppPageTest.noCache(a);
+		asks(a, "tried", new JSONObject());
+		Assert.assertEquals("refused", last().getString("do"));
+		Assert.assertFalse(a.isFinishing());
+	}
+
+	/** Sent without anything to do, or for what no page asks, the receiver does nothing. */
+	@Test
+	public void nothingIsDoneForNothing() throws Exception {
+		new Asked().onReceive(app(), new Intent());
+		app().sendBroadcast(
+			Asked.of(
+				app(),
+				"other",
+				new JSONObject().put("layout", layout("Une", "é")).put("held", new JSONObject()).put("use", true).toString()
+			)
+		);
+		ShadowLooper.idleMainLooper();
+		Assert.assertEquals(0, OwnLayouts.folder(app()).list().length);
+	}
+
+	@Test
+	public void triedUnderAnotherKeyboard() throws Exception {
+		LayoutPage a = open(LayoutPage.brings(app()), null);
+		opened(a);
+		android.provider.Settings.Secure.putString(
+			app().getContentResolver(),
+			android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,
+			"org.other/.Keyboard"
+		);
+		asks(a, "try", new JSONObject().put("layout", layout("Essai", "ß")).put("held", new JSONObject().put("KeyA", "à")));
+		Assert.assertFalse(last().getBoolean("ours"));
+		// Its long presses are its own; those of any other layout are untouched.
+		String tried = Trial.of(app(), app().getPackageName());
+		Assert.assertEquals("à", Held.own(p(), tried, "KeyA"));
+		Assert.assertNull(Trial.held("bepo"));
+		Assert.assertNull(Held.own(p(), "bepo", "KeyA"));
+	}
+
+	/** The keys on the screen are those of the file, even when it changes while they are shown. */
+	@Test
+	public void theKeyboardFollowsTheFile() throws Exception {
+		String id = keep("Une", "é");
+		Store.choose(app(), id);
+		start(1080);
+		Assert.assertEquals("é", ((Layout) g("layout")).at("KeyA", 0));
+		OwnLayouts.keep(app(), layout("Une", "è"), new JSONObject(), id);
+		ShadowLooper.idleMainLooper();
+		Assert.assertEquals("è", ((Layout) g("layout")).at("KeyA", 0));
+	}
+
+	/** Taken away, a layout that nobody used changes nothing else; the last ones used lose it. */
+	@Test
+	public void takenAwayUnused() throws Exception {
+		String id = keep("Une", "é");
+		Assert.assertTrue(new File(OwnLayouts.folder(app()), "a.tmp").createNewFile());
+		Assert.assertEquals("[Une]", OwnLayouts.names(app()).keySet().toString());
+		p().edit().remove("last").putString("layout", "bepo").commit();
+		OwnLayouts.remove(app(), id);
+		Assert.assertEquals("bepo", p().getString("layout", ""));
+		Assert.assertFalse(p().contains("last"));
+		id = keep("Une", "é");
+		p().edit().putString("last", id).commit();
+		OwnLayouts.remove(app(), id);
+		Assert.assertFalse(p().contains("last"));
+	}
+
+	/** What the files refuse is said, and the page is drawn again without what is gone. */
+	@Test
+	public void whatTheFilesRefuseIsSaid() throws Exception {
+		String id = keep("Une", "é");
+		Reglages a = page();
+		a.show(Reglages.LAYOUTS);
+		touch(a, "Une");
+		choose(Shared.Texts.OWN_LAYOUTS_NAME);
+		field(ShadowDialog.getLatestDialog().getWindow().getDecorView()).setText("  ");
+		agree();
+		Assert.assertEquals("Une", Store.name(a, id));
+		ShadowDialog.getLatestDialog().dismiss();
+		touch(a, "Une");
+		choose(Shared.Texts.OWN_LAYOUTS_REMOVE);
+		Assert.assertTrue(OwnLayouts.file(a, id).delete());
+		agree();
+		Assert.assertEquals(
+			Shared.Texts.APP_PAGES_FAILED.replace("{why}", id + ".json"),
+			String.valueOf(ShadowToast.getTextOfLatestToast())
+		);
+		Assert.assertNull(found(a.getWindow().getDecorView(), "Une"));
+	}
 }
