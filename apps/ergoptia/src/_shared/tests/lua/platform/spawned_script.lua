@@ -60,7 +60,9 @@ end
 
 -- The line hook of the mutation tool, for a run that records coverage.
 local function coverage_hook()
-	local own = debug.getinfo(1, "S").source:gsub("^@", "")
+	local own, parents = debug.getinfo(1, "S").source:gsub("^@", ""), nil
+	-- A test may reach the shared tree through its driver folder: `linux/../_shared`.
+	repeat own, parents = own:gsub("/[^/]+/%.%./", "/", 1) until parents == 0
 	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
 	local at = assert(own:find(shared, 1, true), "the harness lives in the shared tree")
 	local hook = own:sub(1, at) .. RepoPaths.ids.tools .. "/mutation/coverage.lua"
