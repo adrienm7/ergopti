@@ -1,6 +1,6 @@
 # Mutation lot swift (macOS launcher): handover
 
-One branch since 30 December: `mutation/swift-fin`. It holds dev `3d4f65a5b8` (joined on 31 December), part 2 up to `03b1e9c6da` and part 3 up to `5c9cf186a2`, the
+One branch since 30 December: `mutation/swift-fin`. It holds dev `3d4f65a5b8` (joined on 31 December), part 2 up to `022c8161e3` and part 3 up to `5c9cf186a2`, the
 mutation lane (`mutation/swift-lane` `f6817ffd69`) and the launcher lot
 (`mutation/swift-end` `3ba3aa57e5`, which contains `mutation/swift`). The three
 former branches bring nothing more. **It does not go to dev before the Mac run
