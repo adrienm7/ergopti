@@ -123,6 +123,7 @@ the page without a script: the visitor's own only comes first.
 		h3 {
 			color: var(--ink);
 			font-size: 1.1875rem;
+			text-align: start;
 		}
 
 		ol,

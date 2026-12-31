@@ -200,13 +200,13 @@
 				{
 					"key": "autocorrection",
 					"support": "yes",
-					"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iPhone help page says the same.",
+					"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iOS help page says the same.",
 					"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DAndroid"
 				},
 				{
 					"key": "swipe-typing",
 					"support": "yes",
-					"fact": "You can slide a finger from letter to letter to write words, on Android and on iPhone or iPad, but not in all languages.",
+					"fact": "You can slide a finger from letter to letter to write words, on Android and iOS, but not in all languages.",
 					"source": "https://support.google.com/gboard/answer/2811346?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
@@ -218,7 +218,7 @@
 				{
 					"key": "several-languages",
 					"support": "partial",
-					"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iPhone help page only says that up to 3 languages are supported at a time.",
+					"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iOS help page only says that up to 3 languages are supported at a time.",
 					"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US"
 				},
 				{
@@ -248,19 +248,19 @@
 				{
 					"key": "dictation",
 					"support": "yes",
-					"fact": "You can tap the microphone and speak to write, on Android and on iPhone or iPad, though not in all languages.",
+					"fact": "You can tap the microphone and speak to write, on Android and iOS, though not in all languages.",
 					"source": "https://support.google.com/gboard/answer/2781851?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
 					"key": "handwriting",
 					"support": "partial",
-					"fact": "Handwriting works on Android in supported languages but is not yet available on iPhone or iPad.",
+					"fact": "Handwriting works on Android in supported languages but is not yet available on iOS.",
 					"source": "https://support.google.com/gboard/answer/9108773?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
 					"key": "morse-code",
 					"support": "yes",
-					"fact": "A US English Morse code layout with dot and dash keys is available on Android and on iPhone or iPad.",
+					"fact": "A US English Morse code layout with dot and dash keys is available on Android and iOS.",
 					"source": "https://support.google.com/gboard/answer/9011881?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
@@ -290,7 +290,7 @@
 				{
 					"key": "themes",
 					"support": "yes",
-					"fact": "You can choose a theme, or use a photo or color as the background, on Android and on iPhone or iPad.",
+					"fact": "You can choose a theme, or use a photo or color as the background, on Android and iOS.",
 					"source": "https://support.google.com/gboard/answer/6102154?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
@@ -314,7 +314,7 @@
 				{
 					"key": "translation",
 					"support": "yes",
-					"fact": "You can translate text while typing, with a live preview, on Android and on iPhone or iPad.",
+					"fact": "You can translate text while typing, with a live preview, on Android and iOS.",
 					"source": "https://support.google.com/gboard/answer/7421372?hl=en&co=GENIE.Platform%3DiOS"
 				},
 				{
@@ -339,7 +339,7 @@
 				"{@app} answers an abbreviation by itself; here the full text is a suggestion to tap.",
 				"{@app} reads and writes layouts of any kind; here the page names a list to choose from."
 			],
-			"summary": "The keyboard of Google, on Android and on iPhone."
+			"summary": "The keyboard of Google, on Android and iOS."
 		},
 		{
 			"id": "swiftkey",
@@ -366,7 +366,7 @@
 				{
 					"key": "swipe-typing",
 					"support": "yes",
-					"fact": "Flow lets you write by gliding a finger from letter to letter on Android, iPhone and iPad.",
+					"fact": "Flow lets you write by gliding a finger from letter to letter on Android and iOS.",
 					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-flow-and-how-do-i-enable-it-with-microsoft-swiftkey-keyboard"
 				},
 				{
@@ -414,7 +414,7 @@
 				{
 					"key": "one-hand-mode",
 					"support": "yes",
-					"fact": "A compact keyboard can be moved to the left or right side on Android and on iPhone, except the first iPhone SE.",
+					"fact": "A compact keyboard can be moved to the left or right side on Android and iOS, except the first iPhone SE.",
 					"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-change-your-keyboard-mode-on-microsoft-swiftkey-keyboard"
 				},
 				{
@@ -659,7 +659,7 @@
 		{
 			"id": "ios-keyboard",
 			"product": {
-				"name": "iPhone keyboard",
+				"name": "iOS keyboard",
 				"url": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
 				"version": "Built into iOS 27.3.1",
 				"version_source": "https://support.apple.com/en-us/100100",
@@ -791,7 +791,7 @@
 				"{@app} keeps a history of what was copied; here only the last copy is offered.",
 				"{@app} has hundreds of layouts, and each key can be changed."
 			],
-			"summary": "The keyboard already on every iPhone."
+			"summary": "The keyboard that comes with iOS."
 		},
 		{
 			"id": "heliboard",
@@ -1410,13 +1410,13 @@
 				{
 					"key": "translation",
 					"support": "partial",
-					"fact": "The iPhone listing says the keyboard can translate; the Android listing does not mention it.",
+					"fact": "The iOS listing says the keyboard can translate; the Android listing does not mention it.",
 					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
 				},
 				{
 					"key": "ai-features",
 					"support": "partial",
-					"fact": "The iPhone listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
+					"fact": "The iOS listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
 					"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025"
 				},
 				{
@@ -1426,7 +1426,7 @@
 					"source": "https://play.google.com/store/apps/details?id=ch.icoaching.typewise&hl=en&gl=US"
 				}
 			],
-			"better": ["On iPhone, translates and rewrites a text."],
+			"better": ["On iOS, translates and rewrites a text."],
 			"taken": [],
 			"differences": [
 				"{@app} has every feature for free; here several languages at once are paid for."

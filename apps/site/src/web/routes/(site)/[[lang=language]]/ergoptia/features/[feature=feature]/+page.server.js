@@ -19,6 +19,19 @@ export function entries() {
 	);
 }
 
+/** The title search results show whole: the name alone when it is long. */
+function titleOf({ name }, t) {
+	const title = t('features.guide.title', { name });
+	return title.length > seo.gate.title_max ? name : title;
+}
+
+/** A description of the length search results show: a short one says what the page holds. */
+function descriptionOf({ summary }, t) {
+	return summary.length < seo.gate.description_min
+		? `${summary} ${t('features.guide.description')}`
+		: summary;
+}
+
 /** How one feature is used. */
 export function load({ params }) {
 	const { feature: id, lang } = params;
@@ -31,8 +44,8 @@ export function load({ params }) {
 		head: pageHead({
 			language: lang,
 			path,
-			title: t('features.guide.title', { name: guide.name }),
-			description: guide.summary,
+			title: titleOf(guide, t),
+			description: descriptionOf(guide, t),
 			jsonld: [
 				breadcrumbList(seo, [
 					{ name: t('products.app'), path: at(ROUTES.app) },

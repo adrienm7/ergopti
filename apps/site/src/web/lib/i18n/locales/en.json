@@ -966,7 +966,7 @@
 		},
 		"phones": {
 			"title": "Phone keyboards compared: Gboard, SwiftKey and more",
-			"description": "Gboard, SwiftKey, Samsung, iPhone and the open-source keyboards of Android compared: writing, keys and privacy, with sources for every answer.",
+			"description": "Gboard, SwiftKey, Samsung, iOS and the open-source keyboards of Android compared: writing, keys and privacy, with sources for every answer.",
 			"heading": "Phone keyboards, side by side.",
 			"lead": "Read on the pages of each project, with the version and the day.",
 			"parts": {
@@ -2867,6 +2867,7 @@
 			"on": "On {systems}",
 			"how": "How to use it: {name}",
 			"title": "{name}: how to use it",
+			"description": "What it does and how to use it, step by step.",
 			"kicker": "Step by step",
 			"steps": "How to do it.",
 			"tips": "Good to know",

@@ -127,6 +127,35 @@ test('the phone keyboards are compared part by part, in one order for every tabl
 	assert.deepEqual(entries, ['fr', ['phone-keyboard'], all]);
 });
 
+test('a guide has a title and a description of the length search results show', async () => {
+	const guides = {
+		short: { name: 'Dictation', summary: 'Writes what is said.' },
+		long: { name: 'N'.repeat(40), summary: 'S'.repeat(60) }
+	};
+	const { load } = await loadRoute(
+		`${PAGES}/${APP_ROUTE}/features/[feature=feature]/+page.server.js`,
+		{
+			'#lib/server/features.server.js': {
+				featureGuide: (id) => guides[id],
+				guidedFeatures: () => Object.keys(guides)
+			},
+			'#lib/server/head.server.js': {
+				pageHead: (page) => page,
+				seo: { gate: { title_max: 60, description_min: 50 } }
+			},
+			'#lib/server/phone-pictures.server.js': { phonePictures: () => ({}) },
+			'#site-seo/lib/jsonld.js': { breadcrumbList: () => null }
+		}
+	);
+	const headed = (feature) => load({ params: { feature, lang: 'fr' } }).head;
+	const short = headed('short');
+	assert.equal(short.title, 'fr:features.guide.title{"name":"Dictation"}');
+	assert.equal(short.description, 'Writes what is said. fr:features.guide.description');
+	assert.equal(headed('long').title, guides.long.name, 'the name alone');
+	assert.equal(headed('long').description, guides.long.summary, 'long enough as it is');
+	assert.throws(() => headed('gone'));
+});
+
 /** A page that compares the tools of one family. */
 const FAMILIES = [
 	{

@@ -8493,7 +8493,7 @@
 					},
 					{
 						"heading": "Competitors",
-						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/repository/codegen-competitors-readme.cjs`.\n\n- **[Gboard](https://www.android.com/gboard/)**, compared with Gboard 2.3.19 (iOS); Android version not shown on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Google, on Android and on iPhone.\n  - Does better: Translates while the text is typed.\n  - Does better: Rewrites a text and changes its tone, on some phones.\n  - Deliberate difference: Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.\n  - Deliberate difference: Ergoptia reads and writes layouts of any kind; here the page names a list to choose from.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, compared with SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Microsoft, which learns the words of its user.\n  - Does better: With an account, the words it learned follow to another phone.\n  - Does better: Translates from the keyboard, on Android.\n  - Does better: Rewrites a text in another tone.\n  - Deliberate difference: Ergoptia has no account: its settings go to another phone as a file.\n  - Deliberate difference: Ergoptia shows no ads.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, compared with Samsung Keyboard 5.9.31.3 on 2026-12-31 (Android; license not stated, free, on Galaxy phones).\n  - The keyboard already on Galaxy phones and tablets.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Translates from the keyboard.\n  - Does better: Reads whole words written with a finger or a stylus.\n  - Deliberate difference: Ergoptia works on Android phones of any brand.\n  - Deliberate difference: Ergoptia changes a layout by itself; here another app of Samsung does it.\n- **[iPhone keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, compared with Built into iOS 27.3.1 on 2026-12-31 (iOS; license not stated, free, part of iOS).\n  - The keyboard already on every iPhone.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Its text replacements follow to the other devices of the same person.\n  - Does better: Dictation works without the Internet in many languages.\n  - Deliberate difference: Ergoptia keeps a history of what was copied; here only the last copy is offered.\n  - Deliberate difference: Ergoptia has hundreds of layouts, and each key can be changed.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, compared with HeliBoard 4.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard that never uses the Internet.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger by itself; here a closed library has to be added.\n  - Deliberate difference: Ergoptia has its dictionaries inside; here they are added one by one.\n- **[FlorisBoard](https://florisboard.org/)**, compared with FlorisBoard 0.5.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many themes, still in beta.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its themes can be shared as extensions.\n  - Deliberate difference: Ergoptia corrects and suggests words; here both are planned.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, compared with AnySoftKeyboard 1.14-r1 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many languages to install.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Dozens of languages, each as a pack to install.\n  - Deliberate difference: Ergoptia has its languages inside, with nothing more to install.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, compared with Unexpected Keyboard 2.3.0 on 2026-12-31 (Android; open-source, free).\n  - A light open-source Android keyboard, made for programmers.\n  - Does better: Every key takes up to eight more signs, one in each direction.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger; here that is only asked for.\n  - Deliberate difference: Ergoptia changes a key from its settings; here a layout is written as code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, compared with Typewise 4.4.50 (Android), 4.4.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free; more with a subscription or a single payment).\n  - A keyboard of large hexagonal keys.\n  - Does better: On iPhone, translates and rewrites a text.\n  - Deliberate difference: Ergoptia has every feature for free; here several languages at once are paid for.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, compared with FUTO Keyboard 0.1.30 on 2026-12-31 (Android; source-available, one payment, left to the good will of each).\n  - An Android keyboard that never uses the Internet, dictation included.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its own dictation works without the Internet.\n  - Deliberate difference: Ergoptia is free, and its code can be changed and sold; here only a use without profit may change it.\n\n<!-- competitors:end -->"
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/repository/codegen-competitors-readme.cjs`.\n\n- **[Gboard](https://www.android.com/gboard/)**, compared with Gboard 2.3.19 (iOS); Android version not shown on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Google, on Android and iOS.\n  - Does better: Translates while the text is typed.\n  - Does better: Rewrites a text and changes its tone, on some phones.\n  - Deliberate difference: Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.\n  - Deliberate difference: Ergoptia reads and writes layouts of any kind; here the page names a list to choose from.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, compared with SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free).\n  - The keyboard of Microsoft, which learns the words of its user.\n  - Does better: With an account, the words it learned follow to another phone.\n  - Does better: Translates from the keyboard, on Android.\n  - Does better: Rewrites a text in another tone.\n  - Deliberate difference: Ergoptia has no account: its settings go to another phone as a file.\n  - Deliberate difference: Ergoptia shows no ads.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, compared with Samsung Keyboard 5.9.31.3 on 2026-12-31 (Android; license not stated, free, on Galaxy phones).\n  - The keyboard already on Galaxy phones and tablets.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Translates from the keyboard.\n  - Does better: Reads whole words written with a finger or a stylus.\n  - Deliberate difference: Ergoptia works on Android phones of any brand.\n  - Deliberate difference: Ergoptia changes a layout by itself; here another app of Samsung does it.\n- **[iOS keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, compared with Built into iOS 27.3.1 on 2026-12-31 (iOS; license not stated, free, part of iOS).\n  - The keyboard that comes with iOS.\n  - Does better: Already on the phone, with nothing to install.\n  - Does better: Its text replacements follow to the other devices of the same person.\n  - Does better: Dictation works without the Internet in many languages.\n  - Deliberate difference: Ergoptia keeps a history of what was copied; here only the last copy is offered.\n  - Deliberate difference: Ergoptia has hundreds of layouts, and each key can be changed.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, compared with HeliBoard 4.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard that never uses the Internet.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger by itself; here a closed library has to be added.\n  - Deliberate difference: Ergoptia has its dictionaries inside; here they are added one by one.\n- **[FlorisBoard](https://florisboard.org/)**, compared with FlorisBoard 0.5.2 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many themes, still in beta.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its themes can be shared as extensions.\n  - Deliberate difference: Ergoptia corrects and suggests words; here both are planned.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, compared with AnySoftKeyboard 1.14-r1 on 2026-12-31 (Android; open-source, free).\n  - An open-source Android keyboard with many languages to install.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Dozens of languages, each as a pack to install.\n  - Deliberate difference: Ergoptia has its languages inside, with nothing more to install.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, compared with Unexpected Keyboard 2.3.0 on 2026-12-31 (Android; open-source, free).\n  - A light open-source Android keyboard, made for programmers.\n  - Does better: Every key takes up to eight more signs, one in each direction.\n  - Does better: Never asks for access to the Internet.\n  - Deliberate difference: Ergoptia reads a word drawn with a finger; here that is only asked for.\n  - Deliberate difference: Ergoptia changes a key from its settings; here a layout is written as code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, compared with Typewise 4.4.50 (Android), 4.4.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free; more with a subscription or a single payment).\n  - A keyboard of large hexagonal keys.\n  - Does better: On iOS, translates and rewrites a text.\n  - Deliberate difference: Ergoptia has every feature for free; here several languages at once are paid for.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, compared with FUTO Keyboard 0.1.30 on 2026-12-31 (Android; source-available, one payment, left to the good will of each).\n  - An Android keyboard that never uses the Internet, dictation included.\n  - Does better: Never asks for access to the Internet.\n  - Does better: Its own dictation works without the Internet.\n  - Deliberate difference: Ergoptia is free, and its code can be changed and sold; here only a use without profit may change it.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -8545,7 +8545,7 @@
 						},
 						{
 							"heading": "Concurrents",
-							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Gboard](https://www.android.com/gboard/)**, comparé dans sa version Gboard 2.3.19 (iOS) ; version Android non indiquée, le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Google, sur Android et sur iPhone.\n  - Fait mieux : Traduit pendant la frappe.\n  - Fait mieux : Reformule un texte et change son ton, sur certains téléphones.\n  - Différence voulue : Ergoptia développe une abréviation tout seul ; ici, le texte entier est une suggestion à toucher.\n  - Différence voulue : Ergoptia accepte toute disposition ; ici, la page donne une liste où choisir.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, comparé dans sa version SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Microsoft, qui apprend les mots de chacun.\n  - Fait mieux : Avec un compte, les mots appris suivent sur un autre téléphone.\n  - Fait mieux : Traduit depuis le clavier, sur Android.\n  - Fait mieux : Reformule un texte sur un autre ton.\n  - Différence voulue : Ergoptia n’a pas de compte : ses réglages passent d’un téléphone à l’autre dans un fichier.\n  - Différence voulue : Ergoptia n’affiche aucune publicité.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, comparé dans sa version Samsung Keyboard 5.9.31.3, le 2026-12-31 (Android ; licence non indiquée, gratuit, sur les téléphones Galaxy).\n  - Le clavier déjà présent sur les téléphones et tablettes Galaxy.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Traduit depuis le clavier.\n  - Fait mieux : Lit des mots entiers écrits au doigt ou au stylet.\n  - Différence voulue : Ergoptia fonctionne sur les téléphones Android de toute marque.\n  - Différence voulue : Ergoptia modifie lui-même une disposition ; ici, une autre application de Samsung s’en charge.\n- **[iPhone keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, comparé dans sa version Built into iOS 27.3.1, le 2026-12-31 (iOS ; licence non indiquée, gratuit, fourni avec iOS).\n  - Le clavier déjà présent sur chaque iPhone.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Ses remplacements de texte suivent sur les autres appareils de la même personne.\n  - Fait mieux : La dictée fonctionne sans Internet dans de nombreuses langues.\n  - Différence voulue : Ergoptia garde un historique des copies ; ici, seule la dernière est proposée.\n  - Différence voulue : Ergoptia a des centaines de dispositions, et chaque touche peut être changée.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, comparé dans sa version HeliBoard 4.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre qui n’utilise jamais Internet.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit tout seul un mot tracé au doigt ; ici, il faut ajouter une bibliothèque fermée.\n  - Différence voulue : Ergoptia contient ses dictionnaires ; ici, ils s’ajoutent un par un.\n- **[FlorisBoard](https://florisboard.org/)**, comparé dans sa version FlorisBoard 0.5.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre aux nombreux thèmes, encore en version bêta.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Ses thèmes se partagent sous forme d’extensions.\n  - Différence voulue : Ergoptia corrige et suggère des mots ; ici, les deux sont prévus.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, comparé dans sa version AnySoftKeyboard 1.14-r1, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre, aux nombreuses langues à installer.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Des dizaines de langues, chacune à installer en plus.\n  - Différence voulue : Ergoptia contient ses langues, sans rien de plus à installer.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, comparé dans sa version Unexpected Keyboard 2.3.0, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre et léger, pensé pour programmer.\n  - Fait mieux : Chaque touche porte jusqu’à huit signes de plus, un par direction.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit un mot tracé au doigt ; ici, c’est seulement demandé.\n  - Différence voulue : Ergoptia change une touche depuis ses réglages ; ici, une disposition s’écrit comme du code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, comparé dans sa version Typewise 4.4.50 (Android), 4.4.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit ; davantage par abonnement ou en un paiement).\n  - Un clavier à grandes touches hexagonales.\n  - Fait mieux : Sur iPhone, traduit et reformule un texte.\n  - Différence voulue : Ergoptia donne toutes ses fonctions gratuitement ; ici, écrire en plusieurs langues à la fois est payant.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, comparé dans sa version FUTO Keyboard 0.1.30, le 2026-12-31 (Android ; code consultable, un seul paiement, laissé au bon vouloir de chacun).\n  - Un clavier Android qui n’utilise jamais Internet, dictée comprise.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Sa propre dictée fonctionne sans Internet.\n  - Différence voulue : Ergoptia est gratuit, et son code peut être modifié et vendu ; ici, seul un usage sans profit permet de le modifier."
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Gboard](https://www.android.com/gboard/)**, comparé dans sa version Gboard 2.3.19 (iOS) ; version Android non indiquée, le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Google, sur Android et iOS.\n  - Fait mieux : Traduit pendant la frappe.\n  - Fait mieux : Reformule un texte et change son ton, sur certains téléphones.\n  - Différence voulue : Ergoptia développe une abréviation tout seul ; ici, le texte entier est une suggestion à toucher.\n  - Différence voulue : Ergoptia accepte toute disposition ; ici, la page donne une liste où choisir.\n- **[Microsoft SwiftKey](https://support.microsoft.com/en-us/swiftkey-keyboard/)**, comparé dans sa version SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit).\n  - Le clavier de Microsoft, qui apprend les mots de chacun.\n  - Fait mieux : Avec un compte, les mots appris suivent sur un autre téléphone.\n  - Fait mieux : Traduit depuis le clavier, sur Android.\n  - Fait mieux : Reformule un texte sur un autre ton.\n  - Différence voulue : Ergoptia n’a pas de compte : ses réglages passent d’un téléphone à l’autre dans un fichier.\n  - Différence voulue : Ergoptia n’affiche aucune publicité.\n- **[Samsung Keyboard](https://www.samsung.com/us/support/answer/ANS10001592/)**, comparé dans sa version Samsung Keyboard 5.9.31.3, le 2026-12-31 (Android ; licence non indiquée, gratuit, sur les téléphones Galaxy).\n  - Le clavier déjà présent sur les téléphones et tablettes Galaxy.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Traduit depuis le clavier.\n  - Fait mieux : Lit des mots entiers écrits au doigt ou au stylet.\n  - Différence voulue : Ergoptia fonctionne sur les téléphones Android de toute marque.\n  - Différence voulue : Ergoptia modifie lui-même une disposition ; ici, une autre application de Samsung s’en charge.\n- **[iOS keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, comparé dans sa version Built into iOS 27.3.1, le 2026-12-31 (iOS ; licence non indiquée, gratuit, fourni avec iOS).\n  - Le clavier fourni avec iOS.\n  - Fait mieux : Déjà sur le téléphone, sans rien installer.\n  - Fait mieux : Ses remplacements de texte suivent sur les autres appareils de la même personne.\n  - Fait mieux : La dictée fonctionne sans Internet dans de nombreuses langues.\n  - Différence voulue : Ergoptia garde un historique des copies ; ici, seule la dernière est proposée.\n  - Différence voulue : Ergoptia a des centaines de dispositions, et chaque touche peut être changée.\n- **[HeliBoard](https://github.com/HeliBorg/HeliBoard)**, comparé dans sa version HeliBoard 4.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre qui n’utilise jamais Internet.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit tout seul un mot tracé au doigt ; ici, il faut ajouter une bibliothèque fermée.\n  - Différence voulue : Ergoptia contient ses dictionnaires ; ici, ils s’ajoutent un par un.\n- **[FlorisBoard](https://florisboard.org/)**, comparé dans sa version FlorisBoard 0.5.2, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre aux nombreux thèmes, encore en version bêta.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Ses thèmes se partagent sous forme d’extensions.\n  - Différence voulue : Ergoptia corrige et suggère des mots ; ici, les deux sont prévus.\n- **[AnySoftKeyboard](https://anysoftkeyboard.github.io/)**, comparé dans sa version AnySoftKeyboard 1.14-r1, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre, aux nombreuses langues à installer.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Des dizaines de langues, chacune à installer en plus.\n  - Différence voulue : Ergoptia contient ses langues, sans rien de plus à installer.\n- **[Unexpected Keyboard](https://github.com/Julow/Unexpected-Keyboard)**, comparé dans sa version Unexpected Keyboard 2.3.0, le 2026-12-31 (Android ; libre, gratuit).\n  - Un clavier Android libre et léger, pensé pour programmer.\n  - Fait mieux : Chaque touche porte jusqu’à huit signes de plus, un par direction.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Différence voulue : Ergoptia lit un mot tracé au doigt ; ici, c’est seulement demandé.\n  - Différence voulue : Ergoptia change une touche depuis ses réglages ; ici, une disposition s’écrit comme du code.\n- **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, comparé dans sa version Typewise 4.4.50 (Android), 4.4.8 (iOS), le 2026-12-31 (Android, iOS ; propriétaire, gratuit ; davantage par abonnement ou en un paiement).\n  - Un clavier à grandes touches hexagonales.\n  - Fait mieux : Sur iOS, traduit et reformule un texte.\n  - Différence voulue : Ergoptia donne toutes ses fonctions gratuitement ; ici, écrire en plusieurs langues à la fois est payant.\n- **[FUTO Keyboard](https://keyboard.futo.tech/)**, comparé dans sa version FUTO Keyboard 0.1.30, le 2026-12-31 (Android ; code consultable, un seul paiement, laissé au bon vouloir de chacun).\n  - Un clavier Android qui n’utilise jamais Internet, dictée comprise.\n  - Fait mieux : Ne demande jamais l’accès à Internet.\n  - Fait mieux : Sa propre dictée fonctionne sans Internet.\n  - Différence voulue : Ergoptia est gratuit, et son code peut être modifié et vendu ; ici, seul un usage sans profit permet de le modifier."
 						}
 					]
 				}
@@ -45055,12 +45055,12 @@
 			"modules": [
 				{
 					"module": "touch-keyboard",
-					"summary": "The keyboard of Google, on Android and on iPhone.",
+					"summary": "The keyboard of Google, on Android and iOS.",
 					"features": [
 						{
 							"key": "autocorrection",
 							"support": "yes",
-							"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iPhone help page says the same.",
+							"fact": "Misspelled words may be corrected as you type, and Backspace undoes the correction; the iOS help page says the same.",
 							"source": "https://support.google.com/gboard/answer/7068415?hl=en&co=GENIE.Platform%3DAndroid",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45068,7 +45068,7 @@
 						{
 							"key": "swipe-typing",
 							"support": "yes",
-							"fact": "You can slide a finger from letter to letter to write words, on Android and on iPhone or iPad, but not in all languages.",
+							"fact": "You can slide a finger from letter to letter to write words, on Android and iOS, but not in all languages.",
 							"source": "https://support.google.com/gboard/answer/2811346?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45084,7 +45084,7 @@
 						{
 							"key": "several-languages",
 							"support": "partial",
-							"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iPhone help page only says that up to 3 languages are supported at a time.",
+							"fact": "On Android it corrects and suggests from any enabled language without manual switching; the iOS help page only says that up to 3 languages are supported at a time.",
 							"source": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin&hl=en&gl=US",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45124,7 +45124,7 @@
 						{
 							"key": "dictation",
 							"support": "yes",
-							"fact": "You can tap the microphone and speak to write, on Android and on iPhone or iPad, though not in all languages.",
+							"fact": "You can tap the microphone and speak to write, on Android and iOS, though not in all languages.",
 							"source": "https://support.google.com/gboard/answer/2781851?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45132,7 +45132,7 @@
 						{
 							"key": "handwriting",
 							"support": "partial",
-							"fact": "Handwriting works on Android in supported languages but is not yet available on iPhone or iPad.",
+							"fact": "Handwriting works on Android in supported languages but is not yet available on iOS.",
 							"source": "https://support.google.com/gboard/answer/9108773?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45140,7 +45140,7 @@
 						{
 							"key": "morse-code",
 							"support": "yes",
-							"fact": "A US English Morse code layout with dot and dash keys is available on Android and on iPhone or iPad.",
+							"fact": "A US English Morse code layout with dot and dash keys is available on Android and iOS.",
 							"source": "https://support.google.com/gboard/answer/9011881?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45180,7 +45180,7 @@
 						{
 							"key": "themes",
 							"support": "yes",
-							"fact": "You can choose a theme, or use a photo or color as the background, on Android and on iPhone or iPad.",
+							"fact": "You can choose a theme, or use a photo or color as the background, on Android and iOS.",
 							"source": "https://support.google.com/gboard/answer/6102154?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -45212,7 +45212,7 @@
 						{
 							"key": "translation",
 							"support": "yes",
-							"fact": "You can translate text while typing, with a live preview, on Android and on iPhone or iPad.",
+							"fact": "You can translate text while typing, with a live preview, on Android and iOS.",
 							"source": "https://support.google.com/gboard/answer/7421372?hl=en&co=GENIE.Platform%3DiOS",
 							"version": "Gboard 2.3.19 (iOS); Android version not shown",
 							"checked": "2026-12-31"
@@ -46340,7 +46340,7 @@
 		},
 		{
 			"id": "ios-keyboard",
-			"name": "iPhone keyboard",
+			"name": "iOS keyboard",
 			"url": "https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios",
 			"version": "Built into iOS 27.3.1",
 			"version_source": "https://support.apple.com/en-us/100100",
@@ -46356,7 +46356,7 @@
 			"modules": [
 				{
 					"module": "touch-keyboard",
-					"summary": "The keyboard already on every iPhone.",
+					"summary": "The keyboard that comes with iOS.",
 					"features": [
 						{
 							"key": "autocorrection",
@@ -52105,7 +52105,7 @@
 						{
 							"key": "swipe-typing",
 							"support": "yes",
-							"fact": "Flow lets you write by gliding a finger from letter to letter on Android, iPhone and iPad.",
+							"fact": "Flow lets you write by gliding a finger from letter to letter on Android and iOS.",
 							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/what-is-flow-and-how-do-i-enable-it-with-microsoft-swiftkey-keyboard",
 							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
 							"checked": "2026-12-31"
@@ -52169,7 +52169,7 @@
 						{
 							"key": "one-hand-mode",
 							"support": "yes",
-							"fact": "A compact keyboard can be moved to the left or right side on Android and on iPhone, except the first iPhone SE.",
+							"fact": "A compact keyboard can be moved to the left or right side on Android and iOS, except the first iPhone SE.",
 							"source": "https://support.microsoft.com/en-us/swiftkey-keyboard/how-to-change-your-keyboard-mode-on-microsoft-swiftkey-keyboard",
 							"version": "SwiftKey 9.13.21.4 (Android), 4.3.8 (iOS)",
 							"checked": "2026-12-31"
@@ -53102,7 +53102,7 @@
 						{
 							"key": "translation",
 							"support": "partial",
-							"fact": "The iPhone listing says the keyboard can translate; the Android listing does not mention it.",
+							"fact": "The iOS listing says the keyboard can translate; the Android listing does not mention it.",
 							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
 							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
 							"checked": "2026-12-31"
@@ -53110,7 +53110,7 @@
 						{
 							"key": "ai-features",
 							"support": "partial",
-							"fact": "The iPhone listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
+							"fact": "The iOS listing says it can proofread, adjust tonality, shorten and extend text; the Android listing does not mention it.",
 							"source": "https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025",
 							"version": "Typewise 4.4.50 (Android), 4.4.8 (iOS)",
 							"checked": "2026-12-31"
@@ -53125,7 +53125,7 @@
 						}
 					],
 					"they_do_better": [
-						"On iPhone, translates and rewrites a text."
+						"On iOS, translates and rewrites a text."
 					],
 					"we_differ": [
 						"Ergoptia has every feature for free; here several languages at once are paid for."
@@ -56224,7 +56224,7 @@
 			"On Windows, nothing expands inside a word.": "Sur Windows, rien n’est remplacé à l’intérieur d’un mot.",
 			"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
 			"On all keyboards at once, a letter can only hold a modifier.": "Pour tous les claviers à la fois, une lettre ne peut que devenir un modificateur.",
-			"On iPhone, translates and rewrites a text.": "Sur iPhone, traduit et reformule un texte.",
+			"On iOS, translates and rewrites a text.": "Sur iOS, traduit et reformule un texte.",
 			"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toutes les touches d’un clavier choisi peuvent changer, lettres comprises.",
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
@@ -56446,9 +56446,9 @@
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
 			"The keyboard already on Galaxy phones and tablets.": "Le clavier déjà présent sur les téléphones et tablettes Galaxy.",
-			"The keyboard already on every iPhone.": "Le clavier déjà présent sur chaque iPhone.",
-			"The keyboard of Google, on Android and on iPhone.": "Le clavier de Google, sur Android et sur iPhone.",
+			"The keyboard of Google, on Android and iOS.": "Le clavier de Google, sur Android et iOS.",
 			"The keyboard of Microsoft, which learns the words of its user.": "Le clavier de Microsoft, qui apprend les mots de chacun.",
+			"The keyboard that comes with iOS.": "Le clavier fourni avec iOS.",
 			"The keys are drawn in the text file, so it can be read at a glance.": "Les touches sont dessinées dans le fichier texte, qui se lit donc d’un coup d’œil.",
 			"The keys around the letters": "Les touches autour des lettres",
 			"The last exercise only": "Le dernier exercice seulement",

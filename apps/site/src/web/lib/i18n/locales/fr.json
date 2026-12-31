@@ -966,7 +966,7 @@
 		},
 		"phones": {
 			"title": "Claviers de téléphone comparés : Gboard, SwiftKey et d’autres",
-			"description": "Gboard, SwiftKey, Samsung, iPhone et les claviers libres d’Android comparés : écriture, touches et vie privée, avec la source de chaque réponse.",
+			"description": "Gboard, SwiftKey, Samsung, iOS et les claviers libres d’Android comparés : écriture, touches et vie privée, avec la source de chaque réponse.",
 			"heading": "Les claviers de téléphone, côte à côte.",
 			"lead": "D’après les pages de chaque projet, avec la version et le jour.",
 			"parts": {
@@ -2867,6 +2867,7 @@
 			"on": "Sur {systems}",
 			"how": "Comment faire : {name}",
 			"title": "{name} : comment faire",
+			"description": "À quoi elle sert et comment faire, pas à pas.",
 			"kicker": "Pas à pas",
 			"steps": "Comment faire.",
 			"tips": "Bon à savoir",

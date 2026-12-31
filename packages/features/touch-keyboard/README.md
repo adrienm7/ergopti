@@ -121,7 +121,7 @@ Facts, sources and dates live in [competitors.json](competitors.json); edit it, 
 run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Gboard](https://www.android.com/gboard/)**, compared with Gboard 2.3.19 (iOS); Android version not shown on 2026-12-31 (Android, iOS; proprietary, free).
-  - The keyboard of Google, on Android and on iPhone.
+  - The keyboard of Google, on Android and iOS.
   - Does better: Translates while the text is typed.
   - Does better: Rewrites a text and changes its tone, on some phones.
   - Deliberate difference: Ergoptia answers an abbreviation by itself; here the full text is a suggestion to tap.
@@ -140,8 +140,8 @@ run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
   - Does better: Reads whole words written with a finger or a stylus.
   - Deliberate difference: Ergoptia works on Android phones of any brand.
   - Deliberate difference: Ergoptia changes a layout by itself; here another app of Samsung does it.
-- **[iPhone keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, compared with Built into iOS 27.3.1 on 2026-12-31 (iOS; license not stated, free, part of iOS).
-  - The keyboard already on every iPhone.
+- **[iOS keyboard](https://support.apple.com/guide/iphone/type-with-the-onscreen-keyboard-iph3c50f96e/ios)**, compared with Built into iOS 27.3.1 on 2026-12-31 (iOS; license not stated, free, part of iOS).
+  - The keyboard that comes with iOS.
   - Does better: Already on the phone, with nothing to install.
   - Does better: Its text replacements follow to the other devices of the same person.
   - Does better: Dictation works without the Internet in many languages.
@@ -170,7 +170,7 @@ run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
   - Deliberate difference: Ergoptia changes a key from its settings; here a layout is written as code.
 - **[Typewise](https://apps.apple.com/us/app/typewise-custom-keyboard/id1470215025)**, compared with Typewise 4.4.50 (Android), 4.4.8 (iOS) on 2026-12-31 (Android, iOS; proprietary, free; more with a subscription or a single payment).
   - A keyboard of large hexagonal keys.
-  - Does better: On iPhone, translates and rewrites a text.
+  - Does better: On iOS, translates and rewrites a text.
   - Deliberate difference: Ergoptia has every feature for free; here several languages at once are paid for.
 - **[FUTO Keyboard](https://keyboard.futo.tech/)**, compared with FUTO Keyboard 0.1.30 on 2026-12-31 (Android; source-available, one payment, left to the good will of each).
   - An Android keyboard that never uses the Internet, dictation included.
