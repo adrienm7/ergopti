@@ -18,11 +18,13 @@ session that writes the tests measures them too.
 | Lot                                                       | Tests    | Files | Mutants |
 | --------------------------------------------------------- | -------- | ----: | ------: |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows  |    12 |   8,958 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows  |    24 |  10,858 |
 | [entry-points](entry-points.md)                           | per file |    35 |  14,308 |
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node     |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
+[actions-workflows-windows](actions-workflows-windows.md) (5 mutants of `mouse_control` wait for a real Windows),
+[metrics-linux](metrics-linux.md), [metrics-windows-capture](metrics-windows-capture.md),
+[outside_lots_test_runners](outside_lots_test_runners.md), [outside_lots_ci_readers](outside_lots_ci_readers.md),
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
 [gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
@@ -66,7 +68,6 @@ Most of their mutants are killed; the page lists what is left.
 | [settings-windows](settings-windows.md)       | windows                    | no mutant open of 28,432; the proof of its kept kills and 351 equivalents without a time budget are under way                                                                                                                                                                                         | `dev`          |
 | [diagnostics-windows](diagnostics-windows.md) | windows                    | the diagnostics themselves; `platform` is finished                                                                                                                                                                                                                                                    | `dev`          |
 | [updater-windows](updater-windows.md)         | windows                    | about 190 open, `shell_runner.ahk` to finish                                                                                                                                                                                                                                                          | `dev`          |
-| [metrics-linux](metrics-linux.md)             | linux and macos            | 1,142 open                                                                                                                                                                                                                                                                                            | `dev`          |
 | [metrics-windows](metrics-windows.md)         | windows                    | see the page; its reader is done                                                                                                                                                                                                                                                                      | `dev`          |
 | `outside_lots_*`                              | javascript, python, others | what no lot held until 30 December: about 43,000 mutants, mostly the runners of `tools/test`; one branch per part; also 21 shipped shell scripts and 27 shipped PowerShell scripts, for which a lane is being written. Lua, Windows and Go are done ([outside_lots_drivers](outside_lots_drivers.md)) | `dev`          |
 | [swift](swift.md)                             | swift                      | `mutation/swift-fin`; measured again since 30 December (a kill was counted without checking that the run passes on unchanged code), shared by three sessions of the main orchestrator. **Its code goes to `dev` only after the test on a real Mac the page describes**                                | **its branch** |

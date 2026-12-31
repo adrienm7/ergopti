@@ -2,11 +2,11 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2215,
-		"total": 21750,
+		"total": 21742,
 		"number_constant": 2959,
-		"text": 16085,
+		"text": 16079,
 		"word_list": 1058,
-		"regex": 1648
+		"regex": 1646
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
@@ -1589,7 +1589,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/metrics/engine/ledger_import.lua": {
-			"text": 27,
+			"text": 26,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/linux/metrics/engine/ledger_rebuild.lua": {
@@ -3256,7 +3256,7 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/metrics/engine/journal/purge_ledger.lua": {
-			"text": 7
+			"text": 6
 		},
 		"apps/ergoptia/src/macos/metrics/engine/journal/purge_rewrite.lua": {
 			"text": 4
@@ -5354,7 +5354,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/open_target.ahk": {
-			"regex": 32,
+			"regex": 31,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/physical_delivery.ahk": {
@@ -5387,8 +5387,7 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/user_actions.ahk": {
 			"number_constant": 4,
-			"regex": 8,
-			"text": 1
+			"regex": 8
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/win.ahk": {
 			"regex": 1,
@@ -5667,7 +5666,7 @@
 			"word_list": 1
 		},
 		"packages/features/actions/src/windows/engine/open_target.ahk": {
-			"regex": 32,
+			"regex": 31,
 			"word_list": 4
 		},
 		"packages/features/actions/src/windows/engine/program_actions.ahk": {
@@ -5690,8 +5689,7 @@
 		},
 		"packages/features/actions/src/windows/engine/user_actions.ahk": {
 			"number_constant": 4,
-			"regex": 8,
-			"text": 1
+			"regex": 8
 		},
 		"packages/features/actions/src/windows/engine/win.ahk": {
 			"regex": 1,
@@ -7566,7 +7564,7 @@
 			"word_list": 1
 		},
 		"packages/services/metrics/src/linux/engine/ledger_import.lua": {
-			"text": 27,
+			"text": 26,
 			"word_list": 2
 		},
 		"packages/services/metrics/src/linux/engine/ledger_rebuild.lua": {
@@ -7691,7 +7689,7 @@
 			"word_list": 2
 		},
 		"packages/services/metrics/src/macos/engine/journal/purge_ledger.lua": {
-			"text": 7
+			"text": 6
 		},
 		"packages/services/metrics/src/macos/engine/journal/purge_rewrite.lua": {
 			"text": 4

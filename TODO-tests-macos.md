@@ -556,6 +556,7 @@ Hands needed:
 - [ ] <!-- field-point: mutation_metrics --> **Statistics, the steps of the lot page:** the 17 steps « To try on a
       real Mac » of the [page](docs/plans/mutation-lots/metrics-macos.md); steps 12 to 17 try the repair of a history
       file and the purge question.
+- [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `npm run test:ci-readers`; `node tools/test/run-macos-swift-launcher.cjs`; the Lua suite once; the screen reader walk with VoiceOver; the 148 mutants of the Go helpers only macOS can judge.
 
 ## Layout matrix plan (code work)
 

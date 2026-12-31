@@ -464,6 +464,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: mutation_read_only_settings --> **Hotstrings with a read-only `config.toml`:** with
       `config.toml` read-only and an old per-category delay to move, the daemon starts and announces no move; a
       comment of the personal file survives a save from the editor.
+- [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** `node tools/test/run-linux-window-switch-receipts.cjs` in a real session; the screen reader walk with Orca.
+- [ ] <!-- field-point: mutation_metrics --> **Statistics over a lock, a purge and a stopped child:** lock for a minute with an application in front, then unlock: its time is counted once. Purge with the safety copy on an unplugged drive, then plug it back: the copy is rewritten. Kill the `sqlite3` child of the running daemon: the next figures are still saved.
 
 ## Layout matrix plan (code work)
 

@@ -68,10 +68,7 @@ end
 
 local function known_purges(db)
 	local purges = {}
-	-- json_extract raises over a text that is no JSON, and no purge would be read
-	for row in db:nrows("SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json)"
-		.. " THEN json_extract(metadata_json, '$.utc') END AS utc FROM events_system"
-		.. " WHERE action='" .. Literal.escape(Maintenance.TOMBSTONE_ACTION) .. "'") do
+	for row in db:nrows(Queries.render("ledger.purges", "native", { action = Maintenance.TOMBSTONE_ACTION })) do
 		purges[#purges + 1] = Entries.purge(row.ts, row.utc, tonumber(row.utc_offset_min))
 	end
 	return purges

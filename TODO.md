@@ -498,8 +498,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **`packages/features/touch-keyboard/src/node/index.js`:** measure it once `site-v2-rest` is on `dev`, which rewrites it.
   - [ ] **A test that goes red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened »; find the cause.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
-  - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
-        and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.
+  - [ ] **Metrics, Windows:** `journal/purge_receipts.ahk:24` calls `json_extract` without `json_valid` (read, not reproduced).
+  - [ ] **Five Windows statistics tests red inside the mutation tool only:** `test_hotpath_latency_statistics`,
+        `test_system_committed_retirement`, `test_system_delivery_owner`, `test_buffer_snapshot_publication_owner` and
+        `test_context_nonempty_prepare_owner`; find why they judge nothing there.
   - [ ] **Metrics, Windows:** the callers of `KLWV_IsCurrent` must survive a window closed after their look; an open quote left in
         `data.sql` by a cut write must be repaired or isolated when `state.json` is lost.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks

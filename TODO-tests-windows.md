@@ -886,6 +886,8 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: mutation_root_temp_file --> **A temporary file at the root of a drive:**
       `_TOML_ReapStaleTemps("name.toml", 0)` leaves an abandoned `\name.toml.4294967295-1.tmp` at the root of the
       drive.
+- [ ] <!-- field-point: mutation_actions --> **Actions on a real computer:** battery, processor and memory figures on a laptop and on a desktop; move the mouse and click from the keyboard with a second monitor placed left of or above the main one (its place then has negative coordinates), and while Windows refuses the pointer's place, on the lock screen for instance; « New workflow… », then close the editor without saving; a user command whose output holds accents.
+- [ ] <!-- field-point: mutation_test_runners --> **The test runners on this system:** run `node tools/test/ahk-parallel.cjs`, then the same with `--rerun-failures`; `npm run test:ci-readers`; `node tools/test/fetch-real-ollama.cjs` then the proxy relay's « real daemon » case; the screen reader walk with NVDA.
 
 ## Layout matrix: features still to add (code work)
 

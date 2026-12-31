@@ -162,11 +162,7 @@ _TNAD_StartNotepad(Directory, Title, &Pid) {
 		. 'FileAppend(Window.Hwnd, A_Args[2] . ".part")`nFileMove(A_Args[2] . ".part", A_Args[2])`n'
 		. 'Sleep(60000)`n', Script, "UTF-8")
 	Run('"' . Exe . '" /ErrorStdOut "' . Script . '" "' . Title . '" "' . Receipt . '"', Directory, , &Pid)
-	Start := A_TickCount
-	while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
-		Sleep(20) ; host-bound: polls for the private window receipt
-	Assert(FileExist(Receipt), "SETUP: the private window opened")
-	return Integer(FileRead(Receipt))
+	return Integer(TestReadPublished(Receipt, "UTF-8"))
 }
 
 _TNAD_Stop(Pid, Directory) {
@@ -340,10 +336,7 @@ _TNAD_Launch() {
 		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Child . '" "' . Recorder . '" "' . Receipt . '" "' . Note
 			. '" "' . Given . '"')
 		AssertEqual(0, Code, "the launch reports its start")
-		Start := A_TickCount
-		while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
-			Sleep(20) ; host-bound: polls for the recorder receipt
-		AssertEqual("notepad.exe|" . Note, FileRead(Receipt, "UTF-8"), "Notepad is given the exact note path")
+		AssertEqual("notepad.exe|" . Note, TestReadPublished(Receipt, "UTF-8"), "Notepad is given the exact note path")
 		AssertEqual('"' . Note . '"', FileRead(Given, "UTF-8"), "the path is enclosed in its quotes")
 	} finally _TNAD_Stop(0, Directory)
 }

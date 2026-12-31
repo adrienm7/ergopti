@@ -295,6 +295,22 @@ DELETE FROM events_system WHERE device_id={{s device_id}} AND action<>{{s kept_a
 -- doc: Gives the purges kept a number no ledger gives, so they hide none of its rows.
 UPDATE events_system SET id=-rowid WHERE device_id={{s device_id}};
 
+-- name: ledger.row
+-- doc: A row of a ledger, whose columns and literals the reader has admitted.
+INSERT OR IGNORE INTO {{table}} ({{columns}}) VALUES ({{literals}});
+
+-- name: ledger.purge_once
+-- doc: A purge of a ledger, unless the device already asked it at that instant: its
+-- doc: trigger would erase the day of the purge again, on every device.
+INSERT OR IGNORE INTO events_system ({{columns}}) SELECT {{literals}}
+WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id={{s device_id}} AND action={{s action}} AND ts={{ts}});
+
+-- name: ledger.purges
+-- doc: The purges a store knows. json_extract raises over a text that is no JSON,
+-- doc: and no purge would be read.
+SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END AS utc
+FROM events_system WHERE action={{s action}};
+
 
 -- ============================================================================
 -- 5. AGGREGATE UPSERTS (one row per application and day, per device)

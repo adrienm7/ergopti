@@ -21,11 +21,7 @@ _TNWC_Start(Directory, Title) {
 		. 'FileAppend(Window.Hwnd, A_Args[2] . ".part")`nFileMove(A_Args[2] . ".part", A_Args[2])`n'
 		. 'Sleep(60000)`n', Script, "UTF-8")
 	Run('"' . Exe . '" /ErrorStdOut "' . Script . '" "' . Title . '" "' . Receipt . '"', Directory, , &Pid)
-	Start := A_TickCount
-	while !FileExist(Receipt) && A_TickCount - Start < TEST_NATIVE_SETTLE_TIMEOUT_MS
-		Sleep(20) ; host-bound: polls for the private window receipt
-	Assert(FileExist(Receipt), "SETUP: the private window opened")
-	return { Pid: Pid, Hwnd: Integer(FileRead(Receipt)) }
+	return { Pid: Pid, Hwnd: Integer(TestReadPublished(Receipt, "UTF-8")) }
 }
 
 _TNWC_Stop(Window) {
