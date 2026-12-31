@@ -23,7 +23,8 @@
  * 4. Only tests/unit counts: a meta test reads the source text, so it would
  *    kill a mutant without ever running the code.
  * 5. The file a run stopped in kills only once confirmed, run alone
- *    (confirm.cjs). Otherwise the files after it judge.
+ *    (confirm.cjs). Otherwise the files after it judge, or each one alone when
+ *    nothing told where the run stopped.
  * ==============================================================================
  */
 
@@ -37,6 +38,8 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
+const { isolated } = require('./isolate.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { stopTree } = require('./process-tree.cjs');
@@ -62,6 +65,8 @@ const MEMORY_KB = 1536 * 1024;
 const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
+// What an ended command printed is read at once, unless a process it left holds its output open.
+const DRAIN_MS = 1000;
 const LOADING = />>> Loading (\S+)/g;
 const LOADING_LINE = />>> Loading \S+\n/g;
 
@@ -90,18 +95,21 @@ function outputTail() {
 }
 
 /**
- * Runs one command in its own process group and ends all it started on timeout.
+ * Runs one command in its own process group and ends all it started on timeout. It
+ * can signal what it started, and never every process of the user (isolate.cjs).
  * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
  *   bounds the addresses each process may reserve.
  */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
 		const { memoryKb = MEMORY_KB } = options;
-		const child = spawn(
-			bashExecutable(),
-			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', command, ...args],
-			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
-		);
+		const limited = [bashExecutable(), '-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited'];
+		const [program, ...rest] = isolated([...limited, command, ...args]);
+		const child = spawn(program, rest, {
+			...options,
+			detached: true,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
 		const output = outputTail();
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', output.add);
 		let timedOut = false;
@@ -121,10 +129,21 @@ function run(command, args, options) {
 			clearTimeout(timer);
 			reject(error);
 		});
-		child.on('exit', (status) => {
+		let status = null;
+		let drain = null;
+		child.on('exit', (code) => {
 			clearTimeout(timer);
+			status = code;
 			// A child the test left behind would hold the output pipes open.
 			stop();
+			drain = setTimeout(() => {
+				child.stdout.destroy();
+				child.stderr.destroy();
+			}, DRAIN_MS);
+		});
+		// The command can end before its last words are read: the run ends with its output.
+		child.on('close', () => {
+			clearTimeout(drain);
 			resolve({ status, timedOut, output: output.text() });
 		});
 	});
@@ -133,12 +152,13 @@ function run(command, args, options) {
 /** Whether a file is a test the runner discovers. */
 const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(runnerPath(file));
 
+const DATA = /\.(?:json|toml|tsv)$/;
+
 /** The digest of the data files: the coverage hook sees the code a test runs, not what it reads. */
 function dataDigest(files, repo) {
 	const contents = createHash('sha256');
 	for (const file of files)
-		if (/\.(?:json|toml|tsv)$/.test(file))
-			contents.update(file).update(fs.readFileSync(path.join(repo, file)));
+		if (DATA.test(file)) contents.update(file).update(fs.readFileSync(path.join(repo, file)));
 	return contents.digest('hex');
 }
 
@@ -227,11 +247,19 @@ function constructorsAround(tokens, offset) {
 
 /** One driver's unit suite, in the sandboxes. */
 class LuaLane {
+	// Several test files share a run: see « --rejudge-survivors ».
+	inRuns = true;
+
 	constructor({ driver, files, roots, cache, repo = REPO_ROOT }) {
 		Object.assign(this, DRIVERS[driver], { driver, roots, cache, repo });
 		this.base = path.dirname(roots[0]);
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
+		// The data ones count for every test already.
+		this.fixturesOf = fixturesNamedBy(
+			repo,
+			files.filter((file) => !DATA.test(file))
+		);
 		this.coverage = new Map();
 		this.tokens = new Map();
 		this.order = new KillOrder();
@@ -248,7 +276,8 @@ class LuaLane {
 			}
 			return this.hashes.get(file);
 		};
-		return digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		const own = digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		return withFixtures(own, this.fixturesOf(files));
 	}
 
 	/**
@@ -404,6 +433,15 @@ class LuaLane {
 		);
 	}
 
+	/** The files of a run whose end proved nothing that have not judged yet, in runs of their own. */
+	left(chunk, killer) {
+		const after = killer ? chunk.slice(chunk.indexOf(killer) + 1) : [];
+		if (after.length > 0) return [after];
+		// Nobody knows where it stops, with a mutant or without: each file is asked alone.
+		const isBlind = !killer && chunk.length > 1 && this.confirmations.refused(chunk.join(', '));
+		return isBlind ? chunk.map((file) => [file]) : [];
+	}
+
 	/**
 	 * Runs a mutant already written to the worker's sandbox. It survives only
 	 * when no file killed it, whatever their order.
@@ -423,9 +461,7 @@ class LuaLane {
 				if (killer) this.order.record(source, killer, line);
 				return { state: confirmed, tests: suspects };
 			}
-			// The run ended there: what follows has not judged yet.
-			const rest = killer ? chunk.slice(chunk.indexOf(killer) + 1) : [];
-			if (rest.length > 0) runs.unshift(rest);
+			runs.unshift(...this.left(chunk, killer));
 		}
 		return { state: 'survived', tests: testFiles };
 	}

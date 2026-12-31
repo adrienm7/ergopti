@@ -15,7 +15,7 @@ import test from 'node:test';
 
 import verdicts from '../../../../mutation/verdicts.cjs';
 
-const { cappedByFile, DEAD, holds, pending } = verdicts;
+const { cappedByFile, DEAD, holds, isMarked, pending } = verdicts;
 
 const hashes = (table) => (file) => table[file];
 const known = (state, ...tests) => ({ state, tests });
@@ -168,6 +168,41 @@ test('only a kept kill that no second run confirmed is alleged', () => {
 	assert.equal(alleged('killed', confirming, { confirmed: true }), false);
 	assert.equal(alleged('survived', confirming), false, 'nothing failed');
 	assert.equal(alleged('killed', lane(['t'])), false, 'a lane that confirms nothing');
+	const proving = { ...lane(['t']), proveKill() {} };
+	assert.equal(alleged('killed', proving), true);
+	assert.equal(alleged('killed', proving, { confirmed: true }), false);
+	assert.equal(alleged('timeout', proving), false, 'it always replayed those');
+});
+
+test('a kept survivor of a lane that shares its runs is unsure until marked', () => {
+	const shared = { ...lane(['t']), confirmations: {}, inRuns: true };
+	const read = (state, asked, more = {}, survivors = false) => {
+		const cache = remember(mutant(), state, [['t', '1']]);
+		for (const verdict of cache.values()) Object.assign(verdict, more);
+		const subject = mutant();
+		const args = [subject, cache, false, null, undefined, survivors];
+		const todo = pending('linux', asked, [args[0]], ...args.slice(1));
+		return [todo.length, subject.unsure];
+	};
+	assert.deepEqual(read('survived', shared), [0, true]);
+	assert.deepEqual(read('survived', shared, {}, true), [1, undefined]);
+	assert.deepEqual(read('survived', shared, { confirmed: true }, true), [0, false]);
+	assert.deepEqual(read('killed', shared, {}, true), [0, false], 'a kill stays');
+	assert.deepEqual(read('survived', lane(['t']), {}, true), [0, false], 'one test to a run');
+});
+
+test('a verdict is marked when it was confirmed, or met every test of its runs', () => {
+	const confirming = { confirmations: {} };
+	const shared = { ...confirming, inRuns: true };
+	assert.deepEqual(
+		['killed', 'timeout', 'survived'].map((state) => isMarked(confirming, state)),
+		[true, true, false]
+	);
+	assert.deepEqual(
+		['killed', 'survived', 'invalid'].map((state) => isMarked(shared, state)),
+		[true, true, false]
+	);
+	assert.equal(isMarked({}, 'killed'), false);
 });
 
 test('a mutant of another lane, settled or already dead is not run', () => {
