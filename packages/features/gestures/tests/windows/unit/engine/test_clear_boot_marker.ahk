@@ -21,7 +21,7 @@ _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
 	Assert(FSWriteDurable(TapPath, '[tap_hold.keys.space]`ntap_action = "open_url"`n'))
 	Fixture.options["tap_hold_path"] := TapPath
 	Fixture.options["tap_hold_defaults"] := _SharedDir . "\tap_hold\data\defaults.toml"
-	Bundle := 0, Accepted := 0, Refusal := 0, Launches := 0, Backups := 0
+	Bundle := 0, Accepted := 0, Refusal := 0, Launches := 0, Backups := 0, Rebuilds := 0
 	Launch(Success, Borrowed, Refused) {
 		Bundle := Borrowed, Accepted := Success, Refusal := Refused, Launches += 1
 		return true
@@ -30,6 +30,12 @@ _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
 		Backups += 1
 		return Outcome == "backup" ? false : FSWriteCreateDurable(Path, Content)
 	}
+	; The real redraw loads the AI menu, which every later full save then writes too.
+	Rebuild() {
+		Rebuilds += 1
+		return true
+	}
+	Fixture.options["rebuild"] := Rebuild
 	Fixture.options["reload"] := Launch, Fixture.options["backup"] := Backup
 	Scheduled := 0
 	Schedule(Action, Delay) {
@@ -55,6 +61,7 @@ _GestureClearBootMarker(Scope, Mode, Outcome := "complete") {
 			; The Gestures scope applies live (menu-live-apply-2026-12-09).
 			AssertEqual(0, Launches, "the Gestures scope never reloads")
 			AssertEqual("committed", Receipt["status"])
+			AssertEqual(1, Rebuilds, "the menu shows what the scope wrote")
 		} else {
 			AssertEqual(1, Launches)
 			AssertEqual("pending", Receipt["status"])
