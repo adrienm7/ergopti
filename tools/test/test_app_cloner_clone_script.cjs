@@ -450,13 +450,35 @@ runScenarios('app cloner script', [
 		}
 	],
 	[
+		'the reasons of a web clone hold its name, whatever it is made of',
+		(host) => {
+			const mac = prepare(host);
+			for (const name of ["L'équipe", 'Say "hi"', 'Back\\slash', '-dash', 'R&D <1>']) {
+				const run = mac.clone({ name, web: '1', open: 'https://site.example/' });
+				assert.equal(run.status, 0, `${name}: ${run.stdout}${run.stderr}`);
+				const info = readPlist(
+					host,
+					path.join(mac.applications, `${name}.app`, 'Contents/Info.plist')
+				);
+				assert.equal(
+					info.NSCameraUsageDescription,
+					`${name} a besoin de la caméra pour les appels vidéo.`
+				);
+				assert.equal(
+					info.NSMicrophoneUsageDescription,
+					`${name} a besoin du micro pour les appels vidéo.`
+				);
+			}
+		}
+	],
+	[
 		'a web clone without its camera reasons is refused, one without the network key is not',
 		(host) => {
 			const mac = prepare(host);
 			const web = { web: '1', open: 'https://site.example/' };
 			for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription']) {
 				// macOS ends an application that asks for a device without saying why.
-				assert.notEqual(mac.clone(web, { BUDDY_REFUSES: key }).status, 0, key);
+				assert.notEqual(mac.clone(web, { PLUTIL_REFUSES: key }).status, 0, key);
 				leavesNothing(host, mac);
 			}
 			const run = mac.clone(web, { BUDDY_REFUSES: 'NSAppTransportSecurity' });

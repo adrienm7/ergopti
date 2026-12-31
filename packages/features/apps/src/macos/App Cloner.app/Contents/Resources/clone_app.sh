@@ -649,10 +649,12 @@ if [[ "$PWA_MODE" == "1" ]]; then
 	# strings are shown by macOS the first time the WKWebView requests camera
 	# or microphone access (e.g. on a Teams call).
 	INFO_PLIST="$CONTENTS/Info.plist"
-	/usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string $CLONE_NAME a besoin de la caméra pour les appels vidéo." "$INFO_PLIST" 2>/dev/null \
-		|| /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription $CLONE_NAME a besoin de la caméra pour les appels vidéo." "$INFO_PLIST" 2>>"$DIAG"
-	/usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string $CLONE_NAME a besoin du micro pour les appels vidéo." "$INFO_PLIST" 2>/dev/null \
-		|| /usr/libexec/PlistBuddy -c "Set :NSMicrophoneUsageDescription $CLONE_NAME a besoin du micro pour les appels vidéo." "$INFO_PLIST" 2>>"$DIAG"
+	# plutil takes the text as an argument of its own; PlistBuddy reads quotes and
+	# backslashes in its command, and refused a name with an apostrophe.
+	/usr/bin/plutil -replace NSCameraUsageDescription -string \
+		"$CLONE_NAME a besoin de la caméra pour les appels vidéo." "$INFO_PLIST" 2>>"$DIAG"
+	/usr/bin/plutil -replace NSMicrophoneUsageDescription -string \
+		"$CLONE_NAME a besoin du micro pour les appels vidéo." "$INFO_PLIST" 2>>"$DIAG"
 	# Allow inbound mixed content / WebRTC over local networks (Teams uses LAN
 	# negotiation for screen sharing).
 	/usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$INFO_PLIST" 2>/dev/null || true

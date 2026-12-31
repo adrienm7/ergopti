@@ -84,13 +84,15 @@ fi
 [ -d "$3" ] || exit 92
 cp "$3/icon_512x512@2x.png" "$SEEN/final.png" 2>/dev/null
 (cd "$3" && for file in *; do printf '%s %s\\n' "$file" "$(cat "$file" | head -c 20 | grep -a '^at ' || echo picture)"; done) > "$5"`;
+// PlistBuddy reads quotes in its command, and refuses one that is not closed.
 const PLIST_BUDDY = `
-import os, plistlib, sys
+import os, plistlib, shlex, sys
 flag, command, path = sys.argv[1:]
 if os.environ.get('BUDDY_REFUSES', 'nothing') in command: sys.exit('Parse Error')
 assert flag == '-c'
 with open(path, 'rb') as source: data = plistlib.load(source)
-verb, key, *rest = command.split(' ')
+try: verb, key, *rest = shlex.split(command)
+except ValueError: sys.exit('Parse Error: Unclosed Quotes')
 *parents, leaf = key.lstrip(':').split(':')
 node = data
 for parent in parents: node = node[parent]
@@ -108,10 +110,17 @@ else:
 with open(path, 'wb') as target: plistlib.dump(data, target)
 `;
 const PLUTIL = `
-import json, plistlib, sys
+import json, os, plistlib, sys
 if sys.argv[1] == '-lint':
     with open(sys.argv[2], 'rb') as source: plistlib.load(source)
     print(sys.argv[2] + ': OK')
+elif sys.argv[1] == '-replace':
+    _, _, key, kind, value, path = sys.argv
+    assert kind == '-string'
+    if os.environ.get('PLUTIL_REFUSES') == key: sys.exit('Could not modify plist')
+    with open(path, 'rb') as source: data = plistlib.load(source)
+    data[key] = value
+    with open(path, 'wb') as target: plistlib.dump(data, target)
 else:
     assert sys.argv[1:5] == ['-convert', 'json', '-o', '-']
     with open(sys.argv[5], 'rb') as source: print(json.dumps(plistlib.load(source)))
