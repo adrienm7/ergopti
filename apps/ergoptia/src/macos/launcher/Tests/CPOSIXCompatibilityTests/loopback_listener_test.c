@@ -521,7 +521,8 @@ static int discover(ergopti_listener_diagnostic *diagnostic)
 		diagnostic) == error);
 	CHECK(memcmp(after.calls, g_machine.calls, sizeof(after.calls)) == 0);
 	CHECK(same(&identity, &again));
-	if (error == 0) CHECK(same(&identity, &expected));
+	/* A refusal names nobody: not even the one of two listeners that was read first. */
+	CHECK(same(&identity, error == 0 ? &expected : &JUNK));
 	return error;
 }
 
@@ -1009,6 +1010,12 @@ static void a_known_process(void)
 	Peer unlisted = BUT(listed, 0), lexical = unlisted;
 	lexical.pathmatches = 0;
 	known_peer(LISTENER, REQUESTED, lexical, unlisted);
+	/* One structure for both looks holds the last one, the physical. */
+	begin();
+	Peer both;
+	memset(&both, 0x5A, sizeof(both));
+	ergopti_listener_known_peer_diagnostic(LISTENER, REQUESTED, DEVICE, INODE, &both, &both);
+	CHECK(alike(&both, &TRUTH));
 	/* The first process there can be. */
 	begin();
 	g_machine.listener = g_processes[2] = 1;

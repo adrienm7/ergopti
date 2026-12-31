@@ -340,18 +340,21 @@ static int discover(int descriptor, const char *executable, uint64_t device,
 	int count = proc_listallpids(pids, (int)(capacity * sizeof(*pids)));
 	if (count <= 0 || count >= capacity) { free(pids); return EOVERFLOW; }
 	int matches = 0;
+	ergopti_listener_identity found, only = {0};
 	for (int i = 0; i < count; i++) {
 		if (expired(&started, remaining_ms)) { error = ETIMEDOUT; break; }
 		if (pids[i] <= 0 || path_identity(pids[i], executable, device, inode) != 0) { continue; }
 		if (diagnostic != NULL) { diagnostic->path_matches++; }
-		ergopti_listener_identity found;
 		error = candidate(descriptor, pids[i], executable, device, inode, &started, remaining_ms, NULL, &found, diagnostic);
-		if (error == 0) { *identity = found; matches++; }
+		if (error == 0) { only = found; matches++; }
 		if (matches > 1) { error = EEXIST; break; }
 	}
 	free(pids);
 	if (error == ETIMEDOUT || error == EEXIST) { return error; }
-	return matches == 1 ? 0 : ENOENT;
+	if (matches != 1) { return ENOENT; }
+	// Only the single listener is named: a refusal leaves the caller's identity alone.
+	*identity = only;
+	return 0;
 }
 
 int ergopti_listener_discover(int descriptor, const char *executable, uint64_t device,
