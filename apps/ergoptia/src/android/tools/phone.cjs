@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
-const { STARTED, adb, read } = require(repoPaths.abs('tools.lib', 'adb-link.cjs'));
+const { adb, read, starts } = require(repoPaths.abs('tools.lib', 'adb-link.cjs'));
 
 const OUT = repoPaths.abs('ergoptia.android', 'out');
 const APP = `${manifest.reverse_dns.current}.clavier`;
@@ -75,12 +75,11 @@ function choose() {
  * @returns {() => string} What the log holds since this call.
  */
 function listen() {
-	const start = () => read(['shell', 'getprop', STARTED]);
-	const started = start();
+	const started = starts();
 	const since = read(['shell', 'date', '"+%m-%d %H:%M:%S.000"']).trim();
 	return () => {
 		const log = read(['logcat', '-d', '-T', since]);
-		if (start() !== started)
+		if (starts() !== started)
 			throw new Error('The emulated phone started again by itself: what its log held is lost');
 		return log;
 	};
