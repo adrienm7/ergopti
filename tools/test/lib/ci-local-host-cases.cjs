@@ -21,6 +21,7 @@ const { ACTIONS } = require('../../ci/local/actions.cjs');
 const { selectedFiles, storeArtifact, storedArtifacts } = require('../../ci/local/artifacts.cjs');
 const { openBox } = require('../../ci/local/job-box.cjs');
 const { CACHE, jobFolder } = require('../../ci/local/run.cjs');
+const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 
 function artifacts(work) {
 	const job = path.join(work, 'files');
@@ -117,7 +118,7 @@ async function checkout(work) {
 		const { status, stdout, stderr } = spawnSync(
 			'git',
 			['-c', 'user.name=ci', '-c', 'user.email=ci@localhost', ...args],
-			{ cwd, encoding: 'utf8' }
+			{ cwd, encoding: 'utf8', env: isolatedGitEnv() }
 		);
 		assert.equal(status, 0, stderr);
 		return stdout.trim();

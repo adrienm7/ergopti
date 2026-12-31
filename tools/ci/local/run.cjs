@@ -36,6 +36,7 @@ const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { cliOption } = require('../../lib/host/cli-option.cjs');
+const { isolatedGitEnv } = require('../../test/lib/isolated-git-env.cjs');
 const Slots = require('../../test/lib/job-slots.cjs');
 const { SHELF } = require('./actions.cjs');
 const { docker, emptyFolder, openBox } = require('./job-box.cjs');
@@ -62,7 +63,12 @@ const CORES_PER_JOB = 2;
 const LAST_LINES = 25;
 
 const git = (...args) =>
-	execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).trim();
+	execFileSync('git', args, {
+		cwd: ROOT,
+		encoding: 'utf8',
+		env: isolatedGitEnv(),
+		maxBuffer: 256 * 1024 * 1024
+	}).trim();
 
 /** The options of the command line. */
 function options(argv) {
@@ -108,7 +114,10 @@ function standInRemote(folder, head) {
 		.map((line) => line.split(' '))
 		.map(([id, name]) => `update ${name.replace(/^refs\/remotes\/origin\//, 'refs/heads/')} ${id}`);
 	refs.push(`update refs/pull/1/merge ${head}`);
-	execFileSync('git', ['-C', folder, 'update-ref', '--stdin'], { input: `${refs.join('\n')}\n` });
+	execFileSync('git', ['-C', folder, 'update-ref', '--stdin'], {
+		env: isolatedGitEnv(),
+		input: `${refs.join('\n')}\n`
+	});
 	return { folder, objects };
 }
 
