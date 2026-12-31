@@ -1534,6 +1534,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal/test_sql_write_compensation.ahk"] := true
 		Names["unit/metrics/engine/journal/test_tail.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_append_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_child_limit.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_clean_held.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_walk.ahk"] := true
@@ -3643,6 +3644,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_sql_write_compensation.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_tail.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_append_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_child_limit.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_clean_held.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_walk.ahk

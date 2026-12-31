@@ -163,6 +163,7 @@ class HookDispatcher {
 ; ==========================
 
 Same(Expected, Actual, Label := "") {
+	ChildLimit.Step()
 	if !(String(Expected) == String(Actual))
 		throw Error((Label == "" ? "" : Label . ": ") . "expected <" . Expected . ">, got <" . Actual . ">", -1)
 }
@@ -241,6 +242,21 @@ _Child_Open(Name) {
 	Focus("editor.exe", "Letter")
 }
 
+; What the journal does by itself some seconds after it opened is asked for by the case
+; that looks at it. In a child slowed down enough it came during another case, and called
+; what that child does not load.
+global KL_MIG_BOOT_DELAY_MS := 86400000
+
+; An error of a timer, or outside a case, is said and ends the child: AutoHotkey would
+; open a window, which nobody closes and under which no timer runs.
+Child_Unhandled(Failure, *) {
+	static UNHANDLED := 4
+	FileAppend("FAIL unhandled: " . (Failure is Error ? Failure.Message . " " . Failure.Extra . " [" . RegExReplace(Failure.File, ".*\\") . ":"
+		. Failure.Line . "]" : String(Failure)) . "`n", A_Args[1], "UTF-8-RAW")
+	ExitApp(UNHANDLED)
+}
+OnError(Child_Unhandled)
+
 ; Runs every case and writes one line for each to the file named on the command line.
 Child_Main(Bodies) {
 	TimingsLoadShared(A_ScriptDir . "\..\..\..\..\..\common")
@@ -256,9 +272,47 @@ Child_Main(Bodies) {
 			Keystats._today_fh.Close()
 		try DirDelete(Child.root, true)
 		FileAppend(Result . "`n", A_Args[1], "UTF-8-RAW")
+		ChildLimit.Step()
 	}
 	FileAppend("end`n", A_Args[1], "UTF-8-RAW")
 }
 
-; A child that a change makes endless must not hold the suite
-SetTimer(() => ExitApp(3), -30000)
+; Ends a child that a change made endless: one that got through no check in STILL_MS of
+; the time it had. That time is what it computed, and what it let pass while a core was
+; free. The clock alone counts what the other programs took as well: where every core had
+; other work, the two children that write whole histories were ended while they advanced.
+class ChildLimit {
+	static STILL_MS := 30000
+	static LOOK_MS := 1000
+	static had := 0
+	static seen := {wall: 0, own: 0, free: 0}
+	; Both are stood in for by the case that reads this clock.
+	static read := ChildLimit_Read
+	static end := () => ExitApp(3)
+
+	; The system's own timer: a body may stand in for SetTimer.
+	static Start() {
+		this.seen := (this.read)()
+		DllCall("SetTimer", "Ptr", 0, "Ptr", 0, "UInt", this.LOOK_MS, "Ptr", CallbackCreate((*) => ChildLimit.Look(), , 4))
+	}
+	static Step() => this.had := 0
+	static Look() {
+		Now := (this.read)(), Then := this.seen, this.seen := Now
+		this.had += Min(Now.wall - Then.wall, Now.own - Then.own + Now.free - Then.free)
+		if this.had >= this.STILL_MS
+			(this.end)()
+	}
+}
+
+; @returns {Object} Milliseconds: the clock, what this process computed, and what the
+;   cores together were left without work.
+ChildLimit_Read() {
+	static TICKS_PER_MS := 10000
+	if !DllCall("GetProcessTimes", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "Int64*", &Born := 0, "Int64*", &Gone := 0,
+		"Int64*", &Kernel := 0, "Int64*", &User := 0)
+		throw OSError()
+	if !DllCall("GetSystemTimes", "Int64*", &Free := 0, "Ptr", 0, "Ptr", 0)
+		throw OSError()
+	return {wall: DllCall("GetTickCount64", "Int64"), own: (Kernel + User) / TICKS_PER_MS, free: Free / TICKS_PER_MS}
+}
+ChildLimit.Start()
