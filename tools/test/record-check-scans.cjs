@@ -51,17 +51,12 @@ const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const { carryEntries, fromPlace, namesGoneFile } = require('./lib/carried-scans.cjs');
+const { byName, census, completed, readEntries, withNames } = require('./lib/read-entries.cjs');
 
-const { foldersAbove } = Scans;
 const ROOT = repoPaths.REPO_ROOT;
 const RECORD_FILE = path.relative(ROOT, Scans.RECORD).split(path.sep).join('/');
 // Programs that open files without looking at them for the check.
 const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
-// Measured over 863 checks: at 0.9 the record is twice as large for the same
-// selection, at 0.5 a push runs a sixth more seconds of checks.
-const MIN_SHARE = 0.75;
-// Fewer files of one name than this may share it by chance.
-const MIN_SAME_NAME = 3;
 // A check that reads half the places of a kind, or half of all places, looks at the
 // tree and not at files it knows: it reads the next place as well. Over the history of
 // dev, this and the judgment by the sources found 25 of the 26 entries that gained a
@@ -70,94 +65,6 @@ const LOOKS_AT_ALL = 0.5;
 // A check that runs longer is judged by its source beside what it read.
 // The installer sandboxes need ten minutes under strace.
 const TIMEOUT_MS = 20 * 60 * 1000;
-
-/** How many files of each extension each folder holds, itself and below. */
-function census(files) {
-	const counts = new Map();
-	for (const file of files) {
-		const extension = path.posix.extname(file);
-		if (!extension) continue;
-		for (const folder of foldersAbove(file)) {
-			const key = `${folder}/*${extension}`;
-			counts.set(key, (counts.get(key) ?? 0) + 1);
-		}
-	}
-	return counts;
-}
-
-/**
- * What a check read, as briefly as it can be said: the highest folders it read
- * most of, then the files outside them.
- * @param {string[]} read Files a check read.
- * @param {Map<string, number>} all Census of the tracked files.
- * @returns {string[]} Patterns folder/*.extension and paths.
- */
-function readEntries(read, all) {
-	const whole = new Set();
-	for (const [pattern, count] of census(read))
-		if (count >= MIN_SHARE * all.get(pattern)) whole.add(pattern);
-	const isCovered = (folder, name) =>
-		foldersAbove(folder).some((above) => whole.has(`${above}/${name}`));
-	const folders = [...whole].filter(
-		(pattern) => !isCovered(path.posix.dirname(pattern), path.posix.basename(pattern))
-	);
-	const files = read.filter((file) => !isCovered(file, `*${path.posix.extname(file)}`));
-	return [...folders, ...files].map(fromPlace).sort();
-}
-
-/**
- * The same entries, with the files of one name said once when the check reads nearly
- * all there are. Each module.json was listed by its path: a new module left the entry
- * incomplete, and a push of 45 minutes was refused for it (2026-12-24).
- * @param {string[]} scans Entries of a check.
- * @param {Map<string, string[]>} named Tracked files by name.
- * @returns {string[]}
- */
-function withNames(scans, named) {
-	const held = new Scans.Coverage();
-	for (const scan of scans) held.add(scan);
-	const listed = new Map();
-	for (const scan of scans.filter((entry) => !Scans.isPattern(entry) && !Scans.isName(entry))) {
-		const name = path.posix.basename(scan);
-		listed.set(name, (listed.get(name) ?? 0) + 1);
-	}
-	const isWhole = (name) => {
-		const files = named.get(name) ?? [];
-		return files.filter((file) => held.ownersOf(file)).length >= MIN_SHARE * files.length;
-	};
-	const names = [...listed]
-		.filter(([name, count]) => count >= MIN_SAME_NAME && isWhole(name))
-		.map(([name]) => name);
-	const isSaid = (scan) => !Scans.isPattern(scan) && names.includes(path.posix.basename(scan));
-	return [...scans.filter((scan) => !isSaid(scan)), ...names.map(Scans.everywhere)].sort();
-}
-
-/**
- * An entry with what its run did not show: the names said once, then what this branch
- * added. A name covers files the check never opened, and those bring neighbors of
- * their own: looked for before the names, one was left to the guard for good.
- * @param {string[]} scans Entries of a check.
- * @param {Map<string, string[]>} named Tracked files by name.
- * @param {(scans: string[]) => string[]} missingOf The files such an entry leaves out.
- * @returns {string[]}
- */
-function completed(scans, named, missingOf) {
-	for (let held = withNames(scans, named); ; ) {
-		const missing = missingOf(held);
-		if (missing.length === 0) return held;
-		held = withNames([...held, ...missing.map(fromPlace)], named);
-	}
-}
-
-/** The files of each name. */
-function byName(files) {
-	const named = new Map();
-	for (const file of files) {
-		const name = path.posix.basename(file);
-		named.set(name, [...(named.get(name) ?? []), file]);
-	}
-	return named;
-}
 
 /**
  * The folders that hold tracked files, by extension.
