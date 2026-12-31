@@ -663,7 +663,7 @@ public final class Reglages
 				words.draw();
 				break;
 			case HELD:
-				new HeldPage(ui, again).draw();
+				held().draw();
 				break;
 			case GIFS:
 				gifs();
@@ -919,10 +919,11 @@ public final class Reglages
 						}
 					);
 				}
-		ui.card("Changer une touche");
-		ui.note(
-			"Un appui sur une touche du dessin permet de changer ce qu’elle écrit, seule, avec Majuscule, avec AltGr et avec les deux."
-		);
+		ui.card(Shared.Texts.DRAWING_CHANGE);
+		if (big == null) {
+			ui.note(Shared.Texts.DRAWING_CHANGE_HOW.replace("{pick}", Shared.Texts.DRAWING_PICK));
+			ui.button(Shared.Texts.DRAWING_PICK, true, pick);
+		} else ui.note(Shared.Texts.DRAWING_NONE);
 		int n = Store.own(this, id).length();
 		if (n > 0) ui.link(
 			"Remettre les touches d’origine",
@@ -940,9 +941,20 @@ public final class Reglages
 		);
 	}
 
+	/** Opens the drawing of the keyboard, for a key of it to be touched. */
+	private final Act pick = new Act() {
+		void run() {
+			drawn.ask();
+		}
+	};
+
+	private HeldPage held() {
+		return new HeldPage(ui, again, pick);
+	}
+
 	@Override
 	public void edit(String code) {
-		if (page == HELD) new HeldPage(ui, again).ask(code);
+		if (page == HELD) held().ask(code);
 		else ask.key(code);
 	}
 

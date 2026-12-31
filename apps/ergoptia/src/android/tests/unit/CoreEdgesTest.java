@@ -321,7 +321,8 @@ public class CoreEdgesTest extends Bench {
 				ui,
 				new Act() {
 					void run() {}
-				}
+				},
+				null
 			).draw();
 			String said = Options.words(into);
 			assertFalse(id, said.contains("\u0001"));

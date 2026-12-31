@@ -55,7 +55,7 @@ private struct BigKeysGuide: View {
 
 	var body: some View {
 		if board.guide.isEmpty {
-			Text("Les grandes touches de ce clavier montrent toutes leurs lettres et ne se changent pas.").foregroundStyle(Color.beside)
+			Text(Texts.Drawing.none).foregroundStyle(Color.beside)
 		} else {
 			ForEach(Array(board.guide.enumerated()), id: \.offset) { _, line in
 				LabeledContent(line.text, value: line.how)

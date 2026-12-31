@@ -11,11 +11,16 @@ import java.util.List;
 final class HeldPage {
 
 	private final Ui ui;
-	private final Act again;
+	private final Act again, pick;
 
-	HeldPage(Ui ui, Act again) {
+	/**
+	 * @param again Draws the page anew after a change.
+	 * @param pick Opens the drawing of the keyboard.
+	 */
+	HeldPage(Ui ui, Act again, Act pick) {
 		this.ui = ui;
 		this.again = again;
+		this.pick = pick;
 	}
 
 	void draw() {
@@ -23,8 +28,10 @@ final class HeldPage {
 		ui.card(
 			Shared.Texts.HELD_TITLE,
 			Shared.Texts.HELD_INTRO.replace("{layout}", l.name) +
-				". Un appui sur une ligne, ou sur le dessin du clavier, le change."
+				". " +
+				Shared.Texts.DRAWING_HELD_HOW.replace("{pick}", Shared.Texts.DRAWING_PICK)
 		);
+		if (l.big == null) ui.button(Shared.Texts.DRAWING_PICK, true, pick);
 		int changed = 0;
 		List<String> codes = new java.util.ArrayList<String>(l.rows.keySet());
 		// The letters, which have accents, then the digits and the signs.

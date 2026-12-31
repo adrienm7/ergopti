@@ -75,7 +75,12 @@
 	},
 	"drawing": {
 		"show": "Voir le clavier",
-		"hide": "Masquer l’aperçu du clavier"
+		"hide": "Masquer l’aperçu du clavier",
+		"pick": "Choisir une touche",
+		"change": "Changer une touche",
+		"changeHow": "« {pick} » montre le dessin du clavier. Un appui sur une de ses touches change alors ce qu’elle écrit, seule, avec Majuscule, avec AltGr ou avec les deux.",
+		"heldHow": "Un appui sur une ligne le change ; « {pick} » montre le dessin du clavier, où un appui sur une touche fait de même.",
+		"none": "Les grandes touches de ce clavier montrent toutes leurs lettres et ne se changent pas."
 	},
 	"keys": {
 		"reset": "Remettre toutes les touches d’origine",

@@ -74,6 +74,11 @@ public enum Texts {
 	public enum Drawing {
 		public static let show: String = "Voir le clavier"
 		public static let hide: String = "Masquer l’aperçu du clavier"
+		public static let pick: String = "Choisir une touche"
+		public static let change: String = "Changer une touche"
+		public static let changeHow: String = "« {pick} » montre le dessin du clavier. Un appui sur une de ses touches change alors ce qu’elle écrit, seule, avec Majuscule, avec AltGr ou avec les deux."
+		public static let heldHow: String = "Un appui sur une ligne le change ; « {pick} » montre le dessin du clavier, où un appui sur une touche fait de même."
+		public static let none: String = "Les grandes touches de ce clavier montrent toutes leurs lettres et ne se changent pas."
 	}
 
 	public enum Keys {

@@ -115,6 +115,49 @@ public class DrawnKeysTest extends Bench {
 		Assert.assertFalse(drawn());
 	}
 
+	/** A text that speaks of the drawing stands with the button that opens it, and a touch on a key then changes that key. */
+	@Test
+	public void aKeyToChange() throws Exception {
+		for (int page : new int[] { Reglages.LAYOUTS, Reglages.HELD }) {
+			Store.prefs(RuntimeEnvironment.getApplication()).edit().clear().commit();
+			open(page);
+			real(true);
+			View pick = said(part("body"), Shared.Texts.DRAWING_PICK);
+			Assert.assertNotNull("page " + page, pick);
+			pick.performClick();
+			Assert.assertFalse(drawn());
+			real(false);
+			Assert.assertTrue(drawn());
+			KeyboardView keys = (KeyboardView) part("picture");
+			for (int act : new int[] { 0, 1 })
+				keys.onTouchEvent(
+					android.view.MotionEvent.obtain(0, 0, act, keys.getWidth() * 0.35f, keys.getHeight() * 0.6f, 0)
+				);
+			ShadowLooper.idleMainLooper();
+			Assert.assertTrue("page " + page, ShadowDialog.getLatestDialog().isShowing());
+			ShadowDialog.reset();
+		}
+	}
+
+	/** The big keys show all they write: nothing there says that they change. */
+	@Test
+	public void bigKeysDoNotChange() throws Exception {
+		for (int page : new int[] { Reglages.LAYOUTS, Reglages.HELD }) {
+			Store.prefs(RuntimeEnvironment.getApplication()).edit().putString("layout", "board-ergopti").commit();
+			open(page);
+			Assert.assertNull(said(part("body"), Shared.Texts.DRAWING_PICK));
+		}
+	}
+
+	private static View said(View v, String text) {
+		if (v instanceof android.widget.TextView && text.contentEquals(((android.widget.TextView) v).getText())) return v;
+		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+			View in = said(((ViewGroup) v).getChildAt(i), text);
+			if (in != null) return in;
+		}
+		return null;
+	}
+
 	/** Whole on every screen, with room left for the page; on a low one it stands at the end of the page. */
 	@Test
 	public void neverCut() throws Exception {
