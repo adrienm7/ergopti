@@ -1224,12 +1224,6 @@
 			"text": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/tap_hold/ui/dance_rows.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/ui/home_row.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
 			"number_constant": 5,
 			"text": 15
@@ -2055,12 +2049,6 @@
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"text": 1
 		},
-		"apps/ergoptia/src/macos/tap_hold/ui/home_row.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
-			"text": 18
-		},
 		"apps/ergoptia/src/macos/tray/adapters/menu_font.lua": {
 			"text": 5
 		},
@@ -2815,12 +2803,6 @@
 			"number_constant": 1,
 			"regex": 2,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/ui/home_row_window.ahk": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/ui/menu_taphold.ahk": {
-			"text": 11
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
 			"number_constant": 1
@@ -4098,6 +4080,12 @@
 		"packages/features/tap-hold/src/linux/engine/writer.lua": {
 			"text": 18
 		},
+		"packages/features/tap-hold/src/linux/ui/dance_rows.lua": {
+			"text": 1
+		},
+		"packages/features/tap-hold/src/linux/ui/home_row.lua": {
+			"text": 1
+		},
 		"packages/features/tap-hold/src/macos/engine/home_row_events.lua": {
 			"text": 3
 		},
@@ -4113,6 +4101,12 @@
 		},
 		"packages/features/tap-hold/src/macos/engine/one_shot_shift.lua": {
 			"text": 3
+		},
+		"packages/features/tap-hold/src/macos/ui/home_row.lua": {
+			"text": 1
+		},
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
+			"text": 18
 		},
 		"packages/features/tap-hold/src/windows/engine/home_row.ahk": {
 			"number_constant": 2,
@@ -4149,6 +4143,12 @@
 		},
 		"packages/features/tap-hold/src/windows/shared/buffered_data_snapshot_owner.ahk": {
 			"word_list": 2
+		},
+		"packages/features/tap-hold/src/windows/ui/home_row_window.ahk": {
+			"word_list": 2
+		},
+		"packages/features/tap-hold/src/windows/ui/menu_taphold.ahk": {
+			"text": 11
 		},
 		"packages/features/workflows/src/windows/engine/editor_host.ahk": {
 			"text": 1,

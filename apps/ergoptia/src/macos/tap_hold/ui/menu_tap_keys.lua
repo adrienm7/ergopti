@@ -153,7 +153,7 @@ end
 
 --- The list provider for the manifest's "tap_keys" entry.
 --- @param ctx table The menu context.
---- @param disabled boolean|nil Whether the rows render greyed out.
+--- @param disabled boolean|nil Whether the rows render grayed out.
 --- @return table rows
 function M.provide_rows(ctx, disabled)
 	local gestures = ctx.gestures

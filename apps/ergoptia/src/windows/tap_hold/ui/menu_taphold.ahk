@@ -308,7 +308,7 @@ _TH_ResetAllToDefaults(*) {
 
 ; Delete the exact admitted target, then release its owner before the live follow-up
 ; to acquire the process-wide terminal transition. Optional adapters make every
-; refusal and path race deterministic in the behavioural suite.
+; refusal and path race deterministic in the behavioral suite.
 _TH_ResetTapHoldConfig(DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0) {
 	global TapHold
 	InheritedCritical := A_IsCritical
@@ -424,7 +424,7 @@ _TH_ResetTapHoldConfig(DeleteFn := 0, AuthorizeFn := 0, ReloadFn := 0) {
 }
 
 ; Clear every configured key so all physical keys revert to their native OS
-; behaviour (no tap remapping, no hold remapping).
+; behavior (no tap remapping, no hold remapping).
 _TH_DisableAll(*) {
 	InheritedCritical := A_IsCritical
 	if InheritedCritical {

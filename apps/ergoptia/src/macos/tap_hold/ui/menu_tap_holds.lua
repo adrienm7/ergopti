@@ -12,7 +12,7 @@
 --- 1. Tap/Hold section: each key shows "Label : tap / hold" inline, under the
 ---    header of its hand. Which keys, in which order and under which hand is
 ---    the shared key catalogue's ([tap_hold.catalog]). Items are grayed out
----    while the remap engine is not initialised. A key's tap and hold rows
+---    while the remap engine is not initialized. A key's tap and hold rows
 ---    open the shared action picker (search, categories, current choice),
 ---    the window gestures and keyboard shortcuts use, never a submenu.
 --- 2. Key combinations: the modifier chords, grouped by key, are the
@@ -971,7 +971,7 @@ end
 -- 73-action submenu; the slots now open the shared picker, but 182 pair rows
 -- with their rendered pair menus are still rebuilt only when needed. The
 -- trees depend only on the per-slot action bindings, the
--- symmetric-combo toggle and the enabled flag, so we memoise them under a
+-- symmetric-combo toggle and the enabled flag, so we memoize them under a
 -- fingerprint of exactly those inputs and rebuild only when a binding actually
 -- changes. A click that edits a binding changes the fingerprint, so the next open
 -- rebuilds with fresh checkmarks. update_menu is a stable upvalue (set once in
@@ -1010,7 +1010,7 @@ local function picker_fingerprint(karabiner, enabled)
 	return table.concat(parts, "|")
 end
 
---- Returns the (memoised) tap/hold and raccourcis picker trees, rebuilding only
+--- Returns the (memoized) tap/hold and raccourcis picker trees, rebuilding only
 --- when the binding fingerprint changes. See _picker_cache rationale above.
 --- @return table tap_hold { left, right } key rows per hand, table raccourcis
 ---         { left, right } combo rows per hand of the key held first
@@ -1036,7 +1036,7 @@ local function build_picker_trees(karabiner, update_menu, enabled)
 	return tap_hold, raccourcis
 end
 
---- Leads a greyed group of rows with the reason they are unavailable.
+--- Leads a grayed group of rows with the reason they are unavailable.
 --- @param rows table Cached rows, shared with later builds and never mutated.
 --- @param enabled boolean « The app uses Karabiner ».
 --- @return table rows The cached rows when on, or a fresh list led by the hint.
@@ -1179,7 +1179,7 @@ end
 --- macOS has not approved blocks it until it is allowed in System Settings.
 --- The others, keyed by the owner's stable reasons (runtime_owner.lua REASON):
 --- the runtime is not installed or its jobs are not loaded, a user Karabiner
---- runs while the consent row below is unticked, Karabiner's own quit was
+--- runs while the consent row below is unchecked, Karabiner's own quit was
 --- refused, the pinned artifact could not be downloaded, or the capture could
 --- not start, which a build without its signed capture module causes (v1.0.10:
 --- the status was red with no explanation). Without these rows the tap-holds
@@ -1234,7 +1234,7 @@ end
 
 --- The fix rows this menu can offer, by kind. Each row declares `fixes =
 --- ["remap_runtime"]`, so the renderer keeps it live while the capability
---- greys the rest of the submenu. A kind whose facade is absent offers none.
+--- grays the rest of the submenu. A kind whose facade is absent offers none.
 local FIX_ROWS = {
 	-- ADR 011's driver-only update: the row opens a confirmation.
 	vhid_update = function(karabiner)
@@ -1278,7 +1278,7 @@ local FIX_ROWS = {
 }
 
 --- The fix of every owned-runtime block the Tap-Holds title shows red, as
---- data (maintainer, 2026-12-20: a greyed menu always keeps a way out). The
+--- data (maintainer, 2026-12-20: a grayed menu always keeps a way out). The
 --- install, the repair and the driver update each resolve only the blocks
 --- their facade admits (keyboard/engine/init.lua OWNED_INSTALL_REASONS,
 --- OWNED_REPAIR_REASONS, the incompatible driver). Every other red block is
@@ -1339,7 +1339,7 @@ end
 
 --- The disabled row that explains why the owned runtime does not run, then
 --- the fix BLOCK_FIXES names for it; when that fix's facade is absent, the
---- tray's Reload instead, so a greyed submenu always keeps one live row.
+--- tray's Reload instead, so a grayed submenu always keeps one live row.
 --- @param karabiner table Remap facade.
 --- @param reload function|nil The tray's reload action.
 --- @return table rows Empty unless the owner reports a block.
@@ -1372,9 +1372,9 @@ end
 --- its own: off only stops generating the per-key rules, like a pause.
 ---
 --- While the app's own runtime is missing (a block its title shows red), the
---- manifest's `requires = ["remap_runtime"]` greys every row but the fix this
+--- manifest's `requires = ["remap_runtime"]` grays every row but the fix this
 --- menu offers (install it, repair its service, update its driver), through
---- the shared renderer; the parent row is unticked here, since nothing set
+--- the shared renderer; the parent row is unchecked here, since nothing set
 --- under it can work until then.
 --- @param ctx table Global UI context (must contain ctx.karabiner).
 --- @return table|nil A provider row carrying the rendered submenu, or nil.
@@ -1395,7 +1395,7 @@ function M.build(ctx)
 	-- The tray's Reload (menu/ui/init.lua reload_from_menu), refusal notice included.
 	local reload = ctx.reload_from_menu
 	local block_rows = owned_runtime_block_rows(karabiner, reload)
-	-- The renderer greys the submenu from the same probe (menu/engine/capabilities.lua).
+	-- The renderer grays the submenu from the same probe (menu/engine/capabilities.lua).
 	local remap_missing = require("menu.engine.capabilities").read("remap_runtime") == false
 
 	-- The key lists build their trees on demand, inside the renderer's isolated
@@ -1465,7 +1465,7 @@ function M.build(ctx)
 	render_ctx.state_getters["tapholds_enabled"] = function() return tap_holds_on end
 
 	-- `submenu`, not `items`: ManifestMenu.build returns rows it has ALREADY
-	-- materialised. Handed over as `items`, the tray render dropped every one of
+	-- materialized. Handed over as `items`, the tray render dropped every one of
 	-- them and the submenu opened empty on the real menu bar.
 	local children = ManifestMenu.build("tap_holds_menu", "TapHolds", nil, nil, render_ctx, providers)
 	local row = receive(children, {
@@ -1484,7 +1484,7 @@ function M.build(ctx)
 	local status = read_status()
 	if row then TitleStatus.decorate(row, status) end
 	-- The watch also follows the capability, so a runtime that comes back or goes
-	-- away while paused, when the title has no dot, still rebuilds the greying.
+	-- away while paused, when the title has no dot, still rebuilds the graying.
 	local function read_watched()
 		return tostring(read_status()) .. "|" .. tostring(require("menu.engine.capabilities").read("remap_runtime"))
 	end
