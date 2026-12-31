@@ -198,7 +198,7 @@ local function list_cases()
 	end)
 
 	helpers.it("refuses a list with a missing or mistyped writer", function()
-		for _, port in ipairs({ "set_languages", "set_disabled_apps", "set_next_word", "model_bytes" }) do
+		for _, port in ipairs({ "set_languages", "set_disabled_apps" }) do
 			for _, wrong in ipairs({ false, true, {} }) do
 				local opts = list({})
 				opts[port] = wrong or nil
@@ -206,9 +206,6 @@ local function list_cases()
 					"The dictionary rows need their " .. port .. " port.")
 			end
 		end
-		local opts = list({})
-		opts.next_word = nil
-		Fixture.raises(helpers, function() MenuRows.rows(opts) end, "The dictionary rows need the next-word models kept.")
 	end)
 end
 
@@ -219,27 +216,44 @@ local MODELS = { de = 1969744, fr = 2400001, en = 400000 }
 local function model_cases()
 	helpers.it("lists the next-word model of each language written that has one, with its size", function()
 		local calls = {}
-		local rows = MenuRows.rows(list(calls, { next_word = { "fr" }, app = "vim",
+		local rows = MenuRows.model_rows(list(calls, { next_word = { "fr" },
 			model_bytes = function(code) return MODELS[code] end }))
-		helpers.assert_eq(#rows, 3, "the languages, the models, then the application")
-		helpers.assert_eq(rows[2].label, "Mot suivant : FR")
+		helpers.assert_eq(#rows, 1, "one row, its checks beneath it")
+		helpers.assert_eq(rows[1].label, "Mot suivant : FR")
 		local shown = {}
-		for index, item in ipairs(rows[2].items) do shown[index] = { item.label, item.checked } end
+		for index, item in ipairs(rows[1].items) do shown[index] = { item.label, item.checked } end
 		helpers.assert_eq(shown, { { "[de], 2 Mo", false }, { "[fr], 3 Mo", true } },
 			"the languages written, in order, each rounded up: English is not written")
 		helpers.assert_eq(calls, {}, "drawing downloads nothing")
-		helpers.assert_eq(rows[2].items[1].action(), "models saved")
-		helpers.assert_eq(rows[2].items[2].action(), "models saved")
+		helpers.assert_eq(rows[1].items[1].action(), "models saved")
+		helpers.assert_eq(rows[1].items[2].action(), "models saved")
 		helpers.assert_eq(calls, { { "models", { "de", "fr" } }, { "models", {} } })
-		helpers.assert_eq(rows[3].label, "Désactiver dans vim ici")
+		helpers.assert_eq(#MenuRows.rows(list({}, { app = "vim" })), 2,
+			"the language list draws the languages and the application only")
 	end)
 
 	helpers.it("says no model kept, and draws no row without a model to offer", function()
 		local sized = function(code) return MODELS[code] end
-		helpers.assert_eq(MenuRows.rows(list({}, { model_bytes = sized }))[2].label, "Mot suivant : aucune")
-		helpers.assert_eq(#MenuRows.rows(list({}, { languages = { "en" }, model_bytes = function() return nil end })), 1)
-		helpers.assert_eq(MenuRows.rows(list({}, { model_bytes = function() return 1 end }))[2].items[1].label,
+		helpers.assert_eq(MenuRows.model_rows(list({}, { model_bytes = sized }))[1].label, "Mot suivant : aucune")
+		helpers.assert_eq(MenuRows.model_rows(list({}, { languages = { "en" }, model_bytes = function() return nil end })),
+			{})
+		helpers.assert_eq(MenuRows.model_rows(list({}, { model_bytes = function() return 1 end }))[1].items[1].label,
 			"[de], 1 Mo", "a small file never reads as none")
+	end)
+
+	helpers.it("refuses the models without their writer, their sizes or the models kept", function()
+		for _, port in ipairs({ "set_next_word", "model_bytes" }) do
+			for _, wrong in ipairs({ false, true, {} }) do
+				local opts = list({})
+				opts[port] = wrong or nil
+				Fixture.raises(helpers, function() MenuRows.model_rows(opts) end,
+					"The next-word rows need their " .. port .. " port.")
+			end
+		end
+		local opts = list({})
+		opts.next_word = nil
+		Fixture.raises(helpers, function() MenuRows.model_rows(opts) end,
+			"The next-word rows need the next-word models kept.")
 	end)
 end
 

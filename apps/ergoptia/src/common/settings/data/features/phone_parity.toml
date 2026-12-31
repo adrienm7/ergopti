@@ -257,6 +257,10 @@ ios = { status = "partial", evidence = "ios/app/HotstringsView.swift#hotstrings 
 android = { status = "have", evidence = "android/Predictor.java#shared dictionary engine" }
 ios = { status = "have", evidence = "ios/core/WordService.swift#WordService" }
 
+[rules."hotstrings.dictionary.next_word"]
+android = { status = "could", reason = "The bar ranks the next words by their counts alone; it would weigh them again with the model of the language, downloaded beside its words, as macOS and Linux do." }
+ios = { status = "could", reason = "The bar ranks the next words by their counts alone; it would weigh them again with the model of the language, downloaded beside its words, as macOS and Linux do." }
+
 [rules."hotstrings.dictionary.disabled_apps"]
 android = { status = "have", evidence = "android/PerApp.java#aids" }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }

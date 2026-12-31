@@ -110,7 +110,7 @@ local function register_shown_row_cases()
 		end)
 	end)
 
-	helpers.it("shows the languages by name and flag, and the application in front", function()
+	helpers.it("shows the languages by name and flag, the application in front and the models", function()
 		with_rows(function(Rows, world)
 			world.settings.languages = { "en", "fr" }
 			local names = {}
@@ -123,12 +123,13 @@ local function register_shown_row_cases()
 				{ label = names.fr.flag .. " " .. names.fr.name .. ", 2 MB", checked = true },
 			} }
 			helpers.assert_eq(shown(Rows.languages(world.ctx)),
-				{ languages, models, { label = "Off in Notes", checked = false } }, "English has no model")
+				{ languages, { label = "Off in Notes", checked = false } })
+			helpers.assert_eq(shown(Rows.next_word(world.ctx)), { models }, "English has no model")
 			world.front, world.front_name = { pid = 43, bundle_id = "com.example.Mail" }, nil
-			helpers.assert_eq(shown(Rows.languages(world.ctx))[3], { label = "Off in com.example.Mail", checked = true },
+			helpers.assert_eq(shown(Rows.languages(world.ctx))[2], { label = "Off in com.example.Mail", checked = true },
 				"an unnamed application shows its identifier")
 			world.front, world.front_name = nil, "Stale"
-			helpers.assert_eq(shown(Rows.languages(world.ctx)), { languages, models }, "no application, no row for it")
+			helpers.assert_eq(shown(Rows.languages(world.ctx)), { languages }, "no application, no row for it")
 		end)
 	end)
 
@@ -155,11 +156,11 @@ local function register_shown_row_cases()
 			local rows = Rows.languages(world.ctx)
 			helpers.assert_eq(rows[1].items[1].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_languages, { "en", "fr" })
-			helpers.assert_eq(rows[3].action(), true)
+			helpers.assert_eq(rows[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_disabled_apps, { "com.example.Mail", "com.example.Notes" })
 			helpers.assert_eq(world.events[5], { "publish", { autocorrect = true, completion = false,
 				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" }, next_word = { "fr" } } })
-			helpers.assert_eq(rows[2].items[1].action(), true)
+			helpers.assert_eq(Rows.next_word(world.ctx)[1].items[1].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_next_word, {}, "the model of fr is no longer kept")
 			helpers.assert_eq(world.events[8], { "publish", { autocorrect = true, completion = false,
 				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" }, next_word = {} } })
@@ -234,9 +235,12 @@ helpers.describe("dictionary menu group, exactly (macOS)", function()
 			helpers.assert_eq(ctx.feature_rows[COMPLETION]().checked, false)
 			local providers = {}
 			for name in pairs(built[6]) do providers[#providers + 1] = name end
-			helpers.assert_eq(providers, { "hotstring_dictionary_languages" })
+			table.sort(providers)
+			helpers.assert_eq(providers, { "hotstring_dictionary_languages", "hotstring_dictionary_next_word" })
 			helpers.assert_eq(shown(built[6].hotstring_dictionary_languages()), shown(Rows.languages(world.ctx)))
-			helpers.assert_eq(#built[6].hotstring_dictionary_languages(), 3, "the languages, the models, the application")
+			helpers.assert_eq(#built[6].hotstring_dictionary_languages(), 2, "the languages, the application")
+			helpers.assert_eq(shown(built[6].hotstring_dictionary_next_word()), shown(Rows.next_word(world.ctx)))
+			helpers.assert_eq(#built[6].hotstring_dictionary_next_word(), 1, "the models")
 			helpers.assert_eq(world.lines, {})
 		end)
 	end)

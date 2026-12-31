@@ -131,7 +131,7 @@ helpers.describe("menu builder: what the Hotstrings menu is rendered from", func
 			f.provide({
 				["hotstrings.ui.menu.language_rows"] = { typed_languages = from("typed"), disabled_entries = from("entries"),
 					disabled_apps = from("apps"), personal_only_apps = from("personal apps") },
-				["dictionary.menu_rows"] = { languages = from("dictionary"), group = function(ctx, renderer)
+				["dictionary.menu_rows"] = { languages = from("dictionary"), next_word = from("models"), group = function(ctx, renderer)
 					helpers.assert_true(rawequal(ctx, f.ctx) and rawequal(renderer, f.renderer))
 					return "dictionary group"
 				end },
@@ -143,7 +143,8 @@ helpers.describe("menu builder: what the Hotstrings menu is rendered from", func
 			local _, built = build(f)
 			for name, answer in pairs({ hotstring_typed_languages = "typed", hotstring_disabled_entries = "entries",
 				hotstring_disabled_apps = "apps", hotstring_personal_only_apps = "personal apps",
-				hotstring_dictionary_languages = "dictionary", hotstring_personal = {}, hotstring_categories_dynamic = {} }) do
+				hotstring_dictionary_languages = "dictionary", hotstring_dictionary_next_word = "models",
+				hotstring_personal = {}, hotstring_categories_dynamic = {} }) do
 				helpers.assert_eq(built.providers[name](), answer, name)
 			end
 			helpers.assert_eq(built.groups.hotstrings_dictionary(), "dictionary group")

@@ -300,6 +300,7 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 			"hotstring_disabled_apps",
 			"hotstring_personal_only_apps",
 			"hotstring_dictionary_languages",
+			"hotstring_dictionary_next_word",
 			"hotstring_categories_standard",
 			"hotstring_languages",
 			"hotstring_personal",

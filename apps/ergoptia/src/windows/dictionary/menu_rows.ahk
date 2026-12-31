@@ -6,10 +6,8 @@
 ; The data of the `hotstring_dictionary_languages` list row of
 ; common/menu/data/menu.toml, the rows macOS and Linux draw from
 ; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
-; checkbox per shipped dictionary, « Modèle du mot suivant » grayed with why
-; Windows has none (the manifest's next_word, reason_key), then « Désactiver
-; dans <application> » for the application a hotstring or a correction last
-; fired in.
+; checkbox per shipped dictionary, then « Désactiver dans <application> » for
+; the application a hotstring or a correction last fired in.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure data: the menu renderer materialises the rows, the writes go through
@@ -72,9 +70,6 @@ DictionaryMenuRows(Available := unset, Languages := unset, App := unset, Disable
 	}
 	Summary := Names != "" ? Names : t("menu.hotstrings.typed_languages_none")
 	Rows := [Map("label", LabelValue(t("menu.hotstrings.dictionary.languages"), Summary), "items", Items)]
-	; The next-word model of macOS and Linux: its word engine host reads text files only.
-	Rows.Push(Map("label", t("menu.hotstrings.dictionary.next_word"), "disabled", true,
-		"disabled_reason_key", "platform_reason.next_word_model_is_not_on_windows"))
 	if App != "" {
 		; The row names the application, not its executable file (as the game keys do).
 		Rows.Push(Map("label", Format(t("menu.hotstrings.dictionary.app_disable"), RegExReplace(App, "i)\.exe$")),

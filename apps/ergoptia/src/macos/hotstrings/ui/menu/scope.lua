@@ -99,7 +99,7 @@ local OWNERS = {
 	{ key = "dictionary_completion", dictionary = require("settings.engine.keys").LEAF.COMPLETION },
 	{ key = "dictionary_languages", dictionary = "languages" },
 	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
-	{ key = "dictionary_next_word", dictionary = "next_word" },
+	{ key = "dictionary_next_word", dictionary = require("settings.engine.keys").LEAF.NEXT_WORD },
 }
 -- « Typographie à la frappe »: published together too.
 for _, name in ipairs(TypographySettings.LEAVES) do

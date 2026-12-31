@@ -570,8 +570,8 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		-- « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps)
 		["hotstring_disabled_apps"]       = function() return require("hotstrings.ui.menu.language_rows").disabled_apps(ctx) end,
 		["hotstring_personal_only_apps"]  = function() return require("hotstrings.ui.menu.language_rows").personal_only_apps(ctx) end,
-		-- « Langues du dictionnaire » and « Désactiver dans … » (common/dictionary/engine/menu_rows.lua)
 		["hotstring_dictionary_languages"] = function() return require("dictionary.menu_rows").languages(ctx) end,
+		["hotstring_dictionary_next_word"] = function() return require("dictionary.menu_rows").next_word(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
 		["hotstring_languages"]           = function() return language_rows end,
 		-- Provider data straight from menu_hotstrings_custom since 2026-08-07:

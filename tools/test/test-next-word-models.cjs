@@ -26,6 +26,8 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const TOML = require('smol-toml');
+const { shared } = require('../lib/paths.cjs');
 const publishedWords = require('../lib/published-words.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -194,11 +196,35 @@ function checkCases() {
 	);
 }
 
+/**
+ * Holds the menu row of the models to its setting: drawn where the setting is, and grayed elsewhere with the reason
+ * the setting gives, so no system builds a row of its own for a model it cannot read.
+ */
+function checkMenu() {
+	const features = TOML.parse(
+		fs.readFileSync(shared('settings/data/features/manifest.toml'), 'utf8')
+	);
+	// [[features.hotstrings.dictionary]] belongs to the last [[features.hotstrings]] table before it.
+	const setting = features.features.hotstrings
+		.flatMap(({ dictionary }) => dictionary ?? [])
+		.find(({ id }) => id === 'next_word');
+	assert.ok(setting, 'the manifest has no hotstrings.dictionary.next_word');
+	const menu = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
+	const row = menu.hotstrings_dictionary_group.find(
+		({ id }) => id === 'hotstring_dictionary_next_word'
+	);
+	assert.ok(row, 'the dictionary group has no next-word row');
+	assert.deepEqual(row.platforms, setting.platforms, 'the row is drawn where the setting is not');
+	assert.equal(row.unavailable, 'grey', 'a system without the setting hides the row');
+	assert.equal(row.reason_key, setting.reason_key, 'the row gives another reason than its setting');
+}
+
 const notice = fs.readFileSync(NOTICE, 'utf8');
 checkCases();
+checkMenu();
 const trained = Object.values(publishedWords.LANGUAGES).filter((folder) =>
 	checkModel(folder, notice)
 );
 console.log(
-	`next word models: ${trained.length} checked (${trained.join(', ')}), and the cases of the readers.`
+	`next word models: ${trained.length} checked (${trained.join(', ')}), the cases of the readers and the menu row.`
 );

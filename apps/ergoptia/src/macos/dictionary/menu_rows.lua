@@ -5,9 +5,9 @@
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
 --- (common/menu/data/menu.toml hotstrings_dictionary_group): the two feature
---- switches hotstrings.dictionary.autocorrect and .completion, and the list row
---- hotstring_dictionary_languages, whose rows common/dictionary/engine/menu_rows.lua
---- builds, the next-word models kept among them. A change is saved, then published to the layer through the keymap
+--- switches hotstrings.dictionary.autocorrect and .completion, and the list rows
+--- hotstring_dictionary_languages and hotstring_dictionary_next_word, whose rows
+--- common/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
 --- ==============================================================================
 
@@ -75,14 +75,13 @@ function M.feature_rows(ctx)
 	})
 end
 
---- « Langues du dictionnaire », « Modèle du mot suivant » and « Désactiver dans <application> ».
+--- « Langues du dictionnaire » and « Désactiver dans <application> ».
 --- @param ctx table Menu context.
 --- @return table rows
 function M.languages(ctx)
 	local WindowInfo = require("platform.focus.window_info")
 	local front = WindowInfo.frontmost_application()
 	local settings = DictionaryLayer.settings()
-	local sizes = DictionaryLayer.model_sizes()
 	return SharedRows.rows({
 		t = i18n.get,
 		available = DictionaryLayer.available_languages(),
@@ -92,11 +91,26 @@ function M.languages(ctx)
 		app = front and front.bundle_id or nil,
 		app_name = front and WindowInfo.frontmost_application_name() or nil,
 		disabled_apps = settings.disabled_apps,
+		set_languages = function(list) return commit(ctx, "languages", list) end,
+		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+	})
+end
+
+--- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said.
+--- @param ctx table Menu context.
+--- @return table rows
+function M.next_word(ctx)
+	local settings = DictionaryLayer.settings()
+	local sizes = DictionaryLayer.model_sizes()
+	return SharedRows.model_rows({
+		t = i18n.get,
+		available = DictionaryLayer.available_languages(),
+		languages = settings.languages,
+		label = function(code) return Languages.label(code, LocaleTable) end,
+		name = function(code) return Languages.name(code, LocaleTable) end,
 		next_word = settings.next_word,
 		model_bytes = function(code) return sizes[code] end,
-		set_languages = function(list) return commit(ctx, "languages", list) end,
-		set_next_word = function(list) return commit(ctx, "next_word", list) end,
-		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+		set_next_word = function(list) return commit(ctx, require("settings.engine.keys").LEAF.NEXT_WORD, list) end,
 	})
 end
 
@@ -110,6 +124,7 @@ function M.group(ctx, ManifestMenu)
 	render_ctx.feature_rows = M.feature_rows(ctx)
 	local rendered = ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, render_ctx, {
 		["hotstring_dictionary_languages"] = function() return M.languages(ctx) end,
+		["hotstring_dictionary_next_word"] = function() return M.next_word(ctx) end,
 	})
 	local child_rows = ManifestMenu.native_child_rows(rendered)
 	if child_rows == nil then

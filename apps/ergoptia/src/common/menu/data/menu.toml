@@ -3166,6 +3166,17 @@ type = "---"
 type = "list"
 id = "hotstring_dictionary_languages"
 
+# « Modèle du mot suivant » (next-word-model.md of the dictionary's docs): one
+# checkbox per language written that has a model, its size said before it comes.
+# Windows draws it grayed with its reason: its word engine reads no model.
+[[menu.hotstrings_dictionary_group]]
+type = "list"
+id = "hotstring_dictionary_next_word"
+i18n = "menu.hotstrings.dictionary.next_word"
+platforms = ["hs", "linux"]
+unavailable = "grey"
+reason_key = "platform_reason.next_word_model_is_not_on_windows"
+
 # Typography while typing (design page typography.md): its switch, one switch per
 # kind, then a list row whose data is « Règles typographiques » with the two
 # languages. Same rows on the three OS: common/hotstrings/engine/dynamic/typography/rows.lua

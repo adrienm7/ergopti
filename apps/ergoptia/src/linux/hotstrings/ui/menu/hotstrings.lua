@@ -1122,6 +1122,18 @@ local function _manifest_hotstring_rows(ctx, config)
 			set = function(name, value) return language_changed(TypographySettings.set(name, value)) end,
 		}
 	end
+	-- The dictionary rows (common/dictionary/engine/menu_rows.lua), written through their settings owner.
+	local function dictionary_source()
+		local DictionarySettings = require("dictionary.engine.dictionary_settings")
+		local Dictionary = require("dictionary.engine")
+		local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
+		local read = require("core.fs.adapters.file_system").read
+		return {
+			settings = DictionarySettings.current(), Dictionary = Dictionary, data_dir = data_dir, read = read,
+			available = Dictionary.available_languages(data_dir, read), leaf = require("settings.engine.keys").LEAF,
+			changed = function(name, list) return language_changed(DictionarySettings.set(name, list)) end,
+		}
+	end
 	local providers = {
 		["hotstring_typography_language"] = function()
 			return require("hotstrings.engine.dynamic.typography.rows").language_rows(typography_ports())
@@ -1136,32 +1148,29 @@ local function _manifest_hotstring_rows(ctx, config)
 				set_app_languages = function(list) return language_changed(LanguageSettings.set_app_languages(app, list)) end,
 			})
 		end,
-		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the
-		-- dictionary group: the shared rows (common/dictionary/engine/menu_rows.lua),
-		-- written through the dictionary settings owner, which the layer then follows.
+		-- « Langues du dictionnaire » and « Désactiver dans <application> » of the dictionary group.
 		["hotstring_dictionary_languages"] = function()
-			local DictionarySettings = require("dictionary.engine.dictionary_settings")
-			local settings = DictionarySettings.current()
+			local source = dictionary_source()
 			local front = LanguageSettings.current_app()
-			local function dictionary_changed(name, list)
-				return language_changed(DictionarySettings.set(name, list))
-			end
-			local Dictionary = require("dictionary.engine")
-			local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
-			local read = require("core.fs.adapters.file_system").read
-			local sizes = Dictionary.model_sizes(data_dir, read)
 			return require("dictionary.engine.menu_rows").rows({
-				t = i18n_safe,
-				available = Dictionary.available_languages(data_dir, read),
-				languages = settings.languages,
-				next_word = settings.next_word,
-				model_bytes = function(code) return sizes[code] end,
-				set_next_word = function(list) return dictionary_changed("next_word", list) end,
+				t = i18n_safe, available = source.available, languages = source.settings.languages,
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
-				disabled_apps = settings.disabled_apps,
-				set_languages = function(list) return dictionary_changed("languages", list) end,
-				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
+				disabled_apps = source.settings.disabled_apps,
+				set_languages = function(list) return source.changed("languages", list) end,
+				set_disabled_apps = function(list) return source.changed(source.leaf.DISABLED_APPS, list) end,
+			})
+		end,
+		-- « Modèle du mot suivant »: a checkbox per language written that has a model, its size said.
+		["hotstring_dictionary_next_word"] = function()
+			local source = dictionary_source()
+			local sizes = source.Dictionary.model_sizes(source.data_dir, source.read)
+			return require("dictionary.engine.menu_rows").model_rows({
+				t = i18n_safe, available = source.available, languages = source.settings.languages,
+				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
+				next_word = source.settings.next_word,
+				model_bytes = function(code) return sizes[code] end,
+				set_next_word = function(list) return source.changed(source.leaf.NEXT_WORD, list) end,
 			})
 		end,
 		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and « Applications

@@ -6125,7 +6125,7 @@
 	"platform_reason.action_copilot_is_windows": "Windows のみ：この操作は Copilot キー（Win+Shift+F23）を押し、Windows がそのキーに割り当てたものを開きます。macOS と Linux には Copilot がありません。代わりにお使いのアシスタントをアプリまたはキーの組み合わせとして割り当ててください。",
 	"platform_reason.debug_surface_is_each_drivers_own": "各ドライバーは自身の実行環境で診断します。Windows はウィンドウ検査ツール、変数一覧、キー履歴を備え、macOS は Lua コンソールを備えます。他の実行環境には開くべき同等物がありません。",
 	"platform_reason.proxy_override_is_native_settings": "macOS と Linux では、この設定は config.toml ではなくドライバー自身の設定ストアに保存されます。",
-	"platform_reason.next_word_model_is_not_on_windows": "Windows ではまだ使えません。単語エンジンがテキストファイルしか読まないため、単語は出現数だけで並べられます。",
+	"platform_reason.next_word_model_is_not_on_windows": "macOS と Linux のみ：Windows の単語エンジンはテキストファイルしか読まないため、単語を出現数だけで並べます。",
 	"platform_reason.chord_families_are_each_platforms": "ドライバーが割り当てる組み合わせの系統は、そのプラットフォームのものです。Windows は AltGr と CapsLock の組み合わせをまとめ、個人用ショートカットのファイルを持ちます。macOS は Ctrl と Cmd のショートカットをまとめます。各ドライバーは自分が割り当てる系統だけを並べます。",
 	"platform_reason.touchpad_stack_is_per_driver": "各ドライバーはタッチパッドを異なる仕組みで読み取ります——Windows は高精度タッチパッド API、macOS は 独自のジェスチャーイベント、Linux は evdev。ですから提供できる枠も、必要な設定も、それぞれ固有のものです。",
 	"platform_reason.tray_top_level_rows_are_each_drivers": "各ドライバーのトレイには、そのプラットフォームが持つ最上位の項目が並びます。Linux の組み込み更新機能、Windows の一時停止スイッチ。ほかのドライバーは同じことを別の場所で行うか、行いません。",

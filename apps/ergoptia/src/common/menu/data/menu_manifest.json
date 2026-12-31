@@ -3517,6 +3517,17 @@
 		{
 			"type": "list",
 			"id": "hotstring_dictionary_languages"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_dictionary_next_word",
+			"i18n": "menu.hotstrings.dictionary.next_word",
+			"platforms": [
+				"hs",
+				"linux"
+			],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.next_word_model_is_not_on_windows"
 		}
 	],
 	"hotstrings_typography_group": [

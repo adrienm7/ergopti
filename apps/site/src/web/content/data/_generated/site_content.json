@@ -19640,7 +19640,7 @@
 					"platforms": {
 						"windows": {
 							"available": false,
-							"reason": "Not on Windows yet: its word engine reads text files only, so the words are ranked by their counts alone."
+							"reason": "Only on macOS and Linux: the Windows word engine reads text files only, so it ranks the words by their counts alone."
 						},
 						"macos": {
 							"available": true,
@@ -39896,7 +39896,7 @@
 					"path": "hotstrings.dictionary.next_word",
 					"label": "Next-word model",
 					"status": "unavailable",
-					"reason": "Not on Windows yet: its word engine reads text files only, so the words are ranked by their counts alone.",
+					"reason": "Only on macOS and Linux: the Windows word engine reads text files only, so it ranks the words by their counts alone.",
 					"finding": null
 				},
 				{
@@ -39905,6 +39905,14 @@
 					"label": "Benchmark the AI runtimes",
 					"status": "unavailable",
 					"reason": "Only on a Mac with Apple silicon: the benchmark compares MTPLX, MLX and Ollama, which run together only there.",
+					"finding": null
+				},
+				{
+					"kind": "menu",
+					"path": "hotstrings_dictionary_group.hotstring_dictionary_next_word",
+					"label": "Next-word model",
+					"status": "unavailable",
+					"reason": "Only on macOS and Linux: the Windows word engine reads text files only, so it ranks the words by their counts alone.",
 					"finding": null
 				}
 			]

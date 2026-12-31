@@ -6125,7 +6125,7 @@
 	"platform_reason.action_copilot_is_windows": "Windows 전용: 이 동작은 Copilot 키(Win+Shift+F23)를 눌러 Windows가 그 키에 연결한 항목을 엽니다. macOS와 Linux에는 Copilot이 없으므로 대신 사용하는 도우미를 앱이나 키 조합으로 지정하세요.",
 	"platform_reason.debug_surface_is_each_drivers_own": "각 드라이버는 자신의 런타임으로 디버깅합니다. Windows는 창 검사기와 변수 목록, 키 기록을 제공하고 macOS는 Lua 콘솔을 제공합니다. 다른 런타임에는 열 만한 대응물이 없습니다.",
 	"platform_reason.proxy_override_is_native_settings": "macOS와 Linux에서는 이 설정이 config.toml이 아니라 드라이버의 자체 설정 저장소에 보관됩니다.",
-	"platform_reason.next_word_model_is_not_on_windows": "Windows에서는 아직 지원되지 않습니다. 단어 엔진이 텍스트 파일만 읽기 때문에 단어는 빈도만으로 정렬됩니다.",
+	"platform_reason.next_word_model_is_not_on_windows": "macOS와 Linux에서만: Windows의 단어 엔진은 텍스트 파일만 읽으므로 단어를 빈도만으로 정렬합니다.",
 	"platform_reason.chord_families_are_each_platforms": "드라이버가 묶는 조합 계열은 그 플랫폼의 것입니다. Windows는 AltGr과 CapsLock 조합을 묶고 개인 단축키 파일을 두며, macOS는 Ctrl과 Cmd 단축키를 묶습니다. 각 드라이버는 자신이 묶는 계열만 나열합니다.",
 	"platform_reason.touchpad_stack_is_per_driver": "각 드라이버는 서로 다른 방식으로 터치패드를 읽습니다 — Windows는 정밀 터치패드 API, macOS는 자체 제스처 이벤트, Linux는 evdev. 그래서 각자 제공할 수 있는 슬롯과 필요한 설정이 저마다 다릅니다.",
 	"platform_reason.tray_top_level_rows_are_each_drivers": "각 드라이버의 트레이에는 그 플랫폼이 가진 최상위 항목이 들어갑니다. Linux의 내장 업데이터, Windows의 일시 중지 스위치. 나머지는 같은 일을 다른 곳에서 하거나 아예 하지 않습니다.",
