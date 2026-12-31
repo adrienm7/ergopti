@@ -288,15 +288,19 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 	Stage := (Folder == "" ? "" : Folder . "\") . "." . Name . "." . A_TickCount . ".tmp"
 	Status := "converted"
 	try {
-		; FileOpen raises when the stage cannot be created.
-		Handle := FileOpen(Stage, "w-")
-		; An empty file decrypts to nothing, and the native write refuses no bytes.
-		try Written := Result.Size ? Write(Handle, Result) : 0
-		finally Handle.Close()
-		; A full disk can write part of the bytes without raising: a truncated
-		; stage must never replace the output.
-		if Written != Result.Size
-			throw Error("Only " . Written . " of " . Result.Size . " bytes were written.")
+		; While decrypting, the stage is clear text: a driver ended here leaves none.
+		Native := BundledAppsNative_OpenStage(Stage)
+		try {
+			Handle := FileOpen(Native, "h")
+			; An empty file decrypts to nothing, and the native write refuses no bytes.
+			try Written := Result.Size ? Write(Handle, Result) : 0
+			finally Handle.Close()
+			; A full disk can write part of the bytes without raising: a truncated
+			; stage must never replace the output.
+			if Written != Result.Size
+				throw Error("Only " . Written . " of " . Result.Size . " bytes were written.")
+			BundledAppsNative_KeepStage(Native)
+		} finally BundledAppsNative_CloseStage(Native)
 		if Legacy {
 			; Nothing proves a former container's password: its result never
 			; replaces a file, even one created since the check above.

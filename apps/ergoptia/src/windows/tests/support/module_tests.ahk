@@ -603,6 +603,7 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_encryptor_empty_file.ahk"] := true
 		Names["unit/apps/test_encryptor_gaps.ahk"] := true
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
+		Names["unit/apps/test_encryptor_stopped.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
 		Names["unit/dictionary/test_dictionary.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
@@ -2690,6 +2691,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_empty_file.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_stopped.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk

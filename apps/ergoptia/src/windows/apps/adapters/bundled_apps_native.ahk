@@ -61,6 +61,50 @@ BundledAppsNative_Copy(Destination, Source, Count) {
 }
 
 /**
+ * Creates the file a conversion writes, held by this process alone. Until
+ * BundledAppsNative_KeepStage, the system erases it as soon as its handle closes,
+ * whatever ends the process. A volume that refuses this mark still converts: the
+ * caller erases the stage of every failure it lives through.
+ * @param {String} Path
+ * @returns {Integer} A native handle for BundledAppsNative_CloseStage.
+ * @throws {OSError} When the file cannot be created.
+ */
+BundledAppsNative_OpenStage(Path) {
+	static GENERIC_WRITE_AND_DELETE := 0x40010000, CREATE_ALWAYS := 2, INVALID_HANDLE := -1
+	Stage := DllCall("Kernel32\CreateFileW", "Str", Path, "UInt", GENERIC_WRITE_AND_DELETE, "UInt", 0,
+		"Ptr", 0, "UInt", CREATE_ALWAYS, "UInt", 0, "Ptr", 0, "Ptr")
+	if Stage == INVALID_HANDLE
+		throw OSError(A_LastError, -1, "the stage of a conversion")
+	_BundledAppsNative_EraseOnClose(Stage, true)
+	return Stage
+}
+
+/**
+ * Keeps a complete stage once its handle closes.
+ * @param {Integer} Stage
+ */
+BundledAppsNative_KeepStage(Stage) {
+	_BundledAppsNative_EraseOnClose(Stage, false)
+}
+
+/**
+ * Closes a stage, which erases it unless it was kept.
+ * @param {Integer} Stage
+ */
+BundledAppsNative_CloseStage(Stage) {
+	DllCall("Kernel32\CloseHandle", "Ptr", Stage)
+}
+
+; Marks a held file as erased on close, or takes the mark away.
+_BundledAppsNative_EraseOnClose(Stage, Erase) {
+	static FILE_DISPOSITION_INFO := 4
+	Mark := Buffer(1)
+	NumPut("UChar", Erase, Mark)
+	DllCall("Kernel32\SetFileInformationByHandle", "Ptr", Stage, "Int", FILE_DISPOSITION_INFO,
+		"Ptr", Mark, "UInt", Mark.Size)
+}
+
+/**
  * Replaces Target with the complete file Stage.
  * @param {String} Stage
  * @param {String} Target
