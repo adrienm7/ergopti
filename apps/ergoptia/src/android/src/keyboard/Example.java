@@ -5,13 +5,9 @@ import java.util.Arrays;
 /** Made-up numbers for the pictures of a widget nothing was typed for yet; never on the home screen. */
 final class Example {
 
-	private static final int DAYS = 200,
-		KEYS = 4,
-		KEY_MS = 215,
-		SLOWER = 9;
 	/** How much is typed in each hour of the day, and how the pace of the days goes round. */
-	private static final int[] BUSY = { 0, 0, 0, 0, 0, 0, 0, 1, 3, 6, 5, 4, 2, 3, 5, 7, 6, 4, 2, 1, 2, 3, 1, 0 },
-		PACE = { 9, 7, 10, 8, 11, 0, 6, 9, 12, 8, 7, 4, 10, 0, 9, 11 };
+	private static final int[] BUSY = Shared.Widgets.EXAMPLE_HOURS,
+		PACE = Shared.Widgets.EXAMPLE_PACE;
 
 	private Example() {}
 
@@ -27,7 +23,7 @@ final class Example {
 		Figures f = new Figures();
 		f.today = of.today;
 		f.weekStart = of.weekStart;
-		for (int i = 0; i < DAYS; i++) {
+		for (int i = 0; i < Shared.Widgets.EXAMPLE_DAYS; i++) {
 			Stats.Day all = new Stats.Day();
 			for (int h = 0; h < BUSY.length; h++) {
 				Stats.Day d = day(BUSY[h] * PACE[i % PACE.length], i);
@@ -51,14 +47,19 @@ final class Example {
 	/** A day faster as it is nearer, and an hour that differs from its neighbor: a line has something to show. */
 	private static Stats.Day day(int share, int back) {
 		Stats.Day d = new Stats.Day();
-		d.keys = KEYS * share;
+		d.keys = Shared.Widgets.EXAMPLE_KEYS * share;
 		d.errors = d.keys / 25;
 		d.produced = share;
 		d.replaced = share / 4;
 		d.saved[Stats.HOTSTRING] = share / 2;
 		d.saved[Stats.COMPLETION] = share / 6;
 		d.saved[Stats.CORRECTION] = share / 12;
-		d.time = (long) d.keys * (KEY_MS + back / 2 + SLOWER * (share % 5) - SLOWER * (back % 3));
+		d.time =
+			(long) d.keys *
+			(Shared.Widgets.EXAMPLE_KEY_MS +
+				back / 2 +
+				Shared.Widgets.EXAMPLE_SLOWER * (share % 5) -
+				Shared.Widgets.EXAMPLE_SLOWER * (back % 3));
 		return d;
 	}
 }

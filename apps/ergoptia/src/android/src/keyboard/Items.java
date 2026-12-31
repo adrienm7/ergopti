@@ -16,72 +16,43 @@ final class Items {
 	static final String LABELS = "labels",
 		ICONS = "icons",
 		ACTS = "acts";
-	private static final String[] NAMES = {
-		"CHART",
-		"FLAG",
-		"BOLT",
-		"SPARK",
-		"DONE",
-		"TYPE",
-		"CLOCK",
-		"SORT",
-		"GRID",
-		"KEYS",
-		"HANDS",
-		"DATES",
-		"WORLD",
-		"CARDS",
-		"SEARCH",
-		"BULB",
-		"GO",
-		"EMOJI",
-		"HASH",
-		"PIN",
-		"EDIT",
-		"COLORS",
-		"VOICE",
-		"GLOBE",
-		"BOOK",
-		"CLIPS",
-		"SETTINGS",
-	};
-	private static final String[] PATHS = {
-		Icons.CHART,
-		Icons.FLAG,
-		Icons.BOLT,
-		Icons.SPARK,
-		Icons.DONE,
-		Icons.TYPE,
-		Icons.CLOCK,
-		Icons.SORT,
-		Icons.GRID,
-		Icons.KEYS,
-		Icons.HANDS,
-		Icons.DATES,
-		Icons.WORLD,
-		Icons.CARDS,
-		Icons.SEARCH,
-		Icons.BULB,
-		Icons.GO,
-		Icons.EMOJI,
-		Icons.HASH,
-		Icons.PIN,
-		Icons.EDIT,
-		Icons.COLORS,
-		Icons.VOICE,
-		Icons.GLOBE,
-		Icons.BOOK,
-		Icons.CLIPS,
-		Icons.SETTINGS,
+	/** The drawing of each icon that the shared data names. */
+	private static final String[][] DRAWN = {
+		{ "CHART", Icons.CHART },
+		{ "FLAG", Icons.FLAG },
+		{ "BOLT", Icons.BOLT },
+		{ "SPARK", Icons.SPARK },
+		{ "DONE", Icons.DONE },
+		{ "TYPE", Icons.TYPE },
+		{ "CLOCK", Icons.CLOCK },
+		{ "SORT", Icons.SORT },
+		{ "GRID", Icons.GRID },
+		{ "KEYS", Icons.KEYS },
+		{ "HANDS", Icons.HANDS },
+		{ "DATES", Icons.DATES },
+		{ "WORLD", Icons.WORLD },
+		{ "CARDS", Icons.CARDS },
+		{ "SEARCH", Icons.SEARCH },
+		{ "BULB", Icons.BULB },
+		{ "GO", Icons.GO },
+		{ "EMOJI", Icons.EMOJI },
+		{ "HASH", Icons.HASH },
+		{ "PIN", Icons.PIN },
+		{ "EDIT", Icons.EDIT },
+		{ "COLORS", Icons.COLORS },
+		{ "VOICE", Icons.VOICE },
+		{ "GLOBE", Icons.GLOBE },
+		{ "BOOK", Icons.BOOK },
+		{ "CLIPS", Icons.CLIPS },
+		{ "SETTINGS", Icons.SETTINGS },
 	};
 
 	private Items() {}
 
 	/** An icon by the name the shared data gives it. */
 	static String icon(String name) {
-		int i = Arrays.asList(NAMES).indexOf(name);
-		if (i < 0) throw new IllegalArgumentException("icon " + name);
-		return PATHS[i];
+		for (String[] one : DRAWN) if (one[0].equals(name)) return one[1];
+		throw new IllegalArgumentException("icon " + name);
 	}
 
 	/** What a widget shows; `today` is the number of the day, which chooses among a list. */
@@ -193,7 +164,7 @@ final class Items {
 	}
 
 	/** The most tiles a widget has. */
-	private static final int MOST = 12;
+	private static final int MOST = Shared.Widgets.LIMITS_CLIPS;
 
 	private static JSONObject copies(JSONObject d, List<String> all) throws JSONException {
 		return d.put(LABELS, new JSONArray(all)).put(ACTS, new JSONArray(all));

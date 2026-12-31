@@ -170,6 +170,11 @@ public enum Texts {
 		public static let backToOne: String = "Revenir à la copie"
 	}
 
+	public enum Widgets {
+		public static let title: String = "Widgets"
+		public static let summary: String = "Vitesse, objectif, disposition, sur l’écran d’accueil"
+	}
+
 	public enum Workflows {
 		public static let needsAddress: String = "Il faut une adresse"
 		public static let needsText: String = "Il faut un texte"

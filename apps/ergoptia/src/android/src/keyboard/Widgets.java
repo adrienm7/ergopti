@@ -41,9 +41,7 @@ final class Widgets {
 		WITH = "with";
 	private static final int NONE = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
 	/** The bitmaps of a widget may fill the screen one time and a half; a little less leaves room for the rest. */
-	private static final float SCREENS = 1.4f;
-	/** The height of the name above a list, in dp. */
-	private static final int HEADER = 38;
+	private static final float SCREENS = 1.4f; // system-api: Android refuses the pictures of a widget above 1.5 screens
 
 	/** How often a widget came or went: the open keyboard then reads again what it counts. */
 	static int changes;
@@ -278,7 +276,7 @@ final class Widgets {
 			R.id.widget_night,
 			Faces.draw(c, say, o, d, tones(lit(c, true, true), o), w, h, dp, text).picture
 		);
-		touch(c, v, o, d, s.size, (HEADER * screen.density * w) / s.w);
+		touch(c, v, o, d, s.size, (Shared.Widgets.LOOK_HEADER * screen.density * w) / s.w);
 		return v;
 	}
 
@@ -391,14 +389,15 @@ final class Widgets {
 		throw new IllegalArgumentException("shortcut " + id);
 	}
 
-	private static final String[] TIP_PAGES = { "typing", "suggestions", "clipboard", "theme", "size" };
-	private static final int[] TIP_AT = {
-		Reglages.TYPING,
-		Reglages.SUGGESTIONS,
-		Reglages.CLIPS,
-		Reglages.THEME,
-		Reglages.SIZE,
-	};
+	/** The page of the settings where a tip is tried. */
+	private static int tried(String page) {
+		if (page.equals("typing")) return Reglages.TYPING;
+		if (page.equals("suggestions")) return Reglages.SUGGESTIONS;
+		if (page.equals("clipboard")) return Reglages.CLIPS;
+		if (page.equals("theme")) return Reglages.THEME;
+		if (page.equals("size")) return Reglages.SIZE;
+		throw new IllegalArgumentException("page " + page);
+	}
 
 	private static PendingIntent opens(Context c, Choice o, JSONObject d) {
 		String to = Shared.Widgets.WIDGETS_OPENS[index(o.widget)];
@@ -414,7 +413,7 @@ final class Widgets {
 		if (to.equals("wear")) return asks(c, THEME, "");
 		if (to.equals("tip")) {
 			int tip = Arrays.asList(Shared.Widgets.TIPS_ID).indexOf(d.optString("id"));
-			return page(c, TIP_AT[Arrays.asList(TIP_PAGES).indexOf(Shared.Widgets.TIPS_PAGE[tip])]);
+			return page(c, tried(Shared.Widgets.TIPS_PAGE[tip]));
 		}
 		throw new IllegalArgumentException("opens " + to);
 	}
@@ -461,7 +460,7 @@ final class Widgets {
 	}
 
 	/** Raised when a drawing changes: the previews are then made again. */
-	private static final int VERSION = 1;
+	private static final int VERSION = 1; // system-api: what setWidgetPreview was last given
 
 	/** Whether the launcher takes a widget from the application. */
 	static boolean adds(Context c) {

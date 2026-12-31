@@ -24,13 +24,14 @@ final class Figures {
 		EMPTY = "empty",
 		OFF = "off",
 		LOCKED = "locked";
-	private static final int WEEK = 7,
-		YEAR = 365,
-		HOURS = 24,
-		MONTHS = 12;
+	/** The calendar numbers its days from 1, and Saturday is the last; its months from 0. */
+	static final int WEEK = GregorianCalendar.SATURDAY,
+		HOURS = (int) java.util.concurrent.TimeUnit.DAYS.toHours(1);
+	private static final int YEAR = Shared.Widgets.OPTIONS_PERIOD[Shared.Widgets.OPTIONS_PERIOD.length - 1],
+		MONTHS = GregorianCalendar.DECEMBER + 1;
 	private static final long MINUTE_MS = java.util.concurrent.TimeUnit.MINUTES.toMillis(1);
 	private static final Stats.Day NOTHING = new Stats.Day();
-	private static final String[] FINGERS = { "lp", "lr", "lm", "li", "ri", "rm", "rr", "rp" };
+	private static final String[] FINGERS = Shared.Widgets.FINGERS;
 
 	/** Whether the statistics are counted. */
 	boolean on = true;

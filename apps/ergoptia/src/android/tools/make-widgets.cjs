@@ -26,7 +26,7 @@ const { OUT } = require('./run-tool.cjs');
 const CLASSES = path.join(OUT, 'gen', 'widgets', 'keyboard', 'widgets');
 const SHARED = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', 'widgets.json'),
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/widgets.json'),
 		'utf8'
 	)
 );
@@ -41,8 +41,9 @@ const WARNING = 'widget_private';
 /** What Say.java parts the blocks of its file by. */
 const BLOCK = '\n\n';
 /** Where a widget goes, by the numbers of Android: the packaged tools do not know the name of the second. */
-const HOME = 1;
-const NOT_KEYGUARD = 8;
+const HOME = 1; // system-api: AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN
+const NOT_KEYGUARD = 8; // system-api: AppWidgetProviderInfo.WIDGET_CATEGORY_NOT_KEYGUARD
+const XML_HEAD = '<?xml version="1.0" encoding="utf-8"?>\n'; // system-api: how an XML file begins
 const XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';
 /** The dp a launcher asks for a number of cells, by Android's own rule. */
 const least = (cells) => 70 * cells - 30;
@@ -83,22 +84,29 @@ function cells(widget) {
 
 function info(widget) {
 	const { least: small, most, first } = cells(widget);
-	return (
-		[
-			`<?xml version="1.0" encoding="utf-8"?>\n<appwidget-provider ${XML}`,
-			`android:minWidth="${least(first[0])}dp" android:minHeight="${least(first[1])}dp"`,
-			`android:minResizeWidth="${least(small[0])}dp" android:minResizeHeight="${least(small[1])}dp"`,
-			`android:maxResizeWidth="${least(most[0] + 1)}dp" android:maxResizeHeight="${least(most[1] + 1)}dp"`,
-			`android:targetCellWidth="${first[0]}" android:targetCellHeight="${first[1]}"`,
-			// The day changes by our own clock, which wakes nobody.
-			'android:updatePeriodMillis="0" android:resizeMode="horizontal|vertical"',
-			// The screen of a locked phone shows none that is private, on Android 16 and later.
-			`android:widgetCategory="${widget.private ? HOME | NOT_KEYGUARD : HOME}"`,
-			'android:configure="keyboard.Notepad" android:widgetFeatures="reconfigurable|configuration_optional"',
-			'android:initialLayout="@layout/widget" android:previewImage="@drawable/widget_preview"',
-			...(widget.private ? [`android:description="@string/${WARNING}"`] : [])
-		].join(' ') + '/>\n'
-	);
+	const dp = (count) => `${least(count)}dp`;
+	const attributes = {
+		minWidth: dp(first[0]),
+		minHeight: dp(first[1]),
+		minResizeWidth: dp(small[0]),
+		minResizeHeight: dp(small[1]),
+		maxResizeWidth: dp(most[0] + 1),
+		maxResizeHeight: dp(most[1] + 1),
+		targetCellWidth: first[0],
+		targetCellHeight: first[1],
+		// The day changes by our own clock, which wakes nobody.
+		updatePeriodMillis: 0,
+		resizeMode: 'horizontal|vertical',
+		// The screen of a locked phone shows none that is private, on Android 16 and later.
+		widgetCategory: widget.private ? HOME | NOT_KEYGUARD : HOME,
+		configure: 'keyboard.Notepad',
+		widgetFeatures: 'reconfigurable|configuration_optional',
+		initialLayout: '@layout/widget',
+		previewImage: '@drawable/widget_preview',
+		...(widget.private && { description: `@string/${WARNING}` })
+	};
+	const written = Object.entries(attributes).map(([name, value]) => `android:${name}="${value}"`);
+	return `${XML_HEAD}<appwidget-provider ${XML} ${written.join(' ')}/>\n`;
 }
 
 /** Each distinct description once, with the widgets it serves. */
@@ -113,7 +121,7 @@ function files() {
 			line(WARNING, 'page.private'),
 			...WIDGETS.map(({ id }) => line(`widget_${id}`, NAMES + id))
 		];
-		const file = `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${lines.join('\n')}\n</resources>\n`;
+		const file = `${XML_HEAD}<resources>\n${lines.join('\n')}\n</resources>\n`;
 		return (FOLDERS[language] ?? [`-${language}`]).map((folder) => [
 			`values${folder}/widget_names.xml`,
 			file
@@ -128,9 +136,9 @@ const receivers = () =>
 		.flatMap(([first, ...others]) => [first, ...others].map(({ id }) => ({ id, info: first.id })))
 		.map(
 			({ id, info }) =>
-				`    <receiver android:name="keyboard.widgets.${id}" android:label="@string/widget_${id}" android:exported="false">` +
-				'<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>' +
-				`<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_${info}"/></receiver>`
+				`    <receiver android:name="keyboard.widgets.${id}" android:label="@string/widget_${id}" android:exported="false">` + // system-api: the words of Android’s manifest
+				'<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>' + // system-api: the words of Android’s manifest
+				`<meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_${info}"/></receiver>` // system-api: the words of Android’s manifest
 		)
 		.join('\n');
 
@@ -145,17 +153,20 @@ const classes = () =>
 const packed = (text) =>
 	zlib.deflateSync(text, { level: zlib.constants.Z_BEST_COMPRESSION }).length;
 
-/** How many languages before it a language is compared with: their texts still fit in what the compression remembers. */
-const REMEMBERED = 4;
+/** How far back the compression looks for what it has already seen, in characters. */
+const REMEMBERED = 2 ** zlib.constants.Z_DEFAULT_WINDOWBITS;
 
 /** The languages, each after those it shares the most words with: the file is then a fifth smaller. */
 function neighbors(blocks) {
 	const left = new Map(blocks);
 	const order = [];
 	while (left.size > 0) {
-		const before = order.slice(-REMEMBERED).map((language) => blocks.get(language));
-		const alone = packed(before.join(BLOCK));
-		const cost = (text) => packed([...before, text].join(BLOCK)) - alone - packed(text);
+		const before = order
+			.map((language) => blocks.get(language))
+			.join(BLOCK)
+			.slice(-REMEMBERED);
+		const alone = packed(before);
+		const cost = (text) => packed(before + BLOCK + text) - alone - packed(text);
 		const [language] = [...left].reduce((best, next) =>
 			cost(next[1]) < cost(best[1]) ? next : best
 		);

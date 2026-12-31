@@ -96,7 +96,7 @@ public final class Reglages
 		"Clavier physique",
 		"Statistiques de frappe",
 		Shared.Workflows.TITLE,
-		"Widgets",
+		Shared.Texts.WIDGETS_TITLE,
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -830,7 +830,7 @@ public final class Reglages
 			STATS,
 			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
-		entry(WIDGETS, "Vitesse, objectif, disposition, sur l’écran d’accueil");
+		entry(WIDGETS, Shared.Texts.WIDGETS_SUMMARY);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");

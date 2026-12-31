@@ -166,6 +166,10 @@
 		"forget": "Oublier cette copie",
 		"backToOne": "Revenir à la copie"
 	},
+	"widgets": {
+		"title": "Widgets",
+		"summary": "Vitesse, objectif, disposition, sur l’écran d’accueil"
+	},
 	"workflows": {
 		"needsAddress": "Il faut une adresse",
 		"needsText": "Il faut un texte",

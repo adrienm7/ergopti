@@ -27,7 +27,7 @@ public class Notepad extends Activity {
 	static final String WRITE = "keyboard.note.WRITE",
 		DICTATE = "keyboard.note.DICTATE",
 		CHOOSE = "keyboard.note.CHOOSE";
-	private static final int SPOKEN = 1;
+	private static final int SPOKEN = 1; // system-api: the request code of an answer to startActivityForResult
 	private boolean asked;
 
 	@Override

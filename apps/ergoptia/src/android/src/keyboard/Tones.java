@@ -6,9 +6,6 @@ package keyboard;
  */
 final class Tones {
 
-	private static final int WHOLE = 100;
-	/** How many shades are tried between a color and white or black. */
-	private static final int SHADES = 25;
 	/** The share of the background that hides the wallpaper, in percent. */
 	int opacity;
 	/** The background, above and below, the tiles, what a chart has not reached yet, and the texts. */
@@ -35,13 +32,13 @@ final class Tones {
 		int near = light ? t.back : t.top;
 		t.tile = Palette.mix(near, ink, Shared.Widgets.TONES_TILE);
 		t.track = Palette.mix(near, ink, Shared.Widgets.TONES_TRACK);
-		int least = WHOLE;
+		int least = 100;
 		while (
 				least >= Shared.Widgets.TONES_OPACITY_STEP &&
 				t.reads(end, least - Shared.Widgets.TONES_OPACITY_STEP, Palette.TEXT, false)
 			)
 			least -= Shared.Widgets.TONES_OPACITY_STEP;
-		t.opacity = WHOLE - Math.round(((WHOLE - least) * transparency) / (float) WHOLE);
+		t.opacity = 100 - Math.round(((100 - least) * transparency) / (float) 100);
 		t.ink = t.shade(ink, end, Palette.TEXT);
 		t.dim = t.shade(Palette.mix(ink, t.top, Shared.Widgets.TONES_DIM), end, Palette.TEXT);
 		t.accentText = t.shade(accent, end, Palette.TEXT);
@@ -65,8 +62,8 @@ final class Tones {
 
 	/** The color itself, or its nearest shade toward this end that reads on every ground. */
 	private int shade(int color, int end, double contrast) {
-		for (int i = 0; i < SHADES; i++) {
-			int c = Palette.shade(color, end, i / (float) SHADES);
+		for (int i = 0; i < Shared.Widgets.TONES_SHADES; i++) {
+			int c = Palette.shade(color, end, i / (float) Shared.Widgets.TONES_SHADES);
 			if (reads(c, opacity, contrast, true)) return c;
 		}
 		return end;
@@ -74,7 +71,7 @@ final class Tones {
 
 	/** Whether a color reads over a white and a black wallpaper, and on a tile. */
 	private boolean reads(int c, int opacity, double contrast, boolean tiles) {
-		float through = 1 - opacity / (float) WHOLE;
+		float through = 1 - opacity / (float) 100;
 		for (int wall : new int[] { Palette.WHITE, Palette.BLACK })
 			for (int ground : new int[] { top, back })
 				if (Palette.contrast(c, Palette.mix(ground, wall, through)) < contrast) return false;

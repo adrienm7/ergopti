@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * How much was typed each day, as the computers count it (the metrics service): eight numbers for each day and,
- * for the last weeks, for each hour, in files of their own that no exported copy of the settings takes. It hears that a key was pressed and how many
- * characters were written, never which ones, nor in which application.
+ * How much was typed each day, as the computers count it (the metrics service): eight numbers for each day and, for the
+ * last weeks, for each hour, in files of their own that no exported copy of the settings takes. It hears that a key was
+ * pressed and how many characters were written, never which ones, nor in which application.
  */
 final class Stats {
 
@@ -22,16 +22,13 @@ final class Stats {
 		/** The file of the hours, which no backup takes. */
 		HOURS = "typingHours";
 	/** What wrote more than was typed. */
-	static final int HOTSTRING = 0,
-		COMPLETION = 1,
-		CORRECTION = 2;
+	static final int HOTSTRING = Shared.Widgets.SAVED_HOTSTRING,
+		COMPLETION = Shared.Widgets.SAVED_COMPLETION,
+		CORRECTION = Shared.Widgets.SAVED_CORRECTION;
 	/** The characters of a word: the canon of metrics.lua and metrics_wpm.js, which wpm_vectors.json holds. */
 	static final double WORD = Shared.Tuning.STATS_WORD_LENGTH;
 	private static final double MINUTE_MS = java.util.concurrent.TimeUnit.MINUTES.toMillis(1);
 	private static final long HOUR_MS = java.util.concurrent.TimeUnit.HOURS.toMillis(1);
-
-	/** How many numbers an earlier version wrote for a day. */
-	private static final int OLD = 5;
 
 	/** What one day, or several, add up to. */
 	static final class Day {
@@ -43,7 +40,7 @@ final class Stats {
 		/** The characters a hotstring, a correction or a suggestion wrote, and those they took the place of. */
 		int produced, replaced;
 		/** What a hotstring, the completion and a correction each saved; a day of an earlier version does not tell. */
-		final int[] saved = new int[3];
+		final int[] saved = new int[CORRECTION + 1];
 
 		void add(Day d) {
 			keys += d.keys;
@@ -97,7 +94,8 @@ final class Stats {
 			d.time = Long.parseLong(f[2]);
 			d.produced = Integer.parseInt(f[3]);
 			d.replaced = Integer.parseInt(f[4]);
-			for (int i = 0; i < d.saved.length && OLD + i < f.length; i++) d.saved[i] = Integer.parseInt(f[OLD + i]);
+			// A day written before 2027 ends here.
+			for (int i = 0; 5 + i < f.length; i++) d.saved[i] = Integer.parseInt(f[5 + i]);
 			return d;
 		}
 	}
@@ -161,7 +159,7 @@ final class Stats {
 
 	/** The hours of each day, those too old erased; null until a widget or a key asks for them. */
 	private static TreeMap<String, Day[]> hours;
-	private static final int HOURS_OF_DAY = 24;
+	private static final int HOURS_OF_DAY = Figures.HOURS;
 
 	static TreeMap<String, Day[]> hours(Context c, long now) {
 		if (hours != null) return hours;

@@ -9,6 +9,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.text.TextUtils;
+import android.view.Gravity;
 
 /**
  * The strokes every widget is drawn with, in dp over a canvas: texts that shrink then end with « … », bars, lines, rings
@@ -17,19 +18,19 @@ import android.text.TextUtils;
 final class Face {
 
 	/** Where a text starts from. */
-	static final int START = 0,
-		CENTER = 1,
-		END = 2;
-	static final int REGULAR = 400,
-		MEDIUM = 500,
-		BOLD = 600;
+	static final int START = Gravity.START,
+		CENTER = Gravity.CENTER_HORIZONTAL,
+		END = Gravity.END;
+	static final int REGULAR = Shared.Widgets.LOOK_REGULAR,
+		MEDIUM = Shared.Widgets.LOOK_MEDIUM,
+		BOLD = Shared.Widgets.LOOK_BOLD;
 	/** The least size of a text, and that of the small words. */
-	static final float LEAST = 9,
-		SMALL = 11.5f,
-		LABEL = 12;
-	private static final float ROUND = 24,
-		GAP = 6;
-	private static final int FADE = 0x57;
+	static final float LEAST = Shared.Widgets.LOOK_TEXT_LEAST,
+		SMALL = Shared.Widgets.LOOK_TEXT_SMALL,
+		LABEL = Shared.Widgets.LOOK_TEXT_LABEL;
+	private static final float ROUND = Shared.Widgets.LOOK_CORNER,
+		GAP = Shared.Widgets.LOOK_GAP;
+	private static final int FADE = Math.round(Shared.Widgets.LOOK_FADE * 0xFF);
 
 	final Canvas c;
 	final float w, h, pad;

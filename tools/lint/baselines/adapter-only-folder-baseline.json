@@ -2,8 +2,8 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 1535,
-		"total": 14669,
-		"number_constant": 2020,
+		"total": 14668,
+		"number_constant": 2019,
 		"word_list": 684,
 		"text": 10905,
 		"regex": 1060
@@ -305,7 +305,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Practice.java": {
-			"number_constant": 2,
+			"number_constant": 1,
 			"text": 15,
 			"word_list": 1
 		},

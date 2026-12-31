@@ -16,21 +16,9 @@ import org.json.JSONObject;
  */
 final class Faces {
 
-	/** The place each design needs, in dp, from the smallest. */
-	private static final String[] SIZES = { "1x1", "2x1", "2x2", "4x1", "4x2", "4x4" };
-	private static final int[][] NEEDS = {
-		{ 66, 66 },
-		{ 140, 66 },
-		{ 140, 148 },
-		{ 270, 66 },
-		{ 270, 148 },
-		{ 270, 300 },
-	};
-	/** How much smaller than it could be a design may be drawn, for one that says more. */
-	private static final float ENOUGH = .85f;
 	/** The size of a widget of so many cells, for the pictures of the picker and the page. */
 	static final int[] CELLS = { 0, 74, 160, 248, 336 };
-	private static final int DAYS = 7;
+	private static final int DAYS = Figures.WEEK;
 
 	private final Context c;
 	private final Say say;
@@ -68,7 +56,7 @@ final class Faces {
 		int design = design(o.widget, w, h, text);
 		float scale = scale(design, w, h, text);
 		Shown s = new Shown();
-		s.size = SIZES[design];
+		s.size = Shared.Widgets.DESIGNS_SIZE[design];
 		s.picture = Bitmap.createBitmap(
 			Math.max(1, Math.round(w * dp)),
 			Math.max(1, Math.round(h * dp)),
@@ -102,18 +90,32 @@ final class Faces {
 
 	/** How large a design is drawn there: as the user wants its texts, or as its place allows. */
 	private static float scale(int design, float w, float h, float text) {
-		return Math.min(text, Math.min(w / NEEDS[design][0], h / NEEDS[design][1]));
+		return Math.min(
+			text,
+			Math.min(w / Shared.Widgets.DESIGNS_WIDTH[design], h / Shared.Widgets.DESIGNS_HEIGHT[design])
+		);
 	}
 
 	/** The design that says the most among those drawn nearly as large as any. */
 	private static int design(String widget, float w, float h, float text) {
-		java.util.List<String> all = java.util.Arrays.asList(SIZES);
+		java.util.List<String> all = java.util.Arrays.asList(Shared.Widgets.DESIGNS_SIZE);
 		String[] sizes = Shared.Widgets.WIDGETS_SIZES[Widgets.index(widget)];
 		float best = 0;
 		for (String s : sizes) best = Math.max(best, scale(all.indexOf(s), w, h, text));
 		int found = -1;
-		for (String s : sizes) if (scale(all.indexOf(s), w, h, text) >= best * ENOUGH) found = all.indexOf(s);
+		for (String s : sizes)
+			if (scale(all.indexOf(s), w, h, text) >= best * Shared.Widgets.LOOK_FULLER) found = all.indexOf(s);
 		return found;
+	}
+
+	// ----- What the widget shows -----
+
+	private int number(String of) throws JSONException {
+		return d.getInt(of);
+	}
+
+	private String word(String of) throws JSONException {
+		return d.getString(of);
 	}
 
 	// ----- Words -----
@@ -131,7 +133,7 @@ final class Faces {
 	}
 
 	private String n(String field) throws JSONException {
-		return say.number(d.getInt(field));
+		return say.number(number(field));
 	}
 
 	private String unit(String unit) {
@@ -171,7 +173,7 @@ final class Faces {
 	/** The names of the days that end today. */
 	private String[] lately() throws JSONException {
 		String[] s = new String[DAYS];
-		int first = Figures.number(d.getString("first"));
+		int first = Figures.number(word("first"));
 		for (int i = 0; i < DAYS; i++) s[i] = say.weekday(Math.floorMod(first + i + 3, DAYS), 1, days());
 		return s;
 	}
@@ -248,7 +250,7 @@ final class Faces {
 		else if (i.equals("speed_trend")) speedTrend();
 		else if (i.equals("goal")) goal();
 		else if (i.equals("streak")) streak();
-		else if (i.equals("best_speed")) one(n("speed"), unit("wpm"), day(d.getString("date")), Icons.SPARK);
+		else if (i.equals("best_speed")) one(n("speed"), unit("wpm"), day(word("date")), Icons.SPARK);
 		else if (i.equals("accuracy")) accuracy();
 		else if (i.equals("saved")) saved();
 		else if (i.equals("words")) lastDays(unit("words"));
@@ -280,7 +282,7 @@ final class Faces {
 	/** A change against what was before, where there is one. */
 	private void change(float x, float y, String against) throws JSONException {
 		if (d.isNull("change")) return;
-		int n = d.getInt("change");
+		int n = number("change");
 		String s = say.signed(n, true);
 		said(s + " " + say.get(against));
 		if (x + f.width(s, Face.SMALL, Face.BOLD) + 26 > w - p) return;
@@ -290,8 +292,8 @@ final class Faces {
 
 	private void speedDay() throws JSONException {
 		Integer[] v = series(d.getJSONArray("series"));
-		int from = d.getInt("from");
-		String best = say.get("text.best_hour", "hour", say.hour(d.getInt("best"))),
+		int from = number("from");
+		String best = say.get("text.best_hour", "hour", say.hour(number("best"))),
 			today = say.get("text.today");
 		said(n("speed") + " " + unit("wpm_long"));
 		said(best);
@@ -367,7 +369,7 @@ final class Faces {
 	}
 
 	private void goal() throws JSONException {
-		int percent = d.getInt("percent");
+		int percent = number("percent");
 		String of = say.get("text.of", "goal", n("goal")),
 			left = say.get("text.to_go", "count", n("left"));
 		said(n("words") + " " + unit("words") + " " + of);
@@ -399,8 +401,8 @@ final class Faces {
 			ring(p + r + 8, h / 2, r, 13, percent, 22);
 			f.text(name(), x, p + 12, Face.LABEL, t.dim, Face.MEDIUM);
 			f.figure(n("words"), of, x, p + 46, 32, w - x - p);
-			f.text(d.getInt("left") > 0 ? left : say.get("option.streak_goal"), x, p + 65, 12.5f, t.dim, Face.REGULAR);
-			f.week(values(d.getJSONArray("week")), x - 4, h - p - 37, w - x - p + 4, weekdays(), d.getInt("today"));
+			f.text(number("left") > 0 ? left : say.get("option.streak_goal"), x, p + 65, 12.5f, t.dim, Face.REGULAR);
+			f.week(values(d.getJSONArray("week")), x - 4, h - p - 37, w - x - p + 4, weekdays(), number("today"));
 			return;
 		}
 		float y = f.head(Icons.FLAG, name(), ""),
@@ -429,13 +431,13 @@ final class Faces {
 			f.icon(Icons.BOLT, p, h / 2 - 13, 26, t.warm);
 			f.figure(n("days"), unit("days"), p + 36, h / 2 + 3, 28, w * .4f - p - 36);
 			f.text(record, p + 36, h / 2 + 20, Face.SMALL, t.dim, Face.REGULAR, Face.START, w * .4f - p - 36);
-			f.week(week, w * .4f, h / 2 - 19, w * .6f - p, weekdays(), d.getInt("today"));
+			f.week(week, w * .4f, h / 2 - 19, w * .6f - p, weekdays(), number("today"));
 			return;
 		}
 		float y = f.head(Icons.BOLT, name(), "");
 		f.figure(n("days"), unit("days"), p, y + 34, 38, w - 2 * p);
 		f.text(record, p, y + 51, Face.SMALL, t.dim, Face.REGULAR);
-		f.week(week, p - 3, h - p - 33, w - 2 * p + 6, weekdays(), d.getInt("today"));
+		f.week(week, p - 3, h - p - 33, w - 2 * p + 6, weekdays(), number("today"));
 	}
 
 	/** One figure, on the three smallest designs. */
@@ -462,7 +464,7 @@ final class Faces {
 	}
 
 	private void accuracy() throws JSONException {
-		int n = d.getInt("accuracy");
+		int n = number("accuracy");
 		String of = say.get("text.not_corrected"),
 			wrong = say.get("text.corrected", "count", n("erased"));
 		said(say.percent(n) + " " + of);
@@ -486,7 +488,7 @@ final class Faces {
 		for (Integer one : v) if (one != null) low = Math.min(low, one);
 		// From just under the worst day: otherwise every bar would look the same, and the label tells the last one.
 		for (int i = 0; i < v.length; i++) if (v[i] != null) v[i] = v[i] - low + 1;
-		f.bars(v, w * .48f, y, w * .52f - p, h - y - p + 2, d.getInt("today"), lately(), .35f);
+		f.bars(v, w * .48f, y, w * .52f - p, h - y - p + 2, number("today"), lately(), .35f);
 	}
 
 	private static final String[] PARTS = { "text.hotstrings", "text.completion", "text.corrections" };
@@ -657,10 +659,10 @@ final class Faces {
 	}
 
 	private void number() throws JSONException {
-		String[] about = metric(d.getString("metric"));
+		String[] about = metric(word("metric"));
 		String name = say.get(about[0]),
 			unit = about[1],
-			value = about[1].isEmpty() ? say.percent(d.getInt("value")) : n("value");
+			value = about[1].isEmpty() ? say.percent(number("value")) : n("value");
 		said(name + " : " + value + " " + unit);
 		if (is("1x1")) {
 			f.text(value, w / 2, h / 2 + 8, 30, t.ink, Face.BOLD, Face.CENTER, w - 10);
@@ -700,7 +702,7 @@ final class Faces {
 		float y = f.head(icon(), say.get("text.today"), say.date(d.optInt("day"), "EEEEdMMMM")) + 4,
 			gap = 7;
 		String speed = d.isNull("speed") ? "–" : n("speed"),
-			exact = d.isNull("accuracy") ? "–" : say.percent(d.getInt("accuracy")),
+			exact = d.isNull("accuracy") ? "–" : say.percent(number("accuracy")),
 			accuracy = say.get("name.accuracy");
 		said(speed + " " + unit("wpm_long"));
 		said(n("words") + " " + unit("words"));
@@ -734,7 +736,7 @@ final class Faces {
 		float row = y + high + gap,
 			r = Math.min(high / 2 - 14, 27);
 		f.tile(p, row, wide, high, 14, t.tile);
-		ring(p + r + 14, row + high / 2, r, 7, d.getInt("percent"), 13);
+		ring(p + r + 14, row + high / 2, r, 7, number("percent"), 13);
 		float x = p + 2 * r + 26;
 		f.text(n("words"), x, row + high / 2 + 1, 18, t.ink, Face.BOLD, Face.START, p + wide - x - 6);
 		f.text(
@@ -760,7 +762,7 @@ final class Faces {
 		Shared.Shapes.ROWS_LOWER,
 	};
 	/** How far each row starts, in keys. */
-	private static final float[] STAGGER = { .35f, .55f, 0 };
+	private static final float[] STAGGER = Shared.Widgets.LOOK_STAGGER;
 
 	/** Colors a key and says what is written on it; null leaves it out. */
 	private abstract static class Keycap {
@@ -907,7 +909,7 @@ final class Faces {
 	}
 
 	private void hours() throws JSONException {
-		int best = d.getInt("best");
+		int best = number("best");
 		String days = say.get("text.days", "count", say.number(Shared.Widgets.LIMITS_HOURS_DAYS)),
 			busy = say.get("text.busiest");
 		said(busy + " : " + say.hour(best));
@@ -932,7 +934,7 @@ final class Faces {
 	}
 
 	private void best() throws JSONException {
-		int best = d.getInt("best");
+		int best = number("best");
 		Integer[] v = series(d.getJSONArray("series"));
 		String day = say.weekday(best, weekStart, Say.WHOLE),
 			mean = say.get("text.average", "count", say.number(v[best]));
@@ -945,10 +947,10 @@ final class Faces {
 	}
 
 	private void year() throws JSONException {
-		String levels = d.getString("levels");
+		String levels = word("levels");
 		boolean small = is("2x2");
 		int shown = DAYS * (small ? Shared.Widgets.LIMITS_WEEKS_SHORT : Shared.Widgets.LIMITS_WEEKS),
-			first = Figures.number(d.getString("from")) + levels.length() - shown;
+			first = Figures.number(word("from")) + levels.length() - shown;
 		levels = levels.substring(levels.length() - shown);
 		int typed = 0;
 		for (char level : levels.toCharArray()) if (level > '0') typed++;
@@ -993,7 +995,7 @@ final class Faces {
 		boolean apps = o.widget.equals("apps");
 		JSONArray names = d.getJSONArray("names");
 		int[] shares = ints(d.getJSONArray("shares"));
-		int rest = d.getInt("rest"),
+		int rest = number("rest"),
 			n = shares.length + (rest > 0 ? 1 : 0);
 		String[] name = new String[n];
 		int[] share = java.util.Arrays.copyOf(shares, n);
@@ -1077,7 +1079,7 @@ final class Faces {
 
 	private void find() throws JSONException {
 		Layout l = Store.layout(c);
-		final String code = d.getString("code");
+		final String code = word("code");
 		final boolean small = is("2x2");
 		String s = letter(l, code),
 			ask = say.get("text.where");
@@ -1105,7 +1107,7 @@ final class Faces {
 	}
 
 	private void tip() throws JSONException {
-		String s = say.get("tip." + d.getString("id"));
+		String s = say.get("tip." + word("id"));
 		said(s);
 		if (is("4x1")) {
 			f.badge(Icons.BULB, p, h / 2 - 20, 40, t.tile, t.warm);
@@ -1157,14 +1159,14 @@ final class Faces {
 			return;
 		}
 		float y = f.head(icon(), say.get("shortcut.exercise"), "");
-		f.text(d.getString("word"), p, y + 30, 26, t.ink, Face.BOLD);
+		f.text(word("word"), p, y + 30, 26, t.ink, Face.BOLD);
 		f.wrap(about, p, y + 52, Face.LABEL, t.dim, Face.REGULAR, w - 2 * p - 34, 3);
 		go(w - p - 19, h - p - 19, 19);
 	}
 
 	private void hotstring() throws JSONException {
-		String key = d.getString("trigger"),
-			text = d.getString("text"),
+		String key = word("trigger"),
+			text = word("text"),
 			less = say.get(
 				"text.instead",
 				"few",
@@ -1208,7 +1210,7 @@ final class Faces {
 
 	// ----- One touch -----
 
-	private static final int EDGE = 10;
+	private static final int EDGE = Shared.Widgets.LOOK_MARGIN;
 
 	/** The columns of a design whose tiles each do something: the places that are touched follow them. */
 	static int columns(String size, int n) {
@@ -1318,7 +1320,7 @@ final class Faces {
 	}
 
 	private void note() throws JSONException {
-		String s = d.getString("text");
+		String s = word("text");
 		said(s);
 		float y = f.head(icon(), name(), "");
 		f.wrap(s, p, y + 17, 15, t.ink, Face.MEDIUM, w - 2 * p, (int) ((h - y - p) / 19.5f));
