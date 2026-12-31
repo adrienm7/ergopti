@@ -245,3 +245,19 @@ _TRE_PreparedOnce() {
 	AssertEqual(Before + 1, Redact_PrepareCount(), "reusing the passes prepares nothing")
 }
 Test("redact: one preparation serves many texts", _TRE_PreparedOnce)
+
+_TRE_MixedSlashes() {
+	Rules := _TRE_Rules()
+	; The home folder is written another way inside the configuration folder: only the
+	; folder as it is spelled finds it, the home folder alone would leave its names
+	Context := Map("home", "C:\Users\jdoe", "config_dir", "C:/Users\jdoe/cfg")
+	AssertEqual("at " . Rules["config_placeholder"] . "\" . Rules["config_name_placeholder"],
+		_TRE_Redact("at C:\Users\jdoe\cfg\private.txt", Context))
+}
+Test("redact: a configuration folder spelled with mixed slashes hides its names (redact-mixed-slashes)", _TRE_MixedSlashes)
+
+_TRE_NeedleCase() {
+	AssertEqual("Ab <x> AB", _Redact_Replace("Ab ab AB", "ab", false, (Text, First, Last) => Map("text", "<x>", "last", Last)))
+	AssertEqual("<x> <x>", _Redact_Replace("Ab ab", "ab", true, (Text, First, Last) => Map("text", "<x>", "last", Last)))
+}
+Test("redact: a needle that keeps its case leaves the other spellings (redact-needle-case)", _TRE_NeedleCase)

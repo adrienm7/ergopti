@@ -75,7 +75,6 @@ global INPUT_PROBE_MODES := ["Input", "Event"]
 ; driver uses. Virtual key and scan code are both pinned because AutoHotkey's
 ; hook matches a key declared by scan code on the scan code alone.
 global INPUT_PROBE_HOOK_VK := 0x87
-global INPUT_PROBE_HOOK_SC := 0x76
 global INPUT_PROBE_HOOK_KEYS := "{vk87sc076}"
 global INPUT_PROBE_HOOK_HOTKEY := "*SC076"
 
@@ -780,7 +779,7 @@ InputProbe_RunSendComparison(Reps := 0) {
 		try LoggerStart(INPUT_PROBE_TAG, "Send comparison started ({1} repetition(s) per scenario).", Reps)
 		Target := _IP_OpenTarget()
 		if !Target {
-			Result["reason"] := "foreground"
+			Result["reason"] := A_IsSuspended ? "paused" : "foreground"
 			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: the check window could not take the focus.")
 			return Result
 		}
@@ -932,8 +931,8 @@ _IP_HookInject(Target, Mode) {
 			SendEvent(INPUT_PROBE_HOOK_KEYS)
 	} finally
 		SendLevel(PreviousLevel)
-	Deadline := A_TickCount + INPUT_PROBE_HOOK_WAIT_MS
-	while (_InputProbeHookFired < 1 && A_TickCount < Deadline) {
+	Deadline := _IP_Now() + PerfClockFrequency() * INPUT_PROBE_HOOK_WAIT_MS // 1000
+	while (_InputProbeHookFired < 1 && _IP_Now() < Deadline) {
 		Reason := _IP_TargetAdmission(Target)
 		if Reason != ""
 			return Map("seen", _InputProbeHookSeen, "fired", _InputProbeHookFired, "reason", Reason)

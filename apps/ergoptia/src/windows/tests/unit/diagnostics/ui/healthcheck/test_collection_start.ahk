@@ -99,6 +99,25 @@ _HCST_Throws(*) {
 Test("diagnostics collection: only a retired session is replaced (healthcheck-collection-owner)",
 	(*) => _HCST_With(_HCST_Owner))
 
+; A failure nobody could log is raised, the first one.
+_HCST_Unlogged(D) {
+	global _HC_Collection, _HC_CollectionCreating
+	Unlogged := (Ask) => _LXO_Message(() => _LXO_With(LoggerError, _CWRU_Throw.Bind("no log"), Ask))
+	D.DefineProp("RetireCallbacks", {Call: _HCST_Throws})
+	_HC_Collection := D, D.Terminal := true
+	AssertEqual("synthetic retirement refusal", Unlogged(HealthCheck_CollectWindows))
+	AssertTrue(_HC_Collection == D)
+	AssertFalse(_HC_CollectionCreating)
+	D.Terminal := false
+	DirCreate(D.Directory)
+	Refusal := _LXO_Message(FSCreateDirectoryExclusiveStrict.Bind(D.Directory))
+	AssertTrue(Refusal != "")
+	AssertEqual(Refusal, Unlogged(() => D.Start()))
+	AssertTrue(D.Terminal)
+}
+Test("diagnostics collection: a failure the log refuses is raised (healthcheck-collection-unlogged)",
+	(*) => _HCST_With(_HCST_Unlogged))
+
 _HCST_Grace(D) {
 	DirCreate(D.Directory)
 	D.Task := {requestTerminate: (*) => false}

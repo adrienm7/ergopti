@@ -80,7 +80,7 @@ calls:ui core/ui/ui/tooltip/position_receipt.ahk 3
 calls:ui diagnostics/ui/console_window.ahk 1
 calls:ui diagnostics/ui/error_dialog.ahk 1
 calls:ui diagnostics/ui/healthcheck/core.ahk 6
-calls:ui diagnostics/ui/healthcheck/helpers.ahk 12
+calls:ui diagnostics/ui/healthcheck/helpers.ahk 11
 calls:ui diagnostics/ui/healthcheck/probes.ahk 2
 calls:ui hotstrings/ui/personal_toml_editor.ahk 1
 calls:ui menu/ui/builder/actions.ahk 1

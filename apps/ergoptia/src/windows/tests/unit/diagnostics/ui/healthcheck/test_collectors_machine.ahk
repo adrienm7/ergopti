@@ -68,11 +68,22 @@ Test("diagnostics machine: the locale name is read into its documented length (h
 
 _HCM_Limits() {
 	PlatformChildExpect("healthcheck.ahk", "smallest", "1 1")
-	PlatformChildExpect("healthcheck.ahk", "zero", "Recent issue limit 'max_entries' must be a positive integer in "
-		. "SHARED\diagnostics\data\recent_issues.json.")
+	for Scenario in ["zero", "uncounted"]
+		PlatformChildExpect("healthcheck.ahk", Scenario, "Recent issue limit 'max_entries' must be a positive integer in "
+			. "SHARED\diagnostics\data\recent_issues.json.")
 }
 Test("diagnostics machine: a recent-issue bound of one is accepted, zero is refused by name (healthcheck-machine-limits)",
 	_HCM_Limits)
+
+_HCM_Refused() {
+	PlatformChildExpect("healthcheck.ahk", "refused",
+		"_HealthCheck_Memory GlobalMemoryStatusEx 5",
+		"_HealthCheck_ProcessMemory K32GetProcessMemoryInfo 5",
+		"_HealthCheck_LocaleName GetUserDefaultLocaleName 5",
+		"_HealthCheck_Peripherals GetRawInputDeviceList 5")
+}
+Test("diagnostics machine: a refused query names its reader, the call and the error (healthcheck-machine-refused)",
+	_HCM_Refused)
 
 ; The driver's own readers, on the machine that runs the test.
 _HCM_Resident() {

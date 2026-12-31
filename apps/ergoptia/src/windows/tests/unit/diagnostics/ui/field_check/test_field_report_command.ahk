@@ -118,5 +118,9 @@ _FRC_Defaults() {
 	AssertEqual(0, Deps["show"])
 	AssertTrue(Deps["effects"]["copy"] == CB_Write)
 	AssertTrue(Deps["effects"]["open_folder"] == _FieldReport_OpenFolder)
+	Real := FieldReportWindow.GetOwnPropDesc("Open")
+	FieldReportWindow.DefineProp("Open", {Call: (Self, Owner) => "opened for " . Owner})
+	try AssertEqual("opened for the check", Deps["window"].Call("the check"))
+	finally FieldReportWindow.DefineProp("Open", Real)
 }
 Test("field report command: the real collaborators are the session, clipboard and Explorer", _FRC_Defaults)

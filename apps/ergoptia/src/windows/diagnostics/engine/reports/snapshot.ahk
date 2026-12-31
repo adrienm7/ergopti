@@ -426,6 +426,13 @@ DiagSnapshot_NativeArchitecture(QueryFn := unset) {
 	}
 }
 
+; The word a yes or no reads as in the snapshot line.
+; @param Value {Boolean}
+; @returns {String}
+_DiagSnapshot_YesNo(Value) {
+	return Value ? "true" : "false"
+}
+
 ; Collects every snapshot value from the running driver.
 ; @param BootMs {Integer} Total boot duration.
 ; @returns {Map}
@@ -439,7 +446,7 @@ DiagSnapshot_Collect(BootMs) {
 	Values["os_version"] := OsInfo["os_version"]
 	Values["arch"] := DiagSnapshot_NativeArchitecture() . (A_PtrSize == 8 ? "" : " (32-bit process)")
 	Values["runtime"] := "AutoHotkey " . A_AhkVersion
-	Values["elevated"] := A_IsAdmin ? "true" : "false"
+	Values["elevated"] := _DiagSnapshot_YesNo(A_IsAdmin)
 	Values["locale"] := IsSet(I18nGetLocale) ? I18nGetLocale() : ""
 	Hkl := IsSet(KS_ResolveKeyboardLayout) ? KS_ResolveKeyboardLayout() : 0
 	Values["keyboard_layout"] := Hkl ? Format("0x{:08X}", Hkl & 0xFFFFFFFF) : ""
@@ -469,7 +476,7 @@ DiagSnapshot_EarlyLine() {
 			"elevated", "keyboard_layout", "monitors", "dpi", "config_dir"]
 		Parts .= " " . Name . "=" . DiagSnapshot_RenderValue(Values[Name])
 	return "Boot environment (pid=" . (IsSet(DriverPid) ? DriverPid : "unknown")
-		. " compiled=" . (A_IsCompiled ? "true" : "false") . Parts . ")."
+		. " compiled=" . _DiagSnapshot_YesNo(A_IsCompiled) . Parts . ")."
 }
 
 ; Collects and logs the snapshot line.
