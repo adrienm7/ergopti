@@ -363,14 +363,14 @@
 			"source": "if not allowed[key] then return nil end",
 			"original": "not allowed[key]",
 			"replacement": "false",
-			"reason": "current() runs these checks again before anything is returned."
+			"reason": "The five allowed fields are each required before or just below, so an unknown one is a sixth, which the count below refuses."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
 			"source": "if count ~= 5 then return nil end",
 			"original": "count ~= 5",
 			"replacement": "false",
-			"reason": "current() runs these checks again before anything is returned."
+			"reason": "The loop above refuses an unknown field and each of the five allowed ones is required on its own, so the count is five wherever a declaration gets through."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
