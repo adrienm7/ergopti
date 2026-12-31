@@ -267,6 +267,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "this.Debts.Push(Map(\"kind\", \"file\", \"handle\", Probe))",
+			"original": "\"file\"",
+			"replacement": "\"\"",
+			"reason": "every kind but a folder search is closed as a file: tried with a reading probe that closes and one that does not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
 			"source": "Observed := Buffer(52, 0)",
 			"original": "52",
 			"replacement": "53",
