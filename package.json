@@ -711,6 +711,8 @@
 		"test:driver-mutation-tool": "node ./tools/test/test-driver-mutation.cjs",
 		"test:go-mutation": "node ./tools/test/test-go-mutation.cjs",
 		"test:node-mutation": "node ./tools/test/test-node-mutation.cjs",
+		"test:python-tool-tests": "node ./tools/test/run-python-tool-tests.cjs",
+		"test:python-tool-tests-runner": "node ./tools/test/test-python-tool-tests.cjs",
 		"test:python-mutation": "node ./tools/test/test-python-mutation.cjs",
 		"test:mutation-rehearsal": "node ./tools/ci/drills/mutation-rehearsal.cjs",
 		"test:mutation-rehearsal-contract": "node ./tools/test/test-mutation-rehearsal.cjs",

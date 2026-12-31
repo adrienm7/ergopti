@@ -2347,6 +2347,56 @@
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "python-tool-tests-runner",
+			"ordinal": 1477,
+			"name": "the runner of the Python tests of tools/ forgets none and calls no red one green",
+			"cmd": "node",
+			"args": ["tools/test/test-python-tool-tests.cjs"],
+			"repro": "npm run test:python-tool-tests-runner",
+			"platforms": ["linux"],
+			"requires": ["python3"]
+		},
+		{
+			"id": "python-tool-tests-1",
+			"ordinal": 1478,
+			"name": "the Python tests of tools/, part 1 of 4",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tool-tests.cjs", "--part=1/4"],
+			"repro": "npm run test:python-tool-tests -- --part=1/4",
+			"platforms": ["linux"],
+			"requires": ["python3"]
+		},
+		{
+			"id": "python-tool-tests-2",
+			"ordinal": 1479,
+			"name": "the Python tests of tools/, part 2 of 4",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tool-tests.cjs", "--part=2/4"],
+			"repro": "npm run test:python-tool-tests -- --part=2/4",
+			"platforms": ["linux"],
+			"requires": ["python3"]
+		},
+		{
+			"id": "python-tool-tests-3",
+			"ordinal": 1480,
+			"name": "the Python tests of tools/, part 3 of 4",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tool-tests.cjs", "--part=3/4"],
+			"repro": "npm run test:python-tool-tests -- --part=3/4",
+			"platforms": ["linux"],
+			"requires": ["python3"]
+		},
+		{
+			"id": "python-tool-tests-4",
+			"ordinal": 1481,
+			"name": "the Python tests of tools/, part 4 of 4",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tool-tests.cjs", "--part=4/4"],
+			"repro": "npm run test:python-tool-tests -- --part=4/4",
+			"platforms": ["linux"],
+			"requires": ["python3"]
 		}
 	]
 }
