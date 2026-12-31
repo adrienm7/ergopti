@@ -8,7 +8,10 @@ import android.os.SystemClock;
  */
 final class Opening {
 
-	/** The steps, in the order they are met; those after DRAWN go on threads of their own, those after WORDS are parts of the first. */
+	/**
+	 * The steps, in the order they are met; those after DRAWN go on threads of their own, those after WORDS are parts of the
+	 * first, but for LANGUAGES, which comes once the keys are drawn.
+	 */
 	static final int CREATED = 0,
 		VIEW = 1,
 		SHOWN = 2,
@@ -19,7 +22,8 @@ final class Opening {
 		WORDS = 7,
 		WINDOW = 8,
 		SETTINGS = 9,
-		CLIPS = 10;
+		CLIPS = 10,
+		LANGUAGES = 11;
 	static final String[] NAMES = {
 		"created",
 		"view",
@@ -32,6 +36,7 @@ final class Opening {
 		"window",
 		"settings",
 		"clips",
+		"languages",
 	};
 
 	private static final long[] BEGAN = new long[NAMES.length],

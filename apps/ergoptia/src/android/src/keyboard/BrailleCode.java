@@ -18,7 +18,6 @@ final class BrailleCode {
 
 	/** The setting that chooses the code. */
 	static final String CHOICE = "brailleCode";
-	static final String USUAL = "fr";
 	/** Between the language of a code and what it is besides: « fr_contracted ». */
 	private static final char MORE = '_';
 
@@ -63,7 +62,7 @@ final class BrailleCode {
 
 	/** The code the settings choose. */
 	static BrailleCode chosen(Context c) {
-		return of(c, Store.prefs(c).getString(CHOICE, USUAL));
+		return of(c, Store.prefs(c).getString(CHOICE, Shared.Defaults.BRAILLE_CODE));
 	}
 
 	static BrailleCode of(Context c, String id) {

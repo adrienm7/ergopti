@@ -41,7 +41,7 @@ private let needsAccess = Texts.Words.needsAccess
 private struct WordsView: View {
 	/// The rows made at once: thousands of them would hold the page still.
 	private static let shown = Tuning.Words.shown
-	private static let file = "mots-appris.txt"
+	private static let file = Tuning.Learned.exportFile
 
 	/// The file while iOS moves it.
 	private struct Document: FileDocument {
@@ -127,11 +127,11 @@ private struct WordsView: View {
 			Button("Enregistrer") { [edited] in model.write(edited ?? "", as: text) }
 			Button("Annuler", role: .cancel) {}
 		}
-		.fileExporter(isPresented: $isExporting, document: Document(learned.file), contentType: .plainText, defaultFilename: WordsView.file) {
+		.fileExporter(isPresented: $isExporting, document: Document(learned.file(model.learnedRules)), contentType: .plainText, defaultFilename: WordsView.file) {
 			if case .failure(let error) = $0 { model.problem = "Mots non exportés : \(error.localizedDescription)" }
 		}
 		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.plainText]) { result in
-			do { model.bring(try model.read(try result.get())) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
+			do { model.bring(try model.read(try result.get())) } catch { model.problem = Texts.Learned.importFailed }
 		}
 		.onDisappear { model.done = nil }
 	}
@@ -252,24 +252,19 @@ extension AppModel {
 		}
 	}
 
-	/// Adds the words of a file.
+	/// Adds the words of a file to those known, and says what it changed.
 	func bring(_ data: Data) {
-		let (words, left) = learnedRules.read(String(decoding: data, as: UTF8.self), added: added)
-		if words.isEmpty {
-			problem = Texts.Words.readNone
-			return
-		}
-		let known = Dictionary(uniqueKeysWithValues: learned.words.map { ($0.word, $0.times) })
-		let lines = left == 0 ? "" : left == 1 ? Texts.Words.oneLeft : Texts.Words.left.with("count", left)
-		wish(
-			Dictionary(uniqueKeysWithValues: words.map { ($0.key, .known(times: max(known[$0.key] ?? 0, $0.value), isKept: true)) }),
-			"\(words.count) \(words.count == 1 ? "mot ajouté" : "mots ajoutés")\(lines)")
+		let (states, said) = learned.bring(data, learnedRules, least: settings.number("learnTimes"))
+		if states.isEmpty { problem = said } else { wish(states, said) }
 	}
 
 	/// A file of another application, which is lent for the time of its reading.
 	func read(_ file: URL) throws -> Data {
 		let isLent = file.startAccessingSecurityScopedResource()
 		defer { if isLent { file.stopAccessingSecurityScopedResource() } }
-		return try Data(contentsOf: file)
+		// One byte more than a file may have tells that it is too big, without reading the rest.
+		let handle = try FileHandle(forReadingFrom: file)
+		defer { try? handle.close() }
+		return try handle.read(upToCount: Tuning.Learned.importMostBytes + 1) ?? Data()
 	}
 }

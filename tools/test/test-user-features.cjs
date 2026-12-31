@@ -87,7 +87,7 @@ assert.deepEqual(stale(), [], 'run npm run codegen:user-features');
 // ======= 2/ Something new, not told =======
 // ===========================================
 
-const setting = all.sources.settings.get('hotstrings.dictionary.autocorrect');
+const setting = all.sources.settings.get('hotstrings.dictionary.correct');
 refuses(
 	'a new setting',
 	({ sources }) => sources.settings.set('new.one', { ...setting, path: 'new.one' }),

@@ -38,6 +38,14 @@ helpers.describe("Linux i18n: session language", function()
 		end)
 	end)
 
+	helpers.it("names the locale the session is set to, whole, or none", function()
+		with_i18n(nil, function(i18n)
+			local function names(values) return i18n.system_locales(function(name) return values[name] end) end
+			helpers.assert_eq(names({ LC_ALL = "", LC_MESSAGES = "pt_BR.UTF-8", LANG = "de_DE" }), { "pt_BR.UTF-8" })
+			helpers.assert_eq(names({ LANGUAGE = "fr:en" }), {}, "a list to fall back to is not what the user writes")
+		end)
+	end)
+
 	helpers.it("keeps the leading letters in lower case, both Norwegian forms reading no", function()
 		with_i18n(nil, function(i18n)
 			helpers.assert_eq(detect(i18n, { LANG = "DE_de.UTF-8" }), "de")

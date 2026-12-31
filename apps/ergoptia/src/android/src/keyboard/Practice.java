@@ -211,7 +211,10 @@ public class Practice extends Activity implements KeyboardView.Host {
 	}
 
 	private boolean left() {
-		return prefs.getInt("hand" + Mode.now(prefs, keys.getMeasuredWidth() / ui.dp >= Store.WIDE).key, 0) == 1;
+		return (
+			prefs.getInt("hand" + Mode.now(prefs, keys.getMeasuredWidth() / ui.dp >= Store.WIDE).key, Shared.Defaults.HAND) ==
+			1
+		);
 	}
 
 	/** A board whose touches make no word: its letters, one by one. */

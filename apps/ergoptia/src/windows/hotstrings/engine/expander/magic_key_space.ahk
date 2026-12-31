@@ -144,7 +144,7 @@ HSE_MagicKeySpaceEnabledCurrent() {
  * @returns {String}
  */
 MagicKeySpace_After(Spec, EndChar, Tail, Text, OnlyText) {
-	if !HSE_MagicKeySpaceEnabledCurrent() || Tail != "" || !_MagicKeySpace_FiredByMagicKey(Spec, EndChar)
+	if !HSE_MagicKeySpaceEnabledCurrent() || QuietTyping_IsOn() || Tail != "" || !_MagicKeySpace_FiredByMagicKey(Spec, EndChar)
 		return ""
 	; What an action or a programmable hotstring leaves before the caret is unknown.
 	if (Spec.HasOwnProp("EntryAction") && IsObject(Spec.EntryAction)) || Spec.HasOwnProp("UserCodeGeneration")

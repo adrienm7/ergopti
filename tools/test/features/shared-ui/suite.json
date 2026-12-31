@@ -1572,7 +1572,7 @@
 		},
 		{
 			"id": "mutation-import-readers-dates",
-			"ordinal": 1347,
+			"ordinal": 1346,
 			"name": "Each date format of another tool types the same text once imported, and what cannot be translated is reported.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-dates.cjs"],
@@ -1580,7 +1580,7 @@
 		},
 		{
 			"id": "mutation-import-readers-markup",
-			"ordinal": 1365,
+			"ordinal": 1364,
 			"name": "Property lists, character references and rich text import as written, and truncated lists are refused.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-markup.cjs"],
@@ -1588,7 +1588,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-circut",
-			"ordinal": 1369,
+			"ordinal": 1368,
 			"name": "Reading a Circut profile keeps each keyword and state, translates each variable and lists what is lost.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-circut.cjs"],
@@ -1596,7 +1596,7 @@
 		},
 		{
 			"id": "mutation-remap-karabiner",
-			"ordinal": 1373,
+			"ordinal": 1372,
 			"name": "A Karabiner-Elements file is read into taps and holds, or says why one cannot be reproduced.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-karabiner.cjs"],
@@ -1604,7 +1604,7 @@
 		},
 		{
 			"id": "mutation-remap-kanata",
-			"ordinal": 1375,
+			"ordinal": 1374,
 			"name": "A Kanata or KMonad configuration is read into its tap-holds, layers, remaps and chords.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-kanata.cjs"],
@@ -1620,7 +1620,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-textexpander",
-			"ordinal": 1378,
+			"ordinal": 1377,
 			"name": "Reading a TextExpander group, page or table translates each percent macro and lists what cannot be typed.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-textexpander.cjs"],
@@ -1628,7 +1628,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-finish",
-			"ordinal": 1379,
+			"ordinal": 1378,
 			"name": "Importing from the dialog writes exactly the chosen rows once, undo takes them back and keeps later edits, and closing writes nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-finish.cjs"],
@@ -1636,7 +1636,7 @@
 		},
 		{
 			"id": "mutation-remap-firmware",
-			"ordinal": 1380,
+			"ordinal": 1379,
 			"name": "A QMK or ZMK keymap is read into its mod-taps, layer keys and combos, comments apart.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-firmware.cjs"],
@@ -1652,7 +1652,7 @@
 		},
 		{
 			"id": "mutation-remap-configs",
-			"ordinal": 1383,
+			"ordinal": 1382,
 			"name": "A keyd, PowerToys, xremap or AutoHotkey file is read into its remaps, shortcuts and macros.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-configs.cjs"],
@@ -1660,7 +1660,7 @@
 		},
 		{
 			"id": "mutation-import-readers-table",
-			"ordinal": 1384,
+			"ordinal": 1383,
 			"name": "CSV and TSV tables give one row per entry, whatever their separator, quotes, line endings and header.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-readers-table.cjs"],
@@ -1668,7 +1668,7 @@
 		},
 		{
 			"id": "mutation-import-adapters-a-names",
-			"ordinal": 1385,
+			"ordinal": 1384,
 			"name": "A macro naming a key or filter that every object answers to is listed as lost and the rest of the file imports.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-names.cjs"],
@@ -1684,7 +1684,7 @@
 		},
 		{
 			"id": "mutation-import-wizard-remaps",
-			"ordinal": 1388,
+			"ordinal": 1387,
 			"name": "The import dialog shows each remap with what the app can do or why not, and the settings to copy, changing nothing.",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-remaps.cjs"],
@@ -1692,7 +1692,7 @@
 		},
 		{
 			"id": "mutation-import-plan-report-privacy",
-			"ordinal": 1389,
+			"ordinal": 1388,
 			"name": "the report of a file nothing recognizes names only fixed structure words, never a key, element or extension the user chose",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-report-privacy.cjs"],
@@ -1836,12 +1836,28 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1486,
+			"ordinal": 1487,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
 			"repro": "npm run test:hotstrings-web-package",
 			"platforms": ["linux"]
+		},
+		{
+			"id": "js-clipboard-history-rules",
+			"ordinal": 1488,
+			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
+			"cmd": "node",
+			"args": ["tools/test/test-clipboard-history-rules.cjs"],
+			"repro": "npm run test:clipboard-history-rules"
+		},
+		{
+			"id": "js-clipboard-history-page",
+			"ordinal": 1489,
+			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
+			"cmd": "node",
+			"args": ["tools/test/test-clipboard-history-page.cjs"],
+			"repro": "npm run test:clipboard-history-page"
 		}
 	]
 }

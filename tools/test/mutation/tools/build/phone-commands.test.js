@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import zlib from 'node:zlib';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { exitCode, fakeProcess, load, tool } from '../lib/load-source.js';
@@ -45,6 +46,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(tool('build', name), {
+			main: true,
 			process,
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
@@ -97,7 +99,12 @@ test('an Android release holds the signed file and its checksum, the light one i
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const out = path.join(root, 'out');
 	fs.mkdirSync(out);
-	const planted = { 'light.apk': 'signed', 'offline.apk': 'heavy', 'app.aab': 'bundle' };
+	const planted = {
+		'light.apk': 'signed',
+		'offline.apk': 'heavy',
+		'app.aab': 'bundle',
+		'map.txt': 'lines'
+	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	for (const [variant, text, more] of [
 		['light', 'signed', { 'app.aab': 'bundle' }],
@@ -106,7 +113,11 @@ test('an Android release holds the signed file and its checksum, the light one i
 		const to = path.join(root, 'new', variant);
 		const fakes = {
 			fs,
-			[ANDROID('build-apk.cjs')]: { apkOf: (one) => `${one}.apk`, VERSION_NAME: '1.2.3' },
+			[ANDROID('build-apk.cjs')]: {
+				MAPPING: 'map.txt',
+				VERSION_NAME: '1.2.3',
+				apkOf: (one) => `${one}.apk`
+			},
 			[ANDROID('carried-files.cjs')]: { variant: () => variant },
 			[ANDROID('run-tool.cjs')]: { OUT: out },
 			[ANDROID('build-bundle.cjs')]: { BUNDLE: 'app.aab' }
@@ -118,6 +129,12 @@ test('an Android release holds the signed file and its checksum, the light one i
 		);
 		const apk = `${variant}.apk`;
 		const digest = crypto.createHash('sha256').update(text).digest('hex');
+		const mapping = path.join(to, 'light-map.txt.gz');
+		assert.equal(fs.existsSync(mapping), variant === 'light', 'one file reads the reports of both');
+		if (variant === 'light') {
+			assert.equal(zlib.gunzipSync(fs.readFileSync(mapping)).toString(), 'lines');
+			fs.rmSync(mapping);
+		}
 		const released = fs
 			.readdirSync(to)
 			.map((file) => [file, fs.readFileSync(path.join(to, file), 'utf8')]);

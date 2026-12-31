@@ -39,9 +39,9 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
 
-const { builtIn, figuresOf, tableOf } = createRequire(import.meta.url)(
-	repoPaths.abs('tools.lib', 'ios-figures.cjs')
-);
+const load = createRequire(import.meta.url);
+const { builtIn, figuresOf, tableOf } = load(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
+const { backupFaults } = load(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
@@ -366,12 +366,15 @@ async function measureRelease(device) {
 	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
 }
 
-/** Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds. */
-function keyboardLog(name, device, since) {
+/**
+ * Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds.
+ * @param {string} [relation] How the names of the logs are compared; with BEGINSWITH and the app, those of both.
+ */
+function keyboardLog(name, device, since, relation = '==', writer = `${APP_ID}.keyboard`) {
 	const log = simctl(
 		...['spawn', device, 'log', 'show', '--style', 'compact'],
 		...['--start', `@${Math.floor(since / 1000)}`],
-		...['--predicate', `subsystem == "${APP_ID}.keyboard"`]
+		...['--predicate', `subsystem ${relation} "${writer}"`]
 	);
 	fs.writeFileSync(path.join(RESULTS, `${name}.log`), log);
 	return log;
@@ -408,6 +411,7 @@ let failed = 0;
 for (const type of isShort ? [] : types) {
 	const name = type.split(' ')[0].toLowerCase();
 	const result = path.join(RESULTS, `${name}.xcresult`);
+	const started = Date.now();
 	let device;
 	try {
 		device = create(type);
@@ -437,6 +441,13 @@ for (const type of isShort ? [] : types) {
 				console.error(`${engines} closed keyboards are still in memory`);
 			}
 			diagnose(name, device);
+			const faults = backupFaults(
+				keyboardLog(`${name}-backups`, device, started, 'BEGINSWITH', APP_ID)
+			);
+			if (faults.length > 0) {
+				failed += 1;
+				console.error(`backups of iOS:\n${faults.join('\n')}`);
+			}
 			if (type === MEASURED.type)
 				await buildRelease()
 					.then(() => measureRelease(device))

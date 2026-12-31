@@ -16,7 +16,7 @@ const products = require('#products');
 const { plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
-const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'dalvik-exchange', 'zipalign', 'apksigner'];
+const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'jar', 'java', 'zipalign', 'apksigner'];
 /** Those only the offline app needs. */
 const PACKERS = ['zip', 'unzip'];
 const APP = 'ergoptia.android';
@@ -127,6 +127,10 @@ function apkSandbox() {
 	plant(
 		`${SHARED_ID}/layouts/data/keycodes/physical_keys.json`,
 		JSON.stringify({ keys: { KeyQ: { evdev: 16 } } })
+	);
+	plant(
+		'tools.lib/android-app.cjs',
+		`module.exports = require(${JSON.stringify(require.resolve('../../lib/android-app.cjs'))});\n`
 	);
 	plant(
 		'tools.lib/app-logo.cjs',

@@ -47,6 +47,33 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+## L’historique du presse-papiers sur ordinateur
+
+L’application garde ce qui est copié, pour le retrouver et le coller plus tard. L’historique est activé par défaut. Il reste sur l’ordinateur et n’est envoyé à personne.
+
+**Ce qui est gardé**, avec le nom de l’application et l’heure de la copie :
+
+- **Les textes :** 30 jours.
+- **Les images :** 7 jours, 50 au plus.
+- **Les codes courts**, comme ceux reçus par message : une heure.
+- **Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue :** une heure.
+
+L’historique contient 1 000 copies au plus, sans compter les copies épinglées. Un texte de plus de 100 000 caractères ou une image de plus de 16 Mo n’y entre pas. Toutes ces limites se règlent dans le menu. Une copie épinglée reste jusqu’à sa suppression.
+
+L’historique garde aussi ce qui est copié sur un autre appareil qui partage le presse-papiers, selon les mêmes règles.
+
+**Ce qui n’est jamais gardé :**
+
+- une copie que son application signale comme secrète ;
+- une copie faite dans un gestionnaire de mots de passe que l’application connaît ;
+- une copie faite quand la session est verrouillée ou quand l’application est en pause.
+
+Certains bureaux Linux ne disent pas quelle application est utilisée. Un mot de passe copié dans un gestionnaire qui ne le signale pas comme secret peut alors être gardé. Le menu prévient quand c’est le cas.
+
+**Le chiffrement.** Tout ce qui est écrit sur le disque est chiffré. La clé est protégée par Windows, par le Trousseau de macOS ou par le trousseau de clés de Linux. Sans endroit sûr pour la clé, l’historique reste en mémoire et disparaît à la fermeture de l’application.
+
+**Tout effacer.** Dans le menu, « Tout oublier maintenant » efface chaque copie, même épinglée. Désactiver l’historique efface tout aussi.
+
 ## Ce que fait le clavier {app} pour Android
 
 Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
@@ -79,6 +106,32 @@ Il demande trois autorisations, seulement quand vous activez ce qui en a besoin.
 Si vous la choisissez comme correcteur d’Android, l’application reçoit le texte de vos autres applications pour souligner les fautes. Elle le juge sur le téléphone, n’en garde rien et n’en envoie rien.
 
 La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisissez. Ce moteur peut appartenir à une autre application et utiliser Internet, selon ses propres règles.
+
+## Ce que fait le clavier {app} pour iOS
+
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet, et nous ne recevons rien de ce qui est tapé.
+
+Il garde ceci sur l’appareil :
+
+- **Les mots** tapés souvent, et ceux qui les suivent.
+- **Les adresses e-mail** tapées en dernier.
+- **Les emojis et les signes :** le nombre d’usages de chacun.
+- **Les statistiques de frappe :** des nombres par jour, comme les touches et la vitesse, jamais le texte.
+- **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
+- **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
+
+L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+
+Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
+
+L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Désinstaller l’application efface tout ce qu’elle a gardé sur l’appareil.
+
+Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour les retrouver sur un nouvel appareil. Les copies privées n’y sont jamais.
+
+- **Dans iCloud,** la sauvegarde est chiffrée, mais Apple en garde aussi les clés. Avec la « Protection avancée des données », à activer dans les réglages d’iOS, seuls les appareils de confiance les ont. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/102651).
+- **Sur un ordinateur,** la sauvegarde n’est pas chiffrée au départ : qui ouvre cet ordinateur peut la lire. Un mot de passe la chiffre. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/108353).
+
+L’option « Inclure dans les sauvegardes d’iOS », dans « Profils et sauvegarde », peut être coupée. L’application demande alors à iOS de laisser toutes ces données hors des sauvegardes suivantes.
 
 ## Vos droits
 

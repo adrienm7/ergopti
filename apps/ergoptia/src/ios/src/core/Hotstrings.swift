@@ -65,13 +65,29 @@ public final class Hotstrings {
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]
 	private var entries: [Entry] = []
+	/// Each entry as a search compares it, written at the first one: its next letters read them again.
+	private var folded: [String] = []
 	/// The capital forms whose signs are shifted: matched, never suggested.
 	private var forms: [Entry] = []
 	private var longest = 0
+	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
+	public var links = 1
 
 	public init() {}
 
 	public var count: Int { entries.count }
+	/// The most lines a search shows.
+	public static let mostFound = Tuning.Lessons.found
+
+	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
+	public func find(_ asked: String) -> [Entry] {
+		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
+		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
+	}
+
+	/// Every active one, the first added first.
+	public var all: [Entry] { entries }
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
@@ -234,14 +250,42 @@ public final class Hotstrings {
 		if let ended, now.map({ Hotstrings.wins(ended, over: $0) }) ?? true {
 			if ended.output.isSame(as: ended.typed) { return nil }
 			let echo = key == Hotstrings.magic ? "" : space + key
-			return Edit(
+			let edit = Edit(
 				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
 				restore: Hotstrings.bare(ended.typed) + echo
 			)
+			return chained(before, edit, ended, echo: echo, end: space + key)
 		}
 		guard let now, !now.output.isSame(as: now.typed) else { return nil }
-		return Edit(
+		let edit = Edit(
 			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
+		)
+		return chained(before, edit, now, echo: "", end: "")
+	}
+
+	/// The one edit of a first hotstring and of those its text triggers in turn, none twice (cascade.lua of the computers).
+	/// - Parameters:
+	///   - echo: What the key writes after them all.
+	///   - end: What ended the first word and ends the next ones too; empty after an immediate hotstring. One that would
+	///     swallow it ends the chain.
+	private func chained(_ before: String, _ edit: Edit, _ first: Hit, echo: String, end: String) -> Edit {
+		let kept = before.utf16.count - edit.remove
+		var start = kept
+		var text = String(decoding: before.utf16.prefix(kept), as: UTF16.self) + first.output
+		var used: Set<Int> = [first.entry.rank]
+		while used.count < links {
+			let now = best(text + end, in: immediate)
+			guard let next = end.isEmpty ? now : best(text, in: ending), !next.output.isSame(as: next.typed),
+				end.isEmpty || now.map({ Hotstrings.wins(next, over: $0) }) ?? true, used.insert(next.entry.rank).inserted
+			else { break }
+			let left = text.utf16.count - next.typed.utf16.count
+			start = min(start, left)
+			text = String(decoding: text.utf16.prefix(left), as: UTF16.self) + next.output
+		}
+		if used.count == 1 { return edit }
+		return Edit(
+			remove: before.utf16.count - start, insert: String(decoding: text.utf16.dropFirst(start), as: UTF16.self) + echo,
+			restore: String(decoding: before.utf16.prefix(kept).dropFirst(start), as: UTF16.self) + edit.restore
 		)
 	}
 

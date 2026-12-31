@@ -82,6 +82,7 @@ const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
+const { androidStepConditions } = require('./lib/ci-android-conditions.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const {
 	COMMON_DISPATCH,
@@ -561,6 +562,7 @@ const WINDOWS_FILE_RETENTION = [
 ];
 
 const STEP_CONDITIONS = [
+	...androidStepConditions([ENTRY, 'android'], [RELEASE_BOX, 'android-apk']),
 	...releaseJobsContract.packageStepConditions(ENTRY, RELEASE_BOX),
 	...releaseJobsContract.PHONE_STEP_CONDITIONS,
 	[
@@ -1290,6 +1292,7 @@ const STEP_CONDITIONS = [
 		'Install the Flatpak the way a user would (flatpak)',
 		'Launch the Flatpak (flatpak)',
 		'The sandboxed shared data tree resolves and opens (flatpak)',
+		'The sandboxed programs load and sign in to a proxy (flatpak)',
 		'Record mandatory Flatpak smoke evidence (flatpak)',
 		'Upload mandatory Flatpak smoke evidence (flatpak)'
 	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'flatpak'"]),

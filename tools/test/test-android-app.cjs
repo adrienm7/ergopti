@@ -17,6 +17,9 @@
  *    counted as untested, whatever ran it.
  * 4. A run cut by a full disk left a record JaCoCo then added to: every later report stopped
  *    on it, until someone deleted the file by hand.
+ * 5. The probe of the phones finds two parts of the keyboard by their name, which nothing
+ *    in the app shows: what packs the classes takes them for useless. Android does the same
+ *    with the values of an enumeration: the packed keyboard stopped as it opened.
  * ==============================================================================
  */
 
@@ -33,9 +36,8 @@ const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
-const products = require('../lib/product/products.cjs');
-const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 const { checkPackedFiles, checkSigningKey } = require('./lib/android-package-checks.cjs');
+const { checkAction, checkCallers, checkRelease } = require('./lib/android-release-checks.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
@@ -44,7 +46,6 @@ const { byClass, dropRecords, ending, fallen, measured, raised, readQueue } = re
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
 const { apkOf } = require(path.join(TOOLS, 'build-apk.cjs'));
-const ANDROID_APK = apkOf('light');
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
 
@@ -95,6 +96,34 @@ function checkJava() {
 	);
 	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
 	assert.ok(Android.unavailable('/none').includes(`openjdk-${java}-`), 'and so does a computer');
+}
+
+/** What the probe asks by its name stays in the packed app: shrink.pro names each part. */
+function checkProbeNames() {
+	const probe = fs.readFileSync(
+		repoPaths.abs('ergoptia.android', 'tests', 'device', 'Probe.java'),
+		'utf8'
+	);
+	const rules = fs.readFileSync(repoPaths.abs('ergoptia.android', 'data', 'shrink.pro'), 'utf8');
+	const asked = [
+		...probe.matchAll(/forName\("(keyboard\.\w+)"\)\s*\.getDeclared(?:Field|Method)\("(\w+)"/g)
+	].map(([, owner, part]) => ({ owner, part }));
+	assert.equal(asked.length, probe.split('forName("keyboard.').length - 1, 'each name is read');
+	assert.ok(asked.length > 0, 'the probe asks something by its name');
+	const kept = ({ owner, part }) =>
+		new RegExp(`^-keep\\w* class ${owner.replace('.', '\\.')} \\{[^}]*\\b${part}\\b`, 'm').test(
+			rules
+		);
+	assert.deepEqual(
+		asked.filter((name) => !kept(name)),
+		[],
+		'data/shrink.pro keeps what the probe reads'
+	);
+	assert.match(rules, /^-keepclassmembers enum \* \{[^}]*\bvalues\(\);[^}]*\bvalueOf\(/m);
+	assert.ok(
+		!kept({ owner: 'keyboard.Clavier', part: 'gone' }),
+		'and the check sees one that is not'
+	);
 }
 
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
@@ -200,84 +229,6 @@ function checkHost() {
 	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
 }
 
-function checkAction() {
-	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
-	assert.ok(text.includes(`node ${repoPaths.rel('tools.lib', 'android-app.cjs')} packages`));
-	const { steps } = YAML.parse(text).runs;
-	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
-	assert.deepEqual(
-		keyed.map(({ name }) => name),
-		[
-			'Require the signing key of a release',
-			'Open the signing key of a release',
-			'Sign the APK of the release',
-			'Sign the offline APK of the release'
-		],
-		'The key reaches no test and no package'
-	);
-	const [, opened, light, offline] = keyed;
-	assert.match(opened.run, /^node tools\/build\/android\.cjs check-key$/m);
-	assert.ok(
-		steps.indexOf(opened) < steps.findIndex(({ run }) => run === 'npm run test:android'),
-		'a key that cannot sign is told before the long build'
-	);
-	assert.equal(light.env.PHONE_DATA, undefined, 'the one of the stores comes first');
-	assert.equal(offline.env.PHONE_DATA, 'offline');
-	assert.ok(
-		steps.every((step) => step['continue-on-error'] === undefined),
-		'a failure is seen'
-	);
-	assert.equal(offline.env.UPDATE_SIGNING_KEY, undefined, 'it carries what is published already');
-	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
-	const uploaded = (artifact, ...endings) => {
-		const upload = steps.find((step) => step.with?.name === artifact);
-		assert.equal(upload.if, "inputs.release == 'true'");
-		assert.equal(upload.with['if-no-files-found'], 'error');
-		assert.deepEqual(
-			upload.with.path.trim().split('\n'),
-			endings.map((ending) => `\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', ending)}`)
-		);
-		return steps.indexOf(upload);
-	};
-	const kept = uploaded('assets-android', '.apk', '.apk.sha256');
-	assert.ok(kept < steps.indexOf(offline), 'the light one is kept before the offline one can fail');
-	const last = uploaded('assets-android-offline', '-offline.apk', '-offline.apk.sha256');
-	assert.ok(last > steps.indexOf(offline));
-}
-
-/** The step of a job that runs the action. */
-function call(file, job) {
-	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
-		job
-	];
-	const step = body.steps.find(
-		({ uses }) => uses === `./${repoPaths.rel('github', 'actions/build-android')}`
-	);
-	assert.ok(step, `${file}: ${job} builds the app`);
-	return { body, step };
-}
-
-/** A change's red is fatal, and so is that of a stable release; a prerelease goes on without the app, and says it. */
-function checkCallers() {
-	const tests = call('ci.yml', 'android');
-	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
-	assert.equal(tests.step['continue-on-error'], undefined);
-	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher, { goesOn, required }] of [
-		['ci-release.yml', 'android-apk', 'release', PACKAGE_RULES],
-		// Never a stable release (test-prerelease-fast-workflow.cjs).
-		['prerelease-fast.yml', 'android', 'publish', { goesOn: true, required: 'false' }]
-	]) {
-		const { body, step } = call(file, job);
-		assert.equal(body['continue-on-error'], undefined, `${file}: a red job stops Publish`);
-		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
-		assert.equal(step.with.release, 'true');
-		assert.equal(step.with.required, required);
-		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
-		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
-	}
-}
-
 /** One option makes the light app or the offline one; the suites and the budgets measure the light one. */
 function checkCarriedFiles() {
 	const carried = require(path.join(TOOLS, 'carried-files.cjs'));
@@ -297,7 +248,7 @@ function checkCarriedFiles() {
 	// Each installs over the other: only the name of the published file tells them apart.
 	assert.deepEqual(
 		carried.VARIANTS.map(apkOf),
-		['', '-offline'].map((ending) => ANDROID_APK.replace(/\.apk$/, `${ending}.apk`))
+		['', '-offline'].map((ending) => apkOf('light').replace(/\.apk$/, `${ending}.apk`))
 	);
 	// The emulated phones type with an app of their own, which no release takes: that workflow publishes nothing.
 	const phones = YAML.parse(
@@ -475,12 +426,14 @@ function checkRecords() {
 checkCoverage();
 checkRecords();
 checkQueue();
+checkProbeNames();
 checkScope();
 checkPlan();
 checkDownloads();
 checkHost();
 checkAction();
 checkSigningKey();
+checkRelease();
 checkCallers();
 checkCarriedFiles();
 checkPackedFiles();

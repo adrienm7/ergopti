@@ -603,7 +603,7 @@ public final class WordEngine {
 		}
 		offerLearned(places, learnedAfter, typed, offers);
 		offers.best.remove(typed);
-		if (typed.isEmpty() && context.startsSentence()) shape = Letters.Shape.TITLE;
+		if (typed.isEmpty() && context.takesCapital()) shape = Letters.Shape.TITLE;
 		int least = rules.number("suggestion.min_score", strength);
 		for (Map.Entry<String, Suggestion> entry : offers.ranked()) {
 			Suggestion offer = entry.getValue();
@@ -1232,7 +1232,7 @@ public final class WordEngine {
 			String whole = shorthands.get(vocabulary.language).get(typed);
 			// Only while the text is in that language: « u » means nothing in French, but it is no « you ».
 			if (whole == null || (languages.size() > 1 && behind(vocabulary, context) > 0)) continue;
-			boolean isCapital = shape != Letters.Shape.LOWER || context.startsSentence();
+			boolean isCapital = shape != Letters.Shape.LOWER || context.takesCapital();
 			String written = isCapital ? letters.write(whole, Letters.Shape.TITLE) : whole;
 			return written.equals(context.typed) ? null : new Correction(written, Kind.EDIT);
 		}
@@ -1356,7 +1356,7 @@ public final class WordEngine {
 		}
 		if (contest.kind == null || contest.score < minScore) return null;
 		if (contest.score - Math.max(0, Math.max(apart, contest.second)) < rules.number("correction.margin_sign", strength)) return null;
-		boolean isCapital = at == 0 && ((near.plain(sign) != sign && !isApostrophe(sign)) || Context.of(before.substring(0, start), elisions, shortened, letters).startsSentence());
+		boolean isCapital = at == 0 && ((near.plain(sign) != sign && !isApostrophe(sign)) || Context.of(before.substring(0, start), elisions, shortened, letters).takesCapital());
 		return new Correction(isCapital ? letters.write(contest.shown, Letters.Shape.TITLE) : contest.shown, Kind.EDIT);
 	}
 

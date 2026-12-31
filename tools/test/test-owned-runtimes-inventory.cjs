@@ -184,10 +184,10 @@ check('an Exe property read is not a program, a file name in any case is', () =>
 });
 
 check('a vendor executable named only in the shared identifiers is a Windows program', () => {
-	// The layout editor runs ergopti_lua_export.exe by Identifiers.WindowsVendor,
+	// The layout editor runs lua_host.exe by Identifiers.WindowsVendor,
 	// so no driver source types its name; the extractor reads the shared group.
 	const derived = Spawned.spawnedTools('windows');
-	assert.deepEqual(derived.get('ergopti_lua_export'), [
+	assert.deepEqual(derived.get('lua_host'), [
 		'apps/ergoptia/src/common/core/text/data/identifiers.json'
 	]);
 });

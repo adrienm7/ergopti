@@ -26,8 +26,8 @@ import { fakeProcess, load } from '../lib/load-source.js';
 
 const { tmpTree } = createRequire(import.meta.url)('../build/lib/tmp-tree.cjs');
 const PROGRAMS = [
-	...['aapt', 'apksigner', 'dalvik-exchange', 'unzip', 'zip'],
-	...['zipalign', 'java', 'javac']
+	...['aapt', 'apksigner', 'unzip', 'zip', 'zipalign'],
+	...['jar', 'java', 'javac']
 ];
 
 test('every program of the Android build must be in one of the folders', (t) => {
@@ -38,7 +38,7 @@ test('every program of the Android build must be in one of the folders', (t) => 
 	const search = (...folders) => folders.map((name) => path.join(root, name)).join(path.delimiter);
 	const install = `not installed; on Ubuntu: apt-get install ${Android.PACKAGES.join(' ')} openjdk-21-jdk-headless`;
 	assert.equal(Android.unavailable(search('one', 'two')), '');
-	assert.equal(Android.unavailable(search('one')), `zipalign, java, javac ${install}`);
+	assert.equal(Android.unavailable(search('one')), `jar, java, javac ${install}`);
 	assert.equal(Android.unavailable(search('gone')), `${PROGRAMS.join(', ')} ${install}`);
 	fs.writeFileSync(path.join(root, 'one', 'swift'), '');
 	assert.equal(Ios.unavailable(search('two', 'one')), '');

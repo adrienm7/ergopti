@@ -281,7 +281,12 @@ public struct Settings: Sendable {
 		self.saved = saved
 	}
 
-	public func encoded() throws -> Data { try JSONEncoder().encode(saved) }
+	public func encoded() throws -> Data {
+		let encoder = JSONEncoder()
+		// The same settings always make the same file.
+		encoder.outputFormatting = .sortedKeys
+		return try encoder.encode(saved)
+	}
 
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {

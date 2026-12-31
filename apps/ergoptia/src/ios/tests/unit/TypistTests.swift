@@ -36,6 +36,25 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "Ma regle ", "a word given back is not corrected again")
 	}
 
+	/// A word given back is not written by the correction, nor by a hotstring that only gives it its accents.
+	func testAWordGivenBackIsNotExpandedAgain() throws {
+		let hotstrings = Hotstrings()
+		hotstrings.add("regle", "règle", [], priority: 0)
+		let typist = Typist(
+			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
+			words: try Fixtures.words(learned: ""), target: field)
+		type("ma regle ", typist)
+		XCTAssertEqual(field.before, "ma règle ")
+		typist.back()
+		typist.back()
+		type(" ", typist)
+		XCTAssertEqual(field.before, "ma regle ")
+		typist.startField()
+		field.before = ""
+		type("ma regle ", typist)
+		XCTAssertEqual(field.before, "ma règle ", "another field starts anew")
+	}
+
 	/// The next word tells more of the one before, which Space then judges again; one Backspace gives back both.
 	func testTheNextWordCorrectsTheOneBefore() throws {
 		let typist = try typist()

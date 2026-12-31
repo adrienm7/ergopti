@@ -8,8 +8,11 @@ struct Subjects {
 	private static let joined = Units("_".utf16)[0]
 	/// After an article that tells something only before a consonant.
 	private static let consonant = Units("+".utf16)[0]
-	/// The most words one of these names holds.
-	private static let longest = Limits.Subject.longest
+	/// Before what is an ending in noun_genders: « -tion ».
+	private static let ending = Units("-".utf16)[0]
+	/// What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
+	private static let genderless = Units("@".utf16)
+	private static let genderlessPlural = Units("@s".utf16)
 	static let plurals = ["s", "x"].map { Units($0.utf16) }
 
 	/// What a language says of its nouns.
@@ -18,6 +21,9 @@ struct Subjects {
 		private(set) var pronouns: [Units: Units] = [:]
 		/// The same before a noun that starts with no vowel: « mon père » is « il », « mon amie » is not.
 		private(set) var beforeConsonant: [Units: Units] = [:]
+		/// The pronouns, alone then in the plural, of a noun or of an ending that tells its gender by itself.
+		private(set) var genders: [Units: (alone: Units, plural: Units)] = [:]
+		private(set) var longestEnding = 0
 		let vowels: Set<[UInt8]>
 		/// What may stand before the article: elsewhere the noun may be no subject (« la mère des enfants est »).
 		let after: Set<Units>
@@ -35,6 +41,12 @@ struct Subjects {
 			between = try words("noun_subjects_between")
 			never = try words("noun_subjects_not")
 			negations = try words("negations")
+			for line in try rules.sets(prefix + "noun_genders") {
+				for word in line.dropFirst(2) {
+					genders[word] = (line[0], line[1])
+					if word[0] == Subjects.ending { longestEnding = max(longestEnding, word.count - 1) }
+				}
+			}
 			for line in try rules.sets(prefix + "noun_subjects") {
 				for article in line.dropFirst() {
 					if article.last == Subjects.consonant {
@@ -46,6 +58,22 @@ struct Subjects {
 			}
 		}
 
+		/// The pronoun of a noun whose article tells no gender: what the noun tells by itself, or the same.
+		func gendered(_ pronoun: Units?, _ noun: Units) -> Units? {
+			let isPlural = pronoun == Subjects.genderlessPlural
+			guard !genders.isEmpty, isPlural || pronoun == Subjects.genderless else { return pronoun }
+			let one = isPlural && Subjects.isPlural(noun) ? Units(noun.dropLast()) : noun
+			// « les cours » are no « cour ».
+			var both = genders[noun] ?? genders[one]
+			var size = min(longestEnding, one.count - 1)
+			while both == nil, size > 0 {
+				both = genders[[Subjects.ending] + one.suffix(size)]
+				size -= 1
+			}
+			guard let found = both else { return pronoun }
+			return isPlural ? found.plural : found.alone
+		}
+
 		/// Whether a word may be a noun: « ce que » holds none.
 		func isNoun(_ word: Units) -> Bool {
 			!word.isEmpty && word.last != Letters.apostrophe && !never.contains(word) && !after.contains(word)
@@ -55,9 +83,12 @@ struct Subjects {
 
 	private let languages: [String: Language]
 	private let letters: Letters
+	/// The most words the name of a subject holds.
+	private let longest: Int
 
 	init(_ rules: Rules, _ vocabularies: [Vocabulary], _ letters: Letters) throws {
 		self.letters = letters
+		longest = try rules.number("correction.subject_words")
 		languages = try vocabularies.reduce(into: [:]) {
 			$0[$1.language] = try Language(rules, "languages.\($1.language).")
 		}
@@ -83,7 +114,7 @@ struct Subjects {
 			before += 1
 		}
 		let opening = context.back(before)
-		return opening == Context.start || language.after.contains(opening) ? pronoun : nil
+		return opening == Context.start || language.after.contains(opening) ? language.gendered(pronoun, noun) : nil
 	}
 
 	/// Whether the two words before are an article and its noun, in the plural: « des voitures ».
@@ -102,7 +133,7 @@ struct Subjects {
 		let negations = languages[vocabulary.language]!.negations
 		var names = [context.back(at)]
 		var i = at + 1
-		while names.count < Subjects.longest {
+		while names.count < longest {
 			let word = context.back(i)
 			if word.isEmpty { break }
 			if !negations.contains(word) {

@@ -145,6 +145,22 @@
 			"verdict": "self_explained",
 			"why": "above the sections it turns on"
 		},
+		"hotstrings_menu.leave_text_alone": {
+			"verdict": "self_explained",
+			"why": "the label says what happens while it is ticked: the text is left as it is typed"
+		},
+		"hotstrings_dictionary_group.dictionary_correct": {
+			"verdict": "self_explained",
+			"why": "its three values say what happens to a typo: corrected at the end of the word, only suggested, or left alone"
+		},
+		"hotstrings_dictionary_group.dictionary_learn_times": {
+			"verdict": "self_explained",
+			"why": "its values are counts, and the label says what happens after that many"
+		},
+		"hotstrings_dictionary_group.dictionary_words_bold": {
+			"verdict": "self_explained",
+			"why": "the values say what each does: only the obvious ones, or corrects and suggests more"
+		},
 		"hotstrings_menu.hotstrings_toggle": {
 			"verdict": "self_explained",
 			"why": "the menu’s master switch"
@@ -766,6 +782,46 @@
 		"top_level.suspend": {
 			"verdict": "self_explained",
 			"why": "one verb, the whole driver"
+		},
+		"clipboard_history_menu.clipboard_days": {
+			"verdict": "self_explained",
+			"why": "its values are durations"
+		},
+		"clipboard_history_menu.clipboard_most": {
+			"verdict": "self_explained",
+			"why": "its values are numbers of copies"
+		},
+		"clipboard_history_menu.clipboard_longest": {
+			"verdict": "self_explained",
+			"why": "its values are numbers of characters"
+		},
+		"clipboard_history_menu.clipboard_heaviest": {
+			"verdict": "self_explained",
+			"why": "its values are numbers of characters, for all the texts"
+		},
+		"clipboard_history_menu.clipboard_code_minutes": {
+			"verdict": "self_explained",
+			"why": "its values are durations, « Never kept » or « As long as the other copies »"
+		},
+		"clipboard_history_menu.clipboard_sensitive_minutes": {
+			"verdict": "self_explained",
+			"why": "its values are durations or « Never kept »; the row of private windows below names a sensitive copy"
+		},
+		"clipboard_history_menu.clipboard_pictures_most": {
+			"verdict": "self_explained",
+			"why": "its values are numbers of pictures"
+		},
+		"clipboard_history_menu.clipboard_pictures_days": {
+			"verdict": "self_explained",
+			"why": "its values are durations"
+		},
+		"clipboard_history_menu.clipboard_picture_megabytes": {
+			"verdict": "self_explained",
+			"why": "its values are sizes in MB"
+		},
+		"clipboard_history_menu.clipboard_pictures_megabytes": {
+			"verdict": "self_explained",
+			"why": "its values are sizes in MB, for all the pictures"
 		}
 	}
 }

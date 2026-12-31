@@ -32,7 +32,6 @@ const NETWORK_EXIT = 75;
 const PACKAGES = Object.freeze([
 	'aapt',
 	'apksigner',
-	'dalvik-exchange',
 	'libandroid-23-java',
 	'unzip',
 	'zip',
@@ -42,10 +41,10 @@ const PACKAGES = Object.freeze([
 const PROGRAMS = Object.freeze([
 	'aapt',
 	'apksigner',
-	'dalvik-exchange',
 	'unzip',
 	'zip',
 	'zipalign',
+	'jar',
 	'java',
 	'javac'
 ]);
@@ -57,6 +56,7 @@ const INPUTS = Object.freeze(
 		'manifest/platforms.json',
 		'manifest/products.json',
 		'{github}/actions/build-android/',
+		'{github}/actions/install-android-tools/',
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/android.cjs',
 		// The files of the languages: a build of the tests makes and signs its own.
@@ -99,6 +99,8 @@ const INPUTS = Object.freeze(
 		'{updater.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
+		// The most times a line of a file of words may count.
+		'{packages}/features/dictionary/src/common/engine/learned_share.lua',
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
 		'{packages}/features/dictionary/tests/android/unit/ReplayLearnedCases.java',
@@ -137,6 +139,15 @@ const INPUTS = Object.freeze(
 );
 
 /**
+ * What `jar` is told to join compiled classes: R8 and D8 read a jar, not a folder.
+ * @param {string} folder The folder of the classes; the jar lands beside it, under its name.
+ * @returns {string[]}
+ */
+function jarArguments(folder) {
+	return ['--create', '--no-manifest', `--file=${folder}.jar`, '-C', folder, '.'];
+}
+
+/**
  * Whether a changed file can reach the app.
  * @param {string} file Repo-relative POSIX path.
  * @returns {boolean}
@@ -164,7 +175,10 @@ function unavailable(search = process.env.PATH || '') {
 		: `${missing.join(', ')} not installed; on Ubuntu: apt-get install ${PACKAGES.join(' ')} openjdk-21-jdk-headless`;
 }
 
-module.exports = Object.freeze({ APP, INPUTS, NETWORK_EXIT, PACKAGES, reaches, unavailable });
+module.exports = Object.freeze({
+	...{ APP, INPUTS, NETWORK_EXIT, PACKAGES },
+	...{ jarArguments, reaches, unavailable }
+});
 
 if (require.main === module) {
 	if (process.argv.length !== 3 || process.argv[2] !== 'packages')

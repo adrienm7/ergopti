@@ -7,8 +7,6 @@ package ergopti.dictionary;
 /** How far the engine of the dictionary reads. */
 final class Limits {
 
-	static final int CONJUGATION_REACH = 3;
-	static final int SUBJECT_LONGEST = 4;
 	static final int SCORE_WHOLE = 90;
 
 	private Limits() {}

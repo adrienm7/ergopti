@@ -24,16 +24,16 @@ final class ClipLimits {
 		days = Clips.days(c);
 		pictures = ClipPictures.days(c);
 		sensitive = sensitive(p);
-		codes = p.getInt(CODES, Shared.Clipboard.CODE_MS / MINUTE_MS);
+		codes = p.getInt(CODES, Shared.Defaults.CLIP_CODES);
 		typed = typed(p);
 	}
 
 	static int sensitive(SharedPreferences p) {
-		return p.getInt(SENSITIVE, Shared.Clipboard.SENSITIVE_MS / MINUTE_MS);
+		return p.getInt(SENSITIVE, Shared.Defaults.CLIP_SENSITIVE);
 	}
 
 	static int typed(SharedPreferences p) {
-		return p.getInt(TYPED, NEVER);
+		return p.getInt(TYPED, Shared.Defaults.TYPED_SECRETS);
 	}
 
 	/** What was written before this moment is kept no more; the beginning of time when copies stay for ever. */

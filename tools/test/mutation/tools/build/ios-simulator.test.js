@@ -39,7 +39,12 @@ pace of key: 3.0 ms, at most 9.5 ms, 5 times
 pace of drawing: 1.2 ms, at most 4.0 ms, 9 times`
 	);
 const FIGURES = [...figures('color'), ...figures('picture')].join('\n');
+/** What the keyboard and its app say of each folder of a backup, for both choices. */
+const BACKUPS = ['own', 'group', 'apart', 'again']
+	.flatMap((folder) => [true, false].map((asked) => `backup.${folder}.${asked}.${asked}`))
+	.join('\n');
 const FIGURES_TOOL = JSON.stringify(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
+const BACKUPS_TOOL = JSON.stringify(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
 const PICTURES = [
 	{
 		attachments: [
@@ -58,6 +63,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	box.plant(`${OUT}/app-id.txt`, `${APP}\n`);
 	box.plant(`${OUT}/shots/old.png`, 'from the last run');
 	box.plant('tools.lib/ios-figures.cjs', `module.exports = require(${FIGURES_TOOL});`);
+	box.plant('tools.lib/ios-backups.cjs', `module.exports = require(${BACKUPS_TOOL});`);
 	for (const name of reports ?? [])
 		box.plant(`Library/Logs/DiagnosticReports/${name}`, `report ${name}`);
 	const calls = [];
@@ -73,6 +79,7 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 	const usual = (line, args) => {
 		if (line.startsWith('xcrun simctl create')) return `ID-${args.at(-1).split(' ')[0]}\n`;
 		if (line.endsWith('launchctl list')) return `12 0 UIKitApplication:${APP}[ab]\n`;
+		if (line.includes('log show') && line.includes('BEGINSWITH')) return BACKUPS;
 		if (line.includes('log show') && line.includes('--start')) return FIGURES;
 		if (line.startsWith('pgrep')) return '42\n';
 		if (line.startsWith('sudo footprint')) return 'x\n  phys_footprint: 30 MB\n';
@@ -175,6 +182,19 @@ test('the build asks for the processor of the Mac, and slow steps say their time
 	}
 });
 
+test('a folder iOS treats otherwise than asked is red, and named', async (t) => {
+	const { code, err, read } = await simulated(t, {
+		argv: ['iPhone 17'],
+		answer: (line) =>
+			line.includes('BEGINSWITH')
+				? BACKUPS.replace('backup.group.false.false', 'backup.group.true.false')
+				: undefined
+	});
+	assert.equal(code, 1);
+	assert.deepEqual(err, ['backups of iOS:\ngroup: taken is true, asked false']);
+	assert.match(read('iphone-backups.log'), /^backup\.own/);
+});
+
 /** An error as a program gives it. */
 const failure = (more) => Object.assign(new Error('Command failed'), more);
 
@@ -263,7 +283,8 @@ test('a runner that gave up before the first test is started once more, a failed
 test('figures that are missing are red', async (t) => {
 	const { code, err } = await simulated(t, {
 		argv: ['iPhone 17'],
-		answer: (line) => (line.includes('--start') ? 'built in 70 ms\n' : undefined)
+		answer: (line) =>
+			line.includes('--start') && !line.includes('BEGINSWITH') ? 'built in 70 ms\n' : undefined
 	});
 	assert.equal(code, 1);
 	assert.match(err[0], /^no figures: no figure over a color for: first, again/);

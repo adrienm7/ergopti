@@ -344,7 +344,7 @@ function main() {
 	fs.rmSync(FOLDER, { recursive: true, force: true });
 	fs.mkdirSync(FOLDER, { recursive: true });
 	const logged = Phone.listen();
-	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	const api = Phone.api();
 	// The keyboard installed anew while it is the chosen one: Android 16 then starts none, and shows none
 	const other = Phone.keyboards().find((id) => /latin/i.test(id));
 	if (other) shell('ime', 'set', other);

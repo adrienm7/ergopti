@@ -389,13 +389,13 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   offers `lua_export` in initData and runs the shared adapter's step with its own Lua (`lua_export {request, step,
 input}`, the registries' `source_export_step`, `packages/layout/layouts/src/common/engine/composer/export_step.lua`, answered by
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
-  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/platform/script_native/ergopti_lua_export.c`
+  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/platform/script_native/lua_host.c`, which also runs the word engine
   (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `common` only),
   built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/build_windows_lua_export.ps1`
-  and committed in `vendor/` with its identity (`ergopti_lua_export.json`). The AutoHotkey host offers `lua_export`
+  and committed in `vendor/` with its identity (`lua_host.json`). The AutoHotkey host offers `lua_export`
   only when that executable's SHA-256 matches its identity, stages the input in a private file, runs the step for at
-  most `source.export_step_timeout_ms` of the layout defaults and answers `luaExportResult`; until the executable is
-  committed its page keeps fengari, which stays the site's runner. A host with neither shows « converters cannot run
+  most `source.export_step_timeout_ms` of the layout defaults and answers `luaExportResult`; without it the page keeps
+  fengari, which stays the site's runner. A host with neither shows « converters cannot run
   in this window ». The export test builds the
   files through the hosts' path under Lua 5.4 and checks they are the site's bytes. It hands each file's bytes (base64) to
   the host with `source_export`; the host's store (`composer/source_store.lua` on macOS and Linux,

@@ -63,7 +63,7 @@ final class Braille extends Way {
 	void takes(String signal) {
 		hand.removeCallbacks(silence);
 		waiting = sorted(waiting + signal);
-		int pause = prefs.getInt(PAUSE, 0);
+		int pause = prefs.getInt(PAUSE, Shared.Defaults.BRAILLE_PAUSE);
 		if (pause == 0) {
 			cell();
 			return;

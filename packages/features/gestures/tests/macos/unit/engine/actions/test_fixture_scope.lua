@@ -12,6 +12,7 @@ local helpers = require("tests.helpers")
 require("settings.engine.keys")
 require("keyboard.adapters.event_tap_gate")
 require("core.ui.engine.window_opener")
+require("shortcuts.engine.actions.own_features")
 local Fixture = require("tests.support.gestures.actions_fixture")
 
 local function snapshot()

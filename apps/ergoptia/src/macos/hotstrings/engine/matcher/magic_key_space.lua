@@ -30,6 +30,7 @@ local LlmContext = require("ai.engine.api.context")
 local Logger = require("core.logger.engine.logger")
 local Keycodes = require("platform.input.keycodes")
 local km_utils = require("hotstrings.engine.expander.utils")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local text_utils = require("core.text.engine.utils")
 
 local LOG = "keymap.magic_key_space"
@@ -71,9 +72,9 @@ end
 --- @param state table The keymap's core state.
 --- @param text string What the expansion types.
 --- @return string space Empty when the setting is off, no space is wanted there, or
----   the field could not be read and may hold a password.
+---   the text is left alone, or the field could not be read and may hold a password.
 function M.after(state, text)
-	if state.magic_key_space_enabled ~= true or km_utils.window_mode_admits() == true then return "" end
+	if state.magic_key_space_enabled ~= true or QuietTyping.is_on() or km_utils.window_mode_admits() == true then return "" end
 	return rules():follows(text, front_application()) and rules().space or ""
 end
 

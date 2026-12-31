@@ -72,7 +72,7 @@ public enum Texts {
 	public enum Statistics {
 		public static let how: String = "Comment c’est compté"
 		public static let forget: String = "Effacer les statistiques"
-		public static let stays: String = "Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
+		public static let stays: String = "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
@@ -87,6 +87,10 @@ public enum Texts {
 
 	public enum Backup {
 		public static let title: String = "Profils et sauvegarde"
+		public static let systemTitle: String = "Sauvegardes du téléphone"
+		public static let system: String = "Inclure dans les sauvegardes d’{system}"
+		public static let systemHint: String = "Réglages, mots appris, adresses, statistiques et copies reviennent ainsi sur un nouveau téléphone. Les copies privées, les mots de passe et les clés des sites n’en font jamais partie"
+		public static let androidUnencrypted: String = "Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : les mots, les adresses, les copies et les images n’y vont pas."
 		public static let profiles: String = "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas."
 		public static let profile: String = "Profil « {name} »"
 		public static let back: String = "Revenir aux réglages d’avant"
@@ -112,7 +116,7 @@ public enum Texts {
 
 	public enum Words {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
-		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil."
+		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste n’est envoyée à personne ; les sauvegardes de l’appareil peuvent la contenir."
 		public static let off: String = "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
 		public static let damaged: String = "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi."
 		public static let damagedNow: String = "Mots appris abîmés : gardés à part, le clavier apprend de nouveau"
@@ -135,9 +139,6 @@ public enum Texts {
 		public static let export: String = "Exporter les mots"
 		public static let read: String = "Ajouter les mots d’un fichier"
 		public static let readHint: String = "Un mot par ligne, suivi du nombre de fois où il a été écrit. Les mots déjà connus restent."
-		public static let readNone: String = "Aucun mot à ajouter dans ce fichier"
-		public static let oneLeft: String = ", 1 ligne laissée"
-		public static let left: String = ", {count} lignes laissées"
 		public static let daysAgo: String = ", il y a {days} jours"
 		public static let written: String = "Écrit {times} fois{when}"
 		public static let notYet: String = ". Pas encore proposé"
@@ -221,5 +222,28 @@ public enum Texts {
 	public enum Settings {
 		public static let damaged: String = "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début."
 		public static let more: String = "Plus de réglages ({count})"
+	}
+
+	public enum Hotstrings {
+		public static let find: String = "Chercher dans les hotstrings actives"
+		public static let findHint: String = "Par abréviation ou par texte"
+		public static let active: String = "{count} hotstrings actives"
+		public static let none: String = "Aucune hotstring"
+		public static let others: String = "… et {count} autres"
+		public static let offered: String = "{key} écrit {text}"
+	}
+
+	public enum Learned {
+		public static let importedAdded: String = "Mots ajoutés : {count}"
+		public static let importedRaised: String = "Mots tapés plus souvent : {count}"
+		public static let importedNever: String = "Mots à ne jamais proposer : {count}"
+		public static let importedKnown: String = "Mots déjà présents : {count}"
+		public static let importedFull: String = "Mots sans place : {count}"
+		public static let importedRefused: String = "Lignes qui ne sont pas des mots : {count}"
+		public static let importFailed: String = "Le fichier n’a pas pu être lu."
+		public static let importTooBig: String = "Ce fichier est trop gros : rien n’est importé."
+		public static let importNotText: String = "Ce fichier n’est pas du texte simple : rien n’est importé."
+		public static let importNewer: String = "Ce fichier vient d’une version plus récente du programme : rien n’est importé."
+		public static let importEmpty: String = "Aucun mot n’a été trouvé dans ce fichier."
 	}
 }

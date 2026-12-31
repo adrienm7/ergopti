@@ -161,6 +161,8 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.expandsCode = settings.flag("hotCode")
+		typist.hotstrings.links = settings.number("hotLinks")
+		typist.options.teaches = settings.flag("lessons")
 		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
 		typist.options.trustsSlow = settings.flag("trustSlow")
 		typist.options.changesSelection = settings.flag("selected")
@@ -380,12 +382,16 @@ public final class KeyboardModel {
 		shift = isWanted && opens ? .once : .off
 	}
 
+	/// Whether a sentence starts at the end of a text, as Android tells its keyboards: what opens after the spaces and what
+	/// closes before them say nothing. `Capitals` then has the last word.
 	static func startsSentence(_ before: String) -> Bool {
-		var text = Substring(before)
-		while text.last == " " || text.last == "\u{00A0}" { text.removeLast() }
-		guard let last = text.last else { return true }
-		if last == "\n" { return true }
-		return text.count < before.count && ".!?…".contains(last)
+		func without(_ signs: String, _ text: Substring) -> Substring {
+			text.prefix(text.count - text.reversed().prefix(while: signs.contains).count)
+		}
+		let opened = without("\"'([{", before[...])
+		let left = without(" \t\u{00A0}\u{202F}", opened)
+		guard let last = left.last, last != "\n" else { return true }
+		return left.count < opened.count && without("\"')]}", left).last.map(".!?…".contains) ?? false
 	}
 
 	/// Whether the user asked for Shift, rather than the start of a sentence.
@@ -580,10 +586,13 @@ public final class KeyboardModel {
 	/// - Returns: What the screen has left to do.
 	public func act(_ action: String, time: Double) -> KeyAction? {
 		switch action {
-		case "start": return .move(-(target?.before.reversed().prefix { $0 != "\n" }.count ?? 0))
-		case "end": return .move(target?.after.prefix { $0 != "\n" }.count ?? 0)
 		case "lastlayout": return .lastLayout
+		case "deletestart", "deleteend":
+			typist.eraseLine(toEnd: action == "deleteend")
+			capitalize()
+			return nil
 		default:
+			if let jump = Jump(rawValue: action) { return .move(jump.characters(before: target?.before ?? "", after: target?.after ?? "")) }
 			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
 			return work(Key(kind: kind), time: time)
 		}

@@ -16,6 +16,8 @@
  * 2. The emulator ran on Android 14 alone.
  * 3. The phones install no package. A script of theirs came to load one through the
  *    build of the app, and stopped on every system before it did anything.
+ * 4. The link to a phone broke for less than a second as its log was read, and the run
+ *    said nothing of it: it looked like a fault of the keyboard (2026-12-30).
  * ==============================================================================
  */
 
@@ -31,18 +33,20 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
-const Compared = require(path.join(TOOLS, 'compare-keyboards.cjs'));
 const { frameTimes, memoryOf, processorOf, spread } = require(
 	path.join(TOOLS, 'measure-frames.cjs')
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
+const { localTransport } = require(path.join(TOOLS, 'restore-backup.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 const { emptied, groups, roles, typed, uinput } = require(
 	path.join(TOOLS, 'type-with-keyboard.cjs')
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
-const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
+const { checkComparison } = require('./lib/android-comparison-checks.cjs');
+const { checkPlaced } = require('./lib/android-fake-files.cjs');
+const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
 /** An answer of the probe: a window 1000 wide that ends at 2000, with one key on its last row. */
@@ -162,111 +166,6 @@ function checkCrashes() {
 	assert.equal(crashes(`F DEBUG : pid: 1, name: main >>> ${APP} <<<`).length, 1);
 }
 
-/** A keyboard is there when Android draws its window; one that is hidden or of an application is not. */
-function checkDrawn() {
-	const window = (name, on, visible) =>
-		`  Window #7 Window{69c2adc u0 ${name}}:\n    mIsImWindow=true\n    isOnScreen=${on}\n    isVisible=${visible}\n`;
-	assert.ok(Compared.drawn(window('InputMethod', true, true)));
-	assert.ok(!Compared.drawn(window('InputMethod', true, false)));
-	assert.ok(!Compared.drawn(window('InputMethod', false, true)));
-	assert.ok(!Compared.drawn(window('probe/probe.Field', true, true)));
-	assert.ok(
-		!Compared.drawn(window('InputMethod', false, false) + window('probe/probe.Field', true, true)),
-		'Another window on the screen does not count for the keyboard'
-	);
-}
-
-/** Keys have many colors; the plain page has few, whatever comes before the points. */
-function checkKeyed() {
-	const picture = (color, header = 16) => {
-		const [width, height] = [100, 100];
-		const raw = Buffer.alloc(header + width * height * 4);
-		raw.writeUInt32LE(width, 0);
-		raw.writeUInt32LE(height, 4);
-		for (let y = 0; y < height; y++)
-			for (let x = 0; x < width; x++) raw.writeUInt32LE(color(x, y), header + (y * width + x) * 4);
-		return raw;
-	};
-	for (const header of [12, 16]) {
-		assert.ok(!Compared.keyed(picture(() => 7, header)), 'a plain page');
-		assert.ok(Compared.keyed(picture((x) => x, header)), 'keys');
-	}
-	assert.ok(!Compared.keyed(picture((x, y) => (y < 50 ? x : 7))), 'the top of the page is not it');
-}
-
-/** One failure more than Android's own keyboard may be chance; two, or never being there, are not. */
-function checkWorse() {
-	const did = (good, tried = Compared.TIMES) => ({ deed: { good, tried } });
-	const all = Compared.TIMES;
-	assert.deepEqual(Compared.worse(did(all), did(all)), []);
-	assert.deepEqual(Compared.worse(did(all - 1), did(all)), []);
-	assert.deepEqual(Compared.worse(did(all - 2), did(all)), ['deed']);
-	assert.deepEqual(
-		Compared.worse(did(all - 3), did(all - 3)),
-		[],
-		'A fault of Android is not ours'
-	);
-	assert.deepEqual(Compared.worse(did(0, 0), did(all)), ['deed']);
-}
-
-/** Each thing is tried as often with each keyboard, and a tool that lacks time says so instead of being stopped. */
-function checkCounted() {
-	const visits = [
-		{ deeds: ['opens', 'leaves'], visit: () => [true, false] },
-		{ deeds: ['turns'], visit: () => [null] }
-	];
-	const all = Compared.TIMES;
-	assert.deepEqual(
-		Compared.count(visits, 34, () => false),
-		{
-			counts: {
-				opens: { good: all, tried: all },
-				leaves: { good: 0, tried: all },
-				turns: { good: 0, tried: 0 }
-			},
-			whole: true
-		}
-	);
-	let asked = 0;
-	const late = () => asked++ === 2;
-	const { counts, whole } = Compared.count(visits, 34, late);
-	assert.deepEqual([counts.opens, whole], [{ good: 2, tried: 2 }, false]);
-	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
-	assert.equal(deeds.length, 4, 'what the two keyboards are compared on');
-	assert.equal(new Set(deeds).size, deeds.length);
-	const { steps } = yaml('github.workflows', 'android-emulator.yml').jobs.type;
-	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
-	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
-}
-
-/** The comparison on a phone that turns, or that stays upright. */
-const onAFakePhone = (how) =>
-	spawnSync(process.execPath, [FAKE_PHONE, path.join(TOOLS, 'compare-keyboards.cjs'), how], {
-		encoding: 'utf8'
-	});
-
-/** The comparison leaves for the Home screen from a page on its side, or says that it tried nothing. */
-function checkTurnsOfTheComparison() {
-	const { status, stdout, stderr } = onAFakePhone('turns');
-	assert.equal(status, 0, stderr);
-	const { counts, left } = JSON.parse(stdout);
-	assert.ok(left.length >= Compared.TIMES, 'the Home screen is visited');
-	assert.ok(
-		left.every((side) => side),
-		'each time from a page on its side'
-	);
-	for (const [deed, { good, tried }] of Object.entries(counts))
-		assert.deepEqual([good, tried], [Compared.TIMES, Compared.TIMES], deed);
-	const stuck = JSON.parse(onAFakePhone('stays').stdout).counts;
-	assert.deepEqual(
-		Compared.untried(stuck),
-		Object.keys(counts),
-		'a phone that does not turn proves nothing'
-	);
-	const none = { good: 0, tried: 0 };
-	assert.deepEqual(Compared.untried({ a: none, b: { good: 0, tried: 1 } }), ['a']);
-}
-
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -298,7 +197,8 @@ function checkSystems() {
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
 		'measure-frames.cjs',
-		'measure-opening.cjs'
+		'measure-opening.cjs',
+		'restore-backup.cjs'
 	])
 		assert.ok(commands.includes(script), script);
 }
@@ -449,18 +349,29 @@ function checkSystemLayouts() {
 	assert.throws(() => map('ergol'), /ergol cannot write/);
 }
 
+/** The transport that keeps a backup on the phone itself, by its name of Android 8 and by the later one. */
+function checkLocalTransport() {
+	const google = '    com.google.android.gms/.backup.BackupTransportService\n';
+	for (const name of [
+		'android/com.android.internal.backup.LocalTransport',
+		'com.android.localtransport/.LocalTransport'
+	])
+		assert.equal(localTransport(`${google}  * ${name}\n`), name);
+	assert.throws(() => localTransport(google), /no local transport/);
+}
+
 checkStrokes();
+checkLink();
+checkPlaced();
+checkStart(yaml('github.workflows', 'android-emulator.yml').jobs.type.steps);
+checkLocalTransport();
 checkSystemLayouts();
 checkCovered();
 checkFloating();
 checkMoved();
 checkEmptyBelow();
 checkCrashes();
-checkDrawn();
-checkKeyed();
-checkWorse();
-checkCounted();
-checkTurnsOfTheComparison();
+checkComparison();
 checkNumbers();
 checkSystems();
 checkWithoutPackages();

@@ -604,17 +604,24 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_encryptor_gaps.ahk"] := true
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
-		Names["unit/dictionary/test_dictionary.ahk"] := true
+		Names["unit/clipboard/engine/test_history_custody.ahk"] := true
+		Names["unit/clipboard/engine/test_history_vectors.ahk"] := true
+		Names["unit/clipboard/engine/test_history_watcher.ahk"] := true
+		Names["unit/clipboard/ui/test_history_window.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
-		Names["unit/dictionary/test_dictionary_decision_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
-		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_words.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
+		Names["unit/dictionary/test_learned_words.ahk"] := true
+		Names["unit/dictionary/test_learned_words_page.ahk"] := true
+		Names["unit/dictionary/test_system_languages.ahk"] := true
+		Names["unit/dictionary/test_words.ahk"] := true
+		Names["unit/dictionary/test_words_host.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
@@ -927,6 +934,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_engine_uninterruptible.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_match_at_end.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_plan_requests.ahk"] := true
+		Names["unit/hotstrings/engine/matching/test_quiet_typing.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_ranking.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_start_state.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_synthetic_effects.ahk"] := true
@@ -1299,6 +1307,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
 		Names["unit/keyboard/engine/test_emoji_picker.ahk"] := true
+		Names["unit/keyboard/engine/test_gif_search.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -1879,6 +1888,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_unnamed_app.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
+		Names["unit/shortcuts/engine/test_emoji_combination.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
@@ -2691,17 +2701,24 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_custody.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_vectors.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_watcher.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/ui/test_history_window.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_decision_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words_page.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_system_languages.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk
@@ -3014,6 +3031,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_uninterruptible.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_match_at_end.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_plan_requests.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_quiet_typing.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_ranking.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_start_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_synthetic_effects.ahk
@@ -3386,6 +3404,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_emoji_picker.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_gif_search.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk
@@ -3966,6 +3985,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_unnamed_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_emoji_combination.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk

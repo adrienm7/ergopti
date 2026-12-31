@@ -18,7 +18,8 @@
  *   node {tools.build}/android.cjs store              draws the pictures of the store page
  *   node {tools.build}/android.cjs check-key          opens the signing key, or says why it cannot sign
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
- *                                                     checksum and the App Bundle of Google Play,
+ *                                                     checksum, the lines its crash reports
+ *                                                     need and the App Bundle of Google Play,
  *                                                     and prints its version, size and SHA-256
  *   PHONE_DATA=offline node {tools.build}/android.cjs release <folder>
  *                                                     adds the app that carries its languages
@@ -30,6 +31,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -44,44 +46,69 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK that PHONE_DATA asks for and puts it in a folder beside its checksum; gives the folder of the build. */
-function signed(folder) {
-	run('build-apk.cjs', []);
-	const { VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
-	const { OUT } = require(tool('run-tool.cjs'));
-	const apk = apkOf(require(tool('carried-files.cjs')).variant());
+/** The published file that gives a crash report of an APK the lines of the sources. */
+const mappingAsset = (apk, mapping) => apk.replace(/\.apk$/, `-${mapping}.gz`);
+
+/**
+ * Puts an APK in the folder of its release, beside its checksum.
+ * @param {string} OUT Where the build wrote.
+ * @param {string} folder The folder of the release.
+ * @param {string} apk The file of the application.
+ * @returns {string} Its size and its SHA-256, as a person reads them.
+ */
+function gather(OUT, folder, apk) {
 	fs.mkdirSync(folder, { recursive: true });
 	const bytes = fs.readFileSync(path.join(OUT, apk));
 	fs.writeFileSync(path.join(folder, apk), bytes);
 	const digest = crypto.createHash('sha256').update(bytes).digest('hex');
 	fs.writeFileSync(path.join(folder, `${apk}.sha256`), `${digest}  ${apk}\n`);
-	return {
-		OUT,
-		said: `${apk} ${VERSION_NAME}, ${(bytes.length / MEGA).toFixed(1)} MB, SHA-256 ${digest}`
-	};
+	return `${(bytes.length / MEGA).toFixed(1)} MB, SHA-256 ${digest}`;
 }
 
-/** The light app comes with its App Bundle; the offline one alone. */
+/**
+ * Puts beside the light app what goes with it: its App Bundle, and what reads the crash reports. The offline app
+ * holds the same classes, so one file reads the reports of both.
+ * @param {string} OUT Where the build wrote.
+ * @param {string} folder The folder of the release.
+ * @param {{APK: string, BUNDLE: string, MAPPING: string}} names The files of the build.
+ */
+function gatherCompanions(OUT, folder, { APK, BUNDLE, MAPPING }) {
+	const mapping = zlib.gzipSync(fs.readFileSync(path.join(OUT, MAPPING)), { level: 9 });
+	fs.writeFileSync(path.join(folder, mappingAsset(APK, MAPPING)), mapping);
+	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
+}
+
+/** Signs the APK that PHONE_DATA asks for; the light one comes with its companions, the offline one alone. */
 function release(folder) {
-	const { OUT, said } = signed(folder);
-	if (require(tool('carried-files.cjs')).variant() === 'light') {
+	run('build-apk.cjs', []);
+	const { MAPPING, VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
+	const { OUT } = require(tool('run-tool.cjs'));
+	const variant = require(tool('carried-files.cjs')).variant();
+	const APK = apkOf(variant);
+	const said = gather(OUT, folder, APK);
+	if (variant === 'light') {
 		run('build-bundle.cjs', []);
 		const { BUNDLE } = require(tool('build-bundle.cjs'));
-		fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
+		gatherCompanions(OUT, folder, { APK, BUNDLE, MAPPING });
 	}
-	console.log(said);
+	console.log(`${APK} ${VERSION_NAME}, ${said}`);
 }
 
-const [command, ...args] = process.argv.slice(2);
-if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
-else if (command === 'test') run('run-tests.cjs', args);
-else if (command === 'read' && args.length === 0) run('run-tests.cjs', ['--published']);
-else if (command === 'bench') run('bench.cjs', args);
-else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
-else if (command === 'store' && args.length === 0) run('store-pictures.cjs', []);
-else if (command === 'check-key' && args.length === 0) run('signing-key.cjs', []);
-else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
-else
-	throw new Error(
-		'usage: android.cjs libraries | test [--raise] | read | bench [options] | pictures | store | check-key | release <folder>'
-	);
+function main([command, ...args]) {
+	if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
+	else if (command === 'test') run('run-tests.cjs', args);
+	else if (command === 'read' && args.length === 0) run('run-tests.cjs', ['--published']);
+	else if (command === 'bench') run('bench.cjs', args);
+	else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
+	else if (command === 'store' && args.length === 0) run('store-pictures.cjs', []);
+	else if (command === 'check-key' && args.length === 0) run('signing-key.cjs', []);
+	else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
+	else
+		throw new Error(
+			'usage: android.cjs libraries | test [--raise] | read | bench [options] | pictures | store | check-key | release <folder>'
+		);
+}
+
+module.exports = Object.freeze({ gather, gatherCompanions, mappingAsset });
+
+if (require.main === module) main(process.argv.slice(2));

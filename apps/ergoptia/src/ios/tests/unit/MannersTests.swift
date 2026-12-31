@@ -62,7 +62,7 @@ final class MannersTests: XCTestCase {
 	// ======= Capitals =======
 
 	private func capitals() -> Capitals {
-		Capitals(shortened: ["etc", "cf", "p. ex", "e.g", "z.b", "m", "dr", "sig.ra"], titles: ["m", "dr", "sig.ra"])
+		Capitals(shortened: ["etc", "cf", "p. ex", "e.g", "z.b", "m", "dr", "sig.ra"], titles: ["m", "dr", "sig.ra"], openings: "«“")
 	}
 
 	func testADotThatEndsNothingRaisesNothing() {

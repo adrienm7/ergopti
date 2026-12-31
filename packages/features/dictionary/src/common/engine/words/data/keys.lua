@@ -96,6 +96,21 @@ function M.of_rows(rows)
 	return M.new(drawn)
 end
 
+--- The keys of any layout, from what each key of the board types without a modifier.
+--- @param board table « W3C code, left, top, width, height » of each key (word_keyboards.json).
+--- @param typed table W3C code → the character its key types; a key that types none, or several, holds no letter.
+--- @return table
+function M.of_board(board, typed)
+	local drawn = {}
+	for _, at in ipairs(board) do
+		local letter = typed[at[1]]
+		if type(letter) == "string" and Text.length(letter) == 1 then
+			drawn[#drawn + 1] = M.key(letter, at[2], at[3], at[4], at[5])
+		end
+	end
+	return M.new(drawn)
+end
+
 --- Whether two lower-case letters are on keys that touch.
 function Keys:touching(a, b)
 	local found = self.beside[a]

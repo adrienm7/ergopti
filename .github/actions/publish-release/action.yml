@@ -97,6 +97,14 @@ runs:
             exit 1
         fi
 
+    # The computers correct nothing without the words they download from their
+    # own release. The Android job uploads those files, and a release goes on
+    # without that job: this step writes the ones that did not come, then stops
+    # the job when one is not what the applications check.
+    - name: Complete and check the word files the applications download
+      shell: bash
+      run: node tools/build/release-word-files.cjs release-assets
+
     # The release's software bill of materials (tools/build/build-sbom.cjs),
     # built from the committed lockfiles and vendor manifest, so it needs no
     # network. It fails the job before the preflight when it cannot write
@@ -256,6 +264,10 @@ runs:
         fi
         if [ -e release-assets/Ergoptia-ios-offline.ipa ] && [ ! -s release-assets/Ergoptia-ios-offline.ipa.sha256 ]; then
             echo "::error::release-assets/Ergoptia-ios-offline.ipa came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android-mapping.txt.gz ]; then
+            echo "::error::release-assets/Ergoptia-android.apk came without the lines its crash reports need."
             missing=$((missing + 1))
         fi
         if [ "$missing" -gt 0 ]; then
@@ -837,7 +849,7 @@ runs:
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other. \`Ergoptia-android-mapping.txt.gz\` is for the developers: it gives a crash report the lines of the sources.
         EOF
         fi
         # Likewise for the packages of iOS (build-ios). Both languages: who installs one must know what signing means.

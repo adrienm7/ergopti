@@ -192,7 +192,11 @@ assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4')
 // ===============================
 
 assert.equal(asset('words/charset.txt'), 'abc\n');
-assert.equal(asset('words/context.toml'), 'weight = 1\n');
+assert.equal(
+	asset('words/context.toml'),
+	'weight = 1\nsign = "#"\n',
+	'the comments of the rules stay out of the package'
+);
 assert.deepEqual(
 	fs.readdirSync(box.at(APP, 'out', 'assets', 'words')).sort(),
 	['charset.txt', 'context.toml'],

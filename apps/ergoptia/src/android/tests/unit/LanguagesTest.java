@@ -75,7 +75,7 @@ public class LanguagesTest extends Bench {
 	private void begun() throws Exception {
 		start(1170);
 		Store.prefs(k).edit().putBoolean("caps", false).commit();
-		later(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
+		later(ASKS_AFTER, TimeUnit.MILLISECONDS);
 		ready();
 	}
 
@@ -155,7 +155,7 @@ public class LanguagesTest extends Bench {
 		Assert.assertTrue("The first drawing waits for nothing", site.asked.isEmpty());
 		Assert.assertEquals("natürlcih ", after("natürlcih "));
 		site.go.countDown();
-		later(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
+		later(ASKS_AFTER, TimeUnit.MILLISECONDS);
 		ready();
 		Assert.assertEquals("natürlich ", after("natürlcih "));
 		List<String> kinds = new ArrayList<String>();
@@ -240,8 +240,8 @@ public class LanguagesTest extends Bench {
 		Store.choose(c, "gallium");
 		site.go = new CountDownLatch(1);
 		start(1170);
-		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
-		Layout ours = Packs.layout(c, Store.LAYOUT);
+		ShadowLooper.idleMainLooper(ASKS_AFTER, TimeUnit.MILLISECONDS);
+		Layout ours = Packs.layout(c, Shared.Defaults.LAYOUT);
 		Assert.assertArrayEquals(ours.rows.get("KeyQ"), ((Layout) f(k, "layout")).rows.get("KeyQ"));
 		Emoji.forget();
 		Emoji.Catalog before = Emoji.searchable(c);
@@ -254,6 +254,23 @@ public class LanguagesTest extends Bench {
 		Assert.assertArrayEquals(Packs.layout(c, "gallium").rows.get("KeyQ"), ((Layout) f(k, "layout")).rows.get("KeyQ"));
 		Assert.assertFalse(Emoji.searchable(c).find("coeur", none).isEmpty());
 		Assert.assertTrue(Scores.of(c) != null && Store.items(c).size() > 800);
+	}
+
+	/** What comes while the keyboard is hidden is there when it shows again. */
+	@Test
+	public void layoutsArriveWhileTheKeyboardIsHidden() throws Exception {
+		bare();
+		Store.choose(c, "gallium");
+		site.go = new CountDownLatch(1);
+		start(1170);
+		ShadowLooper.idleMainLooper(ASKS_AFTER, TimeUnit.MILLISECONDS);
+		k.onFinishInputView(false);
+		k.shown = false;
+		site.go.countDown();
+		came();
+		k.shown = true;
+		k.onStartInputView(k.i, false);
+		Assert.assertArrayEquals(Packs.layout(c, "gallium").rows.get("KeyQ"), ((Layout) f(k, "layout")).rows.get("KeyQ"));
 	}
 
 	/** What is still to come is said where one would look for it. */
@@ -314,7 +331,7 @@ public class LanguagesTest extends Bench {
 			{ new Web.Refused(404), "Pas encore publié : nouvel essai plus tard" },
 		};
 		start(1170);
-		later(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
+		later(ASKS_AFTER, TimeUnit.MILLISECONDS);
 		Reglages a = opened();
 		site.refusal = (IOException) all[0][0];
 		row(a, "Allemand").setChecked(true);
@@ -398,7 +415,7 @@ public class LanguagesTest extends Bench {
 	public void theFirstDrawingComesBeforeTheNetwork() throws Exception {
 		start(1170);
 		Assert.assertEquals(0, phone().getNetworkCallbacks().size());
-		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
+		ShadowLooper.idleMainLooper(ASKS_AFTER, TimeUnit.MILLISECONDS);
 		Assert.assertEquals("languages and emojis", 2, phone().getNetworkCallbacks().size());
 	}
 

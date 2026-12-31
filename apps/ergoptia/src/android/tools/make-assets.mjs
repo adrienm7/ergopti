@@ -296,11 +296,15 @@ function styles() {
 
 /** The letters a word may hold, and the numbers the engine decides with. */
 function rules() {
-	for (const file of ['common/charset.txt', 'languages/context.toml'])
-		fs.copyFileSync(
-			feature('dictionary/catalog', file),
-			path.join(ASSETS, 'words', path.basename(file))
-		);
+	fs.copyFileSync(
+		feature('dictionary/catalog/common/charset.txt'),
+		path.join(ASSETS, 'words', 'charset.txt')
+	);
+	// The comments explain the rules to who writes them: the phone would only carry them.
+	fs.writeFileSync(
+		path.join(ASSETS, 'words', 'context.toml'),
+		read(feature('dictionary/catalog/languages/context.toml')).replace(/^(?:#.*)?\n/gm, '')
+	);
 }
 
 /** The corpora the layouts are measured on, by language. */
@@ -408,7 +412,10 @@ for (const folder of ['braille', 'layouts', 'words']) fs.mkdirSync(path.join(ASS
 rules();
 pen();
 braille();
-fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
+fs.writeFileSync(
+	path.join(ASSETS, 'settings.json'),
+	JSON.stringify(makeData.settingsPages().pages)
+);
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));

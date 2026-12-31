@@ -369,11 +369,16 @@ public abstract class Bench {
 		}
 	}
 
+	/** When a keyboard that starts asks for its files: once its keys are drawn, then once nothing else waits for the network. */
+	static final long ASKS_AFTER = Clavier.TIDY_MS + Downloads.LISTENS_AFTER;
+
 	/**
 	 * Waits for the words that come: for the thread that brings them to have nothing left, for the main thread to hear of
 	 * it, which may ask for more, then for the readings that follow. Only for a file nothing holds back.
 	 */
 	static void came() throws Exception {
+		// The keyboard asks for its files once its keys are drawn, or after a moment without any.
+		ShadowLooper.idleMainLooper(Clavier.TIDY_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();

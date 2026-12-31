@@ -78,6 +78,13 @@ enum Store {
 		return folder
 	}()
 
+	/// What no backup takes.
+	static let apartFolder: URL = {
+		let folder = ownFolder.appendingPathComponent("apart")
+		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		return folder
+	}()
+
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
@@ -112,7 +119,8 @@ enum Store {
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) }
+			?? SystemBackup.first(catalog, noted: UserDefaults.standard.object(forKey: SystemBackup.row) as? Bool)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
@@ -122,7 +130,30 @@ enum Store {
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
 
-	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+	static func save(_ settings: Settings) throws {
+		try settings.encoded().write(to: settingsFile, options: .atomic)
+		followBackups(settings)
+	}
+
+	/// Asks iOS to take in its backups what the user wants there, and nothing else. It is asked of the folders: a file loses
+	/// such a value each time it is written.
+	static func followBackups(_ settings: Settings) {
+		let isWanted = settings.flag(SystemBackup.row)
+		UserDefaults.standard.set(isWanted, forKey: SystemBackup.row)
+		var folders: [(SystemBackup.Folder, URL)] = [(.own, ownFolder), (.apart, apartFolder)]
+		// Without full access the keyboard may only read the folder of the app, which sees to it.
+		if !isKeyboard, let group { folders += [(.group, group), (.again, madeLanguageFiles())] }
+		for (folder, place) in folders {
+			var (place, values) = (place, URLResourceValues())
+			values.isExcludedFromBackup = !folder.isTaken(isWanted)
+			do { try place.setResourceValues(values) } catch { log.error("iOS was not told what to back up: \(error)") }
+			#if DEBUG
+				let read = try? URL(fileURLWithPath: place.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+				let (taken, asked) = (read != true, folder.isTaken(isWanted))
+				log.notice("backup.\(folder.rawValue, privacy: .public).\(taken, privacy: .public).\(asked, privacy: .public)")
+			#endif
+		}
+	}
 
 	/// Keeps the picture behind the keys, or removes it.
 	static func save(picture: Data?) throws {
@@ -149,6 +180,14 @@ enum Store {
 
 	/// Where the app puts them. Without a folder both share, the keyboard sees only those of an offline application.
 	static var languageFiles: URL { shared.appendingPathComponent(LanguageFiles.folder) }
+	/// The same folder, made when nothing came yet: iOS is told of its backups before anything enters it.
+	private static func madeLanguageFiles() -> URL {
+		do { try FileManager.default.createDirectory(at: languageFiles, withIntermediateDirectories: true) } catch {
+			log.error("no folder for the files of the languages: \(error)")
+		}
+		return languageFiles
+	}
+
 	/// Those an offline application carries, ready for the keyboard; the folder of a light one is empty.
 	static let carriedFiles = resources.deletingLastPathComponent().appendingPathComponent(LanguageFiles.folder)
 	/// When one of them last came or left, so that the keyboard reads them again only then.
@@ -378,13 +417,7 @@ enum Store {
 		return kept(touchesFile, Aims.checked)
 	}
 
-	/// Keeps where the fingers fall on this device alone: no backup takes it.
-	static func save(touches: Data) throws {
-		try touches.write(to: touchesFile, options: .atomic)
-		var (file, values) = (touchesFile, URLResourceValues())
-		values.isExcludedFromBackup = true
-		try file.setResourceValues(values)
-	}
+	static func save(touches: Data) throws { try touches.write(to: touchesFile, options: .atomic) }
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	static func thumbs(_ settings: Settings) -> Thumbs {

@@ -477,4 +477,19 @@ public class MemesTest extends Bench {
 		}
 		return null;
 	}
+
+	/** The words are lost and no others can be written: the pictures are there all the same. */
+	@Test
+	public void picturesStayWhenTheirWordsCannotBeWritten() throws Exception {
+		start(1170);
+		File f = new File(k.getFilesDir(), "memes");
+		Assert.assertTrue(f.isDirectory() || f.mkdir());
+		Store.write(new File(f, "meme-7.png"), "x");
+		Store.write(new File(f, "words.json"), "[[");
+		Assert.assertTrue(new File(f, "words.part").mkdir());
+		List<Memes.Meme> all = Memes.all(k);
+		Assert.assertEquals(1, all.size());
+		Assert.assertEquals("meme-7.png", all.get(0).file);
+		Assert.assertFalse(new File(f, "words.json").exists());
+	}
 }

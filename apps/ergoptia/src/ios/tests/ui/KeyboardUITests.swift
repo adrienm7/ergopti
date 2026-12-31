@@ -438,6 +438,34 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertTrue(app.sliders["width"].waitForExistence(timeout: KeyboardUITests.patience))
 	}
 
+	/// The page of hotstrings finds an active one by a word of its text.
+	func testFindsAHotstring() {
+		openSettings("hotstrings")
+		let search = app.searchFields.firstMatch
+		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
+		search.tap()
+		waitForTheKeys()
+		search.typeText("bonjour")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the hotstring of the word is found")
+		picture("hotstrings-search")
+		search.typeText("zzz")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForNonExistence(timeout: KeyboardUITests.patience), "no hotstring holds « bonjourzzz »")
+	}
+
+	/// Who wants nothing in the backups of iOS says so among them, and the keyboard follows: the run reads in its log what iOS
+	/// was told, with and without (ios-backups.cjs).
+	func testLeavesTheBackupsOfIOS() {
+		_ = open("try")
+		launch()
+		openSettings("backup")
+		let choice = app.switches["systemBackup"].firstMatch
+		for _ in 0..<6 where !choice.exists || !choice.isHittable { app.swipeUp() }
+		XCTAssertEqual(choice.value as? String, "1", "the backups have it at first")
+		picture("system-backup")
+		launch("\"systemBackup\": false")
+		_ = open("try")
+	}
+
 	/// A profile says what it changes before it does, then the settings of before come back.
 	func testTriesAProfile() {
 		openSettings("backup")

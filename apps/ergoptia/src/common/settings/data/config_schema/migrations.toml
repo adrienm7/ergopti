@@ -147,7 +147,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 32
+current_version = 33
 unstamped_version = 2
 oldest_version = 20
 
@@ -554,4 +554,14 @@ reason = "The metrics vault is always on (maintainer decision of 2026-12-24): wh
 ops = [
 	{ op = "set_if_absent_when", section = "metrics", key = "never_clear", value = true, when = [{ section = "metrics", key = "encrypt", value = true }] },
 	{ op = "delete", section = "metrics", key = "encrypt" },
+]
+
+[steps.v32_to_v33]
+from = 32
+to = 33
+drivers = ["ahk", "hs", "linux"]
+reason = "What the dictionary does with a mistake has three answers, as on the phones: correct it, only offer the correction, or nothing. The switch that corrected becomes that choice: on corrects, off does nothing."
+ops = [
+	{ op = "rename", section = "hotstrings.dictionary", key = "autocorrect", to_key = "correct" },
+	{ op = "map_value", section = "hotstrings.dictionary", key = "correct", map = [{ from = true, to = "auto" }, { from = false, to = "off" }] },
 ]

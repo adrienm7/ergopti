@@ -1,0 +1,97 @@
+{
+	"_comment": "Where an action takes the cursor, « | », and what it erases, on every phone keyboard. ends: those that Android asks the application for, with the keys of a computer.",
+	"cases": [
+		{
+			"action": "paraprev",
+			"from": "un\ndeux tr|ois",
+			"to": "un\n|deux trois"
+		},
+		{
+			"action": "paraprev",
+			"from": "un\n|deux trois",
+			"to": "|un\ndeux trois"
+		},
+		{
+			"action": "paraprev",
+			"from": "|un\ndeux",
+			"to": "|un\ndeux"
+		},
+		{
+			"action": "paraprev",
+			"from": "un\n\n|deux",
+			"to": "un\n|\ndeux"
+		},
+		{
+			"action": "paranext",
+			"from": "u|n\ndeux",
+			"to": "un\n|deux"
+		},
+		{
+			"action": "paranext",
+			"from": "un\nd|eux",
+			"to": "un\ndeux|"
+		},
+		{
+			"action": "paranext",
+			"from": "un\ndeux|",
+			"to": "un\ndeux|"
+		},
+		{
+			"action": "deletestart",
+			"from": "un\ndeux |trois",
+			"to": "un\n|trois"
+		},
+		{
+			"action": "deletestart",
+			"from": "un\n|deux",
+			"to": "un\n|deux"
+		},
+		{
+			"action": "deletestart",
+			"from": "un 👩‍🚀 é|t",
+			"to": "|t"
+		},
+		{
+			"action": "deleteend",
+			"from": "un| deux\ntrois",
+			"to": "un|\ntrois"
+		},
+		{
+			"action": "deleteend",
+			"from": "un|\ndeux",
+			"to": "un|\ndeux"
+		},
+		{
+			"action": "deleteend",
+			"from": "u|n 👩‍🚀",
+			"to": "u|"
+		}
+	],
+	"ends": [
+		{
+			"action": "start",
+			"from": "un\ndeux tr|ois",
+			"to": "un\n|deux trois"
+		},
+		{
+			"action": "start",
+			"from": "|un",
+			"to": "|un"
+		},
+		{
+			"action": "end",
+			"from": "un\nde|ux\ntrois",
+			"to": "un\ndeux|\ntrois"
+		},
+		{
+			"action": "docstart",
+			"from": "un\ndeux\ntr|ois",
+			"to": "|un\ndeux\ntrois"
+		},
+		{
+			"action": "docend",
+			"from": "u|n\ndeux\ntrois",
+			"to": "un\ndeux\ntrois|"
+		}
+	]
+}

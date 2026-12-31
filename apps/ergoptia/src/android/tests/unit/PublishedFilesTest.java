@@ -56,7 +56,7 @@ public class PublishedFilesTest extends Bench {
 		Assert.assertEquals("the list is signed for this application", FileCatalog.NEWER, list.verdict);
 		bare();
 		start(1170);
-		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, TimeUnit.MILLISECONDS);
+		ShadowLooper.idleMainLooper(ASKS_AFTER, TimeUnit.MILLISECONDS);
 		came();
 		Set<String> kinds = new TreeSet<String>();
 		int words = 0;

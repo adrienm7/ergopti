@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "android-tools-resources",
-			"ordinal": 1440,
+			"ordinal": 1439,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "rename-folder",
-			"ordinal": 1441,
+			"ordinal": 1440,
 			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-folder.cjs"],
@@ -634,7 +634,7 @@
 		},
 		{
 			"id": "android-tools-bundle",
-			"ordinal": 1475,
+			"ordinal": 1474,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
@@ -650,6 +650,14 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "release-word-files",
+			"ordinal": 1486,
+			"name": "a release holds every word file its applications download, with the bytes they check, or it is not published",
+			"cmd": "node",
+			"args": ["tools/test/test-release-word-files.cjs"],
+			"repro": "npm run test:release-word-files"
 		}
 	]
 }

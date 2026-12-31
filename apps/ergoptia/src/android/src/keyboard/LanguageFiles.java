@@ -316,7 +316,7 @@ final class LanguageFiles {
 		l.looked = p.getLong(LOOKED, l.looked);
 		l.tried = p.getLong(TRIED, l.tried);
 		l.failures = p.getInt(FAILURES, 0);
-		l.automatic = Store.prefs(c).getBoolean(AUTOMATIC, true);
+		l.automatic = Store.prefs(c).getBoolean(AUTOMATIC, Shared.Defaults.FRESH_WORDS);
 		l.held = held;
 		return l;
 	}

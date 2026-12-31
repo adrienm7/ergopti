@@ -206,7 +206,7 @@ test('with its words, the keyboard must correct a mistake of French', (t) => {
 		...CARRIED,
 		fault: (line) => (line.endsWith('write-french') ? { stderr: 'timeout' } : undefined)
 	});
-	assert.match(frozen.problems['34-corrected'][0], /^adb .* failed: timeout$/);
+	assert.match(frozen.problems['34-corrected'][0], /^adb .* failed \(1\): timeout$/);
 	assert.match(frozen.read('stacks.txt'), /\$ top -H/, 'what it was doing is kept');
 });
 

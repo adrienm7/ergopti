@@ -415,6 +415,12 @@ function requireValue(schema, key, value) {
 				"min": 1,
 				"max": 10
 			},
+			"hotstrings.dictionary.learn_times": {
+				"file": "config.toml",
+				"type": "integer",
+				"min": 1,
+				"max": 10
+			},
 			"hotstrings.dynamic.user_code.time_activation_seconds": {
 				"file": "config.toml",
 				"type": "decimal",
@@ -643,6 +649,7 @@ function requireValue(schema, key, value) {
 		"HOTSTRINGS_IDLE_RESET_SECONDS": "hotstrings.idle_reset_seconds",
 		"HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS": "hotstrings.backspace_restore_window_ms",
 		"HOTSTRINGS_CASCADE_MAX_ARROWS": "hotstrings.cascade_max_arrows",
+		"HOTSTRINGS_DICTIONARY_LEARN_TIMES": "hotstrings.dictionary.learn_times",
 		"HOTSTRINGS_DYNAMIC_USER_CODE_TIME_ACTIVATION_SECONDS": "hotstrings.dynamic.user_code.time_activation_seconds",
 		"HOTSTRINGS_CONFIG_ANY_DELAY": "hotstrings_config.*.delay",
 		"HOTSTRINGS_CONFIG_ANY_ANY_DELAY": "hotstrings_config.*.*.delay",

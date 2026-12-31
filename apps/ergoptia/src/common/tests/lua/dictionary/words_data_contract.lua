@@ -85,7 +85,7 @@ end
 
 --- The rules of one language, written as context.toml does.
 local function rules(lines)
-	return engine("data.rules").new("[correction]\nmin_stem = 2\n[languages.fr]\n" .. table.concat(lines, "\n"))
+	return engine("data.rules").new("[correction]\nmin_stem = 2\nsubject_reach = 3\nsubject_words = 4\n[languages.fr]\n" .. table.concat(lines, "\n"))
 end
 
 local function rule_cases(helpers)

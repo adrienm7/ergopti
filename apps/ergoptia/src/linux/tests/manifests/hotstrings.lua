@@ -101,6 +101,7 @@ return {
 	"tests.unit.hotstrings.engine.catalogue.test_readable_source_notice",
 	"tests.unit.hotstrings.engine.catalogue.test_readable_source_multiline",
 	"tests.unit.hotstrings.engine.expander.test_daemon_typed_sum",
+	"tests.unit.hotstrings.engine.expander.test_quiet_typing",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_capital_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_controls",

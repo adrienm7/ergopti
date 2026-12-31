@@ -22,6 +22,7 @@
 
 'use strict';
 
+const { ARCHIVE_CONDITIONS } = require('./ci-android-conditions.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const UPDATE_PROOF_BOX = repoPaths.rel('github.workflows', 'macos-update-proof.yml');
@@ -110,39 +111,20 @@ const PHONE_STEP_CONDITIONS = Object.freeze([
 ]);
 
 /**
- * The conditional steps of the packages and of the words of the computers. Only a release is
- * signed, uploaded and said to have failed; the report of Android is always kept.
+ * The conditional steps of the packages and of the words of the computers, beside those of
+ * ci-android-conditions.cjs.
  * @param {string} entry The workflow of every change.
  * @param {string} release The workflow of a release.
  * @returns {string[][]} The workflow, the job, the step and its condition.
  */
 function packageStepConditions(entry, release) {
-	const android = [
-		[entry, 'android'],
-		[release, 'android-apk']
-	].flatMap(([rel, job]) =>
-		[
-			['Require the signing key of a release', "inputs.release == 'true'"],
-			['Open the signing key of a release', "inputs.release == 'true'"],
-			['Keep the coverage report and the pictures of the screens', 'always()'],
-			['Sign the APK of the release', "inputs.release == 'true'"],
-			['Sign the offline APK of the release', "inputs.release == 'true'"],
-			['Upload the offline APK as a release asset', "inputs.release == 'true'"],
-			['Upload the APK as a release asset', "inputs.release == 'true'"],
-			['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
-			[
-				'Say what the release misses',
-				"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
-			]
-		].map(([name, condition]) => [rel, job, name, condition])
-	);
 	return [
-		...android,
 		[release, 'phone-files', 'Make and sign the files of the languages', PRERELEASE_ONLY],
 		[release, 'phone-files-read', 'Read the files of the languages', PRERELEASE_ONLY],
 		...['Set up Java', 'Install the Android build tools', 'Keep the libraries between runs'].map(
 			(name) => [release, 'phone-files-read', name, "inputs.phone == 'android'"]
 		),
+		...ARCHIVE_CONDITIONS.map((condition) => [release, 'phone-files-read', ...condition]),
 		...[
 			[entry, 'android'],
 			[release, 'android-apk'],

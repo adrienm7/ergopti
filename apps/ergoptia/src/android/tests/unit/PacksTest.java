@@ -58,7 +58,7 @@ public class PacksTest extends Bench {
 		Store.choose(c, "gallium");
 		Layout meanwhile = Store.layout(c);
 		Assert.assertEquals("gallium", meanwhile.id);
-		Assert.assertArrayEquals(Packs.layout(c, Store.LAYOUT).rows.get("KeyQ"), meanwhile.rows.get("KeyQ"));
+		Assert.assertArrayEquals(Packs.layout(c, Shared.Defaults.LAYOUT).rows.get("KeyQ"), meanwhile.rows.get("KeyQ"));
 		words(c);
 		Assert.assertEquals(before.name, Store.layout(c).name);
 		Assert.assertArrayEquals(before.rows.get("KeyQ"), Store.layout(c).rows.get("KeyQ"));

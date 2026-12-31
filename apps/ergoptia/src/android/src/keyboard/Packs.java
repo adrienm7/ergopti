@@ -46,7 +46,7 @@ final class Packs {
 
 	/** Our own layout under the name of one that is still to come: the keys write meanwhile. */
 	static Layout standIn(Context c, String id) throws IOException {
-		return parsed(id, usual(c, Store.LAYOUT));
+		return parsed(id, usual(c, Shared.Defaults.LAYOUT));
 	}
 
 	static Layout parsed(String id, String found) throws IOException {

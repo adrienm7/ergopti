@@ -40,6 +40,62 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Taught: Decodable {
+		struct Entry: Decodable {
+			let trigger, output: String
+		}
+		struct Case: Decodable {
+			let text: String
+			let shown: String?
+		}
+		let hotstrings: [Entry]
+		let cases: [Case]
+	}
+
+	func testTheHotstringThatWouldHaveWrittenAWord() throws {
+		let all = try JSONDecoder().decode(Taught.self, from: cases("lessons_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 11)
+		let hotstrings = Hotstrings()
+		for own in all.hotstrings { hotstrings.add(own.trigger, own.output, [], priority: 0) }
+		let lessons = Lessons(hotstrings)
+		for item in all.cases { XCTAssertEqual(lessons.of(item.text).map(Lessons.shown), item.shown, item.text) }
+	}
+
+	private struct Moves: Decodable {
+		struct Case: Decodable {
+			let action, from, to: String
+		}
+		let cases, ends: [Case]
+	}
+
+	/// An action moves the cursor or erases up to the end of its line, and Undo gives back what it erased.
+	func testAnActionMovesTheCursorOrErasesTheLine() throws {
+		let all = try JSONDecoder().decode(Moves.self, from: cases("caret_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 12)
+		XCTAssertEqual(all.ends.count, 5)
+		for item in all.cases + all.ends {
+			let field = Field()
+			func place(_ text: String) -> [String] { text.components(separatedBy: "|") }
+			(field.before, field.after) = (place(item.from)[0], place(item.from)[1])
+			let model = try Fixtures.model(field, Fixtures.words())
+			if case .move(let by) = model.act(item.action, time: 0) { field.move(by) }
+			XCTAssertEqual([field.before, field.after], place(item.to), "\(item.action) in \(item.from)")
+			guard item.action.hasPrefix("delete") else { continue }
+			XCTAssertNil(model.act("undo", time: 1))
+			XCTAssertEqual(field.before + field.after, place(item.from).joined(), "undo after \(item.action) in \(item.from)")
+		}
+	}
+
+	/// With a selection, only the selection goes, as with the keys of a Mac.
+	func testErasingTheLineErasesTheSelectionAlone() throws {
+		for action in ["deletestart", "deleteend"] {
+			let field = Field()
+			(field.before, field.selected, field.after) = ("un ", "deux", " trois")
+			_ = try Fixtures.model(field, Fixtures.words()).act(action, time: 0)
+			XCTAssertEqual([field.before, field.selected, field.after], ["un ", nil, " trois"], action)
+		}
+	}
+
 	func testANoBreakSpaceTiesAUnitAndAFrenchSign() throws {
 		let all = try JSONDecoder().decode(Tied.self, from: cases("no_break_vectors"))
 		let rules = try Fixtures.rules()
@@ -82,6 +138,69 @@ final class SharedCasesTests: XCTestCase {
 			typist.type(item.typed)
 			let expected = item.to?.replacingOccurrences(of: "¦", with: "") ?? parts[0] + item.typed + parts[2]
 			XCTAssertEqual(field.before + field.after, expected, "\(item.typed) over \(item.from)")
+		}
+	}
+
+	private struct Held: Decodable {
+		struct Case: Decodable {
+			let offered, word: String
+			let learns: Bool
+			let again: Bool?
+			let answers: [String]
+		}
+
+		let cases: [Case]
+	}
+
+	private static func name(_ answer: Typist.Answer) -> String {
+		switch answer {
+		case .learn: "learn"
+		case .forget: "forget"
+		case .keep: "keep"
+		}
+	}
+
+	func testAHeldWordIsLearnedOrForgotten() throws {
+		let all = try JSONDecoder().decode(Held.self, from: cases("held_word_vectors")).cases
+		XCTAssertGreaterThan(all.count, 5)
+		for item in all {
+			let words = try Fixtures.words()
+			if item.again == true { words.keep(item.word) }
+			let typist = Typist(
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(),
+				words: words, target: Field())
+			typist.options.learns = item.learns
+			let isTyped = item.offered == "typed"
+			let tip = Tip(label: isTyped ? "« \(item.word) »" : item.word, kind: isTyped ? .keep : .word, removed: item.word)
+			let answers = typist.answers(tip)
+			XCTAssertEqual(answers.map(SharedCasesTests.name), item.answers, "\(item.offered) \(item.word)")
+			guard case .learn(let word)? = answers.first else { continue }
+			typist.answer(answers[0], tip)
+			XCTAssertTrue(words.knows(word), "\(word) is known from now on")
+			XCTAssertEqual(typist.answers(tip), [], "\(word) is learned once")
+		}
+	}
+
+	private struct Raised: Decodable {
+		struct Case: Decodable {
+			let before: String
+			let up: Bool
+			let words: Bool?
+		}
+
+		let cases: [Case]
+	}
+
+	/// Shift opens where Android opens it, and the words offered there agree.
+	func testShiftOpensAtTheStartOfASentence() throws {
+		let all = try JSONDecoder().decode(Raised.self, from: cases("capital_vectors")).cases
+		XCTAssertGreaterThan(all.count, 30)
+		let words = try Fixtures.words(offered: ["fr", "en"])
+		for item in all {
+			var capitals = words.capitals
+			let isStart = KeyboardModel.startsSentence(item.before)
+			XCTAssertEqual(capitals.opens(item.before, isStart: isStart), item.up, "Shift after « \(item.before) »")
+			XCTAssertEqual(words.takesCapital(item.before), item.words ?? item.up, "a word after « \(item.before) »")
 		}
 	}
 

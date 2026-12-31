@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/tests/unit/LearnedTests.swift
 
+import ErgoptiDictionary
 import Foundation
 import XCTest
 
@@ -22,7 +23,7 @@ final class LearnedTests: XCTestCase {
 		XCTAssertEqual(list.found("", .recent).map(\.word), ["étoilix", "ergoptix", "zorblax"])
 		XCTAssertEqual(list.found("", .alphabet).map(\.word), ["ergoptix", "étoilix", "zorblax"])
 		XCTAssertEqual(list.found(" ETO", .frequent).map(\.word), ["étoilix"])
-		XCTAssertEqual(list.file, "zorblax\t3\nétoilix\t2\nergoptix\t1\n")
+		XCTAssertEqual(list.file(try rules()), "# learned words, version 1\nzorblax\t3\nétoilix\t2\nergoptix\t1\n")
 		let today = LearnedWord.day()
 		XCTAssertEqual(list.words[0].used(least: 2), "Écrit 3 fois, aujourd’hui")
 		XCTAssertEqual(list.words[2].used(least: 2, today: today + 1), "Écrit 1 fois, hier. Pas encore proposé")
@@ -73,9 +74,57 @@ final class LearnedTests: XCTestCase {
 		}
 	}
 
+	/// A file goes from one phone to another: nothing known is lost, and what this one says wins.
 	func testAFileGivesItsWords() throws {
-		let (words, left) = try rules().read("ergoptix\t7\r\n\nzorblax\nZorblax\t2\nxy\nmot faux\t3\nautre\tbeaucoup\n", added: 5)
-		XCTAssertEqual(words, ["ergoptix": 7, "zorblax": 5, "autre": 5])
-		XCTAssertEqual(left, 2)
+		let (rules, words) = (try rules(), try Fixtures.words())
+		for text in ["zorblax", "zorblax", "vieux"] { words.learn(text) }
+		words.ban("ergoptix")
+		let here = list(words)
+		let file = "# learned words, version 1\nZorblax\t7\r\nnouvix\t3\nvieux\t1\nergoptix\t9\n!truquix\nmot faux\t3\nслово\t2\n"
+		let change = here.change(try rules.file(Data(file.utf8)), rules, least: 2)
+		XCTAssertEqual(
+			change.said,
+			"Mots ajoutés : 1\nMots tapés plus souvent : 1\nMots à ne jamais proposer : 1\nMots déjà présents : 2\nLignes qui ne sont pas des mots : 2")
+		words.fulfil(change.states.mapValues { Wish($0) })
+		let now = list(words)
+		XCTAssertEqual(Set(now.words.map { "\($0.word) \($0.times)" }), ["zorblax 7", "nouvix 3", "vieux 1"])
+		XCTAssertEqual(now.banned, ["ergoptix", "truquix"])
+		XCTAssertEqual(now.file(rules), "# learned words, version 1\nzorblax\t7\nnouvix\t3\nvieux\t1\n!ergoptix\n!truquix\n")
+		XCTAssertTrue(now.change(try rules.file(Data(now.file(rules).utf8)), rules, least: 2).states.isEmpty, "the same file again changes nothing")
+	}
+
+	/// A word sent away stays so, whichever apostrophe it was sent away or is typed with.
+	func testAWordSentAwayHasOneSpelling() throws {
+		let words = try Fixtures.words()
+		words.ban("Prud'hommix")
+		XCTAssertEqual(words.known.banned, ["prud’hommix"])
+		let file = LearnedFile.text(times: ["prud'hommix": 4, "nouvix": 2], never: Set(words.known.banned), try rules().limits)
+		XCTAssertEqual(file, "# learned words, version 1\nnouvix\t2\n!prud’hommix\n")
+		words.fulfil(["prud'hommix": Wish(.forgotten)])
+		XCTAssertEqual(words.known.banned, [])
+	}
+
+	/// A full memory forgets no word for those of a file: they are left out, and said to be.
+	func testAFileTakesNoPlaceOfAnother() throws {
+		var rules = try rules()
+		rules.mostKept = 2
+		let words = try Fixtures.words()
+		words.learn("zorblax")
+		let change = list(words).change(try rules.file(Data("nouvix\t3\ngrandix\t9\n".utf8)), rules, least: 2)
+		XCTAssertEqual(change.times, ["grandix": 9])
+		XCTAssertEqual(change.said, "Mots ajoutés : 1\nMots sans place : 1")
+	}
+
+	func testAFileThatIsNotOneChangesNothing() throws {
+		let (rules, here) = (try rules(), LearnedList(words: [], banned: [], wishes: [:]))
+		func why(_ data: Data) -> String? {
+			let (states, said) = here.bring(data, rules, least: 2)
+			return states.isEmpty ? said : nil
+		}
+		XCTAssertNil(why(Data("zorblax\n".utf8)))
+		XCTAssertEqual(why(Data("# learned words, version 2\nzorblax\n".utf8)), Texts.Learned.importNewer)
+		XCTAssertEqual(why(Data("12\nслово\n".utf8)), Texts.Learned.importEmpty)
+		XCTAssertEqual(why(Data([0xFF, 0xFE, 0x41])), Texts.Learned.importNotText)
+		XCTAssertEqual(why(Data(repeating: 0x61, count: Tuning.Learned.importMostBytes + 1)), Texts.Learned.importTooBig)
 	}
 }

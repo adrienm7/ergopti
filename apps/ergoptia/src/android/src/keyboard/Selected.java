@@ -68,7 +68,7 @@ final class Selected {
 
 	/** Fills the bar for the selection. False when nothing is selected. */
 	boolean offer(List<Tip> l) {
-		if (!Store.prefs(k).getBoolean(ON, true)) return false;
+		if (!Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED)) return false;
 		final String s = selection();
 		if (s.trim().isEmpty()) return false;
 		Tip star = new Tip("", "Hotstring", null) {
@@ -133,7 +133,7 @@ final class Selected {
 
 	/** Asks for the abbreviation of the selection. False when nothing is selected. */
 	boolean make() {
-		String s = Store.prefs(k).getBoolean(ON, true) ? selection().trim() : "";
+		String s = Store.prefs(k).getBoolean(ON, Shared.Defaults.SELECTED) ? selection().trim() : "";
 		if (s.isEmpty()) return false;
 		text = s;
 		input = new PageInput(

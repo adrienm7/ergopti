@@ -669,6 +669,13 @@ assemble_app() {
 	# a trace names the repository's lines. Before codesign seals the resources.
 	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
 		|| fail "The staged Lua sources could not be compacted."
+	# Its pages and data carry none either, by the rule the three computers share.
+	# Real parsers find the comments: the locked packages, when the clone has none.
+	[ -d "$REPO_ROOT/node_modules" ] \
+		|| npm ci --prefix "$REPO_ROOT" --ignore-scripts --no-audit --no-fund \
+		|| fail "The packages that read the pages could not be installed."
+	node "$REPO_ROOT/tools/build/compact-bundle-sources.cjs" macos --tree "$app_root/common" \
+		|| fail "The staged pages could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.

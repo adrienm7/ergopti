@@ -52,7 +52,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	/** The background of the theme, plain or from one color to the other, then what the user put on it. */
 	void refresh(Palette colors) {
 		SharedPreferences s = Store.prefs(getContext());
-		String k = s.getString("back", ""),
+		String k = s.getString("back", Shared.Defaults.BACK),
 			t = k + s.getLong("backAt", 0);
 		if (colors.top == colors.back) setBackgroundColor(colors.back);
 		else if (colors.top != above || colors.back != under) setBackground(
