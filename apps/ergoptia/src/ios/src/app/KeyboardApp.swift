@@ -20,6 +20,9 @@ final class AppModel: ObservableObject {
 	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
 	let finder: SettingsFinder
+	/// The search of the settings, nil until something is first looked for, and the layout whose letters it was told.
+	@Published var search: SettingsFinder.Ready?
+	var searchLayout: String?
 	/// What the keyboard learned from the user, and when it said so.
 	private(set) var known: (known: Store.Known, date: Date)?
 	/// What the keyboard counted, and when it said so.

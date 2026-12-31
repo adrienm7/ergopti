@@ -806,7 +806,10 @@
 		{
 			"id": "touch-keyboard-tuning",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/tuning.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "finder keeps most and gains maybes, how many answers the search is not sure of are shown. What a word was worth moves to the search engine. A file of version 1 has no maybes: 5."
+			}
 		},
 		{
 			"id": "touch-keyboard-texts",

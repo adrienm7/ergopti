@@ -6421,7 +6421,7 @@
 			}
 		},
 		"touch-keyboard-tuning": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_comment": ["string"],
 				"aims": ["table"],
@@ -6496,15 +6496,8 @@
 				"fields.least": ["number"],
 				"fields.wide": ["number"],
 				"finder": ["table"],
-				"finder.begins": ["number"],
-				"finder.forgiven": ["number"],
-				"finder.inName": ["number"],
-				"finder.inRest": ["number"],
-				"finder.insideName": ["number"],
-				"finder.insideRest": ["number"],
 				"finder.maybes": ["number"],
 				"finder.most": ["number"],
-				"finder.singular": ["number"],
 				"guess": ["table"],
 				"guess.againMs": ["number"],
 				"guess.most": ["number"],

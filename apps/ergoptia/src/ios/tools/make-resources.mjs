@@ -62,7 +62,8 @@ const SHARED = [
 	'boards.json',
 	'scores.tsv',
 	'emoji-list.txt',
-	'emoji-license.txt'
+	'emoji-license.txt',
+	'settings-search.tsv'
 ];
 /** The languages with a vocabulary, and the folder of their context. */
 const LANGUAGES = { fr: 'french', en: 'english' };
@@ -117,7 +118,7 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+	for (const name of ['settings-questions.tsv', 'cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }

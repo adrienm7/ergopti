@@ -65,15 +65,8 @@
 		"mostGone": 24
 	},
 	"finder": {
-		"forgiven": 5,
 		"most": 40,
-		"maybes": 5,
-		"begins": 8,
-		"inName": 6,
-		"insideName": 4,
-		"inRest": 2,
-		"insideRest": 1,
-		"singular": 3
+		"maybes": 5
 	},
 	"guess": {
 		"most": 8,

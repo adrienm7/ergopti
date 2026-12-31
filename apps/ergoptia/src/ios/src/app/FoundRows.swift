@@ -22,15 +22,48 @@ struct FoundRows: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		let found = model.finder.find(asked)
+		let found = model.search?.find(asked) ?? []
+		let sure = found.filter(\.isSure)
+		Group {
+			if model.search != nil {
+				rows(sure, FoundRows.count(sure.count, of: found.count))
+				if sure.count < found.count {
+					rows(found.filter { !$0.isSure }, sure.isEmpty ? Texts.Finder.unsure : Texts.Finder.maybe)
+				}
+			}
+		}
+		.task { await model.getReadyToSearch() }
+		.onChange(of: said(found, sure)) { UIAccessibility.post(notification: .announcement, argument: $0) }
+	}
+
+	/// What a screen reader says once the letters stop: how many there are.
+	private func said(_ found: [SettingsFinder.Found], _ sure: [SettingsFinder.Found]) -> String {
+		if model.search == nil { return "" }
+		return sure.isEmpty && !found.isEmpty ? Texts.Finder.unsure : FoundRows.count(sure.count, of: found.count) ?? ""
+	}
+
+	/// A name whose parts that answer are bold and underlined: a color alone would not be seen by all.
+	private static func marked(_ found: SettingsFinder.Found) -> AttributedString {
+		var text = AttributedString(found.line.name)
+		for mark in found.marks {
+			let range = NSRange(location: mark.lowerBound, length: mark.count)
+			guard let part = Range(range, in: found.line.name), let marked = Range(part, in: text) else { continue }
+			text[marked].swiftUI.font = .body.bold()
+			text[marked].swiftUI.underlineStyle = .single
+		}
+		return text
+	}
+
+	private func rows(_ found: [SettingsFinder.Found], _ title: String?) -> some View {
 		Section {
-			ForEach(found) { line in
+			ForEach(found) { one in
+				let line = one.line
 				let behind = model.finder.behind(line, model.settings)
 				NavigationLink {
 					page(behind ?? line)
 				} label: {
 					VStack(alignment: .leading) {
-						Text(line.name)
+						Text(FoundRows.marked(one))
 						if !line.help.isEmpty { Text(line.help).font(.footnote).foregroundStyle(Color.beside) }
 						Text(behind.map { "\(line.title) › selon « \($0.name) »" } ?? line.title).font(.footnote).foregroundStyle(Color.beside)
 					}
@@ -38,15 +71,16 @@ struct FoundRows: View {
 				.accessibilityIdentifier("found-\(line.id)")
 			}
 		} header: {
-			Text(FoundRows.count(found.count)).aroundRows()
+			if let title { Text(title).aroundRows() }
 		}
 	}
 
-	private static func count(_ found: Int) -> String {
-		switch found {
-		case 0: return Texts.Finder.none
+	/// - Returns: Nothing when only guesses were found: their own title says so.
+	private static func count(_ sure: Int, of all: Int) -> String? {
+		switch sure {
+		case 0: return all == 0 ? Texts.Finder.none : nil
 		case 1: return "1 réglage"
-		default: return "\(found == SettingsFinder.most ? "Les " : "")\(found) réglages"
+		default: return "\(sure == SettingsFinder.most ? "Les " : "")\(sure) réglages"
 		}
 	}
 
@@ -63,6 +97,19 @@ struct FoundRows: View {
 }
 
 extension AppModel {
+	/// Reads what people call the settings, off the main thread, the first time something is looked for with this layout.
+	func getReadyToSearch() async {
+		guard searchLayout != settings.layout else { return }
+		let (finder, id) = (finder, settings.layout)
+		do {
+			let (called, near) = (try Store.settingsNames(), try Store.typed(settings).near)
+			search = await Task.detached { finder.ready(called: called, near: near) }.value
+			searchLayout = id
+		} catch {
+			fatalError("the app cannot read its data: \(error)")
+		}
+	}
+
 	/// The lines of the settings, with those the catalog leaves to pages of their own.
 	static func finder(_ catalog: SettingsCatalog, _ families: [SettingsCatalog.Family]) -> SettingsFinder {
 		func line(_ place: Place, _ id: String, _ name: String, _ help: String = "") -> SettingsFinder.Line {

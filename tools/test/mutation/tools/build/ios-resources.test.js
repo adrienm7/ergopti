@@ -144,10 +144,17 @@ function assets(box) {
 		['one', 'One'],
 		['other', 'Other']
 	]);
-	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
+	for (const name of [
+		'boards.json',
+		'scores.tsv',
+		'emoji-list.txt',
+		'braille/fr.json',
+		'settings-search.tsv'
+	])
 		box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
-	for (const name of ['cases', 'braille', 'braille-likely']) box.plant(`${out}/${name}.tsv`, name);
+	for (const name of ['settings-questions', 'cases', 'braille', 'braille-likely'])
+		box.plant(`${out}/${name}.tsv`, name);
 }
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
@@ -183,7 +190,8 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
 		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
-		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
+		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings-search.tsv'],
+		...['settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });

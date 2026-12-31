@@ -209,6 +209,9 @@ enum Store {
 
 	// ======= Words and hotstrings =======
 
+	/// What people call each setting, for the search of the settings.
+	static func settingsNames() throws -> String { try text("settings-search.tsv") }
+
 	/// The families the app carries, in the order that decides between equals.
 	static func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
