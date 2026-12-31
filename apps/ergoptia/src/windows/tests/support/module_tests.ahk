@@ -605,6 +605,7 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
 		Names["unit/backup/engine/test_backup_job.ahk"] := true
+		Names["unit/clipboard/adapters/test_picture_refusals.ahk"] := true
 		Names["unit/clipboard/engine/test_history_custody.ahk"] := true
 		Names["unit/clipboard/engine/test_history_refusals.ahk"] := true
 		Names["unit/clipboard/engine/test_history_vectors.ahk"] := true
@@ -2723,6 +2724,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
 #Include ../../../../../../packages/services/backup/tests/windows/unit/engine/test_backup_job.ahk
+#Include ../../../../../../packages/services/clipboard/tests/windows/unit/adapters/test_picture_refusals.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_custody.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_refusals.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_vectors.ahk
