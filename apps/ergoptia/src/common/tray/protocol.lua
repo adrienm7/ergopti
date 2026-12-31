@@ -22,6 +22,8 @@
 
 local M = {}
 
+local WholeFile = require("core.fs.engine.whole_file")
+
 
 
 
@@ -68,7 +70,7 @@ local ICONS = {
 function M.resolve_tray_icon(shared_root, paused)
 	if type(shared_root) ~= "string" or shared_root == "" then return "", nil end
 	local path = shared_root .. (paused and ICONS.paused or ICONS.active)
-	local fh = io.open(path, "r")
+	local fh = WholeFile.open(path)
 	if fh == nil then return "", path end
 	fh:close()
 	return path, nil

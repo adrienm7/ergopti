@@ -45,6 +45,7 @@ local M = {}
 local TextUtils = require("core.text.engine.utils_core")
 local Separators = require("menu.engine.separators")
 local MenuItemRef = require("menu.engine.item_ref")
+local WholeFile = require("core.fs.engine.whole_file")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
 local _row_refs = require("menu.engine.rows.row_refs")
@@ -409,7 +410,7 @@ function M.new(deps)
 			return _cache
 		end
 		local path = manifest_path() or ""
-		local ok_r, fh = pcall(io.open, path, "r")
+		local ok_r, fh = pcall(WholeFile.open, path)
 		if not ok_r or not fh then
 			Logger.error(LOG, "Cannot open menu_manifest.json at '%s'.", path)
 			return nil

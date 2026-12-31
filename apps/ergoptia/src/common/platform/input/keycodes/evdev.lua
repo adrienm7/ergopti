@@ -11,7 +11,7 @@
 --- The caller injects a JSON decoder (e.g. hs.json.decode on macOS,
 --- a pure-Lua JSON lib on Linux) and a file reader closure so this module stays
 --- pure and driver-agnostic. Linux's input_reader calls load() with
---- require("core.text.engine.json").decode and a custom io.open wrapper.
+--- require("core.text.engine.json").decode and its own reader.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Single source: the keycode maps live in common/layouts/data/keycodes/evdev.json,
@@ -26,12 +26,13 @@
 local M = {}
 
 local NativePath = require("core.fs.engine.native_path")
+local WholeFile = require("core.fs.engine.whole_file")
 
 --- Loads the evdev layout tables from the shared JSON file.
 --- @param json_decode function A JSON string → Lua value decoder.
 ---   On Linux this is typically require("core.text.engine.json").decode; on macOS it is hs.json.decode.
 --- @param read_file function|nil Optional (path) → string|nil reader.
----   When nil, the default implementation uses io.open(path, "r"):read("*a").
+---   When nil, the file is read through core.fs.
 --- @param shared_root function|nil Optional () → string returning the
 ---   absolute path to the common/ directory. When nil, the default walks up
 ---   from this file's own path (src = debug.getinfo) to locate common/.
@@ -70,7 +71,7 @@ function M.load(json_decode, read_file, shared_root)
 		local ok, content = pcall(read_file, path)
 		if ok and type(content) == "string" then raw = content end
 	else
-		local fh, err = io.open(path, "r")
+		local fh, err = WholeFile.open(path)
 		if fh then raw = fh:read("*a"); fh:close()
 		else return nil, "cannot open " .. path .. ": " .. tostring(err) end
 	end

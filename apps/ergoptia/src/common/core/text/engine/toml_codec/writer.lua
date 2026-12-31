@@ -1896,6 +1896,14 @@ function M.set_create_rows(path, rows)
 	_create_rows[refusal_key(path)] = copy
 end
 
+--- The file-system owner of the driver this process runs.
+--- @return any owner The module already loaded, else the one it loads now.
+function M.driver_owner()
+	local owner = rawget(package.loaded, "core.fs.adapters.file_system")
+	if owner == nil then owner = require("core.fs.adapters.file_system") end
+	return owner
+end
+
 --- Registers the neutral-value contract for one configuration destination.
 --- Data files stay outside this registry so their false values remain explicit.
 --- @param path string Configuration file path.

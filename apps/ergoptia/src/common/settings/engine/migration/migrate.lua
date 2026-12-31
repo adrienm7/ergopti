@@ -44,6 +44,7 @@
 local M = {}
 local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
+local Clock = require("core.timing.engine.clock")
 local SourceIdentity = require("core.fs.engine.module_source_identity")
 local source_sibling, source_same = SourceIdentity.sibling, SourceIdentity.same
 local source_directory = require("core.fs.engine.module_source_directory").capture()
@@ -118,8 +119,7 @@ end
 M._native_adapter_in_layout = native_adapter_in_layout
 
 local function native_configuration_ports(driver)
-	local owner = rawget(package.loaded, "core.fs.adapters.file_system")
-	if owner == nil then owner = require("core.fs.adapters.file_system") end
+	local owner = require("core.text.engine.toml_codec.writer").driver_owner()
 	if type(owner) ~= "table" then return nil end
 	local issuer = rawget(owner, "configuration_ports")
 	if type(issuer) ~= "function" then return nil end
@@ -1679,7 +1679,7 @@ local function retire_companion(companion, leaves, version, opts)
 	end
 	local current, status = writer().read_classified(companion.path, opts.file_adapter)
 	if status ~= "ok" or current ~= companion.content then return false, "it changed since the migration read it" end
-	local backup = M.backup_path(companion.path, version, opts.stamp or os.date(M.STAMP_FORMAT))
+	local backup = M.backup_path(companion.path, version, opts.stamp or Clock.text(M.STAMP_FORMAT))
 	local made, made_detail = writer().publish_if_unchanged(backup, companion.content, opts.file_adapter, { status = "absent" })
 	if made ~= true then return false, "its backup '" .. backup .. "' could not be created: " .. tostring(made_detail) end
 	local copy, copy_status = writer().read_classified(backup, opts.file_adapter)
@@ -1934,7 +1934,7 @@ function M.run(opts)
 		local fresh, fresh_status = default_read(path)
 		if fresh_status ~= "ok" or fresh ~= source then return refuse("failed", "source changed before migration backup") end
 	end
-	local backup = M.backup_path(path, registry.current, opts.stamp or os.date(M.STAMP_FORMAT))
+	local backup = M.backup_path(path, registry.current, opts.stamp or Clock.text(M.STAMP_FORMAT))
 	result.backup = backup
 	local create_backup = opts.create_backup or function(target, content)
 		return writer().publish_if_unchanged(target, content, opts.file_adapter, { status = "absent" })
