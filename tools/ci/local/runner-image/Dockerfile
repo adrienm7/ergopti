@@ -23,7 +23,7 @@ ARG RUNNER_UID
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
 	&& apt-get install -y --no-install-recommends \
-		apt-utils bash-completion binutils bison brotli build-essential bzip2 ca-certificates \
+		apt-utils bash-completion binutils bison brotli build-essential bzip2 ca-certificates cargo \
 		cmake curl dbus dbus-x11 dnsutils docker.io docker-buildx file flex fakeroot fonts-dejavu-core fonts-liberation \
 		fonts-noto-color-emoji g++ gawk gettext gh git gnupg iproute2 iputils-ping jq kmod less libicu-dev libssl-dev libxkbcommon0 \
 		locales lsb-release lsof make netcat-openbsd ninja-build openssl patchelf perl \
@@ -31,6 +31,10 @@ RUN apt-get update \
 		software-properties-common sqlite3 ssh strace sudo systemd time tree tzdata unzip wget \
 		xauth xvfb xz-utils zip zsync zstd \
 	&& rm -rf /var/lib/apt/lists/*
+# The browser the site checks start when Playwright installed none.
+RUN curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
+	&& apt-get update && apt-get install -y --no-install-recommends /tmp/chrome.deb \
+	&& rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
 COPY --from=powershell /powershell.tar.gz /tmp/
 RUN mkdir -p /opt/microsoft/powershell/7 \
 	&& tar -xzf /tmp/powershell.tar.gz -C /opt/microsoft/powershell/7 \

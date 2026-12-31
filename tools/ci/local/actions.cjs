@@ -102,8 +102,10 @@ const ACTIONS = {
 			'git init --quiet --initial-branch=checkout-local',
 			`git remote add origin "$2"`,
 			isWhole
-				? `git fetch --quiet --prune --tags ${filter ? `--filter=${filter}` : ''} origin '+refs/heads/*:refs/remotes/origin/*' "$3"`
+				? `git fetch --quiet --prune --tags ${filter ? `--filter=${filter}` : ''} origin '+refs/heads/*:refs/remotes/origin/*'`
 				: `git fetch --quiet --no-tags --prune --depth=${Number(depth)} ${filter ? `--filter=${filter}` : ''} origin "$3"`,
+			// FETCH_HEAD starts with the first ref asked for: the commit is asked for alone.
+			...(isWhole ? ['git fetch --quiet --no-tags origin "$3"'] : []),
 			'git -c advice.detachedHead=false checkout --quiet --force FETCH_HEAD'
 		].join('\n');
 		const url = `${job.contexts.github.server_url}/${job.contexts.github.repository}`;

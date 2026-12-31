@@ -24,7 +24,7 @@ const { openBox } = require('../ci/local/job-box.cjs');
 const { evaluate, holds, interpolate } = require('../ci/local/expressions.cjs');
 const { STATE, rowsOf, walkPipeline, wantedJobs } = require('../ci/local/pipeline.cjs');
 const { assignmentsOf, runJob } = require('../ci/local/run-job.cjs');
-const { EXIT, summarize } = require('../ci/local/run.cjs');
+const { CACHE, EXIT, summarize } = require('../ci/local/run.cjs');
 
 const quiet = {
 	always: () => true,
@@ -433,6 +433,50 @@ esac
 	}
 }
 
+/** Whatever history a job asks for, it tests the commit of the run and no branch of the remote. */
+async function checkout(work) {
+	const remote = path.join(work, 'owner', 'remote');
+	const git = (cwd, ...args) => {
+		const { status, stdout, stderr } = spawnSync(
+			'git',
+			['-c', 'user.name=ci', '-c', 'user.email=ci@localhost', ...args],
+			{ cwd, encoding: 'utf8' }
+		);
+		assert.equal(status, 0, stderr);
+		return stdout.trim();
+	};
+	fs.mkdirSync(remote, { recursive: true });
+	git(remote, 'init', '--quiet', '--initial-branch=a-branch');
+	git(remote, 'config', 'uploadpack.allowAnySHA1InWant', 'true');
+	git(remote, 'commit', '--quiet', '--allow-empty', '-m', 'under test');
+	const sha = git(remote, 'rev-parse', 'HEAD');
+	git(remote, 'commit', '--quiet', '--allow-empty', '-m', 'the branch went on');
+	for (const depth of [0, 1]) {
+		const workspace = path.join(work, `checkout-${depth}`);
+		await ACTIONS['actions/checkout'](
+			{
+				workspace,
+				contexts: { github: { sha, server_url: `file://${work}`, repository: 'owner/remote' } },
+				run: async ([command, ...args]) => {
+					const { status, stderr } = spawnSync(command, args, { encoding: 'utf8' });
+					assert.equal(status, 0, stderr);
+				}
+			},
+			{ 'fetch-depth': depth }
+		);
+		assert.equal(git(workspace, 'rev-parse', 'HEAD'), sha, `fetch-depth ${depth}`);
+	}
+}
+
+/**
+ * Below node_modules Node refuses TypeScript and the tools skip every file as installed;
+ * below a repository the Linux installer refuses a source checkout.
+ */
+function workFolders() {
+	assert.ok(!CACHE.split(path.sep).includes('node_modules'), CACHE);
+	assert.ok(path.relative(repoPaths.REPO_ROOT, CACHE).startsWith('..'), CACHE);
+}
+
 /** What the hosted runner has and a job uses without installing it. */
 function runnerTools() {
 	const image = fs.readFileSync(
@@ -445,9 +489,10 @@ function runnerTools() {
 	);
 	const installed = image.match(/apt-get install([\s\S]*?)&& rm/)[1].split(/\s+/);
 	// libxkbcommon0: the hosted runner carries it, and the unit tests load it without installing it.
-	for (const name of ['gh', 'libxkbcommon0'])
+	for (const name of ['cargo', 'gh', 'libxkbcommon0'])
 		assert.ok(installed.includes(name), `the image of the runner has no ${name}`);
 	assert.match(image, /^RUN .*\/usr\/bin\/pwsh/m, 'the image of the runner has no PowerShell');
+	assert.match(image, /google-chrome-stable/, 'the image of the runner has no browser');
 }
 
 /** Only a run where every job ran green ends green. */
@@ -486,6 +531,8 @@ async function main() {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-local-'));
 	try {
 		runnerTools();
+		workFolders();
+		await checkout(work);
 		if (fs.existsSync('/var/run/docker.sock')) {
 			systemBus(work);
 			strayContainers(work);

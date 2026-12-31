@@ -30,6 +30,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('#paths');
@@ -42,7 +43,11 @@ const { runJob } = require('./run-job.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const ENTRY = repoPaths.rel('github.workflows', 'ci.yml');
-const CACHE = path.join(ROOT, 'node_modules', '.cache', 'ci-local');
+/** Out of the repository: a checkout below node_modules is taken for an installed package. */
+const CACHE = path.join(
+	process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'),
+	'ergopti-ci-local'
+);
 const EXIT = Object.freeze({ green: 0, red: 1, incomplete: 2 });
 const SHORT = 12;
 /** A hosted runner has four cores: half of them keep a job within its time limits. */
@@ -285,4 +290,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { EXIT, summarize };
+module.exports = { CACHE, EXIT, summarize };
