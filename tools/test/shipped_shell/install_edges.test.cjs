@@ -30,6 +30,7 @@ const {
 const { record, refusals } = require('./lib/install_refusal.cjs');
 const { LUV } = require('./lib/fedora_world.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
+const { SLUG } = require('./lib/product_names.cjs');
 
 linuxOnly('Linux Install Edges');
 
@@ -131,7 +132,7 @@ function prefixes() {
 		const at = plantInstaller(cases);
 		at.umask = '077';
 		assertInstalls(at);
-		const settings = path.join(at.config, 'ergoptia', 'hotstrings');
+		const settings = path.join(at.config, SLUG, 'hotstrings');
 		for (const folder of [path.join(at.library, '_shared'), settings])
 			assert.equal(fs.statSync(folder).mode & 0o777, 0o755, folder);
 	});
@@ -176,8 +177,9 @@ function neighbors() {
 	});
 	check('the layouts of a bundle are its own, not those of a folder above', () => {
 		const at = plantInstalled(cases);
-		plant(path.join(at.source, '..', '..', '..', REGISTRY, 'index.json'));
-		plant(path.join(at.source, '..', '..', '..', REGISTRY, 'mine.json'));
+		const above = `${at.source}/${'../'.repeat(3)}`;
+		plant(path.join(above, REGISTRY, 'index.json'));
+		plant(path.join(above, REGISTRY, 'mine.json'));
 		fs.symlinkSync('nowhere', path.join(at.library, 'linux', REGISTRY, 'mine.json'));
 		assert.equal(at.run(QUICK).status, 0);
 	});

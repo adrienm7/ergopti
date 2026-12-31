@@ -82,6 +82,19 @@ try {
 		const run = at.run(['--check', '--wait-owner', `${process.pid}:${start}`]);
 		assert.deepEqual([run.status, run.stderr], [1, sentence('shutdown_timeout')]);
 	});
+	check('a login entry nobody could compare is told, once the package is gone', () => {
+		const at = plantPackage(cases);
+		at.stub('dpkg-query', `echo ${quote(`${APP}: ${at.script}`)}`);
+		for (const program of ['pkexec', 'apt-get']) at.stub(program, 'exit 0');
+		plant(at.entry);
+		// The line it is compared with cannot be written.
+		const run = at.spawn(['--yes'], {
+			'BASH_FUNC_printf%%':
+				'() { [ "${FUNCNAME[1]:-}" != ergopti_desktop_exec ] || return 1; builtin printf "$@"; }'
+		});
+		assert.equal(run.status, 1);
+		assert.ok(fs.existsSync(at.entry));
+	});
 	check('a receipt that is a folder is no receipt', () => {
 		const at = plantStandalone(cases);
 		fs.rmSync(at.receipt);
