@@ -438,7 +438,7 @@ _SequenceEditorSuspend(On) {
 		ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))
 }
 
-; The picker's items, an action that needs a value greyed with the reason.
+; The picker's items, an action that needs a value grayed with the reason.
 _SequenceEditorPickerItems() {
 	Items := GestureActionPickerItems()
 	for Item in Items {

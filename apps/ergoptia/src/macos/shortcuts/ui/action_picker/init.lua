@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Action Picker UI
 --- DESCRIPTION:
---- Webview-based, searchable, categorised action chooser. Replaces the native
+--- Webview-based, searchable, categorized action chooser. Replaces the native
 --- hs.chooser used to assign an action to a gesture / shortcut slot, rendering
 --- the shared frontend at common/ui/action_picker/ so the AHK and Hammerspoon
 --- drivers show an identical picker.
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Singleton replacement — a second target supersedes the prior window and
 ---    bridge, so a queued message can never confirm against the prior callback.
---- 2. Caller-agnostic — M.open(opts, on_confirm) takes a pre-built, categorised
+--- 2. Caller-agnostic — M.open(opts, on_confirm) takes a pre-built, categorized
 ---    action list ({id,label,category}); the catalogue is assembled by the caller
 ---    (it already knows the ordered names + labels), so this module is reusable by
 ---    any slot type.

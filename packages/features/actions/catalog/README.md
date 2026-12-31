@@ -164,7 +164,7 @@ against the manifest, pinned by
 
 After the catalogue, the shared action picker lists two sections of presets
 (`packages/features/actions/src/common/engine/actions/picker_sections.lua`, and its AutoHotkey
-twin in `windows/shortcuts/ui/action_picker_webview.ahk`). A preset confirms
+twin in `packages/features/shortcuts/src/windows/ui/action_picker_webview.ahk`). A preset confirms
 its action with its value through the ordinary confirm, so each host validates
 and stores it like a value the page's own editor collected.
 
