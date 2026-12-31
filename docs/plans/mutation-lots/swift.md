@@ -22,10 +22,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `95c7e4a2ace68799afe473013dd3746f020db4b6`; the commits after
-it change this page and the records of the checks only.
+The version to try is `3b0f4b7f406b5c58afeb3e9b547c6d4c8e401dd9`; the commit after
+it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 95c7e4a2ace68799afe473013dd3746f020db4b6 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 3b0f4b7f406b5c58afeb3e9b547c6d4c8e401dd9 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -76,6 +76,7 @@ run it again alone.
 | `2d21731145`               | « dangling link » shown for the log folder                |
 | `0709cb4328`               | a verified helper refused now and then                    |
 | `398e7e52f3`               | a password prompt after the report was canceled           |
+| `14087863f5`, `3b0f4b7f40` | the automatic click no longer finds its picture           |
 
 ## Second pass (27 December)
 
@@ -413,15 +414,16 @@ the 28 smaller files of this part 358 together.
 
 `118f85b8d1`, `f0ed81cffb`, `20cdd2dd26`, `9b89961e8d`, `f44f5bf0fc`, `cc8d13aa64`,
 `996bfb507e`, `5a867ae77b`, `f4a71df96a`, `2d21731145`, `087971b37b`, `0709cb4328`,
-`398e7e52f3`. All were reproduced on Linux only.
+`398e7e52f3`, `14087863f5`, `3b0f4b7f40`. All were reproduced on Linux only.
 
 ## Pitfalls
 
 - `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
   byte for byte; several Lua and Node checks read the launcher's sources.
-- `ScreenVisionMatcher.ratio` divides by zero, and the helper stops, when a picture
-  search asks for a display scale near zero with a scale that is no power of two. Read,
-  not run; only a malformed request does it, and nothing checks the scales.
+- `14087863f5` and `3b0f4b7f40` are launcher only. The same two rules are missing in
+  `ergopti_screen_vision_matcher.cs` (Windows), `auto_click_matcher.lua` and
+  `auto_click_matcher.ahk`: a display scale under 1 % divides by zero, a huge factor
+  is enlarged before it is measured. They belong to other lots.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
 - The report role is started by no menu. A menu that starts it must call
   `requestStop()` from its Cancel.
