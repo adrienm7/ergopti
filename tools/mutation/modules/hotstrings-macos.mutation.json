@@ -1143,14 +1143,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 24,
-			"reason": "Occ 24 is the repeat-feature `return true` of the typed path: there star_validated is false, and try_repeat_feature refuses any event that does not match the magic key, so this return is never reached."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
 			"source": "_context_reconcile_quiet = false",
 			"original": "_context_reconcile_quiet = false",
 			"replacement": "do end",
@@ -5510,7 +5502,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 1,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5518,7 +5510,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5526,7 +5518,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5534,7 +5526,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 4,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5542,15 +5534,7 @@
 			"original": "_source_snapshot = nil",
 			"replacement": "do end",
 			"occurrence": 5,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
-			"source": "_source_snapshot = nil",
-			"original": "_source_snapshot = nil",
-			"replacement": "do end",
-			"occurrence": 6,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -5628,7 +5612,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 7,
+			"occurrence": 6,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -5681,7 +5665,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 8,
+			"occurrence": 7,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -5689,7 +5673,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 9,
+			"occurrence": 8,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -6395,69 +6379,6 @@
 			"original": "\"autocorrect\"",
 			"replacement": "\"\"",
 			"reason": "The actions skipped here come only from end-character mappings, which are never automatic, and try_auto_expand returns a plain false at once for a mapping that is not automatic, so trying them changes nothing and the loop goes on the same way."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult",
-			"original": "*",
-			"replacement": "/",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "(star_allowed == 0 or _tc_dt <= star_allowed)\n\t\tand Expander.try_repeat_feature(chars, false)",
-			"replacement": "false",
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "==",
-			"replacement": "~=",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "<=",
-			"replacement": "<",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "<=",
-			"replacement": ">",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "and Expander.try_repeat_feature(chars, false) then",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
@@ -8095,7 +8016,7 @@
 			"source": "_state.common_admitted = false",
 			"original": "_state.common_admitted = false",
 			"replacement": "do end",
-			"occurrence": 5,
+			"occurrence": 6,
 			"reason": "reload passes scope_admits, so begin_publication_attempt of its read never returns before setting common_admitted to false, and nothing resets it before this read error branch, so the assignment is redundant."
 		},
 		{
