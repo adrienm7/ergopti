@@ -74,18 +74,22 @@ function prettierBin() {
 	return require.resolve('prettier/bin/prettier.cjs');
 }
 
-function run(command, args, root) {
-	const result = spawnSync(command, args, { cwd: root, stdio: 'inherit' });
+/** What a command that ran answered; one the system could not start is an error. */
+function answerOf(command, args, options) {
+	const result = spawnSync(command, args, options);
 	if (result.error) throw new Error(`${command} could not run: ${result.error.message}`);
-	return result.status;
+	return result;
+}
+
+function run(command, args, root) {
+	return answerOf(command, args, { cwd: root, stdio: 'inherit' }).status;
 }
 
 /** Runs a command whose output only matters when it fails: it is printed then. */
 function runSilently(command, args, root) {
-	const result = spawnSync(command, args, { cwd: root, encoding: 'utf8' });
-	if (result.error) throw new Error(`${command} could not run: ${result.error.message}`);
-	if (result.status !== 0) console.error((result.stdout + result.stderr).trimEnd());
-	return result.status;
+	const { status, stdout, stderr } = answerOf(command, args, { cwd: root });
+	if (status !== 0) console.error(`${stdout}${stderr}`.trimEnd());
+	return status;
 }
 
 /** The NUL-terminated paths a Git command lists. */
