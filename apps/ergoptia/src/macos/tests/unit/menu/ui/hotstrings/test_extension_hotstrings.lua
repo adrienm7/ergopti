@@ -26,7 +26,7 @@ local ERGOPTI = {
 }
 local DEMO = { id = "demo", name = "Demo", toml_files = { { stem = "phrases" } }, bound_files = {} }
 
---- Reads one menus corpus of _shared/tests/corpus/menus/.
+--- Reads one menus corpus of common/tests/corpus/menus/.
 --- @param name string The corpus file stem.
 --- @return table corpus
 local function read_corpus(name)
@@ -188,7 +188,7 @@ end
 helpers.describe("complete installed extension shared frames (macOS)", function()
 	helpers.it("(shared-extension-frame) retains complete checkbox, category and bound-section order", function()
 		with_extension_frame(function(f)
-			-- The macOS order of _shared/tests/corpus/menus/hotstring_extension_frames.json.
+			-- The macOS order of common/tests/corpus/menus/hotstring_extension_frames.json.
 			local corpus = read_corpus("hotstring_extension_frames")
 			local rows = assert(f.build()).menu
 			local titles = {}

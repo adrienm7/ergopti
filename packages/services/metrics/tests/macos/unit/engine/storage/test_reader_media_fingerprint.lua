@@ -11,7 +11,7 @@
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
 	local driver = root .. "/apps/ergoptia/src/macos"
-	local shared = root .. "/apps/ergoptia/src/_shared"
+	local shared = root .. "/apps/ergoptia/src/common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 	local json = require("core.text.engine.json")
@@ -97,7 +97,7 @@ local function child()
 		today_direct = counters(direct, today), today_cached = counters(cached, today) }))
 end
 
-if arg and arg[0] and arg[0]:match("test_reader_media_fingerprint%.lua$") then child(); return end
+if arg and arg[0] and arg[0]:match("test_reader_media_fingerprint%.lua$") then child(); os.exit(true, true) end
 
 local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote

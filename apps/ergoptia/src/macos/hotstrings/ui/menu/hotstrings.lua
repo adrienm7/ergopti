@@ -108,7 +108,7 @@ end
 -- ====================================
 -- ====================================
 
--- Thousands separator formatting lives in _shared/menu/engine/labels.lua, so the
+-- Thousands separator formatting lives in common/menu/engine/labels.lua, so the
 -- three drivers render the same count the same way. This file used to carry its
 -- own byte-identical copy.
 local fmt_count = Labels.fmt_count

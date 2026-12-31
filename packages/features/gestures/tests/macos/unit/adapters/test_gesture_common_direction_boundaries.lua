@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Gesture Direction Boundaries (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/gesture_direction_boundaries_contract.lua,
+--- Replays common/tests/lua/gesture_direction_boundaries_contract.lua,
 --- which states each limit of the shared rule.
 --- ==============================================================================
 

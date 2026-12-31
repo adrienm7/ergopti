@@ -15,7 +15,7 @@ local M = {}
 local i18n = require("core.i18n.engine.i18n")
 
 -- Chord holder (script_control.CHORD_HOLDER) -> slot id
--- (_shared/shortcuts/data/actions/script_chords.json) -> label key.
+-- (common/shortcuts/data/actions/script_chords.json) -> label key.
 local LABEL_KEYS = {
 	right_option = {
 		script_altgr_enter     = "sg_labels.script_ropt_return",

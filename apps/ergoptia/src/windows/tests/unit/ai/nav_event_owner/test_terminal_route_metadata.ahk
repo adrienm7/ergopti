@@ -1609,7 +1609,7 @@ _LNTR_ReceiveActualChild(CaseName := "positive") {
 	Canonical := StrReplace(Canonical, "SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)",
 		"; Owned native child: no forced exit is a receiving receipt.")
 	Id := DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF)
-	ChildName := ".ergopti_native_retirement_child_" . Id . ".ahk"
+	ChildName := _TestPrivateRunnerName("native_retirement", Id)
 	ChildPath := TestsRoot . "\" . ChildName
 	ReceiptRoot := A_Temp . "\ergopti_native_retirement_" . Id
 	DirCreate(ReceiptRoot)

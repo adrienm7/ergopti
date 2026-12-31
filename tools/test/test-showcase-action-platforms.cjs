@@ -31,7 +31,7 @@ const products = require('../lib/product/products.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPTS = repoPaths.abs('video', 'src', 'node', 'scripts');
 const HELPER = path.join(SCRIPTS, 'action-platforms.mjs');
-const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
+const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/actions.toml');
 const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');
 const DRIVERS = ['ahk', 'hs', 'linux'];
 

@@ -13,6 +13,7 @@
  *    measured. A name is enough: a check that starts a script as a child
  *    process names it without requiring it.
  * 2. A test written a minute ago judges before its registration is committed.
+ * 3. A check registered with a pattern is run file by file.
  * ==============================================================================
  */
 
@@ -25,6 +26,7 @@ const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 const { expectedSeconds } = require('../test/lib/unit-durations.cjs');
 
 const SCRIPT = /\.[cm]?js$/;
+const PATTERN = /[*?{[]/;
 const EXTENSION = /\.[cm]?js\b/g;
 const NAME_LENGTH = 100;
 const COMMENT_LINE = /^\s*(?:\*|\/\/|\/\*).*$/gm;
@@ -33,6 +35,19 @@ const NODE_COMMANDS = ['node', '$NODE_EXECUTABLE'];
 
 /** The name of a script without its folder and extension. */
 const stem = (file) => path.posix.basename(file).replace(SCRIPT, '');
+
+/**
+ * The commands a registered one is run as: itself, or one for each file its patterns name.
+ * No script has the name of a pattern, and a mutant is quicker to judge by one file than by all.
+ */
+function startedApart(args, files) {
+	if (!args.some((argument) => SCRIPT.test(argument) && PATTERN.test(argument))) return [args];
+	const flags = args.filter((argument) => !SCRIPT.test(argument));
+	return args
+		.filter((argument) => SCRIPT.test(argument))
+		.flatMap((pattern) => files.filter((file) => path.posix.matchesGlob(file, pattern)))
+		.map((file) => [...flags, file]);
+}
 
 /**
  * Lists the checks run with Node on this platform.
@@ -48,8 +63,11 @@ function nodeChecks(root, files) {
 		if (script && !checks.has(name)) checks.set(name, { name, args, script, exclusive, seconds });
 	};
 	for (const { id, cmd, args, platforms, exclusive } of loadInventory(root).checks)
-		if (NODE_COMMANDS.includes(cmd) && (!platforms || platforms.includes(process.platform)))
-			add({ args, exclusive: Boolean(exclusive), seconds: expectedSeconds('js', id) });
+		if (NODE_COMMANDS.includes(cmd) && (!platforms || platforms.includes(process.platform))) {
+			const started = startedApart(args, files);
+			const seconds = expectedSeconds('js', id) / started.length;
+			for (const each of started) add({ args: each, exclusive: Boolean(exclusive), seconds });
+		}
 	const known = new Set([...checks.values()].map(({ script }) => script));
 	const folder = rel('tools.test');
 	// A lot keeps its tests in a subfolder, behind one registered check that starts them all.

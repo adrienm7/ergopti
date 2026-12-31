@@ -14,7 +14,7 @@ local function with_manager(body)
 		return true
 	end
 	local ok, err = pcall(function()
-		local logger = dofile(helpers.driver_root() .. "/../_shared/core/logger/engine/init.lua")
+		local logger = dofile(helpers.driver_root() .. "/../common/core/logger/engine/init.lua")
 		package.loaded["core.logger.engine.shim"] = logger
 		state.logger, state.diagnostics, state.errors = logger, {}, 0
 		logger.clock_fn = function() return state.time / 1000 end

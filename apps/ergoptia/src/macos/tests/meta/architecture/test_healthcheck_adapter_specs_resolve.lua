@@ -24,7 +24,7 @@ local HEALTHCHECK_CORE = "diagnostics.ui.healthcheck.core"
 --- @return string
 local function production_path()
 	local driver_root = helpers.driver_root():gsub("/$", "")
-	local shared_root = (driver_root:match("^(.*)/[^/]+$") or driver_root) .. "/_shared"
+	local shared_root = (driver_root:match("^(.*)/[^/]+$") or driver_root) .. "/common"
 	return table.concat({
 		shared_root .. "/?.lua", shared_root .. "/?/init.lua",
 		driver_root .. "/?.lua", driver_root .. "/?/init.lua",

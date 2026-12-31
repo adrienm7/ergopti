@@ -517,7 +517,7 @@ end)
 -- ==================================================
 
 require("tests.lua.hotstrings.magic_key_contract")(helpers, require("core.text.engine.json"),
-	helpers.driver_root() .. "/../_shared")
+	helpers.driver_root() .. "/../common")
 
 helpers.describe("magic key: the default follows the layout, the display shows ★ (char)", function()
 

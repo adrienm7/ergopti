@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics Configuration Reducer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/healthcheck/configuration_vectors.json through
+--- Replays common/tests/corpus/healthcheck/configuration_vectors.json through
 --- healthcheck.configuration: booleans, numbers and manifest enum values are
 --- exact, every other string keeps only its length, every list only its item
 --- count, and a key the manifest does not declare never becomes a row. The
@@ -56,7 +56,7 @@ helpers.describe("diagnostics configuration sharing", function()
 	local Share = require("diagnostics.engine.healthcheck.share")
 
 	--- Reads a shared JSON document.
-	--- @param rel string Path under _shared/.
+	--- @param rel string Path under common/.
 	--- @return table
 	local function shared_json(rel)
 		local fh = assert(io.open(SHARED_ROOT .. rel, "rb"))

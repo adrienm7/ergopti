@@ -44,7 +44,7 @@ BOOT = load(
 )
 PROXY = load(
     "bootstrap_proxy",
-    SOURCE / "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / "apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py",
 )
 
 

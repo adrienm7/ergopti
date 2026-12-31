@@ -138,7 +138,7 @@ NotifyIcon_DestroyIcon(HIcon) {
 ; =================================
 
 ; Fits a text into a width: Model.icon_text_fit in
-; _shared/metrics/engine/wpm_widget_model.lua, which Linux paints with. A text
+; common/metrics/engine/wpm_widget_model.lua, which Linux paints with. A text
 ; too wide is first narrowed, down to MinScale, so it keeps its height; only
 ; beyond that does the font shrink. Width grows linearly with the font size.
 ; @param Width {Number} The text's width at FontPx.
@@ -159,7 +159,7 @@ NotifyIcon_FitText(Width, FontPx, Available, MinScale) {
 
 ; The whole number of pixels nearest to Height with the parity of Side, at
 ; least the smallest such band and at most Side - 2: snap_to_parity in
-; _shared/metrics/engine/wpm_widget_model.lua.
+; common/metrics/engine/wpm_widget_model.lua.
 _NotifyIcon_SnapToParity(Height, Side) {
 	Low := Floor(Height)
 	if Mod(Side - Low, 2) != 0
@@ -168,7 +168,7 @@ _NotifyIcon_SnapToParity(Height, Side) {
 }
 
 ; Lays the digits out on their ink, pixel-snapped: Model.icon_digit_layout in
-; _shared/metrics/engine/wpm_widget_model.lua, which Linux paints with. The
+; common/metrics/engine/wpm_widget_model.lua, which Linux paints with. The
 ; flat-digit height becomes a whole number of pixels centred on the icon, each
 ; digit and gap a whole number of columns, and the row is centred.
 ; @param Widths {Array} Each digit's ink width at the font size (a « 1 » is its stem).

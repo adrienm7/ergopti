@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Toml = require("core.text.engine.toml_codec")
 
-local shared = helpers.driver_root() .. "/../_shared"
+local shared = helpers.driver_root() .. "/../common"
 local Export = dofile(shared .. "/core/logger/engine/log_export.lua")
 local Data = dofile(shared .. "/core/logger/engine/log_export_data.lua")
 

@@ -1,0 +1,60 @@
+# .github/workflows/lua-coverage.yml
+#
+# Measures which lines and functions of the shipped Lua code (macOS, Linux and
+# shared) no test runs, and goes red when a file has more of them than
+# tools/coverage/lua/ledger.json admits. In a complete run of CI and by hand:
+# both Lua suites run whole under a line hook, which a dev push must not wait for.
+#
+# It blocks no release: the ledger was measured on another host, and a line only
+# some hosts reach would hold a release that has nothing to do with it.
+
+name: Lua coverage
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: 'Lua coverage'
+    runs-on: ubuntu-latest
+    # The whole measure took 33 minutes on four cores on 2026-12-30.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Some tests read the history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - run: npm ci
+
+      - name: Install the interpreters of the driver suites
+        timeout-minutes: 10
+        run: |
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y gcc lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 zstd
+          sudo ln -sf "$(command -v lua5.4)" /usr/local/bin/lua
+          sudo ln -sf "$(command -v luac5.4)" /usr/local/bin/luac
+
+      - name: Measure and compare with the ledger
+        run: npm run coverage:lua -- --check --report="$RUNNER_TEMP/lua-coverage.json" --log="$RUNNER_TEMP/lua-coverage-red.log"
+
+      - name: Keep the measure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lua-coverage-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lua-coverage*
+          if-no-files-found: ignore
+          retention-days: 30

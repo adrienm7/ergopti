@@ -23,13 +23,17 @@ class HookDispatcherConst {
 }
 class HookDispatcher {
 	static _started := true
-	static Names := Map()
+	static Names := Map(), Fails := ""
 	static Register(Type, Callback, Name) {
 		global Subscribed
 		if !HookDispatcher.Names.Has(ObjPtr(Callback))
 			HookDispatcher.Names[ObjPtr(Callback)] := HookDispatcher.Names.Count + 1
 		Subscribed[Type . "#" . HookDispatcher.Names[ObjPtr(Callback)]] := Callback
 		Out("register " . Type . " #" . HookDispatcher.Names[ObjPtr(Callback)] . " " . Name)
+		if HookDispatcher.Fails == Type {
+			HookDispatcher.Fails := ""
+			throw Error("no log")
+		}
 	}
 	static Unregister(Type, Callback) {
 		Out("unregister " . Type . " #" . HookDispatcher.Names.Get(ObjPtr(Callback), "unknown"))
@@ -254,6 +258,29 @@ Failing() {
 	Press(0x31, 2)
 	Out(KHPositionCaptureAvailable())
 }
+; A key captured by the first scan code there is, and what a start without a
+; callback does to the one it had.
+Edges() {
+	global Down
+	Down["SC001"] := 1
+	KHCapturePosition(Yes, Delivered)
+	Press(0x1B, 1)
+	KHStart(Map("onChar", Event, "onKey", Event))
+	KHStop()
+	KHStart(Map("onChar", 0, "onKey", 0))
+	_KH_DispatchChar(0, "a")
+	_KH_DispatchKey(true, 0, 0x0D, 28)
+}
 
-ChildMain(Map("probe", Probe, "lifecycle", Lifecycle, "context", Context, "dispatch", Dispatch, "capture", Capture,
+; A start that failed on its last subscription is tried again.
+Retried() {
+	HookDispatcher.Fails := HookDispatcherConst.EVT_KB_UP
+	try KHStart(Map("onChar", Event, "onKey", Event))
+	catch Error as Err
+		Out(Err.Message)
+	KHStart(Map("onChar", Event, "onKey", Event))
+	KHStop()
+}
+
+ChildMain(Map("retried", Retried, "edges", Edges, "probe", Probe, "lifecycle", Lifecycle, "context", Context, "dispatch", Dispatch, "capture", Capture,
 	"modifiers", Modifiers, "cancel", Cancel, "failing", Failing))

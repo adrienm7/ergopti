@@ -11,12 +11,12 @@
  * (« ù » on AZERTY, « ; » on QWERTY, the manifest default « ★ » elsewhere).
  *
  * FEATURES & RATIONALE:
- * 1. One word rule: is_hotstring_word_char of _shared/core/text/engine, through
+ * 1. One word rule: is_hotstring_word_char of common/core/text/engine, through
  *    the analyzer's JavaScript twin (generated text_rules.js), minus the
  *    delimiters the user enabled, as linux/hotstrings/engine/repeat_key.lua
  *    resolve() and the Windows and macOS engines read it.
  * 2. One layout rule: magic_key.json's families through the analyzer's
- *    layoutMagicChar, the twin of _shared/hotstrings/engine/magic_key_rules.lua.
+ *    layoutMagicChar, the twin of common/hotstrings/engine/magic_key_rules.lua.
  * 3. Same answers: both replay the drivers' corpora hotstrings/
  *    repeat_key_vectors.json and magic_key_vectors.json
  *    (test-keyboard-web-corpora.cjs).

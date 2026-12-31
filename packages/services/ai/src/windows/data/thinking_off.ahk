@@ -1,11 +1,11 @@
-﻿; _shared/ai/data/thinking_off.ahk
+﻿; common/ai/data/thinking_off.ahk
 
 ; ==============================================================================
 ; MODULE: Thinking Off
 ; DESCRIPTION:
 ; Every request Ergopti sends to a model turns its reasoning off, or down to
 ; the lowest level the model accepts. What a model needs depends on its FAMILY
-; (_shared/ai/data/thinking_off.json); how a request carries it depends on
+; (common/ai/data/thinking_off.json); how a request carries it depends on
 ; the PROVIDER (thinking_dialect of api_providers.json). This module crosses
 ; the two into body fields and deep-merges them.
 ;
@@ -34,8 +34,8 @@
 ; 8. A provider's model listing may say a model lacks a control
 ;    (model_capabilities.ahk): LLM_ThinkingOffResolve skips it for the next one.
 ;
-; The shared Lua implementation is _shared/ai/engine/policy/thinking_off.lua. Both
-; replay _shared/tests/corpus/llm/thinking_off_vectors.json.
+; The shared Lua implementation is common/ai/engine/policy/thinking_off.lua. Both
+; replay common/tests/corpus/llm/thinking_off_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

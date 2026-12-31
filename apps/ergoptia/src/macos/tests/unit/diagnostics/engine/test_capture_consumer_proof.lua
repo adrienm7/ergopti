@@ -44,7 +44,7 @@ helpers.describe("native capture consumer start", function()
 			helpers.assert_eq(world.transport, nil)
 			local packaged = world_of.DRIVER .. "/?.lua;" .. world_of.DRIVER .. "/?/init.lua;"
 			helpers.assert_eq(world.package_path:sub(1, #packaged), packaged)
-			local shared = world_of.DRIVER:gsub("[^/]+$", "_shared")
+			local shared = world_of.DRIVER:gsub("[^/]+$", "common")
 			helpers.assert_true(world.package_path:find(
 				packaged .. shared .. "/?.lua;" .. shared .. "/?/init.lua;", 1, true) == 1)
 			local timer = boot(world)

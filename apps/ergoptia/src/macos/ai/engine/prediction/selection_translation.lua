@@ -25,8 +25,8 @@
 ---    whose late answer is dropped by generation.
 ---
 --- The pure logic (binding parameter, target language, prompt, answer reading)
---- is shared: _shared/ai/engine/prediction/translate.lua, configured by
---- _shared/ai/data/translate.json.
+--- is shared: common/ai/engine/prediction/translate.lua, configured by
+--- common/ai/data/translate.json.
 --- ==============================================================================
 
 local M = {}
@@ -69,15 +69,15 @@ local _generation = 0
 --- @return table decoded
 local function read_shared_json(path, name)
 	local raw = path and FileSystem.read(path) or nil
-	if type(raw) ~= "string" then error("selection_translation: _shared/" .. name .. " is unreadable") end
+	if type(raw) ~= "string" then error("selection_translation: common/" .. name .. " is unreadable") end
 	local decoded, decode_error = JsonCodec.decode(raw)
 	if type(decoded) ~= "table" then
-		error("selection_translation: _shared/" .. name .. " is not valid JSON: " .. tostring(decode_error))
+		error("selection_translation: common/" .. name .. " is not valid JSON: " .. tostring(decode_error))
 	end
 	return decoded
 end
 
---- Returns the decoded _shared/ai/data/translate.json, read once.
+--- Returns the decoded common/ai/data/translate.json, read once.
 --- @return table config
 function M.config()
 	if _config then return _config end
@@ -96,7 +96,7 @@ function M.config()
 	return _config
 end
 
---- Returns the decoded _shared/core/i18n/data/locale_names.json, read once.
+--- Returns the decoded common/core/i18n/data/locale_names.json, read once.
 --- @return table names
 function M.locale_names()
 	if _names then return _names end
@@ -108,7 +108,7 @@ function M.locale_names()
 	return _names
 end
 
---- Returns the decoded _shared/core/i18n/data/locale_order.json, read once.
+--- Returns the decoded common/core/i18n/data/locale_order.json, read once.
 --- @return table order
 local function locale_order()
 	if _order then return _order end

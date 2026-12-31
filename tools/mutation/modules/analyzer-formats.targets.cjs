@@ -8,7 +8,7 @@
  * files and the existing tests that load it.
  *
  * FEATURES & RATIONALE:
- * 1. The mutated path is the mount under _shared/ui/layout_analysis, byte for
+ * 1. The mutated path is the mount under common/ui/layout_analysis, byte for
  *    byte the package source: it is what every test loads.
  * 2. One file per Stryker run (MUTATION_TARGET), so a mutant only replays the
  *    tests that load its file.

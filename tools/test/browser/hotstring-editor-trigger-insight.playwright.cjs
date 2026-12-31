@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Opens the real personal hotstring editor in Chromium (WebView2, Windows) and
  * WebKit (WKWebView and WebKitGTK, macOS and Linux) behind the fake host and
- * checks what _shared/ui/hotstring_editor/trigger_insight.js adds: the verdict
+ * checks what common/ui/hotstring_editor/trigger_insight.js adds: the verdict
  * said while a trigger is typed (free, taken, the entry it replaces or gives way to), the
  * trigger suggestions built from the replacement, the « Conflicts » filter
  * shown only while some row can never fire, the row badge, the « N of M »

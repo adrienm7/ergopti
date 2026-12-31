@@ -152,12 +152,17 @@ M.PARENT_SETUP = [==[
 local order = { 3, 1, 5, 7, 2, 4, 6 }
 local samples, closed, homes = 0, 0, {}
 local popen, execute = io.popen, os.execute
+-- LuaJIT answers 0 for a success, or true when it is built for Lua 5.2.
+local function succeeds(command)
+	local status = execute(command)
+	return status == true or status == 0
+end
 io.popen = function(command, mode)
 	local home = command:match("HOME='(.-)' USER=")
 	if not home then return popen(command, mode) end
 	assert(mode == "r", "the sample is read")
 	samples = samples + 1
-	homes[#homes + 1] = { path = home, present = execute("test -d '" .. home .. "'") == 0 }
+	homes[#homes + 1] = { path = home, present = succeeds("test -d '" .. home .. "'") }
 	local value = order[samples]
 	local output = { "a line of the usage text", "MODULE_GRAPH other 1" }
 	if not SILENT then
@@ -189,7 +194,7 @@ function REPORT()
 	io.stderr:write("SAMPLES ", samples, " closed ", closed, "\n")
 	local kept = false
 	for _, home in ipairs(homes) do
-		if not home.present or execute("test -e '" .. home.path .. "'") == 0 then kept = true end
+		if not home.present or succeeds("test -e '" .. home.path .. "'") then kept = true end
 	end
 	io.stderr:write("HOME ", kept and "wrong" or "present during samples, removed after", "\n")
 end

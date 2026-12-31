@@ -898,7 +898,7 @@ const STEP_CONDITIONS = [
 		'Copy the signed exe to the 1.1.x update name',
 		"inputs.release == 'true'"
 	],
-	// The detached update-asset signatures (_shared/updater/data/asset_signing.json)
+	// The detached update-asset signatures (common/updater/data/asset_signing.json)
 	// are made on release runs only, like the Authenticode signature above.
 	[
 		WINDOWS_BOX,
@@ -929,6 +929,7 @@ const STEP_CONDITIONS = [
 	[WINDOWS_BOX, 'test-ahk', 'Annotate AHK results', 'always()'],
 	[WINDOWS_BOX, 'test-ahk', 'Publish AHK execution manifest', 'always()'],
 	[WINDOWS_BOX, 'e2e-ahk', 'Retain E2E native streams', 'always()'],
+	[WINDOWS_BOX, 'launch-windows', 'Show where a failed update crashed', 'failure()'],
 	// The Windows Integration lots: each check runs once, in its own lot.
 	[
 		WINDOWS_BOX,
@@ -8581,7 +8582,7 @@ function checkNativePacSourceReceipts() {
 			write(relative, fs.readFileSync(path.join(root, relative)));
 		}
 		for (const relative of [
-			'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+			'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
 			'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
 			'tools/diagnostics/native_pac_source_evidence.cjs',
 			'tools/diagnostics/swift_xctest_evidence.cjs'
@@ -8665,7 +8666,7 @@ function checkNativePacSourceReceipts() {
 			count++;
 		}
 		write('capture.log', transcript);
-		const policy = 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json';
+		const policy = 'apps/ergoptia/src/common/core/network/data/proxy_policy.json';
 		const original = fs.readFileSync(path.join(repository, policy));
 		write(policy, Buffer.concat([original, Buffer.from('\n')]));
 		assert.notEqual(judge(), 0);

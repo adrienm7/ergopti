@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Windows turns WebView2's default context menu off for every page window;
  * WKWebView (macOS) and WebKitGTK (Linux) offered Reload, Back and Forward,
- * and a reload drops an unsaved draft (WVH-003). _shared/ui/host_bridge.js,
+ * and a reload drops an unsaved draft (WVH-003). common/ui/host_bridge.js,
  * which every host page loads, now keeps the menu closed outside a text field.
  * This gate runs the real script against a recording document.
  * ==============================================================================
@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const ui = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const ui = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const listeners = {};
 const document = {
 	addEventListener(type, listener, capture) {

@@ -5,16 +5,16 @@
 ; DESCRIPTION:
 ; Verifies three structural invariants of the hexagonal architecture:
 ;
-; 1. ADAPTER PRESENCE  --  Every port spec in _shared/core/ports/*.spec.js has a
-;    adapter listed in _shared/core/ports/adapters.json, on Windows and on
+; 1. ADAPTER PRESENCE  --  Every port spec in common/core/ports/*.spec.js has a
+;    adapter listed in common/core/ports/adapters.json, on Windows and on
 ;    macOS, and that file exists. A missing adapter means a port
 ;    contract exists on paper but is not honoured by a driver.
 ;
-; 2. DOMAIN TEST COVERAGE  --  Every domain spec in _shared/core/text/data/domain/*.spec.js
+; 2. DOMAIN TEST COVERAGE  --  Every domain spec in common/core/text/data/domain/*.spec.js
 ;    has at least one corresponding test file in at least one driver's test
 ;    suite. An untested domain spec is a dead letter.
 ;
-; 3. SHARED PURITY  --  No file under _shared/ directly calls OS-level APIs
+; 3. SHARED PURITY  --  No file under common/ directly calls OS-level APIs
 ;    (io.open, hs., SendInput, SendEvent, TrayTip). Shared code must be
 ;    pure logic; OS access must go through port adapters.
 ; ==============================================================================
@@ -67,7 +67,7 @@ _MetaRunAdapterPresenceTests() {
 	; #Include'd file is executing — strip everything from /static/... onward.
 	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
 
-	SharedPorts := RepoRoot . "/apps/ergoptia/src/_shared/core/ports"
+	SharedPorts := RepoRoot . "/apps/ergoptia/src/common/core/ports"
 	; Where each adapter lives, by repository path: the structure plan moves
 	; adapters into the features they serve, often renamed, so one table
 	; (shared with the JS matrix and the macOS coverage test) follows each move.
@@ -109,7 +109,7 @@ _MetaRunAdapterPresenceTests() {
 	}
 
 	_ResultAdapterAhk() {
-		Assert(SpecCount > 0, "no *.spec.js found in _shared/core/ports  --  check RepoRoot")
+		Assert(SpecCount > 0, "no *.spec.js found in common/core/ports  --  check RepoRoot")
 		Assert(MissingAhk = 0, "meta: " . MissingAhk . " AHK adapter(s) missing  --  see OutputDebug")
 	}
 	Test("meta port coverage: every port spec has an AHK adapter (" . SpecCount . " specs)", _ResultAdapterAhk)
@@ -157,7 +157,7 @@ _MetaRunDomainCoverageTests() {
 	; #Include'd file is executing — strip everything from /static/... onward.
 	RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
 
-	DomainDir  := RepoRoot . "/apps/ergoptia/src/_shared/core/text/data/domain"
+	DomainDir  := RepoRoot . "/apps/ergoptia/src/common/core/text/data/domain"
 	AhkTests   := RepoRoot . "/apps/ergoptia/src/windows/tests"
 	HsTests    := RepoRoot . "/apps/ergoptia/src/macos/tests"
 
@@ -205,7 +205,7 @@ _MetaRunDomainCoverageTests() {
 	}
 
 	_ResultDomainCoverage() {
-		Assert(SpecCount > 0, "no *.spec.js found in _shared/core/text/data/domain  --  check RepoRoot")
+		Assert(SpecCount > 0, "no *.spec.js found in common/core/text/data/domain  --  check RepoRoot")
 		Assert(Uncovered = 0, "meta: " . Uncovered . " domain spec(s) lack a driver test")
 	}
 	Test("meta domain coverage: every domain spec has a driver test (" . SpecCount . " specs)", _ResultDomainCoverage)
@@ -227,7 +227,7 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 		RepoRoot := StrReplace(A_ScriptDir, "\", "/")
 		; A_ScriptDir remains the main runner directory through includes.
 		RepoRoot := RegExReplace(RepoRoot, "/apps/ergoptia/src/windows/tests(/meta)?$", "")
-		SharedDir := RepoRoot . "/apps/ergoptia/src/_shared"
+		SharedDir := RepoRoot . "/apps/ergoptia/src/common"
 	}
 	if !(SharedDir is String) || SharedDir == "" || !DirExist(SharedDir)
 		throw ValueError("The shared purity census requires an existing directory.")
@@ -249,7 +249,7 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 		}
 		Body := FileRead(StrReplace(FilePath, "/", "\"), "UTF-8")
 		ScannedFiles++
-		Rel := SubStr(FilePath, InStr(FilePath, "/_shared/") + 1)
+		Rel := SubStr(FilePath, InStr(FilePath, "/common/") + 1)
 		InBlockComment := false
 		LineNum := 0
 		for Line in StrSplit(Body, "`n", "`r") {
@@ -276,7 +276,7 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 			for Pat in ForbiddenPatterns {
 				if Code ~= Pat {
 					Violations++
-					OutputDebug("WARN: forbidden OS API in _shared/ JS: " . Rel . " line " . LineNum)
+					OutputDebug("WARN: forbidden OS API in common/ JS: " . Rel . " line " . LineNum)
 				}
 			}
 		}
@@ -294,7 +294,7 @@ _MetaCheckSharedPurity(SharedDir := unset) {
 
 _MetaRunSharedPurityTests() {
 	; Count only successful reads at execution time, not a captured partial scan.
-	Test("meta shared purity: no direct OS API in _shared/ JS", _MetaCheckSharedPurity)
+	Test("meta shared purity: no direct OS API in common/ JS", _MetaCheckSharedPurity)
 }
 _MetaRunSharedPurityTests()
 

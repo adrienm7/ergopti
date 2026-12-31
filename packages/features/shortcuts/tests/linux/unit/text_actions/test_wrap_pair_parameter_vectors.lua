@@ -3,16 +3,16 @@
 --- ==============================================================================
 --- MODULE: wrap_selection parameter replays the shared vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/wrap_pair_vectors.json, which
+--- Replays common/tests/corpus/action_parameters/wrap_pair_vectors.json, which
 --- the macOS and Windows suites replay too, through the gesture validator and
 --- the shortcuts manager's resolver over the real shared catalogue
---- (_shared/keyboard/data/wrap_symbols/wrap_symbols.json).
+--- (common/keyboard/data/wrap_symbols/wrap_symbols.json).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/action_parameters/wrap_pair_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/action_parameters/wrap_pair_vectors.json"
 
 --- @return table The decoded corpus.
 local function read_corpus()

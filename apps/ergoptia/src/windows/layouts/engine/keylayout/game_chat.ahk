@@ -7,14 +7,14 @@
 ; listed in layout.game_keys_apps the keyboard is plain QWERTY at its physical
 ; places, Ergopti off (game mode), until the game's chat key opens its chat:
 ; Ergopti then types (chat mode) until Enter sends or Escape cancels, or the
-; focus moves. The Windows twin of _shared/layouts/engine/emulation/
-; game_chat.lua: both replay _shared/tests/corpus/layouts/game_chat_vectors.json.
+; focus moves. The Windows twin of common/layouts/engine/emulation/
+; game_chat.lua: both replay common/tests/corpus/layouts/game_chat_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One source for the settings: layout.game_chat_default_keys,
 ;    layout.game_chat_keys (executable to its chat keys, case ignored) and
 ;    layout.game_chat_resync_key, W3C codes of the vocabulary GameKeysName.ChatKeys
-;    (_generated/game_keys_names.ahk, from _shared/layouts/data/game_keys.json).
+;    (_generated/game_keys_names.ahk, from common/layouts/data/game_keys.json).
 ; 2. One state machine: focus, key and resync events in, the mode that
 ;    governs the event out. The key that changes the mode belongs to the mode
 ;    it was pressed in, and so does its release.

@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: AI Agent Settings (Linux)
 --- DESCRIPTION:
---- Loads _shared/ai/data/agent.json and owns the agent's four settings:
+--- Loads common/ai/data/agent.json and owns the agent's four settings:
 --- llm.agent_system1 and llm.agent_system2 (the backend of each system, "" when
 --- off), llm.agent_mode ("off", "action" or "auto") and llm.agent_disabled_apps
 --- (the applications the automatic mode never looks at). The logic itself is
---- the shared _shared/ai/engine/agent/agent.lua; this module reads the file, the
+--- the shared common/ai/engine/agent/agent.lua; this module reads the file, the
 --- settings, and resolves where a system's request goes.
 ---
 --- FEATURES & RATIONALE:
@@ -42,7 +42,7 @@ local ConfigKeys = require("settings.engine.keys")
 
 local LOG = "ai.engine.settings.agent_settings"
 
--- The shared file this module reads, relative to _shared/
+-- The shared file this module reads, relative to common/
 local CONFIG_FILE = "ai/data/agent.json"
 
 -- The setting of each system

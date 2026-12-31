@@ -1822,6 +1822,13 @@
 			"original": "\"pending\"",
 			"replacement": "\"\"",
 			"reason": "The state is only compared with done and failed: any other text answers that the caller must wait."
+		},
+		{
+			"file": "{ergoptia.macos}/core/process/adapters/owned_program_runner.lua",
+			"source": "if physical then notify(); return settled() end",
+			"original": "notify()",
+			"replacement": "do end",
+			"reason": "settled() turns true only inside consume() or in the completion of the helper, and no outside code runs before each of them calls notify() itself: a cancel that gets here finds the outcome delivered already, or not settled."
 		}
 	]
 }

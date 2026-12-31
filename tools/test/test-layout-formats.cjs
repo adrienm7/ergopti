@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout File Formats Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/layout_formats.js reads the layout files people
+ * common/ui/layout_analysis/layout_formats.js reads the layout files people
  * have (KLA JSON, Kalamine TOML and JSON, XKB symbols, KLC, .keylayout, DOF,
  * cmini, genkey, plain rows) and writes Ergopti sources, KLA JSON, Kalamine
  * TOML, DOF, genkey and cmini.

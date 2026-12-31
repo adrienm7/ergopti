@@ -106,7 +106,7 @@ max_arrows})` returning an expansion (erase in scalars and UTF-16 units,
   last edit left, the engine goes on from its own state; otherwise it starts
   again from the field.
 - `rules.rs`: the expansion delay with the complex-key widening and its carry
-  (constants from `_shared/core/timing/data/constants.toml`, passed by the
+  (constants from `common/core/timing/data/constants.toml`, passed by the
   caller), the pause that starts a word, the repeat key.
 - `typography.rs`: the web engine's rules on scalars, reading typography.json.
 - `caps_word.rs`: the auto-off policy over the terminator catalogue

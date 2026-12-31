@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/open_target.lua
+--- common/shortcuts/engine/open_target.lua
 
 --- ==============================================================================
 --- MODULE: Open Target Classifier
@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Pure: the caller passes the environment lookup, so the module needs no
 ---    OS call and both Lua suites replay one corpus,
----    _shared/tests/corpus/shortcuts/open_target_vectors.json, which the
+---    common/tests/corpus/shortcuts/open_target_vectors.json, which the
 ---    Windows suite replays against its own port too.
 --- 2. Classification only: the result names a target and its kind, never a
 ---    command. The drivers hand the target to the OS opener as one argument
@@ -28,7 +28,7 @@ local TextUtils = require("core.text.engine.utils_core")
 
 --- The search URL the Lua drivers fall back to. The Windows driver reads the
 --- same default from the shortcuts.search feature
---- (_shared/settings/data/features/manifest.toml); test-open-target-vectors-shared
+--- (common/settings/data/features/manifest.toml); test-open-target-vectors-shared
 --- pins the two together.
 M.DEFAULT_SEARCH_URL = "https://www.google.com/search?q="
 

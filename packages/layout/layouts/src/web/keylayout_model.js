@@ -8,7 +8,7 @@
  * browser's keystroke emulation walks: the level each modifier combination
  * selects, what a key types on it, and the layout's dead-key state machine as
  * macOS runs it. The browser twin of the compilation half of
- * _shared/layouts/engine/composer/keylayout_emulation.lua, with the same names
+ * common/layouts/engine/composer/keylayout_emulation.lua, with the same names
  * in camelCase.
  *
  * FEATURES & RATIONALE:
@@ -211,7 +211,7 @@ function buildCompositions(model, reached) {
 /**
  * The macOS key code each physical key has under a layout's keycode convention.
  * @param {{conventions: string[], keys: {code: string, mac: number|Record<string, number>}[]}} keycodes
- *   The decoded _shared/layouts/data/mac_keycodes.json (or its web projection).
+ *   The decoded common/layouts/data/mac_keycodes.json (or its web projection).
  * @param {string} convention - "iso" or "ansi".
  * @returns {Map<string, number>} KeyboardEvent.code -> macOS key code.
  */

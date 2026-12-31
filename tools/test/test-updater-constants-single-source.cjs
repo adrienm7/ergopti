@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Drift gate: verifies that the owner/repo/timing literals in
  * windows/updater/engine/core.ahk and macos/updater/engine/init.lua agree with the
- * canonical values in _shared/updater/data/defaults.json. A mismatch here
+ * canonical values in common/updater/data/defaults.json. A mismatch here
  * means someone edited a per-driver literal without updating the shared JSON
  * (or vice versa).
  *
@@ -53,7 +53,7 @@ function pass(msg) {
 // ─── Load defaults.json ───────────────────────────────────────────────────────
 
 if (!fs.existsSync(DEFAULTS)) {
-	fail('_shared/updater/data/defaults.json not found — file was deleted or moved');
+	fail('common/updater/data/defaults.json not found — file was deleted or moved');
 	process.exit(1);
 }
 
@@ -61,7 +61,7 @@ let defaults;
 try {
 	defaults = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));
 } catch (e) {
-	fail('_shared/updater/data/defaults.json is not valid JSON: ' + e.message);
+	fail('common/updater/data/defaults.json is not valid JSON: ' + e.message);
 	process.exit(1);
 }
 
@@ -376,10 +376,10 @@ for (const drv of LUA_DRIVERS) {
 	// The live values must come from the JSON, not from the fallback directly.
 	if (!/defaults\.json/.test(src)) {
 		fail(
-			`${drv.label}: does not reference _shared/updater/data/defaults.json — it must read the canonical source`
+			`${drv.label}: does not reference common/updater/data/defaults.json — it must read the canonical source`
 		);
 	} else {
-		pass(`${drv.label}: reads _shared/updater/data/defaults.json`);
+		pass(`${drv.label}: reads common/updater/data/defaults.json`);
 	}
 }
 
@@ -475,13 +475,13 @@ if (packagingFilesScanned === 0) {
 const deadToml = path.join(SHARED_ROOT, 'updater', 'data', 'constants.toml');
 if (fs.existsSync(deadToml)) {
 	fail(
-		'_shared/updater/data/constants.toml still exists — should have been deleted (dead code, §5.6)'
+		'common/updater/data/constants.toml still exists — should have been deleted (dead code, §5.6)'
 	);
 } else {
 	pass('dead constants.toml is absent');
 }
 
-// The archive transfer budget is _shared/updater/data/defaults.json
+// The archive transfer budget is common/updater/data/defaults.json
 // archive_transfer, read through transfer_budget.lua; a typed copy in the Linux
 // manager was never read (NET-004).
 if (/\bDOWNLOAD_TIMEOUT_MS\b/.test(fs.readFileSync(LINUX_UPDATER, 'utf8'))) {
@@ -493,7 +493,7 @@ if (/\bDOWNLOAD_TIMEOUT_MS\b/.test(fs.readFileSync(LINUX_UPDATER, 'utf8'))) {
 }
 
 // The release archive's absolute and idle bounds are declared once in
-// _shared/updater/data/defaults.json archive_transfer (decided by the
+// common/updater/data/defaults.json archive_transfer (decided by the
 // maintainer on 2026-11-12: 1,200 s absolute, 600 s without data, aligned on
 // Windows). Linux reads them through transfer_budget.lua; macOS passes them to
 // the staging script and the launcher; neither keeps a typed copy.

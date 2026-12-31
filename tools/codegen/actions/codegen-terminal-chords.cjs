@@ -78,7 +78,7 @@ function readChords() {
 	};
 }
 
-const NOTICE = 'AUTO-GENERATED from _shared/shortcuts/data/actions/terminal_chords.toml.';
+const NOTICE = 'AUTO-GENERATED from common/shortcuts/data/actions/terminal_chords.toml.';
 const REFRESH = 'DO NOT EDIT BY HAND — run `npm run codegen:terminal-chords` to refresh.';
 const RULE = '=='.repeat(39);
 

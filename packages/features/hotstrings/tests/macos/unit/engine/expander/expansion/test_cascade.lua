@@ -435,7 +435,7 @@ end)
 --- The shared cascade_vectors.json corpus, replayed by the three drivers.
 --- @return table vectors
 local function corpus_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/cascade_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade_vectors.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

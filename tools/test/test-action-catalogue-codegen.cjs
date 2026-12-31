@@ -5,7 +5,7 @@
  * MODULE: Action Catalogue Codegen Guard
  * DESCRIPTION:
  * Pins the contract of tools/codegen/actions/codegen-action-catalogue.cjs, which turns
- * _shared/shortcuts/data/actions/actions.toml into one catalogue per driver.
+ * common/shortcuts/data/actions/actions.toml into one catalogue per driver.
  *
  * ROOT CAUSES ENCODED:
  * 1. Three runtime readers of one TOML file disagreed. The macOS line reader
@@ -57,10 +57,10 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = fs.readFileSync(
-	appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml'),
+	appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml'),
 	'utf8'
 );
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const errors = [];
 let checks = 0;

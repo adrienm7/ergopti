@@ -3,15 +3,15 @@
 --- ==============================================================================
 --- MODULE: Remote Usage and Cost Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/remote_usage_vectors.json through the
---- shared remote response classifier (_shared/ai/engine/policy/remote_response_classifier.lua)
+--- Replays common/tests/corpus/llm/remote_usage_vectors.json through the
+--- shared remote response classifier (common/ai/engine/policy/remote_response_classifier.lua)
 --- that macOS and Linux both use for the events_llm token and cost columns.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local Classifier = require("ai.engine.policy.remote_response_classifier")

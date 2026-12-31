@@ -27,5 +27,6 @@ test('a function that ends after a member read still closes before the next tabl
 });
 
 test('a text AutoHotkey joins to a variable named like a logger is changed', () => {
+	assert.deepEqual(only('x := log("said") "abc"', 'ahk', 'string'), ['"abc"']);
 	assert.deepEqual(only('x := log . ("abc")', 'ahk', 'string'), ['"abc"']);
 });

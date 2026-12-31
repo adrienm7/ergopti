@@ -120,7 +120,7 @@ _IDXKILL_Spawn(Mode, DefaultsJson := "") {
 		for Symbol in ["JsonParse", "ManifestFindEntryByPath", "LLM_DisplayIndentValues",
 			"LLM_Defaults_Load", "LLM_Option_TryNormalizeOllamaPort",
 			"LLM_EffectiveStreaming", "TickElapsed64"] {
-			Root := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\_shared" : _DriverDir
+			Root := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\common" : _DriverDir
 			Owner := _DriverProductionFileForSymbol(Symbol, Root)
 			if !Included.Has(Owner) {
 				Included[Owner] := true

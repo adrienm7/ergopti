@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: File-manager selection parsers replay the shared vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/file_selection/vectors.json, which the macOS
---- suite replays too, against _shared/core/fs/engine under the Linux
+--- Replays common/tests/corpus/file_selection/vectors.json, which the macOS
+--- suite replays too, against common/core/fs/engine under the Linux
 --- runtime (LuaJIT in CI): the text/uri-list a file manager publishes for a
 --- copied selection, and the Finder report the same module parses.
 ---
@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local FileSelection = require("core.fs.engine.file_selection")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/file_selection/vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/file_selection/vectors.json"
 
 --- @return table The decoded corpus.
 local function read_corpus()

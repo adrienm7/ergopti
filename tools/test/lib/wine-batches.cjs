@@ -8,6 +8,7 @@
  * the ledger lists for a cause that outlives its tests has a process of its own:
  * « layout row native modifier flags », impossible under Wine, left its process
  * deaf to the keyboard, and the next test that typed was red in each full run.
+ * It also says how to replay a process whose order turned a test red.
  * ==============================================================================
  */
 
@@ -32,4 +33,25 @@ function batchesOf(files, size, listed = ledger.read()) {
 	return [...batches, ...files.filter(isLone).map((file) => [file])];
 }
 
-module.exports = { batchesOf };
+/**
+ * How to replay each red that shared its process: a red that passes alone was
+ * reported without what ran before it, and nobody could tell which test left it.
+ * @param {{file: string, test: string}[]} reds The tests that turned the run red.
+ * @param {string[][]} processes The files each process ran.
+ * @param {number} [seed] The seed of the order, none for the order of the registry.
+ * @returns {string[][]} The arguments of find-order-culprit.cjs, once per process with a
+ *   red, for its first one.
+ */
+function replayArguments(reds, processes, seed) {
+	return processes
+		.filter((files) => files.length > 1)
+		.map((files) => ({ files, red: reds.find(({ file }) => files.includes(file)) }))
+		.filter(({ red }) => red)
+		.map(({ files, red }) => [
+			`--red=${red.file} - ${red.test}`,
+			...(seed ? [`--shuffle=${seed}`] : []),
+			`--process=${files.join(',')}`
+		]);
+}
+
+module.exports = { batchesOf, replayArguments };

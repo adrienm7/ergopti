@@ -33,7 +33,7 @@ local DOWN, REPEAT = 1, 2
 -- ======================================
 
 -- The tap-dance fields, as the loader derives them from
--- _shared/tap_hold/data/shared_file.toml [tap_dance]. The engine is given
+-- common/tap_hold/data/shared_file.toml [tap_dance]. The engine is given
 -- them so it reads no file.
 local function dance_field_names(options)
 	local names = options.tap_dance_fields

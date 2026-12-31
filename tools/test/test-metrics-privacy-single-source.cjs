@@ -5,7 +5,7 @@
  * MODULE: Metrics Privacy Defaults — Single Source
  * DESCRIPTION:
  * The three keystats privacy filters are declared once, in
- * `_shared/settings/data/features/manifest.toml` under
+ * `common/settings/data/features/manifest.toml` under
  * `[[features.metrics]]`, and every driver resolves its default from there.
  *
  * THE ROOT CAUSE THIS FREEZES:
@@ -48,7 +48,7 @@ const MANIFEST = P(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'settings',
 	'data',
 	'features',
@@ -210,7 +210,7 @@ for (const retired of RETIRED_IDS) {
 // keystroke is recorded at all. The driver names each key through the generated
 // constant table, so the constant must be the one that table maps to the key.
 const configKeys = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/_shared/settings/engine/keys.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/common/settings/engine/keys.lua'),
 	'utf8'
 );
 const keyConstantsBound =

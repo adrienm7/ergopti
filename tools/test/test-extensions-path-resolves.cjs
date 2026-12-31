@@ -330,10 +330,10 @@ if (macSitesSeen === 0) {
 	errors.push('no macOS extensions expression was checked — the selector is stale, not the tree.');
 }
 
-// ─── 3b. Lua discovery owners: the bundled root beside _shared ───────────────
+// ─── 3b. Lua discovery owners: the bundled root beside common ───────────────
 
 // Both Lua drivers discover packs from the shared root's sibling, the one anchor
-// their path owners already probe. Resolved from the real _shared directory.
+// their path owners already probe. Resolved from the real common directory.
 const LUA_DISCOVERY_OWNERS = [
 	'apps/ergoptia/src/macos/hotstrings/engine/catalogue/extension_packs.lua',
 	'apps/ergoptia/src/linux/core/fs/engine/paths.lua'
@@ -354,7 +354,7 @@ for (const rel of LUA_DISCOVERY_OWNERS) {
 		);
 		continue;
 	}
-	assertIsExtensionsTree(`${rel} ("${matches[0][1]}")`, appPath('_shared', matches[0][1]));
+	assertIsExtensionsTree(`${rel} ("${matches[0][1]}")`, appPath('common', matches[0][1]));
 }
 
 // ─── 4. The Windows bundler ships the tree ───────────────────────────────────

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * No key-combination chord runs the one-shot Shift, on any OS (maintainer
  * decision of 2026-11-06). The shared policy's CHORD_REFUSED_EVERYWHERE
- * (_shared/tap_hold/engine/key_combinations.lua) names it under both its ids;
+ * (common/tap_hold/engine/key_combinations.lua) names it under both its ids;
  * macOS and Linux read that table. This test pins the Windows copy
  * (KEY_COMBINATION_CHORD_REFUSED_ACTIONS) to it, and pins the actions Windows and
  * Linux refuse beyond it (their chords have no native receiving for them) to
@@ -48,7 +48,7 @@ function sorted(list) {
  * @returns {string[]}
  */
 function sharedActions() {
-	const source = read('_shared/tap_hold/engine/key_combinations.lua');
+	const source = read('common/tap_hold/engine/key_combinations.lua');
 	const match = source.match(/M\.CHORD_REFUSED_EVERYWHERE = \{([^}]*)\}/);
 	if (!match) throw new Error('CHORD_REFUSED_EVERYWHERE is missing from the shared pair policy');
 	return [...match[1].matchAll(/([a-z0-9_]+) = true/g)].map((m) => m[1]);

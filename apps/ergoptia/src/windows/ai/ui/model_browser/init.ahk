@@ -15,7 +15,7 @@
 ;    yet and decide based on specs. Each row states whether it is already on
 ;    disk.
 ; 2. One shared page — the sortable, filterable table is the shared web page
-;    _shared/ui/model_browser/index.html, identical to the macOS browser. It
+;    common/ui/model_browser/index.html, identical to the macOS browser. It
 ;    has no native substitute: without a usable WebView2 the opening refuses
 ;    with the one recovery message (maintainer decision 2026-11-21).
 ; 3. Selection = the menu's path — a picked row flows through the same
@@ -419,13 +419,13 @@ _LLM_MBW_SessionCall(SessionEpoch, Callback, Params*) {
 /**
  * Builds the selector payload and injects it via injectModels(). The rows come
  * from the shared model index (projected field by field as
- * _shared/ai/engine/local_servers/model_catalogue.lua projects them on macOS and Linux, pinned
+ * common/ai/engine/local_servers/model_catalogue.lua projects them on macOS and Linux, pinned
  * by tools/test/test-model-selector-page.cjs), the installed-tag cache, the API
  * entries and the local servers' rows. Each row's actions are the tray's own
  * closures, held in _LLM_MBW_Rows for the session; the page names a row, never
  * a command.
  *
- * The catalogue is STATIC (_shared/ai/data/models.json), so it is ALWAYS
+ * The catalogue is STATIC (common/ai/data/models.json), so it is ALWAYS
  * injected in full. The installed state reads the asynchronously maintained tag
  * cache: InjectCatalogue runs inside the WebView2 WebMessageReceived (STA COM)
  * callback, and a synchronous /api/tags WinHttp probe against a down daemon
@@ -1151,7 +1151,7 @@ _LLM_MBW_ApplyModel(Name, ExpectedEpoch) {
 }
 
 /**
- * Returns the https:// virtual-host URL for _shared/ui/model_browser/index.html.
+ * Returns the https:// virtual-host URL for common/ui/model_browser/index.html.
  * A per-open cache-buster forces a fresh document each launch instead of a
  * WebView2-cached stale copy from the virtual host.
  */
@@ -1160,7 +1160,7 @@ _LLM_MBW_HtmlUrl() {
 	return "https://" . LLM_MBW_VHOST . "/ui/model_browser/index.html?cb=" . A_TickCount
 }
 
-/** Returns the https:// virtual-host URL for _shared/core/i18n/data/locales/ (trailing slash). */
+/** Returns the https:// virtual-host URL for common/core/i18n/data/locales/ (trailing slash). */
 _LLM_MBW_LocalesUrl() {
 	global LLM_MBW_VHOST
 	return "https://" . LLM_MBW_VHOST . "/core/i18n/data/locales/"

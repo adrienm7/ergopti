@@ -1,11 +1,11 @@
-# _shared/tap_hold/data/migrations.toml
+# common/tap_hold/data/migrations.toml
 # Versioned tap_hold.toml: the ordered, data-only migration registry.
 #
 # READ AT RUNTIME, ON EVERY BOOT, BY THE LINUX DRIVER through
-# _shared/tap_hold/engine/migrate.lua AND BY THE WINDOWS DRIVER through
+# common/tap_hold/engine/migrate.lua AND BY THE WINDOWS DRIVER through
 # windows/tap_hold/engine/migration.ahk; macOS has no tap_hold.toml.
 # This is NOT the config.toml registry
-# (_shared/settings/data/config_schema/migrations.toml): that one is validated at every
+# (common/settings/data/config_schema/migrations.toml): that one is validated at every
 # Windows boot by windows/settings/engine/migration/migrate.ahk, which refuses an op it does
 # not know, and no op of its closed set can drop a value only when it equals
 # the delay an earlier build shipped for that key. A separate registry keeps
@@ -44,10 +44,10 @@
 # engine's record editor; Windows hands the same edit to its semantic document
 # owner (TOML_BuildConfigDocumentCandidate), which also edits a dotted or inline
 # spelling where it is.
-# The corpus _shared/tests/corpus/tap_hold_migrations/ pins the semantics.
+# The corpus common/tests/corpus/tap_hold_migrations/ pins the semantics.
 #
 # Section 2 is not a version step: it names the files a driver kept its
-# tap-hold settings in before the shared tap_hold.toml (_shared/tap_hold/data/SCHEMA.md)
+# tap-hold settings in before the shared tap_hold.toml (common/tap_hold/data/SCHEMA.md)
 # and how each is carried over, once. The Windows reader of this registry reads
 # [registry] and [steps] only.
 
@@ -87,13 +87,13 @@ ops = [
 # [legacy_imports.<driver column>]: the old file beside the driver's
 # tap_hold.toml and the closed translation that turns it into the shared layout.
 #   translate = "karabiner": macOS config_karabiner.toml, through
-#   _shared/tap_hold/engine/shared_file.lua (from_karabiner), and the suffix the
+#   common/tap_hold/engine/shared_file.lua (from_karabiner), and the suffix the
 #   old file is renamed with once its content is published in tap_hold.toml
 #   (kept, never deleted: it is the user's backup). The driver imports only
 #   while its tap_hold.toml does not exist yet, so the import runs once; with
 #   both files present the shared one wins and the old one is left alone. The
 #   macOS boot imports before it versions config.toml, whose v21_to_v22 step
-#   (_shared/settings/data/config_schema/migrations.toml) then moves the switch, the
+#   (common/settings/data/config_schema/migrations.toml) then moves the switch, the
 #   timings and the key combinations on into config.toml.
 [legacy_imports.hs]
 source = "config_karabiner.toml"

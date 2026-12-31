@@ -16,7 +16,7 @@ _KL_EmptyPreparedLlmJournal() {
 _KL_CaptureLlmJournalPrivacy() {
 	return Map(
 		"focus_generation", MetricsFocusCache.generation,
-		"disabled_apps_ptr", ObjPtr(MetricsFilters.disabled_apps),
+		"disabled_apps", MetricsFilters.disabled_apps,
 		"private_browsing", MetricsFilters.private_browsing,
 		"secure_field", MetricsFilters.secure_field,
 		"system_auth", MetricsFilters.system_auth,
@@ -29,7 +29,7 @@ _KL_LlmJournalPrivacyStillCurrent(Expected) {
 		return false
 	try {
 		return (Expected.Get("focus_generation", -1) = MetricsFocusCache.generation
-			&& Expected.Get("disabled_apps_ptr", 0) = ObjPtr(MetricsFilters.disabled_apps)
+			&& Expected.Get("disabled_apps", 0) == MetricsFilters.disabled_apps
 			&& Expected.Get("private_browsing", "") = MetricsFilters.private_browsing
 			&& Expected.Get("secure_field", "") = MetricsFilters.secure_field
 			&& Expected.Get("system_auth", "") = MetricsFilters.system_auth

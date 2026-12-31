@@ -38,9 +38,9 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
-const SCHEMA = appPath('_shared', 'settings', 'data', 'features', 'manifest.schema.json');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const SCHEMA = appPath('common', 'settings', 'data', 'features', 'manifest.schema.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const GENERATED_AHK = appPath('windows', '_generated', 'features_manifest.ahk');
 const CONSUMERS = [
 	{

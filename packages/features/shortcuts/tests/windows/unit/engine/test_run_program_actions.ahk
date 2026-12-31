@@ -525,7 +525,7 @@ _RPA_IndependentLiteralScript(Context) {
 		while !FileExist(Context["output"]) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		Assert(FileExist(Context["output"]) != "", "the actual independent script records every argument before exit")
-		AssertEqual(Expected, FSReadUtf8Exact(Context["output"]),
+		AssertEqual(Expected, TestAwaitChildReceiptUtf8(Context["output"], () => false),
 			"literal byte receipt preserves empty/Unicode/NFD/quotes/backticks/dollars/percent/newline/slash")
 		AssertEqual(SRTOW_WAIT_TIMEOUT, _SRTOW_ExactProcessWait(ProcessObserver), "argument receipt alone cannot settle the live child")
 		FileAppend("release", Gate, "UTF-8-RAW")

@@ -12,9 +12,11 @@
 
 #Include %A_ScriptDir%/support/updater/swap_process.ahk
 
-; One handle Windows keeps: the others are closed and the answer says so.
+; One handle Windows keeps: the others are closed and the answer says so. The next
+; try is this test's to make: the driver's own comes 50 ms later, before the checks
+; on a busy host.
 _TSWH_OneKept() {
-	SwapStand_With(Check)
+	SwapStand_With(Check, [[_Updater_ScheduleSwapCleanupRetry, (*) => true]])
 	Check(Install, Stand) {
 		Names := ["Process", "Thread", "Parent", "Ready", "Commit", "Ack", "FinalExit"]
 		for KeptName in Names
@@ -134,3 +136,23 @@ _TSWH_CaptureAnsweredTwice() {
 	AssertEqual(0, _UpdaterCurlCaptureDebt.Count, "nothing holds the next install back")
 }
 Test("updater swap: a download removed by two calls is removed once", _TSWH_CaptureAnsweredTwice)
+
+; Windows gives the value of a closed handle to the next object the process opens: a
+; closed handle then read as open whenever another thread opened something first.
+_TSWH_ValueGivenAgain() {
+	static MOST := 4096
+	Closed := SwapStand_Event(), Others := []
+	try {
+		DllCall("CloseHandle", "Ptr", Closed)
+		loop MOST
+			Others.Push(DllCall("CreateEventW", "Ptr", 0, "Int", true, "Int", false, "Ptr", 0, "Ptr"))
+		until Others[Others.Length] == Closed
+		AssertEqual(Closed, Others[Others.Length], "Windows gives the value again")
+		AssertFalse(SwapStand_Open(Closed), "to another event")
+	} finally {
+		for Other in Others
+			DllCall("CloseHandle", "Ptr", Other)
+		SwapStand_Forget()
+	}
+}
+Test("updater swap: a handle value given again is not the closed handle", _TSWH_ValueGivenAgain)

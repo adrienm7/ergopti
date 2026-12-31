@@ -751,7 +751,7 @@ its rationale, never the query or an entire test directory.
 
 CodeQL's Go autobuilder can synthesize a repository-root module when it finds
 none. Its `./...` package pattern then ignores directories beginning with `_`,
-including `_shared`, and an apparently successful build can extract zero
+including `common`, and an apparently successful build can extract zero
 packages. Shared Go code needs a discoverable module at its package root and
 physical `go:embed` inputs before extraction. Generate those inputs from their
 canonical owners and preserve the upstream application's separate module when
@@ -780,7 +780,7 @@ spends context and creates stale authorities.
 
 `AGENTS.md` owns rules that apply to every code change; the strict convention
 lint owns mechanical style, and
-`apps/ergoptia/src/_shared/core/logger/data/SPEC.md` owns the logger contract.
+`apps/ergoptia/src/common/core/logger/data/SPEC.md` owns the logger contract.
 Adapter files such as `.github/copilot-instructions.md` only route clients to
 those authorities. Skills must link to the owner rather than inventing numbered
 adapter sections.
@@ -816,7 +816,10 @@ there though every real host fills it.
 
 The phase 2 structure migration is complete (S01 to S38 on dev); its
 `tools/audit/structure/` engine (`apply-step.cjs`, `run-phase2.cjs`,
-`repin.cjs`, `edits.cjs`) stays for later moves. `apply-step --apply` and the
+`repin.cjs`, `edits.cjs`) stays for later moves. What one migration decided is
+data, in `docs/design/structure-plan/<date>/`: a step follows the files
+`rules.json` names and never rewrites `edits.json`. A later migration brings its
+own folder and names it in `migration.cjs`. `apply-step --apply` and the
 runner refuse to write without `ERGOPTI_STRUCTURE_PHASE=2`. Fix the tooling,
 never the stepped output, each fix with a regression test that fails on the
 previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a

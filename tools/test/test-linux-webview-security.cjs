@@ -71,7 +71,7 @@ const documentCsp = fs.readFileSync(
 		'apps',
 		'ergoptia',
 		'src',
-		'_shared',
+		'common',
 		'core',
 		'ui',
 		'engine',

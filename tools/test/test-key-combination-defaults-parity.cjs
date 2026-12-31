@@ -9,7 +9,7 @@
  * here. Windows and Linux ship three recommended "tap while another key is held"
  * pairs (AltGr then LAlt, AltGr then CapsLock, LAlt then CapsLock) declared once
  * in the feature manifest. macOS declares its pairs under `[hs_combos]` of
- * _shared/tap_hold/data/defaults.toml, keyed by the Mac key names; a Mac bottom row
+ * common/tap_hold/data/defaults.toml, keyed by the Mac key names; a Mac bottom row
  * carries command where a PC carries alt, so the correspondence is by position:
  * AltGr is the right Command key, LAlt the left Command key.
  *

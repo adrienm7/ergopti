@@ -228,7 +228,7 @@ _LNEO_ReceiveStartErrorCase(Status, MissingStop) {
 	CanonicalPath := TestsRoot . "\run_all.ahk"
 	Canonical := FileRead(CanonicalPath, "UTF-8")
 	Id := DllCall("Kernel32\GetCurrentProcessId", "UInt") . "_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF)
-	ChildName := ".ergopti_start_custody_child_" . Id . ".ahk"
+	ChildName := _TestPrivateRunnerName("start_custody", Id)
 	ChildPath := TestsRoot . "\" . ChildName
 	ReceiptRoot := A_Temp . "\ergopti_start_custody_" . Id
 	DirCreate(ReceiptRoot)

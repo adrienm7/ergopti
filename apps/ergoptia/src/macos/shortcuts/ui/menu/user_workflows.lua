@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: User Workflows Window (macOS)
 --- DESCRIPTION:
---- Opens _shared/ui/user_workflows (bridge "hsWorkflows") from the Shortcuts
+--- Opens common/ui/user_workflows (bridge "hsWorkflows") from the Shortcuts
 --- menu row and hands its messages to the shared editor host
---- (_shared/shortcuts/engine/workflows/editor_host.lua) with the macOS ports:
+--- (common/shortcuts/engine/workflows/editor_host.lua) with the macOS ports:
 --- the page push through the WebView, the native open and save panels, and
 --- the actions of the gesture registry, whose value the prompt of a binding asks.
 ---

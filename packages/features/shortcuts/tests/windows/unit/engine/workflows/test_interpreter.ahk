@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: User Workflow Interpreter (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/workflows/interpreter_vectors.json, which the
+; Replays common/tests/corpus/workflows/interpreter_vectors.json, which the
 ; macOS and Linux suites replay through the shared Lua interpreter
-; (_shared/tests/lua/workflows/workflow_interpreter_contract.lua), through
+; (common/tests/lua/workflows/workflow_interpreter_contract.lua), through
 ; shortcuts/engine/workflows/interpreter.ahk: the effects of a run in order,
 ; their paths and deadlines, the branches an « if » takes, the repeat count,
 ; the variables, the shell rules and the outcome of a failure or an abort.

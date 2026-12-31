@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local PreferencesFixture = require("tests.support.ai.preferences_fixture")
 local RegistryCodec = require("ai.engine.settings.profile_registry_codec")
 
---- Reads one profile command corpus of _shared/tests/corpus/menus/.
+--- Reads one profile command corpus of common/tests/corpus/menus/.
 --- @param name string The corpus file stem.
 --- @return table corpus
 local function command_corpus(name)
@@ -279,7 +279,7 @@ helpers.describe("LLM user profiles: tray reachability", function()
 			"the registered model-browser bridge needs a production menu caller")
 		helpers.assert_eq(browse.fn(), true)
 		helpers.assert_eq(opened_window, "model_browser")
-		-- The shared declaration of _shared/tests/corpus/menus/profile_create_command.json.
+		-- The shared declaration of common/tests/corpus/menus/profile_create_command.json.
 		local create_command = command_corpus("profile_create_command")
 		local create = find(menu, require("core.i18n.engine.i18n").get(create_command.i18n))
 		helpers.assert_not_nil(create,
@@ -484,7 +484,7 @@ helpers.describe("shared Clone Profile command", function()
 				return nil
 			end
 			local i18n = require("core.i18n.engine.i18n")
-			-- The shared declaration of _shared/tests/corpus/menus/profile_clone_command.json.
+			-- The shared declaration of common/tests/corpus/menus/profile_clone_command.json.
 			local clone_command = command_corpus("profile_clone_command")
 			local builder = helpers.load_module("menu.ui.builder.builder")
 			local row = find(builder.build(context), i18n.get(clone_command.i18n))

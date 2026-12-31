@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Bug Report Text
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/reports/issue_report.lua: the full diagnostics
+; AHK port of common/diagnostics/engine/reports/issue_report.lua: the full diagnostics
 ; as Markdown, copied to the clipboard and prefilled into the GitHub issue
 ; form. Both ports replay
-; _shared/tests/corpus/diagnostics/issue_report_vectors.json.
+; common/tests/corpus/diagnostics/issue_report_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. IssueReport_Dump writes every field of a diagnostic snapshot, keys

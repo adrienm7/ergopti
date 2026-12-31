@@ -232,18 +232,22 @@ _UVB_Test("a subscription is confirmed or given back", _UVB_Subscription)
 
 _UVB_Waiting(State, Browser) {
 	global _CLW_Queue
-	Changelog_Open("main")
+	; The window serves a page that stays silent after a delay: the queue is filled before.
+	TestTimersHeld(FillQueue)
+	FillQueue() {
+		Changelog_Open("main")
+		loop 200
+			AssertTrue(_CLW_Eval("script" . A_Index))
+		AssertEqual(200, _CLW_Queue.Length, "a page that never comes keeps a bounded wait")
+		AssertEqual("script1", _CLW_Queue[1].Js, "the oldest script goes first")
+	}
 	Page := Browser.Page
-	loop 200
-		AssertTrue(_CLW_Eval("script" . A_Index))
-	AssertEqual(200, _CLW_Queue.Length, "a page that never comes keeps a bounded wait")
-	AssertEqual("script1", _CLW_Queue[1].Js, "the oldest script goes first")
 	_UVW_Post(Page, "ready")
 	AssertEqual(200, _UVW_Received(Page, "script").Length)
 	AssertEqual(0, _CLW_Queue.Length)
 	Count := Page.Scripts.Length
-	_CLW_Eval("now")
-	AssertEqual(Count, Page.Scripts.Length, "a script leaves the browser's own call first")
+	TestTimersHeld(() => (_CLW_Eval("now"),
+		AssertEqual(Count, Page.Scripts.Length, "a script leaves the browser's own call first")))
 	TestTimerTurn()
 	AssertEqual("now", Page.Scripts[Count + 1])
 	_CLW_Eval("late")
@@ -296,14 +300,11 @@ _UVB_OwnedScripts(State, Browser) {
 		Work := {Js: "other", WindowEpoch: Other.WindowEpoch, RequestEpoch: Other.RequestEpoch, Request: Request}
 		_CLW_RunScript(Work)
 	}
-	AssertTrue(_CLW_Eval("waiting", Context))
-	_CLW_BeginFetchRequest("dev", Request)
+	TestTimersHeld(() => (AssertTrue(_CLW_Eval("waiting", Context)), _CLW_BeginFetchRequest("dev", Request)))
 	TestTimerTurn()
 	AssertEqual(1, Page.Scripts.Length, "nor does its script that was waiting")
 	Context.RequestEpoch := _CLW_RequestEpoch
-	AssertTrue(_CLW_Eval("waiting", Context))
-	_UpdaterChannelEpoch += 1
-	Log := UpdaterLog_Of(() => TestTimerTurn())
+	Log := UpdaterLog_Of(() => (AssertTrue(_CLW_Eval("waiting", Context)), _UpdaterChannelEpoch += 1, TestTimerTurn()))
 	AssertContains(Log, "discarded", "a channel change drops the script and says so")
 	Log := UpdaterLog_Of(() => AssertEqual(false, _CLW_Eval("waiting", Context)))
 	AssertContains(Log, "discarded")

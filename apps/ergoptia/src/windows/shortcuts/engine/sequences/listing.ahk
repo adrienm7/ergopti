@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Lists the double taps, sequences and releases for a window that draws them:
 ; what each is pressed with, what it runs, whether it runs now and why not. Port
-; of _shared/shortcuts/engine/sequences/listing.lua; the corpus
-; _shared/tests/corpus/shortcuts/sequence_listing_vectors.json replays the three.
+; of common/shortcuts/engine/sequences/listing.lua; the corpus
+; common/tests/corpus/shortcuts/sequence_listing_vectors.json replays the three.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Computed on demand from the options the runtime was built with: nothing is

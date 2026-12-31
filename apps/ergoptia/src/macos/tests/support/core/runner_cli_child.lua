@@ -10,7 +10,7 @@
 
 local root = assert(arg[1], "driver root required")
 -- The shared Lua libraries sit beside the driver root, as run.lua resolves them.
-local shared = (root:match("^(.*)/[^/]+$") or root) .. "/_shared"
+local shared = (root:match("^(.*)/[^/]+$") or root) .. "/common"
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. shared .. "/?.lua;" .. package.path
 local actual_require = require
 local selector = actual_require("tests.support.only_selector")

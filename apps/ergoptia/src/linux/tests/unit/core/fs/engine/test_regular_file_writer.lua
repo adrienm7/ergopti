@@ -19,7 +19,8 @@ local real_ffi = require("ffi")
 local bit = require("bit")
 local MODULE = "core.fs.engine.regular_file_writer"
 local luv_with, ffi_with, with_folder = Native.luv_with, Native.ffi_with, Native.with_folder
-local write, read, descriptors, explained = Native.write, Native.read, Native.descriptors, Native.explained
+local write, read, explained = Native.write, Native.read, Native.explained
+local Held = require("tests.support.core.fs.held_descriptors")
 
 --- Runs a body over a fresh writer with native modules replaced.
 --- @param doubles table See Native.with.
@@ -33,7 +34,7 @@ for route, doubles in pairs(ROUTES) do
 	helpers.describe("regular-file write through " .. route, function()
 		helpers.it("overwrites, appends or creates, and hands back a stream alone for the first two", function()
 			with_folder(function(dir)
-				local before = descriptors()
+				local before = Held.take()
 				with_writer(doubles, function(Writer)
 					write(dir .. "/file", "old text")
 					assert(uv.fs_symlink(dir .. "/file", dir .. "/link"))
@@ -50,7 +51,7 @@ for route, doubles in pairs(ROUTES) do
 				local umask = tonumber(status:read("*a"):match("Umask:%s*(%d+)"), 8)
 				status:close()
 				helpers.assert_eq(bit.band(uv.fs_stat(dir .. "/fresh").mode, 511), bit.band(438, bit.bnot(umask)))
-				helpers.assert_eq(descriptors(), before, "no descriptor is left behind")
+				helpers.assert_eq(Held.since(before), {}, "no descriptor is left behind")
 			end)
 		end)
 
@@ -58,7 +59,7 @@ for route, doubles in pairs(ROUTES) do
 			with_folder(function(dir)
 				assert(uv.fs_mkdir(dir .. "/folder", 448))
 				assert(os.execute(helpers.program("mkfifo") .. " '" .. dir .. "/pipe'"))
-				local before = descriptors()
+				local before = Held.take()
 				with_writer(doubles, function(Writer)
 					for _, mode in ipairs({ "w", "a" }) do
 						-- Without a reader the pipe refuses at once instead of waiting for one.
@@ -75,7 +76,7 @@ for route, doubles in pairs(ROUTES) do
 						helpers.assert_eq({ device, device_errno }, { nil, 22 })
 					end
 				end)
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 			end)
 		end)
 
@@ -162,13 +163,13 @@ for route, doubles in pairs(ROUTES) do
 				}) do
 					for _, mode in ipairs({ "wx", "w" }) do
 						local path = dir .. "/" .. name .. mode
-						local before = descriptors()
+						local before = Held.take()
 						local answer = { with_writer({ luv = doubles.luv, open = case[1] }, function(Writer) return Writer.open(path, mode) end) }
 						helpers.assert_nil(answer[1])
 						helpers.assert_true(explained(answer[2]) and (case[2] == nil or answer[2] == case[2]))
 						helpers.assert_eq(answer[3], case[3])
 						helpers.assert_eq(uv.fs_lstat(path) ~= nil, mode == "w", "only a stage is removed")
-						helpers.assert_eq(descriptors(), before)
+						helpers.assert_eq(Held.since(before), {})
 					end
 				end
 			end)

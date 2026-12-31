@@ -4,7 +4,7 @@
 --- MODULE: macOS manifest SQL comes from the shared query catalogue
 --- DESCRIPTION:
 --- The manifest projection runs the named queries of
---- `_shared/metrics/data/db/queries.sql` in the in-process dialect, the statements the
+--- `common/metrics/data/db/queries.sql` in the in-process dialect, the statements the
 --- Windows and Linux readers run too. The reader must issue exactly those
 --- renderings, each once, so a statement retyped here cannot drift again
 --- (keystats SQL census, PAR-67). Their results are proven against a SQLite

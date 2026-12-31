@@ -36,9 +36,9 @@ local CommandLines = require("tests.support.command_lines")
 local SOURCE_DIRS = { "platform", "core", "settings", "menu", "tray", "ai", "apps", "clipboard", "diagnostics", "gestures", "hotstrings", "onboarding", "keyboard", "layouts", "metrics", "shortcuts", "tap_hold", "updater" }
 
 -- package.path roots the driver injects at boot (init.lua:14-28), in search
--- order. "../_shared" is the module root shared with the Windows and Linux
+-- order. "../common" is the module root shared with the Windows and Linux
 -- drivers, so a shared module resolves from the macOS tree too.
-local REQUIRE_ROOTS = { "", "modules/", "infra/", "platform/", "ui/", "adapters/", "../_shared/" }
+local REQUIRE_ROOTS = { "", "modules/", "infra/", "platform/", "ui/", "adapters/", "../common/" }
 
 -- Provided by the Hammerspoon runtime rather than this repository, so their
 -- absence from the tree is expected and must not fail the scan.

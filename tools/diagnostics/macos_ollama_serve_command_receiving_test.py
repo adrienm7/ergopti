@@ -63,7 +63,7 @@ class EmittedServeCommand(unittest.TestCase):
             copied = Path(directory) / "source"
             for relative in (
                 rel("ai", "adapters/python"),
-                "apps/ergoptia/src/_shared/core/network/adapters",
+                "apps/ergoptia/src/common/core/network/adapters",
                 "apps/ergoptia/src/macos/ai/engine",
                 "apps/ergoptia/src/macos/ai/engine/bootstrap",
                 "apps/ergoptia/src/macos/ai/engine/ollama",

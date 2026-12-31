@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Pauses the Windows driver for a number of minutes, then resumes it: « pause
 ; 15 » in the hotstring palette. The rules are the macOS and Linux drivers'
-; (_shared/shortcuts/engine/timed_pause.lua, its contract
-; _shared/tests/lua/shortcuts/timed_pause_contract.lua): a pause the user
+; (common/shortcuts/engine/timed_pause.lua, its contract
+; common/tests/lua/shortcuts/timed_pause_contract.lua): a pause the user
 ; ends by hand stays ended, the timer resumes only a pause it saw begin (a
 ; suspension can be deferred while a prefix key is held), and a new request
 ; replaces the running one. The tray icon's state refresh reports every change

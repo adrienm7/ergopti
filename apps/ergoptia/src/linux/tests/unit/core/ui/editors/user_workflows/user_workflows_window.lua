@@ -18,7 +18,7 @@ local M = {}
 
 M.FILE = "/cfg/workflows.json"
 
---- @param relative string A path under _shared/.
+--- @param relative string A path under common/.
 --- @return table
 local function shared_json(relative)
 	local file = assert(io.open(Paths.shared(relative), "rb"))

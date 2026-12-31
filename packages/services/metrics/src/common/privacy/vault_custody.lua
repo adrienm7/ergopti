@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_custody.lua
+--- common/metrics/engine/privacy/vault_custody.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Custody (Shared)

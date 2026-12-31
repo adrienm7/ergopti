@@ -3,13 +3,13 @@
 ; ==============================================================================
 ; MODULE: Diagnostics Redaction
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/reports/redact.lua: removes what must not leave
+; AHK port of common/diagnostics/engine/reports/redact.lua: removes what must not leave
 ; the machine from diagnostic text before it is copied, saved or sent to a
 ; GitHub issue — token-like secrets (URL credentials included), the home folder,
 ; the account name, other accounts' profile folders, the folder and file names
 ; under the configuration directory and e-mail addresses. The
-; rules are data in _shared/diagnostics/data/redaction.json and both ports
-; replay _shared/tests/corpus/diagnostics/redaction_vectors.json.
+; rules are data in common/diagnostics/data/redaction.json and both ports
+; replay common/tests/corpus/diagnostics/redaction_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Secrets first, so a token that happens to contain the account name is
@@ -491,7 +491,7 @@ _Redact_AcceptAccount(Rules, Text, First, Last) {
 
 ; Redacts diagnostic text before it leaves the machine.
 ; @param Text {String}
-; @param Rules {Map} Parsed _shared/diagnostics/data/redaction.json.
+; @param Rules {Map} Parsed common/diagnostics/data/redaction.json.
 ; @param Context {Map} { home, user, config_dir, case_insensitive } — the
 ;   platform's home folder, account name, configuration directory, and whether
 ;   its paths compare case-insensitively.
@@ -504,7 +504,7 @@ Redact_Apply(Text, Rules, Context) {
 ; goes through: the shipped names, the folder spellings and the account-name
 ; length depend on them alone. A caller redacting many texts with one context
 ; (the logger, one flush of lines) prepares once instead of once per text.
-; @param Rules {Map} Parsed _shared/diagnostics/data/redaction.json.
+; @param Rules {Map} Parsed common/diagnostics/data/redaction.json.
 ; @param Context {Map} As Redact_Apply takes it.
 ; @returns {Array} The passes Redact_ApplyPrepared runs.
 ; @throws {TypeError|ValueError} On rules Redact_Apply refuses.

@@ -24,7 +24,7 @@ local ROOT = helpers.driver_root()
 
 --- The environment of a packaged AppDir launch.
 local function packaged(overrides)
-	local env = { ERGOPTI_LITERAL_DRIVER_ROOT = "/App?;Dir/linux", ERGOPTI_LITERAL_SHARED_ROOT = "/App?;Dir/_shared",
+	local env = { ERGOPTI_LITERAL_DRIVER_ROOT = "/App?;Dir/linux", ERGOPTI_LITERAL_SHARED_ROOT = "/App?;Dir/common",
 		ERGOPTI_RUNTIME_PREFIX = "/App?;Dir/usr" }
 	for key, value in pairs(overrides or {}) do env[key] = value or nil end
 	return env
@@ -44,7 +44,7 @@ helpers.describe("installer probes: the packaged launch", function()
 				helpers.assert_eq(outcome.loader, "/App?;Dir/linux/core/lifecycle/engine/literal_module_loader.lua")
 				helpers.assert_eq(#outcome.installs, 1)
 				local install = outcome.installs[1]
-				helpers.assert_eq({ install[1], install[2], install[3] }, { "/App?;Dir/linux", "/App?;Dir/_shared", "/App?;Dir/usr" })
+				helpers.assert_eq({ install[1], install[2], install[3] }, { "/App?;Dir/linux", "/App?;Dir/common", "/App?;Dir/usr" })
 				helpers.assert_eq(install[4], case[2], "mode " .. index)
 			end
 			for _, value in ipairs({ false, "" }) do

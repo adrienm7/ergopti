@@ -23,7 +23,7 @@ local _last_caret = nil
 
 --- The caret rectangle of the retained focused field, from geometry only: the
 --- left edge of the character after the caret, or the right edge of the one
---- before it at the end of the text (_shared/core/ui/engine/tooltip/caret.lua).
+--- before it at the end of the text (common/core/ui/engine/tooltip/caret.lua).
 --- @param handles table|nil Worker-owned native references.
 --- @return table|nil rect { x, y, w = 0, h } in screen pixels.
 function M.native_rect(handles)

@@ -80,6 +80,7 @@ const COMMANDS = {
 	bzip2: ['--help'],
 	cc: ['--version'],
 	go: ['version'],
+	cargo: ['--version'],
 	sqlite3: ['--version'],
 	'dpkg-deb': ['--version']
 };

@@ -30,8 +30,8 @@ from typing import Any, Dict, Optional, Union
 
 import requests
 
-# The hosts are declared once in _shared/core/text/data/identifiers.json.
-_IDENTIFIERS = Path(__file__).resolve().parents[3] / "_shared/core/text/data/identifiers.py"
+# The hosts are declared once in common/core/text/data/identifiers.json.
+_IDENTIFIERS = Path(__file__).resolve().parents[3] / "common/core/text/data/identifiers.py"
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles
@@ -554,9 +554,9 @@ def build_final_json(v0_filepath: str, output_filepath: str, only: Optional[set]
 
 if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
-    # Source and output files now live in _shared/ai/data/ — two levels up from this
-    # script (hammerspoon/data/ → hammerspoon/ → drivers/ → _shared/ai/data/).
-    shared_llm_dir = os.path.normpath(os.path.join(script_dir, "../../../_shared/ai/data"))
+    # Source and output files now live in common/ai/data/ — two levels up from this
+    # script (hammerspoon/data/ → hammerspoon/ → drivers/ → common/ai/data/).
+    shared_llm_dir = os.path.normpath(os.path.join(script_dir, "../../../common/ai/data"))
     v0_path = os.path.join(shared_llm_dir, "models_v0.json")
     final_path = os.path.join(shared_llm_dir, "models.json")
 

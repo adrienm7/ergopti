@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -166,9 +168,9 @@ _LRP_CurlPending() {
 		global LLM_REMOTE_POLL_MS, _LLM_Remote_Async
 		LLM_REMOTE_POLL_MS := 5
 		_LRP_Curl(Fx)
-		_LLMRemote_PollCurl(301, Fx.Port)
+		; The next look keeps the short cadence, the one after it the long one.
+		TestTimersHeld(() => (_LLMRemote_PollCurl(301, Fx.Port), LLM_REMOTE_POLL_MS := 600000))
 		AssertTrue(_LLM_Remote_Async.Has(301), "still in flight")
-		LLM_REMOTE_POLL_MS := 600000
 		Started := A_TickCount
 		while Fx.Reads.Length < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
@@ -408,9 +410,8 @@ _LRP_HttpPending() {
 		LLM_REMOTE_POLL_MS := 5
 		Http := _LRP_Http(Fx)["http"]
 		Http.Ready := false
-		_LLMRemote_PollRequest(301)
+		TestTimersHeld(() => (_LLMRemote_PollRequest(301), LLM_REMOTE_POLL_MS := 600000))
 		AssertTrue(_LLM_Remote_Async.Has(301), "still in flight")
-		LLM_REMOTE_POLL_MS := 600000
 		Started := A_TickCount
 		while Http.Count("wait") < 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)

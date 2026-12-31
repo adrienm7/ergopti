@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/entry_identity.lua
+--- common/ai/engine/api/entry_identity.lua
 
 --- ==============================================================================
 --- MODULE: Durable API Entry Identity Allocation

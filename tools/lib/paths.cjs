@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooling Shared-Tree Paths
  * DESCRIPTION:
- * The single source of truth for the cross-platform _shared/ tree location used
+ * The single source of truth for the cross-platform common/ tree location used
  * by every dev tool (codegen, tests, linters, build scripts). Tools used to
  * each hardcode the shared tree's repository path; this module derives it from
  * the "ergoptia.shared" anchor of manifest/paths.json, so a move of the tree is
@@ -32,12 +32,12 @@ const { REPO_ROOT } = repoPaths;
 // The shared-tree location, forward-slash and repo-relative, from the manifest.
 const SHARED_REL = repoPaths.rel('ergoptia.shared');
 
-// Absolute path to the _shared/ tree.
+// Absolute path to the common/ tree.
 const SHARED_DIR = path.join(REPO_ROOT, SHARED_REL);
 
 /**
- * Resolves an absolute path inside the _shared/ tree.
- * @param {...string} segments - Path segments under _shared/, e.g. "ports", "contracts.json".
+ * Resolves an absolute path inside the common/ tree.
+ * @param {...string} segments - Path segments under common/, e.g. "ports", "contracts.json".
  * @returns {string} Absolute filesystem path.
  */
 function shared(...segments) {
@@ -45,9 +45,9 @@ function shared(...segments) {
 }
 
 /**
- * Resolves a repo-relative (forward-slash) path inside the _shared/ tree. Useful
+ * Resolves a repo-relative (forward-slash) path inside the common/ tree. Useful
  * for tools that join against their own REPO_ROOT or print the path verbatim.
- * @param {...string} segments - Path segments under _shared/.
+ * @param {...string} segments - Path segments under common/.
  * @returns {string} Repo-relative path, e.g. "<shared>/core/ports/contracts.json".
  */
 function sharedRel(...segments) {
@@ -62,7 +62,7 @@ const APP_ID = Object.keys(repoPaths.manifest.anchors)
 	.find((id) => id.endsWith('.shared'))
 	.split('.')[0];
 const TREE_IDS = new Map([
-	['_shared', `${APP_ID}.shared`],
+	['common', `${APP_ID}.shared`],
 	['windows', `${APP_ID}.windows`],
 	['macos', `${APP_ID}.macos`],
 	['extensions', `${APP_ID}.extensions`],
@@ -83,7 +83,7 @@ const PACKAGE_TREES = path.posix.relative(path.posix.dirname(APP_REL), TREES_REL
 
 /**
  * Resolves a path of the application whose first segment may name one of its
- * trees (`_shared`, `windows`, `macos`, `linux`, `extensions`): the manifest says
+ * trees (`common`, `windows`, `macos`, `linux`, `extensions`): the manifest says
  * where that tree is, so a caller never assumes it sits directly in the application folder.
  * @param {...string} segments - Path segments, e.g. "windows", "tests/run_all.ahk".
  * @returns {string} Absolute filesystem path.
@@ -95,7 +95,7 @@ function appPath(...segments) {
 }
 
 // The tray-menu source (the [menu] tables) and the feature manifest, under
-// _shared/. Every reader names these constants instead of the literal paths.
+// common/. Every reader names these constants instead of the literal paths.
 const MENU_SOURCE_REL = 'menu/data/menu.toml';
 const FEATURES_MANIFEST_REL = 'settings/data/features/manifest.toml';
 

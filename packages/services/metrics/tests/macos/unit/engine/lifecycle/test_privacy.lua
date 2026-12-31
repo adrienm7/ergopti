@@ -6,7 +6,7 @@
 --- Verifies the security guarantee that passwords, API keys, and 2FA codes
 --- are never persisted by the keystats when the correct privacy filters are
 --- active. Each test case corresponds to a vector in:
----   apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json
+---   apps/ergoptia/src/common/tests/corpus/security/keystats_no_persist_vectors.json
 ---
 --- F-HIGH-15 (false-green test): earlier revisions of this file drove a
 --- hand-copied push_char() harness that only replicated 4 of the real
@@ -50,7 +50,7 @@ local helpers = require("tests.helpers")
 -- ============================================
 
 -- Timings stub shared by every scenario load: returns fixed values so the
--- harness never depends on the real _shared/core/timing/data/constants.toml
+-- harness never depends on the real common/core/timing/data/constants.toml
 -- file being reachable from the unit-test cwd (mirrors test_log_manager.lua).
 local _TIMINGS_MS = {
 	keystats = {
@@ -411,8 +411,8 @@ end
 -- ==============================================
 
 -- Load the shared security corpus so vector definitions stay in one place.
--- The corpus path is two levels above the HS driver root: _shared/ lives at
--- apps/ergoptia/src/_shared/ while we are under apps/ergoptia/src/macos/.
+-- The corpus path is two levels above the HS driver root: common/ lives at
+-- apps/ergoptia/src/common/ while we are under apps/ergoptia/src/macos/.
 local _corpus_path = helpers.shared("tests/corpus/security/keystats_no_persist_vectors.json")
 
 --- Reads and JSON-decodes the corpus file.

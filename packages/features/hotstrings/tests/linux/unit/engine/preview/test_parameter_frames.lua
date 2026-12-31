@@ -33,7 +33,7 @@ local function with_frames(body, paused, mutate)
 	if not ok then error(err, 0) end
 end
 
---- Reads _shared/tests/corpus/menus/hotstrings_parameter_frames.json.
+--- Reads common/tests/corpus/menus/hotstrings_parameter_frames.json.
 --- @return table corpus
 local function read_corpus()
 	local file = assert(io.open(require("core.fs.engine.paths").shared(
@@ -53,7 +53,7 @@ end
 helpers.describe("complete shared Hotstrings parameter frames", function()
 	helpers.it("preserves Linux delay and preview orders without Mac-only quick actions", function()
 		with_frames(function(rows, i18n)
-			-- The Linux rows of _shared/tests/corpus/menus/hotstrings_parameter_frames.json.
+			-- The Linux rows of common/tests/corpus/menus/hotstrings_parameter_frames.json.
 			local corpus = read_corpus()
 			local delays = assert(find(rows, i18n.get(corpus.parents.delays))).menu
 			helpers.assert_eq(#delays, #corpus.delays.linux)

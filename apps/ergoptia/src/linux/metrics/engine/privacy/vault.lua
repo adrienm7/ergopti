@@ -4,7 +4,7 @@
 --- MODULE: Metrics Vault (Linux)
 --- DESCRIPTION:
 --- Supplies the ports of the shared vault keyring
---- (_shared/metrics/engine/privacy/vault_keyring.lua) and attaches it to the
+--- (common/metrics/engine/privacy/vault_keyring.lua) and attaches it to the
 --- typed-text cipher: native AES through OpenSSL's EVP, /dev/urandom, the
 --- vault file at the root of the metrics folder, and this device's key in the
 --- Secret Service through secret-tool (ai/engine/settings/api_token_store.lua).

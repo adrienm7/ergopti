@@ -11,8 +11,8 @@
  *
  *   REPO_ROOT   = resolve(__dirname, '..')      → tools/, not the repo root
  *   DRIVERS_DIR = REPO_ROOT/static/drivers      → the old tree, since renamed
- *   PORTS_DIR   = DRIVERS_DIR/_shared/ports     → moved to _shared/core/ports
- *   DOMAIN_DIR  = DRIVERS_DIR/_shared/domain    → moved to _shared/core/text/data/domain
+ *   PORTS_DIR   = DRIVERS_DIR/common/ports     → moved to common/core/ports
+ *   DOMAIN_DIR  = DRIVERS_DIR/common/domain    → moved to common/core/text/data/domain
  *
  * So readSpecNames() scanned a directory with no specs in it and returned an
  * empty list. The tool then did exactly what it was told: created the directory
@@ -26,7 +26,7 @@
  * untracked folders, so the path was not obviously wrong to a reader either.
  *
  * WHY THIS TEST SCAFFOLDS FOR REAL:
- * A structural check ("does the source mention _shared/core/ports?") would pass
+ * A structural check ("does the source mention common/core/ports?") would pass
  * on a tool whose other three paths are still wrong. The only assertion that
  * distinguishes a working scaffold from an empty one is the count of files it
  * actually wrote, so this runs the tool and counts them. The scaffold is removed
@@ -42,8 +42,8 @@ const { spawnSync } = require('child_process');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORTS = appPath('_shared', 'core', 'ports');
-const DOMAIN = appPath('_shared', 'core', 'text', 'data', 'domain');
+const PORTS = appPath('common', 'core', 'ports');
+const DOMAIN = appPath('common', 'core', 'text', 'data', 'domain');
 const TOOL = path.join(ROOT, 'tools', 'codegen', 'new-driver.js');
 
 // A name no real driver will ever take, so a failed cleanup is obvious rather
@@ -76,7 +76,7 @@ const domainSpecs = specs(DOMAIN);
 
 if (portSpecs.length < 18) {
 	errors.push(
-		`found ${portSpecs.length} port spec(s) in _shared/core/ports — fewer than the 18 the ` +
+		`found ${portSpecs.length} port spec(s) in common/core/ports — fewer than the 18 the ` +
 			'architecture gate also requires, so either the specs moved again or this scan is broken'
 	);
 }

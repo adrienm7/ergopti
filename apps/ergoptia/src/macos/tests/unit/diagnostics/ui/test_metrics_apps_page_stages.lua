@@ -122,7 +122,7 @@ helpers.describe("metrics apps page probe page requests", function()
 		has(click, "textContent.trim()==='Editor'")
 		has(click, "row.querySelector('.app-cat-cell').click()")
 		helpers.assert_true(world.options.title ~= "")
-		helpers.assert_true(world.policy_path:find(World.ROOT .. "/_shared/", 1, true) == 1)
+		helpers.assert_true(world.policy_path:find(World.ROOT .. "/common/", 1, true) == 1)
 		helpers.assert_true(world.state.finished)
 	end)
 

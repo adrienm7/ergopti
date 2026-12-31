@@ -21,7 +21,7 @@ const {
 	validateAhkE2eDiscovery,
 	validateAhkE2ePlanExecution
 } = require('./validate-ahk-e2e-manifest.cjs');
-const corpus = require('../../apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json');
+const corpus = require('../../apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json');
 
 /** Produces internally consistent observations even for incomplete corpus coverage. */
 function transcript(entries) {
@@ -96,7 +96,7 @@ try {
 	for (const relative of [
 		'tools/test/validate-ahk-e2e-manifest.cjs',
 		'tools/test/validate-ahk-suite-manifest.cjs',
-		'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json'
+		'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json'
 	]) {
 		const destination = path.join(isolatedRoot, relative);
 		fs.mkdirSync(path.dirname(destination), { recursive: true });

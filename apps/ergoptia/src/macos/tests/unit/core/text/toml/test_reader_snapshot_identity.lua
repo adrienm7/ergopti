@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local OWNED = {
 	"core.logger.engine.logger", "core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.bom", "core.text.engine.toml_codec.basic_string",
-	"core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner", "core.lifecycle.engine.compat.utf8",
+	"core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner", "core.lifecycle.engine.compat.utf8",
 }
 local A = '[[alpha]]\n"key" = { output = "CAPTURED" }\n'
 local B = '[[alpha]]\n"key" = { output = "FALLBACK" }\n'

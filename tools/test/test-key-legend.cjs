@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * apps/site/src/web/lib/keyboard/keyLegend.js is the one legend formatter of the site's
  * keyboards, the layout editor and the Comparer; its classic-script copy
- * (_shared/ui/_generated/key_legend.js) is what the app pages load.
+ * (common/ui/_generated/key_legend.js) is what the app pages load.
  *
  * WHAT IS CHECKED:
  * 1. The generated copy is the codegen's output for the current source.

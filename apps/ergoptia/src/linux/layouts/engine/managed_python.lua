@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The Python that runs the user XKB installer: the python-build-standalone
 --- build of the shared managed Python release, pinned in the runtime manifest
---- (_shared/core/network/data/linux_native_runtime.json, projected into
+--- (common/core/network/data/linux_native_runtime.json, projected into
 --- _generated/native_runtime.lua) and downloaded once, on consent, into the
 --- private data folder. The host's python3 is never run (owned runtimes, PIN).
 ---

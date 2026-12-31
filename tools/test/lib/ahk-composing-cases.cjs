@@ -62,7 +62,7 @@ function checkNotes() {
 	const noted = new Set(all.places.values());
 	assert.ok(noted.size > 1);
 	const notes = (text) => [...text.matchAll(/Met\[(\d+)\]/g)].map(([, place]) => Number(place));
-	const one = weave(SOURCE, mutants.slice(0, 1), '', false, noted);
+	const one = weave(SOURCE, mutants.slice(0, 1), '', noted);
 	assert.deepEqual(notes(one.text), notes(all.text));
 	assert.deepEqual(notes(weave(SOURCE, mutants.slice(0, 1), '').text).length, 1);
 }

@@ -33,11 +33,11 @@ local function with_browser(callback)
 		local driver = helpers.driver_root()
 		-- The Delete question's dialog command reads the driver root from here.
 		package.loaded["core.fs.engine.paths"] = {
-			shared = function(relative) return driver .. "/../_shared/" .. relative end,
+			shared = function(relative) return driver .. "/../common/" .. relative end,
 			driver_root = function() return driver end,
 		}
 		-- Supply only the unrelated header prerequisite from the shipped English catalogue.
-		local header_file = assert(io.open(driver .. "/../_shared/core/i18n/data/locales/en.json", "rb"))
+		local header_file = assert(io.open(driver .. "/../common/core/i18n/data/locales/en.json", "rb"))
 		local header_raw = header_file:read("*a")
 		assert(header_file:close())
 		local header_labels = assert(require("core.text.engine.json").decode(assert(header_raw)))

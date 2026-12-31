@@ -4,7 +4,7 @@
 --- MODULE: Hotstring TOML Loader (Linux)
 --- DESCRIPTION:
 --- Loads hotstring definitions from TOML files that follow the schema defined
---- in apps/ergoptia/src/_shared/hotstrings/data/catalogue/schema.md. Delegates all
+--- in apps/ergoptia/src/common/hotstrings/data/catalogue/schema.md. Delegates all
 --- TOML parsing to the shared toml_codec.reader module so the two
 --- implementations cannot diverge.
 ---
@@ -13,7 +13,7 @@
 ---    Lua drivers), which soft-resolves lib.logger so it loads on this runtime.
 --- 2. The category is the FILE STEM, not the parent directory. This is the fix
 ---    for a defect that made the whole category menu wrong: the five shared packs
----    live flat in _shared/hotstrings/data/catalogue/ and install.sh copies them flat
+---    live flat in common/hotstrings/data/catalogue/ and install.sh copies them flat
 ---    into ~/.config/<app folder>/hotstrings/, so deriving the group from the
 ---    directory collapsed magickey, autocorrection, rolls, sfbsreduction and
 ---    distancesreduction into ONE group literally named "hotstrings". Nothing
@@ -89,7 +89,7 @@ local LINUX_TEMPLATE_EXECUTOR = true
 --- hotstring never touches the filesystem for it.
 local _tiers = nil
 
---- Loads _shared/hotstrings/data/catalogue/priority.json, falling back to the module's
+--- Loads common/hotstrings/data/catalogue/priority.json, falling back to the module's
 --- own defaults. A missing file is logged, never silently absorbed: the tiers
 --- decide which of two colliding hotstrings the user actually gets.
 --- @return table The tier table.
@@ -270,12 +270,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		if prepared ~= nil then -- ours, about to be published: refused as a whole
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
-			ok, data, committed = pcall(Reader.parse, path)
-		end
-		-- A damaged line of a personal file costs only itself; any other file
-		-- stays refused as a whole and keeps its last healthy version.
-		if prepared == nil and path:match("/personal_hotstrings%.toml$") then
-			ok, data, committed = DamagedFiles.read(forced_group, path, Reader.parse)
+			ok, data, committed = DamagedFiles.source(source, Reader.parse,
+				(inverse_receipt ~= nil and (inverse or {}) or _source_snapshots)[identity] ~= nil)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1
@@ -484,7 +480,7 @@ end
 --- is the menu index for the directory and defaults.toml holds the resolver's
 --- fallback values. Loading either as a pack produced an empty group sitting in
 --- the menu beside the real ones. The rule itself is shared with macOS
---- (_shared/hotstrings/engine/catalogue/files.lua), whose own copy lacked the
+--- (common/hotstrings/engine/catalogue/files.lua), whose own copy lacked the
 --- defaults.toml half.
 ---
 --- A pure predicate rather than an inline condition inside the scan, because the

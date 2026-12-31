@@ -363,7 +363,7 @@ end)
 
 helpers.describe("updater bounded pagination", function()
 	-- The canonical Linux bundle, from the shared defaults the manager reads
-	local defaults_file = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/defaults.json", "rb"))
+	local defaults_file = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
 	local BUNDLE = Json.decode(defaults_file:read("*a")).release_assets.linux_bundle
 	defaults_file:close()
 

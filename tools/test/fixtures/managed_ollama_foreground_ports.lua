@@ -8,8 +8,8 @@ M.LAUNCH = "exec /native/python -I /source/serve.py"
 
 function M.new(root, production, options)
 	package.path = production .. "/apps/ergoptia/src/macos/?.lua;"
-		.. production .. "/apps/ergoptia/src/_shared/?.lua;"
-		.. production .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+		.. production .. "/apps/ergoptia/src/common/?.lua;"
+		.. production .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 	local path = root .. "/apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua"
 	local file = assert(io.open(path, "rb")); local source = assert(file:read("*a")); assert(file:close())
 	local body = assert(source:match("\t\tstart_restart = function%(%)\n(.-)\n\t\tend\n\n\t\tstart_probe"),
@@ -91,15 +91,15 @@ function M.new(root, production, options)
 	}, { __index = _G })
 	local owned_paths = {
 		["ai.engine.api.ollama"] = "macos/ai/engine/api/ollama.lua",
-		["ai.engine.request_plan.token_budget"] = "_shared/ai/engine/request_plan/token_budget.lua",
-		["ai.engine.request_plan.ports"] = "_shared/ai/engine/request_plan/ports.lua",
-		["diagnostics.engine.adapter_errors"] = "_shared/diagnostics/engine/adapter_errors.lua",
+		["ai.engine.request_plan.token_budget"] = "common/ai/engine/request_plan/token_budget.lua",
+		["ai.engine.request_plan.ports"] = "common/ai/engine/request_plan/ports.lua",
+		["diagnostics.engine.adapter_errors"] = "common/diagnostics/engine/adapter_errors.lua",
 		["ai.adapters.managed_ollama_daemon"] = "macos/ai/adapters/managed_ollama_daemon.lua",
 		["core.process.adapters.owned_program_runner"] = "macos/core/process/adapters/owned_program_runner.lua",
 		["_generated.registry_limits"] = "macos/_generated/registry_limits.lua",
-		["core.lifecycle.engine.core.ollama_runtime_choice"] = "_shared/core/lifecycle/engine/core/ollama_runtime_choice.lua",
-		["core.lifecycle.engine.core.managed_ollama_daemon_receipt"] = "_shared/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
-		["core.lifecycle.engine.core.managed_ollama_daemon_lifecycle"] = "_shared/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua",
+		["core.lifecycle.engine.core.ollama_runtime_choice"] = "common/core/lifecycle/engine/core/ollama_runtime_choice.lua",
+		["core.lifecycle.engine.core.managed_ollama_daemon_receipt"] = "common/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+		["core.lifecycle.engine.core.managed_ollama_daemon_lifecycle"] = "common/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua",
 	}
 	function environment.require(name)
 		if modules[name] then return modules[name] end

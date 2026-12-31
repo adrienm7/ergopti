@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/init.lua
+--- common/hotstrings/engine/matcher/init.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Engine (shared)
@@ -9,7 +9,7 @@
 --- matches on every keypress.
 ---
 --- Implements the matching algorithm defined in:
----   apps/ergoptia/src/_shared/core/text/data/domain/HotstringMatcher.spec.js
+---   apps/ergoptia/src/common/core/text/data/domain/HotstringMatcher.spec.js
 ---
 --- FEATURES & RATIONALE:
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their
@@ -566,7 +566,7 @@ function M.new()
 				-- below the place they were needed. `is_private` says the payload may
 				-- not be persisted or logged; `field` names the personal_info.toml
 				-- field it came from, which is what lets a preview ask
-				-- _shared/hotstrings/data/personal_info/fields.toml whether it may be SHOWN.
+				-- common/hotstrings/data/personal_info/fields.toml whether it may be SHOWN.
 				-- The two answer different questions and neither implies the other:
 				-- the phone number is private and unmasked.
 				is_private   = source.is_private == true,

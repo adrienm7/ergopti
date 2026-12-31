@@ -951,9 +951,8 @@ function shortcutReaderOwners(source) {
 		.scriptTokens(source, '.ahk')
 		.filter((token) => {
 			// Past the last line the comparison with undefined is false.
+			// The code lines hold blanks inside a string: only its quotes are code.
 			while (starts[line + 1] <= token.start) line++;
-			if (token.kind === 'string')
-				return source.slice(token.start, token.end) === JSON.stringify(token.value);
 			const column = token.start - starts[line];
 			return code[line]?.slice(column, column + token.value.length) === token.value;
 		});
@@ -982,10 +981,10 @@ function shortcutReaderOwners(source) {
 		let at = i + 2,
 			args = 1;
 		while (at < tokens.length && args) {
-			// A parenthesis inside a string is data, not part of the parameter list.
-			const paren = tokens[at].kind === 'symbol' ? tokens[at].value : '';
-			if (paren === '(') args++;
-			if (paren === ')') args--;
+			// The filter above dropped a string that is one lone mark: a parenthesis is code here.
+			const { value } = tokens[at];
+			if (value === '(') args++;
+			if (value === ')') args--;
 			at++;
 		}
 		// Only a matched block opening is a key: an unclosed parameter list ends

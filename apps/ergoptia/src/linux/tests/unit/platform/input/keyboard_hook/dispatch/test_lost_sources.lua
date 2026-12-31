@@ -98,6 +98,27 @@ helpers.describe("lost keyboard", function()
 	end)
 end)
 
+helpers.describe("lost keyboard with several keys down", function()
+	-- The held keys come from a table without an order of its own, so each round
+	-- holds another run of keys: one of them alone could be lifted in order by luck.
+	helpers.it("lifts its keys in order whichever are held", function()
+		for first = 16, 25 do
+			for last = first + 3, 28 do
+				Dispatch.session({ keyboards = BOTH }, function(s)
+					local lifted = {}
+					for code = first, last do
+						s.type({ code, 1 })
+						lifted[#lifted + 1] = code .. ":0"
+					end
+					s.queue(KEYBOARD, UNPLUGGED)
+					s.hook.pump()
+					assert_eq(s.written(#lifted + 1), lifted, ("keys %d to %d"):format(first, last))
+				end)
+			end
+		end
+	end)
+end)
+
 --- Runs a capture whose layer holds the mouse with its left button down.
 local function holding(options, body)
 	local engine = Engines.new({}, { has_combinations = false, pointer_bound = function() return true end })

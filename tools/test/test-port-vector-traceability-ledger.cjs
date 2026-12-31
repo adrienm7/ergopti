@@ -29,7 +29,7 @@ const INPUTS = [
 	GATE,
 	LEDGER,
 	'tools/lib/host/load-cjs-module.cjs',
-	'apps/ergoptia/src/_shared/core/ports',
+	'apps/ergoptia/src/common/core/ports',
 	MIRROR_DIR,
 	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
 	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',

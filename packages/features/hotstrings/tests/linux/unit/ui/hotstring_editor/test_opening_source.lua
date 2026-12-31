@@ -11,6 +11,9 @@
 local helpers = require("tests.helpers")
 local World = require("tests.support.hotstrings.editor_bridge_world")
 
+-- The owner of the notice about the lines left out, loaded over the case's own log.
+local READABLE = "hotstrings.engine.catalogue.readable_source"
+
 local function refused(w, context, why)
 	helpers.assert_eq(w.ready(context), false, why)
 	helpers.assert_eq(w.payload(), nil, why)
@@ -121,12 +124,17 @@ end)
 
 helpers.describe("hotstring editor opening of a source the codec refused", function()
 	for name, decode in pairs({ raises = function() error("bad") end, refuses = function() return nil end }) do
-		helpers.it("lists what the reader still reads when the decoder " .. name, function()
-			World.with(function(w)
+		helpers.it("lists what the reader still reads when the decoder " .. name .. ", and says so", function()
+			local restore = helpers.keep_loaded({ READABLE })
+			package.loaded[READABLE] = nil
+			local ok, problem = pcall(World.with, function(w)
 				w.codec.decode = decode
 				helpers.assert_eq(w.ready(), true)
 				helpers.assert_eq(type(w.payload().sections), "table")
+				helpers.assert_contains(w.said(), "the editor lists the others and saves nothing.")
 			end)
+			restore()
+			if not ok then error(problem, 0) end
 		end)
 	end
 end)

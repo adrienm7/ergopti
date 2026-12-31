@@ -113,7 +113,8 @@ _TSWI_Told() {
 		AssertEqual(t("updater.install_error") . "|Icon!", Install.Boxes[1])
 	}
 	Later(Words, Fail) {
-		_TSWE_With(Check, [[ReloadPreservingSuspend, (*) => 1]])
+		; The restart, due 1 ms later, is what shows the failure: it is only asked for here.
+		_TSWE_With(Check, [[ReloadPreservingSuspend, (*) => 1], [TimerArmOneShotMs, (*) => true]])
 		Check(Install, Stand, Owner) {
 			_Updater_PublishExitIntent(Owner["Id"], Owner)
 			_TSWE_Failed(Install, Stand, Words, () => Fail(Owner["Id"]), false)

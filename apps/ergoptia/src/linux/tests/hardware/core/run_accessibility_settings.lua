@@ -15,7 +15,7 @@
 ---    what starting one child costs.
 ---
 --- HOW TO RUN IT (run_desktop_actions_live.sh does it in CI), with a private bus and home so no real setting changes:
----   HOME=$(mktemp -d) LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;" \
+---   HOME=$(mktemp -d) LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;" \
 ---     dbus-run-session -- luajit tests/hardware/core/run_accessibility_settings.lua
 --- Exit 0 = every assertion held. 1 = a failure. 2 = no lgi, gsettings or bus.
 --- ==============================================================================

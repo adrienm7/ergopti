@@ -125,7 +125,7 @@ helpers.describe("notifier: sending", function()
 			notifier.send("bonjour")
 			local ttl = require("core.timing.engine.timings").ms("ui", "notification_ttl_ms")
 			helpers.assert_true(commands[1]:find("--expire-time=" .. string.format("%d", ttl), 1, true) ~= nil,
-				"one declaration in _shared/core/timing/data/constants.toml, shared with macOS")
+				"one declaration in common/core/timing/data/constants.toml, shared with macOS")
 		end)
 		local source = assert(helpers.read_module_source("platform.system.notifier"))
 		helpers.assert_true(source:find("TIMEOUT_MS = 5000", 1, true) == nil, "no typed copy of the duration")

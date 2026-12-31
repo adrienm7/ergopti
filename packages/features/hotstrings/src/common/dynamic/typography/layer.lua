@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/typography/layer.lua
+--- common/hotstrings/engine/dynamic/typography/layer.lua
 
 --- ==============================================================================
 --- MODULE: Typography Layer (shared)
@@ -49,7 +49,7 @@ local _engine = nil
 -- ======================================
 
 --- Gives the layer its ports. Once per driver life.
---- @param ports table { platform = "macos"|"linux", read_shared = function(path) -> text of a _shared file }
+--- @param ports table { platform = "macos"|"linux", read_shared = function(path) -> text of a common file }
 function M.init(ports)
 	if _ports ~= nil then error("typography layer: init called twice", 2) end
 	if type(ports) ~= "table" or type(ports.read_shared) ~= "function" or type(ports.platform) ~= "string" then

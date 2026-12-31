@@ -423,7 +423,7 @@ else
 	failures[#failures + 1] = "expected \" ADN \""
 end
 
--- Item 50, the cascade (_shared/tests/corpus/hotstrings/cascade_vectors.json,
+-- Item 50, the cascade (common/tests/corpus/hotstrings/cascade_vectors.json,
 -- fb_space_three_arrows_keeps_the_space and fb_enter_keeps_the_end_character,
 -- at the shipped three arrows with Space and Enter not consumed): fb gives
 -- facebook, facebook gives Facebook, and the typed end character lands once

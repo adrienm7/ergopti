@@ -96,6 +96,9 @@ assert.equal(
 	'The page analyzes\nagain, up to the period.'
 );
 
+// A text without a listed word is not parsed: a script nobody can read is no error.
+assert.deepEqual(britishOf('a.js', 'let = = ;\n'), []);
+
 // What is not an English sentence stays: a name, a state, a key, a path, an
 // address, another language, a quotation in another language, a typed word.
 const KEPT = {
@@ -123,6 +126,36 @@ const KEPT = {
 	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }'
 };
 for (const [file, text] of Object.entries(KEPT)) assert.deepEqual(britishOf(file, text), [], file);
+
+// A moved file adds only the lines the move changes, not every line at its new path.
+withScratchRepository(({ root, git, write, commit }) => {
+	write('old/a.md', 'the colour of one\ntwo\nthree\nfour\nfive\n');
+	commit('start');
+	git('mv', 'old', 'new');
+	write('new/a.md', 'the colour of one\ntwo\nthree\nfour\nfive, moved\n');
+	git('add', '-A');
+	assert.deepEqual([...addedLines('new/a.md', root)], [5], 'a moved line is not added');
+});
+
+// A quoted name keeps its form, and only it: the words before and after are read.
+assert.deepEqual(britishOf('a.md', 'The Notarise layout is one of them.'), []);
+assert.deepEqual(
+	britishOf('a.md', 'The colour of the Notarise layout.').map(({ british }) => british),
+	['colour']
+);
+assert.deepEqual(
+	britishOf('a.md', 'It logs [Updater] Cancelled colour of the page.').map(
+		({ british }) => british
+	),
+	['colour']
+);
+assert.equal(britishOf('a.md', '\nThe colour of it.')[0].line, 2);
+// A phrase may stand on two lines, whatever else its text holds.
+assert.equal(
+	corrected('a.md', 'It is ten per\ncent of the keys.'),
+	'It is ten percent of the keys.'
+);
+assert.equal(pathPattern('a.md').test('axmd'), false, 'a dot is a dot');
 
 // A merge adds the lines neither side holds: those the merged branch wrote are its own.
 withScratchRepository(({ root, git, write, commit }) => {

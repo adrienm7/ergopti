@@ -28,7 +28,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('_shared/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common/menu/data/menu_manifest.json'), 'utf8')
 );
 const {
 	hotstringScopePublication,

@@ -36,11 +36,11 @@ _UpdCen_OneFile(Folder) {
 		return Entry
 	}
 	Entry := New()
-	Handle := Entry["handle"]
+	Handle := Entry["handle"], File := NativeRules_File(Handle)
 	AssertTrue(Capture.RetireEntry(Entry))
 	AssertFalse(FileExist(Entry["path"]))
 	AssertEqual(0, Entry["handle"])
-	AssertFalse(NativeRules_Open(Handle))
+	NativeRules_AssertClosed(Handle, File)
 	AssertTrue(Entry["retired"])
 	AssertTrue(Capture.RetireEntry(Entry), "a file removed stays removed")
 	AssertEqual(false, Capture.RetireEntry(Map("path", Folder . "\x", "handle", 0, "directory", false)), "a file never held")
@@ -102,12 +102,12 @@ _UpdCen_Deleted(Folder) {
 	for ErrorCode in [2, 5] {
 		Capture := CaptureFiles_New(Folder)
 		Entry := Capture.Files["artifact.bin"]
-		Held := Entry["handle"]
+		Held := Entry["handle"], File := NativeRules_File(Held)
 		FileDelete(Entry["path"])
 		Capture.Change := (Seen, Handle, Count) => Handle == Held ? (Seen["links"] := 0, Seen["delete_pending"] := true) : 0
 		AssertTrue(NativeRules_With(_UpdCen_NameGone.Bind(Entry["path"], ErrorCode), () => Capture.Retire()),
 			"a download an antivirus deleted holds up no later update: " . ErrorCode)
-		AssertFalse(NativeRules_Open(Held))
+		NativeRules_AssertClosed(Held, File)
 		AssertFalse(DirExist(Capture.Path))
 	}
 }
@@ -128,7 +128,7 @@ _UpdCen_Whole(Folder) {
 	Capture := CaptureFiles_New(Folder)
 	Worker := CaptureFiles_Worker()
 	Capture.Attach(Worker)
-	Held := Capture.Directory["handle"]
+	Held := Capture.Directory["handle"], File := NativeRules_File(Held)
 	for Name in ["Running", "Acquiring"] {
 		Capture.%Name% := true
 		AssertEqual(false, Capture.Retire())
@@ -147,7 +147,7 @@ _UpdCen_Whole(Folder) {
 	AssertTrue(Capture.Retire())
 	AssertEqual(2, Worker.Terminated)
 	AssertFalse(DirExist(Capture.Path))
-	AssertFalse(NativeRules_Open(Held))
+	NativeRules_AssertClosed(Held, File)
 	AssertEqual(0, Capture.Directory["handle"])
 	AssertEqual(0, Capture.Worker)
 	AssertTrue(Capture.Retired)

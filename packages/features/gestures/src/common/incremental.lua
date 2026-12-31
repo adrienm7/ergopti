@@ -1,4 +1,4 @@
---- _shared/gestures/engine/incremental.lua
+--- common/gestures/engine/incremental.lua
 
 --- ==============================================================================
 --- MODULE: Incremental Swipe Steps — Shared Lua Implementation

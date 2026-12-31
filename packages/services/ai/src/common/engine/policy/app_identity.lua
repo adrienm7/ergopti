@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/app_identity.lua
+--- common/ai/engine/policy/app_identity.lua
 
 --- ==============================================================================
 --- MODULE: Application Identity For AI Settings (Shared Lua)
@@ -8,7 +8,7 @@
 --- (llm.app_profile_overrides) and the applications the automatic trigger never
 --- runs in (llm.trigger.disabled_apps). Windows applies the same rule in its
 --- engine; macOS and Linux share this module (vectors in
---- _shared/tests/corpus/llm/app_profile_overrides_vectors.json, section normalize).
+--- common/tests/corpus/llm/app_profile_overrides_vectors.json, section normalize).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The durable key uses the historical byte-oriented lowercase and strips

@@ -11,7 +11,7 @@ The language target is **lua**.
 
 ```
 mine/
-  adapters/    One file per port contract (see _shared/core/ports/)
+  adapters/    One file per port contract (see common/core/ports/)
   modules/     Internal domain-specific modules
   tests/       Unit and integration tests
   lib/         Utilities shared across this driver

@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/template/util.lua
+--- common/hotstrings/engine/template/util.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Text Helpers
 --- DESCRIPTION:
 --- The small text primitives of the template engine, written so the JavaScript
---- port (_shared/ui/hotstring_template.js) and the AutoHotkey port give the same
+--- port (common/ui/hotstring_template.js) and the AutoHotkey port give the same
 --- answer: characters are Unicode code points, whitespace is the six ASCII
 --- characters, and the two escape layers of a tag argument are separated.
 ---

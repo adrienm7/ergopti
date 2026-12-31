@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The macOS owner of the offline dictionary layer of
 --- {ergoptia.docs}/design/dictionary-autocorrect.md: it holds the shared engine
---- (_shared/dictionary/engine/) and answers, for the word the keymap just
+--- (common/dictionary/engine/) and answers, for the word the keymap just
 --- finished or is typing, the correction or the completion the engine gives in
 --- the window in front. The keymap sends a correction as a hotstring
 --- (hotstrings/engine/expander/expander.lua try_dictionary_correction); the AI
@@ -25,7 +25,7 @@
 --- 4. A word counts only when the keymap saw it start: the letters after a
 ---    non-letter, or from the buffer start when that start is a known word
 ---    boundary.
---- 5. The word engine shared with the phones (_shared/dictionary/engine/word_owner.lua)
+--- 5. The word engine shared with the phones (common/dictionary/engine/word_owner.lua)
 ---    answers once the words of every language written are here, from the text
 ---    before the cursor; it learns the words it leaves, and keeps a word whose
 ---    correction Backspace took back. The shipped dictionaries answer until then.

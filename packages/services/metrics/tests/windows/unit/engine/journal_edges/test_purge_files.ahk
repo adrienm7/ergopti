@@ -20,7 +20,7 @@ global _PGFL_WORD := "zqprivatezq"
 _PGFL_Run(Body, Home) {
 	global _Stub_AppendLogHook, _Stub_AppendLogAccept, _SharedDir
 	Saved := [_Stub_AppendLogHook, _Stub_AppendLogAccept, _SharedDir, KLMaintenance.purge_generation, Keystats.metrics_dir]
-	_SharedDir := A_ScriptDir . "\..\..\_shared"
+	_SharedDir := A_ScriptDir . "\..\..\common"
 	_PGFL_Device(Home, Keystats.device_id)
 	Keystats.metrics_dir := Home.Root . "\"
 	KLR_ResetCache()
@@ -246,4 +246,4 @@ _PGFL_Sibling(Home) {
 Test("Purge of the files: another computer's purge cleans this one's file (purge-files)",
 	JournalHome_Run.Bind(_PGFL_Run.Bind(_PGFL_Sibling)))
 
-Test("Purge of the files: with the metrics off too (purge-files)", ChildCases_Run.Bind("journal\purge_while_off_body.ahk", 6))
+Test("Purge of the files: with the metrics off too (purge-files)", ChildCases_Run.Bind("journal\purge_while_off_body.ahk", 7))

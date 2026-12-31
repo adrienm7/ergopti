@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Edit History Test Module
  * DESCRIPTION:
- * Loads _shared/ui/edit_history.js in a VM over a recording element, with the
+ * Loads common/ui/edit_history.js in a VM over a recording element, with the
  * steps its mutation tests name.
  * ==============================================================================
  */

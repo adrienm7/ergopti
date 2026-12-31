@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Sent Secrets Masking Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/redaction/redact_sent_secrets.lua
+--- Runs the shared contract common/tests/lua/diagnostics/redaction/redact_sent_secrets.lua
 --- on this driver.
 --- ==============================================================================
 

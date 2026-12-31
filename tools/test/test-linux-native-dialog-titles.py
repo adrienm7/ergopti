@@ -300,11 +300,11 @@ try:
                 check=True,
                 timeout=10,
             )
-            shared = root / "apps/ergoptia/src/_shared"
+            shared = root / "apps/ergoptia/src/common"
             driver = root / "apps/ergoptia/src/linux"
             package_path = ";".join(
                 [
-                    str(policy_root / "apps/ergoptia/src/_shared/?.lua"),
+                    str(policy_root / "apps/ergoptia/src/common/?.lua"),
                     str(driver / "?.lua"),
                     str(driver / "?/init.lua"),
                     str(shared / "?.lua"),

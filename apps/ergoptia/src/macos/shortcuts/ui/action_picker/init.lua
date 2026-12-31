@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Webview-based, searchable, categorised action chooser. Replaces the native
 --- hs.chooser used to assign an action to a gesture / shortcut slot, rendering
---- the shared frontend at _shared/ui/action_picker/ so the AHK and Hammerspoon
+--- the shared frontend at common/ui/action_picker/ so the AHK and Hammerspoon
 --- drivers show an identical picker.
 ---
 --- FEATURES & RATIONALE:
@@ -58,10 +58,10 @@ local _session_serial = 0
 local _active_session = nil
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
--- The frontend lives in the cross-driver _shared/ui/ tree (shared with the
+-- The frontend lives in the cross-driver common/ui/ tree (shared with the
 -- Windows WebView2 host); both drivers resolve it through Paths.shared.
 local ASSETS_DIR = (Paths.shared("ui/action_picker") or "") .. "/"
 

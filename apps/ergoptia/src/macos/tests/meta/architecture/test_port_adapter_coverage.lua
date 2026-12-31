@@ -5,16 +5,16 @@
 --- DESCRIPTION:
 --- Verifies three structural invariants of the hexagonal architecture:
 ---
---- 1. ADAPTER PRESENCE — Every port spec in _shared/core/ports/*.spec.js has an
----    adapter listed in _shared/core/ports/adapters.json, on Windows and on macOS,
+--- 1. ADAPTER PRESENCE — Every port spec in common/core/ports/*.spec.js has an
+---    adapter listed in common/core/ports/adapters.json, on Windows and on macOS,
 ---    and that file exists. A missing adapter means a port
 ---    contract exists on paper but is not honoured by a driver.
 ---
---- 2. DOMAIN TEST COVERAGE — Every domain spec in _shared/core/text/data/domain/*.spec.js
+--- 2. DOMAIN TEST COVERAGE — Every domain spec in common/core/text/data/domain/*.spec.js
 ---    has at least one corresponding test file in at least one driver's test
 ---    suite. An untested domain spec is a dead letter.
 ---
---- 3. SHARED PURITY — No file under _shared/ directly calls OS-level APIs
+--- 3. SHARED PURITY — No file under common/ directly calls OS-level APIs
 ---    (io.open, hs., SendInput, SendEvent, TrayTip). Shared code must be
 ---    pure logic; OS access must go through port adapters.
 --- ==============================================================================
@@ -27,8 +27,8 @@ local DRIVER_ROOT = helpers.driver_root()
 -- Climb from macos/ root up to repo root (apps/ergoptia/src/macos/ -> repo root)
 local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 -- Single source of truth for the shared tree in this meta test; the ports/
--- domain dirs below derive from it so a future rename of the _shared/ tree is one edit.
-local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/src/_shared"
+-- domain dirs below derive from it so a future rename of the common/ tree is one edit.
+local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/src/common"
 
 
 
@@ -143,7 +143,7 @@ helpers.describe("meta: port-adapter coverage", function()
 	end
 
 	helpers.it(string.format("every port spec has an AHK adapter (%d specs)", spec_count), function()
-		helpers.assert_true(spec_count > 0, "no *.spec.js files found in _shared/core/ports — check REPO_ROOT")
+		helpers.assert_true(spec_count > 0, "no *.spec.js files found in common/core/ports — check REPO_ROOT")
 		helpers.assert_true(missing_ahk == 0,
 			string.format("%d AHK adapter(s) missing for port specs", missing_ahk))
 	end)
@@ -238,7 +238,7 @@ helpers.describe("meta: domain spec test coverage", function()
 	end
 
 	helpers.it(string.format("every domain spec has a driver test (%d specs)", spec_count), function()
-		helpers.assert_true(spec_count > 0, "no *.spec.js files found in _shared/core/text/data/domain — check REPO_ROOT")
+		helpers.assert_true(spec_count > 0, "no *.spec.js files found in common/core/text/data/domain — check REPO_ROOT")
 		helpers.assert_true(uncovered == 0,
 			string.format("%d domain spec(s) have no driver test", uncovered))
 	end)
@@ -268,7 +268,7 @@ end)
 -- been paid for as regressions; comment lines stopped counting on 2026-08-07.
 local PURITY_LEDGER = require("tests.meta.architecture.os_api_purity_ledger")
 
-helpers.describe("meta: _shared/ code purity", function()
+helpers.describe("meta: common/ code purity", function()
 	local shared_dir = SHARED_DIR
 
 	-- Patterns that indicate direct OS-API usage forbidden in shared code
@@ -315,7 +315,7 @@ helpers.describe("meta: _shared/ code purity", function()
 				for _, entry in ipairs(forbidden_js_patterns) do
 					if line:find(entry.pat) then
 						js_violations = js_violations + 1
-						print(string.format("  WARN: %s in _shared/ file: %s:%d",
+						print(string.format("  WARN: %s in common/ file: %s:%d",
 							entry.desc, rel, line_num))
 					end
 				end
@@ -329,14 +329,14 @@ helpers.describe("meta: _shared/ code purity", function()
 		::continue::
 	end
 
-	helpers.it(string.format("no direct OS API calls in _shared/ JS source files (%d scanned)", scanned), function()
+	helpers.it(string.format("no direct OS API calls in common/ JS source files (%d scanned)", scanned), function()
 		-- A floor, not `>= 0`, which every possible run satisfies: if the walk
 		-- silently stops finding files this must go red instead of reporting a
 		-- clean scan of nothing.
 		helpers.assert_true(scanned >= 1,
 			"shared JS purity scanner failed to initialise")
 		helpers.assert_true(js_violations == 0,
-			string.format("%d OS-API call(s) found in _shared/ JS — shared code must be pure logic", js_violations))
+			string.format("%d OS-API call(s) found in common/ JS — shared code must be pure logic", js_violations))
 	end)
 end)
 

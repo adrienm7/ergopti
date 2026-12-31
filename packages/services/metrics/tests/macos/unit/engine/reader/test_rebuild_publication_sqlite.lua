@@ -10,7 +10,7 @@
 
 local function child()
 	local driver, temporary = assert(arg[1]), assert(arg[2])
-	local shared = driver .. "/../_shared"
+	local shared = driver .. "/../common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared
 		.. "/?/init.lua;" .. package.path
 	require("tests.lua.core_lifecycle.driver_tests").install(driver)
@@ -61,7 +61,7 @@ INSERT INTO temp.words VALUES('m','2026-01-04','it''s',4),('m','2026-01-04','to'
 	assert(owner:close() == sqlite.OK)
 	print(json.encode(result))
 end
-if arg and arg[0] and arg[0]:match("test_rebuild_publication_sqlite%.lua$") then child(); return end
+if arg and arg[0] and arg[0]:match("test_rebuild_publication_sqlite%.lua$") then child(); os.exit(true, true) end
 
 local helpers = require("tests.helpers")
 

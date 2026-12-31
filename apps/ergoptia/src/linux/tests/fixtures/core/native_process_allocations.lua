@@ -5,9 +5,10 @@
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_process_allocations%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
-	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local OwnChild = require("tests.support.core.own_child")
 local uv = require("luv")
 local Process, Timers = require("core.process.adapters.runner"), require("core.events.timer_scheduler")
 local foreign = Timers.every(10, function() error("foreign timer unexpectedly fired") end)
@@ -78,7 +79,7 @@ uv.spawn = originals.spawn
 uv.run()
 assert(callbacks == 1 and result.exit_code == 0 and result.error == nil
 	and result.stdout == "native" and result.stderr == "diagnostic")
-assert(type(pid) == "number" and uv.fs_stat("/proc/" .. pid) == nil, "actual child not reaped")
+assert(type(pid) == "number" and OwnChild.reaped(pid), "actual child not reaped")
 assert(uv.is_active(foreign.timer) and Timers.activeCount() == 1)
 assert(Timers.cancel(foreign)); uv.run()
 local handles = 0; uv.walk(function() handles = handles + 1 end)

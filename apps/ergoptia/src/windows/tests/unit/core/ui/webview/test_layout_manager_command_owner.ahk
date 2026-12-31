@@ -82,7 +82,7 @@ _LMCT_BaseChildSource() {
 		"LayoutRowsPolicyEmulates", "MasterGateDesiredTapHold", "TapHoldHoldLayer", "NavLayer_BuildTable", "WMPresentWindow",
 		"TimingsGet", "ReadingPrefs_SeedScript", "AccentedShortcutChordPrefixes"] {
 		OwnerRoot := (Symbol == "LLM_DisplayIndentValues" || Symbol == "LayoutRowsPolicyEmulates")
-			? _DriverDir . "\..\_shared" : _DriverDir
+			? _DriverDir . "\..\common" : _DriverDir
 		Owner := _DriverProductionFileForSymbol(Symbol, OwnerRoot)
 		AssertTrue(Owner != "", "The layout manager child requires its genuine whole owner: " . Symbol)
 		if !Seen.Has(Owner) {

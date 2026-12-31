@@ -35,7 +35,7 @@ helpers.describe("instrumentation fixture logger ownership", function()
 				local owned = {}
 				for _, name in ipairs(scenario.owned) do owned[#owned + 1] = string.format("%q", name) end
 				local child = [[
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 require("tests.lua.core.runner_home").isolate()
 require("tests.lua.core_lifecycle.driver_tests").install(require("luv").cwd())
 require("core.lifecycle.engine.compat.utf8").install()

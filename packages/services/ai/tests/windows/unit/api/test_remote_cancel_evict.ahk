@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -55,15 +57,14 @@ _LRP_CancelOne() {
 		LLM_RemoteCancelAsync(999)
 		for Id, Entry in State.Entries
 			AssertEqual(false, Entry["cancelled"], "an unknown id cancels nothing")
-		LLM_RemoteCancelAsync(311)
-		AssertEqual(true, State.Entries[311]["cancelled"], "flagged at once")
-		AssertEqual(false, State.Entries[313]["cancelled"], "and only that request")
-		AssertEqual(0, State.Tree.Ended, "its child is not ended on the caller's thread")
+		TestTimersHeld(() => (LLM_RemoteCancelAsync(311),
+			AssertEqual(true, State.Entries[311]["cancelled"], "flagged at once"),
+			AssertEqual(false, State.Entries[313]["cancelled"], "and only that request"),
+			AssertEqual(0, State.Tree.Ended, "its child is not ended on the caller's thread")))
 		TestTimerTurn()
 		AssertEqual(1, State.Tree.Ended, "but just after")
-		for Id in [312, 313, 314]
-			LLM_RemoteCancelAsync(Id)
-		AssertEqual(0, State.Http.Count("abort") + State.Early.Count("abort"), "nor is an HTTP request aborted there")
+		TestTimersHeld(() => (LLM_RemoteCancelAsync(312), LLM_RemoteCancelAsync(313), LLM_RemoteCancelAsync(314),
+			AssertEqual(0, State.Http.Count("abort") + State.Early.Count("abort"), "nor is an HTTP request aborted there")))
 		TestTimerTurn()
 		AssertEqual(1, State.Http.Count("abort"), "an HTTP request is aborted once")
 		AssertEqual(1, State.Early.Count("abort"), "its transport named or not")
@@ -85,13 +86,16 @@ _LRP_CancelAll() {
 		State.Entries[314]["kind"] := "other"
 		Spared := _LLMRemote_BackboardBegin((*) => 0, (*) => 0, "api_test")["id"]
 		Ordinary := _LLMRemote_BackboardBegin((*) => 0, (*) => 0, "")["id"]
-		LLM_RemoteCancelAllAsync("api_test")
-		AssertEqual(false, State.Entries[313]["cancelled"], "the user's probe goes on")
-		for Id in [311, 312, 314]
-			AssertEqual(true, State.Entries[Id]["cancelled"], "request " . Id . " is flagged")
-		AssertTrue(_LLM_Remote_BackboardExchanges.Has(Spared), "the probe's exchange goes on")
-		AssertFalse(_LLM_Remote_BackboardExchanges.Has(Ordinary), "another exchange does not")
-		AssertEqual(0, State.Tree.Ended + State.Early.Count("abort"), "nothing is stopped on the caller's thread")
+		TestTimersHeld(CancelAllButProbe)
+		CancelAllButProbe() {
+			LLM_RemoteCancelAllAsync("api_test")
+			AssertEqual(false, State.Entries[313]["cancelled"], "the user's probe goes on")
+			for Id in [311, 312, 314]
+				AssertEqual(true, State.Entries[Id]["cancelled"], "request " . Id . " is flagged")
+			AssertTrue(_LLM_Remote_BackboardExchanges.Has(Spared), "the probe's exchange goes on")
+			AssertFalse(_LLM_Remote_BackboardExchanges.Has(Ordinary), "another exchange does not")
+			AssertEqual(0, State.Tree.Ended + State.Early.Count("abort"), "nothing is stopped on the caller's thread")
+		}
 		TestTimerTurn()
 		AssertEqual(1, State.Tree.Ended, "the child is ended just after")
 		AssertEqual(1, State.Early.Count("abort"), "the HTTP request aborted")

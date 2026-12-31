@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Actions A Lua Driver Cannot Run
  * DESCRIPTION:
- * Writes _shared/shortcuts/engine/actions/refused_actions.lua from the action
+ * Writes common/shortcuts/engine/actions/refused_actions.lua from the action
  * registry: the actions macOS and Linux each leave to the other systems, with the
  * reason and the place. Apart from the catalogue every start loads, because only a
  * picker that lists every action reads it.
@@ -66,8 +66,8 @@ function refusedActions(data, platform) {
  */
 function renderRefused(data) {
 	const out = [
-		'--- _shared/shortcuts/engine/actions/refused_actions.lua',
-		'--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.',
+		'--- common/shortcuts/engine/actions/refused_actions.lua',
+		'--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.',
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.',
 		'',
 		'--- ==============================================================================',

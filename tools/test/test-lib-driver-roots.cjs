@@ -23,7 +23,7 @@ const { driverNames, isDriverMarkerPath } = require('../lib/drivers/driver-roots
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-drivers-'));
 try {
-	for (const folder of ['zeta', 'alpha', 'mid', '_shared'])
+	for (const folder of ['zeta', 'alpha', 'mid', 'common'])
 		fs.mkdirSync(path.join(root, folder, '_generated'), { recursive: true });
 	fs.mkdirSync(path.join(root, 'notes', 'generated'), { recursive: true });
 	fs.writeFileSync(path.join(root, 'file'), '');
@@ -52,7 +52,7 @@ for (const [parts, inside] of [
 	[['windows', '_generated'], false],
 	[['windows', 'core', '_generated', 'x.ahk'], false],
 	[['windows', 'core', 'x.ahk'], false],
-	[['_shared', '_generated', 'x.json'], false],
+	[['common', '_generated', 'x.json'], false],
 	[['shared_', '_generated', 'x.json'], true]
 ])
 	assert.equal(isDriverMarkerPath(parts), inside, parts.join('/'));

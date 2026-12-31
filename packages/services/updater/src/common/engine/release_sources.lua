@@ -1,4 +1,4 @@
---- _shared/updater/engine/release_sources.lua
+--- common/updater/engine/release_sources.lua
 
 --- ==============================================================================
 --- MODULE: Release Sources (Shared)
@@ -56,7 +56,7 @@ local function positive_seconds(value)
 end
 
 --- Validates the shared defaults and expands the source table.
---- @param defaults table Decoded _shared/updater/data/defaults.json.
+--- @param defaults table Decoded common/updater/data/defaults.json.
 --- @return table|nil sources { owner, repo, api_url, feed_url, page_url, source_timeout_ms, proxy_timeout_ms, watchdog_ms }
 --- @return string|nil error Exact reason when the defaults are unusable.
 function M.resolve(defaults)
@@ -173,7 +173,7 @@ end
 --- Lists the releases of a GitHub releases Atom feed as the JSON array the
 --- update check reads: tag_name, published_at (the entry's <updated>) and, as
 --- its body, the minimum-system line its notes state; newest first, as the feed
---- orders them. The rule of _shared/ui/changelog/
+--- orders them. The rule of common/ui/changelog/
 --- atom_feed.js: only an entry whose alternate link is a release tag of the
 --- expected repository counts, and a tag outside [A-Za-z0-9._+-] is dropped.
 --- GitHub publishes no prerelease flag in the feed: channels follow the tag

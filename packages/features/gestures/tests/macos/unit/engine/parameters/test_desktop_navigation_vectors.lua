@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Space navigation replays the shared desktop vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/desktop_navigation/vectors.json, which the Linux
---- and Windows suites replay too, through _shared/keyboard/engine, the
+--- Replays common/tests/corpus/desktop_navigation/vectors.json, which the Linux
+--- and Windows suites replay too, through common/keyboard/engine, the
 --- index math the space_prev_wrap / space_next_wrap actions use.
 ---
 --- ROOT CAUSE ENCODED:

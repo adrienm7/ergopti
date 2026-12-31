@@ -82,6 +82,8 @@ Commit(Owner, Reason := "Exit") {
 }
 Story.Each("kept", Asked, , "^(source1|read1|root1|logs1|note1|event\d|random1|create1|resume1|wait1|close\d|box3)$")
 Story.One("erased", Asked, Map("box2", "Yes"), "I|create"), Story.One("cancelled", Asked, Map("box2", "Cancel"), "close"), Story.One("asked twice", Asked.Bind(Map("Phase", "Confirming")))
+; A question that fails, then a second click, which the user answers « No ».
+Story.One("asked again after a question that failed", () => (Asked(), ShowUninstallErgopti() . ", " . Left()), Map("box1", Error("no dialog"), "box3", "No"), "box")
 Story.One("no random number", Asked, Map("random1", 1), "close"), Story.One("a longer digest", Asked, Map("digest1", Format("{:065}", 9)), "close"), Story.One("no root", Asked, Map("root1", "\"), "close"), Story.One("no logs", Asked, Map("logs1", "/"), "close")
 Story.One("the worker is not resumed", Asked, Map("resume1", 0xFFFFFFFF), "resume"), Story.One("the worker ends early", Asked, Map("wait1", 0x102, "wait2", 0), "resume"), Story.One("the worker is slow", Asked, Map("wait1", 0x102), "resume")
 ; Another part of the program revokes the removal while it is prepared.
@@ -99,7 +101,7 @@ Taken(Answer) => (UninstallState()["Owner"] := Map("Phase", "another"), Answer i
 Raised(Err) {
 	throw Err
 }
-for Name, Answer in Map("read1", Error("held"), "root1", "\", "box1", "No", "box2", "Cancel", "box2 ", "No")
+for Name, Answer in Map("read1", Error("held"), "root1", "\", "box1 ", Error("held"), "box1", "No", "box2", "Cancel", "box2 ", "No")
 	Story.One("taken over at " . Name . (Answer is Error ? "" : " <" . Answer . ">"), Asked, Map(Trim(Name), Taken.Bind(Answer)))
 Story.One("a local version", Asked, Map("source1", 1))
 Story.Each("commit", () => Commit(Holder()), , "^close\d$")

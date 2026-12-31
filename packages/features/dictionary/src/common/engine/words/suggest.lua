@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/suggest.lua
+--- common/dictionary/engine/words/suggest.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Words To Offer (Shared)

@@ -35,7 +35,7 @@ local tests_dir = assert(self_path:match("^(.*)[/\\]e2e[/\\]run_e2e%.lua$"),
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
-local shared_root  = drivers_root .. "/_shared"
+local shared_root  = drivers_root .. "/common"
 local shared_lua   = shared_root .. ""
 local corpus_path  = shared_root .. "/tests/corpus/hotstrings/vectors.json"
 
@@ -475,7 +475,7 @@ end
 -- screen oracle; an empty modeled field never grants the engine that knowledge.
 local DAEMON_SCENARIOS = {
 	-- Item 50: fb gives facebook, facebook gives Facebook, as one edit; the
-	-- expectations are _shared/tests/corpus/hotstrings/cascade_vectors.json's
+	-- expectations are common/tests/corpus/hotstrings/cascade_vectors.json's
 	-- fb_* vectors. cascade = "<arrows>[,consume]" sets the private config.
 	{ name = "item 50: fb + Space at three arrows cascades and keeps the Space", keys = " fb ", screen = " Facebook ",
 		cascade = "3" },
@@ -499,7 +499,7 @@ local DAEMON_SCENARIOS = {
 	{ name = "input queued during an expansion can complete the next trigger", keys = "pk★z", screen = "parce queMATCH", queue_output = true, llm = true, queue_ai = "pk★xz" },
 	-- "adn " → "ADN ", and the Backspace removes the REPLAYED space: undo must
 	-- count it, or the first character of the replacement stays ("Aadn"). What
-	-- comes back is what was typed (_shared/hotstrings/engine/backspace_restore.lua):
+	-- comes back is what was typed (common/hotstrings/engine/backspace_restore.lua):
 	-- the trigger and its terminator, and a trigger the magic key ended without
 	-- the star.
 	{ name = "Backspace after an end-char expansion restores the trigger and its terminator", keys = " adn {BS}",
@@ -612,7 +612,7 @@ local DYNAMIC_SCENARIOS = {
 
 -- Items 104, 105: each common autocorrection section fires alone. With only
 -- one section on, its trigger expands and the other sections' triggers
--- stay as typed (_shared/tests/corpus/hotstrings/common_autocorrection_entries.json).
+-- stay as typed (common/tests/corpus/hotstrings/common_autocorrection_entries.json).
 local AUTOCORRECT_SCENARIOS = {
 	{ name = "the consumer brands section alone expands a brand", autocorrect = "brands_consumer",
 		keys = " chatgpt api adaboost ", screen = " ChatGPT api adaboost " },

@@ -1,5 +1,5 @@
 {
-	"_comment": "Runs of the « Capture → texte » action (_shared/shortcuts/engine/ocr_capture.lua and its Windows twin). A vector gives what the region selection answers (a path, or a reason: cancelled when the user pressed Escape), what the OCR answers (words with their line id, or a reason) and whether the clipboard write succeeds. It pins the outcome, its reason, the clipboard text (null: the clipboard is untouched), the notification key (null: none) and whether the capture file was removed.",
+	"_comment": "Runs of the « Capture → texte » action (common/shortcuts/engine/ocr_capture.lua and its Windows twin). A vector gives what the region selection answers (a path, or a reason: canceled when the user pressed Escape), what the OCR answers (words with their line id, or a reason) and whether the clipboard write succeeds. It pins the outcome, its reason, the clipboard text (null: the clipboard is untouched), the notification key (null: none) and whether the capture file was removed.",
 	"vectors": [
 		{
 			"id": "two_lines_keep_their_break",

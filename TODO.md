@@ -28,21 +28,15 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **The next push to `dev` (`batch-4`):** `ci-green-33` (order of a Linux statistics test),
       `keyboard-swap-bar-ends` (the ends of the phone bar swapped), `grammar-default` (grammar on by default in French
       and English), `mutation/integration-6`. (orchestrator)
-- [ ] **The restructuring, alone on `dev`** (branch `restructure-land`):
-  - [ ] parts 2 to 5 of `restructure-final`, whose blockers are in section 5 of
-        [restructure-final.md](docs/plans/restructure-final.md);
-  - [ ] **rename `_shared` to `common`** everywhere at once, the packages included. The Linux updaters already
-        installed look for `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at
-        its old place, and an update from each published version is proven on the real packages;
-  - [ ] `shared-core-study`: one source for defaults (`Shared.Defaults`), the skill `shared-first` and its gates, the
-        first Rust core;
-  - [ ] keep every restructuring script: one tool that moves or renames any folder, its keep rules as data, a test on
-        planted trees, a page in `tools/maintainer/` and a skill;
+- [ ] **The restructuring, second part** (the rename of `_shared` to `common`, the kept scripts and the shared-core study
+      landed first). What is left and why each move waited: section 6b of
+      [restructure-final.md](docs/plans/restructure-final.md).
+  - [ ] load the modules from their packages, put the packages in the bundles, then delete the mount copies one module at
+        a time, each proven on a real Windows and macOS build;
+  - [ ] the application's own `catalog/`, `module.json` and `package.json`;
+  - [ ] the drivers' tests beside their modules (about 8,900 files);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
-- [ ] **Five tests that fail now and then** (branch `unstable-tests-causes`): `ahk-reload-prepared`, `test_swap_exit`,
-      `test_sendinstant_clipboard_owner`, `test_swap_handles`, `test_install_phases`. Find the cause; never loosen
-      them.
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
@@ -275,7 +269,7 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       wired to one.
 - [ ] **Words of the statistics in the completion** (`keyboard-metrics-words`), when the statistics lots of the
       mutation campaign are on `dev`.
-- [ ] **Retire the old engine** (`_shared/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
+- [ ] **Retire the old engine** (`common/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
       the word files and the new engine answers on the three.
 
 ## Small repairs on the computers
@@ -298,7 +292,13 @@ Theme 6. Paths are those of before the rename.
 - [ ] **The shared network client refuses every request while the boot suspends the keys.** The updater now waits;
       check the other users of the network at boot.
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
-      declares a frame. After the mutation lot `menu-windows`.
+      declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
+- [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
+      AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
+- [ ] **Two more tests go red under load:** « scalar dispatch: one-shot disabled-magic-astral »
+      (`test_suppressive_capture_settlement.ahk`, seen by two lots) and « Native clipboard open: null-to-own ».
+- [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
+      for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.
@@ -415,9 +415,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
       What is ready is joined on the `mutation/integration-` branches.
   - [ ] **Not chased to their last mutant,** since these engines move to Rust: the hotstring matcher, `tap-hold`,
-        `tap-hold-windows`, `layouts-windows`.
-  - [ ] **Two AutoHotkey helpers without a verdict:** `ahk-line-sampler.ahk` and `notepad-callers.ahk` (115 and 625
-        mutants), in no configuration yet.
+        `tap-hold-windows`, `layouts-windows`, and the word engine (`dictionary/engine/words`, but for `packed.lua`). The 100 % the 2.0 waits for does not count them (decided on 30 December).
   - [ ] **Judge again the equivalents that cover several mutants** (`node tools/mutation/broad-equivalents.cjs` counts
         them), and the Windows lots called finished, with `--rejudge-unnamed`.
   - [ ] **`tap-hold` on macOS, older than this work:** a modifier that stays on once every key is up (two paths), a
@@ -429,6 +427,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
         a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
         the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
+        back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
   - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
         On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
         text must be typed. On a Mac, two web searches in a row by gesture.
@@ -447,22 +447,99 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         prompt chosen for one application and the agent's list of excluded applications say nothing when they are
         not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
         `a02a2915c1`; a test holds that macOS hands each reply over once).
+  - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
+        lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
+        damaged file; on macOS, a programmable output with two pastes, then the clipboard. On the Windows PC, an additional file
+        with a section `[[Équipe d'été]]` must load.
+  - [ ] **The keyboard on Linux, on a real machine**: unplug and replug a keyboard, and lose events, with « Touches de jeu »
+        on and Caps Lock held as a layout modifier; unplug a keyboard while a home row modifier is held on it; open a dialog
+        while a taken key is held; use the mouse of the navigation layer after a refused keymap change; hold a game key (J
+        as E) with a tap-hold key that must not act while that other key is down.
+  - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
+        Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
+        after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
+        stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
+  - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
+        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
+        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
+        that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
+        abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
+  - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
+        preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
+        of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
+        the table », and the text typed and not applied over a redraw.
+  - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
+        version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
+  - [ ] **The menu, on the Windows PC**: the touchpad row on a precision touchpad (a click configures it, a refusal shows its
+        dialog); a complete published tray: every row opens, the languages complete after the start, a toggle made during a
+        pause shows at once.
+  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
+        at every click.
+  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
+        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
+        stop the daemon. No input that raises is known.
+  - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
+        starts and announces no move; a comment of the personal file survives a save from the editor.
+  - [ ] **The start of the drivers, on real machines**: the trials listed in
+        [entry-points](docs/plans/mutation-lots/entry-points.md) (a pause in the second after a Windows start; a Mac start with
+        the tap-hold defaults renamed).
+  - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
+        `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
+  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
+        `epoch` of a direct capture. Remove them.
+  - [ ] **Windows, on a real PC:** make the uninstall question fail, then click « Uninstall » again: it comes back;
+        make the take-over question fail during a boot: the next boot asks again; run
+        `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
+        turns red (Wine never reports a link).
+  - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
+        `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
+        the page background on a Windows older than 19041.
+  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
+        other languages until the next start, without a word; on the three systems, a words folder emptied but not
+        removable keeps its old name in `paths.toml` until a later start.
+  - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
+        before, its tick follows a click and the notification names it.
+  - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
+        `ahk-line-sampler.ahk` in front of a running test suite.
+  - [ ] **The settings put back with an older version, on a real Windows** ([page](docs/plans/mutation-lots/updater-windows-b.md)):
+        install another version from the Versions window, change a setting, restore: the former settings return and the
+        replaced ones are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it
+        failed and names the folder of the replaced settings.
+  - [ ] **The shared Windows interface, on a real Windows** ([page](docs/plans/mutation-lots/core-windows-ui.md)): the text
+        conversion Wine accepts and Windows refuses (`native_text`), the page background before Windows build 19041, and
+        `test_notice_banner_window.ahk` and `test_choice_question.ahk` on a screen at 125 %.
+  - [ ] **The Windows menu, on a real Windows** ([page](docs/plans/mutation-lots/menu-windows-engine.md)): grayed rows, their
+        reasons and the ticks in both themes; submenus that fill while the menu is open.
+  - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
+        mutants of files built for those systems only (`run_windows`, `sspi_windows`, `network_bootstrap_unsupported`,
+        `gssapi_stub`, `run_other`, `worker_darwin`) could not be judged on Linux.
+  - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
+        try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
+  - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
+        a protected callback and cannot fail; the game subcategories are not translated.
+  - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
+        a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
+        once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
+  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
+        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
+  - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
+        for the 2026-11 migration.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
         lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-        platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
-        diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
-        settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
-        14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
-        python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
-        tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
-        keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
-        tools-lib-m-z-menu 1/2.
-- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere; the
-      purge question says what a purge leaves (exported files, copies in a former folder); the macOS statistics files
-      whose row numbers restarted are repaired; a damaged personal hotstring file loads its readable lines and names
-      the others, on the three systems; a lock or a sleep releases a home row modifier; macOS starts without remapping
+        ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572, diagnostics 105/379,
+        hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251, settings 60/218,
+        hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
+        49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113, python-drivers 9/85,
+        python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
+        keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28, keyboard-linux
+        9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2. A `<`
+        turned into `<=` in a `table.sort` comparator is not equivalent because two keys never match: the sort
+        compares an element with itself.
+- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere;
+      a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
 
@@ -501,8 +578,9 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       with one small prototype each. Java and Swift stay as thin entries on the phones.
 - [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
       `test-linux-legacy-update-probes.cjs` and the helpers of `tools/test/fixtures/linux-pre-move-ownership` let
-      v1.0.9 and older update themselves; the `common` folder of 2.0.0 needs a probe of the same kind for v1.0.10 to
-      v1.2.0. Remove both together once a release after 2.0.0 has been out for one full release cycle.
+      v1.0.9 and older update themselves. The Linux packages keep the folder name `_shared`, which the updaters of
+      v1.0.10 to v1.2.0 require; it becomes `common` there too, and the probes go, once a release after 2.0.0 has been
+      out for one full release cycle.
 - [ ] **Ergoptia rename, macOS:** retire the `ErgoptiPlus.app.*` aliases, switch the appcast to `Ergoptia.app.tar.xz`
       and drop `macos_former` once two stable releases after 1.2.0 are out and 2027-02-12 has passed; 2.0.0 keeps
       them.
@@ -536,7 +614,8 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
       `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
       tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
-      terminal, which it does not do. Kept meanwhile, with their tests.
+      terminal, which it does not do. Kept meanwhile, with their tests. `TerminalOutputPacketConsumer`
+      also keeps itself alive: it stores `_EmitPackets.Bind(this)` in itself.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always

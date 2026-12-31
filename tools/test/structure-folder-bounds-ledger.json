@@ -69,30 +69,30 @@
 			"linux/tests/support/fixtures"
 		]
 	},
-	"_shared.code_oversized": {
-		"reason": "_shared.code_oversized, recorded by a structure step.",
-		"entries": ["_shared/ai/data", "_shared/ui"]
+	"common.code_oversized": {
+		"reason": "common.code_oversized, recorded by a structure step.",
+		"entries": ["common/ai/data", "common/ui"]
 	},
-	"_shared.code_singleton": {
-		"reason": "_shared.code_singleton, recorded by a structure step.",
+	"common.code_singleton": {
+		"reason": "common.code_singleton, recorded by a structure step.",
 		"entries": [
-			"_shared/apps/data/app_cloner",
-			"_shared/apps/data/encryptor",
-			"_shared/core/crypto/data",
-			"_shared/core/crypto/data/crypto",
-			"_shared/core/fs/data",
-			"_shared/core/fs/data/paths",
-			"_shared/diagnostics/data/control",
-			"_shared/metrics/data/db/migrations"
+			"common/apps/data/app_cloner",
+			"common/apps/data/encryptor",
+			"common/core/crypto/data",
+			"common/core/crypto/data/crypto",
+			"common/core/fs/data",
+			"common/core/fs/data/paths",
+			"common/diagnostics/data/control",
+			"common/metrics/data/db/migrations"
 		]
 	},
-	"_shared.tests_oversized": {
-		"reason": "_shared.tests_oversized, recorded by a structure step.",
-		"entries": ["_shared/tests/lua"]
+	"common.tests_oversized": {
+		"reason": "common.tests_oversized, recorded by a structure step.",
+		"entries": ["common/tests/lua"]
 	},
-	"_shared.tests_singleton": {
-		"reason": "_shared.tests_singleton, recorded by a structure step.",
-		"entries": ["_shared/tests/fixtures/keystats"]
+	"common.tests_singleton": {
+		"reason": "common.tests_singleton, recorded by a structure step.",
+		"entries": ["common/tests/fixtures/keystats"]
 	},
 	"drivers.mismatched_top_level": {
 		"reason": "A top-level folder present on one or two drivers only, measured when the structure plan was written; the plan gives every driver the same top level.",

@@ -63,7 +63,7 @@ local PROGRESS_LABELS = {
 -- The evidence line ai/engine/ollama/managed_ollama_runtime.py prints before a
 -- failed install exits 78: closed words the shared install-error classes turn
 -- into the localized cause (a full disk, the network, a corrupted download),
--- _shared/ai/data/ollama_install_errors.json (OLL-05).
+-- common/ai/data/ollama_install_errors.json (OLL-05).
 local INSTALL_FAILURE_PATTERN = "^OLLAMA_INSTALL_FAILURE (%S.*)$"
 -- The closed network fact a failed download printed before its evidence
 -- (native:<reason> or curl:<exit>), classified with the managed-network
@@ -121,7 +121,7 @@ local _observed_network_fact = nil
 local _active_tasks = {}
 
 -- The bootstrap's named timers (initial, hide, deadline), owned from request
--- to native settlement by the shared slots (_shared/core/timing/engine/owned_timer_slots.lua).
+-- to native settlement by the shared slots (common/core/timing/engine/owned_timer_slots.lua).
 local _timers = require("core.timing.engine.owned_timer_slots").new({ scheduler = TimerScheduler, logger = Logger, log = LOG })
 local _owned_timers = _timers.slots
 local _task_owner = nil

@@ -3,7 +3,7 @@
 local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_native_python_test%.lua$"))
 local repository = arg[1] or root
-package.path = repository .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
+package.path = repository .. "/apps/ergoptia/src/common/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }

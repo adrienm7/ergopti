@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: About Last-Check Row Vectors
 ; DESCRIPTION:
-; Replays _shared/updater/data/last_check_vectors.json against the AHK ports:
+; Replays common/updater/data/last_check_vectors.json against the AHK ports:
 ; the row that says when the automatic check last ran, and the release named on
 ; the version row. The Lua drivers replay the same file.
 ; ==============================================================================
