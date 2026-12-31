@@ -366,6 +366,10 @@ enum ScreenVisionMatcher {
 			attempts = [ScaleAttempt(factor: Double(r.p) / Double(r.q), p: r.p, q: r.q)]
 		}
 		for attempt in attempts {
+			// Measured before it is made: a picture enlarged far past the image would take all the memory.
+			guard Double(template.width) * attempt.factor < Double(image.width + 1),
+				Double(template.height) * attempt.factor < Double(image.height + 1)
+			else { continue }
 			let resized: ScreenVisionGray?
 			if let p = attempt.p, let q = attempt.q {
 				resized = p == q ? template : resize(template, p: p, q: q)

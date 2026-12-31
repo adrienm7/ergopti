@@ -65,4 +65,18 @@ final class ScreenVisionRequestTests: XCTestCase {
 		}
 		XCTAssertNil(ScreenVisionMatchOptions(request: nil))
 	}
+
+	func testAPictureThatWouldOutgrowTheScreenIsNeverEnlarged() {
+		// Each doubling takes four times the memory: made first and measured after, this one ends the helper.
+		let template = ScreenVisionGray(width: 4, height: 4, pixels: Array(0..<16))
+		var screen = ScreenVisionGray(width: 8, height: 9, pixels: (0..<72).map { $0 * 37 % 251 })
+		for row in 0..<8 { for column in 0..<8 { screen.pixels[row * 8 + column] = template.pixels[row / 2 * 4 + column / 2] } }
+		func hit(_ scales: [Double]) -> ScreenVisionHit? {
+			ScreenVisionMatcher.find(screen, template, ScreenVisionMatchOptions(threshold: 0.99, scales: scales, coarseMinPx: 100,
+				coarseMargin: 0.1, coarseCandidates: 1)).hit
+		}
+		let twice = hit([1_099_511_627_776, 2])
+		XCTAssertEqual(twice, ScreenVisionHit(x: 0, y: 0, width: 8, height: 8, score: twice?.score ?? 0, scale: 2))
+		XCTAssertNil(hit([1_099_511_627_776]))
+	}
 }
