@@ -42,6 +42,11 @@ local function mkdir_p(path)
 	end
 end
 
+-- Several runs of this file can go on at once, in the same second: only a name the
+-- system hands out keeps one from reading and removing the other's log files.
+local SCRATCH_NAME = os.tmpname()
+local SCRATCH = SCRATCH_NAME:gsub("\\", "/") .. "_logs/"
+
 helpers.describe("Logger: levels", function()
 	-- The spec's numbering, shared with the AutoHotkey driver's LOGGER_SEVERITY
 	-- and the shared Lua core. It was 1/2/3/4 here until 2026-08-03, so a level
@@ -286,9 +291,9 @@ end)
 
 helpers.describe("Logger: init_log_path", function()
 	helpers.it("re-points today's log into the given logs folder", function()
-		Logger.init_log_path("/tmp/ergopti_test_config/", 14)
+		Logger.init_log_path(SCRATCH .. "config/", 14)
 		helpers.assert_true(
-			Logger.today_log_path():find("/tmp/ergopti_test_config/Ergoptia_", 1, true) == 1,
+			Logger.today_log_path():find(SCRATCH .. "config/Ergoptia_", 1, true) == 1,
 			"today's log should be re-pointed into the given folder"
 		)
 		helpers.assert_true(
@@ -298,15 +303,15 @@ helpers.describe("Logger: init_log_path", function()
 	end)
 
 	helpers.it("appends a trailing slash to the logs folder if missing", function()
-		Logger.init_log_path("/tmp/ergopti_test_no_slash", 14)
+		Logger.init_log_path(SCRATCH .. "no_slash", 14)
 		helpers.assert_true(
-			Logger.today_log_path():find("/tmp/ergopti_test_no_slash/", 1, true) == 1,
+			Logger.today_log_path():find(SCRATCH .. "no_slash/", 1, true) == 1,
 			"missing trailing slash on the logs folder should be added"
 		)
 	end)
 
 	helpers.it("uses today's date in the filename", function()
-		Logger.init_log_path("/tmp/ergopti_test_date/", 14)
+		Logger.init_log_path(SCRATCH .. "date/", 14)
 		local today = os.date("%Y-%m-%d")
 		helpers.assert_true(
 			Logger.today_log_path():find(today, 1, true) ~= nil,
@@ -370,9 +375,9 @@ end)
 
 helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	helpers.it("re-points today's errors file into the logs folder like the unified log", function()
-		Logger.init_log_path("/tmp/ergopti_test_errors_config/", 14)
+		Logger.init_log_path(SCRATCH .. "errors_config/", 14)
 		helpers.assert_true(
-			Logger.today_errors_path():find("/tmp/ergopti_test_errors_config/Ergoptia_errors_", 1, true) == 1,
+			Logger.today_errors_path():find(SCRATCH .. "errors_config/Ergoptia_errors_", 1, true) == 1,
 			"today's errors file should be re-pointed into the logs folder with the _errors_ prefix"
 		)
 		helpers.assert_true(
@@ -382,7 +387,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("uses today's date in the errors filename", function()
-		Logger.init_log_path("/tmp/ergopti_test_errors_date/", 14)
+		Logger.init_log_path(SCRATCH .. "errors_date/", 14)
 		local today = os.date("%Y-%m-%d")
 		helpers.assert_true(
 			Logger.today_errors_path():find(today, 1, true) ~= nil,
@@ -391,9 +396,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("writes WARNING and ERROR lines to the dedicated errors file but not lower levels", function()
-		local unique = tostring(os.time()) .. "_" .. tostring(math.random(100000))
-		local test_base = "/tmp/ergopti_test_errors_sink_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_sink/hammerspoon/logs/"
 
 		-- Ensure directory exists (init_log_path uses ShellRunner which may be stubbed in this env)
 		pcall(function() mkdir_p(logs_dir) end)
@@ -440,9 +443,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("ERROR level messages are written to errors file", function()
-		local unique = tostring(os.time()) .. "_err"
-		local test_base = "/tmp/ergopti_test_errors_only_err_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_only_err/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -462,9 +463,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("WARNING level messages are written to errors file", function()
-		local unique = tostring(os.time()) .. "_warn"
-		local test_base = "/tmp/ergopti_test_errors_only_warn_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_only_warn/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -484,9 +483,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("INFO/DEBUG/TRACE/DONE/START/SUCCESS do not appear in errors file", function()
-		local unique = tostring(os.time()) .. "_low"
-		local test_base = "/tmp/ergopti_test_errors_low_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_low/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -515,9 +512,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("errors file receives same formatted line content as ring buffer for high severity", function()
-		local unique = tostring(os.time()) .. "_fmt"
-		local test_base = "/tmp/ergopti_test_errors_fmt_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_fmt/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -542,9 +537,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 	end)
 
 	helpers.it("high severity lines still reach the ring buffer and test sink even when errors file is active", function()
-		local unique = tostring(os.time()) .. "_both"
-		local test_base = "/tmp/ergopti_test_errors_both_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "errors_both/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -583,7 +576,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 			if fmt == "%Y-%m-%d" then return "2025-06-30" end
 			return real_os_date(fmt, t)
 		end
-		L.init_log_path("/tmp/ergopti_test_dayroll1/", 14)
+		L.init_log_path(SCRATCH .. "dayroll1/", 14)
 		local yesterday_path = L.today_errors_path()
 		helpers.assert_true(yesterday_path:find("2025%-06%-30") ~= nil, "should use yesterday date")
 
@@ -594,7 +587,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 		-- Also ensure the target logs/ subdir exists (init_log_path uses ShellRunner.exec mkdir which
 		-- can be a no-op under load_with_stubs).
 		do
-			local log_dir = yesterday_path:match("^(.*[/\\])") or "/tmp/"
+			local log_dir = yesterday_path:match("^(.*[/\\])")
 			pcall(function() mkdir_p(log_dir) end)
 			local f = io.open(yesterday_path, "a")
 			if f then
@@ -612,14 +605,14 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 			if fmt == "%Y-%m-%d" then return "2025-07-01" end
 			return real_os_date(fmt, t)
 		end
-		L.init_log_path("/tmp/ergopti_test_dayroll2/", 14)
+		L.init_log_path(SCRATCH .. "dayroll2/", 14)
 		local today_path = L.today_errors_path()
 		helpers.assert_true(today_path:find("2025%-07%-01") ~= nil, "should switch to new day filename")
 		helpers.assert_true(today_path ~= yesterday_path, "paths must differ after rollover")
 
 		-- Ensure directory exists for today's path too
 		do
-			local log_dir = today_path:match("^(.*[/\\])") or "/tmp/"
+			local log_dir = today_path:match("^(.*[/\\])")
 			pcall(function() mkdir_p(log_dir) end)
 		end
 
@@ -637,9 +630,7 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 
 	-- Logger.pcall internal ERROR must appear in errors file (user requested)
 	helpers.it("Logger.pcall that throws logs internal ERROR into errors file", function()
-		local unique = tostring(os.time()) .. "_pcall_internal"
-		local test_base = "/tmp/ergopti_test_pcall_internal_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "pcall_internal/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -691,14 +682,12 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 		helpers.assert_true(found_in_ring, "line must reach ring even if errors file write failed")
 
 		-- Restore a sane path for cleanup (no real file was created)
-		L.init_log_path("/tmp/ergopti_test_fs_fail_cleanup/", 14)
+		L.init_log_path(SCRATCH .. "fs_fail_cleanup/", 14)
 	end)
 
 	-- Additional edge: empty message, special chars, dedup on error level
 	helpers.it("handles empty message, special characters, and dedup on ERROR level", function()
-		local unique = tostring(os.time()) .. "_edge"
-		local test_base = "/tmp/ergopti_test_edge_" .. unique .. "/"
-		local logs_dir = test_base .. "hammerspoon/logs/"
+		local logs_dir = SCRATCH .. "edge/hammerspoon/logs/"
 		pcall(function() mkdir_p(logs_dir) end)
 
 		local L = helpers.load_with_stubs("core.logger.engine.logger")
@@ -726,3 +715,10 @@ helpers.describe("Logger: errors-only sink (today_errors_path)", function()
 		pcall(function() os.remove(L.today_errors_path()) end)
 	end)
 end)
+
+if package.config:sub(1, 1) == "\\" then
+	os.execute('rmdir /s /q "' .. SCRATCH:gsub("/", "\\") .. '" 2>nul')
+else
+	os.execute('rm -rf "' .. SCRATCH .. '"')
+end
+os.remove(SCRATCH_NAME)

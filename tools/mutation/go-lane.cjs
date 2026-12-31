@@ -149,12 +149,14 @@ function sourcesDigest(folder) {
 
 /** The tests of one Go module, in compiled binaries. */
 class GoLane {
+	// Several tests share a run: see « --rejudge-survivors ».
+	inRuns = true;
+
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
 		// A run that is interrupted ends without closing its lanes.
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 		// A folder that resists must not hide why the lane closes.
 		this.end = () => removeOrTell(this.base, 'The files of the Go lane');
@@ -267,7 +269,9 @@ class GoLane {
 	/** Runs the tests reaching a mutant until some notice it: red twice with it, green without. */
 	async judgeMutant(worker, mutant, tests) {
 		const env = { ERGOPTI_MUTATION_ACTIVE: String(mutant.id) };
-		for (const { name, ids } of this.chunks(tests)) {
+		const runs = this.chunks(tests);
+		while (runs.length > 0) {
+			const { name, ids } = runs.shift();
 			const { binary, module } = this.packages.get(name);
 			const used = mutant.form === 'switch' ? binary : this.build(worker, mutant, module, name);
 			const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
@@ -279,6 +283,9 @@ class GoLane {
 				outcomeOf(await this.launch(name, binary, ids, {}, timeoutMs)) === 'survived';
 			const state = await this.confirmations.confirm(ids.join(', '), attack, passes);
 			if (state) return { state, tests: ids };
+			// A run red by itself stops there, before some of its tests: each one is asked alone.
+			if (ids.length > 1 && this.confirmations.refused(ids.join(', ')))
+				runs.unshift(...ids.map((id) => ({ name, ids: [id] })));
 		}
 		return { state: 'survived', tests };
 	}

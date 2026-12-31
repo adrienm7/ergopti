@@ -91,15 +91,32 @@ test('a check measured by an earlier run first passes alone, in a clean copy', (
 	}));
 
 test('what one mutant left in the copy does not reach the next', () =>
-	withRepository({ 'a.cjs': `${ONCE}${LOAD}` }, async ({ open }) => {
+	withRepository({ 'a.cjs': `${ONCE}${LOAD}` }, async ({ open, said }) => {
 		const lane = await open();
+		said.length = 0;
 		for (const turn of [1, 2])
 			assert.equal(
 				(await lane.judgeMutant(0, subtraction(), ['a.cjs'])).state,
 				'survived',
 				`${turn}`
 			);
+		assert.deepEqual(said, [], 'the check failed neither time');
 	}));
+
+test('a failure is confirmed in a clean copy', () => {
+	const spoiled = `const fs = require('node:fs');
+const subtracted = require('./sample/sum.cjs')(1, 2) !== 3;
+if (subtracted && !fs.existsSync('left')) {
+	fs.writeFileSync('left', '');
+	process.exit(1);
+}
+`;
+	return withRepository({ 'a.cjs': spoiled }, async ({ open }) => {
+		const lane = await open();
+		const { state } = await lane.judgeMutant(0, subtraction(), ['a.cjs']);
+		assert.equal(state, 'killed', 'what the first run left did not hide the mutant');
+	});
+});
 
 test('a check that only evaluates is run once, the mutant on disk', () =>
 	withRepository({ 'a.cjs': `// sum.cjs\n${COUNT}${EVALUATE}` }, async ({ open, runs }) => {
@@ -113,10 +130,12 @@ test('the disk is put back before the next check reads it', () => {
 	process.exit(1);
 `;
 	const checks = { 'a.cjs': `// sum.cjs\n${EVALUATE}`, 'b.cjs': `${LOAD}${reader}` };
-	return withRepository(checks, async ({ open }) => {
+	return withRepository(checks, async ({ open, said }) => {
 		const lane = await open();
+		said.length = 0;
 		const verdict = await lane.judgeMutant(0, subtraction(), ['a.cjs', 'b.cjs']);
 		assert.deepEqual(verdict, { state: 'survived', tests: ['a.cjs', 'b.cjs'] });
+		assert.deepEqual(said, [], 'the second check failed neither time');
 	});
 });
 
@@ -176,3 +195,13 @@ test('a check left out after it was accepted no longer judges', () =>
 		assert.equal(lane.checks.has('a.cjs'), false);
 		assert.deepEqual(lane.select([SCRIPT], subtraction()), []);
 	}));
+
+test('the state of a check changes with the fixture one of its scripts names', () => {
+	const files = { 'a.cjs': `// fixtures/cases.csv\n${LOAD}`, 'fixtures/cases.csv': '1' };
+	return withRepository(files, async ({ open, source }) => {
+		const before = (await open()).hashOf('a.cjs');
+		assert.equal((await open()).hashOf('a.cjs'), before);
+		write(source, { 'fixtures/cases.csv': '2' });
+		assert.notEqual((await open()).hashOf('a.cjs'), before);
+	});
+});
