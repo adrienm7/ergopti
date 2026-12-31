@@ -430,7 +430,8 @@ const theme = './styles/theme.css';
 const styles = h.load('styles.ts', {
 	stubs: {
 		'@remotion/google-fonts/FiraCode': font('mono'),
-		'@remotion/google-fonts/NotoSans': font('sans'),
+		'@remotion/google-fonts/InterTight': font('sans'),
+		'@ergopti/site-tokens.css': {},
 		[theme]: {}
 	}
 });
