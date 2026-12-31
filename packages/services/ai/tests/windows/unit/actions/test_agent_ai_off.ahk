@@ -27,6 +27,17 @@ _LAG_SyncBridgePrivacy(Fx) {
 	_LLM_Bridge_PrivacyAppCache["at"] := A_TickCount
 }
 
+; A window and a control no program can own. A short number such as 102 is accepted
+; for the real window whose own number ends with it: the native reading then answered
+; for that window, named another field and dropped the letter typed before.
+; @returns {Map}
+_LAG_UnrealFocus() {
+	Focus := Map("hwnd", 0x7FFF0001, "control", 0x7FFF0002)
+	for Name, Handle in Focus
+		AssertEqual(0, DllCall("IsWindow", "Ptr", Handle, "Int"), "no window owns the fixture's " . Name)
+	return Focus
+}
+
 _LAG_WithBridgeOff(Fx, Body) {
 	global _LLM_Engine, _LLM_Bridge_Active, _LLM_Bridge_Buffer, _LLM_Bridge_ContentGeneration
 	global _LLM_Bridge_AgentBuffer, _LLM_Bridge_AgentFeeding, _LLM_Bridge_AgentFeedErrorTick
@@ -37,7 +48,7 @@ _LAG_WithBridgeOff(Fx, Body) {
 		Agent: _LLM_Bridge_AgentBuffer, Feeding: _LLM_Bridge_AgentFeeding, ErrorTick: _LLM_Bridge_AgentFeedErrorTick,
 		Engine: _LLM_Engine
 	}
-	Privacy := _LLM_TestPrivacyEnter(Map("hwnd", 101, "control", 102))
+	Privacy := _LLM_TestPrivacyEnter(_LAG_UnrealFocus())
 	try {
 		; The newly guarded bridge may cancel its engine timer. Isolate the
 		; fixture engine before any actual feed can touch a borrowed owner.

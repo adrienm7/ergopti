@@ -56,13 +56,14 @@ _LLV_Run(Buffer, Body, Menu := unset) {
 			Tasks: _SR_ActiveTasks.Count
 		}
 		Builds := []
-		Privacy := _LLM_TestPrivacyEnter(Map("hwnd", 101, "control", 102))
+		Unreal := _LAG_UnrealFocus()
+		Privacy := _LLM_TestPrivacyEnter(Unreal)
 		try {
 			LLM_Engine_CancelTimer()
 			_LLM_Live := Map("active", false, "profile_id", "", "num_predictions", 0)
 			_LLM_Bridge_Active := true
 			; This scenario owns its typing target; the hosted desktop need not have focus.
-			_LLM_Bridge_ReadLiveFocus := () => Map("hwnd", 101, "control", 102)
+			_LLM_Bridge_ReadLiveFocus := () => Unreal.Clone()
 			AssertTrue(IsObject(_LLM_Bridge_BindTypingSource(_LLM_Bridge_ReadLiveFocus.Call(), true)))
 			_LLM_Bridge_Buffer := Buffer
 			_LLM_MenuBuildCoordinator := LLMMenuBuildCoordinator(
@@ -687,7 +688,7 @@ Test("LLM live mode: the live translations take no profile hotkey", _LLV_Transla
 _LLV_ExpansionReissuesTheLiveRequest() {
 	global _LLM_Bridge_ReadLiveFocus
 	SavedFocus := _LLM_Bridge_ReadLiveFocus
-	Unfocused := () => Map("hwnd", 101, "control", 0)
+	Unfocused := () => Map("hwnd", _LAG_UnrealFocus()["hwnd"], "control", 0)
 	Restored := false
 	try {
 		_LLM_Bridge_ReadLiveFocus := Unfocused
@@ -729,7 +730,7 @@ _LLV_ExpansionObserverRequiresCurrentFocus() {
 	_LLV_Run("on se voit dm", _Body)
 	_Body(Calls, Lines, Builds) {
 		global _LLM_Bridge_ReadLiveFocus, _LLM_Bridge_Buffer
-		Focus := Map("hwnd", 101, "control", 0)
+		Focus := _LAG_UnrealFocus(), Control := Focus["control"], Focus["control"] := 0
 		_LLM_Bridge_ReadLiveFocus := () => Focus.Clone()
 		AssertTrue(_LLV_Toggle("translate_en|1"), "live mode on")
 		; Each expansion ends a word, so only the focus checks can refuse the re-arm
@@ -739,19 +740,19 @@ _LLV_ExpansionObserverRequiresCurrentFocus() {
 			"an unknown focus does not discard the committed canonical expansion")
 		AssertFalse(Missing.Active, "an unknown focused control refuses the deferred re-arm")
 		AssertEqual(0, Calls.Length, "an unverified typing target starts no transport")
-		Focus["control"] := 102
+		Focus["control"] := Control
 		ChangeTarget() {
 			_HSE_MirrorCanonicalEffectToLlm({ IsPrivate: false, DeleteFromEnd: 0, InsertedText: "" })
-			Focus["control"] := 103
+			Focus["control"] := Control + 1
 		}
 		Changed := _LLV_CaptureRealTimer(ChangeTarget)
 		AssertFalse(Changed.Active, "a focused-control change retires the exact deferred owner")
 		AssertEqual(0, Calls.Length, "a stale typing target starts no transport")
 		OtherTarget := _LLV_CaptureRealTimer(() => _HSE_MirrorCanonicalEffectToLlm(
 			{ IsPrivate: false, DeleteFromEnd: 0, InsertedText: "" }))
-		AssertFalse(OtherTarget.Active, "a stable new target cannot relabel the context captured in control 102")
-		AssertEqual(0, Calls.Length, "control 103 receives no old-target transport without new admitted typing")
-		Focus["control"] := 102
+		AssertFalse(OtherTarget.Active, "a stable new target cannot relabel the context captured in another control")
+		AssertEqual(0, Calls.Length, "the new control receives no old-target transport without new admitted typing")
+		Focus["control"] := Control
 		Stable := _LLV_CaptureRealTimer(() => _HSE_MirrorCanonicalEffectToLlm(
 			{ IsPrivate: false, DeleteFromEnd: 0, InsertedText: "" }))
 		AssertTrue(Stable.Active, "a verified unchanged typing target re-arms the live request")
