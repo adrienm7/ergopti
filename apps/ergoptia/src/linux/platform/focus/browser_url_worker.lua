@@ -14,8 +14,8 @@
 --- known browser, then the SHOWING `document web` object of that window, then
 --- its `DocURL` document attribute. Firefox and the Chromium family (Chrome,
 --- Chromium, Edge, Brave, Vivaldi, Opera) publish it; a Chromium browser
---- publishes its page tree only once accessibility is on (a screen reader, or
---- `--force-renderer-accessibility`), which is why the answer can be "none".
+--- publishes its page tree only once a reader of the screen asks for it, as the focus
+--- watcher does (atspi_focus.lua), which is why the answer can be "none".
 ---
 --- ARGUMENTS: `<max_depth> <max_nodes>`, the walk limits of the timing registry
 --- (the parent passes them; the child exits 2 on a missing or invalid one).

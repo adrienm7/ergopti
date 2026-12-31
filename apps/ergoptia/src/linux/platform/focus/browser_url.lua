@@ -10,9 +10,9 @@
 --- WHAT IT CAN AND CANNOT DO:
 --- 1. Firefox and the Chromium family publish the address of the visible page
 ---    through the accessibility bus. A Chromium browser does so only once
----    accessibility is switched on for it (a screen reader running, or
----    `--force-renderer-accessibility`); without it the answer is
----    `no_browser_url`, never a guessed address.
+---    a reader of the screen asks for it, as the focus watcher does
+---    (atspi_focus.lua); before that the answer is `no_browser_url`, never a
+---    guessed address.
 --- 2. It works the same under X11 and Wayland, because it never asks the
 ---    compositor: the application itself answers. It cannot read a browser that
 ---    runs without an accessibility bus (a bare window manager, a sandbox that

@@ -564,8 +564,8 @@ Owners (`apps/ergoptia/src/linux/`): `hotstrings/engine/template/runner.lua`
   Opera, Epiphany), read as the `DocURL` document attribute through AT-SPI by a
   child process killed at the prefetch deadline. Reasons: `no_browser_url` (the
   active window is not a browser, or the browser exposes no page; Chromium
-  publishes its page tree only once accessibility is on, for instance with
-  `--force-renderer-accessibility`), `permission_missing` (no accessibility
+  publishes its page tree only once a reader of the screen asks for it, which
+  the focus watcher does as soon as the window is in front), `permission_missing` (no accessibility
   bus), `not_supported` (no libatspi). It asks the application, not the
   compositor, so it works the same on X11 and Wayland; it cannot read a
   browser that hides the bus (some sandboxes) and never reads the address bar
