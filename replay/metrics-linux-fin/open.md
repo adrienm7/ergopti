@@ -1,12 +1,13 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 22 files, {"killed":6647,"equivalent":233,"timeout":5,"survived":10}.
+Code measured: `d03c065f9b`. 23 files, {"killed":7178,"equivalent":244,"timeout":26,"survived":11,"invalid":2}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction -> false
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction.stop() -> do end
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: assert(plain(capture_token) and plain(clock_token) and current(
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: assert(active and accepted == true and current(), "History sour
+- `packages/services/metrics/src/common/journal/ledger_rewrite.lua` line 303, occurrence 1: `80` -> `81`: survived
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 79, occurrence 1: `M.utf16_length(word) == nil` -> `true`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 79, occurrence 1: `M.utf16_length(word) == nil` -> `false`: survived (older code: 23c61e35ff or before)
 - `packages/services/metrics/src/common/privacy/trigger_roi.lua` line 79, occurrence 1: `==` -> `~=`: survived (older code: 23c61e35ff or before)
