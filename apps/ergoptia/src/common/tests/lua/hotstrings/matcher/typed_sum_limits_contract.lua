@@ -10,8 +10,10 @@
 local TypedSum = require("hotstrings.engine.matcher.typed_sum")
 local AutomaticSpace = require("hotstrings.engine.matcher.automatic_space")
 
-local SHIPPED = { space = " ", quote = "'", spaced_language = "fr", blanks = " ", word_goes_on = "-", sticks = ",",
+local SHIPPED = { space = " ", quote = "'", blanks = " ", word_goes_on = "-", sticks = ",",
 	no_break = "(", spaced_signs = "!" }
+local PROFILES = { fr = { quote_space = " ", quote_close = "»", sign_spaces = { ["!"] = " " } },
+	en = { quote_space = "", quote_close = "”", sign_spaces = {} } }
 
 --- @param helpers table The driver's test helpers (describe/it/assert_*).
 return function(helpers)
@@ -49,11 +51,18 @@ return function(helpers)
 				return data
 			end
 			local function is_code_app() return false end
-			helpers.assert_eq(type(AutomaticSpace.new(broken(), is_code_app)), "table", "the whole data is accepted")
+			helpers.assert_eq(type(AutomaticSpace.new(broken(), PROFILES, is_code_app)), "table", "the whole data is accepted")
 			for _, case in ipairs({ { "space", "  ", "space must be one character" }, { "quote", "", "quote must be one character" },
 				{ "quote", 1, "quote must be one character" }, { "sticks", "", "sticks must list characters" },
 				{ "no_break", {}, "no_break must list characters" } }) do
-				assert_refused(case[3], AutomaticSpace.new, broken(case[1], case[2]), is_code_app)
+				assert_refused(case[3], AutomaticSpace.new, broken(case[1], case[2]), PROFILES, is_code_app)
+			end
+			for _, profiles in ipairs({ false, {} }) do
+				assert_refused("the typography of the languages is missing", AutomaticSpace.new, broken(), profiles, is_code_app)
+			end
+			for _, profile in ipairs({ false, { quote_space = "", quote_close = "”" }, { quote_space = "", sign_spaces = {} },
+				{ quote_close = "”", sign_spaces = {} } }) do
+				assert_refused("the typography of en is malformed", AutomaticSpace.new, broken(), { en = profile }, is_code_app)
 			end
 		end)
 	end)

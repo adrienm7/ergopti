@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { jarArguments } = require('../lib/android-app.cjs');
 const { APP } = require('./lib/mutation-android-tools-apk.cjs');
+const { plantLayers } = require('./lib/mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./lib/mutation-android-tools-sandbox.cjs');
 const LOCK = require(toolSource('libraries.json'));
 
@@ -52,6 +53,7 @@ plant(
 	'fake-libraries.cjs',
 	`module.exports = require(${JSON.stringify(toolSource('libraries.cjs'))});\n`
 );
+plantLayers(plant);
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
 plant(
 	'tools.lib/android-app.cjs',

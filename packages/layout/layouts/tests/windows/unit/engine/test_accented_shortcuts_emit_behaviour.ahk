@@ -72,6 +72,8 @@ _ASEB_DefaultLetter(State, Keys) {
 	KLE_Model := Map()
 	AssertEqual(IsCategoryGated("Layout") ? Expected : "", AccentedShortcutEmulatedLayoutLetter("e_acute"))
 	AssertEqual(true, !!IsCategoryGated("Layout"), "the suite keeps the Layout master on")
+	_LMDB_Watching(Map("ShortcutLayout_Cells", (*) => Map("SC003", "k"), "KeylayoutEmulation_AccentedScan", (*) => "SC003"),
+		(Log) => AssertEqual("k", AccentedShortcutEmulatedLayoutLetter("e_acute"), "the shortcuts of another layout give its own letter"))
 	KLE_Ergopti := false
 	AssertEqual("", AccentedShortcutEmulatedLayoutLetter("e_acute"), "a source of another family offers none")
 }

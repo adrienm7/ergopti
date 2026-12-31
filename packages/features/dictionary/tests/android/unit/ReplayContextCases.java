@@ -27,8 +27,12 @@ import java.util.Objects;
  */
 public final class ReplayContextCases {
 	private final Letters letters;
-	private final Rules rules;
+	/** The rules of the keyboard, and those of the last « rules » line. */
+	private final Rules shipped;
+	private Rules rules;
 	private final Map<String, Vocabulary> languages = new HashMap<>();
+	/** The languages of a few words that stand in place of whole ones, until « forget-all ». */
+	private final Map<String, Vocabulary> few = new HashMap<>();
 	private final Map<String, KeyNeighbours> keyboards = new HashMap<>();
 	private UserWords user;
 	/** Whether the engines asked make the words agree, as the last « grammar » line said. */
@@ -38,7 +42,8 @@ public final class ReplayContextCases {
 
 	private ReplayContextCases(Path catalog, String[] sources) throws IOException {
 		letters = new Letters(read(catalog.resolve("common/charset.txt")));
-		rules = new Rules(read(catalog.resolve("languages/context.toml")));
+		shipped = new Rules(read(catalog.resolve("languages/context.toml")));
+		rules = shipped;
 		user = new UserWords(letters, rules);
 		for (String source : sources) {
 			String[] sides = source.split("=");
@@ -75,9 +80,39 @@ public final class ReplayContextCases {
 		return field.startsWith("U+") ? String.valueOf((char) Integer.parseInt(field.substring(2), 16)) : field;
 	}
 
+	private Vocabulary language(String name) {
+		return few.containsKey(name) ? few.get(name) : languages.get(name);
+	}
+
+	/** A whole text that a line holds in one field: its line breaks and its tabs have signs of their own. */
+	private static String whole(String field) {
+		return field.replace('\u001e', '\n').replace('\u001f', '\t');
+	}
+
+	/** Takes a language of a few words, or says that its files are refused. */
+	private String few(String[] f) {
+		try {
+			few.put(f[1], prepared(new Vocabulary(whole(f[2]).getBytes(StandardCharsets.UTF_8),
+				whole(f[3]).getBytes(StandardCharsets.UTF_8), letters)));
+			return "";
+		} catch (IllegalArgumentException | IOException refused) {
+			return "refused";
+		}
+	}
+
+	/** Whether an engine takes the rules of a language. */
+	private String accepts(String name) {
+		try {
+			new WordEngine(letters, rules, named(name), named(name), new KeyNeighbours(new ArrayList<>()), user);
+			return "accepted";
+		} catch (IllegalArgumentException refused) {
+			return "refused";
+		}
+	}
+
 	private List<Vocabulary> named(String list) {
 		List<Vocabulary> out = new ArrayList<>();
-		for (String name : list.split(",")) if (!name.isEmpty()) out.add(languages.get(name));
+		for (String name : list.split(",")) if (!name.isEmpty()) out.add(language(name));
 		return out;
 	}
 
@@ -144,7 +179,19 @@ public final class ReplayContextCases {
 			case "keyboard":
 				keyboards.put(f[1], keyboard(f[2]));
 				return "";
+			case "rules":
+				rules = new Rules(whole(f[1]));
+				user = new UserWords(letters, rules);
+				return "";
+			case "vocabulary":
+				return few(f);
+			case "accepts":
+				return accepts(f[1]);
+			case "saved":
+				return user.save().trim().replace('\n', '|').replace('\t', '\u001f');
 			case "forget-all":
+				rules = shipped;
+				few.clear();
 				user = new UserWords(letters, rules);
 				grammar = true;
 				coarse = coarse("");
@@ -172,7 +219,7 @@ public final class ReplayContextCases {
 			case "words":
 				return String.join("|", user.words());
 			case "each":
-				return visited(languages.get(f[1]), f[2].split(","));
+				return visited(language(f[1]), f[2].split(","));
 			case "context":
 				Context read = Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;

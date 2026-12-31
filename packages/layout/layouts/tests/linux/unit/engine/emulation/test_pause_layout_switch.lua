@@ -105,7 +105,7 @@ helpers.describe("pause layout switch", function()
 
 	helpers.it("is started by the daemon once the live pause state is restored", function()
 		local source = daemon_source()
-		local restored = source:find('require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)', 1, true)
+		local restored = source:find('require("core.lifecycle.engine.reload.restart_pause").restore(script_actions,', 1, true)
 		local started = source:find('require("layouts.engine.emulation.pause_layout_switch").start_safely(script_actions.is_paused())', 1, true)
 		helpers.assert_true(restored ~= nil and started ~= nil and restored < started,
 			"the start switch reads the pause state the restore settled")

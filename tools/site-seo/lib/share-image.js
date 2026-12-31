@@ -12,8 +12,7 @@
  * FEATURES & RATIONALE:
  * 1. The image a page needs is the one its `og:image` names under the share
  *    directory; pages with their own image are left alone.
- * 2. The card is an SVG template rasterised by sharp (already a site
- *    dependency through enhanced-img), so no browser runs during the build.
+ * 2. The card is an SVG template rasterized by sharp, so no browser runs during the build.
  * 3. Text is wrapped by an estimated glyph width and cut with an ellipsis, so a
  *    long title never runs off the card, nor a description over the address.
  * ==============================================================================

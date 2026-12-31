@@ -15,14 +15,21 @@ local SessionWindow = require("tests.support.session_window_fixture")
 --- Runs `run` with the picker's window over stubbed native owners.
 --- @param run function Receives the window module and the recorded context.
 local function with_window(run)
-	local context = { timers = {}, typed = {}, activated = 0, files = {}, front = true }
+	local context = { lines = {}, timers = {}, typed = {}, activated = 0, files = {}, front = true }
 	helpers.provide_timings()
 	SessionWindow.with_window("keyboard.ui.emoji_picker", {
 		size = { width = 560, height = 600 },
 		stubs = {
 			["hotstrings.engine.expander.utils"] = {
-				emit_text = function(text) context.typed[#context.typed + 1] = text; return #text end,
+				emit_text = function(text)
+					context.typed[#context.typed + 1] = text
+					if context.failure then error(context.failure, 0) end
+					return not context.refused and #text
+				end,
 			},
+			["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
+				return function(_, ...) context.lines[#context.lines + 1] = { level, ... } end
+			end }),
 			["core.events.timer_scheduler"] = {
 				after = function(seconds, fn) context.timers[#context.timers + 1] = { seconds = seconds, fn = fn }; return {} end,
 			},
@@ -68,6 +75,20 @@ helpers.describe("emoji picker window (macOS)", function()
 			helpers.assert_contains(context.path, "/emoji_picker.json")
 			helpers.assert_eq(opened(window, context).recents, { "🐱" }, "the next window opens on it")
 		end)
+	end)
+
+	helpers.it("says in the log that the emoji was not typed, and why", function()
+		for _, case in ipairs({ { why = "false", refused = true }, { why = "no event source", failure = "no event source" } }) do
+			with_window(function(window, context)
+				context.refused, context.failure = case.refused, case.failure
+				local state = opened(window, context)
+				context.callbacks[1]({ body = { action = "pick", session = state.session, emoji = "🐱", recents = {} } })
+				context.lines = {}
+				context.timers[1].fn()
+				helpers.assert_eq(context.typed, { "🐱" })
+				helpers.assert_eq(context.lines[2], { "warn", "The emoji could not be typed: %s.", case.why })
+			end)
+		end
 	end)
 
 	helpers.it("keeps the window when no application was in front", function()

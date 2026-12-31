@@ -34,7 +34,7 @@ _DLT_Words(Trial) {
 		Configure: (*) => 0,
 		Follow: (Self, Languages, Lists) => Trial.Followed.Push({ Languages: Languages, Lists: Lists }),
 		Release: (*) => (Trial.Released += 1),
-		Waiting: (*) => { Coming: [], Missing: [] },
+		Waiting: (*) => { Coming: [], Failed: [], Missing: [] },
 		Correct: (Self, Before, Strength, EndedBy, OnMade, OnLeft) => Trial.Corrections.Push({ Before: Before,
 			Strength: Strength, EndedBy: EndedBy, OnMade: OnMade, OnLeft: OnLeft }),
 		CorrectNow: (Self, Before, Strength, EndedBy, WaitMs, OnLeft) => (Trial.Held.Push({ Before: Before,

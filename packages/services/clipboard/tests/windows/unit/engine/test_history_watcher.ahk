@@ -44,7 +44,7 @@ _CHW_Dword(Value) {
 
 ; A service that notes what it is given.
 _CHW_Service(Kept) {
-	Service := { Enabled: true, Generation: 0, History: ClipboardHistory(_CHV_Rules(), 0, (*) => 0) }
+	Service := { Enabled: true, Generation: 0, History: ClipboardHistory(_CHV_Rules(), _CHV_Settings()) }
 	Service.DefineProp("Copied", { Call: (This, Text, Place) => Kept.Push(["text", Text, Place]) })
 	Service.DefineProp("CopiedPicture", { Call: (This, Mime, Bytes, Place) => Kept.Push([Mime, Bytes, Place]) })
 	return Service

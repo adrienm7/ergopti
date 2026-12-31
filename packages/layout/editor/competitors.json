@@ -3,37 +3,37 @@
 	"ergopti": [
 		{
 			"key": "windows-layout",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Writes a .klc file and the Windows keyboard files.",
 			"source": "{editor}/README.md"
 		},
 		{
 			"key": "macos-layout",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Writes .keylayout files and a macOS bundle.",
 			"source": "{editor}/README.md"
 		},
 		{
 			"key": "linux-layout",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Writes XKB files.",
 			"source": "{editor}/README.md"
 		},
 		{
 			"key": "dead-keys",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Has a tool for dead keys.",
 			"source": "{editor}/README.md"
 		},
 		{
 			"key": "gui-configuration",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Every key is set on a drawing of the keyboard.",
 			"source": "{editor}/README.md"
 		},
 		{
 			"key": "phone-layout",
-			"support": "no",
+			"absent": true,
 			"fact": "Writes no layout for phones.",
 			"source": "{editor}/README.md"
 		}

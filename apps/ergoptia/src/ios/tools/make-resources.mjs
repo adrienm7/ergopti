@@ -43,6 +43,8 @@ const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/u
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
+/** The .keylayout files that every reader of the repository gives one form, or refuses. */
+const FORM_CASES = repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout/edge_cases.json');
 /** The speed of the moment, which the computers replay too. */
 const SPEED_CASES = repoPaths.abs(
 	'metrics',
@@ -122,7 +124,7 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv', 'braille-mixed.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -404,6 +406,7 @@ function checkedPages() {
 
 /** Writes what a layer file may name, and the layer Ergopti advises. */
 function layers() {
+	const navigation = makeData.navigation();
 	fs.writeFileSync(
 		path.join(RESOURCES, 'layer_vocabulary.json'),
 		JSON.stringify(makeData.layerVocabulary())
@@ -411,16 +414,13 @@ function layers() {
 	fs.writeFileSync(
 		path.join(RESOURCES, 'navigation.json'),
 		JSON.stringify({
-			...makeData.navigation,
+			...navigation,
 			repeats: FILES.gestures.repeats,
 			known: FILES.gestures.actions.map(({ id, name }) => ({ id, name }))
 		})
 	);
 	fs.mkdirSync(path.join(RESOURCES, 'layers'), { recursive: true });
-	fs.copyFileSync(
-		makeData.advisedLayer,
-		path.join(RESOURCES, 'layers', `${makeData.navigation.file}.toml`)
-	);
+	fs.copyFileSync(makeData.advisedLayer, path.join(RESOURCES, 'layers', `${navigation.file}.toml`));
 }
 
 /** Writes the settings and what the tests compare them with; gives how many there are. */
@@ -459,7 +459,7 @@ function settings() {
 		);
 	const touch = fs.readdirSync(TOUCH_CASES).filter((name) => name.endsWith('_vectors.json'));
 	for (const file of [
-		...[LEARNED_CASES, SPEED_CASES, CHAIN_CASES],
+		...[LEARNED_CASES, SPEED_CASES, CHAIN_CASES, FORM_CASES],
 		...touch.map((name) => path.join(TOUCH_CASES, name))
 	])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));

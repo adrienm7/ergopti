@@ -95,9 +95,8 @@ public struct ClipRules: Decodable, Sendable {
 			for match in expression.matches(in: all, range: whole) {
 				guard found.count < partsMost else { break }
 				let named = form.pattern.contains("(?<\(ClipRules.inside)>") ? match.range(withName: ClipRules.inside) : match.range
-				guard let place = Range(named, in: all) else { continue }
 				if named.length == whole.length { return [] }
-				let part = Part(kind: form.kind, text: String(all[place]))
+				let part = Part(kind: form.kind, text: (all as NSString).substring(with: named))
 				let isFree = !found.contains { NSIntersectionRange($0.range, named).length > 0 || $0.part.text == part.text }
 				if isFree { found.append((part, named)) }
 			}
@@ -116,7 +115,7 @@ public struct ClipRules: Decodable, Sendable {
 		guard text.utf16.count <= partsUpTo, text.contains("://") || text.contains("www."),
 			let form = parts.first(where: { $0.kind == .link })
 		else { return text }
-		var (out, rest) = ("", text[...])
+		var (out, rest) = ("", Substring(text))
 		while let range = rest.range(of: form.pattern, options: .regularExpression) {
 			out += rest[..<range.lowerBound] + link(String(rest[range]), ClipRules.deepest)
 			rest = rest[range.upperBound...]

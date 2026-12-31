@@ -115,6 +115,8 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
+/** What the space before a sign of French follows, which the computers own. */
+const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
@@ -219,7 +221,26 @@ function tuning() {
 		...data,
 		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
-		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
+		typography: { ...data.typography, ...signSpaces() }
+	};
+}
+
+/** What the space before a sign of French follows, as the computers read it (typography.json). */
+function signSpaces() {
+	const { languages, code, ...data } = readJson(TYPOGRAPHY);
+	const french = languages.fr;
+	return {
+		quotes: french.quote_open + french.quote_close,
+		quoteSpace: french.quote_space,
+		signSpaces: Object.entries(french.sign_spaces).map(([sign, space]) => sign + space),
+		afterSign: Object.entries(data.after_sign).map(([sign, next]) => sign + next),
+		noBreak: data.no_break,
+		beforeSpacedSign: data.before_spaced_sign,
+		beforeGluedSign: data.before_glued_sign,
+		wordChars: code.word_chars,
+		lineMarkers: code.line_markers,
+		urlSchemes: code.url_schemes
 	};
 }
 
@@ -335,7 +356,7 @@ module.exports = Object.freeze({
 	// What the layers of the computers may name, and the one Ergopti advises: iOS carries both too.
 	advisedLayer: RECOMMENDED_PATH,
 	layerVocabulary,
-	navigation: readJson(touch('navigation.json')),
+	navigation: () => readJson(touch('navigation.json')),
 	settingsPages,
 	sharedClass,
 	statistics,

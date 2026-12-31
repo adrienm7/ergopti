@@ -418,4 +418,22 @@ public class RulesTest extends Bench {
 			Assert.assertEquals(p.ink, Dress.of("plain", p, w[0], .5f, true).fill);
 		}
 	}
+
+	/** A hotstring that writes its own trigger ends a chain, and one that waits for the end of its word may win over another. */
+	@Test
+	public void whereAChainEnds() {
+		Hotstrings h = new Hotstrings();
+		h.links = 5;
+		h.add("un", "deux", 0, 0);
+		h.add("deux", "deux", 0, 0);
+		Assert.assertEquals("deux ", h.match("un", " ").insert);
+		h.add("trois", "a quatre", 0, 0);
+		h.add("quatre", "cinq", 0, 0);
+		h.add("re ", "x", Hotstrings.AUTO, 0);
+		Assert.assertEquals("a cinq ", h.match("trois", " ").insert);
+		h.add("six", "a sept", 0, 0);
+		h.add("pt", "huit", 0, 0);
+		h.add("sept ", "neuf", Hotstrings.AUTO, 0);
+		Assert.assertEquals("the immediate one is longer", "a sept ", h.match("six", " ").insert);
+	}
 }

@@ -651,34 +651,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\"",
-			"replacement": "false",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "if not ok or committed ~= true or type(data) ~= \"table\" or type(data.sections) ~= \"table\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "tried 9 malformed copies: an uncommitted parse keeps no section and the reader never raises"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
 			"source": "if #only == #entry.only_sections then",
 			"original": "#only == #entry.only_sections",
 			"replacement": "false",
@@ -1796,13 +1768,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "absent config.toml: decode(\"mutated\") and decode(\"\") both give an empty table, same settings, write and logs"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",
-			"source": "if canceled then return end",
-			"original": "cancelled",
-			"replacement": "false",
-			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/dynamic/user_code.lua",

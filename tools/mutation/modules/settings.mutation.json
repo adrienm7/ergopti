@@ -2419,20 +2419,6 @@
 			"reason": "The state leaves the session only after a refresh, which writes its own status over this first one."
 		},
 		{
-			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
-			"source": "scan = nil",
-			"original": "scan = nil",
-			"replacement": "do end",
-			"reason": "Every handler answers nothing once the session is closed, before it reads the preview, and a running removal already holds its own copy of the keys."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/cleanup_session.lua",
-			"source": "result = { status = \"unreadable\", keys = {} }",
-			"original": "\"unreadable\"",
-			"replacement": "\"\"",
-			"reason": "Any status but ok reads as failed, and the reason shown is set for every preview alike."
-		},
-		{
 			"file": "{ergoptia.shared}/settings/engine/publication/keyboard_publication.lua",
 			"source": "capture(keys); capture(groups); capture(contextual); capture(key_count)",
 			"original": "capture(key_count)",

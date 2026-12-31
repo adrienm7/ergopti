@@ -39,6 +39,7 @@ const ARTICLE = {
 	title: 'Title',
 	aliases: ['One', 'Two'],
 	summary: 'Summary',
+	// A date that reached the page would be shown by nothing.
 	published: '2026-03-01',
 	reviewed: '2026-04-02',
 	minutes: 7,
@@ -53,9 +54,9 @@ const ARTICLE = {
 	]
 };
 
-/** An article: where it sits, its dates, its contents and its text between the extras. */
+/** An article: where it sits, its reading time, its contents and its text between the extras. */
 async function article() {
-	const { out, head, t, locale } = await on('fr', 'Reading', {
+	const { out, head, t } = await on('fr', 'Reading', {
 		page: ARTICLE,
 		before: snippet('<p data-before>Before</p>'),
 		after: snippet('<p data-after>After</p>')
@@ -69,30 +70,20 @@ async function article() {
 	const lines = texts(out, 'p');
 	assert.ok(lines.includes(t('learn.aliases', { names: 'One, Two' })));
 	assert.ok(lines.includes('Summary'));
-	const day = (iso) => written(locale, 'UTC', iso);
-	const meta = byAttribute(out, 'p', 'class', 'meta').text;
-	assert.equal(
-		meta,
-		`${t('learn.published')} ${day('2026-03-01')} · ${t('learn.reading', { count: 7 })} · ` +
-			`${t('learn.reviewed')} ${day('2026-04-02')}`
-	);
-	assert.deepEqual(
-		elements(out, 'time')
-			.slice(0, 2)
-			.map((time) => time.attributes.datetime),
-		['2026-03-01', '2026-04-02']
-	);
+	assert.equal(byAttribute(out, 'p', 'class', 'meta').text, t('learn.reading', { count: 7 }));
+	assert.equal(elements(out, 'time').length, 0);
+	assert.doesNotMatch(out, /2026/, 'an article shows no date (maintainer, 2026-12-29)');
 	assert.equal(only(out, 'nav').attributes['aria-labelledby'], 'contents');
 	assert.equal(byAttribute(out, 'summary', 'id', 'contents').text, t('learn.contents'));
 	assert.equal(only(out, 'details').attributes.open, '');
 	assert.ok(hrefs(out).includes('#first'));
 	const body = ['data-before', 'data-text', 'data-after'].map((mark) => out.indexOf(mark));
 	assert.ok(body[0] > 0 && body[0] < body[1] && body[1] < body[2], `${body}`);
-	footer(out, t, day);
+	footer(out, t);
 }
 
 /** The quotes with their way back, the words used, what to read next and the sources. */
-function footer(out, t, day) {
+function footer(out, t) {
 	assert.deepEqual(texts(out, 'h2'), [
 		t('learn.quotes.title'),
 		t('learn.terms'),
@@ -116,10 +107,7 @@ function footer(out, t, day) {
 	assert.ok(links.some(([href, text]) => href === '/fr/learn/glossary/sfb' && text === 'SFB'));
 	assert.ok(links.some(([href, text]) => href === '/fr/learn/other' && text === 'Other'));
 	const sources = elements(out, 'ol').at(-1);
-	assert.deepEqual(texts(sources.inner, 'li'), [
-		`A, Pub, ${t('learn.accessed', { date: day('2026-01-05') })}`,
-		`B, ${t('learn.accessed', { date: day('2026-01-06') })}`
-	]);
+	assert.deepEqual(texts(sources.inner, 'li'), ['A, Pub', 'B']);
 	assert.equal(elements(sources.inner, 'a')[0].attributes.rel, 'external');
 }
 
@@ -128,7 +116,6 @@ async function barePage() {
 	const bare = {
 		...ARTICLE,
 		aliases: [],
-		published: undefined,
 		contents: [],
 		quotes: [],
 		terms: [],
@@ -138,8 +125,6 @@ async function barePage() {
 	assert.equal(elements(out, 'nav').length, 0);
 	assert.ok(!texts(out, 'p').includes(t('learn.aliases', { names: '' })));
 	assert.equal(elements(out, 'p').filter((p) => classes(p).includes('aliases')).length, 0);
-	assert.ok(!byAttribute(out, 'p', 'class', 'meta').text.includes(t('learn.published')));
-	assert.equal(elements(out, 'time').length, 1);
 	assert.deepEqual(texts(out, 'h2'), [t('learn.sources')]);
 	await crumbs(bare);
 }
@@ -148,7 +133,6 @@ async function barePage() {
 async function crumbs(bare) {
 	for (const [folder, href, label] of [
 		['glossary', '/learn/glossary', 'learn.glossary'],
-		['posts', '/learn/blog', 'learn.blog'],
 		['layouts', '/learn/layouts', 'learn.layouts.name']
 	]) {
 		const { out, t } = await on('en', 'Reading', { page: { ...bare, folder } });
@@ -188,14 +172,34 @@ async function stories() {
 		{ href: '/learn/a', title: 'A', summary: 'SA', published: '2026-05-06' },
 		{ href: '/learn/b', title: 'B', summary: 'SB' }
 	];
-	const { out, locale } = await on('fr', 'Stories', { pages });
+	const { out } = await on('fr', 'Stories', { pages });
 	assert.deepEqual(texts(out, 'h3'), ['A', 'B']);
 	assert.deepEqual(hrefs(out), ['/fr/learn/a', '/fr/learn/b']);
-	assert.equal(only(out, 'time').attributes.datetime, '2026-05-06');
-	assert.equal(only(out, 'time').text, written(locale, 'UTC', '2026-05-06'));
+	assert.doesNotMatch(out, /<time|2026/, 'a list shows no date (maintainer, 2026-12-29)');
 	assert.deepEqual(texts(out, 'p'), ['SA', 'SB']);
 	const second = await on('en', 'Stories', { pages, level: 2 });
 	assert.deepEqual(texts(second.out, 'h2'), ['A', 'B']);
+}
+
+/** The parts of a list to jump to, those after its subjects last. */
+async function subjectLinks() {
+	const props = {
+		subjects: [{ id: 'metrics' }, { id: 'input' }],
+		label: 'Parts',
+		more: [{ id: 'glossary', name: 'Words' }]
+	};
+	const { out, t } = await on('fr', 'SubjectLinks', props);
+	assert.equal(only(out, 'nav').attributes['aria-label'], 'Parts');
+	assert.deepEqual(
+		elements(out, 'a').map((a) => [a.attributes.href, a.text]),
+		[
+			['#category-metrics', t('learn.category.metrics')],
+			['#category-input', t('learn.category.input')],
+			['#glossary', 'Words']
+		]
+	);
+	const alone = await on('en', 'SubjectLinks', { ...props, more: undefined });
+	assert.equal(elements(alone.out, 'a').length, 2);
 }
 
 const TABLES = [
@@ -230,7 +234,7 @@ async function layoutMeasures() {
 	const how = only(out, 'a');
 	assert.deepEqual(
 		[how.attributes.href, how.text],
-		['/learn/blog/how-ergopti-scores-a-layout', t('compare.layouts.how')]
+		['/learn/how-ergopti-scores-a-layout', t('compare.layouts.how')]
 	);
 	assert.equal(only(out, 'section').attributes['aria-label'], caption);
 	assert.equal(only(out, 'caption').text, caption);
@@ -256,5 +260,6 @@ await run('reading components', async () => {
 	await legal();
 	await opening();
 	await stories();
+	await subjectLinks();
 	await layoutMeasures();
 });

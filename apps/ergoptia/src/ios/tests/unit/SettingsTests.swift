@@ -13,10 +13,26 @@ final class SettingsTests: XCTestCase {
 		return settings
 	}
 
+	/// The moment the fingers were forgotten stays in the file, for the keyboard to forget them too.
+	func testWhenTheTouchesWereForgottenIsKept() throws {
+		XCTAssertNil(try settings().forgottenTouches)
+		let when = Date(timeIntervalSince1970: 1000)
+		let changed = try settings { $0.forgottenTouches = when }
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		XCTAssertEqual(try Settings(catalog, json: changed.encoded()).forgottenTouches, when)
+	}
+
 	private func frame(isWhole: Bool = false, _ change: (inout Settings) -> Void) throws -> [Double] {
 		let sizes = Sizes(try settings(change), .narrow, isLying: false)
 		let keys = sizes.keys(in: 400, isPad: isWhole)
 		return [keys.left, 0, keys.left + keys.width, 200 - sizes.below]
+	}
+
+	func testAChoiceHasAName() throws {
+		let settings = try Fixtures.settings()
+		XCTAssertEqual(settings.name(of: "nav", in: "layerKey_Space")?.isEmpty, false)
+		XCTAssertNil(settings.name(of: "a value to come", in: "layerKey_Space"))
+		XCTAssertNil(settings.name(of: "nav", in: "a setting to come"))
 	}
 
 	func testTheSideFollowsTheSpaceUntilItIsChosen() throws {

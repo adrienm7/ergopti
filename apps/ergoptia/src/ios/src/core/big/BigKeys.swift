@@ -40,6 +40,7 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 	private var way: Way?
 	private var guess: Guess?
 	private let dash: Int
+	private let rest: Rest
 	private let words: WordService?
 	private let typist: Typist
 	private weak var target: TextTarget?
@@ -65,14 +66,15 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 		(self.layer, self.used, self.write) = (layer, used, write)
 		words = typist.words
 		dash = settings.number("morseDash")
+		rest = Rest(pause)
 		switch board.signals {
 		case .morse(let code):
-			way = Morse(code, silence: settings.number("morsePause"), isHeard: settings.flag("morseSound"), pause: pause, host: self)
-		case .braille(let code): way = Braille(code, silence: settings.number("braillePause"), pause: pause, line: self, host: self)
+			way = Morse(code, silence: settings.number("morsePause"), isHeard: settings.flag("morseSound"), pause: rest, host: self)
+		case .braille(let code): way = Braille(code, silence: settings.number("braillePause"), pause: rest, line: self, host: self)
 		case .chords(let table): way = Chords(table, host: self)
 		case .loops(let table): way = Loops(table, isSpaced: settings.flag("loopSpace"), host: self)
 		case .pen(let net):
-			way = Pen(net, silence: settings.number("penPause"), pause: pause, likely: { [unowned typist] in typist.nextLetters() }, host: self)
+			way = Pen(net, silence: settings.number("penPause"), pause: rest, likely: { [unowned typist] in typist.nextLetters() }, host: self)
 		case nil: precondition(board.way == nil || board.way == .scan, "\(String(describing: board.way)) has no signals")
 		}
 		if board.way == .scan {
@@ -92,6 +94,9 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 
 	/// Whether lines were drawn for a letter that is not read yet: they stay in sight.
 	public var isInking: Bool { (way as? Pen)?.isOpen ?? false }
+
+	/// Whether a finger is on the board, during which no silence ends a letter.
+	func touched(_ isTouched: Bool) { rest.touched(isTouched) }
 
 	/// Another key follows: what waits is a letter of its own.
 	func end() { way?.end() }
@@ -146,7 +151,7 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 		if Group.isOne(value) { return Group.letters(value).joined(separator: ", ") }
 		guard Signal.isOne(value) else { return nil }
 		if case .chords(let table) = board.signals, let finger = Signal.of(value).first {
-			return "\(table.text(String(finger)) ?? ""), \(Chords.name(finger))"
+			return [table.text(String(finger)), Chords.name(finger)].compactMap { $0 }.joined(separator: ", ")
 		}
 		return Signal.spoken(value)
 	}
@@ -199,7 +204,8 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 
 	// ======= The line of a way that reads whole words =======
 
-	var takesWords: Bool { typist.options.takesWords }
+	/// A field that asks for no correction, as one of a code or of a name, takes each cell as its letter.
+	var takesWords: Bool { typist.options.takesWords && typist.options.isProse }
 	var shift: LayerState { layer() }
 	var isReady: Bool { words != nil }
 	func likely(_ word: String) -> Int { words?.likely(word) ?? 0 }

@@ -5,8 +5,8 @@ import Foundation
 /// A sign as the shared data draws it (action_icons.json): lines in a square of 24, each letter followed by its numbers.
 public struct SignPath: Equatable {
 	/// The side of the square, and how thick its lines are.
-	public static let side = 24.0
-	public static let line = 1.8
+	public static let side = Double(Tuning.Signs.side)
+	public static let line = Tuning.Signs.line
 
 	public enum Step: Equatable {
 		case move(SIMD2<Double>)
@@ -24,7 +24,7 @@ public struct SignPath: Equatable {
 	public init?(_ text: String) {
 		var steps: [Step] = []
 		var at = SIMD2(0.0, 0.0)
-		var rest = text[...]
+		var rest = Substring(text)
 		while let letter = rest.popFirst() {
 			let words = rest.prefix { !$0.isLetter }
 			rest = rest.dropFirst(words.count)

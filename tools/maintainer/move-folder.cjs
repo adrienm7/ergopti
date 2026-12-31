@@ -44,6 +44,7 @@ const {
 } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { followDigests } = require('../lib/digest-follow.cjs');
+const { followIdentities } = require('../lib/source-identities.cjs');
 const { outsideHistory, rewriteJoined } = require('../lib/modules/moved-text.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -389,6 +390,7 @@ function main() {
 		if (out !== text) texts.set(f, out);
 	}
 	followDigests(texts, originals);
+	followIdentities(texts, originals, (file) => mapPath(file, mapping));
 	const rewrites = [...texts].map(([f, text]) => ({ file: mapPath(f, mapping), text }));
 	console.log(`Folder moves: ${moves.map((m) => `${m.from} -> ${m.to}`).join(', ')}`);
 	console.log(`Files rewritten: ${rewrites.length}`);

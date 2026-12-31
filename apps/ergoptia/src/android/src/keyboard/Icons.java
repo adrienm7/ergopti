@@ -127,6 +127,8 @@ final class Icons {
 
 	/** The share of the ink kept by the strokes that follow a bar. */
 	private static final float PALER = .55f;
+	/** The side of the grid. */
+	private static final float SIDE = Shared.Tuning.SIGNS_SIDE;
 	private static final Map<String, Path> READ = new HashMap<String, Path>();
 	private static final Paint PEN = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -147,13 +149,13 @@ final class Icons {
 			READ.put(icon, p);
 		}
 		PEN.setStyle(full ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE);
-		PEN.setStrokeWidth(1.8f);
+		PEN.setStrokeWidth((float) Shared.Tuning.SIGNS_LINE);
 		PEN.setStrokeCap(Paint.Cap.ROUND);
 		PEN.setStrokeJoin(Paint.Join.ROUND);
 		PEN.setColor(color);
 		c.save();
 		c.translate(x - size / 2, y - size / 2);
-		c.scale(size / 24, size / 24);
+		c.scale(size / SIDE, size / SIDE);
 		c.drawPath(p, PEN);
 		c.restore();
 	}

@@ -37,7 +37,7 @@
 		},
 		{
 			"id": "limits",
-			"rule": "Every limit is a setting: days (-1 nothing, 0 everything), longest, most (0 no limit), heaviest, codeMinutes and sensitiveMinutes (-1 as long as the others), private; clipboard.json gives their defaults. A copy goes once the moment of its end is reached.",
+			"rule": "Every limit is a setting: days (-1 nothing, 0 everything), longest, most (0 no limit), heaviest, codeMinutes and sensitiveMinutes (-1 as long as the others), private; the settings of each application give their defaults, the same ones. A copy goes once the moment of its end is reached.",
 			"was": "iOS reads them as constants."
 		},
 		{
@@ -64,7 +64,11 @@
 		"codeMinutes": 60,
 		"sensitiveMinutes": 60,
 		"private": true,
-		"pictureDays": 7
+		"pictures": true,
+		"pictureCount": 50,
+		"pictureDays": 7,
+		"pictureSize": 16777216,
+		"pictureTotal": 268435456
 	},
 	"kinds": [
 		{

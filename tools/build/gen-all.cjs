@@ -5,7 +5,7 @@
  * MODULE: Run Every Generator
  * DESCRIPTION:
  * `npm run gen` — regenerates every generated file in the repo, in one command,
- * in a declared order.
+ * in a declared order; at once when that proves the same result.
  *
  * WHY:
  * There were twelve generators behind eleven npm scripts, and knowing which ones
@@ -31,8 +31,10 @@ const fs = require('fs');
 const path = require('path');
 const { GENERATORS, allOutputs } = require('./generators.cjs');
 const { runGenerator } = require('./run-generator.cjs');
+const { settleGenerators } = require('./settle-generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const scriptOf = ({ script }) => path.join(ROOT, 'tools', script);
 
 if (process.argv.includes('--list')) {
 	for (const g of GENERATORS) {
@@ -44,15 +46,17 @@ if (process.argv.includes('--list')) {
 }
 
 let failed = 0;
+// Together when that proves the result, otherwise one by one in the declared order.
+const isSettled = GENERATORS.every((g) => fs.existsSync(scriptOf(g))) && settleGenerators();
 for (const g of GENERATORS) {
-	const abs = path.join(ROOT, 'tools', g.script);
+	const abs = scriptOf(g);
 	if (!fs.existsSync(abs)) {
 		console.error(`\x1b[31m[ERROR] ${g.script} is in the registry but not on disk.\x1b[0m`);
 		failed++;
 		continue;
 	}
 	try {
-		runGenerator(g.script);
+		if (!isSettled) runGenerator(g.script);
 		console.log(`  \x1b[32mok\x1b[0m  ${g.script}`);
 	} catch (err) {
 		console.error(`  \x1b[31mFAILED\x1b[0m  ${g.script}`);

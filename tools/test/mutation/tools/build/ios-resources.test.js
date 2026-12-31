@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 
 import { stringify } from 'smol-toml';
 
+import products from '#products';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
@@ -112,7 +113,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		`module.exports = { statistics: () => ({ days: 30 }), layerVocabulary: () => ({ version: 1 }), navigation: { file: 'own' }, advisedLayer: ${JSON.stringify(box.at('layers/advised.toml'))} };`
+		`module.exports = { statistics: () => ({ days: 30 }), layerVocabulary: () => ({ version: 1 }), navigation: () => ({ file: 'own' }), advisedLayer: ${JSON.stringify(box.at('layers/advised.toml'))} };`
 	);
 	box.plant('layers/advised.toml', 'the advised layer');
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
@@ -127,12 +128,18 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/common/unit/layer_hold_vectors.json`, 'layer hold');
 	box.plant(`${TOUCH}/tests/common/unit/line_edit_vectors.json`, 'line edit');
 	box.plant(`${TOUCH}/tests/common/unit/layer_keys_vectors.json`, 'layer keys');
+	box.plant(
+		`${products.name('app', 'slug')}.shared/tests/corpus/keylayout/edge_cases.json`,
+		'edges'
+	);
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
 	box.plant('dictionary.package/catalog/languages/context.toml', 'weight = 1');
 }
 
+/** The cases of the engine of words, which every system is held to. */
+const CASES = ['cases', 'braille', 'braille-likely', 'braille-mixed'];
 const BIG = { name: 'Big', board: {} };
 const SIGNALS = { name: 'Signals', board: { way: 'morse' } };
 
@@ -156,7 +163,7 @@ function assets(box) {
 	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
 		box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
-	for (const name of ['cases', 'braille', 'braille-likely']) box.plant(`${out}/${name}.tsv`, name);
+	for (const name of CASES) box.plant(`${out}/${name}.tsv`, name);
 }
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
@@ -253,21 +260,12 @@ test('all that the keyboard carries is written, and what an earlier build left i
 test('the tests get the cases of every system and the shared data', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	assert.deepEqual(fs.readdirSync(box.at(OUT, 'cases')).sort(), [
-		...[
-			'cascade.cases.json',
-			'case.json',
-			'ergol.keylayout',
-			'ergopti.keylayout',
-			'layer_hold_vectors.json',
-			'layer_keys_vectors.json',
-			'learned_vectors.json',
-			'line_edit_vectors.json',
-			'live_wpm_produced_text_vectors.json'
-		],
+		...['cascade.cases.json', 'case.json', 'edge_cases.json', 'ergol.keylayout'],
+		...['ergopti.keylayout', 'layer_hold_vectors.json', 'layer_keys_vectors.json'],
+		...['learned_vectors.json', 'line_edit_vectors.json', 'live_wpm_produced_text_vectors.json'],
 		...['modes_vectors.json', 'optimot.keylayout', 'over_vectors.json']
 	]);
-	for (const name of ['cases', 'braille', 'braille-likely'])
-		assert.equal(box.read(`${OUT}/${name}.tsv`), name);
+	for (const name of CASES) assert.equal(box.read(`${OUT}/${name}.tsv`), name);
 	const shared = box.json(`${OUT}/shared.json`);
 	assert.deepEqual(shared.clipboard, { days: [{ id: 7, name: 'A week' }], usual: 7 });
 	assert.deepEqual(shared.shapes, SHARED.shapes);

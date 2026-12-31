@@ -29,7 +29,7 @@ final class BrailleWords {
 
 	static boolean letters(String text) {
 		for (int i = 0; i < text.length(); i++) if (!Character.isLetter(text.charAt(i))) return false;
-		return !text.isEmpty();
+		return true;
 	}
 
 	/** With a capital to its first letter. */

@@ -56,6 +56,12 @@ public struct LayerVocabulary: Decodable {
 
 	/// - Parameter json: layer_vocabulary.json, which make-resources.mjs writes from the files of the computers.
 	public init(json: Data) throws { self = try JSONDecoder().decode(LayerVocabulary.self, from: json) }
+
+	/// The place of a system in what each action does.
+	func place(_ platform: String) -> Int {
+		guard let place = platforms.firstIndex(of: platform) else { preconditionFailure("no system \(platform)") }
+		return place
+	}
 }
 
 /// A layer file of the computers (layers.toml): what each physical key does while a layer is held. It reads the
@@ -74,8 +80,7 @@ public struct LayerFile {
 	}
 
 	private struct Failure: Error {
-		let code: String
-		var reason = ""
+		let code, reason: String
 	}
 
 	private static let meta = "_meta", version = "schema_version", names = "layers", every = "all"
@@ -117,9 +122,8 @@ public struct LayerFile {
 	}
 
 	private init(_ platform: String, _ words: LayerVocabulary) {
-		guard let place = words.platforms.firstIndex(of: platform) else { preconditionFailure(platform) }
 		self.words = words
-		system = place
+		system = words.place(platform)
 	}
 
 	private mutating func open(_ all: LayerLines.Table) {
@@ -172,13 +176,12 @@ public struct LayerFile {
 		// The entry of the system replaces the one of all, even refused: it never falls back in silence.
 		let taken = (sections[Self.every] ?? [:]).filter { mine[$0.key] == nil }
 		for (section, table) in [(Self.every, taken), (own, mine)] {
-			for (key, value) in table where words.keys[key] != nil && check(value) == nil {
-				guard case .text(let what) = value else { continue }
-				do {
+			for case (let key, .text(let what)) in table where words.keys[key] != nil && check(.text(what)) == nil {
+				do throws(Failure) {
 					keys[key] = try binding(what)
-				} catch let failure as Failure {
-					refuse(failure.code, id, section: section, key: key, reason: failure.reason)
-				} catch { preconditionFailure("\(error)") }
+				} catch {
+					refuse(error.code, id, section: section, key: key, reason: error.reason)
+				}
 			}
 		}
 		layers[id] = keys
@@ -224,23 +227,20 @@ public struct LayerFile {
 		var lines = heading.map { "# " + $0 } + ["", "[\(Self.meta)]", "\(Self.version) = \(words.version)"]
 		// What the file says of itself, its name for one, stays.
 		for (key, value) in about.sorted(by: { $0.key < $1.key }) where key != Self.version && within(value) == nil {
-			lines.append(LayerLines.quoted(key) + " = " + value.written)
+			lines += value.line(key)
 		}
 		// The layer a held key opens comes first.
-		for id in Self.ordered(all.keys, [first]) {
-			let sections = all[id] ?? [:]
-			for name in Self.ordered(sections.keys, [Self.every] + words.platforms) {
-				guard let keys = sections[name], !keys.isEmpty else { continue }
-				lines += ["", "[\(Self.names).\(id).\(name)]"]
-				lines += Self.ordered(keys.keys, words.codes).map { LayerLines.quoted($0) + " = " + (keys[$0]?.written ?? "") }
+		for (id, sections) in Self.ordered(all, [first]) {
+			for (name, keys) in Self.ordered(sections, [Self.every] + words.platforms) where !keys.isEmpty {
+				lines += ["", "[\(Self.names).\(id).\(name)]"] + Self.ordered(keys, words.codes).flatMap { $1.line($0) }
 			}
 		}
 		return lines.joined(separator: "\n") + "\n"
 	}
 
-	/// Names in the order of a list, then the others by name.
-	private static func ordered(_ names: some Collection<String>, _ order: [String]) -> [String] {
-		order.filter(names.contains) + names.filter { !order.contains($0) }.sorted()
+	/// What has a name in the order of a list, then the others by name.
+	private static func ordered<Named>(_ all: [String: Named], _ order: [String]) -> [(String, Named)] {
+		order.compactMap { name in all[name].map { (name, $0) } } + all.filter { !order.contains($0.key) }.sorted { $0.key < $1.key }.map { ($0, $1) }
 	}
 
 	/// Why no system could read a value, or nil.
@@ -268,9 +268,9 @@ public struct LayerFile {
 	}
 
 	/// What a checked value does on the system.
-	private func binding(_ what: String) throws -> Binding {
+	private func binding(_ what: String) throws(Failure) -> Binding {
 		if what.hasPrefix(Self.count) {
-			let times = Int(what.dropFirst(Self.count.count)) ?? 0
+			let times = Int(what.dropFirst(Self.count.count))!
 			return Binding(action: nil, count: times, chords: [], form: Self.count + String(times))
 		}
 		if what.hasPrefix(Self.keys) {
@@ -279,7 +279,7 @@ public struct LayerFile {
 		}
 		// An action only the phones have: a computer leaves the key alone and says so.
 		if what.hasPrefix(Self.phone) { return Binding(action: what, count: 0, chords: [], form: what) }
-		guard let action = words.actions[what] else { preconditionFailure(what) }
+		guard let action = words.actions[what] else { preconditionFailure("no action \(what)") }
 		let does = action.does[system], again = action.repeats ? "@repeat" : ""
 		if does.isEmpty { throw Failure(code: Self.absent, reason: action.reason) }
 		if does == Self.nothing { return Binding(action: what, count: 0, chords: [], form: does) }
@@ -289,13 +289,12 @@ public struct LayerFile {
 	}
 
 	/// The chords with the modifiers of the system, in the order of the vocabulary.
-	private func chords(_ text: Substring) throws -> [String] {
-		try text.split(separator: ",").map { chord in
+	private func chords(_ text: Substring) throws(Failure) -> [String] {
+		try text.split(separator: ",").map { chord throws(Failure) in
 			let parts = chord.split(separator: "+").map(String.init)
 			let modifiers = parts.dropLast().map { $0 == Self.primary ? words.primary[system] : $0 }
-			for limit in words.limited where modifiers.contains(limit.id) && !limit.platforms.contains(words.platforms[system]) {
-				throw Failure(code: Self.absent, reason: limit.reason)
-			}
+			let limit = words.limited.first { modifiers.contains($0.id) && !$0.platforms.contains(words.platforms[system]) }
+			if let limit { throw Failure(code: Self.absent, reason: limit.reason) }
 			return (words.order.filter(modifiers.contains) + parts.suffix(1)).joined(separator: "+")
 		}
 	}
@@ -317,14 +316,16 @@ struct LayerLines {
 		/// A list or nothing fits no field of a layer file: it is refused as the wrong kind.
 		case table(Table), text(String), number(Double), flag(Bool), other
 
-		/// The value as a file writes it.
-		var written: String {
+		/// The line that gives a name this value, as a file writes it; none for what no loader could read.
+		func line(_ name: String) -> [String] {
+			let written: String
 			switch self {
-			case .text(let text): return LayerLines.quoted(text)
-			case .number(let number): return Int(exactly: number).map(String.init) ?? "\(number)"
-			case .flag(let flag): return "\(flag)"
-			case .table, .other: preconditionFailure("no value of a layer file")
+			case .text(let text): written = LayerLines.quoted(text)
+			case .number(let number): written = Int(exactly: number).map(String.init) ?? "\(number)"
+			case .flag(let flag): written = "\(flag)"
+			case .table, .other: return []
 			}
+			return [LayerLines.quoted(name) + " = " + written]
 		}
 
 		init(from decoder: Decoder) throws {
@@ -357,7 +358,7 @@ struct LayerLines {
 
 	init(_ text: String, digits: Int) throws {
 		self.digits = digits
-		var signs = Array(text.unicodeScalars)[...]
+		var signs = ArraySlice(text.unicodeScalars)
 		if signs.first == "\u{FEFF}" { signs = signs.dropFirst() }
 		var table = all
 		for raw in signs.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -393,22 +394,21 @@ struct LayerLines {
 	}
 
 	private mutating func header() throws -> Table {
-		var table = all
-		while true {
+		var table = all, isLast = false
+		while !isLast {
 			skipBlanks()
 			let name = try bare()
 			skipBlanks()
-			let isLast = take("]")
+			isLast = take("]")
 			guard isLast || take(".") else { throw Refused(why: "a header") }
 			let next = table.values[name] ?? .table(Table())
 			table.values[name] = next
 			guard case .table(let inside) = next else { throw Refused(why: "a value is no table") }
 			table = inside
-			if !isLast { continue }
-			guard !table.isNamed, isOver() else { throw Refused(why: "a table named twice") }
-			table.isNamed = true
-			return table
 		}
+		guard !table.isNamed, isOver() else { throw Refused(why: "a table named twice") }
+		table.isNamed = true
+		return table
 	}
 
 	private mutating func skipBlanks() {
@@ -497,7 +497,7 @@ struct LayerLines {
 		if Self.fits(word, "[+-]?(0|[1-9](_?[0-9])*)") {
 			let number = word.replacingOccurrences(of: "_", with: "")
 			guard number.drop(while: { $0 == "+" || $0 == "-" }).count <= digits else { throw Refused(why: "a number too long") }
-			if let value = Double(number) { return .number(value) }
+			return .number(Double(number)!)
 		}
 		guard Self.fits(word, "[+-]?(0|[1-9][0-9]*)([.][0-9]+)?([eE][+-]?[0-9]+)?"), let value = Double(word) else {
 			throw Refused(why: "no value")

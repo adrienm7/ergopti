@@ -140,7 +140,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		/// Whether an open layer decides what it does.
 		var isLayered = false
 		/// When it fell.
-		let time = ProcessInfo.processInfo.systemUptime
+		let time: Double
 	}
 
 	/// The fingers that fell together, until they tell whether they type.
@@ -163,6 +163,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var touched = ProcessInfo.processInfo.systemUptime
 	/// Whether the open layer turned the page to that of the signs.
 	private var hasTurned = false
+	/// When what is being handled happened: iOS dates each touch, which a busy phone handles later.
+	private(set) var moment = ProcessInfo.processInfo.systemUptime
 	private var glow: Timer?
 	private var motion: KeyMotion
 	/// Draws the keys that move, and rests while none does.
@@ -369,11 +371,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		} else if kind == .word || kind == .deleteWord {
 			drawWordEraser(in: frame, isForward: kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			if let language = shown?.language {
-				drawText(language.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.color(of: language))
-			} else {
-				drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
-			}
+			let (name, quiet) = shown?.language.map { ($0.name, palette.color(of: $0)) } ?? (model.typist.layout.name, palette.dim)
+			let isRead = NameRoom.isRead(Double(attributed(name, Size.name, UIColor(quiet)).size().width), in: Double(room))
+			drawText(isRead ? name : KeySign.space, center, isRead ? Size.name : Size.command, room, isLoose ? palette.inkOnBack : quiet)
 		}
 	}
 
@@ -808,11 +808,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
 		touched = ProcessInfo.processInfo.systemUptime
+		moment = touches.map(\.timestamp).max() ?? touched
 		if model.big?.scan != nil {
 			delegate?.keyboardViewPressedAnywhere(self)
 			return
 		}
 		for touch in touches {
+			moment = touch.timestamp
 			let point = touch.location(in: self)
 			guard let key = key(at: point) else { continue }
 			if model.big != nil, fingers.land(touch, key, point) {
@@ -826,7 +828,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if isTaken(touch, key, point) { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
-			presses[touch] = Press(key: key, start: point)
+			presses[touch] = Press(key: key, start: point, time: moment)
 			if key.kind == .character, model.canDraw { presses[touch]?.trace = [point] }
 			order.append(touch)
 			redraw(presses[touch])
@@ -853,13 +855,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	// ======= The layer under the thumb =======
 
-	/// The clock of the layers, in ms.
-	private var now: Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
+	/// The clock of the layers, in ms: when the fingers moved, not when a busy phone handles it.
+	private var now: Int { Int(moment * 1000) }
 
 	/// Whether an open or held layer decides what this finger does, which it may do at once.
 	private func isTaken(_ touch: UITouch, _ key: Key, _ point: CGPoint) -> Bool {
 		guard layers.isHeld || layers.open != .none, let book = delegate?.layerBook() else { return false }
-		presses[touch] = Press(key: key, start: point)
+		presses[touch] = Press(key: key, start: point, time: moment)
 		presses[touch]?.isSpent = true
 		presses[touch]?.isLayered = true
 		let (steps, isTaken) = layers.land(touch, key, now, book.layer)
@@ -891,6 +893,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// What the layer does because no finger moved.
 	private func waited() {
 		guard let book = delegate?.layerBook() else { return }
+		moment = ProcessInfo.processInfo.systemUptime
 		perform(layers.pass(now, book.layer), book)
 	}
 
@@ -958,7 +961,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				}, unit: SIMD2(Float(unit.width), Float(unit.height)))
 		}
 		let (x, y) = position(point)
-		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: touched)
+		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width), time: moment)
 	}
 
 	// ======= Several fingers =======
@@ -974,14 +977,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let press = presses[first], order.allSatisfy({ presses[$0].map(writes) ?? false }), [.character, .text, .space].contains(key.kind)
 		else { return false }
 		let isJoined = group.join(
-			touch, x: point.x, y: point.y, at: ProcessInfo.processInfo.systemUptime,
+			touch, x: point.x, y: point.y, at: moment,
 			first: (first, Double(press.start.x), Double(press.start.y), press.time))
 		if !isJoined { return false }
 		for other in order {
 			timers.removeValue(forKey: other)?.invalidate()
 			presses[other]?.trace = nil
 		}
-		presses[touch] = Press(key: key, start: point)
+		presses[touch] = Press(key: key, start: point, time: moment)
 		order.append(touch)
 		redraw(presses[touch])
 		delegate?.keyboardViewFeels(self, .key)
@@ -1020,6 +1023,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func repeatKey(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
+		moment = ProcessInfo.processInfo.systemUptime
 		let kind = model.shown(press.key)
 		if model.eraser.takesWord(kind, after: press.repeats) {
 			delegate?.keyboardView(self, pressed: Key(kind: .word), on: nil, touch: nil)
@@ -1059,29 +1063,34 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
-			if fingers.move(touch, event) { continue }
-			guard let press = presses[touch], !press.isLayered else { continue }
-			let point = touch.location(in: self)
-			if group.contains(touch) {
-				let fingers = group.count
-				settle(group.move(touch, x: point.x, y: point.y), fingers)
-				continue
+			moment = touch.timestamp
+			if !fingers.move(touch, event) { track(touch, event) }
+		}
+	}
+
+	/// What a finger does from where it landed to where it is now, on its way or as it leaves.
+	private func track(_ touch: UITouch, _ event: UIEvent?) {
+		guard let press = presses[touch], !press.isLayered else { return }
+		let point = touch.location(in: self)
+		if group.contains(touch) {
+			let fingers = group.count
+			settle(group.move(touch, x: point.x, y: point.y), fingers)
+			return
+		}
+		if !press.signs.isEmpty {
+			let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
+			let chosen = max(0, min(press.signs.count - 1, 1 + steps))
+			if chosen != press.chosen {
+				presses[touch]?.chosen = chosen
+				redraw(presses[touch])
 			}
-			if !press.signs.isEmpty {
-				let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
-				let chosen = max(0, min(press.signs.count - 1, 1 + steps))
-				if chosen != press.chosen {
-					presses[touch]?.chosen = chosen
-					redraw(presses[touch])
-				}
-				continue
-			}
-			if follow(touch, event) { continue }
-			if press.key.kind == .back, model.settings.flag("backSlide") {
-				slideErase(touch, press, point)
-			} else if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
-				slideLayer(touch, press, point)
-			}
+			return
+		}
+		if follow(touch, event) { return }
+		if press.key.kind == .back, model.settings.flag("backSlide") {
+			slideErase(touch, press, point)
+		} else if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
+			slideLayer(touch, press, point)
 		}
 	}
 
@@ -1144,14 +1153,16 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			moment = touch.timestamp
 			if fingers.lift(touch) { continue }
+			// Where it leaves is part of what it did: a slow phone gives no move for the end of a quick slide.
+			track(touch, event)
 			guard group.contains(touch) else {
 				finish(touch)
 				continue
 			}
 			let fingers = group.count
-			let now = ProcessInfo.processInfo.systemUptime
-			settle(group.lift(touch, at: now) { model.action(.tap, fingers: $0) != nil }, fingers)
+			settle(group.lift(touch, at: moment) { model.action(.tap, fingers: $0) != nil }, fingers)
 		}
 	}
 
@@ -1254,7 +1265,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			}
 		case .back: return [action(Texts.Keyboard.deleteWord) { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
 		case .page: return [action(ModeData.Texts.title) { $0.delegate?.keyboardView($0, acts: KeyKind.stand.rawValue) }]
-		case .shift: return [action("Changer les majuscules du mot") { _ = $0.delegate?.keyboardViewHeldShift($0) }]
+		case .shift: return [action(Texts.Keyboard.wordCapitals) { _ = $0.delegate?.keyboardViewHeldShift($0) }]
 		default: return []
 		}
 	}
@@ -1294,6 +1305,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		element.accessibilityCustomActions = actions(key)
 		element.press = { [weak self] in
 			guard let self else { return }
+			moment = ProcessInfo.processInfo.systemUptime
 			delegate?.keyboardView(self, pressed: key, on: nil, touch: nil)
 		}
 		if layers.open != .none { tell(element, key) }

@@ -119,9 +119,9 @@ class ClipboardHistoryService {
 	 *   Boolean; KeyForget() => Boolean; Cipher(Key) => { Seal(Text), Open(Line) }.
 	 * @param {Map} Rules Decoded clipboard.json.
 	 * @param {Boolean} Enabled
-	 * @param {Map} Settings See ClipboardHistory, or 0.
+	 * @param {Map} Settings See ClipboardHistory.
 	 */
-	__New(Ports, Rules, Enabled, Settings := 0) {
+	__New(Ports, Rules, Enabled, Settings) {
 		if !IsObject(Ports)
 			throw TypeError("The clipboard history needs its ports.")
 		this.Ports := Ports

@@ -18,6 +18,11 @@ _KLRLL_WithDeniedListing(Scenario) {
 	Saved := Buffer(Needed, 0)
 	AssertTrue(DllCall("Advapi32\GetFileSecurityW", "Str", Path, "UInt", 4,
 		"Ptr", Saved, "UInt", Saved.Size, "UInt*", &Needed))
+	; Wine enforces the refusal on this process too: a handle opened before it is
+	; what can still put the rights back. WRITE_DAC, shared, a directory.
+	Owner := DllCall("Kernel32\CreateFileW", "Str", Path, "UInt", 0x40000, "UInt", 7, "Ptr", 0,
+		"UInt", 3, "UInt", 0x02000000, "Ptr", 0, "Ptr")
+	AssertTrue(Owner != -1, "the fixture must own its directory")
 	Denied := 0
 	AssertTrue(DllCall("Advapi32\ConvertStringSecurityDescriptorToSecurityDescriptorW",
 		"Str", "D:(D;;0x1;;;WD)(A;;FA;;;WD)", "UInt", 1,
@@ -34,9 +39,12 @@ _KLRLL_WithDeniedListing(Scenario) {
 		AssertTrue(DirExist(Path), "the denied directory must still exist")
 		Scenario.Call()
 	} finally {
-		try AssertTrue(DllCall("Advapi32\SetFileSecurityW", "Str", Path, "UInt", 4, "Ptr", Saved),
+		try AssertTrue(DllCall("Advapi32\SetKernelObjectSecurity", "Ptr", Owner, "UInt", 4, "Ptr", Saved),
 			"restore the fixture DACL before cleanup")
-		finally DllCall("Kernel32\LocalFree", "Ptr", Denied, "Ptr")
+		finally {
+			DllCall("Kernel32\CloseHandle", "Ptr", Owner)
+			DllCall("Kernel32\LocalFree", "Ptr", Denied, "Ptr")
+		}
 	}
 }
 

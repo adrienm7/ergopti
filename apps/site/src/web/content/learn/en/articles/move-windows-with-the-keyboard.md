@@ -5,6 +5,7 @@ locale: en
 title: How do you move and snap windows with the keyboard?
 summary: On Windows, hold the Windows key and press an arrow to snap a window, and add Shift to send it to the next screen. On a Mac, Fn, Control and an arrow do the same since macOS 15, but no shortcut changes screens. On GNOME, use Super and an arrow. Keeping a window on top takes a free tool on Windows.
 description: Keyboard shortcuts to snap a window to half the screen, move it to another monitor or keep it on top, on Windows, Mac and Linux, and what to do without one.
+category: input
 sources:
   - title: Keyboard shortcuts in Windows
     url: https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec

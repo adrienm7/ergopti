@@ -107,6 +107,7 @@ public class SystemBackupTest {
 
 	private void used() throws Exception {
 		p.edit()
+			.putLong("moment", 5)
 			.putString("theme", "dark")
 			.putInt("round", 11)
 			.putBoolean("stats", false)
@@ -119,6 +120,7 @@ public class SystemBackupTest {
 		c.getSharedPreferences(Stats.FILE, 0).edit().putString("2026-12-29", "100,2,60000,120,10").commit();
 		c.getSharedPreferences(Aims.FILE, 0).edit().putString("azerty", "4;q:4:0.1:-0.05").commit();
 		put("layouts/own-mine.json", "{}");
+		put("layouts/notes.txt", "no layout");
 		Learned l = new Learned(c);
 		l.add("Zorblax", 4);
 		l.save();
@@ -374,6 +376,17 @@ public class SystemBackupTest {
 		List<String> l = backup(SEALED, LIMIT);
 		Assert.assertTrue("" + l, l.contains("memes/meme-1.png"));
 		for (String f : l) Assert.assertFalse(f, f.startsWith("captures/") || f.equals("layouts/notes.txt"));
+	}
+
+	/** The list of the copies names no encrypted picture; one that did would leave it on the phone. */
+	@Test
+	public void anEncryptedPictureStays() throws Exception {
+		used();
+		put("captures/" + Sealed.NAME + "1.png", new byte[9]);
+		ClipFile.write(Clips.file(c), java.util.Arrays.asList(clip(1, "", Sealed.NAME + "1.png")));
+		List<String> l = backup(SEALED, LIMIT);
+		Assert.assertTrue("" + l, l.contains("presse-papiers.json"));
+		for (String f : l) Assert.assertFalse(f, f.contains(Sealed.NAME));
 	}
 
 	/** One picture with words is too heavy, the words still go. */

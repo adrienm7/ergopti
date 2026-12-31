@@ -85,7 +85,7 @@ const PAGES = {
 };
 
 /**
- * What the texts of the shortcuts and of the workflows are made of, as it is: their rules hold these files to one
+ * What the texts of the shortcuts, the workflows and the French spaces are made of, as it is: their rules hold these files to one
  * another, so stand-ins would only repeat them.
  */
 const REAL = [
@@ -99,8 +99,21 @@ const REAL = [
 	['dictionary.package', 'catalog/common/constants.toml'],
 	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
-	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
+	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
 ];
+
+/**
+ * Plants the vocabulary of the layers, which its own tests hold to the files of the computers.
+ * @param {Function} plant The sandbox's writer.
+ */
+function plantLayers(plant) {
+	plant(
+		'tools.lib/layouts/layer-vocabulary.cjs',
+		'module.exports = { RECOMMENDED_PATH: `${__dirname}/advised.toml`, layerVocabulary: () => ({ version: 1 }) };'
+	);
+	plant('tools.lib/layouts/advised.toml', 'the advised layer');
+}
 
 /**
  * Plants every shared data file of the sandbox.
@@ -116,13 +129,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(WRAPS, WRAPS_DATA);
 	for (const parts of REAL)
 		plant(parts.join('/'), fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
+	plantLayers(plant);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
-	// Its own tests hold the vocabulary of the layers to the files of the computers.
-	plant(
-		'tools.lib/layouts/layer-vocabulary.cjs',
-		'module.exports = { RECOMMENDED_PATH: `${__dirname}/advised.toml`, layerVocabulary: () => ({ version: 1 }) };'
-	);
-	plant('tools.lib/layouts/advised.toml', 'the advised layer');
 	plant(
 		'tools.lib/published-words.cjs',
 		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(
@@ -133,4 +141,4 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	);
 }
 
-module.exports = { plantSharedData, TOUCH };
+module.exports = { plantLayers, plantSharedData, TOUCH };
