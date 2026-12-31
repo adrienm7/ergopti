@@ -31,7 +31,7 @@ struct WidgetPaint {
 	}
 
 	private func color(_ tone: KeyPath<WidgetTones, Tone>, _ opacity: Double) -> Color {
-		tones.map { Color($0[keyPath: tone]) } ?? .primary.opacity(share)
+		tones.map { Color($0[keyPath: tone]) } ?? .primary.opacity(opacity)
 	}
 
 	var tile: Color { color(\.tile, share.tile) }

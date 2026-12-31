@@ -81,7 +81,7 @@ enum WidgetFiles {
 
 	static func worn() -> Worn? { json(Folders.wornName, Worn.self) }
 
-	static func note() -> String? { file(Folders.noteName).flatMap { kept($0) { UserFile.text($0) } } }
+	static func note() -> String? { file(Folders.noteName).flatMap { kept($0) { try UserFile.text($0) } } }
 
 	static func save(note: String) throws {
 		let file = try place(Folders.noteName)

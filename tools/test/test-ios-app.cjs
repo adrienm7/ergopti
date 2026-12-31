@@ -44,6 +44,7 @@ const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { checkNames } = require('./lib/ios-names-checks.cjs');
 const { checkPackage } = require('./lib/ios-package-checks.cjs');
 const {
 	checkBuild,
@@ -52,7 +53,6 @@ const {
 	checkHidden,
 	checkLines,
 	checkMemory,
-	checkNames,
 	checkOpenings,
 	checkParts,
 	checkQuiet,

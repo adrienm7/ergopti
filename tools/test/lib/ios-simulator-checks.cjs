@@ -17,7 +17,6 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
-const path = require('node:path');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
@@ -25,7 +24,6 @@ const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { heldOf, importsOf, programsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
 const {
 	BUILD,
 	FIGURES,
@@ -336,57 +334,6 @@ function checkBuild() {
 	assert.equal(reached(), 'ios=false');
 }
 
-/** Linux names what the screens use and nothing declares: a page had lost its « kind ». */
-function checkNames() {
-	const said = [
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
-		"/w/TipsBar.swift:12:1: error: value of type 'TipsBar' has no member 'bounds'",
-		"/w/TipsBar.swift:159:63: error: type 'Look' has no member 'name'",
-		'			if kind == .words {'
-	].join('\n');
-	const unknown = unknownOf(said);
-	assert.deepEqual(unknown, [
-		{ place: 'LearnedView.swift:177', name: 'kind' },
-		{ place: 'LearnedView.swift:9', name: 'View' },
-		{ place: 'TipsBar.swift:12', name: '.bounds' },
-		{ place: 'TipsBar.swift:159', name: '.name' }
-	]);
-	assert.deepEqual(strangers(unknown, new Set(['View', '.bounds'])), [
-		'LearnedView.swift:177: kind',
-		'TipsBar.swift:159: .name'
-	]);
-	const sources = [
-		'import UIKit\n@testable import Core\n@State private var text = ""',
-		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
-	];
-	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
-	assert.deepEqual(heldOf(sources), ['$text', '_text', '.$text', '$isOn', '_isOn', '.$isOn']);
-	const programs = programsOf(
-		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8')
-	);
-	const [app, keyboard, widgets] = programs.map(({ files }) =>
-		files.map((file) => path.basename(file))
-	);
-	assert.equal(programs.length, 3, 'the tests of the project are no program');
-	assert.ok(app.includes('HomeView.swift') && app.includes('Store.swift'));
-	assert.ok(keyboard.includes('KeyboardViewController.swift') && keyboard.includes('Store.swift'));
-	// Store would bring the words and the whole keyboard to a program that has little memory.
-	assert.ok(widgets.includes('Statistics.swift') && !widgets.includes('Store.swift'));
-	assert.deepEqual(
-		programs.map(({ conditions }) => conditions),
-		[[], [], ['WIDGETS']]
-	);
-	const listed = fs
-		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
-		.trimEnd()
-		.split('\n');
-	assert.deepEqual(listed, [...new Set(listed)].toSorted(), 'each name once, in order');
-	const swift = fs.readFileSync(repoPaths.abs('tools', 'coverage', 'phones', 'swift.cjs'), 'utf8');
-	assert.match(swift, /await checkNames\(path\.join\(built, 'Modules'\)\);/);
-}
-
 /** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
 function checkLines() {
 	const source = (file, ...lines) =>
@@ -466,7 +413,6 @@ async function checkQuiet() {
 
 module.exports = Object.freeze({
 	checkBuild,
-	checkNames,
 	checkEarly,
 	checkHidden,
 	checkTurned,

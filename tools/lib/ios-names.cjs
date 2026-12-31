@@ -19,6 +19,9 @@
  *    none with a screen, and no iOS app was built from dev until a Mac was asked.
  * 2. « Look.name » was asked, which is in KeySign: Swift said so here, and this check read
  *    only the names it could not find anywhere (run 52974808728).
+ * 3. The first build of the widgets asked for an initializer the core keeps for itself, and called what
+ *    throws without « try ». Swift said both here too, among what the lack of SwiftUI makes it say
+ *    (run 53046304560).
  * ==============================================================================
  */
 
@@ -45,6 +48,11 @@ const TRIES = '-solver-scope-threshold=20000';
 const FAULT = /^(.+\.swift):(\d+):\d+: error: cannot find (?:type )?'([^']+)' in scope/;
 /** What a type lacks: a name of ours that is elsewhere, or what the type has from Apple. */
 const LACKS = /^(.+\.swift):(\d+):\d+: error: (?:value of )?type '.+' has no member '([^']+)'/;
+
+/** What is wrong whatever Apple gives: a part of the core it shows to nobody, and an error nobody handles. « private » is
+ * left out: a view whose « @State » is unknown seems to have a private initializer. */
+const WRONG =
+	/^(.+\.swift):(\d+):\d+: error: (.+ is inaccessible due to 'internal' protection level|call can throw.* not marked with 'try'.*)/;
 
 /** The modules the sources ask for. */
 const importsOf = (sources) =>
@@ -74,6 +82,16 @@ function unknownOf(said) {
 	}
 	return [...found.values()];
 }
+
+/** Reads what is wrong without a name being unknown, each once with where it is. */
+const wrongOf = (said) => [
+	...new Set(
+		said.split('\n').flatMap((line) => {
+			const [, file, number, why] = WRONG.exec(line) ?? [];
+			return file ? [`${path.basename(file)}:${number}: ${why}`] : [];
+		})
+	)
+];
 
 /** The names that Apple does not give either, each with where it is used. */
 const strangers = (unknown, listed) =>
@@ -179,6 +197,9 @@ async function checkNames(modules) {
 		throw new Error(
 			`names nothing declares; when Apple does, add them to ${path.basename(LISTED)}:\n${faults.join('\n')}`
 		);
+	const wrong = wrongOf(said);
+	if (wrong.length > 0)
+		throw new Error(`Swift refuses this whatever Apple gives:\n${wrong.join('\n')}`);
 	console.log(`names of the screens: ${names.size} of Apple, none unknown`);
 	if (unread.length > 0)
 		console.log(`no longer used, to take out of the list: ${unread.join(', ')}`);
@@ -191,5 +212,6 @@ module.exports = Object.freeze({
 	programsOf,
 	readScreens,
 	strangers,
-	unknownOf
+	unknownOf,
+	wrongOf
 });
