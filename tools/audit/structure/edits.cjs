@@ -23,7 +23,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { expand } = require('../../lib/repo-paths.cjs');
+const { expand, findRepoRoot } = require('../../lib/repo-paths.cjs');
 const { readTables } = require('./migration.cjs');
 
 /** The entries of a table, with the {anchor} a file may start with spelled out. */
@@ -110,7 +110,7 @@ function relaySourcesPin(_goMod, holder, _lib, goModPath) {
  * path and canonical-LF SHA-256, then the recipe.
  */
 function navigationOwnerPin(builder, holder, _lib, builderPath) {
-	const root = path.resolve(path.dirname(builderPath), '..', '..');
+	const root = findRepoRoot(path.dirname(builderPath));
 	const posix = (file) => path.relative(root, file).split(path.sep).join('/');
 	const folder = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
 	if (!folder) return null;
