@@ -15,17 +15,16 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests   | Files | Mutants |
-| --------------------------------------------------------- | ------- | ----: | ------: |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows |    12 |   8,958 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node    |   126 |  20,846 |
+| Lot                                     | Tests   | Files | Mutants |
+| --------------------------------------- | ------- | ----: | ------: |
+| [tap-hold-windows](tap-hold-windows.md) | windows |    12 |   8,958 |
 
 Finished, their page kept for its notes and its equivalents:
 [actions-workflows-windows](actions-workflows-windows.md) (5 mutants of `mouse_control` wait for a real Windows),
 [metrics-linux](metrics-linux.md), [metrics-windows-capture](metrics-windows-capture.md),
 [outside_lots_test_runners](outside_lots_test_runners.md), [outside_lots_ci_readers](outside_lots_ci_readers.md),
 [outside_lots_powershell_network](outside_lots_powershell_network.md), [outside_lots_powershell_system](outside_lots_powershell_system.md),
-[outside_lots_c](outside_lots_c.md),
+[tools-maintainer-mutation](tools-maintainer-mutation.md), [outside_lots_c](outside_lots_c.md),
 [ai-windows-ui](ai-windows-ui.md),
 [diagnostics-windows](diagnostics-windows.md),
 [metrics-windows-walker](metrics-windows-walker.md),
