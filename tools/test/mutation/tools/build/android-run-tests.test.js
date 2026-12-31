@@ -19,18 +19,34 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import gate from '../../../../coverage/phones/gate.cjs';
+import jacocoReport from '../../../../coverage/phones/jacoco.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
 const APP = 'ergoptia.android';
 const HEAD = 'GROUP,PACKAGE,CLASS,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED';
 const COVERED = `${HEAD}\ng,keyboard,Page,10,30,10,90\ng,keyboard,Row,0,0,0,100\n`;
-const FLOOR = { lines: 90, branches: 70, why: 'x', classes: { Page: { lines: 80, branches: 70 } } };
+/** One line of Page.java no test runs, and one branch of another. */
+const LINES = [
+	'<sourcefile name="Page.java"><line nr="1" mi="0" ci="3" mb="0" cb="0"/>',
+	'<line nr="2" mi="4" ci="0" mb="0" cb="0"/><line nr="3" mi="0" ci="4" mb="1" cb="1"/></sourcefile>'
+].join('');
+const PAGE = 'class Page {\n\tint gone = 1;\n\tif (x) y();\n}\n';
+const FLOOR = { why: 'x', files: { 'Page.java': { lines: 1, branches: 2 } } };
 const READS = Array.from({ length: 10 }, (_, i) => `known/${i}.json`);
 const GOOD = '2 0 0 1500';
+/** The questions the word engine answers, in as many parts as there are cores. */
+const WORD_LINES = {
+	CATALOG: 'catalog',
+	wordLines: () => [],
+	languageNames: () => ['fr=french'],
+	inParts: (_, parts) => Array.from({ length: parts }, (_part, i) => `part ${i + 1} of ${parts}`)
+};
 
 /** The programs of the run, which leave what the real ones do. */
 function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, jacoco = 0 }) {
+	const asked = [];
 	const calls = [];
 	const run = (program, args, folder) => {
 		calls.push([program, ...args]);
@@ -44,11 +60,13 @@ function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, ja
 		calls.push([program, ...args]);
 		assert.equal(options.env.MALLOC_ARENA_MAX, '2');
 		const child = Object.assign(new EventEmitter(), {
-			stdout: new EventEmitter(),
-			stderr: new EventEmitter()
+			stdout: Object.assign(new EventEmitter(), { resume: () => {} }),
+			stderr: new EventEmitter(),
+			stdin: { end: (input) => input !== undefined && asked.push(input) }
 		});
 		const suites = args.indexOf('keyboard.Suites');
-		const name = suites < 0 ? 'EngineCheck' : 'Worker';
+		const words = args.includes('ergopti.dictionary.ReplayContextCases');
+		const name = words ? 'Words' : suites < 0 ? 'EngineCheck' : 'Worker';
 		for (const suite of suites < 0 ? [] : args.slice(suites + 2)) {
 			const text = queue[suite] ?? GOOD;
 			if (text) fs.writeFileSync(path.join(args[suites + 1], suite), text);
@@ -65,9 +83,10 @@ function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, ja
 	const spawnSync = (program, args) => {
 		calls.push([program, ...args]);
 		box.plant('out/coverage.csv', csv);
+		box.plant('out/coverage.xml', LINES);
 		return { status: jacoco, stderr: 'no class' };
 	};
-	const world = { calls, run, child_process: { spawn, spawnSync } };
+	const world = { calls, asked, run, child_process: { spawn, spawnSync } };
 	return world;
 }
 
@@ -75,6 +94,10 @@ function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, ja
 function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 	const box = sandbox(t);
 	box.plant(`${APP}/tests/coverage.json`, floor);
+	box.plant(`${APP}/tests/coverage-reasons.json`, { reasons: {}, files: {} });
+	box.plant(`${APP}/src/keyboard/Page.java`, PAGE);
+	for (const id of ['dictionary', 'tap_hold'])
+		box.plant(`${id}.package/src/android/engine/notes.txt`, 'no source');
 	const java = {
 		ShortTest: 'public class ShortTest {}',
 		// As long as the one above: the name then tells, so that two runs share them alike.
@@ -96,6 +119,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 	const world = programs(box, answers);
 	world.process = fakeProcess({ argv: ['node', 'run-tests', ...args], env: { ...env } });
 	const linted = [];
+	const judged = t.mock.method(console, 'log', () => {});
 	let ended;
 	const { exports, console: said } = load(toolOf('android', 'run-tests.cjs'), {
 		main: true,
@@ -103,6 +127,9 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 		fakes: {
 			...{ fs, child_process: world.child_process, '#paths': box.paths },
 			os: { tmpdir: () => box.at(), availableParallelism: () => 2 },
+			[box.at('tools', 'coverage', 'phones', 'jacoco.cjs')]: jacocoReport,
+			[box.at('tools', 'coverage', 'phones', 'gate.cjs')]: gate,
+			[box.at('tools.test', 'lib', 'word-lines.cjs')]: WORD_LINES,
 			[box.at('tools.lib', 'android-app.cjs')]: { reaches: (file) => file.startsWith('known/') },
 			'./libraries.cjs': { files: (use) => files[use], runTool: (main) => (ended = main()) },
 			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
@@ -110,11 +137,12 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 			'./word-files.cjs': { refuse: () => world.calls.push(['refuse']) }
 		}
 	});
-	return { ...world, box, exports, said, linted, ended };
+	const places = () => judged.mock.calls.map(({ arguments: [line] }) => line);
+	return { ...world, box, exports, said, linted, ended, places };
 }
 
 test('the suites run over the build, the longest first, one worker for each core', async (t) => {
-	const { ended, calls, linted, box, said, process } = suites(t);
+	const { ended, calls, linted, box, said, process, asked } = suites(t);
 	await ended;
 	assert.deepEqual(
 		calls.map(([program, first]) => [program, path.basename(first ?? '')]).slice(0, 4),
@@ -134,7 +162,10 @@ test('the suites run over the build, the longest first, one worker for each core
 		['t.jar', archive, 'api.jar', box.at('out', 'classes')].join(path.delimiter)
 	);
 	assert.ok(compiled.includes(path.join('tests', 'unit', 'Shared.java')));
-	assert.ok(compiled.at(-1).endsWith('ReplayLearnedCases.java'));
+	assert.deepEqual(
+		compiled.slice(-3).map((file) => path.basename(file)),
+		['ReplayLearnedCases.java', 'ReplayContextCases.java', 'Measure.java']
+	);
 	const workers = calls.filter((call) => call.includes('keyboard.Suites'));
 	assert.equal(workers.length, 2);
 	for (const [i, worker] of workers.entries()) {
@@ -145,7 +176,15 @@ test('the suites run over the build, the longest first, one worker for each core
 	const report = calls.find((call) => call.includes('reporter.jar'));
 	assert.deepEqual(
 		report.filter((argument) => argument.endsWith('.exec')).map((file) => path.basename(file)),
-		['coverage-suites-1.exec', 'coverage-suites-2.exec', 'coverage-engine.exec']
+		[
+			...['coverage-suites-1.exec', 'coverage-suites-2.exec', 'coverage-engine.exec'],
+			...['coverage-words-1.exec', 'coverage-words-2.exec']
+		]
+	);
+	assert.deepEqual(
+		asked,
+		['part 1 of 2', 'part 2 of 2'],
+		'the word engine answers what every system does'
 	);
 	assert.equal(path.basename(calls.at(-1)[1]), 'bench.cjs');
 	assert.deepEqual(calls.at(-1).slice(2), ['--no-build', '--check']);
@@ -168,8 +207,8 @@ test('--raise raises the floor and lowers the budgets', async (t) => {
 	const { ended, box, calls } = suites(t, { args: ['--raise'] });
 	await ended;
 	assert.deepEqual(box.json(`${APP}/tests/coverage.json`), {
-		...{ lines: 95, branches: 75, why: 'x' },
-		classes: { Page: { lines: 90, branches: 75 }, Row: { lines: 100, branches: 100 } }
+		why: 'x',
+		files: { 'Page.java': { lines: 1, branches: 1 } }
 	});
 	assert.equal(calls.at(-1).at(-1), '--tighten');
 });
@@ -180,7 +219,7 @@ test('--classes tells what is left in each class, the least tested first', async
 		csv: `${COVERED}g,keyboard,Act,0,0,0,7\n`
 	});
 	await ended;
-	const table = said.out.slice(1, 5).map((line) => line.split(/ {2,}/));
+	const table = said.out.slice(2, 6).map((line) => line.split(/ {2,}/));
 	assert.deepEqual(table, [
 		['Class', 'Lines', 'Branches'],
 		['Page', '90 % (90/100)', '75 % (30/40)'],
@@ -189,10 +228,21 @@ test('--classes tells what is left in each class, the least tested first', async
 	]);
 });
 
+test('--places tells each line no test runs', async (t) => {
+	const { ended, places } = suites(t, { args: ['--places'] });
+	await ended;
+	assert.deepEqual(places().slice(0, 2), [
+		'Page.java:2: int gone = 1;',
+		'Page.java:3: (1) if (x) y();'
+	]);
+});
+
 test('an option it does not know starts nothing', async (t) => {
 	for (const args of [['--fast'], ['--raise', '--classes']]) {
 		const { ended, calls } = suites(t, { args });
-		await assert.rejects(ended, { message: 'usage: run-tests.cjs [--raise | --classes]' });
+		await assert.rejects(ended, {
+			message: 'usage: run-tests.cjs [--raise | --classes | --places]'
+		});
 		assert.deepEqual(calls, []);
 	}
 });
@@ -232,6 +282,8 @@ test('a worker or an engine that fails, and a suite nobody finished, are red', a
 	assert.ok(!calls.some((call) => call.includes('reporter.jar')), 'nothing is measured of it');
 	const alone = suites(t, { ends: { EngineCheck: [3, null] } });
 	await assert.rejects(alone.ended, { message: 'EngineCheck failed (3)' });
+	const silent = suites(t, { ends: { Words: [4, null] } });
+	await assert.rejects(silent.ended, { message: 'Words 1 failed (4)\nWords 2 failed (4)' });
 	const absent = suites(t, { ends: { EngineCheck: new Error('no java') } });
 	await assert.rejects(absent.ended, { message: 'no java' });
 });
@@ -243,11 +295,13 @@ test('a program stopped by another signal is named by it', (t) => {
 });
 
 test('a coverage that fell or that JaCoCo did not give is red, and lowers no floor', async (t) => {
-	const floor = { ...FLOOR, lines: 96 };
+	const floor = { ...FLOOR, files: { 'Page.java': { lines: 0, branches: 2 } } };
 	const fell = suites(t, { floor, args: ['--raise'] });
 	await assert.rejects(fell.ended, {
 		message:
-			'Fewer tested than before: add tests for what this change adds\nlines: 95 %, at least 96 % before'
+			'Code no test runs: add the test, or say why none can in coverage-reasons.json\n' +
+			'Page.java: no test runs 1 lines and 1 branches, 0 and 2 admitted\n' +
+			'  2: int gone = 1;\n  3: if (x) y(); (1)'
 	});
 	assert.deepEqual(fell.box.json(`${APP}/tests/coverage.json`), floor);
 	const silent = suites(t, { jacoco: 1 });

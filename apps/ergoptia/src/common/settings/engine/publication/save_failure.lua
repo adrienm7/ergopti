@@ -20,6 +20,9 @@ local M = {}
 
 M.MESSAGE_KEY = "dialog.bulk_toggle.save_failed"
 
+-- How many refused saves were reported to the user this session.
+local _reported = 0
+
 --- Shows the generic save failure unless a case-twin notice already named it.
 --- @param translate function Locale lookup: key -> localized text.
 --- @param show function Receives the localized message to show.
@@ -27,10 +30,18 @@ M.MESSAGE_KEY = "dialog.bulk_toggle.save_failed"
 function M.present(translate, show)
 	assert(type(translate) == "function", "a save failure notice needs the locale lookup")
 	assert(type(show) == "function", "a save failure notice needs its presenter")
+	_reported = _reported + 1
 	-- Resolved per call: the notice lives in the writer instance that refused.
 	if require("core.text.engine.toml_codec.writer").take_case_twin_notice() ~= nil then return false end
 	show(translate(M.MESSAGE_KEY))
 	return true
+end
+
+--- How many refusals were reported so far, by this notice or by the case-twin
+--- one: a caller that waited knows whether another has spoken meanwhile.
+--- @return number count
+function M.reported()
+	return _reported
 end
 
 return M

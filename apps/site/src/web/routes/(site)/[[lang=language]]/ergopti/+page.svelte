@@ -46,7 +46,6 @@
 		board={data.board}
 		label={t('layout.board')}
 		version={t('layout.version', { version: data.version })}
-		route={ROUTES.layout}
 	/>
 </div>
 

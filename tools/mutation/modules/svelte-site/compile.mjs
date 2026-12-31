@@ -86,8 +86,7 @@ function compileSvelte(source, file, client) {
 	const { compile, compileModule } = require('svelte/compiler');
 	const options = { filename, generate, dev: false };
 	const { js } = file.endsWith('.svelte')
-		? // The image optimizer only adds sizes and formats: the plain image stands for it.
-			compile(source.replace(/<(\/?)enhanced:img\b/g, '<$1img'), {
+		? compile(source, {
 				...options,
 				css: client ? 'injected' : 'external',
 				cssHash: ({ filename: name }) => `svelte-${sha(name).slice(0, 8)}`

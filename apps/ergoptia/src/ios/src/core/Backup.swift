@@ -60,6 +60,8 @@ public struct Backup: Sendable {
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
 	/// What begins the name of the keys changed in a layout, and that of the signs of their long press.
 	private static let (ownKeys, held) = ("own_", "long_")
+	/// The keyboards of the user, and which one is in use.
+	private static let (keyboards, keyboard) = (Settings.keyboardsName, Settings.keyboardName)
 
 	/// What a file gives.
 	public let settings: Settings
@@ -97,9 +99,10 @@ public struct Backup: Sendable {
 		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty { file.texts[ownKeys + id] = try json(keys) }
 		for (id, keys) in saved.held ?? [:] where !keys.isEmpty { file.texts[held + id] = try json(keys) }
 		file.texts[layout] = settings.layout
+		(file.texts[keyboards], file.texts[keyboard]) = (saved.keyboards, saved.keyboard)
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
-			file.texts[hotstrings] = own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+			file.texts[hotstrings] = lines(own)
 		}
 		file.layouts = try layouts.mapValues { try JSONDecoder().decode(Json.self, from: $0) }
 		let encoder = JSONEncoder()
@@ -130,9 +133,17 @@ public struct Backup: Sendable {
 		let chosen = file.texts[Backup.layout] ?? Settings.usualLayout
 		guard known(chosen) || layouts[chosen] != nil else { throw KeyboardDataError("disposition absente : \(chosen)") }
 		settings.layout = chosen
+		if let text = file.texts[Backup.keyboards] {
+			// Taken whole or not at all: without its list, the file still says a layout and languages.
+			guard settings.take(keyboards: text) else { throw KeyboardDataError("claviers illisibles") }
+			for keyboard in settings.keyboards.all where !known(keyboard.layout) && layouts[keyboard.layout] == nil {
+				throw KeyboardDataError("disposition absente : \(keyboard.layout)")
+			}
+			settings.take(keyboard: file.texts[Backup.keyboard] ?? "")
+		}
 		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
 			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
-		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
+		for (name, value) in values where !Settings.aside.contains(name) && !Backup.local.contains(name) {
 			switch (name, value) {
 			case (Backup.recent, .text(let last)): settings.recentLayouts = last.split(separator: ",").map(String.init)
 			case (Backup.hotstrings, .text(let lines)): settings.hotstrings = Backup.hotstrings(lines)
@@ -175,12 +186,17 @@ public struct Backup: Sendable {
 		return names[name] == nil ? (name, value) : nil
 	}
 
-	/// One « abréviation = texte » per line.
-	private static func hotstrings(_ lines: String) -> [Settings.Own] {
+	static func lines(_ own: [Settings.Own]) -> String {
+		own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
+	}
+
+	/// One « abréviation = texte » per line, like Mine.java; both replay own_vectors.json. The sign with its spaces ends the
+	/// abbreviation, which may hold one: « => ».
+	static func hotstrings(_ lines: String) -> [Settings.Own] {
 		lines.split(separator: "\n").compactMap { line in
-			guard let at = line.firstIndex(of: "=") else { return nil }
-			let trigger = line[..<at].trimmingCharacters(in: .whitespaces)
-			let output = line[line.index(after: at)...].trimmingCharacters(in: .whitespaces)
+			guard let sign = line.range(of: " = ") ?? line.range(of: "=") else { return nil }
+			let trigger = line[..<sign.lowerBound].trimmingCharacters(in: .whitespaces)
+			let output = line[sign.upperBound...].trimmingCharacters(in: .whitespaces)
 			return trigger.isEmpty || output.isEmpty
 				? nil : .init(trigger: trigger, output: output.replacingOccurrences(of: "\\n", with: "\n"))
 		}

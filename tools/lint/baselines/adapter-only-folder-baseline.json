@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1533,
-		"total": 14659,
-		"number_constant": 2016,
-		"word_list": 684,
-		"text": 10899,
+		"files": 1532,
+		"total": 14627,
+		"number_constant": 2013,
+		"word_list": 679,
+		"text": 10875,
 		"regex": 1060
 	},
 	"files": {
@@ -51,7 +51,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chooser.java": {
 			"number_constant": 2,
-			"text": 9,
+			"text": 8,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chords.java": {
@@ -85,7 +85,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPage.java": {
 			"number_constant": 2,
-			"text": 20
+			"text": 19
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPictures.java": {
 			"number_constant": 2
@@ -104,8 +104,7 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Clips.java": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Dialogues.java": {
 			"text": 9,
@@ -147,7 +146,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Emojis.java": {
 			"number_constant": 2,
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/Eraser.java": {
 			"number_constant": 1
@@ -177,7 +176,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Gifs.java": {
 			"number_constant": 2,
-			"text": 15
+			"text": 14
 		},
 		"apps/ergoptia/src/android/src/keyboard/Glide.java": {
 			"number_constant": 3
@@ -235,8 +234,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Memes.java": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/MemesPage.java": {
 			"number_constant": 2,
@@ -496,7 +494,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
-			"number_constant": 3
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/tools/store-pictures.cjs": {
 			"number_constant": 2,
@@ -607,7 +605,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/TipWidths.swift": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
@@ -650,8 +648,7 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
-			"number_constant": 27,
-			"text": 1
+			"number_constant": 27
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
 			"text": 11
@@ -665,8 +662,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
-			"text": 2,
-			"word_list": 1
+			"text": 1
 		},
 		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
 			"text": 1
@@ -781,7 +777,7 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/reload/restart_pause.lua": {
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/runtime_guard.lua": {
 			"text": 1
@@ -1019,7 +1015,7 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"number_constant": 2,
-			"text": 82,
+			"text": 79,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
@@ -1158,7 +1154,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
-			"number_constant": 6,
+			"number_constant": 5,
 			"text": 126,
 			"word_list": 6
 		},
@@ -2417,7 +2413,7 @@
 		"apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk": {
 			"number_constant": 32,
 			"regex": 6,
-			"text": 67
+			"text": 66
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/system_programs.ahk": {
 			"regex": 1
@@ -2437,7 +2433,7 @@
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk": {
 			"regex": 4,
-			"text": 25
+			"text": 22
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_snapshot.ahk": {
 			"number_constant": 2,
@@ -2735,16 +2731,15 @@
 		"apps/ergoptia/src/windows/menu/engine/manifest_menu.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 5,
-			"word_list": 8
+			"text": 2,
+			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/population.ahk": {
 			"number_constant": 4,
-			"text": 8,
-			"word_list": 1
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/menu/engine/row_entries.ahk": {
 			"regex": 1
@@ -3962,7 +3957,7 @@
 		"packages/features/keyboard/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
@@ -4017,7 +4012,7 @@
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_auto_off.ahk": {
 			"regex": 1,
-			"text": 4,
+			"text": 3,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_touch.ahk": {
@@ -4351,9 +4346,6 @@
 			"regex": 3,
 			"text": 1,
 			"word_list": 1
-		},
-		"packages/layout/layouts/src/windows/engine/digit_row_bindings.ahk": {
-			"text": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
 			"number_constant": 1,
@@ -4721,7 +4713,7 @@
 		"packages/services/ai/src/windows/adapters/nav_event_owner.ahk": {
 			"number_constant": 4,
 			"regex": 6,
-			"text": 89,
+			"text": 87,
 			"word_list": 7
 		},
 		"packages/services/ai/src/windows/data/api_url_template.ahk": {

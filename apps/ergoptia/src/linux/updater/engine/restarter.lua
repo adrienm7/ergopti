@@ -436,7 +436,7 @@ function M.restart(opts)
 	if opts.paused ~= nil then
 		Pause = require("core.lifecycle.engine.reload.restart_pause")
 		local detail
-		lease, detail = Pause.prepare(opts.paused)
+		lease, detail = Pause.prepare(opts.paused, require("shortcuts.engine.script_chords").pause_text())
 		if not lease then
 			Logger.error(LOG, "Restart refused: %s.", tostring(detail))
 			return nil

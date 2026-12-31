@@ -38,32 +38,11 @@ class Modes(CompileCase):
         self.owner.chmod(0o755)
         self.refused("owner_mode", self.compile)
 
-    def test_a_distribution_needs_the_live_signing_path(self):
-        for options in (
-            {"distribution": "yes"},
-            {"distribution": True},
-            {"distribution": True, "prepare": True},
-            {"distribution": True, "signing": ("i", "k", "l")},
-        ):
-            with self.subTest(options=options):
-                self.setUp()
-                self.refused_before_any_work(
-                    "invalid_budget",
-                    "Distribution requires the fixed live signing path",
-                    **options,
-                )
-
     def test_packaging_needs_its_exclusive_live_signing_mode(self):
         for options in (
             {"production": "lua"},
             {"production": "lua", "prepare": True},
             {"production": "lua", "signing": ("i", "k", "l")},
-            {
-                "production": "lua",
-                "prepare": True,
-                "signing": ("i", "k", "l"),
-                "distribution": True,
-            },
         ):
             with self.subTest(options=options):
                 self.setUp()

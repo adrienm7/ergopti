@@ -943,14 +943,6 @@
 		},
 		{
 			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
-			"source": "when(set(\"cancels\", 1), is(armed, 1)),",
-			"original": "1",
-			"replacement": "2",
-			"reason": "cancels is only compared with 0. Tried: 3000 random key sequences in each mode with the waiting rules of 07a5326b53, none typed otherwise.",
-			"occurrence": 1
-		},
-		{
-			"file": "{packages}/features/tap-hold/src/macos/engine/home_row_rules.lua",
 			"source": "local modifier = by_id[settings.keys[code] or \"\"]",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",

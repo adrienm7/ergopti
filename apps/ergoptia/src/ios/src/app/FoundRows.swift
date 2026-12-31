@@ -5,11 +5,12 @@ import SwiftUI
 
 /// The pages that are no page of the catalog, with the name each has in the menu.
 enum Place: String {
-	case layouts, hotstrings, backup
+	case layouts, keyboards, hotstrings, backup
 
 	var title: String {
 		switch self {
 		case .layouts: return "Disposition utilisée"
+		case .keyboards: return Texts.Keyboards.mine
 		case .hotstrings: return "Hotstrings"
 		case .backup: return Texts.Backup.title
 		}
@@ -54,6 +55,7 @@ struct FoundRows: View {
 	private func page(_ line: SettingsFinder.Line) -> some View {
 		switch Place(rawValue: line.page) {
 		case .layouts: LayoutsView()
+		case .keyboards: List { KeyboardsSection() }.navigationTitle(Place.keyboards.title)
 		case .hotstrings: HotstringsView()
 		case .backup: BackupView()
 		case nil:
@@ -70,6 +72,7 @@ extension AppModel {
 		}
 		let others = families.map { line(.hotstrings, "family-\($0.id)", $0.name, $0.hint) } + [
 			line(.hotstrings, "hotstrings", "Mes hotstrings"), line(.layouts, Settings.layoutName, Place.layouts.title),
+			line(.keyboards, Settings.keyboardsName, Place.keyboards.title, Texts.Keyboards.addHelp),
 			line(.backup, "backup", Place.backup.title, Texts.Backup.fileHint),
 			line(.backup, "reset", Texts.Backup.reset)
 		] + [catalog.row(SystemBackup.row)].compactMap { $0 }.map { line(.backup, $0.id, $0.label, $0.help ?? "") } + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }

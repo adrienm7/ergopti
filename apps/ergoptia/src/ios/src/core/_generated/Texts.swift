@@ -17,6 +17,7 @@ public enum Texts {
 		public static let signsPage: String = "Chiffres et signes"
 		public static let closeSearch: String = "Fermer la recherche"
 		public static let changeNothing: String = "Ne rien changer"
+		public static let wordCapitals: String = "Changer les majuscules du mot"
 		public static let perMinute: String = "{count} mots par minute"
 	}
 
@@ -49,6 +50,9 @@ public enum Texts {
 		public static let cancel: String = "Annuler"
 		public static let keep: String = "Enregistrer"
 		public static let gone: String = "retiré"
+		public static let next: String = "Mon clavier suivant"
+		public static let notFound: String = "Aucun clavier ne correspond"
+		public static let wordless: String = "pas encore de mots sur ce téléphone : les touches écrivent, sans proposition ni correction"
 		public static let one: String = "Clavier"
 		public static let oneHelp: String = "Sa disposition et ses langues"
 	}

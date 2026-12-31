@@ -26,9 +26,8 @@ all classic scripts, since the macOS and Linux windows inline them. The Lab
 tree serves it from the mount of `manifest/paths.json`; edit the files here,
 never the mount.
 
-The keyboard is the site's: keyviz in its classic look (keyviz's contrast
-look under the accessibility menu's high contrast), keycaps with the
-layout's name on the space bar, the next key marked; an AltGr character
+The keyboard is the site's, drawn by keyviz: keycaps with the layout's
+name on the space bar, the next key marked; an AltGr character
 shows its layer alone and a waiting dead key its outputs (the engine's
 `board.js` writes those options).
 

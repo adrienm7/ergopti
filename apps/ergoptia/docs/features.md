@@ -24,7 +24,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | --- | --- | --- | --- | --- | --- |
 | [Hundreds of layouts](#phone-layouts) | In another form | In another form | In another form | Yes | Yes |
 | [A word drawn with one finger](#swipe-typing) | No | No | No | Yes | Yes |
-| [Several keyboards, several languages](#several-keyboards) | In another form | In another form | In another form | Yes | Not yet |
+| [Several keyboards, several languages](#several-keyboards) | In another form | In another form | In another form | Yes | Yes |
 | [Keyboards of big keys](#big-keys) | No | No | No | Yes | Yes |
 | [Morse code](#morse-keyboard) | No | No | No | Yes | Yes |
 | [Braille with six dots](#braille-keyboard) | No | No | No | Yes | Yes |
@@ -75,6 +75,8 @@ Settings: Write a word by drawing it · Backspace takes a drawn word back whole
 A list of keyboards, each with its layout and its languages, and one slide to go from one to another. Hold Space, slide up, lift on the keyboard wanted: the letters, the words offered, the corrections, the dictation and the reading aloud all follow. The button of the layout goes to the next one. The same layout can be there twice with other languages, and each application can keep its keyboard.
 
 For example: AZERTY for French and German, QWERTY for English: hold Space, slide up, and the next word is corrected in English.
+
+- iOS: iOS tells no keyboard which application it writes in.
 
 Settings: Name and languages always on Space · Each application keeps its keyboard
 
@@ -439,7 +441,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device and in the backups of the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device (and, on a phone, in its backups), and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. The same file goes from a computer to a phone and back, and its words join those already there. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -684,7 +686,7 @@ For example: recieve becomes “receive”.
 
 ### Typography
 
-Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French or English for example, and each has its own switch.
+Quotation marks, apostrophes, dashes and no-break spaces are written as in a book. The rules follow the language chosen, French, French of Canada or English for example, and each has its own switch.
 
 For example: Three dots become “…”.
 
@@ -813,7 +815,7 @@ Settings: English · French · German
 | [Two keys at once](#key-combinations) | Yes | Yes | Yes | No | No |
 | [Keys at the ends of the number row](#number-row-keys) | Yes | Yes | Yes | No | No |
 | [A drawing of what each key does](#keyboard-map) | Yes | Yes | Yes | No | No |
-| [Different keys on each keyboard](#keys-per-keyboard) | Yes | Yes | Yes | No | No |
+| [Different keys on each keyboard](#keys-per-keyboard) | Not possible | Yes | Yes | No | No |
 | [Import from another tool](#remap-import) | Yes | Yes | Yes | No | No |
 | [Keys for games](#game-keys) | Yes | Yes | Yes | No | No |
 
@@ -887,6 +889,7 @@ A window draws the keyboard with every role, layer and shortcut in use. Its sear
 
 One keyboard can have roles of its own, and the others do not change. This suits a laptop that is also used with a second keyboard.
 
+- Windows: Windows names the keyboard too late: once the key is delivered, what it does can no longer change.
 - Android, iOS: Made for the keys of a computer keyboard.
 
 <a id="remap-import"></a>
@@ -1152,7 +1155,7 @@ Settings: Layout to emulate · Letters of Ergopti · AltGr layer of Ergopti · V
 
 ### Typing practice
 
-Short exercises teach any layout, installed or not. They come from real texts, and follow the keys that are still slow.
+Short exercises teach any layout, installed or not. They come from real texts, and can keep to one row, one hand or one finger. The keys that were missed are listed at the end.
 
 - Android, iOS: Made for a computer. The same tool is on the website.
 

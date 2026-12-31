@@ -1,7 +1,16 @@
 {
-	"path": "/img/social-preview.png",
-	"width": 1280,
-	"height": 640,
-	"type": "image/png",
-	"alt": "Ergopti. Type like magic. Ergopti: French & English layout. {@app}: Type less, in any app, with any layout. Layout Lab: Build your own layout."
+	"en": {
+		"path": "/img/social-preview.png",
+		"width": 1280,
+		"height": 640,
+		"type": "image/png",
+		"alt": "Ergopti. Type like magic. Ergopti: French & English layout. {@app}: Type less, in any app, with any layout. Layout Lab: Build your own layout."
+	},
+	"fr": {
+		"path": "/img/social-preview.fr.png",
+		"width": 1280,
+		"height": 640,
+		"type": "image/png",
+		"alt": "Ergopti. Écrire comme par magie. Ergopti: Pour le français & l’anglais. {@app}: Taper moins, partout, avec tout clavier. Layout Lab: Créer sa disposition."
+	}
 }

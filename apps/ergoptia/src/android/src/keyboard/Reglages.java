@@ -26,10 +26,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +37,7 @@ import org.json.JSONException;
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
 public final class Reglages
 	extends Activity
-	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
+	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Paged, SharedPages.Slots
 {
 
 	static final int MENU = -1,
@@ -780,7 +778,7 @@ public final class Reglages
 		);
 		int families = 0;
 		for (Store.Family f : Store.FAMILIES) if (Store.family(this, f.id)) families++;
-		int own = mine().size();
+		int own = Mine.read(Store.mine(this)).size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
 		entry(HELD, "Accents et signes, touche par touche");
@@ -1822,19 +1820,8 @@ public final class Reglages
 
 	// ----- Hotstrings -----
 
-	private List<String[]> mine() {
-		List<String[]> r = new ArrayList<String[]>();
-		for (String s : Store.mine(this).split("\n")) {
-			int i = s.indexOf('=');
-			if (i > 0) r.add(new String[] { s.substring(0, i).trim(), s.substring(i + 1).trim() });
-		}
-		return r;
-	}
-
 	private void keep(List<String[]> l) {
-		StringBuilder b = new StringBuilder();
-		for (String[] h : l) b.append(h[0]).append(" = ").append(h[1]).append('\n');
-		prefs.edit().putString("mine", b.toString()).apply();
+		prefs.edit().putString("mine", Mine.write(l)).apply();
 		show(page);
 	}
 
@@ -1843,12 +1830,12 @@ public final class Reglages
 			"Mes hotstrings",
 			"Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite."
 		);
-		List<String[]> l = mine();
+		List<String[]> l = Mine.read(Store.mine(this));
 		for (int i = 0; i < l.size(); i++) {
 			final int n = i;
 			ui.link(
 				l.get(i)[0],
-				l.get(i)[1].replace("\\n", " ⏎ "),
+				l.get(i)[1].replace("\n", " ⏎ "),
 				"",
 				new Act() {
 					void run() {
@@ -1883,7 +1870,7 @@ public final class Reglages
 
 	/** Adds a hotstring, or changes the one at `n`. */
 	private void one(final int n) {
-		final List<String[]> l = mine();
+		final List<String[]> l = Mine.read(Store.mine(this));
 		LinearLayout v = new LinearLayout(this);
 		v.setOrientation(LinearLayout.VERTICAL);
 		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
@@ -1893,7 +1880,7 @@ public final class Reglages
 		a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		if (n >= 0) {
 			a.setText(l.get(n)[0]);
-			t.setText(l.get(n)[1].replace("\\n", "\n"));
+			t.setText(l.get(n)[1]);
 		}
 		AlertDialog.Builder d = new AlertDialog.Builder(this)
 			.setTitle(n < 0 ? "Nouvelle hotstring" : "Changer la hotstring")
@@ -1905,13 +1892,15 @@ public final class Reglages
 					public void onClick(DialogInterface x, int w) {
 						String k = a.getText().toString().trim(),
 							s = t.getText().toString().trim();
-						if (k.isEmpty() || s.isEmpty() || k.contains("=")) {
+						if (k.isEmpty() || s.isEmpty() || Mine.cut(k)) {
 							ui.say(
-								k.contains("=") ? "Une abréviation ne peut pas contenir =" : "Il faut une abréviation et un texte"
+								Mine.cut(k)
+									? "Une abréviation ne peut pas contenir = entre deux espaces"
+									: "Il faut une abréviation et un texte"
 							);
 							return;
 						}
-						String[] h = { k, s.replace("\n", "\\n") };
+						String[] h = { k, s };
 						if (n < 0) l.add(h);
 						else l.set(n, h);
 						keep(l);
@@ -2358,22 +2347,13 @@ public final class Reglages
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = Given.open(getContentResolver(), u);
-		OutputStream out = new FileOutputStream(part);
-		byte[] b = new byte[65536];
-		int n;
-		long all = 0;
 		try {
-			while ((n = in.read(b)) > 0) {
-				all += n;
-				if (all > GROUND_MAX) throw new IOException("fichier de plus de 60 Mo");
-				out.write(b, 0, n);
-			}
+			ClipPictures.copy(Given.open(getContentResolver(), u), part, GROUND_MAX);
+			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
-			in.close();
-			out.close();
+			// Refused halfway, a film would stay on the phone for nothing.
+			part.delete();
 		}
-		if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		SharedPreferences.Editor e = prefs
 			.edit()
 			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
@@ -2481,56 +2461,4 @@ public final class Reglages
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
-
-	// A picture types nothing.
-	@Override
-	public void touched(String v, float x, float y) {}
-
-	@Override
-	public void value(String v) {}
-
-	@Override
-	public void enter() {}
-
-	@Override
-	public void back() {}
-
-	@Override
-	public void move(int by) {}
-
-	@Override
-	public void tab() {}
-
-	@Override
-	public void nextKeyboard() {}
-
-	@Override
-	public void hide() {}
-
-	@Override
-	public void word() {}
-
-	@Override
-	public void emojis() {}
-
-	@Override
-	public void settings() {}
-
-	@Override
-	public void tool(int i) {}
-
-	@Override
-	public void voice() {}
-
-	@Override
-	public void speak() {}
-
-	@Override
-	public void clips() {}
-
-	@Override
-	public void paste(String text) {}
-
-	@Override
-	public void act(String action) {}
 }

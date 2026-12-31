@@ -20,6 +20,7 @@ M.MODULE = "shortcuts.engine.script_control"
 -- Every module a scenario may replace; the scope restores them all.
 local OWNED = {
 	M.MODULE,
+	"shortcuts.engine.script_chord_state",
 	"core.logger.engine.logger",
 	"core.logger.engine.key_event_health",
 	"core.ui.engine.notifications",
@@ -227,6 +228,7 @@ function M.run(scenario, prepare)
 		}
 		package.loaded["gestures.engine.engine"] = {}
 		package.loaded["gestures.engine.actions"] = {
+			is_assignable = function(id) return id:match("^script_") ~= nil end,
 			SG_NAMES = desk.sg_names or { "-", "--", "#header", "none", "script_reload", 7 },
 			get_label = function(name) return "label:" .. tostring(name) end,
 			execute_single = function(action, binding)

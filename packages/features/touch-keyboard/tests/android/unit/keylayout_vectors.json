@@ -1,0 +1,550 @@
+{
+	"_comment": "A .keylayout file of macOS as the Lab's page reads it for the phones, from a file named essai.keylayout. The file of a case is template, each {part} replaced by that of the case, else by that of parts, until none is left. rows: what some keys write: alone, with Shift, with Option, with both; null for a key that is not there. dead: what some dead keys make of a key, the space for what they write alone. A dead key has the name the Lab gives it, made of letters, digits and _. title: the name of the layout. refused: the file is not read, and the user is told why.",
+	"template": "<?xml version=\"1.1\" encoding=\"UTF-8\"?><!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\"><keyboard {keyboard}><layouts>{layout}</layouts>{modifiers}<keyMapSet {set}><keyMap index='0' {map}>{first}<key code='11' output='b'/><key code='8' output='c'/><key code='2' output='d'/><key code='14' output='e'/><key code='3' output='f'/><key code='5' output='g'/><key code='4' output='h'/><key code='34' output='i'/><key code='38' output='j'/><key code='40' output='k'/><key code='37' output='l'/><key code='46' output='m'/><key code='45' output='n'/><key code='31' output='o'/><key code='35' output='p'/><key code='12' output='q'/><key code='15' output='r'/><key code='1' output='s'/><key code='17' output='t'/><key code='32' output='u'/><key code='9' output='v'/><key code='13' output='w'/><key code='7' output='x'/><key code='16' output='y'/><key code='6' output='z'/></keyMap>{maps}</keyMapSet>{after}</keyboard>",
+	"parts": {
+		"keyboard": "name='Essai'",
+		"layout": "<layout first='0' last='0' modifiers='m' mapSet='s'/>",
+		"modifiers": "<modifierMap id='m' defaultIndex='9'>{selects}</modifierMap>",
+		"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect>",
+		"set": "id='s'",
+		"map": "",
+		"first": "<key code='0' output='a'/>",
+		"maps": "",
+		"after": ""
+	},
+	"cases": [
+		{
+			"name": "a file says its name",
+			"parts": {},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			},
+			"title": "Essai"
+		},
+		{
+			"name": "a file without a name",
+			"parts": {
+				"keyboard": "name=''"
+			},
+			"title": "essai"
+		},
+		{
+			"name": "a file that does not speak of its name",
+			"parts": {
+				"keyboard": ""
+			},
+			"title": "essai"
+		},
+		{
+			"name": "a key borrowed from another map",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseMapSet='s' baseIndex='0'><key code='0' output='A'/></keyMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", "b", null, null]
+			}
+		},
+		{
+			"name": "a map borrowed from the same set, which it need not name",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseIndex='0'><key code='0' output='A'/></keyMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", "b", null, null]
+			}
+		},
+		{
+			"name": "a map borrowed from itself",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseMapSet='s' baseIndex='1'><key code='0' output='A'/></keyMap>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a map borrowed from a set that is not there",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseMapSet='z' baseIndex='1'><key code='0' output='A'/></keyMap>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a set to borrow from without its map",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseMapSet='s'><key code='0' output='A'/></keyMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", null, null, null]
+			}
+		},
+		{
+			"name": "the modifiers choose the map, those of another shortcut none",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='1'><modifier keys='command'/><modifier keys='anyOption'/></keyMapSelect><keyMapSelect mapIndex='2'><modifier keys='anyShift caps? anyOption?'/></keyMapSelect><keyMapSelect mapIndex='0'><modifier/></keyMapSelect>",
+				"maps": "<keyMap index='1'><key code='0' output='1'/></keyMap><keyMap index='2'><key code='0' output='2'/></keyMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "2", "1", "2"]
+			}
+		},
+		{
+			"name": "a modifier nobody knows",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys='anyShfit'/></keyMapSelect>"
+			},
+			"refused": true
+		},
+		{
+			"name": "no map chosen: the usual one",
+			"parts": {
+				"selects": "",
+				"modifiers": "<modifierMap id='m' defaultIndex='0'>{selects}</modifierMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "a", "a", "a"]
+			}
+		},
+		{
+			"name": "a choice of map outside of its list",
+			"parts": {
+				"after": "<keyMapSelect mapIndex='7'><modifier keys='anyShift'/></keyMapSelect><modifier keys='anyShift'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		},
+		{
+			"name": "keys and maps outside of a set",
+			"parts": {
+				"after": "<keyMap index='0'><key code='10' output='x'/></keyMap><key code='10' output='x'/><when state='none' output='x'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null],
+				"Backquote": null
+			}
+		},
+		{
+			"name": "an action inside its key",
+			"parts": {
+				"first": "<key code='0'><action><when state='none' output='à'/></action></key>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a key that says nothing",
+			"parts": {
+				"first": "<key code='0'/>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a key that writes nothing",
+			"parts": {
+				"first": "<key code='0' output=''/>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a key whose action is not there",
+			"parts": {
+				"first": "<key code='0' action='gone'/>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a key that writes only after a dead one",
+			"parts": {
+				"first": "<key code='0' action='late'/>",
+				"after": "<actions><action id='late'><when state='^' output='â'/></action></actions>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a key marked as unused with a control character",
+			"parts": {
+				"first": "<key code='0' output='&#x0010;'/>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a character outside of the first plane, one by its number, one by its name",
+			"parts": {
+				"first": "<key code='0' output='&#x1F600;&#233;&lt;'/>"
+			},
+			"rows": {
+				"KeyA": ["😀é<", null, null, null]
+			}
+		},
+		{
+			"name": "the first of two keys counts",
+			"parts": {
+				"first": "<key code='0' output='a'/><key code='0' output='b'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		},
+		{
+			"name": "a set written twice is one",
+			"parts": {
+				"after": "<keyMapSet id='s'><keyMap index='0'><key code='0' output='z'/><key code='10' output='$'/></keyMap></keyMapSet>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null],
+				"Backquote": ["$", null, null, null]
+			}
+		},
+		{
+			"name": "the first of two actions counts",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'><when state='none' output='1'/><when state='none' output='2'/></action><action id='x'><when state='none' output='3'/></action></actions>"
+			},
+			"rows": {
+				"KeyA": ["1", null, null, null]
+			}
+		},
+		{
+			"name": "a name nobody knows for a character stays as it is written",
+			"parts": {
+				"first": "<key code='0' output='&nbsp;&lt;'/>"
+			},
+			"rows": {
+				"KeyA": ["&nbsp;<", null, null, null]
+			}
+		},
+		{
+			"name": "a tag on several lines",
+			"parts": {
+				"first": "<key\ncode='0'\toutput = 'd' />"
+			},
+			"rows": {
+				"KeyA": ["d", null, null, null]
+			}
+		},
+		{
+			"name": "an element nobody knows, badly written",
+			"parts": {
+				"first": "<unknown code=1><key code='0' output='e'></key>"
+			},
+			"rows": {
+				"KeyA": ["e", null, null, null]
+			}
+		},
+		{
+			"name": "an empty number",
+			"parts": {
+				"first": "<key code='' output='a'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "the number of a character no machine can hold",
+			"parts": {
+				"first": "<key code='0' output='&#99999999999;'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a tag never closed",
+			"parts": {
+				"after": "<key code='0' output='a'"
+			},
+			"refused": true
+		},
+		{
+			"name": "a set whose map is never closed, then a key",
+			"parts": {
+				"after": "<keyMapSet id='t'><keyMap index='0'></keyMapSet><key code='10' output='x'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null],
+				"Backquote": null
+			}
+		},
+		{
+			"name": "that key once another set is open is of the map left open",
+			"parts": {
+				"after": "<keyMapSet id='s'><keyMap index='0'></keyMapSet><keyMapSet id='t'><key code='10' output='x'/>"
+			},
+			"rows": {
+				"Backquote": ["x", null, null, null]
+			}
+		},
+		{
+			"name": "a map written empty takes no key, and borrows all of them",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys=''/></keyMapSelect><keyMapSelect mapIndex='1'><modifier keys='anyShift'/></keyMapSelect>",
+				"maps": "<keyMap index='1' baseIndex='0'/><key code='10' output='x'/>"
+			},
+			"rows": {
+				"KeyA": ["a", "a", null, null],
+				"Backquote": null
+			}
+		},
+		{
+			"name": "an action written empty takes no state",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'/><when state='none' output='1'/></actions>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "a choice of map written empty chooses nothing",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='7'/>",
+				"modifiers": "<modifierMap id='m' defaultIndex='0'>{selects}</modifierMap>"
+			},
+			"rows": {
+				"KeyA": ["a", "a", "a", "a"]
+			}
+		},
+		{
+			"name": "a modifier that must be held and may be is held",
+			"parts": {
+				"selects": "<keyMapSelect mapIndex='0'><modifier keys='shift shift?'/></keyMapSelect>"
+			},
+			"rows": {
+				"KeyA": [null, "a", null, null]
+			}
+		},
+		{
+			"name": "an ending that a control character is shows nothing",
+			"parts": {
+				"after": "<terminators><when state='q' output='&#x1;'/></terminators>"
+			},
+			"dead": {
+				"q": null
+			}
+		},
+		{
+			"name": "two actions of one sign: the first one counts after a dead key",
+			"parts": {
+				"after": "<actions><action id='x'><when state='none' output='e'/><when state='´' output='é'/></action><action id='y'><when state='none' output='e'/><when state='´' output='É'/></action></actions>"
+			},
+			"dead": {
+				"dead_": {
+					"e": "é"
+				}
+			}
+		},
+		{
+			"name": "a sign never closed, at the end of the file",
+			"parts": {
+				"after": "<key code='0' output='a"
+			},
+			"refused": true
+		},
+		{
+			"name": "of two layouts of the first keyboards the first one counts",
+			"parts": {
+				"layout": "<layout first='0' last='0' modifiers='m' mapSet='s'/><layout first='0' last='0' modifiers='n' mapSet='n'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		},
+		{
+			"name": "a usual map that is not said is the first one",
+			"parts": {
+				"modifiers": "<modifierMap id='m'/>"
+			},
+			"rows": {
+				"KeyA": ["a", "a", "a", "a"]
+			}
+		},
+		{
+			"name": "dead keys and what they write alone",
+			"parts": {
+				"first": "<key code='0' action='a'/>",
+				"after": "<actions><action id='a'><when state='none' next='^'/><when state='´' output='á'/><when state='^' next='´'/><when state='x' output=''/></action><action id='space'><when state='none' output=' '/><when state='´' output='&#x27;'/></action></actions><terminators><when state='^' output='^'/><when state='´' output='´'/><when state='¨'/><when output='z'/><when state='ˇ' output='ˇ'/><when state='ˇ' output='v'/></terminators>"
+			},
+			"rows": {
+				"KeyA": ["\u0001dead_", null, null, null]
+			},
+			"dead": {
+				"dead_": {
+					"\u0001dead_": "\u0001layout__2",
+					" ": "^"
+				},
+				"layout__2": {
+					"\u0001dead_": "á",
+					" ": "'"
+				},
+				"layout__3": {
+					" ": "ˇ"
+				},
+				"¨": null,
+				"x": null
+			}
+		},
+		{
+			"name": "a comment hides a key, and one never closed the rest",
+			"parts": {
+				"first": "<!-- <key code='0' output='no'/> --><key code='0' output='b'/>",
+				"after": "<!-- never closed"
+			},
+			"refused": true
+		},
+		{
+			"name": "a number written another way",
+			"parts": {
+				"first": "<key code=' +0x0 ' output='a'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		},
+		{
+			"name": "a set without a name",
+			"parts": {
+				"set": ""
+			},
+			"refused": true
+		},
+		{
+			"name": "a map without a number",
+			"parts": {
+				"maps": "<keyMap><key code='0' output='x'/></keyMap>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a key without a number",
+			"parts": {
+				"first": "<key output='a'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a number no key has",
+			"parts": {
+				"first": "<key code='99999999999999999999' output='a'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "half of a character",
+			"parts": {
+				"first": "<key code='0' output='&#xD800;'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a character after the last one",
+			"parts": {
+				"first": "<key code='0' output='&#x110000;'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a text never closed",
+			"parts": {
+				"first": "<key code='0' output='a/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "no layout",
+			"parts": {
+				"layout": ""
+			},
+			"refused": true
+		},
+		{
+			"name": "modifiers of another name",
+			"parts": {
+				"layout": "<layout first='0' last='0' modifiers='n' mapSet='s'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "keys of another name",
+			"parts": {
+				"layout": "<layout first='0' last='0' modifiers='m' mapSet='n'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "the layout of the first keyboards, not another",
+			"parts": {
+				"layout": "<layout first='18' last='20' modifiers='n' mapSet='n'/><layout first='0' last='0' modifiers='m' mapSet='s'/>"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		},
+		{
+			"name": "the letters of a number that is not said to be in base sixteen",
+			"parts": {
+				"first": "<key code='2F' output='a'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "an action that leads to a state without a name",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'><when state='none' next=''/></action></actions>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "what an action does when no state is said",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'><when output='1'/></action></actions>"
+			},
+			"rows": {
+				"KeyA": ["1", null, null, null]
+			}
+		},
+		{
+			"name": "a layout that names no keys",
+			"parts": {
+				"layout": "<layout first='0' last='0' modifiers='m'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a layout that names no modifiers",
+			"parts": {
+				"layout": "<layout first='0' last='0' mapSet='s'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a file without a comment, then one of nothing else",
+			"parts": {
+				"after": "<!-- a --><!---->"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
+		}
+	]
+}

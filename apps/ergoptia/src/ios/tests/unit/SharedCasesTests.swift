@@ -21,7 +21,7 @@ final class SharedCasesTests: XCTestCase {
 			let after: String?
 		}
 
-		let units, signs: [Case]
+		let units: [Case]
 	}
 
 	private struct Selections: Decodable {
@@ -96,17 +96,12 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
-	func testANoBreakSpaceTiesAUnitAndAFrenchSign() throws {
+	func testANoBreakSpaceTiesAUnit() throws {
 		let all = try JSONDecoder().decode(Tied.self, from: cases("no_break_vectors"))
 		let rules = try Fixtures.rules()
 		XCTAssertGreaterThan(all.units.count, 15)
 		for item in all.units {
 			let made = rules.unit(item.before, item.key).map { String(item.before.dropLast($0.removed.count)) + $0.text }
-			XCTAssertEqual(made, item.after, "\(item.key) after \(item.before)")
-		}
-		XCTAssertGreaterThan(all.signs.count, 12)
-		for item in all.signs {
-			let made = rules.tie(item.before, item.key, .french).map { item.key == " " ? item.before + $0 : item.before.dropLast() + $0 + item.key }
 			XCTAssertEqual(made, item.after, "\(item.key) after \(item.before)")
 		}
 	}
@@ -204,6 +199,44 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Kept: Decodable {
+		struct Case: Decodable {
+			let from: String
+			let own: [[String]]
+			let to: String?
+		}
+
+		let cases: [Case]
+	}
+
+	/// The hotstrings of the user, as a backup of either phone keeps them.
+	func testTheHotstringsOfTheUserComeBack() throws {
+		let all = try JSONDecoder().decode(Kept.self, from: cases("own_vectors")).cases
+		XCTAssertGreaterThan(all.count, 8)
+		for item in all {
+			let own = Backup.hotstrings(item.from)
+			XCTAssertEqual(own.map { [$0.trigger, $0.output] }, item.own, item.from)
+			XCTAssertEqual(Backup.lines(own), item.to ?? item.from, item.from)
+		}
+	}
+
+	private struct Countries: Decodable {
+		struct Case: Decodable { let country, before: String; let next, answer: String? }
+		let language: String
+		let cases: [Case]
+	}
+
+	/// Each word the keyboard writes takes the spelling of the country, two that lost their space included.
+	func testEachWordTakesTheSpellingOfTheCountry() throws {
+		let all = try JSONDecoder().decode(Countries.self, from: cases("country_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 6)
+		for item in all.cases {
+			let words = try Fixtures.words(offered: [all.language]) { $0["wordsEnglish"] = .text(item.country) }
+			words.place(try Fixtures.model(Field(), words).neighbours)
+			XCTAssertEqual(words.correct(item.before, next: item.next.map { .word($0) } ?? .open), item.answer, "\(item.country): \(item.before)")
+		}
+	}
+
 	private struct Offered: Decodable {
 		struct Case: Decodable { let typed, word, stands, left: String }
 
@@ -217,6 +250,23 @@ final class SharedCasesTests: XCTestCase {
 			let parts = Tip.split(item.word, typed: item.typed)
 			XCTAssertEqual([parts.typed, parts.left], [item.stands, item.left], "\(item.typed) → \(item.word)")
 		}
+	}
+
+	private struct Rooms: Decodable {
+		struct Offers: Decodable { let natural, widths: [Double]; let whole: Set<Int>?; let room, gap: Double }
+		struct Name: Decodable { let width, room: Double; let written: Bool }
+		let offers: [Offers]
+		let names: [Name]
+	}
+
+	func testTheLastOffersAndTheLongNamesGiveWay() throws {
+		let all = try JSONDecoder().decode(Rooms.self, from: cases("room_vectors"))
+		XCTAssertGreaterThan(all.offers.count, 8)
+		for item in all.offers {
+			XCTAssertEqual(TipWidths.shared(item.natural, whole: item.whole ?? [], width: item.room, gap: item.gap), item.widths, "\(item.natural) in \(item.room)")
+		}
+		XCTAssertEqual(Set(all.names.map(\.written)).count, 2)
+		for item in all.names { XCTAssertEqual(NameRoom.isRead(item.width, in: item.room), item.written, "\(item.width) in \(item.room)") }
 	}
 
 	private struct Screens: Decodable {

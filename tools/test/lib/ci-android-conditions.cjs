@@ -15,11 +15,6 @@
 const CONDITIONS = [
 	['Require the signing key of a release', "inputs.release == 'true'"],
 	// Kept also after a refused install: the next run resumes a slow mirror (2026-12-30).
-	['Name the used Ubuntu archive set', '${{ !cancelled() }}'],
-	[
-		'Save the Ubuntu archive cache',
-		"${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}"
-	],
 	['Keep the coverage report and the pictures of the screens', 'always()'],
 	['Sign the APK of the release', "inputs.release == 'true'"],
 	['Upload the APK as a release asset', "inputs.release == 'true'"],

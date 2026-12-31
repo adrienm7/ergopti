@@ -61,6 +61,8 @@ const FAST_SUBSET = [
 	['tools.test', 'test-product-name-literals.cjs', '--totals'],
 	['tools.test', 'test-move-folder.cjs'],
 	['tools.test', 'test-rename-product.cjs'],
+	// The Windows builds refuse a binary whose record names other sources.
+	['tools.test', 'test-source-identities.cjs'],
 	['tools.test', 'test-generators-registered.cjs'],
 	['tools.test', 'test-generator-output-ownership.cjs'],
 	// The translations name the products through placeholders, so the renamed
@@ -121,6 +123,7 @@ function linuxDriverId() {
 const PRODUCT_FAST_SUBSET = [
 	['tools.test', 'test-product-name-literals.cjs', '--totals'],
 	['tools.test', 'test-rename-product.cjs'],
+	['tools.test', 'test-source-identities.cjs'],
 	['tools.test', 'test-legacy-folder-names.cjs'],
 	['tools.test', 'test-log-file-names-single-source.cjs'],
 	// Every reader of the repository's paths, of the renamed files and of the pins

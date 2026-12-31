@@ -2,10 +2,12 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import ergopti.dictionary.Letters;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -21,6 +23,8 @@ import org.json.JSONObject;
 
 /** The settings and the files of the app. */
 final class Store {
+
+	private Store() {}
 
 	static final class Item {
 
@@ -73,13 +77,11 @@ final class Store {
 	/** The keys of a column keyboard: code, x, y, row. */
 	static String[][] board(Context c, String id) {
 		try {
-			if (boards == null) boards = new JSONObject(asset(c, "boards.json"));
+			if (boards == null) boards = data(c, "boards.json");
 			JSONArray a = boards.getJSONArray(id);
 			String[][] r = new String[a.length()][];
 			for (int i = 0; i < r.length; i++) r[i] = a.getString(i).split(" ");
 			return r;
-		} catch (IOException e) {
-			throw new IllegalStateException("board " + id, e);
 		} catch (JSONException e) {
 			throw new IllegalStateException("board " + id, e);
 		}
@@ -129,8 +131,27 @@ final class Store {
 		throw new IllegalArgumentException("family " + id);
 	}
 
-	static String asset(Context c, String path) throws IOException {
-		return new String(bytes(c, path), "UTF-8");
+	/** A file the build put in the application: a phone that cannot read it cannot read the application. */
+	static byte[] carried(Context c, String path) {
+		try {
+			return bytes(c, path);
+		} catch (IOException e) {
+			throw new IllegalStateException(path, e);
+		}
+	}
+
+	/** The text of such a file. */
+	static String asset(Context c, String path) {
+		return new String(carried(c, path), StandardCharsets.UTF_8);
+	}
+
+	/** The object of such a file. */
+	static JSONObject data(Context c, String path) {
+		try {
+			return new JSONObject(asset(c, path));
+		} catch (JSONException e) {
+			throw new IllegalStateException(path, e);
+		}
 	}
 
 	private static volatile Letters letters;
@@ -139,15 +160,12 @@ final class Store {
 	static Letters letters(Context c) {
 		Letters l = letters;
 		if (l != null) return l;
-		try {
-			l = new Letters(asset(c, "words/charset.txt"));
-		} catch (IOException e) {
-			throw new IllegalStateException("letters", e);
-		}
+		l = new Letters(asset(c, "words/charset.txt"));
 		letters = l;
 		return l;
 	}
 
+	/** A file of the application that a test build may lack. */
 	static byte[] bytes(Context c, String path) throws IOException {
 		InputStream in = c.getAssets().open(path);
 		try {
@@ -227,7 +245,8 @@ final class Store {
 	static boolean has(Context c, String id) {
 		if (OwnLayouts.is(id)) return OwnLayouts.file(c, id).isFile();
 		try {
-			return Packs.layout(c, id) != null;
+			Packs.layout(c, id);
+			return true;
 		} catch (IOException e) {
 			return false;
 		}
@@ -266,7 +285,9 @@ final class Store {
 
 	/** The layouts used last, the newest first; those offered at first follow until enough are used. */
 	static List<String> recent(Context c) {
-		return Arrays.asList(prefs(c).getString("last", Shared.Defaults.LAST).split(","));
+		List<String> ids = new ArrayList<String>();
+		for (String id : prefs(c).getString("last", Shared.Defaults.LAST).split(",")) if (!id.isEmpty()) ids.add(id);
+		return ids;
 	}
 
 	/** The same, or none before the user chose one. */
@@ -298,8 +319,6 @@ final class Store {
 				t.source = Shared.Texts.OWN_LAYOUTS_SOURCE;
 				r.add(t);
 			}
-		} catch (IOException e) {
-			throw new IllegalStateException("index", e);
 		} catch (JSONException e) {
 			throw new IllegalStateException("index", e);
 		}
@@ -382,6 +401,11 @@ final class Store {
 		return r;
 	}
 
+	/** Deletes a file that serves no more; what Android keeps all the same is told in the log. */
+	static void drop(java.io.File f) {
+		if (f.exists() && !f.delete()) Log.w("Clavier", f.getName() + " not deleted");
+	}
+
 	/** What another thread reads, once it is there. */
 	static <T> T waited(Future<T> reading) {
 		try {
@@ -395,33 +419,9 @@ final class Store {
 
 	static Hotstrings hotstrings(Context c, List<String> families) {
 		Hotstrings h = new Hotstrings();
-		try {
-			for (String f : families) read(h, asset(c, "hotstrings/" + f + ".tsv"));
-		} catch (IOException e) {
-			throw new IllegalStateException("hotstrings", e);
-		}
-		for (String s : mine(c).split("\n")) {
-			int i = s.indexOf('=');
-			if (
-				i > 0 &&
-				!s.substring(0, i).trim().isEmpty() &&
-				!s
-					.substring(i + 1)
-					.trim()
-					.isEmpty()
-			) {
-				String t = s.substring(0, i).trim();
-				h.add(
-					t,
-					s
-						.substring(i + 1)
-						.trim()
-						.replace("\\n", "\n"),
-					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
-					50
-				);
-			}
-		}
+		for (String f : families) read(h, asset(c, "hotstrings/" + f + ".tsv"));
+		for (String[] own : Mine.read(mine(c)))
+			h.add(own[0], own[1], Hotstrings.WORD | (own[0].endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
 		h.ready();
 		return h;
 	}

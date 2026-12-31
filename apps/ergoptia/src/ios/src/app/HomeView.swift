@@ -69,6 +69,7 @@ struct HomeView: View {
 		} header: {
 			Text("Disposition").aroundRows()
 		}
+		KeyboardsSection()
 		Section {
 			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
 				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }

@@ -331,7 +331,8 @@ test('a change of width cancels only the frame it asked for itself', async () =>
 	const root = page.get('#layout-editor');
 	const [observer] = page.env.observers.filter((entry) => entry.targets.has(root)).slice(-1);
 	for (const width of [800, 640]) observer.callback([{ contentRect: { width } }]);
-	assert.equal(page.window.__cancelled.join(), '0,7');
+	// The first drawing asks for a frame too: nothing to cancel, then its own each time.
+	assert.equal(page.window.__cancelled.join(), '0,7,7');
 });
 
 test('the score chip has its words before the first analysis ends', async () => {

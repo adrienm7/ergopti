@@ -118,7 +118,7 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv', 'braille-mixed.tsv'])
 		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -257,6 +257,7 @@ function action(id, usual, label, nothing) {
 		default: list.some((action) => action.id === usual) ? usual : 'none',
 		values: list.map((action) => action.id),
 		names: list.map((action) => (action.id === 'none' ? nothing : action.name)),
+		isAction: true,
 		label
 	};
 }
@@ -441,7 +442,8 @@ function settings() {
 			profiles: profiles(OWN.profiles),
 			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
-			rows: bottom
+			rows: bottom,
+			keyboards: common('keyboards')
 		})
 	);
 	const { families } = common('hotstrings');

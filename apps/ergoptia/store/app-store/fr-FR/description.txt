@@ -3,6 +3,7 @@ Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrir
 TAPER
 • Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
 • Un mot tracé d’un doigt : Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.
+• Plusieurs claviers, plusieurs langues : Une liste de claviers, chacun avec sa disposition et ses langues, et un glissé pour passer de l’un à l’autre. iOS ne dit à aucun clavier dans quelle application il écrit.
 • Des claviers à grandes touches : Peu de touches, deux à trois fois plus larges que d’habitude : un appui écrit une lettre, un glissé en écrit une plus rare.
 • Le morse : Une ou deux touches écrivent en morse, et la barre montre la lettre qui se forme.
 • Le braille à six points : Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.
@@ -27,14 +28,13 @@ TAPER
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
-• Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
-• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
 
 STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
 
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
+• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.

@@ -24,7 +24,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
-| [Plusieurs claviers, plusieurs langues](#several-keyboards) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Plusieurs claviers, plusieurs langues](#several-keyboards) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Oui |
 | [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Oui |
 | [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Oui |
@@ -75,6 +75,8 @@ Réglages : Écrire un mot en le traçant · Effacer retire tout un mot tracé
 Une liste de claviers, chacun avec sa disposition et ses langues, et un glissé pour passer de l’un à l’autre. Maintenir Espace, glisser vers le haut, relâcher sur le clavier voulu : les lettres, les mots proposés, les corrections, la dictée et la lecture à voix haute suivent. Le bouton de la disposition passe au suivant. La même disposition peut y être deux fois avec d’autres langues, et chaque application peut garder son clavier.
 
 Par exemple : AZERTY pour le français et l’allemand, QWERTY pour l’anglais : maintenir Espace, glisser vers le haut, et le mot suivant est corrigé en anglais.
+
+- iOS : iOS ne dit à aucun clavier dans quelle application il écrit.
 
 Réglages : Nom et langues toujours sur Espace · Chaque application garde son clavier
 
@@ -439,7 +441,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil et dans les sauvegardes du téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil (et, sur téléphone, dans ses sauvegardes), et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Le même fichier passe d’un ordinateur à un téléphone et inversement, et ses mots s’ajoutent à ceux déjà là. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -684,7 +686,7 @@ Par exemple : recieve devient « receive ».
 
 ### Typographie
 
-Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, et chacune a son interrupteur.
+Les guillemets, les apostrophes, les tirets et les espaces insécables s’écrivent comme dans un livre. Les règles suivent la langue choisie, comme le français de France ou du Canada, et chacune a son interrupteur.
 
 Par exemple : Trois points deviennent « … ».
 
@@ -813,7 +815,7 @@ Réglages : Anglais · Français · Allemand
 | [Deux touches à la fois](#key-combinations) | Oui | Oui | Oui | Non | Non |
 | [Les touches au bout de la rangée des chiffres](#number-row-keys) | Oui | Oui | Oui | Non | Non |
 | [Un dessin de ce que fait chaque touche](#keyboard-map) | Oui | Oui | Oui | Non | Non |
-| [Des touches propres à chaque clavier](#keys-per-keyboard) | Oui | Oui | Oui | Non | Non |
+| [Des touches propres à chaque clavier](#keys-per-keyboard) | Impossible | Oui | Oui | Non | Non |
 | [Importer depuis un autre outil](#remap-import) | Oui | Oui | Oui | Non | Non |
 | [Des touches pour les jeux](#game-keys) | Oui | Oui | Oui | Non | Non |
 
@@ -887,6 +889,7 @@ Une fenêtre dessine le clavier avec tous les rôles, couches et raccourcis en s
 
 Un clavier peut avoir ses propres rôles, sans changer les autres. C’est utile pour un ordinateur portable utilisé aussi avec un second clavier.
 
+- Windows : Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer.
 - Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 <a id="remap-import"></a>
@@ -1152,7 +1155,7 @@ Réglages : Disposition à émuler · Lettres de Ergopti · Couche AltGr de Ergo
 
 ### S’exercer à taper
 
-De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et suivent les touches encore lentes.
+De courts exercices apprennent toute disposition, installée ou non. Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.
 
 - Android, iOS : Fait pour un ordinateur. Le même outil est sur le site.
 

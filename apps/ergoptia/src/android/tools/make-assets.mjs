@@ -40,6 +40,9 @@ const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-lib
 const { default: brailleWords } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-words.cjs')
 );
+const { default: brailleMixed } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-mixed.cjs')
+);
 const { default: penNet } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
 );
@@ -207,7 +210,8 @@ function hotstrings() {
 				(h.wordStart ? 1 : 0) |
 					(h.expand === 'immediate' ? 2 : 0) |
 					(h.conformCase === false ? 4 : 0) |
-					(h.caseSensitive ? 8 : 0),
+					(h.caseSensitive ? 8 : 0) |
+					(h.finalResult ? 16 : 0),
 				h.priority
 			].join('\t');
 		fs.writeFileSync(
@@ -383,7 +387,7 @@ function brailleCases(codes) {
 			(words) =>
 				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
 		);
-		return cells.map(([dots]) =>
+		return [...cells.map(([dots]) => dots), ...brailleMixed.swept(base, more)].map((dots) =>
 			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
 		);
 	});
@@ -392,6 +396,18 @@ function brailleCases(codes) {
 	);
 	fs.writeFileSync(path.join(OUT, 'braille.tsv'), lines.join('\n'));
 	fs.writeFileSync(path.join(OUT, 'braille-likely.tsv'), words.join('\n'));
+	const mixed = Object.entries(brailleWords.CASES).flatMap(([id, { cells }]) => {
+		const [base, more] = [codes[id.split('_')[0]], codes[id]];
+		const readers = [brailleMixed.weigh, null].map(
+			(weigh) => new brailleWords.BrailleWords(base, more, weigh)
+		);
+		return brailleMixed
+			.mixed(base, more, cells)
+			.map((dots) =>
+				[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
+			);
+	});
+	fs.writeFileSync(path.join(OUT, 'braille-mixed.tsv'), mixed.join('\n'));
 }
 
 /** The codes of braille, read by BrailleCode.java when a cell is first pressed. */

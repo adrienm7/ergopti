@@ -479,8 +479,4 @@ function Vocabulary:place_at_fold(position)
 	return self.by_fold[position + 1]
 end
 
-function Vocabulary:fold_at(position)
-	return self.folds[position + 1]
-end
-
 return M

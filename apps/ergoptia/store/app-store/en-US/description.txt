@@ -3,6 +3,7 @@ Ergoptia is a free and open keyboard for people who care about how they type.
 TYPING
 • Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
 • A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
+• Several keyboards, several languages: A list of keyboards, each with its layout and its languages, and one slide to go from one to another. iOS tells no keyboard which application it writes in.
 • Keyboards of big keys: Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.
 • Morse code: One key or two write in Morse code, and the bar shows the letter as it forms.
 • Braille with six dots: Six dots, three for each hand, are pressed together and write a letter in braille.
@@ -40,8 +41,6 @@ LAYOUTS
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
-• Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window. On iOS, the floating window is that of the iPad.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

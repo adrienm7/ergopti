@@ -12,10 +12,11 @@ public enum LayerState: Sendable {
 
 /// What the screen shows.
 public enum Page: Sendable {
-	case letters, signs, numbers, emojis, clips, layouts
+	/// The last one lists the keyboards of who has several.
+	case letters, signs, numbers, emojis, clips, layouts, keyboards
 
 	/// Whether a list takes the place of the keys.
-	public var isList: Bool { self == .emojis || self == .clips || self == .layouts }
+	public var isList: Bool { self == .emojis || self == .clips || self == .layouts || self == .keyboards }
 }
 
 /// What a field asks of the keyboard.
@@ -60,6 +61,10 @@ public enum KeyAction: Equatable, Sendable {
 	case deleteWordForward
 	/// Types with the layout used before this one.
 	case lastLayout
+	/// Goes so many places further among the keyboards of the user.
+	case ownKeyboard(Int)
+	/// Goes to one of them.
+	case givenKeyboard(String)
 }
 
 /// The state of the keyboard between two touches: its page, its layers, its
@@ -106,7 +111,7 @@ public final class KeyboardModel {
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 	/// The big keys of the layout, or nil for the usual ones.
-	private var bigKeys: BigKeys?
+	private(set) var bigKeys: BigKeys?
 	/// The same while they are on the screen.
 	public var big: BigKeys? { page == .signs || page == .numbers ? nil : bigKeys }
 	/// Where each thumb goes on them.
@@ -195,7 +200,7 @@ public final class KeyboardModel {
 			(pad.sign, pad.sides, pad.needsGlobe) = (sign, settings.choice("padSides"), needsGlobe)
 			pad.isCalculator = settings.text("padOrder") == "calculator"
 			board = Board.numberPad(pad)
-		case .letters, .emojis, .clips, .layouts:
+		case .letters, .emojis, .clips, .layouts, .keyboards:
 			if let bigKeys {
 				let wide = Float(keysWidth) / bigKeys.board.column(Float(keysWidth))
 				let gap = bigKeys.board.isHalved && keysWidth > 0 ? wide - bigKeys.board.columns : 0
@@ -317,6 +322,27 @@ public final class KeyboardModel {
 		capitalize()
 	}
 
+	/// Types with another layout and in other languages: those of another keyboard of the user.
+	public func use(_ layout: Layout, _ words: WordService, _ hotstrings: Hotstrings) {
+		typist.speak(words, hotstrings)
+		use(layout)
+	}
+
+	/// Lists the keyboards of the user over the keys, or every layout for who has one keyboard; back to the keys from there.
+	public func listKeyboards() { show(page.isList ? .letters : settings.hasKeyboards ? .keyboards : .layouts) }
+
+	/// What tells the keyboard in use, on the space bar and in the bar, for who has several.
+	public var title: (whole: String, short: String)? {
+		guard settings.hasKeyboards else { return nil }
+		let keyboard = settings.keyboard
+		return (keyboard.title(layout: typist.layout.name), keyboard.name ?? typist.layout.name)
+	}
+
+	/// How a screen reader says it.
+	public var said: String? {
+		settings.hasKeyboards ? settings.keyboard.said(layout: typist.layout.name, languages: Settings.names(of: settings.keyboard)) : nil
+	}
+
 	/// Another field: its page, and what may be written there.
 	public func start(_ field: FieldKind, _ manners: FieldManners = FieldManners()) {
 		(self.field, self.manners) = (field, manners)
@@ -388,7 +414,7 @@ public final class KeyboardModel {
 		func without(_ signs: String, _ text: Substring) -> Substring {
 			text.prefix(text.count - text.reversed().prefix(while: signs.contains).count)
 		}
-		let opened = without("\"'([{", before[...])
+		let opened = without("\"'([{", Substring(before))
 		let left = without(" \t\u{00A0}\u{202F}", opened)
 		guard let last = left.last, last != "\n" else { return true }
 		return left.count < opened.count && without("\"')]}", left).last.map(".!?…".contains) ?? false
@@ -451,12 +477,10 @@ public final class KeyboardModel {
 	public func signs(over key: Key) -> [String] {
 		guard let now = value(key) else { return [] }
 		let signs: [String]
-		if key.kind == .text {
-			signs = FieldKeys.choices(now)
-		} else if key.kind == .character, let code = key.code {
+		if key.kind == .character, let code = key.code {
 			signs = Held.signs(typist.layout, code: code, now: now, own: settings.held(typist.layout.id)[code], accents: settings.letterAccents)
 		} else {
-			return []
+			signs = FieldKeys.choices(now)
 		}
 		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
 	}
@@ -591,6 +615,12 @@ public final class KeyboardModel {
 			typist.eraseLine(toEnd: action == "deleteend")
 			capitalize()
 			return nil
+		case "prevkeyboard": return .ownKeyboard(-1)
+		case "keyboards":
+			listKeyboards()
+			return nil
+		case let given where given.hasPrefix(Settings.givenKeyboard):
+			return .givenKeyboard(String(given.dropFirst(Settings.givenKeyboard.count)))
 		default:
 			if let jump = Jump(rawValue: action) { return .move(jump.characters(before: target?.before ?? "", after: target?.after ?? "")) }
 			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
@@ -671,6 +701,7 @@ public final class KeyboardModel {
 			typist.redo()
 		case .speak: return .speak
 		case .globe: return .nextKeyboard
+		case .nextOwn: return .ownKeyboard(1)
 		case .hide: return .hide
 		case .settings: return .settings
 		case .stand: return .stand
@@ -908,6 +939,9 @@ public final class KeyboardModel {
 		return (offers.isEmpty ? [] : [offers]) + rows.map { $0.sorted { board.keys[$0].x < board.keys[$1].x }.map { .key($0) } }
 	}
 
+	/// A finger is on the big keys, or the last one left them.
+	public func bigKeysTouched(_ isTouched: Bool) { bigKeys?.touched(isTouched) }
+
 	/// The keyboard goes away: what waits is let go, and no light moves.
 	public func bigKeysLeave() {
 		bigKeys?.clear()
@@ -992,6 +1026,6 @@ public final class KeyboardModel {
 			return KeyboardModel.rare + (likely[Casing.lower(value)] ?? 0)
 		}
 		func score(_ key: Key) -> Float { log(chance(key)) - fromCenter(key) / (2 * spread * spread) }
-		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) } ?? near
+		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) }
 	}
 }

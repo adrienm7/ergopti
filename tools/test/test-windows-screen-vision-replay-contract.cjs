@@ -27,9 +27,9 @@ const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 // The pipeline's view: the shared build action's steps sit in package-windows.
 const workflow = require('./ci-pipeline.cjs').file('.github/workflows/ci-windows.yml');
 const script = read('tools/test/test_screen_vision_matcher_replay.ps1');
-const corpus = JSON.parse(
-	read('apps/ergoptia/src/common/tests/corpus/keep_awake/auto_click_match_vectors.json')
-);
+const cases = (name) =>
+	JSON.parse(read(`apps/ergoptia/src/common/tests/corpus/keep_awake/${name}.json`));
+const corpus = cases('auto_click_match_vectors');
 const replayStep = 'Replay the auto-click corpus through the C# matcher';
 
 // 1/ Workflow wiring.
@@ -103,6 +103,24 @@ for (const vector of corpus.vectors) {
 for (const key of sceneKeys) assert.ok(script.includes(key), `the script handles scene.${key}`);
 
 // 3/ Same assertions as the AutoHotkey replay.
+assert.match(script, /'auto_click_refusal_vectors\.json'/);
+const refusals = cases('auto_click_refusal_vectors');
+for (const key of [
+	'options',
+	'template',
+	'image',
+	'ratio_vectors',
+	'option_vectors',
+	'size_vectors'
+]) {
+	assert.ok(key in refusals, `the refusal cases define ${key}`);
+	assert.match(
+		script,
+		new RegExp(`\\$Refusals\\.${key}\\b`),
+		`the script reads the refusal ${key}`
+	);
+}
+assert.match(script, /Matcher\]::ScalesRefusal\(/, 'the script replays the refusal reasons');
 for (const field of ['x', 'y', 'width', 'height', 'scale']) {
 	assert.match(script, new RegExp(`expect\\.${field}\\b`), `the script asserts expect.${field}`);
 }

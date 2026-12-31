@@ -142,11 +142,13 @@ public struct Emojis: Sendable {
 	}
 
 	/// The lines where a word begins like this one, and how it stands there.
-	private func lines(with word: String) -> [Int: Match] {
+	/// - Parameter names: The places of the names that count as names, or nil for all.
+	private func lines(with word: String, names: Set<Int>? = nil) -> [Int: Match] {
 		let asked = Array(word.utf8)
 		var found: [Int: Match] = [:]
 		words.withUnsafeBytes { bytes in
-			guard let base = bytes.baseAddress, !asked.isEmpty else { return }
+			// Both hold something: a list has its line of words, and a word its letters.
+			let base = bytes.baseAddress!
 			var from = 0
 			while from < bytes.count, let hit = memmem(base + from, bytes.count - from, asked, asked.count) {
 				let at = base.distance(to: UnsafeRawPointer(hit))
@@ -160,7 +162,10 @@ public struct Emojis: Sendable {
 				if [Emojis.space, Emojis.semicolon, Emojis.bar, Emojis.newLine].contains(after) {
 					match.insert(.whole)
 					let isKeyword = bytes[starts[line]..<at].contains(Emojis.bar)
-					if isKeyword { match.insert(.keyword) } else if before != Emojis.space, after != Emojis.space { match.insert(.name) }
+					if isKeyword { match.insert(.keyword) } else if before != Emojis.space, after != Emojis.space {
+						let place = bytes[starts[line]..<at].reduce(0) { $0 + ($1 == Emojis.semicolon ? 1 : 0) }
+						if names?.contains(place) ?? true { match.insert(.name) }
+					}
 				}
 				found[line, default: []].formUnion(match)
 			}
@@ -218,11 +223,13 @@ public struct Emojis: Sendable {
 	private static let shortestName = 3
 
 	/// The emojis a word names by itself, the most used first; none for a word that says too little.
-	public func named(_ word: String, uses: [String: Double], max: Int) -> [String] {
+	/// - Parameter names: The places of the names that count, or nil for all; a word beside the names is of no language, and
+	///   always does.
+	public func named(_ word: String, uses: [String: Double], max: Int, names: Set<Int>? = nil) -> [String] {
 		let word = Emojis.split(word).joined(separator: " ")
 		guard word.count >= Emojis.shortestName, !Emojis.vague.contains(word) else { return [] }
 		let isLong = word.count > Emojis.shortestName
-		let found = lines(with: word).filter { $0.value.contains(.name) || (isLong && $0.value.contains(.keyword)) }.keys.sorted()
+		let found = lines(with: word, names: names).filter { $0.value.contains(.name) || (isLong && $0.value.contains(.keyword)) }.keys.sorted()
 			.compactMap { shown[$0]?.id }
 		let used = found.filter { uses[$0] != nil }.sorted { uses[$0]! > uses[$1]! }
 		return Array((used + found.filter { uses[$0] == nil }).prefix(max))

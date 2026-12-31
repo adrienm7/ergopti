@@ -13,6 +13,8 @@
 ---    away.
 --- 3. What the clipboard history takes is a row of the Shortcuts branch, which is
 ---    rebuilt alone.
+--- 4. The permission macOS waits for, and a release whose restart was refused,
+---    which About's check row completes.
 --- ==============================================================================
 
 local M = {}
@@ -28,6 +30,8 @@ function M.follow(ports)
 		ports.update_menu()
 	end)
 	require("dictionary.engine.word_downloads").follow(ports.update_menu)
+	require("menu.ui.builder.accessibility_rows").follow(ports.update_menu)
+	require("updater.ui.changelog").set_pending_install_observer(ports.update_menu)
 	if ports.clipboard_history then ports.clipboard_history.on_usage(ports.refresh_shortcuts) end
 end
 

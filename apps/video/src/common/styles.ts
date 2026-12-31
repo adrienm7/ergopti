@@ -1,11 +1,12 @@
 // apps/video/src/common/styles.ts
 //
-// The film's visual identity (theme.css). Scenes read it through var(--…) and
+// The film's visual identity (theme.css), the site's. Scenes read it through var(--…) and
 // these classes.
 
 import { loadFont as loadMono } from '@remotion/google-fonts/FiraCode';
-import { loadFont as loadSans } from '@remotion/google-fonts/NotoSans';
+import { loadFont as loadSans } from '@remotion/google-fonts/InterTight';
 
+import '@ergopti/site-tokens.css';
 import './styles/theme.css';
 
 export const SANS = loadSans('normal', {
@@ -17,9 +18,9 @@ export const MONO = loadMono('normal', {
 	subsets: ['latin', 'latin-ext']
 }).fontFamily;
 
-/** Class carrying the navy gradient. */
-export const BG_CLASS = 'bg-blue';
+/** Class painting the site's dark ground. */
+export const BG_CLASS = 'ground';
 /** Class scoping the film's tokens. */
-export const TOKENS_CLASS = 'ep-root';
-/** Class painting text with the product name gradient. */
-export const NAME_GRADIENT_CLASS = 'namecolor';
+export const TOKENS_CLASS = 'film-root';
+/** Class painting text with the hues of the site's fingers. */
+export const NAME_GRADIENT_CLASS = 'name-spectrum';

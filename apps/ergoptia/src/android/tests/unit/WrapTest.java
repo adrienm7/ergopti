@@ -160,4 +160,31 @@ public class WrapTest extends Bench {
 			eq("_");
 		}
 	}
+
+	/** Nothing goes around where the keyboard may not touch the text, nor in the search of a page. */
+	@Test
+	public void notInASearchNorASecret() throws Exception {
+		open("mot", 0, 3);
+		for (String name : new String[] { "secret", "numbers", "typing" }) {
+			Object usual = org.robolectric.util.ReflectionHelpers.getField(k, name);
+			org.robolectric.util.ReflectionHelpers.setField(
+				k,
+				name,
+				name.equals("typing") ? new PageInput(v, () -> {}) : (Object) true
+			);
+			Assert.assertFalse(name, wraps());
+			org.robolectric.util.ReflectionHelpers.setField(k, name, usual);
+		}
+		eq("mot");
+		Assert.assertTrue(wraps());
+		eq("(mot)");
+	}
+
+	private boolean wraps() {
+		return org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			k,
+			"wraps",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "(")
+		);
+	}
 }

@@ -43,6 +43,7 @@ rows = [
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés", when = { id = "center", in = [""] } },
 	{ id = "split_row", type = "row", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
 	{ id = "whole_row", type = "row", default_of = "arrangements.rows.wide", label = "Rangée du bas, écran large fusionné" },
+	{ id = "keyboardTold" },
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "apartOpen" },
 	{ id = "apart_flatOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran couché", when = { id = "sizesApart", in = [true] } },
@@ -418,7 +419,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-keyboardTold = "the list of keyboards, whose rules the core has already"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

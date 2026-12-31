@@ -6,6 +6,8 @@ import java.util.List;
 /** The last row, as the user arranged it: « key:width » separated by commas, « | » where the open foldable cuts it. */
 final class Bottom {
 
+	private Bottom() {}
+
 	/** Two hands: each thumb finds Space, and Enter ends the right hand. */
 	static final String HANDS = Shared.Arrangements.ROWS_HANDS;
 	/** The same while the keys between the hands already erase: what they leave free goes to emojis and dictation. */
@@ -19,6 +21,8 @@ final class Bottom {
 	static final String COMPACT = Shared.Arrangements.ROWS_COMPACT;
 	/** Put before a row, it gives its keys one width, Space aside. */
 	static final String EVEN = "even,";
+	/** Put before a row, it says that Backspace stands between the hands, where the row need not repeat it. */
+	static final String BETWEEN = "between,";
 	/** Ready-made rows: name, why, row. */
 	static final String[][] MODELS = models(
 		Shared.Arrangements.BOTTOM_NAME,
@@ -116,8 +120,7 @@ final class Bottom {
 	}
 
 	static String named(int kind) {
-		for (int i = 0; i < KINDS.length; i++) if (KINDS[i] == kind) return NAMES[i];
-		throw new IllegalArgumentException("kind " + kind);
+		return name(id(kind));
 	}
 
 	static boolean has(String id) {
@@ -145,12 +148,14 @@ final class Bottom {
 	static List<Cell> parse(String s) {
 		List<Cell> r = new ArrayList<Cell>();
 		for (String c : s.split(",")) {
-			String[] p = c.trim().split(":");
+			// Every part, the empty ones too: a file written by hand may hold « : » alone.
+			String[] p = c.trim().split(":", -1);
 			String[] own = p[0].split("=", -1);
 			if (index(own[0]) < 0 || own[0].equals(TEXT) != (own.length == 3)) continue;
 			float w = 1;
 			if (p.length > 1) try {
-				w = Math.max(.6f, Math.min(9, Float.parseFloat(p[1])));
+				float asked = Float.parseFloat(p[1]);
+				if (!Float.isNaN(asked)) w = Math.max(.6f, Math.min(9, asked));
 			} catch (NumberFormatException e) {
 				w = 1;
 			}
@@ -161,6 +166,8 @@ final class Bottom {
 			} catch (IllegalArgumentException e) {
 				continue;
 			}
+			// A key that writes nothing is none.
+			if (own.length == 3 && n.text.isEmpty()) continue;
 			r.add(n);
 		}
 		return r;

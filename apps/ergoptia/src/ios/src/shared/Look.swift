@@ -107,6 +107,9 @@ struct Look {
 
 /// The sign and the spoken name of the keys that write no letter.
 enum KeySign {
+	/// The key of the space, where its name has no room.
+	static let space = "␣"
+
 	static func symbol(_ kind: KeyKind, isActive: Bool, isLocked: Bool) -> String? {
 		switch kind {
 		case .shift: return isLocked ? "capslock.fill" : isActive ? "shift.fill" : "shift"
@@ -127,6 +130,7 @@ enum KeySign {
 		case .clips: return "doc.on.clipboard"
 		case .settings: return "gearshape"
 		case .layouts: return "keyboard"
+		case .nextOwn: return "keyboard.badge.ellipsis"
 		case .undo: return "arrow.uturn.backward"
 		case .redo: return "arrow.uturn.forward"
 		case .speak: return "speaker.wave.2"
@@ -176,6 +180,7 @@ enum KeySign {
 		case .clips: return "Presse-papiers"
 		case .settings: return "Réglages du clavier"
 		case .layouts: return "Choix de la disposition"
+		case .nextOwn: return Texts.Keyboards.next
 		case .undo: return "Annuler"
 		case .redo: return "Rétablir"
 		case .speak: return "Lire à voix haute"

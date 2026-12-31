@@ -12,6 +12,7 @@
 		"signsPage": "Chiffres et signes",
 		"closeSearch": "Fermer la recherche",
 		"changeNothing": "Ne rien changer",
+		"wordCapitals": "Changer les majuscules du mot",
 		"perMinute": "{count} mots par minute"
 	},
 	"keyboards": {
@@ -43,6 +44,9 @@
 		"cancel": "Annuler",
 		"keep": "Enregistrer",
 		"gone": "retiré",
+		"next": "Mon clavier suivant",
+		"notFound": "Aucun clavier ne correspond",
+		"wordless": "pas encore de mots sur ce téléphone : les touches écrivent, sans proposition ni correction",
 		"one": "Clavier",
 		"oneHelp": "Sa disposition et ses langues"
 	},

@@ -25,6 +25,11 @@ final class TipsBar: UIView {
 	var layoutName = "" {
 		didSet { if layoutName != oldValue { shown = nil } }
 	}
+	/// How a screen reader says the keyboard in use, for who has several: the button then goes to the next one, and lists
+	/// all of them once held.
+	var keyboardSaid: String? {
+		didSet { if keyboardSaid != oldValue { shown = nil } }
+	}
 	/// Whether the screen may cut the keyboard in two.
 	var isWide = false {
 		didSet { if isWide != oldValue { shown = nil } }
@@ -53,6 +58,8 @@ final class TipsBar: UIView {
 	/// An offer was held, and the user answered.
 	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
+	/// The button of the keyboard was held.
+	var onKeyboards: (() -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
 	/// Beside the offers, so that they never hide the way to the emojis.
@@ -156,7 +163,7 @@ final class TipsBar: UIView {
 	/// Tells VoiceOver of a hotstring, once it has said the letter just typed.
 	private func announce(_ tip: Tip?) {
 		guard let tip, UIAccessibility.isVoiceOverRunning else { return }
-		let text = NSAttributedString(string: tip.spoken(star: Look.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
+		let text = NSAttributedString(string: tip.spoken(star: KeySign.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
 		UIAccessibility.post(notification: .announcement, argument: text)
 	}
 
@@ -297,7 +304,7 @@ final class TipsBar: UIView {
 		if scroll.bounds.size != fitted { fitOffers() }
 	}
 
-	/// Keeps the first offers in sight: a long one is cut rather than the next ones pushed out.
+	/// Keeps the first offers in sight: the last ones leave their room before the first one is cut.
 	private func fitOffers() {
 		NSLayoutConstraint.deactivate(widths)
 		widths = []
@@ -308,7 +315,9 @@ final class TipsBar: UIView {
 		let height = fitted.height - CGFloat(choices.over)
 		guard fitted.width > 0, height > 0, !offers.isEmpty else { return }
 		let place = Double(fitted.width - 2 * TipsBar.inset)
-		let sizes = TipWidths.all(offers.map { Double($0.width(height)) }, width: place, gap: choices.gap, fills: choices.fills)
+		let whole = Set(offers.indices.filter { offers[$0].tip.isWhole })
+		let sizes = TipWidths.all(
+			offers.map { Double($0.width(height)) }, whole: whole, width: place, gap: choices.gap, fills: choices.fills)
 		if choices.centers, sizes.count == 1 {
 			let from = Double(scroll.frame.minX + TipsBar.inset)
 			stackStart.constant += CGFloat(TipWidths.start(of: sizes[0], from: from, place: place, bar: Double(bounds.width)))
@@ -346,7 +355,7 @@ final class TipsBar: UIView {
 		let isOn = kind == .quiet && isQuiet == true
 		if isShort { configuration.contentInsets = .zero }
 		if kind == .space, isShort {
-			configuration.title = "␣"
+			configuration.title = KeySign.space
 		} else if kind == .layouts, !isShort {
 			configuration.title = layoutName
 			configuration.titleLineBreakMode = .byTruncatingTail
@@ -365,11 +374,22 @@ final class TipsBar: UIView {
 		}
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onButton?(kind) })
 		button.accessibilityLabel = KeySign.name(kind)
-		if kind == .layouts { button.accessibilityValue = layoutName }
+		if kind == .layouts, let said = keyboardSaid, !isShort {
+			button.accessibilityLabel = Texts.Keyboards.button.with("keyboard", said)
+			button.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldName)))
+			button.accessibilityCustomActions = [
+				UIAccessibilityCustomAction(name: Texts.Keyboards.mine) { [weak self] _ in
+					self?.onKeyboards?()
+					return true
+				}
+			]
+		} else if kind == .layouts { button.accessibilityValue = layoutName }
 		if kind == .quiet { button.accessibilityValue = isOn ? "Activé" : "Désactivé" }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
 		return button
 	}
+
+	@objc private func heldName(_ press: UILongPressGestureRecognizer) { if press.state == .began { onKeyboards?() } }
 
 	private func offer(_ tip: Tip) -> UIView {
 		let offer = OfferView(tip: tip, look: look, choices: choices)

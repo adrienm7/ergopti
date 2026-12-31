@@ -348,7 +348,8 @@ var LayoutComposer = (function () {
 		let currentModifierMap = '';
 		let currentSelect = null;
 		let currentSet = '';
-		let currentKeyMap = null;
+		// The keys of the keyMap left open: a file may close its set first.
+		let currentKeys = null;
 		let currentAction = null;
 		let inTerminators = false;
 		const readStarts = new Set();
@@ -367,7 +368,7 @@ var LayoutComposer = (function () {
 				if (tag === 'modifierMap') currentModifierMap = '';
 				else if (tag === 'keyMapSelect') currentSelect = null;
 				else if (tag === 'keyMapSet') currentSet = '';
-				else if (tag === 'keyMap') currentKeyMap = null;
+				else if (tag === 'keyMap') currentKeys = null;
 				else if (tag === 'action') currentAction = null;
 				else if (tag === 'terminators') inTerminators = false;
 				continue;
@@ -403,24 +404,24 @@ var LayoutComposer = (function () {
 				if (!model.keyMapSets.has(currentSet)) model.keyMapSets.set(currentSet, new Map());
 			} else if (tag === 'keyMap') {
 				if (currentSet !== '') {
-					currentKeyMap = readInteger(attrs.index, 'keylayout_key_map_index');
+					const index = readInteger(attrs.index, 'keylayout_key_map_index');
 					const sets = model.keyMapSets.get(currentSet);
-					if (!sets.has(currentKeyMap)) sets.set(currentKeyMap, new Map());
+					if (!sets.has(index)) sets.set(index, new Map());
 					if (attrs.baseIndex !== undefined) {
 						if (!model.bases.has(currentSet)) model.bases.set(currentSet, new Map());
 						const base = readInteger(attrs.baseIndex, 'keylayout_base_index');
-						model.bases.get(currentSet).set(currentKeyMap, [attrs.baseMapSet || currentSet, base]);
+						model.bases.get(currentSet).set(index, [attrs.baseMapSet || currentSet, base]);
 					}
-					if (selfClosing) currentKeyMap = null;
+					currentKeys = selfClosing ? null : sets.get(index);
 				}
 			} else if (tag === 'key') {
-				if (currentSet !== '' && currentKeyMap !== null) {
-					const keys = model.keyMapSets.get(currentSet).get(currentKeyMap);
+				if (currentSet !== '' && currentKeys !== null) {
 					const code = readInteger(attrs.code, 'keylayout_key_code');
-					if (keys.has(code)) continue;
-					if (attrs.output !== undefined) keys.set(code, { kind: 'output', value: attrs.output });
+					if (currentKeys.has(code)) continue;
+					if (attrs.output !== undefined)
+						currentKeys.set(code, { kind: 'output', value: attrs.output });
 					else if (attrs.action !== undefined)
-						keys.set(code, { kind: 'action', value: attrs.action });
+						currentKeys.set(code, { kind: 'action', value: attrs.action });
 				}
 			} else if (tag === 'action') {
 				// A repeated id keeps the first action: the later one reads into nowhere.
@@ -633,7 +634,8 @@ var LayoutComposer = (function () {
 				actions[actionId][state] = { output: when.output, next: when.next };
 		}
 		const terminators = {};
-		for (const [state, output] of model.terminators) terminators[state] = output;
+		for (const [state, output] of model.terminators)
+			terminators[state] = isPrintable(output) ? output : '';
 		const built = buildCompositions(actions);
 		return {
 			id,

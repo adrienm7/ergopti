@@ -55,6 +55,7 @@ final class AppModel: ObservableObject {
 	@Published private(set) var screen: Screen
 
 	init() {
+		KeyboardWatch.begin()
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()
@@ -73,6 +74,9 @@ final class AppModel: ObservableObject {
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
+				// iOS reads « -slower 3 » as a setting of the app.
+				let slower = UserDefaults.standard.double(forKey: "slower")
+				try Store.save(slower: slower > 0 ? slower : 1)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
 			Store.followBackups(settings)
@@ -121,7 +125,7 @@ final class AppModel: ObservableObject {
 		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
 	}
 
-	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
+	var layoutName: String { name(ofLayout: settings.layout) }
 
 	// ======= Layouts of the user's own =======
 
@@ -182,6 +186,11 @@ final class AppModel: ObservableObject {
 	/// Takes a layout away: first what names it, then its file, so that a keyboard drawn meanwhile finds it still.
 	func remove(layout id: String) {
 		changing {
+			// The keyboards that had it keep their languages.
+			for var keyboard in settings.keyboards.all where settings.hasKeyboards && keyboard.layout == id {
+				keyboard.layout = Settings.usualLayout
+				change { $0.change(keyboard) }
+			}
 			settings.forget(layout: id)
 			try Store.remove(layout: id)
 		}

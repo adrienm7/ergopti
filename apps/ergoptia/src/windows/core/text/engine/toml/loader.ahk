@@ -721,10 +721,8 @@ _ParseTomlGroupConfig_InvalidatePath(FilePath) {
 		PreviousCritical := Critical("On")
 		try {
 				_TomlLoaderInvalidateCacheRead(FilePath)
-				if _TomlFileCache.Has(FilePath)
-						_TomlFileCache.Delete(FilePath)
-				if _TomlFileSectionCounts.Has(FilePath)
-						_TomlFileSectionCounts.Delete(FilePath)
+				_TOML_ForgetSpellings(_TomlFileCache, FilePath)
+				_TOML_ForgetSpellings(_TomlFileSectionCounts, FilePath)
 		} finally Critical(PreviousCritical)
 		; One file is cached under more than one key: the engine/tooltip resolver
 		; reaches personal_hotstrings.toml as the bare category "personal" while the
@@ -1271,8 +1269,6 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 							continue
 					}
 					Line := Trim(TOML_StripInlineComment(Line), " `t")
-					if (Line == "")
-							continue
 					if (SubStr(Line, 1, 2) == "[[") {
 							; Settings may follow the hotstrings, as the personal editor writes them.
 							; A bundled file has none there, and its thousands of lines are not read.
@@ -1383,8 +1379,6 @@ ReadTomlSectionsOrder(CategoryName, FilePath := "") {
 						continue
 				}
 				Line := Trim(TOML_StripInlineComment(Line), " `t")
-				if (Line == "")
-						continue
 				if (Line == "[_meta]") {
 						InMeta := true
 						continue

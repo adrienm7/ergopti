@@ -29,19 +29,13 @@ final class Ui {
 	static final class Picture extends View {
 
 		private final String icon;
-		private int color;
-		private final int size;
+		private final int color, size;
 
 		Picture(Context c, String icon, int color, int size) {
 			super(c);
 			this.icon = icon;
 			this.color = color;
 			this.size = size;
-		}
-
-		void tint(int color) {
-			this.color = color;
-			invalidate();
 		}
 
 		@Override
@@ -186,7 +180,7 @@ final class Ui {
 		if (lines != null) lines.line(name, "", android.text.TextUtils.join(" ", words), v);
 	}
 
-	/** A row: its name and help on the left, `control` on the right. */
+	/** A row: its name and help on the left, `control` on the right, or nothing there when null. */
 	LinearLayout row(String name, String help, View control) {
 		return row(name, help, new String[0], control);
 	}
@@ -387,20 +381,24 @@ final class Ui {
 		b.setProgressBackgroundTintList(ColorStateList.valueOf(dim));
 		l.addView(b, new LinearLayout.LayoutParams(-1, -2));
 		b.setOnSeekBarChangeListener(
-			new SeekBar.OnSeekBarChangeListener() {
+			new Slid() {
 				public void onProgressChanged(SeekBar x, int p, boolean user) {
 					String shown = min + p * step + unit;
 					v.setText(shown);
 					if (user) then.chosen(min + p * step);
 				}
-
-				public void onStartTrackingTouch(SeekBar x) {}
-
-				public void onStopTrackingTouch(SeekBar x) {}
 			}
 		);
 		put(l);
 		if (lines != null) lines.line(name, "", "", l);
+	}
+
+	/** Where a bar was dragged to, at each step: neither the landing of the finger nor its leaving changes anything. */
+	abstract static class Slid implements SeekBar.OnSeekBarChangeListener {
+
+		public final void onStartTrackingTouch(SeekBar x) {}
+
+		public final void onStopTrackingTouch(SeekBar x) {}
 	}
 
 	/** A row that opens the list of its choices. */
