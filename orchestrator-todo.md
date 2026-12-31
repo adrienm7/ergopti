@@ -262,6 +262,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Launcher mutation, 31 Dec 11:20**: part 1 `swift-fin` 24e720071a, part 2 `swift-rights` fab80687e4 (97.62 %), part 3 `swift-network` 849a68d3de (95.63 %, holds both but fab80687e4). Mac CI of the three: 52946359518. Left: `ManagedHTTPWorker` 272-277 needs a source change under the reviewed reference (the maintainer renews it, QUESTION to ask once with the four network files); a Mac run of `ManagedNetworkAppleAnswersTests`.
 - [ ] **iOS screens**: 3,433 of 5,154 lines run (66.6 %); `coverage-phones`' session goes on in `ios_screen_coverage`.
 - [ ] **To try on a real Windows, once `feature-packages` is on `dev`**: a field report from a source run with a custom `ConfigDirPath`; `run-windows-group7-trace.ps1` starts (it looked for its native sources in a former folder).
+- [ ] **Decided on 31 December, 11:25**: the session of `no-repo-paths` may delete its three temporary folders (its worktrees stay); personal hotstrings from a computer to a phone, and the final mark on phones: IN the 2.0 (session of `android-typing-rest`, both phones). Still open: the demonstration extension pack, the mirror of the two noun files.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
