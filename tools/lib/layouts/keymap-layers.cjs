@@ -485,6 +485,7 @@ module.exports = {
 	REGISTRY_PATH,
 	VOCABULARY_PATH,
 	RECOMMENDED_PATH,
+	MAX_INTEGER_DIGITS,
 	loadContext,
 	loadLayers,
 	parseChords,

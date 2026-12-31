@@ -113,6 +113,11 @@ function plant(box, { rows, skipped, shared }) {
 		`${ANDROID}/tools/make-data.cjs`,
 		'module.exports = { statistics: () => ({ days: 30 }) };'
 	);
+	box.plant('layers/advised.toml', 'the advised layer');
+	box.plant(
+		'tools.lib/layouts/layer-vocabulary.cjs',
+		`module.exports = { layerVocabulary: () => ({ version: 1 }), RECOMMENDED_PATH: ${JSON.stringify(box.at('layers/advised.toml'))} };`
+	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
 	for (const language of ['french', 'english'])
@@ -186,12 +191,22 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
-		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...[
+			'advised.toml',
+			'boards.json',
+			'braille',
+			'clipboard.json',
+			'emoji-license.txt',
+			'emoji-list.txt'
+		],
+		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json'],
+		...['layer_vocabulary.json', 'layouts'],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
 	assert.deepEqual(box.json(`${CARRIED}/statistics.json`), { days: 30 });
+	assert.deepEqual(box.json(`${CARRIED}/layer_vocabulary.json`), { version: 1 });
+	assert.equal(box.read(`${CARRIED}/advised.toml`), 'the advised layer');
 	assert.equal(box.read(`${CARRIED}/emoji-words.txt`), 'words of the emojis');
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]

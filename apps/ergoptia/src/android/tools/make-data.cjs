@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const { layerVocabulary } = require(repoPaths.abs('tools.lib', 'layouts', 'layer-vocabulary.cjs'));
 const { sequences } = require('./sequence-texts.cjs');
 const { texts: workflows } = require('./workflow-texts.cjs');
 
@@ -320,7 +321,8 @@ function sharedClass() {
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: texts()
+			Texts: texts(),
+			LayerVocabulary: layerVocabulary()
 		}
 	);
 }

@@ -115,6 +115,11 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	for (const parts of REAL)
 		plant(parts.join('/'), fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
+	// Its own tests hold the vocabulary of the layers to the files of the computers.
+	plant(
+		'tools.lib/layouts/layer-vocabulary.cjs',
+		'module.exports = { layerVocabulary: () => ({ version: 1 }) };'
+	);
 	plant(
 		'tools.lib/published-words.cjs',
 		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(

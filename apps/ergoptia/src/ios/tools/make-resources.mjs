@@ -22,6 +22,10 @@ import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 import { EVEN, isSound } from './sound-row.mjs';
 
+const { default: layerWords } = await import(
+	pathToFileURL(repoPaths.abs('tools.lib', 'layouts', 'layer-vocabulary.cjs'))
+);
+
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
@@ -439,6 +443,16 @@ function checkedPages() {
 	return pages;
 }
 
+/** Writes what a layer file may name, and the layer Ergopti advises. */
+function layers() {
+	fs.writeFileSync(
+		path.join(RESOURCES, 'layer_vocabulary.json'),
+		JSON.stringify(layerWords.layerVocabulary())
+	);
+	const advised = layerWords.RECOMMENDED_PATH;
+	fs.copyFileSync(advised, path.join(RESOURCES, path.basename(advised)));
+}
+
 /** Writes the settings and what the tests compare them with; gives how many there are. */
 function settings() {
 	const pages = checkedPages();
@@ -486,6 +500,7 @@ function everything() {
 	fs.mkdirSync(RESOURCES, { recursive: true });
 	const count = settings();
 	wraps();
+	layers();
 	shared();
 	words();
 	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);
