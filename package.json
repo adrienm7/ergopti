@@ -51,6 +51,7 @@
 		"test:linux:nix-native": "node ./tools/test/run-linux-nix-native.cjs",
 		"test:linux:nix-source": "node ./tools/test/test-linux-nix-native.cjs",
 		"test:compact-bundle-sources": "node ./tools/test/test-compact-bundle-sources.cjs",
+		"test:windows-bundle-installation": "node ./tools/test/test-windows-bundle-installation.cjs",
 		"test:compact-lua-payload": "node ./tools/test/test-compact-lua-payload.cjs",
 		"test:recompress-zip": "node ./tools/test/test-recompress-zip.cjs",
 		"test:ai-catalog-validators": "node ./tools/test/test-ai-catalog-validators.cjs",

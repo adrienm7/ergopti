@@ -550,6 +550,15 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-corpus-tree-pack.cjs"],
 			"repro": "npm run test:corpus-tree-pack"
+		},
+		{
+			"id": "js-windows-bundle-installation",
+			"ordinal": 1488,
+			"name": "every file of the Windows bundle installs as the build inventoried it",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-bundle-installation.cjs"],
+			"repro": "npm run test:windows-bundle-installation",
+			"requires": ["python3"]
 		}
 	]
 }
