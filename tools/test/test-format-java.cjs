@@ -39,10 +39,10 @@ function write(file, text) {
 	fs.writeFileSync(at(file), text);
 }
 /** Checks the named files as the pre-push gate does. */
-function checkChanged(files, { main } = format) {
+function checkChanged(files) {
 	const scope = path.join(root, '.git', 'scope');
 	fs.writeFileSync(scope, files.map((file) => `${file}\0`).join(''));
-	return main(['--check-changed'], { root, env: { VERIFY_CHANGE_SCOPE: scope } });
+	return format.main(['--check-changed'], { root, env: { VERIFY_CHANGE_SCOPE: scope } });
 }
 
 /** A tracked Java file deleted from the folder is not given to its formatter. */
@@ -58,24 +58,6 @@ async function wholeTree() {
 	assert.equal(await format.main(['--write'], { root, ruff }), 0);
 	assert.equal(read('app/src/A.java'), CLEAN);
 	git('rm', '-q', '--cached', 'app/src/Gone.java');
-}
-
-/** What a check says when the system kills the formatter of Java, which then has no status. */
-function killed(check) {
-	const { spawnSync } = childProcess;
-	childProcess.spawnSync = (command, args, options) =>
-		args.some((arg) => arg.includes('prettier-java'))
-			? { status: null, signal: 'SIGKILL' }
-			: spawnSync(command, args, options);
-	const formatPath = require.resolve('../lint/format.cjs');
-	const { [formatPath]: loaded } = require.cache;
-	delete require.cache[formatPath];
-	try {
-		return check(require(formatPath));
-	} finally {
-		childProcess.spawnSync = spawnSync;
-		require.cache[formatPath] = loaded;
-	}
 }
 
 /** Every command, on the planted checkout. */
@@ -113,7 +95,7 @@ async function run() {
 	const options = process.env.NODE_OPTIONS;
 	process.env.NODE_OPTIONS = `${options ?? ''} --require ${JSON.stringify(dying)}`;
 	try {
-		assert.equal(checkChanged('app/src/A.java'), 1, 'A killed formatter is no success');
+		assert.equal(checkChanged(['app/src/A.java']), 1, 'A killed formatter is no success');
 	} finally {
 		if (options === undefined) delete process.env.NODE_OPTIONS;
 		else process.env.NODE_OPTIONS = options;
@@ -131,11 +113,6 @@ async function run() {
 
 	write('app/src/A.java', CLEAN);
 	assert.equal(checkChanged(['app/src/A.java']), 0);
-	assert.equal(
-		killed((again) => checkChanged(['app/src/A.java'], again)),
-		1,
-		'A killed formatter is no success'
-	);
 }
 
 run()

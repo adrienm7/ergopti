@@ -290,7 +290,8 @@ test('a run past its time is killed, and one that survives stops the rest', asyn
 		{
 			...soon,
 			ahk: stuck((child) => (signal) => {
-				setImmediate(() => child.emit('close', null, signal));
+				// Before any timer: a loaded host lets the wait for the end expire first.
+				process.nextTick(() => child.emit('close', null, signal));
 				return true;
 			})
 		},
