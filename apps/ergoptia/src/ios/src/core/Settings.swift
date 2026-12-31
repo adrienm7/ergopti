@@ -479,7 +479,9 @@ public struct Settings: Equatable, Sendable {
 
 	/// Gives these signs to the long presses of a layout, and to no other of its keys.
 	public mutating func hold(_ signs: [String: String], of layout: String) {
-		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(signs.isEmpty ? [:] : [layout: signs]) { $1 }
+		var all = saved.held ?? [:]
+		all[layout] = signs.isEmpty ? nil : signs
+		saved.held = all
 	}
 
 	/// Types with a layout that is only tried: it is none of those used.

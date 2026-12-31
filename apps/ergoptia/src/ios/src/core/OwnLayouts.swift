@@ -45,9 +45,15 @@ public struct OwnLayout: Sendable {
 		(self.held, self.id, self.isUsed) = (held, id, isUsed)
 	}
 
+	/// The names a JSON file gives and what each holds.
+	static func object(_ json: Data) throws -> [String: Any] {
+		guard let object = try JSONSerialization.jsonObject(with: json) as? [String: Any] else { throw KeyboardDataError("no object in the file") }
+		return object
+	}
+
 	/// The file of a layout under another name.
 	public static func renamed(_ json: Data, to name: String) throws -> Data {
-		var layout = try JSONSerialization.jsonObject(with: json) as? [String: Any] ?? [:]
+		var layout = try object(json)
 		layout[OwnLayout.name] = name.trimmingCharacters(in: .whitespacesAndNewlines)
 		return try JSONSerialization.data(withJSONObject: layout, options: .sortedKeys)
 	}

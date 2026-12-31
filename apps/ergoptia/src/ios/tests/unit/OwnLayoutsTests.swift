@@ -78,12 +78,16 @@ final class OwnLayoutsTests: XCTestCase {
 		XCTAssertEqual(changed.id, "own-une")
 		XCTAssertFalse(changed.isUsed)
 		XCTAssertEqual(try Layout(id: "a", json: OwnLayout.renamed(changed.json, to: " Deux ")).name, "Deux")
+		XCTAssertThrowsError(try OwnLayout.renamed(Data("[]".utf8), to: "Deux"))
 	}
 
 	func testSaysWhyOneIsRefused() {
 		assertRefused(["layout": OwnLayoutsTests.layout(" "), "held": [:] as [String: String]], Texts.OwnLayouts.nameless)
 		assertRefused(
 			["layout": OwnLayoutsTests.layout("Une", keys: 19), "held": [:] as [String: String]], Texts.OwnLayouts.few.with("least", 20))
+		var nameless = OwnLayoutsTests.layout("Une")
+		nameless["name"] = nil
+		assertRefused(["layout": nameless, "held": [:] as [String: String]], Texts.OwnLayouts.nameless)
 		assertRefused(["layout": OwnLayoutsTests.layout("Une")], "add")
 		assertRefused(["held": [:] as [String: String]], "add")
 		var damaged = OwnLayoutsTests.layout("Une")
@@ -94,7 +98,7 @@ final class OwnLayoutsTests: XCTestCase {
 	/// Two layouts are two files, whatever the writing of their names.
 	func testEachNameHasItsFile() {
 		var files: Set<String> = []
-		let names = ["Русская", "العربية", "日本語", "Ελληνικά", "Ma disposition", "Ma-disposition 2", "😀", "--", "Cle\u{301}", "\u{301}", "Ma disposition"]
+		let names = ["Русская", "العربية", "日本語", "Ελληνικά", "Ma disposition", "Ma-disposition 2", "😀", "--", "Cle\u{301}", "\u{301}", "Ma disposition", "Une – deux"]
 		let ids = names.map { name -> String in
 			let id = OwnLayout.free(name, isTaken: files.contains)
 			files.insert(id)
@@ -108,6 +112,8 @@ final class OwnLayoutsTests: XCTestCase {
 		XCTAssertEqual(ids[6], "own--1b0d63")
 		XCTAssertEqual(ids[8], "own-cle")
 		XCTAssertEqual(ids[10], "own-ma-disposition-3")
+		// A sign that is no letter takes nothing from the name.
+		XCTAssertEqual(ids[11], "own-une-deux")
 	}
 
 	/// A copy holds the keys and the long presses that were changed, under a name nobody has.
@@ -178,6 +184,8 @@ final class OwnLayoutsTests: XCTestCase {
 		XCTAssertEqual(layout.value("KeyB", []), "ß")
 		XCTAssertEqual(layout.value("KeyB", .altgr), "€")
 		XCTAssertEqual(layout.value("KeyN", []), azerty.value("KeyN", []))
+		// A level nothing is said of gives nothing.
+		XCTAssertEqual(azerty.changed(["KeyB": ["ß"]]).rows["KeyB"], ["ß", nil, nil, nil])
 		XCTAssertEqual(settings.ownKeys("ergopti"), [:])
 		// As Android writes it in a backup, and back.
 		let file = try Backup.write(settings, layouts: [:])

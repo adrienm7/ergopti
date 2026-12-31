@@ -32,7 +32,7 @@ public struct AppPages: Decodable, Sendable {
 		public func read<Content: Decodable>(_ type: Content.Type) throws -> Content { try JSONDecoder().decode(type, from: data) }
 
 		/// What goes with it, whatever it is.
-		public func values() throws -> [String: Any] { try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:] }
+		public func values() throws -> [String: Any] { try OwnLayout.object(data) }
 	}
 
 	/// The scheme the pages are read through: no network answers it, the application alone does.
@@ -95,7 +95,8 @@ public struct AppPages: Decodable, Sendable {
 
 	/// What the application says.
 	public func say(_ name: String, _ data: [String: Any]) throws -> String {
-		let all = data.merging(["v": version, "do": name]) { $1 }
+		var all = data
+		(all["v"], all["do"]) = (version, name)
 		return String(decoding: try JSONSerialization.data(withJSONObject: all, options: .sortedKeys), as: UTF8.self)
 	}
 }
