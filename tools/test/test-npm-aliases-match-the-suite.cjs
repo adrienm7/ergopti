@@ -216,6 +216,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Real Chromium chooses, presses and changes keys in the keyboards editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	path.posix.join(repoPaths.rel('tools.test'), 'browser', 'keyboards-editor.playwright.cjs'),
+	// Real Chromium runs the script that finds the status messages of the Linux
+	// windows; the shared UI browser lane of Core / js runs it as its own step.
+	repoPaths.rel('tools.test', 'browser', 'linux-status-speech.playwright.cjs'),
 	// Real Chromium searches, moves and picks in the emoji picker; the shared UI
 	// browser lane of Core / js runs it as its own step.
 	repoPaths.rel('tools.test', 'browser', 'emoji-picker.playwright.cjs'),

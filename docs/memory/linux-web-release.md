@@ -757,8 +757,12 @@ search field (`type="search"`, or the role searchbox) never tells the active cho
 the list it drives and crashes the page when it names that list with `aria-controls`; a
 combo box tells it. A count written while the user types is dropped behind the active
 choice: `common/ui/search_status.js` waits for the typing to stop. WebKitGTK sends no
-event when the text of a page changes, so Orca says no status line of our windows on
-Linux, whatever the page does; the ATK `notification` signal of the GTK window is said.
+event when the text of a page changes, whatever the page does:
+`common/ui/status_speech.js` finds the live regions of every page and the driver says them
+with the ATK `notification` signal of the GTK window (proof:
+`tests/hardware/desktop/run_status_speech.sh`). Emit such a signal through GObject with
+FFI, never with lgi: lgi 0.9.2 corrupts the memory of the process at the second one that
+carries a text.
 2.52.0 crashed with Orca on any moving `aria-activedescendant`; Ubuntu's update repairs it.
 
 ### project-linux-webkit-takes-sigusr1
