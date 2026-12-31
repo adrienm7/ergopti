@@ -181,7 +181,7 @@ id = "typing"
 title = "Frappe"
 symbol = "hand.tap"
 rows = [
-	{ id = "openWith", without = ["dictation"] },
+	{ id = "openWith", without = ["dictation"], help = "À chaque ouverture, même quand l’application ouvre le clavier seule : iOS ne dit pas si un doigt l’a demandé. Un appui long sur un bouton de la barre le choisit aussi" },
 	{ id = "momentary" },
 	{ id = "caps" },
 	{ id = "listCase" },
