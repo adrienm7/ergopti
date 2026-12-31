@@ -380,13 +380,7 @@ LearnedWords_WindowTeaches() {
 	; The metrics may be off, and their cache with them: it is brought up to date here.
 	MF_RefreshFocus()
 	Front := MF_GetFocusSnapshot()
-	if !Front.valid
-		return false
-	for , Pattern in MF_PRIVATE_TITLE_PATTERNS {
-		if RegExMatch(Front.title, Pattern)
-			return false
-	}
-	return true
+	return Front.valid && !MF_IsPrivateTitle(Front.title)
 }
 
 /** Forgets every state (tests). */

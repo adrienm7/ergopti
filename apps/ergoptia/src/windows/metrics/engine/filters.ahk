@@ -30,6 +30,7 @@
 
 #Requires Autohotkey v2.0+
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
+#Include %A_LineFile%\..\..\..\_generated\private_windows.ahk
 
 
 
@@ -523,18 +524,33 @@ _MF_CancelFocusTimerNative(FocusTimerFn) {
 ; ====================================
 ; ====================================
 
-; Heuristic patterns for private browsing windows. The match is on the
-; window title and is intentionally generous — false positives mean
-; "we logged a bit less than we could have", which is the safe direction.
-global MF_PRIVATE_TITLE_PATTERNS := [
-		"i)\bInPrivate\b",
-		"i)\bIncognito\b",
-		"i)\bPrivate Browsing\b",
-		"i)\(Private\)",
-		"i)Navigation privée",
-		"i)Privé",
-		"i)Privater Modus"
-]
+/**
+ * Whether a window title marks a private window: the list of the three systems, in any
+ * case. Generous on purpose: a false positive only means logging less.
+ * @param {String} Title
+ * @returns {Boolean}
+ */
+MF_IsPrivateTitle(Title) {
+	for Marker in PrivateWindowMarkers() {
+		; Both ways: the first folds A to Z only, the second would tell « i » from « I » in Turkish.
+		if _MF_TitleHolds(Title, Marker, "Off") || _MF_TitleHolds(Title, Marker, "Locale")
+			return true
+	}
+	return false
+}
+
+; Whether a title holds a marker as whole words: « InPrivately » marks nothing. Only an
+; unaccented letter or a digit ends a word here, as in the shared matcher.
+_MF_TitleHolds(Title, Marker, CaseSense) {
+	static Joined := "^[A-Za-z0-9_]{2}$"
+	At := 0
+	while (At := InStr(Title, Marker, CaseSense, At + 1)) {
+		Before := At > 1 ? SubStr(Title, At - 1, 2) : ""
+		if !RegExMatch(Before, Joined) && !RegExMatch(SubStr(Title, At + StrLen(Marker) - 1, 2), Joined)
+			return true
+	}
+	return false
+}
 
 ; System-auth windows. Both process names AND class names — UAC consent
 ; runs in consent.exe but the credential prompt that shows up for sudo-
@@ -813,7 +829,7 @@ MF_StopFocusRefresh(NativeCancelFn := 0) {
 ; the privacy filters matches, or because focus could not be classified safely.
 MF_ShouldFilter() {
 		; Last window title the private-browsing pattern scan ran on, with its
-		; verdict. The seven RegExMatch calls below used to run on EVERY logged
+		; verdict. The scan of the list used to run on EVERY logged
 		; event; the title they read only changes when MF_RefreshFocus publishes a
 		; new snapshot (50 ms TTL), so scanning it again per keystroke re-derived a
 		; value that could not have changed. Same build-then-swap discipline as
@@ -874,16 +890,9 @@ MF_ShouldFilter() {
 		if MetricsFilters.private_browsing && title != "" {
 				memo := _private_memo
 				; Case-sensitive compare: two titles differing only in case are two
-				; different titles, and the patterns are already case-insensitive.
+				; different titles, and the list is read in any case.
 				if (title !== memo.title) {
-						is_private := false
-						for _, pat in MF_PRIVATE_TITLE_PATTERNS {
-								if RegExMatch(title, pat) {
-										is_private := true
-										break
-								}
-						}
-						memo := { title: title, is_private: is_private }
+						memo := { title: title, is_private: MF_IsPrivateTitle(title) }
 						_private_memo := memo
 				}
 				if memo.is_private
@@ -920,12 +929,8 @@ MF_ShouldFilterFor(app, title) {
 				return true
 
 		; 3. Private browsing (title pattern match).
-		if (MetricsFilters.private_browsing && title != "") {
-				for _, pat in MF_PRIVATE_TITLE_PATTERNS {
-						if RegExMatch(title, pat)
-								return true
-				}
-		}
+		if (MetricsFilters.private_browsing && MF_IsPrivateTitle(title))
+				return true
 		return false
 }
 

@@ -75,13 +75,14 @@ class MetricsFilters {
 
 global MF_SYSTEM_AUTH_PROCESSES := Map("consent.exe", true)
 global MF_SYSTEM_AUTH_CLASSES := Map("ConsentUI", true)
-global MF_PRIVATE_TITLE_PATTERNS := ["i)Incognito"]
 global KLPW_CACHE_TTL_MS := 2000
 global _KLSCF_NativeCalls := Map("cheap", 0, "schedule", 0, "flush", 0)
 global _KLSCF_TimestampPort := 0
 
 ; Native focus/classification ports are controlled. Production cache, stop,
 ; privacy admission, close ownership and central queue mutation remain real.
+MF_IsPrivateTitle(Title) => InStr(Title, "Incognito") > 0
+
 KL_FocusedHostHwnd() {
 	return 71
 }

@@ -1,0 +1,491 @@
+{
+	"_description": "Titles of private and ordinary windows, by language and browser. Windows, macOS and Linux replay them against the list of catalog/common/private_windows.json; every word of the list has at least one title here.",
+	"cases": [
+		{
+			"language": "en",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Private Browsing",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox — Private Browsing",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "firefox",
+			"title": "Example — Navigation privée de Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "de",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Privater Modus",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Navegación privada",
+			"private": true
+		},
+		{
+			"language": "it",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Navigazione anonima",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "firefox",
+			"title": "Example — Navegação privada do Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "nl",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox-privénavigatie",
+			"private": true
+		},
+		{
+			"language": "da",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Privat browsing",
+			"private": true
+		},
+		{
+			"language": "no",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Privat nettlesing",
+			"private": true
+		},
+		{
+			"language": "sv",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Privat surfning",
+			"private": true
+		},
+		{
+			"language": "pl",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox — tryb prywatny",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "firefox",
+			"title": "Example — Anonymní prohlížení Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"browser": "firefox",
+			"title": "Example — Приватный просмотр Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"browser": "firefox",
+			"title": "Example — Приватний перегляд Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox Gizli Gezinti",
+			"private": true
+		},
+		{
+			"language": "ar",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox التصفح الخاص",
+			"private": true
+		},
+		{
+			"language": "he",
+			"browser": "firefox",
+			"title": "Example — גלישה פרטית של Mozilla Firefox",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox プライベートブラウジング",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox 사생활 보호 모드",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox 隐私浏览",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox — navegação privativa",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox 隱私瀏覽模式",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Navigation privée)",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "it",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "nl",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "pl",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Incognito)",
+			"private": true
+		},
+		{
+			"language": "de",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "da",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "no",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "sv",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Inkognito)",
+			"private": true
+		},
+		{
+			"language": "es",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Incógnito)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (navegação anônima)",
+			"private": true
+		},
+		{
+			"language": "pt",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (janela anônima)",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (anonymní okno)",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (anonymní režim)",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (инкогнито)",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (анонімне вікно)",
+			"private": true
+		},
+		{
+			"language": "uk",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (анонімний режим)",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Gizli pencere)",
+			"private": true
+		},
+		{
+			"language": "tr",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (Gizli mod)",
+			"private": true
+		},
+		{
+			"language": "ar",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (التصفّح المتخفي)",
+			"private": true
+		},
+		{
+			"language": "he",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (חלון פרטי)",
+			"private": true
+		},
+		{
+			"language": "he",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (מצב פרטי)",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (गुप्त विंडो)",
+			"private": true
+		},
+		{
+			"language": "hi",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (गुप्त मोड)",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (シークレット ウインドウ)",
+			"private": true
+		},
+		{
+			"language": "ja",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (シークレット モード)",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (시크릿 창)",
+			"private": true
+		},
+		{
+			"language": "ko",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (시크릿 모드)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (无痕模式)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (无痕式窗口)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (無痕模式)",
+			"private": true
+		},
+		{
+			"language": "zh",
+			"browser": "chrome",
+			"title": "Example - Google Chrome (無痕視窗)",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "edge",
+			"title": "Example - [InPrivate] - Microsoft Edge",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "other",
+			"title": "Example - Anonymous",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "other",
+			"title": "Example (Private)",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example - onglet privé",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example (fenêtre privée)",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example - mode privé",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example (Privé)",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example - Privé",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "other",
+			"title": "Example — Privé",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "firefox",
+			"title": "EXAMPLE — MOZILLA FIREFOX PRIVATE BROWSING",
+			"private": true
+		},
+		{
+			"language": "fr",
+			"browser": "firefox",
+			"title": "NAVIGATION PRIVÉE DE MOZILLA FIREFOX",
+			"private": true
+		},
+		{
+			"language": "cs",
+			"browser": "firefox",
+			"title": "ANONYMNÍ PROHLÍŽENÍ MOZILLA FIREFOX",
+			"private": true
+		},
+		{
+			"language": "ru",
+			"browser": "firefox",
+			"title": "ПРИВАТНЫЙ ПРОСМОТР MOZILLA FIREFOX",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "edge",
+			"title": "example - [inprivate] - microsoft edge",
+			"private": true
+		},
+		{
+			"language": "en",
+			"browser": "firefox",
+			"title": "Example — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "chrome",
+			"title": "Example - Google Chrome",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "edge",
+			"title": "InPrivately — Microsoft Edge",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "chrome",
+			"title": "Incognitos: a story - Google Chrome",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "edge",
+			"title": "Example - Microsoft Edge",
+			"private": false
+		},
+		{
+			"language": "en",
+			"browser": "firefox",
+			"title": "Private lessons — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "fr",
+			"browser": "firefox",
+			"title": "Cours privés — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "fr",
+			"browser": "firefox",
+			"title": "Protéger sa vie privée — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "de",
+			"browser": "firefox",
+			"title": "Privatadresse — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "ru",
+			"browser": "firefox",
+			"title": "Частный дом — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "ja",
+			"browser": "firefox",
+			"title": "プライベート — Mozilla Firefox",
+			"private": false
+		},
+		{
+			"language": "zh",
+			"browser": "firefox",
+			"title": "隐私政策 — Mozilla Firefox",
+			"private": false
+		}
+	]
+}

@@ -581,6 +581,11 @@
 			"field": "format_version"
 		},
 		{
+			"id": "metrics-private-windows",
+			"files": ["{metrics}/catalog/common/private_windows.json"],
+			"version": 1
+		},
+		{
 			"id": "metrics-vault",
 			"files": ["{metrics}/catalog/common/vault.json"],
 			"version": 1

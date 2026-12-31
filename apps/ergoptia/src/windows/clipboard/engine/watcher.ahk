@@ -29,7 +29,6 @@
  *   nothing copied there is ever kept.
  */
 ClipboardWatch_Place() {
-	global MF_PRIVATE_TITLE_PATTERNS
 	if SFD_IsInputDesktopLocked()
 		return ""
 	Hwnd := WIGetForegroundHwnd()
@@ -38,13 +37,8 @@ ClipboardWatch_Place() {
 	if (Hwnd && WMHandleOwnedByThisProcess(Hwnd)) || SFD_IsSecureApp(App)
 			|| (Owner && SFD_IsSecureApp(WIGetProcessName(Owner)))
 		return ""
-	Title := Hwnd ? WMGetTitle(Hwnd) : "", Private := false
-	for Pattern in MF_PRIVATE_TITLE_PATTERNS {
-		if RegExMatch(Title, Pattern)
-			Private := true
-	}
 	return Map("app", App, "label", ClipboardWatch_Label(Hwnd, App), "locked", false,
-		"password", SFD_WithholdsExpansion() ? true : false, "private", Private)
+		"password", SFD_WithholdsExpansion() ? true : false, "private", Hwnd ? MF_IsPrivateTitle(WMGetTitle(Hwnd)) : false)
 }
 
 /**

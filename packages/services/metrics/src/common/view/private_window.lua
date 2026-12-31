@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Private-Browsing Window Detection (shared)
 --- DESCRIPTION:
---- The one list of window-title markers that identify a private / incognito
---- browser window, plus the matcher that applies it.
+--- The matcher that tells a private / incognito browser window from its title, over
+--- the one list of markers the three systems share.
 ---
 --- WHY THIS MODULE EXISTS:
 --- "Keystrokes typed while a private browser window is focused must be dropped"
@@ -15,7 +15,7 @@
 --- a shared corpus cannot live in one driver's private variable.
 ---
 --- FEATURES & RATIONALE:
---- 1. Case-insensitive substring match. Browsers append the marker to the title
+--- 1. Case-insensitive match of whole words. Browsers append the marker to the title
 ---    in varying positions and casings ("… — Private Browsing", "… - Incognito"),
 ---    and an exact match would silently stop filtering after any cosmetic
 ---    upstream change.
@@ -36,22 +36,9 @@ local UnicodeCase = require("core.text.engine.unicode_case")
 -- ============================
 -- ============================
 
---- Window-title markers used by the major browsers for a private session.
---- Firefox: "Private Browsing". Chrome/Chromium/Brave/Opera: "Incognito".
---- Edge: "InPrivate". Safari (localised builds) and several forks: "Anonymous".
-M.KEYWORDS = {
-	"Private Browsing",
-	"Incognito",
-	"InPrivate",
-	"Anonymous",
-	-- Firefox's browser-main-private-window-title in its shipped translations.
-	-- https://github.com/mozilla-l10n/firefox-l10n/tree/master
-	"Navigation privée", "Privater Modus", "Navegación privada", "Navigazione anonima",
-	"navegação privativa", "privénavigatie", "tryb prywatny", "Приватный просмотр",
-	"Приватний перегляд", "Gizli Gezinti", "プライベートブラウジング", "사생활 보호 모드",
-	"隐私浏览", "التصفح الخاص", "Anonymní prohlížení", "Privat browsing",
-	"Privat surfning", "Privat nettlesing", "גלישה פרטית",
-}
+--- Window-title markers of a private session, by browser and language: private_windows.json,
+--- which Windows reads too.
+M.KEYWORDS = require("metrics.engine.view.private_window_data")
 
 
 
@@ -70,6 +57,22 @@ local lowered_keywords, keywords_owner, keyword_count = {}, nil, 0
 local function lower(value)
 	if not value:find("[\128-\255]") then return value:lower() end
 	return UnicodeCase.lower(value)
+end
+
+--- Whether a title holds a marker as whole words: « InPrivately » marks nothing. Only an
+--- unaccented letter or a digit ends a word here, as in the matcher of Windows.
+--- @param title string In lower case.
+--- @param marker string In lower case.
+--- @return boolean
+local function holds(title, marker)
+	local at = 1
+	while true do
+		local first, last = title:find(marker, at, true)
+		if not first then return false end
+		local before, after = title:sub(first - 1, first), title:sub(last, last + 1)
+		if not (first > 1 and before:find("^[%w_][%w_]$")) and not after:find("^[%w_][%w_]$") then return true end
+		at = first + 1
+	end
 end
 
 --- Reports whether a window title marks a private/incognito browser window.
@@ -94,7 +97,7 @@ function M.matches(title, extra_keywords)
 			cached.ascii = not cached.value:find("[\128-\255]")
 			lowered_keywords[index] = cached
 		end
-		if (not ascii_title or cached.ascii) and haystack:find(cached.value, 1, true) then return true end
+		if (not ascii_title or cached.ascii) and holds(haystack, cached.value) then return true end
 	end
 
 	if type(extra_keywords) == "table" then

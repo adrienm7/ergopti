@@ -19,7 +19,7 @@
 
 #Requires AutoHotkey v2.0
 
-; One line per case-insensitive heuristic of MF_PRIVATE_TITLE_PATTERNS, in its locales.
+; The titles the first list of Windows knew.
 global _MFP_PRIVATE_TITLES := ["Site - InPrivate", "Site - Incognito", "Site - Private Browsing",
 	"Site (Private)", "Site - Navigation privée", "Site - Privé", "Site - Privater Modus"]
 
@@ -36,10 +36,10 @@ global _MFP_PRIVATE_TITLES := ["Site - InPrivate", "Site - Incognito", "Site - P
 _MFP_ScanIsMemoizedOnTheTitle() {
 	Body := _DriverFuncBody("MF_ShouldFilter")
 	GuardPos := InStr(Body, "title !== memo.title")
-	LoopPos := InStr(Body, "for _, pat in MF_PRIVATE_TITLE_PATTERNS")
-	Assert(LoopPos > 0, "MF_ShouldFilter must scan MF_PRIVATE_TITLE_PATTERNS")
+	LoopPos := InStr(Body, "MF_IsPrivateTitle(title)")
+	Assert(LoopPos > 0, "MF_ShouldFilter must ask MF_IsPrivateTitle")
 	Assert(GuardPos > 0 and GuardPos < LoopPos,
-		"the pattern loop must sit behind a title-change guard: seven RegExMatch calls per keystroke re-derive a value that only changes when the focus refresh publishes a new title")
+		"the scan of the list must sit behind a title-change guard: at each key it would derive again a value that only changes when the focus refresh publishes a new title")
 }
 Test("metrics_filters: the private-browsing title scan is memoized (metrics-private-title-regex-per-event)",
 	_MFP_ScanIsMemoizedOnTheTitle)

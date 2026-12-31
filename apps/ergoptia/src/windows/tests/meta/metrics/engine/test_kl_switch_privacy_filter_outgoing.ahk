@@ -44,7 +44,7 @@ _KLSPF_ShouldFilterForExists() {
 		. "caller-supplied (app, title) pair, not the live focused window (F9)")
 	Assert(InStr(Body, "disabled_apps.Has(proc)") > 0,
 		"MF_ShouldFilterFor must check the disabled-apps exclusion list against the supplied app (F9)")
-	Assert(InStr(Body, "MF_PRIVATE_TITLE_PATTERNS") > 0,
+	Assert(InStr(Body, "MF_IsPrivateTitle") > 0,
 		"MF_ShouldFilterFor must check the private-browsing title patterns against the supplied title (F9)")
 }
 Test("metrics_filters: MF_ShouldFilterFor evaluates an explicit (app, title) pair (F9)",

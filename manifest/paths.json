@@ -326,6 +326,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/view/private_window_data.lua",
+			"from": ["{metrics}/_generated/view/private_window_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/view/studio_ngrams_contract.lua",
 			"from": ["{metrics}/_generated/view/studio_ngrams_contract.lua"],
 			"generated": true

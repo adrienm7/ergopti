@@ -4280,6 +4280,19 @@
 				"meta_keys.st": ["string"]
 			}
 		},
+		"metrics-private-windows": {
+			"version": 1,
+			"shape": {
+				"_description": ["string"],
+				"markers": ["list"],
+				"markers[]": ["table"],
+				"markers[].browsers": ["list"],
+				"markers[].browsers[]": ["string"],
+				"markers[].languages": ["list"],
+				"markers[].languages[]": ["string"],
+				"markers[].text": ["string"]
+			}
+		},
 		"metrics-vault": {
 			"version": 1,
 			"shape": {

@@ -155,6 +155,8 @@ batches):
   the build.
 - `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the
   n-gram markers and the trigger lowercasing profile the codegens project.
+- `catalog/common/private_windows.json`: the words that mark a private window in its
+  title, by browser and language, projected to the three systems.
 - `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon
   (its README explains each section).
 - `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the

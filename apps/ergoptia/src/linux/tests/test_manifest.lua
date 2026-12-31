@@ -796,6 +796,7 @@ local MODULES = {
 	"tests.unit.metrics.engine.privacy.test_vault_migration",
 	"tests.unit.metrics.engine.privacy.test_text_migration",
 	"tests.unit.metrics.engine.privacy.test_transfer_host",
+	"tests.unit.metrics.engine.privacy.test_private_window_titles",
 	"tests.unit.metrics.engine.privacy.test_window_titles",
 	"tests.unit.layouts.engine.registry.test_catalogue",
 	"tests.unit.layouts.engine.test_kde_layout_watch",

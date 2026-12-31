@@ -102,6 +102,8 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
   `_generated/hotstring_families.ahk` du pilote Windows. Une catégorie livrée sans famille arrête la construction.
 - `catalog/common/keystats_tokens.json` et `keystats_roi_lowercase.json` : les marqueurs de n-grammes et la règle de
   mise en minuscules des abréviations, que recopient les générateurs de code.
+- `catalog/common/private_windows.json` : les mots qui signalent une fenêtre privée dans son titre, par navigateur et
+  par langue, recopiés pour les trois systèmes.
 - `catalog/common/wpm_widget/constants.toml` : les constantes de référence du widget de vitesse de frappe (son README
   explique chaque section).
 - `schema/metrics_manifest_contract.json` et `schema/studio_ngrams.json` : le contrat du manifeste des tableaux de bord

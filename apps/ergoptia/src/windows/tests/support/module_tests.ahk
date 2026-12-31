@@ -1621,6 +1621,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/privacy/test_ledger_resume.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_ledger_statements.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_ledger_steps.ahk"] := true
+		Names["unit/metrics/engine/privacy/test_private_window_titles.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_released_files_update.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_roi_transactions.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_text_cipher.ahk"] := true
@@ -3720,6 +3721,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_ledger_resume.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_ledger_statements.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_ledger_steps.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_private_window_titles.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_released_files_update.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_roi_transactions.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_text_cipher.ahk

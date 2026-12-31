@@ -37,6 +37,13 @@ const METRICS_GENERATORS = [
 		outputs: ['{ergoptia.windows}/_generated/wpm_canon.ahk']
 	},
 	{
+		script: 'codegen/metrics/codegen-private-windows.cjs',
+		outputs: [
+			'{metrics}/_generated/view/private_window_data.lua',
+			'{ergoptia.windows}/_generated/private_windows.ahk'
+		]
+	},
+	{
 		script: 'codegen/metrics/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',

@@ -1,0 +1,285 @@
+{
+	"_description": "The words of a window title that mark a private window, one list for Windows, macOS and Linux: what is typed there is never recorded. A title is private when it holds one of them, whatever its case. firefox: browser-main-private-window-title of each translation of Firefox (it has none in Hindi, so the English one shows). chrome: the names Chrome's help gives to the mode in each language. Chrome itself adds nothing to the title Windows and Linux read, only to the one read aloud. other: marks the drivers already knew, of browsers built on these. tests/common/unit/private_window_vectors.json holds a title for each word. Change this file, then run npm run gen.",
+	"markers": [
+		{
+			"text": "Private Browsing",
+			"browsers": ["firefox"],
+			"languages": ["en", "hi"]
+		},
+		{
+			"text": "Navigation privée",
+			"browsers": ["firefox", "chrome"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "Privater Modus",
+			"browsers": ["firefox"],
+			"languages": ["de"]
+		},
+		{
+			"text": "Navegación privada",
+			"browsers": ["firefox"],
+			"languages": ["es"]
+		},
+		{
+			"text": "Navigazione anonima",
+			"browsers": ["firefox"],
+			"languages": ["it"]
+		},
+		{
+			"text": "Navegação privada",
+			"browsers": ["firefox"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "navegação privativa",
+			"browsers": ["firefox"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "privénavigatie",
+			"browsers": ["firefox"],
+			"languages": ["nl"]
+		},
+		{
+			"text": "Privat browsing",
+			"browsers": ["firefox"],
+			"languages": ["da"]
+		},
+		{
+			"text": "Privat nettlesing",
+			"browsers": ["firefox"],
+			"languages": ["no"]
+		},
+		{
+			"text": "Privat surfning",
+			"browsers": ["firefox"],
+			"languages": ["sv"]
+		},
+		{
+			"text": "tryb prywatny",
+			"browsers": ["firefox"],
+			"languages": ["pl"]
+		},
+		{
+			"text": "Anonymní prohlížení",
+			"browsers": ["firefox"],
+			"languages": ["cs"]
+		},
+		{
+			"text": "Приватный просмотр",
+			"browsers": ["firefox"],
+			"languages": ["ru"]
+		},
+		{
+			"text": "Приватний перегляд",
+			"browsers": ["firefox"],
+			"languages": ["uk"]
+		},
+		{
+			"text": "Gizli Gezinti",
+			"browsers": ["firefox"],
+			"languages": ["tr"]
+		},
+		{
+			"text": "التصفح الخاص",
+			"browsers": ["firefox"],
+			"languages": ["ar"]
+		},
+		{
+			"text": "גלישה פרטית",
+			"browsers": ["firefox"],
+			"languages": ["he"]
+		},
+		{
+			"text": "プライベートブラウジング",
+			"browsers": ["firefox"],
+			"languages": ["ja"]
+		},
+		{
+			"text": "사생활 보호 모드",
+			"browsers": ["firefox"],
+			"languages": ["ko"]
+		},
+		{
+			"text": "隐私浏览",
+			"browsers": ["firefox"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "隱私瀏覽",
+			"browsers": ["firefox"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "Incognito",
+			"browsers": ["chrome"],
+			"languages": ["en", "it", "nl", "pl"]
+		},
+		{
+			"text": "Inkognito",
+			"browsers": ["chrome"],
+			"languages": ["de", "da", "no", "sv"]
+		},
+		{
+			"text": "Incógnito",
+			"browsers": ["chrome"],
+			"languages": ["es"]
+		},
+		{
+			"text": "navegação anônima",
+			"browsers": ["chrome"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "janela anônima",
+			"browsers": ["chrome"],
+			"languages": ["pt"]
+		},
+		{
+			"text": "anonymní okno",
+			"browsers": ["chrome"],
+			"languages": ["cs"]
+		},
+		{
+			"text": "anonymní režim",
+			"browsers": ["chrome"],
+			"languages": ["cs"]
+		},
+		{
+			"text": "инкогнито",
+			"browsers": ["chrome"],
+			"languages": ["ru"]
+		},
+		{
+			"text": "анонімне вікно",
+			"browsers": ["chrome"],
+			"languages": ["uk"]
+		},
+		{
+			"text": "анонімний режим",
+			"browsers": ["chrome"],
+			"languages": ["uk"]
+		},
+		{
+			"text": "Gizli pencere",
+			"browsers": ["chrome"],
+			"languages": ["tr"]
+		},
+		{
+			"text": "Gizli mod",
+			"browsers": ["chrome"],
+			"languages": ["tr"]
+		},
+		{
+			"text": "التصفّح المتخفي",
+			"browsers": ["chrome"],
+			"languages": ["ar"]
+		},
+		{
+			"text": "חלון פרטי",
+			"browsers": ["chrome"],
+			"languages": ["he"]
+		},
+		{
+			"text": "מצב פרטי",
+			"browsers": ["chrome"],
+			"languages": ["he"]
+		},
+		{
+			"text": "गुप्त विंडो",
+			"browsers": ["chrome"],
+			"languages": ["hi"]
+		},
+		{
+			"text": "गुप्त मोड",
+			"browsers": ["chrome"],
+			"languages": ["hi"]
+		},
+		{
+			"text": "シークレット ウインドウ",
+			"browsers": ["chrome"],
+			"languages": ["ja"]
+		},
+		{
+			"text": "シークレット モード",
+			"browsers": ["chrome"],
+			"languages": ["ja"]
+		},
+		{
+			"text": "시크릿 창",
+			"browsers": ["chrome"],
+			"languages": ["ko"]
+		},
+		{
+			"text": "시크릿 모드",
+			"browsers": ["chrome"],
+			"languages": ["ko"]
+		},
+		{
+			"text": "无痕模式",
+			"browsers": ["chrome"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "无痕式窗口",
+			"browsers": ["chrome"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "無痕模式",
+			"browsers": ["chrome"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "無痕視窗",
+			"browsers": ["chrome"],
+			"languages": ["zh"]
+		},
+		{
+			"text": "InPrivate",
+			"browsers": ["edge"],
+			"languages": ["en"]
+		},
+		{
+			"text": "Anonymous",
+			"browsers": ["other"],
+			"languages": ["en"]
+		},
+		{
+			"text": "(Private)",
+			"browsers": ["other"],
+			"languages": ["en"]
+		},
+		{
+			"text": "onglet privé",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "fenêtre privée",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "mode privé",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "(Privé)",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "- Privé",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		},
+		{
+			"text": "— Privé",
+			"browsers": ["other"],
+			"languages": ["fr"]
+		}
+	]
+}
