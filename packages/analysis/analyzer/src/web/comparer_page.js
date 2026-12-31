@@ -1156,7 +1156,11 @@
 		/** The shortcut option: its source, its section choice and its report. */
 		function showShortcuts() {
 			// Shown at the end of an analysis, every result then has its plain one.
-			const typedResults = shortcutTyped ? state.results : [];
+			// A comparison made before the shortcuts were ticked, still shown while the
+			// typed one runs, has no plain result yet: it says no saving.
+			const typedResults = shortcutTyped
+				? state.results.filter((r) => plainResults.has(r.layout.id))
+				: [];
 			shortcutView.show({
 				on: state.plusTyping,
 				active: state.shortcutSource,
