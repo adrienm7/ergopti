@@ -22,10 +22,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `936840f5a9cee6aa4f7cd8957ff102789880f55c`; the commits
+The version to try is `480ce478cf7a8eb08ee2538ab0bc00b3a28a5e6a`; the commits
 after it change no file of the launcher.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 936840f5a9cee6aa4f7cd8957ff102789880f55c && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 480ce478cf7a8eb08ee2538ab0bc00b3a28a5e6a && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -700,6 +700,10 @@ test seen red on Linux:
   tests and run them in one process before the push.
 - XCTest keeps every test's object until the run ends: what a property holds is not
   released with the test. Linux also hides a file number behind a blocked `accept`.
+- `Mirror` copies every part declared before the one asked for: watching a running
+  owner through it copies lists its thread is filling, and the program dies later in
+  an innocent test. A build with `--sanitize=address` (the stand-ins of
+  `SystemAnswerFunctions.swift` turned off) names such a fault at once.
 - A test that refuses `read` before the first woven call makes every mutant look alive:
   the switch reads its file then. Make one harmless woven call first.
 - `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
