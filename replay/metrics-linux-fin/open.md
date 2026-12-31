@@ -1,6 +1,6 @@
 # metrics-linux-fin: what the measures left open
 
-Code measured: `d03c065f9b`. 33 files, {"killed":11502,"equivalent":345,"timeout":53,"survived":37,"invalid":2}.
+Code measured: `d03c065f9b`. 34 files, {"killed":11959,"equivalent":351,"timeout":53,"survived":40,"invalid":2}.
 A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 
 - STALE equivalent: packages/services/metrics/src/common/capture/physical_history_coordinator.lua: conjunction -> false
@@ -44,3 +44,6 @@ A mutant of a shared file runs on Linux, then on macOS when it is still alive.
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 455, occurrence 1: `"idle"` -> `nil`: survived
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 455, occurrence 1: `"idle"` -> `""`: survived
 - `packages/services/metrics/src/linux/engine/ledger_import.lua` line 457, occurrence 1: `"the mark of the rows read back is a row number"` -> `""`: survived
+- `apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua` line 245, occurrence 1: `_state.last_key = nil` -> `do end`: survived
+- `apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua` line 246, occurrence 1: `_state.presentation = nil` -> `do end`: survived
+- `apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua` line 247, occurrence 1: `_state.pending = nil` -> `do end`: survived
