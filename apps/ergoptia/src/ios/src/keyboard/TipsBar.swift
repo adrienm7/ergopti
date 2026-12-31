@@ -221,9 +221,9 @@ final class TipsBar: UIView {
 
 	private static func name(_ answer: Typist.Answer) -> String {
 		switch answer {
-		case .learn: "Apprendre"
-		case .forget: "Oublier"
-		case .keep: "Garder"
+		case .learn: Texts.Words.learn
+		case .forget: Texts.Words.forget
+		case .keep: Texts.Words.keep
 		}
 	}
 

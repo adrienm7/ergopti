@@ -1083,6 +1083,12 @@
 		"Pas maintenant": "Not now",
 		"Le téléphone refuse les notifications de cette application.": "The phone refuses the notifications of this application.",
 		"Les autoriser dans les réglages du téléphone": "Allow them in the settings of the phone",
-		"Vitesse : {speed} mots par minute. Un appui change la bulle de côté.": "Speed: {speed} words per minute. A tap moves the bubble to the other side."
+		"Vitesse : {speed} mots par minute. Un appui change la bulle de côté.": "Speed: {speed} words per minute. A tap moves the bubble to the other side.",
+		"1 mot": "1 word",
+		"{count} mots": "{count} words",
+		"Corriger": "Correct",
+		"Oublier": "Forget",
+		"Apprendre": "Learn",
+		"Garder": "Keep"
 	}
 }

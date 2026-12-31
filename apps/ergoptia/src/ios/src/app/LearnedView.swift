@@ -141,7 +141,7 @@ private struct WordsView: View {
 	private func said(_ count: Int) -> String {
 		let asked = search.trimmingCharacters(in: .whitespaces)
 		if count == 0 { return asked.isEmpty ? Texts.Words.none : Texts.Words.noneWith.with("asked", asked) }
-		return count == 1 ? "1 mot" : "\(count) mots"
+		return count == 1 ? Texts.Words.countOne : Texts.Words.count.with("count", count)
 	}
 
 	private func edit(_ word: String) { (edited, text) = (word, word) }
@@ -156,12 +156,12 @@ private struct WordsView: View {
 		}
 		.accessibilityIdentifier("word-\(word)")
 		.swipeActions {
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
+			Button(Texts.Words.forget, role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
 			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
 		}
 		.contextMenu {
-			Button("Corriger") { edit(word) }
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
+			Button(Texts.Words.fix) { edit(word) }
+			Button(Texts.Words.forget, role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
 			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
 		}
 	}
