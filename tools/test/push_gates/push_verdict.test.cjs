@@ -358,10 +358,26 @@ test('the command prints an overlap a line at a time', (t) => {
 	});
 });
 
+test('the command prints the base of a push, and says when a nearer one was found', (t) => {
+	const { repo, base, head } = pushed(t);
+	const own = repo.commit({ 'c.txt': 'c\n' });
+	const asked = () => command(repo.root, 'base', 'origin', own, base);
+	assert.deepEqual(asked(), { status: 0, out: `${base}\n`, said: '' });
+	repo.git('update-ref', 'refs/remotes/origin/dev', base);
+	repo.git('update-ref', 'refs/remotes/origin/work', head);
+	assert.deepEqual(asked(), {
+		status: 0,
+		out: `${head}\n`,
+		said: `pre-push: compared with ${head.slice(0, 10)}, already pushed: 1 file(s) differ, not 2.\n`
+	});
+});
+
 test('an incomplete or unknown command fails and says its usage', (t) => {
 	const { repo, base, head } = pushed(t);
 	const wrong = [
 		[],
+		['base', 'origin', head],
+		['base', 'origin', head, base, 'more'],
 		['plan', base],
 		['plan', base, head, 'more'],
 		['record', base, head],
@@ -375,7 +391,10 @@ test('an incomplete or unknown command fails and says its usage', (t) => {
 	for (const args of wrong) {
 		const { status, out, said } = command(repo.root, ...args);
 		assert.deepEqual([status, out], [1, ''], args.join(' '));
-		assert.match(said, /^push-verdict: Usage: push-verdict plan <base> <head> \| record/);
+		assert.match(
+			said,
+			/^push-verdict: Usage: push-verdict base <remote> <head> <fallback> \| plan/
+		);
 	}
 	const missing = command(repo.root, 'plan', 'nowhere', head);
 	assert.equal(missing.status, 1);

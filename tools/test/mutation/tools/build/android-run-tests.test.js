@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import watch from '../../../../optitest/src/watch.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
@@ -36,8 +37,8 @@ function programs(box, { reads = READS, ends = {}, queue = {}, csv = COVERED, ja
 		calls.push([program, ...args]);
 		if (program === 'jar') fs.writeFileSync(path.join(folder, 'classes.jar'), '');
 		if (!args[0].endsWith('build-apk.cjs')) return;
-		const { ERGOPTI_READ_WATCH: watched, NODE_OPTIONS: options } = world.process.env;
-		assert.match(options, /--require ".*read-watch\.cjs"$/, 'the build itself is watched');
+		const { [watch.FOLDER_VARIABLE]: watched, NODE_OPTIONS: options } = world.process.env;
+		assert.match(options, /--require ".*read_watch\.cjs"$/, 'the build itself is watched');
 		fs.writeFileSync(path.join(watched, 'one.json'), JSON.stringify(reads));
 	};
 	const spawn = (program, args, options) => {
@@ -104,6 +105,7 @@ function suites(t, { args = [], env = {}, floor = FLOOR, ...answers } = {}) {
 			...{ fs, child_process: world.child_process, '#paths': box.paths },
 			os: { tmpdir: () => box.at(), availableParallelism: () => 2 },
 			[box.at('tools.lib', 'android-app.cjs')]: { reaches: (file) => file.startsWith('known/') },
+			[box.at('tools', 'optitest', 'src', 'watch.cjs')]: watch,
 			'./libraries.cjs': { files: (use) => files[use], runTool: (main) => (ended = main()) },
 			'./run-tool.cjs': { ANDROID: box.at(APP), OUT: box.at('out'), run: world.run },
 			'./lint-app.cjs': { lint: () => linted.push(world.calls.length) },

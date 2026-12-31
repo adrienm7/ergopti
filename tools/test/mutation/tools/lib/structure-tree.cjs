@@ -30,6 +30,7 @@ const TOOLS = [
 	rel('tools.lib', 'drivers', 'script-source.cjs'),
 	rel('tools.lib', 'text', 'text-escape.cjs'),
 	rel('tools.test', 'lib', 'isolated-git-env.cjs'),
+	rel('tools', 'optitest', 'src'),
 	'manifest/paths.json',
 	rel('docs', 'design', 'structure-plan', '2026-11')
 ];

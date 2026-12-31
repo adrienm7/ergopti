@@ -158,6 +158,15 @@ const CASES = {
 		yes: ['{ergoptia.shared}/layouts/data/a'],
 		no: ['{ergoptia.shared}/layouts/a']
 	},
+	'rename-drill': {
+		yes: [
+			'manifest/a/b',
+			'{tools.maintainer}/a/b',
+			'{tools.ci}/drills/rename-drill-a.cjs',
+			'{github.workflows}/rename-drill.yml'
+		],
+		no: ['x/manifest/a', '{tools.ci}/drills/a.cjs', '{github.workflows}/rename-drill.yaml']
+	},
 	'go-route-plan': {
 		yes: ['{ergoptia.shared}/core/network/native/go/route_plan/a.go'],
 		no: ['{ergoptia.shared}/core/network/native/go/a.go']
@@ -259,6 +268,8 @@ const NPM = {
 	'linux-fd-sha256-native': 'test:linux:fd-sha256-native',
 	android: 'test:android',
 	ios: 'test:ios',
+	site: 'test:site',
+	'rename-drill': 'test:rename-drill:linux',
 	'ahk-parse': 'test:ahk-parse',
 	'cross-cutting': 'test:js:always',
 	'feature-js': 'test:js'
@@ -276,7 +287,8 @@ const ON_LINUX = [
 	'linux-updater-archive-native',
 	'linux-archive-source-controls',
 	'linux-managed-http-native',
-	'linux-window-switch'
+	'linux-window-switch',
+	'rename-drill'
 ];
 const ON_WINDOWS = [
 	'windows-proxy-relay-e2e',

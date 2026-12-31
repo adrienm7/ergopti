@@ -23,6 +23,7 @@ const Selection = require('../../optitest/src/selection.cjs');
 const Store = require('../../optitest/src/evidence.cjs');
 const { filesRead } = require('../../optitest/src/strace_reads.cjs');
 const { unrecordedChanges } = require('../../optitest/src/tree_changes.cjs');
+const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const { privateRepository } = require('../../optitest/tests/helpers/private_repository.cjs');
 
 const HAS_STRACE = spawnSync('strace', ['-V']).status === 0;
@@ -33,7 +34,7 @@ const CHECKS = {
 		const text = fs.readdirSync('pages').filter((name) => /^page.*[.]txt$/.test(name))
 			.map((name) => fs.readFileSync('pages/' + name, 'utf8')).join(); ${REFUSES}`,
 	child: `const { spawnSync } = require('node:child_process');
-		const text = String(spawnSync('sh', ['shop/tool.sh']).stdout); ${REFUSES}`,
+		const text = String(spawnSync(${JSON.stringify(bashExecutable())}, ['shop/tool.sh']).stdout); ${REFUSES}`,
 	variable: `const text = require('node:fs').readFileSync(process.env.SHOP_WORDS, 'utf8'); ${REFUSES}`,
 	copy: `const { execFileSync } = require('node:child_process');
 		const text = String(execFileSync('git', ['show', 'HEAD:shop/stock.txt'])); ${REFUSES}`

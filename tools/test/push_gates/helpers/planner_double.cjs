@@ -22,7 +22,7 @@ require.cache[file] = {
 			return ['a.txt', 'own.txt'];
 		},
 		diffTextReader: (range) => () => range,
-		selectGates(files, { changedText }) {
+		selectPushGates(files, { changedText }) {
 			const names = files.includes('a.txt') ? ['of-range'] : [];
 			if (files.includes('own.txt')) names.push('of-own');
 			if (process.argv[2] === 'plan' && upstream()) names.push('planned');
