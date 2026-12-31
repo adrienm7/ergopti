@@ -24,7 +24,6 @@
 		"window/action_picker | headings | not announced in order: heading level 2 « Intelligence artificielle »",
 		"window/action_picker | landmarks | not announced in order: contentinfo",
 		"window/action_picker | landmarks | not announced in order: main « Action de la touche »",
-		"window/action_picker | live | keyboard-fold: live region not said: « 7 »",
 		"window/changelog | live | error: live region not said: « Impossible de joindre GitHub (délai dépassé). »",
 		"window/download_window | live | network-failure: live region not said: « ❌ »",
 		"window/emulation_picker | controls | listbox Layout to emulate: not its name « Layout to emulate »",
