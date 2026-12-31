@@ -20,9 +20,10 @@ port, is in
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
   the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
-- `data/settings.toml`: the pages of settings. Most rows are an id of the data both
-  phones share (`packages/features/touch-keyboard`), where their label, their
-  choices and their default are. A new row needs no code in the app.
+- `data/settings.toml`: the rows of settings. Their pages, sections, order and names are those of the
+  data both phones share (`packages/features/touch-keyboard`, `settings/pages.json`), as are the
+  choices and the default of most rows; `[fills]` says what stands for a slot that Android draws by
+  code. What iOS lacks stays at its place, grayed, with its reason. A new row needs no code in the app.
 - `project.yml`: the Xcode project, which `tools/make-project.mjs` generates in `out/`.
   The icon is drawn there too, from the site's logo (`tools/make-icon.mjs`).
 

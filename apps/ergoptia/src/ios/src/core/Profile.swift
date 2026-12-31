@@ -39,7 +39,7 @@ extension Settings {
 			return Set(a.keys).union(b.keys).filter { a[$0] != b[$0] }.count
 		}
 		count("Disposition", layout == after.layout ? 0 : 1)
-		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
+		for row in catalog.pages.flatMap(\.rows) where row.holdsValue {
 			// By what it says, the modes it changes in: the three together need no name.
 			var said: [(text: String, modes: [Mode])] = []
 			let modes = row.perMode == true ? Mode.allCases : row.perScreen == true ? [.narrow, .split] : [.narrow]

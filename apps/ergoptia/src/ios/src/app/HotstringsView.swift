@@ -5,6 +5,7 @@ import SwiftUI
 
 /// The hotstrings of the user, then the shipped families.
 struct HotstringsView: View {
+	let title: String
 	@EnvironmentObject private var model: AppModel
 	@State private var trigger = ""
 	@State private var output = ""
@@ -21,7 +22,7 @@ struct HotstringsView: View {
 			if asked.isEmpty { choices } else if let active { found(active) }
 		}
 		.pageFrame()
-		.navigationTitle("Hotstrings")
+		.navigationTitle(title)
 		.searchable(text: $asked, prompt: Texts.Hotstrings.find)
 		.onChange(of: asked) { asked in
 			// Adding a line or turning off a family changes what the next search finds.

@@ -54,6 +54,13 @@ which call its own APIs. The plan and its figures are in
   own API says so on its line: `system-api: <reason>`.
 - `npm run test:cross-language-duplicates`: the same string set, constant,
   regex or text in two systems' folders fails, whatever the languages.
+- `npm run test:phone-pages`: Android and iOS show the same pages, sections and
+  rows, in the same order (`settings/pages.json`, the one manifest of the
+  phones). What a system lacks is grayed there, never hidden: `platforms`,
+  `"unavailable": "grey"`, `reason_key` (a `platform_reason.*` of the i18n
+  package), and `"pending": true` when nobody wrote it yet; the list of those
+  only shrinks. A page, a section, a row, and a line of a slot (`lines`) take
+  these fields. A row Android draws by code says `"byCode": ["android"]`;
 - `npm run test:phone-setting-ids`: a setting a phone stores must be declared
   in the shared pages (with `platforms` when only some systems have it), or
   its line says `local-state: <reason>`.

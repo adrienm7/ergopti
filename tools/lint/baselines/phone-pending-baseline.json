@@ -1,0 +1,30 @@
+{
+	"_comment": "Rows of the settings of the phones that a system could have and nobody wrote for it yet: « pending » in settings/pages.json (2026-12-31). It may only shrink, and must be empty for the version 2.0: write the row, take its declaration away, then npm run test:phone-pages -- --shrink.",
+	"rows": [
+		"ios: capsWord",
+		"ios: glideFar",
+		"ios: page workflows",
+		"ios: signSlide",
+		"ios: slot:altKey",
+		"ios: slot:centerRows",
+		"ios: slot:clipStorage",
+		"ios: slot:edgeColumn",
+		"ios: slot:feel",
+		"ios: slot:languages words_de",
+		"ios: slot:languages words_es",
+		"ios: slot:languages words_it",
+		"ios: slot:languages words_nl",
+		"ios: slot:languages words_pt",
+		"ios: slot:myWorkflows",
+		"ios: slot:recentLayouts",
+		"ios: slot:rowSwap",
+		"ios: slot:teach",
+		"ios: slot:wordSign",
+		"ios: soundSet",
+		"ios: soundVolume",
+		"ios: vibrateApart",
+		"ios: vibrateForce",
+		"ios: vibrateLength",
+		"ios: wordsGerman"
+	]
+}

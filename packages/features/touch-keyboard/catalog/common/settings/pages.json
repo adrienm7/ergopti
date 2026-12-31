@@ -42,6 +42,9 @@
 				},
 				{
 					"id": "apps",
+					"platforms": ["android"],
+					"unavailable": "grey",
+					"reason_key": "platform_reason.ios_hides_apps",
 					"title": "Selon l’application",
 					"help": "Une disposition ou des aides différentes dans une application",
 					"words": "par application, exception"
@@ -213,6 +216,10 @@
 		},
 		{
 			"id": "workflows",
+			"platforms": ["android"],
+			"unavailable": "grey",
+			"reason_key": "platform_reason.phone_not_yet",
+			"pending": true,
 			"title": "Raccourcis et actions",
 			"help": "Plusieurs gestes en un seul : écrire, coller, ouvrir une application",
 			"words": "macro, automatisation, suite d’actions",
@@ -298,11 +305,14 @@
 					{
 						"type": "switch",
 						"id": "capsWord",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"more": true,
 						"label": "Majuscule puis ★ : CapsWord",
 						"help": "Le mot vient en capitales jusqu’à une espace, une virgule, un point ou une pause de 10 s",
-						"default": true,
-						"platforms": ["android"]
+						"default": true
 					}
 				]
 			},
@@ -367,20 +377,26 @@
 					{
 						"type": "switch",
 						"id": "glideFar",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"more": true,
 						"label": "Glisser plus loin sur Espace",
 						"help": "Vers le haut ou le bas, le curseur change de ligne. Plus le doigt va vite, plus il avance. Après Maj, le texte est sélectionné",
-						"default": true,
-						"platforms": ["android"]
+						"default": true
 					},
 					{
 						"type": "switch",
 						"id": "signSlide",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"more": true,
 						"label": "Glisser de ?123 à un signe",
 						"help": "Écrit le signe où le doigt se lève, puis les lettres reviennent",
-						"default": true,
-						"platforms": ["android"]
+						"default": true
 					}
 				]
 			},
@@ -631,6 +647,9 @@
 					{
 						"type": "switch",
 						"id": "palm",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_ignores_the_palm",
 						"label": "Ignorer la paume",
 						"help": "Et la main qui tient le bord de l’écran. Selon les téléphones",
 						"default": true
@@ -662,6 +681,7 @@
 					{
 						"type": "slot",
 						"slot": "aims",
+						"label": "Oublier ces appuis",
 						"when": {
 							"id": "aims",
 							"in": [true]
@@ -701,6 +721,9 @@
 			},
 			{
 				"id": "reader",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_voiceover_settings",
 				"title": "Lecteur d’écran",
 				"words": "TalkBack, malvoyant, aveugle, accessibilité, lecteur d’écran",
 				"help": "Avec TalkBack. Un doigt qui reste sur une touche ouvre ses accents ; ils sont aussi dans le menu des actions.",
@@ -853,6 +876,9 @@
 					{
 						"type": "choice",
 						"id": "vibrateKind",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_one_vibration",
 						"label": "Force",
 						"help": "Celle du téléphone, ou une vibration choisie ici",
 						"choices": "choices.vibrateKind",
@@ -866,6 +892,10 @@
 					{
 						"type": "slider",
 						"id": "vibrateForce",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Intensité",
 						"help": "À zéro, rien ne se sent",
 						"unit": " %",
@@ -885,6 +915,10 @@
 					{
 						"type": "slider",
 						"id": "vibrateLength",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Durée",
 						"help": "Plus courte, elle paraît plus nette",
 						"unit": " ms",
@@ -904,6 +938,10 @@
 					{
 						"type": "switch",
 						"id": "vibrateApart",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Différente selon la touche",
 						"help": "Espace, Effacer et Entrée se reconnaissent sans regarder",
 						"default": true,
@@ -915,6 +953,11 @@
 					{
 						"type": "slot",
 						"slot": "feel",
+						"label": "Essayer les vibrations et les sons",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"when": {
 							"id": "vibrate",
 							"in": [true]
@@ -938,6 +981,10 @@
 					{
 						"type": "choice",
 						"id": "soundSet",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Sons",
 						"help": "Le bruit que font les touches",
 						"choices": "choices.soundSet",
@@ -950,6 +997,10 @@
 					{
 						"type": "slider",
 						"id": "soundVolume",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Volume",
 						"help": "Par rapport au volume du téléphone",
 						"unit": " %",
@@ -965,6 +1016,11 @@
 					{
 						"type": "slot",
 						"slot": "feel",
+						"label": "Essayer les vibrations et les sons",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"when": {
 							"id": "sound",
 							"in": [true]
@@ -982,7 +1038,76 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "languages"
+						"slot": "languages",
+						"label": "Langues que j’écris",
+						"lines": [
+							{
+								"id": "words_de",
+								"label": "Allemand",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.phone_not_yet",
+								"pending": true
+							},
+							{
+								"id": "words_es",
+								"label": "Espagnol",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.phone_not_yet",
+								"pending": true
+							},
+							{
+								"id": "words_it",
+								"label": "Italien",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.phone_not_yet",
+								"pending": true
+							},
+							{
+								"id": "words_pt",
+								"label": "Portugais",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.phone_not_yet",
+								"pending": true
+							},
+							{
+								"id": "words_nl",
+								"label": "Néerlandais",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.phone_not_yet",
+								"pending": true
+							}
+						]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_fr",
+						"label": "Corriger en français",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_fr",
+							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_en",
+						"label": "Corriger en anglais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_en",
+							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
 					}
 				]
 			},
@@ -1035,32 +1160,6 @@
 						"help": "Pour les corrections et les mots proposés",
 						"choices": "choices.wordsBold",
 						"default": "normal"
-					},
-					{
-						"type": "switch",
-						"id": "wordsFix_fr",
-						"label": "Corriger en français",
-						"help": "Sinon, les corrections sont seulement proposées",
-						"default": true,
-						"when": {
-							"id": "word_fr",
-							"default": true,
-							"in": [true]
-						},
-						"byCode": ["android"]
-					},
-					{
-						"type": "switch",
-						"id": "wordsFix_en",
-						"label": "Corriger en anglais",
-						"help": "Sinon, les corrections sont seulement proposées",
-						"default": true,
-						"when": {
-							"id": "word_en",
-							"default": true,
-							"in": [true]
-						},
-						"byCode": ["android"]
 					}
 				]
 			},
@@ -1181,7 +1280,11 @@
 					},
 					{
 						"type": "slot",
-						"slot": "autofill"
+						"slot": "autofill",
+						"label": "Codes et mots de passe du téléphone",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_fills_secrets"
 					},
 					{
 						"type": "switch",
@@ -1248,6 +1351,7 @@
 					{
 						"type": "slot",
 						"slot": "learned",
+						"label": "Mots appris",
 						"when": {
 							"id": "learn",
 							"in": [true]
@@ -1255,7 +1359,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "forget"
+						"slot": "forget",
+						"label": "Oublier les mots appris"
 					}
 				]
 			}
@@ -1358,6 +1463,10 @@
 					{
 						"type": "choice",
 						"id": "wordsGerman",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true,
 						"label": "Allemand",
 						"help": "Strasse ou Straße",
 						"choices": "choices.wordsGerman",
@@ -1367,6 +1476,9 @@
 			},
 			{
 				"id": "speller",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_own_speller",
 				"title": "Correcteur d’Android",
 				"words": "souligner, orthographe, rouge, vérification",
 				"help": "Il souligne les fautes dans les autres applications, même avec un autre clavier, une fois choisi dans les réglages d’Android.",
@@ -1380,7 +1492,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "speller"
+						"slot": "speller",
+						"label": "Choisir le correcteur du téléphone"
 					}
 				]
 			},
@@ -1392,11 +1505,15 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "contacts"
+						"slot": "contacts",
+						"label": "Noms des contacts"
 					},
 					{
 						"type": "switch",
 						"id": "nameApps",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_hides_apps",
 						"more": true,
 						"label": "Noms des applications",
 						"help": "Celles installées sur ce téléphone",
@@ -1426,7 +1543,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "addresses"
+						"slot": "addresses",
+						"label": "Adresses tapées"
 					}
 				]
 			},
@@ -1437,7 +1555,11 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "ai"
+						"slot": "ai",
+						"label": "Prédiction par IA",
+						"platforms": [],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_after_version_two"
 					}
 				]
 			}
@@ -1701,6 +1823,9 @@
 					{
 						"type": "switch",
 						"id": "signsBelow",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_own_keys_below",
 						"more": true,
 						"label": "Flèche et globe d’Android sous les touches",
 						"help": "Sinon « Masquer le clavier » et « Changer de clavier » sont dans cette barre, et le clavier prend moins de hauteur",
@@ -1708,7 +1833,38 @@
 					},
 					{
 						"type": "slot",
-						"slot": "tools"
+						"slot": "tools",
+						"label": "Boutons de la barre",
+						"lines": [
+							{
+								"id": "tool9",
+								"label": "GIF et mèmes",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.ios_no_pictures_in_text"
+							},
+							{
+								"id": "tool1",
+								"label": "Tout sélectionner",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.ios_no_select_all"
+							},
+							{
+								"id": "tool6",
+								"label": "Dictée",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.ios_no_microphone"
+							},
+							{
+								"id": "tool11",
+								"label": "Changer de clavier",
+								"platforms": ["android"],
+								"unavailable": "grey",
+								"reason_key": "platform_reason.ios_keeps_the_globe"
+							}
+						]
 					}
 				]
 			},
@@ -1807,6 +1963,9 @@
 					{
 						"type": "switch",
 						"id": "padMixed",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_own_secret_keyboard",
 						"more": true,
 						"label": "Mélanger les chiffres d’un code secret",
 						"help": "Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
@@ -1893,7 +2052,11 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "captures"
+						"slot": "captures",
+						"label": "Proposer la dernière capture",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_no_photos"
 					},
 					{
 						"type": "switch",
@@ -1906,6 +2069,9 @@
 					{
 						"type": "switch",
 						"id": "plainPaste",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_plain_text_only",
 						"more": true,
 						"label": "Coller sans mise en forme",
 						"help": "Ni gras, ni couleur, ni taille : seulement le texte",
@@ -1965,7 +2131,12 @@
 					},
 					{
 						"type": "slot",
-						"slot": "clipStorage"
+						"slot": "clipStorage",
+						"label": "Vider l’historique",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
 					}
 				]
 			},
@@ -2032,18 +2203,25 @@
 					{
 						"type": "switch",
 						"id": "clipPrivate",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_hides_private_windows",
 						"label": "Garder aussi les fenêtres privées",
 						"help": "Ce qui y est copié devient une copie sensible, chiffrée et gardée aussi longtemps",
 						"default": true
 					},
 					{
 						"type": "slot",
-						"slot": "clipForget"
+						"slot": "clipForget",
+						"label": "Oublier les copies sensibles"
 					}
 				]
 			},
 			{
 				"id": "passwords",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_own_secret_keyboard",
 				"title": "Mots de passe tapés",
 				"words": "identifiants, connexion, gestionnaire de mots de passe",
 				"help": "Le clavier peut retenir ce qui est tapé dans un champ de mot de passe et le proposer de nouveau dans la même application, jamais dans une autre. Dans un navigateur, il le propose sur tous les sites.",
@@ -2058,7 +2236,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "typedForget"
+						"slot": "typedForget",
+						"label": "Oublier les mots de passe tapés"
 					}
 				]
 			}
@@ -2131,12 +2310,16 @@
 		"voice": [
 			{
 				"id": "dictation",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_no_microphone",
 				"title": "Dictée",
 				"words": "micro, microphone, parler, reconnaissance vocale, dicter, message vocal",
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "microphone"
+						"slot": "microphone",
+						"label": "Micro"
 					},
 					{
 						"type": "choice",
@@ -2196,11 +2379,18 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "readers"
+						"slot": "readers",
+						"label": "Moteur de lecture",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_own_voices"
 					},
 					{
 						"type": "switch",
 						"id": "voiceNetwork",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_own_voices",
 						"more": true,
 						"label": "Voix par Internet",
 						"help": "Sinon, seules les voix du téléphone lisent",
@@ -2221,6 +2411,33 @@
 			}
 		],
 		"size": [
+			{
+				"id": "stand",
+				"title": "Mode du clavier",
+				"help": "Pousse le clavier d’un côté, ou le place dans une petite fenêtre. Un bouton de la barre fait la même chose.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "stand",
+						"label": "À une main ou flottant"
+					},
+					{
+						"type": "slider",
+						"id": "floatSolid",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ipados_own_floating_keyboard",
+						"more": true,
+						"label": "Opacité du clavier flottant",
+						"help": "Moins opaque, il laisse voir le texte en dessous",
+						"unit": " %",
+						"default": 100,
+						"min": 40,
+						"max": 100,
+						"step": 5
+					}
+				]
+			},
 			{
 				"id": "size",
 				"title": "Taille et place",
@@ -2260,7 +2477,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "between"
+						"slot": "between",
+						"label": "Entre les deux moitiés"
 					},
 					{
 						"type": "slider",
@@ -2299,23 +2517,8 @@
 					},
 					{
 						"type": "slot",
-						"slot": "resetSize"
-					},
-					{
-						"type": "slot",
-						"slot": "stand"
-					},
-					{
-						"type": "slider",
-						"id": "floatSolid",
-						"more": true,
-						"label": "Opacité du clavier flottant",
-						"help": "Moins opaque, il laisse voir le texte en dessous",
-						"unit": " %",
-						"default": 100,
-						"min": 40,
-						"max": 100,
-						"step": 5
+						"slot": "resetSize",
+						"label": "Remettre les tailles d’origine"
 					},
 					{
 						"type": "slider",
@@ -2412,6 +2615,7 @@
 					{
 						"type": "slot",
 						"slot": "betweenFlat",
+						"label": "Entre les deux moitiés, écran couché",
 						"when": {
 							"id": "sizesApart",
 							"in": [true]
@@ -2515,6 +2719,7 @@
 					{
 						"type": "slot",
 						"slot": "resetFlat",
+						"label": "Suivre de nouveau l’écran debout",
 						"when": {
 							"id": "sizesApart",
 							"in": [true]
@@ -2575,6 +2780,7 @@
 					{
 						"type": "slot",
 						"slot": "betweenUnfolded",
+						"label": "Entre les deux moitiés, écran déplié",
 						"when": {
 							"id": "openApart",
 							"in": [true]
@@ -2678,6 +2884,7 @@
 					{
 						"type": "slot",
 						"slot": "resetUnfolded",
+						"label": "Comme les autres écrans",
 						"when": {
 							"id": "openApart",
 							"in": [true]
@@ -2710,11 +2917,13 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "themes"
+						"slot": "themes",
+						"label": "Thème"
 					},
 					{
 						"type": "slot",
-						"slot": "readyThemes"
+						"slot": "readyThemes",
+						"label": "Thèmes tout faits"
 					}
 				]
 			},
@@ -2726,7 +2935,8 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "nightTheme"
+						"slot": "nightTheme",
+						"label": "Thème de nuit"
 					},
 					{
 						"type": "choice",
@@ -2750,11 +2960,15 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "accents"
+						"slot": "accents",
+						"label": "Accent"
 					},
 					{
 						"type": "switch",
 						"id": "appColor",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_hides_apps",
 						"label": "Couleur de l’application",
 						"help": "L’accent prend la couleur de l’icône de l’application où l’on écrit",
 						"default": false
@@ -2864,7 +3078,8 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "ownColors"
+						"slot": "ownColors",
+						"label": "Palettes"
 					},
 					{
 						"type": "color",
@@ -2888,7 +3103,8 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "background"
+						"slot": "background",
+						"label": "Image derrière les touches"
 					},
 					{
 						"type": "slider",
@@ -2932,7 +3148,8 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "shareTheme"
+						"slot": "shareTheme",
+						"label": "Partager le thème"
 					}
 				]
 			}
@@ -2947,24 +3164,34 @@
 					{
 						"type": "slot",
 						"slot": "emojiStyle",
-						"platforms": ["android"]
+						"label": "Style des emojis",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_own_emojis"
 					}
 				]
 			},
 			{
 				"id": "pictures",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_no_pictures_in_text",
 				"title": "Mes images",
 				"words": "mèmes, stickers, autocollants, photos",
 				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour ses sauvegardes et l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "memes"
+						"slot": "memes",
+						"label": "Mes images"
 					}
 				]
 			},
 			{
 				"id": "gifs",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_no_pictures_in_text",
 				"title": "GIF et mèmes",
 				"words": "gif animé, Giphy, Tenor, mème",
 				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi au lancement de la recherche, avec la clé de ce site, la langue du téléphone et, pour Klipy, son pays. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",
@@ -2992,6 +3219,9 @@
 			},
 			{
 				"id": "sites",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_no_pictures_in_text",
 				"title": "Sites",
 				"words": "clé, API, Giphy, Tenor",
 				"help": "Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde.",
@@ -3002,7 +3232,8 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "gifSites"
+						"slot": "gifSites",
+						"label": "Sites de GIF et de mèmes"
 					}
 				]
 			}
@@ -3010,6 +3241,9 @@
 		"physical": [
 			{
 				"id": "keyboard",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Bluetooth, USB ou étui",
 				"words": "Bluetooth, USB, clavier externe, étui, azerty, qwerty",
 				"rows": [
@@ -3075,6 +3309,9 @@
 			},
 			{
 				"id": "keyboards",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Mes claviers",
 				"words": "plusieurs claviers, clavier branché",
 				"help": "Chacun garde sa disposition et sa forme. Un clavier s’ajoute ici dès sa première touche dans un champ de texte.",
@@ -3085,12 +3322,16 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "keyboards"
+						"slot": "keyboards",
+						"label": "Mes claviers"
 					}
 				]
 			},
 			{
 				"id": "shortcuts",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Raccourcis vers une action",
 				"words": "Ctrl, Alt, combinaison, ouvrir une application",
 				"help": "Ctrl ou Alt avec une touche, deux modificateurs appuyés puis relâchés ensemble, plusieurs appuis rapides ou des touches l’une après l’autre, comme Ctrl + K puis S : chacun peut faire une action du clavier. L’application ne reçoit plus ce raccourci.",
@@ -3110,6 +3351,7 @@
 					{
 						"type": "slot",
 						"slot": "shortcuts",
+						"label": "Raccourcis vers une action",
 						"when": {
 							"id": "shortcuts",
 							"in": [true]
@@ -3118,6 +3360,7 @@
 					{
 						"type": "slot",
 						"slot": "sequences",
+						"label": "Suites de touches",
 						"when": {
 							"id": "shortcuts",
 							"in": [true]
@@ -3159,6 +3402,9 @@
 			},
 			{
 				"id": "roles",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Touches à deux rôles",
 				"words": "tap hold, Verr. Maj, Ctrl, double fonction, remap",
 				"help": "Tapée, la touche fait une chose ; maintenue, une autre : Verr. Maj écrit Entrée, ou sert de Ctrl. Mêmes règles que l’application d’ordinateur.",
@@ -3209,6 +3455,7 @@
 					{
 						"type": "slot",
 						"slot": "roles",
+						"label": "Touches à deux rôles",
 						"when": {
 							"id": "roles",
 							"in": [true]
@@ -3218,6 +3465,9 @@
 			},
 			{
 				"id": "home",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Lettres qui servent de modificateurs",
 				"words": "home row mods, modificateurs, rangée de repos",
 				"help": "La rangée de repos tapée écrit ; maintenue, elle fait Ctrl, Majuscule ou Alt pour l’autre main.",
@@ -3302,6 +3552,9 @@
 			},
 			{
 				"id": "navigation",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_physical_keyboard",
 				"title": "Couche de navigation",
 				"words": "flèches, début, fin, page",
 				"help": "Tant qu’une touche à deux rôles la maintient. Chaque ligne est une touche, nommée par ce qu’elle écrit à l’écran.",
@@ -3312,19 +3565,24 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "navigation"
+						"slot": "navigation",
+						"label": "Couche de navigation"
 					}
 				]
 			},
 			{
 				"id": "system",
+				"platforms": ["android"],
+				"unavailable": "grey",
+				"reason_key": "platform_reason.ios_own_layouts",
 				"title": "Dispositions pour Android",
 				"words": "jeux, terminal, écran verrouillé",
 				"help": "Quelques-unes sont aussi données à Android, pour les jeux, les terminaux et l’écran verrouillé, où aucun clavier d’application n’écrit. Ici, toutes les dispositions et les hotstrings ; là-bas, un caractère par touche.",
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "system"
+						"slot": "system",
+						"label": "Dispositions pour le téléphone"
 					}
 				]
 			}
@@ -3364,7 +3622,20 @@
 				"rows": [
 					{
 						"type": "slot",
-						"slot": "stats"
+						"slot": "stats",
+						"label": "Voir les statistiques"
+					}
+				]
+			},
+			{
+				"id": "forget",
+				"title": "Effacer",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "forgetStats",
+						"byCode": ["android"],
+						"label": "Effacer les statistiques"
 					}
 				]
 			}
@@ -3381,6 +3652,586 @@
 						"help": "Sinon, chaque page montre les plus utiles, puis « Plus de réglages »",
 						"default": false,
 						"byCode": ["android"]
+					}
+				]
+			}
+		],
+		"layouts": [
+			{
+				"id": "layout",
+				"title": "Disposition",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "layout",
+						"byCode": ["android"],
+						"label": "Disposition utilisée"
+					},
+					{
+						"type": "slot",
+						"slot": "teach",
+						"byCode": ["android"],
+						"label": "Apprendre les gestes",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					},
+					{
+						"type": "slot",
+						"slot": "importLayout",
+						"byCode": ["android"],
+						"label": "Importer une disposition"
+					}
+				]
+			},
+			{
+				"id": "recent",
+				"title": "Utilisées récemment",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "recentLayouts",
+						"byCode": ["android"],
+						"label": "Dispositions utilisées récemment",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Changer une touche",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "keys",
+						"byCode": ["android"],
+						"label": "Changer une touche"
+					}
+				]
+			}
+		],
+		"apps": [
+			{
+				"id": "own",
+				"title": "À part",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "ownApps",
+						"byCode": ["android"],
+						"label": "Applications à part"
+					}
+				]
+			},
+			{
+				"id": "same",
+				"title": "Comme partout",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "sameApps",
+						"byCode": ["android"],
+						"label": "Applications comme partout"
+					}
+				]
+			}
+		],
+		"shape": [
+			{
+				"id": "shape",
+				"title": "Format",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "geometry",
+						"byCode": ["android"],
+						"label": "Géométrie"
+					},
+					{
+						"type": "slot",
+						"slot": "digits",
+						"byCode": ["android"],
+						"label": "Rangée des chiffres"
+					},
+					{
+						"type": "slot",
+						"slot": "zero",
+						"byCode": ["android"],
+						"label": "À droite du 0"
+					},
+					{
+						"type": "slot",
+						"slot": "last",
+						"byCode": ["android"],
+						"label": "Dernière colonne à droite"
+					},
+					{
+						"type": "slot",
+						"slot": "beyond",
+						"byCode": ["android"],
+						"label": "Une colonne de plus à droite"
+					},
+					{
+						"type": "slot",
+						"slot": "edge",
+						"byCode": ["android"],
+						"label": "Une colonne à gauche"
+					},
+					{
+						"type": "slot",
+						"slot": "middle",
+						"byCode": ["android"],
+						"label": "Touche du milieu"
+					},
+					{
+						"type": "slot",
+						"slot": "resetShape",
+						"byCode": ["android"],
+						"label": "Remettre d’origine"
+					}
+				]
+			},
+			{
+				"id": "computer",
+				"title": "Touches d’ordinateur",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "terminal",
+						"byCode": ["android"],
+						"label": "Rangée Échap, Tab, Ctrl, Alt et flèches",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.ios_text_keys_only"
+					}
+				]
+			}
+		],
+		"row": [
+			{
+				"id": "models",
+				"title": "Partir d’un modèle",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "rowModels",
+						"byCode": ["android"],
+						"label": "Modèles"
+					},
+					{
+						"type": "slot",
+						"slot": "rowSwap",
+						"byCode": ["android"],
+						"label": "Échanger Majuscule et Entrée",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					}
+				]
+			},
+			{
+				"id": "keys",
+				"title": "Ses touches, de gauche à droite",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "rowKeys",
+						"byCode": ["android"],
+						"label": "Touches de la rangée"
+					},
+					{
+						"type": "slot",
+						"slot": "keyColors",
+						"byCode": ["android"],
+						"label": "Couleurs"
+					},
+					{
+						"type": "slot",
+						"slot": "wordSign",
+						"byCode": ["android"],
+						"label": "Effacer un mot",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					},
+					{
+						"type": "slot",
+						"slot": "altKey",
+						"byCode": ["android"],
+						"label": "Touche AltGr",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					}
+				]
+			}
+		],
+		"center": [
+			{
+				"id": "center",
+				"title": "Entre les deux mains",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "center",
+						"byCode": ["android"],
+						"label": "Modèle"
+					}
+				]
+			},
+			{
+				"id": "rows",
+				"title": "Lignes",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "centerRows",
+						"byCode": ["android"],
+						"label": "Lignes du centre",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					}
+				]
+			},
+			{
+				"id": "edge",
+				"title": "Colonne du bord gauche",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "edgeColumn",
+						"byCode": ["android"],
+						"label": "Afficher la colonne",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					}
+				]
+			}
+		],
+		"held": [
+			{
+				"id": "held",
+				"title": "Touche par touche",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "held",
+						"byCode": ["android"],
+						"label": "Appui long, touche par touche"
+					}
+				]
+			}
+		],
+		"gestures": [
+			{
+				"id": "one",
+				"title": "Un doigt, sur une lettre",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "gestures1",
+						"byCode": ["android"],
+						"label": "Gestes d’un doigt"
+					}
+				]
+			},
+			{
+				"id": "two",
+				"title": "Deux doigts",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "gestures2",
+						"byCode": ["android"],
+						"label": "Gestes de deux doigts"
+					}
+				]
+			},
+			{
+				"id": "three",
+				"title": "Trois doigts",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "gestures3",
+						"byCode": ["android"],
+						"label": "Gestes de trois doigts"
+					}
+				]
+			},
+			{
+				"id": "workflows",
+				"title": "Workflows",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "myWorkflows",
+						"byCode": ["android"],
+						"label": "Mes workflows",
+						"platforms": ["android"],
+						"unavailable": "grey",
+						"reason_key": "platform_reason.phone_not_yet",
+						"pending": true
+					},
+					{
+						"type": "slot",
+						"slot": "resetGestures",
+						"byCode": ["android"],
+						"label": "Remettre d’origine"
+					}
+				]
+			}
+		],
+		"layers": [
+			{
+				"id": "shift",
+				"title": "Avec Majuscule",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "layersShift",
+						"byCode": ["android"],
+						"label": "Touches avec Majuscule"
+					}
+				]
+			},
+			{
+				"id": "alt",
+				"title": "Avec AltGr",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "layersAlt",
+						"byCode": ["android"],
+						"label": "Touches avec AltGr"
+					}
+				]
+			},
+			{
+				"id": "when",
+				"title": "Quand",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "layersLocked",
+						"byCode": ["android"],
+						"label": "Aussi quand Majuscule est verrouillée",
+						"help": "Désactivé, Effacer corrige encore une faute de frappe en capitales"
+					},
+					{
+						"type": "slot",
+						"slot": "resetLayers",
+						"byCode": ["android"],
+						"label": "Remettre d’origine"
+					}
+				]
+			}
+		],
+		"words": [
+			{
+				"id": "find",
+				"title": "Chercher",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "findWord",
+						"byCode": ["android", "ios"],
+						"label": "Chercher un mot appris"
+					}
+				]
+			},
+			{
+				"id": "words",
+				"title": "Mots",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "ownWords",
+						"byCode": ["android", "ios"],
+						"label": "Ajouter un mot"
+					}
+				]
+			},
+			{
+				"id": "banned",
+				"title": "Jamais proposés",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "bannedWords",
+						"byCode": ["android", "ios"],
+						"label": "Mots jamais proposés"
+					}
+				]
+			},
+			{
+				"id": "file",
+				"title": "Fichier",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "wordsFile",
+						"byCode": ["android", "ios"],
+						"label": "Ajouter les mots d’un fichier"
+					}
+				]
+			}
+		],
+		"hotstrings": [
+			{
+				"id": "mine",
+				"title": "Mes hotstrings",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "ownHotstrings",
+						"byCode": ["android", "ios"],
+						"label": "Ajouter une hotstring"
+					}
+				]
+			},
+			{
+				"id": "shipped",
+				"title": "Hotstrings fournies",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "families",
+						"byCode": ["android", "ios"],
+						"label": "Hotstrings fournies"
+					},
+					{
+						"type": "slot",
+						"slot": "findHotstring",
+						"byCode": ["android", "ios"],
+						"label": "Chercher dans les hotstrings actives"
+					}
+				]
+			}
+		],
+		"workflows": [
+			{
+				"id": "workflows",
+				"title": "Mes workflows",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "workflows",
+						"byCode": ["android"],
+						"label": "Nouveau workflow"
+					}
+				]
+			}
+		],
+		"privacy": [
+			{
+				"id": "privacy",
+				"title": "Vie privée",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "privacy",
+						"byCode": ["android", "ios"],
+						"label": "Vie privée"
+					}
+				]
+			},
+			{
+				"id": "version",
+				"title": "Version",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "version",
+						"byCode": ["android", "ios"],
+						"label": "Version"
+					}
+				]
+			}
+		],
+		"backup": [
+			{
+				"id": "profiles",
+				"title": "Profils",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "profiles",
+						"byCode": ["android", "ios"],
+						"label": "Profils"
+					}
+				]
+			},
+			{
+				"id": "back",
+				"title": "Retour en arrière",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "goBack",
+						"byCode": ["android", "ios"],
+						"label": "Retour en arrière"
+					}
+				]
+			},
+			{
+				"id": "phone",
+				"title": "Sauvegardes du téléphone",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "phoneBackup",
+						"byCode": ["android", "ios"],
+						"label": "Inclure dans les sauvegardes du téléphone"
+					}
+				]
+			},
+			{
+				"id": "file",
+				"title": "Fichier",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "backupFile",
+						"byCode": ["android", "ios"],
+						"label": "Exporter les réglages"
+					}
+				]
+			},
+			{
+				"id": "origin",
+				"title": "Origine",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "resetAll",
+						"byCode": ["android", "ios"],
+						"label": "Tout remettre d’origine"
+					}
+				]
+			}
+		],
+		"changes": [
+			{
+				"id": "changes",
+				"title": "Mes changements",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "changes",
+						"byCode": ["android", "ios"],
+						"label": "Mes changements"
 					}
 				]
 			}

@@ -25,6 +25,7 @@ struct BackupView: View {
 		func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 	}
 
+	let title: String
 	@EnvironmentObject private var model: AppModel
 	@State private var document: Document?
 	@State private var isExporting = false
@@ -95,7 +96,7 @@ struct BackupView: View {
 			Section { Button(Texts.Backup.reset, role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
 		}
 		.pageFrame()
-		.navigationTitle(Place.backup.title)
+		.navigationTitle(title)
 		.fileExporter(isPresented: $isExporting, document: document, contentType: document?.type ?? .json, defaultFilename: document?.name ?? BackupView.name) { result in
 			switch result {
 			case .success: model.notice = "Sauvegarde enregistrée."

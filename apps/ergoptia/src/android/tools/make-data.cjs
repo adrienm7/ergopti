@@ -24,6 +24,7 @@ const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
 const { sequences } = require('./sequence-texts.cjs');
+const phonePages = require(repoPaths.abs('tools.lib', 'menu/phone-pages.cjs'));
 const { texts: workflows } = require('./workflow-texts.cjs');
 
 const COLOR = /^#[0-9a-f]{6}$/;
@@ -114,6 +115,8 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+/** The name of this system in the settings of the phones. */
+const SYSTEM = 'android';
 /** The version of config.toml, and how one becomes the next. */
 const MIGRATIONS = repoPaths.abs('ergoptia.shared', 'settings/data/config_schema/migrations.toml');
 /** What ends the name of a setting of the narrow keyboard, when each mode has its own (Mode.java). */
@@ -183,6 +186,9 @@ function drawnPages(pages) {
 	);
 }
 
+/** The settings of the phones as this one draws them, the rows it lacks at their place. */
+const forThisSystem = () => phonePages.read(repoPaths, SYSTEM);
+
 /**
  * The pages of settings, each choice with its list in place of the name of the list, and every setting that has a
  * default: those of the pages, the ones this keyboard draws by code included, and those stored without a row.
@@ -194,7 +200,7 @@ function settingsPages() {
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const { pages: written, stored } = readJson(touch('settings', 'pages.json'));
+	const { stored, pages: written } = forThisSystem();
 	const pages = drawnPages(written);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
@@ -343,15 +349,18 @@ function configFile() {
 
 /** The pages of the settings in the order of the menu, each with the part it belongs to. */
 function menuTable() {
-	const { menu, pages, buttons } = readJson(touch('settings', 'pages.json'));
+	const { menu, pages, buttons } = forThisSystem();
 	const listed = menu.flatMap(({ pages: inside, ...first }) =>
-		[first, ...inside].map(({ id, title, help, words }) => ({
-			id,
-			title,
-			help,
-			words,
-			part: first.id
-		}))
+		[first, ...inside].map(({ id, title, help, words, reason }) => {
+			if (reason) throw new Error(`settings: this keyboard draws every page, and ${id} is grayed`);
+			return {
+				id,
+				title,
+				help,
+				words,
+				part: first.id
+			};
+		})
 	);
 	const lost = Object.keys(pages).filter(
 		(id) => id !== HOME && !listed.some((page) => page.id === id)

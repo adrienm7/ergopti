@@ -75,8 +75,9 @@ final class ClipsTests: XCTestCase {
 		var all = try clips()
 		for (text, at) in [("vieux", 0.0), ("épinglé", 0), ("neuf", 29 * day), ("482913", 29 * day)] { all.add(text, now: at) }
 		all.pin("épinglé", true)
-		let later = try clips(all.all, now: 30.5 * day)
-		XCTAssertEqual(Set(later.all.map(\.text)), ["épinglé", "neuf"], "a code serves once")
+		XCTAssertEqual(Set(try clips(all.all, now: 30.5 * day).all.map(\.text)), ["vieux", "épinglé", "neuf"], "no time ends a text at first; a code serves once")
+		let later = try clips(all.all, now: 30.5 * day) { $0["clipDays"] = .number(30) }
+		XCTAssertEqual(Set(later.all.map(\.text)), ["épinglé", "neuf"])
 		XCTAssertTrue(try clips(all.all) { $0["clipDays"] = .number(-1) }.all.isEmpty)
 		XCTAssertEqual(try clips(all.all, now: 29 * day) { $0["clipDays"] = .number(0) }.all.count, 4)
 	}

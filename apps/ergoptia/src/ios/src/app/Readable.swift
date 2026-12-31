@@ -49,7 +49,10 @@ private struct PageFrame: ViewModifier {
 				}
 			}
 			.safeAreaInset(edge: .bottom, spacing: 0) {
-				if showsPreview { PreviewView(settings: model.settings, mode: model.mode, screen: model.screen) }
+				VStack(spacing: 0) {
+					UndoBar()
+					if showsPreview { PreviewView(settings: model.settings, mode: model.mode, screen: model.screen) }
+				}
 			}
 	}
 }

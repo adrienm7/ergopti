@@ -9,6 +9,8 @@
  */
 'use strict';
 
+const { leavesSomeOut } = require('./platforms-left-out.cjs');
+
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 // Source row types described by the compiler's generated-manifest header.
 const ROW_TYPES = new Set([
@@ -109,13 +111,7 @@ function classifyMenuRow(row, where) {
 	if (row.unavailable !== undefined) {
 		if (row.unavailable !== 'hide' && row.unavailable !== 'grey')
 			throw new Error(`${where}: unavailable must be "hide" or ${JSON.stringify('grey')}`);
-		const restricted =
-			Array.isArray(row.platforms) &&
-			row.platforms.length > 0 &&
-			row.platforms.length < PLATFORMS.length &&
-			new Set(row.platforms).size === row.platforms.length &&
-			Array.from(row.platforms).every((platform) => PLATFORMS.includes(platform));
-		if (!restricted)
+		if (!leavesSomeOut(row.platforms, PLATFORMS) || row.platforms.length === 0)
 			throw new Error(`${where}: unavailable needs platforms that leave some platform out`);
 		if (!ROW_TYPES.has(row.type))
 			throw new Error(`${where}: unavailable needs a known menu row type`);

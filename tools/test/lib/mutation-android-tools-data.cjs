@@ -50,7 +50,7 @@ const SHARED = {
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
 	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
-	texts: { stats: { empty: 'Rien' } },
+	texts: { stats: { empty: 'Rien' }, settings: { missing: '{name}, not on {system}' } },
 	mail: { most: 1 },
 	chords: { least: 2 },
 	drawn: { elision: 20 },
@@ -129,6 +129,11 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(WRAPS, WRAPS_DATA);
 	for (const parts of REAL)
 		plant(parts.join('/'), fs.readFileSync(repoPaths.abs(...parts), 'utf8'));
+	// The pages of a phone come from the one owner both phones share, as it is: it reads the sandbox's files.
+	plant(
+		'tools.lib/menu/phone-pages.cjs',
+		`module.exports = require(${JSON.stringify(repoPaths.abs('tools.lib', 'menu', 'phone-pages.cjs'))});\n`
+	);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

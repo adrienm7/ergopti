@@ -22,6 +22,8 @@ final class Finder {
 		/** The name under which it is stored, or null for what is no single setting; whether it is a switch. */
 		final String key;
 		final boolean isSwitch;
+		/** Whether this system lacks it: it comes after what can be changed. */
+		final boolean isMissing;
 		/** The same name may stand twice in a page: which one it is, from 0. */
 		final int nth;
 		/** Whether it is the page itself, which is none of its own lines. */
@@ -43,6 +45,7 @@ final class Finder {
 			section = said.section;
 			key = said.key;
 			isSwitch = said.isSwitch;
+			isMissing = said.isMissing;
 			this.name = name;
 			this.help = help;
 			this.behind = behind;
@@ -59,9 +62,9 @@ final class Finder {
 		/** The section, and the words of every day that find all its lines. */
 		String section = "",
 			words = "";
-		/** The setting of the next line, and whether it is a switch. */
+		/** The setting of the next line, whether it is a switch, and whether this system lacks it. */
 		String key;
-		boolean isSwitch;
+		boolean isSwitch, isMissing;
 
 		/** @param words What else finds it: the names of its choices. */
 		abstract void line(String name, String help, String words, View v);
@@ -151,7 +154,12 @@ final class Finder {
 				}
 			);
 		}
-		return r.size() > MOST ? r.subList(0, MOST) : r;
+		// Among the best, what this system lacks comes after what can be changed.
+		List<Line> best = new ArrayList<Line>(),
+			missing = new ArrayList<Line>();
+		for (Line l : r.subList(0, Math.min(MOST, r.size()))) (l.isMissing ? missing : best).add(l);
+		best.addAll(missing);
+		return best;
 	}
 
 	/** The lines that answer best to a part of what was asked, for when nothing holds every word of it. */

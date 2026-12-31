@@ -18,7 +18,7 @@ final class SettingsFinderTests: XCTestCase {
 			XCTAssertEqual(finder.find(asked).first?.name, name, asked)
 		}
 		XCTAssertTrue(finder.find("sombre").contains { $0.id == "theme" }, "a choice finds its setting")
-		XCTAssertTrue(finder.find("monokai").allSatisfy { $0.page == "look" })
+		XCTAssertEqual(finder.find("sombre").first { $0.id == "theme" }?.page, "theme")
 		for nothing in ["", " ★ ", "zzzz", "wxyzwxyz"] { XCTAssertTrue(finder.find(nothing).isEmpty, nothing) }
 		XCTAssertLessThanOrEqual(finder.find("e").count, SettingsFinder.most)
 	}
@@ -30,9 +30,11 @@ final class SettingsFinderTests: XCTestCase {
 		for page in catalog.pages where page.isHidden != true {
 			for row in page.rows {
 				XCTAssertFalse(row.label.isEmpty, "\(row.id) has no name")
-				let found = finder.find(row.label)
+				// Its own words find a row iOS lacks, not those that say so.
+				let found = finder.find(row.label.replacingOccurrences(of: " — non disponible sur iOS", with: ""))
 				let best = try XCTUnwrap(found.first { $0.name == row.label }, row.label)
-				XCTAssertTrue(catalog.pages.contains { $0.id == best.page && $0.rows.contains { $0.id == best.id } }, row.id)
+				// A page that code draws whole has a row of its own name.
+				XCTAssertTrue(best.id == best.page || catalog.pages.contains { $0.id == best.page && $0.rows.contains { $0.id == best.id } }, row.id)
 			}
 		}
 	}
@@ -68,9 +70,10 @@ final class SettingsFinderTests: XCTestCase {
 		let layouts = SettingsFinder.Line(id: Settings.layoutName, page: "layouts", title: "Disposition", name: "Disposition utilisée")
 		let finder = SettingsFinder(catalog, others: [layouts])
 		for page in catalog.pages where page.isHidden != true {
-			for row in page.rows {
-				for line in finder.find(row.label) where line.id == row.id {
-					XCTAssertEqual(finder.behind(line, settings) == nil, settings.shows(row), row.id)
+			for section in page.sections {
+				// The same slot may stand in two sections, each with what hides it.
+				for row in section.rows { for line in finder.find(row.label) where line.id == row.id && line.section == section.title {
+					XCTAssertEqual(finder.behind(line, settings) == nil, settings.shows(row), row.id) }
 				}
 			}
 		}
@@ -104,6 +107,21 @@ final class SettingsFinderTests: XCTestCase {
 		settings.restore("commands")
 		settings["allSettings"] = .flag(true)
 		XCTAssertFalse(settings.keepsBack(row, .narrow))
-		for page in catalog.pages where page.isHidden != true { XCTAssertTrue(page.rows.contains { $0.more != true }, page.id) }
+		for page in catalog.pages where page.isHidden != true { XCTAssertTrue(page.reason != nil || page.rows.contains { $0.more != true }, page.id) }
+	}
+
+	/// What iOS lacks is said where Android has it: found too, after what can be changed, and it holds nothing.
+	func testWhatIOSLacksIsFoundAfterTheRestAndSaysWhy() throws {
+		let catalog = try catalog()
+		let found = SettingsFinder(catalog).find("vibration")
+		let missing = found.map { $0.reason != nil }
+		XCTAssertTrue(missing.contains(true) && missing.contains(false))
+		XCTAssertEqual(missing, missing.filter { !$0 } + missing.filter { $0 })
+		let row = try XCTUnwrap(catalog.row("vibrateKind"))
+		XCTAssertEqual(row.type, .missing)
+		XCTAssertTrue(row.label.hasSuffix(" — non disponible sur iOS"), row.label)
+		XCTAssertFalse(try XCTUnwrap(row.reason).isEmpty)
+		XCTAssertFalse(try Settings(catalog).has("vibrateKind"))
+		for page in catalog.pages where page.reason != nil { XCTAssertTrue(page.rows.isEmpty && page.title.hasSuffix(" — non disponible sur iOS")) }
 	}
 }

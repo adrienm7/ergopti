@@ -181,7 +181,7 @@ Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre cho
 
 - iOS : Sans tout sélectionner, ce qu’iOS ne laisse faire à aucun clavier.
 
-Réglages : Changer aussi les touches quand Majuscule est verrouillée
+Réglages : Aussi quand Majuscule est verrouillée
 
 <a id="finger-writing"></a>
 
@@ -1221,7 +1221,7 @@ Du clavier d’ordinateur aux lettres en colonnes. Les colonnes sont celles de c
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonne à droite · Touche du milieu · Colonne du bord gauche · Colonne du bord droit
+Réglages : Géométrie · Rangée des chiffres · À droite du 0 · Dernière colonne à droite · Touche du milieu · Une colonne à gauche · Une colonne de plus à droite
 
 <a id="one-hand"></a>
 
@@ -1337,7 +1337,7 @@ Réglages : Activer · Appui court jusqu’à · Majuscule pour une lettre, pend
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Thèmes et couleurs](#keyboard-themes) | Non | Non | Non | Oui | Oui |
-| [Le style des emojis](#emoji-style) | Non | Non | Non | Oui | Non |
+| [Le style des emojis](#emoji-style) | Non | Non | Non | Oui | Impossible |
 | [L’aspect des touches](#key-look) | Non | Non | Non | Oui | Oui |
 | [La touche ★ luit quand elle sert](#star-key) | Non | Non | Non | Oui | Oui |
 | [La barre du haut](#top-bar) | Non | Non | Non | Oui | Oui |
@@ -1350,7 +1350,7 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Couleurs · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 
@@ -1359,7 +1359,7 @@ Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d�
 Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
+- iOS : iOS dessine partout ses propres emojis.
 
 <a id="key-look"></a>
 
@@ -1516,7 +1516,7 @@ Réglages : Écrire en levant le doigt · Dire les changements · Dire les mots 
 
 ### Une copie des réglages
 
-Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé : il s’exporte, se modifie et se reprend, et celui d’un ordinateur donne au téléphone tous les réglages communs.
+Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé. Ce fichier s’exporte, se modifie et se reprend. Celui d’un ordinateur donne au téléphone tous les réglages communs.
 
 <a id="phone-settings-search"></a>
 

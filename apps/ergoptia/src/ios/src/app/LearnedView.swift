@@ -38,7 +38,7 @@ struct AddressesRow: View {
 private let needsAccess = Texts.Words.needsAccess
 
 /// The learned words: found by a few letters, added, written another way, forgotten, sent away, or put in a file.
-private struct WordsView: View {
+struct WordsView: View {
 	/// The rows made at once: thousands of them would hold the page still.
 	private static let shown = Tuning.Words.shown
 	private static let file = Tuning.Learned.exportFile

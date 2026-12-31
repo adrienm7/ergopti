@@ -182,15 +182,10 @@ final class Stands extends LinearLayout {
 
 	// ----- In the settings -----
 
-	/** The card of the settings; `again` shows the page anew. */
+	/** What the section of the settings holds; `again` shows the page anew. */
 	static void settings(final Ui ui, final boolean wide, final Act again) {
 		final Stand s = new Stand(ui.prefs, wide);
-		ui.card(
-			"À une main ou flottant",
-			wide
-				? "Pour l’écran déplié. Tant que rien n’est choisi ici, il fait comme l’écran étroit."
-				: "Pousse le clavier d’un côté, ou le place dans une petite fenêtre. Un bouton de la barre fait la même chose."
-		);
+		if (wide) ui.note("Pour l’écran déplié. Tant que rien n’est choisi ici, il fait comme l’écran étroit.");
 		Stands tiles = new Stands(
 			ui.a,
 			Palette.of(ui.a),

@@ -1618,7 +1618,7 @@
 					"id": "layersLocked",
 					"name": {
 						"en": "Also change the keys while Shift is locked",
-						"fr": "Changer aussi les touches quand Majuscule est verrouillée"
+						"fr": "Aussi quand Majuscule est verrouillée"
 					},
 					"systems": [
 						"ios"
@@ -12703,7 +12703,7 @@
 					"id": "shape",
 					"name": {
 						"en": "Shape",
-						"fr": "Format"
+						"fr": "Géométrie"
 					},
 					"systems": [
 						"ios"
@@ -12723,7 +12723,7 @@
 					"id": "zero",
 					"name": {
 						"en": "Beside the 0",
-						"fr": "À côté du 0"
+						"fr": "À droite du 0"
 					},
 					"systems": [
 						"ios"
@@ -12753,7 +12753,7 @@
 					"id": "before",
 					"name": {
 						"en": "Column of the left edge",
-						"fr": "Colonne du bord gauche"
+						"fr": "Une colonne à gauche"
 					},
 					"systems": [
 						"ios"
@@ -12763,7 +12763,7 @@
 					"id": "beyond",
 					"name": {
 						"en": "Column of the right edge",
-						"fr": "Colonne du bord droit"
+						"fr": "Une colonne de plus à droite"
 					},
 					"systems": [
 						"ios"
@@ -14342,7 +14342,7 @@
 					"id": "style",
 					"name": {
 						"en": "Style of the command keys",
-						"fr": "Style des touches de commande"
+						"fr": "Couleurs"
 					},
 					"systems": [
 						"ios"
@@ -14495,10 +14495,10 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
+					"state": "impossible",
 					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
+						"en": "iOS draws its own emojis everywhere.",
+						"fr": "iOS dessine partout ses propres emojis."
 					},
 					"see": null,
 					"note": null
@@ -16195,7 +16195,7 @@
 				"en": {
 					"name": "A copy of the settings",
 					"summary": "The settings leave as a file, and come back on another phone.",
-					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed: it can be exported, edited and brought back, and that of a computer gives the phone every setting both have.",
+					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed. It can be exported, edited and brought back. That of a computer gives the phone every setting both have.",
 					"keywords": [
 						"backup",
 						"export",
@@ -16206,7 +16206,7 @@
 				"fr": {
 					"name": "Une copie des réglages",
 					"summary": "Les réglages sortent dans un fichier, et reviennent sur un autre téléphone.",
-					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé : il s’exporte, se modifie et se reprend, et celui d’un ordinateur donne au téléphone tous les réglages communs.",
+					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé. Ce fichier s’exporte, se modifie et se reprend. Celui d’un ordinateur donne au téléphone tous les réglages communs.",
 					"keywords": [
 						"sauvegarde",
 						"export",

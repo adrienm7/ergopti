@@ -61,7 +61,7 @@ final class SharedPages {
 				boolean open = shown(s);
 				for (int k = 0; k < rows.length(); k++) {
 					JSONObject r = rows.getJSONObject(k);
-					if (r.has("label")) ui.keys.add(key(r));
+					if (r.has("default")) ui.keys.add(key(r));
 					if (!open || !shown(r)) behind(s, r, open ? r : s);
 					else if (r.optBoolean("more") && !whole && !prefs.contains(key(r))) left++;
 					else drawn.add(r);
@@ -106,6 +106,7 @@ final class SharedPages {
 			key = key(r);
 		Act then = r.optBoolean("redraws") ? again : null;
 		if (type.equals("slot")) slots.fill(r.getString("slot"));
+		else if (type.equals("missing")) ui.missing(name, r.optString("reason"));
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
 		else if (type.equals("slider")) ui.slider(
 			name,
@@ -158,7 +159,7 @@ final class SharedPages {
 						JSONObject r = rows.getJSONObject(k);
 						// An old version kept some of these without their mode: nothing reads that name any more.
 						if (r.optBoolean("perMode") && plain.equals(key)) continue;
-						if (r.has("label") && r.getString("id").equals(r.optBoolean("perMode") ? plain : key)) return r;
+						if (r.has("default") && r.getString("id").equals(r.optBoolean("perMode") ? plain : key)) return r;
 					}
 				}
 			}

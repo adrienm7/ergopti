@@ -15,6 +15,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const phonePages = require('../menu/phone-pages.cjs');
 const toml = require('smol-toml');
 const repoPaths = require('../repo-paths.cjs');
 const { fillCatalogue } = require('../product/products.cjs');
@@ -56,11 +57,23 @@ function phoneRows() {
 	return new Map(rows.map((row) => [row.type === 'slot' ? SLOT + row.slot : row.id, row]));
 }
 
-/** What the iOS keyboard has of those pages, what it adds, and why it lacks the rest. */
+/** What the iOS keyboard has of those pages, what it adds, and what it lacks. */
 function iosSettings() {
-	const { pages, skipped } = readToml(repoPaths.abs('ergoptia.ios', 'data', 'settings.toml'));
-	const rows = pages.flatMap((page) => page.rows).map((row) => [row.id ?? SLOT + row.each, row]);
-	return { rows: new Map(rows), skipped };
+	const { rows: groups, fills } = readToml(repoPaths.abs('ergoptia.ios', 'data', 'settings.toml'));
+	// A row without a name takes that of the shared place where it stands.
+	const shared = phoneRows();
+	const places = new Map(
+		Object.entries(fills).flatMap(([slot, ids]) => ids.map((id) => [id, slot]))
+	);
+	const named = (row) => {
+		const label = row.label ?? shared.get(places.get(row.id))?.label;
+		return label ? { ...row, label } : row;
+	};
+	const rows = Object.values(groups)
+		.flat()
+		.map((row) => [row.id ?? SLOT + row.each, named(row)]);
+	const lacks = phonePages.lacks(readJson(touch('settings', 'pages.json')), 'ios');
+	return { rows: new Map(rows), lacks };
 }
 
 /** The headings of the list of actions, each with the systems of its actions. */

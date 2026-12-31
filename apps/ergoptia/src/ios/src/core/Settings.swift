@@ -41,6 +41,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		case action
 		/// What only code can draw, for instance a list of colors: the page calls it by its id.
 		case slot
+		/// What iOS lacks and the other phone has.
+		case missing
 	}
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
@@ -53,6 +55,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let id: String
 		let `in`: [Value]?
 		let notIn: [Value]?
+		/// What it asks for besides.
+		let and: [Condition]?
 
 		func holds(_ value: Value) -> Bool { `in`?.contains(value) ?? true && !(notIn?.contains(value) ?? false) }
 	}
@@ -81,6 +85,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Why iOS lacks it, for a row of type « missing »: it stays at its place, grayed.
+		public let reason: String?
 		/// Whether its page keeps it for who asks for more.
 		public let more: Bool?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
@@ -98,6 +104,14 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// The setting whose value this one has until the user changes it, that of the same mode when `followsMode`.
 		public let follows: String?
 		let followsMode: Bool?
+
+		/// Whether it is a setting, whose value is kept.
+		public var holdsValue: Bool {
+			switch type {
+			case .slot, .action, .missing: return false
+			case .switch, .choice, .slider, .text, .row, .color: return true
+			}
+		}
 
 		/// The values to choose from, each with its name.
 		public var choices: [(value: Value, name: String)] { Array(zip(values ?? [], names ?? [])) }
@@ -119,13 +133,33 @@ public struct SettingsCatalog: Decodable, Sendable {
 		}
 	}
 
+	/// Rows of one subject, under its name.
+	public struct Section: Decodable, Identifiable, Sendable {
+		public let id: String
+		public let title: String
+		public let help: String?
+		public let rows: [Row]
+	}
+
+	/// A page of the menu. Both phones have the same, in the same order: one that iOS lacks says why.
 	public struct Page: Decodable, Identifiable, Sendable {
 		public let id: String
 		public let title: String
+		public let help: String?
+		/// The words of every day that find it.
+		public let words: String?
 		public let symbol: String
-		public let rows: [Row]
+		/// The page of the menu under which it stands, itself for one of the menu.
+		public let part: String?
+		public let sections: [Section]
+		/// Why iOS has none, for a page of the other phone.
+		public let reason: String?
+		/// Whether code draws all of it: its rows are there for the search.
+		public let isCode: Bool?
 		/// Whether its settings are chosen elsewhere than on a page of their own.
 		public let isHidden: Bool?
+
+		public var rows: [Row] { sections.flatMap(\.rows) }
 	}
 
 	/// A family of hotstrings, and whether it is on until the user chooses.
@@ -252,7 +286,7 @@ public struct Settings: Sendable {
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
 		var rows: [String: SettingsCatalog.Row] = [:]
 		var followed: [String: String] = [:]
-		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
+		for row in catalog.pages.flatMap(\.rows) where row.holdsValue {
 			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
 			// The margin at the sides follows the space between two keys, which every mode shares.
 			for mode in Mode.allCases {
@@ -379,7 +413,12 @@ public struct Settings: Sendable {
 
 	/// Whether what a row depends on is so.
 	func holds(_ condition: SettingsCatalog.Condition) -> Bool {
-		condition.holds(condition.id == Settings.layoutName ? .text(layout) : self[condition.id])
+		failing(condition) == nil
+	}
+
+	/// The first part of a condition that is not so, or nil.
+	func failing(_ condition: SettingsCatalog.Condition) -> SettingsCatalog.Condition? {
+		([condition] + (condition.and ?? [])).first { !$0.holds($0.id == Settings.layoutName ? .text(layout) : self[$0.id]) }
 	}
 
 	/// Whether a page leaves a row for later: most people never change it. One the user changed stays in sight.

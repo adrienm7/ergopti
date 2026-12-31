@@ -12,21 +12,29 @@ public struct SettingsFinder: Sendable {
 		public let title: String
 		public let name: String
 		public let help: String
+		/// The section it stands in, or an empty text for a page itself.
+		public let section: String
+		/// Why iOS lacks it, or nil.
+		public let reason: String?
+		/// Where it is, for who reads the results.
+		public var place: String { section.isEmpty || section == name ? (name == title ? help : title) : "\(title) › \(section)" }
 		/// What hides it as the settings are, or nil.
 		let condition: SettingsCatalog.Condition?
 		fileprivate let asName, asRest: String
 
 		/// - Parameter words: What else finds it: the names of its choices.
 		public init(id: String, page: String, title: String, name: String, help: String = "", words: [String] = []) {
-			self.init(id: id, page: page, title: title, name: name, help: help, words: words, condition: nil)
+			self.init(id: id, page: page, title: title, name: name, help: help, section: "", words: words, condition: nil, reason: nil)
 		}
 
 		fileprivate init(
-			id: String, page: String, title: String, name: String, help: String, words: [String], condition: SettingsCatalog.Condition?
+			id: String, page: String, title: String, name: String, help: String, section: String, words: [String],
+			condition: SettingsCatalog.Condition?, reason: String?
 		) {
-			(self.id, self.page, self.title, self.name, self.help, self.condition) = (id, page, title, name, help, condition)
+			(self.id, self.page, self.title, self.name, self.help) = (id, page, title, name, help)
+			(self.section, self.condition, self.reason) = (section, condition, reason)
 			asName = " " + SettingsFinder.plain(name)
-			asRest = " " + SettingsFinder.plain(([help, title] + words).joined(separator: " "))
+			asRest = " " + SettingsFinder.plain(([help, section, title] + words).joined(separator: " "))
 		}
 	}
 
@@ -35,6 +43,7 @@ public struct SettingsFinder: Sendable {
 		static let begins = Tuning.Finder.begins
 		static let inName = Tuning.Finder.inName
 		static let insideName = Tuning.Finder.insideName
+		static let beginsAlmost = Tuning.Finder.beginsAlmost
 		static let inRest = Tuning.Finder.inRest
 		static let insideRest = Tuning.Finder.insideRest
 	}
@@ -52,10 +61,16 @@ public struct SettingsFinder: Sendable {
 	/// - Parameter others: The lines that no page of the catalog holds.
 	public init(_ catalog: SettingsCatalog, others: [Line] = []) {
 		lines = catalog.pages.filter { $0.isHidden != true }.flatMap { page in
-			page.rows.map {
+			[
 				Line(
-					id: $0.id, page: page.id, title: page.title, name: $0.label, help: $0.help ?? "",
-					words: ($0.names ?? []) + ($0.alsoNames ?? []), condition: $0.when)
+					id: page.id, page: page.id, title: page.title, name: page.title, help: page.help ?? "", section: "",
+					words: [page.words ?? ""], condition: nil, reason: page.reason)
+			] + page.sections.flatMap { section in
+				section.rows.map {
+					Line(
+						id: $0.id, page: page.id, title: page.title, name: $0.label, help: $0.help ?? "", section: section.title,
+						words: ($0.names ?? []) + ($0.alsoNames ?? []), condition: $0.when, reason: $0.reason)
+				}
 			}
 		} + others
 		setters = Dictionary(uniqueKeysWithValues: catalog.pages.flatMap(\.rows).compactMap { row in row.setBy.map { (row.id, $0) } })
@@ -63,7 +78,7 @@ public struct SettingsFinder: Sendable {
 
 	/// The setting that hides a line for now, or nil for one in sight.
 	public func behind(_ line: Line, _ settings: Settings) -> Line? {
-		guard let condition = line.condition, !settings.holds(condition) else { return nil }
+		guard let condition = line.condition.flatMap(settings.failing) else { return nil }
 		let cause = setters[condition.id] ?? condition.id
 		return lines.first { $0.id == cause }.map { behind($0, settings) ?? $0 }
 	}
@@ -85,7 +100,9 @@ public struct SettingsFinder: Sendable {
 		for forgives in [false, true] {
 			let found = lines.enumerated().compactMap { at, line in SettingsFinder.mark(line, words, forgives).map { (at, line, $0) } }
 			if found.isEmpty { continue }
-			return found.sorted { $0.2 == $1.2 ? $0.0 < $1.0 : $0.2 > $1.2 }.prefix(SettingsFinder.most).map(\.1)
+			let best = found.sorted { (-$0.2, $0.0) < (-$1.2, $1.0) }.prefix(SettingsFinder.most).map(\.1)
+			// Among the best, what iOS lacks comes after what can be changed.
+			return best.filter { $0.reason == nil } + best.filter { $0.reason != nil }
 		}
 		return []
 	}
@@ -98,7 +115,8 @@ public struct SettingsFinder: Sendable {
 			let marks = [
 				(Mark.begins, line.asName.hasPrefix(" " + word)), (Mark.inName, line.asName.contains(" " + word)),
 				(Mark.insideName, line.asName.contains(word)), (Mark.inRest, line.asRest.contains(" " + word)),
-				(Mark.insideRest, line.asRest.contains(word)), (Mark.inRest, mayErr && isNear(line.asName, word)),
+				(Mark.insideRest, line.asRest.contains(word)), (Mark.beginsAlmost, mayErr && begins(Array(line.asName.dropFirst()), Array(word))),
+				(Mark.inRest, mayErr && isNear(line.asName, word)),
 				(Mark.insideRest, mayErr && isNear(line.asRest, word))
 			]
 			guard let mark = marks.first(where: \.1)?.0 else { return nil }

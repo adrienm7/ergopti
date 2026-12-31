@@ -27,12 +27,15 @@ import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
 const PACK = pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href;
 const { writeLayout } = await import(PACK);
+const PAGES = repoPaths.abs('tools.lib', 'menu', 'phone-pages.cjs');
 const TOUCH = path.join('packages', 'features/touch-keyboard');
 const [IOS, ANDROID] = ['ergoptia.ios', 'ergoptia.android'];
 const OUT = `${IOS}/out`;
 const CARRIED = `${OUT}/carried`;
 
 const choice = (id, name = id) => ({ id, name });
+/** What only Android has. */
+const GRAY = { platforms: ['android'], unavailable: 'grey', reason_key: 'why' };
 const SHARED = {
 	look: { accents: ['blue'], sets: ['flat'], themes: [choice('dark'), choice('light')] },
 	shapes: { last: 'cut,copy' },
@@ -62,16 +65,26 @@ const SHARED = {
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
+	texts: { settings: { missing: '{name}, not on {system}' } },
 	'settings/pages': {
+		menu: [{ id: 'main', title: 'One', help: 'What it holds', pages: [] }],
 		pages: {
 			main: [
 				{
+					id: 'part',
+					title: 'Part',
 					rows: [
 						{ id: 'sound', type: 'switch', default: true, label: 'Sound', when: { id: 'gone' } },
-						{ id: 'theme', type: 'choice', default: 'dark', choices: 'look.themes' },
-						{ type: 'slot', slot: 'preview' },
-						{ id: 'left', type: 'switch', default: false },
-						{ id: 'phone', type: 'switch', default: false, platforms: ['android'] }
+						{
+							id: 'theme',
+							type: 'choice',
+							default: 'dark',
+							label: 'Theme',
+							choices: 'look.themes'
+						},
+						{ type: 'slot', slot: 'preview', label: 'Preview' },
+						{ id: 'phone', type: 'switch', default: false, label: 'Phone', ...GRAY },
+						{ type: 'slot', slot: 'place', label: 'Place' }
 					]
 				}
 			]
@@ -79,27 +92,57 @@ const SHARED = {
 	}
 };
 const CLIPBOARD = { days: [{ count: 7, name: 'A week' }], usual: 7 };
+/** The name of the rows that iOS alone has. */
+const LABEL = 'Own';
 const ROWS = [
 	{ id: 'sound', help: 'Heard' },
 	{ id: 'theme' },
-	{ id: 'slot:preview', label: 'Preview' },
-	{ id: 'height', type: 'slider', default: 5, min: 1, max: 9, step: 1 },
-	{ id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
-	{ id: 'size', type: 'choice', default: 'small', choices: 'choices.sizes', without: ['big'] },
-	{ id: 'keys', type: 'row', default_of: 'arrangements.rows.compact' },
-	{ id: 'edits', type: 'text', default_of: 'shapes.last', follows: 'sound', when: { id: 'sound' } },
-	{ id: 'tint', type: 'color', default: '' },
-	{ id: 'forget', type: 'action', forgets: 'words' },
-	{ id: 'again', type: 'action', restores: ['sound', 'height'] }
+	{ id: 'slot:preview' },
+	{ label: LABEL, id: 'height', type: 'slider', default: 5, min: 1, max: 9, step: 1 },
+	{ label: LABEL, id: 'days', type: 'choice', default: 7, choices: 'clipboard.days' },
+	{
+		label: LABEL,
+		id: 'size',
+		type: 'choice',
+		default: 'small',
+		choices: 'choices.sizes',
+		without: ['big']
+	},
+	{ label: LABEL, id: 'keys', type: 'row', default_of: 'arrangements.rows.compact' },
+	{
+		label: LABEL,
+		id: 'edits',
+		type: 'text',
+		default_of: 'shapes.last',
+		follows: 'sound',
+		when: { id: 'sound' }
+	},
+	{ label: LABEL, id: 'tint', type: 'color', default: '' },
+	{ label: LABEL, id: 'forget', type: 'action', forgets: 'words' },
+	{ label: LABEL, id: 'again', type: 'action', restores: ['sound', 'height'] }
 ];
-const SKIPPED = { 'iOS does it itself': { left: 'a reason' } };
+const ON_PAGES = new Set(['sound', 'theme', 'slot:preview']);
+/** The rows of iOS alone stand where the shared pages have one place for them. */
+const fillsFor = (rows) => ({
+	'slot:place': rows
+		.map((row) => row.id ?? `slot:${row.each}`)
+		.filter((name) => !ON_PAGES.has(name))
+});
 
 /** Plants the repository the tool reads. */
-function plant(box, { rows, skipped, shared }) {
-	const settings = { profiles: { own: 'Of iOS' }, pages: [{ title: 'One', rows }], skipped };
+function plant(
+	box,
+	{ rows, fills = fillsFor(rows), lists = [], symbols = { main: 'star' }, shared }
+) {
+	const settings = { profiles: { own: 'Of iOS' }, rows: { one: rows, lists }, fills, symbols };
 	box.plant(`${IOS}/data/settings.toml`, stringify(settings));
 	for (const [name, value] of Object.entries({ ...SHARED, ...shared }))
 		box.plant(`${TOUCH}/catalog/common/${name}.json`, value);
+	box.plant('i18n.package/locales/fr.json', { why: 'Because.' });
+	box.plant(
+		'tools.lib/menu/phone-pages.cjs',
+		`module.exports = require(${JSON.stringify(PAGES)});\n`
+	);
 	box.plant('clipboard.package/catalog/common/clipboard.json', CLIPBOARD);
 	const group = {
 		i18n: 'menu.shortcuts.wrap_group_quotes',
@@ -153,9 +196,9 @@ function assets(box) {
 
 /** Runs the tool; `settings` is its only argument unless the test gives others. */
 async function made(t, options = {}) {
-	const { argv = ['settings'], rows = ROWS, skipped = SKIPPED, shared, swift } = options;
+	const { argv = ['settings'], rows = ROWS, swift, ...more } = options;
 	const box = sandbox(t);
-	plant(box, { rows, skipped, shared });
+	plant(box, { rows, ...more });
 	box.plant(`${CARRIED}/stale.txt`, 'from the last build');
 	const calls = [];
 	const execFileSync = (program, args) => {
@@ -247,7 +290,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 test('each row has its choices and its default written out', async (t) => {
 	const { box } = await made(t, { argv: [] });
 	const { pages, actions, rows: bottom, accents } = box.json(`${CARRIED}/settings.json`);
-	const row = Object.fromEntries(pages[0].rows.map((one) => [one.id, one]));
+	const row = Object.fromEntries(pages[0].sections[0].rows.map((one) => [one.id, one]));
 	// Its condition is on a setting iOS does not have, whose default holds.
 	assert.deepEqual(row.sound, {
 		...{ id: 'sound', type: 'switch', label: 'Sound', help: 'Heard', default: true }
@@ -266,6 +309,19 @@ test('each row has its choices and its default written out', async (t) => {
 	assert.deepEqual(row.edits.when, { id: 'sound' });
 	assert.deepEqual(row['slot:preview'], {
 		...{ id: 'slot:preview', type: 'slot', label: 'Preview', default: '' }
+	});
+	const { sections, ...page } = pages[0];
+	assert.deepEqual(page, {
+		...{ id: 'main', title: 'One', help: 'What it holds', part: 'main', symbol: 'star' }
+	});
+	assert.deepEqual([sections.length, sections[0].id, sections[0].title], [1, 'part', 'Part']);
+	assert.deepEqual(
+		sections[0].rows.map(({ id }) => id),
+		[...ROWS.slice(0, 3).map(({ id }) => id), 'phone', ...ROWS.slice(3).map(({ id }) => id)],
+		'each row stands where the shared pages have it'
+	);
+	assert.deepEqual(row.phone, {
+		...{ id: 'phone', type: 'missing', label: 'Phone, not on iOS', reason: 'Because.' }
 	});
 	assert.deepEqual(actions, [choice('enter', 'Entrée')], 'what only Android does is left out');
 	assert.deepEqual([bottom, accents], [['enter'], ['blue']]);
@@ -291,10 +347,15 @@ test('a profile sets each mode of the keyboard, in the words of iOS where it has
 });
 
 test('« each » stands for every gesture and every key of a layer', async (t) => {
-	const rows = [...ROWS, { each: 'gestures' }, { each: 'layers' }];
+	const names = ['gestures2', 'gestures3', 'gestures1', 'layersShift', 'layersAlt'];
+	const back = { id: 'back', type: 'action', restores_each: ['gestures2'], label: LABEL };
+	const rows = [...ROWS, ...names.map((each) => ({ each })), back];
 	const { box, out } = await made(t, { argv: [], rows });
-	assert.deepEqual(out, [`${ROWS.length + 5 + 2} settings, 2 vocabularies.`]);
-	const added = box.json(`${CARRIED}/settings.json`).pages[0].rows.slice(ROWS.length);
+	assert.deepEqual(out, [`${ROWS.length + 5 + 2 + 1} settings, 2 vocabularies.`]);
+	const added = box
+		.json(`${CARRIED}/settings.json`)
+		.pages[0].sections[0].rows.slice(ROWS.length + 1);
+	assert.deepEqual(added.pop().restores, ['gesture_2_tap', 'gesture_2_up']);
 	assert.deepEqual(
 		added.map(({ id, default: usual, label }) => [id, usual, label]),
 		[
@@ -334,28 +395,94 @@ test('a Swift that fails stops the build', async (t) => {
 const refusal = async (t, options) => (await made(t, options)).error?.message;
 const own = (...more) => ({ rows: [...ROWS, ...more] });
 
-test('a shared setting is used once, or left out once with its reason', async (t) => {
+test('every row has its place on the shared pages, and every place its row', async (t) => {
 	assert.equal(
 		await refusal(t, { rows: ROWS.slice(1).filter(({ id }) => !/again|edits/.test(id)) }),
-		'settings.toml:\n  sound is shared, but neither used nor skipped'
+		'settings.toml: nothing stands for sound, on sound'
 	);
 	assert.equal(
-		await refusal(t, { skipped: { why: { left: 'x', sound: 'x', phone: 'x' } } }),
-		'settings.toml:\n  phone is skipped, but not shared\n  sound is both used and skipped'
+		await refusal(t, {
+			rows: [...ROWS, { id: 'x', type: 'color', default: '' }],
+			fills: fillsFor(ROWS)
+		}),
+		'settings.toml: no page has a place for x'
 	);
 	assert.equal(
-		await refusal(t, own({ id: 'phone' })),
-		'settings.toml: no shared row is called phone'
+		await refusal(t, { fills: { ...fillsFor(ROWS), 'slot:gone': ['nowhere'] } }),
+		'settings.toml: no page has slot:gone'
 	);
-	assert.equal(await refusal(t, own({ id: 'theme' })), 'settings.toml: two rows have the same id');
+	assert.equal(await refusal(t, { symbols: {} }), 'settings.toml: the page main has no symbol');
+	assert.equal(
+		await refusal(t, {
+			rows: ROWS.map((row) => (row.id === 'tint' ? { ...row, label: undefined } : row))
+		}),
+		undefined,
+		'a row without a name takes that of its place'
+	);
+	assert.equal(
+		await refusal(t, own({ id: 'gone' })),
+		'settings.toml: no shared row is called gone'
+	);
+	assert.equal(await refusal(t, own({ id: 'theme' })), 'settings.toml: two rows are called theme');
 	assert.equal(
 		await refusal(t, { rows: [{ id: 'sound', default: false, label: 'x' }, ...ROWS.slice(1)] }),
 		'settings.toml: sound is shared, it cannot change default,label'
 	);
 });
 
+test('what code draws, what another setting hides and what is on no page', async (t) => {
+	const pages = SHARED['settings/pages'];
+	const [part] = pages.pages.main;
+	const shared = (more, section = {}) => ({
+		'settings/pages': {
+			menu: [{ ...pages.menu[0], pages: [{ id: 'more', title: 'More', help: 'Rest' }] }],
+			pages: { main: [{ ...part, ...section }], more }
+		}
+	});
+	const symbols = { main: 'star', more: 'circle' };
+	const kept = { id: 'kept', type: 'switch', default: true, label: LABEL };
+	const byCode = [
+		{
+			id: 'all',
+			title: 'All',
+			rows: [{ type: 'slot', slot: 'view', label: 'View', byCode: ['ios'] }]
+		}
+	];
+	const hidden = { when: { id: 'sound', in: [true], and: { id: 'gone', in: [1] } } };
+	const { error, box } = await made(t, {
+		...{ argv: [], symbols, lists: [kept], shared: shared(byCode, hidden) }
+	});
+	assert.equal(error, undefined);
+	const [main, more, lists] = box.json(`${CARRIED}/settings.json`).pages;
+	const row = Object.fromEntries(main.sections[0].rows.map((one) => [one.id, one]));
+	// The section waits for a setting, and so does each of its rows; one iOS lacks is as its default, which holds.
+	assert.deepEqual(row.theme.when, { id: 'sound', in: [true] });
+	assert.deepEqual(row.edits.when, { id: 'sound', and: [{ id: 'sound', in: [true] }] });
+	assert.deepEqual([more.isCode, more.part], [true, 'main']);
+	assert.deepEqual(more.sections[0].rows, [
+		{ id: 'slot:view', type: 'slot', label: 'View', default: '' }
+	]);
+	assert.deepEqual([lists.id, lists.isHidden], ['lists', true]);
+	assert.deepEqual(
+		lists.sections[0].rows.map(({ id }) => id),
+		['kept']
+	);
+	const line = { id: 'a', label: 'A', ...GRAY };
+	const slot = { type: 'slot', slot: 'preview', label: 'Preview', lines: [line] };
+	const lined = { rows: part.rows.map((one) => (one.slot === 'preview' ? slot : one)) };
+	const lines = await made(t, { argv: [], symbols, shared: shared(byCode, lined) });
+	const ids = lines.box
+		.json(`${CARRIED}/settings.json`)
+		.pages[0].sections[0].rows.map(({ id }) => id);
+	assert.deepEqual(
+		ids.slice(2, 5),
+		['slot:preview', 'a', 'phone'],
+		'what a slot lacks comes after it'
+	);
+});
+
 test('a name of the shared data that is gone, or of nothing, is told', async (t) => {
-	const text = { id: 'x', type: 'text' };
+	const text = { id: 'x', type: 'text', label: LABEL };
 	for (const name of ['shapes.gone', 'gone.last.more'])
 		assert.equal(
 			await refusal(t, own({ ...text, default_of: name })),
@@ -387,7 +514,7 @@ test('a row that is not sound is refused by its name', async (t) => {
 		{ type: 'dial' }
 	])
 		assert.equal(
-			await refusal(t, own({ id: 'x', ...row })),
+			await refusal(t, own({ id: 'x', label: LABEL, ...row })),
 			`settings.toml: x is no sound ${row.type}`,
 			JSON.stringify(row)
 		);

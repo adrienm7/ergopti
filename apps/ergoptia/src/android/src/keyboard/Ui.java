@@ -268,11 +268,32 @@ final class Ui {
 		return r;
 	}
 
+	/** What this system lacks, at its place: its name says so, and a press shows why under it. A screen reader says both. */
+	void missing(String name, String reason) {
+		if (lines != null) lines.isMissing = true;
+		LinearLayout r = row(name, "", null),
+			said = (LinearLayout) r.getChildAt(0);
+		((TextView) said.getChildAt(0)).setTextColor(dim);
+		final TextView why = text(reason, 13.5f, dim, false);
+		why.setVisibility(View.GONE);
+		said.addView(why);
+		r.setContentDescription(name + ". " + reason);
+		Ui.tap(
+			r,
+			new Act() {
+				void run() {
+					why.setVisibility(why.getVisibility() == View.GONE ? View.VISIBLE : View.GONE);
+				}
+			}
+		);
+	}
+
 	private void told(String name, String help, String words, View v) {
 		if (lines == null) return;
 		lines.line(name, help, words, v);
 		lines.key = null;
 		lines.isSwitch = false;
+		lines.isMissing = false;
 	}
 
 	/** A row that opens something; the text on its right is returned. */

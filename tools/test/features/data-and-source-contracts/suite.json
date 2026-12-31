@@ -1517,6 +1517,15 @@
 			"args": ["tools/test/test-ergopti-core.cjs"],
 			"repro": "npm run test:ergopti-core",
 			"requires": ["cargo"]
+		},
+		{
+			"id": "phone-pages",
+			"ordinal": 1490,
+			"name": "Android and iOS show the same settings, a row one lacks grayed with its reason (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-pages.cjs"],
+			"repro": "npm run test:phone-pages",
+			"always": true
 		}
 	]
 }

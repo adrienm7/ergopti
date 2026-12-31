@@ -75,32 +75,16 @@ struct HomeView: View {
 			}
 		}
 		Section {
-			NavigationLink { LayoutsView() } label: { ValueRow(title: Place.layouts.title, value: model.layoutName) }
-				.accessibilityIdentifier("layouts")
+			ForEach(model.catalog.pages.filter { $0.part == $0.id }) { PageLink(page: $0) }
 		} header: {
-			Text("Disposition").aroundRows()
+			Text(Texts.Settings.all).aroundRows()
 		}
 		Section {
-			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
-				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
-					.accessibilityIdentifier("page-\(page.id)")
-			}
-			NavigationLink { HotstringsView() } label: { Label(Place.hotstrings.title, systemImage: "star") }
-				.accessibilityIdentifier("page-hotstrings")
 			if let row = model.catalog.row("allSettings") {
 				Toggle(isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) })) {
-					VStack(alignment: .leading) {
-						Text(row.label)
-						if let help = row.help { Text(help).font(.caption).foregroundStyle(Color.beside) }
-					}
+					Named(title: row.label, help: row.help)
 				}
 			}
-		} header: {
-			Text("Réglages").aroundRows()
-		}
-		Section {
-			NavigationLink { BackupView() } label: { Label(Place.backup.title, systemImage: "square.and.arrow.up.on.square") }
-				.accessibilityIdentifier("page-backup")
 		} footer: {
 			Text("Version \(Bundle.version)").aroundRows().textSelection(.enabled).accessibilityIdentifier("version")
 		}

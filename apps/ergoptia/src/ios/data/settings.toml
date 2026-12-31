@@ -1,24 +1,28 @@
 # apps/ergoptia/src/ios/data/settings.toml
 #
-# The pages of settings of the iOS keyboard. A row that is an id alone is the
-# one of the data both phones share, in the touch-keyboard module: its
-# label, its choices and its default are written there and nowhere else. Such a
-# row may only change its help, where the shared one speaks of Android, and leave
-# out the choices iOS lacks; a slot
-# also has its label here, since the shared pages leave its texts to code. The
-# other rows are those the shared pages leave to code, or that iOS alone has;
-# their lists and defaults still name the shared data where it has them:
+# The rows of settings of the iOS keyboard. Their pages, their sections, their
+# order and their names are those of the data both phones share, in the
+# touch-keyboard module (settings/pages.json): a row iOS lacks stays there, grayed.
+# The groups below only keep the rows of one subject together; those of « lists »
+# are on no page. A row that is an id alone is the shared one: its label, its
+# choices and its default are written there and nowhere else. It may only change
+# its help, where the shared one speaks of Android, and leave out the choices iOS
+# lacks. The other rows are those the shared pages leave to code, or that iOS
+# alone has; [fills] says where these stand, and one that stands alone takes the
+# name of its place.
+# Their lists and defaults still name the shared data where it has them:
 # choices = "file.list" or several of them, first = the name of the empty choice
 # before them, also = the list of what it may be besides, offered elsewhere,
 # default_of = "file.path", without = ids iOS lacks.
 # needs = ["full_access"] says what iOS allows only then. perMode and perScreen
 # give a value to each way of showing the keyboard, as on Android; « each » makes
-# the rows of what it names: the gestures, the layers; « row » is a row of keys, of
-# one width until the user says otherwise; « slot:name » is what only
-# code can draw. A row of type « action » is a button: restores = the settings it
-# puts back, forgets = what it makes the keyboard forget. setBy = the row that
-# changes one of a hidden page, where the search leads. asNarrow gives a wide
-# screen the value of the narrow one until it has its own.
+# the rows of what it names: the gestures of so many fingers, the keys of a layer;
+# « row » is a row of keys, of one width until the user says otherwise; « slot:name »
+# is what only code can draw. A row of type « action » is a button: restores = the
+# settings it puts back, restores_each = those of what it names, forgets = what it
+# makes the keyboard forget. setBy = the row that changes one of « lists », where the
+# search leads. asNarrow gives a wide screen the value of the narrow one until it has
+# its own.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -26,18 +30,20 @@
 [profiles]
 developer = "Signes d’AltGr visibles, lettres d’une seule largeur, rien n’est corrigé seul"
 
-[[pages]]
-id = "layout"
-title = "Format et rangées"
-symbol = "keyboard"
-rows = [
-	{ id = "shape", perMode = true, asNarrow = true, type = "choice", choices = "shapes.keyboards", default = "compact", label = "Format" },
-	{ id = "digits", perMode = true, asNarrow = true, type = "switch", default = true, label = "Rangée des chiffres", help = "Masquée, les chiffres restent sur la touche ?123" },
-	{ id = "zero", perMode = true, asNarrow = true, type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
-	{ id = "last", perMode = true, asNarrow = true, type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
-	{ id = "middle", perMode = true, asNarrow = true, type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
-	{ id = "before", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
-	{ id = "beyond", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
+[rows]
+layout = [
+	{ id = "slot:layout", type = "slot" },
+	{ id = "slot:importLayout", type = "slot" },
+	{ id = "slot:keys", type = "slot" },
+	{ id = "shape", perMode = true, asNarrow = true, type = "choice", choices = "shapes.keyboards", default = "compact" },
+	{ id = "digits", perMode = true, asNarrow = true, type = "switch", default = true, help = "Masquée, les chiffres restent sur la touche ?123" },
+	{ id = "zero", perMode = true, asNarrow = true, type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys" },
+	{ id = "last", perMode = true, asNarrow = true, type = "choice", choices = "shapes.last", default = "hide", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
+	{ id = "middle", perMode = true, asNarrow = true, type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", help = "Entre les deux mains, K sur Ergopti" },
+	{ id = "before", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"] },
+	{ id = "beyond", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"] },
+	{ id = "slot:resetShape", type = "action", restores = ["shape", "digits", "zero", "last", "middle", "before", "beyond"] },
+	{ id = "slot:rowModels", type = "slot" },
 	{ id = "row", type = "row", default_of = "arrangements.rows.compact", label = "Rangée du bas" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés", when = { id = "center", in = [""] } },
@@ -58,11 +64,7 @@ rows = [
 	{ id = "padPlace" },
 ]
 
-[[pages]]
-id = "size"
-title = "Taille"
-symbol = "arrow.up.and.down"
-rows = [
+size = [
 	{ id = "stand", type = "choice", perScreen = true, byKeys = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
 	{ id = "standWidth", type = "slider", perScreen = true, default = 320, wideDefault = 380, min = 264, max = 560, step = 4, label = "Largeur du clavier à une main" },
 	{ id = "height" },
@@ -76,7 +78,7 @@ rows = [
 	{ id = "backGap" },
 	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
-	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
+	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], help = "Hauteur, largeur, position et marges" },
 	{ id = "sizesApart" },
 	{ id = "height_flat" },
 	{ id = "width_flat" },
@@ -86,7 +88,7 @@ rows = [
 	{ id = "space_flat" },
 	{ id = "lines_flat" },
 	{ id = "barHeight_flat" },
-	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
+	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], when = { id = "sizesApart", in = [true] } },
 	{ id = "openApart", help = "Sur l’écran intérieur d’un téléphone pliable ou sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
 	{ id = "height_open" },
 	{ id = "width_open" },
@@ -96,16 +98,12 @@ rows = [
 	{ id = "space_open" },
 	{ id = "lines_open" },
 	{ id = "barHeight_open" },
-	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], label = "Comme les autres écrans", when = { id = "openApart", in = [true] } },
+	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], when = { id = "openApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
 ]
 
-[[pages]]
-id = "bar"
-title = "Barre au-dessus des touches"
-symbol = "menubar.rectangle"
-rows = [
+bar = [
 	{ id = "barName" },
 	{ id = "tool8", type = "switch", default = true, label = "Emojis" },
 	{ id = "tool10", type = "switch", default = true, label = "À une main" },
@@ -130,25 +128,21 @@ rows = [
 	{ id = "tipGap" },
 ]
 
-[[pages]]
-id = "look"
-title = "Thème et touches"
-symbol = "paintpalette"
-rows = [
-	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id", label = "Thème" },
-	{ id = "slot:readyThemes", label = "Thèmes tout faits" },
+look = [
+	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id" },
+	{ id = "slot:readyThemes" },
 	{ id = "themeNight", without = ["dynamic"], help = "Porté quand iOS passe en sombre" },
-	{ id = "slot:shareTheme", label = "Partager le thème" },
-	{ id = "slot:accents", label = "Accent" },
+	{ id = "slot:shareTheme" },
+	{ id = "slot:accents" },
 	{ id = "cHot", type = "color", default = "", label = "Autre couleur d’accent" },
-	{ id = "slot:ownColors", label = "Palettes" },
+	{ id = "slot:ownColors" },
 	{ id = "cBack", type = "color", default = "", label = "Fond", when = { id = "theme", in = ["custom"] } },
 	{ id = "cTop" },
 	{ id = "cKey", type = "color", default = "", label = "Touches", when = { id = "theme", in = ["custom"] } },
 	{ id = "cFn", type = "color", default = "", label = "Touches spéciales", when = { id = "theme", in = ["custom"] } },
 	{ id = "cText", type = "color", default = "", label = "Lettres", when = { id = "theme", in = ["custom"] } },
 	{ id = "cEnter", type = "color", default = "", label = "Entrée", when = { id = "theme", in = ["custom"] } },
-	{ id = "style", type = "choice", choices = "look.styles", default_of = "look.styles.0.id", label = "Style des touches de commande" },
+	{ id = "style", type = "choice", choices = "look.styles", default_of = "look.styles.0.id" },
 	{ id = "starStyle" },
 	{ id = "glowWhen" },
 	{ id = "glowTurn" },
@@ -171,16 +165,12 @@ rows = [
 	{ id = "cornerShift" },
 	{ id = "cornerAlt" },
 	{ id = "cornerBoth" },
-	{ id = "slot:background", label = "Image derrière les touches" },
+	{ id = "slot:background" },
 	{ id = "veil" },
 	{ id = "solid", help = "Entières avec « Réduire la transparence » ou « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 ]
 
-[[pages]]
-id = "typing"
-title = "Frappe"
-symbol = "hand.tap"
-rows = [
+typing = [
 	{ id = "momentary" },
 	{ id = "caps" },
 	{ id = "listCase" },
@@ -209,11 +199,11 @@ rows = [
 	{ id = "lettersBack" },
 	{ id = "hold" },
 	{ id = "heldByUse" },
-	{ id = "slot:held", type = "slot", label = "Appui long, touche par touche", help = "Jusqu’à 8 signes ou petits textes pour chaque touche" },
+	{ id = "slot:held", type = "slot", help = "Jusqu’à 8 signes ou petits textes pour chaque touche" },
 	{ id = "reach" },
 	{ id = "walk" },
 	{ id = "aims", help = "Après 200 appuis, la zone de chaque touche va où les doigts tombent ; le dessin ne bouge pas" },
-	{ id = "slot:aims", type = "action", forgets = "touches", label = "Oublier ces appuis", help = "Le clavier les efface à sa prochaine ouverture" },
+	{ id = "slot:aims", type = "action", forgets = "touches", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "sound" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", help = "« ( » ou « ) » sur un mot sélectionné écrit (mot). iOS ne laisse aucun clavier garder le texte sélectionné" },
@@ -227,32 +217,25 @@ rows = [
 	{ id = "wrap_signs" },
 ]
 
-[[pages]]
-id = "stats"
-title = "Statistiques de frappe"
-symbol = "chart.bar"
-rows = [
+stats = [
 	{ id = "stats" },
 	{ id = "statsBar" },
-	{ id = "slot:stats", label = "Voir les statistiques" },
-	{ id = "slot:forgetStats", type = "action", forgets = "statistics", label = "Effacer les statistiques", help = "Le clavier les efface à sa prochaine ouverture" },
+	{ id = "slot:stats" },
+	{ id = "slot:forgetStats", type = "action", forgets = "statistics", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 
-[[pages]]
-id = "gestures"
-title = "Gestes et touches de commande"
-symbol = "hand.draw"
-rows = [
-	{ each = "gestures" },
-	{ id = "layersLocked", type = "switch", default = false, label = "Changer aussi les touches quand Majuscule est verrouillée", help = "Désactivé, Effacer corrige encore une faute de frappe en capitales. La majuscule automatique d’un début de phrase ne change aucune touche" },
-	{ each = "layers" },
+gestures = [
+	{ each = "gestures1" },
+	{ each = "gestures2" },
+	{ each = "gestures3" },
+	{ id = "slot:resetGestures", type = "action", restores_each = ["gestures1", "gestures2", "gestures3"] },
+	{ id = "layersLocked", type = "switch", default = false, help = "Désactivé, Effacer corrige encore une faute de frappe en capitales. La majuscule automatique d’un début de phrase ne change aucune touche" },
+	{ each = "layersShift" },
+	{ each = "layersAlt" },
+	{ id = "slot:resetLayers", type = "action", restores = ["layersLocked"], restores_each = ["layersShift", "layersAlt"] },
 ]
 
-[[pages]]
-id = "words"
-title = "Suggestions et correction"
-symbol = "text.badge.checkmark"
-rows = [
+words = [
 	{ id = "word_fr", type = "switch", default = true, label = "J’écris en français" },
 	{ id = "wordsFix_fr" },
 	{ id = "wordsFrench", help = "Le pays. Au Québec, pas d’espace avant ! ? ;" },
@@ -280,25 +263,21 @@ rows = [
 	{ id = "wordsBold" },
 	{ id = "wordsWhole" },
 	{ id = "wordsMild" },
-	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés" },
+	{ id = "nameContacts", type = "switch", default = false, help = "Proposés dès leurs premières lettres, jamais corrigés" },
 	{ id = "learn", help = "Tout reste dans le clavier et dans les sauvegardes d’iOS" },
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
 	{ id = "learnTake", help = "La barre montre alors cette touche, et en gris la fin du mot : iOS ne laisse aucun clavier écrire en gris dans le texte d’une application. Effacer juste après rend ce qui était tapé" },
-	{ id = "slot:learned", label = "Mots appris" },
-	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
+	{ id = "slot:learned" },
+	{ id = "slot:forget", type = "action", forgets = "words", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "mail" },
 	{ id = "mailLearn", help = "Gardées dans le clavier et dans les sauvegardes d’iOS" },
-	{ id = "slot:addresses", label = "Adresses tapées" },
+	{ id = "slot:addresses" },
 	{ id = "slot:forgetAddresses", type = "action", forgets = "addresses", label = "Oublier les adresses tapées" },
 	{ id = "lowBattery", help = "Sous 15 % hors charge, ou en mode économie d’énergie : ni animation, ni mots devinés. Correction et hotstrings restent." },
 ]
 
-[[pages]]
-id = "clipboard"
-title = "Presse-papiers"
-symbol = "doc.on.clipboard"
-rows = [
+clipboard = [
 	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier et dans les sauvegardes d’iOS. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
 	{ id = "clipMost" },
 	{ id = "copyDrops" },
@@ -322,12 +301,7 @@ rows = [
 
 # Chosen elsewhere: in the list of layouts itself, in the app or over the keys, with the picture behind the keys, and in
 # the menu, or among the backups.
-[[pages]]
-id = "lists"
-title = "Listes"
-symbol = "list.bullet"
-isHidden = true
-rows = [
+lists = [
 	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond", setBy = "slot:background" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
@@ -335,91 +309,66 @@ rows = [
 	{ id = "systemBackup", type = "switch", default = true, label = "Inclure dans les sauvegardes d’iOS", help = "Réglages, mots appris, adresses, statistiques, appuis et copies reviennent alors sur un nouvel appareil, jamais les copies privées. Dans iCloud, Apple garde aussi les clés de la sauvegarde, sauf avec la protection avancée des données" },
 ]
 
-# What the shared pages have and these do not, each with its reason. The build
-# stops at a shared row or slot named in neither place, and at a name the shared
-# pages no longer have. A slot, which only code can draw, is « slot:name ».
+# What stands in the place of a shared slot that is another thing here: these rows, in this order. A shared
+# row that is named here stands here alone.
+[fills]
+"slot:themes" = ["theme"]
+"slot:nightTheme" = ["themeNight"]
+"slot:accents" = ["slot:accents", "cHot"]
+"slot:ownColors" = ["slot:ownColors", "cBack", "cTop", "cKey", "cFn", "cText", "cEnter"]
+"slot:tools" = ["tool8", "tool10", "tool0", "tool2", "tool3", "tool4", "tool5", "tool7", "tool12"]
+"slot:languages" = ["word_fr", "wordsFix_fr", "word_en", "wordsFix_en"]
+"slot:contacts" = ["nameContacts"]
+"slot:addresses" = ["slot:addresses", "slot:forgetAddresses"]
+"slot:clipForget" = ["slot:forgetCopies"]
+"slot:stand" = ["stand", "standWidth"]
+"slot:between" = ["apartOpen"]
+"slot:betweenFlat" = ["apart_flatOpen"]
+"slot:betweenUnfolded" = ["apart_openOpen"]
+"slot:geometry" = ["shape"]
+"slot:digits" = ["digits"]
+"slot:zero" = ["zero"]
+"slot:last" = ["last"]
+"slot:beyond" = ["beyond"]
+"slot:edge" = ["before"]
+"slot:middle" = ["middle"]
+"slot:rowKeys" = ["row", "split_row", "whole_row"]
+"slot:keyColors" = ["style"]
+"slot:center" = ["split", "split_gap", "center"]
+"slot:layersLocked" = ["layersLocked"]
 
-[skipped.system]
-# iOS keeps a keyboard from doing it, or does it by itself.
-physical = "the keys of a computer keyboard never reach a keyboard extension"
-physicalBar = "see physical"
-physicalPick = "see physical"
-physicalCaps = "see physical"
-physicalShortcuts = "see physical"
-"slot:sequences" = "see physical"
-sequencesTap = "see physical"
-sequencesNext = "see physical"
-"slot:keyboards" = "see physical"
-shortcuts = "see physical"
-"slot:shortcuts" = "see physical"
-roles = "see physical"
-rolesTime = "see physical"
-rolesOnce = "see physical"
-"slot:roles" = "see physical"
-home = "see physical"
-homeOnce = "see physical"
-homeOrder = "see physical"
-homeHold = "see physical"
-homeIdle = "see physical"
-homeOpposite = "see physical"
-"slot:navigation" = "see physical"
-"slot:system" = "iOS takes no keyboard layout from an application"
-speller = "iOS has its own spell checker, and lets no application add one"
-"slot:speller" = "see speller"
-appColor = "iOS tells a keyboard nothing of the application it writes in"
-nameApps = "iOS tells no application which others are installed"
-vibrateKind = "see vibrate"
-vibrateForce = "see vibrate"
-vibrateLength = "see vibrate"
-vibrateApart = "see vibrate"
-soundSet = "iOS gives a keyboard its own click only"
-soundVolume = "see soundSet"
-spokenLift = "VoiceOver has its own setting for it"
-spokenState = "VoiceOver reads the keys itself"
-spokenSecret = "iOS keeps its own keyboard for passwords"
-palm = "iOS tells a palm itself"
-"slot:feel" = "see vibrate and soundSet"
-signsBelow = "iOS puts its own globe under the keys"
-"slot:autofill" = "iOS fills passwords itself"
-"slot:captures" = "a keyboard may not read the photos"
-"slot:microphone" = "a keyboard may not record: iOS has its own dictation"
-dictationLanguage = "see microphone"
-dictationGoesOn = "see microphone"
-dictationSilence = "see microphone"
-dictationSigns = "see microphone"
-dictationOrders = "see microphone"
-dictationSound = "see microphone"
-plainPaste = "a keyboard only ever inserts plain text"
-voiceNetwork = "the voices of iOS are on the device"
-"slot:readers" = "iOS has one reader, whose voices are chosen in its settings"
-padMixed = "iOS puts its own keyboard in the fields of secret codes"
-gifs = "a keyboard may insert no picture"
-gifSafe = "see gifs"
-"slot:gifSites" = "see gifs"
-"slot:memes" = "see gifs"
-clipPrivate = "iOS tells no keyboard that a window is private"
-typedSecrets = "iOS puts its own keyboard in the fields of passwords"
-"slot:typedForget" = "see typedSecrets"
-
-[skipped.elsewhere]
-# These have it in another form.
-"slot:clipStorage" = "the button that empties the page of the copied texts, which says the room they take"
-"slot:clipForget" = "slot:forgetCopies"
-floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
-"slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
-"slot:languages" = "word_fr and word_en"
-"slot:themes" = "theme"
-"slot:nightTheme" = "themeNight"
-"slot:between" = "apartOpen, or split_gap without keys between the hands"
-"slot:betweenFlat" = "apart_flatOpen"
-"slot:betweenUnfolded" = "apart_openOpen"
-"slot:contacts" = "nameContacts"
-"slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
-
-[skipped.later]
-# Possible, and not written yet.
-wordsGerman = "the country of German, which has no dictionary here yet"
-
-[skipped.after_2_0]
-# The maintainer's decision: not before the version 2.0.
-"slot:ai" = "after 2.0: a prediction by a model on the phone"
+# The drawing of each page in the menu.
+[symbols]
+layouts = "globe"
+physical = "keyboard.badge.ellipsis"
+apps = "square.grid.2x2"
+theme = "paintpalette"
+colors = "eyedropper"
+style = "textformat"
+bar = "menubar.rectangle"
+size = "arrow.up.and.down"
+shape = "keyboard"
+row = "rectangle.bottomthird.inset.filled"
+center = "rectangle.split.3x1"
+pad = "number.square"
+typing = "hand.tap"
+held = "character.textbox"
+gestures = "hand.draw"
+layers = "square.3.layers.3d"
+selection = "text.cursor"
+aiming = "figure"
+suggestions = "text.badge.checkmark"
+offers = "text.bubble"
+words = "book"
+hotstrings = "star"
+feel = "speaker.wave.2"
+clipboard = "doc.on.clipboard"
+secrets = "key"
+copied = "photo"
+voice = "mic"
+gifs = "face.smiling"
+workflows = "arrow.triangle.branch"
+stats = "chart.bar"
+privacy = "lock"
+backup = "square.and.arrow.up.on.square"
+changes = "arrow.uturn.backward"

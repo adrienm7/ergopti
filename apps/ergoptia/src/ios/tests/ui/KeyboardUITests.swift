@@ -202,6 +202,24 @@ final class KeyboardUITests: XCTestCase {
 		picture("backup")
 	}
 
+	/// The list of the layouts, from the page that says which one is used.
+	private func openLayouts() {
+		openSettings("layouts")
+		let used = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		XCTAssertTrue(used.waitForExistence(timeout: KeyboardUITests.patience))
+		used.tap()
+	}
+
+	/// What iOS lacks stays in its place: a press says why, and changes nothing.
+	func testSaysWhyARowIsMissing() {
+		openSettings("feel")
+		let row = app.buttons["vibrateKind"].firstMatch
+		for _ in 0..<4 where !row.exists || !row.isHittable { app.swipeUp() }
+		XCTAssertTrue(row.label.contains("non disponible sur iOS"), row.label)
+		row.tap()
+		picture("missing-row")
+	}
+
 	private func openSettings(_ page: String) {
 		let row = app.descendants(matching: .any).matching(identifier: "page-\(page)").firstMatch
 		for _ in 0..<4 where !row.isHittable { app.swipeUp() }
@@ -374,8 +392,8 @@ final class KeyboardUITests: XCTestCase {
 
 	func testDrawsTheSettings() {
 		picture("home")
-		openSettings("look")
-		XCTAssertTrue(app.navigationBars["Thème et touches"].waitForExistence(timeout: KeyboardUITests.patience))
+		openSettings("theme")
+		XCTAssertTrue(app.navigationBars["Apparence"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("look")
 		app.buttons["preview"].tap()
 		picture("preview")
@@ -488,6 +506,7 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertFalse(text(field).isEmpty, "the first sign offered is written")
 		app.swipeDown()
 		openSettings("typing")
+		openSettings("held")
 		let row = app.descendants(matching: .any).matching(identifier: "slot:held").firstMatch
 		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
 		row.tap()
@@ -500,9 +519,7 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	func testSortsTheLayouts() {
-		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
-		layouts.tap()
+		openLayouts()
 		app.buttons["layouts-sort"].tap()
 		let best = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance'")).firstMatch
 		XCTAssertTrue(best.waitForExistence(timeout: KeyboardUITests.patience))
@@ -516,9 +533,7 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	func testChangesAKey() {
-		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
-		layouts.tap()
+		openSettings("layouts")
 		let keys = app.descendants(matching: .any).matching(identifier: "layout-keys").firstMatch
 		XCTAssertTrue(keys.waitForExistence(timeout: KeyboardUITests.patience))
 		keys.tap()
@@ -531,9 +546,7 @@ final class KeyboardUITests: XCTestCase {
 	}
 
 	func testChangesTheLayout() {
-		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
-		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
-		layouts.tap()
+		openLayouts()
 		app.searchFields.firstMatch.tap()
 		waitForTheKeys()
 		picture("search")

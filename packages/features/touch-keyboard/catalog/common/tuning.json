@@ -81,6 +81,7 @@
 		"begins": 8,
 		"inName": 6,
 		"insideName": 4,
+		"beginsAlmost": 3,
 		"inRest": 2,
 		"insideRest": 1,
 		"singular": 3
@@ -254,7 +255,8 @@
 	"pages": {
 		"longestInMenu": 24,
 		"pointed": 2.5,
-		"pointedForce": 0.15
+		"pointedForce": 0.15,
+		"target": 44
 	},
 	"themes": {
 		"width": 96,

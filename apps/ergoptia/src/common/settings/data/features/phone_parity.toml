@@ -1540,7 +1540,7 @@ linux = { status = "have", evidence = "linux/gestures/engine/desktop_state_actio
 
 [phone_features."touch.one_hand"]
 title = "One hand, or a small window"
-android = { status = "have", evidence = "android/Stands.java#À une main ou flottant" }
+android = { status = "have", evidence = "android/KeyboardView.java#À une main ou flottant" }
 ios = { status = "have", evidence = "ios/keyboard/HandStrip.swift#a keyboard for one hand" }
 windows = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
 macos = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }

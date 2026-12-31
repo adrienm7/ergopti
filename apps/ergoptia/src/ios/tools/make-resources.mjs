@@ -28,6 +28,9 @@ const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'l
 const { default: makeData } = await import(
 	pathToFileURL(path.join(ANDROID, 'tools', 'make-data.cjs'))
 );
+const { default: phonePages } = await import(
+	pathToFileURL(repoPaths.abs('tools.lib', 'menu', 'phone-pages.cjs'))
+);
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const TOUCH = path.join(
 	repoPaths.abs('packages'),
@@ -192,41 +195,14 @@ function named(name) {
 	return found;
 }
 
-/** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
-const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
+/** The name of this system in the settings of the phones. */
+const SYSTEM = 'ios';
 
 /** The layout in use, which a condition may name although it is chosen on a page of its own. */
 const LAYOUT = 'layout';
 
-/**
- * Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems
- * left out. The rows of a card made for some layouts keep its condition, which no page here has.
- */
-function sharedRows() {
-	const rows = new Map();
-	const visit = (value, when) => {
-		if (!value || typeof value !== 'object' || !isForIos(value)) return;
-		const own = value.when?.id === LAYOUT ? { when: value.when } : when;
-		if (value.type)
-			rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, { ...own, ...value });
-		else for (const part of Object.values(value)) visit(part, own);
-	};
-	visit(common('settings/pages').pages);
-	return rows;
-}
-
-/** Stops when a shared row is neither used nor left out on purpose, or when one left out is gone. */
-function checkSkipped(shared, used, skipped) {
-	const left = Object.values(skipped).flatMap((names) => Object.keys(names));
-	const wrong = [
-		...[...shared.keys()]
-			.filter((name) => !used.has(name) && !left.includes(name))
-			.map((name) => `${name} is shared, but neither used nor skipped`),
-		...left.filter((name) => !shared.has(name)).map((name) => `${name} is skipped, but not shared`),
-		...left.filter((name) => used.has(name)).map((name) => `${name} is both used and skipped`)
-	];
-	if (wrong.length) throw new Error(`settings.toml:\n  ${wrong.join('\n  ')}`);
-}
+/** The menu and the pages both phones share, the rows this one lacks at their place. */
+const manifest = () => phonePages.read(repoPaths, SYSTEM);
 
 /** The pairs of signs that go around a selection, which the computers share. */
 const WRAPS = JSON.parse(
@@ -265,40 +241,32 @@ function action(id, usual, label, nothing) {
 /** The name of a key that writes nothing. */
 const keyName = (id) => FILES.arrangements.actions.find((action) => action.id === id).name;
 
+/** Two fingers or more tap; one finger that slides from a letter does not: its tap writes the letter. */
+const gestures = (fingers, title) => () =>
+	FILES.gestures.moves
+		.filter(({ id }) => fingers > 1 || id !== 'tap')
+		.map(({ id, name, two }) =>
+			action(
+				`gesture_${fingers}_${id}`,
+				fingers === 2 ? two : 'none',
+				`${title} : ${name.toLowerCase()}`,
+				'Rien'
+			)
+		);
+
+/** The keys whose act changes with a layer. */
+const layer = (id, title) => () =>
+	FILES.gestures.layers.map((key) =>
+		action(`on_${id}_${key.id}`, key[id], `${keyName(key.id)} avec ${title}`, 'Comme d’habitude')
+	);
+
 /** What « each » stands for, under the names that Android gives the settings. */
 const EACH = {
-	/** Two fingers, three, then one that slides from a letter: its tap writes the letter. */
-	gestures: () =>
-		[
-			[2, 'Deux doigts'],
-			[3, 'Trois doigts'],
-			[1, 'Un doigt, sur une lettre']
-		].flatMap(([fingers, title]) =>
-			FILES.gestures.moves
-				.filter(({ id }) => fingers > 1 || id !== 'tap')
-				.map(({ id, name, two }) =>
-					action(
-						`gesture_${fingers}_${id}`,
-						fingers === 2 ? two : 'none',
-						`${title} : ${name.toLowerCase()}`,
-						'Rien'
-					)
-				)
-		),
-	layers: () =>
-		[
-			['shift', 'Majuscule'],
-			['alt', 'AltGr']
-		].flatMap(([layer, title]) =>
-			FILES.gestures.layers.map((key) =>
-				action(
-					`on_${layer}_${key.id}`,
-					key[layer],
-					`${keyName(key.id)} avec ${title}`,
-					'Comme d’habitude'
-				)
-			)
-		)
+	gestures1: gestures(1, 'Un doigt, sur une lettre'),
+	gestures2: gestures(2, 'Deux doigts'),
+	gestures3: gestures(3, 'Trois doigts'),
+	layersShift: layer('shift', 'Majuscule'),
+	layersAlt: layer('alt', 'AltGr')
 };
 
 /** The rows that « each » stands for. */
@@ -308,23 +276,16 @@ function each(row) {
 	return EACH[row.each]();
 }
 
+const idsOf = (name) => each({ each: name }).map((row) => row.id);
+
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], also, ...rest } = own;
+	const { default_of: source, without = [], also, restores_each: groups, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
-		const free = [
-			'id',
-			'help',
-			'needs',
-			'without',
-			'byKeys',
-			...(own.id.startsWith('slot:') ? ['label'] : [])
-		];
-		const extra = Object.keys(own).filter((key) => !free.includes(key));
-		if (extra.length)
-			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
+		const { id, help: _help, needs: _needs, without: _without, byKeys: _byKeys, ...others } = own;
+		const extra = Object.keys(others);
+		if (extra.length) throw new Error(`settings.toml: ${id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
 	}
 	const {
@@ -346,8 +307,8 @@ function completed(own, shared) {
 		...rest
 	};
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
+	if (groups) row.restores = [...(row.restores ?? []), ...groups.flatMap((name) => idsOf(name))];
 	if (type === 'slot') {
-		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
 		return { id: own.id, type, label, help, default: '', when };
 	}
 	if (choices) {
@@ -366,6 +327,8 @@ function completed(own, shared) {
 	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
+/** The group of the rows that no page shows. */
+const LISTS = 'lists';
 /** What iOS says of the settings. */
 const OWN = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
 
@@ -398,26 +361,140 @@ function profiles(helps) {
 	}));
 }
 
+/** What a slot is called here. */
+const nameOf = (row) => phonePages.nameOf(row);
+
+/** A condition and those it asks for besides, one after the other. */
+const conditions = (when) => {
+	if (!when) return [];
+	const { and, ...own } = when;
+	return [own, ...conditions(and)];
+};
+
+/** What a row waits for, as the keyboard reads it. That on a setting iOS lacks is that of its default, which holds. */
+function known(all, ids) {
+	const [first, ...others] = all.filter(({ id }) => id === LAYOUT || ids.has(id));
+	return first && { ...first, ...(others.length && { and: others }) };
+}
+
+/**
+ * The rows of iOS that stand at the place of a shared one: itself, or what [fills] says of a slot. A row that is
+ * alone there without a name takes that of the place. What iOS lacks of a slot comes after them.
+ */
+function standing(row, pool, used) {
+	const place = nameOf(row);
+	if (row.type === 'missing') return [{ ...row, id: place }];
+	const filled = OWN.fills[place] ?? [place];
+	const rows = filled.flatMap((name) => {
+		const found = pool.get(name);
+		if (!found) throw new Error(`settings.toml: nothing stands for ${name}, on ${place}`);
+		used.add(name);
+		return found.map((one) => ({
+			...one,
+			...(!one.label && { label: row.label, help: one.help ?? row.help })
+		}));
+	});
+	const lacking = (row.lines ?? [])
+		.filter(({ reason }) => reason)
+		.map(({ id, label, reason }) => ({ id, type: 'missing', label, reason }));
+	return [...rows, ...lacking].map((one) => ({
+		...one,
+		when: [...conditions(one.when), ...row.when]
+	}));
+}
+
+/** Whether a shared row stands at its own place, and not where [fills] puts it. */
+const isHere = (row) =>
+	row.type === 'slot' || !Object.values(OWN.fills).some((names) => names.includes(row.id));
+
+/** The name in the pool of what a row of settings.toml makes. */
+const poolName = (row) => row.each ?? row.id;
+
+/** The rows of settings.toml by name; « slot:gestures1 » is what « each » makes of it. */
+function rowPool(rows) {
+	const pages = Object.values(manifest().pages).flat();
+	const byId = new Map(pages.flatMap((section) => section.rows.map((row) => [nameOf(row), row])));
+	const pool = new Map();
+	for (const row of rows) {
+		const name = row.each ? `slot:${row.each}` : poolName(row);
+		if (pool.has(name)) throw new Error(`settings.toml: two rows are called ${name}`);
+		pool.set(
+			name,
+			each(row).map((one) => completed(one, byId))
+		);
+	}
+	return pool;
+}
+
+/** A page whose rows this keyboard draws by code, all of them: the search alone reads their names. */
+const isCode = (sections) =>
+	sections.every(({ rows }) => rows.every(({ byCode }) => byCode?.includes(SYSTEM)));
+
+/** The pages in the order of the menu, each with what stands at each place. */
+function builtPages(pool, used) {
+	const { menu, pages } = manifest();
+	const listed = menu.flatMap(({ pages: inside, ...first }) =>
+		[first, ...inside].map((page) => ({ ...page, part: first.id }))
+	);
+	return listed.map(({ id, title, help, words, part, reason }) => {
+		const symbol = OWN.symbols[id];
+		if (!symbol) throw new Error(`settings.toml: the page ${id} has no symbol`);
+		const page = { id, title, help, words, part, symbol, reason };
+		if (reason) return { ...page, sections: [] };
+		const code = isCode(pages[id]);
+		const sections = pages[id].map(({ id: name, title: called, help: says, when, rows }) => ({
+			id: name,
+			title: called,
+			help: says,
+			rows: rows
+				.filter(isHere)
+				.flatMap((row) =>
+					code
+						? [{ id: nameOf(row), type: 'slot', label: row.label, help: row.help, default: '' }]
+						: standing({ ...row, when: [...conditions(row.when), ...conditions(when)] }, pool, used)
+				)
+		}));
+		return { ...page, isCode: code || undefined, sections };
+	});
+}
+
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
-	const { pages, skipped } = OWN;
-	const shared = sharedRows();
-	for (const page of pages)
-		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
-	const rows = pages.flatMap((page) => page.rows);
-	const ids = new Set(rows.map((row) => row.id));
-	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
-	const seen = new Set(
-		pages.filter((page) => !page.isHidden).flatMap((page) => page.rows.map((row) => row.id))
+	const pool = rowPool(Object.values(OWN.rows).flat());
+	const used = new Set();
+	const pages = builtPages(pool, used);
+	const lists = new Set(OWN.rows[LISTS].map((row) => row.id));
+	const lost = [...pool.keys()].filter((name) => !used.has(name) && !lists.has(name));
+	if (lost.length) throw new Error(`settings.toml: no page has a place for ${lost.join(', ')}`);
+	const strays = Object.keys(OWN.fills).filter((name) =>
+		OWN.fills[name].some((id) => !used.has(id))
 	);
-	checkSkipped(shared, ids, skipped);
+	if (strays.length) throw new Error(`settings.toml: no page has ${strays.join(', ')}`);
+	pages.push({
+		id: LISTS,
+		title: LISTS,
+		symbol: 'list.bullet',
+		isHidden: true,
+		sections: [{ id: LISTS, title: LISTS, rows: [...lists].flatMap((id) => pool.get(id)) }]
+	});
+	const seen = new Set();
+	const rows = pages.flatMap((page) =>
+		page.sections.flatMap((section) => {
+			if (!page.isHidden) for (const row of section.rows) seen.add(row.id);
+			return section.rows;
+		})
+	);
+	const ids = new Set(rows.filter((row) => row.type !== 'missing').map((row) => row.id));
 	for (const row of rows) {
-		// A condition on a setting iOS does not have is that of its default, which holds.
-		if (row.when && row.when.id !== LAYOUT && !ids.has(row.when.id)) delete row.when;
+		row.when = known(Array.isArray(row.when) ? row.when : conditions(row.when), ids);
+		if (row.type === 'missing') continue;
+		if (!row.label) throw new Error(`settings.toml: ${row.id} has no label`);
 		// The search names what hides a row, and leads there: it must stand on a page.
-		const cause = rows.find((one) => one.id === row.when?.id);
-		if (cause && !seen.has(cause.setBy ?? cause.id))
-			throw new Error(`settings.toml: ${row.id} depends on ${cause.id}, which no page shows`);
+		for (const { id } of row.when ? [row.when, ...(row.when.and ?? [])] : []) {
+			const cause = rows.find((one) => one.id === id);
+			if (cause && !seen.has(cause.setBy ?? cause.id))
+				throw new Error(`settings.toml: ${row.id} depends on ${id}, which no page shows`);
+		}
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		if (!isSound(row, ids)) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
@@ -464,7 +541,10 @@ function settings() {
 	return countOf(pages);
 }
 
-const countOf = (pages) => pages.flatMap((page) => page.rows).length;
+const countOf = (pages) =>
+	pages
+		.flatMap((page) => page.sections.flatMap((section) => section.rows))
+		.filter((row) => row.type !== 'missing').length;
 
 /** Writes all that the keyboard carries. */
 function everything() {

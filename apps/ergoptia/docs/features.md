@@ -1337,7 +1337,7 @@ Settings: Two-role keys · Short press up to · Shift for one letter, during
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Themes and colors](#keyboard-themes) | No | No | No | Yes | Yes |
-| [The style of the emojis](#emoji-style) | No | No | No | Yes | No |
+| [The style of the emojis](#emoji-style) | No | No | No | Yes | Not possible |
 | [The look of the keys](#key-look) | No | No | No | Yes | Yes |
 | [The ★ key glows when it helps](#star-key) | No | No | No | Yes | Yes |
 | [The top bar](#top-bar) | No | No | No | Yes | Yes |
@@ -1359,7 +1359,7 @@ Settings: Darken the background · Opacity of the keys · Strength of the color 
 The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
+- iOS: iOS draws its own emojis everywhere.
 
 <a id="key-look"></a>
 
@@ -1516,7 +1516,7 @@ Settings: Write when the finger lifts · Say the changes · Say passwords withou
 
 ### A copy of the settings
 
-The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed: it can be exported, edited and brought back, and that of a computer gives the phone every setting both have.
+The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed. It can be exported, edited and brought back. That of a computer gives the phone every setting both have.
 
 <a id="phone-settings-search"></a>
 

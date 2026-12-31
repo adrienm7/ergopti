@@ -95,6 +95,7 @@ public enum Tuning {
 		public static let begins: Int = 8
 		public static let inName: Int = 6
 		public static let insideName: Int = 4
+		public static let beginsAlmost: Int = 3
 		public static let inRest: Int = 2
 		public static let insideRest: Int = 1
 		public static let singular: Int = 3
@@ -294,6 +295,7 @@ public enum Tuning {
 		public static let longestInMenu: Int = 24
 		public static let pointed: Double = 2.5
 		public static let pointedForce: Double = 0.15
+		public static let target: Int = 44
 	}
 
 	public enum Themes {

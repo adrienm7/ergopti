@@ -27,6 +27,7 @@ final class AppModel: ObservableObject {
 	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
+			undo = nil
 			defer { config = nil }
 			do { try Store.save(settings, over: config) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
@@ -48,6 +49,8 @@ final class AppModel: ObservableObject {
 	@Published var previous: Settings?
 	/// What was last asked of the learned words, to take it back.
 	@Published var done: Done?
+	/// What was put back last, to take it back; the next change ends it.
+	@Published var undo: Undo?
 	/// What went well and is worth a word.
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.

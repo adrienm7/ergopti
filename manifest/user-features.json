@@ -80,11 +80,6 @@
 			"en": "Not on Windows yet.",
 			"fr": "Pas encore sur Windows."
 		},
-		"android_only": {
-			"state": "absent",
-			"en": "Only in the Android keyboard for now.",
-			"fr": "Seulement dans le clavier pour Android pour l’instant."
-		},
 		"touch_keys": {
 			"state": "absent",
 			"en": "Made for the keys of a computer keyboard.",
@@ -124,6 +119,11 @@
 			"state": "impossible",
 			"en": "iOS keeps the microphone from every added keyboard. Its own dictation stays.",
 			"fr": "iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste."
+		},
+		"ios_emojis": {
+			"state": "impossible",
+			"en": "iOS draws its own emojis everywhere.",
+			"fr": "iOS dessine partout ses propres emojis."
 		},
 		"ios_pictures": {
 			"state": "impossible",

@@ -39,7 +39,15 @@
 				}
 			},
 			"covers": {
-				"ios": ["pickFilter", "pickOrder"]
+				"ios": ["pickFilter", "pickOrder"],
+				"phone": [
+					"slot:layout",
+					"slot:importLayout",
+					"slot:recentLayouts",
+					"slot:keys",
+					"slot:ownApps",
+					"slot:sameApps"
+				]
 			}
 		},
 		{
@@ -50,7 +58,7 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["bigSlide"]
+				"phone": ["bigSlide", "slot:teach"]
 			},
 			"systems": {
 				"windows": {
@@ -336,7 +344,16 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["undo", "tipInput", "hotCode", "hotLinks", "lessons"]
+				"phone": [
+					"undo",
+					"tipInput",
+					"hotCode",
+					"hotLinks",
+					"lessons",
+					"slot:ownHotstrings",
+					"slot:families",
+					"slot:findHotstring"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1066,7 +1083,18 @@
 			},
 			"switch": ["learn"],
 			"covers": {
-				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"]
+				"phone": [
+					"learn",
+					"learnTimes",
+					"learnNext",
+					"learnTake",
+					"slot:learned",
+					"slot:forget",
+					"slot:findWord",
+					"slot:ownWords",
+					"slot:bannedWords",
+					"slot:wordsFile"
+				]
 			},
 			"systems": {
 				"windows": "done",
@@ -1674,7 +1702,18 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"ios": ["shape", "digits", "zero", "last", "middle", "before", "beyond"]
+				"ios": ["shape", "digits", "zero", "last", "middle", "before", "beyond"],
+				"phone": [
+					"slot:geometry",
+					"slot:digits",
+					"slot:zero",
+					"slot:last",
+					"slot:beyond",
+					"slot:edge",
+					"slot:middle",
+					"slot:resetShape",
+					"slot:edgeColumn"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1711,7 +1750,15 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"ios": ["row", "whole_row"]
+				"ios": ["row", "whole_row"],
+				"phone": [
+					"slot:rowModels",
+					"slot:rowSwap",
+					"slot:rowKeys",
+					"slot:keyColors",
+					"slot:wordSign",
+					"slot:altKey"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1748,7 +1795,13 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
+				"phone": [
+					"slot:between",
+					"slot:betweenFlat",
+					"apartOpen",
+					"slot:center",
+					"slot:centerRows"
+				],
 				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
 			},
 			"systems": {
@@ -2079,7 +2132,7 @@
 				},
 				"android": "done",
 				"ios": {
-					"reason": "android_only"
+					"reason": "ios_emojis"
 				}
 			},
 			"text": {
@@ -2417,7 +2470,7 @@
 				}
 			},
 			"covers": {
-				"ios": ["slot:held"]
+				"phone": ["slot:held"]
 			}
 		},
 		{
@@ -2505,7 +2558,17 @@
 				}
 			},
 			"covers": {
-				"ios": ["slot:gestures", "slot:layers", "layersLocked"]
+				"ios": ["layersLocked"],
+				"phone": [
+					"slot:gestures1",
+					"slot:gestures2",
+					"slot:gestures3",
+					"slot:resetGestures",
+					"slot:layersShift",
+					"slot:layersAlt",
+					"slot:layersLocked",
+					"slot:resetLayers"
+				]
 			}
 		},
 		{
@@ -2629,6 +2692,9 @@
 					"example": "Ctrl, puis C, arrête une commande.",
 					"keywords": ["terminal", "ctrl", "échap", "tab", "flèches"]
 				}
+			},
+			"covers": {
+				"phone": ["slot:terminal"]
 			}
 		},
 		{
@@ -2799,6 +2865,9 @@
 					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
 					"keywords": ["automatisation", "macro", "étapes", "workflow"]
 				}
+			},
+			"covers": {
+				"phone": ["slot:myWorkflows", "slot:workflows"]
 			}
 		},
 		{
@@ -3017,15 +3086,18 @@
 				"en": {
 					"name": "A copy of the settings",
 					"summary": "The settings leave as a file, and come back on another phone.",
-					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed: it can be exported, edited and brought back, and that of a computer gives the phone every setting both have.",
+					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. The settings are kept in the same config.toml as on a computer, with only what was changed. It can be exported, edited and brought back. That of a computer gives the phone every setting both have.",
 					"keywords": ["backup", "export", "import", "config.toml"]
 				},
 				"fr": {
 					"name": "Une copie des réglages",
 					"summary": "Les réglages sortent dans un fichier, et reviennent sur un autre téléphone.",
-					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé : il s’exporte, se modifie et se reprend, et celui d’un ordinateur donne au téléphone tous les réglages communs.",
+					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé. Ce fichier s’exporte, se modifie et se reprend. Celui d’un ordinateur donne au téléphone tous les réglages communs.",
 					"keywords": ["sauvegarde", "export", "import", "config.toml"]
 				}
+			},
+			"covers": {
+				"phone": ["slot:profiles", "slot:goBack", "slot:backupFile", "slot:resetAll"]
 			}
 		},
 		{
@@ -3036,7 +3108,8 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"ios": ["systemBackup"]
+				"ios": ["systemBackup"],
+				"phone": ["slot:phoneBackup"]
 			},
 			"systems": {
 				"windows": {
@@ -3101,7 +3174,7 @@
 				}
 			},
 			"covers": {
-				"phone": ["allSettings"]
+				"phone": ["allSettings", "slot:changes", "slot:version", "slot:privacy"]
 			}
 		}
 	]

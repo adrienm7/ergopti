@@ -37,6 +37,39 @@ public class SharedPagesTest extends Options {
 		Assert.assertTrue(s.contains(tint));
 	}
 
+	/** What this system lacks stays at its place: it says so, a press says why, and it is no setting. */
+	@Test
+	public void missing() throws Exception {
+		open(1170);
+		a.show(Reglages.OFFERS);
+		settle(a);
+		String name = "Prédiction par IA — non disponible sur Android",
+			why = "Prévu après la version 2.0.";
+		View row = null;
+		for (View w : body()) if ((name + ". " + why).contentEquals("" + w.getContentDescription())) row = w;
+		Assert.assertNotNull(name, row);
+		Assert.assertTrue(row.isClickable() && row.isFocusable());
+		android.widget.TextView said = (android.widget.TextView) ((ViewGroup) ((ViewGroup) row).getChildAt(0)).getChildAt(
+			1
+		);
+		Assert.assertEquals(why, said.getText().toString());
+		Assert.assertEquals(View.GONE, said.getVisibility());
+		row.performClick();
+		Assert.assertEquals(View.VISIBLE, said.getVisibility());
+		Assert.assertNull(ConfigFile.usual("ai"));
+		Finder found = new Finder();
+		Finder.Listener lines = found.reading(Reglages.OFFERS, "");
+		lines.isMissing = true;
+		lines.line("Vibration absente", "", "", null);
+		lines.isMissing = false;
+		lines.line("Force de la vibration", "", "", null);
+		Assert.assertEquals(
+			"what can be changed comes first",
+			"Force de la vibration",
+			found.find("vibration").get(0).name
+		);
+	}
+
 	/** The margin of the sides is that of the keys until it is changed, and each mode has its own. */
 	@Test
 	public void followed() throws Exception {

@@ -12,8 +12,7 @@
 			"switch": ["metrics.enabled"],
 			"covers": {
 				"settings": ["metrics.enabled"],
-				"phone": ["stats", "slot:stats"],
-				"ios": ["slot:forgetStats"]
+				"phone": ["stats", "slot:stats", "slot:forgetStats"]
 			},
 			"names": {
 				"metrics.enabled": {

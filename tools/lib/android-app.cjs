@@ -53,6 +53,9 @@ const INPUTS = Object.freeze(
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/app-logo.cjs',
 		'{tools.lib}/platform-stages.cjs',
+		// The pages of settings, with the rows Android lacks.
+		'{tools.lib}/menu/phone-pages.cjs',
+		'{tools.lib}/menu/platforms-left-out.cjs',
 		'{tools.lib}/product/products.cjs',
 		// The words of each language it publishes, the same bytes the computers download.
 		'{tools.lib}/published-words.cjs',
