@@ -343,20 +343,20 @@ var LayoutEditorPage = (function () {
 	let keyView = null;
 
 	function keyName(code) {
-		return keyView ? LayerModel.keyLegend(code, keyView) : code;
-	}
-
-	/** A modifier as the keycaps name it; one no key names keeps its id. */
-	function modifierLabel(mod) {
-		const code = MODIFIER_NAME_KEYS[mod];
-		if (!code) return mod;
-		const name = keyName(code);
+		const name = keyView ? LayerModel.keyLegend(code, keyView) : code;
 		if (name !== code) return name;
 		// A key each OS names its own way (Meta) when the view states no OS.
 		const names = LayoutEditorModel.PLATFORMS.map((os) =>
 			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
 		).filter((each) => each !== code);
-		return names.length ? [...new Set(names)].join(' / ') : mod;
+		return names.length ? [...new Set(names)].join(' / ') : code;
+	}
+
+	/** A modifier as the keycaps name it; one no key names keeps its id. */
+	function modifierLabel(mod) {
+		const code = MODIFIER_NAME_KEYS[mod];
+		const name = keyName(code);
+		return name === code ? mod : name;
 	}
 
 	/** A chord as the keycaps name it: Ctrl + Maj + C. */
@@ -2122,13 +2122,13 @@ var LayoutEditorPage = (function () {
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
 		 */
-		function spokenMapping(mapping) {
+		function spokenMapping(mapping, d = doc()) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
+				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, d);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2697,7 +2697,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -3531,9 +3531,11 @@ var LayoutEditorPage = (function () {
 							class: 'le-context-target',
 							text: tl('magic.table_add'),
 							onclick: () =>
-								apply(
-									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
-									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
+								draft.across(() =>
+									apply(
+										(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+										step('edit_history.step.magic_key', { name: magicTable.value.trim() })
+									)
 								)
 						}),
 						el('p', { class: 'le-note', text: tl('magic.note') }),
@@ -5019,7 +5021,7 @@ var LayoutEditorPage = (function () {
 				() => {},
 				{ id: 'le-mod-mode' }
 			);
-			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'ScrollLock' });
+			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'CapsLock' });
 			return el('section', { class: 'le-panel', id: 'le-modifiers' }, [
 				el('h2', { text: tl('modifier.title') }),
 				el('p', { class: 'le-note', text: tl('modifier.note') }),
@@ -5834,7 +5836,7 @@ var LayoutEditorPage = (function () {
 				commitFocused();
 				do {
 					renderAgain = false;
-					renderTree();
+					view.redraw(root, doc(), state, renderTree);
 				} while (renderAgain);
 			} finally {
 				rendering = false;
