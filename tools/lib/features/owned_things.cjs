@@ -5,8 +5,8 @@
  * MODULE: Owned Things
  * DESCRIPTION:
  * What a person opens, starts or keeps without it being a setting, an action or a
- * hotstring family: the windows, the entries of the menus and the choices the
- * phones store. Each must belong to a feature, or be internal with a reason, so
+ * hotstring family: the windows, the entries of the menus, the notifications, the
+ * pages of the phones and the choices they store. Each must belong to a feature, or be internal with a reason, so
  * that nothing the app does is missing from the site and the documentation.
  *
  * FEATURES & RATIONALE:
@@ -14,6 +14,8 @@
  *    entry is seen without a line here.
  * 2. A menu entry that writes a setting belongs to the feature of that setting,
  *    and « menus » gives a whole section at once: only what differs is named.
+ * 3. A page of the phones made of rows belongs to the features of its rows; only a
+ *    page its code draws needs a feature of its own.
  * ==============================================================================
  */
 
@@ -27,7 +29,17 @@ const ENTRY_TYPES = new Set(['check', 'choice', 'command', 'letter_picker', 'tog
 /** The rows a menu shows in place of what is not there: a state, never a feature. */
 const STATUS_ROWS = 'status_rows';
 /** The claims of a feature, by the kind of thing they give it. */
-const KINDS = Object.freeze({ window: 'windows', command: 'commands', stored: 'stored' });
+const KINDS = Object.freeze({
+	window: 'windows',
+	command: 'commands',
+	stored: 'stored',
+	notice: 'notices',
+	panel: 'panels'
+});
+/** What ends the name of a group of notifications: all those that start so. */
+const GROUP = '*';
+/** The texts of the notifications, in the locales. */
+const NOTICE = 'notify.';
 
 /** A whole section of the menu, as « internal » names it. */
 const SECTION = 'menu';
@@ -64,8 +76,8 @@ function menuEntries(menu) {
 
 /**
  * The pages of the Android application, by the name of their number, with the title they show.
- * @returns {Map<string, string>} The titles the code writes itself; one that comes from the
- *   shared texts has no title here.
+ * @returns {Map<string, string | undefined>} The titles the code writes itself; one that
+ *   comes from the shared texts is undefined here.
  */
 function phonePanels() {
 	const source = fs.readFileSync(
@@ -77,16 +89,18 @@ function phonePanels() {
 	const numbers = [...declared.matchAll(/([A-Z]+) = (\d+)/g)];
 	const titles = /String\[\] PAGES = \{([^}]*)\}/.exec(source)[1].split(/,\n/);
 	return new Map(
-		numbers
-			.map(([, name, number]) => [name.toLowerCase(), /"([^"]+)"/.exec(titles[number] ?? '')?.[1]])
-			.filter(([, title]) => title)
+		numbers.map(([, name, number]) => [
+			name.toLowerCase(),
+			/"([^"]+)"/.exec(titles[number] ?? '')?.[1]
+		])
 	);
 }
 
 /**
  * Everything that must have a feature, read where the app reads it.
- * @returns {{windows: string[], menu: object, stored: string[], titles: object,
- *   panels: Map<string, string>}} The lists, and the names the guides show.
+ * @returns {{windows: string[], menu: object, stored: string[], notices: string[],
+ *   drawn: string[], titles: object, panels: Map<string, string>}} The lists, and the names
+ *   the guides show.
  */
 function readOwnedThings() {
 	const apps = readJson(repoPaths.abs('ergoptia.shared', 'ui', 'apps.manifest.json'));
@@ -102,14 +116,20 @@ function readOwnedThings() {
 			'pages.json'
 		)
 	);
+	const locale = readJson(repoPaths.abs('i18n.package', 'locales', 'en.json'));
+	const panels = phonePanels();
 	return {
 		windows: [apps.apps, apps.native_windows, apps.native_presentations].flatMap(Object.keys),
 		menu: menuEntries(menu),
 		stored: phone.stored.map(({ id }) => id),
+		notices: Object.keys(locale)
+			.filter((key) => key.startsWith(NOTICE))
+			.map((key) => key.slice(NOTICE.length)),
+		drawn: [...panels.keys()].filter((panel) => !phone.pages[panel]),
 		titles: Object.fromEntries(
 			Object.entries(apps.apps).map(([id, { title_key: title }]) => [id, title])
 		),
-		panels: phonePanels()
+		panels: new Map([...panels].filter(([, title]) => title))
 	};
 }
 
@@ -119,13 +139,20 @@ const internalNames = ({ covers }, kind) =>
 		.filter((key) => key.startsWith(`${kind}:`))
 		.map((key) => key.slice(kind.length + 1));
 
+/** The names a claim gives: those of its group, or itself. */
+function namesOf(claim, known) {
+	if (!claim.endsWith(GROUP)) return [claim];
+	const found = known.filter((name) => name.startsWith(claim.slice(0, -GROUP.length)));
+	return found.length ? found : [claim];
+}
+
 /** Who claims each name of one kind, the internal ones included. */
-function claimsOf(entries, kind) {
+function claimsOf(entries, kind, known) {
 	const found = new Map();
 	const add = (name, where) => found.set(name, [...(found.get(name) ?? []), where]);
 	for (const { feature, where } of entries) {
-		for (const name of feature.covers?.[KINDS[kind]] ?? []) add(name, where);
-		for (const name of internalNames(feature, kind)) add(name, where);
+		const claims = [...(feature.covers?.[KINDS[kind]] ?? []), ...internalNames(feature, kind)];
+		for (const name of claims.flatMap((claim) => namesOf(claim, known))) add(name, where);
 	}
 	return found;
 }
@@ -163,16 +190,22 @@ function claimProblems(kind, known, claimed) {
  * @param {object} owned What readOwnedThings() gives.
  * @returns {{orphans: string[], problems: string[]}} The orphans as « kind:name », sorted.
  */
-function ownership(entries, { windows, menu, stored }) {
+function ownership(entries, { windows, menu, stored, notices, drawn }) {
 	const { owners, problems } = sectionClaims(entries, menu);
-	const names = { window: windows, command: [...menu.entries.keys()], stored };
+	const names = {
+		window: windows,
+		command: [...menu.entries.keys()],
+		stored,
+		notice: notices,
+		panel: drawn
+	};
 	const inherited = (name) => {
 		const { sections, paths } = menu.entries.get(name);
 		return paths.size > 0 || [...sections].some((section) => owners.has(section));
 	};
 	const orphans = [];
 	for (const [kind, list] of Object.entries(names)) {
-		const claimed = claimsOf(entries, kind);
+		const claimed = claimsOf(entries, kind, list);
 		problems.push(...claimProblems(kind, new Set(list), claimed));
 		for (const name of list)
 			if (!claimed.has(name) && !(kind === 'command' && inherited(name)))

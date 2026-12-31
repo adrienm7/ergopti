@@ -143,6 +143,27 @@ refuses(
 	({ sources }) => sources.owned.stored.push('lamps'),
 	/« stored:lamps » is in no feature/
 );
+refuses(
+	'a new notification',
+	({ sources }) => sources.owned.notices.push('lamp_broken'),
+	/« notice:lamp_broken » is in no feature/
+);
+assert.deepEqual(
+	planted(({ sources }) => sources.owned.notices.push('screenshot_lamps')),
+	[],
+	'a notification of a group belongs to the feature of the group'
+);
+refuses(
+	'a new page of the phones that its code draws',
+	({ sources }) => sources.owned.drawn.push('lamps'),
+	/« panel:lamps » is in no feature/
+);
+refuses(
+	'a group of notifications that is gone',
+	({ sources }) =>
+		(sources.owned.notices = sources.owned.notices.filter((name) => !name.startsWith('touchpad.'))),
+	/covers the notice « touchpad\.\* », which does not exist/
+);
 const lamps = {
 	name: 'lamps',
 	dir: path.posix.join(repoPaths.rel('packages'), 'lamps'),

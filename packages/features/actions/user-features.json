@@ -44,7 +44,8 @@
 			},
 			"covers": {
 				"actions": ["cursor", "selection", "text_transform", "edition", "keys"],
-				"menus": ["selection_case_commands", "selection_helper_commands"]
+				"menus": ["selection_case_commands", "selection_helper_commands"],
+				"notices": ["take_note_*", "color_copy_failed"]
 			},
 			"systems": {
 				"android": {
@@ -78,7 +79,8 @@
 				"computers": "1.0.0"
 			},
 			"covers": {
-				"actions": ["screenshot"]
+				"actions": ["screenshot"],
+				"notices": ["screenshot_*"]
 			},
 			"systems": {
 				"android": {
@@ -153,7 +155,8 @@
 					"shortcuts.take_note.dated_notes",
 					"shortcuts.take_note.destination_folder"
 				],
-				"actions": ["mouse_nav", "system", "file_actions", "system_actions"]
+				"actions": ["mouse_nav", "system", "file_actions", "system_actions"],
+				"notices": ["open_*"]
 			},
 			"names": {
 				"shortcuts.chatgpt_url": {

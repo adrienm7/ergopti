@@ -26,7 +26,8 @@
 					"gesture_system_slot_unknown",
 					"gesture_system_status_controls",
 					"gestures_menu"
-				]
+				],
+				"notices": ["touchpad.*"]
 			},
 			"systems": {
 				"android": {

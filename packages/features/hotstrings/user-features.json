@@ -36,7 +36,8 @@
 					"hotstrings.enabled": "The master switch of one system; each family has its own.",
 					"category_enabled.hotstrings": "The same switch, stored by Windows.",
 					"category_enabled.magic_key": "The switch of a family, stored by Windows."
-				}
+				},
+				"notices": ["hotstrings"]
 			},
 			"names": {
 				"hotstrings.trigger_char": {
@@ -146,7 +147,8 @@
 				"menus": ["personal_info_editor_frame"],
 				"internal": {
 					"hotstrings.dynamic.enabled": "The switch of the group; each of its parts has its own."
-				}
+				},
+				"notices": ["personal_info"]
 			},
 			"names": {
 				"hotstrings.dynamic.date": {
@@ -206,7 +208,8 @@
 			},
 			"covers": {
 				"windows": ["hotstring_palette"],
-				"commands": ["hotstring_palette_open"]
+				"commands": ["hotstring_palette_open"],
+				"notices": ["word_expander_prefix"]
 			},
 			"systems": {
 				"windows": "done",

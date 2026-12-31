@@ -1182,6 +1182,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Un vrai clavier aussi](#real-keyboard) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Huit formes](#keyboard-shapes) | Non | Non | Non | Oui | Oui |
 | [Une main, ou une petite fenêtre](#one-hand) | Non | Non | Non | Oui | Oui |
+| [Un réglage à part dans une application](#phone-per-application) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Les touches d’un ordinateur](#computer-keys) | Non | Non | Non | Oui | Impossible |
 | [La rangée du bas](#bottom-row) | Non | Non | Non | Oui | Oui |
 | [Taille et marges](#keyboard-size) | Non | Non | Non | Oui | Oui |
@@ -1234,6 +1235,16 @@ Le clavier se range d’un côté, ou flotte dans une fenêtre. La poignée sous
 - iOS : Sur iOS, la fenêtre flottante est celle de l’iPad.
 
 Réglages : Position · Largeur du clavier · Opacité du clavier flottant · À une main · Largeur du clavier à une main
+
+<a id="phone-per-application"></a>
+
+### Un réglage à part dans une application
+
+Une application peut avoir sa propre disposition, et moins de corrections, de suggestions ou de hotstrings. Partout ailleurs, rien ne change. La liste des applications reste sur le téléphone.
+
+Par exemple : Un jeu garde les lettres telles qu’elles sont tapées.
+
+- iOS : iOS ne dit jamais à un clavier dans quelle application il écrit.
 
 <a id="computer-keys"></a>
 
@@ -1593,6 +1604,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 - **0.42.0**: [Les mots d’avant](#earlier-words), [Des lettres à hauteur des pouces](#letters-near-thumbs)
 - **0.37.0**: [Des touches qui suivent les doigts](#learned-touches), [Les touches d’un ordinateur](#computer-keys)
 - **0.36.0**: [Une main, ou une petite fenêtre](#one-hand)
+- **0.34.0**: [Un réglage à part dans une application](#phone-per-application)
 - **0.33.0**: [« qu » en une touche](#write-qu), [Codes et mots de passe dans la barre](#password-offers)
 - **0.30.0**: [GIF et mèmes](#gif-search)
 - **0.28.1**: [Un pavé numérique](#number-pad)

@@ -1429,6 +1429,31 @@
 					}
 				]
 			}
+		},
+		"phone-per-application": {
+			"steps": {
+				"android": [
+					{
+						"en": "Write once in the application, so that the keyboard knows it.",
+						"fr": "Écrire une fois dans l’application, pour que le clavier la connaisse."
+					},
+					{
+						"en": "Open the page {panel:apps}, and choose the application.",
+						"fr": "Ouvrir la page {panel:apps}, et choisir l’application."
+					},
+					{
+						"en": "Choose its layout, or turn off an aid there.",
+						"fr": "Choisir sa disposition, ou y couper une aide."
+					}
+				]
+			},
+			"tips": [
+				{
+					"en": "One button of this page makes it as everywhere else again.",
+					"fr": "Un bouton de cette page la remet comme partout."
+				}
+			],
+			"related": ["hotstring-exceptions"]
 		}
 	}
 }

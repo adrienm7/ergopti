@@ -14,7 +14,8 @@
 				"repeats": ["shortcuts.script_control.script_*"],
 				"actions": ["script"],
 				"menus": ["linux_tray_paused_header", "script_control_group", "tray_startup_suspend"],
-				"commands": ["suspend"]
+				"commands": ["suspend"],
+				"notices": ["paused_refused", "script_control"]
 			},
 			"systems": {
 				"android": {
@@ -50,7 +51,8 @@
 				"computers": "1.0.0"
 			},
 			"covers": {
-				"actions": ["ui", "files", "debug"]
+				"actions": ["ui", "files", "debug"],
+				"notices": ["config_folder_network.*", "window_unavailable", "window_failed"]
 			},
 			"systems": {
 				"android": {
@@ -168,8 +170,11 @@
 					"window:numeric_prompt": "Asks for the number of the setting being changed.",
 					"window:token_prompt": "Asks for the key of the service being set.",
 					"command:accessibility_missing": "Appears only while a permission is missing, and leads to the guided setup.",
-					"command:keyboard_core_status": "Appears only when the keyboard core is in trouble, and says so."
-				}
+					"command:keyboard_core_status": "Appears only when the keyboard core is in trouble, and says so.",
+					"notice:quit_refused": "Says why the app stays open while it finishes its work.",
+					"panel:privacy": "Says what stays on the phone and which version is installed."
+				},
+				"notices": ["start_at_login.*"]
 			},
 			"systems": {
 				"android": {
@@ -210,7 +215,8 @@
 				"internal": {
 					"window:console": "The log of the program, for whoever repairs it.",
 					"menu:debug_tests_menu": "Checks run on a real computer, for whoever repairs the app."
-				}
+				},
+				"notices": ["github_report_failed", "report_bug_body"]
 			},
 			"names": {
 				"script.log_level": "menu.debug.log_level"

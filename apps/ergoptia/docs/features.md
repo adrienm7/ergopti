@@ -1182,6 +1182,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [A real keyboard too](#real-keyboard) | In another form | In another form | In another form | Yes | Not possible |
 | [Eight shapes](#keyboard-shapes) | No | No | No | Yes | Yes |
 | [One hand, or a small window](#one-hand) | No | No | No | Yes | Yes |
+| [Another setting in one application](#phone-per-application) | In another form | In another form | In another form | Yes | Not possible |
 | [The keys of a computer](#computer-keys) | No | No | No | Yes | Not possible |
 | [The bottom row](#bottom-row) | No | No | No | Yes | Yes |
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
@@ -1234,6 +1235,16 @@ The keyboard moves to one side, or floats in a window. The handle under the wind
 - iOS: On iOS, the floating window is that of the iPad.
 
 Settings: Position · Width of the keyboard · Opacity of the floating keyboard · One hand · Width of the one-hand keyboard
+
+<a id="phone-per-application"></a>
+
+### Another setting in one application
+
+One application can have its own layout, and fewer corrections, suggestions or hotstrings. Everywhere else, nothing changes. The list of the applications stays on the phone.
+
+For example: A game keeps the letters just as they are typed.
+
+- iOS: iOS never tells a keyboard which application it writes in.
 
 <a id="computer-keys"></a>
 
@@ -1593,6 +1604,7 @@ Settings: Log level · Show a window for every error
 - **0.42.0**: [The words before](#earlier-words), [Letters near the thumbs](#letters-near-thumbs)
 - **0.37.0**: [Keys that follow your fingers](#learned-touches), [The keys of a computer](#computer-keys)
 - **0.36.0**: [One hand, or a small window](#one-hand)
+- **0.34.0**: [Another setting in one application](#phone-per-application)
 - **0.33.0**: [“qu” from one key](#write-qu), [Codes and passwords in the bar](#password-offers)
 - **0.30.0**: [GIFs and memes](#gif-search)
 - **0.28.1**: [A number pad](#number-pad)

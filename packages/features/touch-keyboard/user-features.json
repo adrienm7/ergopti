@@ -40,7 +40,8 @@
 			},
 			"covers": {
 				"ios": ["pickFilter", "pickOrder"],
-				"stored": ["last", "layout"]
+				"stored": ["last", "layout"],
+				"panels": ["layouts"]
 			}
 		},
 		{
@@ -337,7 +338,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["undo", "tipInput", "hotCode", "hotLinks", "lessons"]
+				"phone": ["undo", "tipInput", "hotCode", "hotLinks", "lessons"],
+				"panels": ["hotstrings"]
 			},
 			"systems": {
 				"windows": {
@@ -796,7 +798,8 @@
 			},
 			"covers": {
 				"phone": ["quiet"],
-				"commands": ["leave_text_alone"]
+				"commands": ["leave_text_alone"],
+				"notices": ["leave_text_alone_*"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1071,7 +1074,8 @@
 			"covers": {
 				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"],
 				"windows": ["learned_words"],
-				"commands": ["learned_words_open"]
+				"commands": ["learned_words_open"],
+				"panels": ["words"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1338,7 +1342,9 @@
 				],
 				"windows": ["clipboard_history"],
 				"menus": ["clipboard_history_menu"],
-				"stored": ["captures"]
+				"stored": ["captures"],
+				"notices": ["clipboard"],
+				"panels": ["clips"]
 			},
 			"systems": {
 				"windows": "done",
@@ -1685,7 +1691,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"ios": ["shape", "digits", "zero", "last", "middle", "before", "beyond"]
+				"ios": ["shape", "digits", "zero", "last", "middle", "before", "beyond"],
+				"panels": ["shape"]
 			},
 			"systems": {
 				"windows": {
@@ -1722,7 +1729,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"ios": ["row", "whole_row"]
+				"ios": ["row", "whole_row"],
+				"panels": ["row"]
 			},
 			"systems": {
 				"windows": {
@@ -1761,7 +1769,8 @@
 			"covers": {
 				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
 				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"],
-				"stored": ["center"]
+				"stored": ["center"],
+				"panels": ["center"]
 			},
 			"systems": {
 				"windows": {
@@ -1833,6 +1842,48 @@
 					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
 					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
 					"keywords": ["une main", "flottant", "fenêtre"]
+				}
+			}
+		},
+		{
+			"id": "phone-per-application",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.34.0"
+			},
+			"covers": {
+				"panels": ["apps"]
+			},
+			"systems": {
+				"windows": {
+					"see": "hotstring-exceptions"
+				},
+				"macos": {
+					"see": "hotstring-exceptions"
+				},
+				"linux": {
+					"see": "hotstring-exceptions"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_host_app"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Another setting in one application",
+					"summary": "One application can have its own layout, and fewer corrections, suggestions or hotstrings.",
+					"details": "Everywhere else, nothing changes. The list of the applications stays on the phone.",
+					"example": "A game keeps the letters just as they are typed.",
+					"keywords": ["application", "layout", "exception"]
+				},
+				"fr": {
+					"name": "Un réglage à part dans une application",
+					"summary": "Une application peut avoir sa propre disposition, et moins de corrections, de suggestions ou de hotstrings.",
+					"details": "Partout ailleurs, rien ne change. La liste des applications reste sur le téléphone.",
+					"example": "Un jeu garde les lettres telles qu’elles sont tapées.",
+					"keywords": ["application", "disposition", "exception"]
 				}
 			}
 		},
@@ -2430,7 +2481,8 @@
 				}
 			},
 			"covers": {
-				"ios": ["slot:held"]
+				"ios": ["slot:held"],
+				"panels": ["held"]
 			}
 		},
 		{
@@ -2518,7 +2570,8 @@
 				}
 			},
 			"covers": {
-				"ios": ["slot:gestures", "slot:layers", "layersLocked"]
+				"ios": ["slot:gestures", "slot:layers", "layersLocked"],
+				"panels": ["gestures"]
 			}
 		},
 		{
@@ -2530,7 +2583,8 @@
 			},
 			"switch": ["momentary"],
 			"covers": {
-				"phone": ["momentary", "lettersBack"]
+				"phone": ["momentary", "lettersBack"],
+				"panels": ["layers"]
 			},
 			"systems": {
 				"windows": {
@@ -2812,6 +2866,9 @@
 					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
 					"keywords": ["automatisation", "macro", "étapes", "workflow"]
 				}
+			},
+			"covers": {
+				"panels": ["workflows"]
 			}
 		},
 		{
@@ -3039,6 +3096,9 @@
 					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande.",
 					"keywords": ["sauvegarde", "export", "import"]
 				}
+			},
+			"covers": {
+				"panels": ["backup"]
 			}
 		},
 		{

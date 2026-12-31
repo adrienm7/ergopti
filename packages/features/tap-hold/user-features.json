@@ -29,7 +29,8 @@
 					"menu:tap_hold_owned_repair_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
 					"menu:tap_hold_runtime_reload_rows": "A repair of the keyboard driver of macOS, shown only while it is needed.",
 					"menu:tap_hold_vhid_update_rows": "A repair of the keyboard driver of macOS, shown only while it is needed."
-				}
+				},
+				"notices": ["tap_hold*", "tap_dance_*", "karabiner.*"]
 			},
 			"systems": {
 				"android": {

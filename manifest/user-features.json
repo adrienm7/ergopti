@@ -154,6 +154,11 @@
 			"state": "absent",
 			"en": "The App Store updates applications itself.",
 			"fr": "L’App Store met lui-même les applications à jour."
+		},
+		"ios_host_app": {
+			"state": "impossible",
+			"en": "iOS never tells a keyboard which application it writes in.",
+			"fr": "iOS ne dit jamais à un clavier dans quelle application il écrit."
 		}
 	},
 	"unpublished": {

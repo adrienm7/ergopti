@@ -12927,6 +12927,90 @@
 			}
 		},
 		{
+			"id": "phone-per-application",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.34.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "hotstring-exceptions",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "hotstring-exceptions",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "hotstring-exceptions",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never tells a keyboard which application it writes in.",
+						"fr": "iOS ne dit jamais à un clavier dans quelle application il écrit."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Another setting in one application",
+					"summary": "One application can have its own layout, and fewer corrections, suggestions or hotstrings.",
+					"details": "Everywhere else, nothing changes. The list of the applications stays on the phone.",
+					"example": "A game keeps the letters just as they are typed.",
+					"keywords": [
+						"application",
+						"layout",
+						"exception"
+					]
+				},
+				"fr": {
+					"name": "Un réglage à part dans une application",
+					"summary": "Une application peut avoir sa propre disposition, et moins de corrections, de suggestions ou de hotstrings.",
+					"details": "Partout ailleurs, rien ne change. La liste des applications reste sur le téléphone.",
+					"example": "Un jeu garde les lettres telles qu’elles sont tapées.",
+					"keywords": [
+						"application",
+						"disposition",
+						"exception"
+					]
+				}
+			}
+		},
+		{
 			"id": "computer-keys",
 			"module": "packages/features/touch-keyboard",
 			"category": "hands",
@@ -16980,6 +17064,12 @@
 					"version": "0.36.0",
 					"features": [
 						"one-hand"
+					]
+				},
+				{
+					"version": "0.34.0",
+					"features": [
+						"phone-per-application"
 					]
 				},
 				{

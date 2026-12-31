@@ -1633,7 +1633,9 @@
 			],
 			"limits": [],
 			"tips": [],
-			"related": []
+			"related": [
+				"phone-per-application"
+			]
 		},
 		"hotstring-reminder": {
 			"ways": [
@@ -3374,6 +3376,42 @@
 				"finger-writing",
 				"morse-keyboard",
 				"one-button"
+			]
+		},
+		"phone-per-application": {
+			"ways": [
+				{
+					"systems": [
+						"android"
+					],
+					"steps": [
+						{
+							"en": "Write once in the application, so that the keyboard knows it.",
+							"fr": "Écrire une fois dans l’application, pour que le clavier la connaisse."
+						},
+						{
+							"en": "Open the page « Selon l’application », and choose the application.",
+							"fr": "Ouvrir la page « Selon l’application », et choisir l’application."
+						},
+						{
+							"en": "Choose its layout, or turn off an aid there.",
+							"fr": "Choisir sa disposition, ou y couper une aide."
+						}
+					]
+				}
+			],
+			"limits": [],
+			"tips": [
+				{
+					"words": {
+						"en": "One button of this page makes it as everywhere else again.",
+						"fr": "Un bouton de cette page la remet comme partout."
+					},
+					"systems": null
+				}
+			],
+			"related": [
+				"hotstring-exceptions"
 			]
 		},
 		"phone-physical-shortcuts": {

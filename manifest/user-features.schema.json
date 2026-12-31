@@ -107,10 +107,18 @@
 							"$ref": "#/$defs/names",
 							"description": "Choices the phones store without a row of their own."
 						},
+						"notices": {
+							"$ref": "#/$defs/names",
+							"description": "Notifications, by the key of their text after notify.; a name that ends with * gives all those that start so."
+						},
+						"panels": {
+							"$ref": "#/$defs/names",
+							"description": "Pages of the Android settings that their code draws, by the name of their number, lowercased."
+						},
 						"internal": {
 							"type": "object",
 							"additionalProperties": { "type": "string", "minLength": 10 },
-							"description": "What nobody sees as a feature, each with its reason: a setting by its path, or window:id, menu:section, command:id, stored:id."
+							"description": "What nobody sees as a feature, each with its reason: a setting by its path, or window:id, menu:section, command:id, stored:id, notice:id, panel:id."
 						},
 						"actions": {
 							"$ref": "#/$defs/names",

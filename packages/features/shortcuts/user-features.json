@@ -140,7 +140,8 @@
 			},
 			"covers": {
 				"windows": ["keep_awake_library"],
-				"menus": ["keep_awake_menu"]
+				"menus": ["keep_awake_menu"],
+				"notices": ["keep_awake_failed"]
 			},
 			"systems": {
 				"android": {
