@@ -53,13 +53,6 @@ const SCHEMA_REL = path.posix.join(
 );
 
 /**
- * Module folders with no module.json that still face users. The desktop app
- * is not a module yet (restructure in progress) but owns tap-hold, remapping,
- * gestures and the launcher, which have competitors of their own.
- */
-const EXTRA_MODULE_DIRS = Object.freeze([repoPaths.expand('{ergoptia}')]);
-
-/**
  * Modules with no competitor of their own, by name, with the reason. A user
  * never chooses between them and another product; their parent module's file
  * covers the comparison.
@@ -337,11 +330,10 @@ function scope(registry) {
 	for (const name of Object.keys(INTERNAL_MODULES))
 		if (!names.has(name))
 			problems.push(`INTERNAL_MODULES names « ${name} », which is no module; remove it`);
-	const dirs = [...named.map((m) => m.dir), ...EXTRA_MODULE_DIRS];
-	const required = new Set([
-		...named.filter((m) => !Object.hasOwn(INTERNAL_MODULES, m.name)).map((m) => m.dir),
-		...EXTRA_MODULE_DIRS
-	]);
+	const dirs = named.map((m) => m.dir);
+	const required = new Set(
+		named.filter((m) => !Object.hasOwn(INTERNAL_MODULES, m.name)).map((m) => m.dir)
+	);
 	return { dirs, required, problems };
 }
 
@@ -502,7 +494,6 @@ module.exports = Object.freeze({
 	COMPETITORS_FILE,
 	SCHEMA_REL,
 	STALE_AFTER_DAYS,
-	EXTRA_MODULE_DIRS,
 	INTERNAL_MODULES,
 	PLATFORM_NAMES,
 	resolveText,

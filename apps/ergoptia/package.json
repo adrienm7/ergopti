@@ -1,0 +1,12 @@
+{
+	"name": "@ergopti/ergoptia",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The application: the keyboard drivers of Windows, macOS and Linux, the phone keyboards of Android and iOS, and the code, data and windows they share.",
+	"license": "MIT",
+	"type": "module",
+	"imports": {
+		"#paths": "./src/node/paths.cjs",
+		"#products": "./src/node/products.cjs"
+	}
+}

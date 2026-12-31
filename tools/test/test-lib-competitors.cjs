@@ -23,6 +23,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const modules = require('../lib/modules/modules.cjs');
+const { name } = require('../lib/product/products.cjs');
 
 // What Git answers when a case plants it; the real Git otherwise.
 const { execFileSync } = childProcess;
@@ -45,7 +46,7 @@ const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
 isolateProcessGitEnv();
 const PACKAGES = repoPaths.rel('packages');
 
-const { COMPETITORS_FILE, INTERNAL_MODULES, EXTRA_MODULE_DIRS, SCHEMA_REL } = competitors;
+const { COMPETITORS_FILE, INTERNAL_MODULES, SCHEMA_REL } = competitors;
 const schemaText = fs.readFileSync(path.join(repoPaths.REPO_ROOT, SCHEMA_REL), 'utf8');
 const schema = JSON.parse(schemaText);
 const SITE = 'https://planted.example.org/';
@@ -326,6 +327,7 @@ try {
 		planted = {
 			registry: change([
 				{ name: 'studio', kind: 'app', dir: 'apps/studio' },
+				{ name: 'other', kind: 'package', dir: `${PACKAGES}/other` },
 				...internal,
 				{ name: 'list', kind: 'catalog', dir: `${PACKAGES}/list` }
 			]),
@@ -338,8 +340,11 @@ try {
 		fs.writeFileSync(path.join(root, SCHEMA_REL), schemaText);
 		return competitors.loadCompetitors(root);
 	};
-	const [extra] = EXTRA_MODULE_DIRS;
-	assert.equal(extra, repoPaths.expand('{ergoptia}'), 'the application is compared too');
+	const extra = `${PACKAGES}/other`;
+	assert.ok(
+		!Object.hasOwn(INTERNAL_MODULES, name('app', 'slug')),
+		'the application is compared too'
+	);
 	const valid = { 'apps/studio': text([own('one')]), [extra]: text([own('two')]) };
 	assert.deepEqual(
 		loadRoot(valid).map(({ dir }) => dir),

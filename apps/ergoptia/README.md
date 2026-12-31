@@ -40,13 +40,37 @@ they share.
 
 <!-- features:end -->
 
-## Layout
+## Purpose
 
-The app moved here from `static/ergopti_plus/` with its inner layout
-unchanged; its split into the module template (`src/{common,windows,macos,linux}/`,
-`tests/`, `catalog/`) is the next step of the restructure plan
-([section 9.8](../../docs/plans/restructure-by-product.md)). Until then the
-paths manifest lists it in `legacy`, which the structure gate reads.
+Ergoptia turns any keyboard into a faster one, without buying hardware: layouts,
+text expansion, keys with two jobs, layers, corrections, local AI and typing
+statistics, set from one menu. The three computers offer the same functions, and
+the two phones a keyboard of their own over the same data.
+
+This folder holds what makes the features one application: the start of each
+system, the menu, the settings, the windows and the code several features share.
+A feature itself lives in its package below `packages/`.
+
+## Public API
+
+An application is started, not imported. `module.json` names the file each system
+really starts, in `starts`. Its public entry is
+`src/common/core/lifecycle/engine/module_roots.lua`, which gives both Lua drivers
+the folders where they find the code of each package. Common code asks the system
+for files, the clock and processes in `src/common/core/` only.
+
+## Data
+
+- `src/common/menu/data/menu.toml`: the menu, one declaration for the three
+  computers.
+- `src/common/settings/data/`: every setting, its type and its default.
+- `user-features.json`: what each feature gives the user, read by this page and by
+  the website.
+- `docs/store/`: the texts of the phone stores.
+
+A `_generated/` folder is written by `npm run gen`; never edit it by hand.
+
+## Layout
 
 | Folder         | What it holds                                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -55,7 +79,6 @@ paths manifest lists it in `legacy`, which the structure gate reads.
 | `src/macos/`   | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
 | `src/linux/`   | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
 | `docs/`        | Architecture, ADRs, security notes and the test strategy of the app                                                |
-| `old/`         | Former releases the site's version history and the layout comparisons still read                                   |
 
 Some folders of `common/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.
@@ -71,9 +94,26 @@ from a clone and from an installed app. Move the folder with
 
 ## Tests
 
-Each driver keeps its suite in its own `tests/` folder: `windows/tests/run_all.ahk`,
-`npm run test:hs` for macOS and `npm run test:linux` for Linux, beside the
-repository's JavaScript gates (`npm run test:js`).
+Each system keeps its suite in its own `tests/` folder. From the repository root:
+
+```sh
+npm run test:hs     # macOS
+npm run test:linux  # Linux
+npm run test:js     # the rules every system obeys
+```
+
+The Windows suite starts from `src/windows/tests/run_all.ahk`, and the
+[test strategy](../../docs/TESTING.md) says what each suite proves.
+
+## How to add…
+
+- A row of the menu: declare it in `src/common/menu/data/menu.toml`, then run
+  `npm run gen`.
+- A setting: declare it and its default in `src/common/settings/data/`. The three
+  drivers and the menu read it from there.
+- A text of a window: add it to `en.json` of the package `i18n` first.
+- A feature: give it a package of its own below `packages/features/`, and only
+  its start here. The skill `shared-first` says the order of the work.
 
 ## Competitors
 
