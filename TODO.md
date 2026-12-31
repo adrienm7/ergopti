@@ -69,9 +69,20 @@ from the shared catalog.
       then built in lots; key sounds on computers are the first example.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
-- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`, to start): few sections with obvious
+- [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
       names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
       number of touches counted for real questions.
+- [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
+      changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
+      setting, a page or everything, as on the computers.
+- [ ] **Every setting apart by situation on phones** (`phone_settings`, with `phone_modes`): narrow screen, wide screen
+      (unfolded or tablet), upright or on its side, physical keyboard; changed by itself; the width where « wide » begins
+      is a setting; good defaults for each. SwiftKey's page « Clavier physique » is the least of it.
+- [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
+      the maintainer never saw it; its delay becomes a setting.
+- [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
+      the settings of the phones, then by those of the computers and by the site, and usable by other projects. Word
+      vectors prepared at build time are kept only if they find more on real questions; no AI model in the application.
 - [ ] **The phone applications in the 21 languages** (`phone_translations`, on `phone-language-files`): French only
       today; the last pass comes once the features above are written.
 - [ ] **Personal hotstrings from a computer to a phone and back, and the « final result » mark on phones**
