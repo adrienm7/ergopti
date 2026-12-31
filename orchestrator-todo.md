@@ -47,8 +47,10 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 - **Small vision models for handwriting: answered** (31 December, 19:26): PP-OCRv6 small 40 % of cursive words, TrOCR 48 %, SmolVLM 60 %
   in 2.3 s with 513 MB, inventing words. None fits a keyboard; our own reader (0.35 MB) goes on. Apple's own reader: to try on a real iPhone.
 - [ ] **Clipboard cases that asked the native lock once** (`clipboard_retry_tests` 73b9caace1): the joiner's next landing.
-- [ ] **Incognito windows of Chrome are most likely NOT recognized on Windows and Linux** (its title carries no mark, read in Chromium's source on 31 December,
-      20:47): `computer_widgets` says it in the texts at once, then finds another sign, proven with a real browser. **Before the 2.0.** Mac: to try.
+- [ ] **Incognito windows of Chrome** (`computer_widgets`, before the 2.0): the title carries no mark (seen in a real Chromium, 24 languages), the name for
+      screen readers does. Texts corrected at once. Windows statistics, and the clipboard history of Linux: read that name, proven on GitHub's Windows
+      machines (Chrome, Edge). Mac: to try.
+- [ ] **A recent Chrome on Linux shows two focused elements**, so the application may stay silent in it: `computer_widgets`, after the above.
 - [ ] **One shared list of private window titles** (Windows lacks six languages): `computer_widgets`, in the same push as its sentence.
 - [ ] **Phone ports of the quick answers** (Java, Swift): a session of their own once the shared cases of `computers-joined` exist.
 
