@@ -137,10 +137,17 @@ local function data_cases()
 		helpers.assert_eq(calls, { { n = 1, "/m/word_downloads.json" } })
 	end)
 
+	helpers.it("reads the size of each next-word model a release publishes", function()
+		local read_file = Fixture.memory_reader({ ["/m/word_downloads.json"] = '{"languages":[{"code":"fr",'
+			.. '"next_word":{"bytes":1969744}},{"code":"de"}]}' })
+		helpers.assert_eq(Dictionary.model_sizes("/m", read_file), { fr = 1969744 })
+	end)
+
 	helpers.it("names a missing or malformed data file", function()
 		local none, broken = function() return nil end, function() return "{" end
 		for _, case in ipairs({
 			{ "word_downloads.json", function(read) Dictionary.available_languages("/m", read) end },
+			{ "word_downloads.json", function(read) Dictionary.model_sizes("/m", read) end },
 			{ "excluded_apps.json", function(read) Dictionary.excluded_app_matcher("/m", "linux", read) end },
 		}) do
 			helpers.assert_contains(helpers.assert_throws(function() case[2](none) end), case[1] .. " missing under /m")

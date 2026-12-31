@@ -32,23 +32,18 @@ function M.available_languages(data_dir, read_file)
 	return out
 end
 
-
 --- The size of the next-word model of each language a release publishes one for (word_downloads.json), which the
 --- menu says before it is downloaded.
 --- @param data_dir string
 --- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return table code -> bytes
 function M.model_sizes(data_dir, read_file)
-	local Json = require("core.text.engine.json")
-	local text = assert(read_file(join(data_dir, "word_downloads.json")), "word_downloads.json missing under " .. data_dir)
 	local out = {}
-	for _, entry in ipairs(assert(Json.decode(text)).languages) do
+	for _, entry in ipairs(document(data_dir, "word_downloads.json", read_file).languages) do
 		if entry.next_word then out[entry.code] = entry.next_word.bytes end
 	end
 	return out
 end
-
-
 
 --- The matcher of the shipped exclusions (terminals, code editors) on one
 --- platform: excluded_apps.json has the schema of common/data/secure_apps.json
