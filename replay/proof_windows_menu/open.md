@@ -9,7 +9,8 @@ Score 100 over 500 mutants, {"killed":474,"equivalent":26}, 0 left out.
 
 ## clipboard
 
-Not finished.
+Score 100 over 2462 mutants, {"equivalent":83,"killed":2358,"timeout":21}, 0 left out.
+
 
 ## engine_clicks
 
