@@ -117,6 +117,7 @@ function checkEarly() {
 	const read = (...parts) =>
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
 	const controller = read('keyboard', 'KeyboardViewController.swift');
+	assert.match(controller, /super\.viewDidAppear\(animated\)\n\t*Opening\.tell\(\)/);
 	for (const said of ['log("at start")', 'log("called")', 'notice("shown on ', 'opening.log(over:'])
 		assert.ok(controller.includes(said), `the keyboard says ${said}`);
 	const watch = read('app', 'KeyboardWatch.swift');
@@ -145,6 +146,9 @@ function checkParts() {
 		'utf8'
 	);
 	assert.match(source, /openings = slower > 1 \? 3 : 1$/m, 'Apple silicon opens a field once');
+	// A question asked while iOS brings the keyboard makes iOS show its own.
+	assert.equal(source.match(/\bfield\.tap\(\)/g).length, 1, 'a field is touched by bring alone');
+	assert.match(source, /field\.tap\(\)\n\t*_ = XCTWaiter\(\)\.wait\(for: \[shown\]/);
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {

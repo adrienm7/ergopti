@@ -8,6 +8,8 @@ import XCTest
 final class KeyboardUITests: XCTestCase {
 	/// How many times longer than Apple silicon this Mac may take (run-simulator.mjs).
 	private static let slower = ProcessInfo.processInfo.environment["SLOWER"].flatMap(Double.init) ?? 1
+	/// What our keyboard says to the whole system once it is on the screen (Opening.swift).
+	private static let shown = ProcessInfo.processInfo.environment["KEYBOARD"]!
 	private static let patience = 20.0 * slower
 	private static let taps = 3
 	/// How many times a field may be opened. A loaded Intel Mac made ours ready after 3.5 s, when iOS had given up waiting: it
@@ -42,7 +44,7 @@ final class KeyboardUITests: XCTestCase {
 		if KeyboardUITests.isStarted { return }
 		KeyboardUITests.isStarted = true
 		launch()
-		app.descendants(matching: .any).matching(identifier: "try").firstMatch.tap()
+		bring(app.descendants(matching: .any).matching(identifier: "try").firstMatch, within: KeyboardUITests.patience)
 		if !key("back").waitForExistence(timeout: KeyboardUITests.patience) { picture("slow-start") }
 	}
 
@@ -95,11 +97,21 @@ final class KeyboardUITests: XCTestCase {
 		return field
 	}
 
+	/// Touches a field, then asks nothing of the application until our keyboard says that it is there. XCTest has its
+	/// questions answered on the main thread of the application, the one that brings the keyboard: on a busy Mac one took
+	/// 5 to 17 s, iOS stopped waiting for ours meanwhile and showed its own (run 52869358985, four openings out of 19).
+	/// Nothing is decided here: whoever calls looks for the keys afterwards.
+	private func bring(_ field: XCUIElement, within seconds: Double = KeyboardUITests.focusTime) {
+		let shown = XCTDarwinNotificationExpectation(notificationName: KeyboardUITests.shown)
+		field.tap()
+		_ = XCTWaiter().wait(for: [shown], timeout: seconds)
+	}
+
 	private func touch(_ field: XCUIElement) {
 		XCTAssertTrue(field.waitForExistence(timeout: KeyboardUITests.patience))
 		// A busy Mac loses a tap now and then: the field, not the keyboard, says whether it came.
 		for _ in 0..<KeyboardUITests.taps {
-			field.tap()
+			bring(field)
 			let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
 			if XCTWaiter().wait(for: [focus], timeout: KeyboardUITests.focusTime) == .completed { break }
 		}
@@ -208,7 +220,7 @@ final class KeyboardUITests: XCTestCase {
 		for time in 1...10 {
 			app.buttons["bar-hide"].tap()
 			XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
-			field.tap()
+			bring(field)
 			let isBack = key("back").waitForExistence(timeout: KeyboardUITests.patience)
 			if !isBack { picture("not-back-\(time)") }
 			XCTAssertTrue(isBack, "the keyboard came back \(time - 1) times out of 10")

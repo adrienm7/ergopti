@@ -41,7 +41,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
-import { keepLines, pictures } from './keep-results.mjs';
+import { keepLines, pictures, summary } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
@@ -119,8 +119,12 @@ async function xcodebuild(name, args, timeout) {
 		const { stdout } = await promisify(execFile)('xcodebuild', args, {
 			maxBuffer: MAX_OUTPUT,
 			timeout,
-			// xcodebuild hands it to the UI tests without its first words.
-			env: { ...process.env, TEST_RUNNER_SLOWER: String(MAC.slower) }
+			// xcodebuild hands them to the UI tests without their first words.
+			env: {
+				...process.env,
+				TEST_RUNNER_SLOWER: String(MAC.slower),
+				TEST_RUNNER_KEYBOARD: `${APP_ID}.keyboard`
+			}
 		});
 		fs.writeFileSync(log, stdout);
 		console.log(`${name}: ${Math.round((Date.now() - started) / 1000)} s`);
@@ -274,11 +278,6 @@ function diagnose(name, device, since) {
 				...['--end', at(beganAt(opening) + AROUND.after)]
 			)
 		);
-}
-
-/** Adds to what GitHub shows on the page of the run. */
-function summary(text) {
-	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
 }
 
 /** Keeps the crash reports of the app and of its keyboard. */

@@ -308,6 +308,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewDidAppear(_ animated: Bool) {
 		super.viewDidAppear(animated)
+		Opening.tell()
 		DispatchQueue.main.async { [weak self] in self?.readTheRest() }
 	}
 
