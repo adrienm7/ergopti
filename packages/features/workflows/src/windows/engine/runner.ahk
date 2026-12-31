@@ -269,6 +269,8 @@ class WorkflowRunner {
 	; Stops the pending effect; one that cannot be stopped never holds the run.
 	StopEffect(State) {
 		global WORKFLOW_LOG
+		if !IsObject(State.Effect)
+			return
 		try this.Ports["cancel"].Call(State.Effect)
 		catch Any as Err
 			LoggerError(WORKFLOW_LOG, "The pending effect of workflow {1} could not be stopped: {2}.",
@@ -478,7 +480,7 @@ class WorkflowOwner {
 			if this.Start(Id, Map("on_end", ObjBindMethod(this, "NestedEnded", Effect, Done, Workflow["id"], Id)))
 				return
 		} catch Any as Err
-			LoggerError(WORKFLOW_LOG, "Workflow {1} could not be started by a step: {2}.", Id, _WorkflowRaised(Err))
+			LoggerError(WORKFLOW_LOG, "Workflow {1} could not start from workflow {2}: {3}.", Id, Workflow["id"], _WorkflowRaised(Err))
 		this.Parents.Delete(Id)
 		this.Children.Delete(Effect)
 		Done.Call(Map("ok", false, "reason", "step_failed"))

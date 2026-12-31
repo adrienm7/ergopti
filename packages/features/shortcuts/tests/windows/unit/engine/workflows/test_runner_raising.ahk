@@ -211,7 +211,7 @@ _TWFP_NestedStartRaises() {
 	AssertEqual(1, World.Notices.Length)
 	AssertContains(World.Notices[1], "<workflows.notice.failed>W1|1|<workflows.step.run_action>")
 	AssertContains(World.Notices[1], "<workflows.reason.step_failed>")
-	AssertEqual(1, _TWFP_Count(Lines, "[ERROR] [Workflows] Workflow wf_2 could not be started by a step: "
+	AssertEqual(1, _TWFP_Count(Lines, "[ERROR] [Workflows] Workflow wf_2 could not start from workflow wf_1: "
 		. "The workflow approvals file is not a valid approvals file."))
 	World.Files.Delete(Approvals)
 	; Nothing remembers wf_2 as the child of wf_1: it runs alone, and may run wf_1.
