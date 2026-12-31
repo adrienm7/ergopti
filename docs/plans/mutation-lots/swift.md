@@ -564,7 +564,7 @@ be measured again. What is not dead is in one of four groups:
 | Group                                       | Mutants              |
 | ------------------------------------------- | -------------------- |
 | (a) a test on Linux can still kill it       | 0                    |
-| (b) only a Mac can judge it                 | 340 and 28 never run |
+| (b) only a Mac can judge it                 | 399 and 28 never run |
 | (c) equivalent, declared with its proof     | 651                  |
 | (d) needs a change of the launcher's source | 22                   |
 
@@ -579,7 +579,7 @@ what a call answers, and in which order, with no change of the launcher.
   stay without a stand-in, or the test would judge the stand-in.
 - `OwnedAutomationQueryWorker` 22, 299, 627, 649 to 719, 744 to 764: Apple Events, the opening
   of the Shortcuts service and the signature of a program.
-- `OwnedSuspendedImageGuardian` 331, 482 to 497, 558, 575 to 602: what follows the admission of the
+- `OwnedSuspendedImageGuardian` 331, 491 to 506, 567, 584 to 611: what follows the admission of the
   signed image, above all the proof that the engine listens.
 - `OwnedSuspendedImageGuardian` 37 and 38, `OwnedProgramWorker` 30, `ManagedBootstrapDownload` 55:
   the kinds of number that Apple's JSON gives. A version written 0.99999999999999999999 would tell.
@@ -610,7 +610,7 @@ Two pitfalls for whoever adds a test:
   now makes one harmless call first; 26 survivors died with that change alone.
 
 One mutant is in no group: the name of the queue in `LoggerDatagramWorker` 1142 is only shown by a
-debugger, and its entry would quote the product's name. CHECK
+debugger, and its entry would quote the product's name.
 
 ### Survivors that need Apple's code (network files)
 
