@@ -432,6 +432,7 @@ module.exports = {
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
+	observeAll,
 	readEntries,
 	recordText,
 	withNames

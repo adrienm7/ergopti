@@ -225,6 +225,25 @@ assert.deepEqual(
 	'one new file makes the folder a new one'
 );
 
+// A check of the CI plan judges the record, which is the old one until it is written:
+// once it is, such a check gets a second try; one that fails for its own reason does not.
+async function testSecondTry() {
+	const RECORD_ITEM = rel('tools', 'data', 'check-scans.json');
+	const reads = (id) => Scans.isRecordedRead(id, RECORD_ITEM);
+	const judge = checks.find(({ id }) => reads(id));
+	const other = checks.find(({ id }) => !reads(id));
+	const waiting = [{ check: judge }, { check: other }];
+	const steps = [];
+	const passed = new Set();
+	const observeNext = async ({ check }) => {
+		if (check === judge && steps.includes('write')) passed.add(check);
+		steps.push(check.id);
+	};
+	const failed = () => waiting.filter(({ check }) => !passed.has(check));
+	await Recorder.observeAll(waiting, observeNext, failed, () => steps.push('write'));
+	assert.deepEqual(steps, [judge.id, other.id, 'write', judge.id, 'write']);
+}
+
 // 6a/ The files of one name are said once when nearly all of them were read.
 const modules = ['a', 'b', 'c', 'd'].map((name) => `planted/${name}/module.json`);
 const others = ['planted/a/x.json', 'planted/b/x.json', 'planted/c/y.json'];
@@ -407,4 +426,6 @@ try {
 	fs.rmSync(folder, { recursive: true, force: true });
 }
 
-traced.then(() => console.log(`[OK] ${planted} planted files each run the check that reads them.`));
+traced
+	.then(testSecondTry)
+	.then(() => console.log(`[OK] ${planted} planted files each run the check that reads them.`));
