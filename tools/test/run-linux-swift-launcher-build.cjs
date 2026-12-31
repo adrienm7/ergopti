@@ -19,6 +19,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { expand } = require('../lib/repo-paths.cjs');
 const { prepare } = require('../mutation/swift/prepare-package.cjs');
 const { compile, toolchain } = require('../mutation/swift/woven-build.cjs');
 
@@ -29,8 +30,25 @@ const ERROR_LINE = /^\S.*\berror: /;
 function unavailable(find = toolchain) {
 	return find()
 		? ''
-		: 'the Linux build of the launcher was not run here: no Swift toolchain (tools/dev/install-cloud-host.sh installs it)';
+		: 'the Linux build of the launcher was not run here: this host has no Swift toolchain';
 }
+
+const inLauncher = (file) => file.startsWith(expand('{ergoptia.macos}/launcher/'));
+/** When verify-change asks for a build of the launcher: the real one on a Mac, and this one. */
+const RULES = [
+	{
+		gate: 'swift-launcher',
+		why: 'native launcher code must compile and its process-level XCTest must run on macOS; other hosts report the CI deferral explicitly',
+		match: inLauncher
+	},
+	{
+		gate: 'swift-launcher-linux',
+		why: 'the launcher and its tests must compile together: two branches that each compile may not once joined, and only a Mac runs them',
+		match: (file) => inLauncher(file) || file.startsWith(expand('{tools}/mutation/swift/'))
+	}
+];
+/** How verify-change runs it: a Mac compiles the real launcher instead. */
+const COMMAND = { npm: 'test:linux:swift-launcher-build', platform: 'linux', unavailable };
 
 /** The compiler's errors, each once, or the end of what it said when it names none. */
 function errorsOf(output) {
@@ -70,4 +88,4 @@ function run({
 
 if (require.main === module) process.exitCode = run();
 
-module.exports = { errorsOf, run, unavailable };
+module.exports = { COMMAND, RULES, errorsOf, run, unavailable };

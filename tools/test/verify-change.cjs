@@ -554,18 +554,7 @@ const RULES = [
 			f.startsWith(repoExpand('{layouts.registry}/')) ||
 			f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	},
-	{
-		gate: 'swift-launcher',
-		why: 'native launcher code must compile and its process-level XCTest must run on macOS; other hosts report the CI deferral explicitly',
-		match: (f) => f.startsWith(repoExpand('{ergoptia.macos}/launcher/'))
-	},
-	{
-		gate: 'swift-launcher-linux',
-		why: 'the launcher and its tests must compile together: two branches that each compile may not once joined, and the gate above needs a Mac',
-		match: (f) =>
-			f.startsWith(repoExpand('{ergoptia.macos}/launcher/')) ||
-			f.startsWith(repoExpand('{tools}/mutation/swift/'))
-	},
+	...LauncherLinuxBuild.RULES,
 	{
 		gate: 'hs-e2e',
 		// The driver-local branch mirrors ahk-e2e. Its absence is how a keymap
@@ -1537,11 +1526,7 @@ const GATE_COMMANDS = {
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
 	// Its runner exits 0 elsewhere, which read as a pass of a test that never ran.
 	'swift-launcher': { npm: 'test:macos-swift-launcher', platform: 'darwin' },
-	'swift-launcher-linux': {
-		npm: 'test:linux:swift-launcher-build',
-		platform: 'linux',
-		unavailable: LauncherLinuxBuild.unavailable
-	},
+	'swift-launcher-linux': LauncherLinuxBuild.COMMAND,
 	'xkb-python': { npm: 'test:xkb' },
 	hs: { npm: 'test:hs' },
 	'hs-e2e': { npm: 'test:hs:e2e', windowsDeferral: WSL_E2E_DEFERRAL },

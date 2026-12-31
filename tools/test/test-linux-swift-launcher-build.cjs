@@ -17,6 +17,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { errorsOf, run, unavailable } = require('./run-linux-swift-launcher-build.cjs');
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
@@ -50,8 +51,8 @@ function judged(answer, find = TOOLCHAIN) {
 
 function checkSelection() {
 	for (const file of [
-		repoPaths.rel('ergoptia.macos', 'launcher', 'Tests', 'ErgoptiPlusTests', 'Any.swift'),
-		repoPaths.rel('ergoptia.macos', 'launcher', 'Sources', 'ErgoptiPlus', 'Any.swift'),
+		repoPaths.rel('ergoptia.macos', 'launcher', 'Tests', 'Any.swift'),
+		repoPaths.rel('ergoptia.macos', 'launcher', 'Sources', 'Any.swift'),
 		repoPaths.expand('{tools}/mutation/swift/split.json'),
 		repoPaths.expand('{tools}/mutation/swift/shims/Any.swift')
 	])
@@ -60,8 +61,9 @@ function checkSelection() {
 	const { npm, platform, unavailable: lacking } = GATE_COMMANDS[GATE];
 	assert.equal(platform, 'linux', 'a Mac compiles the real launcher instead');
 	assert.equal(lacking, unavailable, 'a host without Swift is skipped with its reason');
-	const { scripts } = require('../../package.json');
-	assert.equal(scripts[npm], 'node ./tools/test/run-linux-swift-launcher-build.cjs');
+	const manifest = path.join(repoPaths.REPO_ROOT, 'package.json');
+	const { scripts } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
+	assert.match(scripts[npm], /^node \S+\/run-linux-swift-launcher-build\.cjs$/);
 }
 
 function checkVerdicts() {
