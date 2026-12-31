@@ -24,7 +24,7 @@ final class TryField extends LinearLayout {
 		setGravity(Gravity.CENTER_VERTICAL);
 		LinearLayout into = ui.column();
 		ui.into(this);
-		field = ui.field("Essayer le clavier ici", false);
+		field = ui.field(Shared.Texts.THEMES_TRY_HERE, false);
 		ui.into(into);
 		field.setId(ID);
 		field.setSingleLine(false);
@@ -42,7 +42,7 @@ final class TryField extends LinearLayout {
 			new Ui.Picture(ui.a, Icons.CROSS, ui.dim, ui.px(20)),
 			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
 		);
-		clear.setContentDescription("Vider le champ d’essai");
+		clear.setContentDescription(Shared.Texts.THEMES_TRY_EMPTY);
 		clear.setVisibility(GONE);
 		ui.press(clear, 0, ui.px(Ui.TARGET / 2));
 		Ui.tap(

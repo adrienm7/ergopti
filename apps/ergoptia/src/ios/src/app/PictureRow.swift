@@ -16,7 +16,7 @@ struct PictureRow: View {
 	private var hasPicture: Bool { !model.settings.text("back").isEmpty }
 
 	var body: some View {
-		PhotosPicker(hasPicture ? "Changer l’image" : "Choisir une image", selection: $chosen, matching: .images)
+		PhotosPicker(hasPicture ? Texts.Themes.pictureChange : Texts.Themes.pictureChoose, selection: $chosen, matching: .images)
 			.accessibilityIdentifier("picture-choose")
 			.onChange(of: chosen) { item in
 				guard let item else { return }
@@ -26,9 +26,9 @@ struct PictureRow: View {
 				}
 			}
 		if hasPicture {
-			Button("Retirer l’image", role: .destructive) {
+			Button(Texts.Themes.pictureRemove, role: .destructive) {
 				model.settings.restore("back")
-				do { try Store.save(picture: nil) } catch { model.problem = "Image non retirée : \(error.localizedDescription)" }
+				do { try Store.save(picture: nil) } catch { model.problem = Texts.Themes.pictureNotRemoved.with("reason", error.localizedDescription) }
 			}
 			.accessibilityIdentifier("picture-remove")
 		}
@@ -38,7 +38,7 @@ struct PictureRow: View {
 	static func take(_ item: PhotosPickerItem, _ model: AppModel) async -> Data? {
 		do {
 			guard let photo = try await item.loadTransferable(type: Data.self), let picture = GroundView.prepared(photo) else {
-				model.problem = "Cette image ne se lit pas."
+				model.problem = Texts.Themes.pictureUnread
 				return nil
 			}
 			try Store.save(picture: picture)
@@ -46,7 +46,7 @@ struct PictureRow: View {
 			model.settings["back"] = .text(PictureRow.kind)
 			return picture
 		} catch {
-			model.problem = "Image non enregistrée : \(error.localizedDescription)"
+			model.problem = Texts.Themes.pictureNotKept.with("reason", error.localizedDescription)
 			return nil
 		}
 	}

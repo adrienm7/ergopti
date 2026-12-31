@@ -18,16 +18,26 @@ final class ThemeEditor {
 
 	/** The parts of the keyboard, with the setting of each. */
 	static final String[] KEYS = { Palette.TOP, "cBack", "cKey", "cText", "cHot" };
-	private static final String[] PARTS = { "Haut", "Bas", "Touches", "Lettres", "Accent" },
+	private static final String[] PARTS = {
+			Shared.Texts.THEMES_PART_TOP,
+			Shared.Texts.THEMES_PART_BACK,
+			Shared.Texts.THEMES_PART_KEY,
+			Shared.Texts.THEMES_PART_INK,
+			Shared.Texts.THEMES_PART_ACCENT,
+		},
 		SAYS = {
-			"Le fond, au-dessus des touches",
-			"Le fond, sous les touches",
-			"Les touches des lettres",
-			"Les lettres",
-			"★, couches actives et suggestions sûres",
+			Shared.Texts.THEMES_PART_TOP_HINT,
+			Shared.Texts.THEMES_PART_BACK_HINT,
+			Shared.Texts.THEMES_PART_KEY_HINT,
+			Shared.Texts.THEMES_PART_INK_HINT,
+			Shared.Texts.THEMES_PART_ACCENT_HINT,
 		};
 	/** Hue in degrees, saturation and brightness in percent. */
-	private static final String[] SLIDERS = { "Teinte", "Intensité", "Clarté" };
+	private static final String[] SLIDERS = {
+		Shared.Texts.THEMES_HUE,
+		Shared.Texts.THEMES_STRENGTH,
+		Shared.Texts.THEMES_BRIGHTNESS,
+	};
 	private static final String[] UNITS = { "°", " %", " %" };
 	private static final int TURN = 359,
 		PERCENT = 100;
@@ -107,9 +117,10 @@ final class ThemeEditor {
 		view.invalidate();
 		ground.refresh(view.colors);
 		double c = Palette.contrast(view.colors.ink, view.colors.key);
-		String read =
-			String.format(Locale.FRENCH, "Lettres sur les touches : %.1f pour 1, ", c) +
-			(c >= 2 * Palette.TEXT ? "très lisibles" : "lisibles");
+		String read = (c >= 2 * Palette.TEXT ? Shared.Texts.THEMES_CLEAR : Shared.Texts.THEMES_READABLE).replace(
+			"{ratio}",
+			String.format(Locale.FRENCH, "%.1f", c)
+		);
 		reads.setText(read);
 	}
 

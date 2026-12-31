@@ -15,7 +15,7 @@ struct ShareTheme: View {
 	var body: some View {
 		Button {
 			UIPasteboard.general.string = text
-			notice = "Thème copié"
+			notice = Texts.Themes.copied
 		} label: {
 			described(Texts.Themes.copy, Texts.Themes.copyHint)
 		}

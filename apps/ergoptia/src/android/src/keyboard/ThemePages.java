@@ -301,7 +301,7 @@ final class ThemePages {
 		List<String> ids = new ArrayList<String>(),
 			names = new ArrayList<String>();
 		ids.add("");
-		names.add("Le même que le jour");
+		names.add(Shared.Texts.THEMES_NIGHT_SAME);
 		for (int i = 0; i < own; i++) {
 			ids.add(Palette.THEMES[i]);
 			names.add(Palette.THEME_NAMES[i]);
@@ -309,8 +309,8 @@ final class ThemePages {
 		ids.addAll(Arrays.asList(Palette.READY));
 		names.addAll(Arrays.asList(Palette.READY_NAMES));
 		ui.choice(
-			"Thème de nuit",
-			"Porté quand Android passe en sombre",
+			Shared.Texts.THEMES_NIGHT,
+			Shared.Texts.THEMES_NIGHT_HINT,
 			Palette.NIGHT,
 			ids.toArray(new String[0]),
 			names.toArray(new String[0]),
@@ -327,8 +327,8 @@ final class ThemePages {
 			"",
 			new Act() {
 				void run() {
-					board().setPrimaryClip(ClipData.newPlainText("Thème du clavier", text()));
-					ui.say("Thème copié");
+					board().setPrimaryClip(ClipData.newPlainText(Shared.Texts.THEMES_CLIP, text()));
+					ui.say(Shared.Texts.THEMES_COPIED);
 				}
 			}
 		);
