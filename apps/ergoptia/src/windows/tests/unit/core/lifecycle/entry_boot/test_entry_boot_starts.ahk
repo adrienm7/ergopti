@@ -138,7 +138,7 @@ _EB_OtherChoices() {
 	_EB_Fact(Boot, "booting_space", "[]")
 	_EB_Fact(Boot, "revealed_as", _EB_App())
 	_EB_SameList(_EB_OtherParts(), _EB_FactList(Boot, "started"), "part")
-	_EB_SameList(['again and again CheckKeyboardLayoutChange()',
+	_EB_SameList(['once BuildLanguageMenuDeferred()', 'again and again CheckKeyboardLayoutChange()',
 		'once ConfigUnusedKeysOffer("<data>\config\autohotkey\config.toml")',
 		'once OnboardingImportRequest_OpenPending(OpenPersonalEditorImport)', 'once SFD_StartFieldWatch(function) 0',
 		'once ShellRunner_CheckWinPsAtStart()'], _EB_FactList(Boot, "later"), "later part")
@@ -166,5 +166,27 @@ _EB_Held() {
 	_EB_Fact(Boot, "uncaught_first", "the complete configured menu was not published before input readiness")
 	Assert(InStr(Boot["log"], "Driver fully "), "the driver is ready while a pause holds its menu back")
 	Assert(!Boot["facts"].Has("click_released"), "no click opens a menu that is not there")
+	_EB_Fact(Boot, "held_population", "Integer")
 }
 Test("entry boot: a click waits for the menu a pause holds back (entry-boot)", _EB_Held)
+
+; The widget without its graph, and a checkout without the accessibility library.
+_EB_Compact() {
+	Files := _EB_StartedFiles(), Config := "config\autohotkey\config.toml"
+	Files[Config] := StrReplace(Files[Config], "wpm_widget_graph = true", "wpm_widget_graph = false")
+	Boot := _EB_Boot("compact", Files)
+	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
+	_EB_Fact(Boot, "inspected", "1")
+	Expected := []
+	for Part in ENTRY_BOOT_LATER
+		if !InStr(Part, "WPMWidget_PrewarmGraph")
+			Expected.Push(Part)
+	_EB_SameList(Expected, _EB_FactList(Boot, "later"), "later part")
+	Shown := false
+	for Part in _EB_FactList(Boot, "started") {
+		Assert(!InStr(Part, "A11ySystem_AnnounceUiaUse"), "Windows is told of no reader the driver has not got")
+		Shown := Shown || Part == "ReloadTakeOver_Own(KLPF_InitializeCleanup)"
+	}
+	Assert(Shown, "the parts after it still start")
+}
+Test("entry boot: a widget without its graph and a missing library prepare nothing for them (entry-boot)", _EB_Compact)

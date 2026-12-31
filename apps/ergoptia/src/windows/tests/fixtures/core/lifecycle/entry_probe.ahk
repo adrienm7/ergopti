@@ -77,7 +77,7 @@ EntryProbe_Arm() {
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
 		EntryProbe_ArmDeadAltGr()
-	else if EntryProbe.Scenario == "started" || EntryProbe.Scenario == "other"
+	else if EntryProbe.Scenario == "started" || EntryProbe.Scenario == "other" || EntryProbe.Scenario == "compact"
 		EntryProbe_ArmParts()
 	else if EntryProbe.Scenario == "released"
 		EntryProbe_ArmReleased()
@@ -147,6 +147,8 @@ EntryProbe_AtBootstrap() {
 	; The AI menu sets it again: here it is still what the entry chose.
 	EntryFact("boot_priority", DllCall("GetPriorityClass", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt"))
 	EntryFact("boot_icon_hidden", A_IconHidden ? 1 : 0)
+	; The navigation layer raises it later: here it is still what the entry chose.
+	EntryFact("boot_hotkey_limit", A_MaxHotkeysPerInterval)
 	EntryFact("boot_tray_rows", DllCall("GetMenuItemCount", "Ptr", A_TrayMenu.Handle, "Int"))
 	EntryFact("boot_commands", IsObject(_TrayStartupCommands) ? 1 : 0)
 }
@@ -232,8 +234,9 @@ EntryProbe_StateFacts() {
 	global Features, ScriptInformation, SpaceAroundSymbols, PersonalInformation
 	global CapsWordEnabled, LayerEnabled, TapHold, _DriverBootPhase, _DriverReady
 	global _DriverInputInitPending, _DriverBootTailPending, _DriverUiCleanupReady
-	global _SaveFullConfigReady, _DriverMenuReady
+	global _SaveFullConfigReady, _DriverMenuReady, LANG_MENU_DEFER_MS, MENU_BUILD_DEFER_MS
 	EntryFact("phase", _DriverBootPhase)
+	EntryFact("menu_delays", LANG_MENU_DEFER_MS . "," . MENU_BUILD_DEFER_MS)
 	EntryFact("ready_flags", _DriverReady . "," . _DriverInputInitPending . ","
 		. _DriverBootTailPending . "," . _DriverUiCleanupReady . "," . _SaveFullConfigReady . "," . _DriverMenuReady)
 	; What the user wants on, less what is on once whole categories are off.

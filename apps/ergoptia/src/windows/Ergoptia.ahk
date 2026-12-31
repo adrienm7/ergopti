@@ -263,20 +263,11 @@ _DriverTakeSingleOwnership() {
 	}
 }
 
-; The mutex exemption above lets a smoke boot beside a resident driver, so this
-; decision runs before anything can register a hook. Suspended, the boot's hotkeys
-; never reach the hook, and every other input path honors the pause.
+; A smoke skips the lock above, so whether it may read the session's keys is decided
+; here, before anything can register a hook.
 global _DriverSmokeInputQuarantined := false
 if (_DriverStartupSmokeDir != "" && !_DriverIsDetachedWorker) {
-	_DriverSmokeInputDecision := DriverSmokeInput_Decide(
-		EnvGet("ERGOPTI_STARTUP_SMOKE_LIVE_INPUT") == "1", EnvGet("CI") == "true",
-		DriverMutex_ResidentLives(DRIVER_MUTEX_NAME) || DriverMutex_ResidentLives(LEGACY_DRIVER_MUTEX_NAME))
-	if (_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_REFUSE)
-		PLC_ExitProcessNow(1, "startup-smoke: live input refused, a resident driver owns this session.")
-	if (_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_QUARANTINE) {
-		_DriverSmokeInputQuarantined := true
-		Suspend(true)
-	}
+	_DriverSmokeInputQuarantined := StartupSmokeBoot.AdmitInput()
 	StartupSmokeArmDeadline()
 }
 
@@ -484,6 +475,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 #Include core/logger/engine/logger.ahk
 #Include core/logger/engine/boot_profiler.ahk
 #Include diagnostics/engine/field_run/startup_smoke.ahk
+#Include diagnostics/engine/field_run/startup_smoke_boot.ahk
 #Include diagnostics/engine/reports/snapshot.ahk
 #Include diagnostics/engine/reports/issue_link.ahk
 #Include diagnostics/engine/reports/redact.ahk
@@ -847,7 +839,7 @@ BootProfile_Stamp("Paths and shared configuration loaded")
 try {
 		if !EnsurePersonalShortcutsFile(ScriptInformation["PersonalAhkPath"],
 				_PersonalShortcutsBootAllowsReload(A_IsCompiled,
-						_DriverStartupSmokeDir != "" and EnvGet("ERGOPTI_STARTUP_SMOKE_BOOTSTRAP") != "1"))
+						StartupSmokeBoot.SkipsFirstReload(_DriverStartupSmokeDir)))
 				throw Error("personal shortcuts bootstrap was not durable")
 } catch as _epsErr {
 		try LoggerError("ErgoptiPlus", "EnsurePersonalShortcutsFile failed: {1}.", _epsErr.Message)
@@ -870,12 +862,12 @@ global _TrayStartupCommands := TrayStartupCommands(
 	() => IsSet(_DriverReady) && _DriverReady, TrayStartupCommand)
 global _TrayStartupClick := TrayStartupClick(
 	TrayStartupClickReadyNow,
-	_DriverStartupSmokeDir != "" ? (*) => 0 : 0, 0, 0, 0, 0,
+	_DriverStartupSmokeDir != "" ? (*) => 0 : 0, , , , ,
 	_DriverStartupSmokeDir != "" ? 0 : TrayStartupOnboarding)
 ; Retain context requests until the complete root exists and input is ready.
 ; Entering a native menu blocks auto-execute for the user's navigation interval.
-if (_DriverStartupSmokeDir != "" && IsSet(_DriverStartupSmokeInspectBootstrap))
-	_DriverStartupSmokeInspectBootstrap.Call()
+if _DriverStartupSmokeDir != ""
+	StartupSmokeBoot.Inspect(_DriverStartupSmokeInspectBootstrap?)
 ; #NoTrayIcon keeps the icon hidden until the driver reveals it here: with the
 ; custom icon, the safe menu and its name, never with AutoHotkey's default icon,
 ; its stock items or the script's file name.
@@ -897,17 +889,10 @@ if !FileExist(ConfigurationFile) {
 ; Read-only construction precedes the wizard; the genuine migration stays below it.
 ConfigSchemaPrepareSource(ConfigurationFile)
 BootProfile_Stamp("Configuration schema source prepared")
-if (_DriverStartupSmokeDir != "") {
-		; The real onboarding WebView pumps messages while startup is incomplete.
-		; Reproduce that hazard without an interactive window: the suspend watchdog
-		; must remain unarmed here until the later lifecycle include initializes all
-		; state consumed by marker restoration.
-		_StartupSmokePumpStarted := A_TickCount
-		while !TickExpired(_StartupSmokePumpStarted, 650)
-				Sleep(20)
-} else {
+if _DriverStartupSmokeDir != ""
+		StartupSmokeBoot.PumpAsWizard()
+else
 		Onboarding_Run()
-}
 ; Blocking on a first run, a no-op otherwise — which is exactly why it needs its
 ; own stamp: a first-run boot and a normal boot are otherwise indistinguishable
 ; in the timings.
@@ -982,13 +967,6 @@ Updater_ConfigureManagedFailurePresenter(ManagedNetworkFailureWindows_Contract()
 	_Updater_ShowManagedDownloadFailure, _Updater_RetireManagedDownloadFailure)
 ; An update download's progress and Cancel, in the shared download window
 Updater_ConfigureDownloadProgressPresenter(UpdateDownloadProgressWindow)
-bootScriptName := IsSet(A_ScriptName) ? A_ScriptName : "ErgoptiPlus"
-if !IsSet(A_ScriptName) && IsSet(A_ScriptFullPath) {
-		bootScriptName := A_ScriptFullPath
-}
-if !IsSet(A_ScriptName) {
-		LoggerWarn("ErgoptiPlus", "A_ScriptName was not set during boot; using fallback name='{1}'.", bootScriptName)
-}
 try Updater_LoadChannel()
 try Updater_LoadCheckInterval()
 ; Schedule the background update poller. No-op in dev / source mode, or
@@ -999,7 +977,7 @@ _DriverStartUpdateChecks() {
 }
 ReloadTakeOver_Own(_DriverStartUpdateChecks)
 ReloadHandover_ReportFallback()
-LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, bootScriptName)
+LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, A_ScriptName)
 ; Boot phase profiling — emits one INFO line per phase so a slow start can be
 ; diagnosed from the log alone (see core/logger/engine/boot_profiler.ahk).
 BootProfile_Begin()
@@ -1211,7 +1189,6 @@ EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,
 						return false
 				}
 		}
-		StubDir := ""
 		if A_IsCompiled {
 				LocalAppData := ResolveLocalAppDataDir()
 				if (LocalAppData == "") {
@@ -1312,9 +1289,9 @@ _PersonalShortcutsPublishFile(Path, Content, WriterFn := 0, ReplaceFn := 0,
 				if !StageMatches {
 						try LoggerError("ErgoptiPlus",
 								"Generated personal-shortcuts stage verification failed at '{1}' (expected={2} chars/U+{3}, observed={4} chars/U+{5}).",
-								StagePath, StrLen(Content), Ord(SubStr(Content, 1, 1)),
+								StagePath, StrLen(Content), Ord(Content),
 								(Observed is String) ? StrLen(Observed) : -1,
-								(Observed is String) && Observed != "" ? Ord(SubStr(Observed, 1, 1)) : -1)
+								(Observed is String) && Observed != "" ? Ord(Observed) : -1)
 						try FSDelete(StagePath)
 						return false
 				}
@@ -1684,8 +1661,8 @@ BootProfile_Mark("Metrics/keystats started")
 ; root nobody will build again ends the boot.
 if !BuildTrayMenuDeferred() && _TrayRootRequestedGeneration <= _TrayRootPublishedGeneration
 	throw Error("the configured startup menu could not be published")
-if (_DriverStartupSmokeDir != "" && IsSet(_DriverStartupSmokeInspectShell))
-	_DriverStartupSmokeInspectShell.Call()
+if _DriverStartupSmokeDir != ""
+	StartupSmokeBoot.Inspect(_DriverStartupSmokeInspectShell?)
 ConfigRegistryCacheFlushPending()
 SuspendWatchdogStart()
 _SuspendStateWatchdog()
@@ -1814,80 +1791,9 @@ try {
 try FieldReport_ShowInterruptedRun()
 catch as _FieldReportNoticeErr
 	LoggerError("ErgoptiPlus", "The interrupted field report notice failed: {1}.", _FieldReportNoticeErr.Message)
-if (_DriverStartupSmokeDir != "") {
-		if _DriverSmokeInputQuarantined
-				LoggerInfo("Lifecycle", "Startup smoke quarantined from session input.")
-		_StartupSmokeExpectedSuspend :=
-				EnvGet("ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED") == "1"
-		if _StartupSmokeExpectedSuspend {
-				_StartupSmokeSuspendStarted := A_TickCount
-				while (!A_IsSuspended
-						and !TickExpired(_StartupSmokeSuspendStarted, 750))
-						Sleep(20)
-				if !A_IsSuspended
-						throw Error("suspend marker was not restored before ready")
-		}
-		; The complete configured root follows input registration and precedes
-		; readiness, including a paused reload (maintainer decision, 3 November
-		; 2026); the wrapper's shell receipt proves both sides of that order.
-		if !_DriverMenuReady
-				throw Error("the complete configured menu was not published before input readiness")
-		if IsSet(_DriverStartupSmokeInspectAdmission)
-				_DriverStartupSmokeInspectAdmission.Call()
-		; The same driver must come back from that pause: lift it and wait for the
-		; AI hotkeys its paused build deferred. Any error the resume logs fails
-		; the fixture like any other. A quarantined smoke stays paused.
-		if _StartupSmokeExpectedSuspend && !_DriverSmokeInputQuarantined {
-				ToggleSuspend()
-				_StartupSmokeResumeStarted := A_TickCount
-				while ((A_IsSuspended or _LLM_Menu_FirstRestoreHotkeysDeferred)
-						and !TickExpired(_StartupSmokeResumeStarted, 3000))
-						Sleep(20)
-				if A_IsSuspended
-						throw Error("the restored pause could not be lifted")
-				if _LLM_Menu_FirstRestoreHotkeysDeferred
-						throw Error("the AI hotkeys deferred by the pause were not activated on resume")
-		}
-		; #NoTrayIcon hides every process's icon at load; the driver path alone
-		; reveals it. A driver that reaches ready without it has no tray at all.
-		if A_IconHidden
-				throw Error("the driver reached ready without revealing its tray icon")
-		; The isolated wrapper can inspect the ready registry before ExitProcess
-		; deliberately bypasses production teardown and OnExit callbacks.
-		if IsSet(_DriverStartupSmokeInspect)
-				_DriverStartupSmokeInspect.Call()
-		; The compiled save observer uses the accepted boot obligation itself;
-		; neither resident teardown nor a source-only wrapper proves this boundary.
-		if EnvGet("ERGOPTI_STARTUP_SMOKE_FULL_SAVE") == "1"
-				StartupSmokePublishFullSave(_DriverStartupSmokeDir,
-						EnvGet("ERGOPTI_STARTUP_SMOKE_NONCE"))
-		if !LoggerPrepareShutdown(&_StartupSmokeLoggerRefusal) {
-				; The smoke already retains stdout on failure; never enqueue more debt.
-				try FileAppend("startup-smoke-logger-refusal: phase="
-						. _StartupSmokeLoggerRefusal["phase"]
-						. " flush_active=" . _StartupSmokeLoggerRefusal["flush_active"]
-						. " force_flush_pending=" . _StartupSmokeLoggerRefusal["force_flush_pending"]
-						. " append_owners=" . _StartupSmokeLoggerRefusal["append_owners"]
-						. " append_debts=" . _StartupSmokeLoggerRefusal["append_debts"]
-						. " append_repairs=" . _StartupSmokeLoggerRefusal["append_repairs"]
-						. " main_lines=" . _StartupSmokeLoggerRefusal["main_lines"]
-						. " error_lines=" . _StartupSmokeLoggerRefusal["error_lines"]
-						. " last_append_failure=" . _StartupSmokeLoggerRefusal["last_append_failure"] . "`n",
-						"*", "UTF-8-RAW")
-				throw Error("The startup smoke could not make its diagnostic logs durable.")
-		}
-		_StartupSmokeNonce := EnvGet("ERGOPTI_STARTUP_SMOKE_NONCE")
-		if _StartupSmokeNonce != ""
-				StartupSmokePublishReady(_DriverStartupSmokeDir, _StartupSmokeNonce, true)
-		if EnvGet("ERGOPTI_STARTUP_SMOKE_ACK") == "1"
-				StartupSmokeAwaitObserver(_DriverStartupSmokeDir, _StartupSmokeNonce)
-		; This isolated probe has just materialised a deep native Menu tree and must
-		; not run the production OnExit teardown against test-only paths/owners. AHK's
-		; immediate destruction of that fresh tree can itself raise STATUS_HEAP_CORRUPTION
-		; while the OS is already ending the disposable process. ExitProcess preserves
-		; the startup verdict without turning teardown into an unrelated smoke target.
-		DllCall("ExitProcess", "UInt", 0)
-}
+if _DriverStartupSmokeDir != ""
+	StartupSmokeBoot.Finish(_DriverStartupSmokeDir, _DriverSmokeInputQuarantined,
+		_DriverStartupSmokeInspectAdmission?, _DriverStartupSmokeInspect?)
 
 ; A last-known-good rollback copy first becomes a fully functional driver. Only
 ; after the ready contract exists may it republish itself atomically to the
@@ -2025,7 +1931,7 @@ CheckKeyboardLayoutChange() {
 	inputBusy := (IsSet(InDeadKeySequence) and InDeadKeySequence)
 		or (IsSet(_SpaceHoldInputHook) and IsObject(_SpaceHoldInputHook))
 		or SIHO_HasActive()
-		or GetKeyState("SC039", "P") or GetKeyState("SC038", "P") or GetKeyState("SC138", "P")
+		or KS_IsDown("SC039") or KS_IsDown("SC038") or KS_IsDown("SC138")
 		
 		LayoutPollTick(curHkl, suspended, isBlacklisted, hseSup, pwSup, A_TimeIdlePhysical,
 				inputBusy, LayoutPollPort())

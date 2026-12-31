@@ -150,4 +150,7 @@ _EB_Tail(Boot) {
 		. Boot["facts"]["hook_refused"])
 	_EB_Fact(Boot, "poll_busy", "follow 4321;4321 0 0 3 4 1 1 1;follow 4321;4321 0 0 3 4 1 1 1;"
 		. "follow 4321;4321 0 0 3 4 1 0 1;follow 4321;4321 0 0 3 4 1 1 1;")
+	; A driver that followed the new layout under a held key would leave that key down.
+	_EB_Fact(Boot, "poll_held_keys", "follow 4321;4321 0 0 3 4 1 1 1;follow 4321;4321 0 0 3 4 1 1 1;"
+		. "follow 4321;4321 0 0 3 4 1 1 1;follow 4321;4321 0 0 3 4 1 0 1;")
 }

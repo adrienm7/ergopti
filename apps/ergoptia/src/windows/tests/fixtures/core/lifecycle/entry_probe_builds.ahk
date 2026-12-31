@@ -109,5 +109,9 @@ EntryProbe_Preparing(When) => EntryFact("preparing_" . When, BootHotkeyWindowIsO
 EntryProbe_ArmHeld() {
 	EntryReplace(InitSubMenus, (*) => (EntryProbe_PausedOnce(), EntryReplace(_SuspendStateWatchdog, (*) => 0)))
 	EntryReplace(SuspendWatchdogStart, (*) => 0)
+	; An AI that waits asks for no menu either: at ready, none exists.
+	EntryReplace(LLM_Menu_ActivateRuntime, (*) => 0)
+	Release := EntryOriginal(ConfigTomlBootReadsRelease)
+	EntryReplace(ConfigTomlBootReadsRelease, (Values*) => (EntryFact("held_population", Type(_MenuPopulationPublished)), Release(Values*)))
 	TrayStartupClick.Prototype.DefineProp("NotifyReady", {call: (*) => EntryFact("click_released", 1)})
 }

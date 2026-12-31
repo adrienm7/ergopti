@@ -1781,6 +1781,6 @@
 	},
 	"windows.timer_literal": {
 		"reason": "A hand-typed timer_literal the windows tree declares instead of reading it from _shared, measured when Rule A was written.",
-		"entries": ["Sleep", "Sleep #2", "Sleep #3", "Sleep #4"]
+		"entries": ["Sleep"]
 	}
 }

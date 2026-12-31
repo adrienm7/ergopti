@@ -137,4 +137,12 @@ EntryProbe_PollSample() {
 		CheckKeyboardLayoutChange()
 	}
 	EntryFact("poll_busy", EntryProbe_Calls())
+	; Held by hand: Space, Alt and AltGr, then a key that means nothing here.
+	Held[1] := false, Down := [""]
+	EntryReplace(KS_IsDown, (Key) => Key == Down[1])
+	for Key in ["SC039", "SC038", "SC138", "SC01E"] {
+		Down[1] := Key
+		CheckKeyboardLayoutChange()
+	}
+	EntryFact("poll_held_keys", EntryProbe_Calls())
 }

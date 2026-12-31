@@ -147,13 +147,10 @@ async function main() {
 			// The live driver and the correctness smoke keep their original behavior.
 			const entry = path.join(code.windows, app.ahk);
 			const source = fs.readFileSync(entry, 'utf8');
-			const guard = 'while !TickExpired(_StartupSmokePumpStarted, 650)';
+			const guard = 'StartupSmokeBoot.PumpAsWizard()';
 			if (source.split(guard).length !== 2)
 				throw new Error('The private onboarding-pump seam changed; refusing misleading timings.');
-			fs.writeFileSync(
-				entry,
-				source.replace(guard, 'while !TickExpired(_StartupSmokePumpStarted, 0)')
-			);
+			fs.writeFileSync(entry, source.replace(guard, 'StartupSmokeBoot.PumpAsWizard(0)'));
 		}
 		if (webviewWarmup) {
 			// The smoke boot skips the shared browser warm-up; the private copy runs it so
