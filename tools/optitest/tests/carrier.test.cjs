@@ -13,7 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createCarrier } = require('../src/carrier.cjs');
+const { MAX_CHANGED, createCarrier } = require('../src/carrier.cjs');
 
 const commit = (letter) => letter.repeat(40);
 const entry = (units, files = ['a.txt']) => [{ files, units }];
@@ -66,6 +66,24 @@ test('a commit this checkout lost, or a file its run did not see, keeps nothing'
 		[]
 	);
 	assert.deepEqual(carry(earlier, { files: ['a.txt', 'c.txt'] }).kept('js', ['one']), []);
+});
+
+test('a commit too many files away keeps nothing, and its selection is not asked', () => {
+	const earlier = [{ commit: commit('a'), units: { js: entry(['one']) } }];
+	const asked = [];
+	const keptAfter = (count) =>
+		carry(earlier, {
+			files: ['a.txt'],
+			changedSince: () => Array.from({ length: count }, (_, i) => `${i}.txt`),
+			reached: (since, changed) => {
+				asked.push(changed.length);
+				return () => false;
+			}
+		}).kept('js', ['one']);
+	assert.deepEqual(keptAfter(MAX_CHANGED), [['one', commit('a')]]);
+	assert.deepEqual(keptAfter(MAX_CHANGED + 1), []);
+	assert.deepEqual(asked, [MAX_CHANGED]);
+	assert.equal(MAX_CHANGED, 500, 'as measured: past it, judging costs more than running');
 });
 
 test('only the five newest commits are asked', () => {

@@ -19,6 +19,10 @@
 
 // Older commits than this are far from the one under test: they would keep little.
 const MAX_EARLIER = 5;
+// Judging a commit selects again for all that changed since. Past this many files that
+// reaches nearly everything, and takes longer than running it: 16 of the 20 minutes of
+// a push that moved 3,300 files.
+const MAX_CHANGED = 500;
 
 /**
  * Finds, for each unit, the newest earlier commit it passed on that nothing since
@@ -39,7 +43,8 @@ function createCarrier({ earlier, files, changedSince, reached, isBound = () => 
 		const judge = () => {
 			if (judged) return judged;
 			const changed = changedSince(commit);
-			judged = { changed, isReached: changed === null ? () => true : reached(commit, changed) };
+			const isFar = changed === null || changed.length > MAX_CHANGED;
+			judged = { changed, isReached: isFar ? () => true : reached(commit, changed) };
 			return judged;
 		};
 		return { commit, units, judge };
@@ -64,4 +69,4 @@ function createCarrier({ earlier, files, changedSince, reached, isBound = () => 
 	};
 }
 
-module.exports = { createCarrier };
+module.exports = { MAX_CHANGED, createCarrier };
