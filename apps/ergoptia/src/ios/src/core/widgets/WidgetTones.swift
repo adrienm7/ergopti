@@ -16,8 +16,6 @@ public struct WidgetTones: Equatable, Sendable {
 	/// WCAG AAA for a text, and what the mark of a chart needs.
 	private static let textContrast = Double(Tuning.Palette.textContrast)
 	private static let markContrast = Tuning.Palette.signContrast
-	private static let whole = 100
-	private static let heatStep = 0.02
 
 	/// The share of the background that hides the wallpaper, in percent.
 	public let opacity: Int
@@ -28,7 +26,7 @@ public struct WidgetTones: Equatable, Sendable {
 	public let accent, warm: Tone
 	/// The parts of a whole, and the days of a year from the least to the most.
 	public let series, levels: [Tone]
-	private let heatFrom: Double
+	private let heatFrom, heatStep: Double
 
 	/// - Parameter transparency: What the user asks, in percent of what stays readable.
 	public init(_ theme: ThemeTones, transparency: Int, catalog: WidgetCatalog) {
@@ -41,14 +39,14 @@ public struct WidgetTones: Equatable, Sendable {
 		let near = isLight ? back : top
 		let tile = near.met(theme.ink, rules.tile)
 		func reads(_ color: Tone, _ opacity: Int, _ least: Double) -> Bool {
-			let through = 1 - Double(opacity) / Double(WidgetTones.whole)
+			let through = 1 - Double(opacity) / 100
 			return [Tone.white, .black].allSatisfy { wall in
 				[top, back].allSatisfy { color.contrast(with: $0.met(wall, through)) >= least }
 			}
 		}
-		var least = WidgetTones.whole
+		var least = 100
 		while least >= rules.opacityStep, reads(end, least - rules.opacityStep, WidgetTones.textContrast) { least -= rules.opacityStep }
-		let opacity = WidgetTones.whole - Figures.half(Double((WidgetTones.whole - least) * transparency) / Double(WidgetTones.whole))
+		let opacity = 100 - Figures.half(Double((100 - least) * transparency) / 100)
 		/// The color itself, or its nearest shade that reads on every ground.
 		func shade(_ color: Tone, _ contrast: Double) -> Tone {
 			for step in 0..<rules.shades {
@@ -66,14 +64,14 @@ public struct WidgetTones: Equatable, Sendable {
 		warm = shade(catalog.warm, WidgetTones.markContrast)
 		series = [accent, warm] + rules.series.map { [top, ink] in top.met(ink, $0) }
 		levels = [track] + rules.levels.map { [track, accent] in track.met(accent, $0) }
-		heatFrom = rules.heat
+		(heatFrom, heatStep) = (rules.heat, rules.heatStep)
 	}
 
 	/// The color of a key pressed this often, from 0 to 1 for the most used one; one never pressed is a plain tile.
 	/// It stops where its letter would no longer read.
 	public func heat(_ share: Double?) -> Tone {
 		guard let share else { return warm }
-		for left in stride(from: share, to: 0, by: -WidgetTones.heatStep) {
+		for left in stride(from: share, to: 0, by: -heatStep) {
 			let fill = tile.met(accent, heatFrom + (1 - heatFrom) * left)
 			if WidgetTones.on(fill).contrast(with: fill) >= WidgetTones.textContrast { return fill }
 		}

@@ -27,7 +27,7 @@ struct WidgetsView: View {
 		List {
 			if let read {
 				Section {
-					ForEach(["intro", "home_screen", "lock_screen", "edit", "delay"], id: \.self) { text in
+					ForEach(read.catalog.howTo, id: \.self) { text in
 						Text(read.say("page.\(text)").replacingOccurrences(of: "{app}", with: Bundle.appName))
 					}
 				}
@@ -61,7 +61,6 @@ private struct WidgetSample: View {
 	let say: WidgetSay
 	let real, example: WidgetFaces
 	@Environment(\.colorScheme) private var scheme
-	private static let corner: CGFloat = 22
 
 	/// The place each size takes on a screen of 390 points, as Apple gives it to those who draw widgets.
 	private static func place(_ size: WidgetSize) -> CGSize? {
@@ -99,13 +98,13 @@ private struct WidgetSample: View {
 	private func picture(_ faces: WidgetFaces, _ choice: WidgetChoice, _ size: WidgetSize) -> some View {
 		if let place = WidgetSample.place(size) {
 			let isLocked = size.isOnLockScreen
-			let paint = WidgetPaint(tones: isLocked ? nil : faces.tones(choice, isDark: scheme == .dark))
+			let paint = WidgetPaint(tones: isLocked ? nil : faces.tones(choice, isDark: scheme == .dark), catalog: faces.catalog)
 			WidgetPageView(page: faces.page(choice, size), size: size, paint: paint, look: faces.look)
 				.padding(isLocked ? 6 : 16)
 				.frame(width: place.width, height: place.height)
 				// The lock screen draws in white over a picture of the user.
 				.background(isLocked ? AnyShapeStyle(Color(white: 0.16)) : paint.ground)
-				.clipShape(RoundedRectangle(cornerRadius: size == .circle ? place.width / 2 : WidgetSample.corner, style: .continuous))
+				.clipShape(RoundedRectangle(cornerRadius: size == .circle ? place.width / 2 : faces.look.corner, style: .continuous))
 				.environment(\.colorScheme, isLocked ? .dark : scheme)
 				.environment(\.isWidgetPicture, true)
 		}

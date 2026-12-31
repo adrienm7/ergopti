@@ -1128,7 +1128,7 @@ Settings: Ignore private browsing · Ignore password fields · Ignore system aut
 
 33 widgets on iOS: the speed of the day, a goal of words, the layout, the themes, emojis to copy. Each one comes in several sizes, light or dark, and some fit the lock screen. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the pinned clips or a note say so, and iOS can hide them while the screen is locked. The numbers need the statistics and full access; without them a widget says why instead of showing a zero.
 
-For example: Hold the home screen, touch “Edit”, then “Add Widget”, and look for Ergoptia.
+For example: Hold the home screen, touch “Edit”, then “Add Widget”, and look for the app.
 
 - Windows, macOS, Linux: Made for the home screen of a phone. A computer shows its statistics in their own window.
 

@@ -195,7 +195,6 @@ public enum Mode: String, CaseIterable, Sendable {
 public struct Settings: Equatable, Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = Touched.usualLayout
-	private static let mostRecent = Touched.mostRecent
 
 	/// The name of the choice of the layout, on which rows depend though no row holds it.
 	public static let layoutName = Touched.Name.layout
@@ -399,7 +398,7 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	private mutating func use(_ layout: String) {
-		saved.recent = [layout] + recentLayouts.filter { $0 != layout }.prefix(Settings.mostRecent - 1)
+		saved.recent = [layout] + recentLayouts.filter { $0 != layout }.prefix(Tuning.Layouts.recent - 1)
 		saved.layout = layout
 	}
 

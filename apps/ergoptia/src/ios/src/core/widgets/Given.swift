@@ -7,27 +7,28 @@ import Foundation
 public struct Wanted: Codable, Equatable, Sendable {
 	public enum Need: String, Codable, CaseIterable, Sendable { case keys, languages, clips, emojis, learned }
 
-	/// How long an ask stands: iOS draws each widget again every day, and tells nobody that one was taken away.
-	private static let longest: TimeInterval = 7 * 86_400
-	/// How soon it is worth writing again.
-	private static let fresh: TimeInterval = 3600
-
 	public let needs: Set<Need>
 	public let at: Date
+	/// How long it stands: iOS draws each widget again every day, and tells nobody that one was taken away.
+	private let until: Date
+	/// From when it is worth writing again.
+	private let again: Date
 
 	/// - Parameter widgets: Those on the screens of the phone, by their names; none once they are gone.
 	public init(_ widgets: Set<String>, catalog: WidgetCatalog, now: Date) {
 		needs = Set(catalog.rows.filter { widgets.contains($0.id) }.flatMap { $0.reads.compactMap { Need(rawValue: $0.rawValue) } })
 		at = now
+		until = now + Double(catalog.limits.askDays) * DayNumber.day
+		again = now + Double(catalog.limits.askSeconds)
 	}
 
 	/// Whether no widget said it again for too long.
-	public func isOver(_ now: Date) -> Bool { now.timeIntervalSince(at) >= Wanted.longest }
+	public func isOver(_ now: Date) -> Bool { now >= until }
 
 	/// Whether this one says no more than the last one written.
 	public func isKnown(by last: Wanted?) -> Bool {
 		guard let last else { return false }
-		return last.needs == needs && at.timeIntervalSince(last.at) < Wanted.fresh && last.at <= at
+		return last.needs == needs && at < last.again && last.at <= at
 	}
 }
 

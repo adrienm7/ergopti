@@ -13,6 +13,9 @@
 		"most": 0.3,
 		"far": 1
 	},
+	"layouts": {
+		"recent": 10
+	},
 	"backup": {
 		"shown": 12
 	},

@@ -64,7 +64,7 @@ struct MomentView: View {
 		let page = moment.faces.page(moment.choice, size)
 		// Where iOS takes the colors away, each part keeps only how opaque it is.
 		let tones = mode == .fullColor && !size.isOnLockScreen ? moment.faces.tones(moment.choice, isDark: scheme == .dark) : nil
-		let paint = WidgetPaint(tones: tones)
+		let paint = WidgetPaint(tones: tones, catalog: moment.faces.catalog)
 		touched(page, WidgetPageView(page: page, size: size, paint: paint, look: moment.faces.look))
 			.privacySensitive(page.isPrivate)
 			.onGround(paint, size)

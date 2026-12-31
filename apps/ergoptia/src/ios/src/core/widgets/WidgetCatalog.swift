@@ -32,24 +32,36 @@ public struct WidgetCatalog: Decodable, Sendable {
 
 	struct Limits: Decodable, Sendable {
 		let hoursDays, hourLeastMs, dayLeastMs, weekdaysDays, months, weeks, weeksShort, topKeys, languages: Int
-		let keysMost, exerciseWords, clips: Int
+		let keysMost, exerciseWords, clips, clipName, layouts, spokenKeys, yearDays, askSeconds, askDays: Int
 	}
 
 	struct Tones: Decodable, Sendable {
-		let top, topLight, dim, tile, track, heat: Double
+		let top, topLight, dim, tile, track, heat, heatStep: Double
 		let series, levels: [Double]
 		let opacityStep, shades: Int
+		let tinted: Tinted
 	}
 
 	/// The measures both phones draw by, in points here.
 	public struct Look: Decodable, Sendable {
 		public let corner, gap, margin, textSmall, textLabel, fade: Double
 		let stagger: [Double]
+		public let marks: Marks
+	}
+	/// How opaque each part is where iOS takes the colors away.
+	public struct Tinted: Decodable, Sendable {
+		/// The most used key keeps its letter readable (`heat`).
+		public let tile, track, heat: Double
+		public let series, levels: [Double]
+	}
+	/// The measures of the marks of the charts.
+	public struct Marks: Decodable, Sendable {
+		public let line, dot, least, gap, tick, keyGap, keyWidest: CGFloat
 	}
 
 	/// The made-up typing of the pictures shown before anything is typed.
 	struct Example: Decodable, Sendable {
-		let days, keys, keyMs, slower: Int
+		let days, keys, keyMs, slower, mostKey, learned: Int
 		let hours, pace: [Int]
 	}
 
@@ -73,7 +85,7 @@ public struct WidgetCatalog: Decodable, Sendable {
 	}
 
 	private enum Keys: String, CodingKey {
-		case widgets, groups, options, limits, tones, look, fingers, example, themes, symbols, shortcuts, findOrder, tips, hotstrings
+		case widgets, groups, options, limits, tones, look, fingers, example, themes, symbols, shortcuts, findOrder, tips, hotstrings, ofToday, howTo
 		case fingering, rows, usualEmojis, practice, warm
 	}
 
@@ -83,11 +95,16 @@ public struct WidgetCatalog: Decodable, Sendable {
 	let periods: [Int]
 	let limits: Limits
 	let tones: Tones
+	public var tinted: Tinted { tones.tinted }
 	public let look: Look
 	let fingers, themes, symbols, shortcuts, findOrder: [String]
 	let example: Example
 	let tips: [Tip]
 	let hotstrings: [Hotstring]
+	/// The widgets that say something of today, which nobody knows before the keyboard closes that day.
+	let ofToday: Set<String>
+	/// What the page of the app explains, by the names of its texts.
+	public let howTo: [String]
 	/// The finger of each key, by the usual typing with ten.
 	let fingering: [String: String]
 	let keyRows: Rows
@@ -119,6 +136,8 @@ public struct WidgetCatalog: Decodable, Sendable {
 		example = try file.decode(Example.self, forKey: .example)
 		tips = try file.decode([Tip].self, forKey: .tips).filter { $0.platforms.contains("ios") }
 		hotstrings = try file.decode([Hotstring].self, forKey: .hotstrings)
+		ofToday = try file.decode(Set<String>.self, forKey: .ofToday)
+		howTo = try file.decode([String].self, forKey: .howTo)
 		fingering = try file.decode([String: String].self, forKey: .fingering)
 		keyRows = try file.decode(Rows.self, forKey: .rows)
 		usualEmojis = try file.decode([String].self, forKey: .usualEmojis)

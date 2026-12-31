@@ -11409,7 +11409,7 @@
 					"name": "Widgets on the home screen",
 					"summary": "33 widgets on iOS: the speed of the day, a goal of words, the layout, the themes, emojis to copy.",
 					"details": "Each one comes in several sizes, light or dark, and some fit the lock screen. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the pinned clips or a note say so, and iOS can hide them while the screen is locked. The numbers need the statistics and full access; without them a widget says why instead of showing a zero.",
-					"example": "Hold the home screen, touch “Edit”, then “Add Widget”, and look for Ergoptia.",
+					"example": "Hold the home screen, touch “Edit”, then “Add Widget”, and look for the app.",
 					"keywords": [
 						"widget",
 						"home screen",
@@ -11421,7 +11421,7 @@
 					"name": "Des widgets sur l’écran d’accueil",
 					"summary": "33 widgets sur iOS : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier.",
 					"details": "Chacun existe en plusieurs tailles, en clair ou en sombre, et certains vont sur l’écran verrouillé. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les copies épinglées ou une note le disent, et iOS peut les cacher quand l’écran est verrouillé. Les nombres demandent les statistiques et l’accès complet ; sans eux, un widget dit pourquoi au lieu d’afficher un zéro.",
-					"example": "Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher Ergoptia.",
+					"example": "Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher l’application.",
 					"keywords": [
 						"widget",
 						"écran d’accueil",

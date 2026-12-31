@@ -19,8 +19,6 @@ public enum Touched {
 
 	/// The layout of a phone where nobody chose one.
 	static let usualLayout = "ergopti"
-	/// How many layouts the settings remember.
-	static let mostRecent = 10
 
 	/// - Parameter saved: The settings as the app wrote them, nil before the first change.
 	/// - Returns: The same after a touch, or nil when it changes no setting.
@@ -36,7 +34,7 @@ public enum Touched {
 			turns[Name.theme, default: 0] += 1
 		case .type(let layout):
 			let last = file[Name.recent] as? [String] ?? [file[Name.layout] as? String ?? usualLayout]
-			file[Name.recent] = [layout] + last.filter { $0 != layout }.prefix(mostRecent - 1)
+			file[Name.recent] = [layout] + last.filter { $0 != layout }.prefix(Tuning.Layouts.recent - 1)
 			file[Name.layout] = layout
 			turns[Name.layout, default: 0] += 1
 		case .open, .copy: return nil

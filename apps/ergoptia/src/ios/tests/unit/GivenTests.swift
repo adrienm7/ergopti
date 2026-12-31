@@ -11,7 +11,7 @@ final class GivenTests: XCTestCase {
 	private let day = 86_400.0
 
 	private func given(_ needs: Set<Wanted.Need>, _ tally: Tally?, clips: [Clips.Clip] = []) -> Given {
-		Given(needs, tally: tally, clips: Given.Clip.all(clips), emojis: ["🙂", "👍", "🎉"], learned: 12, most: 2)
+		Given(needs, tally: tally, clips: Given.Clip.all(clips, most: 80), emojis: ["🙂", "👍", "🎉"], learned: 12, most: 2)
 	}
 
 	func testAWidgetAsksForWhatItReads() throws {

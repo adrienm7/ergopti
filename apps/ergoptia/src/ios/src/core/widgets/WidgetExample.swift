@@ -5,8 +5,6 @@ import Foundation
 extension WidgetWorld {
 	/// Of the hundred words of the example, those of each language.
 	private static let exampleLanguages = ["fr": 71, "en": 22, "es": 7]
-	private static let exampleKeys = 900
-	private static let exampleLearned = 128
 
 	/// Made-up numbers for the pictures shown before a widget is added: the same as on the other phone, and never those of
 	/// a widget of the home screen.
@@ -23,12 +21,12 @@ extension WidgetWorld {
 			guard back < catalog.limits.hoursDays else { continue }
 			statistics.hours[name] = Dictionary(uniqueKeysWithValues: hours.enumerated().filter { $1.keys > 0 }.map { ($0, $1) })
 		}
-		let keys = Dictionary(uniqueKeysWithValues: catalog.findOrder.enumerated().map { ($1, exampleKeys / ($0 + 1)) })
+		let keys = Dictionary(uniqueKeysWithValues: catalog.findOrder.enumerated().map { ($1, catalog.example.mostKey / ($0 + 1)) })
 		return WidgetWorld(
 			told: .fresh(statistics), worn: worn,
 			given: Given(
 				tally: Tally(keys: [worn?.layout.id ?? "": keys], languages: exampleLanguages, most: catalog.limits.keysMost),
-				clips: clips.map { Given.Clip(name: $0, text: $0) }, emojis: [], learned: exampleLearned),
+				clips: clips.map { Given.Clip(name: $0, text: $0) }, emojis: [], learned: catalog.example.learned),
 			note: note, now: now)
 	}
 

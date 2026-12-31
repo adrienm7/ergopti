@@ -8,8 +8,10 @@ import WidgetKit
 
 /// What a widget is drawn from, read at each drawing: the files of the group, and the data the keyboard carries.
 enum WidgetFiles {
-	private struct NoGroup: Error, CustomStringConvertible {
-		let description = "no folder in common with the app"
+	/// The file where something is written, or an error when iOS gave no folder in common with the app.
+	private static func place(_ name: String) throws -> URL {
+		guard let file = file(name) else { throw KeyboardDataError("no folder in common with the app") }
+		return file
 	}
 
 	private static func file(_ name: String) -> URL? { Folders.group?.appendingPathComponent(name) }
@@ -26,7 +28,7 @@ enum WidgetFiles {
 	}
 
 	private static func write(_ content: some Encodable, _ name: String) throws {
-		guard let file = file(name) else { throw NoGroup() }
+		let file = try place(name)
 		try JSONEncoder().encode(content).write(to: file, options: .atomic)
 	}
 
@@ -82,7 +84,7 @@ enum WidgetFiles {
 	static func note() -> String? { file(Folders.noteName).flatMap { kept($0) { UserFile.text($0) } } }
 
 	static func save(note: String) throws {
-		guard let file = file(Folders.noteName) else { throw NoGroup() }
+		let file = try place(Folders.noteName)
 		try Data(note.utf8).write(to: file, options: .atomic)
 	}
 
@@ -110,7 +112,7 @@ enum WidgetFiles {
 
 	/// Changes the theme or the layout, and shows it on every widget.
 	static func change(_ link: WidgetLink) throws {
-		guard let file = file(Folders.settingsName) else { throw NoGroup() }
+		let file = try place(Folders.settingsName)
 		let saved = FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
 		guard let changed = try Touched.settings(saved, after: link) else { return }
 		try changed.write(to: file, options: .atomic)
@@ -120,7 +122,7 @@ enum WidgetFiles {
 
 	/// Goes to the theme after the one worn.
 	static func wearNext() throws {
-		guard let worn = worn() else { throw NoGroup() }
+		guard let worn = worn() else { throw KeyboardDataError("the app never gave the themes") }
 		try change(worn.next)
 	}
 }

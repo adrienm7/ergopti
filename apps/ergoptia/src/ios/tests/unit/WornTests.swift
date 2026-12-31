@@ -59,7 +59,7 @@ final class WornTests: XCTestCase {
 	func testTheWidgetsWearWhatWasTouched() throws {
 		let start = try used()
 		let before = try worn(start)
-		XCTAssertEqual(before.layouts.count, Worn.mostLayouts)
+		XCTAssertEqual(before.layouts.count, 4)
 		XCTAssertEqual(before.layout.id, "azerty")
 		for link in [WidgetLink.wear("rose"), .wear("light"), .type("bepo")] {
 			let settings = try settings(XCTUnwrap(Touched.settings(start.encoded(), after: link)))

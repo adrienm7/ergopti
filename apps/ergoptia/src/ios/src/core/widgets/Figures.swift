@@ -7,16 +7,11 @@ import Foundation
 public struct Figures: Sendable {
 	private typealias Day = Statistics.Day
 
-	private static let week = 7
-	private static let dayHours = 24
-	private static let year = 365
-	private static let monthsOfYear = 12
-
 	private let catalog: WidgetCatalog
 	/// Today in days since 1970, and the first day of the week of the country, 1 for Monday.
 	let today, weekStart: Int
 	/// The last days, today first; nil where nothing was typed.
-	private var days = [Day?](repeating: nil, count: Figures.year)
+	private var days: [Day?]
 	/// The hours of the last days, today first.
 	private var hours: [[Int: Day]]
 	private let keys, languages: [String: Int]
@@ -28,6 +23,7 @@ public struct Figures: Sendable {
 		_ statistics: Statistics, today: String, weekStart: Int, keys: [String: Int] = [:], languages: [String: Int] = [:], catalog: WidgetCatalog
 	) {
 		(self.today, self.weekStart, self.keys, self.languages, self.catalog) = (DayNumber.of(today), weekStart, keys, languages, catalog)
+		days = [Day?](repeating: nil, count: catalog.limits.yearDays)
 		hours = [[Int: Day]](repeating: [:], count: catalog.limits.hoursDays)
 		for (name, day) in statistics.days {
 			let back = self.today - DayNumber.of(name)
@@ -84,9 +80,9 @@ public struct Figures: Sendable {
 	/// The days in a row until today, and the most of the year. A day that has just begun breaks nothing.
 	private func streak(_ goal: Int?) -> (now: Int, most: Int) {
 		let first = isReached(0, goal) ? 0 : 1
-		let now = (first..<Figures.year).prefix { isReached($0, goal) }.count
+		let now = (first..<catalog.limits.yearDays).prefix { isReached($0, goal) }.count
 		var (most, run) = (0, 0)
-		for back in 0..<Figures.year {
+		for back in 0..<catalog.limits.yearDays {
 			run = isReached(back, goal) ? run + 1 : 0
 			most = max(most, run)
 		}
@@ -96,7 +92,7 @@ public struct Figures: Sendable {
 	/// The days of this week, nil for those to come.
 	private func week(_ goal: Int?) -> [Bool?] {
 		let now = column(today)
-		return (0..<Figures.week).map { $0 > now ? nil : isReached(now - $0, goal) }
+		return (0..<DayNumber.week).map { $0 > now ? nil : isReached(now - $0, goal) }
 	}
 
 	/// The place of a day in the week of the country.
@@ -105,7 +101,7 @@ public struct Figures: Sendable {
 	/// The best day, the first of two equal ones, or nil.
 	private func best(_ value: (Day) -> Int?) -> Answer.Record? {
 		var best: Answer.Record?
-		for back in (0..<Figures.year).reversed() {
+		for back in (0..<catalog.limits.yearDays).reversed() {
 			guard let value = value(self.back(back)), value > best?.value ?? 0 else { continue }
 			best = Answer.Record(value: value, date: DayNumber.name(today - back))
 		}
@@ -119,7 +115,7 @@ public struct Figures: Sendable {
 	private func order(_ totals: [String: Int]) -> [String] { totals.sorted { (-$0.value, $0.key) < (-$1.value, $1.key) }.map(\.key) }
 
 	/// The last seven days, the oldest first.
-	private var lately: [Day] { (0..<Figures.week).reversed().map(back) }
+	private var lately: [Day] { (0..<DayNumber.week).reversed().map(back) }
 
 	// ======= Widgets =======
 
@@ -150,9 +146,9 @@ public struct Figures: Sendable {
 			return .streak(.init(days: row.now, record: row.most, week: week(goal), today: column(today)))
 		case "best_speed": return best(usable).map { .best(.init(speed: $0.value, date: $0.date)) }
 		case "accuracy":
-			let week = sum(Figures.week)
+			let week = sum(DayNumber.week)
 			guard let share = accuracy(week) else { return nil }
-			return .accuracy(.init(accuracy: share, erased: week.errors, series: lately.map(accuracy), today: Figures.week - 1, first: firstLately))
+			return .accuracy(.init(accuracy: share, erased: week.errors, series: lately.map(accuracy), today: DayNumber.week - 1, first: firstLately))
 		case "saved":
 			let period = sum(choice.period)
 			guard period.keys > 0 else { return nil }
@@ -175,14 +171,14 @@ public struct Figures: Sendable {
 		}
 	}
 
-	private var firstLately: String { DayNumber.name(today - Figures.week + 1) }
+	private var firstLately: String { DayNumber.name(today - DayNumber.week + 1) }
 
 	private func lastDays(_ series: [Int]) -> Answer {
 		.lastDays(.init(value: series.last!, series: series, first: firstLately, total: series.reduce(0, +)))
 	}
 
 	private func compared() -> Answer? {
-		let (now, before) = (sum(Figures.week), sum(Figures.week, after: Figures.week))
+		let (now, before) = (sum(DayNumber.week), sum(DayNumber.week, after: DayNumber.week))
 		guard let exact = accuracy(now), let exactBefore = accuracy(before) else { return nil }
 		let (fast, fastBefore) = (speed(now), speed(before))
 		return .compare(.init(
@@ -218,14 +214,14 @@ public struct Figures: Sendable {
 
 	private func trend(_ period: Int) -> Answer? {
 		guard let now = speed(sum(period)) else { return nil }
-		let isYear = period == Figures.year
+		let isYear = period == catalog.limits.yearDays
 		let series: [Int?]
 		if isYear {
 			let current = DayNumber.parts(today)
-			var months = [Day](repeating: Day(), count: Figures.monthsOfYear)
-			for back in 0..<Figures.year {
+			var months = [Day](repeating: Day(), count: DayNumber.months)
+			for back in 0..<catalog.limits.yearDays {
 				let day = DayNumber.parts(today - back)
-				let month = Figures.monthsOfYear - 1 - ((current.year - day.year) * Figures.monthsOfYear + current.month - day.month)
+				let month = DayNumber.months - 1 - ((current.year - day.year) * DayNumber.months + current.month - day.month)
 				if month < 0 { break }
 				months[month] = months[month] + self.back(back)
 			}
@@ -261,14 +257,14 @@ public struct Figures: Sendable {
 	}
 
 	private func busy() -> Answer? {
-		let times = (0..<Figures.dayHours).map { hour in hours.reduce(0) { $0 + ($1[hour]?.time ?? 0) } }
+		let times = (0..<DayNumber.hours).map { hour in hours.reduce(0) { $0 + ($1[hour]?.time ?? 0) } }
 		let best = place(ofMost: times)
 		guard times[best] > 0 else { return nil }
 		return .busiest(.init(best: best, series: times.map { Figures.half(1000 * Double($0) / Double(times[best])) }))
 	}
 
 	private func weekdays() -> Answer? {
-		var each = [[Int]](repeating: [], count: Figures.week)
+		var each = [[Int]](repeating: [], count: DayNumber.week)
 		for back in 0..<catalog.limits.weekdaysDays where self.back(back).keys > 0 { each[column(today - back)].append(words(self.back(back))) }
 		guard each.contains(where: { !$0.isEmpty }) else { return nil }
 		let means = each.map { $0.isEmpty ? 0 : Figures.half(Double($0.reduce(0, +)) / Double($0.count)) }
@@ -276,8 +272,8 @@ public struct Figures: Sendable {
 	}
 
 	private func squares(_ goal: Int) -> Answer {
-		let cells = Figures.week * catalog.limits.weeks
-		let start = today - column(today) - cells + Figures.week
+		let cells = DayNumber.week * catalog.limits.weeks
+		let start = today - column(today) - cells + DayNumber.week
 		var (levels, typed) = ("", 0)
 		for cell in 0..<cells {
 			let back = today - start - cell
@@ -301,15 +297,18 @@ public struct Figures: Sendable {
 
 /// The days since 1 January 1970, and what they are in the calendar of the statistics.
 enum DayNumber {
-	private static let week = 7
-
-	private static var calendar: Calendar {
+	private static let calendar: Calendar = {
 		var calendar = Calendar(identifier: .gregorian)
 		calendar.timeZone = TimeZone(identifier: "UTC")!
 		return calendar
-	}
+	}()
 
-	private static let day = 86_400.0
+	/// The days of a week, the hours of a day and the months of a year.
+	static let week = calendar.maximumRange(of: .weekday)!.count
+	static let hours = calendar.maximumRange(of: .hour)!.count
+	static let months = calendar.maximumRange(of: .month)!.count
+	/// In seconds.
+	static let day = calendar.dateInterval(of: .day, for: Date(timeIntervalSince1970: 0))!.duration
 
 	/// Noon of a day, for what writes dates in the zone of its calendar.
 	static func date(_ number: Int) -> Date { Date(timeIntervalSince1970: (Double(number) + 0.5) * day) }

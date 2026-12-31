@@ -21,11 +21,9 @@ public struct WidgetFaces: Sendable {
 	typealias Block = WidgetPage.Block
 	typealias Shown = (head: WidgetPage.Head?, blocks: [Block])
 
-	/// The widgets that say something of today, which nobody knows before the keyboard closes that day.
-	private static let ofToday = Set(["speed_day", "goal", "words", "typing_time", "number", "dashboard"])
 	static let dash = "–"
 
-	let catalog: WidgetCatalog
+	public let catalog: WidgetCatalog
 	let say: WidgetSay
 	let world: WidgetWorld
 	/// The numbers, nil without statistics to read.
@@ -94,7 +92,7 @@ public struct WidgetFaces: Sendable {
 		case .unreadable: return .unreadable
 		case .erased, .nothing: return .empty
 		case .old(_, let since):
-			if WidgetFaces.ofToday.contains(row.id) { return .old }
+			if catalog.ofToday.contains(row.id) { return .old }
 			// A row of days that nobody could follow since two days is not known to go on.
 			let gap = today - DayNumber.of(Statistics.name(of: since))
 			if row.id == "streak", gap > 1 { return .old }

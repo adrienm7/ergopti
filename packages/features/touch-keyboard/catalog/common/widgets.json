@@ -1,5 +1,5 @@
 {
-	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells.",
+	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells. ofToday: those that say something of today, which nobody knows before the first typing of the day. howTo: what the page of the widgets of iOS explains, by the names of its texts. tinted: how opaque each part is where the system takes the colors away. askSeconds and askDays: how soon a widget of iOS asks again for what is counted, and how long its ask stands.",
 	"texts": "phone_widgets.",
 	"groups": ["typing", "habits", "learn", "touch"],
 	"widgets": [
@@ -486,7 +486,13 @@
 		"apps": 4,
 		"keysMost": 20000,
 		"exerciseWords": 4,
-		"clips": 12
+		"clips": 12,
+		"clipName": 80,
+		"layouts": 4,
+		"spokenKeys": 3,
+		"yearDays": 365,
+		"askSeconds": 3600,
+		"askDays": 7
 	},
 	"tones": {
 		"top": 0.25,
@@ -497,8 +503,16 @@
 		"series": [0.55, 0.3],
 		"levels": [0.3, 0.55, 0.78, 1.0],
 		"heat": 0.1,
+		"heatStep": 0.02,
 		"opacityStep": 5,
-		"shades": 25
+		"shades": 25,
+		"tinted": {
+			"tile": 0.14,
+			"track": 0.24,
+			"heat": 0.45,
+			"series": [1, 0.6, 0.42, 0.28, 0.2],
+			"levels": [0.12, 0.3, 0.5, 0.72, 1]
+		}
 	},
 	"look": {
 		"corner": 24,
@@ -513,7 +527,16 @@
 		"bold": 600,
 		"fade": 0.34,
 		"fuller": 0.85,
-		"stagger": [0.35, 0.55, 0.0]
+		"stagger": [0.35, 0.55, 0.0],
+		"marks": {
+			"line": 2.5,
+			"dot": 7,
+			"least": 3,
+			"gap": 2,
+			"tick": 16,
+			"keyGap": 2.5,
+			"keyWidest": 1.15
+		}
 	},
 	"designs": [
 		{ "size": "1x1", "width": 66, "height": 66 },
@@ -525,11 +548,15 @@
 	],
 	"fingers": ["lp", "lr", "lm", "li", "ri", "rm", "rr", "rp"],
 	"saved": { "hotstring": 0, "completion": 1, "correction": 2 },
+	"ofToday": ["speed_day", "goal", "words", "typing_time", "number", "dashboard"],
+	"howTo": ["intro", "home_screen", "lock_screen", "edit", "delay"],
 	"example": {
 		"days": 200,
 		"keys": 4,
 		"keyMs": 215,
 		"slower": 9,
+		"mostKey": 900,
+		"learned": 128,
 		"hours": [0, 0, 0, 0, 0, 0, 0, 1, 3, 6, 5, 4, 2, 3, 5, 7, 6, 4, 2, 1, 2, 3, 1, 0],
 		"pace": [9, 7, 10, 8, 11, 0, 6, 9, 12, 8, 7, 4, 10, 0, 9, 11]
 	},

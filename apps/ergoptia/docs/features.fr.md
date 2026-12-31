@@ -1128,7 +1128,7 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 
 33 widgets sur iOS : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier. Chacun existe en plusieurs tailles, en clair ou en sombre, et certains vont sur l’écran verrouillé. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les copies épinglées ou une note le disent, et iOS peut les cacher quand l’écran est verrouillé. Les nombres demandent les statistiques et l’accès complet ; sans eux, un widget dit pourquoi au lieu d’afficher un zéro.
 
-Par exemple : Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher Ergoptia.
+Par exemple : Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher l’application.
 
 - Windows, macOS, Linux : Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre.
 

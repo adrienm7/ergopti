@@ -49,9 +49,6 @@ public struct Worn: Codable, Equatable, Sendable {
 	/// The abbreviations to learn whose family is on.
 	let hotstrings: [WidgetCatalog.Hotstring]
 
-	/// How many layouts have a tile.
-	static let mostLayouts = 4
-
 	init(
 		typed: String, layouts: [Picture], day: ThemeTones, night: ThemeTones, hasNight: Bool, light: ThemeTones, dark: ThemeTones, themes: [Theme],
 		theme: String, hotstrings: [WidgetCatalog.Hotstring]

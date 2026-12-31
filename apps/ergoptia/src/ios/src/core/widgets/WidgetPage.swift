@@ -168,6 +168,9 @@ public struct WidgetPage: Sendable {
 	/// What VoiceOver says of the whole widget.
 	public let spoken: String
 	public let link: WidgetLink
+	/// The days of a column of squares.
+	public static let week = DayNumber.week
+
 	/// Whether iOS must hide it while the phone is locked.
 	public let isPrivate: Bool
 	/// Whether it only says why it has nothing to show.

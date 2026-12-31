@@ -17,13 +17,21 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import repoPaths from '#paths';
 
+/** What each widget shows for what a phone has stored: both phones answer the same. */
+const CASES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/widget_vectors.json'
+);
 /** The languages of the texts: those of the system in English and French, English for any other. */
 const LANGUAGES = ['en', 'fr'];
 /** What iOS cannot do: it draws no home screen behind a widget. */
 const ABSENT = ['transparency'];
 /** The most widgets SwiftUI takes in one bundle. */
-const MOST = 10;
+const MOST = 10; // system-api: WidgetBundleBuilder.buildBlock takes ten
+/** The buttons of the Control Center, beside the widgets. */
+const CONTROLS = '\t\tif #available(iOS 18, *) { WidgetControls().body }\n'; // system-api: controls came with iOS 18
 /** The names of the numbers, which are those of their own widgets. */
 const METRICS = {
 	speed: 'text.speed',
@@ -127,12 +135,12 @@ ${rest}	}
 }
 
 /**
- * Writes what the target of the widgets compiles and carries.
+ * Writes what the target of the widgets compiles, and its texts.
  * @param {string} folder Where, emptied by the caller.
  * @param {object} catalog The shared widgets.json.
  * @param {(language: string) => object} read The translations of a language.
  */
-export function writeWidgets(folder, catalog, read) {
+function writeSwift(folder, catalog, read) {
 	for (const language of LANGUAGES) {
 		const own = path.join(folder, `${language}.lproj`);
 		fs.mkdirSync(own, { recursive: true });
@@ -167,7 +175,7 @@ ${menus.map(([option, values]) => menu(option, values)).join('')}${intents
 			'ChosenWidgets',
 			widgets.map(({ name, options }) => `ChosenWidget<${name}Name, ${intentName(options)}>`),
 			'@available(iOS 17, *)\n',
-			'		if #available(iOS 18, *) { WidgetControls().body }\n'
+			CONTROLS
 		)}
 /// iOS 17 brought the menus of the widgets and their buttons: before it they show the same with their first choices.
 @main
@@ -179,4 +187,33 @@ enum Start {
 }
 `
 	);
+}
+
+/**
+ * Writes what the widgets read: the shared catalogue with the places of the keys, and what iOS asks them for.
+ * @param {object} data
+ * @param {(name: string) => object} data.common Reads a file both phones share.
+ * @param {object} data.shapes The rows of the keys.
+ * @param {string} data.warm What stands out among the marks of a chart.
+ * @param {string} resources The folder of what the app and its extensions carry.
+ * @param {string} out The folder of the target of the widgets, emptied by the caller.
+ * @param {string} cases The folder of the cases both phones answer.
+ */
+export function writeWidgets({ common, shapes, warm }, resources, out, cases) {
+	const catalog = common('widgets');
+	const read = (id, ...parts) => JSON.parse(fs.readFileSync(repoPaths.abs(id, ...parts), 'utf8'));
+	const { upper, home, lower } = shapes.rows;
+	fs.writeFileSync(
+		path.join(resources, 'widgets.json'),
+		JSON.stringify({
+			...catalog,
+			fingering: read('analyzer', 'catalog/common/analysis_model.json').fingerings.standard,
+			rows: { upper, home, lower },
+			usualEmojis: common('emoji').usual.split(' '),
+			practice: common('practice').words,
+			warm
+		})
+	);
+	writeSwift(out, catalog, (language) => read('i18n.package', 'locales', `${language}.json`));
+	fs.copyFileSync(CASES, path.join(cases, path.basename(CASES)));
 }

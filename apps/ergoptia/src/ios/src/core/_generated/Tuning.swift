@@ -20,6 +20,10 @@ public enum Tuning {
 		public static let far: Int = 1
 	}
 
+	public enum Layouts {
+		public static let recent: Int = 10
+	}
+
 	public enum Backup {
 		public static let shown: Int = 12
 	}

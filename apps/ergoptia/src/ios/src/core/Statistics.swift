@@ -171,7 +171,7 @@ public struct StatisticsRules: Decodable, Sendable {
 	public let periods: [Period]
 	/// How much is kept for the widgets: the days hour by hour, the presses of the keys of a layout, and the copies.
 	public struct Widgets: Decodable, Sendable {
-		public let hoursDays, keysMost, clips: Int
+		public let hoursDays, keysMost, clips, clipName: Int
 	}
 
 	public let widgets: Widgets

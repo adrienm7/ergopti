@@ -14,10 +14,6 @@ struct WidgetFace {
 	private(set) var link: WidgetLink
 	private(set) var isSilent = false
 
-	private static let week = 7
-	private static let yearDays = 365
-	/// How many keys the pictures of a small widget and the list of a large one show.
-	private static let spokenKeys = 3
 
 	init(_ faces: WidgetFaces, _ row: WidgetCatalog.Row, _ choice: WidgetChoice, _ size: WidgetSize) {
 		(self.faces, self.row, self.choice, self.size) = (faces, row, choice, size)
@@ -52,18 +48,18 @@ struct WidgetFace {
 	private func unit(_ name: String) -> String { say("unit.\(name)") }
 
 	private func period(_ days: Int) -> String {
-		days == WidgetFace.yearDays ? say("text.year") : say("text.days", ["count": n(days)])
+		days == catalog.limits.yearDays ? say("text.year") : say("text.days", ["count": n(days)])
 	}
 
 	/// A name has room for its letter alone where the bars are thin.
 	private var dayWidth: WidgetSay.Width { size == .medium && !["goal", "accuracy"].contains(row.id) ? .short : .letter }
 
-	private var weekdays: [String] { (0..<WidgetFace.week).map { say.weekday($0, weekStart: faces.weekStart, dayWidth) } }
+	private var weekdays: [String] { (0..<DayNumber.week).map { say.weekday($0, weekStart: faces.weekStart, dayWidth) } }
 
 	/// The names of the days that begin with one.
 	private func lately(_ first: String) -> [String] {
 		let first = DayNumber.of(first)
-		return (0..<WidgetFace.week).map { say.weekday(DayNumber.column(first + $0, weekStart: 1), weekStart: 1, dayWidth) }
+		return (0..<DayNumber.week).map { say.weekday(DayNumber.column(first + $0, weekStart: 1), weekStart: 1, dayWidth) }
 	}
 
 	/// Each value of a list from 0 to 1, the largest being 1.
@@ -174,8 +170,8 @@ struct WidgetFace {
 	private mutating func speedTrend(_ trend: Answer.Trend) -> Shown {
 		said(period(choice.period), "\(n(trend.speed)) \(unit("wpm_long"))")
 		let change = change(trend.change, "text.versus_before")
-		let isYear = choice.period == WidgetFace.yearDays
-		let first = isYear ? say.date(faces.today - WidgetFace.yearDays + 31, "MMMyyyy") : say.date(faces.today - choice.period + 1, "dMMM")
+		let isYear = choice.period == catalog.limits.yearDays
+		let first = isYear ? say.date(faces.today - catalog.limits.yearDays + 31, "MMMyyyy") : say.date(faces.today - choice.period + 1, "dMMM")
 		let last = isYear ? say.date(faces.today, "MMMyyyy") : say("text.today")
 		let chart: [Block] = [
 			.figure(value: n(trend.speed), unit: unit("wpm"), change), .line(WidgetFace.line(trend.series), first: first, last: last)
@@ -225,7 +221,7 @@ struct WidgetFace {
 
 	private mutating func accuracy(_ accuracy: Answer.Accuracy) -> Shown {
 		let (value, of) = (say.percent(accuracy.accuracy), say("text.not_corrected"))
-		said("\(value) \(of)", period(WidgetFace.week))
+		said("\(value) \(of)", period(DayNumber.week))
 		if size == .inline { return alone(value, of, "") }
 		if size == .circle { return (nil, [.ring(share: Double(accuracy.accuracy) / 100, value: value, unit: "")]) }
 		let told: [Block] = [.figure(value: value, unit: "", nil), .text(of, .small, .dim)]
@@ -235,7 +231,7 @@ struct WidgetFace {
 		// From just under the worst day: otherwise every bar would look the same, and the number says how high they are.
 		let low = accuracy.series.compactMap { $0 }.min() ?? 0
 		let bars = scaled(accuracy.series.map { $0.map { $0 - low + 1 } }, from: 0.35)
-		return (head(period(WidgetFace.week)), [.beside(
+		return (head(period(DayNumber.week)), [.beside(
 			told + [.text(wrong, .small, .dim)], [.bars(bars, labels: lately(accuracy.first), now: accuracy.today)])])
 	}
 
@@ -256,9 +252,9 @@ struct WidgetFace {
 
 	private mutating func lastDays(_ days: Answer.LastDays) -> Shown {
 		let unit = unit(row.id == "words" ? "words" : "minutes")
-		said("\(say("text.today")) : \(n(days.value)) \(unit)", "\(period(WidgetFace.week)) : \(n(days.total)) \(unit)")
+		said("\(say("text.today")) : \(n(days.value)) \(unit)", "\(period(DayNumber.week)) : \(n(days.total)) \(unit)")
 		if size.isOnLockScreen { return alone(n(days.value), unit, say("name.\(row.id)")) }
-		return (head(isWide ? "\(period(WidgetFace.week)) : \(n(days.total)) \(unit)" : ""), [
+		return (head(isWide ? "\(period(DayNumber.week)) : \(n(days.total)) \(unit)" : ""), [
 			.figure(value: n(days.value), unit: unit, nil), .bars(scaled(days.series), labels: lately(days.first), now: days.series.count - 1)
 		])
 	}
@@ -276,7 +272,7 @@ struct WidgetFace {
 				symbol: "", name: name, value: now, unit: isWide ? before : "", note: change.map { say.signed($0, isPercent: !isShare) } ?? "",
 				way: change?.signum() ?? 0)
 		}
-		return (isWide ? head() : head(name: period(WidgetFace.week)), [.boxes(boxes, columns: isWide ? boxes.count : 1)])
+		return (isWide ? head() : head(name: period(DayNumber.week)), [.boxes(boxes, columns: isWide ? boxes.count : 1)])
 	}
 
 	private mutating func records(_ records: Answer.Records) -> Shown {
@@ -354,7 +350,7 @@ struct WidgetFace {
 		guard let layout = faces.world.worn?.layout else { return silent(.unopened) }
 		let picture = keys(layout) { .init(text: layout.text($0), heat: Double(heat.heat[$0] ?? 0) / 1000) }
 		let top = heat.top.map { WidgetPage.Part(name: layout.text($0.code), value: say.permille($0.share), share: Int(($0.share + 5) / 10)) }
-		spoken += top.prefix(WidgetFace.spokenKeys).map { "\($0.name) \($0.value)" }
+		spoken += top.prefix(catalog.limits.spokenKeys).map { "\($0.name) \($0.value)" }
 		let boxes = top.map { WidgetPage.Box(symbol: "", name: "", value: $0.name, unit: "", note: $0.value, way: 0) }
 		switch size {
 		case .large: return (head(layout.name), [picture, .boxes(boxes, columns: 3)])
@@ -393,7 +389,7 @@ struct WidgetFace {
 
 	private mutating func year(_ year: Answer.Year) -> Shown {
 		let weeks = isWide ? catalog.limits.weeks : catalog.limits.weeksShort
-		let levels = year.levels.suffix(weeks * WidgetFace.week).map { $0.wholeNumberValue }
+		let levels = year.levels.suffix(weeks * DayNumber.week).map { $0.wholeNumberValue }
 		let first = DayNumber.of(year.from) + year.levels.count - levels.count
 		// Nobody knows of the days after the last one the keyboard told.
 		var known = levels
@@ -404,9 +400,9 @@ struct WidgetFace {
 		let typed = known.count { $0 ?? 0 > 0 }
 		said("\(n(typed)) \(unit("days"))")
 		let months = (0..<weeks).compactMap { week -> WidgetPage.Month? in
-			let day = first + week * WidgetFace.week
+			let day = first + week * DayNumber.week
 			// The first whole week of each month.
-			return DayNumber.parts(day).day > WidgetFace.week ? nil : .init(week: week, name: say.date(day, "MMM"))
+			return DayNumber.parts(day).day > DayNumber.week ? nil : .init(week: week, name: say.date(day, "MMM"))
 		}
 		let squares = Block.squares(known, months: months, less: isWide ? say("text.less") : "", more: isWide ? say("text.more") : "")
 		return (head(isWide ? "\(n(typed)) \(unit("days"))" : ""), [squares])

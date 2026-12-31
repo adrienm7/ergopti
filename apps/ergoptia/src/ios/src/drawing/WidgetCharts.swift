@@ -31,8 +31,6 @@ struct WidgetLine: View {
 	/// The share of the accent under the line.
 	let fade: Double
 	@Environment(\.widgetPaint) private var paint
-	private static let width: CGFloat = 2.5
-	private static let dot: CGFloat = 7
 
 	/// The points that follow each other, by their places from 0 to 1.
 	private struct Stroke: Shape {
@@ -73,15 +71,15 @@ struct WidgetLine: View {
 				Stroke(values: values, isFilled: true)
 					.fill(LinearGradient(colors: [paint.accent.opacity(fade), paint.accent.opacity(0)], startPoint: .top, endPoint: .bottom))
 				Stroke(values: values, isFilled: false)
-					.stroke(paint.accent, style: StrokeStyle(lineWidth: WidgetLine.width, lineCap: .round, lineJoin: .round)).widgetAccentable()
+					.stroke(paint.accent, style: StrokeStyle(lineWidth: paint.marks.line, lineCap: .round, lineJoin: .round)).widgetAccentable()
 				if let at = values.lastIndex(where: { $0 != nil }), let value = values[at] {
 					GeometryReader { room in
-						Circle().fill(paint.warm).frame(width: WidgetLine.dot, height: WidgetLine.dot)
+						Circle().fill(paint.warm).frame(width: paint.marks.dot, height: paint.marks.dot)
 							.position(WidgetLine.point(at, value, of: values.count, in: CGRect(origin: .zero, size: room.size)))
 					}
 				}
 			}
-			.padding(WidgetLine.dot / 2)
+			.padding(paint.marks.dot / 2)
 			.frame(minHeight: 12, maxHeight: .infinity)
 			if !first.isEmpty || !last.isEmpty {
 				HStack {
@@ -102,7 +100,6 @@ struct WidgetBars: View {
 	let now: Int
 	@Environment(\.widgetPaint) private var paint
 	/// The least a bar shows, so that a small number is not taken for none.
-	private static let least: CGFloat = 3
 
 	var body: some View {
 		VStack(spacing: 2) {
@@ -114,7 +111,7 @@ struct WidgetBars: View {
 						// Without a number there is a track, not a bar: the two do not say the same.
 						RoundedRectangle(cornerRadius: min(4, width / 2), style: .continuous)
 							.fill(value == nil ? paint.track : at == now ? paint.warm : paint.bar)
-							.frame(width: width, height: max(WidgetBars.least, room.size.height * (value ?? 0)))
+							.frame(width: width, height: max(paint.marks.least, room.size.height * (value ?? 0)))
 							.widgetAccentable(at == now)
 							.frame(width: step)
 					}
@@ -174,14 +171,13 @@ struct WidgetParts: View {
 	let parts: [WidgetPage.Part]
 	let isNamed: Bool
 	@Environment(\.widgetPaint) private var paint
-	private static let gap: CGFloat = 2
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 5) {
 			GeometryReader { room in
 				let shown = parts.enumerated().filter { $1.share > 0 }
-				let free = room.size.width - WidgetParts.gap * CGFloat(max(0, shown.count - 1))
-				HStack(spacing: WidgetParts.gap) {
+				let free = room.size.width - paint.marks.gap * CGFloat(max(0, shown.count - 1))
+				HStack(spacing: paint.marks.gap) {
 					ForEach(shown, id: \.offset) { at, part in
 						RoundedRectangle(cornerRadius: 3, style: .continuous).fill(paint.series(at)).frame(width: max(1, free * CGFloat(part.share) / 100))
 							.widgetAccentable(at == 0)
@@ -238,7 +234,6 @@ struct WidgetWeek: View {
 	let labels: [String]
 	let today: Int
 	@Environment(\.widgetPaint) private var paint
-	private static let side: CGFloat = 16
 
 	var body: some View {
 		VStack(spacing: 2) {
@@ -253,7 +248,7 @@ struct WidgetWeek: View {
 							Circle().strokeBorder(paint.track, lineWidth: isDone == nil ? 1 : 3)
 						}
 					}
-					.frame(width: WidgetWeek.side, height: WidgetWeek.side)
+					.frame(width: paint.marks.tick, height: paint.marks.tick)
 					.overlay { if at == today { Circle().inset(by: -2).stroke(paint.warm, lineWidth: 1.5) } }
 					.frame(maxWidth: .infinity)
 				}
@@ -273,15 +268,13 @@ struct WidgetSquares: View {
 	let months: [WidgetPage.Month]
 	let less, more: String
 	@Environment(\.widgetPaint) private var paint
-	private static let week = 7
-	private static let gap: CGFloat = 2
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 2) {
 			GeometryReader { room in
-				let weeks = (levels.count + WidgetSquares.week - 1) / WidgetSquares.week
-				let step = min(room.size.width / CGFloat(max(1, weeks)), (room.size.height - 14) / CGFloat(WidgetSquares.week))
-				let side = max(1, step - WidgetSquares.gap)
+				let weeks = (levels.count + WidgetPage.week - 1) / WidgetPage.week
+				let step = min(room.size.width / CGFloat(max(1, weeks)), (room.size.height - 14) / CGFloat(WidgetPage.week))
+				let side = max(1, step - paint.marks.gap)
 				ZStack(alignment: .topLeading) {
 					ForEach(months, id: \.week) { month in
 						Text(verbatim: month.name).font(.system(size: 9)).foregroundStyle(paint.color(.dim)).fixedSize()
@@ -292,7 +285,7 @@ struct WidgetSquares: View {
 						for (at, level) in levels.enumerated() {
 							guard let level else { continue }
 							let place = CGRect(
-								x: CGFloat(at / WidgetSquares.week) * step, y: CGFloat(at % WidgetSquares.week) * step, width: side, height: side)
+								x: CGFloat(at / WidgetPage.week) * step, y: CGFloat(at % WidgetPage.week) * step, width: side, height: side)
 							context.fill(Path(roundedRect: place, cornerRadius: side * 0.25), with: .color(paint.level(level)))
 						}
 					}
@@ -317,27 +310,25 @@ struct WidgetSquares: View {
 struct WidgetKeys: View {
 	let keys: WidgetPage.Keys
 	@Environment(\.widgetPaint) private var paint
-	private static let gap: CGFloat = 2.5
-	/// How much wider than high a key may be, where the widget is flat.
-	private static let widest: CGFloat = 1.15
 
 	/// Where the keys stand in the room there is.
 	private struct Places {
-		let step, height, left, top: CGFloat
+		let step, height, left, top, gap: CGFloat
 		let starts: [CGFloat]
 
-		init(_ keys: WidgetPage.Keys, in room: CGSize) {
+		init(_ keys: WidgetPage.Keys, _ marks: WidgetCatalog.Marks, in room: CGSize) {
+			gap = marks.keyGap
 			let rows = CGFloat(max(1, keys.rows.count))
 			let width = CGFloat(keys.width)
 			let line: CGFloat = room.height / rows
-			step = min(room.width / width, line * WidgetKeys.widest)
+			step = min(room.width / width, line * marks.keyWidest)
 			height = min(step, line)
 			left = (room.width - step * width) / 2
 			top = (room.height - height * rows) / 2
 			starts = keys.starts.map { CGFloat($0) }
 		}
 
-		var size: CGSize { CGSize(width: max(0, step - WidgetKeys.gap), height: max(0, height - WidgetKeys.gap)) }
+		var size: CGSize { CGSize(width: max(0, step - gap), height: max(0, height - gap)) }
 
 		func offset(_ line: Int, _ at: Int) -> CGSize {
 			CGSize(width: left + (starts[line] + CGFloat(at)) * step, height: top + CGFloat(line) * height)
@@ -346,7 +337,7 @@ struct WidgetKeys: View {
 
 	var body: some View {
 		GeometryReader { room in
-			let places = Places(keys, in: room.size)
+			let places = Places(keys, paint.marks, in: room.size)
 			ZStack(alignment: .topLeading) {
 				ForEach(Array(keys.rows.enumerated()), id: \.offset) { line, row in
 					ForEach(Array(row.enumerated()), id: \.offset) { at, cap in key(cap, places.size).offset(places.offset(line, at)) }

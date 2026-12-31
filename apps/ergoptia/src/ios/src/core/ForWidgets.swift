@@ -22,7 +22,7 @@ extension Worn {
 		var plain = settings
 		plain.restore(Touched.Name.accent)
 		let used = [settings.layout] + settings.recentLayouts.filter { $0 != settings.layout }
-		let layouts = used.compactMap(layout).prefix(Worn.mostLayouts)
+		let layouts = used.compactMap(layout).prefix(catalog.limits.layouts)
 		guard let typed = layouts.first else { preconditionFailure("no layout to show") }
 		let on = Set(families.filter(settings.isOn).map(\.id))
 		self.init(
@@ -58,15 +58,14 @@ extension Worn.Picture {
 }
 
 extension Given.Clip {
-	private static let longestName = 80
-
 	/// What a widget may show of the copies: the pinned ones, by the name the user gave or by their beginning; never a
 	/// picture, nor one its application marked as private.
-	public static func all(_ clips: [Clips.Clip]) -> [Given.Clip] {
+	/// - Parameter most: How much of its beginning.
+	public static func all(_ clips: [Clips.Clip], most: Int) -> [Given.Clip] {
 		clips.compactMap { clip in
 			let line = clip.text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty }
 			guard clip.isPinned, clip.isSensitive != true, let line else { return nil }
-			return Given.Clip(name: clip.name ?? String(line.prefix(longestName)), text: clip.text)
+			return Given.Clip(name: clip.name ?? String(line.prefix(most)), text: clip.text)
 		}
 	}
 }

@@ -394,7 +394,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 				let emojis = shown.contains(.emojis) ? allEmojis().mostUsed(Store.emojiUses(), usual: [], max: rules.clips).map(\.id) : []
 				hasNews = try Store.save(
 					Given(
-						shown, tally: tally, clips: shown.contains(.clips) ? Given.Clip.all(clips.all) : [], emojis: emojis,
+						shown, tally: tally, clips: shown.contains(.clips) ? Given.Clip.all(clips.all, most: rules.clipName) : [], emojis: emojis,
 						learned: shown.contains(.learned) ? words.known.words.count : 0, most: rules.clips))
 			}
 			if try Store.save(Store.worn(model.settings)) { hasNews = true }
