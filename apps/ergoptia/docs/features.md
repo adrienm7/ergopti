@@ -1369,7 +1369,7 @@ Their style, corners, border, font and letter size can be chosen. The signs of t
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Style · Rounded corners · Border · Width of the border · Font · Bold letters · Always in capitals · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr · Shape · Motion
+Settings: Style · Rounded corners · Border · Width of the border · Font of the keys · Bold letters · Always in capitals · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr · Shape · Motion
 
 <a id="star-key"></a>
 

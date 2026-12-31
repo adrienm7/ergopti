@@ -167,6 +167,10 @@ const STYLE = {
 	...{ id: 'flat', name: 'Flat', credit: 'Somebody', license: 'Free' },
 	...{ file: 'flat.ttf', bytes: 12, sha256: 'abc', share: 90 }
 };
+const FONT = {
+	...{ id: 'clear', help: 'Easy to read', credit: 'Somebody', license: 'Free' },
+	...{ file: 'clear/clear-400.otf', text: 'clear/LICENSE.txt' }
+};
 
 /** Two emojis: « le » stands in both names of the first, « feu » is a name, a word of one and a keyword. */
 const EMOJI_NAMES = 'le feu;le le|feu flamme feu\nfeu;blue|\n';
@@ -185,6 +189,16 @@ function plantBraille(plant, json) {
 	plant(`${CODEGEN_ID}/touch-keyboard/braille-words.cjs`, BRAILLE_WORDS);
 	json(`${TOUCH}/braille_xx.json`, { _comment: 'where it comes from', id: 'letters' });
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
+}
+
+/** The fonts of the keys and those of the emojis, each with its license. */
+function plantFonts(plant, json) {
+	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
+	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
+	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+	json(`${TOUCH}/fonts.json`, { fonts: [FONT] });
+	plant(`lab.ui/fonts/${FONT.file}`, 'the letters');
+	plant(`lab.ui/fonts/${FONT.text}`, 'who may use them');
 }
 
 /**
@@ -261,9 +275,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
 		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
 	}
-	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
-	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
-	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+	plantFonts(plant, json);
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
 	plant(`${CATALOG}/languages/context.toml`, '# What weighs.\n\nweight = 1\nsign = "#"\n');
 
@@ -274,5 +286,5 @@ function assetsSandbox({ offered, presets, families, data }) {
 
 module.exports = {
 	...{ assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES },
-	...{ ONE_SHOT_MS, SHARED_ID, STYLE, TOUCH }
+	...{ FONT, ONE_SHOT_MS, SHARED_ID, STYLE, TOUCH }
 };

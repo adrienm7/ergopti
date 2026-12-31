@@ -29,6 +29,7 @@ const {
 	LANGUAGES,
 	ONE_SHOT_MS,
 	SHARED_ID,
+	FONT,
 	STYLE,
 	TOUCH,
 	BOARD
@@ -240,6 +241,13 @@ assert.equal(
 );
 assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
+assert.equal(
+	asset('fonts.tsv'),
+	`${FONT.id}\t${FONT.help}\t${FONT.credit}, ${FONT.license}\n`,
+	'what each font is for, and who drew it'
+);
+assert.equal(asset(`fonts/${FONT.id}.ttf`), 'the letters');
+assert.equal(asset(`fonts/${FONT.id}.txt`), 'who may use them');
 for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
 // Each word once, in order, then its places: eight to an emoji, the last one for its keywords.

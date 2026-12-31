@@ -20,6 +20,17 @@ public enum Texts {
 		public static let perMinute: String = "{count} mots par minute"
 	}
 
+	public enum Fonts {
+		public static let shown: [String] = ["a", "é", "g", "I", "l", "1", "0", "O", "★"]
+		public static let title: String = "Police des touches"
+		public static let own: String = "Mon fichier de police"
+		public static let browse: String = "Mon fichier"
+		public static let phone: String = "Polices du téléphone"
+		public static let refused: String = "ce fichier n’est pas une police (.ttf ou .otf)"
+		public static let tooHeavy: String = "police trop lourde"
+		public static let chosen: String = "choisie"
+	}
+
 	public enum Signs {
 		public static let letter: String = "une lettre"
 		public static let digit: String = "un chiffre"

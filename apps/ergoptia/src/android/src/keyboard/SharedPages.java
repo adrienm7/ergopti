@@ -18,6 +18,9 @@ final class SharedPages {
 
 	interface Slots {
 		void fill(String slot);
+
+		/** A choice that a page of its own shows better than a list of names. */
+		void pick(String picker, String name, String help, String[] ids, String[] names);
 	}
 
 	private static JSONObject pages;
@@ -137,7 +140,9 @@ final class SharedPages {
 		}
 		String[] ids = new String[names.length];
 		for (int i = 0; i < ids.length; i++) ids[i] = l.getJSONObject(i).getString("id");
-		ui.choice(name, help, key, ids, names, r.getString("default"), then);
+		String picker = r.optString("picker");
+		if (!picker.isEmpty()) slots.pick(picker, name, help, ids, names);
+		else ui.choice(name, help, key, ids, names, r.getString("default"), then);
 	}
 
 	/** The row of a stored setting, whatever its mode, or null for one that only code knows. */

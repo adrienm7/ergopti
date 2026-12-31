@@ -755,7 +755,9 @@
 					{
 						"type": "choice",
 						"id": "font",
-						"label": "Police",
+						"picker": "fonts",
+						"label": "Police des touches",
+						"help": "Celle de l’appareil suit ses réglages ; une lettre qu’une police n’a pas vient de l’appareil",
 						"choices": "choices.font",
 						"default": "sans-serif"
 					},

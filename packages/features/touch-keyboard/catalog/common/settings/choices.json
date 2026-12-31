@@ -104,6 +104,26 @@
 		{
 			"id": "casual",
 			"name": "Manuscrite"
+		},
+		{
+			"id": "atkinson-next",
+			"name": "Atkinson Hyperlegible Next"
+		},
+		{
+			"id": "atkinson-mono",
+			"name": "Atkinson Hyperlegible Mono"
+		},
+		{
+			"id": "lexend",
+			"name": "Lexend"
+		},
+		{
+			"id": "luciole",
+			"name": "Luciole"
+		},
+		{
+			"id": "opendyslexic",
+			"name": "OpenDyslexic"
 		}
 	],
 	"padOrder": [

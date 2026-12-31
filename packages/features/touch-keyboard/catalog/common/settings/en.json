@@ -89,7 +89,8 @@
 			"label": "Space between the rows"
 		},
 		"font": {
-			"label": "Font"
+			"label": "Font of the keys",
+			"help": "That of the device follows its settings; a letter a font lacks comes from the device"
 		},
 		"heavy": {
 			"label": "Bold letters"

@@ -56,6 +56,8 @@ enum Store {
 	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }
 	/// The picture behind the keys, which the app writes.
 	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
+	/// The font of the keys that the user gave, which the app writes.
+	static var fontFile: URL { shared.appendingPathComponent("keys-own.ttf") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.

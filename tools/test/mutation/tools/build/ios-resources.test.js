@@ -61,6 +61,7 @@ const SHARED = {
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
 	emoji: { usual: 'a' },
+	fonts: { fonts: [{ id: 'clear' }] },
 	mail: { most: 1 },
 	'settings/pages': {
 		pages: {
@@ -119,6 +120,7 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
+	box.plant(`${TOUCH}/tests/common/unit/color_vision.json`, 'eyes');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -145,7 +147,13 @@ function assets(box) {
 		['one', 'One'],
 		['other', 'Other']
 	]);
-	for (const name of ['boards.json', 'scores.tsv', 'emoji-list.txt', 'braille/fr.json'])
+	for (const name of [
+		'boards.json',
+		'scores.tsv',
+		'emoji-list.txt',
+		'braille/fr.json',
+		'fonts/clear.ttf'
+	])
 		box.plant(`${out}/assets/${name}`, name);
 	box.plant(`${out}/assets/emoji-license.txt`, 'who');
 	for (const name of ['cases', 'braille', 'braille-likely']) box.plant(`${out}/${name}.tsv`, name);
@@ -183,7 +191,8 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'braille', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt'],
-		...['emoji-words.txt', 'emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...['emoji-words.txt', 'emoji.json', 'families.json', 'fonts', 'fonts.json', 'hotstrings'],
+		...['index.json', 'layouts'],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'statistics.json'],
 		...['typing.json', 'words', 'wraps.json']
 	]);
@@ -231,6 +240,7 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 		...[
 			'cascade.cases.json',
 			'case.json',
+			'color_vision.json',
 			'ergol.keylayout',
 			'ergopti.keylayout',
 			'learned_vectors.json'

@@ -180,6 +180,15 @@ public enum Tuning {
 		public static let farthest: Double = 0.7
 	}
 
+	public enum Fonts {
+		public static let wide: Int = 26
+		public static let high: Int = 34
+		public static let gap: Int = 4
+		public static let round: Int = 5
+		public static let text: Int = 18
+		public static let thickened: Int = -3
+	}
+
 	public enum Bar {
 		public static let over: Int = 5
 		public static let under: Int = 3

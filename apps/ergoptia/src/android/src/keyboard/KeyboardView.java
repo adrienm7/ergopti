@@ -1203,7 +1203,7 @@ final class KeyboardView extends View {
 		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", Shared.Defaults.CAPITALS);
 		bumps = s.getBoolean("bumps", Shared.Defaults.BUMPS);
-		Typeface family = Fonts.family(s.getString("font", Shared.Defaults.FONT));
+		Typeface family = Fonts.family(getContext(), s.getString(Fonts.FONT, Shared.Defaults.FONT));
 		boolean heavy = s.getBoolean("heavy", Shared.Defaults.HEAVY) || Fonts.bold(getContext());
 		face = Typeface.create(family, heavy ? Typeface.BOLD : Typeface.NORMAL);
 		bold = Typeface.create(family, Typeface.BOLD);

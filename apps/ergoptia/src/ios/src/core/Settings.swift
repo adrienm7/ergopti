@@ -72,6 +72,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// The choices, and how each is called.
 		public let values: [Value]?
 		public let names: [String]?
+		/// The page that shows the choices better than a list of names, and may offer others.
+		public let picker: String?
 		/// Values it may have besides, which are offered elsewhere than in its list, and how each is called.
 		let alsoValues: [Value]?
 		let alsoNames: [String]?
@@ -111,6 +113,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text), (.row, .text): return true
+			case (.choice, .text) where picker != nil: return true
 			case (.choice, _): return values?.contains(value) ?? false || alsoValues?.contains(value) ?? false
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)

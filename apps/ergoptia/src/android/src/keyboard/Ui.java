@@ -166,7 +166,7 @@ final class Ui {
 		t.setText(s);
 		t.setTextSize(size);
 		t.setTextColor(color);
-		if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+		if (bold) t.setTypeface(Fonts.medium());
 		return t;
 	}
 
@@ -227,7 +227,7 @@ final class Ui {
 	}
 
 	/** @param words What else the search finds it by. */
-	private TextView link(String name, String help, String value, String[] words, Act act) {
+	TextView link(String name, String help, String value, String[] words, Act act) {
 		LinearLayout e = new LinearLayout(a);
 		e.setGravity(Gravity.CENTER_VERTICAL);
 		TextView v = text(value, 15, hot, true);

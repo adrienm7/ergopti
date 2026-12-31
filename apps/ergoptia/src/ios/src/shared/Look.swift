@@ -9,24 +9,14 @@ extension UIColor {
 
 /// The colors and sizes of the screen, from the settings.
 struct Look {
-	/// The fonts both phones offer, by the name that Android gives them.
-	private enum Face: String {
-		case plain = "sans-serif"
-		case narrow = "sans-serif-condensed"
-		case serif, monospace, casual
-	}
-
 	/// How the digits of a field of numbers are drawn.
 	enum PadShape: String {
 		case keys, round, bare
 	}
 
-	/// A font of iOS that looks written by hand.
-	private static let handwritten = (plain: "Noteworthy-Light", bold: "Noteworthy-Bold")
-
 	let palette: Palette
 	let padShape: PadShape
-	private let face: Face
+	private let face: String
 	/// Whether each digit of the pad shows the letters of a telephone. Telephone fields themselves have the pad of iOS.
 	let hasPadLetters: Bool
 	let shape: KeyLook
@@ -73,7 +63,7 @@ struct Look {
 		solid = isWhole ? 1 : length("solid") / 100
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))
-		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
+		(padShape, face) = (settings.choice("padShape"), settings.text("font"))
 		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
 		tipCorner = settings.flag("tipAsKeys") ? corner : length("tipRound")
@@ -99,19 +89,7 @@ struct Look {
 	@MainActor static func tall(_ length: CGFloat) -> CGFloat { length * CGFloat(min(max(1, grown), Tuning.Access.mostGrown)) }
 
 	/// The font of what is written on the keys.
-	func font(_ size: CGFloat) -> UIFont {
-		let system = UIFont.systemFont(ofSize: size, weight: isHeavy ? .bold : .regular)
-		func designed(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
-			system.fontDescriptor.withDesign(design).map { UIFont(descriptor: $0, size: size) } ?? system
-		}
-		switch face {
-		case .plain: return system
-		case .narrow: return UIFont.systemFont(ofSize: size, weight: isHeavy ? .bold : .regular, width: .condensed)
-		case .serif: return designed(.serif)
-		case .monospace: return designed(.monospaced)
-		case .casual: return UIFont(name: isHeavy ? Look.handwritten.bold : Look.handwritten.plain, size: size) ?? system
-		}
-	}
+	@MainActor func font(_ size: CGFloat) -> UIFont { KeyFonts.font(face, size: size, isHeavy: isHeavy) }
 }
 
 /// The sign and the spoken name of the keys that write no letter.

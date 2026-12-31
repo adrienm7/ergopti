@@ -7,10 +7,8 @@ import android.view.inputmethod.EditorInfo;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,8 +31,6 @@ final class EmojiStyle {
 		REPLACES = "android.support.text.emoji.emojiCompat_replaceAll";
 	/** Whether the application in front said so. */
 	private static boolean replaces;
-	/** The most a font of the user may weigh: a set drawn very large. */
-	private static final int OWN_MOST = 64 << 20;
 	/** The tables that hold the drawings of a font in colors, in one of the four ways there are. */
 	private static final List<String> COLORS = java.util.Arrays.asList("CBDT", "COLR", "sbix", "SVG ");
 	private static final String FONT = ".ttf";
@@ -211,19 +207,9 @@ final class EmojiStyle {
 		File now = id.equals(PHONE) ? null : id.equals(OWN) ? own(c) : stored(c, id);
 		if (now == null ? file == null : now.equals(file)) return;
 		has.clear();
-		face = now == null ? null : opened(now);
+		face = now == null ? null : Fonts.of(now);
 		file = now;
 		asked.setTypeface(face);
-	}
-
-	/** Whether Android reads this file as a font. */
-	private static Typeface opened(File f) {
-		try {
-			return new Typeface.Builder(f).build();
-		} catch (RuntimeException e) {
-			android.util.Log.w("Clavier", f + " is no font", e);
-			return null;
-		}
 	}
 
 	/** The font that draws this emoji; null for the one of the phone, which also draws what the set does not have whole. */
@@ -244,22 +230,9 @@ final class EmojiStyle {
 	 * @throws IOException What to tell when it is no emoji font.
 	 */
 	static void keep(Context c, InputStream in) throws IOException {
-		File part = new File(c.getFilesDir(), "own.part");
+		File part = Fonts.received(c, in);
 		try {
-			OutputStream out = new FileOutputStream(part);
-			try {
-				byte[] b = new byte[16384];
-				int n,
-					all = 0;
-				while ((n = in.read(b)) > 0) {
-					all += n;
-					if (all > OWN_MOST) throw new IOException("police trop lourde");
-					out.write(b, 0, n);
-				}
-			} finally {
-				out.close();
-			}
-			if (!colored(part) || opened(part) == null) throw new IOException(
+			if (!colored(part) || Fonts.of(part) == null) throw new IOException(
 				"ce fichier n’est pas une police d’emojis en couleurs"
 			);
 			if (!part.renameTo(own(c))) throw new IOException("fichier non enregistré");

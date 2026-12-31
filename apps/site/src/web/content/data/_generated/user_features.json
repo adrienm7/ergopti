@@ -14638,8 +14638,8 @@
 				{
 					"id": "font",
 					"name": {
-						"en": "Font",
-						"fr": "Police"
+						"en": "Font of the keys",
+						"fr": "Police des touches"
 					},
 					"systems": [
 						"android",

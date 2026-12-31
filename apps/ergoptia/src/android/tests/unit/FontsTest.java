@@ -1,10 +1,18 @@
 package keyboard;
 
+import android.app.Activity;
+import android.content.*;
 import android.content.res.Configuration;
 import android.graphics.*;
+import android.net.Uri;
+import android.view.*;
+import android.widget.*;
+import java.io.*;
+import java.util.*;
 import org.junit.*;
-import org.robolectric.RuntimeEnvironment;
+import org.robolectric.*;
 import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
 
 /** The letters of the keys follow what the user asked of Android: its font, bold texts, larger ones. */
 @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
@@ -70,5 +78,106 @@ public class FontsTest extends Options {
 		settle();
 		int most = letter();
 		Assert.assertTrue(larger + " then " + most, most >= larger && most < (float) g("rowH") * .8f);
+	}
+
+	private static float wide(Typeface t, String text) {
+		Paint p = new Paint();
+		p.setTypeface(t);
+		p.setTextSize(100);
+		return p.measureText(text);
+	}
+
+	/** Each font of the app opens, writes its own way, and leaves to Android what it lacks. */
+	@Test
+	public void theFontsOfTheApp() throws Exception {
+		open(1170);
+		Set<Float> widths = new HashSet<Float>();
+		widths.add(wide(Typeface.DEFAULT, "Voix ambiguë"));
+		for (Fonts.Carried f : Fonts.carried(k)) {
+			p.edit().putString("font", f.id).commit();
+			settle();
+			Assert.assertTrue(f.id + " writes as another", widths.add(wide(face(), "Voix ambiguë")));
+			for (String s : new String[] { "★", "я", "ω" }) Assert.assertTrue(f.id + " " + s, wide(face(), s) > 10);
+			Assert.assertNotNull(Store.asset(k, "fonts/" + f.id + ".txt"));
+		}
+		Assert.assertEquals(6, widths.size());
+	}
+
+	/** The list in the settings shows each on keys, and takes the one that is touched. */
+	@Test
+	public void chosenInTheSettings() throws Exception {
+		open(1170);
+		a = page();
+		press(Reglages.STYLE, "Police des touches");
+		ListView all = list(dialog().getWindow().getDecorView());
+		shot(dialog().getWindow().getDecorView(), "fonts_picker");
+		int at = -1;
+		for (int i = 0; i < all.getAdapter().getCount(); i++) {
+			View line = all.getAdapter().getView(i, null, all);
+			Assert.assertNotNull(line.getContentDescription());
+			if (line.getContentDescription().toString().startsWith("Luciole, ")) at = i;
+			Assert.assertEquals(i == 0, line.isSelected());
+		}
+		all.performItemClick(null, at, at);
+		settle(a);
+		Assert.assertEquals("luciole", p.getString("font", ""));
+		Assert.assertNotNull(find(a.getWindow().getDecorView(), TextView.class, "Luciole"));
+	}
+
+	private static ListView list(View w) {
+		if (w instanceof ListView) return (ListView) w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			ListView l = list(((ViewGroup) w).getChildAt(i));
+			if (l != null) return l;
+		}
+		return null;
+	}
+
+	private void give(byte[] file) throws Exception {
+		Uri u = Uri.parse("content://fonts/mine");
+		Shadows.shadowOf(k.getContentResolver()).registerInputStream(u, new ByteArrayInputStream(file));
+		press(Reglages.STYLE, "Police des touches");
+		dialog().getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+		settle(a);
+		ShadowActivity shown = Shadows.shadowOf((Activity) a);
+		shown.receiveResult(shown.getNextStartedActivityForResult().intent, Activity.RESULT_OK, new Intent().setData(u));
+		settle(a);
+	}
+
+	/** A file of the user writes the keys; one that is no font changes nothing. */
+	@Test
+	public void aFileOfTheUser() throws Exception {
+		open(1170);
+		a = page();
+		give("no font".getBytes());
+		Assert.assertEquals("sans-serif", p.getString("font", "sans-serif"));
+		byte[] font;
+		try (InputStream in = k.getAssets().open("fonts/lexend.ttf")) {
+			font = in.readAllBytes();
+		}
+		give(font);
+		Assert.assertEquals(Fonts.OWN, p.getString("font", ""));
+		Assert.assertNotNull(find(a.getWindow().getDecorView(), TextView.class, "Mon fichier de police"));
+		Assert.assertEquals(
+			wide(Fonts.family(k, "lexend"), "Voix ambiguë"),
+			wide(Fonts.family(k, Fonts.OWN), "Voix ambiguë"),
+			.01f
+		);
+		new File(k.getFilesDir(), "keys-own.ttf").delete();
+		Fonts.family(k, "lexend");
+		Assert.assertEquals("a font that left", Typeface.DEFAULT, Fonts.family(k, Fonts.OWN));
+	}
+
+	/** The fonts of the phone, by the names people know. */
+	@Test
+	public void theFontsOfThePhone() throws Exception {
+		Assert.assertEquals("Noto Serif", Fonts.name("NotoSerif-Regular.ttf"));
+		Assert.assertEquals("Samsung One", Fonts.name("SamsungOne-Regular.otf"));
+		Assert.assertEquals("Roboto", Fonts.name("Roboto-Regular.ttf"));
+		open(1170);
+		for (Map.Entry<String, String> f : Fonts.phone().entrySet()) {
+			Assert.assertTrue(f.getKey(), wide(Fonts.family(k, f.getValue()), "a") > 0);
+			Assert.assertEquals(f.getKey(), Fonts.called(k, f.getValue(), new String[0], new String[0]));
+		}
 	}
 }

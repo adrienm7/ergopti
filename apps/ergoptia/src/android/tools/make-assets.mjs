@@ -302,6 +302,21 @@ function styles() {
 		fs.copyFileSync(path.join(folder, file), path.join(ASSETS, `emoji-${file}`));
 }
 
+/** The fonts of the keys, unchanged, what each is for, and the text of its license. */
+function fonts() {
+	const place = repoPaths.abs('lab.ui', 'fonts');
+	fs.mkdirSync(path.join(ASSETS, 'fonts'));
+	const all = JSON.parse(read(feature('touch-keyboard/catalog/common/fonts.json'))).fonts;
+	for (const { id, file, text } of all) {
+		fs.copyFileSync(path.join(place, file), path.join(ASSETS, 'fonts', `${id}.ttf`));
+		fs.copyFileSync(path.join(place, text), path.join(ASSETS, 'fonts', `${id}.txt`));
+	}
+	fs.writeFileSync(
+		path.join(ASSETS, 'fonts.tsv'),
+		all.map(({ id, help, credit, license }) => `${id}\t${help}\t${credit}, ${license}\n`).join('')
+	);
+}
+
 /** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
 	fs.copyFileSync(
@@ -432,6 +447,7 @@ for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
 fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
+fonts();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

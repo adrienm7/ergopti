@@ -1369,7 +1369,7 @@ Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se 
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Style · Arrondi · Bordure · Épaisseur de la bordure · Police · Lettres grasses · Toujours en capitales · Taille des lettres · Grossir la touche appuyée · Repères sous les index · Signes avec Majuscule · Signes avec AltGr · Signes avec Majuscule et AltGr · Forme · Mouvement
+Réglages : Style · Arrondi · Bordure · Épaisseur de la bordure · Police des touches · Lettres grasses · Toujours en capitales · Taille des lettres · Grossir la touche appuyée · Repères sous les index · Signes avec Majuscule · Signes avec AltGr · Signes avec Majuscule et AltGr · Forme · Mouvement
 
 <a id="star-key"></a>
 

@@ -1,0 +1,55 @@
+{
+	"_comment": "The free fonts of the keys that each application carries, unchanged, beside those of the pages of the computers (lab.ui, fonts). id is the value of the setting « font », whose names are in settings/choices.json; postscript is the name iOS and macOS select a font by.",
+	"fonts": [
+		{
+			"id": "atkinson-next",
+			"help": "Des lettres qu’on ne confond pas, faites pour la basse vision",
+			"credit": "Braille Institute",
+			"postscript": "AtkinsonHyperlegibleNext-Regular",
+			"file": "atkinson-hyperlegible-next/atkinson-hyperlegible-next-400-normal.ttf",
+			"license": "SIL Open Font License 1.1",
+			"text": "atkinson-hyperlegible-next/OFL.txt",
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-next"
+		},
+		{
+			"id": "atkinson-mono",
+			"help": "Les mêmes, toutes de la même largeur",
+			"credit": "Braille Institute",
+			"postscript": "AtkinsonHyperlegibleMono-Regular",
+			"file": "atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-400-normal.ttf",
+			"license": "SIL Open Font License 1.1",
+			"text": "atkinson-hyperlegible-mono/OFL.txt",
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/atkinson-hyperlegible-mono"
+		},
+		{
+			"id": "lexend",
+			"help": "Des lettres larges et espacées, pour lire plus vite",
+			"credit": "The Lexend Project Authors",
+			"postscript": "Lexend-Regular",
+			"file": "lexend/lexend-400-normal.ttf",
+			"license": "SIL Open Font License 1.1",
+			"text": "lexend/OFL.txt",
+			"source": "https://www.npmjs.com/package/@expo-google-fonts/lexend"
+		},
+		{
+			"id": "luciole",
+			"help": "Faite en France pour les personnes malvoyantes",
+			"credit": "Laurent Bourcellier et Jonathan Fabreguettes",
+			"postscript": "Luciole-Regular",
+			"file": "luciole/luciole-400-normal.ttf",
+			"license": "Creative Commons Attribution 4.0",
+			"text": "luciole/LICENSE.txt",
+			"source": "https://www.luciole-vision.com/"
+		},
+		{
+			"id": "opendyslexic",
+			"help": "Des lettres plus lourdes en bas, contre les inversions",
+			"credit": "Abbie Gonzalez",
+			"postscript": "OpenDyslexic-Regular",
+			"file": "opendyslexic/opendyslexic-latin-400-normal.otf",
+			"license": "SIL Open Font License 1.1",
+			"text": "opendyslexic/OFL.txt",
+			"source": "https://www.npmjs.com/package/@fontsource/opendyslexic"
+		}
+	]
+}

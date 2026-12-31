@@ -131,7 +131,8 @@ public final class Reglages
 		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
-		EMOJIS = 7;
+		EMOJIS = 7,
+		FONT = 8;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -1975,6 +1976,24 @@ public final class Reglages
 	// ----- What the shared pages leave to code -----
 
 	@Override
+	public void pick(String picker, String name, String help, String[] ids, String[] names) {
+		if (!picker.equals("fonts")) throw new IllegalArgumentException("picker " + picker);
+		new FontPage(
+			ui,
+			name,
+			help,
+			ids,
+			names,
+			new Act() {
+				void run() {
+					startActivityForResult(document("*/*"), FONT);
+				}
+			},
+			again
+		);
+	}
+
+	@Override
 	public void fill(String slot) {
 		if (slot.equals("tools")) tools();
 		else if (slot.equals("languages")) languages();
@@ -2358,7 +2377,7 @@ public final class Reglages
 	}
 
 	/** Opens a file of another application, which may answer nothing or refuse. */
-	private InputStream open(Uri u) throws IOException {
+	InputStream open(Uri u) throws IOException {
 		InputStream in;
 		try {
 			in = getContentResolver().openInputStream(u);
@@ -2431,7 +2450,8 @@ public final class Reglages
 				} finally {
 					in.close();
 				}
-			} else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
+			} else if (q == FONT) FontPage.chosen(this, d.getData());
+			else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
 			show(page);
 		} catch (IOException e) {
 			ui.say("Rien n’a changé : " + e.getMessage());

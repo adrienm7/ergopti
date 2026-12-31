@@ -6152,6 +6152,22 @@
 				"usual": ["string"]
 			}
 		},
+		"touch-keyboard-fonts": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"fonts": ["list"],
+				"fonts[]": ["table"],
+				"fonts[].credit": ["string"],
+				"fonts[].file": ["string"],
+				"fonts[].help": ["string"],
+				"fonts[].id": ["string"],
+				"fonts[].license": ["string"],
+				"fonts[].postscript": ["string"],
+				"fonts[].source": ["string"],
+				"fonts[].text": ["string"]
+			}
+		},
 		"touch-keyboard-gestures": {
 			"version": 1,
 			"shape": {
@@ -6344,6 +6360,7 @@
 				"pages.*[].rows[].min": ["number"],
 				"pages.*[].rows[].more": ["boolean"],
 				"pages.*[].rows[].perMode": ["boolean"],
+				"pages.*[].rows[].picker": ["string"],
 				"pages.*[].rows[].platforms": ["list"],
 				"pages.*[].rows[].platforms[]": ["string"],
 				"pages.*[].rows[].redraws": ["boolean"],
@@ -6534,6 +6551,13 @@
 				"finder.insideRest": ["number"],
 				"finder.most": ["number"],
 				"finder.singular": ["number"],
+				"fonts": ["table"],
+				"fonts.gap": ["number"],
+				"fonts.high": ["number"],
+				"fonts.round": ["number"],
+				"fonts.text": ["number"],
+				"fonts.thickened": ["number"],
+				"fonts.wide": ["number"],
 				"guess": ["table"],
 				"guess.againMs": ["number"],
 				"guess.most": ["number"],
@@ -6810,6 +6834,16 @@
 				"finder": ["table"],
 				"finder.none": ["string"],
 				"finder.search": ["string"],
+				"fonts": ["table"],
+				"fonts.browse": ["string"],
+				"fonts.chosen": ["string"],
+				"fonts.own": ["string"],
+				"fonts.phone": ["string"],
+				"fonts.refused": ["string"],
+				"fonts.shown": ["list"],
+				"fonts.shown[]": ["string"],
+				"fonts.title": ["string"],
+				"fonts.tooHeavy": ["string"],
 				"held": ["table"],
 				"held.differs": ["string"],
 				"held.intro": ["string"],

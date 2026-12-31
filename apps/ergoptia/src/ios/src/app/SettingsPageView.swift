@@ -73,7 +73,17 @@ struct SettingsPageView: View {
 			Toggle(row.label, isOn: .init(get: { model.settings.flag(id(row)) }, set: { model.settings[id(row)] = .flag($0) }))
 		case .choice:
 			// A menu cuts long names: those get a page, and the row shows the one chosen under its title, whole.
-			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
+			if row.picker != nil {
+				NavigationLink {
+					FontsView(row: row)
+				} label: {
+					VStack(alignment: .leading) {
+						Text(row.label)
+						Text(FontsView.name(row, model.settings.text(id(row)))).foregroundStyle(Color.beside)
+					}
+				}
+				.accessibilityIdentifier(row.id)
+			} else if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
 				NavigationLink {
 					ChoicePage(row: row, id: id(row))
 				} label: {

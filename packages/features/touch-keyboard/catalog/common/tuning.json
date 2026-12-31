@@ -158,6 +158,14 @@
 		"sign": 0.03,
 		"farthest": 0.7
 	},
+	"fonts": {
+		"wide": 26,
+		"high": 34,
+		"gap": 4,
+		"round": 5,
+		"text": 18,
+		"thickened": -3
+	},
 	"bar": {
 		"over": 5,
 		"under": 3,
