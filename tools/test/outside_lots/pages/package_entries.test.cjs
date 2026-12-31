@@ -41,7 +41,12 @@ const emoji = (files, act) =>
 	withFiles(
 		'features/touch-keyboard',
 		'node/index.js',
-		{ [`${EMOJI}/list.txt`]: LIST, [`${EMOJI}/words.txt`]: NAMES, ...files },
+		{
+			[`${EMOJI}/list.txt`]: LIST,
+			[`${EMOJI}/words.txt`]: NAMES,
+			'catalog/common/emoji.json': { usual: '' },
+			...files
+		},
 		act
 	);
 
@@ -107,7 +112,7 @@ test('the emojis keep their group, their tones and their names', () =>
 			{ emoji: '🐱', group: 'Animals', title: 'cat', tones: [], names: ['chat', 'tête de chat'] }
 		]);
 		listEmoji();
-		assert.equal(reads.length, 2, 'they are read once');
+		assert.equal(reads.length, 3, 'they are read once');
 	}));
 
 test('an emoji is found by its name, then a word of it, then their starts', () =>
@@ -130,7 +135,7 @@ test('twenty emojis are found at most, and a missing word is told', () => {
 	emoji(
 		{
 			[`${EMOJI}/list.txt`]: `v\n${many.map((index) => `e${index}\tt`).join('\n')}\n`,
-			[`${EMOJI}/words.txt`]: `${many.map(() => 'same').join('\n')}\n`
+			[`${EMOJI}/words.txt`]: `${many.map(() => 'same|').join('\n')}\n`
 		},
 		({ searchEmoji, listEmoji }) => {
 			assert.equal(searchEmoji('same').length, 20);
@@ -138,10 +143,13 @@ test('twenty emojis are found at most, and a missing word is told', () => {
 			assert.deepEqual([listEmoji()[0].group, searchEmoji('same')[0].emoji], ['', 'e0']);
 		}
 	);
-	for (const words of [`${NAMES}more\n`, NAMES.split('\n').slice(1).join('\n')])
+	for (const [lines, words] of [
+		[6, `${NAMES}more\n`],
+		[4, NAMES.split('\n').slice(1).join('\n')]
+	])
 		emoji({ [`${EMOJI}/words.txt`]: words }, ({ listEmoji }) =>
 			assert.throws(() => listEmoji(), {
-				message: '@ergopti/touch-keyboard: the emojis and their words differ in number'
+				message: `emoji catalogue: ${lines} lines of words for 5 emojis`
 			})
 		);
 });
@@ -160,7 +168,10 @@ test('the better an emoji answers, the sooner it comes, wherever the list has it
 		const list = names.map((_, index) => `e${index}\tt`).join('\n');
 		let answer;
 		emoji(
-			{ [`${EMOJI}/list.txt`]: `v\n${list}\n`, [`${EMOJI}/words.txt`]: `${names.join('\n')}\n` },
+			{
+				[`${EMOJI}/list.txt`]: `v\n${list}\n`,
+				[`${EMOJI}/words.txt`]: `${names.map((name) => (name.includes('|') ? name : `${name}|`)).join('\n')}\n`
+			},
 			({ searchEmoji }) => (answer = searchEmoji(text).map((one) => one.emoji))
 		);
 		return answer;
@@ -168,12 +179,16 @@ test('the better an emoji answers, the sooner it comes, wherever the list has it
 	assert.deepEqual(found(['a|chaton', 'b|chat', 'chaton', 'grand chat', 'chat'], 'chat'), [
 		'e4',
 		'e3',
-		'e2',
 		'e1',
+		'e2',
 		'e0'
 	]);
-	assert.deepEqual(found(['chat grand', 'grand chat'], 'grand chat'), ['e1', 'e0']);
-	assert.deepEqual(found(['grand chat', 'chat;grand'], 'chat grand'), ['e1', 'e0']);
+	assert.deepEqual(found(['chat grand', 'grand chat'], 'grand chat'), ['e0', 'e1'], 'in any order');
+	assert.deepEqual(
+		found(['chat;grand', 'grand chat'], 'chat grand'),
+		['e1', 'e0'],
+		'one name has both'
+	);
 	assert.deepEqual(found(['chat', 'chien'], 'mutated'), []);
 });
 

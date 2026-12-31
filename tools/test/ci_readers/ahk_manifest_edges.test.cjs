@@ -20,7 +20,7 @@ const test = require('node:test');
 const { abs } = require('../../lib/repo-paths.cjs');
 const E2e = require('../validate-ahk-e2e-manifest.cjs');
 const Suite = require('../validate-ahk-suite-manifest.cjs');
-const { vectors } = require(abs('ergoptia.shared', 'tests/corpus/hotstrings/vectors.json'));
+const { vectors } = require(abs('ergoptia.shared', 'tests/corpus/hotstrings/matcher.cases.json'));
 
 const COMMAND = path.join(__dirname, '..', 'validate-ahk-suite-manifest.cjs');
 const RUN = '1..1\nRUNNING 1/1 - a\nok 1 - a\n# 1 passed, 0 failed.\n';

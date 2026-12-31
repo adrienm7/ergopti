@@ -101,13 +101,15 @@ async function command(
 
 test('every file of the runner runs, each once, and a green run ends with 0', async (t) => {
 	const files = ['unit/b.ahk', 'unit/a.ahk', 'unit/deep/c.ahk', 'unit/deep/d.ahk'];
-	const all = [...files, 'meta/n.ahk', 'meta/m.ahk'];
+	const meta = ['meta/n.ahk', 'meta/m.ahk'];
+	const all = [...files, ...meta];
 	const tests = all.map((file) => one(file, `of ${file}`));
 	const { code, runs, report, session, console } = await command(t, ['--all'], { tests });
 	assert.equal(code, 0);
 	assert.deepEqual(
 		runs.map(({ files: list }) => list),
-		[all]
+		[files, meta],
+		'those that read the sources share a process'
 	);
 	assert.deepEqual(
 		report.tests.map(({ file }) => file),
@@ -204,13 +206,14 @@ test('the end-to-end run is one desktop, one file and no load check', async (t) 
 	);
 });
 
-test('a list runs first, then every meta test, and nothing twice', async (t) => {
+test('a list runs with every meta test, those that read the sources in one process, and nothing twice', async (t) => {
 	const { root } = checkout(t);
 	const list = path.join(root, 'list.txt');
 	fs.writeFileSync(list, 'meta/n.ahk\r\nunit/b.ahk\n\n');
-	const files = async (...args) => (await command(t, [`--files=${list}`, ...args])).runs[0].files;
+	const files = async (...args) =>
+		(await command(t, [`--files=${list}`, ...args])).runs.flatMap((run) => run.files);
 	assert.deepEqual(await files(), ['meta/n.ahk', 'unit/b.ahk']);
-	assert.deepEqual(await files('--with-meta'), ['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk']);
+	assert.deepEqual(await files('--with-meta'), ['meta/n.ahk', 'meta/m.ahk', 'unit/b.ahk']);
 	const order = shuffled(['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk'], seeded(2));
 	assert.notDeepEqual(order, ['meta/n.ahk', 'unit/b.ahk', 'meta/m.ahk']);
 	assert.deepEqual(await files('--with-meta', '--shuffle=2'), order);
