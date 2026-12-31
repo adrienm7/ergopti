@@ -42,21 +42,24 @@ machine:
 
 - `install.sh`: `SCRIPT_PARENT=/` needs the script at the root of the disk, and the empty folder of the GNOME search
   needs a `/gnome-shell` there. Three mutants.
-- Three equivalent mutants are not in the list, which may spell neither the product's name nor a climbing path:
-  - `uninstall.sh`, the ` || return 1` after `ergopti_desktop_exec` in `remove_native_startup`: errexit ends the script
-    with the same status.
-  - `install.sh`, the ` || return 1` after the `read` of the checkout's folder in `_prepare_source_network_runtime`: the
-    same.
-  - `install.sh`, the row `command)` of the last loop: the turn before left the other launcher in the variable, with the
-    same bytes.
+
+## Repaired afterwards (branch `mutation/repairs_shell`)
+
+- `canonical_packs.sh`: a settings folder without its marker keeps the rights the user gave it.
+- `start_at_login.sh`: the startup folder, which other programs share, is made only when absent, with ordinary rights.
+- The three mutants this page called equivalent but could not list are killed: a reader refuted each one. They show when
+  `read` ends on a time limit, when the command of a login entry cannot be written, and when the former launcher
+  disappears during the installation.
+
+Removed, each caller looked for in the whole repository first:
+
+- `vendor/fetch_vendor.sh`: only documents named it, and nothing puts `vendor/` on the Lua path. `vendor/README.md` stays:
+  `owned_runtimes.json` cites it.
+- `install.sh`: the `luv` rows of `_lua_module_candidates`, and the variable `startup_desktop_exec`. The call that filled it
+  stays: it refuses a path no desktop entry can hold before anything is copied, and a test proves it.
+- Keyboard scripts: `xkbcomp_package`, `DRIVERS_ROOT` of a remote source, and the three colors of the detector.
 
 ## Seen in the files of other lots
 
-- `canonical_packs.sh` gives a settings folder without its marker the default rights again, once.
-- `start_at_login.sh` closes the shared autostart folder to the other accounts (`install -d -m 700`).
-
-## Candidates for removal
-
-- `vendor/fetch_vendor.sh`: only documents name it.
-- In `install.sh`: `startup_desktop_exec`, and the `luv` rows of `_lua_module_candidates`.
-- In the keyboard scripts: `xkbcomp_package`, asked only for a system it does not know, and three colors of the detector.
+- `RemapLeaseGuardian.swift` (macOS 11 and 12 only): `ensureLegacyRemapGuardianRegistered` calls `secureGuardianDirectory` on
+  `~/Library/LaunchAgents`, which other programs share, and sets it to 0700, as `start_at_login.sh` did.
