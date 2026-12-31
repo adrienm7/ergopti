@@ -57,21 +57,32 @@ struct Look {
 	let glowForce: Double
 	/// Whether nothing moves by itself: the battery is low.
 	let isCalm: Bool
-	/// Whether a picture stands behind the keys, how much it is darkened, and how much of the keys hides it.
-	let hasPicture: Bool
+	/// What the user or the theme puts behind the keys, and how much a photo is darkened.
+	let ground: Ground
 	let veil: CGFloat
-	let solid: CGFloat
+	/// The least of a key that hides the picture, which the user chooses for a photo; 1 when every key is whole.
+	private let solid: CGFloat
+	/// The picture as it is drawn. Until then the keys stand on the colors of the theme.
+	var backdrop: Backdrop?
+
+	enum Ground: Equatable {
+		case colors, photo
+		/// The picture of the theme, by its name.
+		case scene(String)
+	}
 
 	@MainActor
 	init(_ settings: Settings, sizes: Sizes, isDark: Bool, isCalm: Bool = false) {
 		(self.sizes, self.isCalm) = (sizes, isCalm)
 		func length(_ id: String) -> CGFloat { CGFloat(settings.number(id)) }
-		hasPicture = !settings.text("back").isEmpty
 		veil = length("veil") / 100
 		// Who asks iOS for less transparency or more contrast gets whole keys, whatever stands behind them.
-		let isWhole = !hasPicture || UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled
-		solid = isWhole ? 1 : length("solid") / 100
-		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
+		let isWhole = UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled
+		let plain = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
+		let hasPhoto = !settings.text("back").isEmpty
+		ground = hasPhoto ? .photo : plain.scene.isEmpty ? .colors : .scene(plain.scene)
+		solid = isWhole || ground == .colors ? 1 : hasPhoto ? length("solid") / 100 : 0
+		palette = solid == 1 ? plain : plain.overPicture()
 		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))
 		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
 		hasPadLetters = settings.text("padLetters") == "always"
@@ -86,8 +97,15 @@ struct Look {
 		glowForce = Double(settings.number("glowForce")) / 100
 	}
 
-	/// The color of a key that lets the picture through.
-	func seen(_ tone: Tone) -> UIColor { UIColor(tone).withAlphaComponent(solid) }
+	/// How opaque a part of a view is over the picture: as little as what is written on it allows.
+	@MainActor
+	func opacity(of part: CGRect, in owner: UIView, fill: Tone, _ signs: [Tone]) -> CGFloat {
+		guard solid < 1, let backdrop else { return 1 }
+		return max(solid, backdrop.opacity(of: part, in: owner, fill: fill, signs))
+	}
+
+	/// The colors of the theme alone need nothing under a sign that has no key; a picture does.
+	var needsPlates: Bool { backdrop != nil }
 
 	/// The font of what is written on the keys.
 	func font(_ size: CGFloat) -> UIFont {

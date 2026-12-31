@@ -163,6 +163,7 @@ struct PreviewView: UIViewRepresentable {
 		let keys = keys(context.coordinator.target)
 		let ground = GroundView(frame: view.bounds)
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		ground.onDrawn = { [weak keys] in keys?.look.backdrop = $0 }
 		ground.show(keys.look)
 		view.addSubview(ground)
 		view.backgroundColor = UIColor(keys.look.palette.back)

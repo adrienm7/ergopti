@@ -91,10 +91,28 @@ final class TipsBar: UIView {
 	private lazy var stackHeight = stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor, constant: -TipsBar.inset)
 	private lazy var stackFill = stack.widthAnchor.constraint(
 		greaterThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -2 * TipsBar.inset)
+	/// What stands under the signs of the bar over a picture, whose buttons have no key.
+	private let band = UIView()
+
+	/// How opaque a part of the bar is over the picture, whatever its place in the row.
+	func opacity(_ dress: Palette.Dress) -> CGFloat {
+		look.opacity(of: bounds, in: self, fill: dress.fill, [dress.ink])
+	}
+
+	private func fitBand() {
+		band.isHidden = !look.needsPlates
+		if band.isHidden { return }
+		let dress = look.palette.dress(.hide)
+		band.frame = bounds
+		band.backgroundColor = UIColor(dress.fill).withAlphaComponent(opacity(dress))
+	}
+
 	var look: Look {
 		didSet {
 			shown = nil
 			fillHide()
+			fitBand()
+			for offer in offers { offer.setNeedsDisplay() }
 			speed.textColor = UIColor(look.palette.dress(.hide).ink)
 		}
 	}
@@ -102,6 +120,8 @@ final class TipsBar: UIView {
 	init(look: Look, choices: BarChoices) {
 		(self.look, self.choices) = (look, choices)
 		super.init(frame: .zero)
+		band.isUserInteractionEnabled = false
+		addSubview(band)
 		stack.spacing = TipsBar.inset
 		stack.distribution = .fillProportionally
 		scroll.showsHorizontalScrollIndicator = false
@@ -256,7 +276,8 @@ final class TipsBar: UIView {
 		let dress = look.palette.dress(.hide)
 		let button = button(.hide)
 		var configuration = button.configuration!
-		configuration.background.backgroundColor = look.seen(dress.fill)
+		// Over a picture, the band of the bar is under it already.
+		configuration.background.backgroundColor = look.needsPlates ? .clear : UIColor(dress.fill)
 		configuration.background.cornerRadius = look.corner
 		button.configuration = configuration
 		button.frame = hide.bounds
@@ -273,6 +294,7 @@ final class TipsBar: UIView {
 
 	override func layoutSubviews() {
 		super.layoutSubviews()
+		fitBand()
 		// Which buttons have room is only known once the bar has its width.
 		if shown != nil, bounds.width != filled { fillLetters() }
 		if scroll.bounds.size != fitted { fitOffers() }
@@ -355,7 +377,7 @@ final class TipsBar: UIView {
 	}
 
 	private func offer(_ tip: Tip) -> UIView {
-		let offer = OfferView(tip: tip, look: look, choices: choices)
+		let offer = OfferView(tip: tip, bar: self, choices: choices)
 		offer.addAction(UIAction { [weak self] _ in self?.onTip?(tip) }, for: .touchUpInside)
 		if canForget?(tip) == true { offer.onHold = { [weak self] in self?.ask(tip) } }
 		return offer

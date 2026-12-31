@@ -139,6 +139,8 @@ public struct Palette: Sendable {
 		let top, back, key, ink, accent: Tone
 		/// Whether every key has a line that stands out.
 		let strong: Bool
+		/// The picture behind its keys (ThemeScene), or nothing.
+		public let scene: String
 	}
 
 	/// The colors a theme gives, before any of them is moved to read well.
@@ -231,7 +233,9 @@ public struct Palette: Sendable {
 
 	/// The background: `back` below the keys and `top` above them, the same unless the theme goes from one to the other.
 	public let top: Tone
-	public let back, key, special, ink, dim, pressed, accent, mark, shadow: Tone
+	/// The picture of the theme behind the keys, or nothing.
+	public private(set) var scene = ""
+	public let back, key, special, ink, pressed, accent, mark, shadow: Tone
 	private let accentInk, deep, vivid, pale, paleInk, enter: Tone
 	private let style: Style
 	public let star: Star
@@ -259,6 +263,7 @@ public struct Palette: Sendable {
 		self.init(
 			Given(top: ready.top, back: ready.back, key: ready.key, ink: ready.ink, accent: accent ?? ready.accent), style, star: star,
 			enter: shade, edge: ready.strong && edge == .auto ? .strong : edge, commands: commands, vivid: share, own: nil)
+		scene = ready.scene
 	}
 
 	private static func given(_ theme: Theme, _ own: Own, isDark: Bool) -> Given {
@@ -361,13 +366,25 @@ public struct Palette: Sendable {
 	/// What is written straight on the background, whatever the keys look like, and a fainter one.
 	public var inkOnBack: Tone { onGround(ink, Palette.textContrast) }
 	public var dimOnBack: Tone { onGround(dim, Palette.edgeContrast) }
+	/// The quiet signs of the keys.
+	public private(set) var dim: Tone
+	/// Whether the keys let a picture through. A gray that just reads on a key would then ask for one that hides it whole:
+	/// everything is written in the ink.
+	private var isClear = false
+
+	/// The same colors over a picture.
+	public func overPicture() -> Palette {
+		var palette = self
+		(palette.isClear, palette.dim) = (true, ink)
+		return palette
+	}
 
 	/// How full the color of a language is.
 	private static let languageFull = Tuning.Palette.languageFull
 
 	/// The color of a language on the keys.
 	public func color(of language: Language) -> Tone {
-		Tone(hue: 360 * language.hue, saturation: Palette.languageFull, value: 1).readable(on: key, Palette.textContrast)
+		isClear ? ink : Tone(hue: 360 * language.hue, saturation: Palette.languageFull, value: 1).readable(on: key, Palette.textContrast)
 	}
 
 	/// The color itself, or its nearest shade that reads both above and below the keys.
@@ -427,7 +444,7 @@ public struct Palette: Sendable {
 	}
 
 	/// What a key would add to the letters typed, on an offer: gray beside them, and read as well as any text.
-	public func left(on dress: Dress) -> Tone { dress.ink.mixed(with: dress.fill, Palette.grayOffer).readable(on: dress.fill, Palette.textContrast) }
+	public func left(on dress: Dress) -> Tone { isClear ? dress.ink : dress.ink.mixed(with: dress.fill, Palette.grayOffer).readable(on: dress.fill, Palette.textContrast) }
 
 	/// The line between that key and its offer, and the shadow under it when it is a small key.
 	public func line(on dress: Dress) -> Tone { dress.fill.mixed(with: dress.ink, Palette.edgeOffer) }

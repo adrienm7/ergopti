@@ -21,9 +21,14 @@ CFString
 CFTypeRef
 CFURL
 CGAffineTransform
+CGColor
+CGColorSpace
+CGContext
 CGGlyph
 CGGradient
+CGGradientDrawingOptions
 CGImage
+CGImageAlphaInfo
 CGImageDestinationAddImage
 CGImageDestinationCreateWithData
 CGImageDestinationFinalize
@@ -31,6 +36,8 @@ CGImageSource
 CGImageSourceCreateThumbnailAtIndex
 CGImageSourceCreateWithData
 CGImageSourceCreateWithURL
+CGMutablePath
+CGPath
 CMMotionManager
 CTFontCreateWithName
 CTFontGetGlyphsForCharacters

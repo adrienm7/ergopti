@@ -5,7 +5,7 @@ import KeyboardCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// What stands behind the keys: the colors of the theme, or the user's picture under a veil that darkens it. The picture
+/// What stands behind the keys: the colors of the theme, its picture, or the user's under a veil that darkens it. The latter
 /// lies in the folder that the app and the keyboard share, already small: decoded, it takes four bytes for each of its
 /// points.
 final class GroundView: UIView {
@@ -13,14 +13,38 @@ final class GroundView: UIView {
 	private nonisolated static let longest = 1280
 	private static let quality = 0.85
 
+	/// The longest side a picture is drawn at, in points of the screen: at most 7 MB for the widest iPad.
+	private nonisolated static let drawn = CGFloat(Tuning.Scene.longest)
+
+	/// Which picture is drawn, and how.
+	private struct Wanted: Equatable, Sendable {
+		/// The text of the scene, or nothing for the photo.
+		let scene: String?
+		let date: Date?
+		let veil: CGFloat
+		let size: CGSize
+		/// The points drawn for each point of the view.
+		let scale: CGFloat
+	}
+
+	private struct Drawn: Sendable {
+		let wanted: Wanted
+		let picture: UIImage
+		let behind: Behind
+	}
+
 	/// The picture of the last view, for the next one: iOS makes a keyboard anew at each opening.
-	private static var kept: (date: Date?, picture: UIImage)?
+	private static var kept: Drawn?
 
 	private let shades = Shades()
 	private let picture = UIImageView()
-	private let veil = UIView()
-	/// Whether the user has a picture behind the keys.
-	private var hasPicture = false
+	private var ground = Look.Ground.colors
+	private var veil: CGFloat = 0
+	private var wanted: Wanted?
+
+	/// The picture is drawn, or gone: the keys over it show as much of it as their letters allow.
+	var onDrawn: ((Backdrop?) -> Void)?
+	private(set) var backdrop: Backdrop?
 
 	override init(frame: CGRect) {
 		super.init(frame: frame)
@@ -28,8 +52,7 @@ final class GroundView: UIView {
 		isUserInteractionEnabled = false
 		isAccessibilityElement = false
 		picture.contentMode = .scaleAspectFill
-		veil.backgroundColor = .black
-		for part in [shades, picture, veil] {
+		for part in [shades, picture] {
 			part.frame = bounds
 			part.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 			addSubview(part)
@@ -41,35 +64,88 @@ final class GroundView: UIView {
 
 	func show(_ look: Look) {
 		let palette = look.palette
-		isHidden = !look.hasPicture && palette.top == palette.back
+		isHidden = look.ground == .colors && palette.top == palette.back
 		shades.show([palette.top, palette.back])
-		veil.alpha = look.veil
-		hasPicture = look.hasPicture
-		if !hasPicture { put(nil) } else if picture.image == nil { fetch() }
+		if look.ground != ground { put(nil) }
+		(ground, veil) = (look.ground, look.veil)
+		fetch()
+	}
+
+	override func layoutSubviews() {
+		super.layoutSubviews()
+		fetch()
 	}
 
 	/// Releases the picture that no view shows.
 	static func forget() { kept = nil }
 
-	private func put(_ image: UIImage?) {
-		picture.image = image
-		// The colors alone are not darkened while the picture is read.
-		veil.isHidden = image == nil
+	private func put(_ drawn: Drawn?) {
+		wanted = drawn?.wanted
+		picture.image = drawn?.picture
+		backdrop = drawn.map { Backdrop(behind: $0.behind, scale: $0.wanted.scale, view: self) }
+		onDrawn?(backdrop)
 	}
 
-	/// Reads the picture aside: a busy Mac took 2.2 s for it before the first drawing, and iOS shows its own keyboard when
-	/// ours is late. The colors of the theme stand there until it is read, and only the first keyboard of a process waits.
-	private func fetch() {
-		let (file, date) = (Store.pictureFile, Store.date(Store.pictureFile))
-		if let kept = GroundView.kept, kept.date == date { return put(kept.picture) }
-		put(nil)
-		Task { [weak self] in
-			let image = await Task.detached(priority: .userInitiated) { GroundView.read(file) }.value
-			guard let image else { return }
-			GroundView.kept = (date, image)
-			// The user may have taken the picture away meanwhile.
-			if let self, hasPicture { put(image) }
+	/// The picture that this view needs at its size, or nil while it has none.
+	private func need() throws -> Wanted? {
+		if ground == .colors || bounds.isEmpty { return nil }
+		let scale = min(max(1, traitCollection.displayScale), GroundView.drawn / max(bounds.width, bounds.height))
+		guard case .scene(let name) = ground else {
+			return Wanted(scene: nil, date: Store.date(Store.pictureFile), veil: veil, size: bounds.size, scale: scale)
 		}
+		return Wanted(scene: try Store.text("scenes/\(name).txt"), date: nil, veil: 0, size: bounds.size, scale: scale)
+	}
+
+	/// Draws the picture aside: a busy Mac took 2.2 s for a photo before the first drawing, and iOS shows its own keyboard
+	/// when ours is late. The colors of the theme stand there until then, and only the first keyboard of a process waits.
+	private func fetch() {
+		do {
+			guard let next = try need(), next != wanted else { return }
+			if let kept = GroundView.kept, kept.wanted == next { return put(kept) }
+			wanted = next
+			let file = Store.pictureFile
+			Task { [weak self] in
+				do {
+					let drawn = try await Task.detached(priority: .userInitiated) { try GroundView.draw(next, file) }.value
+					guard let drawn else { return }
+					GroundView.kept = drawn
+					// The user may have chosen something else meanwhile.
+					if let self, wanted == next { put(drawn) }
+				} catch { Store.log.error("the picture behind the keys is not drawn: \(error)") }
+			}
+		} catch { Store.log.error("the picture behind the keys is not read: \(error)") }
+	}
+
+	private nonisolated static func draw(_ wanted: Wanted, _ file: URL) throws -> Drawn? {
+		let size = CGSize(
+			width: (wanted.size.width * wanted.scale).rounded(.up), height: (wanted.size.height * wanted.scale).rounded(.up))
+		let (width, height) = (Int(size.width), Int(size.height))
+		guard
+			let context = CGContext(
+				data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+				space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+		else { return nil }
+		if let text = wanted.scene {
+			// The first line of a scene is at the top.
+			context.translateBy(x: 0, y: size.height)
+			context.scaleBy(x: 1, y: -1)
+			SceneDrawing.draw(try ThemeScene(text, width: size.width, height: size.height), in: context, size: size)
+		} else {
+			guard let photo = read(file) else { return nil }
+			let scale = max(size.width / CGFloat(photo.width), size.height / CGFloat(photo.height))
+			let whole = CGSize(width: CGFloat(photo.width) * scale, height: CGFloat(photo.height) * scale)
+			context.draw(
+				photo,
+				in: CGRect(
+					x: (size.width - whole.width) / 2, y: (size.height - whole.height) / 2, width: whole.width, height: whole.height))
+			context.setFillColor(CGColor(gray: 0, alpha: wanted.veil))
+			context.fill(CGRect(origin: .zero, size: size))
+		}
+		guard let image = context.makeImage(), let data = context.data else { return nil }
+		let row = context.bytesPerRow
+		let pixels = UnsafeBufferPointer(start: data.assumingMemoryBound(to: UInt8.self), count: row * height)
+		let behind = Behind(pixels, width: width, height: height, row: row)
+		return Drawn(wanted: wanted, picture: UIImage(cgImage: image, scale: wanted.scale, orientation: .up), behind: behind)
 	}
 
 	/// A color above that goes to another one below.
@@ -79,9 +155,9 @@ final class GroundView: UIView {
 		func show(_ tones: [Tone]) { (layer as! CAGradientLayer).colors = tones.map { UIColor($0).cgColor } }
 	}
 
-	private nonisolated static func read(_ file: URL) -> UIImage? {
+	private nonisolated static func read(_ file: URL) -> CGImage? {
 		guard let source = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil }
-		return small(source).map { UIImage(cgImage: $0) }
+		return small(source)
 	}
 
 	/// Reads a picture no larger than needed: the whole of a photo would not fit in the memory of a keyboard.

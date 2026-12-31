@@ -79,8 +79,8 @@ extension KeyboardView {
 		let palette = look.palette
 		let frame = frame(key)
 		let isLoose = (look.shape == .bare || look.shape == .outline) && !isPressed
-		drawShape(path(key, big.board), fill, isPressed: isPressed)
 		let ink = isLoose ? palette.inkOnBack : palette.ink
+		drawShape(path(key, big.board), fill, ink, isPressed: isPressed)
 		let quiet = isPressed ? palette.ink : isLoose ? palette.inkOnBack : palette.dim
 		let finger = fingers.finger(on: key)
 		let value = model.value(key, on: finger?.level)
@@ -98,14 +98,16 @@ extension KeyboardView {
 		drawText(shown, center, min(frame.height * BigSize.middle, most) * look.scale, frame.width * BigSize.group, isDrawn || meant != nil ? quiet : ink)
 	}
 
-	private func drawShape(_ path: UIBezierPath, _ fill: Tone, isPressed: Bool) {
+	private func drawShape(_ path: UIBezierPath, _ fill: Tone, _ ink: Tone, isPressed: Bool) {
+		if !isPressed, look.needsPlates, look.shape == .bare || look.shape == .outline { fillPlate(path, look.palette.back, ink) }
 		if look.shape == .bare, !isPressed { return }
 		if look.shape == .outline, !isPressed {
 			path.lineWidth = Size.outline
 			UIColor(look.palette.dimOnBack).setStroke()
 			return path.stroke()
 		}
-		(isPressed ? UIColor(fill) : look.seen(fill)).setFill()
+		let opacity = isPressed ? 1 : look.opacity(of: path.bounds, in: self, fill: fill, [ink])
+		UIColor(fill).withAlphaComponent(opacity).setFill()
 		path.fill()
 		if let edge = look.palette.edge(of: fill) {
 			path.lineWidth = look.edgeWidth

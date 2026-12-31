@@ -291,11 +291,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let isDigit = isPad && key.kind == .text
 		let isAlone = isDigit && look.padShape == .bare
 		if let big = model.big, key.kind == .character { return draw(key, of: big, fill: fill, isPressed: isPressed) }
+		let isWaiting = !isPressed && model.isDead(key)
+		if !isStrong, look.needsPlates, look.shape == .bare || look.shape == .outline || dress.isBare || isAlone {
+			// Without a key around it, a sign gets the color of the background, as faint as reading allows.
+			fillPlate(outline(frame, isPill: isPill), palette.back, isLoose(isAlone, isStrong) ? palette.inkOnBack : dress.ink)
+		}
 		if isPressed || !(dress.isBare || isAlone) {
-			drawShape(frame, fill, isPill: isPill, isStrong: isStrong)
+			let signs = isWaiting ? [dress.ink, palette.mark] : [dress.ink]
+			let opacity = isStrong ? 1 : look.opacity(of: frame, in: self, fill: fill, signs)
+			drawShape(frame, fill, isPill: isPill, isStrong: isStrong, opacity)
 		}
 		// Without a key around it, a sign stands on the background.
-		let isLoose = (look.shape == .bare || look.shape == .outline || isAlone) && !isStrong
+		let isLoose = isLoose(isAlone, isStrong)
 		let ink = isPressed ? palette.ink : isLoose ? palette.inkOnBack : dress.ink
 		let room = frame.width - Size.margin
 		let center = CGPoint(x: frame.midX, y: frame.midY)
@@ -307,7 +314,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let wanted = min(frame.height * Size.letter.share, Size.letter.most) * (isPad ? look.sizes.padText : look.scale)
 			// On a narrow key every letter is as small as the widest one must be, not « W » alone.
 			let size = isLetter ? min(wanted, room / Size.widest) : wanted
-			let isWaiting = !isPressed && model.isDead(key)
 			let letters = isDigit && look.hasPadLetters ? KeyboardView.padLetters[text] : nil
 			let raised = letters == nil ? 0 : size * Size.padLetters
 			drawText(
@@ -334,6 +340,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let isRead = NameRoom.isRead(Double(attributed(name, Size.name, UIColor(quiet)).size().width), in: Double(room))
 			drawText(isRead ? name : KeySign.space, center, isRead ? Size.name : Size.command, room, isLoose ? palette.inkOnBack : quiet)
 		}
+	}
+
+	/// Whether a sign stands on the background itself.
+	private func isLoose(_ isAlone: Bool, _ isStrong: Bool) -> Bool {
+		(look.shape == .bare || look.shape == .outline || isAlone) && !isStrong
+	}
+
+	/// The color of the background under a sign that has no key.
+	func fillPlate(_ path: UIBezierPath, _ tone: Tone, _ sign: Tone) {
+		UIColor(tone).withAlphaComponent(look.opacity(of: path.bounds, in: self, fill: tone, [sign])).setFill()
+		path.fill()
 	}
 
 	/// Whether a key has two round ends, whatever the form of the others.
@@ -364,8 +381,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	/// Fills a key, from a shade to another when keys swell.
-	private func fillShape(_ path: UIBezierPath, _ fill: Tone, isStrong: Bool) {
-		func seen(_ tone: Tone) -> UIColor { isStrong ? UIColor(tone) : look.seen(tone) }
+	private func fillShape(_ path: UIBezierPath, _ fill: Tone, _ opacity: CGFloat) {
+		func seen(_ tone: Tone) -> UIColor { UIColor(tone).withAlphaComponent(opacity) }
 		seen(fill).setFill()
 		guard look.shape == .swell, let context = UIGraphicsGetCurrentContext() else { return path.fill() }
 		let end = look.palette.swelled(fill)
@@ -379,7 +396,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		context.restoreGState()
 	}
 
-	private func drawShape(_ frame: CGRect, _ fill: Tone, isPill: Bool, isStrong: Bool) {
+	private func drawShape(_ frame: CGRect, _ fill: Tone, isPill: Bool, isStrong: Bool, _ opacity: CGFloat) {
 		if look.shape == .bare, !isStrong { return }
 		if look.shape == .outline, !isStrong {
 			let line = outline(frame, isPill: isPill, inset: Size.outline / 2)
@@ -388,11 +405,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			return line.stroke()
 		}
 		// Under a key one sees through, its shadow would darken it.
-		if look.shape == .relief, isStrong || look.solid == 1 {
+		if look.shape == .relief, opacity == 1 {
 			UIColor(look.palette.shadow).setFill()
 			outline(frame.offsetBy(dx: 0, dy: Size.relief), isPill: isPill).fill()
 		}
-		fillShape(outline(frame, isPill: isPill), fill, isStrong: isStrong)
+		fillShape(outline(frame, isPill: isPill), fill, opacity)
 		if let edge = look.palette.edge(of: fill) {
 			let line = outline(frame, isPill: isPill, inset: look.edgeWidth / 2)
 			line.lineWidth = look.edgeWidth

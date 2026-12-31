@@ -209,10 +209,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// Gives the views the colors and the sizes of the settings, for the screen as it is held.
 	private func dress() {
-		let look = look
-		(keys.look, bar.look) = (look, look)
+		var look = look
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.show(look)
+		look.backdrop = ground.backdrop
+		(keys.look, bar.look) = (look, look)
 		strip.show(stand.side, look.palette)
 		// A page is drawn once for all: it comes back with the new colors.
 		guard pageView != nil else { return }
@@ -260,6 +261,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		ground.frame = view.bounds
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		view.addSubview(ground)
+		ground.onDrawn = { [weak self] backdrop in
+			self?.keys.look.backdrop = backdrop
+			self?.bar.look.backdrop = backdrop
+		}
 		ground.show(look)
 		for part in [bar!, keys!] {
 			part.translatesAutoresizingMaskIntoConstraints = false

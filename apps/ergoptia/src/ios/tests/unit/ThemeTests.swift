@@ -50,10 +50,26 @@ final class ThemeTests: XCTestCase {
 			let palette = palette(settings)
 			let dress = palette.dress(.character)
 			let end = palette.swelled(dress.fill).tone
-			// White has no lighter shade: such a key is flat, as on Android.
-			XCTAssertEqual(end == dress.fill, dress.fill == .white, theme.id)
+			// White has no lighter shade and black no darker one: such a key is flat, as on Android.
+			XCTAssertEqual(end == dress.fill, [.white, .black].contains(dress.fill), theme.id)
 			XCTAssertGreaterThanOrEqual(dress.ink.contrast(with: end), Palette.textContrast, theme.id)
 		}
+	}
+
+	/// A gray, or the color of a language, just reads on a whole key: a key one sees through writes all in its ink.
+	func testOverAPictureEverythingIsInTheInk() throws {
+		var settings = try usual()
+		settings.wear(try XCTUnwrap(catalog().readyThemes.first { !$0.scene.isEmpty }))
+		let plain = palette(settings)
+		XCTAssertFalse(plain.scene.isEmpty)
+		let clear = plain.overPicture()
+		let language = Language(code: "en")
+		let dress = plain.dress(.character)
+		XCTAssertNotEqual(plain.dim, plain.ink)
+		XCTAssertNotEqual(plain.color(of: language), plain.ink)
+		XCTAssertNotEqual(plain.left(on: dress), dress.ink)
+		XCTAssertEqual([clear.dim, clear.color(of: language), clear.left(on: dress)], [plain.ink, plain.ink, dress.ink])
+		XCTAssertEqual([clear.key, clear.ink, clear.accent], [plain.key, plain.ink, plain.accent])
 	}
 
 	func testAReadyThemeComesWithItsOwnAccent() throws {

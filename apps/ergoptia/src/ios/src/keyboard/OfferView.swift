@@ -39,14 +39,16 @@ final class OfferView: UIControl {
 
 	let tip: Tip
 	private let look: Look
+	/// The bar, whose offers all hide the picture alike: they move under the finger.
+	private weak var bar: TipsBar?
 	private let key: BarChoices.TipKey
 	/// Whether the star writes it, or Space; nil when only a tap does.
 	private let isStar: Bool?
 	/// The abbreviation it comes from.
 	private let recalled: String
 
-	init(tip: Tip, look: Look, choices: BarChoices) {
-		(self.tip, self.look, key) = (tip, look, choices.tipKey)
+	init(tip: Tip, bar: TipsBar, choices: BarChoices) {
+		(self.tip, self.bar, look, key) = (tip, bar, bar.look, choices.tipKey)
 		// Only what a key writes right now shows that key: the star before a hotstring, Space before a correction.
 		if case .hotstring(let left) = tip.kind, choices.recalls {
 			recalled = "\(tip.removed)\(left) → "
@@ -106,7 +108,8 @@ final class OfferView: UIControl {
 		let whole = key.isLight ? dress ?? plain : plain
 		let corner = min(look.tipCorner, bounds.height / 2)
 		let shape = UIBezierPath(roundedRect: bounds, cornerRadius: corner)
-		(dress != nil && key.isLight ? UIColor(whole.fill) : look.seen(whole.fill)).setFill()
+		let isWhole = dress != nil && key.isLight
+		UIColor(whole.fill).withAlphaComponent(isWhole ? 1 : bar?.opacity(whole) ?? 1).setFill()
 		shape.fill()
 		let side = signWidth(bounds.height)
 		if let dress, let isStar { drawKey(dress, isStar, side, in: shape, corner) }
