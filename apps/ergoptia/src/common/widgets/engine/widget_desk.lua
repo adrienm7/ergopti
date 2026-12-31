@@ -275,6 +275,18 @@ function Desk:keep()
 	return written
 end
 
+--- Puts other widgets in the place of the present ones.
+--- @param text string What a file of widgets holds.
+--- @return boolean written
+function Desk:replace(text)
+	local has_page = self.owner.has_page
+	self.owner = Owner.fresh(text)
+	self.owner.has_page = has_page
+	local written = self:keep()
+	self:tell()
+	return written
+end
+
 --- Carries out what the page asked.
 --- @param action string
 --- @param id integer

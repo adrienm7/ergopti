@@ -19,7 +19,8 @@ no timer and no engine until a widget exists or their page opens. A widget that
 needs no statistics never asks for them and never loads them.
 
 The widgets are kept in a file of their own, with what belongs to the computer:
-their places say nothing on another one, so they are not in the settings.
+their places say nothing on another one, so they are not in the settings. The backup of
+the configuration holds them, and a reset takes them away.
 
 The drivers load these files from the app tree, under their `widgets/` folder: each
 is a generated mount of this package (manifest/paths.json `mounts`). Edit the files

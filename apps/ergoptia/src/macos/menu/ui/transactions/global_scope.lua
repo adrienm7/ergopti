@@ -229,6 +229,11 @@ function M.new(options)
 				end
 			end
 		end
+		-- The widgets have no row in config.toml: they join the composite's own part.
+		local Widgets = require("widgets.engine.widget_service")
+		if scope_id == "global" and Widgets.is_bound() then
+			registry.global = registry.global and { registry.global, Widgets.scope_participant() } or Widgets.scope_participant()
+		end
 		local remap = options.remap
 		if type(remap) == "table" and type(remap.get_enabled) == "function" and remap.get_enabled() == true then
 			if included[ConfigKeys.KEY.TAP_HOLDS] then

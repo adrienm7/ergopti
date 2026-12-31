@@ -911,7 +911,8 @@ _MI_GlobalScopeCommands(Options := unset) {
 	global _ConfigDir
 	; The clear also restores the real touchpad (TouchpadRegistryClearFromScope).
 	Selected := IsSet(Options) ? Options
-		: Map("layers_config_dir", _ConfigDir, "touchpad_restore", TouchpadRegistryRestore)
+		: Map("layers_config_dir", _ConfigDir, "touchpad_restore", TouchpadRegistryRestore,
+			"widgets_set_aside", WidgetDesk_SetAside)
 	return Map(
 		MenuCommand.SCOPE_RESTORE, (*) => ConfigGlobalScopeApply("recommended", Selected),
 		MenuCommand.SCOPE_CLEAR, (*) => ConfigGlobalScopeApply("clear", Selected))

@@ -87,6 +87,28 @@ helpers.describe("Linux global scope: registry and composition", function()
 		end)
 	end)
 
+	helpers.it("takes the desktop widgets away beside the script's own rows", function()
+		with_modules(function()
+			local trace, kept = {}, "mine"
+			package.loaded["settings.engine.scope.script_scope"] = { participant = function() return stub(trace, "script") end }
+			local Widgets = require("widgets.engine.widget_service")
+			Widgets._reset()
+			Widgets.bind({ read = function() return kept end, keep_copy = function() return true end,
+				write = function(text) kept = text; return true end })
+			local ran, failure = pcall(function()
+				local GlobalScope = require("settings.engine.scope.global_scope")
+				for _, ctx in ipairs({ { is_paused = function() return false end }, {} }) do
+					kept = "mine"
+					local committed = apply_now(GlobalScope, "recommended", GlobalScope.participants(ctx))
+					helpers.assert_eq({ committed, kept }, { true, "" })
+				end
+				helpers.assert_eq(trace, { "script:recommended", "script:release" })
+			end)
+			Widgets._reset()
+			if not ran then error(failure, 0) end
+		end)
+	end)
+
 	helpers.it("skips the gestures of a machine without a touchpad instead of refusing the row", function()
 		local names = { "gestures.adapters.touchpad_finder", "gestures.engine.manager" }
 		local saved = {}

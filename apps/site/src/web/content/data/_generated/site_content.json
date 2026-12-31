@@ -8609,7 +8609,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "A widget is a small drawing that stays on the desktop. Some show figures of the\ntyping statistics, others need none, such as the letters of the active layout: the\nstatistics are one source among others. This package decides which widgets there\nare, what is read for them and when, how each is drawn, where it stands and what\nits settings and its menu do. A system only gives its windows, its screens and its\nsources.\n\nA user without a widget pays for one read of the file that keeps them: no window,\nno timer and no engine until a widget exists or their page opens. A widget that\nneeds no statistics never asks for them and never loads them.\n\nThe widgets are kept in a file of their own, with what belongs to the computer:\ntheir places say nothing on another one, so they are not in the settings.\n\nThe drivers load these files from the app tree, under their `widgets/` folder: each\nis a generated mount of this package (manifest/paths.json `mounts`). Edit the files\nhere, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "A widget is a small drawing that stays on the desktop. Some show figures of the\ntyping statistics, others need none, such as the letters of the active layout: the\nstatistics are one source among others. This package decides which widgets there\nare, what is read for them and when, how each is drawn, where it stands and what\nits settings and its menu do. A system only gives its windows, its screens and its\nsources.\n\nA user without a widget pays for one read of the file that keeps them: no window,\nno timer and no engine until a widget exists or their page opens. A widget that\nneeds no statistics never asks for them and never loads them.\n\nThe widgets are kept in a file of their own, with what belongs to the computer:\ntheir places say nothing on another one, so they are not in the settings. The backup of\nthe configuration holds them, and a reset takes them away.\n\nThe drivers load these files from the app tree, under their `widgets/` folder: each\nis a generated mount of this package (manifest/paths.json `mounts`). Edit the files\nhere, never a mount; `npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -8640,7 +8640,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Un widget est un petit dessin qui reste sur le bureau. Certains montrent des\nchiffres des statistiques de frappe, d’autres n’en ont pas besoin, comme les lettres\nde la disposition active : les statistiques sont une source parmi d’autres. Ce\npaquet décide quels widgets existent, ce qui est lu pour eux et quand, leur dessin,\nleur place, et ce que font leurs réglages et leur menu. Un système ne donne que ses\nfenêtres, ses écrans et ses sources.\n\nSans widget, le coût est d’une lecture du fichier qui les garde : ni fenêtre, ni\nminuterie, ni moteur avant qu’un widget existe ou que leur page s’ouvre. Un widget\nsans statistiques ne les demande jamais et ne les charge jamais.\n\nLes widgets sont gardés dans leur propre fichier, avec ce qui appartient à l’ordinateur. Leur\nplace ne veut rien dire sur un autre : ils ne sont donc pas dans les réglages.\n\nLes applications chargent ces fichiers depuis leur dossier `widgets/` : chacun y est\nune copie générée de ce paquet (`mounts` de manifest/paths.json). Modifier les\nfichiers d’ici, jamais une copie ; `npm run gen` et le contrôle fait avant chaque\ncommit la réécrivent."
+							"markdown": "Un widget est un petit dessin qui reste sur le bureau. Certains montrent des\nchiffres des statistiques de frappe, d’autres n’en ont pas besoin, comme les lettres\nde la disposition active : les statistiques sont une source parmi d’autres. Ce\npaquet décide quels widgets existent, ce qui est lu pour eux et quand, leur dessin,\nleur place, et ce que font leurs réglages et leur menu. Un système ne donne que ses\nfenêtres, ses écrans et ses sources.\n\nSans widget, le coût est d’une lecture du fichier qui les garde : ni fenêtre, ni\nminuterie, ni moteur avant qu’un widget existe ou que leur page s’ouvre. Un widget\nsans statistiques ne les demande jamais et ne les charge jamais.\n\nLes widgets sont gardés dans leur propre fichier, avec ce qui appartient à l’ordinateur. Leur\nplace ne veut rien dire sur un autre : ils ne sont donc pas dans les réglages. La sauvegarde de\nla configuration les contient, et une réinitialisation les retire.\n\nLes applications chargent ces fichiers depuis leur dossier `widgets/` : chacun y est\nune copie générée de ce paquet (`mounts` de manifest/paths.json). Modifier les\nfichiers d’ici, jamais une copie ; `npm run gen` et le contrôle fait avant chaque\ncommit la réécrivent."
 						},
 						{
 							"heading": "Interface publique",
@@ -8915,6 +8915,27 @@
 						"signature": "keep()",
 						"description": "Writes the widgets and shows them as they are now.",
 						"params": [],
+						"returns": {
+							"type": "boolean",
+							"description": "written"
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/widgets/src/common/widget_desk.lua"
+					},
+					{
+						"name": "replace",
+						"kind": "function",
+						"signature": "replace(text)",
+						"description": "Puts other widgets in the place of the present ones.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "What a file of widgets holds."
+							}
+						],
 						"returns": {
 							"type": "boolean",
 							"description": "written"

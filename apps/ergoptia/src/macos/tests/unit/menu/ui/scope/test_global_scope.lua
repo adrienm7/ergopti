@@ -109,6 +109,27 @@ helpers.describe("macOS global scope", function()
 		helpers.assert_eq(global.pending(), false)
 	end)
 
+	helpers.it("takes the desktop widgets away, and brings them back when a category refuses", function()
+		local Widgets = require("widgets.engine.widget_service")
+		local kept = nil
+		Widgets._reset()
+		Widgets.bind({ read = function() return kept end, keep_copy = function() return true end,
+			write = function(text) kept = text; return true end })
+		local ran, failure = pcall(function()
+			kept = "mine"
+			local global, observed = build({}, {})
+			global.apply("recommended")
+			helpers.assert_eq({ observed.refreshes[1][1], kept }, { true, "" })
+			kept = "mine"
+			-- They are the last part, so another writer refuses through their own copy.
+			global, observed = build({}, { refuse = "metrics" })
+			global.apply("clear")
+			helpers.assert_eq({ observed.refreshes[1][1], kept }, { false, "mine" })
+		end)
+		Widgets._reset()
+		if not ran then error(failure, 0) end
+	end)
+
 	helpers.it("reverts every committed category, the remap one through its snapshot", function()
 		local trace = {}
 		local remap = remap_double(trace, true)

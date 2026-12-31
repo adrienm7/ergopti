@@ -65,6 +65,15 @@ _GlobalScopeComposition(Mode, Scenario := "late") {
 			Assert(FSWriteDurable(TapPath, TapSource . "# external edit`n"))
 		return FSWriteCreateDurable(Path, Content)
 	}
+	WidgetsAway := 0, WidgetsBack := 0
+	SetAside() {
+		WidgetsAway += 1
+		return PutBack
+	}
+	PutBack() {
+		WidgetsBack += 1
+	}
+	Fixture.options["widgets_set_aside"] := SetAside
 	Fixture.options["reload"] := Launch, Fixture.options["backup"] := Backup
 	Rendered := Menu()
 	try {
@@ -95,6 +104,9 @@ _GlobalScopeComposition(Mode, Scenario := "late") {
 		; A restore leaves the personal hotstring files as they are (#96), so
 		; only config.toml, the overrides and the tap-hold file are backed up.
 		AssertEqual(Mode == "clear" ? 12 : 3, Backups, "all stores reach one coordinated backup boundary")
+		AssertEqual(1, WidgetsAway, "every reset takes the widgets of the desktop away")
+		IsStanding := Scenario == "late" || Scenario == "absent"
+		AssertEqual(IsStanding ? 0 : 1, WidgetsBack, "a refused reset puts them back, once")
 		if Scenario == "backup" || Scenario == "external" {
 			AssertEqual(0, Launches)
 			AssertEqual("refused", Receipt["status"])
@@ -165,6 +177,7 @@ _GlobalScopeComposition(Mode, Scenario := "late") {
 			Assert(FSReadUtf8Exact(TapPath) != TapSource)
 			AssertContains(FSReadUtf8Exact(TapPath), 'unknown = "keep"')
 			Refusal.Call("native close refused")
+			AssertEqual(1, WidgetsBack, "a reload refused later puts the widgets back too")
 			AssertEqual("refused", Receipt["status"])
 		}
 		AssertEqual(ConfigSource, FSReadUtf8Exact(Fixture.path))

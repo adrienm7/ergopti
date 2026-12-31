@@ -34,6 +34,27 @@ _WidgetDesk_Kept() {
 	return Text is String ? Text : ""
 }
 
+; Takes the widgets away for a reset of the whole configuration: there is none at the
+; installation, so there is none after it. A copy stays beside them, since nothing was asked.
+; @returns {Func|Integer} What puts them back when the reset is refused, 0 without any widget.
+; @throws {Error} When they cannot be copied or taken away: the reset is refused.
+WidgetDesk_SetAside() {
+	Name := WidgetBoard_KeptAs(), Text := _WidgetDesk_Kept()
+	if Text == ""
+		return 0
+	if !ST_Set(Name . "_before_reset", Text) || !ST_Delete(Name)
+		throw Error("The desktop widgets could not be set aside.")
+	LoggerInfo("Widgets", "The desktop widgets were taken away by a reset; their copy is {1}_before_reset.", Name)
+	return _WidgetDesk_PutBack.Bind(Name, Text)
+}
+
+_WidgetDesk_PutBack(Name, Text) {
+	if ST_Set(Name, Text)
+		return true
+	LoggerError("Widgets", "The desktop widgets could not be put back after a refused reset; their copy is {1}_before_reset.", Name)
+	return false
+}
+
 ; Asks the worker for the statistics.
 _WidgetDesk_Query(Needs, Today, Done) {
 	if A_IsSuspended || !IsSet(KLPFWorker) {

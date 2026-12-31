@@ -19,6 +19,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local Service = require("widgets.engine.widget_service")
+local File = require("widgets.adapters.widget_file")
 local System = require("widgets.adapters.widget_system")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Timings = require("core.timing.engine.timings")
@@ -30,11 +31,6 @@ local LOG = "metrics.widgets"
 local _menu = nil
 local _timer = nil
 local _scan = { at = 0, is_shared = false }
-
-local function path()
-	return assert(os.getenv("HOME"), "the desktop widgets need HOME") .. "/"
-		.. require("core.fs.engine.app_dirs").macos.support_relative .. "/" .. Service.FILE
-end
 
 local function database()
 	return require("metrics.engine.journal.log_manager").get_sqlite_path()
@@ -129,13 +125,10 @@ end
 function M.start(menu)
 	_menu = menu
 	if not Service.is_bound() then
-		local FileSystem = require("core.fs.adapters.file_system")
 		Service.bind({
-			read = function() return FileSystem.exists(path()) and FileSystem.read(path()) or nil end,
-			write = function(text)
-				local folder = path():match("^(.*/)")
-				return require("settings.engine.paths").ensure_dir(folder) == true and FileSystem.write(path(), text) == true
-			end,
+			read = File.read,
+			write = function(text) return File.write(Service.FILE, text) end,
+			keep_copy = function(text) return File.write(Service.FILE_BEFORE_RESET, text) end,
 			ports = ports,
 			timings = Timings,
 			on_change = function()

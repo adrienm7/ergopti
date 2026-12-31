@@ -14,13 +14,18 @@ local WidgetMenu = require("widgets.engine.widget_menu")
 
 --- A computer whose widgets are the ones of a file.
 local function computer(text)
-	local world = { ports = 0, shown = {}, written = nil, screens = nil, changes = 0, is_on = true }
+	local world = { ports = 0, shown = {}, file = text, copy = nil, written = nil, refuses = nil, screens = nil, changes = 0, is_on = true }
 	Service._reset()
 	Service.bind({
-		read = function() return text end,
+		read = function() return world.file end,
 		write = function(written)
-			world.written = written
+			if world.refuses == "write" and written == "" then return false end
+			world.written, world.file = written, written
 			return true
+		end,
+		keep_copy = function(kept)
+			world.copy = kept
+			return world.refuses ~= "copy"
 		end,
 		timings = { ms = function() return 0 end },
 		on_change = function() world.changes = world.changes + 1 end,
@@ -124,6 +129,53 @@ local function service(helpers)
 			helpers.assert_eq(lock(), true)
 			helpers.assert_eq(Service.is_locked(), true)
 			helpers.assert_eq(Service.is_visible(), true)
+		end)
+
+		--- What one request to the widgets' part of a reset settles with.
+		local function settle(port, mode)
+			local outcome = nil
+			local function done(settled) outcome = settled end
+			if mode then port(mode, done) else port(done) end
+			return outcome
+		end
+
+		it("leaves no widget after a reset, and keeps a copy", function()
+			local world = computer(HEADER .. WIDGET)
+			Service.restore()
+			local part = Service.scope_participant()
+			helpers.assert_eq(settle(part.apply, "recommended"), true)
+			helpers.assert_eq(next(world.shown), nil, "its window is gone at once")
+			helpers.assert_eq(Service.has_widgets(), false)
+			helpers.assert_true(not world.file:find("speed", 1, true))
+			helpers.assert_eq(world.copy, HEADER .. WIDGET)
+			helpers.assert_eq(settle(part.revert), true, "a reset refused elsewhere brings them back")
+			helpers.assert_true(world.shown[1] ~= nil and Service.is_visible())
+			helpers.assert_eq(world.file, HEADER .. WIDGET)
+			helpers.assert_eq(settle(part.apply, "clear"), true)
+			part.release()
+			helpers.assert_eq(Service.has_widgets(), false)
+		end)
+
+		it("resets the widgets of a file nothing opened, and loads nothing for it", function()
+			local world = computer(HEADER .. WIDGET)
+			helpers.assert_eq(settle(Service.scope_participant().apply, "clear"), true)
+			helpers.assert_eq(world.file, "")
+			helpers.assert_eq(world.ports, 0)
+			world = computer(nil)
+			helpers.assert_eq(settle(Service.scope_participant().apply, "clear"), true)
+			helpers.assert_eq(world.copy, nil, "a user without a widget has no file more")
+			helpers.assert_eq(world.written, nil)
+		end)
+
+		it("refuses the reset it cannot carry out, and the widgets stay", function()
+			for _, refused in ipairs({ "copy", "write" }) do
+				local world = computer(HEADER .. WIDGET)
+				world.refuses = refused
+				local part = Service.scope_participant()
+				helpers.assert_eq(settle(part.apply, "clear"), false, refused)
+				helpers.assert_eq(world.file, HEADER .. WIDGET, refused)
+				helpers.assert_eq(part.pending(), false, refused)
+			end
 		end)
 
 		it("is bound once", function()

@@ -213,6 +213,9 @@ local function default_roots()
 	return {
 		{ id = "config", dir = config_dir },
 		{ id = "api_entries", name = API_ENTRIES_NAME, port = M._api_entries_port() },
+		-- Their places belong to this Mac, so they are not in the configuration folder,
+		-- which may be shared between computers.
+		{ id = "desktop_widgets", file = require("widgets.adapters.widget_file").path() },
 	}
 end
 

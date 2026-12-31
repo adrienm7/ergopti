@@ -9,7 +9,7 @@ leur menu, écrits une seule fois pour les trois ordinateurs.
 
 ## Rôle
 
-<!-- translates: 47345f6e17af -->
+<!-- translates: 43e0682c7e8c -->
 
 Un widget est un petit dessin qui reste sur le bureau. Certains montrent des
 chiffres des statistiques de frappe, d’autres n’en ont pas besoin, comme les lettres
@@ -23,7 +23,8 @@ minuterie, ni moteur avant qu’un widget existe ou que leur page s’ouvre. Un 
 sans statistiques ne les demande jamais et ne les charge jamais.
 
 Les widgets sont gardés dans leur propre fichier, avec ce qui appartient à l’ordinateur. Leur
-place ne veut rien dire sur un autre : ils ne sont donc pas dans les réglages.
+place ne veut rien dire sur un autre : ils ne sont donc pas dans les réglages. La sauvegarde de
+la configuration les contient, et une réinitialisation les retire.
 
 Les applications chargent ces fichiers depuis leur dossier `widgets/` : chacun y est
 une copie générée de ce paquet (`mounts` de manifest/paths.json). Modifier les

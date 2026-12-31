@@ -196,6 +196,40 @@ Test_DesktopWidgets_Session() {
 }
 Test("Desktop widgets: the page gets the whole state at each answer", Test_DesktopWidgets_Session)
 
+; A reset leaves no widget and keeps a copy; a reset refused brings them back.
+_WidgetDeskTest_Aside() {
+	Store := Map(), Refused := ""
+	ReadStore(Key, Default) => Store.Get(Key, Default)
+	WriteStore(Key, Value) {
+		if Refused == "write"
+			return false
+		Store[Key] := Value
+		return true
+	}
+	DeleteStore(Key) {
+		if Refused != "delete" && Store.Has(Key)
+			Store.Delete(Key)
+		return Refused != "delete"
+	}
+	UpdaterDoubles_With([[ST_Get, ReadStore], [ST_Set, WriteStore], [ST_Delete, DeleteStore]], Play)
+	Play() {
+		AssertEqual(0, WidgetDesk_SetAside(), "a user without a widget keeps nothing more")
+		AssertEqual(0, Store.Count)
+		Store["desktop_widgets"] := "mine"
+		PutBack := WidgetDesk_SetAside()
+		AssertFalse(Store.Has("desktop_widgets"))
+		AssertEqual("mine", Store["desktop_widgets_before_reset"])
+		AssertTrue(PutBack.Call())
+		AssertEqual("mine", Store["desktop_widgets"])
+		for Step in ["write", "delete"] {
+			Refused := Step
+			AssertThrows(WidgetDesk_SetAside, "the reset is refused: " . Step)
+			AssertEqual("mine", Store["desktop_widgets"], Step)
+		}
+	}
+}
+Test("Desktop widgets: a reset takes them away and keeps a copy", _WidgetDeskTest_Aside)
+
 ; Words cross the disk sealed, and figures and days as they are.
 Test_DesktopWidgets_Reading() {
 	AssertEqual("days:730 words:30", WidgetReading_Ask([{ What: "days", Days: 730 }, { What: "words", Days: 30 }]))

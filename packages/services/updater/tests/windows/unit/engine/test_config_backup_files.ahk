@@ -324,6 +324,39 @@ _UpdBkf_Restored(Folder, Rules) {
 Test("Settings backup: putting one back saves the current settings first (config-backup-files)",
 	() => _UpdBkf_With(_UpdBkf_Restored))
 
+; The widgets of the desktop are in the store of the computer, not in the settings folder.
+_UpdBkf_WidgetsKept(Folder, Rules) {
+	_UpdBkf_Write(Folder . "\config.toml", "a")
+	Store := Map("desktop_widgets", "ergopti-widgets`n1`té`n"), IsRefused := false
+	ReadStore(Key) => { Ok: true, Value: Store.Get(Key, "") }
+	WriteStore(Key, Value) {
+		if IsRefused
+			return false
+		Store[Key] := Value
+		return true
+	}
+	Doubles := [[ST_ReadExact, ReadStore], [ST_Set, WriteStore]]
+	UpdaterDoubles_With(Doubles, () => _UpdBkf_Replacing(Folder, Play))
+	Play() {
+		Kept := Store["desktop_widgets"]
+		Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
+		Copy := Record["path"] . "\desktop_widgets\desktop_widgets.txt"
+		AssertEqual(Kept, FileRead(Copy, "UTF-8"))
+		AssertContains(FileRead(Record["path"] . "\backup.json", "UTF-8"),
+			'{"root":"desktop_widgets","path":"desktop_widgets.txt"}')
+		Store["desktop_widgets"] := "others"
+		AssertEqual(Record["id"], ConfigBackup_Latest(Folder, "pre_install", Rules)["id"])
+		AssertTrue(ConfigBackup_Restore(Folder, Record["id"], Rules, _UpdBkf_Clock(1))["ok"])
+		AssertEqual(Kept, Store["desktop_widgets"], "the widgets of the backup are back")
+		IsRefused := true
+		AssertEqual("write", ConfigBackup_Restore(Folder, Record["id"], Rules, _UpdBkf_Clock(2))["reason"])
+		FileDelete(Copy)
+		AssertEqual(0, ConfigBackup_Latest(Folder, "pre_install", Rules), "a backup that lost them is not whole")
+		AssertEqual("missing", ConfigBackup_Restore(Folder, Record["id"], Rules, _UpdBkf_Clock(3))["reason"])
+	}
+}
+Test("Settings backup: the widgets of the desktop are saved and put back (config-backup-files)", () => _UpdBkf_With(_UpdBkf_WidgetsKept))
+
 _UpdBkf_NotRestored(Folder, Rules) {
 	_UpdBkf_Write(Folder . "\a.toml", "old a"), _UpdBkf_Write(Folder . "\b.toml", "old b")
 	Saved := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock(1))

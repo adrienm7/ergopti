@@ -242,6 +242,18 @@ ConfigBackup_Create(ConfigDir, Kind, Tag := "", FromVersion := "", Rules := Conf
 			throw Error("Configuration backup failed copying '" . Relative . "' to '" . Copy . "'.")
 		FilesJson.Push('{"root":"config","path":' . JsonStringLiteral(Relative) . "}")
 	}
+	; The widgets of the desktop: their places belong to this computer, so they are kept in
+	; its store and not in the configuration folder, which may be shared between computers.
+	Widgets := _ConfigBackup_Widgets()
+	if Widgets != "" {
+		Copy := _ConfigBackup_WidgetsCopy(BackupPath)
+		SplitPath(Copy, &CopyName, &CopyDir)
+		FSEnsureDirectoryStrict(CopyDir)
+		if !FSWriteCreateDurable(Copy, Widgets)
+			throw Error("Configuration backup failed writing the desktop widgets.")
+		_ConfigBackup_RequireManifest(Copy, Widgets)
+		FilesJson.Push('{"root":' . JsonStringLiteral(WidgetBoard_KeptAs()) . ',"path":' . JsonStringLiteral(CopyName) . "}")
+	}
 	Manifest := "{"
 		. '"schema_version":' . CONFIG_BACKUP_SCHEMA_VERSION
 		. ',"id":' . JsonStringLiteral(Id)
@@ -257,6 +269,17 @@ ConfigBackup_Create(ConfigDir, Kind, Tag := "", FromVersion := "", Rules := Conf
 	return Map("id", Id, "path", BackupPath, "kind", Kind, "created_at", Time["iso"], "tag", Tag,
 		"from_version", FromVersion, "files", Files)
 }
+
+; What the store of this computer holds for the widgets, "" without any.
+_ConfigBackup_Widgets() {
+	Read := ST_ReadExact(WidgetBoard_KeptAs())
+	if !Read.Ok || !(Read.Value is String)
+		throw Error("Configuration backup failed reading the desktop widgets.")
+	return Read.Value
+}
+
+; Where a backup holds the widgets: the place macOS and Linux give them.
+_ConfigBackup_WidgetsCopy(BackupPath) => BackupPath . "\" . WidgetBoard_KeptAs() . "\" . WidgetBoard_KeptAs() . ".txt"
 
 ; A successful create does not prove that the published manifest still holds
 ; the encoded bytes. Refuse the backup on any read failure or mismatch.
@@ -320,7 +343,13 @@ _ConfigBackup_Load(ConfigDir, Id, Rules) {
 	Files := []
 	Seen := Map()
 	Seen.CaseSense := "Off"
+	HasWidgets := false
 	for _, BackupFile in Record["files"] {
+		if BackupFile is Map && !HasWidgets && BackupFile.Get("root", 0) == WidgetBoard_KeptAs()
+				&& BackupFile.Get("path", 0) == WidgetBoard_KeptAs() . ".txt" {
+			HasWidgets := true
+			continue
+		}
 		if !(BackupFile is Map) || !BackupFile.Has("root") || BackupFile["root"] != "config" || !BackupFile.Has("path")
 				|| !ConfigBackup_IsContained(BackupFile["path"])
 			return 0
@@ -333,8 +362,12 @@ _ConfigBackup_Load(ConfigDir, Id, Rules) {
 		"created_at", Record["created_at"],
 		"tag", Record["tag"],
 		"from_version", Record["from_version"],
-		"files", Files)
+		"files", Files, "has_widgets", HasWidgets)
 }
+
+; The widgets a backup holds; "" when it holds none.
+; @throws {Error} When their copy is missing or unreadable.
+_ConfigBackup_WidgetsOf(Record) => Record["has_widgets"] ? FSReadStrict(_ConfigBackup_WidgetsCopy(Record["path"])) : ""
 
 ; Collision suffixes are decimal counters, not lexicographic names: the
 ; tenth backup in one second must sort after the ninth. Compare digits by
@@ -376,6 +409,9 @@ ConfigBackup_Latest(ConfigDir, Kind, Rules := ConfigBackup_Rules()) {
 		}
 		Record := Candidates.RemoveAt(Best)
 		Complete := true
+		try _ConfigBackup_WidgetsOf(Record)
+		catch
+			Complete := false
 		for _, Relative in Record["files"] {
 			try FSReadBytesStrict(_ConfigBackup_Join(Record["path"], "config/" . Relative))
 			catch {
@@ -407,6 +443,11 @@ ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := Co
 			return Map("ok", false, "reason", "missing", "pre", 0)
 		}
 	}
+	try Widgets := _ConfigBackup_WidgetsOf(Record)
+	catch {
+		try LoggerError("ConfigBackup", "Restore refused: the desktop widgets are missing from the backup.")
+		return Map("ok", false, "reason", "missing", "pre", 0)
+	}
 	try Pre := ConfigBackup_Create(ConfigDir, "pre_restore", "", Record["from_version"], Rules, ClockFn)
 	catch as Err {
 		try LoggerError("ConfigBackup", "Restore refused: the current configuration could not be backed up ({1}).", Err.Message)
@@ -418,6 +459,10 @@ ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := Co
 				Relative, Detail, Pre["path"])
 			return Map("ok", false, "reason", "write", "pre", Pre)
 		}
+	}
+	if Widgets != "" && !ST_Set(WidgetBoard_KeptAs(), Widgets) {
+		try LoggerError("ConfigBackup", "Restore failed writing the desktop widgets; the replaced configuration is in {1}.", Pre["path"])
+		return Map("ok", false, "reason", "write", "pre", Pre)
 	}
 	try LoggerSuccess("ConfigBackup", "Configuration restored from {1} ({2} file(s)).", Record["path"], Record["files"].Length)
 	return Map("ok", true, "reason", "", "pre", Pre)

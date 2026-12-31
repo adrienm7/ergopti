@@ -17,6 +17,7 @@
 local M = {}
 
 local Service = require("widgets.engine.widget_service")
+local File = require("widgets.adapters.widget_file")
 local Timings = require("core.timing.engine.timings")
 
 local SHELL = "/bin/sh"
@@ -24,10 +25,6 @@ local SHELL = "/bin/sh"
 -- What the daemon hands at each turn.
 local _daemon = nil
 local _scan = { at = 0, is_shared = false }
-
-local function path()
-	return require("settings.engine.paths").state(Service.FILE)
-end
 
 --- When a file last changed, in seconds, 0 without one or for an empty one: a reader
 --- can leave an empty log beside the history.
@@ -114,8 +111,9 @@ end
 function M.start(daemon)
 	_daemon = daemon
 	Service.bind({
-		read = function() return require("core.fs.adapters.file_system").read_bounded(path(), Timings.count("limits", "widgets_file_bytes")) end,
-		write = function(text) return require("core.fs.engine.private_file").replace(path(), text) == true end,
+		read = function() return File.read(Timings.count("limits", "widgets_file_bytes")) end,
+		write = function(text) return File.write(Service.FILE, text) end,
+		keep_copy = function(text) return File.write(Service.FILE_BEFORE_RESET, text) end,
 		ports = ports,
 		timings = Timings,
 		on_change = daemon.on_change,

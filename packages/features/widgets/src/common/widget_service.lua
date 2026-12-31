@@ -20,11 +20,13 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "metrics.widgets"
 --- The file of the widgets, in the folder of what belongs to this computer.
 M.FILE = "desktop_widgets.txt"
+--- What a reset took away, beside it: nothing was asked before.
+M.FILE_BEFORE_RESET = "desktop_widgets_before_reset.txt"
 
 local _host = nil
 local _desk = nil
 
---- @param host table { read() -> text|nil, write(text) -> boolean, ports() -> the other ports of widget_desk.lua,
+--- @param host table { read() -> text|nil, write(text) -> boolean, keep_copy(text) -> boolean what a reset takes away, ports() -> the other ports of widget_desk.lua,
 ---   timings the registry of the system, on_change() called when the menu has another tick to draw }
 function M.bind(host)
 	if _host then error("the desktop widgets are bound already", 2) end
@@ -102,6 +104,42 @@ function M.toggle(open, field)
 	if not M.has_widgets() then return open("gallery") end
 	_desk:toggle(field)
 	return true
+end
+
+--- Puts other widgets in the place of the present ones, on the desktop and in the file.
+--- @param text string
+--- @return boolean written
+local function replace(text)
+	if _desk then return _desk:replace(text) end
+	return _host.write(text) == true
+end
+
+--- The part of the widgets in a reset of the whole configuration: there is none at the
+--- installation, so there is none after it. A reset refused elsewhere brings them back.
+--- @return table participant See settings/engine/scope/participant.lua.
+function M.scope_participant()
+	local before = nil
+	local owner = {
+		revert = function() return before == nil or replace(before) end,
+		release = function() before = nil end,
+		pending = function() return false end,
+		retry_restore = function() return true end,
+	}
+	return require("settings.engine.scope.participant").synchronous({
+		owner = function() return owner end,
+		apply = function()
+			local text = _host.read()
+			if text == nil or text == "" then return true end
+			if _host.keep_copy(text) ~= true then return false, "the widgets could not be copied" end
+			if not replace("") then
+				replace(text)
+				return false, "the widgets could not be written"
+			end
+			before = text
+			Logger.info(LOG, "The desktop widgets were taken away by a reset; their copy is %s.", M.FILE_BEFORE_RESET)
+			return true
+		end,
+	})
 end
 
 --- Test seam: forgets the desk and its ports.

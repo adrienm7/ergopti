@@ -235,7 +235,7 @@ helpers.describe("configuration backup refusals (Linux)", function()
 			write(at.path, '{"entries":[{"token":"sk-1"}]}')
 			local ids = {}
 			for _, root in ipairs(assert(t.Backup._default_roots())) do ids[#ids + 1] = root.id end
-			helpers.assert_eq(ids, { "config", "settings_store" })
+			helpers.assert_eq(ids, { "config", "settings_store", "desktop_widgets" })
 			helpers.assert_true(t.said("warn updater.engine.config_backup The backup leaves '" .. at.path
 				.. "' out: 1 API key(s) there are still plaintext."), table.concat(t.lines, "\n"))
 		end, { ["ai.engine.settings.api_entries"] = { path = function() return at.path end } })

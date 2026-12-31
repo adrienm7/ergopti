@@ -55,9 +55,37 @@ ConfigGlobalScopeApply(Mode, Options := unset) {
 	; The global clear composes the Gestures clear, so it also puts the touchpad
 	; back to its system state, before the commit for the reason _GES_ApplyScope gives.
 	Touchpad := Mode == "clear" ? TouchpadRegistryClearFromScope(Selected) : ""
-	Receipt := ConfigScopeCommitOperations("global", Mode, Operations, Selected, Files)
+	Receipt := _ConfigGlobalScopeCommit(Mode, Operations, Selected, Files)
 	if (Touchpad != "")
 		Receipt["touchpad"] := Touchpad
+	return Receipt
+}
+
+; The widgets of the desktop have no row in config.toml: the "widgets_set_aside" port takes
+; them away before the commit, and every refusal, the late one of a reload too, puts them back.
+_ConfigGlobalScopeCommit(Mode, Operations, Selected, Files) {
+	PutBack := Selected.Has("widgets_set_aside") ? Selected["widgets_set_aside"].Call() : 0
+	if !HasMethod(PutBack, "Call")
+		return ConfigScopeCommitOperations("global", Mode, Operations, Selected, Files)
+	ReloadFn := Selected.Get("reload", ReloadPreservingSuspend)
+	Options := Selected.Clone(), IsBack := false
+	Restore() {
+		if !IsBack
+			PutBack.Call()
+		IsBack := true
+	}
+	Refused(Refuse, *) {
+		Restore()
+		Refuse.Call()
+	}
+	Options["reload"] := (Done, Bundle, Refuse) => ReloadFn.Call(Done, Bundle, Refused.Bind(Refuse))
+	try Receipt := ConfigScopeCommitOperations("global", Mode, Operations, Options, Files)
+	catch as Err {
+		Restore()
+		throw Err
+	}
+	if Receipt["status"] == "refused" || Receipt["status"] == "recovery_required"
+		Restore()
 	return Receipt
 }
 

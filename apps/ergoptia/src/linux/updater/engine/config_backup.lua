@@ -194,6 +194,9 @@ local function default_roots()
 			"Configuration backup refused: the settings store path is unknown."
 	end
 	roots[#roots + 1] = { id = "settings_store", file = Storage.path() }
+	-- The widgets of the desktop: their places belong to this computer, so they are
+	-- not in the configuration folder, which may be shared between computers.
+	roots[#roots + 1] = { id = "desktop_widgets", file = require("widgets.adapters.widget_file").path() }
 	-- The remote API entries: Windows keeps them in api_entries.json inside
 	-- the configuration folder, so its backups hold them; here they live
 	-- beside storage.json. The file names each key by its secret-service

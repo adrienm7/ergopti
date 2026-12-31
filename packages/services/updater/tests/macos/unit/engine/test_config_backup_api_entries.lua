@@ -48,7 +48,10 @@ helpers.describe("macOS configuration backup: API entries (backup-api-entries)",
 			local api = root_of(roots, "api_entries")
 			helpers.assert_true(api ~= nil, "the API entries are backed up, as on Windows and Linux")
 			helpers.assert_eq(api.name, "api_entries.json")
-			helpers.assert_eq(#roots, 2, "no other hs.settings value is copied")
+			local widgets = root_of(roots, "desktop_widgets")
+			helpers.assert_true(widgets ~= nil and widgets.file:find("/desktop_widgets.txt", 1, true) ~= nil,
+				"the widgets of the desktop are backed up from their own file")
+			helpers.assert_eq(#roots, 3, "no other hs.settings value is copied")
 		end)
 	end)
 

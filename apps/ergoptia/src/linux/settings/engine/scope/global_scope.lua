@@ -52,6 +52,9 @@ function M.participants(ctx)
 	if type(ctx.is_paused) == "function" then
 		registry.global = require("settings.engine.scope.script_scope").participant()
 	end
+	-- The widgets have no row in config.toml: they join the composite's own part.
+	local Widgets = require("widgets.engine.widget_service")
+	if Widgets.is_bound() then registry.global = registry.global and { registry.global, Widgets.scope_participant() } or Widgets.scope_participant() end
 	if ctx.tap_holds then registry.tap_holds = require("tap_hold.engine.scope").participant() end
 	if ctx.shortcuts then registry.shortcuts = require("shortcuts.engine.scope").participant() end
 	-- Without a touchpad the gestures are skipped and reported: their
