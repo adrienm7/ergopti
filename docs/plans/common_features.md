@@ -130,25 +130,49 @@ user's permission ([page](https://developer.apple.com/documentation/contacts/acc
 
 ## Proposed lots
 
-Lots of one wave touch different files as far as could be seen. All start from the tips above once they are joined.
+The numbers M and K are those of [competitor_features.md](competitor_features.md), which compares ours with the
+competitors. Lots of one wave touch different files as far as could be seen. All start from the tips above once they
+are joined. The page of settings itself belongs to `phone_settings`: a lot only adds its rows.
 
-| Lot                                         | Holds                                               | Hours  | Waits for                                 |
-| ------------------------------------------- | --------------------------------------------------- | ------ | ----------------------------------------- |
-| 1. The tables tell the truth                | the corrections above, with a check on the evidence | 2      | nothing                                   |
-| 2. iOS catches up                           | P1, P2                                              | 4      | `ios-boards-rest`                         |
-| 3. Addresses and languages of the computers | C2, C10                                             | 6      | nothing                                   |
-| 4. Layout by a key                          | C6                                                  | 5      | nothing                                   |
-| 5. Typography on phones, units on computers | P4, C3                                              | 6 to 8 | nothing; shares its rules, so one session |
-| 6. Personal hotstrings of the phones        | P3                                                  | 6      | `android-typing-rest`                     |
-| 7. Capitals of the computers                | C1                                                  | 6      | lot 3 (same word layer)                   |
-| 8. Country and earlier words                | C9, C11                                             | 6      | lot 7                                     |
-| 9. Sounds of the computers                  | C4                                                  | 5      | `phone_feedback`                          |
-| 10. Problems and news on phones             | P19, P9                                             | 6      | nothing                                   |
-| 11. Hotstring choices of the phones         | P8, P16                                             | 5      | lot 6                                     |
-| 12. Practice on phones                      | P6                                                  | 6      | `phone_modes`                             |
-| 13. Workflows on iOS                        | P7                                                  | 6      | the maintainer                            |
-| 14. Pictures                                | C8, P5 without the GIF search                       | 6      | nothing                                   |
-| 15. Contacts of the computers               | C12                                                 | 6      | lot 3                                     |
-| 16. Accents by holding a key                | C5                                                  | 8      | the maintainer: before or after Rust      |
+First wave, phones, small ones at once:
 
-Later, or if asked: C7, C13 to C16, C18 to C20, P10 to P15, P17, P21, O1, O3, O4. After 2.0: C17, P18, P20.
+| Lot                          | Holds                            | Hours | Waits for                                 |
+| ---------------------------- | -------------------------------- | ----- | ----------------------------------------- |
+| A. Space, slides and accents | M1, M6, M16, M15                 | 6     | nothing; the settings most asked for      |
+| B. Emojis                    | M24                              | 4     | nothing                                   |
+| C. iOS catches up            | P1, P2                           | 4     | `ios-boards-rest`                         |
+| D. Signs and spaces          | M2, P4, and C3 for the computers | 6     | nothing; shares its rules, so one session |
+| E. Words of the user         | M8, M9, M11, M7                  | 6     | nothing                                   |
+| F. Sizes                     | M4, M19                          | 6     | `phone_modes`                             |
+
+Then the phones:
+
+| Lot                        | Holds                         | Hours | Waits for             |
+| -------------------------- | ----------------------------- | ----- | --------------------- |
+| G. Drawn words             | M3, M14                       | 6     | lot A (same slides)   |
+| H. Personal hotstrings     | P3                            | 6     | `android-typing-rest` |
+| I. Page to move and select | M10, M12, M13                 | 6     | lot A                 |
+| J. Problems and news       | P19, P9                       | 6     | nothing               |
+| K. Hotstring choices       | P8, P16                       | 5     | lot H                 |
+| L. Practice                | P6                            | 6     | `phone_modes`         |
+| M. Pictures                | C8, P5 without the GIF search | 6     | nothing               |
+| N. Look                    | M20, M21, M22, M5             | 6     | lot F                 |
+| O. Workflows on iOS        | P7                            | 6     | the maintainer        |
+
+The computers, beside the phones:
+
+| Lot                          | Holds                                                         | Hours | Waits for                            |
+| ---------------------------- | ------------------------------------------------------------- | ----- | ------------------------------------ |
+| 1. The tables tell the truth | the corrections above, with a check on the evidence           | 2     | nothing                              |
+| 2. Addresses and languages   | C2, C10                                                       | 6     | nothing                              |
+| 3. Layout by a key           | C6                                                            | 5     | nothing                              |
+| 4. Capitals                  | C1                                                            | 6     | lot 2 (same word layer)              |
+| 5. Country and earlier words | C9, C11                                                       | 6     | lot 4                                |
+| 6. Sounds                    | C4                                                            | 5     | `phone_feedback`                     |
+| 7. Forms in a hotstring      | K1, first the shared part and one system, then the two others | 8     | nothing; two sessions                |
+| 8. Paste as another format   | K10                                                           | 5     | the clipboard history joined         |
+| 9. Contacts                  | C12                                                           | 6     | lot 2                                |
+| 10. Accents by holding a key | C5                                                            | 8     | the maintainer: before or after Rust |
+
+Later, or if asked: C7, C13 to C16, C18 to C20, P10 to P15, P17, P21, O1, O3, O4, M17, M18, M23, M25, K2, K4, K8, K9,
+K11. With the Rust engine, or after 2.0: C17, P18, P20, K3, K5, K6, K7.
