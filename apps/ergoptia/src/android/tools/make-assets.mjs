@@ -382,30 +382,6 @@ function pen() {
 	penCases(data);
 }
 
-/** The dots of every cell. */
-const CELLS = Array.from({ length: 63 }, (_, cell) =>
-	[1, 2, 3, 4, 5, 6].filter((dot) => ((cell + 1) >> (dot - 1)) & 1).join('')
-);
-
-/** Every pair of cells, then every three of those that say how the others are read: a sign may stand anywhere. */
-function brailleSweep(base, more) {
-	const written = (texts) =>
-		base.letters.filter(({ text }) => texts.includes(text)).map(({ dots }) => dots);
-	const special = [
-		...[base.capital, base.number, base.letter, more.emphasis].filter(Boolean),
-		...written("'-,ab"),
-		...['€', '['].flatMap((sign) => base.pairs.find(({ text }) => text === sign).dots.split(' ')),
-		...more.closes.map(({ dots }) => dots).filter((dots) => !dots.includes(' '))
-	];
-	const cells = [...new Set(special)];
-	return [
-		...CELLS.flatMap((one) => CELLS.map((two) => `${one} ${two}`)),
-		...cells.flatMap((one) =>
-			cells.flatMap((two) => cells.map((three) => `${one} ${two} ${three}`))
-		)
-	];
-}
-
 /** What braille-words.cjs reads of known words, with the words of the phone and without: BrailleWords.java must read the same. */
 function brailleCases(codes) {
 	const lines = Object.entries(brailleWords.CASES).flatMap(([id, { likely, cells }]) => {
@@ -414,7 +390,7 @@ function brailleCases(codes) {
 			(words) =>
 				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
 		);
-		return [...cells.map(([dots]) => dots), ...brailleSweep(base, more)].map((dots) =>
+		return [...cells.map(([dots]) => dots), ...brailleMixed.swept(base, more)].map((dots) =>
 			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
 		);
 	});

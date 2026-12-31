@@ -32,7 +32,7 @@ const IOS = repoPaths.abs('ergoptia.ios');
  * @param {string} name The script.
  * @param {string[]} args Its arguments.
  * @param {{result?: object, platform?: string, fakes?: object}} [options]
- * @returns {{calls: Array, code: number, out: string[]}} What it started and gave back.
+ * @returns {{calls: Array, code: number, out: string[], process: object, said: object}} What it started and gave back.
  */
 function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {} } = {}) {
 	const calls = [];
@@ -49,7 +49,7 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
 	});
-	return { calls, code, out: loaded?.console.out ?? [] };
+	return { calls, code, out: loaded?.console.out ?? [], process, said: loaded?.console };
 }
 
 test('each Android command starts its tool with its own arguments', () => {
@@ -59,12 +59,11 @@ test('each Android command starts its tool with its own arguments', () => {
 		[['bench', '--quick', '2'], 'bench.cjs', ['--quick', '2']],
 		[['pictures'], 'make-pictures.cjs', []],
 		[['store'], 'store-pictures.cjs', []]
-	])
-		assert.deepEqual(run('android.cjs', args), {
-			calls: [['/bin/node', ANDROID(script), ...passed]],
-			code: -1,
-			out: []
-		});
+	]) {
+		const { calls, code, out } = run('android.cjs', args);
+		assert.deepEqual(calls, [['/bin/node', ANDROID(script), ...passed]]);
+		assert.deepEqual([code, out], [-1, []]);
+	}
 });
 
 test('an Android command that is not whole starts nothing', () => {
@@ -143,20 +142,45 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		script('make-resources.mjs'),
 		script('make-project.mjs')
 	]);
-	const [resources, swift, ...more] = run('ios.cjs', ['unit']).calls;
-	assert.deepEqual(resources, script('make-resources.mjs'));
-	assert.deepEqual(swift.slice(0, 6), [
-		...['swift', 'test', '--package-path', IOS, '--scratch-path'],
-		path.join(IOS, 'out', 'core')
-	]);
-	assert.ok(swift.includes('-enable-testing') && swift.includes('-assert-config'));
-	assert.deepEqual(more, []);
 	assert.deepEqual(run('ios.cjs', ['simulator', 'iPhone 16', 'iPad']).calls, [
 		[...script('run-simulator.mjs'), 'iPhone 16', 'iPad']
 	]);
-	for (const args of [[], ['units'], ['prepare', 'x'], ['unit', 'x']])
+	for (const args of [
+		[],
+		['units'],
+		['prepare', 'x'],
+		['unit', 'x'],
+		['unit', '--raise', '--places']
+	])
 		assert.throws(
 			() => run('ios.cjs', args),
-			/^Error: usage: ios\.cjs prepare \| unit \| ipa \[variant\] \| check-ipa <file> \| simulator/
+			/^Error: usage: ios\.cjs prepare \| unit \[--places \| --raise\] \| ipa \[variant\] \| check-ipa <file> \| simulator/
 		);
+});
+
+test('the tests of iOS are measured on Linux and only run on a Mac', async () => {
+	const unit = (args, { platform, wrong } = {}) => {
+		const asked = [];
+		const measured = async (options) => {
+			asked.push(options);
+			if (wrong) throw new Error(wrong);
+		};
+		const swift = { measured, plain: () => asked.push('plain') };
+		return {
+			...run('ios.cjs', ['unit', ...args], {
+				...(platform && { platform }),
+				fakes: { '../coverage/phones/swift.cjs': swift }
+			}),
+			asked
+		};
+	};
+	const { calls, asked, code } = unit([]);
+	assert.deepEqual(calls, [['/bin/node', path.join(IOS, 'tools', 'make-resources.mjs')]]);
+	assert.deepEqual([asked, code], [[{}], -1]);
+	assert.deepEqual(unit(['--places']).asked, [{ places: true }]);
+	assert.deepEqual(unit(['--raise']).asked, [{ raise: true }]);
+	assert.deepEqual(unit([], { platform: 'darwin' }).asked, ['plain']);
+	const red = unit([], { wrong: 'swift failed (1)' });
+	await new Promise(setImmediate);
+	assert.deepEqual([red.process.exitCode, red.said.err], [1, ['swift failed (1)']]);
 });

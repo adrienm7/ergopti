@@ -81,7 +81,7 @@ const PAGES = {
 };
 
 /**
- * What the texts of the shortcuts and of the workflows are made of, as it is: their rules hold these files to one
+ * What the texts of the shortcuts, the workflows and the French spaces are made of, as it is: their rules hold these files to one
  * another, so stand-ins would only repeat them.
  */
 const REAL = [
@@ -93,7 +93,8 @@ const REAL = [
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
-	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
+	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
 ];
 
 /**
