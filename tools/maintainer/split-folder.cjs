@@ -22,6 +22,8 @@
  *   --helpers  a JSON list of the test helpers that take a tool of a split folder by its
  *              bare name: { files: a glob, call: their names as a pattern, folder }.
  *              Without `call`, the files list such tools, each a whole text in quotes.
+ *   --since    a commit: rewrites only the files that differ from it, which are those a
+ *              merge brought to a tree that had moved.
  *   --touched  writes the rewritten paths, one per line, for an exact `git add`.
  *
  * FEATURES & RATIONALE:
@@ -72,13 +74,13 @@ function git(args) {
 /**
  * Parses the command line.
  * @param {string[]} argv
- * @returns {{map: string|null, range: string|null, apply: boolean, touched: string|null, helpers: string|null}}
+ * @returns {{map: string|null, range: string|null, apply: boolean, touched: string|null, helpers: string|null, since: string|null}}
  */
 function parseArgs(argv) {
-	const opts = { map: null, range: null, apply: false, touched: null, helpers: null };
+	const opts = { map: null, range: null, apply: false, touched: null, helpers: null, since: null };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--apply') opts.apply = true;
-		else if (['--map', '--range', '--touched', '--helpers'].includes(argv[i])) {
+		else if (['--map', '--range', '--touched', '--helpers', '--since'].includes(argv[i])) {
 			if (i + 1 >= argv.length) throw new Error(`${argv[i]} needs a value.`);
 			opts[argv[i].slice(2)] = argv[++i];
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
@@ -252,13 +254,20 @@ function main() {
 	const { places, moves, gone } = planSplit(rows, tracked);
 	const mapRel = opts.map && path.relative(ROOT, path.resolve(opts.map)).replaceAll('\\', '/');
 
-	const { rewrites, mentions } = followReferences(
+	let { rewrites, mentions } = followReferences(
 		tracked,
 		moves,
 		places,
 		mapRel,
 		readHelpers(opts.helpers)
 	);
+	if (opts.since) {
+		const differs = new Set(
+			gitPaths(ROOT, ['diff', '--name-only', '--no-renames', '-z', opts.since])
+		);
+		const origin = new Map(moves.map(({ from, to }) => [to, from]));
+		rewrites = rewrites.filter(({ file }) => differs.has(origin.get(file) ?? file));
+	}
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
 	console.log(
 		`  ${moves.length} files to move, ${places.size - moves.length - gone.length} already in place`

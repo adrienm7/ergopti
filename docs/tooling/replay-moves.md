@@ -55,6 +55,17 @@ Everything is data in `tools/maintainer/moves/`:
    keeps it, its paths moved; only the others are observed again, with those that
    `observed` names in groups.json: their reads depend on where a file stands.
 
+## After a merge that brings files to the old places
+
+```sh
+npm run replay:moves -- --late <commit before the merge> --apply --commit
+```
+
+Every group marked `landed` in `groups.json` is applied again: the files another
+branch added at the places it left go to the new ones, and the old names in the files
+the merge changed are rewritten, by the rows and by the `files` replacements. A file no row places
+stops the command. `test:tool-roots` refuses a tree that still holds such a file.
+
 ## When a replay stops
 
 - **« found 0 times, expected once »**: the line changed on `dev`. Read it, then

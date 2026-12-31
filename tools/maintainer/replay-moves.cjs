@@ -14,6 +14,10 @@
  * USAGE:
  *   npm run replay:moves -- --list
  *   npm run replay:moves -- --group <id> [--group <id>...] [--apply] [--commit]
+ *   npm run replay:moves -- --late <commit before the merge> [--apply] [--commit]
+ *   --late    after a merge: move the files the other branch added at the places the
+ *             landed groups left, and rewrite the old names in the files it changed. A
+ *             file no row places stops it
  *   --apply   act on a clean tree and stage the result (dry run without it)
  *   --no-gen  leave the generators out, to read a rehearsal sooner
  *   --commit  with --apply, commit each group with its message, every hook on. Several
@@ -64,24 +68,27 @@ const RECORDER = 'record:check-scans';
 /** The commits that follow the groups. */
 const SETTLED = 'chore(tools): settle the pins, tables and counts after the moves';
 const RECORDED = 'chore(tools): record what the checks read at the new places';
+const LATE = 'refactor(tools): move what came at the old places after the moves';
 
 /**
  * Parses the command line.
  * @param {string[]} argv
- * @returns {{list: boolean, groups: string[], apply: boolean, commit: boolean, gen: boolean}}
+ * @returns {{list: boolean, groups: string[], late: string|null, apply: boolean, commit: boolean, gen: boolean}}
  */
 function parseArgs(argv) {
-	const opts = { list: false, groups: [], apply: false, commit: false, gen: true };
+	const opts = { list: false, groups: [], late: null, apply: false, commit: false, gen: true };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--list') opts.list = true;
 		else if (argv[i] === '--apply') opts.apply = true;
+		else if (argv[i] === '--late' && argv[i + 1]) opts.late = argv[++i];
 		else if (argv[i] === '--commit') opts.commit = true;
 		else if (argv[i] === '--no-gen') opts.gen = false;
 		else if (argv[i] === '--group' && argv[i + 1]) opts.groups.push(argv[++i]);
 		else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
 	if (opts.commit && !opts.apply) throw new Error('--commit needs --apply.');
-	if (opts.list === opts.groups.length > 0) throw new Error('Give either --list or --group.');
+	if ([opts.list, opts.late !== null, opts.groups.length > 0].filter(Boolean).length !== 1)
+		throw new Error('Give either --list, --group or --late.');
 	return opts;
 }
 
@@ -118,10 +125,11 @@ const stageAll = () => git('add', '-A', '--', '.');
  * A split group: moves its files and follows their references.
  * @param {object} group
  * @param {string[]} apply `--apply`, or nothing for a dry run.
+ * @param {string|null} [since] The commit whose files stay as they are, as split-folder reads it.
  * @returns {[string, string][]} Former and new path of each file.
  * @throws {Error} When a file of a tool folder the group sorts has no row.
  */
-function split(group, apply) {
+function split(group, apply, since = null) {
 	const map = path.join(MOVES, group.map);
 	const rows = parseMap(fs.readFileSync(map, 'utf8'));
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
@@ -130,7 +138,9 @@ function split(group, apply) {
 	if (homeless.length)
 		throw new Error(`No row of ${group.map} places:\n  ${homeless.join('\n  ')}`);
 	const { places } = planSplit(rows, tracked);
-	node(path.join(__dirname, 'split-folder.cjs'), '--map', map, '--helpers', HELPERS, ...apply);
+	const only = since ? ['--since', since] : [];
+	const lists = ['--map', map, '--helpers', HELPERS];
+	node(path.join(__dirname, 'split-folder.cjs'), ...lists, ...only, ...apply);
 	return [...places];
 }
 
@@ -194,10 +204,11 @@ function editsOf(group, names) {
  * Replays one group: its moves, their references and the listed edits.
  * @param {object} group
  * @param {Object<string, string>} names As editsOf reads them.
+ * @param {string|null} late For a group that landed: the commit before the merge to follow.
  * @returns {[string, string][]} Former and new path of each file.
  */
-function replay(group, names) {
-	const moves = KINDS[group.kind](group, ['--apply']);
+function replay(group, names, late) {
+	const moves = KINDS[group.kind](group, ['--apply'], late);
 	stageAll();
 	node(repoPaths.abs('tools.lint', 'lint-conventions.js'), '--fix-banners');
 	stageAll();
@@ -206,7 +217,8 @@ function replay(group, names) {
 	if (edits.length) {
 		// The listed edits were read on formatted text, so they fit only that.
 		formatStaged();
-		applyEdits(ROOT, edits, gitPaths(ROOT, ['ls-files', '-z']));
+		const since = ['diff', '--name-only', '--diff-filter=d', '-z', late];
+		applyEdits(ROOT, edits, gitPaths(ROOT, late ? since : ['ls-files', '-z']), late !== null);
 	}
 	// The spelling or an edit may have changed a file a mount copies.
 	node(mountsProgram());
@@ -258,10 +270,13 @@ function commit(message) {
 	if (git('diff', '--cached', '--name-only').trim()) run('git', ['commit', '-q', '-m', message]);
 }
 
+/** The message of the commit that settles a replay. */
+const messageOf = (groups, late) => (late ? LATE : groups.length > 1 ? SETTLED : groups[0].message);
+
 /**
  * Replays groups on a clean tree.
  * @param {object[]} groups In the order they land.
- * @param {{commit: boolean, gen: boolean}} opts
+ * @param {{commit: boolean, gen: boolean, late: string|null}} opts
  * @param {{names: Object<string, string>, observed: string[]}} list What else the list
  *   says: the names as editsOf reads them, and the checks to observe in any case.
  */
@@ -283,12 +298,12 @@ function replayAll(groups, opts, { names, observed }) {
 		const steps = [];
 		const target = followed(steps);
 		for (const group of groups) {
-			steps.push(new Map(replay(group, names)));
+			steps.push(new Map(replay(group, names, opts.late)));
 			// One group alone is settled in its own commit.
-			if (groups.length > 1 && opts.commit) commit(group.message);
+			if (groups.length > 1 && opts.commit && !opts.late) commit(group.message);
 		}
 		settle(start, target, opts.gen);
-		if (opts.commit) commit(groups.length > 1 ? SETTLED : groups[0].message);
+		if (opts.commit) commit(messageOf(groups, opts.late));
 		if (!isRecorded) return;
 		const ids = JSON.parse(fs.readFileSync(current, 'utf8'));
 		const moves = steps.flatMap((places) => [...places]);
@@ -376,9 +391,11 @@ function main() {
 	}
 	const unknown = opts.groups.filter((id) => !groups.some((group) => group.id === id));
 	if (unknown.length) throw new Error(`Unknown group: ${unknown.join(', ')}.`);
-	const wanted = groups.filter(({ id }) => opts.groups.includes(id));
+	const wanted = groups.filter(({ id, kind, landed }) =>
+		opts.late ? landed && kind === 'split' : opts.groups.includes(id)
+	);
 	if (opts.apply) replayAll(wanted, opts, list);
-	else for (const group of wanted) KINDS[group.kind](group, []);
+	else for (const group of wanted) KINDS[group.kind](group, [], opts.late);
 }
 
 try {

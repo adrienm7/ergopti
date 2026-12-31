@@ -15,6 +15,7 @@
 	"groups": [
 		{
 			"id": "tools-diagnostics",
+			"landed": true,
 			"kind": "split",
 			"map": "tools-diagnostics.tsv",
 			"edits": "tools-diagnostics.edits.json",
@@ -22,6 +23,7 @@
 		},
 		{
 			"id": "tools-build",
+			"landed": true,
 			"kind": "split",
 			"map": "tools-build.tsv",
 			"edits": "tools-build.edits.json",
@@ -29,6 +31,7 @@
 		},
 		{
 			"id": "driver-tests",
+			"landed": true,
 			"kind": "split",
 			"map": "driver-tests.tsv",
 			"edits": "driver-tests.edits.json",
@@ -36,6 +39,7 @@
 		},
 		{
 			"id": "metrics-windows",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/metrics-windows",
 			"edits": "metrics-windows.edits.json",
@@ -43,60 +47,70 @@
 		},
 		{
 			"id": "dictionary-rows",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/dictionary-rows",
 			"message": "refactor(dictionary): move the menu rows into the package"
 		},
 		{
 			"id": "hotstrings-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/hotstrings-views",
 			"message": "refactor(hotstrings): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "shortcuts-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/shortcuts-views",
 			"message": "refactor(shortcuts): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "gestures-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/gestures-views",
 			"message": "refactor(gestures): move the notices and menu rows of each system into the package"
 		},
 		{
 			"id": "tap-hold-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/tap-hold-views",
 			"message": "refactor(tap-hold): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "keyboard-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/keyboard-views",
 			"message": "refactor(keyboard): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "layouts-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/layouts-views",
 			"message": "refactor(layouts): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "ai-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/ai-views",
 			"message": "refactor(ai): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "updater-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/updater-views",
 			"message": "refactor(updater): move the windows and menu rows of each system into the package"
 		},
 		{
 			"id": "apps-views",
+			"landed": true,
 			"kind": "package",
 			"folder": "packages/apps-views",
 			"message": "refactor(apps): move the windows and menu rows of each system into the package"
@@ -110,6 +124,7 @@
 		},
 		{
 			"id": "application-generated",
+			"landed": true,
 			"kind": "split",
 			"map": "application-generated.tsv",
 			"edits": "application-generated.edits.json",
@@ -117,6 +132,7 @@
 		},
 		{
 			"id": "application-catalog",
+			"landed": true,
 			"kind": "split",
 			"map": "application-catalog.tsv",
 			"edits": "application-catalog.edits.json",

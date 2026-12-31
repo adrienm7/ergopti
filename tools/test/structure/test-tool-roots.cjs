@@ -5,7 +5,8 @@
  * MODULE: Sorted Tool Folders Gate
  * DESCRIPTION:
  * Refuses a new file at the root of the build, diagnostics or test tools,
- * a kept file that is gone, and a folder their README does not describe.
+ * a kept file that is gone, a folder their README does not describe, and a file at
+ * any place a landed group of the move lists left.
  *
  * ROOT CAUSE:
  * The three folders were sorted once by hand while branches kept adding files at
@@ -21,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { gitPaths } = require('../../lib/host/git-paths.cjs');
-const { parseMap } = require('../../lib/modules/path-moves.cjs');
+const { parseMap, planSplit } = require('../../lib/modules/path-moves.cjs');
 const {
 	KEPT,
 	PAGE,
@@ -63,15 +64,22 @@ assert.match(pageFaults(page(site, site))[0], /site\/ is described twice/);
 // The live tree, with what the move lists still have to place.
 const MOVES = repoPaths.abs('tools', 'maintainer/moves');
 const { groups } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
-const rows = groups
-	.filter(({ kind }) => kind === 'split')
-	.flatMap(({ map }) => parseMap(fs.readFileSync(path.join(MOVES, map), 'utf8')));
+const rowsOf = ({ map }) => parseMap(fs.readFileSync(path.join(MOVES, map), 'utf8'));
+const splits = groups.filter(({ kind }) => kind === 'split');
+const rows = splits.flatMap(rowsOf);
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 const problems = [
 	...homelessFiles(tracked, rows).map(
 		(file) =>
 			`${file}: put it in the folder of its subject; ${path.dirname(file)}/${PAGE} lists them`
 	),
+	...splits
+		.filter(({ landed }) => landed)
+		.flatMap((group) => planSplit(rowsOf(group), tracked).moves)
+		.map(
+			({ from, to }) =>
+				`${from}: goes to ${to}; npm run replay:moves -- --late <commit before the merge> --apply`
+		),
 	...staleKept(tracked).map((file) => `${file}: gone, so remove it from KEPT in tool-roots.cjs`),
 	...ROOTS.flatMap((folder) => {
 		const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, folder, PAGE), 'utf8');

@@ -254,6 +254,26 @@ try {
 	fs.rmSync(root, { recursive: true, force: true });
 }
 
+// On a tree that already moved, only what another branch wrote since is found.
+const lateRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-late-'));
+try {
+	const file = path.join(lateRoot, 'late.lua');
+	fs.writeFileSync(file, 'require("a.old")\n');
+	const edits = [
+		{ files: '**/*.lua', pattern: 'a\\.old', new: 'a.new' },
+		{ files: '**/*.lua', pattern: '^(require.*)$', new: '$1\n$1' },
+		{ files: '**/*.py', pattern: 'nowhere', new: 'x' },
+		{ file: 'late.lua', old: 'once', new: 'applied' }
+	];
+	applyEdits(lateRoot, edits, ['late.lua'], true);
+	assert.equal(fs.readFileSync(file, 'utf8'), 'require("a.new")\n');
+	applyEdits(lateRoot, edits, ['late.lua'], true);
+	assert.equal(fs.readFileSync(file, 'utf8'), 'require("a.new")\n', 'a second run changes nothing');
+	assert.throws(() => applyEdits(lateRoot, edits, ['late.lua']), /no file matches/);
+} finally {
+	fs.rmSync(lateRoot, { recursive: true, force: true });
+}
+
 // The list itself.
 const moves = repoPaths.abs('tools.maintainer', 'moves');
 const { groups, names, observed } = JSON.parse(

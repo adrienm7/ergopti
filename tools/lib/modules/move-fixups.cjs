@@ -315,9 +315,24 @@ const EDIT_KINDS = Object.freeze({ files: applyPattern, sort: applySort });
  *   a kind, the late ones too, and must find one at least. With `sort` and `by`, the
  *   list a JSON file keeps under that key goes back in the order of that field.
  * @param {string[]} [tracked] The files a glob is read on.
+ * @param {boolean} [late] On a tree that already moved: only the edits of a kind of
+ *   file, which find what another branch wrote since, or nothing.
  * @throws {Error} When edits no longer fit their files: it names each, so one pass adapts the list.
  */
-function applyEdits(root, edits, tracked = []) {
+function applyEdits(root, edits, tracked = [], late = false) {
+	if (late) {
+		// An edit that finds its own result, such as one that adds a line, would repeat it.
+		const settles = ({ pattern, new: now }) => {
+			const again = (text) => text.replace(new RegExp(pattern, 'gm'), now);
+			return (file) => {
+				const once = again(readAt(root, file) ?? '');
+				return again(once) === once;
+			};
+		};
+		for (const edit of edits.filter(({ files }) => files))
+			applyPattern(root, edit, tracked.filter(settles(edit)));
+		return;
+	}
 	const problems = edits
 		.map((edit) => {
 			const kind = Object.keys(EDIT_KINDS).find((key) => edit[key]);
