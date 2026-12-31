@@ -168,6 +168,7 @@ function plantXkb({ folder, plant }, { remote = false } = {}) {
 		at.repository = plantRepository(plant, base);
 		// Git, whose remote is the repository of the case: nothing may reach the network.
 		const GIT = `cd ${quote('$PWD').replaceAll("'", '"')}; GIT_CONFIG_NOSYSTEM=1 HOME=${quote(base)} exec git -c advice.detachedHead=false -c ${quote(`url.file://${at.repository}.insteadOf=${URL}`)} "$@"`;
+		at.git = GIT;
 		at.stub('git', GIT);
 		/** Runs lines after the calls of Git that match a pattern, which keep their status. */
 		at.afterGit = (pattern, lines) =>

@@ -856,7 +856,7 @@ sort_versions_desc() {
 if [ "$IS_LOCAL" = true ]; then
     mapfile -t RELEASES < <(find "$DRIVERS_ROOT" -maxdepth 1 -type d -name "v*" | sed 's|.*/||' | sort_versions_desc)
 else
-    mapfile -t RELEASES < <(git ls-tree -d --name-only "origin/$SELECTED_BRANCH:$TARGET_DIR" | grep "^v" | sort_versions_desc)
+    mapfile -t RELEASES < <(git ls-tree -d --name-only "origin/$SELECTED_BRANCH:$TARGET_DIR" | { grep "^v" || true; } | sort_versions_desc)
 fi
 
 if [ ${#RELEASES[@]} -eq 0 ]; then

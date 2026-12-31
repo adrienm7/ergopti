@@ -99,6 +99,21 @@ function systems() {
 		assert.equal(run.status, 1);
 		assert.ok(plain(run.stdout).includes('NixOS détecté'), run.stdout);
 	});
+	check('a system is not read from a file of the same name on the PATH', () => {
+		const at = plantXkb(cases);
+		plant(path.join(at.tools, 'own-release'), 'ID=nixos\n');
+		const run = at.run(CHOSEN, { ERGOPTI_OS_RELEASE_FILE: 'own-release' });
+		assert.equal(run.status, 0, run.stdout);
+	});
+	check('a version nobody may read stops where it is read', () => {
+		const at = plantXkb(cases);
+		fs.chmodSync(at.version('v2_2_1'), 0);
+		const run = at.run(CHOSEN);
+		fs.chmodSync(at.version('v2_2_1'), 0o755);
+		assert.equal(run.status, 1);
+		assert.ok(run.stdout.includes('arrêté'), run.stdout);
+		assert.ok(!run.stdout.includes('Aucun fichier .xkb installable'), run.stdout);
+	});
 	check('a system that says nothing of itself is not taken for an error', () => {
 		const at = plantXkb(cases);
 		fs.rmSync(at.env.ERGOPTI_OS_RELEASE_FILE);
@@ -219,6 +234,14 @@ function repositories() {
 		const run = at.run(CHOSEN, { TARGET_DIR: 'versions/linux', INSTALLER_DIR: 'code/installer' });
 		assert.equal(run.status, 1);
 		assert.ok(plain(run.stdout).includes("ne nomme pas les dossiers de l'installeur"), run.stdout);
+	});
+	check('a branch without a version is told once, not taken for a stop', () => {
+		const at = plantXkb(cases, REMOTE);
+		at.stub('git', `case "$1 $2" in "ls-tree -d") echo other; exit 0 ;; esac; ${at.git}`);
+		const run = at.run(CHOSEN);
+		assert.equal(run.status, 1);
+		assert.ok(run.stdout.includes('Aucune version trouvée dans la branche main.'), run.stdout);
+		assert.ok(!run.stdout.includes('arrêté'), run.stdout);
 	});
 	check('the first download already leaves what it does not need', () => {
 		const at = plantXkb(cases, REMOTE);
