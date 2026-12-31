@@ -268,7 +268,7 @@ function float(name) {
 	// Android 15 sometimes shows nothing of a keyboard opened while its home screen still turns
 	reopen(SETTLE_MS);
 	ask('FIELD', 'clear'); // Without a word before the cursor, the bar shows its buttons
-	press('À une main ou flottant');
+	press('Mode du clavier');
 	press('Flottant');
 	const [grip] = viewsOf(look().tree, ({ says }) => says === 'Déplacer le clavier');
 	if (!grip) throw new Error('the floating keyboard has no bar to move it');
@@ -277,8 +277,7 @@ function float(name) {
 	shell('input', 'swipe', String(x), String(y), String(x), String(screen[1] - 1), '600');
 	sleep(SETTLE_MS);
 	const under = covered(withControls(keep(`${name}-floating`)));
-	press('Place du clavier');
-	press('Toute la largeur');
+	press('Clavier standard');
 	return under.length > 0 ? [`under the bar of Android while floating: ${under.join(', ')}`] : [];
 }
 

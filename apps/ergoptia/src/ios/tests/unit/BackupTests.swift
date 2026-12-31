@@ -43,7 +43,7 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(settings.held("bepo"), ["KeyA": "é ..."])
 		XCTAssertEqual(settings.text("beforeFold"), "keyboard")
 		XCTAssertEqual(settings.text("standFold"), "right")
-		XCTAssertEqual(settings.text("standOpen"), "right", "iOS has no floating keyboard of its own: the wide screen follows")
+		XCTAssertEqual(settings.text("standOpen"), "float", "the small keyboard is what iOS has nearest")
 		XCTAssertEqual(
 			settings.hotstrings, [.init(trigger: "mel★", output: "Je te rappelle.\nMerci"), .init(trigger: "adr", output: "1, rue = Haute")])
 		XCTAssertGreaterThan(backup.left, 0)

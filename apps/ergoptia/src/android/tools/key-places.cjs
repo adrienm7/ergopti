@@ -86,7 +86,7 @@ function emptyBelow(state) {
 }
 
 /** The controls under a floating keyboard: Android's bar must not cover them either. */
-const CONTROLS = ['Place du clavier', 'Déplacer le clavier', 'Changer la taille du clavier'];
+const CONTROLS = ['Clavier standard', 'Déplacer le clavier', 'Changer la taille du clavier'];
 
 /**
  * The controls of a floating keyboard as more keys to judge.

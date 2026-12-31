@@ -1180,7 +1180,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [One half for each hand](#split-keyboard) | No | No | No | Yes | Yes |
 | [A real keyboard too](#real-keyboard) | In another form | In another form | In another form | Yes | Not possible |
 | [Eight shapes](#keyboard-shapes) | No | No | No | Yes | Yes |
-| [One hand, or a small window](#one-hand) | No | No | No | Yes | Yes |
+| [Modes: one hand, thumbs, small window](#one-hand) | No | No | No | Yes | Yes |
 | [The keys of a computer](#computer-keys) | No | No | No | Yes | Not possible |
 | [The bottom row](#bottom-row) | No | No | No | Yes | Yes |
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
@@ -1195,11 +1195,11 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 
 ### One half for each hand
 
-On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter. The free space holds arrows, undo and delete, or the keys you choose. One button joins the halves again, and the narrow and the wide screens keep separate settings.
+The keyboard splits so that the thumbs reach every letter: on a phone held upright too, when its keys stay large enough. On a wide screen, the free space holds arrows, undo and delete, or the keys you choose. One button joins the halves again, and the narrow and the wide screens keep separate settings.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Margins of the middle keys · Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys, screen on its side
+Settings: Margins of the middle keys · Split the keyboard in two on a wide screen · Gap between the two halves · Gap between the halves, narrow screen · Bottom row, split keyboard · Between the two hands · Margins of the middle keys, screen on its side
 
 <a id="real-keyboard"></a>
 
@@ -1225,14 +1225,14 @@ Settings: Shape · Row of digits · Beside the 0 · Last column on the right · 
 
 <a id="one-hand"></a>
 
-### One hand, or a small window
+### Modes: one hand, thumbs, small window
 
-The keyboard moves to one side, or floats in a window. The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.
+A list with pictures, over the keys, puts the keyboard at one side, splits it for the thumbs or makes it float. A button of the bar or a long press on ?123 opens the list. Each way to hold the screen keeps its own mode, and one press brings the standard keyboard back.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On iOS, the floating window is that of the iPad.
+- iOS: iOS keeps a keyboard in its area: a small one stands there, at the left, in the middle or at the right.
 
-Settings: Position · Width of the keyboard · Opacity of the floating keyboard · One hand · Width of the one-hand keyboard
+Settings: Position · Width of the keyboard · Opacity of the floating keyboard · Keyboard mode · Width of the one-hand keyboard · Width of the floating keyboard · Height of the keys of the floating keyboard · Place of the floating keyboard · Side of the keyboard, screen on its side · Side of the keyboard, open screen or tablet
 
 <a id="computer-keys"></a>
 
@@ -1259,7 +1259,7 @@ Settings: Bottom row · Bottom row, wide screen joined
 
 ### Size and margins
 
-The height of the keys, their gaps and the margins around them can be set. One button puts the first sizes back.
+Handles over the keys change the height, the width and the margins, and the keys follow the finger. Two buttons, less and more, do the same without dragging. The settings hold the same sizes and the gaps between the keys, and one button puts the first ones back.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
@@ -1584,7 +1584,7 @@ Settings: Log level · Show a window for every error
 - **0.43.0**: [The result of a sum](#phone-sums), [Capitals changed at once](#change-case), [Names it knows](#known-names), [A spell checker for the other apps](#android-spell-checker), [A phone on its side](#screen-on-its-side), [A low battery](#low-battery)
 - **0.42.0**: [The words before](#earlier-words), [Letters near the thumbs](#letters-near-thumbs)
 - **0.37.0**: [Keys that follow your fingers](#learned-touches), [The keys of a computer](#computer-keys)
-- **0.36.0**: [One hand, or a small window](#one-hand)
+- **0.36.0**: [Modes: one hand, thumbs, small window](#one-hand)
 - **0.33.0**: [“qu” from one key](#write-qu), [Codes and passwords in the bar](#password-offers)
 - **0.30.0**: [GIFs and memes](#gif-search)
 - **0.28.1**: [A number pad](#number-pad)

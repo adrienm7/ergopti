@@ -133,7 +133,7 @@ function checkEmptyBelow() {
 
 /** A floating keyboard ends with the bar that moves it, which is a view and no key. */
 function checkFloating() {
-	const names = ['Place du clavier', 'Déplacer le clavier', 'Changer la taille du clavier'];
+	const names = ['Clavier standard', 'Déplacer le clavier', 'Changer la taille du clavier'];
 	const floating = (bottom, says) => ({
 		...answer({ key: [300, 1600, 700, 1700], navigation: { ...none, bottom: 150 } }),
 		tree: {
@@ -143,7 +143,10 @@ function checkFloating() {
 	});
 	assert.deepEqual(covered(withControls(floating(1850, names))), []);
 	assert.deepEqual(covered(withControls(floating(1851, names))), names);
-	assert.throws(() => withControls(floating(1850, names.slice(1))), /does not float: no Place/);
+	assert.throws(
+		() => withControls(floating(1850, names.slice(1))),
+		/does not float: no Clavier standard/
+	);
 }
 
 /** The first letters went to the wrong keys when Android took its band back under a finger. */

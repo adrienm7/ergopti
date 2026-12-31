@@ -25,7 +25,7 @@ export const OTHER = 'com.other.inputmethod.latin/.LatinIME';
 const PAGE = /^shell am start .*\/probe\.(\w+)$/;
 const ASKED = /^shell am broadcast -a probe\.(\w+) --es what (.+)$/;
 const VIEWS = [
-	...['À une main ou flottant', 'Flottant', 'Place du clavier', 'Toute la largeur'],
+	...['Mode du clavier', 'Flottant', 'Clavier standard'],
 	...['Déplacer le clavier', 'Changer la taille du clavier']
 ];
 const NONE = { left: 0, top: 0, right: 0, bottom: 0 };

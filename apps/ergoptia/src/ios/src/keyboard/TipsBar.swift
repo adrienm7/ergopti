@@ -26,8 +26,8 @@ final class TipsBar: UIView {
 		didSet { if layoutName != oldValue { shown = nil } }
 	}
 	/// Whether the screen may cut the keyboard in two.
-	var isWide = false {
-		didSet { if isWide != oldValue { shown = nil } }
+	var isCuttable = false {
+		didSet { if isCuttable != oldValue { shown = nil } }
 	}
 	/// Whether a word is being written: the bar is then for words alone, unless the user keeps the arrow.
 	var isWriting = false {
@@ -165,7 +165,7 @@ final class TipsBar: UIView {
 		let tips = shown ?? []
 		let hasOffers = !tips.isEmpty && !showsButtons
 		if hasOffers { return fill(tips.map(offer), isOffered: true, hasArrow: !choices.stays && (choices.keepsArrow || !isWriting)) }
-		let buttons = choices.buttons(isWide: isWide, hasEmojis: keysHaveEmojis, needsGlobe: hasGlobe)
+		let buttons = choices.buttons(isCuttable: isCuttable, hasEmojis: keysHaveEmojis, needsGlobe: hasGlobe)
 		fill(buttons.map { button($0) }, hasArrow: !tips.isEmpty)
 	}
 

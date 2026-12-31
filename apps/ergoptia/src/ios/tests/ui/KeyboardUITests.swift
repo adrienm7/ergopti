@@ -239,6 +239,70 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertFalse(app.buttons["stand-other"].exists)
 	}
 
+	/// Every mode is two presses away, in the middle of a word too, and the usual one is one press away.
+	func testChangesItsModeOverTheKeys() {
+		let field = open("try")
+		press("KeyT")
+		let usual = key("space").frame.width
+		for (mode, sign) in [("left", "KeyC"), ("float", "Semicolon"), ("right", "KeyT")] {
+			openPage("stand")
+			XCTAssertTrue(app.buttons["mode-\(mode)"].waitForExistence(timeout: KeyboardUITests.patience))
+			if mode == "left" { picture("modes") }
+			app.buttons["mode-\(mode)"].tap()
+			picture("mode-\(mode)")
+			XCTAssertLessThan(key("space").frame.width, usual)
+			press(sign)
+		}
+		XCTAssertEqual(text(field), "Bjrb", "no letter is lost, and the word goes on")
+		app.buttons["stand-full"].tap()
+		XCTAssertEqual(key("space").frame.width, usual, accuracy: 1)
+		// The key of the signs opens the list too when it is held, for who hides that button.
+		launch("\"digitsFold\": false, \"digitsOpen\": false")
+		_ = open("try")
+		key("page").press(forDuration: 1)
+		XCTAssertTrue(app.buttons["mode-left"].waitForExistence(timeout: KeyboardUITests.patience))
+	}
+
+	/// The pictures of every mode, by day and by night.
+	func testDrawsEveryMode() {
+		for theme in ["light", "dark"] {
+			for mode in ["standard", "left", "right", "thumbs", "float"] {
+				launch("\"theme\": \"\(theme)\", \"standFold\": \"\(mode)\", \"standOpen\": \"\(mode)\"")
+				_ = open("try")
+				picture("mode-\(mode)-\(theme)")
+			}
+			openPage("stand")
+			app.buttons["mode-resize"].tap()
+			picture("mode-resize-\(theme)")
+			app.buttons["resize-cancel"].tap()
+		}
+	}
+
+	/// A finger pulls the top, the two buttons do the same, and nothing is kept before the end.
+	func testSizesTheKeyboardOverTheKeys() {
+		_ = open("try")
+		let usual = key("KeyT").frame.height
+		func opens() {
+			openPage("stand")
+			app.buttons["mode-resize"].tap()
+			XCTAssertTrue(app.buttons["resize-done"].waitForExistence(timeout: KeyboardUITests.patience))
+		}
+		opens()
+		let top = app.descendants(matching: .any).matching(identifier: "handle-top").firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+		top.press(forDuration: 0.1, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 40)))
+		picture("resized")
+		app.buttons["resize-cancel"].tap()
+		XCTAssertEqual(key("KeyT").frame.height, usual, accuracy: 0.5, "nothing was kept")
+		opens()
+		for _ in 0..<4 { app.buttons["resize-less"].tap() }
+		app.buttons["resize-done"].tap()
+		XCTAssertLessThan(key("KeyT").frame.height, usual - 3)
+		opens()
+		app.buttons["resize-reset"].tap()
+		app.buttons["resize-done"].tap()
+		XCTAssertEqual(key("KeyT").frame.height, usual, accuracy: 0.5)
+	}
+
 	func testDressesTheKeyboardInTheUsersOwnColors() {
 		launch(
 			"""
@@ -386,7 +450,9 @@ final class KeyboardUITests: XCTestCase {
 		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
 		page.tap()
 		let width = app.sliders["width"]
-		XCTAssertTrue(width.waitForExistence(timeout: KeyboardUITests.patience))
+		// The modes come first, and the list makes its rows as they come.
+		XCTAssertTrue(app.segmentedControls["mode"].waitForExistence(timeout: KeyboardUITests.patience))
+		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeUp() }
 		let whole = width.value as? String
 		width.adjust(toNormalizedSliderPosition: 0.3)
 		XCTAssertNotEqual(width.value as? String, whole)

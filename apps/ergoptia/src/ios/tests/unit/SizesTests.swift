@@ -88,19 +88,19 @@ final class SizesTests: XCTestCase {
 
 	func testAKeyboardForOneHandLeavesItsButtonsTheirPlace() throws {
 		var settings = try settings()
-		XCTAssertEqual(Stand(settings, screen: 390).panel(in: 390).width, 390)
+		XCTAssertEqual(Stand(settings, .upright).panel(in: 390).width, 390)
 		settings["standFold"] = .text("right")
-		var panel = Stand(settings, screen: 390).panel(in: 390)
+		var panel = Stand(settings, .upright).panel(in: 390)
 		XCTAssertEqual(panel.width, 320)
 		XCTAssertEqual(panel.left, 70)
-		panel = Stand(settings, screen: 320).panel(in: 320)
+		panel = Stand(settings, .upright).panel(in: 320)
 		XCTAssertEqual(panel.left, Stand.beside, "a small phone keeps the room of the buttons")
 		// A wide screen does as the narrow one until it has its own choice.
-		XCTAssertEqual(Stand(settings, screen: 820).side, .right)
-		XCTAssertEqual(Stand(settings, screen: 820).panel(in: 820).width, 380)
-		settings["standOpen"] = .text("full")
-		XCTAssertEqual(Stand(settings, screen: 820).side, .full)
-		XCTAssertEqual(Stand(settings, screen: 390).side, .right)
+		XCTAssertEqual(Stand(settings, .unfolded).mode, .right)
+		XCTAssertEqual(Stand(settings, .unfolded).panel(in: 820).width, 380)
+		settings["standOpen"] = .text("standard")
+		XCTAssertEqual(Stand(settings, .unfolded).mode, .standard)
+		XCTAssertEqual(Stand(settings, .upright).mode, .right)
 	}
 
 	/// What was chosen over the keys holds until the app gives the setting a value again, even the same one.
@@ -126,7 +126,7 @@ final class SizesTests: XCTestCase {
 		XCTAssertEqual(try opened().text("standFold"), "left")
 		app.reset()
 		XCTAssertEqual(try opened().layout, Settings.usualLayout)
-		XCTAssertEqual(try opened().text("standFold"), "full")
+		XCTAssertEqual(try opened().text("standFold"), "")
 	}
 
 	func testTheKeyLeftOfTheOneStandsInTheColumn() throws {

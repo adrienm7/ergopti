@@ -65,11 +65,11 @@ public struct BarChoices: Equatable, Sendable {
 
 	/// The buttons the bar shows while nothing is offered, but for the one that hides the keyboard.
 	/// - Parameters:
-	///   - isWide: Whether the screen may cut the keyboard in two.
+	///   - isCuttable: Whether the keyboard stands in two halves, or may on this screen.
 	///   - hasEmojis: Whether a key leads to the emojis already.
 	///   - needsGlobe: Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
-	public func buttons(isWide: Bool, hasEmojis: Bool, needsGlobe: Bool) -> [KeyKind] {
-		tools.filter { ($0 != .hands || isWide) && ($0 != .emoji || !hasEmojis) } + ends(needsGlobe: needsGlobe)
+	public func buttons(isCuttable: Bool, hasEmojis: Bool, needsGlobe: Bool) -> [KeyKind] {
+		tools.filter { ($0 != .hands || isCuttable) && ($0 != .emoji || !hasEmojis) } + ends(needsGlobe: needsGlobe)
 			+ (hasName ? [.layouts] : [])
 	}
 

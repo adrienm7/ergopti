@@ -138,7 +138,7 @@ public class SignsTest extends Bench {
 		for (String where : new String[] { Stand.FULL, Stand.FLOAT }) {
 			Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
 				.edit()
-				.putString(Stand.WHERE + Stand.NARROW, where)
+				.putString(Stand.WHERE + Posture.UPRIGHT.end, where)
 				.commit();
 			k = org.robolectric.Robolectric.buildService(K.class).create().get();
 			Assert.assertEquals(
@@ -221,11 +221,11 @@ public class SignsTest extends Bench {
 	public void theButtonsBesideTheKeysCoverNone() throws Exception {
 		start(WIDE);
 		Stage s = stage();
-		for (String where : Stand.PLACES) {
+		for (String where : Shared.Modes.MODES_ID) {
 			Store.prefs(k)
 				.edit()
-				.putString(Stand.WHERE + Stand.NARROW, where)
-				.putString(Stand.WHERE + Stand.WIDE, where)
+				.putString(Stand.WHERE + Posture.UPRIGHT.end, where)
+				.putString(Stand.WHERE + Posture.UNFOLDED.end, where)
 				.commit();
 			s.refresh();
 			for (Insets bar : new Insets[] { Insets.of(0, 0, BUTTONS, 0), Insets.of(BUTTONS, 0, 0, 0) }) {
@@ -369,8 +369,8 @@ public class SignsTest extends Bench {
 	public void aFloatingKeyboardStaysAboveTheBar() {
 		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
 			.edit()
-			.putString(Stand.WHERE + Stand.NARROW, Stand.FLOAT)
-			.putInt(Stand.FLOAT_Y + Stand.NARROW, Stand.END)
+			.putString(Stand.WHERE + Posture.UPRIGHT.end, Stand.FLOAT)
+			.putInt(Stand.FLOAT_Y + Posture.UPRIGHT.end, Stand.END)
 			.commit();
 		open(SCREEN, ACROSS, Insets.of(0, 0, 0, SIGNS));
 		Assert.assertEquals(0, fr.getPaddingBottom());

@@ -37,8 +37,39 @@ test('a value is written with the type Swift reads', () => {
 	assert.ok(!swift.includes('not a part'));
 });
 
+test('a list holds one kind, whatever its depth, and its numbers are all Double', () => {
+	const swift = render(TUNING, {
+		walk: {
+			steps: [1, 2.5],
+			boxes: [
+				[[0, 60]],
+				[
+					[1, 2],
+					[3, 4]
+				]
+			],
+			ends: [['n'], ['e', 's']]
+		}
+	});
+	assert.ok(swift.includes('static let steps: [Double] = [1, 2.5]\n'));
+	assert.ok(swift.includes('static let boxes: [[[Double]]] = [[[0, 60]], [[1, 2], [3, 4]]]\n'));
+	assert.ok(swift.includes('static let ends: [[String]] = [["n"], ["e", "s"]]\n'));
+});
+
+test('a list of objects becomes one list for each field, the same for every object', () => {
+	const swift = render(TUNING, {
+		walks: [
+			{ id: 'a', at: 1 },
+			{ id: 'b', at: 2 }
+		]
+	});
+	assert.ok(swift.includes('static let id: [String] = ["a", "b"]\n'));
+	assert.ok(swift.includes('static let at: [Double] = [1, 2]\n'));
+	assert.throws(() => render(TUNING, { walks: [{ id: 'a' }, { at: 2 }] }), /every item needs id/);
+});
+
 test('a value or a name of another kind stops the build', () => {
-	for (const value of [null, true, [], [1], {}, Number.NaN, 'a\nb'])
+	for (const value of [null, true, [], [1, 'a'], [[1], ['a']], ['a\nb'], {}, Number.NaN, 'a\nb'])
 		assert.throws(() => render(TUNING, { walk: { reach: value } }), /walk\.reach is neither/);
 	assert.throws(() => render(TUNING, { walk: { REACH: 1 } }), /walk\.REACH is not written/);
 	assert.throws(() => render(TUNING, { 'big-keys': { reach: 1 } }), /is not written/);

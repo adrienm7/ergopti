@@ -142,8 +142,8 @@ public class StandTest {
 	public void eachScreenItsPlace() throws Exception {
 		start(1170, 2580);
 		SharedPreferences p = Store.prefs(t.k);
-		Stand folded = new Stand(p, false),
-			open = new Stand(p, true);
+		Stand folded = new Stand(p, Posture.UPRIGHT),
+			open = new Stand(p, Posture.UNFOLDED);
 		folded.use(Stand.LEFT);
 		folded.set(Stand.SIDE_WIDTH, 300);
 		Assert.assertEquals(Stand.LEFT, open.where());
@@ -168,7 +168,7 @@ public class StandTest {
 			Assert.assertEquals(stand().sideWidth() * dp, keys.width(), 1);
 			Assert.assertEquals(where.equals(Stand.LEFT) ? 0 : width - keys.width(), keys.left);
 			String other = where.equals(Stand.LEFT) ? "Passer le clavier à droite" : "Passer le clavier à gauche";
-			for (String b : new String[] { other, "Clavier flottant", "Clavier sur toute la largeur" }) {
+			for (String b : new String[] { other, "Clavier flottant", Shared.Modes.TEXTS_STANDARD }) {
 				Rect r = place(named(b));
 				Assert.assertTrue(b, r.width() >= 48 * dp - 1 && r.height() >= 48 * dp - 1);
 				Assert.assertFalse(b, Rect.intersects(r, keys));
@@ -181,7 +181,7 @@ public class StandTest {
 			lay();
 			Assert.assertEquals(where.equals(Stand.LEFT) ? Stand.RIGHT : Stand.LEFT, stand().where());
 		}
-		named("Clavier sur toute la largeur").performClick();
+		named(Shared.Modes.TEXTS_STANDARD).performClick();
 		lay();
 		Assert.assertEquals(width, t.v.getWidth());
 	}
@@ -440,11 +440,11 @@ public class StandTest {
 		lay();
 		Assert.assertEquals(Stand.FLOAT, stand().where());
 		// From the bar of the floating window too, in its narrow width.
-		named("Place du clavier").performClick();
+		named(Shared.Modes.TEXTS_TITLE).performClick();
 		lay();
 		t.shot(stage, "stands_float");
 		Assert.assertTrue(named("Flottant, choisi").isSelected());
-		named("Toute la largeur").performClick();
+		named("Standard").performClick();
 		lay();
 		Assert.assertEquals(Stand.FULL, stand().where());
 	}
@@ -460,9 +460,13 @@ public class StandTest {
 
 	private void settings(String name) throws Exception {
 		Reglages a = t.page();
+		Store.prefs(a).edit().putBoolean(Reglages.PREVIEW, true).commit();
+		java.lang.reflect.Field shown = Reglages.class.getDeclaredField("picture");
+		shown.setAccessible(true);
+		KeyboardView live = (KeyboardView) shown.get(a);
 		ViewGroup all = (ViewGroup) ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
-		for (String where : Stand.PLACES) {
-			new Stand(Store.prefs(a), name.contains("open")).use(where);
+		for (String where : Shared.Modes.MODES_ID) {
+			new Stand(Store.prefs(a), Posture.of(a)).use(where);
 			a.show(Reglages.SIZE);
 			for (int i = 0; i < 2; i++) {
 				ShadowLooper.idleMainLooper();
@@ -473,10 +477,18 @@ public class StandTest {
 				all.layout(0, 0, all.getMeasuredWidth(), all.getMeasuredHeight());
 			}
 			t.shot(all, name + "_" + where);
-			View tile = t.named(all, Stand.NAMES[java.util.Arrays.asList(Stand.PLACES).indexOf(where)] + ", choisi");
+			View tile = t.named(
+				all,
+				Shared.Modes.MODES_NAME[java.util.Arrays.asList(Shared.Modes.MODES_ID).indexOf(where)] + ", choisi"
+			);
 			Assert.assertNotNull(where, tile);
 			reads((View) tile.getParent(), Palette.of(a).card);
 			Assert.assertEquals(where.equals(Stand.FLOAT), t.named(all, "Hauteur de ses touches") != null);
+			// The picture stands as the keyboard will.
+			Stand s = new Stand(Store.prefs(a), Posture.of(a));
+			Assert.assertEquals(s.width(all.getWidth(), a.getResources().getDisplayMetrics().density), live.getWidth(), 6);
+			boolean halves = where.equals(Modes.THUMBS) && !s.posture.wide();
+			Assert.assertEquals(halves, containing(all, "Écart entre les deux moitiés") != null);
 		}
 	}
 
@@ -490,5 +502,272 @@ public class StandTest {
 	@Config(qualifiers = OPEN)
 	public void settingsUnfolded() throws Exception {
 		settings("stand_settings_open");
+	}
+
+	/** The key of the signs, held, opens the list for who hides the button of the bar; lifting it opens nothing else. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void chosenFromAHeldKey() throws Exception {
+		start(1170, 2580);
+		// Without the row of digits, ?123 leads to them.
+		Store.prefs(t.k).edit().putBoolean("digitsFold", false).commit();
+		lay();
+		float[] key = t.at(Board.PAGE, null);
+		t.ev(MotionEvent.ACTION_DOWN, key[0], key[1]);
+		ShadowLooper.idleMainLooper(Shared.Defaults.HOLD - 50, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertNull("not before the time of a hold", t.named(stage, "Flottant"));
+		ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS);
+		named("Flottant");
+		t.ev(MotionEvent.ACTION_UP, key[0], key[1]);
+		lay();
+		Assert.assertEquals("the letters are still there", false, t.g("sym"));
+		named("Main gauche").performClick();
+		lay();
+		Assert.assertEquals(Stand.LEFT, stand().where());
+	}
+
+	/** One picture of each mode, then of the list and of the handles, for this screen and this theme. */
+	private void drawn(int width, int height, String screen) throws Exception {
+		// The theme that follows the hour: the usual one is dark all day.
+		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication()).edit().putString("theme", "system").commit();
+		start(width, height);
+		for (String mode : Shared.Modes.MODES_ID) {
+			use(mode);
+			Assert.assertEquals(mode, stand().mode());
+			t.shot(stage, "mode_" + screen + "_" + mode);
+		}
+		t.k.act("stand");
+		lay();
+		t.shot(stage, "mode_" + screen + "_list");
+		t.k.act("stand");
+		use(Modes.STANDARD);
+		sizes();
+		Rect less = place(named(Shared.Modes.TEXTS_RESET)),
+			more = place(named(Shared.Modes.TEXTS_DONE));
+		Assert.assertFalse("the card leaves the handle in sight", Rect.intersects(less, place(handle("left"))));
+		Assert.assertFalse("the card leaves the handle in sight", Rect.intersects(more, place(handle("right"))));
+		t.shot(stage, "mode_" + screen + "_resize");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void drawnFoldedByNight() throws Exception {
+		drawn(1170, 2580, "phone_dark");
+	}
+
+	@Test
+	@Config(qualifiers = DAY)
+	public void drawnFoldedByDay() throws Exception {
+		drawn(1170, 2580, "phone_light");
+	}
+
+	@Test
+	@Config(qualifiers = OPEN)
+	public void drawnUnfoldedByNight() throws Exception {
+		drawn(1838, 2048, "open_dark");
+	}
+
+	@Test
+	@Config(qualifiers = OPEN_DAY)
+	public void drawnUnfoldedByDay() throws Exception {
+		drawn(1838, 2048, "open_light");
+	}
+
+	// ----- The halves of a narrow screen, and the handles -----
+
+	/** The first view that says this, by its name or its text. */
+	private static View containing(View w, String part) {
+		if (("" + w.getContentDescription()).contains(part)) return w;
+		if (w instanceof TextView && ("" + ((TextView) w).getText()).contains(part)) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View f = containing(((ViewGroup) w).getChildAt(i), part);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	/** How many columns the keys have, the free ones included. */
+	private float columns() throws Exception {
+		return ((Board) t.g("board")).width;
+	}
+
+	/** On a narrow screen the halves part, stay large enough for a finger, and join again in one touch. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void thumbsFolded() throws Exception {
+		start(1170, 2580);
+		float whole = columns();
+		use(Modes.THUMBS);
+		Assert.assertEquals(whole + Shared.Modes.THUMBS_GAP, columns(), .001f);
+		Assert.assertEquals(width, t.v.getWidth());
+		Assert.assertTrue((float) t.g("unit") >= Shared.Tuning.KEYBOARD_KEY_LEAST * dp);
+		t.shot(stage, "thumbs_phone");
+		t.chars("bjr★");
+		t.eq("bonjour ");
+		t.k.tool(7);
+		lay();
+		Assert.assertEquals(Modes.STANDARD, stand().mode());
+		Assert.assertEquals(whole, columns(), .001f);
+	}
+
+	/** Keys that would get too small are never parted: the list says why, and the mode cannot be chosen. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void thumbsWithoutRoom() throws Exception {
+		start(1170, 2580);
+		Store.prefs(t.k).edit().putString("shapeFold", "iso").commit();
+		lay();
+		t.k.act("stand");
+		lay();
+		View tile = named(Shared.Modes.TEXTS_NO_THUMBS);
+		Assert.assertFalse(tile.isEnabled());
+		t.shot(stage, "thumbs_no_room");
+		t.k.act("stand");
+		float whole = columns();
+		use(Modes.THUMBS);
+		Assert.assertEquals("whole keys rather than small ones", whole, columns(), .001f);
+	}
+
+	private View handle(String id) {
+		String name = Shared.Modes.HANDLES_NAME[java.util.Arrays.asList(Shared.Modes.HANDLES_ID).indexOf(id)];
+		View v = containing(stage, name + ", ");
+		Assert.assertNotNull(name, v);
+		return v;
+	}
+
+	private void sizes() {
+		t.k.act("stand");
+		lay();
+		named(Shared.Modes.TEXTS_RESIZE).performClick();
+		lay();
+	}
+
+	private Sizing kept(Mode m) {
+		return Sizing.of(Store.prefs(t.k), m);
+	}
+
+	/** The keys follow the finger, nothing is written before « Terminé », and « Annuler » gives everything back. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void sizedWithTheHandles() throws Exception {
+		start(1170, 2580);
+		Sizing before = kept(Mode.NARROW);
+		int high = t.v.getHeight();
+		sizes();
+		t.shot(stage, "handles_phone");
+		slide(handle("top"), 0, -40 * dp);
+		slide(handle("left"), 60 * dp, 0);
+		slide(handle("bottom"), 0, -20 * dp);
+		Assert.assertTrue("" + t.v.getHeight(), t.v.getHeight() > high + 50 * dp);
+		Assert.assertTrue("nothing is written yet", before.same(kept(Mode.NARROW)));
+		t.shot(stage, "handles_phone_moved");
+		named(Shared.Modes.TEXTS_CANCEL).performClick();
+		lay();
+		Assert.assertEquals(high, t.v.getHeight());
+		Assert.assertTrue(before.same(kept(Mode.NARROW)));
+		sizes();
+		slide(handle("top"), 0, -40 * dp);
+		slide(handle("left"), 60 * dp, 0);
+		slide(handle("bottom"), 0, -20 * dp);
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Sizing after = kept(Mode.NARROW);
+		Assert.assertEquals(before.height + 40 / ((Board) t.g("board")).height(), after.height, 1);
+		Assert.assertEquals("against the right edge", 2, after.hand);
+		Assert.assertTrue("" + after.width, after.width < 90);
+		Assert.assertEquals(before.below + 20, after.below);
+		// Back to the first day, once « Terminé » says so.
+		sizes();
+		named(Shared.Modes.TEXTS_RESET).performClick();
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Assert.assertTrue(before.same(kept(Mode.NARROW)));
+		Assert.assertFalse("follows the space between the keys again", Store.prefs(t.k).contains("sideFold"));
+	}
+
+	/** Without a finger that slides: two buttons, each named after the handle it moves. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void sizedWithTheButtons() throws Exception {
+		start(1170, 2580);
+		int height = kept(Mode.NARROW).height;
+		sizes();
+		View top = handle("top");
+		Assert.assertTrue(top.isSelected());
+		named(Shared.Modes.TEXTS_MORE.replace("{name}", "Hauteur des touches")).performClick();
+		lay();
+		handle("bottom").performClick();
+		named(Shared.Modes.TEXTS_MORE.replace("{name}", "Marge sous le clavier")).performClick();
+		named(Shared.Modes.TEXTS_LESS.replace("{name}", "Marge sous le clavier")).performClick();
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Assert.assertEquals(height + 1, kept(Mode.NARROW).height);
+		Assert.assertEquals(Shared.Defaults.BELOW, kept(Mode.NARROW).below);
+	}
+
+	/** A narrower keyboard is sized by its free edge, a small one by its top and its right, and keys too small say so. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void sizedAside() throws Exception {
+		start(1170, 2580);
+		use(Modes.LEFT);
+		int side = stand().sideWidth();
+		sizes();
+		Assert.assertNull(containing(stage, "Bord gauche, "));
+		slide(handle("right"), -300 * dp, 0);
+		Assert.assertEquals(Stand.LEAST * dp, t.v.getWidth(), 2);
+		View warning = containing(stage, "moins de " + Shared.Tuning.KEYBOARD_KEY_LEAST);
+		Assert.assertEquals(View.VISIBLE, warning.getVisibility());
+		t.shot(stage, "handles_left_small");
+		Assert.assertEquals(side, stand().sideWidth());
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Assert.assertEquals(Stand.LEAST, stand().sideWidth());
+		use(Modes.FLOAT);
+		int keys = stand().floatKeys(),
+			bottom = place((View) t.fr.getParent()).bottom;
+		sizes();
+		slide(handle("top"), 0, -60 * dp);
+		Assert.assertEquals("its foot stays", bottom, place((View) t.fr.getParent()).bottom, 2);
+		t.shot(stage, "handles_float");
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Assert.assertTrue(stand().floatKeys() > keys);
+	}
+
+	/** On its side the screen gets sizes of its own; those of the upright one stay. */
+	@Test
+	@Config(qualifiers = "w860dp-h390dp-night-480dpi")
+	public void sizedLying() throws Exception {
+		start(2580, 1170);
+		SharedPreferences p = Store.prefs(t.k);
+		Mode m = Mode.now(p, Posture.LYING);
+		int height = Sizing.of(p, m).height;
+		sizes();
+		t.shot(stage, "handles_lying");
+		slide(handle("top"), 0, 30 * dp);
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		Assert.assertTrue(p.getBoolean(Lying.APART, false));
+		Assert.assertEquals(height, Sizing.of(p, m).height);
+		Assert.assertTrue(Sizing.of(t.v.seen(), m).height < height);
+	}
+
+	/** A word begun in one mode ends in another. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void aModeChangesInsideAWord() throws Exception {
+		start(1170, 2580);
+		t.chars("b");
+		t.k.act("stand");
+		lay();
+		named("Main droite").performClick();
+		lay();
+		t.chars("j");
+		sizes();
+		named(Shared.Modes.TEXTS_DONE).performClick();
+		lay();
+		t.chars("r★");
+		t.eq("bonjour ");
 	}
 }

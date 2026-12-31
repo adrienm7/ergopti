@@ -20,9 +20,9 @@ struct SettingsPageView: View {
 	@State private var isWhole = false
 	@State private var isPointing = false
 
-	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perScreen == true } }
+	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perPosture == true } }
 	/// The name under which the mode shown keeps a row.
-	private func id(_ row: SettingsCatalog.Row) -> String { Settings.name(row, model.mode) }
+	private func id(_ row: SettingsCatalog.Row) -> String { Settings.name(row, model.mode, isUnfolded: model.screen.isUnfolded) }
 
 	var body: some View {
 		ScrollViewReader { scroll in
@@ -39,7 +39,7 @@ struct SettingsPageView: View {
 
 	private var list: some View {
 		let rows = page.rows.filter(model.settings.shows)
-		let left = isWhole ? [] : rows.filter { model.settings.keepsBack($0, model.mode) }.map(\.id)
+		let left = isWhole ? [] : rows.filter { model.settings.keepsBack($0, model.mode, isUnfolded: model.screen.isUnfolded) }.map(\.id)
 		return List {
 			if hasModes {
 				Section {
@@ -138,6 +138,7 @@ struct SettingsPageView: View {
 			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
+		case "slot:stand": ModesRow(title: row.label)
 		case "slot:stats": StatisticsRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}

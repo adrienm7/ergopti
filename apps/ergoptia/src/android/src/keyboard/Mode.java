@@ -71,16 +71,27 @@ enum Mode {
 		return p.getInt("apart" + key, p.getInt("space", Shared.Defaults.SPACE));
 	}
 
-	/** The one a screen shows. */
-	static Mode now(SharedPreferences p, boolean wide) {
-		return !wide ? NARROW : p.getBoolean("whole", false) ? WHOLE : SPLIT;
+	/** Whether the halves of a wide screen that has no mode of its own stand together. */
+	static final String WHOLE_SETTING = "whole";
+
+	/** The one a posture shows; beside a keyboard for one hand, the one it goes back to. */
+	static Mode now(SharedPreferences p, Posture posture) {
+		if (!posture.wide()) return NARROW;
+		String m = Modes.of(p, posture);
+		boolean whole = m.equals(Modes.STANDARD) || (!m.equals(Modes.THUMBS) && p.getBoolean(WHOLE_SETTING, false));
+		return whole ? WHOLE : SPLIT;
 	}
 
-	/** Makes this one the choice for wide screens. */
+	/** Makes this one the choice for wide screens, those that chose between the two included. */
 	void use(SharedPreferences p) {
-		if (this != NARROW) p.edit()
-			.putBoolean("whole", this == WHOLE)
-			.apply();
+		if (this == NARROW) return;
+		SharedPreferences.Editor e = p.edit().putBoolean(WHOLE_SETTING, this == WHOLE);
+		for (Posture q : Posture.values()) {
+			String own = p.getString(Stand.WHERE + q.end, Stand.FULL);
+			if (!q.wide() || !(own.equals(Modes.STANDARD) || own.equals(Modes.THUMBS))) continue;
+			e.putString(Stand.WHERE + q.end, this == WHOLE ? Modes.STANDARD : Modes.THUMBS);
+		}
+		e.apply();
 	}
 
 	/** The keys between the hands, and those of the left edge. */

@@ -137,10 +137,6 @@
 			"sample": "several=3",
 			"systems": ["android", "ios"]
 		},
-		"constant:e1ded5aa54089ef6": {
-			"sample": "beside=56",
-			"systems": ["android", "ios"]
-		},
 		"constant:e4f056fd4639e583": {
 			"sample": "version=1",
 			"systems": ["android", "linux", "macos"]
@@ -337,10 +333,6 @@
 			"sample": "its preview shows the default instead.",
 			"systems": ["linux", "macos"]
 		},
-		"text:11bf452992e5e9ae": {
-			"sample": "Clavier sur toute la largeur",
-			"systems": ["android", "ios"]
-		},
 		"text:153f3227eb44352a": {
 			"sample": "the value no longer fits its action's parameter",
 			"systems": ["linux", "macos"]
@@ -424,10 +416,6 @@
 		"text:30759142e682fb23": {
 			"sample": "no file or folder exists at that path",
 			"systems": ["macos", "windows"]
-		},
-		"text:324c022bf23b87ad": {
-			"sample": "Passer le clavier à droite",
-			"systems": ["android", "ios"]
 		},
 		"text:3549899da1a8f157": {
 			"sample": "post-commit cleanup",
@@ -541,10 +529,6 @@
 			"sample": "No PAC configured",
 			"systems": ["linux", "macos", "windows"]
 		},
-		"text:80d1041f7eba620b": {
-			"sample": "Passer le clavier à gauche",
-			"systems": ["android", "ios"]
-		},
 		"text:820480309f460664": {
 			"sample": "the whole file",
 			"systems": ["macos", "windows"]
@@ -656,10 +640,6 @@
 		"text:b3115124167d06b0": {
 			"sample": "the crash reports folder",
 			"systems": ["macos", "windows"]
-		},
-		"text:b3282e652fc6fde1": {
-			"sample": "Deux mains ou fusionné",
-			"systems": ["android", "ios"]
 		},
 		"text:bb89e5e5943cbf40": {
 			"sample": "Remettre la rangée d’origine",

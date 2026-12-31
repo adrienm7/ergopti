@@ -1180,7 +1180,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Une moitié pour chaque main](#split-keyboard) | Non | Non | Non | Oui | Oui |
 | [Un vrai clavier aussi](#real-keyboard) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Huit formes](#keyboard-shapes) | Non | Non | Non | Oui | Oui |
-| [Une main, ou une petite fenêtre](#one-hand) | Non | Non | Non | Oui | Oui |
+| [Modes : une main, pouces, petite fenêtre](#one-hand) | Non | Non | Non | Oui | Oui |
 | [Les touches d’un ordinateur](#computer-keys) | Non | Non | Non | Oui | Impossible |
 | [La rangée du bas](#bottom-row) | Non | Non | Non | Oui | Oui |
 | [Taille et marges](#keyboard-size) | Non | Non | Non | Oui | Oui |
@@ -1195,11 +1195,11 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 
 ### Une moitié pour chaque main
 
-Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres. La place libre reçoit les flèches, l’annulation et l’effacement, ou les touches choisies. Un bouton réunit les moitiés, et l’écran étroit et l’écran large gardent des réglages séparés.
+Le clavier se sépare pour les pouces, sur un téléphone debout aussi quand ses touches restent assez grandes. Sur un écran large, la place libre reçoit les flèches, l’annulation et l’effacement, ou les touches choisies. Un bouton réunit les moitiés, et l’écran étroit et l’écran large gardent des réglages séparés.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Marges des touches du milieu · Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu, écran couché
+Réglages : Marges des touches du milieu · Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Écart entre les deux moitiés, écran étroit · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu, écran couché
 
 <a id="real-keyboard"></a>
 
@@ -1225,14 +1225,14 @@ Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonn
 
 <a id="one-hand"></a>
 
-### Une main, ou une petite fenêtre
+### Modes : une main, pouces, petite fenêtre
 
-Le clavier se range d’un côté, ou flotte dans une fenêtre. La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.
+Une liste en images, au-dessus des touches, range le clavier d’un côté, le sépare pour les pouces ou le fait flotter. Un bouton de la barre ou un appui long sur ?123 ouvre la liste. Chaque façon de tenir l’écran garde son mode, et un appui rend le clavier standard.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur iOS, la fenêtre flottante est celle de l’iPad.
+- iOS : iOS garde le clavier dans sa zone : un petit clavier s’y place à gauche, au centre ou à droite.
 
-Réglages : Position · Largeur du clavier · Opacité du clavier flottant · À une main · Largeur du clavier à une main
+Réglages : Position · Largeur du clavier · Opacité du clavier flottant · Mode du clavier · Largeur du clavier à une main · Largeur du petit clavier · Hauteur des touches du petit clavier · Place du petit clavier · Position, écran couché · Position, écran déplié ou tablette
 
 <a id="computer-keys"></a>
 
@@ -1259,7 +1259,7 @@ Réglages : Rangée du bas · Rangée du bas, écran large fusionné
 
 ### Taille et marges
 
-La hauteur des touches, leurs écarts et les marges autour se règlent. Un bouton remet les tailles du départ.
+Des poignées au-dessus des touches changent la hauteur, la largeur et les marges, et les touches suivent le doigt. Deux boutons, moins et plus, font la même chose sans glisser. Les réglages ont les mêmes tailles et les écarts entre les touches, et un bouton remet celles du départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
@@ -1391,7 +1391,7 @@ Active au départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Afficher la barre · Bouton de la disposition · Bouton des réglages · Garder les boutons pendant la frappe · Flèche et globe d’Android sous les touches · Hauteur de la barre · Bouton des outils pendant la frappe · Annuler · Copier · Coller · Presse-papiers · Lire à voix haute · Deux mains ou fusionné · Emojis · À une main · Masquer le clavier
+Réglages : Afficher la barre · Bouton de la disposition · Bouton des réglages · Garder les boutons pendant la frappe · Flèche et globe d’Android sous les touches · Hauteur de la barre · Bouton des outils pendant la frappe · Annuler · Copier · Coller · Presse-papiers · Lire à voix haute · Pouces ou standard · Emojis · Mode du clavier · Masquer le clavier
 
 ## Petits outils
 
@@ -1584,7 +1584,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 - **0.43.0**: [Le résultat d’un calcul](#phone-sums), [Des majuscules changées d’un coup](#change-case), [Les noms connus](#known-names), [Un correcteur pour les autres applications](#android-spell-checker), [Un téléphone couché](#screen-on-its-side), [Une batterie faible](#low-battery)
 - **0.42.0**: [Les mots d’avant](#earlier-words), [Des lettres à hauteur des pouces](#letters-near-thumbs)
 - **0.37.0**: [Des touches qui suivent les doigts](#learned-touches), [Les touches d’un ordinateur](#computer-keys)
-- **0.36.0**: [Une main, ou une petite fenêtre](#one-hand)
+- **0.36.0**: [Modes : une main, pouces, petite fenêtre](#one-hand)
 - **0.33.0**: [« qu » en une touche](#write-qu), [Codes et mots de passe dans la barre](#password-offers)
 - **0.30.0**: [GIF et mèmes](#gif-search)
 - **0.28.1**: [Un pavé numérique](#number-pad)

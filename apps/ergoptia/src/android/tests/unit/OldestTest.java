@@ -76,7 +76,7 @@ public class OldestTest extends Bench {
 				Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
 					.edit()
 					.putString("theme", theme)
-					.putString(Stand.WHERE + Stand.NARROW, where)
+					.putString(Stand.WHERE + Posture.UPRIGHT.end, where)
 					.commit();
 				start(1170);
 				k.setInputView(fr);

@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1535,
-		"total": 14669,
-		"number_constant": 2020,
-		"word_list": 684,
-		"text": 10905,
+		"files": 1534,
+		"total": 14643,
+		"number_constant": 2013,
+		"word_list": 683,
+		"text": 10887,
 		"regex": 1060
 	},
 	"files": {
@@ -196,8 +196,8 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/KeyboardView.java": {
 			"number_constant": 12,
-			"text": 20,
-			"word_list": 3
+			"text": 18,
+			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Keylayout.java": {
 			"text": 3
@@ -362,15 +362,11 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stage.java": {
-			"text": 10
-		},
-		"apps/ergoptia/src/android/src/keyboard/Stand.java": {
-			"number_constant": 5,
-			"text": 1
+			"text": 6
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stands.java": {
 			"number_constant": 2,
-			"text": 11
+			"text": 7
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sticker.java": {
 			"number_constant": 6
@@ -455,7 +451,7 @@
 		},
 		"apps/ergoptia/src/android/tools/key-places.cjs": {
 			"number_constant": 1,
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/android/tools/layout-pack.mjs": {
 			"number_constant": 1
@@ -518,7 +514,7 @@
 		},
 		"apps/ergoptia/src/android/tools/type-on-systems.cjs": {
 			"number_constant": 5,
-			"text": 14,
+			"text": 12,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/android/tools/type-with-keyboard.cjs": {
@@ -606,7 +602,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Sizes.swift": {
-			"number_constant": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Sum.swift": {
@@ -633,8 +628,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/HandStrip.swift": {
-			"number_constant": 2,
-			"text": 3
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift": {
 			"text": 7
@@ -660,7 +654,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
-			"text": 11
+			"text": 10
 		},
 		"apps/ergoptia/src/ios/src/shared/Pace.swift": {
 			"number_constant": 1,

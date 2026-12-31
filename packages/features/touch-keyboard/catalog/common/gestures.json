@@ -135,11 +135,11 @@
 		},
 		{
 			"id": "hands",
-			"name": "Deux mains ou fusionné"
+			"name": "Pouces ou standard"
 		},
 		{
 			"id": "stand",
-			"name": "À une main ou flottant"
+			"name": "Mode du clavier"
 		},
 		{
 			"id": "settings",

@@ -16,4 +16,10 @@ public struct Screen: Equatable, Sendable {
 
 	/// How the keyboard shows on it, across its whole width.
 	public func mode(isSplit: Bool) -> Mode { width < KeyboardModel.wide ? .narrow : isSplit ? .split : .whole }
+
+	/// The same as the settings say: a mode that takes the whole width decides, else the switch of before the modes.
+	public func mode(_ settings: Settings) -> Mode {
+		let mode = KeyboardMode(settings, Posture(width: width, least: min(width, height)))
+		return self.mode(isSplit: mode.isAcross ? mode == .thumbs : settings.flag("split"))
+	}
 }

@@ -87,8 +87,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let perMode: Bool?
 		/// Whether both ways of a wide screen have the value of the narrow one until they have their own.
 		let asNarrow: Bool?
-		/// Whether a narrow and a wide screen each have a value of their own, the wide one that of the narrow one at first.
-		public let perScreen: Bool?
+		/// Whether each way to hold the screen (`Posture`) has a value of its own, that of the one it follows at first.
+		public let perPosture: Bool?
 		/// Whether it can also be changed over the keys.
 		let byKeys: Bool?
 		/// The row that changes it, for one of a hidden page.
@@ -177,6 +177,9 @@ public enum Mode: String, CaseIterable, Sendable {
 
 	public var isWide: Bool { self != .narrow }
 
+	/// How the screen is held to show it.
+	public func posture(isUnfolded: Bool) -> Posture { isWide ? isUnfolded ? .unfolded : .lying : .upright }
+
 	/// How the pages of settings call it.
 	public var title: String {
 		switch self {
@@ -251,6 +254,13 @@ public struct Settings: Sendable {
 		var rows: [String: SettingsCatalog.Row] = [:]
 		var followed: [String: String] = [:]
 		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
+			if row.perPosture == true {
+				for posture in Posture.allCases {
+					rows[row.id + posture.end] = row
+					if let other = posture.follows { followed[row.id + posture.end] = row.id + other.end }
+				}
+				continue
+			}
 			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
 			// The margin at the sides follows the space between two keys, which every mode shares.
 			for mode in Mode.allCases {
@@ -258,7 +268,6 @@ public struct Settings: Sendable {
 				followed[Settings.name(row, mode)] = row.followsMode == true ? other + mode.rawValue : other
 			}
 			if row.asNarrow == true { for mode in Mode.allCases where mode.isWide { followed[Settings.name(row, mode)] = Settings.name(row, .narrow) } }
-			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
 		}
 		(self.rows, self.followed) = (rows, followed)
 		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
@@ -281,7 +290,8 @@ public struct Settings: Sendable {
 			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
 			if let own = saved.values[id] { return own }
 			guard let other = followed[id] else { return usual }
-			if let wide = row.wideDefault, !isChosen(other) { return wide }
+			// One that follows a wide screen has already what a wide screen has.
+			if let wide = row.wideDefault, followed[other] == nil, !isChosen(other) { return wide }
 			return self[other]
 		}
 		set {
@@ -293,8 +303,10 @@ public struct Settings: Sendable {
 	}
 
 	/// The name a row is saved under, for a mode.
-	public static func name(_ row: SettingsCatalog.Row, _ mode: Mode) -> String {
-		row.perMode == true ? row.id + mode.rawValue : row.perScreen == true ? row.id + mode.screen.rawValue : row.id
+	/// - Parameter isUnfolded: Whether the screen is wide whichever way it is held, for a row of which each posture has its own.
+	public static func name(_ row: SettingsCatalog.Row, _ mode: Mode, isUnfolded: Bool = false) -> String {
+		if row.perPosture == true { return row.id + mode.posture(isUnfolded: isUnfolded).end }
+		return row.perMode == true ? row.id + mode.rawValue : row.id
 	}
 
 	// ======= Choices made over the keys =======
@@ -307,7 +319,8 @@ public struct Settings: Sendable {
 	/// app never sees these, and one of them ends when the app gives its setting a value again.
 	public struct Choices: Codable, Sendable {
 		fileprivate struct Choice: Codable, Sendable {
-			let value: SettingsCatalog.Value
+			/// Nil for a setting that was put back as it was at first.
+			let value: SettingsCatalog.Value?
 			/// How many values the app had given then.
 			let turn: Int
 		}
@@ -323,12 +336,18 @@ public struct Settings: Sendable {
 	}
 
 	/// Changes a setting over the keys, and notes it.
-	public mutating func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Choices) {
+	/// - Parameter value: Nil puts it back as it was at first.
+	public mutating func choose(_ value: SettingsCatalog.Value?, for id: String, in choices: inout Choices) {
 		choices.made[id] = .init(value: value, turn: saved.turns?[id] ?? 0)
 		write(value, to: id)
 	}
 
-	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
+	/// Changes a setting without a word to whoever counts the choices of the app.
+	mutating func write(_ value: SettingsCatalog.Value?, to id: String) {
+		guard let value else {
+			saved.values[id] = nil
+			return
+		}
 		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
 			saved.values[id] = value
 		}
@@ -346,6 +365,15 @@ public struct Settings: Sendable {
 		return number
 	}
 
+	/// A number inside the limits of a slider, whole.
+	func limited(_ id: String, _ value: Double) -> Int {
+		guard let least = rows[id]?.min, let most = rows[id]?.max else { preconditionFailure("\(id) is no slider") }
+		return Settings.within(value, Double(least), Double(most))
+	}
+
+	/// The whole number nearest to this one inside these limits, as Android rounds it.
+	static func within(_ value: Double, _ least: Double, _ most: Double) -> Int { Int((max(least, min(most, value)) + 0.5).rounded(.down)) }
+
 	/// Whether the user gave this setting a value.
 	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
 
@@ -354,7 +382,11 @@ public struct Settings: Sendable {
 	public mutating func restore(_ id: String, _ mode: Mode = .narrow) {
 		let names = [id, id + mode.rawValue, id + mode.screen.rawValue].filter { rows[$0] != nil }
 		precondition(!names.isEmpty, "no setting \(id)")
-		for name in names { saved.values[name] = nil }
+		for name in names {
+			saved.values[name] = nil
+			// What was chosen over the keys goes too.
+			turned(name)
+		}
 	}
 
 	/// Whether a row says something with the other settings as they are.
@@ -366,8 +398,8 @@ public struct Settings: Sendable {
 	}
 
 	/// Whether a page leaves a row for later: most people never change it. One the user changed stays in sight.
-	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode) -> Bool {
-		row.more == true && !flag("allSettings") && !isChosen(Settings.name(row, mode))
+	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode, isUnfolded: Bool = false) -> Bool {
+		row.more == true && !flag("allSettings") && !isChosen(Settings.name(row, mode, isUnfolded: isUnfolded))
 	}
 
 	public func flag(_ id: String) -> Bool {

@@ -810,11 +810,28 @@
 			"label": "Margins of the middle keys, open screen or tablet"
 		},
 		"stand": {
-			"label": "One hand",
-			"help": "A strip beside the keys changes side or gives the full width back. The floating keyboard is that of the iPad: pinch the keyboard with two fingers"
+			"label": "Keyboard mode"
 		},
 		"standWidth": {
 			"label": "Width of the one-hand keyboard"
+		},
+		"floatWidth": {
+			"label": "Width of the floating keyboard"
+		},
+		"floatKeys": {
+			"label": "Height of the keys of the floating keyboard"
+		},
+		"floatX": {
+			"label": "Place of the floating keyboard"
+		},
+		"gapFold": {
+			"label": "Gap between the halves, narrow screen"
+		},
+		"hand_flat": {
+			"label": "Side of the keyboard, screen on its side"
+		},
+		"hand_open": {
+			"label": "Side of the keyboard, open screen or tablet"
 		},
 		"tool8": {
 			"label": "Emojis"

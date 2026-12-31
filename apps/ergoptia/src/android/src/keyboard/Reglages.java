@@ -142,6 +142,8 @@ public final class Reglages
 	private SharedPreferences prefs;
 	private int page;
 	private boolean wide, seen;
+	/** How the screen is held, which has its own mode. */
+	private Posture posture;
 	/** The mode whose settings are on screen. */
 	private Mode mode;
 	private LinearLayout menu, body, header;
@@ -182,9 +184,10 @@ public final class Reglages
 		ask = new Dialogues(ui);
 		settings = new SharedPages(this, ui, again, this);
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
+		posture = Posture.of(this);
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
 		if (wide && page == MENU) page = LAYOUTS;
-		mode = b == null ? Mode.now(prefs, wide) : Mode.valueOf(b.getString("mode"));
+		mode = b == null ? Mode.now(prefs, posture) : Mode.valueOf(b.getString("mode"));
 		int all = getResources().getDisplayMetrics().widthPixels,
 			left = wide ? ui.px(MENU_DP) : all,
 			rest = wide ? all - left : all;
@@ -316,7 +319,7 @@ public final class Reglages
 			}
 
 			public Mode mode() {
-				return Mode.now(prefs, wide);
+				return Mode.now(prefs, posture);
 			}
 		};
 	}
@@ -474,7 +477,7 @@ public final class Reglages
 		picture.pad(i == PAD ? sample : null);
 		redraw();
 		picture();
-		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
+		if (!both && mode != Mode.now(prefs, posture)) state(Mode.now(prefs, posture));
 		if (i == MENU) return;
 		body.removeAllViews();
 		Languages.changed = EmojiStyle.changed = null;
@@ -698,11 +701,29 @@ public final class Reglages
 
 	private void state(Mode mode) {
 		this.mode = mode;
-		picture.preview(mode);
 		redraw();
 	}
 
+	/** Shows the picture as the keyboard stands: narrowed, to one side, or in the middle of the screen it floats on. */
+	private void stood() {
+		Stand s = new Stand(prefs, shown());
+		String where = s.where();
+		picture.stand(where, s.floats() ? s.floatKeys() / 100f : 1);
+		FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) picture.getLayoutParams();
+		int all = getResources().getDisplayMetrics().widthPixels;
+		p.width = Stand.across(where) ? -1 : Math.round(s.width(all, ui.dp));
+		// A hand is at the same side whatever the language.
+		((View) picture.getParent()).setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+		p.gravity = where.equals(Stand.LEFT)
+			? Gravity.START
+			: where.equals(Stand.RIGHT)
+				? Gravity.END
+				: Gravity.CENTER_HORIZONTAL;
+		picture.preview(Stand.across(where) ? mode : Mode.NARROW);
+	}
+
 	private void redraw() {
+		stood();
 		picture.rebuild();
 		picture.requestLayout();
 		picture.invalidate();
@@ -767,13 +788,13 @@ public final class Reglages
 		entry(LAYOUTS, Store.layout(this).name);
 		entry(
 			SHAPE,
-			Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(Mode.now(prefs, wide).shape(prefs)))]
+			Store.SHAPE_NAMES[Math.max(0, Arrays.asList(Store.SHAPES).indexOf(Mode.now(prefs, posture).shape(prefs)))]
 		);
 		entry(ROW, "Déplacer, ajouter, créer des boutons");
-		Mode set = Mode.now(prefs, wide);
+		Mode set = Mode.now(prefs, posture);
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
 		entry(BAR, prefs.getBoolean("bar", Shared.Defaults.BAR) ? "Affichée" : "Masquée");
-		entry(SIZE, "Hauteur, largeur, marges");
+		entry(SIZE, "Mode, hauteur, largeur, marges");
 		entry(THEME, Palette.named(Palette.theme(prefs)));
 		entry(
 			STYLE,
@@ -1984,7 +2005,7 @@ public final class Reglages
 		else if (slot.equals("autofill")) autofill();
 		else if (slot.equals("speller")) speller();
 		else if (slot.equals("contacts")) contacts();
-		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
+		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, posture, this), again);
 		else if (slot.equals("between")) between("", prefs);
 		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true, false));
 		else if (slot.equals("betweenUnfolded")) between(Lying.OPEN_END, Lying.of(prefs, false, true));
@@ -2215,15 +2236,20 @@ public final class Reglages
 			150,
 			1
 		);
-		else if (mode != Mode.WHOLE) ui.slider(
-			"Écart entre les deux moitiés",
-			" %",
-			"gap" + e,
-			from.getInt("gap" + mode.key, mode.gap),
-			0,
-			35,
-			1
-		);
+		else if (mode == Mode.NARROW) {
+			// The halves of a narrow screen only part in the mode for the thumbs.
+			if (new Stand(prefs, Posture.UPRIGHT).mode().equals(Modes.THUMBS)) apart(e, from, picture.columns());
+		} else if (mode != Mode.WHOLE) gap("gap" + e, from.getInt("gap" + mode.key, mode.gap), 0);
+	}
+
+	/** @param columns How many the board has while its halves are together. */
+	private void apart(String e, SharedPreferences from, float columns) {
+		int own = from.getInt("gap" + mode.key, 0);
+		gap("gap" + e, own > 0 ? own : Modes.cut(columns), Modes.leastCut(columns));
+	}
+
+	private void gap(String key, int usual, int least) {
+		ui.slider("Écart entre les deux moitiés", " %", key, usual, least, 35, 1);
 	}
 
 	/** Forgets the sizes that a kind of screen has of its own. */
@@ -2245,7 +2271,12 @@ public final class Reglages
 	}
 
 	private void stand() {
-		Stands.settings(ui, mode != Mode.NARROW, again);
+		Stands.settings(ui, shown(), picture.parts(getResources().getDisplayMetrics().widthPixels), again);
+	}
+
+	/** The posture these settings are for: that of the screen, or the narrow one a wide screen shows the settings of. */
+	private Posture shown() {
+		return mode == Mode.NARROW ? Posture.UPRIGHT : posture.wide() ? posture : Posture.UNFOLDED;
 	}
 
 	private void accentColors() {

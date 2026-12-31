@@ -9,71 +9,111 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** The places of the keyboard to choose from, each with its picture: over the keys, and in the settings. */
+/** The modes of the keyboard to choose from (Shared.Modes), each with its picture: over the keys, and in the settings. */
 final class Stands extends LinearLayout {
 
 	interface Host {
-		void chosen(String where);
+		void chosen(String mode);
+		/** The handles that size the keyboard, or null where there is no keyboard under them. */
+		Act resizes();
 	}
 
-	/** A tile and its picture, in dp; under the width of FOUR, the tiles make two rows. */
-	private static final int TILE = 88,
+	/** A tile and its picture, in dp; above the width of ALL the tiles make one row, under that of THREE, three. */
+	private static final int TILE = 72,
 		PICTURE = 34,
 		GAP = 8,
 		ROUND = 12,
-		FOUR = 340;
+		ALL = 760,
+		THREE = 300;
 
 	private final float dp;
 
 	private final java.util.List<View> tiles = new java.util.ArrayList<View>();
 	private int across;
+	private final Palette colors;
+	private final boolean page;
 
-	/** @param page Whether they stand in the settings rather than over the keys, whose colors differ. */
-	Stands(Context c, Palette colors, boolean page, Stand now, final Host host) {
+	/**
+	 * @param page Whether they stand in the settings rather than over the keys, whose colors differ.
+	 * @param parts Whether two halves fit on this screen.
+	 */
+	Stands(Context c, Palette colors, boolean page, Stand now, boolean parts, final Host host) {
 		super(c);
 		dp = getResources().getDisplayMetrics().density;
+		this.colors = colors;
+		this.page = page;
 		setOrientation(VERTICAL);
 		setGravity(Gravity.CENTER);
-		for (int i = 0; i < Stand.PLACES.length; i++) {
-			final String where = Stand.PLACES[i];
-			boolean on = where.equals(now.where());
-			int fill = page ? (on ? colors.strong : colors.tint) : on ? colors.contrastOnBack() : colors.key,
-				ink = page ? (on ? colors.strongInk : colors.text) : on ? colors.onInk : colors.ink;
-			LinearLayout tile = new LinearLayout(c);
-			tile.setOrientation(VERTICAL);
-			tile.setGravity(Gravity.CENTER_HORIZONTAL);
-			tile.setPadding(px(4), px(12), px(4), px(8));
-			tile.setMinimumHeight(px(TILE));
-			tile.setBackground(
-				new android.graphics.drawable.RippleDrawable(
-					android.content.res.ColorStateList.valueOf(Palette.clear(ink, 60)),
-					Ui.shape(fill, px(ROUND)),
-					null
-				)
-			);
-			ink = Palette.readable(ink, fill, Palette.TEXT);
-			tile.addView(new Screen(c, where, now.wide, ink));
-			TextView t = new TextView(c);
-			t.setText(Stand.NAMES[i]);
-			t.setTextSize(14);
-			t.setTextColor(ink);
-			t.setGravity(Gravity.CENTER);
-			LayoutParams under = new LayoutParams(-1, -2);
-			under.topMargin = px(6);
-			tile.addView(t, under);
-			tile.setSelected(on);
-			tile.setContentDescription(Stand.NAMES[i] + (on ? ", choisi" : ""));
-			Ui.tap(
-				tile,
+		for (int i = 0; i < Shared.Modes.MODES_ID.length; i++) {
+			final String mode = Shared.Modes.MODES_ID[i];
+			String name = Shared.Modes.MODES_NAME[i];
+			boolean on = mode.equals(now.mode()),
+				free = parts || on || !mode.equals(Modes.THUMBS);
+			View tile = tile(
+				new Screen(
+					c,
+					now.posture.wide() ? Shared.Modes.MODES_WIDE[i] : Shared.Modes.MODES_NARROW[i],
+					now.posture.wide()
+				),
+				name,
+				on,
 				new Act() {
 					void run() {
-						host.chosen(where);
+						host.chosen(mode);
 					}
 				}
 			);
+			tile.setSelected(on);
+			if (on) tile.setContentDescription(Shared.Modes.TEXTS_CHOSEN.replace("{name}", name));
+			if (!free) {
+				tile.setEnabled(false);
+				// Its reason is written in full under the tiles.
+				tile.setAlpha(Shared.Modes.DRAWN_FAINT / 100f);
+				tile.setContentDescription(Shared.Modes.TEXTS_NO_THUMBS);
+			}
 			tiles.add(tile);
 		}
-		arrange(Stand.PLACES.length);
+		if (host.resizes() != null) tiles.add(
+			tile(new Ui.Picture(c, Icons.SIZE, ink(false), px(PICTURE)), Shared.Modes.TEXTS_RESIZE, false, host.resizes())
+		);
+		arrange(tiles.size());
+	}
+
+	private int fill(boolean on) {
+		return page ? (on ? colors.strong : colors.tint) : on ? colors.contrastOnBack() : colors.key;
+	}
+
+	private int ink(boolean on) {
+		int ink = page ? (on ? colors.strongInk : colors.text) : on ? colors.onInk : colors.ink;
+		return Palette.readable(ink, fill(on), Palette.TEXT);
+	}
+
+	private View tile(View picture, String name, boolean on, Act act) {
+		LinearLayout tile = new LinearLayout(getContext());
+		tile.setOrientation(VERTICAL);
+		tile.setGravity(Gravity.CENTER);
+		tile.setPadding(px(4), px(8), px(4), px(6));
+		tile.setMinimumHeight(px(TILE));
+		tile.setBackground(
+			new android.graphics.drawable.RippleDrawable(
+				android.content.res.ColorStateList.valueOf(Palette.clear(ink(on), 60)),
+				Ui.shape(fill(on), px(ROUND)),
+				null
+			)
+		);
+		if (picture instanceof Screen) ((Screen) picture).tint(ink(on));
+		tile.addView(picture);
+		TextView t = new TextView(getContext());
+		t.setText(name);
+		t.setTextSize(14);
+		t.setTextColor(ink(on));
+		t.setGravity(Gravity.CENTER);
+		LayoutParams under = new LayoutParams(-1, -2);
+		under.topMargin = px(4);
+		tile.addView(t, under);
+		tile.setContentDescription(name);
+		Ui.tap(tile, act);
+		return tile;
 	}
 
 	/** So many tiles in each row. */
@@ -93,18 +133,25 @@ final class Stands extends LinearLayout {
 			p.setMargins(i % across == 0 ? 0 : px(GAP), i < across ? 0 : px(GAP), 0, 0);
 			row.addView(tiles.get(i), p);
 		}
+		// The last row keeps the width of the others.
+		for (int i = tiles.size(); i % across != 0; i++) {
+			LayoutParams p = new LayoutParams(0, -1, 1);
+			p.leftMargin = px(GAP);
+			row.addView(new View(getContext()), p);
+		}
 	}
 
 	@Override
 	protected void onMeasure(int w, int h) {
-		arrange(MeasureSpec.getSize(w) / dp >= FOUR ? Stand.PLACES.length : Stand.PLACES.length / 2);
+		float wide = MeasureSpec.getSize(w) / dp;
+		arrange(wide >= ALL ? tiles.size() : wide >= THREE ? 3 : 2);
 		super.onMeasure(w, h);
 	}
 
 	/** The same over the keys, with the way to the settings that make the keyboard wider or higher. */
 	static final class Over extends ScrollView {
 
-		Over(Context c, Palette colors, Stand now, Host host, final Runnable settings) {
+		Over(Context c, Palette colors, Stand now, boolean parts, Host host, final Runnable settings) {
 			super(c);
 			float dp = getResources().getDisplayMetrics().density;
 			setBackgroundColor(colors.back);
@@ -115,10 +162,18 @@ final class Stands extends LinearLayout {
 			l.setGravity(Gravity.CENTER);
 			int in = Math.round(GAP * dp);
 			l.setPadding(in, in, in, in);
-			l.addView(new Stands(c, colors, false, now, host), new LinearLayout.LayoutParams(-1, -2));
+			l.addView(new Stands(c, colors, false, now, parts, host), new LinearLayout.LayoutParams(-1, -2));
+			if (!parts) {
+				TextView why = new TextView(c);
+				why.setText(Shared.Modes.TEXTS_NO_THUMBS);
+				why.setTextSize(14);
+				why.setTextColor(colors.contrastOnBack());
+				why.setGravity(Gravity.CENTER);
+				why.setPadding(0, in, 0, 0);
+				l.addView(why, new LinearLayout.LayoutParams(-1, -2));
+			}
 			TextView more = new TextView(c);
-			String size = "Régler sa taille";
-			more.setText(size);
+			more.setText(Shared.Modes.TEXTS_SIZES);
 			more.setTextSize(16);
 			more.setTextColor(colors.contrastOnBack());
 			more.setGravity(Gravity.CENTER);
@@ -141,22 +196,26 @@ final class Stands extends LinearLayout {
 		return Math.round(v * dp);
 	}
 
-	/** A small screen with its keyboard. */
+	/** A small screen with the parts of its keyboard. */
 	private static final class Screen extends View {
 
 		private static final float LINE = 1.6f;
-		private final String where;
+		/** In hundredths of the screen: left, top, width and height. */
+		private final int[][] parts;
 		private final boolean wide;
 		private final float dp;
 		private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-		Screen(Context c, String where, boolean wide, int ink) {
+		Screen(Context c, int[][] parts, boolean wide) {
 			super(c);
-			this.where = where;
+			this.parts = parts;
 			this.wide = wide;
 			dp = getResources().getDisplayMetrics().density;
-			p.setColor(ink);
 			p.setStrokeWidth(LINE * dp);
+		}
+
+		void tint(int ink) {
+			p.setColor(ink);
 		}
 
 		@Override
@@ -168,43 +227,52 @@ final class Stands extends LinearLayout {
 		protected void onDraw(Canvas c) {
 			float in = (LINE * dp) / 2,
 				w = getWidth(),
-				h = getHeight(),
-				room = w - 6 * in,
-				size = where.equals(Stand.FULL) ? 1 : wide ? .5f : .68f,
-				left = where.equals(Stand.RIGHT) ? room * (1 - size) : where.equals(Stand.FLOAT) ? (room * (1 - size)) / 2 : 0,
-				low = where.equals(Stand.FLOAT) ? h * .18f : 0;
+				h = getHeight();
 			p.setStyle(Paint.Style.STROKE);
 			c.drawRoundRect(in, in, w - in, h - in, 3 * dp, 3 * dp, p);
 			p.setStyle(Paint.Style.FILL);
-			c.drawRoundRect(3 * in + left, h * .6f - low, 3 * in + left + room * size, h - 3 * in - low, dp, dp, p);
+			float x = (w - 6 * in) / 100,
+				y = (h - 6 * in) / 100;
+			for (int[] k : parts) {
+				float left = 3 * in + k[0] * x,
+					top = 3 * in + k[1] * y;
+				c.drawRoundRect(left, top, left + k[2] * x, top + k[3] * y, dp, dp, p);
+			}
 		}
 	}
 
 	// ----- In the settings -----
 
-	/** The card of the settings; `again` shows the page anew. */
-	static void settings(final Ui ui, final boolean wide, final Act again) {
-		final Stand s = new Stand(ui.prefs, wide);
-		ui.card(
-			"À une main ou flottant",
-			wide
-				? "Pour l’écran déplié. Tant que rien n’est choisi ici, il fait comme l’écran étroit."
-				: "Pousse le clavier d’un côté, ou le place dans une petite fenêtre. Un bouton de la barre fait la même chose."
-		);
+	/**
+	 * What the page of the settings shows of them.
+	 *
+	 * @param parts Whether two halves fit on this screen.
+	 * @param again Shows the page anew.
+	 */
+	static void settings(final Ui ui, Posture posture, boolean parts, final Act again) {
+		final boolean wide = posture.wide();
+		final Stand s = new Stand(ui.prefs, posture);
+		ui.note(Shared.Modes.POSTURES_HELP[posture.ordinal()]);
 		Stands tiles = new Stands(
 			ui.a,
 			Palette.of(ui.a),
 			true,
 			s,
+			parts,
 			new Host() {
-				public void chosen(String where) {
-					s.use(where);
+				public void chosen(String mode) {
+					s.use(mode);
 					again.run();
+				}
+
+				public Act resizes() {
+					return null;
 				}
 			}
 		);
 		tiles.setPadding(0, ui.px(10), 0, ui.px(10));
 		ui.put(tiles);
+		if (!parts) ui.note(Shared.Modes.TEXTS_NO_THUMBS);
 		String where = s.where();
 		if (where.equals(Stand.LEFT) || where.equals(Stand.RIGHT)) ui.slider(
 			"Largeur à une main",

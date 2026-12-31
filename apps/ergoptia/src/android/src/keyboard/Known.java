@@ -241,8 +241,10 @@ final class Known {
 		put(number(0, 4), "pickFilter");
 		put(number(0, 1 + Scores.NAMES.length), "pickOrder");
 		put(number(Modifiers.HEIGHT_LEAST, Modifiers.HEIGHT_MOST), Modifiers.HEIGHT);
-		for (String screen : new String[] { Stand.NARROW, Stand.WIDE }) {
-			put(one(Stand.PLACES), Stand.WHERE + screen);
+		// A version before the modes stored FULL for the whole width.
+		for (Posture held : Posture.values()) {
+			String screen = held.end;
+			put(one(with(Shared.Modes.MODES_ID, Stand.FULL)), Stand.WHERE + screen);
 			put(number(Stand.LEAST, Stand.MOST), Stand.SIDE_WIDTH + screen, Stand.FLOAT_WIDTH + screen);
 			put(number(Stand.KEYS_LEAST, Stand.KEYS_MOST), Stand.FLOAT_KEYS + screen);
 			put(number(0, Stand.END), Stand.FLOAT_X + screen, Stand.FLOAT_Y + screen);
@@ -252,6 +254,7 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
+		put(number(0, 2), Lying.HELD + Lying.END + "*", Lying.HELD + Lying.OPEN_END + "*");
 		put(number(0, 35), "gap*", "gap" + Lying.END + "*", "gap" + Lying.OPEN_END + "*");
 		put(number(0, 150), "apart*", "apart" + Lying.END + "*", "apart" + Lying.OPEN_END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);

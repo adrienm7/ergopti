@@ -132,47 +132,67 @@ struct PreviewView: UIViewRepresentable {
 		fileprivate let target = NoText()
 	}
 
-	func makeUIView(context: Context) -> UIView {
-		let view = UIView()
+	/// Where the keyboard stands across the screen, from 0 to 1, whatever the width it is drawn in.
+	final class Stage: UIView {
+		fileprivate var panel = (left: 0.0, width: 1.0)
+		fileprivate var keys: KeyboardView?
+
+		override func layoutSubviews() {
+			super.layoutSubviews()
+			keys?.frame = CGRect(
+				x: CGFloat(panel.left) * bounds.width, y: 0, width: CGFloat(panel.width) * bounds.width, height: bounds.height)
+		}
+	}
+
+	func makeUIView(context: Context) -> Stage {
+		let view = Stage()
 		view.isUserInteractionEnabled = false
 		view.isAccessibilityElement = true
 		view.accessibilityLabel = "Aperçu du clavier"
 		return view
 	}
 
-	private func keys(_ target: TextTarget) -> KeyboardView {
+	/// How the screen would be held to show this mode, and how wide it is then.
+	private var stand: Stand { Stand(settings, mode.posture(isUnfolded: screen.isUnfolded)) }
+	private var width: Double { mode.isWide ? max(screen.width, screen.height) : min(screen.width, screen.height) }
+
+	private func keys(_ target: TextTarget, _ stand: Stand) -> KeyboardView {
 		do {
-			var settings = settings
-			settings["split"] = .flag(mode == .split)
 			let typist = Typist(
 				layout: try Store.typed(settings), hotstrings: Hotstrings(), spaces: try Store.spaces(),
 				rules: try Store.rules(), words: nil, target: target)
 			let model = try KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
-			model.setWide(mode.isWide)
-			let sizes = Sizes(settings, mode, screen: screen)
-			model.setHand(isLeft: sizes.isLeft)
-			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
+			let width = stand.panel(in: self.width).width
+			let isWide = width >= KeyboardModel.wide
+			// The page tells which way to use a wide screen it sizes; the settings tell the rest.
+			model.setWide(isWide, isCut: isWide ? mode == .split : stand.mode == .thumbs)
+			let sizes = Sizes(settings, model.mode, screen: screen, share: stand.share)
+			model.setHand(isLeft: stand.mode == .left || sizes.isLeft)
+			model.setWidth(sizes.keys(in: width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {
 			fatalError("the preview cannot read its data: \(error)")
 		}
 	}
 
-	func updateUIView(_ view: UIView, context: Context) {
+	func updateUIView(_ view: Stage, context: Context) {
 		for old in view.subviews { old.removeFromSuperview() }
-		let keys = keys(context.coordinator.target)
+		let stand = stand
+		let keys = keys(context.coordinator.target, stand)
+		let panel = stand.panel(in: width)
+		view.panel = (panel.left / width, panel.width / width)
+		view.keys = keys
 		let ground = GroundView(frame: view.bounds)
 		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		ground.show(keys.look)
 		view.addSubview(ground)
 		view.backgroundColor = UIColor(keys.look.palette.back)
-		keys.frame = view.bounds
-		keys.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 		view.addSubview(keys)
+		view.setNeedsLayout()
 	}
 
-	func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
-		guard let width = proposal.width, let keys = uiView.subviews.last as? KeyboardView else { return nil }
+	func sizeThatFits(_ proposal: ProposedViewSize, uiView: Stage, context: Context) -> CGSize? {
+		guard let width = proposal.width, let keys = uiView.keys else { return nil }
 		return CGSize(width: width, height: keys.idealHeight)
 	}
 }

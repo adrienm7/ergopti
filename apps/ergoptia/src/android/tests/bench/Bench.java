@@ -492,8 +492,8 @@ public class Bench {
 	private void carried() throws Exception {
 		Store.prefs(service)
 			.edit()
-			.putString(Stand.WHERE + Stand.NARROW, Stand.FLOAT)
-			.putString(Stand.WHERE + Stand.WIDE, Stand.FLOAT)
+			.putString(Stand.WHERE + Posture.UPRIGHT.end, Stand.FLOAT)
+			.putString(Stand.WHERE + Posture.UNFOLDED.end, Stand.FLOAT)
 			.commit();
 		create();
 		Stage stage = new Stage(service, frame, (KeyboardView) frame.getChildAt(1), service);

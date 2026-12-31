@@ -1,0 +1,130 @@
+{
+	"_comment": "The modes of the phone keyboards, in the order both show them. id: what the setting « stand » of a posture holds. holds: the handles that size it. narrow, wide: the keyboard drawn on a narrow and on a wide screen, each part as left, top, width and height in hundredths of the screen. Android compiles this file into Shared.Modes (make-data.cjs), iOS into Modes (codegen-phone-constants-swift.cjs). The rules are held by tests/common/unit/modes_vectors.json.",
+	"modes": [
+		{
+			"id": "standard",
+			"name": "Standard",
+			"holds": ["top", "left", "right", "bottom"],
+			"narrow": [[0, 60, 100, 40]],
+			"wide": [[0, 55, 100, 45]]
+		},
+		{
+			"id": "left",
+			"name": "Main gauche",
+			"holds": ["top", "right", "bottom"],
+			"narrow": [[0, 60, 68, 40]],
+			"wide": [[0, 55, 45, 45]]
+		},
+		{
+			"id": "right",
+			"name": "Main droite",
+			"holds": ["top", "left", "bottom"],
+			"narrow": [[32, 60, 68, 40]],
+			"wide": [[55, 55, 45, 45]]
+		},
+		{
+			"id": "thumbs",
+			"name": "Pouces",
+			"holds": ["top", "left", "right", "bottom"],
+			"narrow": [
+				[0, 60, 42, 40],
+				[58, 60, 42, 40]
+			],
+			"wide": [
+				[0, 55, 36, 45],
+				[64, 55, 36, 45]
+			]
+		},
+		{
+			"id": "float",
+			"name": "Flottant",
+			"holds": ["top", "right"],
+			"narrow": [[16, 42, 68, 34]],
+			"wide": [[28, 36, 44, 40]]
+		}
+	],
+	"_postures": "How the screen is held. name: how the settings call it. end: what ends the names of its settings. follows: the posture whose choice it has until it has its own. help: what the settings say of it.",
+	"postures": [
+		{
+			"id": "upright",
+			"name": "Écran debout",
+			"end": "Fold",
+			"follows": "",
+			"help": "Pour l’écran tenu debout. Un bouton de la barre ouvre la même liste au-dessus des touches."
+		},
+		{
+			"id": "lying",
+			"name": "Écran couché",
+			"end": "Flat",
+			"follows": "unfolded",
+			"help": "Pour l’écran couché. Tant que rien n’est choisi ici, il fait comme l’écran déplié, puis comme l’écran debout."
+		},
+		{
+			"id": "unfolded",
+			"name": "Écran déplié",
+			"end": "Open",
+			"follows": "upright",
+			"help": "Pour l’écran déplié. Tant que rien n’est choisi ici, il fait comme l’écran debout."
+		}
+	],
+	"_thumbs": "The free columns between the two halves on a narrow screen, and the fewest that still part them.",
+	"thumbs": { "gap": 1.5, "least": 1 },
+	"_sizes": "The widths of a keyboard for one hand and of a small one, in dp or in points; the height of the keys of a small one in percent of the usual one; its place, from 0 at the left or at the top to « end »; and what stays free beside a keyboard for one hand, for its buttons.",
+	"sizes": {
+		"least": 264,
+		"most": 560,
+		"sideNarrow": 320,
+		"sideWide": 380,
+		"floatNarrow": 300,
+		"floatWide": 360,
+		"keysLeast": 60,
+		"keysMost": 150,
+		"keysUsual": 85,
+		"end": 1000,
+		"x": 500,
+		"y": 850,
+		"beside": 56
+	},
+	"_apart": "The sizes a screen on its side or unfolded may have of its own, the same in every way to show the keyboard. The other ones are kept for each of these ways.",
+	"apart": { "everyMode": ["text", "space", "lines", "barHeight"] },
+	"_drawn": "How much is seen of a mode this screen has no room for, in percent, how much the background covers the keys under the handles, out of 255, then the lengths of the handles, of their card, of the tiles of the list and of the pictures, in dp or in points.",
+	"drawn": {
+		"faint": 50,
+		"veil": 120,
+		"handleLong": 56,
+		"handleThin": 14,
+		"cardMost": 340,
+		"tileLeast": 84,
+		"gap": 8,
+		"pictureLine": 1.5,
+		"pictureCorner": 5,
+		"pictureNarrow": [34, 46],
+		"pictureWide": [54, 36]
+	},
+	"_handles": "What each handle sizes, how it is called, and how far one press of − or + goes: for the height of a key and the margin below, in the unit of the setting; for a side, the width it gives or takes.",
+	"handles": [
+		{ "id": "top", "name": "Hauteur des touches", "step": 1 },
+		{ "id": "left", "name": "Bord gauche", "step": 8 },
+		{ "id": "right", "name": "Bord droit", "step": 8 },
+		{ "id": "bottom", "name": "Marge sous le clavier", "step": 2 }
+	],
+	"texts": {
+		"title": "Mode du clavier",
+		"chosen": "{name}, choisi",
+		"hands": "Pouces ou standard",
+		"standard": "Clavier standard",
+		"toLeft": "Passer le clavier à gauche",
+		"toCenter": "Passer le clavier au centre",
+		"toRight": "Passer le clavier à droite",
+		"resize": "Redimensionner",
+		"sizes": "Toutes les tailles",
+		"less": "{name} : moins",
+		"more": "{name} : plus",
+		"reset": "Remettre",
+		"cancel": "Annuler",
+		"done": "Terminé",
+		"smallKeys": "Touches de moins de {least} de large : les fautes seront plus nombreuses",
+		"noThumbs": "Pouces : cet écran est trop étroit pour les colonnes choisies",
+		"noFloat": "iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite."
+	}
+}

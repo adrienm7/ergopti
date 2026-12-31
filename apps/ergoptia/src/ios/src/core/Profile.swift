@@ -40,19 +40,20 @@ extension Settings {
 		}
 		count("Disposition", layout == after.layout ? 0 : 1)
 		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
-			// By what it says, the modes it changes in: the three together need no name.
-			var said: [(text: String, modes: [Mode])] = []
-			let modes = row.perMode == true ? Mode.allCases : row.perScreen == true ? [.narrow, .split] : [.narrow]
-			for mode in modes {
-				let name = Settings.name(row, mode)
+			// By what it says, the modes or the postures it changes in: the three together need no name.
+			var said: [(text: String, places: [String])] = []
+			let places = row.perPosture == true
+				? Posture.allCases.map { (name: row.id + $0.end, title: $0.title) }
+				: (row.perMode == true ? Mode.allCases : [.narrow]).map { (name: Settings.name(row, $0), title: $0.title) }
+			for (name, title) in places {
 				let (was, now) = (self[name], after[name])
 				// One that follows another setting changes with it, and that one says so.
 				if was == now || !(isChosen(name) || after.isChosen(name)) { continue }
 				let text = row.said(was).flatMap { was in row.said(now).map { "\(was) → \($0)" } } ?? "1 changement"
-				if let at = said.firstIndex(where: { $0.text == text }) { said[at].modes.append(mode) } else { said.append((text, [mode])) }
+				if let at = said.firstIndex(where: { $0.text == text }) { said[at].places.append(title) } else { said.append((text, [title])) }
 			}
 			for (text, changed) in said {
-				let place = changed.count == modes.count ? "" : " (\(changed.map { $0.title.lowercased() }.joined(separator: ", ")))"
+				let place = changed.count == places.count ? "" : " (\(changed.map { $0.lowercased() }.joined(separator: ", ")))"
 				lines.append("\(row.label) : \(text)\(place)")
 			}
 		}

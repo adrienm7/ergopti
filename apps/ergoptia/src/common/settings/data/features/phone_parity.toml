@@ -1539,9 +1539,17 @@ linux = { status = "have", evidence = "linux/gestures/engine/desktop_state_actio
 # A keyboard under the fingers
 
 [phone_features."touch.one_hand"]
-title = "One hand, or a small window"
-android = { status = "have", evidence = "android/Stands.java#À une main ou flottant" }
-ios = { status = "have", evidence = "ios/keyboard/HandStrip.swift#a keyboard for one hand" }
+title = "Modes of the keyboard: one hand, thumbs, small window"
+android = { status = "have", evidence = "android/Modes.java#final class Modes" }
+ios = { status = "have", evidence = "ios/core/KeyboardModes.swift#enum KeyboardMode" }
+windows = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
+macos = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
+linux = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
+
+[phone_features."touch.resize"]
+title = "Handles over the keys that size the keyboard"
+android = { status = "have", evidence = "android/Resizing.java#final class Resizing" }
+ios = { status = "have", evidence = "ios/core/Resizing.swift#struct Resizing" }
 windows = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
 macos = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }
 linux = { status = "cannot", reason = "A computer types on keys of its own: no keyboard is drawn under a finger." }

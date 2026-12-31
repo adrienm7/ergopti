@@ -63,6 +63,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var pagePlace: [NSLayoutConstraint] = []
 	private let feedback = Feedback()
 	private let strip = HandStrip()
+	/// The modes over the keys, then the handles and the sizes they try, which nothing keeps before « Terminé ».
+	private var modes: ModesView?
+	private var handles: ResizeView?
+	private var resizing: Resizing?
+	private var tried: Settings?
 	private let ground = GroundView()
 	private let speech = Speech()
 	private let motion = CMMotionManager()
@@ -176,13 +181,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// What the user chose over the keys, which iOS lets the keyboard keep in its own folder alone.
 	private var choices = Settings.Choices()
 
+	/// The settings the keys show: those the handles try, or those in force.
+	private var shown: Settings { tried ?? model.settings }
+
 	private var look: Look {
-		let sizes = Sizes(model.settings, model.mode, screen: view.screen)
-		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark, isCalm: isSparing)
+		let sizes = Sizes(shown, model.mode, screen: view.screen, share: stand.share)
+		return Look(shown, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark, isCalm: isSparing)
 	}
 
 	private var screenWidth: CGFloat { view.safeAreaLayoutGuide.layoutFrame.width }
-	private var stand: Stand { Stand(model.settings, screen: screenWidth) }
+	private var posture: Posture { Posture(width: screenWidth, least: min(view.screen.width, view.screen.height)) }
+	private var stand: Stand { Stand(shown, posture) }
 
 	/// Gives the views the colors and the sizes of the settings, for the screen as it is held.
 	private func dress() {
@@ -190,7 +199,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		(keys.look, bar.look) = (look, look)
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.show(look)
-		strip.show(stand.side, look.palette)
+		strip.show(stand, look.palette)
 		// A page is drawn once for all: it comes back with the new colors.
 		guard pageView != nil else { return }
 		if target.search != nil { startField() }
@@ -198,27 +207,144 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		showPage()
 	}
 
-	/// Puts the keyboard at a side, or across the screen, and remembers it.
-	private func put(_ side: Stand.Side) {
-		choose(.text(side.rawValue), for: stand.id)
+	/// Gives the keyboard another mode for this way to hold the screen, and remembers it. The word being written goes on.
+	private func put(_ mode: KeyboardMode) {
+		closeModes()
+		if mode == .thumbs, !model.parts(in: screenWidth) {
+			saying = ModeData.Texts.noThumbs
+			return changed()
+		}
+		choose(.text(mode.rawValue), for: stand.modeId)
+		saying = mode.name
+		settle()
+	}
+
+	/// Puts everything where the settings say, after a change of mode or of size.
+	private func settle() {
 		fit()
 		dress()
 		changed()
 	}
 
+	/// Shows the modes over the keys, or leaves them.
+	private func toggleModes() {
+		if modes != nil { return closeModes() }
+		if handles != nil { return }
+		if pageView != nil {
+			closePage()
+			startField()
+			model.show(.letters)
+			changed()
+		}
+		let list = ModesView(look: look, stand: stand, hasThumbs: model.parts(in: screenWidth))
+		list.onMode = { [weak self] in self?.put($0) }
+		list.onResize = { [weak self] in self?.resize() }
+		list.onClose = { [weak self] in self?.closeModes() }
+		cover(list, over: keys)
+		modes = list
+	}
+
+	private func closeModes() {
+		guard let list = modes else { return }
+		modes = nil
+		list.removeFromSuperview()
+		UIAccessibility.post(notification: .layoutChanged, argument: keys)
+	}
+
+	/// Puts a view over the keys alone, or over the whole keyboard, from one side of the screen to the other.
+	private func cover(_ cover: UIView, over part: UIView) {
+		cover.translatesAutoresizingMaskIntoConstraints = false
+		view.addSubview(cover)
+		let safe = view.safeAreaLayoutGuide
+		NSLayoutConstraint.activate([
+			cover.leftAnchor.constraint(equalTo: safe.leftAnchor), cover.rightAnchor.constraint(equalTo: safe.rightAnchor),
+			cover.topAnchor.constraint(equalTo: part.topAnchor), cover.bottomAnchor.constraint(equalTo: part.bottomAnchor)
+		])
+		UIAccessibility.post(notification: .screenChanged, argument: cover)
+	}
+
+	// ======= Sizes =======
+
+	/// Shows the handles of this mode over the letters, whose sizes they change.
+	private func resize() {
+		closeModes()
+		if model.page != .letters {
+			model.show(.letters)
+			changed()
+		}
+		let stand = stand
+		resizing = Resizing(model.settings, stand, model.mode, screen: view.screen)
+		let handles = ResizeView(look: look, handles: stand.mode.handles)
+		handles.onAsk = { [weak self] in self?.answer($0) }
+		cover(handles, over: view)
+		self.handles = handles
+		view.layoutIfNeeded()
+		showHandles()
+	}
+
+	private func answer(_ ask: ResizeView.Ask) {
+		guard var sizes = resizing else { return }
+		let room = Resizing.Room(rows: Double(model.board.height), tallest: Double(keys.tallest), width: Double(screenWidth))
+		switch ask {
+		case .hold: sizes.hold()
+		case .drag(let handle, let by): sizes.drag(handle, by: by, in: room)
+		case .step(let handle, let isMore): sizes.step(handle, isMore: isMore, in: room)
+		case .reset: sizes.reset()
+		case .cancel: return endResizing()
+		case .done:
+			for change in sizes.changes { model.choose(change.value, for: change.id, in: &choices) }
+			keepChoices()
+			return endResizing()
+		}
+		resizing = sizes
+		tried = sizes.tried
+		fit()
+		dress()
+		fitHeight()
+		view.layoutIfNeeded()
+		showHandles()
+	}
+
+	private func endResizing() {
+		(resizing, tried) = (nil, nil)
+		handles?.removeFromSuperview()
+		handles = nil
+		if case .numbers = model.field { startField() }
+		settle()
+		UIAccessibility.post(notification: .layoutChanged, argument: keys)
+	}
+
+	/// Another field, or a keyboard that closes, ends what covers the keys: sizes nobody confirmed are not kept.
+	private func leaveModes() {
+		closeModes()
+		if resizing != nil { endResizing() }
+	}
+
+	/// The handles follow the keys.
+	private func showHandles() {
+		guard let handles, let resizing else { return }
+		let values = Dictionary(uniqueKeysWithValues: resizing.stand.mode.handles.map { ($0, resizing.value($0)) })
+		handles.show(keys: handles.convert(keys.ground, from: keys), values: values, isSmall: model.hasSmallKeys)
+	}
+
+	private func keepChoices() {
+		do { try Store.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
+	}
+
 	private func choose(_ value: SettingsCatalog.Value, for id: String) {
 		model.choose(value, for: id, in: &choices)
-		do { try Store.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
+		keepChoices()
 	}
 
 	private func build() {
 		for view in view.subviews { view.removeFromSuperview() }
 		pageView = nil
+		(modes, handles, resizing, tried) = (nil, nil, nil, nil)
 		target.search = nil
 		pagePlace = []
 		read = nil
 		// A new model knows nothing of the screen yet.
-		(wasWide, placed) = (false, nil)
+		(wasShown, placed) = ((false, false), nil)
 		let look = look
 		keys = KeyboardView(model: model, look: look)
 		keys.delegate = self
@@ -248,9 +374,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			[bar!, keys!].map { safe.rightAnchor.constraint(equalTo: $0.rightAnchor) }
 		)
 		NSLayoutConstraint.activate(insets.left + insets.right)
-		strip.onStand = { [weak self] in self?.put($0) }
+		strip.onMode = { [weak self] in self?.put($0) }
+		strip.onPlace = { [weak self] place in
+			guard let self else { return }
+			choose(.number(place), for: stand.placeId)
+			settle()
+		}
 		view.addSubview(strip)
-		strip.show(stand.side, look.palette)
+		strip.show(stand, look.palette)
 		barHeight = bar.heightAnchor.constraint(equalToConstant: look.barHeight)
 		height = view.heightAnchor.constraint(equalToConstant: look.barHeight + keys.idealHeight)
 		// The system holds its own height for an instant while the keyboard appears.
@@ -284,6 +415,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		leaveModes()
 		Pace.log()
 		speech.stop()
 		motion.stopAccelerometerUpdates()
@@ -346,28 +478,32 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
 		fit()
-		if keys.look.sizes != look.sizes || strip.side != stand.side {
+		// Handles of another way to hold the screen would size the wrong one.
+		if let resizing, resizing.stand.posture != posture { endResizing() }
+		if modes != nil, strip.stand?.posture != posture { closeModes() }
+		if keys.look.sizes != look.sizes || strip.stand != stand {
 			dress()
 			fit()
 		}
 		fitHeight()
 	}
 
-	/// Gives the keyboard its place across the screen: a wide one may be cut in two, one for a hand is narrow again.
+	/// Gives the keyboard its place across the screen: it may be cut in two, and one for a hand is narrow again.
 	private func fit() {
 		let screen = Double(screenWidth)
+		let stand = stand
 		let panel = stand.panel(in: screen)
-		let isWide = panel.width >= KeyboardModel.wide
-		if screen > 0, isWide != wasWide {
-			wasWide = isWide
-			model.setWide(isWide)
+		let now = (isWide: panel.width >= KeyboardModel.wide, isCut: stand.mode == .thumbs)
+		if screen > 0, now != wasShown {
+			wasShown = now
+			model.setWide(now.isWide, isCut: now.isCut)
 			return changed()
 		}
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
 		let isLying = UIScreen.main.bounds.width > UIScreen.main.bounds.height
-		model.standing = "\(stand.side.rawValue)\(isLying ? "-flat" : "")"
-		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
+		model.standing = "\(stand.place)\(isLying ? "-flat" : "")"
+		model.setHand(isLeft: stand.mode == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)
 		// The hand or the width may have moved the keys.
@@ -379,11 +515,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		(insets.right[0].constant, insets.right[1].constant) = (right + inset(panel.width - ground.left - ground.width), right)
 		// The buttons stand beside the keys: a wide screen leaves a room where no thumb goes.
 		let left = view.safeAreaLayoutGuide.layoutFrame.minX
+		let beside = stand.mode == .float ? Stand.target : Stand.beside
 		strip.frame = CGRect(
-			x: left + (panel.left > 0 ? panel.left - Stand.beside : panel.width), y: 0, width: Stand.beside, height: view.bounds.height)
+			x: left + (panel.left > right ? panel.left - beside : panel.left + panel.width), y: 0, width: beside, height: view.bounds.height)
 	}
 
-	private var wasWide = false
+	/// Whether the keyboard was wide, and in two halves.
+	private var wasShown = (isWide: false, isCut: false)
 
 	override func traitCollectionDidChange(_ previous: UITraitCollection?) {
 		super.traitCollectionDidChange(previous)
@@ -436,6 +574,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func startField() { model.start(field, manners) }
 
 	private func start() {
+		leaveModes()
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing
@@ -476,7 +615,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		likely = model.typist.nextLetters()
 		(bar.keysHaveEmojis, bar.isWriting) = (model.keysHaveEmojis, model.typist.isWriting)
 		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
-		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
+		(bar.layoutName, bar.isCuttable) = (model.typist.layout.name, model.mode.isWide || stand.mode == .thumbs)
 		switch model.page {
 		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
@@ -643,7 +782,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		// Apple forbids a keyboard to open an app other than the system settings.
 		case .settings: saying = "Les réglages sont dans l’application du clavier"
 		case .speak: readAloud()
-		case .stand: put(stand.side == .full ? .right : .full)
+		case .stand: toggleModes()
+		case .hands: put(stand.mode == .thumbs ? .standard : .thumbs)
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: if copySelection(), model.settings.flag("copyDrops") { dropSelection() }
 		case .cut: if copySelection() { proxy.deleteBackward() }

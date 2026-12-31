@@ -233,7 +233,7 @@ final class KeyboardView extends View {
 	private boolean sym, compact;
 
 	private boolean bubble, still;
-	private float unit, rowH, side, gap, shiftX;
+	private float unit, rowH, side, shiftX;
 	float bar;
 	/** Where the bar and the keys begin: the bar is over the keys, or under them so that the letters come up to the thumbs. */
 	float barTop, keysTop;
@@ -244,6 +244,12 @@ final class KeyboardView extends View {
 	private float tall = 1;
 	/** Where the keyboard stands (Stand), and where the fingers touch its keys there; without its bar, for a picture. */
 	private String place = Stand.FULL;
+	/** Whether a stage told the place; a picture alone follows the settings. */
+	private boolean placed;
+	/** What the handles try, or null: shown, written nowhere. */
+	private Sizing tried;
+	/** How many columns share the width of a narrow screen while its halves are together. */
+	private float columns;
 	final Aims aims;
 	boolean barless;
 	/** Ctrl and Alt, while they wait for the next key. */
@@ -283,10 +289,10 @@ final class KeyboardView extends View {
 			"Presse-papiers",
 			"Lire à voix haute",
 			"Dictée",
-			"Deux mains ou fusionné",
+			Shared.Modes.TEXTS_HANDS,
 			"Emojis",
 			"GIF et mèmes",
-			"À une main ou flottant",
+			Shared.Modes.TEXTS_TITLE,
 			"Changer de clavier",
 			"Masquer le clavier",
 			"Gestionnaire de mots de passe",
@@ -346,7 +352,7 @@ final class KeyboardView extends View {
 		KEYBOARDS_TOOL,
 		HIDE_TOOL
 	);
-	/** The tool a narrow screen has no use for. */
+	/** The tool a narrow screen only needs to join its halves again. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>(),
 		buttons = new ArrayList<Integer>();
@@ -837,17 +843,80 @@ final class KeyboardView extends View {
 
 	/** The keyboard stands there, its keys this high beside the usual; told before each measure. */
 	void stand(String place, float tall) {
-		if (tall == this.tall && place.equals(this.place)) return;
+		if (placed && tall == this.tall && place.equals(this.place)) return;
+		placed = true;
 		this.place = place;
 		this.tall = tall;
 		stale = true;
 		requestLayout();
 	}
 
+	/** Shows sizes without keeping them; null shows those of the settings again. */
+	void tries(Sizing sizes) {
+		tried = sizes;
+		stale = true;
+		requestLayout();
+	}
+
+	/** The settings as this screen sees them, and which of them the keys have. */
+	SharedPreferences seen() {
+		return Lying.of(prefs(), Lying.lies(getContext()), Lying.unfolded(getContext()));
+	}
+
+	Mode mode() {
+		return shown == null ? Mode.now(prefs(), Posture.of(getContext(), getWidth() / dp)) : shown;
+	}
+
+	/** Where the keys are, their bar and margins aside. */
+	RectF area() {
+		return new RectF(side, keysTop, side + board.width * unit, keysTop + rows());
+	}
+
+	/** Whether two halves fit in this width, in pixels, with keys a finger hits; a wide screen always has the room. */
+	boolean parts(float width) {
+		if (width / dp >= Store.WIDE) return true;
+		SharedPreferences s = seen();
+		float all = width - 2 * margin(s, Mode.NARROW.side(s));
+		return (
+			Modes.gap((all * Sizing.of(s, Mode.NARROW).width) / 100 / dp, columns, s.getInt("gap" + Mode.NARROW.key, 0)) > 0
+		);
+	}
+
+	/** How many columns share the width of a narrow screen while its halves are together. */
+	float columns() {
+		return columns;
+	}
+
+	/** How many rows of keys share the height. */
+	float lines() {
+		return board.height();
+	}
+
+	/** Whether the keys are narrower than a finger hits well. */
+	boolean small() {
+		return Modes.small((board.width * unit) / dp, board.width);
+	}
+
+	/** Half the space between two keys already lies around each of them. */
+	private float margin(SharedPreferences s, int side) {
+		return Math.max(0, side - s.getInt("space", Shared.Defaults.SPACE) / 2f) * dp;
+	}
+
+	/** The highest key this screen has room for, in dp. */
+	int tallest() {
+		return (int) (most() / (board.height() * dp * tall));
+	}
+
+	/** What the rows of keys may take of the screen. */
+	private float most() {
+		return Math.max(getResources().getDisplayMetrics().heightPixels * .55f, 260 * dp) - bar;
+	}
+
 	/** Makes the keys again: a setting they are drawn from changed. */
 	void rebuild() {
 		stale = true;
-		build(getWidth());
+		// A picture that is put away still tells the settings what its keys have room for.
+		build(still && getWidth() == 0 ? getResources().getDisplayMetrics().widthPixels : getWidth());
 	}
 
 	int level() {
@@ -955,8 +1024,9 @@ final class KeyboardView extends View {
 	private List<Integer> order;
 	private String padShape = "";
 
+	/** Whether the digits of such a field are shown; the handles size the letters. */
 	boolean padded() {
-		return pad != null && !lettered;
+		return pad != null && !lettered && tried == null;
 	}
 
 	/** Shows the digits for such a field, or the letters for null. */
@@ -1123,22 +1193,19 @@ final class KeyboardView extends View {
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
-		Mode mode = shown == null ? Mode.now(s, wide) : shown;
+		Mode mode = shown == null ? Mode.now(s, Posture.of(getContext(), w / dp)) : shown;
 		String e = mode.key,
 			shape = mode.shape(s);
 		compact = shape.equals("compact");
 		bubble = s.getBoolean("bubble", Shared.Defaults.BUBBLE);
 		boolean digits = mode.digits(s);
 		String last = mode.last(s);
-		// Half the space between two keys already lies around each of them.
-		float margin = Math.max(0, mode.side(s) - s.getInt("space", Shared.Defaults.SPACE) / 2f) * dp;
-		side = margin;
-		float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
-			size = s.getInt("width" + e, Shared.Defaults.WIDTH) / 100f;
-		int hand = s.getInt("hand" + e, Shared.Defaults.HAND);
+		Sizing sizes = tried == null ? Sizing.of(s, mode) : tried;
+		side = margin(s, sizes.side);
+		float size = sizes.width / 100f;
+		int hand = sizes.hand;
 		boolean padded = padded();
 		if (padded) {
-			side = margin;
 			size = wide ? s.getInt(Pad.WIDTH, Shared.Defaults.PAD_WIDTH) / 100f : 1;
 			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Shared.Defaults.PAD_PLACE));
 		}
@@ -1158,8 +1225,15 @@ final class KeyboardView extends View {
 			used = column * board.width;
 			hand = left ? LEFT_HAND : RIGHT_HAND;
 			big.turns.of(prefs(), big.isMirrored());
+		} else if (between == 0 && mode == Mode.NARROW) {
+			board = board(s, mode, shape, digits, row, last, 0, 0);
+			if (!sym && !padded) columns = board.width;
+			boolean thumbs = placed ? place.equals(Stand.THUMBS) : Modes.of(prefs(), Posture.UPRIGHT).equals(Modes.THUMBS);
+			float gap = thumbs ? Modes.gap(used / dp, board.width, s.getInt("gap" + e, 0)) : 0;
+			if (gap > 0) board = board(s, mode, shape, digits, row, last, gap, gap);
 		} else if (between == 0) {
-			gap = cut / (1 - cut);
+			float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
+				gap = cut / (1 - cut);
 			board = board(s, mode, shape, digits, row, last, 15 * gap, 12 * gap);
 		} else {
 			// The margins of the keys in the middle are a length, whatever the width of the screen: the first board tells how
@@ -1186,7 +1260,7 @@ final class KeyboardView extends View {
 		unit = used / board.width;
 		bar =
 			!barless && s.getBoolean("bar", Shared.Defaults.BAR) ? s.getInt("barHeight", Shared.Defaults.BAR_HEIGHT) * dp : 0;
-		below = s.getInt("below" + e, Shared.Defaults.BELOW) * dp;
+		below = sizes.below * dp;
 		named = s.getBoolean("barName", Shared.Defaults.BAR_NAME);
 		geared = s.getBoolean("barGear", Shared.Defaults.BAR_GEAR);
 		look = s.getString("look", Shared.Defaults.LOOK);
@@ -1201,13 +1275,12 @@ final class KeyboardView extends View {
 		bold = Typeface.create(font, Typeface.BOLD);
 		tipTall = 0;
 		EmojiStyle.open(getContext());
-		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(
-			(padded ? s.getInt(Pad.HEIGHT, Shared.Defaults.PAD_HEIGHT) : s.getInt("height" + e, Shared.Defaults.HEIGHT)) *
+			(padded ? s.getInt(Pad.HEIGHT, Shared.Defaults.PAD_HEIGHT) : sizes.height) *
 				(big == null ? 1 : big.row / HEIGHT) *
 				dp *
 				tall,
-			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
+			most() / board.height()
 		);
 		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, Shared.Defaults.BAR_BELOW);
 		keysTop = under ? 3 * dp : bar;
@@ -2223,7 +2296,7 @@ final class KeyboardView extends View {
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
 				prefs().getBoolean(TOOL_SETTINGS[i], TOOLS_ON.contains(i)) &&
-				(wide || i != HANDS_TOOL)
+				(wide || place.equals(Stand.THUMBS) || i != HANDS_TOOL)
 			) tools.add(i);
 	}
 
@@ -3032,6 +3105,17 @@ final class KeyboardView extends View {
 					f.done = true;
 					buzz(HapticFeedbackConstants.LONG_PRESS);
 					host.act("newline");
+				}
+			};
+			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));
+		} else if (kind == Board.PAGE) {
+			// The modes of the keyboard, for who hides the button of the bar that opens them too.
+			f.hold = new Runnable() {
+				public void run() {
+					if (f.signs) return;
+					f.done = true;
+					buzz(HapticFeedbackConstants.LONG_PRESS);
+					host.act("stand");
 				}
 			};
 			hand.postDelayed(f.hold, prefs().getInt("hold", Shared.Defaults.HOLD));

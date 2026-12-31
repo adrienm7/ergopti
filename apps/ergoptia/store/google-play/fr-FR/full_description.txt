@@ -35,7 +35,7 @@ STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
 
 FORME ET TAILLE
-• Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
+• Une moitié pour chaque main : Le clavier se sépare pour les pouces, sur un téléphone debout aussi quand ses touches restent assez grandes.
 • Un vrai clavier aussi : Un clavier Bluetooth ou USB écrit avec la même disposition.
 
 APPARENCE

@@ -835,10 +835,19 @@ public class Clavier
 			this,
 			view.colors,
 			now,
+			view.parts(stage.room() * getResources().getDisplayMetrics().density),
 			new Stands.Host() {
 				public void chosen(String where) {
 					closeList();
 					now.use(where);
+				}
+
+				public Act resizes() {
+					return new Act() {
+						void run() {
+							handles();
+						}
+					};
 				}
 			},
 			new Runnable() {
@@ -848,6 +857,30 @@ public class Clavier
 			}
 		);
 		over();
+	}
+
+	/** The handles that size the keyboard, over its keys. */
+	void handles() {
+		if (stage == null) return;
+		view.stop();
+		closeList();
+		raise();
+		Resizing sizes = new Resizing(Store.prefs(this), stage.stand(), stage);
+		stage.tries(sizes);
+		list = new Handles(
+			this,
+			sizes,
+			view,
+			new Runnable() {
+				public void run() {
+					closeList();
+				}
+			}
+		);
+		frame.addView(
+			list,
+			new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+		);
 	}
 
 	@Override
@@ -2103,8 +2136,10 @@ public class Clavier
 		else if (a.equals("stand")) stands();
 		else if (a.equals(KeyboardView.QUIET)) quiet(!view.quiet);
 		else if (a.equals("hands")) {
-			SharedPreferences p = Store.prefs(this);
-			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);
+			// Before Android has shown the keyboard its width tells how the screen is held.
+			float wide = view.getWidth() / getResources().getDisplayMetrics().density;
+			Stand now = stage == null ? new Stand(Store.prefs(this), Posture.of(this, wide)) : stage.stand();
+			now.use(now.mode().equals(Modes.THUMBS) ? Modes.STANDARD : Modes.THUMBS);
 		} else if (a.equals("delete")) {
 			if (combined(null, Board.DELETE)) return;
 			last = null;
@@ -4050,6 +4085,7 @@ public class Clavier
 	private void closeList() {
 		if (list != null) {
 			frame.removeView(list);
+			if (list instanceof Handles) stage.tries(null);
 			hand.postDelayed(new Fading(list), Fading.MS);
 			list = null;
 			typing = null;

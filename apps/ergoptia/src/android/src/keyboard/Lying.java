@@ -23,13 +23,18 @@ final class Lying implements SharedPreferences {
 	static final String END = "_flat",
 		OPEN_END = "_open";
 	static final String[] OF_MODE = { "height", "width", "side", "below", "gap", "apart" },
-		OF_ALL = { "text", "space", "lines", "barHeight" };
+		OF_ALL = Shared.Modes.APART_EVERY_MODE;
+	/** The side the keys are pushed to, which the handles choose: a page has no row for it. */
+	static final String HELD = "hand";
 	private static final Map<String, String> FLAT = names(END),
 		OPEN = names(OPEN_END);
 
 	private static Map<String, String> names(String end) {
 		Map<String, String> r = new HashMap<String, String>();
-		for (String n : OF_MODE) for (Mode m : Mode.values()) r.put(n + m.key, n + end + m.key);
+		for (Mode m : Mode.values()) {
+			for (String n : OF_MODE) r.put(n + m.key, n + end + m.key);
+			r.put(HELD + m.key, HELD + end + m.key);
+		}
 		for (String n : OF_ALL) r.put(n, n + end);
 		return r;
 	}
@@ -59,17 +64,25 @@ final class Lying implements SharedPreferences {
 		return c.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
 	}
 
+	/** Whether the sizes of such a screen are its own. */
+	static boolean apart(SharedPreferences p, String end) {
+		return end.equals(END)
+			? p.getBoolean(APART, Shared.Defaults.SIZES_APART)
+			: p.getBoolean(OPEN_APART, Shared.Defaults.OPEN_APART);
+	}
+
 	/** The settings for the screen as it stands now. */
 	static SharedPreferences of(SharedPreferences p, boolean lies, boolean unfolded) {
-		SharedPreferences s = lies && p.getBoolean(APART, Shared.Defaults.SIZES_APART) ? new Lying(p, END) : p;
+		SharedPreferences s = lies && apart(p, END) ? new Lying(p, END) : p;
 		// What an unfolded screen has not chosen is that of the screen on its side, then the usual one.
-		return unfolded && p.getBoolean(OPEN_APART, Shared.Defaults.OPEN_APART) ? new Lying(s, OPEN_END) : s;
+		return unfolded && apart(p, OPEN_END) ? new Lying(s, OPEN_END) : s;
 	}
 
 	/** Every size of a mode that ends like this goes back to the usual one. */
 	static void forget(SharedPreferences p, Mode m, String end) {
 		Editor e = p.edit();
 		for (String n : OF_MODE) e.remove(n + end + m.key);
+		e.remove(HELD + end + m.key);
 		for (String n : OF_ALL) e.remove(n + end);
 		e.apply();
 	}

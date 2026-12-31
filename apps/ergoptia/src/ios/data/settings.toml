@@ -10,12 +10,12 @@
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list" or several of them, first = the name of the empty choice
 # before them, also = the list of what it may be besides, offered elsewhere,
-# default_of = "file.path", without = ids iOS lacks.
-# needs = ["full_access"] says what iOS allows only then. perMode and perScreen
-# give a value to each way of showing the keyboard, as on Android; « each » makes
-# the rows of what it names: the gestures, the layers; « row » is a row of keys, of
-# one width until the user says otherwise; « slot:name » is what only
-# code can draw. A row of type « action » is a button: restores = the settings it
+# default_of = "file.path", and the same for its limits, without = ids iOS lacks.
+# needs = ["full_access"] says what iOS allows only then. perMode gives a value
+# to each way of showing the keyboard, as on Android, and perPosture to each way
+# of holding the screen; « each » makes the rows of what it names: the gestures,
+# the layers; « row » is a row of keys, of one width until the user says
+# otherwise; « slot:name » is what only code can draw. A row of type « action » is a button: restores = the settings it
 # puts back, forgets = what it makes the keyboard forget. setBy = the row that
 # changes one of a hidden page, where the search leads. asNarrow gives a wide
 # screen the value of the narrow one until it has its own.
@@ -39,7 +39,6 @@ rows = [
 	{ id = "before", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "layout=Backquote,cut,copy,paste", "clips,cut,copy,paste"], names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "La touche à gauche du 1, couper, copier, coller", "Presse-papiers, couper, copier, coller"], label = "Colonne du bord gauche" },
 	{ id = "beyond", perMode = true, asNarrow = true, type = "choice", default = "", values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"], names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"], label = "Colonne du bord droit" },
 	{ id = "row", type = "row", default_of = "arrangements.rows.compact", label = "Rangée du bas" },
-	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large" },
 	{ id = "split_gap", type = "slider", default = 30, min = 10, max = 60, step = 5, unit = " %", label = "Écart entre les deux moitiés", when = { id = "center", in = [""] } },
 	{ id = "split_row", type = "row", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
 	{ id = "whole_row", type = "row", default_of = "arrangements.rows.wide", label = "Rangée du bas, écran large fusionné" },
@@ -63,13 +62,16 @@ id = "size"
 title = "Taille"
 symbol = "arrow.up.and.down"
 rows = [
-	{ id = "stand", type = "choice", perScreen = true, byKeys = true, default = "full", values = ["full", "left", "right"], names = ["Toute la largeur", "À gauche", "À droite"], label = "À une main", help = "Une bande à côté des touches change de côté ou rend toute la largeur. Le clavier flottant est celui de l’iPad : pincer le clavier à deux doigts" },
-	{ id = "standWidth", type = "slider", perScreen = true, default = 320, wideDefault = 380, min = 264, max = 560, step = 4, label = "Largeur du clavier à une main" },
-	{ id = "height" },
-	{ id = "width" },
-	{ id = "hand" },
-	{ id = "side" },
-	{ id = "below" },
+	{ id = "slot:stand", label = "Mode du clavier" },
+	{ id = "standWidth", type = "slider", perPosture = true, byKeys = true, default_of = "modes.sizes.sideNarrow", wideDefault_of = "modes.sizes.sideWide", min_of = "modes.sizes.least", max_of = "modes.sizes.most", step = 4, label = "Largeur du clavier à une main" },
+	{ id = "floatWidth", type = "slider", more = true, perPosture = true, byKeys = true, default_of = "modes.sizes.floatNarrow", wideDefault_of = "modes.sizes.floatWide", min_of = "modes.sizes.least", max_of = "modes.sizes.most", step = 4, label = "Largeur du petit clavier" },
+	{ id = "floatKeys", type = "slider", more = true, perPosture = true, byKeys = true, default_of = "modes.sizes.keysUsual", min_of = "modes.sizes.keysLeast", max_of = "modes.sizes.keysMost", step = 5, unit = " %", label = "Hauteur des touches du petit clavier" },
+	{ id = "gapFold", type = "slider", more = true, default = 0, min = 0, max = 35, step = 1, unit = " %", label = "Écart entre les deux moitiés, écran étroit", help = "Dans le mode « Pouces » ; 0 pour l’écart d’origine" },
+	{ id = "height", byKeys = true },
+	{ id = "width", byKeys = true },
+	{ id = "hand", byKeys = true },
+	{ id = "side", byKeys = true },
+	{ id = "below", byKeys = true },
 	{ id = "text" },
 	{ id = "space" },
 	{ id = "lines" },
@@ -77,26 +79,26 @@ rows = [
 	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
 	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
-	{ id = "sizesApart" },
-	{ id = "height_flat" },
-	{ id = "width_flat" },
-	{ id = "side_flat" },
-	{ id = "below_flat" },
+	{ id = "sizesApart", byKeys = true },
+	{ id = "height_flat", byKeys = true },
+	{ id = "width_flat", byKeys = true },
+	{ id = "side_flat", byKeys = true },
+	{ id = "below_flat", byKeys = true },
 	{ id = "text_flat" },
 	{ id = "space_flat" },
 	{ id = "lines_flat" },
 	{ id = "barHeight_flat" },
-	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
-	{ id = "openApart", help = "Sur l’écran intérieur d’un téléphone pliable ou sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
-	{ id = "height_open" },
-	{ id = "width_open" },
-	{ id = "side_open" },
-	{ id = "below_open" },
+	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "hand_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
+	{ id = "openApart", byKeys = true, help = "Sur l’écran intérieur d’un téléphone pliable ou sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
+	{ id = "height_open", byKeys = true },
+	{ id = "width_open", byKeys = true },
+	{ id = "side_open", byKeys = true },
+	{ id = "below_open", byKeys = true },
 	{ id = "text_open" },
 	{ id = "space_open" },
 	{ id = "lines_open" },
 	{ id = "barHeight_open" },
-	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], label = "Comme les autres écrans", when = { id = "openApart", in = [true] } },
+	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "hand_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], label = "Comme les autres écrans", when = { id = "openApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
 ]
@@ -108,14 +110,14 @@ symbol = "menubar.rectangle"
 rows = [
 	{ id = "barName" },
 	{ id = "tool8", type = "switch", default = true, label = "Emojis" },
-	{ id = "tool10", type = "switch", default = true, label = "À une main" },
+	{ id = "tool10", type = "switch", default = true, label = "Mode du clavier" },
 	{ id = "tool0", type = "switch", default = false, label = "Annuler" },
 	{ id = "tool2", type = "switch", default = false, needs = ["full_access"], label = "Copier", help = "iOS demande l’accès complet" },
 	{ id = "tool3", type = "switch", default = false, needs = ["full_access"], label = "Coller", help = "iOS demande l’accès complet" },
 	{ id = "tool4", type = "switch", default = true, label = "Presse-papiers" },
 	{ id = "tool5", type = "switch", default = false, label = "Lire à voix haute", help = "Le texte sélectionné, ou celui autour du curseur ; un second appui arrête" },
 	{ id = "voiceRate" },
-	{ id = "tool7", type = "switch", default = true, label = "Deux mains ou fusionné", help = "Sur un écran large" },
+	{ id = "tool7", type = "switch", default = true, label = "Pouces ou standard", help = "Sur un écran large, et dans le mode « Pouces »" },
 	{ id = "tool12", type = "switch", default = true, label = "Masquer le clavier" },
 	{ id = "barGear", type = "switch", default = false, label = "Bouton des réglages", help = "iOS interdit à un clavier d’ouvrir une application : le bouton dit seulement où sont les réglages" },
 	{ id = "barStay" },
@@ -328,6 +330,11 @@ symbol = "list.bullet"
 isHidden = true
 rows = [
 	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond", setBy = "slot:background" },
+	{ id = "stand", type = "choice", perPosture = true, byKeys = true, default = "", choices = "modes.modes", first = "Celui d’origine", alsoValues = ["full"], alsoNames = ["Toute la largeur"], label = "Mode du clavier", setBy = "slot:stand" },
+	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large", setBy = "slot:stand" },
+	{ id = "floatX", type = "slider", perPosture = true, byKeys = true, default_of = "modes.sizes.x", min = 0, max_of = "modes.sizes.end", step = 1, label = "Place du petit clavier", setBy = "slot:stand" },
+	{ id = "hand_flat", type = "choice", perMode = true, byKeys = true, default = 0, follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran couché", setBy = "sizesApart" },
+	{ id = "hand_open", type = "choice", perMode = true, byKeys = true, default = 0, follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran déplié ou tablette", setBy = "openApart" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },
@@ -339,6 +346,7 @@ rows = [
 # pages no longer have. A slot, which only code can draw, is « slot:name ».
 
 [skipped.system]
+floatSolid = "nothing of the application is behind a keyboard: iOS keeps its area for it alone"
 # iOS keeps a keyboard from doing it, or does it by itself.
 physical = "the keys of a computer keyboard never reach a keyboard extension"
 physicalBar = "see physical"
@@ -404,7 +412,6 @@ typedSecrets = "iOS puts its own keyboard in the fields of passwords"
 # These have it in another form.
 "slot:clipStorage" = "the button that empties the page of the copied texts, which says the room they take"
 "slot:clipForget" = "slot:forgetCopies"
-floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
@@ -413,7 +420,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:betweenFlat" = "apart_flatOpen"
 "slot:betweenUnfolded" = "apart_openOpen"
 "slot:contacts" = "nameContacts"
-"slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
 # Possible, and not written yet.

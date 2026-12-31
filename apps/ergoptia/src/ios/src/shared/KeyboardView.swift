@@ -193,10 +193,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private static let screenShare: CGFloat = 0.55
 	private static let leastRoom: CGFloat = 260
 
-	private var rowHeight: CGFloat {
+	/// The most the screen leaves to a key, in height.
+	var tallest: CGFloat {
 		let room = max(screen.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - look.sizes.below
+		return room / CGFloat(model.board.height)
+	}
+
+	private var rowHeight: CGFloat {
 		let wanted = isPad ? look.sizes.padHeight : model.big.map { look.sizes.rowHeight(of: $0.board) } ?? look.sizes.keyHeight
-		return min(wanted, room / CGFloat(model.board.height))
+		return min(wanted, tallest)
 	}
 
 	private var isPad: Bool { model.page == .numbers }
@@ -730,6 +735,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				refresh()
 			} else if key.kind == .shift {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
+			} else if key.kind == .page {
+				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdPage(touch) }
 			}
 		}
 	}
@@ -828,6 +835,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		presses[touch]?.trace = nil
 		delegate?.keyboardViewFeels(self, .opened)
 		redraw(presses[touch])
+	}
+
+	/// The modes of the keyboard, for who hides the button of the bar that opens them too.
+	private func holdPage(_ touch: UITouch) {
+		guard presses[touch] != nil else { return }
+		forget(touch)
+		delegate?.keyboardViewFeels(self, .opened)
+		delegate?.keyboardView(self, acts: KeyKind.stand.rawValue)
 	}
 
 	private func holdShift(_ touch: UITouch) {
@@ -1010,6 +1025,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				action(KeySign.spoken(model.drawn(sign))) { $0.delegate?.keyboardView($0, picked: sign) }
 			}
 		case .back: return [action(Texts.Keyboard.deleteWord) { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
+		case .page: return [action(ModeData.Texts.title) { $0.delegate?.keyboardView($0, acts: KeyKind.stand.rawValue) }]
 		case .shift: return [action("Changer les majuscules du mot") { _ = $0.delegate?.keyboardViewHeldShift($0) }]
 		default: return []
 		}

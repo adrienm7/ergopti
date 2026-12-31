@@ -176,12 +176,12 @@ final class AimsPicture extends FrameLayout {
 	}
 
 	/** The keyboard this screen shows, without its bar. */
-	static KeyboardView shown(Ui ui, boolean wide, KeyboardView.Host host) {
-		String where = new Stand(ui.prefs, wide).where();
+	static KeyboardView shown(Ui ui, Posture posture, KeyboardView.Host host) {
+		String where = new Stand(ui.prefs, posture).where();
 		KeyboardView k = new KeyboardView(ui.a, host);
 		k.stand(where, 1);
 		k.barless = true;
-		k.preview(where.equals(Stand.FULL) ? Mode.now(ui.prefs, wide) : Mode.NARROW);
+		k.preview(Stand.across(where) ? Mode.now(ui.prefs, posture) : Mode.NARROW);
 		k.setLayout(Store.layout(ui.a));
 		return k;
 	}

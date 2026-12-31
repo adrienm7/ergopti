@@ -77,7 +77,7 @@ final class AppModel: ObservableObject {
 			let size = UIScreen.main.bounds.size
 			let screen = Screen(width: size.width, height: size.height)
 			self.screen = screen
-			mode = screen.mode(isSplit: settings.flag("split"))
+			mode = screen.mode(settings)
 			if Store.hasDamagedSettings, !wasDamaged {
 				problem = Texts.Settings.damaged
 			}
@@ -114,7 +114,7 @@ final class AppModel: ObservableObject {
 		guard screen != self.screen else { return }
 		let isOther = screen.isUnfolded != self.screen.isUnfolded
 		self.screen = screen
-		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
+		if isOther { mode = screen.mode(settings) }
 	}
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }

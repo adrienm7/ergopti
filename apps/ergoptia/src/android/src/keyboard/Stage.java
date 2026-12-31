@@ -25,7 +25,7 @@ import android.widget.LinearLayout;
  * Holds the keyboard where the user wants it (Stand): the keys only see the width they get. Beside a keyboard for one
  * hand stand the buttons that move it; under a floating one, the bar that moves it and resizes it.
  */
-final class Stage extends FrameLayout {
+final class Stage extends FrameLayout implements Resizing.Shown {
 
 	interface Host {
 		/** Asks where the keyboard should stand. */
@@ -101,7 +101,7 @@ final class Stage extends FrameLayout {
 	/** Reads the settings and the colors again. */
 	void refresh() {
 		colors = Palette.of(getContext());
-		if (stand != null) read(stand.wide);
+		if (stand != null) read(stand.posture);
 		requestLayout();
 	}
 
@@ -139,6 +139,41 @@ final class Stage extends FrameLayout {
 		refresh();
 	}
 
+	/** The sizes under the handles, or null; and where a floating keyboard keeps its lower left corner meanwhile. */
+	private Resizing tried;
+	private int[] anchor;
+
+	@Override
+	public void tries(Resizing now) {
+		if (tried == null && now != null) anchor = new int[] { panel.getLeft() - getPaddingLeft(), panel.getBottom() };
+		boolean ends = tried != null && now == null;
+		tried = now;
+		if (now != null && stand.floats()) size(now.across, now.keys);
+		keys.tries(now == null ? null : now.sizes);
+		// Its own handles write at once: they wait for the end of these ones.
+		grip.setVisibility(!floats() ? GONE : now == null ? VISIBLE : INVISIBLE);
+		if (ends) refresh();
+		requestLayout();
+	}
+
+	@Override
+	public KeyboardView keys() {
+		return keys;
+	}
+
+	@Override
+	public float room() {
+		return free(getWidth()) / dp;
+	}
+
+	/** The width of the keys, in pixels, on what the screen leaves them. */
+	private int across(Stand s, int free) {
+		if (alone) return free;
+		if (s.floats()) return Math.round(Math.min(free, wide * dp));
+		if (tried == null || Stand.across(s.where())) return Math.round(s.width(free, dp));
+		return Math.round(Math.min(free - Stand.BESIDE * dp, tried.across * dp));
+	}
+
 	private String where() {
 		return alone ? Stand.FULL : stand.where();
 	}
@@ -155,14 +190,14 @@ final class Stage extends FrameLayout {
 
 	/** The place on a screen this wide. */
 	private Stand stand(int width) {
-		boolean open = width / dp >= Store.WIDE;
-		if (stand == null || stand.wide != open) read(open);
+		Posture now = Posture.of(getContext(), width / dp);
+		if (stand == null || stand.posture != now) read(now);
 		return stand;
 	}
 
-	private void read(boolean open) {
-		stand = new Stand(Store.prefs(getContext()), open);
-		if (held == null) {
+	private void read(Posture now) {
+		stand = new Stand(Store.prefs(getContext()), now);
+		if (held == null && tried == null) {
 			wide = stand.floatWidth();
 			tall = stand.floatKeys();
 		}
@@ -183,7 +218,7 @@ final class Stage extends FrameLayout {
 	/** Shows what goes with this place. */
 	private void dress() {
 		boolean floats = floats(),
-			full = where().equals(Stand.FULL);
+			full = Stand.across(where());
 		grip.setVisibility(floats ? VISIBLE : GONE);
 		beside.setVisibility(floats || full ? GONE : VISIBLE);
 		rest();
@@ -240,24 +275,25 @@ final class Stage extends FrameLayout {
 		button(
 			beside,
 			left ? Icons.RIGHT : Icons.LEFT,
-			left ? "Passer le clavier à droite" : "Passer le clavier à gauche",
+			left ? Shared.Modes.TEXTS_TO_RIGHT : Shared.Modes.TEXTS_TO_LEFT,
 			go(left ? Stand.RIGHT : Stand.LEFT)
 		);
 		button(beside, Icons.STAND, "Clavier flottant", go(Stand.FLOAT));
-		button(beside, Icons.SPREAD, "Clavier sur toute la largeur", go(Stand.FULL));
+		button(beside, Icons.SPREAD, Shared.Modes.TEXTS_STANDARD, go(Modes.STANDARD));
 	}
 
 	private void gripped() {
 		button(
 			grip,
 			Icons.STAND,
-			"Place du clavier",
+			Shared.Modes.TEXTS_TITLE,
 			new Act() {
 				void run() {
 					host.stands();
 				}
 			}
 		);
+		button(grip, Icons.SPREAD, Shared.Modes.TEXTS_STANDARD, go(Modes.STANDARD));
 		View bar = new Ui.Picture(getContext(), Icons.HANDLE, colors.contrastOnBack(), px(BUTTON));
 		bar.setContentDescription("Déplacer le clavier");
 		bar.setOnTouchListener(new Drag(false));
@@ -498,7 +534,7 @@ final class Stage extends FrameLayout {
 		Stand s = stand(w);
 		boolean floats = floats();
 		keys.stand(where(), floats ? tall / 100f : 1);
-		int width = alone ? w : Math.round(floats ? Math.min(w, wide * dp) : s.width(w, dp));
+		int width = across(s, w);
 		ViewGroup.LayoutParams p = panel.getLayoutParams();
 		p.width = width;
 		if (!floats) {
@@ -541,6 +577,10 @@ final class Stage extends FrameLayout {
 		else if (where.equals(Stand.FLOAT)) {
 			x = Math.round(held == null ? ((w - pw) * stand.floatX()) / (float) Stand.END : Math.min(w - pw, held[0]));
 			y = Math.round(held == null ? ((h - ph) * stand.floatY()) / (float) Stand.END : Math.min(h - ph, held[1]));
+			if (tried != null) {
+				x = Math.min(w - pw, anchor[0]);
+				y = Math.min(h, anchor[1]) - ph;
+			}
 			x = Math.max(0, x);
 			y = Math.max(0, y);
 		}

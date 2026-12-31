@@ -40,7 +40,6 @@
 		"tool",
 		"type",
 		"voiceEngine",
-		"whole",
 		"wordSign"
 	],
 	"ios": [
@@ -62,7 +61,6 @@
 		"split",
 		"split_gap",
 		"stand",
-		"standWidth",
 		"tool0",
 		"tool10",
 		"tool12",

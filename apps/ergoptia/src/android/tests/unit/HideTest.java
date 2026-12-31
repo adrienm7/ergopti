@@ -126,7 +126,7 @@ public class HideTest extends Bench {
 		shot(fr, "hide_signs");
 		Store.prefs(k)
 			.edit()
-			.putString(Stand.WHERE + Stand.WIDE, Stand.LEFT)
+			.putString(Stand.WHERE + Posture.UNFOLDED.end, Stand.LEFT)
 			.commit();
 		v.stand(Stand.LEFT, 1);
 		words("un", "deux", "trois");

@@ -306,6 +306,7 @@ function sharedClass() {
 		'mail',
 		'gestures',
 		'strikes',
+		'modes',
 		'drawn',
 		'dictation'
 	].map((name) => touch(`${name}.json`));

@@ -206,7 +206,7 @@ public class BigTest extends BigBench {
 	public void theBoardFollowsThePlaceOfTheKeyboard() throws Exception {
 		for (String place : new String[] { Stand.LEFT, Stand.RIGHT, Stand.FLOAT }) {
 			board("board-honeycomb", NARROW);
-			new Stand(Store.prefs(k), false).use(place);
+			new Stand(Store.prefs(k), Posture.UPRIGHT).use(place);
 			k.setInputView(fr);
 			k.onStartInputView(k.i, false);
 			settle();
@@ -216,7 +216,7 @@ public class BigTest extends BigBench {
 			write("abeille", false);
 			assertEquals(place, "abeille", k.f.e.toString());
 		}
-		new Stand(Store.prefs(k), false).forget();
+		new Stand(Store.prefs(k), Posture.UPRIGHT).forget();
 	}
 
 	/** A physical keyboard has no big keys: it types with the last usual layout. */

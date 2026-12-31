@@ -186,8 +186,8 @@ enum KeySign {
 		case .deleteWord: return "Supprimer le mot suivant"
 		case .up: return "Curseur en haut"
 		case .down: return "Curseur en bas"
-		case .hands: return "Deux mains ou fusionné"
-		case .stand: return "À une main"
+		case .hands: return ModeData.Texts.hands
+		case .stand: return ModeData.Texts.title
 		case .quiet: return "Laisser mon texte tranquille"
 		case .caps: return "Verrouiller les majuscules"
 		case .wordLeft: return "Mot précédent"

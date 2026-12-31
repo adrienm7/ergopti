@@ -52,6 +52,8 @@ public enum KeyAction: Equatable, Sendable {
 	case speak
 	/// Puts the keyboard at one side for one hand, or back across the screen.
 	case stand
+	/// The halves of the keyboard part, or join.
+	case hands
 	/// Moves the cursor by characters.
 	case move(Int)
 	/// Moves the cursor by a line.
@@ -100,6 +102,10 @@ public final class KeyboardModel {
 	private let boards: [String: [Board.Column]]
 	private weak var target: TextTarget?
 	private var isSplit = false
+	/// Whether a narrow keyboard stands in two halves, for the thumbs.
+	private var isParted = false
+	/// How many columns share a narrow width while its halves are together.
+	private var narrowColumns = 0.0
 	private var isWide = false
 	/// The way the keyboard is shown, which says what sizes it has.
 	public var mode: Mode { isSplit ? .split : isWide ? .whole : .narrow }
@@ -177,7 +183,7 @@ public final class KeyboardModel {
 	}
 
 	/// Changes a setting over the keys, and notes it among those the keyboard keeps for itself.
-	public func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Settings.Choices) {
+	public func choose(_ value: SettingsCatalog.Value?, for id: String, in choices: inout Settings.Choices) {
 		settings.choose(value, for: id, in: &choices)
 	}
 
@@ -233,7 +239,15 @@ public final class KeyboardModel {
 				return Board.columns(typist.layout, columns, shape)
 			}
 		}
-		guard isSplit else { return drawn(0) }
+		guard isSplit else {
+			// Nothing stands between the halves of a narrow keyboard.
+			shape.center = ""
+			let whole = drawn(0)
+			if isWide { return whole }
+			narrowColumns = Double(whole.width)
+			let gap = isParted ? KeyboardMode.gap(settings, width: keysWidth, columns: narrowColumns) : 0
+			return gap > 0 ? drawn(Float(gap)) : whole
+		}
 		let center = Board.centerWidth(shape.center)
 		if center > 0 {
 			// The margins of these keys are a length, whatever the width of the screen: the first board tells how many keys share
@@ -267,12 +281,14 @@ public final class KeyboardModel {
 	/// How far the area of a key went to where the fingers fall.
 	private func aim(_ key: Key) -> (x: Float, y: Float) { aims?.shift(key) ?? (x: 0, y: 0) }
 
-	/// The screen became wide or narrow: a wide one may cut the keyboard in two.
-	public func setWide(_ isWide: Bool) {
-		let before = mode
+	/// The screen became wide or narrow, or the keyboard changed its mode.
+	/// - Parameter isCut: Whether it stands in two halves; nil when the old switch of the wide screens says it.
+	public func setWide(_ isWide: Bool, isCut: Bool? = nil) {
+		let (before, wasParted) = (mode, isParted)
 		self.isWide = isWide
-		isSplit = isWide && settings.flag("split")
-		if mode != before {
+		isSplit = isWide && (isCut ?? settings.flag("split"))
+		isParted = !isWide && isCut == true
+		if mode != before || isParted != wasParted {
 			place()
 			nameAims()
 		}
@@ -288,8 +304,19 @@ public final class KeyboardModel {
 	public func setWidth(_ width: Double, centerMargin margin: Double) {
 		guard (width, margin) != (keysWidth, centerMargin) else { return }
 		(keysWidth, centerMargin) = (width, margin)
-		if isSplit || bigKeys?.board.isHalved == true { place() }
+		if isSplit || isParted || bigKeys?.board.isHalved == true { place() }
 	}
+
+	/// Whether two halves fit in this width, in points, with keys a finger hits; a wide screen always has the room.
+	public func parts(in width: Double) -> Bool {
+		if width >= KeyboardModel.wide { return true }
+		if bigKeys != nil { return false }
+		let keys = Sizes(settings, .narrow, isLying: false).keys(in: width, isPad: false)
+		return KeyboardMode.gap(settings, width: keys.width, columns: narrowColumns) > 0
+	}
+
+	/// Whether the keys are narrower than a finger hits well.
+	public var hasSmallKeys: Bool { KeyboardMode.isSmall(width: keysWidth, columns: Double(board.width)) }
 
 	/// Tells which hand types.
 	public func setHand(isLeft: Bool) {
@@ -662,9 +689,7 @@ public final class KeyboardModel {
 			show(page == .clips ? .letters : .clips)
 			return nil
 		case .hands:
-			isSplit.toggle()
-			place()
-			return nil
+			return .hands
 		case .undo:
 			typist.undo()
 		case .redo:

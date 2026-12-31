@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "hands",
-			"name": "Deux mains ou fusionné"
+			"name": "Pouces ou standard"
 		},
 		{
 			"id": "caps",
@@ -139,7 +139,7 @@
 		},
 		{
 			"id": "stand",
-			"name": "À une main ou flottant"
+			"name": "Mode du clavier"
 		},
 		{
 			"id": "ctrl",

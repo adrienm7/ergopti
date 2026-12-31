@@ -1,0 +1,300 @@
+{
+	"_comment": "The rules of the modes of the phone keyboards and of their handles, replayed by ModesTest.java and ModesTests.swift. Lengths are in dp or in points.",
+	"postures": [
+		{ "name": "a phone upright", "width": 390, "least": 390, "posture": "upright" },
+		{ "name": "a phone on its side", "width": 844, "least": 390, "posture": "lying" },
+		{
+			"name": "a small phone on its side is still narrow",
+			"width": 568,
+			"least": 320,
+			"posture": "upright"
+		},
+		{ "name": "just wide enough", "width": 580, "least": 390, "posture": "lying" },
+		{ "name": "a foldable open", "width": 700, "least": 700, "posture": "unfolded" },
+		{ "name": "a tablet on its side", "width": 1180, "least": 820, "posture": "unfolded" },
+		{ "name": "a narrow window on a tablet", "width": 400, "least": 820, "posture": "upright" }
+	],
+	"modes": [
+		{ "name": "nothing chosen, upright", "posture": "upright", "stored": {}, "mode": "standard" },
+		{ "name": "nothing chosen, on its side", "posture": "lying", "stored": {}, "mode": "thumbs" },
+		{ "name": "nothing chosen, unfolded", "posture": "unfolded", "stored": {}, "mode": "thumbs" },
+		{
+			"name": "joined by the old switch",
+			"posture": "unfolded",
+			"stored": {},
+			"whole": true,
+			"mode": "standard"
+		},
+		{
+			"name": "the old switch says nothing upright",
+			"posture": "upright",
+			"stored": {},
+			"whole": true,
+			"mode": "standard"
+		},
+		{
+			"name": "a gap chosen before the modes existed",
+			"posture": "upright",
+			"stored": {},
+			"cut": 12,
+			"mode": "thumbs"
+		},
+		{
+			"name": "standard wins over that gap",
+			"posture": "upright",
+			"stored": { "Fold": "standard" },
+			"cut": 12,
+			"mode": "standard"
+		},
+		{
+			"name": "the old name of the whole width",
+			"posture": "upright",
+			"stored": { "Fold": "full" },
+			"mode": "standard"
+		},
+		{
+			"name": "the old name keeps the halves of a wide screen",
+			"posture": "unfolded",
+			"stored": { "Open": "full" },
+			"mode": "thumbs"
+		},
+		{
+			"name": "the old name stops before the narrow screen",
+			"posture": "unfolded",
+			"stored": { "Open": "full", "Fold": "left" },
+			"mode": "thumbs"
+		},
+		{
+			"name": "a wide screen follows one hand",
+			"posture": "unfolded",
+			"stored": { "Fold": "left" },
+			"mode": "left"
+		},
+		{
+			"name": "standard upright leaves the halves of a wide screen",
+			"posture": "unfolded",
+			"stored": { "Fold": "standard" },
+			"mode": "thumbs"
+		},
+		{
+			"name": "thumbs upright leaves a joined wide screen",
+			"posture": "lying",
+			"stored": { "Fold": "thumbs" },
+			"whole": true,
+			"mode": "standard"
+		},
+		{
+			"name": "on its side as unfolded",
+			"posture": "lying",
+			"stored": { "Open": "standard" },
+			"mode": "standard"
+		},
+		{
+			"name": "on its side as upright",
+			"posture": "lying",
+			"stored": { "Fold": "float" },
+			"mode": "float"
+		},
+		{
+			"name": "on its side, its own",
+			"posture": "lying",
+			"stored": { "Flat": "right", "Open": "float" },
+			"mode": "right"
+		},
+		{
+			"name": "unfolded never follows the side",
+			"posture": "unfolded",
+			"stored": { "Flat": "right" },
+			"mode": "thumbs"
+		},
+		{
+			"name": "upright never follows the others",
+			"posture": "upright",
+			"stored": { "Flat": "right", "Open": "float" },
+			"mode": "standard"
+		},
+		{
+			"name": "a mode of another version",
+			"posture": "upright",
+			"stored": { "Fold": "nowhere" },
+			"mode": "standard"
+		},
+		{
+			"name": "a mode of another version is passed over",
+			"posture": "unfolded",
+			"stored": { "Open": "nowhere", "Fold": "right" },
+			"mode": "right"
+		}
+	],
+	"gaps": [
+		{ "name": "the usual phone", "width": 386, "columns": 11, "cut": 0, "gap": 1.5 },
+		{ "name": "a small phone", "width": 356, "columns": 11, "cut": 0, "gap": 1.5 },
+		{ "name": "the smallest one gives way", "width": 316, "columns": 11, "cut": 0, "gap": 1.1538 },
+		{ "name": "no room with a side column", "width": 316, "columns": 12, "cut": 0, "gap": 0 },
+		{ "name": "no room for a whole keyboard", "width": 386, "columns": 15, "cut": 0, "gap": 0 },
+		{ "name": "a gap of one's own", "width": 386, "columns": 11, "cut": 20, "gap": 2.75 },
+		{
+			"name": "a gap of one's own too wide for the keys",
+			"width": 386,
+			"columns": 11,
+			"cut": 35,
+			"gap": 3.8462
+		},
+		{
+			"name": "a gap of one's own too thin to part them",
+			"width": 386,
+			"columns": 11,
+			"cut": 2,
+			"gap": 1
+		}
+	],
+	"small": [
+		{ "width": 286, "columns": 11, "small": false },
+		{ "width": 285, "columns": 11, "small": true },
+		{ "width": 264, "columns": 11, "small": true },
+		{ "width": 264, "columns": 10, "small": false }
+	],
+	"_resizes": "from, to: height, width in percent, hand (0 center, 1 left, 2 right), side, below. by: how far the handle went away from the middle of the keyboard, which makes it larger; for bottom, how much is added below.",
+	"resizes": [
+		{
+			"name": "higher",
+			"handle": "top",
+			"by": 40,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [62, 100, 0, 4, 4]
+		},
+		{
+			"name": "lower",
+			"handle": "top",
+			"by": -22,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [50, 100, 0, 4, 4]
+		},
+		{
+			"name": "never over the most",
+			"handle": "top",
+			"by": 900,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [80, 100, 0, 4, 4]
+		},
+		{
+			"name": "never under the least",
+			"handle": "top",
+			"by": -900,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [34, 100, 0, 4, 4]
+		},
+		{
+			"name": "a margin below",
+			"handle": "bottom",
+			"by": 20,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 100, 0, 4, 24]
+		},
+		{
+			"name": "the margin below ends at nothing",
+			"handle": "bottom",
+			"by": -20,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 100, 0, 4, 0]
+		},
+		{
+			"name": "the margin below has a most",
+			"handle": "bottom",
+			"by": 200,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 100, 0, 4, 80]
+		},
+		{
+			"name": "the left edge comes in",
+			"handle": "left",
+			"by": -60,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 84, 2, 4, 4]
+		},
+		{
+			"name": "the right edge comes in",
+			"handle": "right",
+			"by": -60,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 84, 1, 4, 4]
+		},
+		{
+			"name": "both edges came in as much",
+			"handle": "right",
+			"by": -60,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 84, 2, 4, 4],
+			"to": [54, 100, 0, 64, 4]
+		},
+		{
+			"name": "an edge goes back out",
+			"handle": "left",
+			"by": 200,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 84, 2, 4, 4],
+			"to": [54, 99, 1, 0, 4]
+		},
+		{
+			"name": "never narrower than the least",
+			"handle": "left",
+			"by": -900,
+			"rows": 5,
+			"room": 390,
+			"from": [54, 100, 0, 4, 4],
+			"to": [54, 55, 2, 4, 4]
+		},
+		{
+			"name": "a centered keyboard of a tablet keeps its middle",
+			"handle": "top",
+			"by": 5,
+			"rows": 5,
+			"room": 1000,
+			"from": [54, 60, 0, 4, 4],
+			"to": [55, 60, 0, 4, 4]
+		},
+		{
+			"name": "two gaps wider than any margin move together: no setting holds them apart",
+			"handle": "left",
+			"by": 100,
+			"rows": 5,
+			"room": 1000,
+			"from": [54, 55, 0, 4, 4],
+			"to": [54, 75, 0, 4, 4]
+		}
+	],
+	"_widths": "The width of a keyboard for one hand or of a small one, whose limits are those of the setting.",
+	"widths": [
+		{ "from": 320, "by": 30, "most": 334, "to": 334 },
+		{ "from": 320, "by": -30, "most": 334, "to": 290 },
+		{ "from": 320, "by": -300, "most": 334, "to": 264 },
+		{ "from": 380, "by": 900, "most": 944, "to": 560 }
+	],
+	"_keys": "The keys of a small keyboard, in percent, once its top went « by » up; « usual » is the height of the usual rows.",
+	"keys": [
+		{ "from": 85, "by": 27, "usual": 270, "to": 95 },
+		{ "from": 85, "by": -27, "usual": 270, "to": 75 },
+		{ "from": 85, "by": -900, "usual": 270, "to": 60 },
+		{ "from": 85, "by": 900, "usual": 270, "to": 150 }
+	]
+}

@@ -8,7 +8,10 @@
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
 		{ "id": "nameContacts", "default": false },
-		{ "id": "systemBackup", "default": true }
+		{ "id": "systemBackup", "default": true },
+		{ "id": "gapFold", "default": 0 },
+		{ "id": "hand_flat", "default": 0 },
+		{ "id": "hand_open", "default": 0 }
 	],
 	"pages": {
 		"typing": [
@@ -1806,6 +1809,26 @@
 		],
 		"size": [
 			{
+				"title": "Mode du clavier",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "stand"
+					},
+					{
+						"type": "slider",
+						"id": "floatSolid",
+						"label": "Opacité du clavier flottant",
+						"help": "Moins opaque, il laisse voir le texte en dessous",
+						"unit": " %",
+						"default": 100,
+						"min": 40,
+						"max": 100,
+						"step": 5
+					}
+				]
+			},
+			{
 				"title": "Lettres à hauteur des pouces",
 				"help": "Ce qui passe sous les lettres les fait monter, sans prendre plus d’écran. « Marge sous le clavier » les monte encore.",
 				"rows": [
@@ -1899,21 +1922,6 @@
 					{
 						"type": "slot",
 						"slot": "resetSize"
-					},
-					{
-						"type": "slot",
-						"slot": "stand"
-					},
-					{
-						"type": "slider",
-						"id": "floatSolid",
-						"label": "Opacité du clavier flottant",
-						"help": "Moins opaque, il laisse voir le texte en dessous",
-						"unit": " %",
-						"default": 100,
-						"min": 40,
-						"max": 100,
-						"step": 5
 					},
 					{
 						"type": "slider",

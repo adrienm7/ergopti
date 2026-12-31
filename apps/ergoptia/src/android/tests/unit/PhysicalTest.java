@@ -276,8 +276,8 @@ public class PhysicalTest extends Bench {
 	public void theBarOfAFloatingKeyboardStandsAtTheBottom() throws Exception {
 		Store.prefs(RuntimeEnvironment.getApplication())
 			.edit()
-			.putString(Stand.WHERE + Stand.NARROW, Stand.FLOAT)
-			.putString(Stand.WHERE + Stand.WIDE, Stand.FLOAT)
+			.putString(Stand.WHERE + Posture.UPRIGHT.end, Stand.FLOAT)
+			.putString(Stand.WHERE + Posture.UNFOLDED.end, Stand.FLOAT)
 			.commit();
 		open();
 		Stage s = new Stage(k, fr, v, k);

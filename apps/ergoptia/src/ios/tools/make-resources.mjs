@@ -49,6 +49,11 @@ const SPEED_CASES = repoPaths.abs(
 );
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs('hotstrings', 'tests/common/unit/cascade.cases.json');
+/** The rules of the modes and of their handles, which Android replays too. */
+const MODE_CASES = repoPaths.abs(
+	'packages',
+	'features/touch-keyboard/tests/common/unit/modes_vectors.json'
+);
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -182,7 +187,8 @@ const FILES = {
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
 	choices: common('settings/choices'),
-	profiles: common('settings/profiles').profiles
+	profiles: common('settings/profiles').profiles,
+	modes: common('modes')
 };
 
 /** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
@@ -308,9 +314,18 @@ function each(row) {
 	return EACH[row.each]();
 }
 
+/** What ends the name of a property that the shared data holds. */
+const OF = '_of';
+
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], also, ...rest } = own;
+	const { without = [], also, ...written } = own;
+	// « min_of = "file.path" » reads a number where both phones have it.
+	const rest = Object.fromEntries(
+		Object.entries(written).map(([key, value]) =>
+			key.endsWith(OF) ? [key.slice(0, -OF.length), named(value)] : [key, value]
+		)
+	);
 	const isShared = !own.type;
 	if (isShared) {
 		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
@@ -345,7 +360,7 @@ function completed(own, shared) {
 		...(isShared ? shared.get(own.id) : {}),
 		...rest
 	};
-	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
+	if (type === 'row' && own.default_of) row.default = `${EVEN}${row.default}`;
 	if (type === 'slot') {
 		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
 		return { id: own.id, type, label, help, default: '', when };
@@ -459,7 +474,7 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES])
+	for (const file of [LEARNED_CASES, SPEED_CASES, CHAIN_CASES, MODE_CASES])
 		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }

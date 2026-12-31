@@ -149,7 +149,7 @@ public abstract class Options extends Bench {
 	private boolean again() throws Exception {
 		java.lang.reflect.Field f = Reglages.class.getDeclaredField("mode");
 		f.setAccessible(true);
-		if (f.get(a) == Mode.now(p, a.getResources().getConfiguration().screenWidthDp >= Store.WIDE)) return false;
+		if (f.get(a) == Mode.now(p, Posture.of(a))) return false;
 		a = page();
 		settle(a);
 		return true;

@@ -12435,6 +12435,16 @@
 					]
 				},
 				{
+					"id": "gapFold",
+					"name": {
+						"en": "Gap between the halves, narrow screen",
+						"fr": "Écart entre les deux moitiés, écran étroit"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
 					"id": "split_row",
 					"name": {
 						"en": "Bottom row, split keyboard",
@@ -12473,8 +12483,8 @@
 			"text": {
 				"en": {
 					"name": "One half for each hand",
-					"summary": "On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.",
-					"details": "The free space holds arrows, undo and delete, or the keys you choose. One button joins the halves again, and the narrow and the wide screens keep separate settings.",
+					"summary": "The keyboard splits so that the thumbs reach every letter: on a phone held upright too, when its keys stay large enough.",
+					"details": "On a wide screen, the free space holds arrows, undo and delete, or the keys you choose. One button joins the halves again, and the narrow and the wide screens keep separate settings.",
 					"keywords": [
 						"split",
 						"tablet",
@@ -12484,8 +12494,8 @@
 				},
 				"fr": {
 					"name": "Une moitié pour chaque main",
-					"summary": "Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.",
-					"details": "La place libre reçoit les flèches, l’annulation et l’effacement, ou les touches choisies. Un bouton réunit les moitiés, et l’écran étroit et l’écran large gardent des réglages séparés.",
+					"summary": "Le clavier se sépare pour les pouces, sur un téléphone debout aussi quand ses touches restent assez grandes.",
+					"details": "Sur un écran large, la place libre reçoit les flèches, l’annulation et l’effacement, ou les touches choisies. Un bouton réunit les moitiés, et l’écran étroit et l’écran large gardent des réglages séparés.",
 					"keywords": [
 						"séparé",
 						"tablette",
@@ -12839,8 +12849,8 @@
 					"reason": null,
 					"see": null,
 					"note": {
-						"en": "On iOS, the floating window is that of the iPad.",
-						"fr": "Sur iOS, la fenêtre flottante est celle de l’iPad."
+						"en": "iOS keeps a keyboard in its area: a small one stands there, at the left, in the middle or at the right.",
+						"fr": "iOS garde le clavier dans sa zone : un petit clavier s’y place à gauche, au centre ou à droite."
 					}
 				}
 			},
@@ -12887,8 +12897,8 @@
 				{
 					"id": "stand",
 					"name": {
-						"en": "One hand",
-						"fr": "À une main"
+						"en": "Keyboard mode",
+						"fr": "Mode du clavier"
 					},
 					"systems": [
 						"ios"
@@ -12903,6 +12913,56 @@
 					"systems": [
 						"ios"
 					]
+				},
+				{
+					"id": "floatWidth",
+					"name": {
+						"en": "Width of the floating keyboard",
+						"fr": "Largeur du petit clavier"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "floatKeys",
+					"name": {
+						"en": "Height of the keys of the floating keyboard",
+						"fr": "Hauteur des touches du petit clavier"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "floatX",
+					"name": {
+						"en": "Place of the floating keyboard",
+						"fr": "Place du petit clavier"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "hand_flat",
+					"name": {
+						"en": "Side of the keyboard, screen on its side",
+						"fr": "Position, écran couché"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "hand_open",
+					"name": {
+						"en": "Side of the keyboard, open screen or tablet",
+						"fr": "Position, écran déplié ou tablette"
+					},
+					"systems": [
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -12912,9 +12972,9 @@
 			},
 			"text": {
 				"en": {
-					"name": "One hand, or a small window",
-					"summary": "The keyboard moves to one side, or floats in a window.",
-					"details": "The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.",
+					"name": "Modes: one hand, thumbs, small window",
+					"summary": "A list with pictures, over the keys, puts the keyboard at one side, splits it for the thumbs or makes it float.",
+					"details": "A button of the bar or a long press on ?123 opens the list. Each way to hold the screen keeps its own mode, and one press brings the standard keyboard back.",
 					"keywords": [
 						"one-handed",
 						"floating",
@@ -12922,9 +12982,9 @@
 					]
 				},
 				"fr": {
-					"name": "Une main, ou une petite fenêtre",
-					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
-					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
+					"name": "Modes : une main, pouces, petite fenêtre",
+					"summary": "Une liste en images, au-dessus des touches, range le clavier d’un côté, le sépare pour les pouces ou le fait flotter.",
+					"details": "Un bouton de la barre ou un appui long sur ?123 ouvre la liste. Chaque façon de tenir l’écran garde son mode, et un appui rend le clavier standard.",
 					"keywords": [
 						"une main",
 						"flottant",
@@ -13274,8 +13334,8 @@
 			"text": {
 				"en": {
 					"name": "Size and margins",
-					"summary": "The height of the keys, their gaps and the margins around them can be set.",
-					"details": "One button puts the first sizes back.",
+					"summary": "Handles over the keys change the height, the width and the margins, and the keys follow the finger.",
+					"details": "Two buttons, less and more, do the same without dragging. The settings hold the same sizes and the gaps between the keys, and one button puts the first ones back.",
 					"keywords": [
 						"size",
 						"height",
@@ -13284,8 +13344,8 @@
 				},
 				"fr": {
 					"name": "Taille et marges",
-					"summary": "La hauteur des touches, leurs écarts et les marges autour se règlent.",
-					"details": "Un bouton remet les tailles du départ.",
+					"summary": "Des poignées au-dessus des touches changent la hauteur, la largeur et les marges, et les touches suivent le doigt.",
+					"details": "Deux boutons, moins et plus, font la même chose sans glisser. Les réglages ont les mêmes tailles et les écarts entre les touches, et un bouton remet celles du départ.",
 					"keywords": [
 						"taille",
 						"hauteur",
@@ -15110,7 +15170,7 @@
 					"id": "tool7",
 					"name": {
 						"en": "Two halves or joined",
-						"fr": "Deux mains ou fusionné"
+						"fr": "Pouces ou standard"
 					},
 					"systems": [
 						"ios"
@@ -15130,7 +15190,7 @@
 					"id": "tool10",
 					"name": {
 						"en": "One hand",
-						"fr": "À une main"
+						"fr": "Mode du clavier"
 					},
 					"systems": [
 						"ios"

@@ -431,13 +431,13 @@ public class ShapesTest extends Bench {
 	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
 	public void modes() throws Exception {
 		start(1838);
-		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), Posture.UNFOLDED));
 		float apart = x("KeyY") - x("KeyT");
 		k.act("hands");
 		ShadowLooper.idleMainLooper();
 		lay();
 		shot(fr, "mode_whole");
-		Assert.assertEquals(Mode.WHOLE, Mode.now(Store.prefs(k), true));
+		Assert.assertEquals(Mode.WHOLE, Mode.now(Store.prefs(k), Posture.UNFOLDED));
 		Assert.assertEquals(x("KeyT") - x("KeyR"), x("KeyY") - x("KeyT"), 2);
 		Assert.assertFalse(has("Backslash"));
 		Assert.assertTrue(apart > 1.5f * (x("KeyY") - x("KeyT")));
@@ -460,7 +460,7 @@ public class ShapesTest extends Bench {
 			Assert.assertTrue(x("KeyY") - x("KeyT") > 2 * (x("KeyT") - x("KeyR")));
 			Assert.assertEquals(x("KeyJ"), x("KeyM"), 2);
 		}
-		Assert.assertEquals(Mode.NARROW, Mode.now(Store.prefs(k), false));
+		Assert.assertEquals(Mode.NARROW, Mode.now(Store.prefs(k), Posture.UPRIGHT));
 	}
 
 	@Test
@@ -546,7 +546,10 @@ public class ShapesTest extends Bench {
 		shot(fr, "digits_wide_" + w);
 		Store.prefs(k)
 			.edit()
-			.putString("zero" + Mode.now(Store.prefs(k), w.equals("open")).key, "undo,redo")
+			.putString(
+				"zero" + Mode.now(Store.prefs(k), w.equals("open") ? Posture.UNFOLDED : Posture.UPRIGHT).key,
+				"undo,redo"
+			)
 			.commit();
 		ShadowLooper.idleMainLooper();
 		lay();

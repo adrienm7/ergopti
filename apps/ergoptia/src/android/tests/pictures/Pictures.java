@@ -241,7 +241,7 @@ public class Pictures extends Bench {
 
 	private void open(String look) throws Exception {
 		begin(OPEN);
-		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), Posture.UNFOLDED));
 		draw("hands", look);
 	}
 
