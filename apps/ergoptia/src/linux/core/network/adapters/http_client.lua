@@ -177,7 +177,8 @@ local function dispatch_owned(url, headers, body, options, method, buffered, on_
 	local failure_log_level
 	if type(options) == "table" then failure_log_level = rawget(options, "failure_log_level") end
 	if failure_log_level == nil then failure_log_level = "error" end
-	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info" then
+	if failure_log_level ~= "error" and failure_log_level ~= "warn" and failure_log_level ~= "info"
+		and failure_log_level ~= "caller" then
 		return rejected("HTTP failure log level is invalid", nil)
 	end
 	local timeout = tonumber(type(options) == "table" and rawget(options, "timeout_ms") or nil) or Curl.default_timeout_ms()
@@ -274,6 +275,7 @@ end
 --- failure_log_level="warn" marks optional direct-service absence or HTTP 5xx;
 --- "info" marks a caller that classifies and logs a missing network (an
 --- unresolved name, a refused connection, a timeout) or an HTTP 5xx itself;
+--- "caller" also leaves it every other HTTP answer (a file not published yet);
 --- native acquisition, cleanup and callback faults retain ERROR diagnostics.
 --- @param url string
 --- @param headers table
