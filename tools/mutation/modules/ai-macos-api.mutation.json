@@ -1017,7 +1017,7 @@
 			"source": "_warmup_settlement_recovery = nil",
 			"original": "_warmup_settlement_recovery = nil",
 			"replacement": "do end",
-			"occurrence": 8,
+			"occurrence": 9,
 			"reason": "reset_endpoints changes the generation six lines below, before it cancels any owner, so the recovery left behind is dropped silently by its generation test."
 		},
 		{
@@ -3063,13 +3063,6 @@
 			"replacement": "false",
 			"occurrence": 3,
 			"reason": "The next statement calls settle_token_resolutions, which sets the debt to true on both of its paths before anything reads it."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/api/remote.lua",
-			"source": "record.waiters = {}",
-			"original": "record.waiters = {}",
-			"replacement": "do end",
-			"reason": "The waiters were marked inactive or snapshotted, so the old list is never answered again."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",

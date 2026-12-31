@@ -1229,7 +1229,6 @@ function M.warmup(model_name, profile)
 	-- Stop dead once the model has been given up on — retrying a known-unloadable
 	-- model would spin forever and the user has already been shown the error.
 	if _load_failed then
-		_warmup_active = false
 		consume_reoffered_snapshot(true)
 		Logger.debug(LOG, "MLX warmup skipped — model '%s' already marked as failed to load.", tostring(model_name))
 		return false
