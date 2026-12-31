@@ -251,6 +251,20 @@ public enum Tuning {
 		public static let maxShiftedSigns: Int = 4
 	}
 
+	public enum Typography {
+		public static let placeMost: Int = 32
+		public static let quotes: String = "«»"
+		public static let quoteSpace: String = " "
+		public static let signSpaces: [String] = ["? ", "! ", "; ", ": "]
+		public static let afterSign: [String] = ["??!.…,)]»”\"'", "!?!.…,)]»”\"'", ":\"«“", ";"]
+		public static let noBreak: String = "  "
+		public static let beforeSpacedSign: String = ".)]»”’…%€$°*+\"'"
+		public static let beforeGluedSign: String = ")»”’…%€$°"
+		public static let wordChars: String = "/\\@_=<>{}#&|~^`[+$"
+		public static let lineMarkers: [String] = [" = ", "==", "!=", "~=", ":=", "<=", ">=", "+=", "=>", "->", "()", "</", "/>", "&&", "||", "${", "$(", "::", "`"]
+		public static let urlSchemes: [String] = ["data", "file", "ftp", "http", "https", "mailto", "sftp", "ssh", "tel", "ws", "wss"]
+	}
+
 	public enum MacLayout {
 		public static let deepest: Int = 8
 		public static let shown: Int = 40

@@ -112,6 +112,7 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
 const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
+const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
@@ -188,7 +189,26 @@ function tuning() {
 	return {
 		...data,
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
-		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
+		typography: { ...data.typography, ...signSpaces() }
+	};
+}
+
+/** What the space before a sign of French follows, as the computers read it (typography.json). */
+function signSpaces() {
+	const { languages, code, ...data } = readJson(TYPOGRAPHY);
+	const french = languages.fr;
+	return {
+		quotes: french.quote_open + french.quote_close,
+		quoteSpace: french.quote_space,
+		signSpaces: Object.entries(french.sign_spaces).map(([sign, space]) => sign + space),
+		afterSign: Object.entries(data.after_sign).map(([sign, next]) => sign + next),
+		noBreak: data.no_break,
+		beforeSpacedSign: data.before_spaced_sign,
+		beforeGluedSign: data.before_glued_sign,
+		wordChars: code.word_chars,
+		lineMarkers: code.line_markers,
+		urlSchemes: code.url_schemes
 	};
 }
 

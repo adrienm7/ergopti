@@ -27,23 +27,6 @@ public class TextRulesLimitsTest {
 	}
 
 	@Test
-	public void theSpaceOfASign() {
-		String apart = Apart.FRENCH;
-		Assert.assertEquals('\u00a0', Extras.tie("«", " ", apart));
-		Assert.assertEquals(0, Extras.tie("", " ", apart));
-		Assert.assertEquals(0, Extras.tie("oui", " ", apart));
-		Assert.assertEquals('\u202f', Extras.tie("oui ", "?", apart));
-		Assert.assertEquals('\u202f', Extras.tie("oui ", ";", apart));
-		Assert.assertEquals('\u00a0', Extras.tie("oui ", ":", apart));
-		Assert.assertEquals('\u00a0', Extras.tie("oui ", "»", apart));
-		Assert.assertEquals("no space there", 0, Extras.tie("oui", "?", apart));
-		Assert.assertEquals("two spaces", 0, Extras.tie("oui  ", "?", apart));
-		Assert.assertEquals("nothing before", 0, Extras.tie(" ", "?", apart));
-		Assert.assertEquals("no sign", 0, Extras.tie("oui ", "x", apart));
-		Assert.assertEquals("Canada", 0, Extras.tie("oui ", "?", Apart.CANADIAN));
-	}
-
-	@Test
 	public void aWordSpelledLetterByLetter() {
 		long[] slow = { 0, 1000, 2000, 3000 };
 		Assert.assertTrue(Extras.spelled(slow, 4, 4));

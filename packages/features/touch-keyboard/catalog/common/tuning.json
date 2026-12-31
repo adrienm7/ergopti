@@ -219,6 +219,9 @@
 		"ownPriority": 1000,
 		"sealed": 40
 	},
+	"typography": {
+		"placeMost": 32
+	},
 	"macLayout": {
 		"deepest": 8,
 		"shown": 40,

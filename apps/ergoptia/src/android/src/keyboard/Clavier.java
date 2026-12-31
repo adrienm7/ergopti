@@ -811,6 +811,7 @@ public class Clavier
 		}
 		remember();
 		last = null;
+		signs.forget();
 		chosen = a.initialSelStart != a.initialSelEnd;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
 		mailField = mails && Mails.field(a);
@@ -1037,7 +1038,10 @@ public class Clavier
 		// What the keys wrote comes back here: the bar already answers this very text.
 		if (seen != null && seen.equals(around())) return;
 		// The cursor went elsewhere: Backspace erases there, and gives nothing back.
-		if (seen != null) last = null;
+		if (seen != null) {
+			last = null;
+			signs.forget();
+		}
 		auto();
 		tips();
 		view.invalidate();
@@ -1317,23 +1321,49 @@ public class Clavier
 		return spaces && !secret && !numbers && !chosen && typing == null && !quiet();
 	}
 
-	/** Writes the no-break space of a unit or of a French sign, where the user asked for it. True when the key is written too. */
-	private boolean tied(String ch) {
-		if (united(ch, ch)) return true;
-		SharedPreferences p = Store.prefs(this);
-		String apart = ties() && p.getBoolean(Extras.FRENCH, false) ? words.apartIn(before()) : "";
-		if (apart.isEmpty()) return false;
-		char tie = Extras.tie(before(), ch, apart);
-		if (tie == 0) return false;
-		if (ch.equals(" ")) {
-			put(0, "" + tie);
-			return true;
+	/** The spaces beside the signs of French, and what the last of them wrote. */
+	private final SignSpaces signs = new SignSpaces();
+	private Hotstrings.Edit parted;
+
+	/** Types one character, and settles the no-break space of the sign it is or follows, where the user asked for it. */
+	private void type(String ch) {
+		if (!ties() || !Store.prefs(this).getBoolean(Extras.FRENCH, false)) {
+			signs.forget();
+			write(ch);
+			return;
 		}
-		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		SignSpaces.Edit back = signs.settles(before(), ch);
+		if (back != null) {
+			replaces(back);
+			if (last == parted) last = null;
+			else if (last != null) last.insert = ended(last.insert, back);
+		}
+		write(ch);
+		String text = before();
+		if (back != null || !SignSpaces.reads(ch) || !text.endsWith(ch)) return;
+		SignSpaces.Edit e = signs.after(text, words.apartIn(text));
+		if (e == null) return;
+		replaces(e);
+		// What the sign made of the word before it comes back with the space.
+		if (last != null && last.insert.endsWith(e.erase)) {
+			last.insert = ended(last.insert, e);
+			return;
+		}
+		last = parted = new Hotstrings.Edit();
+		last.insert = e.insert;
+		last.restore = e.erase;
+		lastAt = SystemClock.uptimeMillis();
+	}
+
+	/** The words before still have to be judged once the end of the text changed. */
+	private void replaces(SignSpaces.Edit e) {
 		List<Part> judged = new ArrayList<Part>(ended);
-		put(1, "" + tie);
+		put(e.erase.length(), e.insert);
 		ended.addAll(judged);
-		return false;
+	}
+
+	private static String ended(String text, SignSpaces.Edit e) {
+		return text.substring(0, text.length() - e.erase.length()) + e.insert;
 	}
 
 	/** A hotstring that would open inside the name of a site, of a file or of a user; the magic key is always meant. */
@@ -1343,11 +1373,11 @@ public class Clavier
 		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
-	/** Types one character through the hotstrings. */
-	private void type(String ch) {
+	/** Writes one character through the hotstrings. */
+	private void write(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
-		if (reopened(ch) || tied(ch)) return;
+		if (reopened(ch) || united(ch, ch)) return;
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
@@ -1853,6 +1883,7 @@ public class Clavier
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			swap(last.insert.length(), last.restore);
+			signs.undone(before());
 			if (last == corrected) refuse(undoing);
 			if (last == tracedAs) {
 				undrawn = traced;
@@ -1861,6 +1892,7 @@ public class Clavier
 			last = null;
 		} else {
 			last = null;
+			signs.erased();
 			insist(before());
 			if (before().endsWith(" ")) ended.clear();
 			words.erase(at);

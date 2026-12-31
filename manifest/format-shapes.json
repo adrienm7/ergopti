@@ -6626,6 +6626,8 @@
 				"typist.stoppedMs": ["number"],
 				"typist.turnedMs": ["number"],
 				"typist.undoMs": ["number"],
+				"typography": ["table"],
+				"typography.placeMost": ["number"],
 				"walk": ["table"],
 				"walk.earth": ["number"],
 				"walk.follows": ["number"],

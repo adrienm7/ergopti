@@ -21,7 +21,7 @@ public struct Wraps: Sendable {
 	}
 
 	static let noBreak = "\u{00A0}"
-	static let narrow = "\u{202F}"
+	private static let narrow = "\u{202F}"
 	private let pairs: [Pair]
 	/// The names of the groups, which end those of their settings.
 	public let groups: Set<String>

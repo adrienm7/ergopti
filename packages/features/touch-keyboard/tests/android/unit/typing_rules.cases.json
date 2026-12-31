@@ -605,12 +605,12 @@
 			"screen": "un « mot » la‸"
 		},
 		{
-			"name": "a sign typed against its word gets no space",
+			"name": "a sign typed against its word gets its space",
 			"settings": {
 				"frenchSpace": true
 			},
 			"typed": "oui! ",
-			"screen": "oui! ‸"
+			"screen": "oui ! ‸"
 		},
 		{
 			"name": "two spaces before a sign stay",
@@ -737,13 +737,16 @@
 			"screen": "5 km ?‸"
 		},
 		{
-			"name": "Backspace after a tied sign takes the sign only",
+			"name": "Backspace after a sign gives back the space typed, then takes the sign",
 			"settings": {
 				"frenchSpace": true
 			},
 			"typed": "oui ?",
 			"screen": "oui ?‸",
-			"steps": [["backspace", "oui ‸"]]
+			"steps": [
+				["backspace", "oui ?‸"],
+				["backspace", "oui ‸"]
+			]
 		},
 		{
 			"name": "no space is tied in a field of code",
@@ -958,6 +961,144 @@
 			],
 			"typed": "A ?",
 			"screen": "CD‸"
+		},
+		{
+			"name": "a sign against a slip corrects it, and one Backspace gives both back",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "la maisno?",
+			"screen": "la maison ?‸",
+			"steps": [
+				["backspace", "la maisno?‸"],
+				["space", "la maisno? ‸"]
+			]
+		},
+		{
+			"name": "a name that goes on after a sign loses the space and comes back whole",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "la maisno?v",
+			"screen": "la maisno?v‸"
+		},
+		{
+			"name": "a smiley after a hotstring keeps the space of the hotstring",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "bjr★:)",
+			"screen": "bonjour :)‸"
+		},
+		{
+			"name": "a smiley against a word that was corrected",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "la maisno:)",
+			"screen": "la maison:)‸"
+		},
+		{
+			"name": "an address keeps its signs",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "https://x.fr?a",
+			"screen": "https://x.fr?a‸"
+		},
+		{
+			"name": "once the cursor went elsewhere the space of a sign is the user's own",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "oui ?",
+			"screen": "oui ?‸",
+			"steps": [
+				["left", "oui ‸?"],
+				["right", "oui ?‸"],
+				["v", "oui ?v‸"]
+			]
+		},
+		{
+			"name": "a sign that Backspace cannot give back is only erased",
+			"settings": {
+				"frenchSpace": true,
+				"undo": false
+			},
+			"typed": "oui ?",
+			"screen": "oui ?‸",
+			"steps": [
+				["backspace", "oui ‸"],
+				["!", "oui !‸"]
+			]
+		},
+		{
+			"name": "signs in a row that turn out to be code",
+			"settings": {
+				"frenchSpace": true,
+				"correct": "off"
+			},
+			"typed": "oui ?!v",
+			"screen": "oui ?!v‸"
+		},
+		{
+			"name": "a hotstring that ends with a sign takes it",
+			"settings": {
+				"frenchSpace": true,
+				"correct": "off"
+			},
+			"typed": "a?",
+			"screen": "cd‸",
+			"mappings": [
+				{
+					"trigger": "a?",
+					"replacement": "cd",
+					"auto_expand": true
+				}
+			]
+		},
+		{
+			"name": "a hotstring that leaves a sign after a space parts it",
+			"settings": {
+				"frenchSpace": true,
+				"correct": "off"
+			},
+			"typed": "oui x?",
+			"screen": "oui ?‸",
+			"steps": [["backspace", "oui ?‸"]],
+			"mappings": [
+				{
+					"trigger": "x?",
+					"replacement": "?",
+					"auto_expand": true
+				}
+			]
+		},
+		{
+			"name": "a hotstring that writes a sign and a space comes back whole",
+			"settings": {
+				"frenchSpace": true,
+				"correct": "off"
+			},
+			"typed": "z ",
+			"screen": "1 : ‸",
+			"steps": [["backspace", "z ‸"]],
+			"mappings": [
+				{
+					"trigger": "z ",
+					"replacement": "1: ",
+					"auto_expand": true
+				}
+			]
+		},
+		{
+			"name": "an emoji after a sign",
+			"settings": {
+				"frenchSpace": true,
+				"correct": "off"
+			},
+			"typed": "oui ?🙂",
+			"screen": "oui ?🙂‸"
 		}
 	]
 }

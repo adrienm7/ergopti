@@ -79,7 +79,7 @@ public class ExtrasTest extends Bench {
 		typed("oui ?", "oui\u202f?");
 		typed("oui :", "oui\u00a0:");
 		typed("« oui »", "«\u00a0oui\u00a0»");
-		typed("oui!", "oui!");
+		typed("oui!", "oui\u202f!");
 		// The sign still ends its sentence for the correction.
 		typed("j’ai manger !", "j’ai mangé\u202f!");
 		// The sentence tells its language where two are written.

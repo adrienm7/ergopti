@@ -134,6 +134,14 @@ public final class Typist {
 		let restore: String
 		/// What a correction made of the last words.
 		let mend: [Part]?
+		/// Whether it is only the space of a sign.
+		var isSpace = false
+
+		/// The same change, once the space of a sign changed its end.
+		func ended(with edit: SignSpaces.Edit) -> Change {
+			let text = String(decoding: insert.utf16.dropLast(edit.erase.utf16.count), as: UTF16.self) + edit.insert
+			return Change(insert: text, restore: restore, mend: mend, isSpace: isSpace)
+		}
 	}
 
 	/// A word of the end of the text: what stands there, what the keys typed, and what it becomes.
@@ -198,6 +206,8 @@ public final class Typist {
 	/// The last replacement once it was taken back, until something else is written.
 	private var undone: Change?
 	private let spaces: AutomaticSpace
+	/// The spaces beside the signs of French.
+	private var signs = SignSpaces()
 	/// Whether the space before the cursor was written by itself: the next key decides whether it stays.
 	private var hasOwnSpace = false
 	/// The line up to the sign that took our space, while the next key may make a face of it; or nil.
@@ -266,6 +276,7 @@ public final class Typist {
 
 	/// The cursor moved without a key of ours.
 	public func moved() {
+		signs.forget()
 		(last, undone) = (nil, nil)
 		(hasOwnSpace, faced, slid) = (false, nil, "")
 		recased = nil
@@ -379,10 +390,11 @@ public final class Typist {
 		return true
 	}
 
-	private func type(one key: String) {
+	/// Writes one character through the hotstrings.
+	private func write(_ key: String) {
 		let sign = key.unicodeScalars.first!
 		capitals.typed(sign, after: line)
-		if goesOn(with: sign) || makesFace(with: sign) || ties(sign) { return }
+		if goesOn(with: sign) || makesFace(with: sign) || unites(sign) { return }
 		if keepsOwnSpace(before: key) {
 			last = nil
 			return
@@ -419,25 +431,40 @@ public final class Typist {
 		}
 	}
 
-	/// Writes the no-break space of a unit or of a sign of French, where the user asked for it.
+	/// Whether a space of the user may become one at which no line breaks.
+	private var ties: Bool { options.takesSpaces && !options.isQuiet && target?.selected == nil && words != nil }
+
+	/// Writes the no-break space of the unit that this key ends, where the user asked for it.
 	/// - Returns: Whether the key is written too.
-	private func ties(_ key: Unicode.Scalar) -> Bool {
-		guard options.takesSpaces, !options.isQuiet, target?.selected == nil, let words else { return false }
-		let line = line
-		if options.tiesUnits, let unit = NoBreak.unit(line, key, among: words.units) {
-			put(unit.utf16.count - String(key).utf16.count, unit)
-			(last, hasOwnSpace) = (nil, false)
-			return true
+	private func unites(_ key: Unicode.Scalar) -> Bool {
+		guard options.tiesUnits, ties, let words, let unit = NoBreak.unit(line, key, among: words.units) else { return false }
+		put(unit.utf16.count - String(key).utf16.count, unit)
+		(last, hasOwnSpace) = (nil, false)
+		return true
+	}
+
+	/// Types one character, and settles the no-break space of the sign it is or follows, where the user asked for it.
+	private func type(one key: String) {
+		guard options.tiesSigns, ties, let words, let target else {
+			signs.forget()
+			return write(key)
 		}
-		guard options.tiesSigns, let space = NoBreak.tie(line, key, words.spacing(of: line)) else { return false }
+		let back = signs.settles(target.before, key.unicodeScalars.first!)
+		if let back {
+			put(back.erase.utf16.count, back.insert)
+			last = last.flatMap { $0.isSpace ? nil : $0.ended(with: back) }
+		}
+		write(key)
+		let text = target.before
+		guard back == nil, text.hasSuffix(key), let edit = signs.after(text, words.spacing(of: line)) else { return }
+		put(edit.erase.utf16.count, edit.insert)
 		hasOwnSpace = false
-		if key == " " {
-			put(0, space)
-			return true
+		// What the sign made of the word before it comes back with the space.
+		if let change = last, change.insert.hasSuffix(edit.erase) {
+			last = change.ended(with: edit)
+		} else {
+			last = Change(insert: edit.insert, restore: edit.erase, mend: nil, isSpace: true)
 		}
-		// The sign is typed as usual after its new space: it still tells what the words before should have been.
-		put(1, space)
-		return false
 	}
 
 	/// Whether two spaces are a period here: neither in a code, nor in what is looked for.
@@ -583,11 +610,13 @@ public final class Typist {
 		}
 		if let change = last, options.undoes, stands(change) {
 			put(change.insert.utf16.count, change.restore)
+			_ = target.map { signs.undone($0.before) }
 			if let mend = change.mend { refuse(mend) }
 			last = nil
 			undone = change
 			return
 		} else {
+			signs.erased()
 			let line = line
 			erased = (line, line.isSame(as: erased.from) ? erased.times + 1 : 1)
 			words?.erase(edge: edge)
