@@ -60,10 +60,6 @@ const LEFT_OUT = [
 		'test-macos-managed-ollama-catalogue.cjs starts it with a source'
 	],
 	['{tools.test}/macos_managed_ollama_source_test.py', 'reads the Ollama sources it is given'],
-	[
-		'{tools.test}/test_windows_key_combination_source_roster.py',
-		'reads the inputs a preparation writes, which no lane starts'
-	],
 	['{ergoptia.macos}/tests/support/core/native_http_receiving_test.py', 'needs httpcore2'],
 	['{tools.build}/remap_runtime_idle_test.py', 'compiles the sources of Karabiner'],
 	['{tools.build}/remap_runtime_queue_test.py', 'compiles the sources of Karabiner'],

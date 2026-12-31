@@ -748,9 +748,6 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       boots (summed `process_cpu`); the 2026-11-16 smoke boots gave `Boot complete` between 5.9 and 8.7 s.
 - [ ] <!-- field-point: hot_path_span_lines --> Hot-path span lines: at DEBUG, switch the layout once; the field log then holds a `layout.switch` pair beside the
       `tray.fill` and `hotstring.expand` ones already seen.
-- [ ] <!-- field-point: requalify_cohorts --> Requalify the key-combination cohort after the structure migration: the native key-combination run
-      (`run-windows-key-combination-cohorts.cjs`) needs the CI lane's generated
-      `windows-key-combination-cohort-inputs.json`.
 - [ ] <!-- field-point: updater_install --> Updater: install a build with 5d6beccf83, update: the exe restarts, the three scripts are in
       `%LOCALAPPDATA%\Ergoptia\vendor\`, the command line shows `-File`, no `-EncodedCommand`.
 - [ ] <!-- field-point: github_api_blocked --> api.github.com blocked: the update check's Atom fallback reports the version.

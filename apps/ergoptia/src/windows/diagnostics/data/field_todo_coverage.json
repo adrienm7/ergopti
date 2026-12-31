@@ -792,12 +792,6 @@
 			"not_testable": "Needs a person at the PC: a layout switch at DEBUG and the field log read."
 		},
 		{
-			"id": "requalify_cohorts",
-			"title": "Requalify the key-combination cohort",
-			"checks": [],
-			"not_testable": "Needs the CI lane's generated inputs, run by the cohort tool, not the field run."
-		},
-		{
 			"id": "updater_install",
 			"title": "Updater install of 5d6beccf83",
 			"checks": [],

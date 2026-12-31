@@ -450,10 +450,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
         nothing of today ([tools-structure-plan](docs/plans/mutation-lots/tools-structure-plan.md), « Seen, not fixed »).
-  - [ ] **Question for the maintainer:** do we delete the extra probe of the key combinations
-        (`run-windows-key-combination-cohorts.cjs`, what prepares its inputs, and `test_windows_key_combination_source_roster.py`,
-        whose `CONTROL` matches no file any more), since no workflow prepares its inputs and the Windows suite already runs
-        27 of its 28 cases?
   - [ ] **The convention lint stops when a file disappears during its scan** (a test's private runner): skip a file that is gone.
   - [ ] **`tray/adapters/README.md` of Windows says « not implemented »** though files are there.
   - [ ] **Give `wine-host.cjs`, `private-runners.cjs` and `run-python-tests.cjs` a mutation configuration.**
