@@ -24,6 +24,11 @@ final class EditBlockView extends View {
 		void letters();
 		/** Says why a key does nothing. */
 		void refused(String why);
+
+		/** No action of the block is sent as keys. */
+		@Override
+		default void chord(String keys) {}
+
 		void buzz(int kind);
 	}
 
@@ -105,7 +110,7 @@ final class EditBlockView extends View {
 		}
 		if (k.does.equals(EditBlock.SELECT)) selecting = !selecting;
 		else if (off(k) != null) {
-			if (!again) host.refused(off(k));
+			host.refused(off(k));
 			return;
 		} else {
 			deeds.play(deed(k), again);

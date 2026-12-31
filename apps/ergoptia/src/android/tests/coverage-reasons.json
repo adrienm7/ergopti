@@ -201,6 +201,12 @@
 				"why": "platform"
 			}
 		],
+		"EditBlockView.java": [
+			{
+				"at": "default void chord(String keys) {}",
+				"why": "asked-by-android"
+			}
+		],
 		"EmojiStyle.java": [
 			{
 				"at": "if (!colored(part) || opened(part) == null) throw new IOException(",
@@ -254,7 +260,11 @@
 		],
 		"KeyboardView.java": [
 			{
-				"at": "default void raise() {} default void value(String v) {} default void touched(String v, float x, float y) {}",
+				"at": "default void raise() {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "default void refused(String why) {} default void value(String v) {} default void touched(String v, float x, float y) {}",
 				"why": "asked-by-android"
 			},
 			{
@@ -281,6 +291,13 @@
 				"at": "if (all != null) for (File f : all) if (f.getName().startsWith(name(code)) && f.getName().endsWith(end)) r.add(f);",
 				"missed": 1,
 				"why": "own-folder"
+			}
+		],
+		"LayerFile.java": [
+			{
+				"at": "if (times < Shared.LayerVocabulary.COUNT_MIN || times > Shared.LayerVocabulary.COUNT_MAX) throw new Failure(",
+				"missed": 1,
+				"why": "shipped-data"
 			}
 		],
 		"Learned.java": [
@@ -331,9 +348,12 @@
 		],
 		"Navigation.java": [
 			{
-				"at": "if (f[0].equals(Roles.NAV)) LAYER.put(f[1], f[2]);",
-				"missed": 1,
-				"why": "shipped-data"
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"layer \" + id, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"shipped layer\", e);",
+				"why": "shipped"
 			}
 		],
 		"Offline.java": [

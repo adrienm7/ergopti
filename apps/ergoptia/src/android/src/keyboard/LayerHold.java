@@ -49,10 +49,6 @@ final class LayerHold {
 		opensAt = now + delay;
 	}
 
-	boolean isOpen() {
-		return open;
-	}
-
 	/** When `at` must be called next if nothing happens before. */
 	long next() {
 		if (over) return NEVER;

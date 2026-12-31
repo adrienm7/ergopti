@@ -357,6 +357,10 @@ public class SettingsLimitsTest extends Bench {
 			.commit();
 		open(Reglages.SIZE);
 		Assert.assertNull(says(all(), gap));
+		Mode.SPLIT.use(prefs());
+		a = page();
+		open(Reglages.SIZE);
+		Assert.assertNotNull(says(all(), gap));
 	}
 
 	/** The halves of a narrow screen part in the mode for the thumbs: as far as chosen, or as is usual. */

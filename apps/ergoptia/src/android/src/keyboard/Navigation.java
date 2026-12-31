@@ -23,7 +23,8 @@ final class Navigation {
 	static final String CHOSEN = "layer_",
 		EVERYWHERE = "layer";
 	/** A layout without a layer. */
-	static final String NONE = "none";
+	static final String NONE = "none",
+		OF_LAYOUT = "layout";
 	/** What begins the name of a file of the user. */
 	static final String OWN = "own-";
 	/** The settings of a version before the files, a key each. */
@@ -94,11 +95,13 @@ final class Navigation {
 		return all;
 	}
 
-	/** The text of a layer; one that is gone gives the one Ergopti ships, and « none » an empty one. */
+	/** The text of a layer; one that is gone, or that a later version ships, gives the one of Ergopti, and « none » an empty one. */
 	static String text(Context c, String id) throws IOException {
 		if (id.equals(NONE)) return "";
-		if (isOwn(id) && file(c, id).isFile()) return Store.text(file(c, id));
-		return Store.asset(c, HeldLayer.shipped(isOwn(id) ? Shared.Navigation.FILE : id));
+		if (file(c, id).isFile()) return Store.text(file(c, id));
+		boolean isShipped = java.util.Arrays.asList(c.getAssets().list(FOLDER)).contains(id + END);
+		if (!isShipped) android.util.Log.w("Clavier", "no layer " + id + ": the one of Ergopti serves");
+		return Store.asset(c, HeldLayer.shipped(isShipped ? id : Shared.Navigation.FILE));
 	}
 
 	/** Writes a file of the user at once: a phone that stops now keeps the one before. */
@@ -131,7 +134,9 @@ final class Navigation {
 
 	/** The layer a layout opens. */
 	static String chosen(SharedPreferences p, String layout) {
-		return p.getString(CHOSEN + layout, p.getString(EVERYWHERE, Shared.Navigation.FILE));
+		String id = p.getString(CHOSEN + layout, p.getString(EVERYWHERE, Shared.Navigation.FILE));
+		// No layout carries a layer of its own yet.
+		return id.equals(OF_LAYOUT) ? Shared.Navigation.FILE : id;
 	}
 
 	/** The layer of a layout, read once until it changes. */
@@ -248,7 +253,7 @@ final class Navigation {
 		for (String code : keys(of(ui.a, l.id))) if (!keys.contains(code)) keys.add(code);
 		for (final String code : keys) {
 			String letter = code.equals(code("alt_gr")) ? "AltGr" : l.show(l.at(code, 0));
-			LayerPick.line(ui, letter, l.id, code, null);
+			LayerPick.line(ui, letter, l.id, code);
 		}
 	}
 

@@ -882,10 +882,6 @@ public class Clavier
 					Clavier.this.act(action);
 				}
 
-				public void chord(String keys) {
-					Clavier.this.chord(keys);
-				}
-
 				public void letters() {
 					closeList();
 				}

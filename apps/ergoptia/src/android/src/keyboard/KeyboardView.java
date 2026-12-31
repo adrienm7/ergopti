@@ -254,10 +254,9 @@ final class KeyboardView extends View {
 
 			public void types(int finger) {
 				Finger f = fingers.get(finger);
-				if (f == null) return;
 				f.layered = f.done = false;
-				f.key = find(f.sx, f.sy);
-				if (f.key != null) fire(f);
+				f.key = nearest(f.sx, f.sy);
+				fire(f);
 			}
 
 			public void plays(HeldLayer.Deed deed, boolean again) {
@@ -269,8 +268,7 @@ final class KeyboardView extends View {
 
 			public void presses(int finger) {
 				Finger f = fingers.get(finger);
-				Board.Key k = find(f.sx, f.sy);
-				if (k != null) usual(k, f);
+				usual(nearest(f.sx, f.sy), f);
 			}
 
 			public void again(Runnable what) {
@@ -3354,7 +3352,7 @@ final class KeyboardView extends View {
 		}
 		final int kind = f.key.kind;
 		feel.at(Feel.Touch.of(kind));
-		if (big() == null && !still && !sym && !padded() && instead(f.key) == null && alt == 0) {
+		if (big() == null && !sym && !padded() && instead(f.key) == null && alt == 0) {
 			if (layer.begins(id, f.key, prefs())) {
 				holder = f;
 				return;
@@ -3455,12 +3453,12 @@ final class KeyboardView extends View {
 
 	/** Whether the layer under the thumb takes a finger that lands. */
 	private boolean taken(int id, float x, float y) {
-		if (still || alone) return false;
+		if (alone) return false;
 		boolean bar = onBar(y) && !meantKey(x, y);
 		if (bar) {
 			// The bar works over an open layer; before, the key that was held only writes.
 			if (layer.open().equals(LayerTouch.NONE)) layer.forget();
-			else if (holder != null) holder.done = true;
+			else holder.done = true;
 			return false;
 		}
 		Board.Key k = find(x, y);
@@ -3485,7 +3483,7 @@ final class KeyboardView extends View {
 	private void layered() {
 		boolean open = !layer.open().equals(LayerTouch.NONE);
 		if (open) {
-			if (holder != null) holder.done = true;
+			holder.done = true;
 			deeds.fresh();
 			buzz(HapticFeedbackConstants.LONG_PRESS);
 		}

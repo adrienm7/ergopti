@@ -126,10 +126,6 @@ public class EditBlockTest {
 					done.add(action);
 				}
 
-				public void chord(String keys) {
-					done.add("keys:" + keys);
-				}
-
 				public void letters() {
 					done.add("letters");
 				}

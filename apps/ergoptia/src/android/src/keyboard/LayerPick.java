@@ -41,7 +41,7 @@ final class LayerPick {
 	}
 
 	/** A line of settings for one key. */
-	static void line(final Ui ui, final String title, final String layout, final String code, final Act again) {
+	static void line(final Ui ui, final String title, final String layout, final String code) {
 		final TextView[] shown = new TextView[1];
 		shown[0] = ui.link(
 			title,
@@ -57,7 +57,6 @@ final class LayerPick {
 						new Act() {
 							void run() {
 								shown[0].setText(said(ui, layout, code));
-								if (again != null) again.run();
 							}
 						}
 					);

@@ -47,7 +47,6 @@ final class Actions {
 		"Page suivante",
 	};
 	/** Those of the layers of the computers, whose names both phones share. */
-	private static final List<String> SOUNDS = Arrays.asList("volumeup", "volumedown", "mute");
 	/** How much of the text on each side of the cursor is read at most, to find the end of its line. */
 	private static final int LINE = 4000;
 
@@ -84,7 +83,7 @@ final class Actions {
 
 	/** Whether run() or keys() does it. */
 	static boolean has(String id) {
-		if (edits(id) || KEYS.containsKey(id) || reaches(id) || SOUNDS.contains(id)) return true;
+		if (edits(id) || KEYS.containsKey(id) || reaches(id)) return true;
 		for (String a : IDS) if (a.equals(id)) return true;
 		return false;
 	}
@@ -273,7 +272,6 @@ final class Actions {
 
 	/** Runs one action that has() knows but CapsWord and those of keys(), which the keyboard holds; `word` is the word before the cursor. */
 	static void run(Context k, InputConnection c, String id, String word) {
-		AudioManager audio = (AudioManager) k.getSystemService(Context.AUDIO_SERVICE);
 		if (id.equals("deletestart")) {
 			int n = toLineStart(c.getTextBeforeCursor(LINE, 0));
 			if (n > 0) c.deleteSurroundingText(n, 0);
@@ -290,17 +288,8 @@ final class Actions {
 			String q = query(c.getSelectedText(0), word);
 			if (q != null) open(k, new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, q));
 		} else if (id.equals("systemsettings")) open(k, new Intent(android.provider.Settings.ACTION_SETTINGS));
-		else if (id.equals("volumeup") || id.equals("volumedown") || id.equals("mute")) audio.adjustStreamVolume(
-			AudioManager.STREAM_MUSIC,
-			id.equals("volumeup")
-				? AudioManager.ADJUST_RAISE
-				: id.equals("volumedown")
-					? AudioManager.ADJUST_LOWER
-					: AudioManager.ADJUST_TOGGLE_MUTE,
-			AudioManager.FLAG_SHOW_UI
-		);
 		else media(
-			audio,
+			(AudioManager) k.getSystemService(Context.AUDIO_SERVICE),
 			id.equals("playpause")
 				? KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
 				: id.equals("nexttrack")

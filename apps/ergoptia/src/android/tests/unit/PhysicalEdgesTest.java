@@ -119,6 +119,10 @@ public class PhysicalEdgesTest extends Bench {
 			else once++;
 		}
 		assertTrue(once + " " + goes, once > 0 && goes > 0);
+		// A key the layer leaves free.
+		heard.clear();
+		layer("none_of_them", false);
+		assertTrue("" + heard, heard.isEmpty());
 	}
 
 	/** The engine is made again for a setting of the keys, or when all of them changed; not for another setting. */

@@ -120,15 +120,15 @@ final class LayerTouch implements LayerHold.Host {
 
 	/** Whether a slide of the key that is held still moves the cursor: not once the layer served. */
 	boolean slides() {
-		if (hold == null || acted) return false;
+		if (acted) return false;
 		hold.slides(now());
 		return true;
 	}
 
-	/** What a key does on the open layer; null for one that keeps its usual work or that the layer leaves free. */
+	/** What a key does on the layer that moves in the text; null for one that keeps its usual work or that the layer leaves free. */
 	HeldLayer.Deed deed(Board.Key k) {
 		String place = place(k);
-		if (place == null || !isNavigating()) return null;
+		if (place == null) return null;
 		return keys.navigation().of(mirrored ? twin(place) : place, false);
 	}
 
@@ -192,7 +192,6 @@ final class LayerTouch implements LayerHold.Host {
 
 	/** Another finger lands: whether the layer takes it. */
 	boolean takes(int finger, Board.Key k) {
-		if (k == null) return false;
 		if (hold == null) {
 			if (open.equals(NONE)) return false;
 			if (isOpener(k)) close();
@@ -255,7 +254,7 @@ final class LayerTouch implements LayerHold.Host {
 
 	private void waits(long now) {
 		hand.removeCallbacks(tick);
-		if (hold != null && hold.next() != LayerHold.NEVER) hand.postDelayed(tick, Math.max(0, hold.next() - now));
+		if (hold.next() != LayerHold.NEVER) hand.postDelayed(tick, Math.max(0, hold.next() - now));
 	}
 
 	// ----- What LayerHold asks -----
