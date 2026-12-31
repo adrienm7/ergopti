@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: d91454ebed16 -->
+<!-- translates: d25649949f65 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.

@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. It judges nothing: it writes a table, out/panes/results.json and one picture
- *    a row, for docs/research/under_the_field.md.
+ *    a row, for the research page under_the_field.md.
  * 2. The keyboard and the application are those of the probe, so that nothing of
  *    ours hides what Android does.
  * 3. The phone is given the screen of a tablet, and its own back at the end.

@@ -8,7 +8,8 @@
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
 		{ "id": "nameContacts", "default": false },
-		{ "id": "systemBackup", "default": true }
+		{ "id": "systemBackup", "default": true },
+		{ "id": "tool14", "default": true }
 	],
 	"pages": {
 		"typing": [

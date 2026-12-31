@@ -20,7 +20,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
-import { profilesOf, wrapGroups } from './shared-lists.mjs';
+import { profilesOf, withActions, wrapGroups } from './shared-lists.mjs';
 import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
@@ -429,11 +429,7 @@ function layers() {
 	);
 	fs.writeFileSync(
 		path.join(RESOURCES, 'navigation.json'),
-		JSON.stringify({
-			...navigation,
-			repeats: FILES.gestures.repeats,
-			known: FILES.gestures.actions.map(({ id, name }) => ({ id, name }))
-		})
+		JSON.stringify(withActions(navigation, FILES.gestures))
 	);
 	fs.mkdirSync(path.join(RESOURCES, 'layers'), { recursive: true });
 	fs.copyFileSync(makeData.advisedLayer, path.join(RESOURCES, 'layers', `${navigation.file}.toml`));

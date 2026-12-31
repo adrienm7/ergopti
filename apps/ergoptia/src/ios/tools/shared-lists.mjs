@@ -2,9 +2,9 @@
  * ==============================================================================
  * MODULE: Shared Lists, for the iOS Keyboard
  * DESCRIPTION:
- * Two lists of the shared data in the form the iOS keyboard reads: the pairs of
- * signs that go around a selection, and the ready-made profiles. Pure: the
- * caller reads the files.
+ * Lists of the shared data in the form the iOS keyboard reads: the pairs of
+ * signs that go around a selection, the ready-made profiles, and the actions a
+ * layer may name. Pure: the caller reads the files.
  * ==============================================================================
  */
 
@@ -23,6 +23,18 @@ export const wrapGroups = (groups) =>
 		name: i18n.slice(WRAP_TEXT.length),
 		pairs: pairs.map(({ left, right }) => [left, right])
 	}));
+
+/**
+ * What the layers do, with the names of the actions they may give and those that repeat.
+ * @param {object} navigation What each action of the computers does here.
+ * @param {{ repeats: string[], actions: { id: string, name: string }[] }} gestures The actions of the phones.
+ * @returns {object} All of it.
+ */
+export const withActions = (navigation, { repeats, actions }) => ({
+	...navigation,
+	repeats,
+	known: actions.map(({ id, name }) => ({ id, name }))
+});
 
 /** What « setting=value » of a profile holds: a switch, a number or a text. */
 function held(text) {
