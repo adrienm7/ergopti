@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import { FOLDER_EDITS } from '../../../../audit/structure/edits.cjs';
-import { deriveAll } from '../../../../audit/structure/repin.cjs';
+import { deriveAll, followDerived } from '../../../../audit/structure/derive.cjs';
 import {
 	FILES,
 	GO,
@@ -36,6 +36,30 @@ const pinsOf = (repo) => deriveAll({ root: repo.root });
 test('each derivation gives the value its builder writes', (t) => {
 	const repo = plant(t, FILES);
 	assert.deepEqual(deriveAll({ root: repo.root, pinned: true }), PINS);
+});
+
+test('sources that change places are listed again as their builder orders them', (t) => {
+	const repo = plant(t, FILES);
+	const moves = new Map(
+		Object.keys(FILES)
+			.filter((file) => file.startsWith(`${OWNER_FOLDER}/`))
+			.map((file) => [file, `zz/${file}`])
+	);
+	const before = pinsOf(repo);
+	for (const [from, to] of moves) repo.write(to, FILES[from]);
+	fs.rmSync(repo.at(OWNER_FOLDER), { recursive: true });
+	const text = (file) => FILES[file].replaceAll(OWNER_FOLDER, `zz/${OWNER_FOLDER}`);
+	const builder = FILES[OWNER.source].replace('"native', '"zz\\native');
+	repo.write(OWNER.source, builder);
+	repo.write(OWNER.holder, text(OWNER.holder));
+	const listed = () => JSON.parse(repo.read(OWNER.holder)).fingerprint_files;
+	const [last] = listed().slice(-1);
+	assert.equal(last, OWNER.source, 'the builder is the last file by its former order');
+	assert.ok(followDerived(before, { root: repo.root, moves }).includes(OWNER.holder));
+	assert.equal(listed()[0], OWNER.source, 'and the first one by the new order');
+	const { pin } = JSON.parse(repo.read(OWNER.holder));
+	assert.notEqual(pin, PINS[OWNER.holder]);
+	assert.equal(pin, pinsOf(repo)[OWNER.holder]);
 });
 
 test('the relay identity follows its sources, not its tests nor its notes', (t) => {

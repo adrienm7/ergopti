@@ -95,22 +95,23 @@ function aFolderMoveRunsEveryGate(work) {
 	assert.ok(moved.every((entry) => entry.to.includes('_77')));
 	const gate = (file, ...args) =>
 		[node, path.join(done.scratch, repoPaths.rel('tools.test', file)), ...args].join(' ');
-	assert.deepEqual(lines.slice(6, 13), [
+	assert.deepEqual(lines.slice(6, 14), [
 		gate('test-repo-path-literals.cjs', '--totals'),
 		gate('test-product-name-literals.cjs', '--totals'),
 		gate('test-move-folder.cjs'),
+		gate('test-structure-repin.cjs'),
 		gate('test-rename-product.cjs'),
 		gate('test-generators-registered.cjs'),
 		gate('test-generator-output-ownership.cjs'),
 		gate('test-i18n-product-placeholders.cjs')
 	]);
-	assert.deepEqual(done.calls.slice(13, 16).map(gitOf), [
+	assert.deepEqual(done.calls.slice(14, 17).map(gitOf), [
 		'git add -A -- . :(exclude)node_modules',
 		'git commit -q -m drill moved',
 		`git archive --format=tar -o ${path.join(work, 'moved.tar')} HEAD`
 	]);
 	assert.ok(served.length > 0);
-	assert.equal(lines.length, 16);
+	assert.equal(lines.length, 17);
 	assert.match(done.stdout, new RegExp(`^Site build skipped: ${served.join(', ')} is served`, 'm'));
 	assert.match(done.stdout, /^Rename drill passed: .+ -> zz_drill/m);
 	assert.ok(done.stdout.includes(`$ git init -q\n`));
@@ -223,7 +224,7 @@ function aMovedTreeRunsOnlyItsPlatformGates(work) {
 	assert.match(nothing.stderr, /Set AHK to the AutoHotkey64\.exe path for the Windows gates\./);
 	const inPlace = drill(work, ['--platform', 'macos']);
 	assert.equal(inPlace.status, 0, inPlace.stderr);
-	expectGates(inPlace, GATES.folder.macos, 13);
+	expectGates(inPlace, GATES.folder.macos, 14);
 }
 
 function aProductRenameRunsItsGates(work) {

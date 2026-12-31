@@ -16,7 +16,7 @@ import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { askedWindows } from './lib/asked-windows.js';
-import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
+import { DERIVED_PINS, assertRefused, json, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
@@ -209,6 +209,56 @@ test('the digest that pins a rewritten file follows it, and no other', (t) => {
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(repo.read('review.json'), pins(repo.read('web/x.js')));
 	assert.ok(repo.status().includes('M  review.json'));
+});
+
+/** A fingerprint of a source by its path and content, as a native build writes it. */
+const printed = (file, text) => createHash('sha256').update(`${file}\n${text}`).digest('hex');
+const PRINT = 'old/app/print.json';
+const PRINTED = 'old/app/main.js';
+const FINGERPRINTED = {
+	...BUILD,
+	[DERIVED_PINS]: `const path = require('node:path');
+exports.DERIVED_PINS = [
+	{ file: 'gone/print.json', source: 'gone/main.js', derive: () => null },
+	{
+		file: '${PRINT}',
+		source: '${PRINTED}',
+		settle: (holder) => JSON.stringify({ ...JSON.parse(holder), list: ['settled'] }),
+		derive: (source, _holder, _lib, at) =>
+			require('node:crypto')
+				.createHash('sha256')
+				.update(path.relative(process.cwd(), at).split(path.sep).join('/') + '\\n' + source)
+				.digest('hex')
+	}
+];\n`
+};
+
+test('a fingerprint of moved sources is computed again and staged', (t) => {
+	const files = {
+		...FILES,
+		[PRINT]: json({ list: ['moved'], pin: printed(PRINTED, FILES[PRINTED]) })
+	};
+	const repo = world(t, { files, build: FINGERPRINTED });
+	const run = repo.run(SCRIPT, [...MOVE, '--apply', '--no-gen']);
+	assert.equal(run.status, 0, run.stderr);
+	const [print, source] = ['pkg/core/app/print.json', 'pkg/core/app/main.js'];
+	assert.deepEqual(repo.json(print), {
+		list: ['settled'],
+		pin: printed(source, repo.read(source))
+	});
+	assert.deepEqual(
+		repo.status().filter((line) => /^.[^ ]/.test(line)),
+		[],
+		'nothing is left out of the index'
+	);
+});
+
+test('a fingerprint its sources no longer give refuses the move', (t) => {
+	const files = { ...FILES, [PRINT]: json({ pin: printed(PRINTED, 'older') }) };
+	refused(t, MOVE, /^move-folder: repin: the derivation of old\/app\/print\.json no longer/, {
+		files,
+		build: FINGERPRINTED
+	});
 });
 
 test('a frozen copy inside the moved folder stays, with every path that names it', (t) => {

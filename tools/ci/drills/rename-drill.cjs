@@ -60,6 +60,8 @@ const FAST_SUBSET = [
 	['tools.test', 'test-repo-path-literals.cjs', '--totals'],
 	['tools.test', 'test-product-name-literals.cjs', '--totals'],
 	['tools.test', 'test-move-folder.cjs'],
+	// The fingerprints that only a Windows build compares: a stale one is red here first.
+	['tools.test', 'test-structure-repin.cjs'],
 	['tools.test', 'test-rename-product.cjs'],
 	['tools.test', 'test-generators-registered.cjs'],
 	['tools.test', 'test-generator-output-ownership.cjs'],

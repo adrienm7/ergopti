@@ -45,7 +45,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { outsideHistory } = require('../lib/modules/moved-text.cjs');
-const { deriveAll } = require('../audit/structure/repin.cjs');
+const { deriveAll, followDerived } = require('../audit/structure/derive.cjs');
 const { classifyToken } = require('../lib/text/name-tokens.cjs');
 const { expandWith, moveContext, rewriteText } = require('../lib/modules/rename-rules.cjs');
 const Fixups = require('../lib/modules/rename-fixups.cjs');
@@ -310,7 +310,7 @@ function applyPlan(result, gen) {
 	runNode(root, repoPaths.abs('tools', 'agents/sync-skills.cjs'), ['write']);
 	Fixups.restampTranslations(root, result.translations);
 	Fixups.resealPins(root, result.pins);
-	Fixups.resealDerived(root, derived, deriveAll({ root, moves: moved }), result.target);
+	followDerived(derived, { root, moves: moved });
 	// Committed products that record a rewritten source; the generators copy them.
 	for (const script of result.builds) runNode(root, path.join(root, script), []);
 	if (gen) runNode(root, repoPaths.abs('tools.build', 'gen-all.cjs'), []);

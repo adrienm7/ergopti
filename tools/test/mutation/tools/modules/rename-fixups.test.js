@@ -103,16 +103,6 @@ test('files that pin each other are refused, not written forever', (t) => {
 	assert.deepEqual([read('a'), read('b')], ['one', 'two']);
 });
 
-test('a derived pin takes its new value, and one not computed again stops the rename', (t) => {
-	const { root, read } = plant(t, { 'new/pin.json': 'before, before', 'kept.json': 'same' });
-	fixups.resealDerived(root, { 'old/pin.json': 'before' }, { 'old/pin.json': 'after' }, moved);
-	assert.equal(read('new/pin.json'), 'after, after');
-	assert.throws(() => fixups.resealDerived(root, { 'kept.json': 'same' }, {}, moved), {
-		message: 'kept.json: its derived pin was not computed again.'
-	});
-	assert.equal(read('kept.json'), 'same');
-});
-
 test('a translation that was current stays current, a stale one waits for a person', (t) => {
 	const english = '# Name\n\nRead old/a.\n\n## Use\n\nOpen old/b.\n';
 	const mark = (text) => `<!-- translates: ${text} -->`;

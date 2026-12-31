@@ -44,6 +44,8 @@ const {
 } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { followDigests } = require('../lib/digest-follow.cjs');
+const { DERIVED_PINS } = require('../audit/structure/edits.cjs');
+const { deriveAll, followDerived } = require('../audit/structure/derive.cjs');
 const { outsideHistory, rewriteJoined } = require('../lib/modules/moved-text.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -402,6 +404,10 @@ function main() {
 	const dirty = git(['status', '--porcelain', '--', ...moves.map((m) => m.from)]);
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
 	refuseBlocked(moves, known);
+	// A fingerprint computed from several sources, by path and content, is taken
+	// again after the move; one that its sources no longer give stops it here.
+	const entries = DERIVED_PINS.filter(({ file }) => known.has(repoPaths.currentPath(file)));
+	const derived = deriveAll({ root: ROOT, entries, pinned: true });
 	for (const m of moves) {
 		fs.mkdirSync(path.dirname(path.join(ROOT, m.to)), { recursive: true });
 		git(['mv', '--', m.from, m.to]);
@@ -412,6 +418,9 @@ function main() {
 	}
 	fs.writeFileSync(MANIFEST_ABS, `${JSON.stringify(next, null, '\t')}\n`);
 	for (const r of rewrites) fs.writeFileSync(path.join(ROOT, r.file), r.text);
+	const moved = new Map(tracked.map((file) => [file, mapPath(file, mapping)]));
+	const followed = followDerived(derived, { root: ROOT, moves: moved, entries });
+	rewrites.push(...followed.map((file) => ({ file })));
 	// The ratchets key their counts by file: a moved file keeps its counts.
 	for (const rel of BASELINES) {
 		const abs = path.join(ROOT, rel);

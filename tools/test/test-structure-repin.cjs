@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { repin, deriveAll, requalificationSection } = require('../audit/structure/repin.cjs');
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -213,6 +214,11 @@ function run() {
 	// The native manifests whose fingerprint covers source paths are derived:
 	// a step that moves their sources would otherwise stop every Windows lane.
 	const derivedFiles = require('../audit/structure/edits.cjs').DERIVED_PINS.map((e) => e.file);
+	// Each entry names its files where they are: one named by an older place is lost
+	// as soon as a folder above it moves again.
+	for (const { file, source } of require('../audit/structure/edits.cjs').DERIVED_PINS)
+		for (const named of [file, source])
+			assert.ok(fs.existsSync(path.join(repoPaths.REPO_ROOT, named)), `${named} is in the tree`);
 	for (const manifest of [
 		'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
 		'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json'

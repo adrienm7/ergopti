@@ -29,6 +29,7 @@ import { exitCode, fakeConsole, fakeProcess, load, tool } from '../lib/load-sour
 isolatedGit.isolateProcessGitEnv();
 
 const SCRIPT = tool('audit', 'structure', 'repin.cjs');
+const DERIVE = tool('audit', 'structure', 'derive.cjs');
 const MOVE_MAP = repoPaths.rel('docs', 'design', 'structure-plan', 'move-map.tsv');
 const AUTHOR = ['-c', 'user.name=Test', '-c', 'user.email=test@example.org'];
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -51,6 +52,14 @@ function planted(t, files) {
 function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 	const console = fakeConsole();
 	const process = fakeProcess({ argv: ['node', SCRIPT, ...(args || [])] });
+	const fakes = {
+		fs,
+		'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
+		child_process: childProcess,
+		'./edits.cjs': { DERIVED_PINS: derived, REQUALIFIED_PINS: requalified }
+	};
+	// What computes the derived pins reads the same planted repository.
+	fakes['./derive.cjs'] = load(DERIVE, { console, process, fakes }).exports;
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(SCRIPT, {
@@ -58,12 +67,7 @@ function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 			console,
 			process,
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
-			fakes: {
-				fs,
-				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
-				child_process: childProcess,
-				'./edits.cjs': { DERIVED_PINS: derived, REQUALIFIED_PINS: requalified }
-			}
+			fakes
 		});
 	});
 	return { code: process.exitCode ?? code, out: console.out, exports: loaded?.exports };

@@ -27,8 +27,11 @@ const SCRIPTS = [
 	...['move-folder', 'move-to-package', 'split-folder', 'rename-product'].map(
 		(name) => `${MAINTAINER}/${name}.cjs`
 	),
-	repoPaths.rel('tools.ci', 'publishing/pack-package.cjs')
+	repoPaths.rel('tools.ci', 'publishing/pack-package.cjs'),
+	`${TOOLS}/audit/structure/derive.cjs`
 ];
+/** The list of the pins computed from several files: none, unless a test plants its own. */
+const DERIVED_PINS = `${TOOLS}/audit/structure/edits.cjs`;
 /** What the movers and their libraries require; none of them has a dependency. */
 const PACKAGES = ['prettier', 'smol-toml', 'yaml'];
 const FOLDERS = [repoPaths.rel('tools.lib'), repoPaths.rel('tools.test', 'lib')];
@@ -110,6 +113,7 @@ function repository(t, { files = {}, manifest = manifestOf(), untracked = {} } =
 	for (const file of SCRIPTS) put(root, { [file]: fs.readFileSync(path.join(REPO, file)) });
 	for (const folder of FOLDERS)
 		fs.cpSync(path.join(REPO, folder), path.join(root, folder), { recursive: true });
+	put(root, { [DERIVED_PINS]: 'exports.DERIVED_PINS = [];\n' });
 	copyPackages(root);
 	// File by file: Git refuses to add a tracked file below an ignored folder.
 	const copies = fs
@@ -203,4 +207,4 @@ function assertRefused(repo, script, args, message) {
 	assert.deepEqual(repo.status(), status);
 }
 
-export { assertRefused, json, manifestOf, put, repository };
+export { DERIVED_PINS, assertRefused, json, manifestOf, put, repository };

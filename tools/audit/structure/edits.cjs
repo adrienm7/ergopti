@@ -105,6 +105,15 @@ function relaySourcesPin(_goMod, holder, _lib, goModPath) {
 }
 
 /**
+ * The navigation owner's manifest with its sources in the order the builder lists
+ * them: by path, so a folder that moves can change it.
+ */
+const orderedSources = (holder) =>
+	holder.replace(/(?<="fingerprint_files":)\[[^\]]*\]/, (list) =>
+		JSON.stringify(JSON.parse(list).sort())
+	);
+
+/**
  * The identity of the navigation owner's sources and recipe, as the builder's
  * Get-SourceRecipeFingerprint computes it: each fingerprint file by repository
  * path and canonical-LF SHA-256, then the recipe.
@@ -149,11 +158,12 @@ function navigationOwnerPin(builder, holder, _lib, builderPath) {
 // pre-step bytes, or the step stops, so an entry cannot fall behind its test.
 // `derive(source, holder, lib, sourcePath)` gets the source file and the pin
 // holder as text, `lib(path)` loads a module of the tree being measured, and
-// `sourcePath` is the source's absolute path in that tree.
+// `sourcePath` is the source's absolute path in that tree. `settle(holder)` gives
+// a holder whose files moved the form its builder writes, before the derivation.
 const DERIVED_PINS = [
 	{
 		file: 'tools/test/fixtures/personal-section-owner-counterexamples.cjs',
-		source: 'apps/ergoptia/src/macos/ui/menu/menu_hotstrings_custom.lua',
+		source: 'apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua',
 		// It pins the producer, read through the config-key source view, with its
 		// section row restored to ORIGINAL_SECTION_ROW.
 		derive: menuProducerPin
@@ -164,7 +174,7 @@ const DERIVED_PINS = [
 		// module path kept (apply-step.cjs GO_MODULE_PATH), builds the same binary
 		// (checked with the pinned Go on S01), so the pin follows them.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
-		source: 'apps/ergoptia/src/_shared/go/native_http/go.mod',
+		source: 'apps/ergoptia/src/common/core/network/native/go/native_http/go.mod',
 		derive: relaySourcesPin
 	},
 	{
@@ -175,6 +185,7 @@ const DERIVED_PINS = [
 		// moved sources.
 		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
 		source: 'tools/build/build_windows_nav_owner.ps1',
+		settle: orderedSources,
 		derive: navigationOwnerPin
 	},
 	...require('./derived-pins.cjs').BUILT_SOURCE_PINS
