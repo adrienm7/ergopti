@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "full-backup",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"see": "phone-backup"
+				},
+				"ios": {
+					"see": "phone-backup"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "settings",
+			"text": {
+				"en": {
+					"name": "Everything in one encrypted file",
+					"summary": "The settings, the learned words and the statistics come back on another computer.",
+					"details": "The Configuration menu saves them in one file, and restores it on Windows, macOS or Linux. The password chosen for it opens it, and so does the recovery code of the statistics; nobody can open it without one of them. It can also write such a file every day in a chosen folder, for example one a cloud service copies.",
+					"keywords": ["backup", "restore", "new computer", "encrypted"]
+				},
+				"fr": {
+					"name": "Tout dans un seul fichier chiffré",
+					"summary": "Les réglages, les mots appris et les statistiques reviennent sur un autre ordinateur.",
+					"details": "Le menu Configuration les sauvegarde dans un fichier, et le restaure sous Windows, macOS ou Linux. Le mot de passe choisi l’ouvre, et le code de secours des statistiques aussi ; sans l’un des deux, personne ne peut l’ouvrir. Un tel fichier peut aussi être écrit chaque jour dans un dossier choisi, par exemple un dossier qu’un service en ligne recopie.",
+					"keywords": ["sauvegarde", "restauration", "nouvel ordinateur", "chiffré"]
+				}
+			}
+		}
+	]
+}

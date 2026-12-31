@@ -11,14 +11,17 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.shared("updater/data/defaults.json"), "rb"))
-local defaults = assert(Json.decode(handle:read("*a")), "defaults.json must decode")
-handle:close()
+--- A decoded file of the shared tree.
+local function shared(path)
+	local handle = assert(io.open(helpers.shared(path), "rb"))
+	local value = assert(Json.decode(handle:read("*a")), path .. " must decode")
+	handle:close()
+	return value
+end
 
-require("tests.lua.settings.backup_contract").register(helpers, { defaults = defaults })
+require("tests.lua.settings.backup_contract").register(helpers, { defaults = shared("updater/data/defaults.json"),
+	code_questions = shared("tests/corpus/backup/code_question_vectors.json").cases })
 require("tests.lua.updater.release_install_contract").register(helpers)
 
-local policy_handle = assert(io.open(helpers.shared("core/network/data/managed_network.json"), "rb"))
-local policy = assert(Json.decode(policy_handle:read("*a")), "managed network policy must decode")
-policy_handle:close()
+local policy = shared("core/network/data/managed_network.json")
 require("tests.lua.updater.release_install_network_contract").register(helpers, policy)

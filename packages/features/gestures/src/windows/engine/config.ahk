@@ -189,6 +189,13 @@ GestureValidateActionParameter(ActionName, Value, &ErrorText := "") {
 				ErrorText := t("dialog.gestures.param_err_workflow")
 				return false
 		}
+		; The id only: whether the layout can be emulated is checked when it runs.
+		if (Spec == "layout_choice") {
+				if EmulationSwitch_IdIsValid(Value)
+						return true
+				ErrorText := t("dialog.gestures.param_err_emulated_layout")
+				return false
+		}
 		; Checked before the trim below: the spaces of a text to type are part of it,
 		; and the key and shortcut rules trim for themselves.
 		if (Spec = "text" || Spec = "key" || Spec = "shortcut") {
@@ -274,6 +281,8 @@ GestureActionParameterPrompt(ActionName) {
 						return t("dialog.gestures.param_workflow")
 				case "menu_item":
 						return t("dialog.gestures.param_menu_item")
+				case "layout_choice":
+						return t("dialog.gestures.param_emulated_layout")
 				case "search_url":
 						return t("dialog.gestures.param_search_url")
 				case "url":
@@ -369,6 +378,8 @@ GesturePromptActionParameter(BindingId, ActionName) {
 				return _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing)
 		if (Spec == "menu_item")
 				return _GesturePickMenuItem(BindingId, ActionName, Title, Prompt, Existing)
+		if (Spec == "layout_choice")
+				return _GesturePickEmulatedLayout(BindingId, ActionName, Title, Prompt, Existing)
 		loop {
 				; The wrap-pair, shortcut and prompt-choice prompts list a catalogue under their text.
 				Listed := (Spec = "wrap_pair" || Spec = "shortcut" || Spec = "llm_prompt")
@@ -441,6 +452,16 @@ _GesturePickWorkflow(BindingId, ActionName, Title, Prompt, Existing) {
 				return false
 		}
 		Picked := _GestureVisionPickBackend(Title, Prompt, Choices, (Existing is String) ? Existing : "")
+		if (Picked == "")
+				return false
+		return Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)
+}
+
+; Asks for an emulated_layout_choose parameter: a layout of the menu, by its name.
+; @returns {Map|false} The parameter candidate, false when canceled.
+_GesturePickEmulatedLayout(BindingId, ActionName, Title, Prompt, Existing) {
+		Picked := _GestureVisionPickBackend(Title, Prompt, _LAY_EmulationBindingChoices(),
+				(Existing is String) ? Existing : "")
 		if (Picked == "")
 				return false
 		return Map("has_value", true, "key", GestureActionParameterKey(BindingId, ActionName), "value", Picked)

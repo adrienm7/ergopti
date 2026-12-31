@@ -12,8 +12,12 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import ergopti.dictionary.LearnedCore;
+import ergopti.dictionary.LearnedShare;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -62,7 +66,7 @@ final class WordsPage {
 		Learned learned = new Learned(ui.a);
 		all = learned.all();
 		shown = SHOWN;
-		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone et dans ses sauvegardes.");
+		ui.note(Shared.Texts.WORDS_INTRO);
 		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);
 		if (Damaged.any(Learned.file(ui.a))) ui.note(Shared.Texts.WORDS_DAMAGED);
 		ui.card("Chercher");
@@ -114,8 +118,9 @@ final class WordsPage {
 				}
 			}
 		);
-		banned(learned.banned());
-		files();
+		List<String> away = learned.banned();
+		banned(away);
+		files(!away.isEmpty());
 	}
 
 	/** Neither suggestions nor learning in the fields of this page: a word looked for is not one more use of it. */
@@ -315,9 +320,10 @@ final class WordsPage {
 			);
 	}
 
-	private void files() {
+	/** @param away Whether some words are never offered: the file holds them too. */
+	private void files(boolean away) {
 		ui.card("Fichier", "Un mot par ligne, suivi du nombre de fois où il a été écrit.");
-		if (!all.isEmpty()) ui.link(
+		if (!all.isEmpty() || away) ui.link(
 			Shared.Texts.WORDS_EXPORT,
 			"Le fichier va là où il est enregistré, hors de l’application",
 			"",
@@ -327,7 +333,7 @@ final class WordsPage {
 						new Intent(Intent.ACTION_CREATE_DOCUMENT)
 							.addCategory(Intent.CATEGORY_OPENABLE)
 							.setType("text/plain")
-							.putExtra(Intent.EXTRA_TITLE, "mots-appris.txt"),
+							.putExtra(Intent.EXTRA_TITLE, Shared.Tuning.LEARNED_EXPORT_FILE),
 						EXPORT
 					);
 				}
@@ -374,57 +380,61 @@ final class WordsPage {
 			OutputStream o = ui.a.getContentResolver().openOutputStream(u);
 			if (o == null) throw new IOException("fichier inaccessible");
 			try {
-				o.write(lines(new Learned(ui.a).all()).getBytes("UTF-8"));
+				o.write(new Learned(ui.a).share().getBytes("UTF-8"));
 			} finally {
 				o.close();
 			}
 			ui.say("Mots exportés");
-		} else if (request == IMPORT) bring(new String(host.read(u), "UTF-8"));
+		} else if (request == IMPORT) bring(host.read(u));
 		else return false;
 		return true;
 	}
 
-	static String lines(List<LearnedCore.Entry> words) {
-		StringBuilder b = new StringBuilder();
-		for (LearnedCore.Entry e : words) b.append(e.word).append('\t').append(e.times).append('\n');
-		return b.toString();
-	}
-
-	private void bring(String text) {
+	/** Adds the words of a file, or says why it is left alone. */
+	private void bring(byte[] file) {
+		if (file.length > Shared.Tuning.LEARNED_IMPORT_MOST_BYTES) {
+			ui.say(Shared.Texts.LEARNED_IMPORT_TOO_BIG);
+			return;
+		}
+		String text;
+		try {
+			text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(file)).toString();
+		} catch (CharacterCodingException e) {
+			ui.say(Shared.Texts.LEARNED_IMPORT_NOT_TEXT);
+			return;
+		}
 		String was = Learned.text(ui.a);
 		Learned l = new Learned(ui.a);
-		int added = 0,
-			left = 0;
-		for (String line : text.split("\\r?\\n")) {
-			if (line.trim().isEmpty()) continue;
-			String[] f = line.split("\t");
-			String w = f[0].trim();
-			if (added == Learned.MOST_WORDS || Learned.refusal(w) != null) {
-				left++;
-				continue;
-			}
-			l.add(w, f.length > 1 ? times(f[1].trim()) : Learned.ADDED);
-			added++;
+		LearnedShare.Shared read = l.reads(text);
+		if (!read.refusal.isEmpty()) {
+			ui.say(read.refusal.equals("newer") ? Shared.Texts.LEARNED_IMPORT_NEWER : Shared.Texts.LEARNED_IMPORT_EMPTY);
+			return;
 		}
-		if (added == 0) {
-			ui.say(Shared.Texts.WORDS_READ_NONE);
+		LearnedShare.Brought b = l.bring(read);
+		String said = said(b, read.refused);
+		if (b.added + b.raised + b.never == 0) {
+			ui.say(said);
 			return;
 		}
 		l.save();
-		done(
-			added +
-				(added > 1 ? " mots ajoutés" : " mot ajouté") +
-				(left == 0
-					? ""
-					: left == 1
-						? Shared.Texts.WORDS_ONE_LEFT
-						: Shared.Texts.WORDS_LEFT.replace("{count}", String.valueOf(left))),
-			was
-		);
+		done(said, was);
 	}
 
-	/** A count written by hand may be anything. */
-	private static int times(String s) {
-		return s.matches("[1-9][0-9]{0,5}") ? Integer.parseInt(s) : Learned.ADDED;
+	/** What a file changed: each figure that is not zero. */
+	static String said(LearnedShare.Brought b, int refused) {
+		String[] texts = {
+			Shared.Texts.LEARNED_IMPORTED_ADDED,
+			Shared.Texts.LEARNED_IMPORTED_RAISED,
+			Shared.Texts.LEARNED_IMPORTED_NEVER,
+			Shared.Texts.LEARNED_IMPORTED_KNOWN,
+			Shared.Texts.LEARNED_IMPORTED_FULL,
+			Shared.Texts.LEARNED_IMPORTED_REFUSED,
+		};
+		int[] counts = { b.added, b.raised, b.never, b.known, b.full, refused };
+		StringBuilder r = new StringBuilder();
+		for (int i = 0; i < texts.length; i++) if (counts[i] > 0) r.append(r.length() == 0 ? "" : "\n").append(
+			texts[i].replace("{count}", String.valueOf(counts[i]))
+		);
+		return r.toString();
 	}
 }

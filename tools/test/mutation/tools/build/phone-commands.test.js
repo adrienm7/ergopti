@@ -33,7 +33,7 @@ const IOS = repoPaths.abs('ergoptia.ios');
  * @param {string} name The script.
  * @param {string[]} args Its arguments.
  * @param {{result?: object, platform?: string, fakes?: object}} [options]
- * @returns {{calls: Array, code: number, out: string[]}} What it started and gave back.
+ * @returns {{calls: Array, code: number, out: string[], process: object, said: object}} What it started and gave back.
  */
 function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {} } = {}) {
 	const calls = [];
@@ -46,11 +46,12 @@ function run(name, args, { result = { status: 0 }, platform = 'linux', fakes = {
 	let loaded;
 	const code = exitCode(() => {
 		loaded = load(tool('build', name), {
-			...{ process, main: true },
+			main: true,
+			process,
 			fakes: { child_process: { spawnSync }, fs: {}, ...fakes }
 		});
 	});
-	return { calls, code, out: loaded?.console.out ?? [] };
+	return { calls, code, out: loaded?.console.out ?? [], process, said: loaded?.console };
 }
 
 test('each Android command starts its tool with its own arguments', () => {
@@ -60,12 +61,11 @@ test('each Android command starts its tool with its own arguments', () => {
 		[['bench', '--quick', '2'], 'bench.cjs', ['--quick', '2']],
 		[['pictures'], 'make-pictures.cjs', []],
 		[['store'], 'store-pictures.cjs', []]
-	])
-		assert.deepEqual(run('android.cjs', args), {
-			calls: [['/bin/node', ANDROID(script), ...passed]],
-			code: -1,
-			out: []
-		});
+	]) {
+		const { calls, code, out } = run('android.cjs', args);
+		assert.deepEqual(calls, [['/bin/node', ANDROID(script), ...passed]]);
+		assert.deepEqual([code, out], [-1, []]);
+	}
 });
 
 test('an Android command that is not whole starts nothing', () => {
@@ -92,7 +92,7 @@ test('the exit code of a tool is given back', () => {
 	}
 });
 
-test('an Android release holds the signed file, its checksum, its languages, its bundle and the lines of its crashes', (t) => {
+test('an Android release holds the signed file, its checksum, its languages and its bundle', (t) => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'android-release-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const out = path.join(root, 'out');
@@ -101,8 +101,8 @@ test('an Android release holds the signed file, its checksum, its languages, its
 	const planted = {
 		'app.apk': 'signed',
 		'app.aab': 'bundle',
-		'languages/fr.gz': 'words',
-		'map.txt': 'a -> b'
+		'map.txt': 'lines',
+		'languages/fr.gz': 'words'
 	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	const fakes = {
@@ -117,15 +117,13 @@ test('an Android release holds the signed file, its checksum, its languages, its
 		['/bin/node', ANDROID('build-bundle.cjs')]
 	]);
 	const digest = crypto.createHash('sha256').update('signed').digest('hex');
+	const mapping = path.join(to, 'app-map.txt.gz');
+	assert.equal(zlib.gunzipSync(fs.readFileSync(mapping)).toString(), 'lines');
+	fs.rmSync(mapping);
 	const released = fs
 		.readdirSync(to)
-		.map((file) => [file, fs.readFileSync(path.join(to, file))])
-		.map(([file, bytes]) => [
-			file,
-			(file.startsWith('app-') ? zlib.gunzipSync(bytes) : bytes).toString()
-		]);
+		.map((file) => [file, fs.readFileSync(path.join(to, file), 'utf8')]);
 	assert.deepEqual(Object.fromEntries(released), {
-		'app-map.txt.gz': 'a -> b',
 		'app.aab': 'bundle',
 		'app.apk': 'signed',
 		'app.apk.sha256': `${digest}  app.apk\n`,
@@ -154,27 +152,45 @@ test('each iOS command makes the resources first, and the project on a Mac only'
 		script('make-resources.mjs'),
 		script('make-project.mjs')
 	]);
-	const asked = [];
-	const swift = {
-		measured: async (options) => asked.push(['measured', options]),
-		plain: () => asked.push(['plain'])
-	};
-	const fakes = { '../coverage/phones/swift.cjs': swift };
-	for (const [args, platform] of [
-		[['unit'], 'linux'],
-		[['unit', '--raise'], 'linux'],
-		[['unit'], 'darwin']
-	])
-		assert.deepEqual(run('ios.cjs', args, { platform, fakes }).calls, [
-			script('make-resources.mjs')
-		]);
-	assert.deepEqual(asked, [['measured', {}], ['measured', { raise: true }], ['plain']]);
-	assert.deepEqual(run('ios.cjs', ['simulator', 'iphone', 'figures']).calls, [
-		[...script('run-simulator.mjs'), 'iphone', 'figures']
+	assert.deepEqual(run('ios.cjs', ['simulator', 'iPhone 16', 'iPad']).calls, [
+		[...script('run-simulator.mjs'), 'iPhone 16', 'iPad']
 	]);
-	for (const args of [[], ['units'], ['prepare', 'x'], ['unit', 'x']])
+	for (const args of [
+		[],
+		['units'],
+		['prepare', 'x'],
+		['unit', 'x'],
+		['unit', '--raise', '--places']
+	])
 		assert.throws(
 			() => run('ios.cjs', args),
 			/^Error: usage: ios\.cjs prepare \| unit \[--places \| --raise\] \| ipa \[variant\] \| check-ipa <file> \| simulator/
 		);
+});
+
+test('the tests of iOS are measured on Linux and only run on a Mac', async () => {
+	const unit = (args, { platform, wrong } = {}) => {
+		const asked = [];
+		const measured = async (options) => {
+			asked.push(options);
+			if (wrong) throw new Error(wrong);
+		};
+		const swift = { measured, plain: () => asked.push('plain') };
+		return {
+			...run('ios.cjs', ['unit', ...args], {
+				...(platform && { platform }),
+				fakes: { '../coverage/phones/swift.cjs': swift }
+			}),
+			asked
+		};
+	};
+	const { calls, asked, code } = unit([]);
+	assert.deepEqual(calls, [['/bin/node', path.join(IOS, 'tools', 'make-resources.mjs')]]);
+	assert.deepEqual([asked, code], [[{}], -1]);
+	assert.deepEqual(unit(['--places']).asked, [{ places: true }]);
+	assert.deepEqual(unit(['--raise']).asked, [{ raise: true }]);
+	assert.deepEqual(unit([], { platform: 'darwin' }).asked, ['plain']);
+	const red = unit([], { wrong: 'swift failed (1)' });
+	await new Promise(setImmediate);
+	assert.deepEqual([red.process.exitCode, red.said.err], [1, ['swift failed (1)']]);
 });

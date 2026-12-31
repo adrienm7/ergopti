@@ -70,8 +70,8 @@ from the shared catalog.
 - [ ] **At least every feature and setting of every competitor** (`common_features`): a table line by line, SwiftKey's
       « Typing » and « Layout & keys » pages first. Refused: advertising, a required account, texts sent to a server.
 - [ ] **Settings of the phone applications that anyone finds** (`phone_settings`): few sections with obvious
-      names, the common settings first, a search that knows the competitors' words, the keyboard always in view, and the
-      number of touches counted for real questions.
+      names, the common settings first, a search that knows the competitors' words, the keyboard shown by the button at the
+      bottom right and never two at once, and the number of touches counted for real questions.
 - [ ] **Settings of the phones in a `config.toml` written as on the computers** (`phone_settings`): only what the user
       changed is in it, so an untouched setting follows a new default after an update; « Valeur d'origine » for a
       setting, a page or everything, as on the computers.
@@ -83,6 +83,54 @@ from the shared catalog.
       is off by default and what it needs; its text and the code land together.
 - [ ] **Phone applications complete by default**: every language, layout and emoji name inside, no Internet needed from the
       first start, the same on Android and iOS; the light application, which downloads them, is built by a parameter.
+- [ ] **Screen time on phones, as RescueTime does** (`phone_screen_time`): the application is also a tracker, with the time
+      by application, the switches from one to another, categories and goals, as on the computers and on the same shared
+      module; the most complete parity between Android and iOS, each impossible figure with its proof. The makers' layers
+      that kill applications in the background must not make a hole: the system's own records are read again, and a page
+      « Fonctionnement en arrière-plan » opens the battery settings.
+- [ ] **Import a layout on phones** (`phone_layout_lab`): one button « Importer une disposition » for every format the Lab
+      reads, and more; a `.kbe` is encrypted, so the page says how to export it from KbdEdit. Nothing is coded twice.
+- [ ] **The Lab's layout editor inside the phone applications** (`phone_layout_lab`): create or change a layout, try it and
+      use it at once in the keyboard, without the Internet.
+- [ ] **A block of text shortcuts on phones** (`phone_edit_block`): one button gives, in place of the letters and like a
+      numpad, the arrows, the moves and the selection by word, copy, cut, paste, select all, undo and more; its keys can
+      be changed. iOS lets a keyboard move the cursor but not select: what is impossible there is not shown.
+- [ ] **The computers' editor of personal hotstrings inside the phone applications** (`phone_hotstring_editor`): the same
+      page, not a copy, to see, search and add them; « Ajouter une hotstring » as a button of the keyboard's bar, filled
+      from the selection or the last word; and a chip « + hotstring » among the suggestions of a word just typed.
+- [ ] **Layers under the thumb on phones** (`phone_edit_block`): while the space bar is held, each key gives its value on
+      the navigation layer of the computers, and a slide still moves the cursor; one finger holds, another touches. Any key
+      can hold any layer. Fast typing must never open one by mistake.
+      The layer is Ergopti's whole one at first, and the user changes it with the layer editor and file of the computers.
+- [ ] **The highest accessibility, and the font of the keys** (`phone_accessibility`): AAA checked by machine on every screen
+      and theme of the phones, a spoken name on every button, targets large enough, themes for color-blind people, and the
+      keys written in our font, Atkinson Hyperlegible, a font for dyslexia, any font of the system or a file of the user.
+- [ ] **A bin on the clipboard page of the phones** that empties it in one touch, pinned copies kept, with « Annuler ».
+- [ ] **Handwriting on phones** (`phone_handwriting`): a writing area in place of the letters, for a pen or a finger, whose
+      ink becomes text on the device itself, in the 21 languages. The engine that reads it is studied first.
+- [ ] **What the keyboard opens on**: the letters at first, or dictation, handwriting or another panel, by application and
+      when a pen is used; a setting, and a long press on the button of a panel.
+- [ ] **The settings decided on 31 December**: names of applications on at first, contacts proposed once by the setup, copied
+      texts kept without limit of time, no reassuring sentence in the settings: the privacy page says it.
+- [ ] **Detailed logs on phones, and a keyboard that learns from its user** (`phone_logs`): a switch « Logs détaillés » records
+      times and exact touches, never a password, and one button shares the file. What would help everyone enters the
+      keyboard once approved; what is personal feeds an engine, on the device alone, for each user.
+- [ ] **The keyboard only under the text field's own pane** on a wide screen, so that the menu beside stays in sight; the user
+      chooses when.
+- [ ] **A capture offered in the bar stays there** when the keyboard is closed and opened again, until it is used, refused or old.
+- [ ] **The same menus, pages and keyboard on Android and iOS**: what a system cannot do stays in its place, grayed, with
+      « — non disponible sur iOS »; one list draws both, and a gate compares them.
+- [ ] **A catalog of navigation layers**, on computers and phones: Ergopti's at first, those of other projects such as
+      Miryoku where their license allows, and the user's own. A layer is a file apart from the layout, with an entry of its own.
+      A layout file may also carry its own layer. The choice is kept by layout: its own, none, one of the catalog, the
+      user's own, or an import.
+- [ ] **The page of personal hotstrings drawn again**: icons in place of the big buttons, the search on one line, a calm
+      list in place of the table, one scale of spaces. While an abbreviation is typed nothing expands, on every system, and
+      a button ★ stands at the right of its field.
+- [ ] **Usability before protection by default, everywhere**: the keyboard already reads all that is typed, so a useful
+      local feature is on at first, without a warning or a question; the privacy page alone says the facts. Password
+      fields stay apart, and nothing leaves the device without the user's choice. List the settings that are off out of
+      caution only, for the maintainer to decide.
 - [ ] **Backspace held goes to whole words sooner** (`phone_settings`): on by default today, but it starts so late that
       the maintainer never saw it; its delay becomes a setting.
 - [ ] **One search that understands synonyms and paraphrases** (`common_search`, to start): a package of its own, used by
@@ -101,6 +149,18 @@ from the shared catalog.
       it goes to `TODO_v3.md` as soon as that file is on `dev`.
 - [ ] **After 2.0:** Japanese, whose letters are converted rather than corrected, written once in the common Rust engine;
       the menu of a user's own extension on Windows.
+- [ ] **The result of a sum on the computers, shown and written by Tab** (`typed_sums`, on `computers-joined`): three
+      choices, show it (at first), write it, or off; powers, functions, constants and products without their sign;
+      « Prix : 19,99 × 3 = » gives nothing today because of its x.
+- [ ] **Quick answers after « = »** (`computers-joined`, after the sums): units, currencies with the day of their rate, the
+      time in another city, dates and more, each with its switch, its example, its feature and its guide.
+- [ ] **Themes for every window of the applications** (`ui_themes`): easy to change, import, make and share.
+- [ ] **Metrics of phones and tablets as complete as the computers'** (`phone_metrics`): where the fingers land, the most
+      frequent mistakes, the most typed words, in the same format.
+- [ ] **Every feature listed by the machine and documented** (`feature_guides`): a window, an entry of a menu or a setting
+      without a feature stops the build; a guide for each; tables against the competitors filled from the same list.
+- [ ] **Widgets of one's own, apart from « Metrics »** (`computer_widgets`, `phone_widgets_android`, `phone_widgets_ios`):
+      figures, text, image, clock and buttons put together by the user, on the computers and the phones.
 
 ## Remaining code work
 
@@ -129,12 +189,6 @@ Theme 1. Land it first, since every other theme gains from it.
       whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
       5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
-- [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
-  - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
-  - [ ] confirm the comparison step, which ran out of its 12 minutes on Android 34 and 36 and left its page over the
-        others;
-  - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
-        « bonjour »).
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -181,12 +235,20 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
-      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
-      share was what each opening read again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon. Since then the
-      hotstrings and the emojis are read once the keys are drawn, and what was read is kept for the next opening: on Linux
-      a first one reads for 10 ms instead of 58 (`OpeningTests` holds it). Once, iOS did not ask for ours at all. Each run
-      now says how far a lost opening went and how long each part of ours took: see on the next one what is left.
+- [ ] **[CI] A keyboard that did not come on iOS.** Seen in runs 52839646389, 52839650263 and 52869358985. First, iOS
+      starts our process late, up to 14.6 s after the touch on a busy Mac, and shows its own keyboard before any code
+      of ours runs; on a calm one it takes 0.7 s of the 0.9 s of a first opening, and `OpeningTests` holds what is
+      ours. Second, ready and never shown: XCTest was questioning the application, whose main thread stood still for 5
+      to 17 s, and iOS stopped waiting. The tests now ask once the keyboard said it is there: close this when a run on
+      Intel loses none that way, otherwise read its `*-lost-*.log`. Run 52884016559 lost only those ready after 6.2 and
+      8.9 s: iOS seems to wait about 6 s in all, so what we take before the first drawing is what can be shortened.
+      Third, hidden by its own key, it did not come back the third time: `testComesBackEachTimeItWasHidden` does it ten
+      times. Try it on a real iPhone, twenty times. It came back ten times out of ten on a calm Mac (run 52869361115).
+      Run 52904877795 lost it so again: iOS called nothing of ours and said « isMinimized: YES », and the setting that
+      folds a keyboard beside that of a computer was on again. Each touch now turns it off and says what it was: read
+      « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
+      Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
+      of the next run that keeps one.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.
@@ -548,7 +610,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the code scanning alerts.
+- [ ] Read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,

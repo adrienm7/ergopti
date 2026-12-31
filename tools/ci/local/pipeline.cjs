@@ -97,9 +97,10 @@ function longestWait(jobs, id) {
  * @param {(file: string) => string} read The text of a file of the commit under test.
  * @param {string} entry The entry workflow.
  * @param {RegExp|null} only Matched against `caller/job`.
+ * @param {string[]} [beside] What else runs, outside the workflows, named the same way.
  * @returns {Set<string>|null} Null keeps every job.
  */
-function wantedJobs(read, entry, only) {
+function wantedJobs(read, entry, only, beside = []) {
 	if (!only) return null;
 	const wanted = new Set();
 	const visit = (file, prefix, isAsked) => {
@@ -126,7 +127,8 @@ function wantedJobs(read, entry, only) {
 		return asked.length > 0;
 	};
 	visit(entry, '', false);
-	if (wanted.size === 0) throw new Error(`No job of the workflows matches ${only}.`);
+	if (wanted.size === 0 && !beside.some((id) => only.test(id)))
+		throw new Error(`No job of the workflows matches ${only}.`);
 	return wanted;
 }
 

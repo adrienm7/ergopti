@@ -265,6 +265,13 @@ const GENERATORS = [
 	},
 	...METRICS_GENERATORS,
 	{
+		script: 'codegen/backup/codegen-backup-file.cjs',
+		outputs: [
+			'{backup.package}/_generated/backup_data.lua',
+			'{ergoptia.windows}/_generated/backup_file.ahk'
+		]
+	},
+	{
 		script: 'codegen/hotstrings/codegen-hotstring-families.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/hotstring_family_data.lua',
@@ -470,6 +477,8 @@ const GENERATORS = [
 		outputs: [
 			'{ergoptia.macos}/_generated/locale_table.lua',
 			'{ergoptia.linux}/_generated/locale_table.lua',
+			'{ergoptia.macos}/_generated/locale_variants.lua',
+			'{ergoptia.linux}/_generated/locale_variants.lua',
 			'{ergoptia.windows}/_generated/locale_table.ahk'
 		]
 	},

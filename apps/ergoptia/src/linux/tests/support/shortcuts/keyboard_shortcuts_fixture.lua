@@ -42,7 +42,8 @@ local function load_over_config(initial, writes_fail, chatgpt)
 		lines[#lines + 1] = key:match("([^.]+)$") .. " = " .. string.format("%q", value)
 	end
 	Sandbox.write_bytes(path, table.concat(lines, "\n") .. "\n")
-	package.loaded["settings.engine.paths"] = { config = function() return path end }
+	package.loaded["settings.engine.paths"] = { config = function() return path end,
+		state = function(name) return path .. "-" .. name end }
 	if writes_fail then require("core.text.engine.toml_codec.writer").refuse_writes(path, "injected persistence refusal") end
 	package.loaded["shortcuts.engine.chatgpt"] = chatgpt or { open = function() return true end }
 	package.loaded["shortcuts.engine.keyboard_shortcuts"] = nil

@@ -1171,7 +1171,7 @@
 						"type": "switch",
 						"id": "frenchSpace",
 						"label": "Espace insécable avant ? ! : ;",
-						"help": "À la place de l’espace tapée, en français. Dans un SMS, un message qui en contient peut compter double",
+						"help": "En français, même quand le signe est tapé contre le mot : « Oui? » devient « Oui ? ». Dans un SMS, un message qui en contient peut compter double",
 						"default": false
 					},
 					{
@@ -1740,6 +1740,18 @@
 						"label": "Continuer après une pause",
 						"help": "Jusqu’à un nouvel appui sur le micro, ou un long silence",
 						"default": true
+					},
+					{
+						"type": "choice",
+						"id": "dictationSilence",
+						"label": "Arrêter après un silence",
+						"help": "Fermer le clavier arrête toujours la dictée",
+						"choices": "choices.dictationSilence",
+						"default": 30,
+						"when": {
+							"id": "dictationGoesOn",
+							"in": [true]
+						}
 					},
 					{
 						"type": "switch",

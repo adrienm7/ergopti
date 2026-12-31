@@ -21,7 +21,7 @@
 ---    interrupted backup that latest() and restore() never use.
 --- 3. Restore backs up first: the configuration it replaces becomes a
 ---    pre-restore backup, then every file is checked present before the first
----    one is written back.
+---    one is written back. One that fails or is cut is undone (unfinished.lua).
 --- 4. Paths are relative to named roots, never absolute, and a path climbing
 ---    out of its root is refused, so a manifest cannot write outside the
 ---    configuration.
@@ -30,6 +30,8 @@
 
 local M = {}
 local NativePath = require("core.fs.engine.native_path")
+local PersonalCode = require("updater.engine.config_backup.personal_code")
+local Unfinished = require("updater.engine.config_backup.unfinished")
 
 M.SCHEMA_VERSION = 1
 
@@ -63,9 +65,10 @@ end
 
 --- Validates the `config_backup` block of the shared updater defaults.
 --- @param defaults table Decoded defaults.json.
---- @return table|nil rules { folder, manifest, kinds, extensions, excluded }
+--- @param system string "windows", "macos" or "linux": the computer that reads them.
+--- @return table|nil rules { folder, manifest, unfinished, kinds, extensions, excluded, device_files, personal_code }
 --- @return string|nil error Why the block is unusable.
-function M.rules(defaults)
+function M.rules(defaults, system)
 	local block = type(defaults) == "table" and defaults.config_backup or nil
 	if type(block) ~= "table" then return nil, "updater defaults declare no config_backup block" end
 	local function name(value)
@@ -75,6 +78,7 @@ function M.rules(defaults)
 	if not name(block.folder) or not name(block.manifest) then
 		return nil, "config_backup needs a folder and a manifest name"
 	end
+	if not name(block.unfinished) then return nil, "config_backup does not name the file of an unfinished restore" end
 	local kinds = block.kinds
 	if type(kinds) ~= "table" or not name(kinds.pre_install) or not name(kinds.pre_restore)
 		or kinds.pre_install == kinds.pre_restore then
@@ -99,12 +103,22 @@ function M.rules(defaults)
 	if not excluded[block.folder] then
 		return nil, "config_backup must exclude its own folder"
 	end
+	local device_files = {}
+	for _, file in ipairs(type(block.device_files) == "table" and block.device_files or {}) do
+		if not name(file) then return nil, "config_backup has an invalid device file" end
+		device_files[file] = true
+	end
+	local code, unsaid = PersonalCode.rules(block.personal_code, extensions, name, system)
+	if not code then return nil, unsaid end
 	return {
 		folder = block.folder,
 		manifest = block.manifest,
+		unfinished = block.unfinished,
 		kinds = { pre_install = kinds.pre_install, pre_restore = kinds.pre_restore },
 		extensions = extensions,
 		excluded = excluded,
+		device_files = device_files,
+		personal_code = code,
 	}, nil
 end
 
@@ -115,6 +129,12 @@ end
 local function join(dir, relative)
 	return (dir:gsub("/+$", "")) .. "/" .. relative
 end
+
+--- The file that stands while a restore writes.
+--- @param config_dir string
+--- @param rules table M.rules() result.
+--- @return string
+function M.marker(config_dir, rules) return join(join(config_dir, rules.folder), rules.unfinished) end
 
 --- The parent directory of a path.
 --- @param path string
@@ -140,18 +160,6 @@ end
 
 M._contained = contained
 
---- Whether a file name ends with one of the rules' extensions.
---- @param rules table
---- @param name string
---- @return boolean
-local function included(rules, name)
-	local lower = name:lower()
-	for _, extension in ipairs(rules.extensions) do
-		if #lower > #extension and lower:sub(-#extension) == extension then return true end
-	end
-	return false
-end
-
 --- Only compare identities represented exactly on every supported Lua runtime.
 local function valid_identity(identity)
 	local function component(value)
@@ -175,18 +183,19 @@ end
 ---   rules = M.rules() result,
 ---   roots = array of { id, dir } (the first holds the backups), { id, file }, or
 ---           { id, name, port = { read() -> content|nil, status ("absent" or an
----           error), replace(content) -> true|nil, err } } for settings a driver
+---           error), replace(content) -> true|nil, err, remove() -> true|nil, err } } for settings a driver
 ---           keeps in a native store rather than a file (the macOS API entries),
 ---   io = { list(dir) -> entries|nil, err (entries: { name, kind = "file"|"dir"|"other" }),
 ---          directory_status(path) -> "present"|"absent"|"error", detail,
 ---          directory_identity(path) -> { dev, ino }|nil, err,
 ---          read(path) -> content|nil, status ("absent" or an error),
 ---          make_dir(path) -> true|nil, err, create(path, content) -> true|nil, err
----          (create-only), replace(path, content) -> true|nil, err (atomic) },
+---          (create-only), replace(path, content) -> true|nil, err (atomic),
+---          remove(path) -> true|nil, err },
 ---   json = { encode(value) -> string, decode(text) -> value|nil, err },
 ---   clock = function() -> { stamp = "YYYYMMDD-HHMMSS", iso = "YYYY-MM-DDTHH:MM:SSZ" },
 ---   logger, log }
---- @return table owner { create, latest, restore, folder }
+--- @return table owner { create, latest, restore, recover, copy_out, holds_code, bring_in, folder }
 function M.new(options)
 	assert(type(options) == "table" and type(options.rules) == "table", "config_backup needs its rules")
 	assert(type(options.roots) == "table" and #options.roots > 0, "config_backup needs its roots")
@@ -195,7 +204,7 @@ function M.new(options)
 		and type(io_port.make_dir) == "function" and type(io_port.make_dir_exclusive) == "function" and type(io_port.create) == "function"
 		and type(io_port.directory_status) == "function"
 		and type(io_port.directory_identity) == "function"
-		and type(io_port.replace) == "function", "config_backup needs its file ports")
+		and type(io_port.replace) == "function" and type(io_port.remove) == "function", "config_backup needs its file ports")
 	assert(type(json) == "table" and type(json.encode) == "function" and type(json.decode) == "function",
 		"config_backup needs a JSON codec")
 	assert(type(clock) == "function", "config_backup needs a clock")
@@ -211,6 +220,7 @@ function M.new(options)
 		assert((type(root.dir) == "string" and root.dir:sub(1, 1) == "/")
 			or (type(root.file) == "string" and root.file:sub(1, 1) == "/")
 			or (is_port and type(root.port.read) == "function" and type(root.port.replace) == "function"
+				and type(root.port.remove) == "function"
 				and type(root.name) == "string" and contained(root.name) and not root.name:find("/", 1, true)),
 			"config_backup roots are absolute folders or files, or named native ports")
 		assert(index > 1 or root.dir ~= nil, "the first config_backup root is the configuration folder")
@@ -277,7 +287,7 @@ function M.new(options)
 					end
 					if not excluded then pending[#pending + 1] = path end
 				elseif entry.kind == "file" then
-					if included(rules, name) then files[#files + 1] = { root = root.id, path = path } end
+					if PersonalCode.ends_with(rules.extensions, name) then files[#files + 1] = { root = root.id, path = path } end
 				else
 					skipped[#skipped + 1] = path
 				end
@@ -540,6 +550,12 @@ function M.new(options)
 		return nil
 	end
 
+	local unfinished = Unfinished.new({
+		io = io_port, json = json, target = target, load = load, folder = folder,
+		marker = M.marker(roots[1].dir, rules), logger = Logger, log = LOG,
+	})
+	owner.recover = unfinished.recover
+
 	--- Puts a backup back: backs the current configuration up first, checks
 	--- every copy is present, then writes each file back.
 	--- @param id string Backup folder name.
@@ -568,34 +584,95 @@ function M.new(options)
 				tostring(pre_err))
 			return false, "backup", nil
 		end
-		for index, file in ipairs(record.files) do
-			local destination = target(file.root, file.path)
-			local written, write_err = false, nil
-			if type(destination) == "table" then
-				-- A native port: written back, and read back, through its owner.
-				written, write_err = destination.port.replace(copies[index])
-				if written and destination.port.read() ~= copies[index] then
-					written, write_err = false, "the native store does not hold the restored value"
-				end
-				destination = destination.id
-			else
-				local dir_ok, dir_err = io_port.make_dir(parent(destination))
-				write_err = dir_err
-				if dir_ok then written, write_err = io_port.replace(destination, copies[index]) end
-				-- POSIX renames by name and neither OS denies a same-user process the
-				-- staging name, so a swap before the rename cannot be refused. Reading
-				-- the file back is what keeps a substituted file from reporting success.
-				if written and io_port.read(destination) ~= copies[index] then
-					written, write_err = false, "the published file does not hold the restored bytes"
-				end
-			end
-			if not written then
-				Logger.error(LOG, "Restore failed writing %s: %s; the replaced configuration is in %s.",
-					destination, tostring(write_err), pre.path)
-				return false, "write", pre
-			end
-		end
+		if not unfinished.write_back(record.files, copies, pre) then return false, "write", pre end
 		Logger.success(LOG, "Configuration restored from %s (%d file(s)).", record.path, #record.files)
+		return true, nil, pre
+	end
+
+	--- The files of a configuration folder another computer can use.
+	--- @param dir string This computer's configuration folder, or a copy made by copy_out().
+	--- @return table|nil files { { root, path } }
+	--- @return string|nil error
+	local function travelling(dir)
+		local files, err, skipped = walk({ id = roots[1].id, dir = dir })
+		if not files then return nil, err end
+		for _, path in ipairs(skipped) do
+			Logger.warn(LOG, "'%s' is left out: it is neither a file nor a folder of its own.", path)
+		end
+		local kept = {}
+		for _, file in ipairs(files) do
+			if not rules.device_files[file.path] then kept[#kept + 1] = file end
+		end
+		return kept, nil
+	end
+
+	--- Copies the configuration folder into a new folder, for a file that another computer
+	--- will read (common/settings/engine/backup/backup_job.lua).
+	--- @param destination string
+	--- @return integer|nil count
+	--- @return string|nil error
+	function owner.copy_out(destination)
+		local files, err = travelling(roots[1].dir)
+		if not files then return nil, err end
+		local made, make_err = io_port.make_dir(destination)
+		if not made then return nil, "cannot create " .. destination .. ": " .. tostring(make_err) end
+		for _, file in ipairs(files) do
+			local content, status = io_port.read(join(roots[1].dir, file.path))
+			if content == nil then return nil, "cannot read " .. file.path .. ": " .. tostring(status) end
+			local copy = join(destination, file.path)
+			local written, write_err = io_port.make_dir(parent(copy))
+			if written then written, write_err = io_port.create(copy, content) end
+			if not written then return nil, "cannot write " .. copy .. ": " .. tostring(write_err) end
+		end
+		return #files, nil
+	end
+
+	--- A file of the configuration of this computer, as text.
+	local function here(path) return (io_port.read(join(roots[1].dir, path))) end
+
+	--- What a configuration to bring in would run and that is not already here.
+	--- @param source string
+	--- @return table|boolean|nil found As PersonalCode.holds().
+	--- @return string|nil error
+	function owner.holds_code(source)
+		local files, err = travelling(source)
+		if not files then return nil, err end
+		return PersonalCode.holds(rules.personal_code, files, function(path) return io_port.read(join(source, path)) end, here)
+	end
+
+	--- Replaces the configuration by what copy_out() gave, here or on another computer. The
+	--- current one is backed up first; a file the copy does not hold stays.
+	--- @param source string
+	--- @param with_code boolean|nil Whether its personal code comes too. Without an answer,
+	---   code that is not already here refuses the whole.
+	--- @return boolean restored
+	--- @return string|nil reason "missing", "asks-code", "code-switch", "backup" or "write"
+	--- @return table|nil pre_restore The backup of the replaced configuration.
+	function owner.bring_in(source, with_code)
+		Logger.start(LOG, "Bringing in a saved configuration…")
+		local files, err = travelling(source)
+		local copies = {}
+		for index, file in ipairs(files or {}) do
+			copies[index], err = io_port.read(join(source, file.path))
+			if copies[index] == nil then files = nil; break end
+		end
+		if not files or #files == 0 then
+			Logger.error(LOG, "Saved configuration refused: %s.", tostring(err or "it holds no file"))
+			return false, "missing", nil
+		end
+		local admitted, kept, detail = PersonalCode.admit(rules.personal_code, files, copies, here, with_code)
+		if not admitted then
+			Logger.error(LOG, "Saved configuration refused: %s.", detail)
+			return false, kept, nil
+		end
+		files, copies = admitted, kept
+		local pre, pre_err = owner.create("pre_restore", {})
+		if not pre then
+			Logger.error(LOG, "Saved configuration refused: the current one could not be backed up (%s).", tostring(pre_err))
+			return false, "backup", nil
+		end
+		if not unfinished.write_back(files, copies, pre) then return false, "write", pre end
+		Logger.success(LOG, "Saved configuration brought in (%d file(s)).", #files)
 		return true, nil, pre
 	end
 

@@ -47,6 +47,8 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+Sur ordinateur, les réglages, les hotstrings, les informations personnelles, les dispositions, le code personnel, les mots appris et les statistiques peuvent être enregistrés dans un fichier chiffré. L’endroit est au choix. Une copie faite à la main ne prend les statistiques que sur demande ; la copie automatique du jour les prend toujours. Ce fichier s’ouvre seulement avec le mot de passe ou le code de récupération, et l’application ne l’envoie nulle part. Dans un dossier synchronisé par un autre programme, c’est ce programme qui envoie le fichier, toujours chiffré.
+
 ## L’historique du presse-papiers sur ordinateur
 
 L’application garde ce qui est copié, pour le retrouver et le coller plus tard. L’historique est activé par défaut. Il reste sur l’ordinateur et n’est envoyé à personne.

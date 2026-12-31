@@ -27,7 +27,6 @@ local MODULES = {
 	"tests.unit.metrics.engine.keystats.test_physical_capture",
 	"tests.unit.metrics.engine.perf.test_phase_stats_core",
 	"tests.unit.metrics.engine.keystats.test_physical_release",
-	"tests.unit.metrics.engine.storage.test_transfer_job",
 	"tests.unit.metrics.engine.privacy.test_network_name",
 	"tests.unit.metrics.engine.storage.test_ledger",
 	"tests.unit.metrics.engine.storage.test_ledger_publication",

@@ -254,7 +254,7 @@ public class KeyTurnsTest extends KeysBench {
 	@Test
 	public void aStarUnderAFinger() throws Exception {
 		for (String how : Shared.Look.STARS_ID) {
-			set("rowFold", "star,space,back", Dress.STAR, how, KeyboardView.GLOW_WHEN, Shared.Defaults.GLOW_WHEN);
+			set("rowFold", "star,space,back", Dress.STAR, how, KeyboardView.GLOW_WHEN, Shared.Choices.GLOW_WHEN_ID[0]);
 			Bitmap rest = anew();
 			float[] at = middle(key(Board.STAR, null));
 			ev(MotionEvent.ACTION_DOWN, at);
@@ -371,7 +371,7 @@ public class KeyTurnsTest extends KeysBench {
 	public void theStarInTheBar() throws Exception {
 		Set<Integer> seen = new HashSet<>();
 		for (String how : new String[] { "blue", "plain", "outline", "style" }) {
-			set("look", "bare", Dress.STAR, how, KeyboardView.TIP_KEY, Shared.Defaults.TIP_KEY, "tipInput", false);
+			set("look", "bare", Dress.STAR, how, KeyboardView.TIP_KEY, Shared.Choices.TIP_KEY_ID[0], "tipInput", false);
 			Tip t = tip("maison");
 			t.left = Hotstrings.MAGIC;
 			v.tips = Arrays.asList(t);

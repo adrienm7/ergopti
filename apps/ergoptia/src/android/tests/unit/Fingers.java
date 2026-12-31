@@ -178,7 +178,7 @@ public abstract class Fingers extends Bench {
 		Assert.fail("no line " + line + " in " + all);
 	}
 
-	private static EditText field(View v) {
+	static EditText field(View v) {
 		if (v instanceof EditText) return (EditText) v;
 		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
 			EditText t = field(((ViewGroup) v).getChildAt(i));

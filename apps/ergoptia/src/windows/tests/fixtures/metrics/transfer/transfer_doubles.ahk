@@ -1,10 +1,10 @@
 ﻿; tests/fixtures/metrics/transfer/transfer_doubles.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer Doubles
+; MODULE: Backup File Doubles
 ; DESCRIPTION:
-; Loads the vault, the transfer and the daily copy over real files, with a tar of
-; its own: the archive is a list of names and texts, so that a computer without the
+; Loads the vault, the backup file and the daily copy over real files, with a tar of
+; its own and the settings and the learned words of a made-up program: the archive is a list of names and texts, so that a computer without the
 ; system's tar runs every step.
 ; ==============================================================================
 
@@ -20,16 +20,34 @@
 #Include ../../../../metrics/adapters/transfer_files.ahk
 #Include ../../../../metrics/engine/transfer/transfer.ahk
 #Include ../../../../metrics/engine/transfer/backup.ahk
+#Include ../../../../_generated/identifiers.ahk
+#Include ../../../../_generated/registry_limits.ahk
+#Include ../../../../settings/engine/backup/backup_file.ahk
+#Include ../../../../settings/engine/backup/backup_job.ahk
+#Include ../../../../settings/engine/backup/backup_commands.ahk
 
 global HOME := A_Temp . "\ergopti_transfer_child_" . DllCall("GetCurrentProcessId")
 global KL_MIG_VAULT_POSTURE := "vault:"
+global _ConfigDir := HOME . "\config\"
+global BACKUP_PASSWORD_ITERATIONS := 4
 
 class KLMigration {
 	static active := false
 }
 
 AppFoldersRoot() => HOME . "\local\"
-TimingsGet(Section, Key) => Section == "limits" && Key == "transfer_header_bytes" ? 65536 : 0
+KL_MetricsDirFor(Folder) => RTrim(Folder, "\") . "\metrics"
+KL_LedgerPurge_WithJournal(MetricsDir, Body) => Called("journal") ? Body.Call() : 0
+Updater_CurrentVersion() => "2.0.0"
+TimingsGet(Section, Key) => RegistryLimitsCount(Section, Key)
+LearnedWords_IsReady() => Child.answers.Get("words ready", true)
+LearnedWords_Text() => Child.answers.Get("words", "ergoptique")
+LearnedWords_Bring(Text) => (Called("words", Text), {Refusal: Child.answers.Get("words refusal", ""), Added: 7})
+ConfigBackup_CopyOut(ConfigDir, Folder) => (Called("settings of", ConfigDir), Put(Folder . "\config.toml", "a = 1"), 1)
+ConfigBackup_HoldsCode(ConfigDir, Folder) => Child.answers.Get("code", "")
+ConfigBackup_BringIn(ConfigDir, Folder, Rules?, ClockFn?, WithCode := "") => (Called("settings to", ConfigDir, Read(Folder . "\config.toml"), "code:" . WithCode), Map("ok", Child.answers.Get("settings", true)))
+; The transaction of updater/engine/config_restore.ahk: the reload is handed over once the files are there.
+ConfigRestore_Run(Replace, Report, Schedule) => Replace.Call()["ok"] && (Report.Call(Map("phase", "restored", "backup_path", "D:\kept")), true) && Schedule.Call(Called.Bind("reload")) == 1
 KL_Mig_ReadMarker() => Child.answers.Get("marker", "vault:" . KL_VAULT_FolderId)
 _KL_JournalEnter() => Called("enter") ? Map() : 0
 _KL_JournalLeave(Scope) => Called("leave")
@@ -37,6 +55,11 @@ ShellRunner_SystemProgramCommand(Program, Arguments) => Program . "|" . Argument
 
 ; The tar's own work, by its arguments; Child.answers["tar"] can answer in its place.
 RunWait(Command, Folder, Options) {
+	if InStr(Command, "cmd.exe") {
+		Kinds := InStr(Command, "-tvf") > 0
+		Put(Folder . "\entries.txt", Child.answers.Get(Kinds ? "kinds" : "entries", Kinds ? "drwx a/`r`n-rw- a/b" : "a/`r`na/..b"))
+		return Child.answers.Get("listing", 0)
+	}
 	Called("run", Command, Options)
 	if Child.answers.Has("tar")
 		return Child.answers["tar"]

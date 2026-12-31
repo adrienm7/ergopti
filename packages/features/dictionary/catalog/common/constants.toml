@@ -45,8 +45,9 @@ completion_bucket_length = 3
 
 [learned]
 # The words the user types often, learned on this computer: owned, and offered
-# first, from `times` times on. Those of Android (Learned.java), whose numbers
-# test-word-engine-host.cjs keeps equal; no address is learned on a computer.
+# first, from `times` times on. The phones read these numbers, but the
+# first, a setting of theirs whose default test-word-engine-host.cjs keeps equal;
+# no address is learned on a computer.
 times = 2
 shortest = 3
 longest = 40
@@ -67,6 +68,17 @@ key_reference_file = "learned_words.key"
 export_file = "learned-words.txt"
 import_most_bytes = 1048576
 usual_times = 5
+
+[statistics_words]
+# The words the typing statistics of this computer counted, offered as endings
+# while the statistics are on (words/data/counted_words.lua). How far back they are
+# read, in days.
+days = 180
+# The reading never delays a key: one day a turn, once nothing was typed for
+# quiet_ms. Then the new days are looked for every refresh_s.
+quiet_ms = 1500
+turn_s = 0.05
+refresh_s = 600
 
 # The files of this folder the Windows driver names to the word engine host, by
 # what they hold (dictionary/engine/words.ahk).

@@ -1,10 +1,10 @@
 ﻿; tests/unit/metrics/engine/privacy/test_trigger_steps.ahk
 
 ; ==============================================================================
-; MODULE: Trigger Savings and Copy Identity Tests
+; MODULE: Trigger Savings Tests
 ; DESCRIPTION:
-; Two answers that depend on what Windows says to the last digit: when a trigger is
-; unused, and whether two paths lead to one file. Both run in their own process.
+; When a trigger is unused, from what Windows says to the last digit, in a process of
+; its own.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -13,5 +13,3 @@
 
 Test("Trigger steps: a trigger is unused after thirty days, not before (trigger-steps)",
 	ChildCases_Run.Bind("private/trigger_steps_body.ahk", 7))
-Test("Trigger steps: two files are one when all their numbers agree (trigger-steps)",
-	ChildCases_Run.Bind("transfer/identity_body.ahk", 1))

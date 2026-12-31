@@ -122,11 +122,15 @@ helpers.describe("what it hands the modules it takes", function()
 		World.ready({ prepare = function(world)
 			package.loaded["core.process.adapters.host_environment"].install = function() Ports.note(world, "host.install") end
 			package.loaded["core.process.engine.system_commands"].init = function(deps) Ports.note(world, "commands.init", deps) end
-			package.loaded["settings.engine.scope.script_scope"].adopt_configured = function() Ports.note(world, "adopt") end
+			local undone = false
+			package.loaded["updater.engine.config_backup"].recover = function() undone = true end
+			package.loaded["updater.engine.config_backup"].tell_undone = function() Ports.note(world, "told", world.count("adopt")) end
+			package.loaded["settings.engine.scope.script_scope"].adopt_configured = function() Ports.note(world, "adopt", undone) end
 		end }, function(world)
 			helpers.assert_eq(world.count("host.install"), 1)
 			helpers.assert_eq(world.called("commands.init"), { { {} } })
-			helpers.assert_eq(world.count("adopt"), 1)
+			helpers.assert_eq(world.called("adopt"), { { true } }, "a cut restore is undone first (config-cut)")
+			helpers.assert_eq(world.called("told"), { { 1 } }, "and told in the language of the settings (config-cut)")
 		end)
 	end)
 

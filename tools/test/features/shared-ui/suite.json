@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "site-learn-one-collection",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "the texts of Learn are one collection, and no page of theirs shows a date",
 			"cmd": "node",
 			"args": ["tools/test/test-site-learn-one-collection.cjs"],
@@ -1844,7 +1844,7 @@
 		},
 		{
 			"id": "site-unused-files",
-			"ordinal": 1491,
+			"ordinal": 1492,
 			"name": "every file of the site's static folder and library is named by a source of a product, and each document kept without a page is listed",
 			"cmd": "node",
 			"args": ["tools/test/test-site-unused-files.cjs"],
@@ -1852,7 +1852,7 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1492,
+			"ordinal": 1493,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "js-clipboard-history-rules",
-			"ordinal": 1493,
+			"ordinal": 1494,
 			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-rules.cjs"],
@@ -1869,7 +1869,7 @@
 		},
 		{
 			"id": "js-clipboard-history-page",
-			"ordinal": 1494,
+			"ordinal": 1495,
 			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],

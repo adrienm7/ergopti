@@ -604,6 +604,7 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_encryptor_gaps.ahk"] := true
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
+		Names["unit/backup/engine/test_backup_job.ahk"] := true
 		Names["unit/clipboard/engine/test_history_custody.ahk"] := true
 		Names["unit/clipboard/engine/test_history_refusals.ahk"] := true
 		Names["unit/clipboard/engine/test_history_vectors.ahk"] := true
@@ -622,6 +623,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_learned.ahk"] := true
 		Names["unit/dictionary/test_learned_words.ahk"] := true
 		Names["unit/dictionary/test_learned_words_page.ahk"] := true
+		Names["unit/dictionary/test_statistics_words.ahk"] := true
 		Names["unit/dictionary/test_system_languages.ahk"] := true
 		Names["unit/dictionary/test_words.ahk"] := true
 		Names["unit/dictionary/test_words_host.ahk"] := true
@@ -811,6 +813,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_terminator_records.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_terminators.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_typed_word.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_user_extension_folder.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_word_expander_commands.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_typography_layer.ahk"] := true
@@ -1325,6 +1328,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/composer/test_keylayout_emulation.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_owner_withdrawal.ahk"] := true
 		Names["unit/layouts/engine/composer/test_keylayout_reset_observer_refusals.ahk"] := true
+		Names["unit/layouts/engine/emulation/test_emulation_switch.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_native_hkl.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_send_behaviour.ahk"] := true
 		Names["unit/layouts/engine/emulation/test_number_row_symbols.ahk"] := true
@@ -1742,6 +1746,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_studio_ngrams.ahk"] := true
 		Names["unit/metrics/engine/reader/test_typing_counts.ahk"] := true
 		Names["unit/metrics/engine/reader/test_usage_counter.ahk"] := true
+		Names["unit/metrics/engine/reader/test_words.ahk"] := true
 		Names["unit/metrics/engine/reader/test_zone_offsets.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_build_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_cache_answers.ahk"] := true
@@ -1828,7 +1833,6 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_metrics_commands.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_menu.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows.ahk"] := true
-		Names["unit/metrics/ui/test_vault_rows_transfer.ahk"] := true
 		Names["unit/metrics/ui/test_widget_burst_rules.ahk"] := true
 		Names["unit/metrics/ui/test_widget_canon.ahk"] := true
 		Names["unit/metrics/ui/test_widget_canon_load.ahk"] := true
@@ -2718,6 +2722,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
+#Include ../../../../../../packages/services/backup/tests/windows/unit/engine/test_backup_job.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_custody.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_refusals.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_vectors.ahk
@@ -2736,6 +2741,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words_page.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_statistics_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_system_languages.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
@@ -2925,6 +2931,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminator_records.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_terminators.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_typed_word.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_user_extension_folder.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_word_expander_commands.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_typography_layer.ahk
@@ -3439,6 +3446,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_owner_withdrawal.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_reset_observer_refusals.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_emulation_switch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_native_hkl.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_send_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk
@@ -3856,6 +3864,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_studio_ngrams.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_typing_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_usage_counter.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_words.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_zone_offsets.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_build_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_answers.ahk
@@ -3942,7 +3951,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_commands.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_menu.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows.ahk
-#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows_transfer.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_burst_rules.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon_load.ahk

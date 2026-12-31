@@ -62,6 +62,7 @@ helpers.describe("typed sums (macOS)", function()
 
 	helpers.it("parts the decimals as the language of the text does", function()
 		helpers.assert_eq(typed("10/4=", { on = true, language = "fr" }), "10/4=2,5")
+		helpers.assert_eq(typed("10/4=", { on = true, language = "fr-CA" }), "10/4=2,5")
 		helpers.assert_eq(typed("10/4=", { on = true, language = "en" }), "10/4=2.5")
 	end)
 

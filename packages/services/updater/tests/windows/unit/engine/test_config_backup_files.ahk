@@ -108,6 +108,167 @@ _UpdBkf_Saved(Folder, Rules) {
 }
 Test("Settings backup: every settings file is copied and listed (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Saved))
 
+; What the user drew or wrote, by the rules the application ships with.
+_UpdBkf_Own(Folder, Rules) {
+	Own := ["layouts\user_mine.keylayout", "autohotkey\personal_shortcuts.ahk", "personal_dynamic_hotstrings.lua"]
+	for Name in Own
+		_UpdBkf_Write(Folder . "\" . Name, Name)
+	Record := ConfigBackup_Create(Folder, "pre_install")
+	for Name in Own
+		AssertEqual(Name, FileExist(Record["path"] . "\config\" . Name)
+			? FileRead(Record["path"] . "\config\" . Name, "UTF-8") : "", "saved: " . Name)
+}
+Test("Settings backup: the user's layouts and code are copied too (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Own))
+
+_UpdBkf_Travel(Folder, Rules) {
+	Result := 0
+	SplitPath(Folder, , &Root)
+	Work := Root . "\work"
+	Read(Path) => FileExist(Path) ? FileRead(Path, "UTF-8") : ""
+	_UpdBkf_Write(Folder . "\config.toml", "a")
+	_UpdBkf_Write(Folder . "\layouts\mine.keylayout", "b")
+	; The keys of the AI providers (Windows, Linux) and what this computer alone chose (Linux)
+	Own := ["api_entries.json", "api_keys.json", "storage.json"]
+	for Name in Own
+		_UpdBkf_Write(Folder . "\" . Name, "of this computer")
+	_UpdBkf_Write(Folder . "\metrics\by_device\x\device.json", "{}")
+	AssertEqual(2, ConfigBackup_CopyOut(Folder, Work, Rules))
+	AssertEqual("a", Read(Work . "\config.toml"))
+	AssertEqual("b", Read(Work . "\layouts\mine.keylayout"))
+	; A file made elsewhere brings neither its keys nor its own backups
+	for Name in Own {
+		AssertFalse(FileExist(Work . "\" . Name), Name)
+		_UpdBkf_Write(Work . "\" . Name, "of another computer")
+	}
+	_UpdBkf_Write(Work . "\backups\old\backup.json", "{}")
+	_UpdBkf_Write(Folder . "\config.toml", "what is here")
+	_UpdBkf_Write(Folder . "\only_here.toml", "stays")
+	_UpdBkf_Replacing(Folder, () => Result := ConfigBackup_BringIn(Folder, Work, Rules, _UpdBkf_Clock()))
+	AssertTrue(Result["ok"], Result["reason"])
+	AssertEqual("a", Read(Folder . "\config.toml"))
+	AssertEqual("stays", Read(Folder . "\only_here.toml"))
+	for Name in Own
+		AssertEqual("of this computer", Read(Folder . "\" . Name), Name)
+	AssertEqual("", Read(Folder . "\backups\old\backup.json"))
+	AssertEqual("what is here", Read(Result["pre"]["path"] . "\config\config.toml"), "what is replaced is kept")
+	AssertEqual("missing", ConfigBackup_BringIn(Folder, Root . "\nowhere", Rules, _UpdBkf_Clock(1))["reason"])
+	AssertEqual("a", Read(Folder . "\config.toml"))
+}
+Test("Settings backup: another computer receives what it can use, and nothing else (config-travel)",
+	() => _UpdBkf_With(_UpdBkf_Travel))
+
+; What bringing a copy in answers and leaves, with this answer about its code.
+_UpdBkf_Bring(Folder, Work, Rules, Incoming, Current, WithCode) {
+	Result := 0
+	for Path, Text in Map(Work . "\config.toml", Incoming, Folder . "\config.toml", Current, Folder . "\mine.ahk", "mine")
+		_UpdBkf_Write(Path, Text)
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => Result := ConfigBackup_BringIn(Folder, Work, Rules, , WithCode)))
+	return Result["reason"] . "|" . FileRead(Folder . "\config.toml", "UTF-8") . "|" . FileRead(Folder . "\mine.ahk", "UTF-8")
+}
+
+_UpdBkf_Found(Folder, Work, Rules) {
+	Found := ConfigBackup_HoldsCode(Folder, Work, Rules)
+	return Found is Map ? Found["code"] . " " . Found["launchers"] : ""
+}
+
+_UpdBkf_Code(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work"
+	On := "[hotstrings.dynamic.user_code]`nenabled = true`n", Off := StrReplace(On, "true", "false")
+	_UpdBkf_Write(Work . "\config.toml", On), _UpdBkf_Write(Work . "\mine.ahk", "mine"), _UpdBkf_Write(Folder . "\mine.ahk", "mine")
+	AssertEqual("", ConfigBackup_HoldsCode(Folder, Work, Rules), "the very code that is here asks nothing")
+	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""))
+	_UpdBkf_Write(Work . "\mine.ahk", "other")
+	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules))
+	AssertEqual("asks-code|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, ""), "nothing changes without an answer")
+	_UpdBkf_Write(Work . "\sub\new.LUA", "x")
+	AssertEqual("|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, Off, false), "a switch that was off stays off")
+	AssertFalse(FileExist(Folder . "\sub\new.LUA"))
+	AssertEqual("|" . On . "|mine", _UpdBkf_Bring(Folder, Work, Rules, On, On, false), "a switch that was on stays on")
+	AssertEqual("|a = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, "a = 1`n", Off, false), "settings without the switch come whole")
+	for Spelling in ["hotstrings.dynamic.user_code.enabled = true`n", "[hotstrings]`ndynamic.user_code.enabled = 1`n",
+		"[hotstrings.dynamic]`nuser_code = { enabled = true }`n", '["hotstrings".dynamic.user_code]`n"enabled" = "true"`n'] {
+		Answer := _UpdBkf_Bring(Folder, Work, Rules, Spelling, Off, false)
+		if SubStr(Answer, 1, 1) == "|" {
+			Kept := _ConfigBackup_Spelled(TOML_ParseDocument(FileRead(Folder . "\config.toml", "UTF-8")), ["hotstrings", "dynamic", "user_code", "enabled"])
+			AssertTrue(Kept.Length == 1 && _ConfigBackup_IsOn(Kept[1].Value, false), Spelling . Answer)
+		} else
+			AssertEqual("code-switch|" . Off . "|mine", Answer, Spelling)
+	}
+	for Refused in ["[Hotstrings.dynamic.user_code]`nenabled = true`n", "[hotstrings`n"]
+		AssertEqual("code-switch|" . Off . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Refused, Off, false), Refused)
+	AssertEqual("|" . On . "|other", _UpdBkf_Bring(Folder, Work, Rules, On, Off, true), "with the code, everything comes")
+	AssertEqual("x", FileRead(Folder . "\sub\new.LUA", "UTF-8"))
+}
+Test("Settings backup: the code of someone else comes only when asked for (config-travel)",
+	() => _UpdBkf_With(_UpdBkf_Code))
+
+; The cases both Lua ports replay for their own system.
+_UpdBkf_Questions(Folder, Rules) {
+	SplitPath(Folder, , &Root), Replayed := 0
+	for _, Row in JsonParse(FileRead(_SharedDir . "\tests\corpus\backup\code_question_vectors.json", "UTF-8"))["cases"] {
+		if Row["system"] != "windows"
+			continue
+		Replayed += 1
+		Here := Folder . "\" . Row["id"], Work := Root . "\work\" . Row["id"]
+		DirCreate(Here)
+		for Path, Text in Row["files"]
+			_UpdBkf_Write(Work . "\" . StrReplace(Path, "/", "\"), Text)
+		for Path, Text in Row["here"]
+			_UpdBkf_Write(Here . "\" . StrReplace(Path, "/", "\"), Text)
+		Found := ConfigBackup_HoldsCode(Here, Work, Rules), Expected := Row["found"]
+		AssertEqual(Expected is Map, Found is Map, Row["id"])
+		if !(Expected is Map)
+			continue
+		AssertEqual(_UpdBkf_Answer(Expected), _UpdBkf_Answer(Found), Row["id"])
+		AssertEqual("asks-code", _UpdBkf_Unasked(Here, Work, Rules), Row["id"])
+	}
+	AssertTrue(Replayed > 0)
+}
+_UpdBkf_Unasked(Here, Work, Rules) {
+	Result := 0
+	UpdaterLog_Of(() => Result := ConfigBackup_BringIn(Here, Work, Rules))
+	return Result["reason"]
+}
+_UpdBkf_Answer(Found) {
+	Text := (Found["code"] ? "here" : "") . " " . Found["launchers"]
+	for _, System in Found["elsewhere"]
+		Text .= " " . System
+	return Text
+}
+Test("Settings backup: the code of every system is asked about (config-code-here)",
+	() => _UpdBkf_With(_UpdBkf_Questions))
+
+; A key bound to an action that starts a program, as each system stores its value.
+_UpdBkf_Launchers(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work"
+	Settings := Map(
+		'[action_parameters]`n"tap_key__a\u005F_run_command" = "theirs"`ntap_key__b__send_text = "kept"`n', 1,
+		'[gesture_parameters]`ntap_3__run_program = "theirs"`ntap_4__send_text = "kept"`n', 1,
+		'[gestures.action_parameters]`nkeyboard__cmd_a__open_path = "/theirs"`nkeyboard__cmd_b__open_url = "kept"`n', 1,
+		'[gestures]`naction_parameters = { a__open_app = "theirs", b__run_program = "theirs", c__send_text = "kept" }`n', 2)
+	for Text, Count in Settings {
+		_UpdBkf_Write(Work . "\config.toml", Text), _UpdBkf_Write(Folder . "\config.toml", "a = 1`n")
+		AssertEqual("0 " . Count, _UpdBkf_Found(Folder, Work, Rules), Text)
+		AssertEqual("asks-code|a = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", ""), "nothing changes without an answer")
+		Left := _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", false)
+		AssertTrue(SubStr(Left, 1, 1) == "|" && !InStr(Left, "theirs") && InStr(Left, "kept"), Text . Left)
+		AssertEqual("|" . Text . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, "a = 1`n", true))
+		AssertEqual("|" . Text . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Text, Text, ""), "the very keys that are here ask nothing")
+	}
+	Mine := '[action_parameters]`na__run_program = "mine"`n'
+	Left := _UpdBkf_Bring(Folder, Work, Rules, Mine . 'b__open_path = "theirs"`n', Mine, false)
+	AssertTrue(InStr(Left, '"mine"') && !InStr(Left, "theirs"), Left)
+	AssertEqual("|a__run_programs = 1`nrun_program = 1`n|mine", _UpdBkf_Bring(Folder, Work, Rules, "a__run_programs = 1`nrun_program = 1`n", "", ""))
+	for _, Refused in ["[action_parameters`na__run_program = 1`n", '[[x]]`na__run_program = "theirs"`n']
+		AssertEqual("code-switch|" . Mine . "|mine", _UpdBkf_Bring(Folder, Work, Rules, Refused, Mine, false), Refused)
+	_UpdBkf_Write(Work . "\config.toml", ""), _UpdBkf_Write(Work . "\workflows.json", "{}")
+	AssertEqual("1 0", _UpdBkf_Found(Folder, Work, Rules), "a workflow can run a command")
+	_UpdBkf_Bring(Folder, Work, Rules, "", Mine, false)
+	AssertFalse(FileExist(Folder . "\workflows.json"))
+}
+Test("Settings backup: the keys that start a program come only when asked for (config-launch)",
+	() => _UpdBkf_With(_UpdBkf_Launchers))
+
 _UpdBkf_Empty(Folder, Rules) {
 	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
 	AssertEqual(0, Record["files"].Length)
@@ -272,8 +433,13 @@ Test("Settings backup: the newest whole one is offered (config-backup-files)", (
 
 ; Runs Fn while each file is put back by a plain copy, the native replacement
 ; having its own tests; Held is the one file another program keeps open.
-_UpdBkf_Replacing(Folder, Fn, Held := "") {
+; @param CutAt {Integer} The replacement a power cut stops, 0 for none.
+_UpdBkf_Replacing(Folder, Fn, Held := "", CutAt := 0) {
+	Calls := 0
 	Replace(This, Source, Root, Relative, &Detail) {
+		Calls += 1
+		if Calls == CutAt
+			throw Error("power cut")
 		AssertEqual(Folder, Root)
 		if Relative == Held {
 			Detail := "another program holds it"
@@ -285,8 +451,97 @@ _UpdBkf_Replacing(Folder, Fn, Held := "") {
 	; Named parameters: a list of arguments would lose the variable of the reason.
 	FSCopyReplaceAtomic.DefineProp("Call", {Call: Replace})
 	try return Fn.Call()
-	finally FSCopyReplaceAtomic.DeleteProp("Call")
+	catch Error as Err {
+		if !(Err.Message == "power cut")
+			throw Err
+	} finally FSCopyReplaceAtomic.DeleteProp("Call")
 }
+
+; The settings under Folder, without its backups.
+_UpdBkf_Image(Folder) {
+	Image := ""
+	loop files Folder . "\*", "FR" {
+		if !InStr(A_LoopFileFullPath, "\backups\")
+			Image .= SubStr(A_LoopFileFullPath, StrLen(Folder) + 2) . "=" . FileRead(A_LoopFileFullPath, "UTF-8") . " "
+	}
+	return Image
+}
+
+_UpdBkf_Dies(*) {
+	throw Error("power cut")
+}
+
+; Runs Body with a file function that stops the program.
+_UpdBkf_Stopped(Victim, Body) => UpdaterDoubles_With([[Victim, _UpdBkf_Dies]], Body)
+
+; Stops Bring at a file (0: elsewhere), then starts the program again.
+_UpdBkf_CutThenStart(Folder, Rules, Bring, CutAt) {
+	Marker := Folder . "\backups\" . Rules["unfinished"]
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, Bring, , CutAt))
+	if CutAt
+		AssertTrue(FileExist(Marker) != "", "cut at file " . CutAt)
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertFalse(FileExist(Marker) || ConfigBackup_Recover(Folder, Rules), "the next start has nothing to undo")
+}
+
+_UpdBkf_Untouched(Folder, Rules) => UpdaterLog_Of(() => AssertFalse(ConfigBackup_Recover(Folder, Rules)))
+
+; A restore that stops in the middle (power, disk) leaves either all the old settings or all the new ones.
+_UpdBkf_Cut(Folder, Rules) {
+	SplitPath(Folder, , &Root), Work := Root . "\work", Marker := Folder . "\backups\" . Rules["unfinished"]
+	Prepare() {
+		DirDelete(Folder, true)
+		for Name in ["a.toml", "b.toml", "same\only.toml"]
+			_UpdBkf_Write(Folder . "\" . Name, "old")
+		for Name in ["a.toml", "b.toml", "new\c.toml", "z.toml"]
+			_UpdBkf_Write(Work . "\" . Name, "new")
+	}
+	Bring() => ConfigBackup_BringIn(Folder, Work, Rules, _UpdBkf_Clock())
+	Prepare(), Old := _UpdBkf_Image(Folder)
+	AssertTrue(_UpdBkf_Replacing(Folder, Bring)["ok"])
+	New := _UpdBkf_Image(Folder)
+	AssertTrue(New != Old && !FileExist(Marker))
+	; Stops before the marker, at each file, and before the marker goes away
+	Stops := [[FSWriteDurable, 0]]
+	loop 4
+		Stops.Push([0, A_Index])
+	Stops.Push([FSDeleteStrict, 0])
+	for Stop in Stops {
+		Prepare()
+		_UpdBkf_CutThenStart(Folder, Rules, Stop[1] ? _UpdBkf_Stopped.Bind(Stop[1], Bring) : Bring, Stop[2])
+		AssertEqual(Old, _UpdBkf_Image(Folder), "cut " . A_Index)
+	}
+	; A file the disk refuses: the others are put back at once
+	Prepare(), Result := 0
+	UpdaterLog_Of(() => _UpdBkf_Replacing(Folder, () => Result := Bring(), "b.toml"))
+	AssertEqual("write " . Old, Result["reason"] . " " . _UpdBkf_Image(Folder))
+	AssertFalse(FileExist(Marker))
+	; A marker nobody can trust touches nothing
+	Id := ConfigBackup_Create(Folder, "pre_restore", , , Rules, _UpdBkf_Clock(9))["id"]
+	_UpdBkf_Write(Folder . "\a.toml", "changed"), Kept := _UpdBkf_Image(Folder)
+	for Text in ["text", '{"schema_version":2,"pre":"' . Id . '","added":[]}', '{"schema_version":1,"pre":"' . Id . '","added":["../x"]}',
+		'{"schema_version":1,"pre":"' . Id . '"}', '{"schema_version":1,"pre":"gone","added":[]}'] {
+		_UpdBkf_Write(Marker, Text)
+		_UpdBkf_Untouched(Folder, Rules)
+		AssertEqual(Kept, _UpdBkf_Image(Folder), Text)
+	}
+	_UpdBkf_Write(Marker, '{"schema_version":1,"pre":"' . Id . '","added":[]}')
+	AssertTrue(_UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertEqual(Old, _UpdBkf_Image(Folder))
+	_UpdBkf_Told()
+	; It is told once, and a notice that cannot show is logged
+	_UpdBkf_Write(Marker, '{"schema_version":1,"pre":"' . Id . '","added":[]}')
+	AssertTrue(_UpdBkf_Replacing(Folder, () => ConfigBackup_Recover(Folder, Rules)))
+	AssertContains(UpdaterLog_Of(() => ConfigBackup_TellUndone(_UpdBkf_Dies)), "was not shown: power cut.")
+}
+_UpdBkf_Told() {
+	Told := []
+	loop 2
+		ConfigBackup_TellUndone((Message, Options) => Told.Push(Options["level"] . " " . Message))
+	AssertEqual(1, Told.Length)
+	AssertEqual("warning " . t("dialog.backup.restore_undone"), Told[1])
+}
+Test("Settings backup: a restore cut in the middle leaves all the old settings (config-cut)", () => _UpdBkf_With(_UpdBkf_Cut))
 
 _UpdBkf_Restored(Folder, Rules) {
 	_UpdBkf_Write(Folder . "\config.toml", "old"), _UpdBkf_Write(Folder . "\sub\a.toml", "old a")
@@ -346,7 +601,7 @@ _UpdBkf_NotRestored(Folder, Rules) {
 	AssertEqual(false, Result["ok"])
 	AssertEqual("write", Result["reason"])
 	AssertEqual(Undo, Result["pre"]["path"])
-	AssertEqual("old a|new b", FileRead(Folder . "\a.toml") . "|" . FileRead(Folder . "\b.toml"))
+	AssertEqual("new a|new b", FileRead(Folder . "\a.toml") . "|" . FileRead(Folder . "\b.toml"), "nothing is half restored")
 	AssertEqual("new a", FileRead(Undo . "\config\a.toml"))
 }
 Test("Settings backup: one that cannot be put back says where the settings are (config-backup-files)",

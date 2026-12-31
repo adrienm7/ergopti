@@ -86,8 +86,10 @@ const WORD_ENGINE_LUA = wordEngineLua(ROOT);
 
 // Categories no Windows code can need at run time, judged by what the file is,
 // not by what the manifest says. A reference into one of them is itself a failure.
+const EXAMPLE_REL = repoPaths.rel('ergoptia.extensions', 'ergopti-demo');
 const NEVER_RUNTIME = [
 	['feature tables of the contributors', isContributorTable],
+	['the example extension of the documentation', (arc) => arc.startsWith(`${EXAMPLE_REL}/`)],
 	['shared test corpora', (arc) => arc.startsWith(`${SHARED_REL}/tests/`)],
 	// A Python source or anything under a python folder, wherever the layout
 	// puts it (common/python/ today, <feature>/adapters/python/ tomorrow).
@@ -505,17 +507,16 @@ const appIds = [
 ].map((pattern) => (entry.match(pattern) || [])[1]);
 if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]]}/`))
 	errors.push(`${ENTRY_REL} no longer assigns the _StaticDir this gate maps bundle paths with.`);
-// Every tree a runtime root global reaches: _SharedDir, _ExtensionsDir, the
-// registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
-// run steps, field report coverage and generated files. Chains that reach anywhere else are reported
-// below instead of passing silently.
+// Every tree a runtime root global reaches: _SharedDir, the registry folder, _ImgDir (tray icons,
+// flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field run
+// steps, field report coverage and generated files. Chains that reach anywhere else are reported
+// below instead of passing silently. _ExtensionsDir reaches none: only a source tree has it.
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
 // What the index says of a layout the app downloads is no read of the bundle.
 const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').filesOf(registryFolder);
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'apps/ergoptia/src/extensions',
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -1116,9 +1117,9 @@ if (selection && refs) {
 		],
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
-			'drop',
-			'apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
-			'a file of a directory the driver lists'
+			'add',
+			`${EXAMPLE_REL}/hotstrings/demo-phrases.toml`,
+			'the example extension of the documentation'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],
 		['add', `${registryFolder}/optimot/optimot.keylayout`, 'a layout the app only downloads'],

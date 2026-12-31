@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * Finds the driver tests a changed file concerns though no feature links them: the
  * tests that name it, those whose helper does, those that list its folder, those that
- * read the tooling, and the AutoHotkey ones that extract one of its functions by name.
+ * read the tooling, those that spell the settings it declares, and the AutoHotkey ones
+ * that extract one of its functions by name.
  * verify-change.cjs selects the local suites with it.
  * ==============================================================================
  */
@@ -14,6 +15,7 @@
 'use strict';
 
 const path = require('node:path');
+const { rel } = require('#paths');
 const Features = require('./change-features.cjs');
 const { createNameSearch } = require('./file-naming.cjs');
 
@@ -29,6 +31,10 @@ const AHK_DEFINITION = /^([A-Za-z_]\w*)\(/gm;
 const REMOVED_AHK_DEFINITION = /^-([A-Za-z_]\w*)\(/gm;
 const AHK_COMMENT_LINE = /^[ \t]*;.*$/gm;
 const QUOTED_IDENTIFIER = /(["'])([A-Za-z_]\w*)\1/g;
+
+// Declares every setting: a row stands under the section it is saved in.
+const SETTINGS = rel('ergoptia.shared', 'settings/data/features/manifest.toml');
+const SETTINGS_SECTION = /^[ +-]\[\[features\.([\w.]+)\]\]/gm;
 
 /** The answer kept under a key, found the first time it is asked. */
 function once(answers, key, find) {
@@ -131,6 +137,32 @@ class DriverTestReaders {
 			...changed.matchAll(REMOVED_AHK_DEFINITION)
 		].map(([, name]) => name);
 		return [...new Set(names.flatMap((name) => [...(this.quoting.get(name) ?? [])]))];
+	}
+
+	/**
+	 * The tests that spell the section of a setting whose declaration changed: they write
+	 * the file a user has, or expect one, and never name the manifest. A combination given
+	 * an action from the start added a row to what a clear of every setting writes, and
+	 * the Windows CI alone saw it (2026-12-31).
+	 * @param {string} driver windows, macos or linux.
+	 * @param {string} file Repo-relative path.
+	 * @param {string} changed The changed lines of the file, with their headings.
+	 * @returns {string[]} Test files, none for another file than the manifest.
+	 */
+	testsSpelling(driver, file, changed) {
+		if (file !== SETTINGS) return [];
+		const sections = new Set([...changed.matchAll(SETTINGS_SECTION)].map(([, section]) => section));
+		// A section of one word is a word of the language too: only its heading counts.
+		const spellings = [...sections].map((section) =>
+			section.includes('.') ? section : `[${section}]`
+		);
+		return this.checkout
+			.trackedFiles()
+			.filter(
+				(test) =>
+					Features.isRunnableTest(test, driver) &&
+					spellings.some((spelling) => this.checkout.readTracked(test).includes(spelling))
+			);
 	}
 
 	/**

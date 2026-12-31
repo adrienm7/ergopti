@@ -28,7 +28,7 @@ helpers.describe("menu item ref: tables and parsing", function()
 		helpers.assert_eq(Ref.SWITCH_TYPES, { check = true, toggle = true, feature = true })
 		helpers.assert_eq(Ref.MODES, { on = true, off = true, toggle = true })
 		helpers.assert_eq(Ref.ERRORS, { "syntax", "unknown_item", "not_bindable", "mode_required",
-			"mode_forbidden", "value_required", "value_forbidden", "unknown_value" })
+			"mode_forbidden", "value_required", "value_forbidden", "unknown_value", "click_only" })
 		helpers.assert_eq(Ref.REFUSALS, { "hidden", "not_shown", "per_entry", "entry_gone", "greyed" })
 	end)
 

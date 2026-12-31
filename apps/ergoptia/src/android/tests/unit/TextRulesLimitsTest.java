@@ -27,24 +27,6 @@ public class TextRulesLimitsTest {
 	}
 
 	@Test
-	public void theSpaceOfASign() {
-		String apart = Apart.FRENCH;
-		Assert.assertEquals('\u00a0', Extras.tie("«", " ", apart));
-		Assert.assertEquals(0, Extras.tie("", " ", apart));
-		Assert.assertEquals("a sign of no list is parted by nothing", 0, Extras.tie("un ", "%", "%"));
-		Assert.assertEquals(0, Extras.tie("oui", " ", apart));
-		Assert.assertEquals('\u202f', Extras.tie("oui ", "?", apart));
-		Assert.assertEquals('\u202f', Extras.tie("oui ", ";", apart));
-		Assert.assertEquals('\u00a0', Extras.tie("oui ", ":", apart));
-		Assert.assertEquals('\u00a0', Extras.tie("oui ", "»", apart));
-		Assert.assertEquals("no space there", 0, Extras.tie("oui", "?", apart));
-		Assert.assertEquals("two spaces", 0, Extras.tie("oui  ", "?", apart));
-		Assert.assertEquals("nothing before", 0, Extras.tie(" ", "?", apart));
-		Assert.assertEquals("no sign", 0, Extras.tie("oui ", "x", apart));
-		Assert.assertEquals("Canada", 0, Extras.tie("oui ", "?", Apart.CANADIAN));
-	}
-
-	@Test
 	public void aWordSpelledLetterByLetter() {
 		long[] slow = { 0, 1000, 2000, 3000 };
 		Assert.assertTrue(Extras.spelled(slow, 4, 4));
@@ -205,21 +187,6 @@ public class TextRulesLimitsTest {
 	private static String typed(Hotstrings h, String before, String key) {
 		Hotstrings.Edit e = h.match(before, key);
 		return e == null ? null : before.substring(0, before.length() - e.remove) + e.insert;
-	}
-
-	/** Two hotstrings end at once: the longer one, then the one that comes first. */
-	@Test
-	public void whichHotstringOfTwo() {
-		int auto = Hotstrings.AUTO | Hotstrings.FOLD,
-			end = Hotstrings.FOLD;
-		Assert.assertEquals("LONG ", typed(hot("ab ", "short", auto, 0, "yxab", "LONG", end, 0), "yxab", " "));
-		Assert.assertEquals("xshort", typed(hot("ab ", "short", auto, 0, "ab", "end", end, 0), "xab", " "));
-		Assert.assertEquals("aauto", typed(hot("b ", "auto", auto, 0, "ab", "end", end, 0), "ab", " "));
-		Assert.assertEquals("aauto", typed(hot("b ", "auto", auto, 5, "b", "end", end, 0), "ab", " "));
-		Assert.assertEquals("aend ", typed(hot("b.", "auto", auto, 0, "bb", "end", end, 5), "abb", " "));
-		// The same length, the later one asked to come first.
-		Assert.assertEquals("end ", typed(hot("b ", "auto", auto, 0, "ab", "end", end, 5), "ab", " "));
-		Assert.assertEquals("auto", typed(hot("ab ", "auto", auto, 9, "ab ", "end", end, 5), "ab", " "));
 	}
 
 	@Test

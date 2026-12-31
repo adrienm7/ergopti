@@ -89,7 +89,7 @@ apps/ergoptia/
 ├── windows/          driver AHK v2
 ├── macos/            driver Hammerspoon
 ├── linux/            driver LuaJIT
-├── extensions/       packs d'extensions (hotstrings + raccourcis tiers)
+├── extensions/       l'exemple de la page « Créer une extension » du site, dans aucun paquet
 └── docs/             architecture.md (généré), ADR, spec keystats, glossaire
 ```
 

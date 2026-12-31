@@ -131,6 +131,7 @@
 		});
 		list.scrollTop = top;
 		tellStatus(found.length);
+		el('copies-title').textContent = fill('clipboard_history.count', page.count(found.length));
 		drawApps();
 		if (!page.state) return;
 		drawChosen();

@@ -907,12 +907,20 @@ LayoutManager_SelectTransition(Id, Options := unset) {
 		_LayMgrWeb_SelectionOperations.Bind(Id, Path, Expected, SnapshotFn), Options)
 }
 
+; The layout a snapshot's values emulate, "" for none.
+_LayMgrWeb_SnapshotLayout(Values) {
+	Variant := Values.Get(ConfigKey.LAYOUT_ERGOPTI_VARIANT, "none")
+	Selected := Values.Get(ConfigKey.LAYOUT_EMULATED_LAYOUT, "")
+	return Selected != "" ? Selected : (Variant == "none" ? "" : Variant)
+}
+
 ; Built-in selections keep the existing empty-emulation contract and overlays.
 ; A selection writes only its source: the selection is the one gate of the
 ; layer switches, which it never writes (maintainer decision of 2026-11-23).
 ; A layout selected also leads the recent layouts the « Layout to emulate »
-; menu offers, in the same write, as macOS and Linux record it
-; (layouts/engine/emulation/settings.lua choice_values); « None » is never recorded.
+; menu offers, in the same write, and the one left joins them, as macOS and
+; Linux record it (layouts/engine/emulation/settings.lua choice_values);
+; « None » is never recorded.
 _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 	global ERGOPTI_PLUS_LAYOUT_ID
 	Current := SnapshotFn.Call(Path)
@@ -923,13 +931,18 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 			|| StrCompare(Expected["content"], Current["content"], true) != 0
 			|| !ManifestValuesEqual(Expected["values"], Current["values"])
 		throw Error("The selected helper source intent changed or could not be admitted.")
-	if Id == ""
-		return [
+	Stored := Current.Get("recents", [])
+	Followed := EmulationRecents_Replacing(Stored, _LayMgrWeb_SnapshotLayout(Current["values"]), Id)
+	Recents := ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT_RECENTS, Followed)
+	if Id == "" {
+		Rows := [
 			ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT, ""),
 			ManifestSparseOperation(ConfigKey.LAYOUT_ERGOPTI_VARIANT, "none"),
 		]
-	Recents := ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT_RECENTS,
-		EmulationRecents_After(Current.Get("recents", []), Id))
+		if Followed.Length != Stored.Length || (Stored.Length && Followed[1] !== Stored[1])
+			Rows.Push(Recents)
+		return Rows
+	}
 	if LayoutManager_BuiltinIds().Has(Id)
 		return [
 			ManifestSparseOperation(ConfigKey.LAYOUT_EMULATED_LAYOUT, ""),

@@ -119,4 +119,12 @@ function M.serialize(file)
 	return table.concat(lines, "\n") .. "\n"
 end
 
+--- Where the vault file of a metrics folder stands.
+--- @param metrics_dir string The metrics folder: the file lives at its root.
+--- @return string path
+function M.path_in(metrics_dir)
+	assert(type(metrics_dir) == "string" and metrics_dir ~= "", "the metrics vault needs its folder")
+	return (metrics_dir:gsub("/+$", "")) .. "/" .. Data.file.name
+end
+
 return M

@@ -386,6 +386,42 @@ class Entry(unittest.TestCase):
             VALID, ["x"], keyring=CANONICAL, mirrors=None, deb_cache=folder
         )
 
+    def test_the_callers_shorter_try_is_for_the_archives_alone(self):
+        # 2026-12-30: the first try took ten of the fifteen minutes of its job.
+        with (
+            base.temporary_directory() as folder,
+            patch.object(owner.sys, "platform", "linux"),
+            patch.object(owner.os, "geteuid", return_value=0),
+            patch.object(owner, "DEB_CACHE", folder / "none"),
+            patch.object(owner, "read_owned_origin", return_value=VALID),
+            patch.object(owner, "read_pinned_keyring", return_value=CANONICAL),
+            patch.object(owner, "acquire") as acquire,
+        ):
+            owner.main(["--download-attempt-seconds=150", "-y", "x"])
+        acquire.assert_called_once_with(
+            VALID, ["-y", "x"], keyring=CANONICAL, mirrors=None, attempt_seconds=150
+        )
+        tries = []
+
+        def execute(argv, *, check, timeout):
+            tries.append((argv[-1] == "update", "--download-only" in argv, timeout))
+            if "--download-only" in argv and len(tries) < 4:
+                raise subprocess.TimeoutExpired(argv, timeout)
+
+        ports.acquire_as_root(
+            VALID, ["x"], execute, keyring=CANONICAL, sleep=lambda _: None, attempt_seconds=150
+        )
+        self.assertEqual(
+            tries,
+            [
+                (True, False, owner.APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS[0]),
+                (False, True, 150),
+                (False, True, 150),
+                (False, True, 150),
+                (False, False, owner.APT_COMMAND_TIMEOUT_SECONDS),
+            ],
+        )
+
     def test_without_an_alarm_the_action_result_is_returned(self):
         self.assertEqual(owner.within_deadline([], lambda rest: ("ran", rest)), ("ran", []))
         self.assertEqual(
