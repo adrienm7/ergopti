@@ -24,8 +24,8 @@ local MANIFEST = "menu.engine.manifest_reader"
 require(SETTINGS)
 
 local HEADER = "[hotstrings.dictionary]\n"
-local DEFAULTS = { correct = "off", correct_send = true, grammar = true, completion = false, learn = true, learn_times = 2,
-	learn_next = true, words_bold = "normal", words_mild = false, languages = { "fr" }, disabled_apps = {} }
+local DEFAULTS = { correct = "auto", correct_send = true, grammar = true, completion = false, learn = true, learn_times = 2,
+	learn_next = true, words_bold = "normal", words_mild = false, languages = { "system" }, disabled_apps = {} }
 local PATHS = {}
 for name in pairs(DEFAULTS) do PATHS[name] = "hotstrings.dictionary." .. name end
 
@@ -131,16 +131,16 @@ local function read_cases()
 
 	helpers.it("dictionary settings are read once until a refresh", function()
 		local reads = 0
-		with_settings({ config = HEADER .. "correct = 'auto'\n" }, function(Settings, _, writer)
+		with_settings({ config = HEADER .. "correct = 'offer'\n" }, function(Settings, _, writer)
 			local real = getmetatable(writer).__index
 			writer.read_classified = function(...) reads = reads + 1; return real.read_classified(...) end
 			local first = Settings.current()
 			helpers.assert_true(rawequal(Settings.current(), first))
 			helpers.assert_eq(reads, 1)
 			write_config(HEADER .. "completion = true\n")
-			helpers.assert_eq(Settings.current().correct, "auto", "a changed file waits for a refresh")
+			helpers.assert_eq(Settings.current().correct, "offer", "a changed file waits for a refresh")
 			helpers.assert_eq(Settings.refresh(), true)
-			helpers.assert_eq(Settings.current().correct, "off")
+			helpers.assert_eq(Settings.current().correct, "auto")
 			helpers.assert_eq(Settings.current().completion, true)
 			helpers.assert_eq(reads, 2)
 			Settings._reset_for_tests()
@@ -243,7 +243,7 @@ helpers.describe("dictionary settings over an unreadable file", function()
 			reads = reads + 1
 			return nil, "error", "permission denied"
 		end } }, function(Settings, lines)
-			local off = settings_with({ languages = {} })
+			local off = settings_with({ correct = "off", languages = {} })
 			helpers.assert_eq(Settings.current(), off, "no language either: the defaults are not in force")
 			helpers.assert_eq(#lines, 2)
 			helpers.assert_contains(lines[1], "error dictionary.settings Dictionary configuration refresh refused: ")
@@ -327,11 +327,11 @@ local function write_cases()
 		with_settings({}, function(Settings, _, writer)
 			local real, source = getmetatable(writer).__index, nil
 			writer.batch_write = function(...) source = select(4, ...); return real.batch_write(...) end
-			helpers.assert_eq(Settings.set("correct", "auto"), true)
-			helpers.assert_eq(source, { status = "absent" })
-			helpers.assert_eq(Decode(read_config()), { hotstrings = { dictionary = { correct = "auto" } } })
 			helpers.assert_eq(Settings.set("correct", "off"), true)
-			helpers.assert_eq(Settings.current().correct, "off")
+			helpers.assert_eq(source, { status = "absent" })
+			helpers.assert_eq(Decode(read_config()), { hotstrings = { dictionary = { correct = "off" } } })
+			helpers.assert_eq(Settings.set("correct", "auto"), true)
+			helpers.assert_eq(Settings.current().correct, "auto")
 			helpers.assert_true(not read_config():find("correct", 1, true), "a default is stored as an absence")
 		end)
 	end)

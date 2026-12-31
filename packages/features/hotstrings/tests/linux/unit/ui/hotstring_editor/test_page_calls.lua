@@ -188,6 +188,20 @@ helpers.describe("hotstring editor alert: a page changing under the check", func
 end)
 
 helpers.describe("hotstring editor statistics copy delivery", function()
+	helpers.it("hands the page the result it asked for", function()
+		World.with(function(w)
+			local done
+			package.loaded["metrics.engine.transfer.host"] = { service = function()
+				return { backup = { now = function(on_done) done = on_done end } }
+			end }
+			w.send("metrics.backup_now")
+			done({ ok = true, folder = "/copies", copied = { "a.json" } })
+			local script = w.page.scripts[#w.page.scripts].script
+			local encoded = script:match("^if%(window%.metricsBackupResult%)metricsBackupResult%((.*)%)$")
+			helpers.assert_eq(Json.decode(encoded or "null"), { ok = true, folder = "/copies", copied = { "a.json" } })
+		end)
+	end)
+
 	helpers.it("names the failure when the page cannot be reached", function()
 		World.with(function(w)
 			local done

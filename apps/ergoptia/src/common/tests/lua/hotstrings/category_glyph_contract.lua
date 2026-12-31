@@ -1,7 +1,7 @@
 --- common/tests/lua/hotstrings/category_glyph_contract.lua
 
 --- The shared category glyph resolver answers every vector of
---- common/tests/corpus/hotstrings/category_glyph_vectors.json, and every
+--- common/tests/corpus/hotstrings/category_glyph.cases.json, and every
 --- shipped category declares a glyph of its own, distinct from the others.
 return function(helpers)
 	local Json = require("core.text.engine.json")
@@ -10,7 +10,7 @@ return function(helpers)
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
 	local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 	assert(shared, "the shared tree must enclose this contract")
-	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/category_glyph_vectors.json", "rb"))
+	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/category_glyph.cases.json", "rb"))
 	local document = assert(Json.decode(handle:read("*a")))
 	handle:close()
 	assert(#document.vectors > 0 and #document.badge_vectors > 0, "the vector corpus must not be empty")

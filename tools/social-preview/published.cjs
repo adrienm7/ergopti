@@ -70,10 +70,9 @@ const shortAltText = () =>
  */
 function withPicture(readme) {
 	const [begin, end] = [BEGIN, END].map((marker) => {
-		const at = readme.indexOf(marker);
-		if (at < 0 || readme.indexOf(marker, at + 1) >= 0)
+		if (readme.split(marker).length !== 2)
 			throw new Error(`README.md needs the marker « ${marker} » once`);
-		return at;
+		return readme.indexOf(marker);
 	});
 	const image = `<img src="${SOURCE}" alt="${escape(altText())}" width="100%" />`;
 	return `${readme.slice(0, begin)}${BEGIN}\n\n${image}\n\n${readme.slice(end)}`;

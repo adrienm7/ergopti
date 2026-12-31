@@ -136,6 +136,7 @@ Corrects a finished word from the words before it, completes the word being type
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
 - Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
 - Change what is learned from the user (every system: the Windows and Android files are generated): [`packages/features/dictionary/src/common/engine/learned.lua`](../packages/features/dictionary/src/common/engine/learned.lua)
+- Change which languages are corrected when the user chose none (the Windows file is generated): [`packages/features/dictionary/src/common/engine/system_languages.lua`](../packages/features/dictionary/src/common/engine/system_languages.lua)
 - Add a case of learned words every system replays: [`packages/features/dictionary/tests/common/unit/learned_vectors.json`](../packages/features/dictionary/tests/common/unit/learned_vectors.json)
 
 ### editor
@@ -211,7 +212,7 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a driver types an expansion: [`packages/features/hotstrings/src`](../packages/features/hotstrings/src)
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
-- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/matcher.cases.json`](../packages/features/hotstrings/tests/common/unit/matcher.cases.json)
 - Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
@@ -325,6 +326,7 @@ Runs an action from the keys the user chose: single shortcuts, double taps and s
 
 - The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
 - Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change a shortcut of a physical keyboard on Android: [`packages/features/shortcuts/src/android/engine/Session.java`](../packages/features/shortcuts/src/android/engine/Session.java)
 - Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
 - Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
 - Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
@@ -389,4 +391,6 @@ Runs the sequences of steps a user builds: keys, text, clicks, waits, screen che
 - Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
 - Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
 - Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Change which steps a phone runs, or why not: [`packages/features/workflows/catalog/common/phone.json`](../packages/features/workflows/catalog/common/phone.json)
+- Change how a workflow runs on Android: [`packages/features/workflows/src/android/engine/Run.java`](../packages/features/workflows/src/android/engine/Run.java)
 - Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

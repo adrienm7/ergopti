@@ -51,6 +51,8 @@ function archiveRows(archive, env) {
 		});
 }
 
+const packager = path.join(ROOT, 'tools/build/build-linux-deb.sh');
+
 try {
 	assert.equal(process.platform, 'linux', 'native DEB attributes require Linux');
 	assert.notEqual(process.getuid(), 0, 'root would hide leaked caller ownership');
@@ -85,11 +87,7 @@ try {
 			fs.writeFileSync(executable, '#!/bin/sh\nexit 0\n');
 			fs.chmodSync(executable, 0o770);
 			fs.symlinkSync(privateConfig, path.join(driver, linkName));
-			const packaged = run(
-				'set -euo pipefail; umask "$1"; bash "$2"',
-				[mask, path.join(ROOT, 'tools/build/build-linux-deb.sh')],
-				env
-			);
+			const packaged = run('set -euo pipefail; umask "$1"; bash "$2"', [mask, packager], env);
 			assert.equal(
 				packaged.status,
 				0,
@@ -157,7 +155,7 @@ try {
 			fs.unlinkSync(archive);
 			const stagedOnly = run(
 				'set -euo pipefail; umask "$1"; bash "$2" --skip-deb',
-				[mask, path.join(ROOT, 'tools/build/build-linux-deb.sh')],
+				[mask, packager],
 				env
 			);
 			assert.equal(stagedOnly.status, 0, stagedOnly.stderr);
@@ -179,6 +177,14 @@ try {
 				'the advertised manual producer must also publish root ownership'
 			);
 			fs.unlinkSync(archive);
+			// The released package: the smallest xz, a strategy the other types refuse.
+			const released = run('set -euo pipefail; bash "$1" --skip-deb', [packager], {
+				...env,
+				DPKG_DEB_COMPRESSOR_TYPE: 'xz'
+			});
+			assert.equal(released.status, 0, released.stderr);
+			assert.match(released.stdout, /^To package: .* -Sextreme --build /m);
+			assert.doesNotMatch(manualCommand[1], /-Sextreme/);
 			console.log(`PASS deb-rootless-public-attributes-umask-${mask}`);
 		} catch (error) {
 			failures.push(mask);

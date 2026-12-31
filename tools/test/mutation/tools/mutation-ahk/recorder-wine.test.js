@@ -158,6 +158,7 @@ const ONCE = [
 	'Raise() {',
 	'\tthrow Error("no value")',
 	'}',
+	'Later() => 6',
 	''
 ].join('\n');
 
@@ -165,14 +166,14 @@ test(
 	'what a static value enters is told of its owner, up to the end of the value',
 	{ skip },
 	async () => {
-		const told = await recorded(ONCE, [1, 2, 3, 4, 5], {
-			tests: ['Owner()', 'Owner() . Deep()', 'Broken()', 'Deep()']
+		const told = await recorded(ONCE, [1, 2, 3, 4, 5, 6], {
+			tests: ['Owner() . Later()', 'Owner() . Deep()', 'Broken()', 'Deep()']
 		});
 		assert.equal(told.output, '');
 		assert.deepEqual(
 			[...told.tests],
 			[
-				[1, [1, 2, 3]],
+				[1, [1, 2, 3, 6]],
 				[2, [1, 3]],
 				[3, [4, 5]],
 				[4, [3]]

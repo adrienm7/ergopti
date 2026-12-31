@@ -267,9 +267,7 @@ end)
 local function with_canonical_finish(scenario, fresh_writer_after_inverse)
 	local with_files = require("tests.support.file_system_transaction_fixture").with_fixture
 	with_files(function(physical)
-		local temporary = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
-		local path = temporary:gsub("[/\\]+$", "") .. "/ergopti_wizard_native_"
-			.. tostring(os.time()) .. "_" .. tostring({}):gsub("[^%w]", "") .. ".toml"
+		local path = require("tests.lua.core.scratch_path").new("wizard_native", ".toml")
 		local before = '# native Finish original\n' .. CURRENT_META .. '[llm]\nenabled = false\n[future]\nkeep = "owned by another feature"\n'
 		local created = assert(io.open(path, "w")); assert(created:write(before)); assert(created:close())
 		local f = { path = path, before = before, unlocks = 0, close_refusals = 0, refuse_unlock = false }

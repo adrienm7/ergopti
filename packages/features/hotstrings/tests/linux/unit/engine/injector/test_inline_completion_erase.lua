@@ -205,7 +205,7 @@ end)
 
 -- The shared vectors every driver replays, through the injector's own count.
 require("tests.lua.hotstrings.inline_completion_erase_contract").register(helpers,
-	require("core.fs.engine.paths").shared("tests/corpus/hotstrings/inline_completion_erase_vectors.json"),
+	require("core.fs.engine.paths").shared("tests/corpus/hotstrings/inline_completion_erase.cases.json"),
 	function(erase, selected)
 		local injector = load()
 		injector.set_inline_completion(function() return selected end)

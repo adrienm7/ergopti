@@ -1226,8 +1226,9 @@ collision_report_items = 3
 # French Shift level gives them. The forms multiply with each sign, up to five
 # each: with more signs than this, only the trigger as it is written is read. A
 # plain count, not a duration.
-# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua,
-# web, Android and iOS engines hold a copy the single-source test pins to it.
+# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua
+# and web engines hold a copy the single-source test pins to it; the builds of the
+# Android and iOS keyboards give it to theirs.
 shifted_signs_per_trigger = 4
 
 # How long after a complex keystroke the widening still carries to the next one:
@@ -1823,7 +1824,8 @@ config_editor_reload_delay_ms = 250
 # menu (the window is ordered on screen once the callback has returned); the
 # check that the measured menu has closed runs this often, at most this many
 # times (ten minutes), before the owner stops waiting.
-# HS: menu/ui/builder/badge_measure.lua.
+# HS: menu/ui/builder/badge_measure.lua. AHK: an open menu whose submenu must be
+# built again is asked at the same pace, menu/engine/population.ahk.
 menu_badge_measure_delay_ms = 250
 menu_badge_close_poll_ms = 400
 menu_badge_close_poll_limit = 1500
@@ -2156,6 +2158,16 @@ clipboard_history_longest_wait_ms = 3600000
 # at. A copy then a paste from the history takes a person longer.
 # HS: clipboard/engine/history_watcher.lua.
 clipboard_history_look_ms = 500
+
+# macOS: how long another device may take to send what was copied on it, a photo
+# over a slow Wi-Fi included. The copy is not kept past it.
+# HS: clipboard/adapters/remote_copy.lua.
+clipboard_history_remote_timeout_ms = 15000
+
+# macOS: how long a hotkey leaves its chord to macOS when the driver types that
+# very chord, so that the panel of the system opens and not the user's action.
+# HS: platform/input/hotkey_loan.lua.
+hotkey_lend_ms = 500
 
 # macOS: the menu's line of usage is refreshed at most this often. The menu bar
 # redraws a whole submenu for one line, too much for each copy.

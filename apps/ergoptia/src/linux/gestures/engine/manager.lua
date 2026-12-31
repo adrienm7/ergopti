@@ -1721,8 +1721,7 @@ end
 local function combination_guard(binding, section, action)
 	local KeyCombinations = require("shortcuts.engine.key_combinations")
 	if section == "key_combination_taps" then return KeyCombinations.capture_action(binding, action) end
-	if section == "key_combination_chords" then return KeyCombinations.capture_chord(binding, action) end
-	return nil
+	return KeyCombinations.capture_chord(binding, action)
 end
 
 --- Whether a binding still holds the program that was started for it. A
@@ -2962,14 +2961,6 @@ local function load_user_config(path)
 	local configured = nil
 	walk_user_config(config, {
 		action = function(_section_name, slot, action)
-			if not M.is_assignable(action) then
-				-- set_action refuses such an id, so it can only come from a hand edit
-				-- or a config written by another OS. Kept out, loudly: binding it
-				-- would dispatch a no-op on every gesture.
-				Logger.warn(LOG, "Unknown action '%s' for slot '%s' in config.toml — ignored.",
-					tostring(action), tostring(slot))
-				return
-			end
 			_actions[slot] = action
 		end,
 		param = function(_section_name, key, value)

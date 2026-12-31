@@ -30,7 +30,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Writing with one button](#one-button) | No | No | No | Yes | Yes |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
-| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
+| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Yes |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
@@ -95,7 +95,7 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 
@@ -342,7 +342,7 @@ Settings: Number of suggestions · Fill the bar · Space after a suggestion · K
 
 ### Emojis with their search
 
-Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.
+Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, the emoji shortcut of the system opens them in a window of their own, until its row is deleted. On a phone, the bar can also offer the emoji of the word being typed.
 
 For example: “chat” also offers 🐱.
 
@@ -358,7 +358,7 @@ On at the start.
 
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
-Settings: Keep a history of what is copied · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied, here or on a device that shares this clipboard · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -428,7 +428,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -610,7 +610,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [A switch that leaves the text alone](#leave-my-text) | Yes | Yes | Yes | Yes | Yes |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
-| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
+| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Yes |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
 | [The end of the sentence](#sentence-end) | Not yet | In another form | In another form | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
@@ -622,11 +622,11 @@ Pictures of the phone are found by the words given to them, on the same page as 
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It corrects from the start, in the languages of the computer. The end of a word is offered once that is turned on. Tab accepts it, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before and separates two glued words. It learns those typed, never a password, until that is turned off.
 
 For example: bonjuor becomes “bonjour”.
 
-Off until it is turned on.
+On at the start.
 
 Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Learn the words typed · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 
@@ -901,14 +901,15 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Move and arrange windows](#window-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | Not yet |
-| [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | Not possible | Not possible |
+| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | In another form |
+| [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | In another form | Not possible |
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
 | [Open, search and control the computer](#system-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Workflows](#workflows) | Yes | Yes | Yes | Not possible | Not possible |
+| [Several steps in one gesture](#phone-workflows) | In another form | In another form | In another form | Yes | Not possible |
+| [Workflows](#workflows) | Yes | Yes | Yes | In another form | Not possible |
 | [Sound, music and brightness](#media-actions) | Yes | Yes | Yes | In another form | Not possible |
-| [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | Not possible | Not possible |
+| [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | In another form | Not possible |
 | [Keep the computer awake](#keep-awake) | Yes | Yes | Yes | Not possible | Not possible |
 
 <a id="window-actions"></a>
@@ -941,7 +942,7 @@ For example: Win + T opens a program.
 
 On at the start.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 Settings: Ctrl + à types the shortcut of another letter · Ctrl + ★ types the shortcut of another letter · Ctrl + é types the shortcut of another letter · Ctrl + ê types the shortcut of another letter · Ctrl + è types the shortcut of another letter
 
@@ -971,13 +972,23 @@ Actions open a program, a folder or a site, search the web, lock the screen or r
 
 Settings: Address of the online assistant · Search engine · Address of a search · One note file per day · Folder of the notes
 
+<a id="phone-workflows"></a>
+
+### Several steps in one gesture
+
+Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut. The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.
+
+For example: One slide on a key writes a greeting, the copied name and a signature.
+
+- iOS: A phone lets no keyboard act on its other applications.
+
 <a id="workflows"></a>
 
 ### Workflows
 
 Several steps run one after the other from a single key. Type, click, wait, open, read the screen, repeat: the steps are put together in a window, without code. Escape stops a run, and an imported one asks before it runs a command.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 <a id="media-actions"></a>
 
@@ -997,7 +1008,7 @@ For example: A leader key, then W, then M: the window is maximized.
 
 On at the start.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 Settings: Time allowed between the two presses of a double tap · Time to press the next key of a sequence · Leader key · When a sequence gets a key it does not know · List the possible next keys while a sequence waits · Delay before the possible next keys are listed
 
@@ -1177,6 +1188,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
 | [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Yes |
 | [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row) | In another form | In another form | In another form | Yes | Not possible |
+| [Shortcuts of your own, on a phone too](#phone-physical-shortcuts) | In another form | In another form | In another form | Yes | Not possible |
 | [Two roles for a key, on a phone too](#phone-two-role-keys) | In another form | In another form | In another form | Yes | Not possible |
 
 <a id="split-keyboard"></a>
@@ -1193,13 +1205,13 @@ Settings: Margins of the middle keys · Split the keyboard in two on a wide scre
 
 ### A real keyboard too
 
-A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
+A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
 
 On at the start.
 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
-Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts · Shortcuts to an action
+Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts
 
 <a id="keyboard-shapes"></a>
 
@@ -1284,7 +1296,7 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On an iPad.
+- iOS: On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.
 
 Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 
@@ -1297,6 +1309,18 @@ On a real keyboard plugged into the phone, the letters under the fingers act as 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
 Settings: Letters as modifiers · For a single key, in the navigation layer · Order, from the little finger to the index · Held from · Always a letter while typing fast, during · Only for the other hand
+
+<a id="phone-physical-shortcuts"></a>
+
+### Shortcuts of your own, on a phone too
+
+On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action. It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.
+
+For example: Ctrl + K, then S: everything is selected.
+
+- iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
+
+Settings: Shortcuts to an action · Between two quick presses, at most · Wait for the next key
 
 <a id="phone-two-role-keys"></a>
 
@@ -1549,7 +1573,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

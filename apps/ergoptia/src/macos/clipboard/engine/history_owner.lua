@@ -34,6 +34,7 @@ local Pasteboard = require("clipboard.adapters.history_pasteboard")
 local Paths = require("core.fs.engine.paths")
 local Place = require("clipboard.engine.history_place")
 local Random = require("core.crypto.engine.random_source")
+local RemoteCopy = require("clipboard.adapters.remote_copy")
 local Service = require("clipboard.engine.service")
 local Identifiers = require("core.text.engine.identifiers")
 local Settings = require("clipboard.engine.settings")
@@ -221,6 +222,7 @@ local function new_watcher()
 		front = Place.front,
 		describe = Place.describe,
 		read = Pasteboard.read,
+		fetch = RemoteCopy.fetch,
 		pictures = function() return _values[M.STATE_KEYS[KEY.CLIPBOARD_PICTURES_ENABLED]] == true end,
 		copied = function(content, place)
 			-- A pause suspends the history like every other function, as on Windows.

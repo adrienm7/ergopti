@@ -157,7 +157,7 @@ _UninstallAskDataPolicy(Locations) {
 _UninstallAbandon(Owner, Step, Err) {
 	if UninstallState().Get("Owner", 0) == Owner
 		UninstallCancel()
-	LoggerError("Uninstall", "{1}: {2}.", Step, Err.Message)
+	LoggerError("Uninstall", "Removal abandoned ({1}): {2}.", Step, Err.Message)
 	Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
 	return false
 }
@@ -183,17 +183,17 @@ ShowUninstallErgopti(*) {
 		if !RegExMatch(ExecutableDigest, "^[0-9a-f]{64}$")
 			throw Error("Could not capture the executable identity")
 	} catch as Err {
-		return _UninstallAbandon(Owner, "Executable identity capture failed", Err)
+		return _UninstallAbandon(Owner, "identity_not_captured", Err)
 	}
 	try {
 		Locations := UninstallDataLocations(AppFoldersRoot(), _ConfigDir, LoggerLogsDir())
 	} catch as Err {
-		return _UninstallAbandon(Owner, "Data folders could not be resolved", Err)
+		return _UninstallAbandon(Owner, "folders_not_resolved", Err)
 	}
 	try {
 		Policy := _UninstallAskDataPolicy(Locations)
 	} catch as Err {
-		return _UninstallAbandon(Owner, "The removal could not be confirmed", Err)
+		return _UninstallAbandon(Owner, "removal_not_confirmed", Err)
 	}
 	if Policy == "" {
 		if State.Get("Owner", 0) == Owner

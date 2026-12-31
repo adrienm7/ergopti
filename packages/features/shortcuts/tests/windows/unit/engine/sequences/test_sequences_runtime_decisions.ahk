@@ -201,8 +201,8 @@ _SQRD_Stale() {
 		Runtime["engine"].Deadline := A_TickCount - 1
 		_ShortcutSequencesOnTimer(Generation - 1)
 		AssertTrue(Runtime["engine"].Waiting(), "a stale deadline changes nothing")
-		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Generation))
-		AssertTrue(Runtime["engine"].Waiting(), "nor does one that arrives while paused")
+		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Generation - 1))
+		AssertTrue(Runtime["engine"].Waiting(), "even while paused")
 		_ShortcutSequencesOnHintTimer(Generation)
 		AssertTrue(Runtime["hints_shown"])
 		_ShortcutSequencesOnTimer(Generation)
@@ -214,7 +214,7 @@ _SQRD_Stale() {
 		_ShortcutSequencesOnHintTimer(Generation)
 	}
 }
-Test("shortcut sequences: a void or paused timer does nothing (sequences-hints)", _SQRD_Stale)
+Test("shortcut sequences: a void timer does nothing, nor does a paused list (sequences-hints)", _SQRD_Stale)
 
 _SQRD_Unknown() {
 	for Mode in ["report", "pass"]

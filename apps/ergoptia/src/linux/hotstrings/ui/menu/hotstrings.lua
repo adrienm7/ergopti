@@ -1151,7 +1151,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				available = require("dictionary.engine").available_languages(
 					require("core.fs.engine.paths").shared("dictionary/data"),
 					require("core.fs.adapters.file_system").read),
-				languages = settings.languages,
+				languages = settings.languages, locales = require("core.i18n.engine.i18n").system_locales(),
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
 				disabled_apps = settings.disabled_apps,

@@ -1327,6 +1327,20 @@
 				"packages/features/shortcuts/tests/linux/unit/test_ocr_capture_module.lua"
 			]
 		},
+		"shortcuts.keyboard.meta_period": {
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "unverified",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_emoji_combination.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_which_slots_exist.lua"
+			]
+		},
 		"shortcuts.keyboard.meta_star": {
 			"registered": "yes",
 			"production_caller": "yes",

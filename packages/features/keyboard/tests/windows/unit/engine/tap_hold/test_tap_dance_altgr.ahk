@@ -263,7 +263,7 @@ _THTD_AnotherTapHoldKey() {
 	}
 	_THTD_Live(Map("caps_lock", _THTD_Caps()), Body)
 }
-Test("tap dance: another tap-hold key is told to the dance (tap-dance-activity)", _THTD_AnotherTapHoldKey)
+Test("tap dance: another tap-hold key is told to the dance (tap-dance-activity)", TestTimersHeld.Bind(_THTD_AnotherTapHoldKey))
 
 
 

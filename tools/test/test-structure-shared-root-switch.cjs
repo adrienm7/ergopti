@@ -186,7 +186,11 @@ function leftoverRootSpellings() {
 	const leftovers = [];
 	for (const file of tracked) {
 		if (/^(docs|tools\/audit\/structure)\//.test(file)) continue;
-		if (/\/test-structure-[\w-]+\.cjs$/.test(file) || /\.(md|json|tsv)$/.test(file)) continue;
+		if (
+			/\/(test-structure-[\w-]+\.cjs|structure-[\w-]+\.test\.js)$/.test(file) ||
+			/\.(md|json|tsv)$/.test(file)
+		)
+			continue;
 		if (Plan.neverRewritten(file)) continue;
 		const text = fs.readFileSync(path.join(repo, file), 'utf8');
 		if (text.includes('\0')) continue;

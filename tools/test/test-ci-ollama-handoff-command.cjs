@@ -401,6 +401,25 @@ function theReceiverRefuses() {
 	);
 	const late = command(['receive', path.join(scratch(), 'h')], { step: 46 * 60000, env });
 	failed(late, /The managed Ollama build handoff never arrived/);
+	// A cell whose toolchain step never ran asks GitHub what stopped it, and downloads nothing.
+	const cell = { name: Handoff.qualifierJobSuffix('amd64'), id: 1 };
+	const stopped = { ...cell, steps: [{ name: 'Keep the evidence', conclusion: 'failure' }] };
+	for (const [jobs, cause] of [
+		[[stopped], /ERGOPTI_OLLAMA_ASSET not set: .*first step that failed is « Keep the evidence »/],
+		[[cell], /ERGOPTI_OLLAMA_ASSET not set: .*GitHub lists no failed step before this one\./],
+		[[], /ERGOPTI_OLLAMA_ASSET not set: .*GitHub lists no failed step before this one\./]
+	]) {
+		const unset = { ...env, ERGOPTI_OLLAMA_ASSET: '' };
+		const done = command(['receive', path.join(scratch(), 'h')], {
+			listings: [{ jobs }],
+			env: unset
+		});
+		failed(done, cause);
+		assert.deepEqual(
+			done.calls.map(([kind, url]) => [kind, url.split('?')[0]]),
+			[['fetch', 'https://api.invalid/repos/o/r/actions/runs/42/jobs']]
+		);
+	}
 	assert.deepEqual(
 		late.calls.filter(([kind]) => kind === 'pause'),
 		[]

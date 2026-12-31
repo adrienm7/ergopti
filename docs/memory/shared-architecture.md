@@ -713,6 +713,15 @@ probe over the owner it keeps. Windows ports the decision in
 admitted exit, which returns from `ExitApp`, so a veto with no retry owner gets the
 same notice.
 
+### project-an-accepted-windows-exit-ends-its-own-process
+
+The last `OnExit` callback, `Driver_EndProcess`, removes the tray icon and calls
+TerminateProcess. AutoHotkey would otherwise free every script object, then destroy
+its main window; a release that waits for another program kept the process for good
+after its last log line, and the next driver asked the user whether to wait
+(hosted Windows, 2026-12-30). A new exit callback is therefore registered before it.
+Hammerspoon and the Linux daemon (`os.exit`) have no successor that waits for a window.
+
 ### project-a-row-a-platform-lacks-is-hidden-or-greyed
 
 A manifest row restricted by `platforms` declares how the other platforms lack

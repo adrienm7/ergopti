@@ -257,6 +257,10 @@ async function main() {
 		// at its base level (maintainer's decision of 2026-11-21).
 		'shortcuts.keyboard.meta_star',
 		'shortcuts.keyboard.secondary_star',
+		// The combination of the system's own emoji panel opens the picker, until
+		// its row is deleted (maintainer's decision of 2026-12-30).
+		'shortcuts.keyboard.meta_period',
+		'shortcuts.keyboard.primary_secondary_space',
 		'shortcuts.script_control.script_altgr_backspace',
 		'shortcuts.script_control.script_altgr_delete',
 		'shortcuts.script_control.script_altgr_enter',
@@ -297,7 +301,7 @@ async function main() {
 	assert.deepEqual(
 		activeByDefault.sort(),
 		[...APPROVED_ACTIVE_BY_DEFAULT].sort(),
-		'only approved script-management and ★ key slots may be active by default'
+		'only approved script-management, ★ key and emoji slots may be active by default'
 	);
 	// No default and no recommendation binds an AI prediction or the hotstring
 	// editor, but the ★ key's slot (maintainer's decisions of 2026-11-21 and

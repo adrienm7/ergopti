@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Override Parser Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/override_parse_vectors.json through
+; Replays common/tests/corpus/hotstrings/override_parse.cases.json through
 ; the production _ParseOverrides, from the exact bytes of a file on disk.
 ;
 ; FEATURES & RATIONALE:
@@ -28,7 +28,7 @@
 ; ======================================
 
 _COP_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\override_parse_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\override_parse.cases.json", "UTF-8"))
 	return Corpus
 }
 
@@ -124,7 +124,7 @@ _COP_ReplaysThePolicyOfThisDriver() {
 		if (Vector["policy"] == "lowercase_bare" || (Vector.Has("error") && Vector["error"]))
 			Replayed += 1
 	}
-	AssertEqual(13, Replayed, "override_parse_vectors.json changed: review what Windows replays")
+	AssertEqual(13, Replayed, "override_parse.cases.json changed: review what Windows replays")
 }
 Test("hotstring override corpus: replays every vector of its policy and every invalid file", _COP_ReplaysThePolicyOfThisDriver)
 

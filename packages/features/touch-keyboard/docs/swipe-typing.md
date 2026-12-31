@@ -22,6 +22,16 @@ name that is also a word comes after it: « rose », then « Rose ».
 A letter with an accent may be drawn on its own key or on that of the plain letter,
 a doubled letter is one place, and an apostrophe is not drawn.
 
+What a language elides is drawn with the word after it, in one move: « c’est »,
+« qu’elle », « d’Alice ». `catalog/common/drawn.json` says before which letters and at
+what cost. The text before decides between two words of one trace: « je pense
+qu’elle », but « quelle » after nothing that calls for « qu’ ». On the 277 traces of
+`GlideTest.java` this changed no figure (231 first, 256 among three). iOS has it not
+yet.
+
+Backspace takes a drawn word back in one press as long as nothing was written after
+it, however long ago it was drawn.
+
 ## Measures
 
 The traces are those of [swipe.futo.org](https://huggingface.co/datasets/futo-org/swipe.futo.org)

@@ -6,16 +6,25 @@ import XCTest
 /// The job turns the keyboard on before it starts them (run-simulator.mjs).
 @MainActor
 final class KeyboardUITests: XCTestCase {
-	private static let patience = 20.0
+	/// How many times longer than Apple silicon this Mac may take (run-simulator.mjs).
+	private static let slower = ProcessInfo.processInfo.environment["SLOWER"].flatMap(Double.init) ?? 1
+	private static let patience = 20.0 * slower
 	private static let taps = 3
-	private static let focusTime = 5.0
+	private static let focusTime = 5.0 * slower
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
 	/// Whether iOS has started the process of our keyboard, which then serves every test.
 	private static var isStarted = false
 	private let app = XCUIApplication()
 
-	override func setUp() async throws {
+	/// Not « async »: on an Intel Mac, the Swift of the simulator then ended every test before the app was opened (« freed
+	/// pointer was not the last allocation »). XCTest calls it on the main thread.
+	override nonisolated func setUp() {
+		nonisolated(unsafe) let test = self
+		MainActor.assumeIsolated { test.begin() }
+	}
+
+	private func begin() {
 		continueAfterFailure = false
 		KeyboardUITests.keepTheScreenKeyboard()
 		startTheKeyboard()
@@ -260,6 +269,21 @@ final class KeyboardUITests: XCTestCase {
 		}
 	}
 
+	/// iOS lets no keyboard write in gray in the text: the bar shows what the star would add.
+	func testShowsTheEndThatAKeyWouldWrite() {
+		launch("\"learnTake\": \"star\", \"correct\": \"off\"")
+		let field = open("try")
+		let word = ["KeyT", "KeyT", "KeyC", "KeyC", "space"]
+		for _ in 0..<3 { for id in word { key(id).tap() } }
+		press("KeyT", "KeyT", "KeyC")
+		let offer = app.buttons.matching(identifier: "tip").element(boundBy: 0)
+		XCTAssertTrue(offer.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+		XCTAssertEqual(offer.label, "bbjj")
+		picture("gray-end")
+		press("star")
+		XCTAssertEqual(text(field), "Bbjj bbjj bbjj bbjj")
+	}
+
 	func testWritesWithBigKeys() {
 		launch(layout: "board-honeycomb")
 		var field = open("try")
@@ -290,6 +314,10 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-braille")
 		press("space")
 		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
+		launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
+		field = open("try")
+		press("k0", "k1", "space")
+		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
 	}
 
 	func testDrawsTheOtherWays() {
@@ -324,6 +352,25 @@ final class KeyboardUITests: XCTestCase {
 		XCUIDevice.shared.orientation = .portrait
 	}
 
+	/// The sizes of an open screen: an iPad stands for the inner screen of a foldable, and no other phone takes them.
+	func testGivesAnOpenScreenItsOwnSizes() {
+		func height(_ settings: String) -> CGFloat {
+			launch(settings)
+			_ = open("try")
+			XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+			return key("back").frame.height
+		}
+		let sizes = "\"height_openOpen\": 34, \"height_openWhole\": 34, \"height_openFold\": 34"
+		let usual = height(sizes)
+		let apart = height("\"openApart\": true, \(sizes)")
+		picture("open-apart")
+		if UIDevice.current.userInterfaceIdiom == .pad {
+			XCTAssertLessThan(apart, usual - 5)
+		} else {
+			XCTAssertEqual(apart, usual, accuracy: 0.5)
+		}
+	}
+
 	func testDrawsTheSettings() {
 		picture("home")
 		openSettings("look")
@@ -351,6 +398,29 @@ final class KeyboardUITests: XCTestCase {
 		reset.tap()
 		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeDown() }
 		XCTAssertEqual(width.value as? String, whole)
+	}
+
+	/// Opens, types and opens the pages as a user does, for the figures the keyboard writes in its log (run-simulator.mjs).
+	func testTypesForTheMeasures() {
+		for ground in ["", "image"] {
+			launch("\"back\": \"\(ground)\"")
+			for _ in 0..<4 {
+				_ = open("try")
+				press("KeyT", "KeyE", "space", "KeyC", "KeyT", "space", "KeyE", "KeyC", "space", "back")
+				app.buttons["bar-hide"].tap()
+				XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+			}
+			_ = open("try")
+			for page in ["emoji", "clips"] {
+				openPage(page)
+				XCTAssertTrue(app.collectionViews[page == "emoji" ? "emojis" : page].waitForExistence(timeout: KeyboardUITests.patience))
+				// The keyboard says what a page holds two seconds after it opened.
+				sleep(3)
+				openPage("page")
+			}
+			app.buttons["bar-hide"].tap()
+			XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+		}
 	}
 
 	/// What the search finds opens its page on the row found.

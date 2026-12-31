@@ -621,6 +621,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_learned_words.ahk"] := true
 		Names["unit/dictionary/test_learned_words_page.ahk"] := true
 		Names["unit/dictionary/test_statistics_words.ahk"] := true
+		Names["unit/dictionary/test_system_languages.ahk"] := true
 		Names["unit/dictionary/test_words.ahk"] := true
 		Names["unit/dictionary/test_words_host.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
@@ -638,6 +639,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_screenshots_region.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_region_save.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_release.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_retries.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_workers.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_exact_travel.ahk"] := true
@@ -820,6 +822,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_settled_signs.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_spaced_quotes.ahk"] := true
+		Names["unit/hotstrings/engine/dynamic/typography/test_typography_pause.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_action_and_layout_rules.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_action_entry.ahk"] := true
 		Names["unit/hotstrings/engine/engine/test_app_scope.ahk"] := true
@@ -1871,6 +1874,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_unnamed_app.ahk"] := true
 		Names["unit/shortcuts/engine/test_clipboard_history_paste.ahk"] := true
+		Names["unit/shortcuts/engine/test_emoji_combination.ahk"] := true
 		Names["unit/shortcuts/engine/test_extension_results.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/test_keep_awake_library_window.ahk"] := true
@@ -2697,6 +2701,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words_page.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_statistics_words.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_system_languages.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
@@ -2714,6 +2719,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region_save.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_release.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_retries.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_workers.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_exact_travel.ahk
@@ -2896,6 +2902,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_same_as_lua.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_settled_signs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_spaced_quotes.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_typography_pause.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_action_and_layout_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_action_entry.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/engine/test_app_scope.ahk
@@ -3947,6 +3954,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_unnamed_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_clipboard_history_paste.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_emoji_combination.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_extension_results.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_keep_awake_library_window.ahk

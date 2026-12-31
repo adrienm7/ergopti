@@ -144,6 +144,18 @@
 			"not_testable": "Needs a person at the PC: the workflow window, its runs, assignments and Narrator."
 		},
 		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another device (cloud clipboard)",
+			"checks": [],
+			"not_testable": "Needs two devices on one Microsoft account and a person copying on the other one; the marks are unit-tested."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Win+. opens our emoji picker, the panel of Windows once deleted",
+			"checks": [],
+			"not_testable": "Needs a person pressing the combination and reading which panel opens; the default, the send level and the deleted row are unit-tested (test_emoji_combination)."
+		},
+		{
 			"id": "paste_woken_readers",
 			"title": "Pastes beside clipboard history",
 			"checks": [],

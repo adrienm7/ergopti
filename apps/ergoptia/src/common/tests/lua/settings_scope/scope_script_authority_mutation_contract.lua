@@ -225,7 +225,6 @@ local function adoption_stores(helpers)
 	end)
 end
 
-
 --- Which values and files are adopted at all.
 local function adoption_values(helpers)
 	local eq = helpers.assert_eq
@@ -278,7 +277,6 @@ local function adoption_values(helpers)
 		end
 	end)
 end
-
 
 --- Which rows a rewrite writes and how it refuses.
 local function rewrite_rows(helpers)
@@ -343,7 +341,6 @@ local function rewrite_rows(helpers)
 	end)
 end
 
-
 --- The receipt of exactly what a rewrite replaced.
 local function rewrite_receipts(helpers)
 	local eq = helpers.assert_eq
@@ -389,7 +386,6 @@ local function rewrite_receipts(helpers)
 	end)
 end
 
-
 --- Restoring only over its own bytes, around native leases.
 local function rollback_restores(helpers)
 	local eq = helpers.assert_eq
@@ -411,6 +407,9 @@ local function rollback_restores(helpers)
 		local world = build(AFTER)
 		eq({ Authority.restore_rewrite(receipt(world)), world.disk.config }, { true, SOURCE })
 		eq({ Authority.restore_rewrite(receipt(world)), world.take()[1] }, { true, { "write config ok" } }, "restored bytes are not written again")
+		local looked, read = 0, world.files.read_with_status
+		world.files.read_with_status = function(path) looked = looked + 1; return read(path) end
+		eq({ Authority.restore_rewrite(receipt(world)), looked }, { true, 1 }, "one look at a restored file is enough")
 		world.disk.config = "[later]\n"
 		eq({ Authority.restore_rewrite(receipt(world)), world.disk.config }, { false, "[later]\n" })
 		world.disk.config = nil
@@ -439,7 +438,6 @@ local function rollback_restores(helpers)
 		eq(world.take()[1], { "write config ok" })
 	end)
 end
-
 
 --- Removing a created file and verifying a receipt.
 local function rollback_removal(helpers)
@@ -478,7 +476,6 @@ local function rollback_removal(helpers)
 		eq(Authority.verify_rewrite(receipt(world, { noop = true, status = "ok" })), false)
 	end)
 end
-
 
 --- Registers the vectors in a driver suite.
 --- @param helpers table Driver test API.

@@ -49,7 +49,7 @@ The dictionary is the third text layer of the application, behind the
 hand-written hotstrings and before the AI predictions. It corrects a finished
 word from the words before it, offers how the word being typed ends, and learns
 the user's own words. It never changes a word that exists in a language
-the user types, and it is off by default on Windows, macOS and Linux. The design
+the user types. The correction is on by default, in the languages of the computer. The design
 page (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the
 sources of the words and the measures.
 
@@ -89,7 +89,8 @@ npm receives `src/node/index.js` and the word lists, without the engines:
 
 - `catalog/common/constants.toml`: the thresholds of the build, how much the
   computers correct and how a correction is counted.
-- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.
+- `catalog/common/limits.json`: the score of all the words of a language in the word engine of the phones; a generator
+  writes it for Java and Swift.
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
 - `catalog/common/dictionaries/`: the word lists with their sources, licenses and

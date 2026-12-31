@@ -75,7 +75,7 @@ end
 --- @param options table { engine, injector, now = function() -> ms, app = identity,
 ---   is_terminator = function(ch) -> boolean, blocks_text = function() -> boolean,
 ---   automation_mode = "field"|"window", observe_key = function(ms) -> idle,
----   record_hotstring = function(...) }
+---   apply_control = function(engine, key_name, detail, app_id), record_hotstring = function(...) }
 --- @return function character, function control
 function M.new(options)
 	local destination = { field = "owned" }
@@ -92,7 +92,7 @@ function M.new(options)
 		WordReset = { observe_key = options.observe_key or never, apply_typed_newline = nothing,
 			cascade_max_arrows = function() return 1 end, backspace_restore_enabled = function() return true end,
 			backspace_restore_window_ms = function() return 500 end,
-			apply_control = function() return "edited" end },
+			apply_control = options.apply_control or function() return "edited" end },
 		terminators_mod = { is_terminator = options.is_terminator, terminator_is_consumed = never },
 		_cached_app_id = options.app,
 	})

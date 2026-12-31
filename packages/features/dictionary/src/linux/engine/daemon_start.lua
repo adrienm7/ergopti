@@ -71,6 +71,7 @@ local function start_words(data_dir, daemon)
 			return require("dictionary.engine.word_downloads").files(listed, release, daemon.defer, later, arrived)
 		end,
 		statistics = function(owner) return statistics(data_dir, FileSystem.read, owner) end,
+		locales = function() return require("core.i18n.engine.i18n").system_locales() end,
 		-- The layout the daemon emulates, else what the keys of the system's own layout type.
 		keyboard = function()
 			local status = require("layouts.engine.registry.emulation").status()

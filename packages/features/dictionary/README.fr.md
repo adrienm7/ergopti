@@ -8,12 +8,12 @@ Des listes de mots en sept langues, pour vérifier, compléter et prédire des m
 
 ## Rôle
 
-<!-- translates: 25db8158e439 -->
+<!-- translates: 96bc82cda0bc -->
 
 Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la
 main et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du
 mot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue
-que l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception
+que l’utilisateur tape. La correction est activée par défaut, dans les langues de l’ordinateur. La page de conception
 (`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.
 
 Les pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`
@@ -49,12 +49,12 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 4a21a881229c -->
+<!-- translates: fe2808f625dc -->
 
 - `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
   façon de les compter.
-- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et
-  Swift.
+- `catalog/common/limits.json` : le score de tous les mots d’une langue dans le moteur de mots des téléphones ; un
+  générateur l’écrit pour Java et Swift.
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
 - `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les

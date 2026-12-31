@@ -11,7 +11,8 @@ local M = {}
 
 -- What each part asks of its driver.
 local NEEDS = {
-	watcher = { "every", "cancel", "count", "is_own", "holder", "front", "describe", "read", "pictures", "copied" },
+	watcher = { "every", "cancel", "count", "is_own", "holder", "front", "describe", "read", "fetch", "pictures",
+		"copied" },
 	window = { "later", "destination", "insert", "copy", "keys", "base64", "close" },
 	menu = { "get", "commit", "translate" },
 }

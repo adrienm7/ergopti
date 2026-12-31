@@ -13,6 +13,7 @@ package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
 	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local OwnChild = require("tests.support.core.own_child")
 local uv = require("luv")
 local Shell = require("core.process.adapters.shell_runner")
 local checks, failures = 0, 0
@@ -36,7 +37,7 @@ end
 local function absent(pid)
 	local accepted, _, code = uv.kill(-pid, 0)
 	assert(accepted == nil and code == "ESRCH", "native child group survived production cleanup")
-	assert(not uv.fs_stat("/proc/" .. pid), "native child was not reaped")
+	assert(OwnChild.reaped(pid), "native child was not reaped")
 end
 
 local function check(name, test)

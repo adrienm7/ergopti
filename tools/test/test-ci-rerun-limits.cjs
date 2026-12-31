@@ -391,6 +391,9 @@ global.setTimeout = (resolve, ms) => { (${note})('pause ' + ms); resolve(); };\n
 		fs.rmSync(posted);
 		const quiet = command({ GITHUB_STEP_SUMMARY: '' });
 		assert.equal(quiet.status, 0, quiet.stderr);
+		const nowhere = command({ GITHUB_REPOSITORY: '' });
+		assert.equal(nowhere.status, 1);
+		assert.match(nowhere.stderr, /Invalid repository\./);
 		const refused = command({ RUN_ID: 'x' });
 		assert.equal(refused.status, 1);
 		assert.match(refused.stderr, /Invalid run id\./);

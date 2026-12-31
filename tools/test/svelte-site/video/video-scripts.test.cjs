@@ -12,6 +12,7 @@
 
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
 const repoPaths = require('../../../lib/repo-paths.cjs');
@@ -390,6 +391,50 @@ assert.deepEqual(keyvizWebpack({ resolve: { extensions: [1], alias: { a: 'b' } }
 	resolve: { extensions: [1], alias: { a: 'b', ...aliases } }
 });
 assert.deepEqual(keyvizWebpack({ resolve: {} }), { resolve: { alias: aliases } });
+
+// ====================================================
+// ======= remotion.config.ts and styles.ts ===========
+// ====================================================
+
+/** What the studio is told, by the name of each setting. */
+const settings = {};
+const Config = new Proxy({}, { get: (_, name) => (value) => (settings[name] = value) });
+const bundling = () => 'bundling';
+h.load(path.posix.join('..', '..', 'remotion.config.ts'), {
+	stubs: {
+		'@remotion/cli/config': { Config },
+		[`./${['src', 'node', SCRIPTS, 'keyviz-webpack.mjs'].join('/')}`]: { keyvizWebpack: bundling }
+	}
+});
+assert.deepEqual(settings, {
+	setVideoImageFormat: 'jpeg',
+	setJpegQuality: 92,
+	setOverwriteOutput: true,
+	setChromiumOpenGlRenderer: 'angle',
+	setDelayRenderTimeoutInMilliseconds: 60000,
+	overrideWebpackConfig: bundling
+});
+
+/** A font as the film loads it: its family says what was asked. */
+const font = (name) => ({
+	loadFont: (style, { weights, subsets }) => ({
+		fontFamily: [name, style, weights.includes('400'), subsets.join('+')].join(' ')
+	})
+});
+const theme = './styles/theme.css';
+const styles = h.load('styles.ts', {
+	stubs: {
+		'@remotion/google-fonts/FiraCode': font('mono'),
+		'@remotion/google-fonts/NotoSans': font('sans'),
+		[theme]: {}
+	}
+});
+// The film writes accents, which the first subset alone does not have.
+assert.equal(styles.SANS, 'sans normal true latin+latin-ext');
+assert.equal(styles.MONO, 'mono normal true latin+latin-ext');
+const sheet = fs.readFileSync(path.resolve(repoPaths.abs('video', 'src', 'common'), theme), 'utf8');
+for (const name of [styles.BG_CLASS, styles.TOKENS_CLASS, styles.NAME_GRADIENT_CLASS])
+	assert.ok(sheet.includes(`.${name} {`), `no rule for .${name}`);
 
 let done = false;
 process.on('exit', () => {

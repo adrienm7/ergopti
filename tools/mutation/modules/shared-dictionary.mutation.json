@@ -4,12 +4,18 @@
 		{
 			"lane": "linux",
 			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
-			"tests": ["{dictionary.package}/tests/linux/unit/**/*.lua"]
+			"tests": [
+				"{dictionary.package}/tests/linux/unit/**/*.lua",
+				"{hotstrings}/tests/linux/unit/engine/template/test_admission.lua"
+			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
-			"tests": ["{dictionary.package}/tests/macos/unit/**/*.lua"]
+			"tests": [
+				"{dictionary.package}/tests/macos/unit/**/*.lua",
+				"{metrics}/tests/macos/unit/engine/physical/test_key_identity.lua"
+			]
 		}
 	],
 	"equivalents": []

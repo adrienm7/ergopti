@@ -290,6 +290,8 @@ two disagree in either direction.
 | `shortcuts.keyboard.primary_shift_v`                          | —               | n/a                                    | —                    |
 | `shortcuts.keyboard.primary_g`                                | n/a             | `evdev`, `uinput`                      | n/a                  |
 | `shortcuts.keyboard.meta_space`                               | n/a             | `evdev`, `uinput`                      | —                    |
+| `shortcuts.keyboard.meta_period`                              | n/a             | `evdev`, `uinput`                      | —                    |
+| `shortcuts.keyboard.primary_secondary_space`                  | —               | n/a                                    | n/a                  |
 | `shortcuts.sequences.release-left_ctrl-left_shift`            | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.sequence_settings.double_tap_window_ms`            | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.sequence_settings.next_key_timeout_ms`             | —               | `evdev`, `uinput`                      | —                    |
