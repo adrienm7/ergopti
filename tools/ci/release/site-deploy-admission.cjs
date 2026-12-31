@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { resolveSiteTarget, siteLot, siteLots } = require('../../dev/site/site-context.cjs');
 const { API_PAGE_SIZE } = require('../runner/github-api-page.cjs');
+const { withoutPhantomJobs } = require('../runner/phantom-jobs.cjs');
 const REPOSITORY = 'adrienm7/ergopti';
 const MAX_RECORDS = 1000;
 // A listing that moved between pages is re-read from page one at most this often.
@@ -279,7 +280,9 @@ async function selectSiteJobs(identity, readApi) {
 			writer: writer + ' — ' + siteLot(target)
 		}))
 	);
-	const jobs = await collect(readApi, prefix + '/runs/' + runId + '/jobs?filter=all', 'jobs');
+	const jobs = withoutPhantomJobs(
+		await collect(readApi, prefix + '/runs/' + runId + '/jobs?filter=all', 'jobs')
+	);
 	// Real receipt writers must agree with the human lot in the exact visible job name.
 	// Classify every row before choosing attempts so a failed rerun cannot hide old success.
 	const cells = stages.map(() => new Map(targets.map((name) => [name, []])));

@@ -79,6 +79,47 @@ TestWordFiles_ComeOnceAndChecked() {
 Test("word files: each comes once, and only the release's own bytes are kept (windows-words)",
 	TestWordFiles_ComeOnceAndChecked)
 
+; Replays common/tests/corpus/dictionary/word_files_vectors.json, as files_refusals_contract.lua does for macOS and Linux.
+TestWordFiles_SayWhatDidNotCome() {
+	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\word_files_vectors.json", "UTF-8"))
+	Levels := Map("debug", "DEBUG", "info", "INFO", "warning", "WARNING", "error", "ERROR")
+	Assert(Document["cases"].Length > 0, "the shared cases are read")
+	Replay(Row, Dir) {
+		Asked := [], Laters := [], Lines := []
+		Files := WordFiles(Dir . "\words", [_WDT_Offer("fr", "les mots")], (Code) => 0,
+			(Url, Path, Bytes, OnDone) => Asked.Push(OnDone), (Fn) => Laters.Push(Fn))
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		try {
+			Files.Sync(["fr"])
+			for Index, Answer in Row["answers"] {
+				if Index > 1
+					Laters.RemoveAt(1).Call()
+				AssertEqual(Index, Asked.Length, Row["name"] . ": one try each time")
+				Asked[Index].Call(false, Answer["why"], Answer.Get("offline", false), Answer.Get("status", 0))
+				Assert(InStr(Lines[Lines.Length], "[" . Levels[Answer["level"]] . "]") > 0
+					&& InStr(Lines[Lines.Length], Answer["told"]) > 0, Row["name"] . ": " . Lines[Lines.Length])
+				AssertTrue(Files.Failed("fr"), "the menu says that they are missing")
+			}
+		} finally LoggerClearTestSink()
+	}
+	for Row in Document["cases"]
+		_WDT_InFolder(Replay.Bind(Row))
+}
+Test("word files: what does not come is told as every computer tells it (word-files-not-yet)",
+	TestWordFiles_SayWhatDidNotCome)
+
+TestWordFiles_TheTransferSaysWhatTheServerAnswered() {
+	Told := []
+	_WordFiles_Follow({ WaitForResponse: (*) => true, Status: 404 }, (Answer*) => Told.Push(Answer))
+	AssertEqual(1, Told.Length, "told once")
+	AssertFalse(Told[1][1])
+	AssertEqual("HTTP 404", Told[1][2])
+	AssertFalse(Told[1][3], "a server that answers is no missing network")
+	AssertEqual(404, Told[1][4], "the answer itself, not its text")
+}
+Test("word files: the transfer gives the answer of the server as a number (word-files-not-yet)",
+	TestWordFiles_TheTransferSaysWhatTheServerAnswered)
+
 TestWordFiles_EarlierVersionStaysUntilTheNext() {
 	Check(Dir) {
 		Asked := []

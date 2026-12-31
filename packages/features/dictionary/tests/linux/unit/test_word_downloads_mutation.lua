@@ -163,7 +163,8 @@ local function register_download()
 			fetched(ports, world, operation_double(false))
 			local asked = world.asked[1]
 			helpers.assert_eq({ asked[1], asked[2], asked[3], asked[4], type(asked[5]), asked.n }, { "https://example.org/a", {},
-				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true }, "function", 5 })
+				"/data/a.part.gz", { timeout_ms = 900, max_download_bytes = 10, owner = TAG, https_only = true,
+					failure_log_level = "caller" }, "function", 5 })
 		end)
 	end)
 
@@ -209,8 +210,8 @@ local function register_download()
 				{ { ok = 1, status = 200 }, "200", false }, { { ok = false, status = 0, error = "timeout" }, "timeout", false },
 				{ 3, "no result" }, { nil, "no result" },
 			}) do
-				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = case[3] == nil and 2 or 3, false, case[2],
-					case[3] } }, case[2])
+				helpers.assert_eq(fetched(ports, world, operation_double(true, case[1])), { { n = case[3] == nil and 2 or 4, false, case[2],
+					case[3], case[3] ~= nil and case[1].status or nil } }, case[2])
 			end
 			local mute = operation_double(true)
 			mute.settled_result = function() error({}, 0) end

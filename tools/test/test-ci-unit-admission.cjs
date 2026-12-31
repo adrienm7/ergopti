@@ -147,6 +147,22 @@ function aForeignOrMissingJobIsRefused() {
 	])
 		refused(jobs(more), says('foreign or future Unit execution'));
 	refused(jobs({}, job(UNIT, { id: 9 })), says('ambiguous latest Unit execution'));
+	// GitHub can list a job twice when it started it once; only that record is left out.
+	const at = { created_at: '2026-01-01T00:00:00Z' };
+	const phantom = {
+		...at,
+		id: 9,
+		status: 'queued',
+		conclusion: null,
+		completed_at: null,
+		runner_id: null,
+		steps: []
+	};
+	assert.equal(select(jobs(at, job(UNIT, phantom))).menus.job_id, '1');
+	refused(
+		jobs(at, job(UNIT, { ...phantom, runner_id: 4 })),
+		says('ambiguous latest Unit execution')
+	);
 }
 
 function theWriterStepDecides() {

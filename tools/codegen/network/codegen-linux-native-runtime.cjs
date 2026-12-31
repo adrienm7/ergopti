@@ -267,10 +267,12 @@ function flatpakModules(data) {
 				'/app/bin/krb5-config --libs gssapi'
 			],
 			// The app signs in to a proxy as a client: the servers of Kerberos, their
-			// database and the sample programs never run in it.
+			// database and the sample programs never run in it. Nor does kinit, linked to the
+			// database: the session signs in outside the app.
 			cleanup: [
 				'/sbin',
 				'/bin/kadmin',
+				'/bin/kinit',
 				'/bin/ktutil',
 				'/bin/sclient',
 				'/bin/sim_client',

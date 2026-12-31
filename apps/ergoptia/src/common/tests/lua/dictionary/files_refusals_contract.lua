@@ -40,7 +40,8 @@ local function words_over(changes, body)
 	}
 	for name, change in pairs(changes) do deps[name] = change end
 	Recorder.with_modules({ [WORD_FILES] = false, [LOGGER] = logger }, function()
-		require(WORD_FILES).new(deps):sync({ "fr" })
+		state.files = require(WORD_FILES).new(deps)
+		state.files:sync({ "fr" })
 		body(state)
 	end)
 end
@@ -55,6 +56,40 @@ local function sealed_ports(changes)
 	}
 	for name, change in pairs(changes) do ports[name] = change end
 	return ports
+end
+
+--- What every computer says of the words that do not come, one try after the other.
+local function told_cases(helpers)
+	local Json = require("core.text.engine.json")
+	local NativePath = require("core.fs.engine.native_path")
+	local shared = debug.getinfo(1, "S").source:gsub("^@", "")
+	for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
+	local handle = assert(io.open(shared .. "/tests/corpus/dictionary/word_files_vectors.json", "rb"))
+	local cases = assert(Json.decode(handle:read("*a"))).cases
+	handle:close()
+	local variants = { debug = "debug", info = "info", warning = "warn", error = "error" }
+	helpers.assert_true(#cases > 0, "the shared cases are read")
+	for _, case in ipairs(cases) do
+		helpers.it("says of the words that do not come: " .. case.name, function()
+			local answer = 0
+			words_over({
+				list = function() return {} end,
+				fetch = function(_, _, _, done)
+					answer = answer + 1
+					local given = case.answers[answer]
+					done(false, given.why, given.offline, given.status)
+				end,
+			}, function(state)
+				for index, expected in ipairs(case.answers) do
+					if index > 1 then state.retry() end
+					helpers.assert_eq(answer, index, "one try each time")
+					helpers.assert_eq(state.lines[#state.lines],
+						variants[expected.level] .. " dictionary.word_files " .. expected.told)
+					helpers.assert_eq(state.files:failed("fr"), true, "the menu says that they are missing")
+				end
+			end)
+		end)
+	end
 end
 
 local function word_cases(helpers)
@@ -127,7 +162,10 @@ end
 --- Registers the cases.
 --- @param helpers table The suite's helpers.
 function M.register(helpers)
-	helpers.describe("files of the dictionary: the words of a language", function() word_cases(helpers) end)
+	helpers.describe("files of the dictionary: the words of a language", function()
+		word_cases(helpers)
+		told_cases(helpers)
+	end)
 	helpers.describe("files of the dictionary: the learned words", function() learned_cases(helpers) end)
 end
 
