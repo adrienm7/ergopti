@@ -332,13 +332,6 @@
 				"why": "moving-picture"
 			}
 		],
-		"Glide.java": [
-			{
-				"at": "if (deep == LONGEST) return;",
-				"missed": 1,
-				"why": "shipped-data"
-			}
-		],
 		"Held.java": [
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
@@ -667,10 +660,6 @@
 			}
 		],
 		"Workflows.java": [
-			{
-				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
-				"why": "shipped"
-			},
 			{
 				"at": "} catch (IOException | JSONException e) { throw new IllegalStateException(e);",
 				"why": "shipped"
