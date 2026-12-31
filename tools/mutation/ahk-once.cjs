@@ -88,10 +88,15 @@ function definedNames(source, functions) {
 	);
 }
 
+/** The sources of the driver among its files: neither its tests nor what others wrote. */
+const driverSources = (files) =>
+	files.filter((file) => file.endsWith('.ahk') && !/\/(?:tests|vendor)\//.test(file));
+
 /**
  * Finds, among the other sources of the driver, those with a static value that runs code of a
  * module. A member says too little to count: many objects have a « Call » or a « Close ».
- * @param {Map<string, string>} others The text of each other source.
+ * @param {Map<string, string>} others The text of each source; one of the module, or a copy
+ *   of it, is none of the others.
  * @param {string[]} module The texts of the module.
  * @returns {string[]} The files to measure with the module.
  */
@@ -100,6 +105,7 @@ function ownersBeyond(others, module) {
 		module.flatMap((source) => [...definedNames(source, listFunctions(source))])
 	);
 	return [...others]
+		.filter(([, source]) => !module.includes(source))
 		.filter(([, source]) =>
 			onceValues(source, listFunctions(source)).some(({ direct }) =>
 				direct.some((name) => defined.has(name))
@@ -238,4 +244,4 @@ class OnceCredit {
 	}
 }
 
-module.exports = { addAll, OnceCredit, onceEdits, onceValues, ownersBeyond };
+module.exports = { addAll, driverSources, OnceCredit, onceEdits, onceValues, ownersBeyond };

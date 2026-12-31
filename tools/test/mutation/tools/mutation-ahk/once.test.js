@@ -12,7 +12,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { addAll, OnceCredit, onceValues, ownersBeyond } from '../../../../mutation/ahk-once.cjs';
+import {
+	addAll,
+	driverSources,
+	OnceCredit,
+	onceValues,
+	ownersBeyond
+} from '../../../../mutation/ahk-once.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
 
 /** The values noted in a function holding some lines. */
@@ -49,6 +55,13 @@ test('a source whose static value runs code of a module is measured with it', ()
 	const module = ['Build() => 1\n', 'class Shop {\n}\n'];
 	assert.deepEqual(ownersBeyond(others, module), ['calls.ahk', 'makes.ahk', 'reads.ahk']);
 	assert.deepEqual(ownersBeyond(others, []), []);
+	const own = others.get('calls.ahk');
+	assert.deepEqual(ownersBeyond(others, [...module, own]), ['makes.ahk', 'reads.ahk'], 'a copy');
+});
+
+test('a source of the driver is no test, no other kind of file and nothing others wrote', () => {
+	const files = ['w/a.ahk', 'w/a.json', 'w/tests/b.ahk', 'w/vendor/c.ahk', 'w/vendors.ahk'];
+	assert.deepEqual(driverSources(files), ['w/a.ahk', 'w/vendors.ahk']);
 });
 
 /** Sources numbered as a lane numbers them, by file name. */

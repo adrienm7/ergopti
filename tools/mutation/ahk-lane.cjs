@@ -36,7 +36,7 @@ const { BatchJudge } = require('./ahk-batch.cjs');
 const { childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
 const { confirmKill, passed, readOutcome } = require('./ahk-confirm.cjs');
 const { Coverage } = require('./ahk-coverage.cjs');
-const { ownersBeyond } = require('./ahk-once.cjs');
+const { driverSources, ownersBeyond } = require('./ahk-once.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
@@ -86,23 +86,6 @@ function numberFunctions(mutated, files) {
 			const ids = functions.map((found) => numbered.push(found));
 			return [file, { paths: twins(file, files), source, functions, ids }];
 		})
-	);
-}
-
-/**
- * The driver's sources outside a module whose static values run code of it: the tests of
- * their functions can kill a mutant there (ahk-once.cjs).
- * @param {string[]} covered The sources of the module.
- * @param {string[]} files Every file of the tree.
- * @param {string[]} driver Those of the driver.
- */
-function beyondModule(covered, files, driver) {
-	const own = new Set(covered.flatMap((file) => twins(file, files)));
-	const isOther = (file) =>
-		file.endsWith('.ahk') && !/\/(?:tests|vendor)\//.test(file) && !own.has(file);
-	return ownersBeyond(
-		new Map(driver.filter(isOther).map((file) => [file, read(file)])),
-		covered.map(read)
 	);
 }
 
@@ -456,7 +439,9 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 	const watched = files.filter((file) =>
 		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
 	);
-	const measured = [...covered, ...beyondModule(covered, files, watched)];
+	// The tests of a function outside the module can kill a mutant its static value runs.
+	const others = new Map(driverSources(watched).map((file) => [file, read(file)]));
+	const measured = [...covered, ...ownersBeyond(others, covered.map(read))];
 	const sources = numberFunctions(measured, files);
 	const session = wine.openSession(roots.length);
 	const states = runner.killStates();
