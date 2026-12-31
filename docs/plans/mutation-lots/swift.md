@@ -580,7 +580,7 @@ Tests in new files; two small faults found and repaired, told at the end. Every 
 configuration was judged by a second reader who tried to refute it. One came later
 (`OwnedSuspendedImageGuardian` 321, the third `&&`): its reason is that of `SuspendedImageProxyRelay` 233.
 
-The fourteen files are at **96.51 %** (9,529 dead of 9,874 judged), measured 31 December with
+The fourteen files are at **96.69 %** (9,547 dead of 9,874 judged), measured 31 December with
 `--check-equivalents`. What is not dead is in one of five groups:
 
 | Group                                       | Mutants              |
@@ -588,7 +588,7 @@ The fourteen files are at **96.51 %** (9,529 dead of 9,874 judged), measured 31 
 | (a) a test on Linux can still kill it       | 0                    |
 | (b) only a Mac can judge it                 | 314 and 23 never run |
 | (c) equivalent, declared with its proof     | 660                  |
-| (d) needs a change of the launcher's source | 22                   |
+| (d) needs a change of the launcher's source | 4                    |
 | (e) an instant that no test can choose      | 8                    |
 
 **(a) How a refusal of the system is ordered.** An earlier version of this page said that no test
