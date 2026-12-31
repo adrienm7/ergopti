@@ -22,10 +22,6 @@ import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 import { EVEN, isSound } from './sound-row.mjs';
 
-const { default: layerWords } = await import(
-	pathToFileURL(repoPaths.abs('tools.lib', 'layouts', 'layer-vocabulary.cjs'))
-);
-
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
@@ -447,9 +443,9 @@ function checkedPages() {
 function layers() {
 	fs.writeFileSync(
 		path.join(RESOURCES, 'layer_vocabulary.json'),
-		JSON.stringify(layerWords.layerVocabulary())
+		JSON.stringify(makeData.layerVocabulary())
 	);
-	const advised = layerWords.RECOMMENDED_PATH;
+	const advised = makeData.advisedLayer;
 	fs.copyFileSync(advised, path.join(RESOURCES, path.basename(advised)));
 }
 

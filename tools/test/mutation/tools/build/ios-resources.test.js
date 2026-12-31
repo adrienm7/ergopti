@@ -111,13 +111,9 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
 	box.plant(
 		`${ANDROID}/tools/make-data.cjs`,
-		'module.exports = { statistics: () => ({ days: 30 }) };'
+		`module.exports = { statistics: () => ({ days: 30 }), layerVocabulary: () => ({ version: 1 }), advisedLayer: ${JSON.stringify(box.at('layers/advised.toml'))} };`
 	);
 	box.plant('layers/advised.toml', 'the advised layer');
-	box.plant(
-		'tools.lib/layouts/layer-vocabulary.cjs',
-		`module.exports = { layerVocabulary: () => ({ version: 1 }), RECOMMENDED_PATH: ${JSON.stringify(box.at('layers/advised.toml'))} };`
-	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
 	for (const language of ['french', 'english'])

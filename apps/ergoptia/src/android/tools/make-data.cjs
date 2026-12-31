@@ -23,7 +23,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
-const { layerVocabulary } = require(repoPaths.abs('tools.lib', 'layouts', 'layer-vocabulary.cjs'));
+const { RECOMMENDED_PATH, layerVocabulary } = require(
+	repoPaths.abs('tools.lib', 'layouts', 'layer-vocabulary.cjs')
+);
 const { sequences } = require('./sequence-texts.cjs');
 const { texts: workflows } = require('./workflow-texts.cjs');
 
@@ -327,4 +329,13 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });
+module.exports = Object.freeze({
+	// What the layers of the computers may name, and the one Ergopti advises: iOS carries both too.
+	advisedLayer: RECOMMENDED_PATH,
+	layerVocabulary,
+	settingsPages,
+	sharedClass,
+	statistics,
+	texts,
+	tuning
+});

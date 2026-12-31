@@ -9,9 +9,7 @@ import android.view.KeyEvent;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -55,15 +53,6 @@ final class Actions {
 	/** How much of the text on each side of the cursor is read at most, to find the end of its line. */
 	private static final int LINE = 4000;
 
-	/** The actions of the shared list done here from the text around the cursor. */
-	private static final List<String> TEXTS = Arrays.asList(
-		"paraprev",
-		"paranext",
-		"selectparaprev",
-		"selectparanext",
-		"selectline",
-		"selectpara"
-	);
 	/** The actions that every field does by a key, with its modifiers. */
 	private static final Map<String, int[]> KEYS = new HashMap<String, int[]>();
 
@@ -97,9 +86,14 @@ final class Actions {
 
 	/** Whether run() or keys() does it. */
 	static boolean has(String id) {
-		if (edits(id) || KEYS.containsKey(id) || TEXTS.contains(id)) return true;
+		if (edits(id) || KEYS.containsKey(id) || reaches(id)) return true;
 		for (String a : IDS) if (a.equals(id)) return true;
 		return false;
+	}
+
+	/** Whether the action goes to, or selects, a line or a paragraph that is found in the text around the cursor. */
+	private static boolean reaches(String id) {
+		return id.startsWith("para") || id.startsWith("selectpara") || id.equals("selectline");
 	}
 
 	/** Whether the action changes the text, so that the history must keep what was there. */

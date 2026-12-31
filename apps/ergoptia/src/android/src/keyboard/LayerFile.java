@@ -41,18 +41,17 @@ final class LayerFile {
 	}
 
 	/** Why the text is no layer file. */
+	@SuppressWarnings("serial")
 	private static final class Refused extends Exception {
-
-		private static final long serialVersionUID = 1L;
 
 		Refused(String why) {
 			super(why, null, false, false);
 		}
 	}
 
+	@SuppressWarnings("serial")
 	private static final class Failure extends Exception {
 
-		private static final long serialVersionUID = 1L;
 		final String reason;
 
 		Failure(String code, String reason) {
@@ -89,7 +88,7 @@ final class LayerFile {
 		try {
 			read(new Reader(text).all);
 		} catch (Refused e) {
-			refuse("toml_invalid", "", "", "", "");
+			refuse("toml_invalid");
 		}
 	}
 
@@ -120,11 +119,11 @@ final class LayerFile {
 		Object meta = all.get(META),
 			version = meta instanceof Map ? table(meta).get(VERSION) : null;
 		if (version == null) {
-			refuse("schema_version_missing", "", "", "", "");
+			refuse("schema_version_missing");
 			return;
 		}
 		if (!(version instanceof Number) || ((Number) version).doubleValue() != Shared.LayerVocabulary.VERSION) {
-			refuse("schema_version_unsupported", "", "", "", "");
+			refuse("schema_version_unsupported");
 			return;
 		}
 		for (String key : table(meta).keySet()) if (!key.equals(VERSION)) refuse(FIELD, "", META, key, "");
@@ -140,6 +139,11 @@ final class LayerFile {
 	@SuppressWarnings("unchecked")
 	private static Map<String, Object> table(Object value) {
 		return (Map<String, Object>) value;
+	}
+
+	/** The whole file is refused. */
+	private void refuse(String code) {
+		refuse(code, "", "", "", "");
 	}
 
 	private void refuse(String code, String layer, String section, String key, String reason) {
@@ -432,9 +436,7 @@ final class LayerFile {
 			if (word.equals("true") || word.equals("false")) return word.equals("true");
 			if (word.matches("[+-]?(0|[1-9](_?[0-9])*)")) {
 				String number = word.replace("_", "");
-				if (number.replaceFirst("^[+-]", "").length() > Shared.LayerVocabulary.DIGITS) throw new Refused(
-					"a number too long"
-				);
+				if (number.replaceFirst("^[+-]", "").length() > Shared.LayerVocabulary.DIGITS) throw new Refused("too long");
 				return Double.valueOf(number);
 			}
 			if (word.matches("[+-]?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")) return Double.valueOf(word);
