@@ -203,5 +203,15 @@ public class EngineLimitsTest {
 		Assert.assertEquals("parle", corrected(e, new Context("il", "me", "parles"), "fort"));
 		Assert.assertNull(corrected(e, new Context("", "me", "parle"), "fort"));
 		Assert.assertEquals("bonjour", e.join(new Context("", "bon", "jour"), "tout", NORMAL).text);
+		// Only two pieces of letters, the last in lower case, are one word cut in two.
+		for (String[] two : new String[][] {
+			{ "bon", "" },
+			{ "bon", "j0ur" },
+			{ "bon", "Jour" },
+			{ "bon", "j’our" },
+			{ "3", "jour" },
+			{ "b’on", "jour" },
+		})
+			Assert.assertNull(two[0] + " " + two[1], e.join(new Context("", two[0], two[1]), "tout", NORMAL));
 	}
 }
