@@ -42,6 +42,11 @@ class Confirmations {
 		this.told.add(line);
 	}
 
+	/** Whether these tests were asked, and are red without any mutant: a run of theirs stops there. */
+	refused(name) {
+		return this.green.get(name) === false;
+	}
+
 	/**
 	 * Whether a test that failed once kills the mutant.
 	 * @param {string} name The test, or the tests, that failed.
