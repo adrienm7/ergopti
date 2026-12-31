@@ -910,7 +910,6 @@ public class Clavier
 
 	/** The handles that size the keyboard, over its keys. */
 	void handles() {
-		if (stage == null) return;
 		view.stop();
 		closeList();
 		raise();

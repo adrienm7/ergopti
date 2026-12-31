@@ -262,6 +262,30 @@ public class LeastPartsTest extends Bench {
 		assertFalse(s.chosen());
 	}
 
+	/** On a screen too small for two halves, the card says why the mode for the thumbs does nothing. */
+	@Test
+	public void noRoomForTheThumbs() {
+		Activity a = Robolectric.buildActivity(Reglages.class).setup().get();
+		for (boolean parts : new boolean[] { true, false }) {
+			LinearLayout l = new LinearLayout(a);
+			Ui ui = new Ui(a);
+			ui.begin(l);
+			Stands.settings(
+				ui,
+				Posture.UPRIGHT,
+				parts,
+				new Act() {
+					void run() {}
+				}
+			);
+			List<TextView> texts = new ArrayList<>();
+			walk(l, new ArrayList<>(), texts);
+			boolean says = false;
+			for (TextView t : texts) says |= Shared.Modes.TEXTS_NO_THUMBS.contentEquals(t.getText());
+			assertEquals(!parts, says);
+		}
+	}
+
 	private static void walk(View w, List<SeekBar> bars, List<TextView> texts) {
 		if (w instanceof SeekBar) bars.add((SeekBar) w);
 		else if (w instanceof TextView) texts.add((TextView) w);

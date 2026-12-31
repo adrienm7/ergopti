@@ -337,6 +337,46 @@ public class SettingsLimitsTest extends Bench {
 		Assert.assertNull(says(all(), "Passer à deux mains"));
 	}
 
+	/** The digits over the letters have no row to show, and a keyboard whose halves are together no gap to size. */
+	@Test
+	@Config(qualifiers = "w800dp-h900dp-notnight-320dpi")
+	public void whatHasNothingToSize() {
+		prefs().edit().putBoolean(Over.DIGITS, false).commit();
+		open(Reglages.SHAPE);
+		Assert.assertNotNull(says(all(), "Rangée des chiffres"));
+		prefs().edit().putBoolean(Over.DIGITS, true).commit();
+		open(Reglages.SHAPE);
+		Assert.assertNull(says(all(), "Rangée des chiffres"));
+		String gap = "Écart entre les deux moitiés";
+		Mode.WHOLE.use(prefs());
+		a = page();
+		prefs()
+			.edit()
+			.putString("center" + Mode.WHOLE.key, "")
+			.putString("center" + Mode.SPLIT.key, "")
+			.commit();
+		open(Reglages.SIZE);
+		Assert.assertNull(says(all(), gap));
+	}
+
+	/** The halves of a narrow screen part in the mode for the thumbs: as far as chosen, or as is usual. */
+	@Test
+	public void theGapOfTheThumbs() {
+		prefs()
+			.edit()
+			.putString(Stand.WHERE + Posture.UPRIGHT.end, Modes.THUMBS)
+			.putString("centerFold", "")
+			.commit();
+		for (int own : new int[] { 0, 20 }) {
+			prefs()
+				.edit()
+				.putInt("gap" + Mode.NARROW.key, own)
+				.commit();
+			open(Reglages.SIZE);
+			Assert.assertNotNull(says(all(), "Écart entre les deux moitiés"));
+		}
+	}
+
 	/** A column of the user's own is a choice beside the ready-made ones. */
 	@Test
 	public void aColumnOfTheUser() {

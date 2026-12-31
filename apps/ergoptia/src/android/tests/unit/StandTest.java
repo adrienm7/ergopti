@@ -758,6 +758,73 @@ public class StandTest {
 		Assert.assertTrue(Sizing.of(t.v.seen(), m).height < height);
 	}
 
+	/** Each narrower keyboard starts again with the width of the first day, which a wide screen has larger. */
+	private void firstDay(int side, int floating) {
+		SharedPreferences p = Store.prefs(t.k);
+		for (String where : new String[] { Modes.LEFT, Modes.FLOAT }) {
+			boolean floats = where.equals(Modes.FLOAT);
+			int first = floats ? floating : side;
+			use(where);
+			Resizing now = new Resizing(p, stand(), stage);
+			now.step(Sizing.RIGHT, -1);
+			Assert.assertNotEquals(where, "" + first, now.value(Sizing.RIGHT));
+			now.done();
+			stage.tries(null);
+			lay();
+			Assert.assertNotEquals(where, first, floats ? stand().floatWidth() : stand().sideWidth());
+			now = new Resizing(p, stand(), stage);
+			now.reset();
+			Assert.assertEquals(where, "" + first, now.value(Sizing.RIGHT));
+			now.done();
+			stage.tries(null);
+			lay();
+			Assert.assertEquals(where, first, floats ? stand().floatWidth() : stand().sideWidth());
+		}
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void theFirstDayOfAPhone() throws Exception {
+		start(1170, 2580);
+		firstDay(Shared.Modes.SIZES_SIDE_NARROW, Shared.Modes.SIZES_FLOAT_NARROW);
+		// The top of a keyboard for one hand sizes its keys, as on the whole width; its left edge has no handle, and would do
+		// as the right one.
+		use(Modes.LEFT);
+		Resizing now = new Resizing(Store.prefs(t.k), stand(), stage);
+		int height = now.sizes.height,
+			across = now.across;
+		now.step(Sizing.TOP, 1);
+		Assert.assertEquals(height + 1, now.sizes.height);
+		now.step(Sizing.LEFT, -1);
+		Assert.assertTrue(now.across < across);
+		stage.tries(null);
+		int high = stage.getHeight();
+		stage.tries(null);
+		lay();
+		Assert.assertEquals("nothing was tried", high, stage.getHeight());
+	}
+
+	/** An unfolded screen gets sizes of its own, once: the second time the switch is on already. */
+	@Test
+	@Config(qualifiers = OPEN)
+	public void sizedUnfolded() throws Exception {
+		start(1837, 2047);
+		firstDay(Shared.Modes.SIZES_SIDE_WIDE, Shared.Modes.SIZES_FLOAT_WIDE);
+		use(Stand.FULL);
+		SharedPreferences p = Store.prefs(t.k);
+		Assert.assertFalse(p.getBoolean(Lying.OPEN_APART, false));
+		for (int i = 1; i < 3; i++) {
+			int height = Sizing.of(t.v.seen(), t.v.mode()).height;
+			Resizing now = new Resizing(p, stand(), stage);
+			now.step(Sizing.TOP, 1);
+			now.done();
+			stage.tries(null);
+			lay();
+			Assert.assertTrue(p.getBoolean(Lying.OPEN_APART, false));
+			Assert.assertEquals(height + 1, Sizing.of(t.v.seen(), t.v.mode()).height);
+		}
+	}
+
 	/** A word begun in one mode ends in another. */
 	@Test
 	@Config(qualifiers = PHONE)
