@@ -443,7 +443,7 @@ _ConfigWriteTerminalCancelShutdown(Bundle) {
 
 _ConfigWriteLeaseOwns(Token, Path := unset) {
 	static TargetIssuer := _ConfigWriteLeaseTryAcquire, TerminalIssuer := _ConfigWriteTerminalTryAcquire
-	static StateOwner := _ConfigWriteLeaseState, DataOwner := _ConfigWriteLeaseDataObject
+	static DataOwner := _ConfigWriteLeaseDataObject
 	; Integer zero is an internal activity query, not an issued target token.
 	; An actual bundle is also distinct from its admitted three-field targets.
 	if !DataOwner.Call(Token, ["key", "id", "kind"])
@@ -468,7 +468,6 @@ _ConfigWriteLeaseCurrent(Path) {
 
 /** Checks an actual native-issued terminal bundle and its exact target token. */
 _ConfigWriteTerminalOwnsExact(Bundle, Path) {
-	static Issuer := _ConfigWriteTerminalTryAcquire, Select := _ConfigWriteLeaseSelectOwner
 	static DataOwner := _ConfigWriteLeaseDataObject
 	; The issuer's private activity query/member-token result is not a bundle.
 	if !DataOwner.Call(Bundle, ["id", "kind", "tokens", "authorized", "shutdown_claimed"])
