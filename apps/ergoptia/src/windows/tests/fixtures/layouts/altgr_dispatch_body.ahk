@@ -4,7 +4,7 @@
 ; MODULE: AltGr Dispatch Body
 ; DESCRIPTION:
 ; The real AltGr layer module between recording ports. The child owns
-; GetKeyState, so a case says which keys are physically down: a suite cannot
+; the key state, so a case says which keys are physically down: a suite cannot
 ; hold AltGr, and the dispatcher refuses to type while it is up.
 ; ==============================================================================
 
@@ -12,6 +12,7 @@ global _Down := Map(), _Log := [], _ResyncKey := ""
 global _TapHoldKeyIsDown := (Name, Mode) => _Down.Has(Name), _TH_SyntheticHeldKeys := Map()
 
 GetKeyState(Name, Mode := "") => _Down.Has(Name)
+KS_IsDown(Name) => _Down.Has(Name)
 KS_IsHeld(Name) => _Down.Has(Name)
 KS_AltGrKeyName() => "RAlt"
 GameChatMode_TryResyncChord(Sc) => Sc == _ResyncKey
