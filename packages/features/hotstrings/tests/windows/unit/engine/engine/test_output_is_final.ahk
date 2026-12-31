@@ -772,9 +772,7 @@ _HOF_RealSession(Primitive, Origin) {
 	Result := Map()
 	try {
 		Window.Show("w460 h130")
-		WinActivate("ahk_id " . Window.Hwnd)
-		Assert(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000),
-			"the owned window must take the foreground before keys are injected")
+		TestWindowInFront(Window.Hwnd)
 		Edit.Focus()
 		for Key in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
 			AssertFalse(GetKeyState(Key, "P"), "release " . Key . " before the interactive test")

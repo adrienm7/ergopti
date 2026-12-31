@@ -283,8 +283,7 @@ _NER_WindowWithoutFocus() {
 	Thrown := 0
 	try {
 		Window.Show()
-		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000))
+		TestWindowInFront(Window.Hwnd)
 		Field.Focus()
 		DllCall("User32\SetFocus", "Ptr", 0, "Ptr")
 		try _TextSenderNativeFocus()
