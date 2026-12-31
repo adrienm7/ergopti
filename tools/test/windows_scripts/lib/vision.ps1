@@ -19,6 +19,8 @@ public static class See {
 	public static void Assemblies() {
 		if (set) return; set = true;
 		AppDomain.CurrentDomain.AssemblyResolve += (sender, asked) => {
+			// PowerShell asks for what it compiles by a name of its own, now and then: no script asked for it.
+			if (!asked.Name.StartsWith("Windows.") && (!asked.Name.Contains("PublicKeyToken=") || asked.Name.Contains("PublicKeyToken=null"))) return null;
 			var name = new AssemblyName(asked.Name); Told.Add("assembly " + name.Name);
 			if (name.Name == Missing) return null;
 			if (asked.Name.StartsWith("Windows.")) return typeof(See).Assembly;

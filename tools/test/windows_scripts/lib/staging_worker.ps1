@@ -15,6 +15,8 @@ using System.Collections.Generic;
 using Microsoft.Win32.SafeHandles;
 public static class Staging {
 	public static ulong Now;
+	/// The look at the clock at which the time is over; 0 for never.
+	public static int Late, Looks;
 	public static string Folder, File;
 	public static List<string> Leases = new List<string>();
 }
@@ -25,7 +27,7 @@ public class Lease : IDisposable {
 	public void Dispose() { Staging.Leases.Add("close " + System.IO.Path.GetFileName(path)); if (!string.IsNullOrEmpty(Refusal)) throw new System.IO.IOException(Refusal); }
 }
 public static class ErgoptiUpdaterMonotonicClock {
-	public static ulong GetTickCount64() { return Staging.Now; }
+	public static ulong GetTickCount64() { Staging.Looks++; return Staging.Late > 0 && Staging.Looks >= Staging.Late ? 9000000 : Staging.Now; }
 	public static Lease OpenStagingDirectory(string path) { return new Lease(path); }
 	public static string StagingIdentity(object handle, bool directory) {
 		if ((handle is Lease) != directory) throw new InvalidOperationException("Staged file kind was refused.");
@@ -43,7 +45,7 @@ $Digest = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().Comp
 A folder where the driver made the two files, and the inputs it then gives.
 #>
 function New-Staging([hashtable]$Change = @{}) {
-	[Staging]::Now = 5000; [Staging]::Folder = '0000002a:0000000000000001'; [Staging]::File = '0000002a:0000000000000007'; [Staging]::Leases.Clear()
+	[Staging]::Now = 5000; [Staging]::Late = 0; [Staging]::Looks = 0; [Staging]::Folder = '0000002a:0000000000000001'; [Staging]::File = '0000002a:0000000000000007'; [Staging]::Leases.Clear()
 	[Lease]::Refusal = $null
 	$World.Lines = [Collections.Generic.List[string]]::new()
 	$World.Bytes = $Contents

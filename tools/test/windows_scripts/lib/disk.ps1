@@ -60,7 +60,7 @@ namespace IO {
 		/// As the .NET of Windows PowerShell, for which « *.exe » is every extension that starts so.
 		public static string[] GetFiles(string folder, string pattern) {
 			Disk.Note("list", folder);
-			return System.IO.Directory.GetFiles(folder, pattern.EndsWith(".exe") ? pattern + "*" : pattern);
+			return System.IO.Directory.GetFiles(folder, pattern.Contains("*") && pattern.EndsWith(".exe") ? pattern + "*" : pattern);
 		}
 	}
 }
