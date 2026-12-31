@@ -164,7 +164,7 @@ const PIPELINE = [
 	//   - codegen:prompt-builder:ahk → prompt_builder.ahk (string-delimiter bug fixed)
 	// contracts.json is already gated by test:port-compliance (with line-ending
 	// normalisation). There is no macOS prompt-builder generator: the driver
-	// requires the shared Lua module directly (see macos/_generated/README.md).
+	// requires the shared Lua module directly (see macos/README.md).
 	{
 		name: 'codegen:terminators — regenerate terminators.{ahk,lua}',
 		run() {

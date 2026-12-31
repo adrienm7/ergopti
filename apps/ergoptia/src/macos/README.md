@@ -113,3 +113,21 @@ Hard-won gotchas live in
 [`../../../../docs/memory/README.md`](../../../../docs/memory/README.md). Work that is
 known but not done lives in the gate that measures it: each ratchet under
 `tools/test/` carries its own count and, in its header, what would move it.
+
+## Generated files
+
+`_generated/` holds what the build writes for this system; never edit it by hand.
+`tools/build/generators/generators.cjs` names the script of each file, and `npm run gen`
+runs them all. What a reader may miss:
+
+- `config_template.toml` has no reader at run time: it is this system's projection of the
+  common template, checked against its schema and shipped in every `.app`. The field launch
+  gate and the start-up test seed a neutral configuration with it.
+- `registry_limits.lua` holds the byte limits of the modules that load before
+  `infra.timings`: the log transport, the TOML cache and the shell runner.
+- Every entry of `features_manifest.lua` carries a `description_key` that only the Windows
+  menu reads. It stays because `tools/test/test-manifest-parity.cjs` compares the two files.
+- There is no `terminators.lua`: the catalogue is generated once, in the `layouts` package,
+  and `hotstrings/engine/expander/terminators.lua` gives access to it.
+- There is no `prompt_builder.lua`: this driver requires the shared Lua module. AutoHotkey
+  cannot, so only Windows has a generated copy.

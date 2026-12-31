@@ -74,3 +74,16 @@ Hard-won gotchas live in
 [`../../../../docs/memory/README.md`](../../../../docs/memory/README.md). Work that is
 known but not done lives in the gate that measures it: each ratchet under
 `tools/test/` carries its own count and, in its header, what would move it.
+
+## Generated files
+
+`_generated/` holds what the build writes for this system; never edit it by hand.
+`tools/build/generators/generators.cjs` names the script of each file, and `npm run gen`
+runs them all. What a reader may miss:
+
+- `personal_shortcuts.ahk` is not in the repository: the editor of personal shortcuts writes
+  it on the user's computer.
+- `prompt_builder.ahk` is the shared Lua module translated, since AutoHotkey cannot require
+  a Lua file.
+- `exe_version_info.ahk` holds compiler directives only.
+- `registry_limits.ahk` holds the byte limits read before the timing registry loads.
