@@ -369,10 +369,26 @@ local function cancel_warmup_timer(slot_name)
 	return false
 end
 
+--- Tells whether a pause or a reset superseded a warmup while it armed a timer,
+--- and releases that timer: arming one first retries the cleanups the system
+--- refused, which can run the observer of an older timer on the spot.
+--- @param handle table The timer just armed, not yet in its slot.
+--- @param generation integer Warmup generation read before the arming.
+--- @return boolean superseded The slots and the intention then belong to a newer owner.
+local function superseded_while_arming(handle, generation)
+	if generation == _warmup_gen then return false end
+	local ok, result = xpcall(function() return TimerScheduler.cancel(handle) end, debug.traceback)
+	if not ok or result ~= true then
+		Logger.error(LOG, "The timer of a superseded warmup could not be released: %s.", tostring(result))
+	end
+	return true
+end
+
 --- Schedules one generation-fenced warmup retry with exact timer ownership.
 --- @param model_name string Model identifier.
 --- @param profile table|nil Active profile.
---- @return boolean committed True only when the retry timer was armed.
+--- @return boolean settled True when the retry timer was armed, or when a pause or a
+---         reset superseded this warmup meanwhile; false when nothing will retry it.
 local function schedule_warmup_retry(model_name, profile)
 	if cancel_warmup_timer("retry") ~= true then
 		Logger.error(LOG, "Warmup retry refused — predecessor retry cleanup remains pending.")
@@ -393,6 +409,7 @@ local function schedule_warmup_retry(model_name, profile)
 			M.warmup(model_name, profile)
 		end)
 	end, debug.traceback)
+	if retry_committed == true and superseded_while_arming(retry_handle, retry_generation) then return true end
 	if type(retry_handle) == "table" and retry_handle.timer ~= nil then
 		_warmup_retry_timer = retry_handle
 	end
@@ -876,6 +893,7 @@ stage_warmup_resume = function(snapshot, pause_epoch, delay_sec, acquire_retries
 			end
 		end)
 	end, debug.traceback)
+	if resume_committed == true and superseded_while_arming(resume_handle, resume_generation) then return false end
 	if type(resume_handle) == "table" and resume_handle.timer ~= nil then
 		_warmup_resume_timer = resume_handle
 	end
@@ -947,6 +965,8 @@ function M.resume_warmup()
 			Logger.error(LOG, "resume_warmup() refused to stage without a pause snapshot.")
 			return false
 		end
+		-- This stage replaces an older wait, whose end would cancel it.
+		_warmup_settlement_recovery = nil
 		return stage_warmup_resume(snapshot, pause_epoch)
 	end
 	return activate_warmup_snapshot(snapshot, pause_epoch)
@@ -1187,8 +1207,13 @@ function M.warmup(model_name, profile)
 	local reoffered_snapshot = _warmup_pause_snapshot
 	local function consume_reoffered_snapshot()
 		-- A snapshot of an explicit stop outlives this call: resume restores it.
-		if reoffered_snapshot and _warmup_pause_snapshot == reoffered_snapshot
-			and reoffered_snapshot.was_stopped ~= true then
+		if not reoffered_snapshot or _warmup_pause_snapshot ~= reoffered_snapshot
+			or reoffered_snapshot.was_stopped == true then return end
+		if _warmup_stopped then
+			-- The pause still lasts: its resume starts from this snapshot, without the
+			-- warmup that was just answered.
+			reoffered_snapshot.was_active = false
+		else
 			_warmup_pause_snapshot = nil
 		end
 	end
@@ -1416,6 +1441,7 @@ function M.warmup(model_name, profile)
 			end
 		end)
 	end, debug.traceback)
+	if timeout_committed == true and superseded_while_arming(_wt_handle, my_warmup_gen) then return false end
 	if type(_wt_handle) == "table" and _wt_handle.timer ~= nil then
 		_warmup_timeout = _wt_handle
 	end

@@ -43,6 +43,18 @@ local function stage_beside_recovery(world, api, double)
 end
 
 helpers.describe("MLX warmup canceled resume stage", function()
+	helpers.it("is not canceled by the activation it replaced", function()
+		with_routes(function(world, api, double)
+			stage_beside_recovery(world, api, double)
+			double.observer()
+			helpers.assert_eq(#world.live(0), 1, "the late settlement leaves the newer stage")
+			double.debt = false
+			local before = sent(world)
+			Steps.commit_resume(world)
+			helpers.assert_eq(sent(world), before + 1)
+		end)
+	end)
+
 	for name, release in pairs({
 		["was canceled"] = function() end,
 		["had already stopped"] = function(world, stage) world.settle_timer(stage.handle) end,
@@ -51,8 +63,8 @@ helpers.describe("MLX warmup canceled resume stage", function()
 			with_routes(function(world, api, double)
 				local stage = stage_beside_recovery(world, api, double)
 				release(world, stage)
-				double.observer()
-				helpers.assert_eq(#world.live(), 0, "the late settlement released the stage")
+				api.pause_warmup()
+				helpers.assert_eq(#world.live(), 0, "a new pause released the stage")
 				world.paused = false
 				local before = sent(world)
 				stage.fn()
