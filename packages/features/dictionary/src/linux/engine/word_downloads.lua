@@ -12,9 +12,11 @@
 local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
+local Logger = require("core.logger.engine.shim")
 local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
+local LOG = "dictionary.word_downloads"
 local OWNER = "dictionary.word_files"
 
 --- Calls done once, whichever of its callers comes first.
