@@ -17,6 +17,8 @@
  *    test that came later.
  * 3. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
+ * 4. A path is a template: `{id}` is a folder of manifest/paths.json and
+ *    `{app.file_stem}` a name of manifest/products.json.
  * ==============================================================================
  */
 
@@ -24,13 +26,23 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { REPO_ROOT, expand } = require('../lib/repo-paths.cjs');
+const products = require('../lib/product/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const { REPO_ROOT } = repoPaths;
 
 const CONFIG_SUFFIX = '.mutation.json';
 const LANES = ['linux', 'macos', 'windows', 'node', 'go', 'python', 'shell'];
 const MIN_REASON = 20;
 // What makes a pattern more than one path.
 const WILDCARD = /[*?[\]{}()!+@\\]/;
+
+/**
+ * The path a template names. `{app.file_stem}` is a name of manifest/products.json, so
+ * that a file named after the product is listed without spelling the product.
+ */
+const expand = (template) =>
+	repoPaths.expand(template.replace(/\{app\.(\w+)\}/g, (_, field) => products.name('app', field)));
 
 /** Refuses an object holding another key than the ones listed. */
 function onlyKeys(value, keys, where) {
@@ -93,4 +105,4 @@ function readConfig(file) {
 	return { file: where, targets, equivalents };
 }
 
-module.exports = { CONFIG_SUFFIX, readConfig };
+module.exports = { CONFIG_SUFFIX, expand, readConfig };

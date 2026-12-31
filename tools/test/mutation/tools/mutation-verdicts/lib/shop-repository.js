@@ -27,6 +27,7 @@ const RUN_LIMIT_MS = 60000;
 export const LUA = 'return a == 1\n';
 const COPIED = [
 	'manifest/paths.json',
+	'manifest/products.json',
 	'package.json',
 	...['lib', 'mutation', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
 ];

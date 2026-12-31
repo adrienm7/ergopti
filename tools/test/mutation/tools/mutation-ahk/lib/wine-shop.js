@@ -27,6 +27,7 @@ const RUN_LIMIT_MS = 300000;
 export const DRIVER = expand('{ergoptia.windows}');
 const COPIED = [
 	'manifest/paths.json',
+	'manifest/products.json',
 	'package.json',
 	...['lib', 'mutation', 'test/lib', 'test/validate-ahk-suite-manifest.cjs'].map((name) =>
 		expand(`{tools}/${name}`)
