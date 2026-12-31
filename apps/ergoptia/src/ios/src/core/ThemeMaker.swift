@@ -6,10 +6,8 @@ public struct ThemeMaker: Equatable, Sendable {
 	/// A color as red, green and blue, from 0 to 255.
 	typealias Point = SIMD3<Int>
 
-	private static let whole = 100
-	/// A sixth of the turn of the hues, in as many steps as a channel has.
-	private static let sixth = 256
-	private static let turn = 6 * sixth
+	/// The whole turn of the hues: six parts, each in as many steps as a channel has.
+	private static let turn = 6 * Tuning.Create.hueStep
 	private static let light = Point(299, 587, 114)
 
 	let top, back, key, ink, accent: Point
@@ -18,10 +16,10 @@ public struct ThemeMaker: Equatable, Sendable {
 	init(_ color: Point, isDeep: Bool) {
 		let (black, white) = (Point.zero, Point(repeating: 255))
 		let (far, near) = isDeep ? (black, white) : (white, black)
-		func mixed(_ other: Point, _ percent: Int) -> Point {
-			(color &* (ThemeMaker.whole - percent) &+ other &* percent &+ ThemeMaker.whole / 2) / ThemeMaker.whole
-		}
 		typealias Is = Tuning.Create
+		func mixed(_ other: Point, _ percent: Int) -> Point {
+			(color &* (Is.whole - percent) &+ other &* percent &+ Is.whole / 2) / Is.whole
+		}
 		top = mixed(far, isDeep ? Is.deepTop : Is.paleTop)
 		back = mixed(far, isDeep ? Is.deepBack : Is.paleBack)
 		key = mixed(far, isDeep ? Is.deepKey : Is.paleKey)
@@ -72,7 +70,7 @@ public struct ThemeMaker: Equatable, Sendable {
 			default: far = red - green + 4 * width
 			}
 			// Half a part further: the reds stand on both sides of 0, and are one hue.
-			let hue = (far * sixth / width + turn / hues / 2) % turn * hues / turn
+			let hue = (far * Tuning.Create.hueStep / width + turn / hues / 2) % turn * hues / turn
 			weights[hue] += width
 			sums[hue] = sums[hue] &+ point &* width
 		}

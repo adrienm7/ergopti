@@ -358,6 +358,8 @@ public enum Tuning {
 		public static let hues: Int = 12
 		public static let gray: Int = 24
 		public static let side: Int = 48
+		public static let whole: Int = 100
+		public static let hueStep: Int = 256
 	}
 
 	public enum Scene {

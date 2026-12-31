@@ -8,10 +8,8 @@ import android.content.SharedPreferences;
  */
 final class ThemeMaker {
 
-	private static final int WHOLE = 100,
-		/** A sixth of the turn of the hues, in as many steps as a channel has. */
-		SIXTH = 256,
-		TURN = 6 * SIXTH;
+	/** The whole turn of the hues: six parts, each in as many steps as a channel has. */
+	private static final int TURN = 6 * Shared.Tuning.CREATE_HUE_STEP;
 
 	private ThemeMaker() {}
 
@@ -20,9 +18,10 @@ final class ThemeMaker {
 	}
 
 	private static int mix(int a, int b, int percent) {
-		int r = Palette.BLACK;
+		int r = Palette.BLACK,
+			whole = Shared.Tuning.CREATE_WHOLE;
 		for (int i = 0; i < 3; i++) r |=
-			((channel(a, i) * (WHOLE - percent) + channel(b, i) * percent + WHOLE / 2) / WHOLE) << (8 * i);
+			((channel(a, i) * (whole - percent) + channel(b, i) * percent + whole / 2) / whole) << (8 * i);
 		return r;
 	}
 
@@ -76,7 +75,7 @@ final class ThemeMaker {
 			if (width == 0) continue;
 			int far = high == r ? g - b + (g < b ? 6 * width : 0) : high == g ? b - r + 2 * width : r - g + 4 * width,
 				// Half a part further: the reds stand on both sides of 0, and are one hue.
-				hue = ((((far * SIXTH) / width + TURN / hues / 2) % TURN) * hues) / TURN;
+				hue = ((((far * Shared.Tuning.CREATE_HUE_STEP) / width + TURN / hues / 2) % TURN) * hues) / TURN;
 			lively += width;
 			weights[hue] += width;
 			for (int i = 0; i < 3; i++) sums[hue][i] += (long) channel(p, i) * width;

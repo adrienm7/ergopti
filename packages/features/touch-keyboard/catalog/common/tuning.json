@@ -303,7 +303,9 @@
 		"paleAccent": 30,
 		"hues": 12,
 		"gray": 24,
-		"side": 48
+		"side": 48,
+		"whole": 100,
+		"hueStep": 256
 	},
 	"scene": {
 		"width": 1000,
