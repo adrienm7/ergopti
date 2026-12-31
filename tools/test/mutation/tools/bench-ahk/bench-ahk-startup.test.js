@@ -171,7 +171,7 @@ test('menu latency drops the pump, reuses one fixture and reads only new log lin
 	await run.run().main();
 	assert.equal(run.seen.used.length, 0);
 	const [first, second] = run.seen.boots;
-	assert.equal(first.entry, ENTRY.replace('650', '0'));
+	assert.equal(first.entry, ENTRY.replace(PUMP, 'StartupSmokeBoot.PumpAsWizard(0)'));
 	assert.equal(path.basename(first.options.env.LOCALAPPDATA), 'reload');
 	assert.equal(second.options.env.LOCALAPPDATA, first.options.env.LOCALAPPDATA);
 	assert.deepEqual(first.config, ['mine.toml']);
