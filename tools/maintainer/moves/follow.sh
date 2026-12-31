@@ -17,14 +17,14 @@
 # 3. That tree is the landed one plus the work of the branch, by construction.
 #    The landed groups are then recorded as merged, unread.
 #
-# USAGE: bash follow.sh <commit of the first group> <commit of the last group> <group>...
+# USAGE: bash follow.sh <commit of the first group> <last commit of the replay> <group>...
 #        A conflict in step 1 stops here: resolve it, commit, run this again.
 #        Then merge the rest of dev as usual.
 # ==============================================================================
 
 set -euo pipefail
 
-USAGE="usage: follow.sh <commit of the first group> <commit of the last group> <group>..."
+USAGE="usage: follow.sh <commit of the first group> <last commit of the replay> <group>..."
 FIRST="$(git rev-parse --verify "${1:?$USAGE}^{commit}")"
 LAST="$(git rev-parse --verify "${2:?$USAGE}^{commit}")"
 shift 2

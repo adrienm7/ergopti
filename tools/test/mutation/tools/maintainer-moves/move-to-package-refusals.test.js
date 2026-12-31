@@ -45,9 +45,15 @@ const exactly = (text) =>
 	new RegExp(`^move-to-package: ${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n$`);
 
 test('a command line that does not name one prepared folder is refused', (t) => {
-	const usage = exactly('usage: move-to-package.cjs <prepared folder> [--apply]');
-	for (const args of [[], ['--apply'], [PREPARED, PREPARED], [PREPARED, '--aply']])
-		refused(t, usage, { args });
+	const usage = exactly('usage: move-to-package.cjs <prepared folder> [--apply [--moves=<file>]]');
+	const wrong = [
+		[],
+		['--apply'],
+		[PREPARED, PREPARED],
+		[PREPARED, '--aply'],
+		[PREPARED, '--moves=']
+	];
+	for (const args of wrong) refused(t, usage, { args });
 });
 
 test('a move.json that says too little or too much is refused', (t) => {
