@@ -40,6 +40,9 @@ const EXEMPT_GLOBS = Object.freeze([
 	`${rel('packages')}/**/package.json`,
 	'apps/*/module.json',
 	'apps/*/package.json',
+	// The application is one of them, wherever the path manifest puts it.
+	repoPaths.rel(repoPaths.APP_ID, 'module.json'),
+	repoPaths.rel(repoPaths.APP_ID, 'package.json'),
 	// A Swift package names its targets' folders relative to itself, as its
 	// format requires, and can read no other file while it is loaded.
 	'**/Package.swift'
