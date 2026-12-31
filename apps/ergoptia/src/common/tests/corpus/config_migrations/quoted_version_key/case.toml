@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/quoted_version_key/case.toml
+
+[case]
+description = "a quoted version key is the same TOML key as the plain one: the file is migrated from the version it names, not from the unstamped one."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 2
+to_version = 3

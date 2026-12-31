@@ -1004,6 +1004,24 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 		[{ Section: "_meta", Key: "schema_version", Value: Version }], [], Scan)["content"]
 }
 
+; Source with the quotes of a quoted version key taken off: TOML reads the same
+; key, while the records only address the plain spelling. The comments of [_meta]
+; and the place of the line stay.
+_ConfigMigratePlainStamp(Source, Scan) {
+	for Record in Scan.Records {
+		Header := Record.Header
+		if !(Header is Object) || Header.Array || !(Header.Section == "_meta") || Record.Key == "schema_version"
+				|| !(TOML_DecodeKey(Record.Key) == "schema_version")
+			continue
+		Text := Scan.Bom
+		for Index, Line in Scan.Lines
+			Text .= (Index == Record.First ? StrReplace(Line.Text, Record.Key, "schema_version", true, , 1) : Line.Text)
+				. Line.Eol
+		return Text
+	}
+	return Source
+}
+
 ; Plans the migration of Source for Driver without I/O. Returns Map("outcome",
 ; "version", "detail") where outcome is "current", "migrated", "newer",
 ; "invalid", "unsupported" or "failed"; a "migrated" plan also carries the
@@ -1031,6 +1049,9 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 		Plan["outcome"] := Outcome
 		return Plan
 	}
+	Plain := _ConfigMigratePlainStamp(Source, Scan)
+	if !(Plain == Source)
+		Source := Plain, Scan := _ConfigMigrateRecordScan(Source)
 	; A hand-edited spelling of an addressed table (dotted keys, an inline
 	; table, quoted segments) is invisible to the flat model: without this the
 	; file was stamped current with the values the steps move still in place.

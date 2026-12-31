@@ -1445,6 +1445,30 @@ local function render(source, scan, before, after)
 	return candidate
 end
 
+--- The source with the quotes of a quoted version key taken off: TOML reads the
+--- same key, while the records only address the plain spelling. The comments of
+--- [_meta] and the place of the line stay.
+--- @param source string Exact file content.
+--- @param scan table Record scan of source.
+--- @return string
+local function plain_stamp(source, scan)
+	for _, record in ipairs(scan.records) do
+		if record.quoted and record.quoted.section == M.META_SECTION and record.quoted.key == M.VERSION_KEY then
+			local out = {}
+			for index, line in ipairs(scan.lines) do
+				local text = line.text
+				if index == record.first then
+					local from, to = text:find(record.key_text, 1, true)
+					text = text:sub(1, from - 1) .. M.VERSION_KEY .. text:sub(to + 1)
+				end
+				out[#out + 1] = text .. line.eol
+			end
+			return table.concat(out)
+		end
+	end
+	return source
+end
+
 --- Plans the migration of one config source for one driver, without I/O.
 --- @param source string Exact file content.
 --- @param registry table Validated registry.
@@ -1454,6 +1478,11 @@ end
 function M.plan(source, registry, driver, context)
 	local before, scan = M.model_from_source(source)
 	if not before then return { outcome = "failed", detail = scan } end
+	local plain = plain_stamp(source, scan)
+	if plain ~= source then
+		source = plain
+		before, scan = M.model_from_source(source)
+	end
 	local outcome, version = M.classify(before, registry)
 	if outcome ~= "migrate" then return { outcome = outcome, version = version } end
 	-- A hand-edited spelling of an addressed table (dotted keys, an inline

@@ -1,0 +1,9 @@
+# common/tests/corpus/config_migrations/quoted_version_key/expected.toml
+
+[_meta]
+# the version this file was written for
+schema_version = 3
+
+[gestures]
+first = 1
+renamed = 2

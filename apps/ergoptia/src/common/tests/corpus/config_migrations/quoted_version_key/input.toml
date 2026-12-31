@@ -1,0 +1,9 @@
+# common/tests/corpus/config_migrations/quoted_version_key/input.toml
+
+[_meta]
+# the version this file was written for
+"schema_version" = 2
+
+[gestures]
+first = 1
+second = 2
