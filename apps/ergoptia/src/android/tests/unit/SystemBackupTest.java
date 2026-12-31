@@ -400,4 +400,17 @@ public class SystemBackupTest {
 		Assert.assertFalse(came.exists());
 		Assert.assertEquals("what follows was done", 0, p.getInt(Memes.COUNT, 4));
 	}
+
+	/** A phone where nothing was typed, copied or chosen has its settings only, and one that receives nothing goes on. */
+	@Test
+	public void aPhoneThatWasNotUsed() throws Exception {
+		p.edit().putString("theme", "dark").putLong("moment", 5).commit();
+		for (int how : new int[] { SEALED, NEAR })
+			Assert.assertEquals(Arrays.asList("sauvegarde.json"), backup(how, LIMIT));
+		Assert.assertFalse(held(), held().contains("moment"));
+		Transport.TAKEN.clear();
+		anotherPhone();
+		Assert.assertFalse(p.contains("theme"));
+		Assert.assertEquals(0, p.getInt(Memes.COUNT, 4));
+	}
 }

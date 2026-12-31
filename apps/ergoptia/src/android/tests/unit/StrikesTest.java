@@ -362,4 +362,23 @@ public class StrikesTest extends Fingers {
 		for (int none : new int[] { KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_STAR })
 			Assert.assertNull(Strikes.step(none, KeyEvent.META_CTRL_ON));
 	}
+
+	/** The last key a shortcut may have ends it: nothing is asked but its action. */
+	@Test
+	public void theLongestShortcutEndsByItself() throws Exception {
+		strikes();
+		Reglages a = page();
+		a.show(Reglages.PHYSICAL);
+		settle();
+		press(a.getWindow().getDecorView(), Shared.Strikes.ADD);
+		choose("Des touches l’une après l’autre");
+		choose("Ctrl + …");
+		choose("K");
+		choose("S");
+		choose("Ctrl + …");
+		choose("C");
+		choose("E");
+		choose("Tout sélectionner");
+		Assert.assertEquals("[seq-primary_k-s-primary_c-e]", Strikes.triggers(Store.prefs(k)).toString());
+	}
 }
