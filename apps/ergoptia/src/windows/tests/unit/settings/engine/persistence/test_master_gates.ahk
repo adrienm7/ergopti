@@ -186,7 +186,7 @@ TestMasterGates_InvalidManifestDoesNotMutateCandidate() {
 	)
 	TapHoldCandidate := Map("keys", Map("space", Map("tap", "space")))
 	try {
-		DirCreate(FixtureRoot . "\menu\data")
+		DirCreate(FixtureRoot . "\menu\_generated")
 		FileAppend("{}", FixturePath, "UTF-8-RAW")
 		_SharedDir := FixtureRoot
 		CategoryEnabled["Hotstrings"] := true

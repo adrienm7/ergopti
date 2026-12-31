@@ -148,7 +148,7 @@ _TMLB_FromFile() {
 	global _SharedDir
 	Saved := _SharedDir
 	Dir := A_Temp . "\menu_tmlb_" . A_TickCount
-	DirCreate(Dir . "\menu\data")
+	DirCreate(Dir . "\menu\_generated")
 	File := Dir . "\menu\_generated\menu_manifest.json"
 	try {
 		_SharedDir := Dir
