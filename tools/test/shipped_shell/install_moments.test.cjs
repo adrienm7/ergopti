@@ -178,7 +178,7 @@ function receipts() {
 	check('a checkout whose folder cannot be entered builds nothing', () => {
 		const at = plantFedoraCheckout(cases);
 		const run = at.run(NO_SERVICE, failing('cd', '_prepare_source_network_runtime'));
-		assert.equal(run.status, 1);
+		assert.deepEqual([run.status, run.stderr], [1, '']);
 		assert.deepEqual(at.asked(), []);
 	});
 	check('a dangling stamp of the source is not written through', () => {
