@@ -12,6 +12,7 @@
 				"{keyboard.package}/tests/linux/unit/*.lua",
 				"{keyboard.package}/tests/linux/unit/layers/*.lua",
 				"{keyboard.package}/tests/linux/unit/tap_hold/*.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/writer/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/shortcuts/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
 				"{shortcuts}/tests/linux/unit/key_combinations/*.lua",
