@@ -55,14 +55,11 @@ Test("tray bootstrap: cold publication stays non-empty, truthful, and root-owned
 	_TBPT_ColdRootHasOneTruthfulOwner)
 
 _TBPI_CompiledAuthorityPrecedesPublication() {
-	global _SharedDir
 	Source := _DriverSourceNoComments()
 	Assert(InStr(Source, "#Include ../../common/menu/_generated/startup_tray_projection.ahk") > 0,
 		"the actual native helper must include the genuine generated shared owner")
-	ProjectionPath := _SharedDir . "\menu\_generated\startup_tray_projection.ahk"
-	Projection := _StripFullLineComments(FileRead(ProjectionPath, "UTF-8"))
-	Assert(Projection != "" && InStr(Projection, "SharedStartupTrayProjection(Locale)") > 0,
-		"the actual included generated shared owner must be readable and executable")
+	Assert(SharedStartupTrayProjection("en")["commands"].Length > 0,
+		"the actual included generated shared owner must be executable and name its commands")
 	for Name in ["_InstallNativeStartupTray", "_InstallSafeBootstrapTray"] {
 		Body := _DriverFuncBody(Name)
 		Projected := InStr(Body, "_TrayBootstrapProjectedRows(")
