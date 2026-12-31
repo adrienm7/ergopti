@@ -69,6 +69,7 @@ From repairs_powershell, to repair next (one container, with others): proxy exce
 
 - 25: proof_windows_hotstrings_b e1d7c7d8fa (final, archived, 100 % of 11,813; at the join keep integration-23's side for what it took from ac7f0fab97 and f483fc36a8; real Windows: the 18 tests listed on its page)
 - 25: settings_windows_replay_b finished (archived, no branch): 6,547 mutants, 0 survivors; 8 listed equivalents fell, their entries are to remove by the owner of settings-windows-fin: engine/io.ahk 901 (2), engine/migration/unused_keys.ahk 150 (2) and 152 (4); see replay/settings_windows_replay_b
+- 25: settings-windows-fin febe26ec4c (final: 28,246 mutants, 0 survivors; the 8 fallen entries of replay B are off the list). At the join with coverage_windows_end: finish.ahk has 7 survivors, their tests are ready on the lot page; webview.ahk to judge; migrate.ahk 1530 equivalent wants a second reader; run record:check-scans.
 
 ## Older text, 27 December
 
