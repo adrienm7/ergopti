@@ -926,7 +926,7 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: mutation_diagnostics --> **The diagnostic with a linked logs folder:** make the logs folder a symbolic link, then send a diagnostic: it holds the logs; as an ordinary user it says that it is not elevated.
 - [ ] <!-- field-point: mutation_menu_twins --> **Two menu rows with one caption:** give two personal hotstring files the same name: each row ticks and opens its own ([page](docs/plans/mutation-lots/menu-windows-engine.md)).
 - [ ] <!-- field-point: mutation_ai_pages --> **The AI pages of the menu:** with the AI off, gray rows give their reason; close the model browser, then the prompt editor, while they load: nothing stays open; two API entries whose names differ only by case stay two; accept a suggestion with the keyboard: its text is typed once.
-- [ ] <!-- field-point: mutation_powershell_repairs --> **An update and a download with exceptions to the proxy:** update from this version to the next: it installs; with `HTTPS_PROXY` set and `NO_PROXY=[::1]`, a download still ends; the step « Test the routing scripts under PowerShell 5.1 » of the CI is green.
+- [ ] <!-- field-point: mutation_script_repairs --> **An update and a download with exceptions to the proxy:** update from this version to the next: it installs; with `HTTPS_PROXY` set and `NO_PROXY=[::1]`, a download still ends; the step « Test the routing scripts under PowerShell 5.1 » of the CI is green.
 
 ## Layout matrix: features still to add (code work)
 

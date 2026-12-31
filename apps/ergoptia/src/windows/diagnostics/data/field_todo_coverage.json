@@ -1259,7 +1259,7 @@
 			"not_testable": "A person looks at the result on the real system."
 		},
 		{
-			"id": "mutation_powershell_repairs",
+			"id": "mutation_script_repairs",
 			"title": "An update and a download with exceptions to the proxy",
 			"checks": [],
 			"not_testable": "A person looks at the result on the real system."
