@@ -198,11 +198,7 @@ const PATH_ONLY = {
 		'repairs raw bytes, placeholders untouched',
 	[`${repoPaths.rel('tools')}/locale/fix_locale_control_chars_mutation_test.py`]:
 		'runs the repair over made-up catalogues',
-	[`${repoPaths.rel('tools')}/locale/inject-locales.cjs`]: 'writes catalogue entries',
-	[`${repoPaths.rel('tools')}/locale/translate_radio_labels.ps1`]: 'writes catalogue entries',
-	[`${repoPaths.rel('tools')}/locale/translate_welcome_keys.ps1`]: 'writes catalogue entries',
-	[`${repoPaths.rel('tools')}/locale/update_locales_onboarding.ps1`]: 'writes catalogue entries',
-	[`${repoPaths.rel('tools')}/locale/update_onboarding_style.ps1`]: 'writes catalogue entries'
+	[`${repoPaths.rel('tools')}/locale/inject-locales.cjs`]: 'writes catalogue entries'
 };
 
 // Where the shipped and build sources live; tests, history and generated

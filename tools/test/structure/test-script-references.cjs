@@ -37,7 +37,6 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const INSTALLED = 'it runs from the installed application, whose folders differ';
 const PUBLISHED = 'it runs from the published package, whose folders differ';
-const RETIRED = 'it was run once, on a folder that has gone since; kept until it is retired';
 
 /** The scripts whose climb is not from their place in the repository, each with its reason. */
 const ELSEWHERE = new Map([
@@ -75,11 +74,7 @@ const ELSEWHERE = new Map([
 	[
 		repoPaths.rel('tools', 'mutation', 'python_coverage.py'),
 		'it writes the two folders it names in its own copy'
-	],
-	[repoPaths.rel('tools', 'locale', 'translate_radio_labels.ps1'), RETIRED],
-	[repoPaths.rel('tools', 'locale', 'translate_welcome_keys.ps1'), RETIRED],
-	[repoPaths.rel('tools', 'locale', 'update_locales_onboarding.ps1'), RETIRED],
-	[repoPaths.rel('tools', 'locale', 'update_onboarding_style.ps1'), RETIRED]
+	]
 ]);
 
 /** The reader, on made-up scripts two folders deep. */
