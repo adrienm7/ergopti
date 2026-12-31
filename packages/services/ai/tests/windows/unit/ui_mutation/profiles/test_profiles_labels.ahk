@@ -97,6 +97,20 @@ _PRF_LabelBody() {
 }
 Test("profiles: the label of a user, built-in and unknown profile", _PRF_With.Bind(_PRF_LabelBody))
 
+; One damaged entry of the registry must not cost the user the whole menu.
+_PRF_DamagedRecordsBody() {
+	global _LLM_Menu
+	_LLM_Menu["user_profiles"] := ["u1", 5, [], _PRF_Profile("u1", "Mine")]
+	AssertEqual("Mine", LLM_Menu_GetProfileLabel("u1"), "the profile after the damaged entries is found")
+	AssertEqual("nobody", LLM_Menu_GetProfileLabel("nobody"), "an unknown id is still shown as is")
+	AssertEqual(t("llm.profile.basic.label"), LLM_Menu_GetProfileLabel("basic"), "a built-in keeps its label")
+	Rows := _LLM_Menu_ProfileCustomRows(Map(), Map("user_profiles", _LLM_Menu["user_profiles"]))
+	AssertEqual(1, Rows.Length, "only the readable profile has a row")
+	AssertEqual(1, InStr(Rows[1]["label"], "Mine"))
+}
+Test("profiles: a damaged entry of the registry is skipped (llm-profile-record-not-a-map)",
+	_PRF_With.Bind(_PRF_DamagedRecordsBody))
+
 _PRF_ChoicesBody() {
 	global _LLM_Menu, LLM_PROFILE_BUILTIN_ORDER
 	_LLM_Menu["user_profiles"] := [Map("label", "no id"), _PRF_Profile("u1", "Mine"), _PRF_Profile("u2")]

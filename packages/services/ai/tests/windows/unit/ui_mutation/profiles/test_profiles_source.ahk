@@ -93,7 +93,7 @@ Test("profiles source: a matching file is captured with a detached snapshot", _P
 
 _PRF_IdentityBody() {
 	Source := _PRF_Capture()
-	for Key in ["path", "content", "menu", "features"] {
+	for Key in ["path", "content", "present", "menu", "features"] {
 		Broken := Source.Clone()
 		Broken.Delete(Key)
 		AssertFalse(_LLM_Menu_ProfileSourceIdentity(Broken), "missing " . Key)

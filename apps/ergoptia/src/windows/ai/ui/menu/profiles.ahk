@@ -51,7 +51,7 @@ LLM_Menu_GetProfileLabel(id) {
 
 	; Check user profiles
 	for p in _LLM_Menu[ConfigLeaf.USER_PROFILES] {
-		if (p.Has("id") && p["id"] == id)
+		if (p is Map) && p.Has("id") && p["id"] == id
 			return p.Has("label") ? p["label"] : id
 	}
 
@@ -199,6 +199,8 @@ _LLM_Menu_ProfileCustomRows(SeenLabels, FrameState) {
 	Rows := []
 	user_profiles := FrameState[ConfigLeaf.USER_PROFILES]
 	for p in user_profiles {
+		if !(p is Map)
+			continue
 		pid         := p.Has("id") ? p["id"] : ""
 		base_plabel := p.Has("label") ? p["label"] : pid
 		hint := LLM_Menu_GetProfileHotkeyHint(pid)
@@ -332,7 +334,7 @@ _LLM_Menu_ProfilePorts(Port) {
 _LLM_Menu_ProfileSourceIdentity(Source) {
 	global ConfigurationFile, _LLM_Menu, Features
 	return Source is Map && Source.Get("path", 0) is String
-		&& Source.Get("content", 0) is String && Source.Get("present", -1) is Integer
+		&& Source.Get("content", 0) is String && Source.Has("present") && Source["present"] is Integer
 		&& (Source["present"] == 0 || Source["present"] == 1)
 		&& Source.Get("menu", 0) is Map && Source.Get("features", 0) is Map
 		&& ConfigurationFile == Source["path"] && _LLM_Menu == Source["menu"] && Features == Source["features"]

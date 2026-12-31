@@ -2751,20 +2751,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
-			"original": "-",
-			"replacement": "",
-			"reason": "The Get default only meets \"is Integer\"; -1, 1 and -2 all pass it, and the next condition reads Source[\"present\"] itself."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The Get default only meets \"is Integer\"; -1, 1 and -2 all pass it, and the next condition reads Source[\"present\"] itself."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "&& Source.Get(\"menu\", 0) is Map && Source.Get(\"features\", 0) is Map",
 			"original": "0",
 			"replacement": "1",
@@ -3164,7 +3150,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
+			"source": "&& Source.Get(\"content\", 0) is String && Source.Has(\"present\") && Source[\"present\"] is Integer",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The default of a source without content only meets « is String », which 1 fails as 0 does."
