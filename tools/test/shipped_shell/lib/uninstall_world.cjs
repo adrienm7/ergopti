@@ -24,6 +24,9 @@ const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { openStandIns, quote } = require('./moved_script.cjs');
 const { filesBelow } = require('./planted_files.cjs');
 
+// The rights of what a case plants, and of what the script writes, are not the host's.
+process.umask(0o022);
+
 const LINUX = appPath('linux');
 const HELPERS = [
 	'startup/desktop_entry.sh',

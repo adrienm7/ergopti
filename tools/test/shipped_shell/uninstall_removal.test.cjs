@@ -334,7 +334,8 @@ function rollbacks() {
 		);
 	});
 	for (const [name, make] of [
-		['another file', (lua) => `echo foreign > ${lua}`],
+		// Rights the installation never gives: the look below knows what came by them.
+		['another file', (lua) => `echo foreign > ${lua}; chmod 664 ${lua}`],
 		['a link', (lua) => `ln -s nowhere ${lua}`],
 		[
 			'a link to the same content',
