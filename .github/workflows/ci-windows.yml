@@ -755,7 +755,7 @@ jobs:
           check-latest: false
           cache: false
 
-      - name: Run the Go tests only Windows builds
+      - name: Run the native Go tests
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
         timeout-minutes: 5

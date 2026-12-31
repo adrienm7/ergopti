@@ -955,6 +955,7 @@ const STEP_CONDITIONS = [
 	// The proxy relay runs end to end once, in the native lot, with its Go pin.
 	[WINDOWS_BOX, 'integration-ahk', 'Read the pinned Go toolchain', WINDOWS_NATIVE_LOT],
 	[WINDOWS_BOX, 'integration-ahk', 'Install the pinned Go toolchain', WINDOWS_NATIVE_LOT],
+	[WINDOWS_BOX, 'integration-ahk', 'Run the native Go tests', WINDOWS_NATIVE_LOT],
 	[
 		WINDOWS_BOX,
 		'integration-ahk',
