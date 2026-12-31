@@ -28,7 +28,7 @@ not judged by the tool.
 - **The one not judged**: `shell_runner.ahk` line 1503, `Offset += ...` made `-=`.
   The mutant writes in front of the environment block and ends the process before a
   test can report, so no named test kills it. It is the only row of
-  `updater-windows.survivors.tsv`.
+  `updater-windows.survivors.tsv`. It is judged since, and killed: see `repairs-updater.md`.
 - **Kills kept from earlier runs, proved again alone** (`--prove-kept`): 10,827 to
   prove, 10,801 proved, 26 fell (25 in `self_update`, 1 in `shell_runner`). The 26
   were judged again and are killed. The kills of the four other files were judged

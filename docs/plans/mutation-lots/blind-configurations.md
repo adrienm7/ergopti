@@ -15,6 +15,10 @@ score: a source without its tests gives false survivors, never false kills. The 
 `hotstrings-linux*` on `mutation/last-hotstrings-lua-fin`. One name stays in the warning of
 `layouts`: `engine.utils`, which in the tests of the metrics is another module.
 
+`tools/mutation/uncovered-tests.cjs`, run with the checks of the tools, now refuses a
+configuration that leaves out all the tests of a package or of a source: see
+`repairs-updater.md`.
+
 24 configurations, 326 sources. The figures are the sources without any selected test, then
 the test files selected and the test files that name a source of the configuration.
 
