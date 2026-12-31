@@ -118,7 +118,7 @@ function plant(box, { rows, skipped, shared }) {
 	);
 	box.plant(
 		`${ANDROID}/tools/carried-files.cjs`,
-		`module.exports = { OFFLINE: 'offline', variant: () => process.env.PHONE_DATA || 'light' };`
+		`module.exports = { COMPLETE: 'complete', variant: () => process.env.PHONE_DATA || 'complete' };`
 	);
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
@@ -192,7 +192,10 @@ async function made(t, options = {}) {
 }
 
 test('all that the keyboard carries is written, and what an earlier build left is gone', async (t) => {
-	const { error, out, box, calls, files } = await made(t, { argv: [] });
+	const { error, out, box, calls, files } = await made(t, {
+		argv: [],
+		env: { PHONE_DATA: 'light' }
+	});
 	assert.equal(error, undefined);
 	assert.deepEqual(out, [`${ROWS.length} settings, light application.`]);
 	assert.deepEqual(files, ['nothing'], 'a light application holds no language');
@@ -235,12 +238,12 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	]);
 });
 
-test('an application for the tests or without network says which files it accepts', async (t) => {
-	const offline = await made(t, { argv: ['--test-key'], env: { PHONE_DATA: 'offline' } });
-	assert.equal(offline.error, undefined);
-	assert.deepEqual(offline.files, ['trial', 'carry']);
-	assert.deepEqual(offline.out, [`${ROWS.length} settings, offline application.`]);
-	assert.deepEqual(offline.box.json(`${CARRIED}/language_files.json`), { key: 'a throwaway key' });
+test('an application for the tests says which files it accepts', async (t) => {
+	const complete = await made(t, { argv: ['--test-key'] });
+	assert.equal(complete.error, undefined);
+	assert.deepEqual(complete.files, ['trial', 'carry']);
+	assert.deepEqual(complete.out, [`${ROWS.length} settings, complete application.`]);
+	assert.deepEqual(complete.box.json(`${CARRIED}/language_files.json`), { key: 'a throwaway key' });
 });
 
 test('the tests get the cases of every system and the shared data', async (t) => {
@@ -306,7 +309,7 @@ test('a profile sets each mode of the keyboard, in the words of iOS where it has
 test('« each » stands for every gesture and every key of a layer', async (t) => {
 	const rows = [...ROWS, { each: 'gestures' }, { each: 'layers' }];
 	const { box, out } = await made(t, { argv: [], rows });
-	assert.deepEqual(out, [`${ROWS.length + 5 + 2} settings, light application.`]);
+	assert.deepEqual(out, [`${ROWS.length + 5 + 2} settings, complete application.`]);
 	const added = box.json(`${CARRIED}/settings.json`).pages[0].rows.slice(ROWS.length);
 	assert.deepEqual(
 		added.map(({ id, default: usual, label }) => [id, usual, label]),

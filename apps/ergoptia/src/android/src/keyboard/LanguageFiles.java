@@ -48,7 +48,7 @@ final class LanguageFiles {
 		CARRIED = ".packed";
 	static final String HOTSTRINGS = "hotstrings";
 
-	/** Where the files of an offline application are; a test gives its own. */
+	/** Where the files of a complete application are; a test gives its own. */
 	interface Inside {
 		/** The names of the files, the catalog among them; none in a light application. */
 		String[] names() throws IOException;
@@ -145,6 +145,7 @@ final class LanguageFiles {
 	/** Forgets what was read, for the next application of a test. */
 	static void forget() {
 		keeper = null;
+		complete = null;
 		place = null;
 		running = null;
 		said = new Said();
@@ -167,6 +168,19 @@ final class LanguageFiles {
 			}
 		};
 	}
+
+	/** Whether the application carries its files, and so never goes on the Internet for them. */
+	static boolean complete(Context c) {
+		if (complete == null) try {
+			complete = java.util.Arrays.asList(inside(c).names()).contains(CATALOG);
+		} catch (IOException e) {
+			throw new IllegalStateException("files of the application", e);
+		}
+		return complete;
+	}
+
+	/** What complete() found: the pages ask it again and again. */
+	private static Boolean complete;
 
 	private static byte[] all(InputStream in) throws IOException {
 		try {
@@ -298,10 +312,11 @@ final class LanguageFiles {
 			tell(c, k, network(c, why), wrong);
 		}
 		tell(c, k, n, wrong);
-		later(c, k.tired(n) || k.catalog == null, why);
+		later(c, k.tired(n) || (k.catalog == null && !k.complete), why);
 	}
 
 	private static boolean due(Context c, FileKeeper k, Why why) {
+		if (k.complete) return false;
 		if (why == Why.ASKED || k.catalog == null) return true;
 		return why == Why.IDLE && looks(c, true).before(now()) == 0;
 	}
@@ -486,7 +501,7 @@ final class LanguageFiles {
 			},
 			Downloads.LISTENS_AFTER
 		);
-		if (watched.get() == c) return;
+		if (watched.get() == c || complete(c)) return;
 		watched = new WeakReference<Context>(c);
 		Downloads.watch(
 			c,
@@ -517,7 +532,7 @@ final class LanguageFiles {
 	static void rests(final Context c) {
 		stirs();
 		// Without a catalog, the tries follow one another by themselves.
-		if (!said.catalog) return;
+		if (!said.catalog || complete(c)) return;
 		if (looks(c, true).before(now()) != 0 && !(said.newer && !network(c, Why.IDLE).metered)) return;
 		quiet = new Runnable() {
 			public void run() {
@@ -610,9 +625,10 @@ final class LanguageFiles {
 		s.wrong = wrong;
 		for (FileCatalog.Entry e : p.fetch) {
 			boolean serves = p.serve.containsKey(e.slot());
-			s.newer |= serves;
+			s.newer |= serves && !k.complete;
 			if (serves) continue;
-			s.missing.put(
+			if (k.complete) s.missing.put(e.slot(), Shared.FreshWords.WAITS_NOT_CARRIED);
+			else s.missing.put(
 				e.slot(),
 				!n.lets(false)
 					? Shared.FreshWords.WAITS_SAVER.replace("{size}", size(e.bytes))
@@ -626,7 +642,9 @@ final class LanguageFiles {
 				e.getKey(),
 				e.getValue().equals(FileKeeper.NEEDS_APP)
 					? Shared.FreshWords.WAITS_NEEDS_APP
-					: Shared.FreshWords.WAITS_UNPUBLISHED
+					: k.complete
+						? Shared.FreshWords.WAITS_NOT_CARRIED
+						: Shared.FreshWords.WAITS_UNPUBLISHED
 			);
 		said = s;
 		tell();

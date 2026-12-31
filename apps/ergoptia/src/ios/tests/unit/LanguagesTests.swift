@@ -96,10 +96,14 @@ final class LanguagesTests: XCTestCase {
 
 	func testWhatThePagesSay() throws {
 		let texts = try FreshWords(json: Data(Fixtures.text("fresh_words.json").utf8))
-		XCTAssertTrue(texts.whatLeaves.contains("GitHub") && texts.whatLeaves.hasSuffix("ne se connecte jamais."))
+		let light = texts.whatLeaves(isComplete: false)
+		XCTAssertTrue(light.contains("GitHub") && light.contains("ne se connecte jamais."))
+		XCTAssertTrue(texts.whatLeaves(isComplete: true).contains("rien n’est téléchargé."))
+		for isComplete in [true, false] { XCTAssertTrue(texts.whatLeaves(isComplete: isComplete).hasSuffix("les voix d’iOS.")) }
 		XCTAssertTrue(texts.emojisWait("Clavier").contains("l’application Clavier"))
 		XCTAssertFalse(texts.emojisWait("Clavier").contains("{"))
 		XCTAssertFalse(texts.noFolder.isEmpty)
+		XCTAssertTrue(texts.text(.notCarried).hasPrefix("Cette version"))
 		let policy = try FilePolicy(json: Data(Fixtures.text("language_files.json").utf8))
 		XCTAssertEqual(policy.look.openRetrySeconds, policy.look.openRetrySeconds.sorted(), "each try waits longer")
 		XCTAssertLessThan(policy.transfer.silenceSeconds, policy.transfer.longestSeconds)

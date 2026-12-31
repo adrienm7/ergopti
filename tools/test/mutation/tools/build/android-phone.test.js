@@ -238,7 +238,10 @@ function opening(t, told, carried) {
 		fakes: {
 			fs,
 			'./phone.cjs': { ...Phone, OUT: out },
-			'./carried-files.cjs': { variant: () => (carried ? 'offline' : 'light') },
+			'./carried-files.cjs': {
+				COMPLETE: 'complete',
+				variant: () => (carried ? 'complete' : 'light')
+			},
 			'./measure-frames.cjs': {
 				spread: (values) => ({ median: Math.min(...values), most: Math.max(...values) })
 			},

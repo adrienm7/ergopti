@@ -18,7 +18,7 @@
  *     Refuses a folder whose signed catalog, or a file of its release, is not what a phone would accept.
  *
  *   node build-language-files.cjs carry <folder> [language...]
- *     Fills the folder an offline application carries: the published catalog and its files.
+ *     Fills the folder a complete application carries: the published catalog and its files.
  *   node build-language-files.cjs address      prints where the phones read the catalog
  *   node build-language-files.cjs licenses <folder>
  *     Adds the licenses of these files, under names that say so beside an application.
@@ -146,7 +146,7 @@ function check(policy, key, folder) {
 }
 
 /**
- * What an offline application carries: the published catalog, and its files of these kinds and languages.
+ * What a complete application carries: the published catalog, and its files of these kinds and languages.
  * A kind language_files.json does not name, a model for one, is never among them.
  * @param {object} policy language_files.json.
  * @param {string} key The public key of the applications.

@@ -93,21 +93,21 @@ test('the exit code of a tool is given back', () => {
 	}
 });
 
-test('an Android release holds the signed file and its checksum, the light one its bundle too', (t) => {
+test('an Android release holds the signed file and its checksum, the complete one its bundle too', (t) => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'android-release-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const out = path.join(root, 'out');
 	fs.mkdirSync(out);
 	const planted = {
+		'complete.apk': 'heavy',
 		'light.apk': 'signed',
-		'offline.apk': 'heavy',
 		'app.aab': 'bundle',
 		'map.txt': 'lines'
 	};
 	for (const [file, text] of Object.entries(planted)) fs.writeFileSync(path.join(out, file), text);
 	for (const [variant, text, more] of [
-		['light', 'signed', { 'app.aab': 'bundle' }],
-		['offline', 'heavy', {}]
+		['complete', 'heavy', { 'app.aab': 'bundle' }],
+		['light', 'signed', {}]
 	]) {
 		const to = path.join(root, 'new', variant);
 		const fakes = {
@@ -117,20 +117,24 @@ test('an Android release holds the signed file and its checksum, the light one i
 				VERSION_NAME: '1.2.3',
 				apkOf: (one) => `${one}.apk`
 			},
-			[ANDROID('carried-files.cjs')]: { variant: () => variant },
+			[ANDROID('carried-files.cjs')]: { COMPLETE: 'complete', variant: () => variant },
 			[ANDROID('run-tool.cjs')]: { OUT: out },
 			[ANDROID('build-bundle.cjs')]: { BUNDLE: 'app.aab' }
 		};
 		const { calls, out: said } = run('android.cjs', ['release', to], { fakes });
 		assert.deepEqual(
 			calls.map(([, script]) => path.basename(script)),
-			['build-apk.cjs', ...(variant === 'light' ? ['build-bundle.cjs'] : [])]
+			['build-apk.cjs', ...(variant === 'complete' ? ['build-bundle.cjs'] : [])]
 		);
 		const apk = `${variant}.apk`;
 		const digest = crypto.createHash('sha256').update(text).digest('hex');
-		const mapping = path.join(to, 'light-map.txt.gz');
-		assert.equal(fs.existsSync(mapping), variant === 'light', 'one file reads the reports of both');
-		if (variant === 'light') {
+		const mapping = path.join(to, 'complete-map.txt.gz');
+		assert.equal(
+			fs.existsSync(mapping),
+			variant === 'complete',
+			'one file reads the reports of both'
+		);
+		if (variant === 'complete') {
 			assert.equal(zlib.gunzipSync(fs.readFileSync(mapping)).toString(), 'lines');
 			fs.rmSync(mapping);
 		}

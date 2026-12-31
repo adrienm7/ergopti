@@ -35,14 +35,15 @@ share ([how](../../../../packages/features/touch-keyboard/docs/language-files.md
 folder the keyboard maps: iOS gives a keyboard too little memory to do it.
 
 The keyboard finds them in the folder both share. Without one it only sees what its own package carries, which is
-nothing in the light app: that is what the offline app is for. The app looks for newer files about once a week, when it
-opens or when iOS wakes it, which it does less and less for an app never opened. Old words go on working meanwhile.
+nothing in the light app: the complete one, which everybody gets, has them all there. Only the light app uses the network:
+it looks for newer files about once a week, when it opens or when iOS wakes it, which it does less and less for an app
+never opened. Old words go on working meanwhile.
 
 ## Build and test
 
 `npm run build:ios` writes the resources from the shared data, then the project
 on a Mac with XcodeGen. With `-- --test-key` it also makes the files of the languages, signed with a throwaway key, for
-the tests; `PHONE_DATA=offline` puts them in the app, which the simulator needs. `npm run test:ios` runs the tests without a screen, on
+the tests, and puts them in the app, unless `PHONE_DATA=light` asks for the one that downloads them. `npm run test:ios` runs the tests without a screen, on
 Linux or a Mac. `npm run test:ios-simulator` builds the app, types with it on an
 iPhone and an iPad simulator, and leaves their pictures in `out/shots`. With `-- figures` it only builds the release app and
 measures its openings, its keys and its memory: the short run, `what: figures` in `ios-keyboard.yml`.
@@ -51,9 +52,9 @@ Add `-- iphone-1-of-3` for one part of it: `tools/lib/ios-parts.cjs` has them, a
 run says how far it went, and `out/results/<part>-lost.log` holds what iOS said then.
 
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
-device and packs it in `out/ipa`, for anyone to sign with their own account; no
-account is ours. `npm run build:ios-ipa -- offline` then packs the same build with the published files of every language,
-or of those `PHONE_LANGUAGES` names (`fr,en`). For a prerelease (`PHONE_FILES_RELEASE=<tag>`) they are those of that
+device and packs it in `out/ipa` with the published files of every language, or of those `PHONE_LANGUAGES` names
+(`fr,en`), for anyone to sign with their own account; no account is ours. `npm run build:ios-ipa -- light` then packs the
+same build without them. For a prerelease (`PHONE_FILES_RELEASE=<tag>`) they are those of that
 prerelease, in `PHONE_FILES_FOLDER`; `node tools/build/ios.cjs read` has the app read them there first. A release carries both, made by the action
 `build-ios`: a stable one stops without them, a prerelease says what it misses. By hand, `ios-keyboard.yml` runs the same action with `what: ipa`. On any
 system, `node tools/build/ios.cjs check-ipa <file>` says what is wrong in such a file.

@@ -162,16 +162,16 @@
 			"systems": [
 				"ios"
 			],
-			"en": "The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.",
-			"fr": "Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub."
+			"en": "The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.",
+			"fr": "Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé."
 		},
 		{
 			"id": "internet",
 			"systems": [
 				"android"
 			],
-			"en": "The keyboard uses the Internet for three things only. It downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.",
-			"fr": "Le clavier n’utilise Internet que pour trois choses. Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée."
+			"en": "The keyboard never uses the Internet, unless you search for GIFs. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on. The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.",
+			"fr": "Le clavier n’utilise jamais Internet, sauf si vous cherchez des GIF. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé."
 		}
 	],
 	"features": [
@@ -14636,7 +14636,7 @@
 				"en": {
 					"name": "The style of the emojis",
 					"summary": "The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own.",
-					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
+					"details": "Six emojis show each style, with its author and its license. All the styles are in the application. An application still draws the emojis it receives its own way.",
 					"keywords": [
 						"emoji",
 						"style",
@@ -14647,7 +14647,7 @@
 				"fr": {
 					"name": "Le style des emojis",
 					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle.",
-					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
+					"details": "Six emojis montrent chaque style, avec son auteur et sa licence. Tous les styles sont dans l’application. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": [
 						"emoji",
 						"style",

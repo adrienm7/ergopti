@@ -5,7 +5,7 @@
  * MODULE: What Happens To The Language Files, Step By Step
  * DESCRIPTION:
  * The stories of the shared cases (make-language-file-cases.cjs): a transfer that
- * goes wrong, a language left while its words come, an offline application over a
+ * goes wrong, a language left while its words come, a complete application over a
  * light one. What is expected after each step is written by hand.
  * ==============================================================================
  */
@@ -132,7 +132,7 @@ const stories = [
 		]
 	},
 	{
-		id: 'offline_app_without_a_network',
+		id: 'complete_app_without_a_network',
 		languages: ['fr'],
 		steps: [
 			installed(SIGNED.first, [F.frOld, F.en], 'newer', [], []),
@@ -144,26 +144,26 @@ const stories = [
 		]
 	},
 	{
-		id: 'offline_app_of_some_languages',
+		id: 'complete_app_of_some_languages',
 		languages: ['fr'],
 		steps: [
 			installed(SIGNED.first, [F.en], 'newer', [], [F.frOld]),
 			{ begin: 'carried', answer: 'nothing' },
-			...brought(F.frOld, F.frOld.packed, 'whole', [F.frOld], [])
+			next('nothing')
 		]
 	},
 	{
-		id: 'offline_app_takes_newer_words_from_the_network',
+		id: 'complete_app_never_looks_at_the_network',
 		languages: ['fr'],
 		steps: [
 			installed(SIGNED.first, [F.frOld], 'newer', [], []),
 			...copied(F.frOld, F.frOld.packed, 'whole', [F.frOld], []),
-			...looked(SIGNED.second, 'newer', [F.frOld], [F.frNew]),
-			...brought(F.frNew, F.frNew.packed, 'whole', [F.frNew], [])
+			{ begin: 'catalog', answer: 'nothing' },
+			next('nothing', { ...FREE, asked: true })
 		]
 	},
 	{
-		id: 'light_app_then_offline_with_older_words',
+		id: 'light_app_then_complete_with_older_words',
 		languages: ['fr'],
 		steps: [
 			...update,
@@ -175,7 +175,7 @@ const stories = [
 		]
 	},
 	{
-		id: 'light_app_then_offline_with_newer_words',
+		id: 'light_app_then_complete_with_newer_words',
 		languages: ['fr'],
 		steps: [
 			...start,
@@ -184,7 +184,7 @@ const stories = [
 		]
 	},
 	{
-		id: 'offline_app_then_light',
+		id: 'complete_app_then_light',
 		languages: ['fr'],
 		steps: [
 			installed(SIGNED.first, [F.frOld, F.en], 'newer', [], []),
@@ -195,7 +195,7 @@ const stories = [
 		]
 	},
 	{
-		id: 'offline_app_whose_copy_goes_wrong',
+		id: 'complete_app_whose_copy_goes_wrong',
 		languages: ['fr'],
 		steps: [
 			installed(SIGNED.first, [F.frOld], 'newer', [], []),
@@ -205,7 +205,7 @@ const stories = [
 		]
 	},
 	{
-		id: 'offline_app_with_a_catalog_nobody_signed',
+		id: 'complete_app_with_a_catalog_nobody_signed',
 		languages: ['fr'],
 		steps: [...start, installed(`${SIGNED.second} `, [F.frNew], 'unsigned', [F.frOld], [])]
 	},
@@ -227,6 +227,8 @@ const stories = [
 		steps: [
 			installed(SIGNED.first, [F.frOld], 'newer', [], [F.en]),
 			...copied(F.frOld, F.frOld.packed, 'whole', [F.frOld], [F.en]),
+			// The light one in its place: the network then brings what is missing.
+			installed(null, [], 'light', [F.frOld], [F.en]),
 			...looked(SIGNED.second, 'newer', [F.frOld], [F.frNew, F.en]),
 			next('nothing', SPARED),
 			...brought(F.en, F.en.packed, 'whole', [F.frOld, F.en], [F.frNew], PAID),

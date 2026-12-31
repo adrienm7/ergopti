@@ -79,7 +79,7 @@ made with and try the real downloads. `PHONE_FILES_RELEASE`, the tag, says so to
   whatever their numbers. The words it has serve meanwhile, and only the files that differ come.
 - **Nothing is published without them.** `build-phone-files` makes, signs and checks the files, and
   `read-phone-files` has each phone read them (`android.cjs read`, `ios.cjs read`): the whole way, from the list to what the
-  keyboard opens. Without the key, or with one red, « Publish » does not run. The offline applications take the files from the
+  keyboard opens. Without the key, or with one red, « Publish » does not run. The complete applications take the files from the
   run (`PHONE_FILES_FOLDER`), since nobody can download them yet.
 
 An application of a prerelease gets new words with the next prerelease only.
@@ -132,33 +132,40 @@ it types from the first second, without a network. The setup asks for the layout
 the languages, and that is all: the files start to come, with how far they are. Without
 a network it says that the words come as soon as there is one, and nothing waits for them.
 
-## Two applications: light and offline
+## Two applications: complete and light
 
-One build option, `PHONE_DATA`, gives two results of the same code, on both systems:
+One build option, `PHONE_DATA`, gives two results of the same code, on both systems. The same option on both gives the
+same behavior:
 
-| `PHONE_DATA`      | Inside                                                    | For whom                                         |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------ |
-| `light` (default) | the engine and the usual layouts; the rest is downloaded  | nearly everyone, and the stores                  |
-| `offline`         | the same, with every language file of the current catalog | a phone without a network, or one that blocks it |
+| `PHONE_DATA`         | Inside                                                                                    | For whom                      |
+| -------------------- | ----------------------------------------------------------------------------------------- | ----------------------------- |
+| `complete` (default) | every language file of the current catalog and, on Android, the font of every emoji style | everyone, and the stores      |
+| `light`              | the engine and the usual layouts; the rest is downloaded                                  | a phone with little room left |
 
-- **Names.** On a release, `Ergoptia-android.apk` and `Ergoptia-android-offline.apk`, `Ergoptia-ios.ipa` and
-  `Ergoptia-ios-offline.ipa` (the `asset_stem` of `manifest/products.json`): the site finds a file by its end. The identifier, the
+- **Only the light one looks for files on the network.** The complete one never does, once a week or at a button: its rows
+  about it are not shown (`"light": true` in `settings/pages.json`), and new words come with a new version of the
+  application.
+- **The fonts of the emoji styles** come from `make-emoji-fonts.mjs <folder> --carried`, whose folder is given as
+  `PHONE_FONTS_FOLDER`. They are stored in the APK as they are: Android maps the one in use, so eight take no more memory
+  than one. A build of the tests puts three squares in place of each.
+- **Names.** On a release, `Ergoptia-android.apk` and `Ergoptia-android-light.apk`, `Ergoptia-ios.ipa` and
+  `Ergoptia-ios-light.ipa` (the `asset_stem` of `manifest/products.json`): the site finds a file by its end. The identifier, the
   signature and the version are the same, so one installs over the other and keeps the
   settings and the learned words.
 - **What is inside** is a folder filled by `build-language-files.cjs carry`: the
   catalog of its release, still signed, and its files, each checked. `PHONE_LANGUAGES` gives a list
   for a smaller one (« fr,en »). It is what is published and not what the build would make, so
-  nothing has to be published twice, and an offline build stops until a first publication exists. That of a
+  nothing has to be published twice, and a complete build stops until a first publication exists. That of a
   prerelease takes the files of that prerelease.
 - **One way in.** A carried file is copied, counted and checked like one from the network, into the
   same place. So the light application installed afterwards still has the words of the languages
-  chosen.
+  chosen, and the complete one installed over it keeps the files that are the same, then drops the fonts it downloaded.
 - **Where it is on iOS.** In the keyboard and not in the application, which can read it there. The
   keyboard so has its words even where no shared folder exists, as with some free accounts.
 - **Never backwards.** The carried catalog counts only when its sequence is higher than the one the
   phone knows. When the phone knows newer words but does not have them yet, those of the
   application serve until they come.
-- **A model is never inside**, the offline one included: only the kinds of
+- **A model is never inside**: only the kinds of
   `language_files.json` are carried, and a test holds it.
 
 ## iOS

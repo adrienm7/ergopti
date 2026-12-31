@@ -17,9 +17,9 @@
  *    Android refuses to update the installed app.
  * 3. --test-key signs with a key made for this build alone, for the checks: the file
  *    is then named out/test.apk, so that it is never taken for the published one.
- * 4. PHONE_DATA=offline builds an app that carries the files of its languages, for a phone
- *    without network (carried-files.cjs). Its name, its key and its version are those of the
- *    light one: each installs over the other.
+ * 4. The app carries the files of every language and the fonts of the emojis (carried-files.cjs);
+ *    PHONE_DATA=light builds one that downloads them. Their name, their key and their version are
+ *    the same: each installs over the other.
  * 5. R8 leaves out what nothing calls and joins what it can, a quarter of the code. It
  *    renames nothing: that would save 1 % more, and no report of a crash would name the methods.
  *
@@ -60,9 +60,9 @@ const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.j
 const apkOf = (variant) =>
 	`${productName('app', 'asset_stem')}-android${carriedFiles.ENDINGS[variant]}.apk`;
 const TEST_APK = 'test.apk';
-/** Neither aligned nor signed: the light app, then the offline one made from it. */
+/** Neither aligned nor signed: the light app, then the complete one made from it. */
 const RAW_APK = 'raw.apk';
-const OFFLINE_APK = 'raw-offline.apk';
+const COMPLETE_APK = 'raw-complete.apk';
 /** What R8 must keep because Android starts it, as aapt finds it in the manifest. */
 const STARTED = 'started.pro';
 /** Where each line of the packed code comes from, which reads a report of a crash. */
@@ -200,18 +200,18 @@ function releaseKey() {
 }
 
 /**
- * The offline app: the light one just built, with the files of its languages beside its own.
+ * The complete app: the light one just built, with the files of the languages and the fonts beside its own.
  * @param {string} [trialKey] The public key of a build of the tests, whose files are those of this repository.
  * @returns {Promise<string>} Its file in out/, neither aligned nor signed.
  */
 async function withFiles(trialKey) {
 	const { root, files } = await carriedFiles.prepare(OUT, trialKey);
-	const offline = path.join(OUT, OFFLINE_APK);
-	fs.copyFileSync(path.join(OUT, RAW_APK), offline);
-	// Already packed: they are stored as they are, and the app copies them.
-	run('zip', ['-q', '-X', '-D', '-0', '-r', offline, 'assets'], root);
-	carriedFiles.checkPacked(path.join(OUT, RAW_APK), offline, files);
-	return OFFLINE_APK;
+	const complete = path.join(OUT, COMPLETE_APK);
+	fs.copyFileSync(path.join(OUT, RAW_APK), complete);
+	// Already packed: the files are stored as they are and the app copies them; a font is read from where it lies.
+	run('zip', ['-q', '-X', '-D', '-0', '-r', complete, 'assets'], root);
+	carriedFiles.checkPacked(path.join(OUT, RAW_APK), complete, files);
+	return COMPLETE_APK;
 }
 
 async function main() {
@@ -223,6 +223,8 @@ async function main() {
 		throw new Error('usage: build-apk.cjs [--test-key]');
 	const key = option ? testKey() : releaseKey();
 	const [api] = libraries.files('api');
+	// Those of an earlier build must not come along.
+	fs.rmSync(path.join(OUT, carriedFiles.ONLY_COMPLETE), { recursive: true, force: true });
 	run('node', [
 		'--experimental-strip-types',
 		'--no-warnings',
@@ -266,7 +268,7 @@ async function main() {
 		...['--pg-map-output', `out/${MAPPING}`, '--output', 'out', 'out/classes.jar']
 	]);
 	run('aapt', ['add', RAW_APK, 'classes.dex'], OUT);
-	const raw = variant === carriedFiles.OFFLINE ? await withFiles(trialKey) : RAW_APK;
+	const raw = variant === carriedFiles.COMPLETE ? await withFiles(trialKey) : RAW_APK;
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
 	run('zipalign', ['-f', ...(option ? [] : ['-z']), '-p', '4', raw, 'aligned.apk'], OUT);
 	const apk = path.join(OUT, option ? TEST_APK : apkOf(variant));
@@ -285,6 +287,6 @@ async function main() {
 if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
-	...{ MAPPING, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ MAPPING, RAW_APK, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
 	...{ apkOf, releaseKey, testKey, withFiles }
 });

@@ -384,7 +384,7 @@
 				"action": "Choose your distribution",
 				"note": "For Intel and AMD processors, on X11 and Wayland."
 			},
-			"offline": "With every language",
+			"light": "The light version, which downloads the languages",
 			"android": {
 				"detail": "A touch keyboard, in an APK file.",
 				"action": "Download for Android{stage}",
@@ -1431,7 +1431,7 @@
 				"heading": "{@app} for Android.",
 				"lead": "A touch keyboard with your layout and your abbreviations.",
 				"steps": [
-					"Download the APK file on your phone, then open it. It fetches the languages you choose by itself; for a phone without network, take the file ending in -offline.apk in the same release, which holds them all.",
+					"Download the APK file on your phone, then open it. Every language is inside. If your phone has little room left, take the file ending in -light.apk in the same release: it is much smaller and downloads the languages you choose.",
 					"Android asks whether your browser may install apps: allow it, then choose Install.",
 					"Open {@app} and press its two buttons, in order. The first turns the keyboard on, the second chooses it."
 				],
@@ -2352,7 +2352,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things only. It downloads the files of the languages and the style of emojis you choose, and looks about once a week for newer words, unless you turn that off. It also searches GIFs and memes, once you turn that on.",
+			"internet": "The keyboard never uses the Internet, unless you search for GIFs. The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2376,8 +2376,8 @@
 				"shared": "What you share, or the settings you export, goes where you send it."
 			},
 			"lists": {
-				"title": "What the download of words and emojis sends",
-				"file": "The app asks GitHub for the files of each language you choose, the names of the emojis and the rarer layouts. The first time, it takes the languages of your phone and English. About once a week, it reads the list of these files and takes those that changed. A style of emojis is one more file, asked for once you choose it. No identifier and nothing you typed goes with these requests.",
+				"title": "What the light version sends, which downloads its files",
+				"file": "The light version asks GitHub for the files of each language you choose, the names of the emojis and the rarer layouts. The first time, it takes the languages of your phone and English. About once a week, it reads the list of these files and takes those that changed. A style of emojis is one more file, asked for once you choose it. No identifier and nothing you typed goes with these requests.",
 				"site": "GitHub sees the address of your connection and the file asked for, as for any download.",
 				"off": "The words of a language you turn off leave the phone."
 			}
@@ -2503,11 +2503,11 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants three others without asking you: access to the Internet, the state of the network, and the vibration of the keys. The state of the network serves to wait for Wi-Fi when the data saver is on. {internet}"
+					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants three others without asking you: access to the Internet, the state of the network, and the vibration of the keys. The state of the network serves only the light version, to wait for Wi-Fi when the data saver is on. {internet}"
 				},
 				"corrected": {
 					"question": "Which languages does it correct?",
-					"answer": "French, English, German, Spanish, Italian, Portuguese and Dutch. Choose those you write: the words of each one are downloaded by themselves, and a language that is off takes no space on the phone."
+					"answer": "French, English, German, Spanish, Italian, Portuguese and Dutch. Choose those you write: the words of all of them are in the app. The light version downloads those of the languages you choose."
 				},
 				"checker": {
 					"question": "Does the spell checker send my texts anywhere?",

@@ -29,6 +29,7 @@ public class EmojiStyleTest extends Options {
 	@After
 	public void phoneAgain() {
 		EmojiStyle.changed = EmojiStyle.arrived = null;
+		EmojiStyle.inside = null;
 		Context c = RuntimeEnvironment.getApplication();
 		Store.prefs(c).edit().remove(EmojiStyle.STYLE).commit();
 		EmojiStyle.open(c);
@@ -91,12 +92,65 @@ public class EmojiStyleTest extends Options {
 		find(
 			dialog().getWindow().getDecorView(),
 			LinearLayout.class,
-			"Celui du téléphone, Rien à télécharger"
+			"Celui du téléphone, Ceux qu’Android dessine déjà"
 		).performClick();
 		settle(a);
 		EmojiStyle.open(k);
 		Assert.assertNull(EmojiStyle.of(FACE));
 		for (File f : k.getFilesDir().listFiles()) Assert.assertFalse(f.getName(), f.getName().startsWith("emojis-"));
+	}
+
+	/** A complete application draws with the set at once, asks nobody for it, and drops the one a light application brought. */
+	@Test
+	public void carriedSet() throws Exception {
+		open(1170);
+		byte[] font = Files.readAllBytes(SQUARES.toPath());
+		publish(font, digest(font));
+		p.edit().putString(EmojiStyle.STYLE, "carres").commit();
+		came();
+		Assert.assertEquals(1, asked.size());
+		complete();
+		List<String> opened = new ArrayList<>();
+		EmojiStyle.inside = id -> {
+			opened.add(id);
+			return new Typeface.Builder(SQUARES).build();
+		};
+		EmojiStyle.sync(k);
+		came();
+		for (File f : k.getFilesDir().listFiles()) Assert.assertFalse(f.getName(), f.getName().startsWith("emojis-"));
+		EmojiStyle.open(k);
+		Assert.assertEquals(RED, drawn(FACE));
+		EmojiStyle.open(k);
+		Assert.assertEquals("read once", Collections.singletonList("carres"), opened);
+		Assert.assertEquals("", EmojiStyle.status(k));
+		p.edit().putString(EmojiStyle.STYLE, EmojiStyle.PHONE).commit();
+		settle();
+		EmojiStyle.open(k);
+		Assert.assertNull(EmojiStyle.of(FACE));
+		a = page();
+		press(Reglages.THEME, "Style des emojis");
+		find(dialog().getWindow().getDecorView(), LinearLayout.class, "Carrés, 42 % des emojis, Nous").performClick();
+		settle(a);
+		EmojiStyle.open(k);
+		Assert.assertEquals("worn at once", GREEN, drawn(FAMILY));
+		Assert.assertEquals("asked for nothing more", 1, asked.size());
+		Assert.assertEquals(2, opened.size());
+	}
+
+	/** Makes this application one that carries its files; the next test forgets it. */
+	private void complete() {
+		LanguageFiles.inside = new LanguageFiles.Inside() {
+			@Override
+			public String[] names() {
+				return new String[] { Shared.LanguageFiles.CATALOG_FILE };
+			}
+
+			@Override
+			public InputStream open(String name) throws IOException {
+				throw new IOException("only its emojis are read here");
+			}
+		};
+		LanguageFiles.forget();
 	}
 
 	/** The keyboard that is open follows the choice: its page, its suggestions and its keys. */

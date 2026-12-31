@@ -13,7 +13,7 @@ import android.widget.TextView;
 import java.io.IOException;
 import java.util.List;
 
-/** The choice of the style of the emojis: each is seen by six of its emojis, with its weight and who drew it. */
+/** The choice of the style of the emojis: each is seen by six of its emojis, with who drew it. */
 final class EmojiStyles {
 
 	private static final String SAID_PHONE = "Celui du téléphone",
@@ -74,7 +74,7 @@ final class EmojiStyles {
 		l.setOrientation(LinearLayout.VERTICAL);
 		l.setPadding(ui.px(12), ui.px(8), ui.px(12), 0);
 		String now = EmojiStyle.chosen(ui.a);
-		l.addView(line(d, EmojiStyle.PHONE, SAID_PHONE, "Rien à télécharger", now, written()));
+		l.addView(line(d, EmojiStyle.PHONE, SAID_PHONE, Shared.FreshWords.ANDROID_PHONE_STYLE, now, written()));
 		l.addView(
 			line(
 				d,
@@ -95,8 +95,11 @@ final class EmojiStyles {
 			seen.setScaleType(ImageView.ScaleType.FIT_START);
 			seen.setAdjustViewBounds(true);
 			seen.setMaxHeight(ui.px(DRAWN));
-			String size = s.size() + ", " + s.share + " % des emojis";
-			l.addView(line(d, s.id, s.name, size + "\n" + s.credit, now, seen));
+			// What it weighs matters to who downloads it.
+			String said =
+				(LanguageFiles.complete(ui.a) ? "" : s.size() + ", ") +
+				Shared.FreshWords.ANDROID_SHARE.replace("{share}", "" + s.share);
+			l.addView(line(d, s.id, s.name, said + "\n" + s.credit, now, seen));
 		}
 		l.addView(line(d, EmojiStyle.OWN, SAID_OWN, "Une police d’emojis en couleurs (.ttf)", now, null));
 		ScrollView all = new ScrollView(ui.a);

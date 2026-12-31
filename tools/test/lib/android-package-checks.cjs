@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What test-android-app.cjs asks of the two tools that make the packages of a
  * release: the one that opens the signing key and the one that adds the files of
- * the languages to the offline app.
+ * the languages to the complete app.
  * ==============================================================================
  */
 
@@ -72,20 +72,20 @@ function checkSigningKey() {
 	}
 }
 
-/** An offline app is the light one and its files: anything more, a model for one, stops the build. */
+/** A complete app is the light one and its files, stored as they are: anything more, a model for one, stops the build. */
 function checkPackedFiles() {
 	const { checkPacked } = require(path.join(TOOLS, 'carried-files.cjs'));
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'packed-'));
 	const place = 'assets/language-files/words.packed';
 	const files = new Map([[place, Buffer.from('words')]]);
-	const zip = (name, entries) => {
+	const zip = (name, entries, how = '-0') => {
 		const root = path.join(folder, `${name}-root`);
 		for (const [entry, text] of Object.entries(entries)) {
 			fs.mkdirSync(path.dirname(path.join(root, entry)), { recursive: true });
 			fs.writeFileSync(path.join(root, entry), text);
 		}
 		const file = path.join(folder, `${name}.apk`);
-		const { status } = spawnSync('zip', ['-q', '-r', '-D', '-0', file, '.'], { cwd: root });
+		const { status } = spawnSync('zip', ['-q', '-r', '-D', how, file, '.'], { cwd: root });
 		assert.equal(status, 0, 'zip');
 		return file;
 	};
@@ -94,9 +94,12 @@ function checkPackedFiles() {
 		const packed = (name, more) =>
 			checkPacked(light, zip(name, { 'classes.dex': 'code', ...more }), files);
 		packed('right', { [place]: 'words' });
-		const other = /is not the light one with the files/;
+		const other = /is not the light one with the files it carries/;
 		assert.throws(() => packed('none', {}), other);
 		assert.throws(() => packed('model', { [place]: 'words', 'assets/model.gguf': 'x' }), other);
+		const again = zip('again', { 'classes.dex': 'code', [place]: 'words'.repeat(99) }, '-9');
+		const long = new Map([[place, Buffer.from('words'.repeat(99))]]);
+		assert.throws(() => checkPacked(light, again, long), /^Error: packed again: .*words\.packed$/);
 		assert.throws(() => packed('altered', { [place]: 'wordz' }), /words\.packed was altered/);
 	} finally {
 		fs.rmSync(folder, { recursive: true });

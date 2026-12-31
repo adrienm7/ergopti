@@ -67,7 +67,7 @@
 		},
 		"carried-files": {
 			"kind": "unreachable",
-			"why": "The tests are built as the application that carries no file of a language, and give it theirs in its place: the build of the complete one checks each of its own (carried-files.cjs, checkPacked)."
+			"why": "The tests are built as the application that carries no file of a language nor any font, and give it theirs in their place: the build of the complete one checks each of its own (carried-files.cjs, checkPacked)."
 		}
 	},
 	"files": {
@@ -286,6 +286,10 @@
 				"at": "if (!colored(part) || opened(part) == null) throw new IOException(",
 				"missed": 1,
 				"why": "android-answer"
+			},
+			{
+				"at": "return new Typeface.Builder(c.getAssets(), place(c, id)).build();",
+				"why": "carried-files"
 			}
 		],
 		"EmojiStyles.java": [

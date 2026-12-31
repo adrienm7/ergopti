@@ -186,7 +186,7 @@ test('a keyboard that comes late is waited for wherever it is opened', (t) => {
 	assert.ok(phone.asked.filter((line) => line.endsWith('--es what show')).length > 30);
 });
 
-const CARRIED = { env: { PHONE_DATA: 'offline' } };
+const CARRIED = { env: { PHONE_DATA: 'complete' } };
 
 test('with its words, the keyboard must correct a mistake of French', (t) => {
 	const good = typed(t, CARRIED);

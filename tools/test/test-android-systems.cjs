@@ -198,7 +198,8 @@ function checkSystems() {
 		'type-in-fields.cjs',
 		'measure-frames.cjs',
 		'measure-opening.cjs',
-		'restore-backup.cjs'
+		'restore-backup.cjs',
+		'install-over.cjs'
 	])
 		assert.ok(commands.includes(script), script);
 }

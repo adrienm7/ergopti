@@ -5,8 +5,8 @@
 # with it holds scarce Macs, one for each part: it runs when the pushed
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
 # does not follow, runs both. By hand too, and alone, it makes the two packages
-# anyone signs with their own free Apple account: the light one, and the offline one
-# with every language inside. A release makes the same two by the same action
+# anyone signs with their own free Apple account: the complete one, with every
+# language inside, and the light one. A release makes the same two by the same action
 # (build-ios). No account and no secret is read.
 
 name: iOS keyboard
@@ -84,8 +84,6 @@ jobs:
 
       # With every language inside, made here: its tests need neither the network nor a publication.
       - name: Write the resources and the project
-        env:
-          PHONE_DATA: offline
         run: npm run build:ios -- --test-key
 
       - name: Build the app and type with it

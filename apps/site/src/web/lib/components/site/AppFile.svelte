@@ -3,7 +3,7 @@
 <!--
 The button of the app's file on one system. js/downloads.js adds its size, and for a
 file that not every release carries, where it is: in the stable release, else, on the development site alone, in the
-newest prerelease. A phone's file has a second form, with the words of every language: its
+newest prerelease. A phone's file has a second form, a light one that downloads its languages: its
 link takes its place unseen, and shows once a release has it. Until it has answered, the button leads to the list of the releases,
 which is right in every case. `stage` is the release stage of the app on the system.
 -->
@@ -18,8 +18,8 @@ which is right in every case. `stage` is the release stage of the app on the sys
 	const { t } = pageTranslator();
 	/** `original` is the address of the site on a copy of it, such as the development site. */
 	const releases = page.data.original ? NEWEST_RELEASES_API : undefined;
-	/** The file with every language is named as the usual one, « -offline » before its extension. */
-	const offline = $derived(files[0].replace(/\.\w+$/, '-offline$&'));
+	/** The light file is named as the usual one, « -light » before its extension. */
+	const light = $derived(files[0].replace(/\.\w+$/, '-light$&'));
 	const say = (what) => t(`app.download.${id}.${what}`, { stage: stage ? ` (${stage})` : '' });
 </script>
 
@@ -32,8 +32,8 @@ which is right in every case. `stage` is the release stage of the app on the sys
 		data-found={say('action')}
 		data-missing={say('missing')}>{say('unknown')}</a
 	>
-	<a class="more" {href} data-pending data-files={offline} data-releases={releases}
-		>{t('app.download.offline')}</a
+	<a class="more" {href} data-pending data-files={light} data-releases={releases}
+		>{t('app.download.light')}</a
 	>
 {:else}
 	<a class="button" {href} data-files={files.join(' ')}>{say('action')}</a>

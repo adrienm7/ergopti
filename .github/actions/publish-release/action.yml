@@ -254,16 +254,16 @@ runs:
             echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
             missing=$((missing + 1))
         fi
-        if [ -e release-assets/Ergoptia-android-offline.apk ] && [ ! -s release-assets/Ergoptia-android-offline.apk.sha256 ]; then
-            echo "::error::release-assets/Ergoptia-android-offline.apk came without its checksum."
+        if [ -e release-assets/Ergoptia-android-light.apk ] && [ ! -s release-assets/Ergoptia-android-light.apk.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-android-light.apk came without its checksum."
             missing=$((missing + 1))
         fi
         if [ -e release-assets/Ergoptia-ios.ipa ] && [ ! -s release-assets/Ergoptia-ios.ipa.sha256 ]; then
             echo "::error::release-assets/Ergoptia-ios.ipa came without its checksum."
             missing=$((missing + 1))
         fi
-        if [ -e release-assets/Ergoptia-ios-offline.ipa ] && [ ! -s release-assets/Ergoptia-ios-offline.ipa.sha256 ]; then
-            echo "::error::release-assets/Ergoptia-ios-offline.ipa came without its checksum."
+        if [ -e release-assets/Ergoptia-ios-light.ipa ] && [ ! -s release-assets/Ergoptia-ios-light.ipa.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-ios-light.ipa came without its checksum."
             missing=$((missing + 1))
         fi
         if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android-mapping.txt.gz ]; then
@@ -832,14 +832,13 @@ runs:
 
         | Asset | Description |
         |---|---|
-        | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, in French only for now |
+        | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, with every language and every emoji style inside; its settings are in French only for now |
         | [Ergoptia-android.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk.sha256) | Its SHA-256 checksum |
         EOF
-            # The offline one is missing until the files of the languages are published.
-            if [ -s release-assets/Ergoptia-android-offline.apk ]; then
+            if [ -s release-assets/Ergoptia-android-light.apk ]; then
                 cat >> "$body_file" << EOF
-        | [Ergoptia-android-offline.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-offline.apk) | The same keyboard with every language inside, several times heavier, for a phone without network |
-        | [Ergoptia-android-offline.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-offline.apk.sha256) | Its SHA-256 checksum |
+        | [Ergoptia-android-light.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-light.apk) | The same keyboard, several times lighter: it downloads the languages and the emoji style you choose |
+        | [Ergoptia-android-light.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-light.apk.sha256) | Its SHA-256 checksum |
         EOF
             fi
             cat >> "$body_file" << EOF
@@ -849,7 +848,7 @@ runs:
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other. \`Ergoptia-android-mapping.txt.gz\` is for the developers: it gives a crash report the lines of the sources.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The light one is for a phone with little room left. Each installs over the other. \`Ergoptia-android-mapping.txt.gz\` is for the developers: it gives a crash report the lines of the sources.
         EOF
         fi
         # Likewise for the packages of iOS (build-ios). Both languages: who installs one must know what signing means.
@@ -861,13 +860,13 @@ runs:
 
         | Asset | Description |
         |---|---|
-        | [Ergoptia-ios.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa) | Touch keyboard for iOS 16 and later, not signed, in French only for now |
+        | [Ergoptia-ios.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa) | Touch keyboard for iOS 16 and later, not signed, with every language inside; its settings are in French only for now |
         | [Ergoptia-ios.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa.sha256) | Its SHA-256 checksum |
         EOF
-            if [ -s release-assets/Ergoptia-ios-offline.ipa ]; then
+            if [ -s release-assets/Ergoptia-ios-light.ipa ]; then
                 cat >> "$body_file" << EOF
-        | [Ergoptia-ios-offline.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-offline.ipa) | The same keyboard with every language inside, much heavier, for a device without network |
-        | [Ergoptia-ios-offline.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-offline.ipa.sha256) | Its SHA-256 checksum |
+        | [Ergoptia-ios-light.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-light.ipa) | The same keyboard, much lighter: the app downloads the languages you choose |
+        | [Ergoptia-ios-light.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-light.ipa.sha256) | Its SHA-256 checksum |
         EOF
             fi
             cat >> "$body_file" << EOF

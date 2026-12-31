@@ -13,11 +13,11 @@
 
 const fs = require('node:fs');
 const products = require('#products');
-const { plantSharedData } = require('./mutation-android-tools-data.cjs');
+const { TOUCH, plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'jar', 'java', 'zipalign', 'apksigner'];
-/** Those only the offline app needs. */
+/** Those only the complete app needs. */
 const PACKERS = ['zip', 'unzip'];
 const APP = 'ergoptia.android';
 // The sandbox names its folders by path id.
@@ -79,6 +79,12 @@ const listed = (apk) => JSON.parse(fs.readFileSync(apk, 'latin1'));
 const kept = (apk, files) => fs.writeFileSync(apk, JSON.stringify(files), 'latin1');
 if (name === 'aapt' && argv.includes('-F')) kept(argv[argv.indexOf('-F') + 1], { manifest: 'light' });
 if (name === 'aapt' && argv[0] === 'add') kept(argv[1], { ...listed(argv[1]), [argv[2]]: 'code' });
+// make-assets.mjs leaves there what only the complete app has.
+if (name === 'node' && process.env.ONLY_COMPLETE) {
+	const file = path.join('out', 'complete-only', process.env.ONLY_COMPLETE);
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, 'drawn');
+}
 if (name === 'zip') {
 	const [apk, folder] = argv.slice(-2);
 	const added = fs.readdirSync(folder, { recursive: true, withFileTypes: true })
@@ -89,6 +95,10 @@ if (name === 'zip') {
 	kept(apk, { ...listed(apk), ...Object.fromEntries(added) });
 }
 if (name === 'unzip' && argv[0] === '-Z1') console.log(Object.keys(listed(argv[1])).join('\\n'));
+// The column of the ways to pack, where « Stored » is as it is.
+if (name === 'unzip' && argv[0] === '-v')
+	for (const place of Object.keys(listed(argv[1])))
+		console.log('       5  Stored        5   0% 2026-01-01 00:00 00000000  ' + place);
 if (name === 'unzip' && argv[0] === '-p') process.stdout.write(listed(argv[1])[argv[2]], 'latin1');
 if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAIL_TOOL === name) process.exit(3);
@@ -119,6 +129,8 @@ function apkSandbox() {
 	plant('tap_hold.package/src/android/engine/D.java', '');
 	plant('tap_hold.package/_generated/android/engine/E.java', '');
 	plantSharedData(plant);
+	plant(`${TOUCH}/emoji/styles.json`, JSON.stringify({ sets: [{ file: 'one.ttf' }] }));
+	plant(`${APP}/tests/data/squares.ttf`, 'squares');
 	plant(`${APP}/data/system-layouts.json`, JSON.stringify({ layouts: [SYSTEM_LAYOUT.id] }));
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
@@ -149,6 +161,7 @@ function apkSandbox() {
 			ANDROID_KEYSTORE_PASS: 'secret',
 			PHONE_DATA: '',
 			PHONE_LANGUAGES: '',
+			PHONE_FONTS_FOLDER: '',
 			ANDROID_JAR: '',
 			STAGE: '',
 			...env

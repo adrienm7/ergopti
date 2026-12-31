@@ -613,7 +613,7 @@ public class LanguagesTest extends Bench {
 		Assert.assertEquals("", LanguageFiles.dated(c));
 	}
 
-	// ----- What an offline application carries -----
+	// ----- What a complete application carries -----
 
 	/** The files of this build, as an application that carries them. */
 	private void carried(final String... kinds) {
@@ -641,7 +641,7 @@ public class LanguagesTest extends Bench {
 		site.refusal = new java.net.UnknownHostException("github.com");
 	}
 
-	/** An offline application has every word at its first start, without a network, and only those of the languages chosen. */
+	/** A complete application has every word at its first start, without a network, and only those of the languages chosen. */
 	@Test
 	public void carriedFilesNeedNoNetwork() throws Exception {
 		bare();
@@ -660,32 +660,62 @@ public class LanguagesTest extends Bench {
 		Assert.assertTrue(site.asked.isEmpty());
 	}
 
-	/** An application that carries some languages downloads the others. */
+	/** An application made for some languages says of the others that it has none, and asks nobody for them. */
 	@Test
 	public void aLanguageItDoesNotCarry() throws Exception {
 		bare();
 		carried(CATALOG, "words.fr", "hotstrings.fr", "emoji-names", "layouts");
 		begun();
 		Assert.assertNotNull(Languages.stored(c, "fr"));
-		Assert.assertEquals(0, site.times("words.fr"));
-		Assert.assertEquals(1, site.times("words.en"));
+		Assert.assertEquals("Cette version de l’application n’a pas ces mots", Languages.status(c, "en"));
+		later(1, TimeUnit.HOURS);
+		Assert.assertTrue(site.asked.toString(), site.asked.isEmpty());
 	}
 
-	/** An offline application still takes what is newer, and one installed later never puts older words back. */
+	/** Whatever happens to it, a complete application asks the network for nothing, and its pages offer no such thing. */
+	@Test
+	public void neverOnTheInternet() throws Exception {
+		bare();
+		carried("");
+		begun();
+		String before = Languages.stored(c, "fr").getName();
+		richer("quadrigelle");
+		network(ConnectivityManager.TYPE_WIFI);
+		days(400);
+		rests();
+		later(1, TimeUnit.HOURS);
+		LanguageFiles.look(c);
+		came();
+		use("de", true);
+		came();
+		Assert.assertTrue(site.asked.toString(), site.asked.isEmpty());
+		Assert.assertEquals(before, Languages.stored(c, "fr").getName());
+		Assert.assertNotNull(Languages.stored(c, "de"));
+		Assert.assertTrue(phone().getNetworkCallbacks().isEmpty());
+		Reglages a = opened();
+		Assert.assertNull(row(a, "Mettre à jour les mots automatiquement"));
+		Assert.assertNull(says(all(a), LOOK));
+		LanguageFiles.inside = null;
+		LanguageFiles.forget();
+		a = opened();
+		Assert.assertNotNull(row(a, "Mettre à jour les mots automatiquement"));
+		Assert.assertNotNull(says(all(a), LOOK));
+	}
+
+	/** One over the other, the newest words stay: the light one brought them, the complete one never puts older ones back. */
 	@Test
 	public void newerThanWhatItCarries() throws Exception {
 		bare();
-		carried("");
 		byte[] own = site.signed;
 		begun();
 		String newer = richer("quadrigelle");
 		days(8);
 		rests();
 		Assert.assertEquals(newer, Languages.stored(c, "fr").getName());
-		// The same application again, or an update of it with the words of its day.
+		// The complete one, with the words of an earlier day.
 		byte[] later = site.signed;
 		site.signed = own;
-		LanguageFiles.forget();
+		carried("");
 		LanguageFiles.sync(c);
 		came();
 		Assert.assertEquals(newer, Languages.stored(c, "fr").getName());
@@ -701,9 +731,9 @@ public class LanguagesTest extends Bench {
 		Assert.assertTrue(site.asked.isEmpty());
 	}
 
-	/** The offline application over a light one that never had a network brings what is missing. */
+	/** The complete application over a light one that never had a network brings what is missing. */
 	@Test
-	public void offlineOverALightOne() throws Exception {
+	public void completeOverALightOne() throws Exception {
 		bare();
 		offline();
 		begun();

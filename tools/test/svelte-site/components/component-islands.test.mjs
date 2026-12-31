@@ -271,9 +271,9 @@ async function downloads() {
 	optionalFile(byAttribute(android.inner, 'a', 'class', 'button'), page, '/all', 'a.apk');
 	assert.deepEqual(hrefs(android.inner), ['/all', '/all', '/download/android']);
 	const second = byAttribute(android.inner, 'a', 'data-pending', '');
-	assert.equal(second.attributes['data-files'], 'a-offline.apk');
+	assert.equal(second.attributes['data-files'], 'a-light.apk');
 	assert.equal(second.attributes['data-missing'], undefined);
-	assert.equal(second.text, t('app.download.offline'));
+	assert.equal(second.text, t('app.download.light'));
 	assert.deepEqual(hrefs(windows.inner), ['/w.exe', '/download/windows']);
 	assert.equal(elements(windows.inner, 'span').length, 0);
 	assert.equal(elements(windows.inner, 'details').length, 0);

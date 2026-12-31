@@ -41,7 +41,7 @@ const WANTED = 'bonjour était la';
 const MISTAKE = "j'ai manger.";
 const CORRECTED = "j'ai mangé.";
 /** Whether the build under test carries its words; without them nothing corrects a word. */
-const CARRIES_WORDS = carriedFiles.variant() === 'offline';
+const CARRIES_WORDS = carriedFiles.variant() === carriedFiles.COMPLETE;
 /** The time a slow phone takes to unpack and read the words of a language just chosen. */
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };

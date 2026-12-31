@@ -16,8 +16,9 @@
  * 1. A door is a class that opens a connection, or that carries files for others.
  *    Any other class that goes through a door is a use of the network, and must be
  *    named in « internet.uses » of the registry with its words.
- * 2. The sentence counts and names the uses found in the code, never those of the
- *    registry: one that is gone, or not there yet, is not told.
+ * 2. The sentence names the uses found in the code, never those of the registry: one
+ *    that is gone, or not there yet, is not told. It speaks of the application everybody
+ *    gets: a use of the light one alone (« light ») is said on the page about it.
  * 3. A use may be named before its version is here (« since »): it then waits.
  * 4. On iOS the keyboard never opens a connection, and the texts say so: one file of the
  *    application does, « ios_door » of the registry.
@@ -152,6 +153,12 @@ function phoneNetwork(internet, { android, downloads, ios, version }) {
 				(use) => `« internet.uses » still tells ${use.class}, which no longer uses the Internet`
 			),
 		...uses
+			.filter((use) => !use.light && !use.unless)
+			.map(
+				(use) =>
+					`« internet.uses » does not say when ${use.class} asks for the Internet: « unless »`
+			),
+		...uses
 			.flatMap((use) => use.also ?? [])
 			.filter((name) => !found.includes(name))
 			.map((name) => `« internet.uses » still names ${name}, which no longer uses the Internet`),
@@ -183,30 +190,28 @@ const listed = (items, language) =>
 		.replace(`, ${LAST[language]} `, ` ${LAST[language]} `);
 
 /**
- * What the Internet is used for: how many things, then one short sentence for each, since
- * one sentence for all of them would be too long to read.
+ * What the application everybody gets asks of the Internet: that it never uses it, unless one of its uses is asked for,
+ * then one short sentence for each, since one sentence for all of them would be too long to read. What only the light
+ * application downloads (« light ») is inside this one, and the last sentence says so.
  * @param {object} internet « internet » of the registry.
  * @param {object[]} uses The uses the code has.
  * @param {Map<string, object>} rows The settings of the phones, for what is off at first.
- * @param {(count: number, language: string) => string} inLetters How a small number is written.
  * @returns {Record<string, string>} The text by language.
  */
-function internetFact(internet, uses, rows, inLetters) {
-	const isOff = (use) => use.switch && rows.get(use.switch)?.default === false;
-	// What works without being asked for comes first.
-	const ordered = [...uses.filter((use) => !isOff(use)), ...uses.filter(isOff)];
+function internetFact(internet, uses, rows) {
+	const asked = uses.filter((use) => !use.light);
 	return Object.fromEntries(
-		Object.entries(internet.sentence).map(([language, sentence]) => {
-			const items = ordered.map((use) => {
+		Object.keys(internet.never).map((language) => {
+			const unless = asked.map((use) => `, ${use.unless[language]}`);
+			const items = asked.map((use) => {
 				// Two addresses may be one company, which is what a reader knows.
 				const names = new Set(use.sites.map((site) => internet.sites[site]));
+				const isOff = use.switch && rows.get(use.switch)?.default === false;
 				const sites = listed([...names], language);
-				return `${use[language].replace('{sites}', sites)}${isOff(use) ? internet.off[language] : ''}.`;
+				return `${use[language].replace('{sites}', sites)}${isOff ? internet.off[language] : ''}.`;
 			});
-			return [
-				language,
-				[sentence.replace('{count}', inLetters(uses.length, language)), ...items].join(' ')
-			];
+			const first = `${internet.never[language]}${unless.join('')}.`;
+			return [language, [first, ...items, internet.inside[language]].join(' ')];
 		})
 	);
 }

@@ -42,7 +42,7 @@ struct HomeView: View {
 					iOS n’a donné aucun dossier commun à l’application et au clavier : les réglages choisis ici n’arrivent pas \
 					jusqu’au clavier, qui garde ceux d’origine.
 					""")
-				if !Store.isOffline(downloads.policy) {
+				if !downloads.isComplete {
 					Text(downloads.texts.noFolder)
 				}
 			}
@@ -75,10 +75,10 @@ struct HomeView: View {
 		} header: {
 			Text(downloads.texts.languages).aroundRows()
 		} footer: {
-			Text(downloads.texts.whatLeaves).aroundRows()
+			Text(downloads.texts.whatLeaves(isComplete: downloads.isComplete)).aroundRows()
 		}
 		Section {
-			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
+			ForEach(model.shown.pages.filter { $0.isHidden != true }) { page in
 				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
 					.accessibilityIdentifier("page-\(page.id)")
 			}

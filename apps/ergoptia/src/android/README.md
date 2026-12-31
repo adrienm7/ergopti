@@ -159,7 +159,7 @@ compare two versions, and a slow phone takes several times more.
 | One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
 
 Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
-languages take 4.6 MiB and the hotstrings 1.2 MiB. The light APK weighs 0.8 MiB, of which the code is 0.55, the emojis 0.07 and the usual layouts 0.07; the offline one weighs 12.3 MiB.
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The light APK weighs 0.8 MiB, of which the code is 0.55, the emojis 0.07 and the usual layouts 0.07; the complete one weighs 12.3 MiB and its fonts of emojis.
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
@@ -206,7 +206,8 @@ lies under the bar of Android. `tools/restore-backup.cjs` has Android back the k
 what came back. `tools/type-with-keyboard.cjs` types with a hardware keyboard, by the kernel of the
 phone, so with the scan codes and the times a Bluetooth one gives. Since Android 15, a keyboard nobody set up gets the
 layout of the language of the keyboard in use, so an AZERTY one with ours: Ctrl and the place of Q then selects all.
-`tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
+`tools/install-over.cjs` installs the complete application over the light one, then the light one over it, and reads what
+the phone kept. `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
 `tools/type-in-fields.cjs` in the fields of real applications. `tools/measure-frames.cjs` reads what Android itself counts while
 a sentence is typed: frames, memory shown and hidden, and the processor used once hidden, which fails when it is not at rest.
 
@@ -218,11 +219,12 @@ A release is signed with the repository secrets `ANDROID_KEYSTORE_BASE64` and
 sign. A stable release stops without both APKs; a prerelease goes on without them and says so. The version is the one of `data/release.json`, whose `code`
 must grow with each published version.
 
-Two applications come from the same code: `Ergoptia-android.apk`, which downloads the files of its languages, and
-`Ergoptia-android-offline.apk`, which carries them all and needs no network. The second is the first with those files
+Two applications come from the same code: `Ergoptia-android.apk`, which carries the files of every language and the font of
+every emoji style, and `Ergoptia-android-light.apk`, which downloads them. The first is the second with those files
 added (`tools/carried-files.cjs`), and nothing else: a build that finds more stops. Each installs over the other.
-`PHONE_DATA=offline` asks for it, `PHONE_LANGUAGES=fr,en` for a smaller one: `ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=…
-PHONE_DATA=offline node tools/build/android.cjs release <folder>`. It takes the published files, so it stops until
+The complete one is made unless `PHONE_DATA=light` asks for the other, and `PHONE_LANGUAGES=fr,en` makes a smaller one:
+`ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=… PHONE_FONTS_FOLDER=… node tools/build/android.cjs release <folder>`. The fonts
+come from `make-emoji-fonts.mjs <folder> --carried`. It takes the published files, so it stops until
 some are published; a build for a prerelease (`PHONE_FILES_RELEASE=<tag>`) takes those of that prerelease from
 `PHONE_FILES_FOLDER`, and `node tools/build/android.cjs read` has the application read them there first. A trial build (`--test-key`) makes the files from this repository instead, signed by a key of its own.
 The tests and the measures run on the light one, and weigh both.

@@ -192,8 +192,8 @@
 		{
 			"id": "offline",
 			"systems": ["ios"],
-			"en": "The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.",
-			"fr": "Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub."
+			"en": "The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.",
+			"fr": "Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé."
 		}
 	],
 	"internet": {
@@ -210,12 +210,14 @@
 		"uses": [
 			{
 				"class": "LanguageFiles",
+				"light": true,
 				"sites": ["github.com", "githubusercontent.com"],
 				"en": "It downloads the files of the languages you choose, and looks about once a week for newer ones, from {sites}",
 				"fr": "Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis {sites}"
 			},
 			{
 				"class": "EmojiStyle",
+				"light": true,
 				"since": "0.47.0",
 				"sites": ["github.com"],
 				"en": "It downloads the style of emojis you choose, from {sites}",
@@ -224,6 +226,10 @@
 			{
 				"class": "Gifs",
 				"switch": "gifs",
+				"unless": {
+					"en": "unless you search for GIFs",
+					"fr": "sauf si vous cherchez des GIF"
+				},
 				"sites": ["klipy.com", "giphy.com", "imgflip.com"],
 				"en": "It searches for GIFs and memes on {sites}",
 				"fr": "Il cherche des GIF et des mèmes sur {sites}",
@@ -234,9 +240,13 @@
 			"en": ", once you turn that on",
 			"fr": ", une fois cette recherche activée"
 		},
-		"sentence": {
-			"en": "The keyboard uses the Internet for {count} things only.",
-			"fr": "Le clavier n’utilise Internet que pour {count} choses."
+		"never": {
+			"en": "The keyboard never uses the Internet",
+			"fr": "Le clavier n’utilise jamais Internet"
+		},
+		"inside": {
+			"en": "The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.",
+			"fr": "Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé."
 		}
 	},
 	"without": {

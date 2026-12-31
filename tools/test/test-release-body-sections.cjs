@@ -64,7 +64,7 @@ const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
 const {
 	ANDROID_APK,
-	OFFLINE_APK,
+	LIGHT_APK,
 	OPTIONAL_ASSETS,
 	checkIosSection,
 	checkPhoneFiles,
@@ -475,14 +475,14 @@ function checkAndroidSection(modules) {
 			),
 		'the APK must come with its section and the stage of the app'
 	);
-	const rows = (text) => text.split('\n').filter((line) => line.startsWith(`| [${OFFLINE_APK}`));
-	expect(rows(downloads).length === 0, 'a release without the offline APK must not link it');
+	const rows = (text) => text.split('\n').filter((line) => line.startsWith(`| [${LIGHT_APK}`));
+	expect(rows(downloads).length === 0, 'a release without the light APK must not link it');
 	const both = modules.splitReleaseBody(
-		buildCiBody({ ...env, OFFLINE_APK: true }, CHANGELOG_MD)
+		buildCiBody({ ...env, LIGHT_APK: true }, CHANGELOG_MD)
 	).downloads;
-	expect(rows(both).length === 2, 'the offline APK comes with its checksum');
+	expect(rows(both).length === 2, 'the light APK comes with its checksum');
 	expect(
-		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${OFFLINE_APK}]`),
+		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${LIGHT_APK}]`),
 		'the four files stand in one table'
 	);
 }

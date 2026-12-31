@@ -304,7 +304,7 @@ jobs:
   # ============================================================
   # ============================================================
 
-  # After the files of the languages: the offline packages are made of the published
+  # After the files of the languages: the complete packages are made of the published
   # ones, or of those of their prerelease. A red package holds a stable release back,
   # like that of any system. A prerelease goes on without it and says so.
   android-apk:
@@ -312,7 +312,8 @@ jobs:
     needs: [publication-plan, language-files]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # Ten of them make the fonts of the emojis, the first time only.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -323,7 +324,7 @@ jobs:
 
       - name: Test the Android keyboard and sign its APK
         continue-on-error: ${{ needs.publication-plan.outputs.prerelease == 'true' }}
-        timeout-minutes: 20
+        timeout-minutes: 35
         uses: ./.github/actions/build-android
         with:
           release: 'true'

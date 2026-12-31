@@ -29,7 +29,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const { PACKAGE_RULES } = require('./ci-release-jobs.cjs');
 
 const { MAPPING, apkOf } = require(repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs'));
-const ANDROID_APK = apkOf('light');
+const ANDROID_APK = apkOf('complete');
 
 const actionPath = (name) => repoPaths.rel('github', `actions/${name}`);
 const readYaml = (file) =>
@@ -68,23 +68,27 @@ function checkAction() {
 			'Require the signing key of a release',
 			'Open the signing key of a release',
 			'Sign the APK of the release',
-			'Sign the offline APK of the release'
+			'Sign the light APK of the release'
 		],
 		'The key reaches no test and no package'
 	);
-	const [, opened, light, offline] = keyed;
+	const [, opened, complete, light] = keyed;
 	assert.match(opened.run, /^node tools\/build\/android\.cjs check-key$/m);
 	assert.ok(
 		steps.indexOf(opened) < steps.findIndex(({ run }) => run === 'npm run test:android'),
 		'a key that cannot sign is told before the long build'
 	);
-	assert.equal(light.env.PHONE_DATA, undefined, 'the one of the stores comes first');
-	assert.equal(offline.env.PHONE_DATA, 'offline');
+	assert.equal(complete.env.PHONE_DATA, undefined, 'the one everybody gets comes first');
+	assert.equal(light.env.PHONE_DATA, 'light');
+	const fonts = steps.find(({ run }) => run?.includes('make-emoji-fonts.mjs'));
+	assert.ok(steps.indexOf(fonts) < steps.indexOf(complete), 'its fonts are made before it');
+	assert.ok(fonts.run.includes('"$RUNNER_TEMP/emoji-fonts" --carried'));
+	assert.equal(complete.env.PHONE_FONTS_FOLDER, '${{ runner.temp }}/emoji-fonts');
 	assert.ok(
 		steps.every((step) => step['continue-on-error'] === undefined),
 		'a failure is seen'
 	);
-	assert.equal(offline.env.UPDATE_SIGNING_KEY, undefined, 'it carries what is published already');
+	assert.equal(complete.env.UPDATE_SIGNING_KEY, undefined, 'it carries what is published already');
 	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
 	const uploaded = (artifact, ...endings) => {
 		const upload = steps.find((step) => step.with?.name === artifact);
@@ -100,9 +104,9 @@ function checkAction() {
 		'assets-android',
 		...['.apk', '.apk.sha256', mappingAsset('.apk', MAPPING)]
 	);
-	assert.ok(kept < steps.indexOf(offline), 'the light one is kept before the offline one can fail');
-	const last = uploaded('assets-android-offline', '-offline.apk', '-offline.apk.sha256');
-	assert.ok(last > steps.indexOf(offline));
+	assert.ok(kept < steps.indexOf(light), 'no light one goes out without the complete one');
+	const last = uploaded('assets-android-light', '-light.apk', '-light.apk.sha256');
+	assert.ok(last > steps.indexOf(light));
 	const publisher = repoPaths.abs('github', 'actions/publish-release/action.yml');
 	assert.ok(
 		fs

@@ -92,10 +92,11 @@ You can write by drawing words over the keys, if you turn that on. The line your
 
 You can turn off the learning of words, addresses and touches. You can also erase what was learned and the copied texts. Nothing goes into the backups of Android, and uninstalling the app erases everything.
 
-It uses the Internet in two cases:
+The keyboard never uses the Internet, unless you search for GIFs. The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.
 
-- **The files of your languages and the emojis.** The app downloads from GitHub the files of the languages you choose (words and hotstrings), the names of the emojis and the rarer layouts. Those of the languages of your phone and of English come when you first open it. About once a week, while you are not typing, it reads the list of these files to see whether newer ones exist, and downloads only those that changed. You can turn that off in the settings and check when you want. The offline version already holds these files: it reads the same list to find newer ones. These requests carry no identifier, no list of your languages and nothing you typed. GitHub sees your IP address, as for any download, and the file asked for, so the language. A style of emojis you choose is downloaded from GitHub in the same way.
-- **The search of GIFs and memes.** Off until you turn it on. When you search, the site you chose, Klipy or GIPHY, receives the words searched, your own key for that site, your language and, for Klipy, your country. It sees your IP address too. The last words you typed, four at most, are filled in for you, but they are sent only once you touch to search or type there. With no word to fill in, the app asks for popular pictures. Imgflip gives its list of memes and receives no word. Each site applies its own privacy policy: [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
+**The search of GIFs and memes.** Off until you turn it on. When you search, the site you chose, Klipy or GIPHY, receives the words searched, your own key for that site, your language and, for Klipy, your country. It sees your IP address too. The last words you typed, four at most, are filled in for you, but they are sent only once you touch to search or type there. With no word to fill in, the app asks for popular pictures. Imgflip receives neither the words searched, nor a key, nor a language; it receives the IP address. Each site applies its own privacy policy: [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
+
+**The light app.** The light app downloads from GitHub the files of the languages you choose, and looks for newer ones about once a week. GitHub then receives the IP address and the names of the files asked for, never what is typed. The style of emojis you choose comes from GitHub too. The files of the languages of your phone and of English come when you first open it, with the names of the emojis. You can turn off the search for newer files in the settings, and start it when you want.
 
 It asks for three permissions, only when you turn on what needs them. You can refuse each:
 
@@ -105,11 +106,17 @@ It asks for three permissions, only when you turn on what needs them. You can re
 
 If you choose it as the spell checker of Android, the app receives the text of your other apps to underline mistakes. It judges it on the phone, keeps none and sends none.
 
-Dictation and reading aloud use the speech engine you choose. That engine can belong to another app and use the Internet, under its own policy.
+Dictation and reading aloud go through the speech engine you choose. That of Android, or of another app, can use the Internet.
 
 ## What the {app} keyboard for iOS does
 
-The keyboard has no account, no ads and no telemetry. It does not use the Internet, and we receive nothing of what is typed.
+The keyboard has no account, no ads and no telemetry, and we receive nothing of what is typed.
+
+The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.
+
+The light app downloads from GitHub the files of the chosen languages, and looks for newer ones about once a week. GitHub then receives the IP address and the names of the files asked for, never what is typed. The keyboard itself never connects.
+
+Reading aloud uses the voices of iOS.
 
 It keeps these on the device:
 

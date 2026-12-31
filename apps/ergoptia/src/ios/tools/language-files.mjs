@@ -2,9 +2,9 @@
  * ==============================================================================
  * MODULE: iOS Files Of The Languages
  * DESCRIPTION:
- * What an offline application carries of the languages, and what the tests read:
+ * What a complete application carries of the languages, and what the tests read:
  * each file as it is published, and beside it the folder the application would
- * make of it. iOS gives a keyboard too little memory to make one, and an offline
+ * make of it. iOS gives a keyboard too little memory to make one, and a complete
  * application must type before anyone opens it.
  *
  * FEATURES & RATIONALE:

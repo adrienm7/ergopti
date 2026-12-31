@@ -133,6 +133,8 @@ class Keeper {
 		this.held = [];
 		/** The entries of the files the application carries. */
 		this.inside = [];
+		/** Whether the application carries its files: it then asks the network for nothing. */
+		this.isComplete = false;
 		/** What is on its way: « catalog », or the entry of a file. */
 		this.running = null;
 		/** The files that did not come: the others go before them. */
@@ -158,6 +160,8 @@ class Keeper {
 	install(text, names) {
 		this.running = null;
 		this.inside = [];
+		// Even one whose own catalog is refused: what is wrong with it is mended by the next application.
+		this.isComplete = text !== null;
 		if (text === null) return 'light';
 		// Its own files are listed by its own catalog, even once a newer one is known.
 		const { verdict, catalog } = Catalog.open(this.policy, text, this.key, 0);
@@ -177,6 +181,7 @@ class Keeper {
 
 	/** The files that may be downloaded on this network, in order. */
 	allowed(network) {
+		if (this.isComplete) return [];
 		const { fetch, serve } = this.plan();
 		return fetch.filter((entry) =>
 			mayTransfer({ ...network, serves: Object.hasOwn(serve, Catalog.slotOf(entry)) })
@@ -191,8 +196,10 @@ class Keeper {
 	 */
 	begin(what, network) {
 		if (this.running) return 'busy';
-		if (what === 'catalog') this.running = 'catalog';
-		else {
+		if (what === 'catalog') {
+			if (this.isComplete) return 'nothing';
+			this.running = 'catalog';
+		} else {
 			const next = what === 'carried' ? this.plan().take : this.allowed(network);
 			// One file that never comes must not hold back the others: it waits until each was tried.
 			if (next.every(({ file }) => this.failed.has(file))) this.failed.clear();

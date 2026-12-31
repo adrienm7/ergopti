@@ -18,6 +18,8 @@ final class LanguageDownloads: ObservableObject {
 	private(set) var served: [String: URL]
 	let texts: FreshWords
 	let policy: FilePolicy
+	/// Whether the application carries its files: nothing is then asked, and iOS never wakes it.
+	let isComplete: Bool
 	private var files: LanguageFiles!
 	private var next: Task<Void, Never>?
 	private var tries = 0
@@ -26,6 +28,7 @@ final class LanguageDownloads: ObservableObject {
 	init() throws {
 		(texts, policy) = (try Store.freshWords(), try Store.filePolicy())
 		served = Store.served(policy)
+		isComplete = Store.isComplete(policy)
 		files = LanguageFiles(
 			folder: Store.languageFiles, carried: Store.carriedFiles, policy: policy, checks: SystemChecks(), site: WebSite(policy.transfer),
 			charset: try Store.text("words/charset.txt"),
@@ -87,6 +90,7 @@ final class LanguageDownloads: ObservableObject {
 
 	/// Asks iOS to wake the app in a week. It decides alone when, and whether.
 	func askToWake() {
+		if isComplete { return }
 		let request = BGAppRefreshTaskRequest(identifier: LanguageDownloads.task)
 		request.earliestBeginDate = Date(timeIntervalSinceNow: Double(policy.look.everySeconds))
 		do { try BGTaskScheduler.shared.submit(request) } catch {

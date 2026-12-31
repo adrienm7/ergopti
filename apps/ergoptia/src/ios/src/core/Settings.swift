@@ -82,6 +82,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Whether only the light application has it, which alone asks for newer words.
+		let light: Bool?
 		/// Whether its page keeps it for who asks for more.
 		public let more: Bool?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
@@ -124,7 +126,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let id: String
 		public let title: String
 		public let symbol: String
-		public let rows: [Row]
+		public fileprivate(set) var rows: [Row]
 		/// Whether its settings are chosen elsewhere than on a page of their own.
 		public let isHidden: Bool?
 	}
@@ -156,7 +158,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let name: String
 	}
 
-	public let pages: [Page]
+	public private(set) var pages: [Page]
 	public let accents: [Accent]
 	public let sets: [ColorSet]
 	public let themeGroups: [ThemeGroup]
@@ -167,6 +169,13 @@ public struct SettingsCatalog: Decodable, Sendable {
 	/// What may stand in a row of keys, and the rows ready to be taken.
 	public let actions: [RowKeys.Action]
 	public let rows: [RowKeys.Model]
+
+	/// What the pages and their search show. The settings keep every row: the light application may be installed again.
+	public func shown(isComplete: Bool) -> SettingsCatalog {
+		var shown = self
+		if isComplete { for at in shown.pages.indices { shown.pages[at].rows.removeAll { $0.light == true } } }
+		return shown
+	}
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
 

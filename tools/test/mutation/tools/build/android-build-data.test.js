@@ -132,12 +132,15 @@ test('an app that carries its words is refused by the environment of the tool it
 			process: fakeProcess({ env }),
 			fakes: { fs, child_process: {} }
 		}).exports;
-	const offline = tool({ PHONE_DATA: 'offline', PHONE_LANGUAGES: 'fr,en' });
-	assert.throws(() => offline.refuse(), /the suites and the budgets run on the light application/);
-	assert.deepEqual(offline.languages(), ['fr', 'en']);
+	const complete = tool({ PHONE_DATA: 'complete', PHONE_LANGUAGES: 'fr,en' });
+	assert.throws(() => complete.refuse(), /the suites and the budgets run on the light application/);
+	assert.deepEqual(complete.languages(), ['fr', 'en']);
 	assert.doesNotThrow(() => tool({}).refuse());
-	assert.throws(() => tool({ PHONE_DATA: 'heavy' }).refuse(), /PHONE_DATA is light or offline/);
-	assert.throws(() => tool({ PHONE_LANGUAGES: 'fr' }).languages(), /carries no language/);
+	assert.throws(() => tool({ PHONE_DATA: 'heavy' }).refuse(), /PHONE_DATA is complete or light/);
+	assert.throws(
+		() => tool({ PHONE_DATA: 'light', PHONE_LANGUAGES: 'fr' }).languages(),
+		/carries no language/
+	);
 });
 
 test('a keyboard that is gone moved no key', () => {

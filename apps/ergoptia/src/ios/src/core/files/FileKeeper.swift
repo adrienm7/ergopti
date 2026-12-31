@@ -56,6 +56,8 @@ public struct FileKeeper {
 	public internal(set) var held: [String]
 	/// What the files that the application carries are.
 	private var inside: [FileCatalog.Entry] = []
+	/// Whether the application carries its files: it then asks the network for nothing.
+	public private(set) var isComplete = false
 	public private(set) var isBusy = false
 	/// The file on its way; nil for the catalog.
 	private(set) var running: FileCatalog.Entry?
@@ -121,6 +123,8 @@ public struct FileKeeper {
 	public mutating func install(_ text: Data?, names: [String]) -> FileCatalog.Verdict? {
 		isBusy = false
 		inside = []
+		// Even one whose own catalog is refused: what is wrong with it is mended by the next application.
+		isComplete = text != nil
 		guard let text else { return nil }
 		// Its own files are listed by its own catalog, even once a newer one is known.
 		let (verdict, carried) = FileCatalog.open(text, policy: policy, checks: checks, known: 0)
@@ -148,6 +152,7 @@ public struct FileKeeper {
 
 	/// The files that may be downloaded on this network, in order.
 	private func allowed(_ network: Network) -> [FileCatalog.Entry] {
+		if isComplete { return [] }
 		let plan = plan
 		return plan.fetch.filter { network.lets(serves: plan.serve[$0.slot] != nil) }
 	}
@@ -158,9 +163,9 @@ public struct FileKeeper {
 		return !all.isEmpty && all.allSatisfy { failed.contains($0.file) }
 	}
 
-	/// Starts to look at the catalog; false while something else comes.
+	/// Starts to look at the catalog; false while something else comes, and in an application that asks for nothing.
 	public mutating func look() -> Bool {
-		if isBusy { return false }
+		if isBusy || isComplete { return false }
 		(isBusy, running) = (true, nil)
 		return true
 	}

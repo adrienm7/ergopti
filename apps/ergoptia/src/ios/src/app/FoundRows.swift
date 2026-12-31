@@ -57,7 +57,7 @@ struct FoundRows: View {
 		case .hotstrings: HotstringsView()
 		case .backup: BackupView()
 		case nil:
-			if let page = model.catalog.pages.first(where: { $0.id == line.page }) { SettingsPageView(page: page, target: line.id) }
+			if let page = model.shown.pages.first(where: { $0.id == line.page }) { SettingsPageView(page: page, target: line.id) }
 		}
 	}
 }

@@ -6,13 +6,13 @@ import Foundation
 public struct FreshWords: Decodable, Sendable {
 	/// Why a file is not there yet.
 	public enum Wait: Equatable, Sendable {
-		case network, damaged, full, blocked, unpublished, needsApp, soon
+		case network, damaged, full, blocked, unpublished, needsApp, notCarried, soon
 		/// The phone spares data; how many bytes would come, none for the catalog.
 		case saver(Int?)
 	}
 
 	private struct Waits: Decodable {
-		let network, saver, saverCatalog, free, damaged, full, blocked, unpublished, needsApp, soon: String
+		let network, saver, saverCatalog, free, damaged, full, blocked, unpublished, needsApp, notCarried, soon: String
 	}
 
 	private struct Check: Decodable {
@@ -20,7 +20,7 @@ public struct FreshWords: Decodable, Sendable {
 	}
 
 	private struct Ios: Decodable {
-		let keyboard, noFolder, emojis: String
+		let complete, keyboard, voice, noFolder, emojis: String
 	}
 
 	private struct Setup: Decodable {
@@ -52,6 +52,7 @@ public struct FreshWords: Decodable, Sendable {
 		case .blocked: waits.blocked
 		case .unpublished: waits.unpublished
 		case .needsApp: waits.needsApp
+		case .notCarried: waits.notCarried
 		case .soon: waits.soon
 		case .saver(nil): waits.saverCatalog
 		case .saver(let bytes?): waits.saver.replacingOccurrences(of: "{size}", with: FreshWords.size(bytes))
@@ -93,8 +94,10 @@ public struct FreshWords: Decodable, Sendable {
 	/// The title of the languages the user writes.
 	public var languages: String { setup.languages }
 
-	/// What leaves the phone for these files, and by which of the two programs.
-	public var whatLeaves: String { "\(privacy) \(ios.keyboard)" }
+	/// What leaves the phone for these files, and by which of the two programs: nothing when the application carries them.
+	public func whatLeaves(isComplete: Bool) -> String {
+		"\(isComplete ? ios.complete : "\(privacy) \(ios.keyboard)") \(ios.voice)"
+	}
 	/// What to say when the keyboard cannot read the folder of the application.
 	public var noFolder: String { ios.noFolder }
 

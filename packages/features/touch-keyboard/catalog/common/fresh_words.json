@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What they say of the files of the languages (language-files.md of this package): how far one is, what it waits for, why it cannot come, and of which day the words are. {size} is a size with its unit, {percent} a number, {date} a day in full, {status} one of these texts, {app} the name of the application. privacy: what leaves the phone for these files, on both; ios: what only iOS has to say.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What they say of the files of the languages (language-files.md of this package): how far one is, what it waits for, why it cannot come, and of which day the words are. {size} is a size with its unit, {percent} a number, {date} a day in full, {status} one of these texts, {app} the name of the application. privacy: what leaves the phone for these files, on both, in the light application alone; android and ios: what only one of them has to say, « complete » in place of privacy in the application that carries everything.",
 	"coming": "{size}, {percent} %",
 	"waits": {
 		"network": "Pas de réseau : les mots arriveront dès qu’il y en aura. Les touches écrivent déjà.",
@@ -10,6 +10,7 @@
 		"full": "Plus de place sur le téléphone : nouvel essai bientôt",
 		"blocked": "Ce réseau bloque le téléchargement : nouvel essai bientôt",
 		"unpublished": "Pas encore publié : nouvel essai plus tard",
+		"not_carried": "Cette version de l’application n’a pas ces mots",
 		"needs_app": "Demande une version plus récente de l’application",
 		"soon": "En attente"
 	},
@@ -22,10 +23,26 @@
 	"dated": "Mots du {date}",
 	"layouts": "Les autres dispositions arrivent. {status}",
 	"emojis": "Les noms des emojis arrivent. {status}",
-	"privacy": "L’application télécharge depuis GitHub les fichiers des langues choisies, le nom des emojis et les autres dispositions, puis regarde environ une fois par semaine s’il y en a de plus récents, ce qui se désactive dans la page des suggestions. Elle n’envoie ni identifiant ni rien de ce qui est écrit ; GitHub voit l’adresse IP et le fichier demandé, donc la langue.",
+	"privacy": "L’application légère télécharge depuis GitHub les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine. GitHub reçoit alors l’adresse IP et le nom des fichiers demandés, jamais ce qui est tapé.",
+	"android": {
+		"complete": "Le clavier n’utilise jamais Internet, sauf si vous cherchez des GIF. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé.",
+		"never": "Internet : jamais utilisé",
+		"for_gifs": "Internet : GIF",
+		"for_words": "Internet : mots des langues choisies",
+		"for_words_and_gifs": "Internet : mots des langues choisies et GIF",
+		"phone_style": "Ceux qu’Android dessine déjà",
+		"share": "{share} % des emojis",
+		"gif_search": "Recherche de GIF",
+		"voices": "Voix",
+		"styles": "Le style d’emojis choisi vient aussi de GitHub.",
+		"gifs": "Cette recherche est coupée au départ. Klipy et GIPHY demandent en plus votre propre clé, gratuite. Le site choisi reçoit alors les mots cherchés, votre clé, votre langue et votre adresse IP ; Klipy reçoit aussi votre pays. Imgflip ne reçoit ni les mots cherchés, ni clé, ni langue ; il reçoit l’adresse IP.",
+		"voice": "La dictée et la lecture à voix haute passent par le moteur vocal choisi. Celui d’Android, ou d’une autre application, peut utiliser Internet."
+	},
 	"ios": {
+		"complete": "Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé.",
 		"keyboard": "Le clavier, lui, ne se connecte jamais.",
-		"no_folder": "Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne contient les mots de chaque langue, et son clavier les propose sans dossier commun.",
+		"voice": "La lecture à voix haute utilise les voix d’iOS.",
+		"no_folder": "Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application complète contient les mots de chaque langue, et son clavier les propose sans dossier commun.",
 		"emojis": "La recherche arrive avec les noms des emojis : ouvrir l’application {app} les télécharge."
 	},
 	"setup": {

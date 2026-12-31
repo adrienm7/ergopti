@@ -14268,7 +14268,7 @@
 				},
 				{
 					"heading": "Use the Internet on a phone",
-					"markdown": "The sentence that tells what the Internet is used for is composed from the source of\nthe Android keyboard: it counts and names the classes that go through `Web` or\n`Downloads`, with the sites the code names. A class that starts to download, a new\nsite, or a use that is gone fails `npm run test:user-features`. Name the class in\n`internet.uses` of `manifest/user-features.json`, with its sites and its words, and\n`since` when it comes with a later version. The iOS keyboard says it never uses the\nInternet: a Swift source that does fails too."
+					"markdown": "The sentence that tells when the keyboard uses the Internet is composed from the source of\nthe Android keyboard: it names the classes that go through `Web` or\n`Downloads`, with the sites the code names. A class that starts to download, a new\nsite, or a use that is gone fails `npm run test:user-features`. Name the class in\n`internet.uses` of `manifest/user-features.json`, with its sites and its words,\n`unless` for what the user asks to start it, and\n`since` when it comes with a later version. A use of the light application alone is\nmarked `light`: the texts speak of the application everybody gets, which carries those files. The iOS keyboard says it never uses the\nInternet: a Swift source that does fails too."
 				},
 				{
 					"heading": "Send the texts to the stores",

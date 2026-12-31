@@ -64,6 +64,8 @@ final class FileKeeper {
 	List<String> held = new ArrayList<String>();
 	/** What the files of the application are. */
 	private List<FileCatalog.Entry> inside = Collections.emptyList();
+	/** Whether the application carries its files: it then asks the network for nothing. */
+	boolean complete;
 	private boolean busy;
 	/** The file on its way; null for the catalog. */
 	FileCatalog.Entry running;
@@ -155,7 +157,9 @@ final class FileKeeper {
 	String install(byte[] text, Collection<String> names) {
 		busy = false;
 		inside = Collections.emptyList();
-		if (text == null) return "light";
+		// Even one whose own catalog is refused: what is wrong with it is mended by the next application.
+		complete = text != null;
+		if (!complete) return "light";
 		// Its own files are listed by its own catalog, even once a newer one is known.
 		FileCatalog.Opened o = FileCatalog.open(text, key, 0);
 		if (o.catalog == null) return o.verdict;
@@ -186,6 +190,7 @@ final class FileKeeper {
 	private List<FileCatalog.Entry> allowed(Network n) {
 		Plan p = plan();
 		List<FileCatalog.Entry> r = new ArrayList<FileCatalog.Entry>();
+		if (complete) return r;
 		for (FileCatalog.Entry e : p.fetch) if (n.lets(p.serve.containsKey(e.slot()))) r.add(e);
 		return r;
 	}
@@ -198,9 +203,9 @@ final class FileKeeper {
 		return !all.isEmpty();
 	}
 
-	/** Starts to look at the catalog; false while something else comes. */
+	/** Starts to look at the catalog; false while something else comes, and in an application that asks for nothing. */
 	boolean look() {
-		if (busy) return false;
+		if (busy || complete) return false;
 		busy = true;
 		running = null;
 		return true;

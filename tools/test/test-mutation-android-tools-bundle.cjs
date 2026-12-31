@@ -131,7 +131,8 @@ const bundletool = (...args) => ({
 	argv: ['-cp', [...library('bundle'), ...INJECT].join(':'), MAIN, ...args],
 	cwd: inApp
 });
-const PACKING = [
+/** What a bundle is packed with; the complete app has a second folder of assets, « -A » and its place. */
+const packing = (carried) => [
 	{ name: 'unzip', argv: ['-q', ...library('aapt2'), 'aapt2', '-d', FOLDER], cwd: inApp },
 	{
 		name: 'aapt2',
@@ -143,7 +144,7 @@ const PACKING = [
 		argv: [
 			...['link', '--proto-format', '--auto-add-overlay', '-I', ...library('api')],
 			...['-o', 'linked.zip', '--manifest', path.join(OUT, 'AndroidManifest.xml')],
-			...['-A', path.join(OUT, 'assets'), '--stable-ids', 'ids.txt'],
+			...['-A', path.join(OUT, 'assets'), ...carried, '--stable-ids', 'ids.txt'],
 			...['--output-text-symbols', 'R.txt', 'res.zip']
 		],
 		cwd: FOLDER
@@ -160,6 +161,7 @@ const PACKING = [
 	},
 	bundletool(
 		'build-bundle',
+		`--config=${FOLDER}/config.json`,
 		`--modules=${FOLDER}/base.zip`,
 		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${OUT}/mapping.txt`,
 		`--output=${UNSIGNED}`
@@ -183,9 +185,14 @@ const opening = (key) =>
 
 assert.equal(INJECT.length, 1, 'the library shared with the tests is there once');
 const made = run('build-bundle.cjs');
+const inside = ['-A', path.join(OUT, 'carried', 'assets')];
+// Android reads a font from where it lies, so bundletool leaves it as it is.
+assert.deepEqual(JSON.parse(read(`${APP}/out/bundle/config.json`)), {
+	compression: { uncompressedGlob: ['assets/language-files/**', 'assets/emoji-fonts/**'] }
+});
 assert.equal(made.status, 0, made.stderr);
 assert.deepEqual(made.calls, [
-	...PACKING,
+	...packing(inside),
 	...opening(KEY),
 	{
 		name: 'jarsigner',
@@ -209,6 +216,9 @@ assert.equal(
 	'the module holds each file where bundletool wants it, and nothing of the last build'
 );
 assert.equal(read(`${APP}/out/bundle/base/manifest/AndroidManifest.xml`), 'packed manifest');
+const light = run('build-bundle.cjs', { PHONE_DATA: 'light' });
+assert.equal(light.status, 0, light.stderr);
+assert.deepEqual(light.calls.slice(0, packing([]).length), packing([]));
 
 // ================================
 // ======= 2/ The refusals =======
@@ -257,7 +267,10 @@ refused({ VERIFIED: 'jar is unsigned.' }, /android\.aab: jar is unsigned\./);
 
 const probe = run('build-probe.cjs');
 assert.equal(probe.status, 0, probe.stderr);
-assert.equal(probe.stdout, 'probe.apk, test.apk and test.apks, signed with one key\n');
+assert.equal(
+	probe.stdout,
+	'probe.apk, test.apk, test-light.apk and test.apks, signed with one key\n'
+);
 const testKey = path.join(OUT, 'test.jks');
 const DEVICE = at(APP, 'tests', 'device');
 assert.deepEqual(
@@ -272,13 +285,17 @@ assert.deepEqual(
 	]
 );
 assert.ok(probe.calls.slice(0, 6).every(({ cwd }) => cwd === path.join(OUT, 'probe')));
+assert.deepEqual(
+	[probe.calls[6].argv.join(' '), probe.calls[6].cwd],
+	['-f -p 4 raw.apk test-light.apk', OUT]
+);
 assert.equal(
 	read(`${APP}/out/probe/AndroidManifest.xml`),
 	'<probe package="org.example.clavier"/>\n'
 );
 assert.deepEqual(
 	probe.calls.filter(({ name }) => name === 'apksigner').map(({ argv }) => argv),
-	['probe.apk', 'test.apk'].map((apk) => [
+	['probe.apk', 'test.apk', 'test-light.apk'].map((apk) => [
 		...['sign', '--ks', testKey, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
 		path.join(OUT, apk)
 	])

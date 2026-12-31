@@ -117,7 +117,7 @@ test('before Android 12 the keys enter by the emulated phone, each at its time',
 });
 
 test('a correction is typed when the build carries its words', (t) => {
-	const { tries, red } = typed(t, { env: { PHONE_DATA: 'offline' } });
+	const { tries, red } = typed(t, { env: { PHONE_DATA: 'complete' } });
 	assert.equal(tries.correction, 1);
 	assert.equal(red, false);
 });

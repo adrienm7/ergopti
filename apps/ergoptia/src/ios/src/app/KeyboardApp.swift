@@ -27,6 +27,8 @@ struct KeyboardApp: App {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
+	/// The settings this application shows.
+	let shown: SettingsCatalog
 	@Published var layouts: [LayoutItem]
 	private(set) var scores: LayoutScores
 	let families: [SettingsCatalog.Family]
@@ -74,14 +76,15 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
-			finder = AppModel.finder(catalog, families)
+			downloads = try LanguageDownloads()
+			shown = catalog.shown(isComplete: downloads.isComplete)
+			finder = AppModel.finder(shown, families)
 			known = Store.known()
 			let wasDamaged = Store.hasDamagedSettings
 			learnedRules = try Store.learnedRules()
 			// Those the keyboard has done are of no more use.
 			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
 			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
-			downloads = try LanguageDownloads()
 			var settings = try Store.settings(catalog)
 			if !Store.hasSettings {
 				settings.start(catalog, phone: Locale.preferredLanguages)

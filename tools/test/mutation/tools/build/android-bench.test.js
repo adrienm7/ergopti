@@ -27,7 +27,7 @@ const BUDGETS = `${APP}/tests/budgets.json`;
 const entry = (size, name) =>
 	` ${size * 2}  Defl:N  ${size}  50% 2026-01-01 00:00 0a1b2c3d  ${name}`;
 const LISTED = [
-	'Archive:  test.apk',
+	'Archive:  raw.apk',
 	entry(2048, 'classes.dex'),
 	entry(100, 'assets/layouts/a.txt'),
 	entry(200, 'assets/layouts/b.txt'),
@@ -54,8 +54,8 @@ function bench(t, args, answers = {}) {
 	const { java = 21, failure = {} } = answers;
 	const box = sandbox(t);
 	box.plant(BUDGETS, budgets);
-	box.plant('out/test.apk', 'x'.repeat(3072));
-	box.plant('out/offline.apk', 'x'.repeat(5120));
+	box.plant('out/raw.apk', 'x'.repeat(3072));
+	box.plant('out/complete.apk', 'x'.repeat(5120));
 	box.plant('out/trial-key.pem', KEY.privateKey);
 	const calls = [];
 	const beside = async (part, argv) => {
@@ -78,10 +78,10 @@ function bench(t, args, answers = {}) {
 			...{ fs, child_process: { spawnSync }, '#paths': box.paths },
 			'./libraries.cjs': { files: (use) => [`${use}.jar`], runTool: (main) => (ended = main()) },
 			'./build-apk.cjs': {
-				TEST_APK: 'test.apk',
+				RAW_APK: 'raw.apk',
 				withFiles: async (key) => {
 					assert.equal(key, KEY.publicKey, 'it accepts the files signed for the tests');
-					return 'offline.apk';
+					return 'complete.apk';
 				}
 			},
 			'./run-tool.cjs': { OUT: box.at('out'), run: (...call) => calls.push(call.flat()) },
@@ -121,8 +121,8 @@ test('the application is built, then both benchmarks and its package are measure
 		['APK: assets/layouts', '0.3 KiB', '0.3 KiB', '0.3 KiB'],
 		['APK: assets/index.json', '0.0 KiB', '0.0 KiB', '0.0 KiB'],
 		['APK: resources', '0.0 KiB', '0.0 KiB', '0.0 KiB'],
-		['APK: whole file', '3.0 KiB', '3.0 KiB', '3.0 KiB'],
-		['APK: offline', '5.0 KiB', '5.0 KiB', '5.0 KiB']
+		['APK: light', '3.0 KiB', '3.0 KiB', '3.0 KiB'],
+		['APK: complete (fontless)', '5.0 KiB', '5.0 KiB', '5.0 KiB']
 	]);
 });
 
@@ -195,7 +195,7 @@ test('a benchmark that failed or a package without its code is red', async (t) =
 		assert.rejects(bench(t, () => ['--no-build'], { listed }).ended, message);
 	await reject({ status: 9, stderr: 'no such file' }, { message: 'unzip failed: no such file' });
 	await reject({ status: null, error: 'ENOENT' }, { message: 'unzip failed: ENOENT' });
-	await reject({ status: 0, stdout: entry(5, 'res/a') }, /test\.apk: no code was found in it$/);
+	await reject({ status: 0, stdout: entry(5, 'res/a') }, /raw\.apk: no code was found in it$/);
 });
 
 test('an option that is not whole measures nothing', async (t) => {

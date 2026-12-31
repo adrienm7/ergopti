@@ -1334,7 +1334,7 @@
 		"Les majuscules": "Capitals",
 		"Les miennes": "Mine",
 		"Les mots de passe et ce que les applications signalent comme privé. Ces copies restent sur ce téléphone, chiffrées, et ne sont dans aucune sauvegarde.": "Passwords and what apps mark as private. These copies stay on this phone, encrypted, and are in no backup.",
-		"Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne contient les mots de chaque langue, et son clavier les propose sans dossier commun.": "Downloaded words do not reach it either: the keyboard writes, without suggesting anything. The offline app contains the words of every language, and its keyboard suggests them without a shared folder.",
+		"Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application complète contient les mots de chaque langue, et son clavier les propose sans dossier commun.": "Downloaded words do not reach it either: the keyboard writes, without suggesting anything. The complete app contains the words of every language, and its keyboard suggests them without a shared folder.",
 		"Les noms des emojis arrivent. {status}": "The names of the emojis are coming. {status}",
 		"Les quatre flèches et de quoi effacer": "The four arrows and what deletes",
 		"Les réglages dans un fichier": "The settings in a file",

@@ -319,22 +319,28 @@ refuses(
 	/still names app\/WebSite, which no longer uses the Internet/
 );
 
+refuses(
+	'a use of everybody that does not say when',
+	({ registry }) => delete registry.internet.uses.at(-1).unless,
+	/does not say when Gifs asks for the Internet/
+);
+
 /** The text once these uses of the registry are all in the code. */
-const sentenceWith = (uses) =>
-	internetFact(all.registry.internet, uses, all.sources.phone, (count) => String(count));
-const { uses: downloads } = all.registry.internet;
-for (const count of downloads.keys()) {
-	const uses = downloads.slice(0, count + 1);
-	for (const [language, sentence] of Object.entries(sentenceWith(uses))) {
-		assert.ok(sentence.includes(` ${uses.length} `), `the text counts: ${sentence}`);
-		for (const use of uses)
-			for (const words of [
-				...use[language].split('{sites}'),
-				...use.sites.map((site) => all.registry.internet.sites[site])
-			])
+const sentenceWith = (uses) => internetFact(all.registry.internet, uses, all.sources.phone);
+const { never, sites, uses: known } = all.registry.internet;
+assert.ok(known.some((use) => use.light) && known.some((use) => !use.light));
+for (const [language, sentence] of Object.entries(sentenceWith(known)))
+	for (const use of known) {
+		// What the light application alone downloads is inside the one these texts speak of.
+		for (const words of use[language].split('{sites}').filter(Boolean))
+			assert.equal(sentence.includes(words), !use.light, `${use.class}: ${sentence}`);
+		if (!use.light)
+			for (const words of [use.unless[language], ...use.sites.map((site) => sites[site])])
 				assert.ok(sentence.includes(words), `the text leaves out « ${words} »: ${sentence}`);
 	}
-}
+const alone = known.filter((use) => use.light);
+for (const [language, sentence] of Object.entries(sentenceWith(alone)))
+	assert.ok(sentence.startsWith(`${never[language]}. `), `without exception: ${sentence}`);
 
 // ===================================
 // ======= 7/ Texts of the stores =======

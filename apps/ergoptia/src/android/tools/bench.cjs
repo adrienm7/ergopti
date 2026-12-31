@@ -21,7 +21,8 @@
  * 4. The same work allocates more or less from one Java to another, in the shadows of
  *    Robolectric: the budgets name the Java they were counted with, and are held with
  *    no other.
- * 5. The offline app is weighed too, once it was checked to be the light one with its files.
+ * 5. The complete app is weighed too, but for its fonts, which carried-files.cjs weighs: it was checked to be the light
+ *    one with its files.
  * 6. --where also tells, for each step, which lines allocate and which take the time.
  *
  * USAGE:  npm run bench:android [-- --no-build] [-- --where] [-- --check | --tighten]
@@ -38,7 +39,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
-const { TEST_APK, withFiles } = require('./build-apk.cjs');
+const { RAW_APK, withFiles } = require('./build-apk.cjs');
 const {
 	CLASSES,
 	WORDS,
@@ -134,7 +135,7 @@ async function measure(where) {
 	return rows.flat();
 }
 
-/** What each part of the APK weighs once compressed, the whole file last. */
+/** What each part of the light APK weighs once compressed, the whole file last, before it is signed. */
 function sizes(apk) {
 	const listed = spawnSync('unzip', ['-v', apk], { encoding: 'utf8' });
 	if (listed.status !== 0) throw new Error(`unzip failed: ${listed.stderr || listed.error}`);
@@ -146,7 +147,7 @@ function sizes(apk) {
 		parts[part] = (parts[part] ?? 0) + Number(entry[1]);
 	}
 	if (!parts.code) throw new Error(`${apk}: no code was found in it`);
-	return [...Object.entries(parts), ['whole file', fs.statSync(apk).size]].map(([name, size]) => ({
+	return [...Object.entries(parts), ['light', fs.statSync(apk).size]].map(([name, size]) => ({
 		name: `APK: ${name}`,
 		unit: 'B',
 		median: size,
@@ -156,13 +157,16 @@ function sizes(apk) {
 	}));
 }
 
-/** What the offline app weighs, made from the light one just measured with the files of every language. */
-async function offlineSize() {
+/** How the budgets name the complete app without its fonts. */
+const FONTLESS = 'complete (fontless)';
+
+/** What the complete app weighs without its fonts, made from the light one just measured with the files of every language. */
+async function completeSize() {
 	const secret = fs.readFileSync(path.join(OUT, carriedFiles.TRIAL_KEY));
 	const key = crypto.createPublicKey(secret).export({ type: 'spki', format: 'der' });
 	const { size } = fs.statSync(path.join(OUT, await withFiles(key.toString('base64'))));
 	return {
-		name: 'APK: offline',
+		name: `APK: ${FONTLESS}`,
 		unit: 'B',
 		median: size,
 		high: size,
@@ -267,8 +271,9 @@ async function main() {
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
 	const rows = [
 		...(await measure(options.where)),
-		...sizes(path.join(OUT, TEST_APK)),
-		await offlineSize()
+		// The light one whatever the build makes last: the complete one is made from it.
+		...sizes(path.join(OUT, RAW_APK)),
+		await completeSize()
 	];
 	const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));
 	console.log(`Columns: ${earlier ? 'median before, ' : ''}median, 95th percentile, worst.`);

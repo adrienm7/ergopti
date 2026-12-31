@@ -36,7 +36,7 @@ const MICROSECONDS = 1000;
 /** What holds the main thread, then what other threads read meanwhile. */
 const MAIN = ['created', 'view', 'shown', 'drawn'];
 const BESIDE = ['hotstrings', 'learned', 'words'];
-const CARRIES_WORDS = carriedFiles.variant() === 'offline';
+const CARRIES_WORDS = carriedFiles.variant() === carriedFiles.COMPLETE;
 
 /**
  * The steps of an opening.

@@ -15,8 +15,8 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 - Aucune publicité.
 - Aucun abonnement.
 - Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-- iOS : Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub.
-- Android : Le clavier n’utilise Internet que pour trois choses. Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
+- iOS : Le clavier n’utilise jamais Internet. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application : rien n’est téléchargé.
+- Android : Le clavier n’utilise jamais Internet, sauf si vous cherchez des GIF. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé.
 
 ## Taper
 
@@ -1356,7 +1356,7 @@ Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d�
 
 ### Le style des emojis
 
-Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
+Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style, avec son auteur et sa licence. Tous les styles sont dans l’application. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.

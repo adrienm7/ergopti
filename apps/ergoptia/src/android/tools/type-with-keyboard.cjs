@@ -65,7 +65,7 @@ const FIRST = 'F12';
 const ATTEMPTS = 3;
 /** The levels of the layout, with the keys that open them. */
 const LEVELS = [[], ['ShiftLeft'], ['AltRight'], ['ShiftLeft', 'AltRight']];
-const CARRIES_WORDS = carriedFiles.variant() === 'offline';
+const CARRIES_WORDS = carriedFiles.variant() === carriedFiles.COMPLETE;
 
 const layout = systemLayouts.library().layouts.find(({ id }) => id === LAYOUT);
 

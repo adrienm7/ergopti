@@ -176,8 +176,8 @@ final class LanguageFolderTests: XCTestCase {
 		XCTAssertEqual(site.asked, ["language-files.txt"])
 	}
 
-	/// What an offline application carries serves without a network, and never takes the place of newer words.
-	func testAnOfflineApplication() async throws {
+	/// What a complete application carries serves without a network, and never takes the place of newer words.
+	func testACompleteApplication() async throws {
 		let carried = root.appendingPathComponent("carried")
 		try FileManager.default.createDirectory(at: carried, withIntermediateDirectories: true)
 		try publishFirst()
@@ -195,20 +195,47 @@ final class LanguageFolderTests: XCTestCase {
 		await (try files(carried: carried)).follow(choice(["en"]), .needed)
 		XCTAssertEqual(try offered("en", after: "the"), ["there"])
 		XCTAssertEqual(site.asked, [])
+		// It asks for nothing, even when somebody insists on a network that costs nothing.
+		site.trouble = nil
+		try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])
+		let complete = try files(carried: carried)
+		for why in [LanguageFiles.Why.needed, .idle, .asked] { await complete.follow(choice(["en"]), why) }
+		XCTAssertEqual(site.asked, [])
+		let said = await complete.state
+		XCTAssertFalse(said.isMissing || said.isNewerWaiting)
+		XCTAssertTrue(LanguageFiles.isComplete(carried, try policy()))
+		XCTAssertFalse(LanguageFiles.isComplete(folder.appendingPathComponent("none"), try policy()))
+		// A language it was made without is said to be missing, and nobody is asked for it.
+		await complete.follow(choice(["en", "de"]), .asked)
+		let without = await complete.state
+		XCTAssertEqual(without.missing["words.de"], .notCarried)
+		XCTAssertEqual(site.asked, [])
 		// The light one over it keeps them, and takes newer ones.
 		await (try files()).follow(choice(["en"]), .needed)
 		XCTAssertEqual(try offered("en", after: "the"), ["there"])
 		XCTAssertEqual(site.asked, [])
-		site.trouble = nil
-		try site.publish(2, [("words.en", "2027-01-05", LanguageSite.words("en", "everyone"))])
 		await (try files()).follow(choice(["en"]), .asked)
 		XCTAssertEqual(try offered("en", after: "ever"), ["everyone"])
 		let newest = try opened()
 		await (try files(carried: carried)).follow(choice(["en"]), .needed)
-		XCTAssertEqual(try opened(), newest, "the offline one over it brings back nothing older")
+		XCTAssertEqual(try opened(), newest, "the complete one over it brings back nothing older")
 		// A keyboard without a shared folder reads what its application carries.
 		XCTAssertEqual(LanguageFiles.served([folder, carried], try policy())["words.en"], newest["words.en"])
 		XCTAssertTrue(LanguageFiles.served([carried], try policy()).keys.contains("words.en"))
+	}
+
+	/// A complete application whose list names a file it lost says so: it asks nobody for it.
+	func testACompleteApplicationWithoutOneOfItsFiles() async throws {
+		let carried = root.appendingPathComponent("carried")
+		try FileManager.default.createDirectory(at: carried, withIntermediateDirectories: true)
+		try publishFirst()
+		try XCTUnwrap(site.file("language-files.txt")).write(to: carried.appendingPathComponent("language-files.txt"))
+		let complete = try files(carried: carried)
+		await complete.follow(choice(["en"]), .asked)
+		let said = await complete.state
+		XCTAssertEqual(said.missing["words.en"], .notCarried)
+		XCTAssertFalse(said.isMissing, "nothing is still to come")
+		XCTAssertEqual(site.asked, [])
 	}
 
 	/// A stable application over a prerelease, or the reverse: the list of the other is signed for it alone, so it is

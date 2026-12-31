@@ -109,7 +109,7 @@ test('the files of each system', async () => {
 			android: { app: RELEASES, appFiles: ['App-android.apk'], optional: true, layout: null },
 			ios: {
 				app: RELEASES,
-				appFiles: ['App-ios.ipa', '-offline.ipa'],
+				appFiles: ['App-ios.ipa'],
 				optional: true,
 				layout: null
 			}

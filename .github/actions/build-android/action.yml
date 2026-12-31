@@ -3,9 +3,9 @@
 # The one build of the Android keyboard: it builds the app and runs its tests
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
-# floor. For a release it then signs two APKs with the one key of the app, the light
-# one, uploaded with its checksum and the lines that its crash reports need as assets-android,
-# then the offline one that carries the files of its languages, as assets-android-offline.
+# floor. For a release it then signs two APKs with the one key of the app: the complete one,
+# which carries every language and every style of emojis, uploaded with its checksum and the
+# lines that its crash reports need as assets-android, then the light one, as assets-android-light.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
@@ -135,10 +135,45 @@ runs:
         if-no-files-found: ignore
         retention-days: 7
 
+    # Kept until the sources of the drawings, or the way they are drawn, change: making them takes minutes.
+    - name: Keep the fonts of the emojis between runs
+      id: fonts
+      if: inputs.release == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/emoji-fonts
+        key: emoji-fonts-${{ hashFiles('**/android/tools/make-emoji-fonts.mjs', '**/android/tools/emoji-font-sources.mjs', '**/android/tools/emoji_font.py', '**/touch-keyboard/catalog/common/emoji/list.txt') }}
+
+    - name: Install Python for the fonts
+      if: inputs.release == 'true' && steps.fonts.outputs.cache-hit != 'true'
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Make the fonts of the emojis
+      if: inputs.release == 'true' && steps.fonts.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install fonttools==4.69.1 uharfbuzz==0.57.0
+        node apps/*/src/android/tools/make-emoji-fonts.mjs "$RUNNER_TEMP/emoji-fonts" --carried
+
+    # Nobody can download them yet: the prerelease that will hold them is published last.
+    - name: Bring the files of the languages of a prerelease
+      if: inputs.prerelease == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: assets-phone-files
+        path: ${{ runner.temp }}/phone-files
+
+    # The one everybody gets, with the files of every language inside: those of its prerelease, or the
+    # published ones (publish-language-files.yml). Without them this fails, and nothing goes out.
     - name: Sign the APK of the release
       if: inputs.release == 'true'
       env:
         PHONE_FILES_RELEASE: ${{ inputs.tag }}
+        PHONE_FILES_FOLDER: ${{ inputs.prerelease == 'true' && format('{0}/phone-files', runner.temp) || '' }}
+        PHONE_FONTS_FOLDER: ${{ runner.temp }}/emoji-fonts
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
@@ -153,7 +188,7 @@ runs:
         printf '## Android\n\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload the APK as a release asset
-      id: light
+      id: complete
       if: inputs.release == 'true'
       uses: actions/upload-artifact@v4
       with:
@@ -174,23 +209,12 @@ runs:
         if-no-files-found: error
         retention-days: 90
 
-    # Nobody can download them yet: the prerelease that will hold them is published last.
-    - name: Bring the files of the languages of a prerelease
-      if: inputs.prerelease == 'true'
-      uses: actions/download-artifact@v4
-      with:
-        name: assets-phone-files
-        path: ${{ runner.temp }}/phone-files
-
-    # The same app with the files of every language inside: those of its prerelease, or the published
-    # ones (publish-language-files.yml). Until these exist, or when they cannot be downloaded, this
-    # fails. It comes last for that: the light one, which every phone can use, is already kept.
-    - name: Sign the offline APK of the release
+    # The same app without those files, which it downloads: for a phone with little room.
+    - name: Sign the light APK of the release
       if: inputs.release == 'true'
       env:
-        PHONE_DATA: offline
+        PHONE_DATA: light
         PHONE_FILES_RELEASE: ${{ inputs.tag }}
-        PHONE_FILES_FOLDER: ${{ inputs.prerelease == 'true' && format('{0}/phone-files', runner.temp) || '' }}
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
@@ -198,32 +222,32 @@ runs:
       run: |
         set -euo pipefail
         umask 077
-        export ANDROID_KEYSTORE="$RUNNER_TEMP/android-offline.keystore"
+        export ANDROID_KEYSTORE="$RUNNER_TEMP/android-light.keystore"
         trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
         base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
-        node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-offline-apk.log"
-        printf '\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-offline-apk.log")" >> "$GITHUB_STEP_SUMMARY"
+        node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-light-apk.log"
+        printf '\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-light-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Upload the offline APK as a release asset
+    - name: Upload the light APK as a release asset
       if: inputs.release == 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: assets-android-offline
+        name: assets-android-light
         path: |
-          ${{ runner.temp }}/android-apk/*-android-offline.apk
-          ${{ runner.temp }}/android-apk/*-android-offline.apk.sha256
+          ${{ runner.temp }}/android-apk/*-android-light.apk
+          ${{ runner.temp }}/android-apk/*-android-light.apk.sha256
         if-no-files-found: error
         retention-days: 7
 
     - name: Say what the release misses
       if: failure() && inputs.release == 'true' && steps.key.outcome == 'success'
       env:
-        LIGHT: ${{ steps.light.outcome }}
+        COMPLETE: ${{ steps.complete.outcome }}
         REQUIRED: ${{ inputs.required }}
       shell: bash
       run: |
         missing='Android APK'
-        if [ "$LIGHT" = 'success' ]; then missing='offline Android APK'; fi
+        if [ "$COMPLETE" = 'success' ]; then missing='light Android APK'; fi
         if [ "$REQUIRED" = 'true' ]; then
             text="This release stops: it has no $missing. A step of its job failed, see above."
             echo "::error title=No $missing::$text"

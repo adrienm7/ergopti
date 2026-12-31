@@ -34,12 +34,14 @@ that no feature describes fails `npm run test:user-features`, which names it.
 
 ## Use the Internet on a phone
 
-The sentence that tells what the Internet is used for is composed from the source of
-the Android keyboard: it counts and names the classes that go through `Web` or
+The sentence that tells when the keyboard uses the Internet is composed from the source of
+the Android keyboard: it names the classes that go through `Web` or
 `Downloads`, with the sites the code names. A class that starts to download, a new
 site, or a use that is gone fails `npm run test:user-features`. Name the class in
-`internet.uses` of `manifest/user-features.json`, with its sites and its words, and
-`since` when it comes with a later version. The iOS keyboard says it never uses the
+`internet.uses` of `manifest/user-features.json`, with its sites and its words,
+`unless` for what the user asks to start it, and
+`since` when it comes with a later version. A use of the light application alone is
+marked `light`: the texts speak of the application everybody gets, which carries those files. The iOS keyboard says it never uses the
 Internet: a Swift source that does fails too.
 
 ## Send the texts to the stores

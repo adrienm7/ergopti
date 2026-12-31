@@ -26,12 +26,15 @@ final class SharedPages {
 	/** Draws the page again, for what a setting shows or hides. */
 	private final Act again;
 	private final Slots slots;
+	/** Whether the application is the light one, which alone asks for newer files. */
+	private final boolean light;
 
 	SharedPages(Context c, Ui ui, Act again, Slots slots) {
 		this.ui = ui;
 		this.again = again;
 		this.slots = slots;
 		prefs = Store.prefs(c);
+		light = !LanguageFiles.complete(c);
 		if (pages == null) try {
 			pages = new JSONObject(Store.asset(c, "settings.json"));
 		} catch (IOException e) {
@@ -61,6 +64,7 @@ final class SharedPages {
 				boolean open = shown(s);
 				for (int k = 0; k < rows.length(); k++) {
 					JSONObject r = rows.getJSONObject(k);
+					if (r.optBoolean("light") && !light) continue;
 					if (!open || !shown(r)) behind(s, r, open ? r : s);
 					else if (r.optBoolean("more") && !whole && !prefs.contains(key(r))) left++;
 					else drawn.add(r);

@@ -309,7 +309,7 @@ jobs:
     name: 'Android APK'
     needs: [plan, phone-files]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -323,7 +323,7 @@ jobs:
       - name: Test the Android keyboard and sign its APK
         # The other systems of a release do not wait for this app to be right.
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 35
         uses: ./.github/actions/build-android
         with:
           release: 'true'

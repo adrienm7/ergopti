@@ -18,18 +18,18 @@ const { LICENSES, licenseName } = require('../../build/build-language-files.cjs'
 const { loadPolicy } = require('../../lib/language-file-catalog.cjs');
 
 const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
-/** The one that carries its languages, there only when they are published. */
-const OFFLINE_APK = ANDROID_APK.replace('.apk', '-offline.apk');
+/** The one that downloads its languages, for a phone with little room. */
+const LIGHT_APK = ANDROID_APK.replace('.apk', '-light.apk');
 const IOS_IPA = `${products.name('app', 'asset_stem')}-ios.ipa`;
-const OFFLINE_IPA = IOS_IPA.replace('.ipa', '-offline.ipa');
+const LIGHT_IPA = IOS_IPA.replace('.ipa', '-light.ipa');
 /** The signed list of the files of the languages. */
 const LIST = loadPolicy().catalog.file;
 /** Each optional file whose section is conditional, by the name a test gives to its presence. */
 const OPTIONAL_ASSETS = Object.freeze({
 	[ANDROID_APK]: 'ANDROID_APK',
-	[OFFLINE_APK]: 'OFFLINE_APK',
+	[LIGHT_APK]: 'LIGHT_APK',
 	[IOS_IPA]: 'IOS_IPA',
-	[OFFLINE_IPA]: 'OFFLINE_IPA',
+	[LIGHT_IPA]: 'LIGHT_IPA',
 	// The license of the words, which the job that makes them attaches with them.
 	[noticeName(NOTICES[0])]: 'WORDS',
 	// The signed list of what the phones of a prerelease download.
@@ -62,7 +62,7 @@ function checkPhoneFiles(said, tag, expect) {
 
 /**
  * The packages of iOS come without a signature: both languages say who signs them, and the
- * light one alone brings the section.
+ * complete one alone brings the section.
  */
 function checkIosSection(downloads, expect) {
 	const heading = `#### iOS — ${products.name('app', 'display')}`;
@@ -71,10 +71,10 @@ function checkIosSection(downloads, expect) {
 			.split(/^(?=#### )/m)
 			.find((part) => part.startsWith(heading)) ?? '';
 	expect(sectionOf({}) === '', 'a release without the iOS package must not link it');
-	const light = sectionOf({ IOS_IPA: true });
+	const complete = sectionOf({ IOS_IPA: true });
 	const rows = (text) => text.split('\n').filter((line) => /^\| \[.*\.ipa/.test(line)).length;
-	expect(rows(light) === 2, 'the light iOS package comes with its checksum');
-	expect(rows(sectionOf({ IOS_IPA: true, OFFLINE_IPA: true })) === 4, 'and the offline one too');
+	expect(rows(complete) === 2, 'the iOS package comes with its checksum');
+	expect(rows(sectionOf({ IOS_IPA: true, LIGHT_IPA: true })) === 4, 'and the light one too');
 	for (const said of [
 		'It must be signed by the person who installs it.',
 		'signs it with their own Apple account',
@@ -82,12 +82,12 @@ function checkIosSection(downloads, expect) {
 		`(https://ergopti.fr${IOS_PAGE})`,
 		`(https://ergopti.fr/fr${IOS_PAGE})`
 	])
-		expect(light.includes(said), `the iOS section must say « ${said} »`);
+		expect(complete.includes(said), `the iOS section must say « ${said} »`);
 }
 
 module.exports = {
 	ANDROID_APK,
-	OFFLINE_APK,
+	LIGHT_APK,
 	OPTIONAL_ASSETS,
 	checkIosSection,
 	checkPhoneFiles,

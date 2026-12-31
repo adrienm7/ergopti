@@ -49,6 +49,6 @@ PRIVATE BY DESIGN
 • No ads.
 • No subscription.
 • No tracking in the app, and no server of the project behind it.
-• The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.
+• The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.
 
 The menus of the keyboard are in French for now.

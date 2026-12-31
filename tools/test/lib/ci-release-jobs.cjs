@@ -13,7 +13,7 @@
  *    the published macOS applications to have updated to this source.
  * 2. It waits too for what the phones download: an application released without
  *    its words is broken. Those wait for every verdict before them.
- * 3. The packages of the phones come after those files, which the offline ones
+ * 3. The packages of the phones come after those files, which the complete ones
  *    carry. A red one holds a stable release back; a prerelease goes on without it.
  * 4. All of them run for a release only, as Publish does; a status function in
  *    their condition would let a release go out after a red one.

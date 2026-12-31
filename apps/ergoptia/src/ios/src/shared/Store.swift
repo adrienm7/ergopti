@@ -183,7 +183,7 @@ enum Store {
 
 	// ======= Files of the languages =======
 
-	/// Where the app puts them. Without a folder both share, the keyboard sees only those of an offline application.
+	/// Where the app puts them. Without a folder both share, the keyboard sees only those of a complete application.
 	static var languageFiles: URL { shared.appendingPathComponent(LanguageFiles.folder) }
 	/// The same folder, made when nothing came yet: iOS is told of its backups before anything enters it.
 	private static func madeLanguageFiles() -> URL {
@@ -193,7 +193,7 @@ enum Store {
 		return languageFiles
 	}
 
-	/// Those an offline application carries, ready for the keyboard; the folder of a light one is empty.
+	/// Those a complete application carries, ready for the keyboard; the folder of a light one is empty.
 	static let carriedFiles = resources.deletingLastPathComponent().appendingPathComponent(LanguageFiles.folder)
 	/// When one of them last came or left, so that the keyboard reads them again only then.
 	static var filesDate: Date? { date(languageFiles) }
@@ -207,8 +207,8 @@ enum Store {
 
 	static func served() throws -> [String: URL] { served(try filePolicy()) }
 
-	/// Whether the application carries files of its own.
-	static func isOffline(_ policy: FilePolicy) -> Bool { !LanguageFiles.served([carriedFiles], policy).isEmpty }
+	/// Whether the application carries its files, and so never goes on the Internet for them.
+	static func isComplete(_ policy: FilePolicy) -> Bool { LanguageFiles.isComplete(carriedFiles, policy) }
 
 	// ======= Layouts =======
 

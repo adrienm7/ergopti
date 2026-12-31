@@ -145,7 +145,7 @@ function checkPackageJob() {
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
 	assert.equal(trial.run, 'npm run build:ios -- --test-key');
-	assert.deepEqual(trial.env, { PHONE_DATA: 'offline' }, 'its tests type words');
+	assert.equal(trial.env, undefined, 'the application everybody gets: its tests type words');
 	assert.deepEqual(callOf(jobs.ipa).with, { required: 'false' });
 	const { machine } = on.workflow_dispatch.inputs;
 	assert.deepEqual([machine.default, machine.options], ['apple', ['apple', 'intel']]);
@@ -163,7 +163,7 @@ function callOf(job) {
 	return step;
 }
 
-/** One action builds, checks and keeps both packages, the light one whatever the offline one needs. */
+/** One action builds, checks and keeps both packages, and no light one goes out without the complete one. */
 function checkPackageAction() {
 	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-ios/action.yml'), 'utf8');
 	assert.doesNotMatch(text, /secrets\.|keystore|certificate_|P12/i, 'no account signs them');
@@ -186,13 +186,13 @@ function checkPackageAction() {
 	const places = [
 		at(({ run }) => /^npm run build:ios-ipa$/m.test(run)),
 		kept('assets-ios', '-ios.ipa'),
-		at(({ run }) => /^npm run build:ios-ipa -- offline$/m.test(run)),
-		kept('assets-ios-offline', '-ios-offline.ipa')
+		at(({ run }) => /^npm run build:ios-ipa -- light$/m.test(run)),
+		kept('assets-ios-light', '-ios-light.ipa')
 	];
 	assert.deepEqual(
 		places,
 		[...places].sort((a, b) => a - b),
-		'the light one is kept before the offline one can fail'
+		'the complete one comes first'
 	);
 	assert.ok(
 		steps.every((step) => step['continue-on-error'] === undefined),
@@ -243,7 +243,7 @@ function checkBuildNumber() {
 
 const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
-/** A file of the data of every application, and one of the languages of an offline one. */
+/** A file of the data of every application, and one of the languages of a complete one. */
 const DATA = 'carried/words/charset.txt';
 const WORDS = 'language-files/words.fr.1.0123456789abcdef.gz.1/words';
 /** What nobody may slip in: a model is always a download of its own. */
@@ -363,17 +363,17 @@ async function checkPackage() {
 			const isSaid = said.some((line) => fault.test(line));
 			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
 		}
-		const offline = (text) => ({ [`${IPA_KEYBOARD}/${WORDS}`]: { data: Buffer.from(text) } });
-		assert.match(String(await faults(offline('mots'))), /has no place here$/, 'a light one');
+		const complete = (text) => ({ [`${IPA_KEYBOARD}/${WORDS}`]: { data: Buffer.from(text) } });
+		assert.match(String(await faults(complete('mots'))), /has no place here$/, 'a light one');
 		write(WORDS, 'mots');
-		assert.deepEqual(await faults(offline('mots')), [], 'an offline one');
+		assert.deepEqual(await faults(complete('mots')), [], 'a complete one');
 		assert.match(String(await faults({})), /: missing$/);
-		assert.match(String(await faults(offline('maux'))), /altered$/);
+		assert.match(String(await faults(complete('maux'))), /altered$/);
 		const most = { carried: 1000, 'language-files': 1000 };
-		assert.deepEqual(await faults(offline('mots'), most), []);
+		assert.deepEqual(await faults(complete('mots'), most), []);
 		for (const heavy of Object.keys(most))
 			assert.match(
-				String(await faults(offline('mots'), { ...most, [heavy]: 1 })),
+				String(await faults(complete('mots'), { ...most, [heavy]: 1 })),
 				new RegExp(`${heavy}: \\d+ bytes once packed, more than 1$`)
 			);
 	} finally {

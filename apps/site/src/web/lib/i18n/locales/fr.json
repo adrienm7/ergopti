@@ -384,7 +384,7 @@
 				"action": "Choisir une distribution",
 				"note": "Pour les processeurs Intel et AMD, sur X11 et Wayland."
 			},
-			"offline": "Avec toutes les langues",
+			"light": "La version légère, qui télécharge les langues",
 			"android": {
 				"detail": "Un clavier tactile, dans un fichier APK.",
 				"action": "Télécharger pour Android{stage}",
@@ -1431,7 +1431,7 @@
 				"heading": "{@app} pour Android.",
 				"lead": "Un clavier tactile avec sa propre disposition et ses abréviations.",
 				"steps": [
-					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir. Il va chercher seul les langues choisies ; pour un téléphone sans réseau, prendre dans la même version publiée le fichier qui finit par -offline.apk, qui les contient toutes.",
+					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir. Toutes les langues sont dedans. S’il reste peu de place sur le téléphone, prendre dans la même version publiée le fichier qui finit par -light.apk : il est bien plus petit et télécharge les langues choisies.",
 					"Android demande si le navigateur peut installer des applications : l’autoriser, puis choisir « Installer ».",
 					"Ouvrir {@app} et appuyer sur ses deux boutons, dans l’ordre. Le premier active le clavier, le second le choisit."
 				],
@@ -2352,7 +2352,7 @@
 			"kicker": "Vie privée",
 			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
 			"lead": "Aucun compte, aucune publicité, aucune télémétrie. {internet}",
-			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les fichiers des langues et le style d’emojis choisis, et cherche environ une fois par semaine des mots plus récents, sauf si ce réglage est coupé. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
+			"internet": "Le clavier n’utilise jamais Internet, sauf pour chercher des GIF. Les mots, les hotstrings et les dispositions de toutes les langues sont dans l’application, comme tous les styles d’emojis : rien n’est téléchargé.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
@@ -2376,8 +2376,8 @@
 				"shared": "Un texte partagé ou des réglages exportés vont là où ils sont envoyés."
 			},
 			"lists": {
-				"title": "Ce qu’envoie le téléchargement des mots et des emojis",
-				"file": "L’application demande à GitHub les fichiers de chaque langue choisie, les noms des emojis et les dispositions plus rares. La première fois, elle prend les langues du téléphone et l’anglais. Environ une fois par semaine, elle lit la liste de ces fichiers et prend ceux qui ont changé. Un style d’emojis est un autre fichier, demandé une fois choisi. Aucun identifiant et rien de ce qui a été tapé n’accompagne ces demandes.",
+				"title": "Ce qu’envoie la version légère, qui télécharge ses fichiers",
+				"file": "La version légère demande à GitHub les fichiers de chaque langue choisie, les noms des emojis et les dispositions plus rares. La première fois, elle prend les langues du téléphone et l’anglais. Environ une fois par semaine, elle lit la liste de ces fichiers et prend ceux qui ont changé. Un style d’emojis est un autre fichier, demandé une fois choisi. Aucun identifiant et rien de ce qui a été tapé n’accompagne ces demandes.",
 				"site": "GitHub voit l’adresse de la connexion et le fichier demandé, comme pour tout téléchargement.",
 				"off": "Les mots d’une langue désactivée quittent le téléphone."
 			}
@@ -2503,11 +2503,11 @@
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde trois autres de lui-même : l’accès à Internet, l’état du réseau et la vibration des touches. L’état du réseau sert à attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
+					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde trois autres de lui-même : l’accès à Internet, l’état du réseau et la vibration des touches. L’état du réseau ne sert qu’à la version légère, pour attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
 				},
 				"corrected": {
 					"question": "Quelles langues corrige-t-il ?",
-					"answer": "Le français, l’anglais, l’allemand, l’espagnol, l’italien, le portugais et le néerlandais. Les mots de chaque langue choisie se téléchargent d’eux-mêmes, et une langue désactivée ne prend aucune place sur le téléphone."
+					"answer": "Le français, l’anglais, l’allemand, l’espagnol, l’italien, le portugais et le néerlandais. Leurs mots sont tous dans l’application. La version légère télécharge ceux des langues choisies."
 				},
 				"checker": {
 					"question": "Le correcteur envoie-t-il mes textes quelque part ?",

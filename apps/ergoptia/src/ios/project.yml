@@ -72,7 +72,7 @@ targets:
       - path: ${APP_ROOT}/src/shared
       - path: ${APP_ROOT}/out/carried
         type: folder
-      # The files of the languages of an offline application; empty in a light one.
+      # The files of the languages of a complete application; empty in a light one.
       - path: ${APP_ROOT}/out/language-files
         type: folder
     dependencies:

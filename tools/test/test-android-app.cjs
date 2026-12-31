@@ -229,26 +229,30 @@ function checkHost() {
 	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
 }
 
-/** One option makes the light app or the offline one; the suites and the budgets measure the light one. */
+/** One option makes the complete app or the light one; the suites and the budgets measure the light one. */
 function checkCarriedFiles() {
 	const carried = require(path.join(TOOLS, 'carried-files.cjs'));
-	const offline = { PHONE_DATA: 'offline' };
-	assert.equal(carried.variant({}), 'light');
-	assert.equal(carried.variant({ PHONE_DATA: '' }), 'light');
-	assert.equal(carried.variant(offline), 'offline');
-	assert.throws(() => carried.variant({ PHONE_DATA: 'heavy' }), /is light or offline/);
-	assert.deepEqual(carried.languages(offline), [], 'all of them');
-	assert.deepEqual(carried.languages({ ...offline, PHONE_LANGUAGES: 'fr,en' }), ['fr', 'en']);
-	assert.throws(() => carried.languages({ PHONE_LANGUAGES: 'fr' }), /carries no language/);
+	const light = { PHONE_DATA: 'light' };
+	assert.equal(carried.variant({}), 'complete', 'what everybody gets');
+	assert.equal(carried.variant({ PHONE_DATA: '' }), 'complete');
+	assert.equal(carried.variant(light), 'light');
+	assert.throws(() => carried.variant({ PHONE_DATA: 'heavy' }), /is complete or light/);
+	assert.deepEqual(carried.languages({}), [], 'all of them');
+	assert.deepEqual(carried.languages({ PHONE_LANGUAGES: 'fr,en' }), ['fr', 'en']);
+	assert.throws(
+		() => carried.languages({ ...light, PHONE_LANGUAGES: 'fr' }),
+		/carries no language/
+	);
 	assert.ok(!carried.carriedName('words.fr.gz').endsWith('.gz'), 'aapt unpacks a .gz');
-	assert.throws(() => carried.refuse(offline), /run on the light application/);
+	assert.throws(() => carried.refuse({ PHONE_DATA: 'complete' }), /run on the light application/);
 	carried.refuse({});
+	carried.refuse(light);
 	for (const tool of ['run-tests.cjs', 'bench.cjs'])
 		assert.match(fs.readFileSync(path.join(TOOLS, tool), 'utf8'), /carriedFiles\.refuse\(\)/, tool);
 	// Each installs over the other: only the name of the published file tells them apart.
 	assert.deepEqual(
 		carried.VARIANTS.map(apkOf),
-		['', '-offline'].map((ending) => apkOf('light').replace(/\.apk$/, `${ending}.apk`))
+		['', '-light'].map((ending) => apkOf('complete').replace(/\.apk$/, `${ending}.apk`))
 	);
 	// The emulated phones type with an app of their own, which no release takes: that workflow publishes nothing.
 	const phones = YAML.parse(
@@ -286,8 +290,8 @@ function checkEmojiStyles() {
 		assert.equal(step.if, "steps.look.outputs.publish == 'true'", step.name ?? step.uses);
 	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
 	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
-	for (const { published, fonts, archive } of SETS)
-		for (const { url, hash } of [published, archive, ...(fonts ?? [])].filter(Boolean)) {
+	for (const { fonts, archive } of SETS)
+		for (const { url, hash } of [archive, ...(fonts ?? [])].filter(Boolean)) {
 			assert.match(url, /^https:/);
 			assert.match(hash, /^sha512-/);
 		}

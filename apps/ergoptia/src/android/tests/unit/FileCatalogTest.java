@@ -189,7 +189,7 @@ public class FileCatalogTest extends Bench {
 			Assert.assertNull("two at once", keeper.copy());
 			return "busy";
 		}
-		if ((catalog = what.equals("catalog"))) return keeper.look() ? what : "busy";
+		if ((catalog = what.equals("catalog"))) return keeper.look() ? what : "nothing";
 		FileCatalog.Entry e = what.equals("carried") ? keeper.copy() : keeper.fetch(network(network));
 		return e == null ? "nothing" : e.file;
 	}

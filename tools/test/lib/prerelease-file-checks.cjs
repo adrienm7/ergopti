@@ -64,7 +64,7 @@ function checkPolicy() {
 	assert.equal(Catalog.buildPolicy({ PHONE_FILES_RELEASE: TAG }).release, 'v2.0.0-dev.');
 }
 
-/** The list of a prerelease is refused by every other application, and its offline ones carry it from the run. */
+/** The list of a prerelease is refused by every other application, and its complete ones carry it from the run. */
 async function checkFiles() {
 	const keys = Signature.generateKeyPair();
 	const key = keys.publicKeySpkiBase64;
@@ -214,9 +214,9 @@ function checkWorkflows() {
 			told.every(({ run }) => !run.includes('test:')),
 			name
 		);
-		const offline = told.filter(({ env }) => env.PHONE_FILES_FOLDER);
-		assert.equal(offline.length, 1, `${name}: the offline application alone carries them`);
-		assert.match(offline[0].name, /offline/);
+		const complete = told.filter(({ env }) => env.PHONE_FILES_FOLDER);
+		assert.equal(complete.length, 1, `${name}: the complete application alone carries them`);
+		assert.notEqual(complete[0].env.PHONE_DATA, 'light');
 	}
 }
 

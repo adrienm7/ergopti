@@ -17,8 +17,17 @@ const CONDITIONS = [
 	['Open the signing key of a release', "inputs.release == 'true'"],
 	['Keep the coverage report and the pictures of the screens', 'always()'],
 	['Sign the APK of the release', "inputs.release == 'true'"],
-	['Sign the offline APK of the release', "inputs.release == 'true'"],
-	['Upload the offline APK as a release asset', "inputs.release == 'true'"],
+	['Sign the light APK of the release', "inputs.release == 'true'"],
+	['Upload the light APK as a release asset', "inputs.release == 'true'"],
+	['Keep the fonts of the emojis between runs', "inputs.release == 'true'"],
+	[
+		'Install Python for the fonts',
+		"inputs.release == 'true' && steps.fonts.outputs.cache-hit != 'true'"
+	],
+	[
+		'Make the fonts of the emojis',
+		"inputs.release == 'true' && steps.fonts.outputs.cache-hit != 'true'"
+	],
 	['Upload the APK as a release asset', "inputs.release == 'true'"],
 	['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
 	[

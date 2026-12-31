@@ -5,7 +5,7 @@
  * Writes what the keyboard carries, from the repository's own data: the usual
  * layouts, the hotstrings of no language and the emojis as the Android build
  * prepares them, and the settings, whose defaults and lists are those both phones
- * share. The rest comes in the files of the languages, which an offline
+ * share. The rest comes in the files of the languages, which a complete
  * application holds (language-files.mjs). Everything goes to out/, which Git
  * ignores.
  *
@@ -15,7 +15,7 @@
  *                                       here and signed with a throwaway key: the
  *                                       tests read them (needs a Swift toolchain)
  *   node make-resources.mjs settings    only checks the settings, on any host
- * PHONE_DATA=offline puts the files of the languages in the application.
+ * With --test-key the application has the files of the languages, unless PHONE_DATA=light.
  * ==============================================================================
  */
 
@@ -142,7 +142,8 @@ function words() {
 async function languageFiles(isTrial) {
 	const key = isTrial ? await makeTrial() : undefined;
 	fs.writeFileSync(path.join(RESOURCES, 'language_files.json'), JSON.stringify(policyOf(key)));
-	if (carried.variant() === carried.OFFLINE) await carry();
+	// A package gets its files from make-ipa.mjs: the same build makes both applications.
+	if (isTrial && carried.variant() === carried.COMPLETE) await carry();
 	else carryNothing();
 }
 
@@ -337,7 +338,7 @@ function completed(own, shared) {
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
 	if (type === 'slot') {
 		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
-		return { id: own.id, type, label, help, default: '', when };
+		return { id: own.id, type, label, help, default: '', when, light: row.light };
 	}
 	if (choices) {
 		const list = [choices]

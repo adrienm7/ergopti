@@ -171,7 +171,10 @@ export function scriptedPhone(t, { api = 34, fault = () => undefined, env = {} }
 			process: fakeProcess({ env }),
 			fakes: {
 				...{ fs, '#paths': box.paths, './phone.cjs': Phone },
-				'./carried-files.cjs': { variant: () => env.PHONE_DATA ?? 'light' },
+				'./carried-files.cjs': {
+					COMPLETE: 'complete',
+					variant: () => env.PHONE_DATA ?? 'light'
+				},
 				...fakes
 			}
 		});

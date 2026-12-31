@@ -160,7 +160,7 @@ function checkNext() {
 	);
 }
 
-/** An offline application carries the files of the catalog, whole, of the languages asked for, and never a model. */
+/** A complete application carries the files of the catalog, whole, of the languages asked for, and never a model. */
 async function checkCarried() {
 	const keys = Signature.generateKeyPair();
 	const slot = (kind, language) => ({
@@ -366,7 +366,7 @@ function checkOrder() {
 	const others = [...ours, ...packages];
 	const verdicts = jobs.release.needs.filter((id) => !others.includes(id));
 	assert.equal(verdicts.length + others.length, jobs.release.needs.length);
-	// The offline applications are made of the published files, so they come after them.
+	// The complete applications are made of the published files, so they come after them.
 	for (const id of packages)
 		assert.deepEqual(jobs[id].needs, ['publication-plan', 'language-files'], id);
 	assert.ok(verdicts.includes('phone-files') && verdicts.includes('phone-files-read'));
@@ -437,5 +437,5 @@ checkComputerWords();
 Prereleases.checkPolicy();
 Prereleases.checkWorkflows();
 Promise.all([checkCarried(), Prereleases.checkFiles()]).then(() =>
-	console.log('[PASS] language files: catalog, rules of a phone, publication, offline application')
+	console.log('[PASS] language files: catalog, rules of a phone, publication, complete application')
 );

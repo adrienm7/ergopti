@@ -4,7 +4,7 @@
  * DESCRIPTION:
  * Says what is wrong with an .ipa made for someone to sign themselves: it must
  * hold the app and its keyboard for a real device, the data the keyboard reads,
- * the files of the languages when it is offline, and nothing else.
+ * the files of the languages when it is complete, and nothing else.
  *
  * FEATURES & RATIONALE:
  * 1. The tools that sign with a free account (AltStore, SideStore) ask Apple for
@@ -12,7 +12,7 @@
  *    the keyboard would share no folder, and nobody would be told.
  * 2. It reads the files itself, so that a package a Mac built is checked on any
  *    system.
- * 3. What it carries has a budget: a light application stays light, and the offline
+ * 3. What it carries has a budget: a light application stays light, and the complete
  *    one holds each file once.
  * 4. Everything beside the programs is compared with what the build wrote, byte for
  *    byte: a model, which is always a download of its own, has no place here.
@@ -37,7 +37,7 @@ const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const CARRIED = 'carried';
 /**
  * The most each may weigh once packed, in bytes: what every application carries (182 KB at the end of 2026), and the
- * files of every language of an offline one (21.7 MB). The offline one once held them twice, as they come and prepared.
+ * files of every language of a complete one (21.7 MB). The complete one once held them twice, as they come and prepared.
  */
 const MOST = { [CARRIED]: 220_000, 'language-files': 25_000_000 };
 

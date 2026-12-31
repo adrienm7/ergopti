@@ -15,11 +15,11 @@
  *   PHONE_FILES_RELEASE=<tag> PHONE_FILES_FOLDER=<folder> node {tools.build}/ios.cjs read
  *                                                 reads the files of the languages of a release as the
  *                                                 application that will download them
- *   node {tools.build}/ios.cjs ipa                builds the light app for a device, for anyone to sign (Mac only)
- *   node {tools.build}/ios.cjs ipa offline        makes the offline one of that same build
+ *   node {tools.build}/ios.cjs ipa                builds the complete app for a device, for anyone to sign (Mac only)
+ *   node {tools.build}/ios.cjs ipa light          makes the light one of that same build
  *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
  *   node {tools.build}/ios.cjs simulator [part]…  builds the app and types with it (Mac only)
- * PHONE_DATA=offline before « prepare » gives the simulator every language too; the files that --test-key makes are
+ * PHONE_DATA=light before « prepare --test-key » gives the simulator the light app; the files that --test-key makes are
  * signed with a throwaway key, and no package is made of them.
  * ==============================================================================
  */

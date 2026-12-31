@@ -12,7 +12,7 @@
  * 1. Only sets whose license lets anyone publish them again. The drawings of Apple
  *    and those of JoyPixels are not, whatever a repository says of its copy.
  * 2. EmojiTwo is free too, and draws 1,352 emojis of 1,922: it is left out.
- * 3. A set already published as a font of bitmaps keeps its own drawings.
+ * 3. A set already published as a font of bitmaps keeps the size of its drawings.
  * ==============================================================================
  */
 
@@ -27,8 +27,10 @@ const MICROSOFT = 'Microsoft, licence MIT';
 const SWAPPED_TONES = true;
 
 /**
- * font: a color font, taken as it is when it is published, or drawn again smaller.
+ * fonts: the color fonts that hold the drawings.
  * folder: the pictures of an archive, named by their code points.
+ * side: its size, by its name in styles.json (« drawing »), when it is not the usual one.
+ * quality: that of its colors, named there too.
  */
 export const SETS = [
 	{
@@ -48,10 +50,13 @@ export const SETS = [
 	},
 	{
 		...{ id: 'noto', name: 'Noto Color', credit: 'Google, licence OFL', license: OFL },
-		published: {
-			url: `${RAW}/googlefonts/noto-emoji/v2.051/fonts/NotoColorEmoji.ttf`,
-			hash: 'sha512-iV7csua0Bpn7tKPBTCTZXFPhcPwTybK85WTElg72ZXlzyBHcBYANwfB5H+xMup1dX+SFuPi/u03Aol8HUCJrAg=='
-		}
+		fonts: [
+			{
+				url: `${RAW}/googlefonts/noto-emoji/v2.051/fonts/NotoColorEmoji.ttf`,
+				hash: 'sha512-iV7csua0Bpn7tKPBTCTZXFPhcPwTybK85WTElg72ZXlzyBHcBYANwfB5H+xMup1dX+SFuPi/u03Aol8HUCJrAg=='
+			}
+		],
+		side: 'google'
 	},
 	{
 		...{ id: 'fluent3d', name: 'Fluent 3D', credit: MICROSOFT, license: 'MIT License' },
@@ -67,7 +72,7 @@ export const SETS = [
 			url: `${NPM}/@lobehub/fluent-emoji-modern/-/fluent-emoji-modern-1.0.0.tgz`,
 			hash: 'sha512-YdZEgLC/vh29uDEl440q3W2vN50FdUFarQoKUHH9Clzx61/wW6mImLJywVBMKQPa3+GL59j3NvOlTLhH4rxleA=='
 		},
-		...{ folder: 'package/assets', swapped: SWAPPED_TONES }
+		...{ folder: 'package/assets', swapped: SWAPPED_TONES, quality: 'shaded' }
 	},
 	{
 		...{ id: 'fluentflat', name: 'Fluent plat', credit: MICROSOFT, license: 'MIT License' },
@@ -79,16 +84,16 @@ export const SETS = [
 	},
 	{
 		...{ id: 'twemoji', name: 'Twemoji', license: 'Creative Commons Attribution 4.0' },
-		credit: 'Twitter et jdecked, licence CC BY 4.0',
+		credit: 'Twitter et jdecked, licence CC BY 4.0, dessins réduits',
 		archive: {
 			url: 'https://codeload.github.com/jdecked/twemoji/tar.gz/refs/tags/v17.0.2',
 			hash: 'sha512-oSToVUzg2tzR07kpgR0xryfuKZIhiYk29z7pHcWlFDUPctDEbkcC2v2zZa5OGGTT041L5ZN+caUJFFNH+BgctA=='
 		},
-		folder: 'twemoji-17.0.2/assets/svg'
+		...{ folder: 'twemoji-17.0.2/assets/svg', quality: 'shaded' }
 	},
 	{
 		...{ id: 'openmoji', name: 'OpenMoji', license: 'Creative Commons Attribution-ShareAlike 4.0' },
-		credit: 'OpenMoji, licence CC BY-SA 4.0',
+		credit: 'OpenMoji, licence CC BY-SA 4.0, dessins réduits',
 		archive: {
 			url: `${NPM}/openmoji/-/openmoji-17.0.0.tgz`,
 			hash: 'sha512-EBnYrNGdcdw+OSXmENeNE1yBNRu6tOraTmoOyUbJkTmvT/+XETp8RZLSJFzD3lrPc5N9CzsyPnRTk0Vp4UaI9w=='
@@ -99,9 +104,12 @@ export const SETS = [
 	{
 		...{ id: 'blob', name: 'Blobmoji', license: OFL },
 		credit: 'Google et C1710, licence OFL',
-		published: {
-			url: `${RAW}/C1710/blobmoji/v15.0/fonts/Blobmoji.ttf`,
-			hash: 'sha512-QxnR2hr/HOBptZWU42LHgZOtF8uLubCaU+FkMlCLNMS1nUJfsT11frp2K18bqa7c1PYRKwscZjtdKSaLvwEYHA=='
-		}
+		fonts: [
+			{
+				url: `${RAW}/C1710/blobmoji/v15.0/fonts/Blobmoji.ttf`,
+				hash: 'sha512-QxnR2hr/HOBptZWU42LHgZOtF8uLubCaU+FkMlCLNMS1nUJfsT11frp2K18bqa7c1PYRKwscZjtdKSaLvwEYHA=='
+			}
+		],
+		side: 'google'
 	}
 ];

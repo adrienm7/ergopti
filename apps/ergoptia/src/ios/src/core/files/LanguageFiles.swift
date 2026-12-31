@@ -76,7 +76,7 @@ public actor LanguageFiles {
 		public internal(set) var looked: Int?
 		public internal(set) var dates: [String: String] = [:]
 		/// Whether something is still to come, which is worth another try.
-		public var isMissing: Bool { wrong != nil || !missing.isEmpty }
+		public var isMissing: Bool { wrong != nil || missing.values.contains { $0 != .notCarried } }
 
 		public init() {}
 	}
@@ -92,7 +92,7 @@ public actor LanguageFiles {
 	private static let coming = "coming.part"
 
 	private let folder: URL
-	/// The folder of the files that an offline application carries.
+	/// The folder of the files that a complete application carries.
 	private let carried: URL?
 	private let policy: FilePolicy
 	private let checks: FileChecks
@@ -124,7 +124,7 @@ public actor LanguageFiles {
 
 	// ======= What the keyboard opens =======
 
-	/// The folder of the file that serves each need, by « words.fr »: what came first, then what an offline application carries.
+	/// The folder of the file that serves each need, by « words.fr »: what came first, then what a complete application carries.
 	public static func served(_ folders: [URL], _ policy: FilePolicy) -> [String: URL] {
 		var served: [String: URL] = [:]
 		for folder in folders {
@@ -139,11 +139,16 @@ public actor LanguageFiles {
 		return served
 	}
 
+	/// Whether an application carries its files, by the folder it would carry them in.
+	public static func isComplete(_ carried: URL, _ policy: FilePolicy) -> Bool {
+		FileManager.default.fileExists(atPath: carried.appendingPathComponent(policy.catalog.file).path)
+	}
+
 	// ======= The files on the phone =======
 
 	private func names(_ folder: URL) -> [String] { (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] }
 
-	/// The files a folder holds: as they come, or only what was made of them, which is all an offline application carries.
+	/// The files a folder holds: as they come, or only what was made of them, which is all a complete application carries.
 	private func files(_ folder: URL) -> [String] {
 		Set(names(folder).compactMap { FileName($0) == nil ? LanguageFile.file(of: $0) : $0 }).sorted()
 	}
@@ -215,7 +220,9 @@ public actor LanguageFiles {
 		clean(keeper)
 		remake(&keeper)
 		var wrong: FreshWords.Wait?
-		if why == .asked || keeper.catalog == nil || (why == .idle && isDue) {
+		// Read apart: Swift 6.0 takes a keeper named in a condition with « && » as shared with the network's task.
+		let (isComplete, hasCatalog) = (keeper.isComplete, keeper.catalog != nil)
+		if !isComplete && (why == .asked || !hasCatalog || (why == .idle && isDue)) {
 			wrong = await network(why).lets(serves: false) ? look(&keeper) : .saver(nil)
 			await tell(keeper, wrong, why)
 		}
@@ -356,12 +363,13 @@ public actor LanguageFiles {
 	private func tell(_ keeper: FileKeeper, _ wrong: FreshWords.Wait?, _ why: Why) async {
 		let (plan, network) = (keeper.plan, await network(why))
 		said.wrong = wrong
-		said.isNewerWaiting = plan.fetch.contains { plan.serve[$0.slot] != nil }
+		said.isNewerWaiting = !keeper.isComplete && plan.fetch.contains { plan.serve[$0.slot] != nil }
 		said.missing = [:]
 		for entry in plan.fetch where plan.serve[entry.slot] == nil {
-			said.missing[entry.slot] = network.lets(serves: false) ? wrong ?? .soon : .saver(entry.bytes)
+			said.missing[entry.slot] = keeper.isComplete ? .notCarried : network.lets(serves: false) ? wrong ?? .soon : .saver(entry.bytes)
 		}
-		for (slot, lack) in plan.lacks where plan.serve[slot] == nil { said.missing[slot] = lack == .needsApp ? .needsApp : .unpublished }
+		let absent = keeper.isComplete ? FreshWords.Wait.notCarried : .unpublished
+		for (slot, lack) in plan.lacks where plan.serve[slot] == nil { said.missing[slot] = lack == .needsApp ? .needsApp : absent }
 		changed(said)
 	}
 }

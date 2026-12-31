@@ -217,7 +217,7 @@ final class LanguageFilesTests: XCTestCase {
 					return "busy"
 				}
 				isCatalog = begin == "catalog"
-				if isCatalog { return keeper.look() ? begin : "busy" }
+				if isCatalog { return keeper.look() ? begin : "nothing" }
 				let next = begin == "carried" ? keeper.copy() : keeper.fetch(try XCTUnwrap(step.network).there)
 				return next?.file ?? "nothing"
 			}

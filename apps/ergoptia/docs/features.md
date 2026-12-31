@@ -15,8 +15,8 @@ What Ergoptia does on each system, written from the same source as the pages of 
 - No ads.
 - No subscription.
 - No tracking in the app, and no server of the project behind it.
-- iOS: The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.
-- Android: The keyboard uses the Internet for three things only. It downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+- iOS: The keyboard never uses the Internet. The words, hotstrings and layouts of every language are in the application: nothing is downloaded.
+- Android: The keyboard never uses the Internet, unless you search for GIFs. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on. The words, hotstrings and layouts of every language are in the application, as are all the emoji styles: nothing is downloaded.
 
 ## Typing
 
@@ -1356,7 +1356,7 @@ Settings: Darken the background · Opacity of the keys · Strength of the color 
 
 ### The style of the emojis
 
-The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
+The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style, with its author and its license. All the styles are in the application. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.

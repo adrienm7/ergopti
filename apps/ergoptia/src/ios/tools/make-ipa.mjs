@@ -11,15 +11,15 @@
  *    signs nothing. The rights are then written in a signature without identity:
  *    the tools that sign for a free account read there what to ask Apple for.
  * 2. An archive, not a plain build: only an archive leaves the symbols out.
- * 3. One build makes both applications: the offline one is the light one with the
- *    files of its languages in its keyboard, so they never differ otherwise.
+ * 3. One build makes both applications: the complete one is the light one with the
+ *    files of every language in its keyboard, so they never differ otherwise.
  * 4. Neither is made of the files of the tests, whose key was thrown away: such an
  *    application would refuse every published file.
  *
  * USAGE:
- *   node make-ipa.mjs           builds the app and packs the light one
- *   node make-ipa.mjs offline   packs the offline one of that build, for the languages
- *                               that PHONE_LANGUAGES names, all of them without it
+ *   node make-ipa.mjs         builds the app and packs the complete one, with the languages
+ *                             that PHONE_LANGUAGES names, all of them without it
+ *   node make-ipa.mjs light   packs the light one of that build
  * ==============================================================================
  */
 
@@ -76,19 +76,17 @@ if (!carriedFiles.VARIANTS.includes(variant) || rest.length > 0)
 if (trialKey()) throw new Error('the resources are those of the tests: run « ios.cjs prepare »');
 const name = `${APP_ASSET}-ios${carriedFiles.ENDINGS[variant]}.ipa`;
 forget(name);
-const isOffline = variant === carriedFiles.OFFLINE;
-if (isOffline) {
-	if (!fs.existsSync(ARCHIVE)) throw new Error('build the light application first');
-	await carry();
-} else {
-	carryNothing();
+const isComplete = variant === carriedFiles.COMPLETE;
+carryNothing();
+if (isComplete) {
 	build();
-}
+	await carry();
+} else if (!fs.existsSync(ARCHIVE)) throw new Error('build the complete application first');
 
 fs.rmSync(PAYLOAD, { recursive: true, force: true });
 const app = path.join(PAYLOAD, 'App.app');
 run('ditto', [path.join(ARCHIVE, 'Products', 'Applications', 'App.app'), app]);
-if (isOffline)
+if (isComplete)
 	run('ditto', [PACKAGED, path.join(app, 'PlugIns', 'Keyboard.appex', carriedFiles.FOLDER)]);
 // The keyboard first: the signature of the app covers it.
 for (const [bundle, program] of [

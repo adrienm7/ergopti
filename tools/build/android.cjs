@@ -21,7 +21,7 @@
  *                                                     checksum, the lines its crash reports
  *                                                     need and the App Bundle of Google Play,
  *                                                     and prints its version, size and SHA-256
- *   PHONE_DATA=offline node {tools.build}/android.cjs release <folder>
+ *   PHONE_DATA=light node {tools.build}/android.cjs release <folder>
  *                                                     adds the app that carries its languages
  * ==============================================================================
  */
@@ -66,7 +66,7 @@ function gather(OUT, folder, apk) {
 }
 
 /**
- * Puts beside the light app what goes with it: its App Bundle, and what reads the crash reports. The offline app
+ * Puts beside the complete app what goes with it: its App Bundle, and what reads the crash reports. The light app
  * holds the same classes, so one file reads the reports of both.
  * @param {string} OUT Where the build wrote.
  * @param {string} folder The folder of the release.
@@ -78,15 +78,16 @@ function gatherCompanions(OUT, folder, { APK, BUNDLE, MAPPING }) {
 	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
 }
 
-/** Signs the APK that PHONE_DATA asks for; the light one comes with its companions, the offline one alone. */
+/** Signs the APK that PHONE_DATA asks for; the complete one comes with its companions, the light one alone. */
 function release(folder) {
 	run('build-apk.cjs', []);
 	const { MAPPING, VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
 	const { OUT } = require(tool('run-tool.cjs'));
-	const variant = require(tool('carried-files.cjs')).variant();
+	const { COMPLETE, variant: variantOf } = require(tool('carried-files.cjs'));
+	const variant = variantOf();
 	const APK = apkOf(variant);
 	const said = gather(OUT, folder, APK);
-	if (variant === 'light') {
+	if (variant === COMPLETE) {
 		run('build-bundle.cjs', []);
 		const { BUNDLE } = require(tool('build-bundle.cjs'));
 		gatherCompanions(OUT, folder, { APK, BUNDLE, MAPPING });

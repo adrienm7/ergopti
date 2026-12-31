@@ -270,11 +270,11 @@ async function checksOptionalFile() {
 
 	// The second form of a file shows once a release has it, and stays unseen until then.
 	const second = () =>
-		new Element('a', { dataset: { files: '-offline.apk', releases: NEWEST, pending: '' } });
+		new Element('a', { dataset: { files: '-light.apk', releases: NEWEST, pending: '' } });
 	const [shown, unseen] = [second(), second()];
-	await optional(lacking, [release(asset('a-offline.apk', 5e6))], shown);
+	await optional(lacking, [release(asset('a-light.apk', 5e6))], shown);
 	assert.equal('pending' in shown.dataset, false);
-	assert.equal(shown.href, 'https://dl.test/a-offline.apk');
+	assert.equal(shown.href, 'https://dl.test/a-light.apk');
 	await optional(lacking, [stable], unseen);
 	assert.equal('pending' in unseen.dataset, true);
 
