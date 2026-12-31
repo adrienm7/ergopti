@@ -930,6 +930,13 @@
 			"reason": "Without a limit WaitAny on two events gives 0 or 1, and 1 has already left: this line is never reached."
 		},
 		{
+			"file": "{ergoptia.windows}/vendor/ergopti_updater_swap.ps1",
+			"source": "function DigestOf($Path){$Stream=$null;$Hasher=[Security.Cryptography.SHA256]::Create();try{$Stream=[IO.File]::OpenRead($Path);return [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace(\"-\",\"\").ToLowerInvariant()}finally{if($null -ne $Stream){$Stream.Dispose()};$Hasher.Dispose()}}",
+			"original": "$Hasher.Dispose()",
+			"replacement": "[void]0",
+			"reason": "The digest is already computed: what is freed is memory of a process that ends with the swap."
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/ollama/ollama_managed_acquisition.ps1",
 			"source": "} catch { $shell.Dispose(); $stop.Dispose(); throw }",
 			"original": "$stop.Dispose()",
