@@ -293,6 +293,13 @@ Spanish « más que » and « menos que » come before no subject (« nadie más
 2026-12-30, the person of a verb is repaired as before, 75.4 % of 126 here and 73.5 % of 456 aside, and one right word
 fewer is changed in the 46,143 kept aside (1.00 → 0.98 in 1,000).
 
+A verb typed without its accent takes the person of its own line: « yo esta aquí » is « estoy » and « eu esta aqui »
+« estou », where the endings of « estar » made « esto », a word but no form of it. Only when the endings read the
+typed word as a verb and give no form a verb's own line holds, and only an accent left out: « wir ware » stays
+« waren », « ich wüssten » keeps its « ü ». Measured on 2026-12-30, the sentences hold almost none: Spanish is
+unchanged, here and aside, and Portuguese repairs one verb fewer of the 1,573 aside (72.1 → 72.0 %), « ajudar você
+estas tarde », whose « esta » the endings had found by chance.
+
 ## German
 
 **Words**: the inflected forms of UniMorph (CC BY-SA 3.0, from the English

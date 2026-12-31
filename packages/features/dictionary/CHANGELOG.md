@@ -17,6 +17,8 @@
   kleiner Katze » is « mit der kleinen Katze ».
 - In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
 - In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
+- In Spanish and Portuguese, a verb typed without its accent takes its subject's person: « yo esta aquí » is « yo
+  estoy aquí », « eu esta aqui » is « eu estou aqui », no longer « yo esto aquí ».
 - In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
   gli amico » is « con gli amici ».
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».

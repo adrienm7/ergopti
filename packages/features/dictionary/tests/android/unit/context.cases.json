@@ -4079,6 +4079,54 @@
 		},
 		{
 			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "aquí",
+			"answer": ["grammar", "estoy"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "tú esta",
+			"next": "aquí",
+			"answer": ["grammar", "estás"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "spanish",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "noche",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "aqui",
+			"answer": ["grammar", "estou"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "portuguese",
+			"strength": "normal",
+			"before": "eu esta",
+			"next": "semana",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io sta",
+			"next": "bene",
+			"answer": ["grammar", "sto"]
+		},
+		{
+			"languages": ["es"],
 			"keyboard": "qwerty",
 			"strength": "normal",
 			"before": "tú y yo somos",

@@ -4,6 +4,7 @@ package ergopti.dictionary;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -251,6 +252,14 @@ final class Conjugations {
 				if (formsFor(language, vocabulary, person, mood, other).agrees) found.words.add(other);
 			}
 		}
+		// « yo esta aquí » is « estoy »: the endings read « esta » as « estar », and make it « esto », a word but no form
+		// of that verb; with its accent left out, « esta » is « está », whose own line tells the person.
+		Set<String> accented = found.agrees || !found.isHeld || language.verbs.containsKey(typed) || isListed(language, found.words)
+			? Collections.<String>emptySet() : accentedForms(language, vocabulary, person, mood, typed);
+		if (!accented.isEmpty()) {
+			found.words.clear();
+			found.words.addAll(accented);
+		}
 		if (!isElidedRight(language, context.second, typed) && isCut(language, typed)) return null;
 		if (found.agrees) {
 			boolean isSecond = mood == SECOND || (mood == EITHER_MOOD && !formsFor(language, vocabulary, person, FIRST, typed).agrees);
@@ -265,6 +274,29 @@ final class Conjugations {
 		boolean isSure = mood == SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
 		String reason = mood == SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
 		return new Agreement(agreeing, reason, isSure);
+	}
+
+	/** Whether a verb's own line holds one of these forms: « wir ware » is « waren », that the endings make. */
+	private static boolean isListed(Language language, Set<String> forms) {
+		for (String form : forms) if (language.verbs.containsKey(form)) return true;
+		return false;
+	}
+
+	/** The forms for a person on the lines of the verbs that differ from the typed word by their accents only. */
+	private Set<String> accentedForms(Language language, Vocabulary vocabulary, int person, int mood, String typed) {
+		Set<String> forms = new LinkedHashSet<String>();
+		byte[] fold = Vocabulary.bytes(letters.fold(typed));
+		for (int i = vocabulary.firstFold(fold); vocabulary.foldIs(i, fold); i++) {
+			String other = vocabulary.word(vocabulary.placeAtFold(i));
+			List<Line> whole = language.verbs.get(other);
+			// « ich wüssten » is no « wussten »: an accent typed is meant.
+			if (other.equals(typed) || whole == null || !letters.keepsAccents(typed, other)) continue;
+			Forms found = new Forms();
+			for (Line line : whole) found.add(line, person, mood, other, "");
+			// « lui e » is « è », that the accent alone writes.
+			if (!found.agrees) forms.addAll(found.words);
+		}
+		return forms;
 	}
 
 	/** Whether a word is the form some person other than the openers asks for. */

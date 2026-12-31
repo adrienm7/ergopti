@@ -237,6 +237,12 @@ struct Conjugations {
 				found.words.insert(other)
 			}
 		}
+		// « yo esta aquí » is « estoy »: the endings read « esta » as « estar », and make it « esto », a word but no form
+		// of that verb; with its accent left out, « esta » is « está », whose own line tells the person.
+		if !found.agrees, found.isHeld, language.verbs[typed] == nil, !found.words.contains(where: { language.verbs[$0] != nil }) {
+			let accented = accentedForms(language, vocabulary, person, mood, typed)
+			if !accented.isEmpty { found.words = accented }
+		}
 		if !isElidedRight(language, context.second, typed), isCut(language, typed) { return .unknown }
 		if found.agrees {
 			let isSecond = mood == .second || (mood == .either && !forms(language, vocabulary, person, .first, typed).agrees)
@@ -345,6 +351,24 @@ struct Conjugations {
 	/// Where both moods may stand, the typed form tells its own, or starts like the other one: « qu’elle ai ».
 	private func isMeant(_ slots: [Slot], _ mood: Moods, _ typed: Units, _ slot: Slot) -> Bool {
 		mood != .either || (typed.count >= stem && slot.forms[0].starts(with: typed)) || slots.contains { $0.forms.contains(typed) }
+	}
+
+	/// The forms for a person on the lines of the verbs that differ from the typed word by their accents only; « wir
+	/// ware » is « waren », that the endings make, so a form of a verb's own line among those of the endings keeps them.
+	private func accentedForms(
+		_ language: Language, _ vocabulary: Vocabulary, _ person: Int, _ mood: Moods, _ typed: Units
+	) -> Set<Units> {
+		var forms: Set<Units> = []
+		for i in vocabulary.folds(equalTo: letters.fold(typed)) {
+			let other = vocabulary.word(vocabulary.placeAtFold(i))
+			// « ich wüssten » is no « wussten »: an accent typed is meant.
+			guard other != typed, let whole = language.verbs[other], letters.keepsAccents(typed, other) else { continue }
+			var found = Forms()
+			for line in whole { add(line, person, mood, other, [], to: &found) }
+			// « lui e » is « è », that the accent alone writes.
+			if !found.agrees { forms.formUnion(found.words) }
+		}
+		return forms
 	}
 
 	/// Whether a word is the form some person other than the openers asks for.
