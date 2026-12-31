@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * Replays the cases of the computers' editor (personal_editor_preservation.json)
  * on the JavaScript the page of the phones writes the file with, then the two
- * writers of a phone: what the keyboard adds while the page is open stays.
+ * writers of a phone: what the keyboard adds while the page is open stays. The
+ * host between the page and the phone comes last, with a phone that answers late.
  * ==============================================================================
  */
 
@@ -23,11 +24,11 @@ const SCRIPTS = repoPaths.abs('ergoptia.shared', 'ui', 'hotstring_editor', 'pers
 const CASES = repoPaths.abs('hotstrings', 'tests', 'common', 'unit');
 
 // The page loads these scripts one after the other: they share their names.
-const scripts = ['toml.js', 'shown.js', 'file.js'].map((name) =>
+const scripts = ['toml.js', 'shown.js', 'file.js', 'host.js'].map((name) =>
 	fs.readFileSync(path.join(SCRIPTS, name), 'utf8')
 );
-const { file, toml } = new Function(
-	`${scripts.join('\n')}\nreturn { file: PERSONAL_FILE, toml: PERSONAL_TOML };`
+const { file, toml, hosts } = new Function(
+	`${scripts.join('\n')}\nreturn { file: PERSONAL_FILE, toml: PERSONAL_TOML, hosts: PERSONAL_HOST };`
 )();
 
 const readJson = (name) => JSON.parse(fs.readFileSync(name, 'utf8'));
@@ -218,6 +219,134 @@ it('every spelling of a value is read as another reader reads it', () => {
 	);
 	const { g, ...rest } = decoded(text);
 	assert.deepStrictEqual(mine, { ...rest, 'g.h.i j': g.h['i j'] });
+});
+
+/** A page and a phone around the host. The phone answers when the test says so, and writes only over the file named. */
+function opened(text) {
+	const page = { data: null, refusals: 0, refreshes: 0 };
+	const phone = { text, asked: [], other: [] };
+	const host = hosts.make(
+		{
+			show: (data) => (page.data = data),
+			refresh: (data) => {
+				page.data = data;
+				page.refreshes++;
+			},
+			refuse: () => page.refusals++
+		},
+		(action, sent) => (action === 'save' ? phone.asked : phone.other).push(sent)
+	);
+	const isOpen = host.open({ text, spellings: SPELLINGS, star: '★' });
+	/** The page saves all it shows, after a change. */
+	const save = (change = () => {}) => {
+		change(page.data.sections);
+		host.receive('save', {
+			sections_order: page.data.sections.map(({ name }) => name),
+			sections: Object.fromEntries(
+				page.data.sections.map(({ name, ...section }) => [name, structuredClone(section)])
+			)
+		});
+	};
+	const answer = () => {
+		const { base, text: written } = phone.asked.shift();
+		if (base !== phone.text) return host.answer({ saved: false, now: phone.text });
+		phone.text = written;
+		return host.answer({ saved: true });
+	};
+	return { page, phone, host, isOpen, save, answer };
+}
+const HELD =
+	'[_meta]\nsections_order = ["a"]\n\n[_meta.sections]\n"a" = "A"\n\n[[a]]\n"x" = { output = "X" } # first\n';
+const addition = (name) => (sections) =>
+	sections[0].entries.push({ trigger: name, output: name, origin_id: `new:${name}` });
+const triggersOf = (text) => Object.keys(decoded(text).a[0]);
+
+it('the page opens with its rows, and nothing is saved again without a change', () => {
+	const { page, phone, isOpen, save, answer } = opened(HELD);
+	assert.ok(isOpen);
+	assert.strictEqual(page.data.star, '★');
+	assert.strictEqual(page.data.row_identity, true);
+	assert.strictEqual(page.data.spellings, undefined);
+	assert.deepStrictEqual(
+		page.data.sections[0].entries.map((entry) => [entry.origin_id, entry.trigger]),
+		[['row:1', 'x']]
+	);
+	save();
+	answer();
+	assert.deepStrictEqual([phone.text, page.refreshes, page.refusals], [HELD, 0, 0]);
+});
+
+it('a phone without a file opens an empty page, and a file that is no TOML opens none', () => {
+	const { page, isOpen } = opened(null);
+	assert.ok(isOpen);
+	assert.deepStrictEqual(page.data.sections, []);
+	const damaged = opened('[[a]]\n"x" = {\n');
+	assert.deepStrictEqual([damaged.isOpen, damaged.page.data], [false, null]);
+});
+
+it('a row renamed twice keeps its comment', () => {
+	const { phone, save, answer } = opened(HELD);
+	for (const name of ['y', 'z']) {
+		save((sections) => (sections[0].entries[0].trigger = name));
+		answer();
+	}
+	assert.match(phone.text, /"z" = \{ output = "X".*# first/);
+});
+
+it('an addition of the keyboard is shown, then stays through the next save', () => {
+	const { page, phone, save, answer } = opened(HELD);
+	phone.text += '"k" = { output = "K" }\n';
+	save(addition('p'));
+	answer();
+	answer();
+	assert.deepStrictEqual(triggersOf(phone.text).sort(), ['k', 'p', 'x']);
+	assert.strictEqual(page.refreshes, 1);
+	assert.ok(page.data.sections[0].entries.some(({ trigger }) => trigger === 'k'));
+	save(addition('q'));
+	answer();
+	assert.deepStrictEqual(triggersOf(phone.text).sort(), ['k', 'p', 'q', 'x']);
+	assert.deepStrictEqual([page.refreshes, page.refusals], [1, 0]);
+});
+
+it('saves asked while the phone writes lose neither the newest nor what the keyboard added', () => {
+	const { page, phone, save, answer } = opened(HELD);
+	save(addition('p'));
+	phone.text += '"k" = { output = "K" }\n';
+	save(addition('q'));
+	save(addition('r'));
+	assert.strictEqual(phone.asked.length, 1, 'one at a time');
+	answer();
+	save(addition('s'));
+	while (phone.asked.length) answer();
+	assert.deepStrictEqual(triggersOf(phone.text).sort(), ['k', 'p', 'q', 'r', 's', 'x']);
+	assert.deepStrictEqual([page.refreshes, page.refusals], [1, 0]);
+});
+
+it('a save the phone refuses, or over a file changed otherwise, says it and shows the file', () => {
+	const { page, phone, host, save, answer } = opened(HELD);
+	save(addition('p'));
+	phone.asked.shift();
+	host.answer({ saved: false });
+	assert.deepStrictEqual([page.refusals, page.refreshes], [1, 1]);
+	assert.strictEqual(page.data.sections[0].entries.length, 1);
+	phone.text = '[[a]]\n"x" = { output = "other" }\n';
+	save(addition('p'));
+	answer();
+	assert.deepStrictEqual([page.refusals, page.refreshes], [2, 2]);
+	assert.strictEqual(page.data.sections[0].entries[0].output, 'other');
+	save((sections) => (sections[0].entries[0].trigger = ''));
+	assert.deepStrictEqual([page.refusals, phone.asked.length], [3, 0]);
+	const damaged = '[[a]]\n"x" = {\n';
+	phone.text = damaged;
+	save(addition('p'));
+	answer();
+	assert.deepStrictEqual([page.refusals, page.refreshes, phone.text], [4, 3, damaged]);
+});
+
+it('what is not a save goes to the phone as it is', () => {
+	const { phone, host } = opened(HELD);
+	host.receive('export_file', { name: 'a.json', content: '{}' });
+	assert.deepStrictEqual(phone.other, [{ name: 'a.json', content: '{}' }]);
 });
 
 console.log(`personal file of the phones' editor: ${count} checks passed`);
