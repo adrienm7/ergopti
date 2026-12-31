@@ -42,7 +42,7 @@ function Get-RepoPath {
 	param([Parameter(Mandatory)][string]$Id, [string[]]$Child = @(), [string]$Start = $PSScriptRoot)
 	$root = Get-RepoRoot -Start $Start
 	$relative = Resolve-RepoRel -Root $root -Id $Id
-	$full = Join-Path $root ($relative -replace '/', [IO.Path]::DirectorySeparatorChar)
+	$full = Join-Path $root ($relative -replace '/', [System.IO.Path]::DirectorySeparatorChar)
 	foreach ($c in $Child) { $full = Join-Path $full $c }
 	return $full
 }

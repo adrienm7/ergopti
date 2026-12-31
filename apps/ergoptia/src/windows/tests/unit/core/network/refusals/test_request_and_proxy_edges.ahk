@@ -121,6 +121,7 @@ _ReqEdge_Lists() {
 	AssertEqual("http://b:2", SystemProxy_ParseProxyList("http=a:1;`thttps=b:2", "https"), "a tab before an entry")
 	AssertTrue(_SystemProxy_StaticSchemeAbsent("https=b:2;`t;", "http"))
 	AssertEqual("http://b:2", _SystemProxy_UsableNativeProxy("http=a:1;`thttps=b:2", "https"))
+	AssertEqual("http://b:2", _SystemProxy_UsableNativeProxy("https=a:1;b:2", "http"), "an entry without a scheme does not take the one before it")
 	AssertEqual("Native proxy failover selection is unsupported.", _ReqRef_Words(_SystemProxy_UsableNativeProxy, "socks=s:1", "http"),
 		"a SOCKS relay is known, but not for this scheme")
 	AssertTrue(_SystemProxy_NativeBypassIsUsable("a;;b"), "an empty entry")

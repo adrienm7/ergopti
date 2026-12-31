@@ -182,7 +182,9 @@ _KL_Watchers_CommitIdleClose(Owner) {
 
 ; A short idle ends without ending its session. Retain its first resume time
 ; until publication, including when a later full session close adopts it.
-_KL_Watchers_EndIdle(EndTick, AppendFn := 0, PublishGuard := unset) {
+; A retry gives no EndTick: a key can write the retained end just before this claim,
+; and nothing is left to end then.
+_KL_Watchers_EndIdle(EndTick := unset, AppendFn := 0, PublishGuard := unset) {
 	PreviousCritical := Critical("On")
 	try {
 		if KLWatch.session_close_draining
@@ -190,8 +192,11 @@ _KL_Watchers_EndIdle(EndTick, AppendFn := 0, PublishGuard := unset) {
 		KLWatch.session_close_draining := true
 	} finally Critical(PreviousCritical)
 	try {
-		if !IsObject(KLWatch.idle_close)
+		if !IsObject(KLWatch.idle_close) {
+			if !IsSet(EndTick)
+				return true
 			KLWatch.idle_close := Map("duration", TickElapsed64(KLWatch.idle_started_at, EndTick))
+		}
 		Owner := KLWatch.idle_close
 		return _KL_Watchers_Log(AppendFn, "idle_end", Owner["duration"],
 			_KL_Watchers_CommitIdleClose.Bind(Owner), PublishGuard?)
@@ -235,7 +240,9 @@ _KL_Watchers_CommitClose(Owner, Kind) {
 
 ; Freeze both durations before the first append. Accepted records leave this
 ; owner in their commit callback, so a partial close cannot restart idle time.
-_KL_Watchers_CloseSession(SessionEndTick, IdleEndTick, AppendFn := 0, PublishGuard := unset) {
+; A retry gives neither tick: a key can write the retained close just before this claim
+; and open a new session, which is not to be closed.
+_KL_Watchers_CloseSession(SessionEndTick := unset, IdleEndTick := unset, AppendFn := 0, PublishGuard := unset) {
 	PreviousCritical := Critical("On")
 	try {
 		if KLWatch.session_close_draining
@@ -244,6 +251,8 @@ _KL_Watchers_CloseSession(SessionEndTick, IdleEndTick, AppendFn := 0, PublishGua
 	} finally Critical(PreviousCritical)
 	try {
 		if !IsObject(KLWatch.session_close) {
+			if !IsSet(SessionEndTick)
+				return true
 			Owner := Map()
 			if KLWatch.is_idle {
 				Owner["idle_end"] := TickElapsed64(KLWatch.idle_started_at, IdleEndTick)
@@ -321,7 +330,7 @@ KL_Watchers_OnKeystroke(AppendFn := 0, Now := unset, GuardFn := unset) {
 		return false
 	last := KLWatch.last_authorized_tick
 	now := IsSet(Now) ? Now : A_TickCount
-	if IsObject(KLWatch.session_close) && !_KL_Watchers_CloseSession(0, 0, AppendFn, GuardFn?)
+	if IsObject(KLWatch.session_close) && !_KL_Watchers_CloseSession(, , AppendFn, GuardFn?)
 		return false
 
 	if IsSet(GuardFn) && !GuardFn.Call()
@@ -450,9 +459,9 @@ KL_Watchers_IdleTick(Now := unset) {
 		if KLWatch.privacy_interrupted
 				return
 		if IsObject(KLWatch.session_close)
-				return _KL_Watchers_CloseSession(0, 0)
+				return _KL_Watchers_CloseSession()
 		if IsObject(KLWatch.idle_close)
-				return _KL_Watchers_EndIdle(0)
+				return _KL_Watchers_EndIdle()
 
 		if (!KLWatch.is_idle and KLWatch.is_session_active
 						and gap > KLWatchConst.MICRO_IDLE_TIMEOUT_MS) {

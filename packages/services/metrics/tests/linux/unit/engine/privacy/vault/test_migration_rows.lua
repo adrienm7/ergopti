@@ -184,3 +184,12 @@ helpers.describe("stored-text migration over a store that fails", function()
 		end)
 	end)
 end)
+
+helpers.describe("stored-text migration without its cipher", function()
+	helpers.it("is refused at load, with the reason", function()
+		local ok, reason = pcall(Isolated.with, "metrics.engine.privacy.text_migration",
+			{ ["metrics.engine.privacy.text_cipher"] = "no cipher" }, function() end)
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(reason:find("the runner needs a logger, a log tag, a cipher and a backend", 1, true) ~= nil, reason)
+	end)
+end)

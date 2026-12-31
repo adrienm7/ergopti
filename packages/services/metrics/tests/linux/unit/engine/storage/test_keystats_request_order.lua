@@ -69,6 +69,14 @@ helpers.describe("keystats answers a purge once its older files are erased", fun
 		end)
 	end)
 
+	World.it("saying that the purge is recorded when the erasure raises", function(w)
+		with(LEDGER, { erase = function() error("the folder vanished") end }, function()
+			local accepted, answers = request(w, "purge")
+			helpers.assert_eq(accepted, true)
+			helpers.assert_eq(answers, { { success = false, recorded = true } }, "the statistics are gone from the store")
+		end)
+	end)
+
 	World.it("saying that the purge is recorded when a stop interrupts it", function(w)
 		erasing(w, function(_, answers)
 			w.kl.stop()

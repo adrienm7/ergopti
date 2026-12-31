@@ -957,7 +957,7 @@ GNOME_TRAY_EXTENSION_PAGE="https://extensions.gnome.org/extension/615/appindicat
 # package installed during this session is not yet in `gnome-extensions list`,
 # but its metadata.json is already where the next shell will look for it.
 _gnome_tray_extension_installed() {
-	local data_dirs="${XDG_DATA_HOME:-${HOME}/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+	local data_dirs="${XDG_DATA_HOME:-${HOME:+${HOME}/.local/share}}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 	local data_dir
 	local IFS=":"
 	for data_dir in ${data_dirs}; do

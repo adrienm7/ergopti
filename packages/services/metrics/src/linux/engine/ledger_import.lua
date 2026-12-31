@@ -23,8 +23,10 @@
 ---    offset already applied, always a batch boundary, and
 ---    imported_data_sql_sha256 the SHA-256 of exactly that prefix. A prefix
 ---    whose digest no longer matches (a replaced generation, a truncation, a
----    legacy row without a digest) is replayed from byte 0; INSERT OR IGNORE
----    makes the replay idempotent.
+---    legacy row without a digest) is replayed from byte 0. The file then stands
+---    for the whole device: its former rows go in the transaction of the first
+---    replayed slice, or a row numbered anew would count twice. A purge is known
+---    by its instant, never by its number, so it is applied once.
 --- 3. Raw and derived land together. The raw slice, its watermark and a pending
 ---    mark commit in one transaction; once the device is caught up, the
 ---    derived rebuild (ledger_rebuild) and the mark's removal commit in a
@@ -48,6 +50,8 @@ local MetricsLedger = require("metrics.engine.ledger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "keystats.ledger_import"
+local TOMBSTONE_ACTION = require("metrics.engine.maintenance").TOMBSTONE_ACTION
+local PURGE_LITERAL = "'" .. TOMBSTONE_ACTION .. "'"
 
 
 
@@ -211,6 +215,38 @@ local function read_literal(chunk, pos)
 	return nil
 end
 
+--- Renders an admitted row; a purge the device already asked at that instant is not applied again.
+--- @param device_id string The folder's device id.
+--- @param table_name string
+--- @param names table Column names.
+--- @param values table Their literals.
+--- @return string sql
+local function render_row(device_id, table_name, names, values)
+	local value_of = {}
+	for index, name in ipairs(names) do value_of[name] = values[index] end
+	local row = { table = table_name, columns = table.concat(names, ", "), literals = table.concat(values, ", ") }
+	-- Of the raw tables, events_system alone has an action
+	if value_of.action ~= PURGE_LITERAL or not value_of.ts then return Queries.render("ledger.row", "cli_json", row) end
+	row.table, row.device_id, row.action, row.ts = nil, device_id, TOMBSTONE_ACTION, value_of.ts
+	return Queries.render("ledger.purge_once", "cli_json", row)
+end
+
+--- Removes the raw rows of a device whose ledger was written again. Its purges stay,
+--- out of the numbers a file can use: a row under a kept number would be ignored.
+--- @param device_id string
+--- @param columns table M.raw_columns() of the shared schema.
+--- @return string sql
+local function forget_rows(device_id, columns)
+	local out = {}
+	for name in pairs(columns) do
+		out[#out + 1] = name == "events_system"
+			and Queries.render("ledger.forget_system_rows", "cli_json", { device_id = device_id, kept_action = TOMBSTONE_ACTION })
+			or Queries.render("ledger.forget_rows", "cli_json", { table = name, device_id = device_id })
+	end
+	out[#out + 1] = Queries.render("ledger.renumber_purges", "cli_json", { device_id = device_id })
+	return table.concat(out, "\n")
+end
+
 --- Admits a run of complete ledger batches.
 --- @param chunk string Ledger text ending at a batch boundary.
 --- @param device_id string The folder's device id.
@@ -264,8 +300,7 @@ function M.admit(chunk, device_id, columns)
 				if #values ~= #names then return refuse("column and value counts differ") end
 				if values[1] ~= own then return refuse("a row of another device") end
 				if not values[2]:match("^%d+$") then return refuse("an event id is not an integer") end
-				statements[#statements + 1] = string.format("INSERT OR IGNORE INTO %s (%s) VALUES (%s);",
-					table_name, table.concat(names, ", "), table.concat(values, ", "))
+				statements[#statements + 1] = render_row(device_id, table_name, names, values)
 			end
 		end
 	end
@@ -312,22 +347,24 @@ function M.new(opts)
 		end
 	end
 
-	--- The committed watermark of a device: offset, digest, whether a row exists.
+	--- The committed watermark of a device: offset and digest; nil when unreadable.
 	local function watermark(device_id)
 		local lines = store.query_rows(string.format(
 			"SELECT imported_data_sql_size || ' ' || hex(coalesce(imported_data_sql_sha256,'')) FROM devices WHERE device_id='%s';",
 			SqliteCommand.escape_literal(device_id)))
 		if lines == nil then return nil end
-		if #lines == 0 then return 0, nil, false end
+		if #lines == 0 then return 0, nil end
 		local size, hex = lines[1]:match("^(%d+) (%x*)$")
 		if not size then return nil end
 		local digest = (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
-		return tonumber(size), digest ~= "" and digest or nil, true
+		return tonumber(size), digest
 	end
 
+	--- Whether a device's raw rows moved since its aggregates were rebuilt. A store that
+	--- cannot answer is asked again at the next scan.
 	local function pending(device_id)
 		local lines = store.query_rows(Queries.render("meta.get", "cli_json", { key = M.PENDING_PREFIX .. device_id }))
-		return lines ~= nil and #lines > 0, lines ~= nil
+		return lines ~= nil and #lines > 0
 	end
 
 	--- Proves the committed prefix, a bounded slice per call.
@@ -365,8 +402,9 @@ function M.new(opts)
 	end
 
 	--- Registers the device and applies one slice of its ledger.
+	--- @param replayed boolean True for the first slice of a file that replaces the one imported.
 	--- @return string state "idle", "more" or "failed".
-	local function import_slice(device_id, path, stat, offset, descriptor)
+	local function import_slice(device_id, path, stat, offset, descriptor, replayed)
 		local known = verified[device_id]
 		if offset >= stat.size then return "idle" end
 		local length = math.min(M.IMPORT_BYTES_PER_STEP, stat.size - offset)
@@ -399,6 +437,7 @@ function M.new(opts)
 			string.format("INSERT OR IGNORE INTO devices (device_id, name, os, os_version, host_signature, created_at, updated_at) "
 				.. "VALUES ('%s','%s','%s','%s','%s','%s','%s');", q(device_id), q(descriptor.name), q(descriptor.os),
 				q(descriptor.os_version), q(descriptor.host_signature), q(descriptor.created_at), now),
+			replayed and forget_rows(device_id, columns) or "",
 			table.concat(statements, "\n"),
 			Queries.render("devices.import_watermark", "cli_json", {
 				size = applied, digest = digest, updated_at = now_ts, device_id = device_id }),
@@ -417,9 +456,7 @@ function M.new(opts)
 
 	--- Rebuilds the aggregates of a caught-up device whose raw rows moved.
 	local function rebuild(device_id)
-		local is_pending, readable = pending(device_id)
-		if not readable then return "failed" end
-		if not is_pending then return "idle" end
+		if not pending(device_id) then return "idle" end
 		local ok, sql, unread = pcall(opts.rebuild, device_id)
 		if not ok or type(sql) ~= "string" then
 			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
@@ -499,7 +536,8 @@ function M.new(opts)
 				elseif descriptor then
 					local offset, digest = watermark(device_id)
 					local state = offset ~= nil and prove(device_id, path, stat, offset, digest) or "failed"
-					if state == "replay" then
+					local replayed = state == "replay"
+					if replayed then
 						logger.info(LOG, "Foreign ledger %s: the imported prefix is not proved; replaying from byte 0.", device_id)
 						verified[device_id], verifying[device_id] = nil, nil
 						state = prove(device_id, path, stat, 0, nil)
@@ -508,7 +546,7 @@ function M.new(opts)
 					if state == "more" then
 						status = "more"
 					elseif state == "proved" then
-						local slice = import_slice(device_id, path, stat, offset, descriptor)
+						local slice = import_slice(device_id, path, stat, offset, descriptor, replayed)
 						if slice == "more" then
 							status = "more"
 						elseif slice == "idle" and rebuild(device_id) == "rebuilt" then

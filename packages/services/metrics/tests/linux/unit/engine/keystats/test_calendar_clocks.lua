@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local World = require("tests.support.metrics.module_world")
 
 local CALENDAR = "metrics.engine.calendar"
 
@@ -84,6 +85,14 @@ helpers.describe("metrics calendar: the wall clock", function()
 		end)
 	end)
 
+	helpers.it("files the coarse clock warning under the calendar's own tag", function()
+		World.with({ luv = {} }, { CALENDAR }, function(lines)
+			require(CALENDAR).wall_ms()
+			helpers.assert_contains(World.said(lines, "warn"), "one-second resolution")
+			World.assert_tag(lines, CALENDAR)
+		end)
+	end)
+
 	helpers.it("dates one observation by the local day and stamps it in universal time", function()
 		local seconds = os.time({ year = 2026, month = 10, day = 15, hour = 23, min = 59, sec = 30 })
 		with_modules({ luv = { gettimeofday = function() return seconds, 250000 end,
@@ -147,6 +156,26 @@ helpers.describe("metrics calendar: the clock that counts suspension", function(
 			cdef = function() error("refused declaration") end })))
 		helpers.assert_nil(boot(fake_ffi({ seconds = 1, nanoseconds = 0,
 			new = function() error("out of memory") end })))
+	end)
+
+	helpers.it("never hands the system call a buffer it could not prepare", function()
+		for _, refused in ipairs({ "cdef", "new" }) do
+			local asked = 0
+			local interface = fake_ffi({ seconds = 1, nanoseconds = 0, [refused] = function() error("refused") end })
+			interface.C.clock_gettime = function() asked = asked + 1; return 0 end
+			helpers.assert_nil(boot(interface), refused)
+			helpers.assert_eq(asked, 0, refused)
+		end
+	end)
+
+	helpers.it("still dates the figures when the interface is refused without a reason", function()
+		local loaded, preload = package.loaded.ffi, package.preload.ffi
+		package.loaded.ffi, package.preload.ffi = nil, function() error() end
+		local ok, seen = pcall(function() return helpers.fresh_module(CALENDAR).capture(true) end)
+		package.loaded.ffi, package.preload.ffi = loaded, preload
+		assert(ok, tostring(seen))
+		helpers.assert_nil(seen.boot_ms)
+		helpers.assert_eq(seen.date, os.date("%Y-%m-%d", math.floor(seen.wall_ms / 1000)))
 	end)
 
 	helpers.it("answers nothing when the system call refuses", function()

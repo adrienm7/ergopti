@@ -156,8 +156,9 @@ resolve_selected_config_root() {
 	done
 	[ -d "$probe" ] || return 1
 	IFS= read -r -d '' physical < <(CDPATH= cd -Pe -- "$probe" && printf '%s\0' "$PWD") || return 1
+	# Empty for the root folder itself, whose entries are then « /autostart/… »: a
+	# « / » here spelled them « //autostart/… », which the admission refuses.
 	CONFIG_ROOT="${physical%/}$suffix"
-	[ -n "$CONFIG_ROOT" ] || CONFIG_ROOT=/
 }
 # Cache only complete native directory catalogs during pre-mutation admission.
 # A failed stat cannot authorize absence, including below an external XDG root.
@@ -393,6 +394,11 @@ report_exit() {
 	exit "$status"
 }
 trap report_exit EXIT
+# Without these, a stopped script reaches the trap above with the status of its
+# last command, often 0: the removal looked done and the user's data was erased.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if ! resolve_selected_config_root; then
 	uninstall_invalid_source "$CONFIG_ROOT"

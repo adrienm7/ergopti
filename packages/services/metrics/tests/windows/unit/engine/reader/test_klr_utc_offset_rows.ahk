@@ -322,9 +322,9 @@ _KLUOR_MigrationMatchesSharedLua() {
 	Statements := KLR_UtcOffsetStatements(["events_av", "events_typing"], Purge)
 	Expected := ["ALTER TABLE events_av ADD COLUMN utc_offset_min " . KLR_UtcOffsetShape()["definition"] . ";",
 		"ALTER TABLE events_typing ADD COLUMN utc_offset_min " . KLR_UtcOffsetShape()["definition"] . ";",
-		"DROP TRIGGER IF EXISTS metrics_purge_apply;"]
+		"DROP TRIGGER IF EXISTS metrics_purge_timed_apply;"]
 	for Name in LuaTables
-		Expected.Push("DROP TRIGGER IF EXISTS metrics_purge_guard_" . SubStr(Name, 8) . ";")
+		Expected.Push("DROP TRIGGER IF EXISTS metrics_purge_timed_guard_" . SubStr(Name, 8) . ";")
 	AssertEqual(_KLUOR_Join(Expected, "`n"), _KLUOR_Join(Statements, "`n"),
 		"the statements are utc_offset_column.statements(): the ALTERs, then the 16 trigger drops")
 	AssertEqual(0, KLR_UtcOffsetStatements([], Purge).Length, "no statement when no table lacks the column")

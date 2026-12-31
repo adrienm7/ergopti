@@ -138,6 +138,7 @@
 		"test:pdf-text": "node ./tools/test/test-pdf-text.cjs",
 		"test:key-legend": "node ./tools/test/test-key-legend.cjs",
 		"test:layout-formats": "node ./tools/test/test-layout-formats.cjs",
+		"test:layout-drafts": "node ./tools/test/test_layout_drafts.cjs",
 		"test:layer-key-words": "node ./tools/test/test-layer-key-words.cjs",
 		"test:keyboard-map-model": "node ./tools/test/test-keyboard-map-model.cjs",
 		"test:keyboard-map-view": "node ./tools/test/test-keyboard-map-view.cjs",
@@ -948,6 +949,7 @@
 		"stress:tests": "node ./tools/test/stress-tests.cjs",
 		"test:letters-in-every-language": "node ./tools/test/test-letters-in-every-language.cjs",
 		"coverage:lua": "node ./tools/coverage/lua/run.cjs",
+		"test:push-gates": "node --test tools/test/push_gates/*.test.cjs",
 		"test:lua-coverage": "node --test ./tools/test/test-lua-coverage.cjs",
 		"test:unstable-tests": "node ./tools/test/find-unstable-tests.cjs",
 		"test:unstable-tests:detector": "node ./tools/test/test-find-unstable-tests.cjs",
@@ -1040,6 +1042,7 @@
 		"test:linux-desktop-focus-scripts": "node ./tools/test/test-linux-desktop-focus-scripts.cjs",
 		"test:linux-ownership-receipt": "node ./tools/test/test-linux-ownership-receipt.cjs",
 		"test:linux-uninstall-sandbox": "node ./tools/test/test-linux-uninstall-sandbox.cjs",
+		"test:windows-scripts": "node ./tools/test/test_windows_scripts.cjs",
 		"test:windows-uninstall": "node ./tools/test/test-windows-uninstall.cjs",
 		"test:linux-tracked-copy": "node ./tools/test/test-linux-tracked-copy.cjs",
 		"test:linux-tray-icon-assets": "node ./tools/test/test-linux-tray-icon-assets.cjs",
@@ -1092,6 +1095,7 @@
 		"test:linux:updater-temp-native": "node ./tools/test/run-linux-updater-temp-native.cjs",
 		"test:linux-updater-temp-receipt": "node ./tools/test/test-linux-updater-temp-native.cjs",
 		"test:scratch-copies": "node ./tools/test/test-scratch-copies.cjs",
+		"test:ci-readers": "node --test \"tools/test/ci_readers/*.test.cjs\"",
 		"test:linux-updater-temp-registration": "node ./tools/test/test-linux-updater-temp-registration.cjs",
 		"test:linux:updater-archive-native": "node ./tools/test/run-linux-updater-archive-native.cjs",
 		"test:linux-updater-archive-receipt": "node ./tools/test/test-linux-updater-archive-receipt.cjs",
@@ -1712,7 +1716,8 @@
 		"test:mutation-kbd-s-cleanup": "node ./tools/test/test-mutation-kbd-s-cleanup.cjs",
 		"test:mutation-shared-data-s-pac-clock": "node ./tools/test/test-mutation-shared-data-s-pac-clock.cjs",
 		"test:mutation-shared-data-s-profile-vectors": "node ./tools/test/test-mutation-shared-data-s-profile-vectors.cjs",
-		"test:mutation-tap-hold-s-chords": "node ./tools/test/test-mutation-tap-hold-s-chords.cjs"
+		"test:mutation-tap-hold-s-chords": "node ./tools/test/test-mutation-tap-hold-s-chords.cjs",
+		"test:shipped_shell": "node ./tools/test/test-shipped_shell.cjs"
 	},
 	"type": "module",
 	"imports": {

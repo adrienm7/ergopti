@@ -49,6 +49,18 @@ helpers.describe("vault ports: its files", function()
 		end)
 	end)
 
+	helpers.it("names an unreadable file as the user would find it, however the folder was written", function()
+		World.with(nil, function(Vault, world)
+			World.open(Vault, world, world.folder .. "//")
+			local path = world.folder .. "/vault.key"
+			-- A link to itself is refused to every user, root included
+			assert(os.execute("ln -s vault.key '" .. path .. "'"))
+			local text, reason = world.ports.read_file()
+			helpers.assert_eq(text, false)
+			helpers.assert_eq(reason:sub(1, #path + 1), path .. ":")
+		end)
+	end)
+
 	helpers.it("closes every file it read", function()
 		opened(function(_, _, _, ports)
 			local closed, open = 0, io.open

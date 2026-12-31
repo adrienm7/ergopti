@@ -269,6 +269,36 @@
 			"expected": { "is_nil": true }
 		},
 		{
+			"id": "advanced_only_narrow_no_break_space",
+			"description": "A correction that adds only a narrow no-break space offers nothing to type.",
+			"full_text": "il est",
+			"tail_text": "il est",
+			"block": "TAIL_CORRECTED: il est \nNEXT_WORDS:est",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": { "is_nil": true }
+		},
+		{
+			"id": "advanced_only_no_break_space_after_blank",
+			"description": "Nor does one that would erase the typed space to put a no-break space there.",
+			"full_text": "il est ",
+			"tail_text": "il est ",
+			"block": "TAIL_CORRECTED: il est \nNEXT_WORDS:est",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": { "is_nil": true }
+		},
+		{
+			"id": "raw_only_narrow_no_break_space",
+			"description": "A raw answer left with only a no-break space once the typed word is removed offers nothing.",
+			"full_text": "il est",
+			"tail_text": "il est",
+			"block": "est ]",
+			"min_words": 1,
+			"max_words": 0,
+			"expected": { "is_nil": true }
+		},
+		{
 			"id": "empty_block_discarded",
 			"description": "Empty model output is discarded (nil).",
 			"full_text": "hello",

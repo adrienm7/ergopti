@@ -52,6 +52,7 @@ local function exporter_of(world, options)
 				end,
 				step = function()
 					world.steps = world.steps + 1
+					if world.raise then error(world.raise, 0) end
 					local status = world.statuses[1]
 					if #world.statuses > 1 then table.remove(world.statuses, 1) end
 					return status, status == "failed" and world.reason or nil

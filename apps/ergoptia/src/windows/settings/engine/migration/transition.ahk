@@ -1053,9 +1053,13 @@ ConfigTransitionPrepare(PathsFile, TargetSpecs, Port, TxId := "",
 	if Built["status"] !== "ok"
 		return Built
 	Record := Built["record"]
-	if !(_ConfigTransitionSerialize(Record, NormalizedPathsFile) is String) {
-		return _ConfigTransitionResult("fatal", "wal_size_invalid",
-			"Prepared intent cannot fit the bounded journal.")
+	; Every phase must fit, not the first alone: a journal whose later phase is
+	; one byte too long could be applied and never closed.
+	for Phase in _ConfigTransitionPhases() {
+		if !(_ConfigTransitionSerialize(_ConfigTransitionWithPhase(Record, Phase),
+				NormalizedPathsFile) is String)
+			return _ConfigTransitionResult("fatal", "wal_size_invalid",
+				"Prepared intent cannot fit the bounded journal.")
 	}
 	FreeResult := _ConfigTransitionNamespaceIsFree(NormalizedPathsFile,
 		Record, Port)

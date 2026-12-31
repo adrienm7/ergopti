@@ -306,16 +306,19 @@ test('a mutant is killed by a test that fails twice with it and passes without',
 test('tests red without any mutant too kill none', { skip }, () =>
 	play(async ({ open, mutants, replan }) => {
 		const lane = await open();
-		replan((plan) => (plan.tests.TestFast.red = [1, 2, 3, 4, 5]));
+		replan((plan) => (plan.tests.TestFast.red = [1, 2, 3, 4, 5, 6, 7, 8, 9]));
 		const [log, said] = [console.log, []];
 		console.log = (text) => said.push(text);
 		try {
-			const { state } = await lane.judgeMutant(0, mutants[0], [FAST]);
-			assert.equal(state, 'survived');
+			for (const tests of [[FAST], [FAST, SLOW]])
+				assert.equal((await lane.judgeMutant(0, mutants[0], tests)).state, 'survived');
 		} finally {
 			console.log = log;
 		}
-		assert.deepEqual(said, [`  not believed, ${FAST}: fails without any mutant too`]);
+		assert.deepEqual(said, [
+			`  not believed, ${FAST}: fails without any mutant too`,
+			`  not believed, ${FAST}, ${SLOW}: fails without any mutant too`
+		]);
 	})
 );
 

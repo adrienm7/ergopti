@@ -10,6 +10,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.support.metrics.mutation.device_world")
+local Isolated = require("tests.support.metrics.mutation.isolated")
 
 local IDENTITY = { device_id = "linux-erase", name = "erase" }
 
@@ -54,6 +55,24 @@ helpers.describe("device ledger: erasing what a purge removed", function()
 		end)
 	end)
 
+	helpers.it("says no when a step raises, once in the log, and writes the file again later", function()
+		World.with(nil, function(Ledger, world, lines)
+			Ledger.reset(world.store, world.on_purge)
+			Ledger.start(IDENTITY, "/metrics")
+			Ledger.pump()
+			local answers = {}
+			world.raise = "attempt to index a nil value"
+			Ledger.erase(function(erased) answers[#answers + 1] = erased end)
+			helpers.assert_eq(answers, { false }, "the page that asked is answered")
+			Ledger.pump()
+			helpers.assert_eq(Isolated.count(lines, "error", "Metrics ledger export failed: attempt to index a nil value."), 1)
+			world.raise, world.now = nil, world.now + World.INTERVAL
+			local written = world.written
+			Ledger.pump()
+			helpers.assert_eq({ world.written, #answers }, { written + 1, 1 })
+		end)
+	end)
+
 	helpers.it("waits for the rows being converted", function()
 		exported(function(Ledger, world, answers, done)
 			world.migrating = true
@@ -65,7 +84,9 @@ helpers.describe("device ledger: erasing what a purge removed", function()
 			helpers.assert_eq({ answers, world.steps }, { { true }, 1 })
 		end)
 	end)
+end)
 
+helpers.describe("device ledger: who is told of an erasure", function()
 	helpers.it("has nothing to erase without a ledger, unless one was refused", function()
 		World.with(nil, function(Ledger, world)
 			Ledger.reset(world.store, world.on_purge)

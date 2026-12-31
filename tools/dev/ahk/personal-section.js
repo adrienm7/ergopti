@@ -31,7 +31,8 @@ const linesOf = (text) => text.split(/(?<=\n|\r(?!\n))/);
  * Finds the one banner carrying a title.
  * @param {string} content The whole file.
  * @param {string} title The section title.
- * @returns {{titles: number[], block: RegExpMatchArray|null, problem: string|null}}
+ * @returns {{titles: number[], block: RegExpMatchArray|undefined, problem: string|null}}
+ *   `block` counts only without a problem.
  */
 function findBanner(content, title) {
 	const rule = titleRule(title);
@@ -42,7 +43,7 @@ function findBanner(content, title) {
 	else if (titles.length > 1)
 		problem = `the « ${title} » title appears ${titles.length} times (lines ${titles.join(', ')})`;
 	else if (blocks.length !== 1) problem = `the « ${title} » banner is damaged (line ${titles[0]})`;
-	return { titles, block: problem ? null : blocks[0], problem };
+	return { titles, block: blocks[0], problem };
 }
 
 /**

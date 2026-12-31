@@ -46,7 +46,7 @@ helpers.describe("rows of a batch without a purge", function()
 	end)
 
 	helpers.it("are all counted when the purge row has no readable instant", function()
-		for _, instant in ipairs({ false, 1700000000 }) do
+		for _, instant in ipairs({ false, 1700000000, "z", "", "2026-13-04 10:00:00.000" }) do
 			local names, resets = aggregate({ row("a", "2026-03-04 10:00:00.000"), purge("p", instant or nil) })
 			helpers.assert_eq(names, { "a", "p" })
 			helpers.assert_eq(resets, 0)

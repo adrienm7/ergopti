@@ -18,8 +18,7 @@ StartupLaunchCommand(LocalSource, ScriptPath, InterpreterPath) {
 	if !(LocalSource is Integer) || (LocalSource != 0 && LocalSource != 1)
 		throw ValueError("Startup launch mode must be Boolean")
 	Script := _StartupExistingFilePath(ScriptPath)
-	SplitPath(Script, , &Directory)
-	Directory := _StartupDirectoryPath(Directory)
+	Directory := _StartupDirectoryPath(_StartupParentFolder(Script))
 	if LocalSource {
 		Target := _StartupExistingFilePath(InterpreterPath)
 		Arguments := '"' . Script . '"'
@@ -69,6 +68,13 @@ _StartupExistingFilePath(Path) {
 	throw Error("Startup command file cannot be resolved")
 }
 
+; SplitPath leaves « C: » for a file at the root of a drive, and Windows reads that
+; as the current folder of the drive.
+_StartupParentFolder(Path) {
+	SplitPath(Path, , &Directory)
+	return (StrLen(Directory) == 2 && SubStr(Directory, 2) == ":") ? Directory . "\" : Directory
+}
+
 ; Source boot uses its script directory independently of interpreter placement.
 _StartupDirectoryPath(Path) {
 	return FSResolveDirectoryPath(Path)
@@ -99,7 +105,7 @@ _StartupScriptArgumentPath(Arguments) {
 ; Windows path spelling is normalized only after the argument shape is proven.
 _StartupScriptArgumentMatches(Arguments, Script) {
 	Path := _StartupScriptArgumentPath(Arguments)
-	return Path != "" && _StartupShortcutTargetMatches(Path, Script)
+	return _StartupShortcutTargetMatches(Path, Script)
 }
 
 ; Manual source links may launch the script through its file association.
@@ -245,12 +251,12 @@ StartupOtherSourceConfigured(Folder, Command, ApprovalFn := _StartupReadApproval
 		FileGetShortcut(Link, &Target, , &Arguments)
 		if Arguments == ""
 			Script := Target
-		else {
+		else
 			Script := _StartupScriptArgumentPath(Arguments)
-			if Script == ""
-				continue
-		}
 		if !_StartupOtherSourceIdentity(Script, ReadFn)
+			continue
+		; Its interpreter may have been uninstalled since: it starts nothing.
+		if !FileExist(Target)
 			continue
 		Other := StartupLaunchCommand(true, Script, Target)
 		Receipt := _StartupShortcutReceipt(Link, Other)
@@ -335,7 +341,7 @@ SetStartupShortcut(Enabled, Link, Target, Arguments := "", Directory := "") {
 	if Enabled {
 		Target := _StartupExistingFilePath(Target)
 		if Directory == ""
-			SplitPath(Target, , &Directory)
+			Directory := _StartupParentFolder(Target)
 		Directory := _StartupDirectoryPath(Directory)
 		if !Owned
 			FileCreateShortcut(Target, Link, Directory, Arguments, StartupShortcutDescription())

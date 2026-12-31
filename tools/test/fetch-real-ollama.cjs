@@ -93,7 +93,7 @@ async function main() {
 	}
 	const digest = await fileDigest(archive);
 	if (digest !== asset.sha256) {
-		fs.rmSync(archive, { force: true });
+		fs.rmSync(archive);
 		throw new Error(`Refused and removed: the archive is ${digest}, the pin ${asset.sha256}.`);
 	}
 	const target = path.join(home, 'release');

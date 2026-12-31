@@ -113,6 +113,14 @@ local function refusal_cases(helpers)
 			helpers.assert_eq({ Codec.parse_recovery_code(12, digest) }, { nil, "malformed" })
 		end)
 
+		helpers.it("authenticates nothing with a digest that gives no bytes", function()
+			local function silent() return "" end
+			local envelope = Codec.wrap(KEY_ID, IV, "AAAA", MAC_KEY, digest)
+			helpers.assert_eq({ Codec.unwrap(envelope, function() return MAC_KEY end, silent) }, { nil, "mac-mismatch" })
+			helpers.assert_eq({ Codec.parse_recovery_code(Codec.recovery_code(SECRET, digest), silent) },
+				{ nil, "check-mismatch" })
+		end)
+
 		helpers.it("refuses a code whose check group starts wrong", function()
 			local code = Codec.recovery_code(SECRET, digest)
 			local at = #code - 3

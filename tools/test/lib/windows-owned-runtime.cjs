@@ -154,7 +154,7 @@ function prepareVendor(directory) {
 	let inventory = '';
 	for (const name of RUNTIME_VENDOR_NAMES)
 		inventory += `${name}\n${sha256File(path.join(directory, name))}\n`;
-	return sha256(Buffer.from(inventory, 'utf8'));
+	return sha256(inventory);
 }
 
 /**
@@ -335,7 +335,6 @@ const quote = (value) => `"${value}"`;
 
 /** The arguments ollama_runtime_owner.ahk passes the launcher. */
 function launcherArguments(profile, { port, runtimeTicket, relayPath, relaySha256, timings }) {
-	const shared = path.join(SHARED, '.');
 	const pinned = (name, file) => [`-${name}Path`, file, `-${name}Sha256`, sha256File(file)];
 	const row = [
 		...pinned('ManagedHelper', path.join(LLM, 'ollama/ollama_managed_files.ps1')),
@@ -362,18 +361,18 @@ function launcherArguments(profile, { port, runtimeTicket, relayPath, relaySha25
 		String(timings.deadlineMs),
 		...pinned(
 			'ServeEnvironment',
-			path.join(shared, 'ai', 'data', 'managed_ollama_environment.json')
+			path.join(SHARED, 'ai', 'data', 'managed_ollama_environment.json')
 		),
 		'-VendorDirectory',
 		profile.vendorDirectory,
 		'-VendorSha256',
 		profile.vendorSha256,
-		...pinned('ProxyPolicy', path.join(shared, 'core', 'network', 'data', 'proxy_policy.json')),
-		...pinned('UpdaterDefaults', path.join(shared, 'updater', 'data', 'defaults.json')),
-		...pinned('RouteOrigins', path.join(shared, 'core', 'network', 'data', 'route_origins.json')),
+		...pinned('ProxyPolicy', path.join(SHARED, 'core', 'network', 'data', 'proxy_policy.json')),
+		...pinned('UpdaterDefaults', path.join(SHARED, 'updater', 'data', 'defaults.json')),
+		...pinned('RouteOrigins', path.join(SHARED, 'core', 'network', 'data', 'route_origins.json')),
 		...pinned(
 			'ProxyRelayContract',
-			path.join(shared, 'core', 'network', 'data', 'proxy_auth_relay.json')
+			path.join(SHARED, 'core', 'network', 'data', 'proxy_auth_relay.json')
 		),
 		'-ProxyRelayDialMs',
 		String(timings.dialMs),
@@ -447,7 +446,6 @@ async function waitForReceipt(run, timeoutMs) {
 
 /** Runs the real pull worker to its end against a ready launcher. */
 async function pull(profile, run, ready, model, { netOnly = null, environment = {} } = {}) {
-	const shared = path.join(SHARED, '.');
 	const pinned = (name, file) => [`-${name}Path`, file, `-${name}Sha256`, sha256File(file)];
 	const hosted = startHosted(
 		profile,
@@ -456,7 +454,7 @@ async function pull(profile, run, ready, model, { netOnly = null, environment = 
 			...pinned('RuntimeLauncher', path.join(LLM, 'ollama/ollama-runtime-launch.ps1')),
 			...pinned(
 				'ServeEnvironment',
-				path.join(shared, 'ai', 'data', 'managed_ollama_environment.json')
+				path.join(SHARED, 'ai', 'data', 'managed_ollama_environment.json')
 			),
 			'-ManagedRoot',
 			profile.managedRoot,

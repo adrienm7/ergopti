@@ -15,9 +15,11 @@ function M.register(helpers, vectors_path)
 	local WHERE = " WHERE date >= '2026-10-01'"
 
 	--- Every parameter a query declares: the filter, and for the n-gram
-	--- queries the family table and the filter's connective.
+	--- queries the family table and the filter's connective; a ledger row
+	--- brings its columns and literals.
 	local function params_for(name, where)
-		local values = { where = where, table = "ngram_chars", conjunction = where == "" and " WHERE " or " AND " }
+		local values = { where = where, table = "ngram_chars", conjunction = where == "" and " WHERE " or " AND ",
+			columns = "device_id, id", literals = "'here', 1" }
 		local out = {}
 		for _, param in ipairs(Queries.params(name)) do out[param] = values[param] end
 		return out

@@ -11,17 +11,20 @@ seven configurations.
 ## Measures
 
 Each is the whole configuration with `--check-equivalents`, as a normal user on Linux,
-over the list of the repaired tool. The Lua lanes had one `TMPDIR` for each worker.
+over the list of the repaired tool. The last run is with the tool that confirms its kills
+and `--rejudge-doubtful`: it judged again every kept kill of the 22 tests listed below and
+every time limit, and none of those mutants survives. The other kept kills come from one
+failure that no second run confirmed.
 
-| Configuration    | Mutants | State on 30 December 2026                                                 |
-| ---------------- | ------: | ------------------------------------------------------------------------- |
-| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run |
-| `linux-install`  |   1,984 | 100 %, exit 0                                                             |
-| `keyviz`         |   7,202 | 100 %, exit 0                                                             |
-| `keyboard-linux` |   7,956 | 100 %, exit 0                                                             |
-| `keyboard-lua`   |   1,510 | 100 %, exit 0, for the files only this configuration covers               |
-| `menu`           |  22,371 | 100 %, exit 0                                                             |
-| `diagnostics`    |  30,936 | 100 %, exit 0                                                             |
+| Configuration    | Mutants | State on 30 December 2026                                        |
+| ---------------- | ------: | ---------------------------------------------------------------- |
+| `go`             |   3,321 | 100 % of those judged, exit 0; 246 are in Windows or macOS files |
+| `linux-install`  |   1,984 | 100 %, exit 0                                                    |
+| `keyviz`         |   7,202 | 100 %, exit 0                                                    |
+| `keyboard-linux` |   7,956 | 100 %, exit 0                                                    |
+| `keyboard-lua`   |   1,510 | 100 %, exit 0, for the files only this configuration covers      |
+| `menu`           |  22,360 | 100 %, exit 0                                                    |
+| `diagnostics`    |  30,927 | 100 %, exit 0                                                    |
 
 `keyboard-lua` is limited to the shared files since these runs: `keyboard-linux` judges all
 11 Linux files, and `keyboard-macos-engine`, `keyboard-macos-adapters` and
@@ -49,12 +52,9 @@ files were judged again: `error_dialog.lua` and `global_actions_transaction.lua`
 - Shared scratch files: the Lua lanes run a mutant on every worker at once, and 22 of
   781 test files that write to the temporary folder fail when run beside themselves
   (`test_toml_cache.lua`, `test_registry_cache.lua`, `test_sink.lua`…). The mutant under
-  test is then called killed though no test saw it. A `TMPDIR` for each worker cures 18
-  of them. The four others: `test_cache_survives_reboot.lua`,
-  `test_jsonl_survives_sqlite_open_failure.lua`, `test_local_server_detection_native.lua`
-  and `test_text_crypto.lua`.
-- The Go lane hides the real error behind `ENOTEMPTY` when it clears its sandbox, and
-  ends with status 1 on every host, since the files of the other systems are "not run".
+  test was then called killed though no test saw it. Settled since: the tool gives each
+  run a `TMPDIR` and confirms its kills, which covers 18 of them, and the four others
+  have a scratch place of their own.
 
 ## To try on a real machine
 

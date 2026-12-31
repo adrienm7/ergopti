@@ -63,6 +63,22 @@ _I18nSe_Init(Probe, Folder) {
 }
 Test("locale selection: a known stored locale is the choice, anything else the system language", () => _I18nIso_Run(_I18nSe_Init))
 
+; A text asked for before the configuration is read is looked up in French, which
+; needs only the English fallback. The language then read needs the French one too.
+_I18nSe_FallbackAfterInit(Probe, Folder) {
+	global _I18nLocale
+	_I18nIso_Write(Folder . "de.json", '{"own":"Eigen"}')
+	_I18nIso_Write(Folder . "en.json", '{"own":"Own"}')
+	_I18nIso_Write(Folder . "fr.json", '{"own":"Propre","french":"Français"}')
+	_I18nLocale := "fr"
+	AssertEqual("absent", t("absent"), "asked for before the language is known")
+	I18nInit(Map("script", Map("locale", "de")))
+	AssertEqual("Eigen", t("own"))
+	AssertEqual("Français", t("french"), "the last fallback still answers")
+}
+Test("locale selection: the language read at start keeps both fallbacks (i18n-init-fallback)",
+	() => _I18nIso_Run(_I18nSe_FallbackAfterInit))
+
 
 
 

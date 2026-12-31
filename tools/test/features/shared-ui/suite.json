@@ -1835,8 +1835,16 @@
 			"repro": "npm run test:site-reading-sources"
 		},
 		{
+			"id": "layout-drafts",
+			"ordinal": 1476,
+			"name": "the drafts that led to Ergopti say, as .keylayout files and drafts.json, every key and layer their sources said",
+			"cmd": "node",
+			"args": ["tools/test/test_layout_drafts.cjs"],
+			"repro": "npm run test:layout-drafts"
+		},
+		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1485,
+			"ordinal": 1493,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],

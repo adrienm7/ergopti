@@ -969,7 +969,8 @@
 			"args": [
 				"--test",
 				"packages/features/tap-hold/tests/web/unit/decision_corpus.test.js",
-				"packages/features/tap-hold/tests/web/unit/engine.test.js"
+				"packages/features/tap-hold/tests/web/unit/engine.test.js",
+				"packages/features/tap-hold/tests/web/unit/key_names_data.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/tap-hold"
 		},
@@ -1877,7 +1878,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1885,7 +1886,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1473,
+			"ordinal": 1482,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
@@ -1893,7 +1894,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1476,
+			"ordinal": 1489,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
@@ -1901,7 +1902,7 @@
 		},
 		{
 			"id": "windows-key-combination-publisher",
-			"ordinal": 1478,
+			"ordinal": 1492,
 			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
@@ -1909,7 +1910,7 @@
 		},
 		{
 			"id": "windows-key-combination-command",
-			"ordinal": 1480,
+			"ordinal": 1496,
 			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-command.cjs"],

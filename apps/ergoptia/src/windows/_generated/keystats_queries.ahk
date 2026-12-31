@@ -218,6 +218,33 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "device_id", "s"],
 			["literal", "`;"]
 		],
+		"ledger.row", [
+			["literal", "INSERT OR IGNORE INTO "],
+			["param", "table"],
+			["literal", " ("],
+			["param", "columns"],
+			["literal", ") VALUES ("],
+			["param", "literals"],
+			["literal", ")`;"]
+		],
+		"ledger.purge_once", [
+			["literal", "INSERT OR IGNORE INTO events_system ("],
+			["param", "columns"],
+			["literal", ") SELECT "],
+			["param", "literals"],
+			["literal", " WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", " AND action="],
+			["slot", "action", "s"],
+			["literal", " AND ts="],
+			["param", "ts"],
+			["literal", ")`;"]
+		],
+		"ledger.purges", [
+			["literal", "SELECT ts, utc_offset_min, CASE WHEN json_valid(metadata_json) THEN json_extract(metadata_json, '$.utc') END AS utc FROM events_system WHERE action="],
+			["slot", "action", "s"],
+			["literal", "`;"]
+		],
 		"agg.app_day", [
 			["literal", "INSERT INTO agg_app_day (device_id, date, app, chars, pauses, time_ms, think_time_ms, hs_chars, llm_chars, hs_triggers, llm_triggers, hs_suggested, llm_suggested, hs_input_chars, llm_input_chars, app_time_ms, category) VALUES ("],
 			["slot", "device_id", "s"],

@@ -4506,7 +4506,6 @@
 			"slash": 1
 		},
 		"tools/test/screen-reader/run.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/screen-reader/windows-live-region.ahk": {

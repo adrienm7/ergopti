@@ -2356,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1477,
+			"ordinal": 1479,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2364,7 +2364,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1479,
+			"ordinal": 1481,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2374,7 +2374,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1481,
+			"ordinal": 1483,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2385,7 +2385,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1482,
+			"ordinal": 1485,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2396,13 +2396,30 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1483,
+			"ordinal": 1486,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "push-gates",
+			"ordinal": 1487,
+			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
+			"cmd": "node",
+			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
+			"repro": "npm run test:push-gates",
+			"requires": ["symlink"]
+		},
+		{
+			"id": "ci-readers",
+			"ordinal": 1488,
+			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
+			"cmd": "node",
+			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"repro": "npm run test:ci-readers"
 		}
 	]
 }

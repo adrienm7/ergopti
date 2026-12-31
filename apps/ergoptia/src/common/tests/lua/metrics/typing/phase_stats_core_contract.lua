@@ -141,6 +141,17 @@ local function flush_cases(helpers)
 			helpers.assert_nil(stats.figures("menu.big"), "the next interval starts empty")
 		end)
 
+		helpers.it("lists the counters of a family by name, however many", function()
+			local stats, world = fresh()
+			local expected = {}
+			for index = 1, 24 do
+				expected[index] = string.format("#c%02d=1", index)
+				stats.count(string.format("menu.c%02d", index * 7 % 25))
+			end
+			stats.flush(60)
+			helpers.assert_eq(world.lines[1], "Phase summary [menu] over 60 s: " .. table.concat(expected, " | ") .. ".")
+		end)
+
 		helpers.it("adds the driver's note and states the default interval", function()
 			local stats, world = fresh()
 			world.note = "rss=12 MB"

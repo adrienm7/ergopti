@@ -19,7 +19,7 @@ const { runnerPath, testFolders } = require('../../lib/drivers/driver-tests.cjs'
 const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 const { BatchJudge } = require('../../mutation/ahk-batch.cjs');
 const { Coverage } = require('../../mutation/ahk-coverage.cjs');
-const { killStates } = require('../../mutation/ahk-kill-state.cjs');
+const { readKillStates } = require('../../mutation/ahk-kill-state.cjs');
 const { AhkLane } = require('../../mutation/ahk-lane.cjs');
 const { holds } = require('../../mutation/verdicts.cjs');
 const { parts } = require('./ahk-fitness-cases.cjs');
@@ -67,7 +67,7 @@ function checkBatch({ file, raw, name }) {
 /** A kill depends on it as on any other test, and it is no part of the driver. */
 function checkState({ raw }) {
 	const stateWith = (body) =>
-		killStates(
+		readKillStates(
 			new Map([
 				['run_all.ahk', 'RunTests()\n'],
 				[raw, `Test("t", () => ${body})\n`],
@@ -76,7 +76,7 @@ function checkState({ raw }) {
 			'run_all.ahk',
 			[],
 			new Map()
-		)(raw);
+		).state(raw);
 	assert.equal(stateWith('Helper()'), stateWith('Helper()'));
 	assert.notEqual(stateWith('Helper()'), stateWith('Other()'));
 }

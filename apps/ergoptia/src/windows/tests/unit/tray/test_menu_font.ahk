@@ -44,6 +44,22 @@ _TMF_With(Font, Body) {
 	}
 }
 
+; The driver runs on the 64-bit AutoHotkey. Read first, and put right before the
+; answer is judged: with a wrong offset Windows writes a menu's text through a
+; wild pointer in every later test, and the process ends anywhere.
+_TMF_RowFieldsAreWhereWindowsPutsThem() {
+	Fields := Map("Type", 8, "State", 12, "SubMenu", 24, "Data", 48, "TypeData", 56, "Count", 64, "Bitmap", 72,
+		"Size", 80)
+	Kept := _TrayMenuFont_InfoLayout()
+	Read := Kept.Clone()
+	for Name, Expected in Fields
+		Kept.%Name% := Expected
+	for Name, Expected in Fields
+		AssertEqual(Expected, Read.%Name%, "MENUITEMINFOW, field " . Name)
+}
+Test("tray menu font: the fields of a row are where Windows puts them (reading-font-menus)",
+	_TMF_RowFieldsAreWhereWindowsPutsThem)
+
 ; A native menu: two text rows around a separator, the second checked.
 _TMF_Menu() {
 	M := Menu()

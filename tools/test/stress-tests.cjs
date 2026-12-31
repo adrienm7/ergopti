@@ -34,6 +34,7 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { checksFromJournals } = require('./lib/change-verdict.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');
+const { loadInventory, selectChecks, selectFeature } = require('./lib/js-feature-inventory.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { allFiles } = require('./run-ahk-wine-suite.cjs');
 const { availableConditions, openConditions } = require('./lib/stress-conditions.cjs');
@@ -51,7 +52,7 @@ const WINDOWS_BUDGET_S = 7200;
 
 /** Reads --part=<k>/<n>. */
 function parsePart(value) {
-	const [index, count] = (/^[1-9]\d*\/[1-9]\d*$/.exec(value)?.[0] ?? '').split('/').map(Number);
+	const [, index, count] = (/^([1-9]\d*)\/([1-9]\d*)$/.exec(value) ?? []).map(Number);
 	if (!count || index > count) throw new Error(`there is no part ${value}`);
 	return { index, count };
 }
@@ -68,7 +69,7 @@ function parseArguments(argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		const key = name.replace(/^--/, '');
 		if (key === 'suite' && SUITES.includes(value)) options.suite = value;
-		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value || ''))
+		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value))
 			options[key] = Number(value);
 		else if (['files', 'report'].includes(key) && value) options[key] = path.resolve(value);
 		else if (key === 'part') options.part = parsePart(value);
@@ -83,13 +84,22 @@ function parseArguments(argv) {
 	return options;
 }
 
-/** Reads a --files list. */
+/** Reads a --files list; an empty one would run nothing, and find nothing red. */
 function readList(file) {
-	return fs
+	const names = fs
 		.readFileSync(file, 'utf8')
 		.split(/\r?\n/)
 		.map((line) => line.trim())
 		.filter(Boolean);
+	if (names.length === 0) throw new Error(`${path.basename(file)} names no test`);
+	return names;
+}
+
+/** Refuses a suite that ended otherwise than its results say: it was cut, or broke. */
+function requireEnd(plan, status, red) {
+	const expected = red ? 1 : 0;
+	if (status !== expected)
+		throw new Error(`round ${plan.round} ended with ${status}, not ${expected}`);
 }
 
 // The suite now running as a child, so that a stopped run ends it too.
@@ -160,7 +170,8 @@ async function windowsRound(options, plan, host, folder) {
 		list = path.join(folder, 'part.txt');
 		fs.writeFileSync(list, partOf(files, options.part, options.seed).join('\n'));
 	}
-	await runTool(
+	if (list) readList(list);
+	const status = await runTool(
 		'run-ahk-wine-suite.cjs',
 		[
 			list ? `--files=${list}` : '--all',
@@ -170,15 +181,26 @@ async function windowsRound(options, plan, host, folder) {
 		],
 		host
 	);
-	const { tests, unlisted, loadFailures, notRun } = JSON.parse(fs.readFileSync(report, 'utf8'));
+	const { tests, unlisted, stale, loadFailures, notRun } = JSON.parse(fs.readFileSync(report));
 	if (loadFailures.length > 0 || notRun.length > 0)
 		throw new Error(
 			`round ${plan.round} did not run whole: ${JSON.stringify({ loadFailures, notRun })}`
 		);
+	if (tests.length === 0) throw new Error(`round ${plan.round} ran no test`);
+	requireEnd(plan, status, unlisted.length + stale.length > 0);
 	return {
 		files: [...new Set(tests.map((test) => test.file))],
 		red: new Map(unlisted.map((test) => [`${test.file} — ${test.test}`, test.detail]))
 	};
+}
+
+/** The ids of the checks a JS round runs here. */
+function plannedChecks(options) {
+	const inventory = loadInventory(REPO_ROOT);
+	const checks = options.files
+		? selectChecks(inventory, readList(options.files))
+		: selectFeature(inventory, null);
+	return checks.map(({ id }) => id);
 }
 
 /** One round of the JS checks. */
@@ -186,7 +208,7 @@ async function jsRound(options, plan, host, folder) {
 	const journal = path.join(folder, `js-${plan.round}`);
 	fs.mkdirSync(journal);
 	const checks = options.files ? [`--checks=${readList(options.files).join(',')}`] : [];
-	await runTool(
+	const status = await runTool(
 		'run-js-suite.cjs',
 		['--jobs=auto', ...checks],
 		host.with({ RUNNER_TEMP: journal })
@@ -195,7 +217,13 @@ async function jsRound(options, plan, host, folder) {
 	// A round whose journal went elsewhere once counted as 0 files, 0 red.
 	if (red.length + passed.length === 0)
 		throw new Error(`round ${plan.round} left no journal: nothing says which checks ran`);
-	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
+	// A runner that dies between two checks leaves the others out of its journal.
+	const ran = new Set([...red, ...passed]);
+	const missing = plannedChecks(options).filter((id) => !ran.has(id));
+	if (missing.length > 0)
+		throw new Error(`round ${plan.round} did not run whole: ${missing.join(', ')} never ran`);
+	requireEnd(plan, status, red.length > 0);
+	return { files: [...ran], red: new Map(red.map((id) => [id, ''])) };
 }
 
 const ROUND = { linux: luaRound, macos: luaRound, windows: windowsRound, js: jsRound };
@@ -211,6 +239,13 @@ function describe(title, entries) {
 				`      round ${red.round}, seed ${red.seed}, ${red.conditions.join(' + ') || 'order only'}: ${red.detail.replace(/\s+/g, ' ').slice(0, 300)}`
 			);
 	}
+}
+
+/** Ends the conditions of a round, and says which had ended before it. */
+function closeHost(host, plan) {
+	const ended = host.close();
+	if (ended.length > 0)
+		console.log(`Not exercised to the end of round ${plan.round}: ${ended.join(', ')}`);
 }
 
 async function main(argv) {
@@ -241,13 +276,14 @@ async function main(argv) {
 			const interrupt = () => {
 				running?.kill('SIGINT');
 				host.close();
+				fs.rmSync(folder, { recursive: true });
 				process.exit(130);
 			};
 			for (const signal of SIGNALS) process.once(signal, interrupt);
 			try {
 				rounds.push({ ...plan, ...(await ROUND[options.suite](options, plan, host, folder)) });
 			} finally {
-				host.close();
+				closeHost(host, plan);
 				for (const signal of SIGNALS) process.removeListener(signal, interrupt);
 			}
 			console.log(
@@ -258,7 +294,7 @@ async function main(argv) {
 				console.log(`  red ${unit}\n      ${detail.replace(/\s+/g, ' ').slice(0, 300)}`);
 		}
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 	// A green case leaves no name: it ran wherever its file did.
 	const units = [...new Set(rounds.flatMap((round) => [...round.red.keys()]))];

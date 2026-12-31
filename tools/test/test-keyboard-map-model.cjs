@@ -21,7 +21,11 @@ const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const read = (...parts) => fs.readFileSync(appPath('common', ...parts), 'utf8');
-const model = vm.runInNewContext(`${read('ui', 'keyboard_map', 'model.js')};KeyboardMapModel`);
+const model = vm.runInNewContext(
+	`${read('ui', 'keyboard_map', 'model.js')};KeyboardMapModel`,
+	{},
+	{ filename: appPath('common', 'ui', 'keyboard_map', 'model.js') }
+);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 // Every key a tap-hold can sit on, on any driver, is a physical key.

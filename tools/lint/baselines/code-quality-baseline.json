@@ -11576,7 +11576,6 @@
 		},
 		"packages/services/metrics/src/linux/engine/ledger_import.lua": {
 			"complex_function": 3,
-			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
@@ -12746,11 +12745,9 @@
 			"long_function": 1
 		},
 		"tools/audit/structure/plan.cjs": {
-			"complex_function": 11,
-			"dead_export": 6,
-			"duplicate_block": 7,
-			"long_file": 35,
-			"long_function": 5
+			"complex_function": 7,
+			"long_file": 32,
+			"long_function": 4
 		},
 		"tools/audit/structure/repin.cjs": {
 			"complex_function": 1,
@@ -13417,9 +13414,6 @@
 		"tools/site-seo/lib/site-pages.js": {
 			"long_function": 1
 		},
-		"tools/test/ahk-machine-lock.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/ahk-parallel.cjs": {
 			"complex_function": 2,
 			"long_file": 1,
@@ -13578,9 +13572,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13671,9 +13665,6 @@
 		"tools/test/lib/app-window-host.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/lib/change-features.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -13723,17 +13714,11 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
 		"tools/test/lib/page-images.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/lib/script-assembly.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/lib/semantic-markup.cjs": {
 			"complex_function": 2,
@@ -13763,7 +13748,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
@@ -13773,7 +13757,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13802,11 +13785,9 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/test/run-linux-archive-source-controls.cjs": {
@@ -13849,7 +13830,6 @@
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-linux-xkb-source.cjs": {
@@ -15087,11 +15067,10 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 4,
-			"dead_export": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 19,
-			"long_function": 4
+			"long_function": 3
 		}
 	}
 }

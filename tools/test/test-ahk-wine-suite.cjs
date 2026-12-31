@@ -183,7 +183,10 @@ assert.deepEqual(
 	'another Wine may pass more, so it proves no entry stale'
 );
 
-const report = (unlisted, stale = [], loadFailures = []) => ({ unlisted, stale, loadFailures });
+const report = (unlisted, stale = [], loadFailures = [], tests = [...unlisted, ...stale]) => ({
+	...{ unlisted, stale, loadFailures, tests },
+	notRun: []
+});
 const red = result('new', 'fail');
 const other = result('other', 'fail');
 const never = () => assert.fail('must not run');
@@ -197,7 +200,10 @@ assert.deepEqual(
 	'an old red of the file excuses no new one'
 );
 assert.deepEqual(verdict.preExisting, ['unit/a.ahk - other']);
-verdict = ledger.classifyRed(report([red]), { retry: () => report([]), baseline: never });
+verdict = ledger.classifyRed(report([red]), {
+	retry: () => report([], [], [], [result('new', 'pass')]),
+	baseline: never
+});
 assert.deepEqual([verdict.blocking, verdict.passedAlone], [[], ['unit/a.ahk - new']]);
 verdict = ledger.classifyRed(report([red]), { retry: () => null, baseline: () => null });
 assert.equal(verdict.blocking.length, 1, 'a base that cannot answer excuses nothing');

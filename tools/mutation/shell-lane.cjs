@@ -35,6 +35,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { NodeSandbox } = require('./node-sandbox.cjs');
 
@@ -79,6 +80,7 @@ const PRIVATE = ['/tmp/', '/var/tmp/', '/dev/shm/'];
 function commandOf(file) {
 	if (file.endsWith('.sh')) return [bashExecutable(), file];
 	if (file.endsWith('.py')) return [pythonExecutable(), file];
+	if (file.endsWith('.ps1')) return ['pwsh', '-NoProfile', '-NonInteractive', '-File', file];
 	return [process.execPath, file];
 }
 
@@ -137,20 +139,21 @@ class ShellLane {
 		this.checks = new Map(
 			files.filter(tests).map((file) => [file, fs.readFileSync(path.join(tree, file), 'utf8')])
 		);
+		this.fixturesOf = fixturesNamedBy(tree, files);
 		// Set by measure(): the green checks and what each may take.
 		this.limits = new Map();
 		this.order = [];
 		this.running = new Map();
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 	}
 
 	hashOf(file) {
-		return createHash('sha256')
+		const own = createHash('sha256')
 			.update(fs.readFileSync(path.join(this.tree, file)))
 			.digest('hex')
 			.slice(0, 16);
+		return withFixtures(own, this.fixturesOf([file]));
 	}
 
 	/** The checks proven to run the script, quickest first. */
@@ -177,19 +180,25 @@ class ShellLane {
 		return texts.map((input) => spawnSync(bashExecutable(), ['-n'], { input }).status === 0);
 	}
 
-	/** Runs one check in a worker's sandbox; its whole process group ends with it. */
-	run(worker, file, timeoutMs) {
+	/**
+	 * Runs one check in a worker's sandbox; its whole process group ends with it.
+	 * @param {string[]} [folders] What else must stay visible to it.
+	 * @param {Record<string, string>} [variables] What else it finds in its environment.
+	 */
+	run(worker, file, timeoutMs, folders = [], variables = {}) {
 		const sandbox = this.sandboxes[worker];
 		const [program, args] = guarded(commandOf(file), [
 			this.tree,
 			sandbox.root,
 			sandbox.home,
 			sandbox.temporary,
-			this.barred
+			this.barred,
+			...folders
 		]);
 		const env = sandbox.environment({
 			NODE_OPTIONS: '',
-			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`
+			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`,
+			...variables
 		});
 		return new Promise((resolve, reject) => {
 			const started = Date.now();
@@ -211,13 +220,19 @@ class ShellLane {
 				timedOut = true;
 				stop();
 			}, timeoutMs);
+			// A run that is interrupted must not leave a mutant looping on the machine.
+			process.once('exit', stop);
+			const settle = () => {
+				clearTimeout(timer);
+				process.off('exit', stop);
+			};
 			// Nothing started: the time limit must not fire on a process that never was.
 			child.on('error', (error) => {
-				clearTimeout(timer);
+				settle();
 				reject(error);
 			});
 			child.on('exit', (status) => {
-				clearTimeout(timer);
+				settle();
 				stop();
 				resolve({ status, timedOut, ms: Date.now() - started });
 			});
@@ -245,7 +260,8 @@ class ShellLane {
 				const again = () => {
 					this.sandboxes[worker].clean();
 					const text = applyMutant(mutant.source, mutant);
-					fs.writeFileSync(path.join(this.roots[worker], mutant.file), text);
+					for (const copy of mutant.paths ?? [mutant.file])
+						fs.writeFileSync(path.join(this.roots[worker], copy), text);
 					return attack(file);
 				};
 				const state = await this.confirmations.confirm(file, again, () => true);
@@ -293,4 +309,4 @@ async function openShellLane(options) {
 	return lane;
 }
 
-module.exports = { openShellLane };
+module.exports = { openShellLane, requireGuard, ShellLane };

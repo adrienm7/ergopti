@@ -74,6 +74,7 @@ const AUDITED_ROUTES = Object.freeze([
 	...SITE_ROUTES.filter((route) => !FRENCH_ADDRESS.test(route)),
 	`/${APP_ROUTE}/features`,
 	...FEATURE_PAGES,
+	'/ergopti/history',
 	'/lab/optimiser',
 	'/404',
 	'/download/windows',

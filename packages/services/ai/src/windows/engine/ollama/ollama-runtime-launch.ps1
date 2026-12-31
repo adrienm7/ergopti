@@ -354,7 +354,7 @@ function Wait-OllamaRuntimeDescendants {
 function Invoke-OllamaRuntimeEntry {
 	$source = $null; $root = $null; $stage = $null; $borrowed = [IntPtr]::Zero
 	$models = [IntPtr]::Zero; $child = $null; $ready = $null; $vendor = $null
-	$relayImage = $null; $relayServer = $null
+	$relayImage = $null; $relayServer = $null; $readyIdentity = $null; $imageHash = $null
 	# Dot-sourcing the helper binds its CLI defaults: preserve our admitted values.
 	$request = @{ root = $ManagedRoot; root_identity = $RootIdentity; path = $PublishedPath;
 		identity = $StageIdentity; ticket = $TicketId; manifest = $ManifestSha256;
@@ -418,7 +418,7 @@ function Invoke-OllamaRuntimeEntry {
 			if ($listeners.Count -gt 0) {
 				$server = $child
 				if ($underRelay) {
-					if ($null -eq $relayServer) { $relayServer = Get-OllamaRelayServer $child $request.port $serverImage }
+					$relayServer = Get-OllamaRelayServer $child $request.port $serverImage
 					$server = $relayServer
 				}
 				Assert-OllamaOwnedListener $server $request.port
@@ -433,7 +433,7 @@ function Invoke-OllamaRuntimeEntry {
 					child_created_filetime = [Ergopti.Ollama.RuntimeObservation]::CreationTime($server.Handle);
 					ready_file_identity = $readyIdentity; leases_held = 1;
 					proxy_mode = $proxy.Mode; proxy_tunnel = $proxy.Tunnel;
-					proxy_relay = $(if ($proxy.Relay) { $proxy.Relay } else { 'not_applicable' }) }
+					proxy_relay = $proxy.Relay }
 				$bytes = [Text.UTF8Encoding]::new($false, $true).GetBytes(($receipt | ConvertTo-Json -Compress) + "`n")
 				$ready.Write($bytes, 0, $bytes.Length); $ready.Flush($true)
 				$imageHash = Get-OllamaStreamHash $ready
@@ -461,11 +461,12 @@ function Invoke-OllamaRuntimeEntry {
 		if ($null -ne $relayServer) { $relayServer.Dispose() }
 		if ($null -ne $relayImage) { $relayImage.Dispose() }
 		if ($null -ne $ready) {
-			$ready.Dispose(); $ready = $null
+			$ready.Dispose()
 			$retireReady = Open-OllamaReadFile $readyPath $true
 			try {
+				# A receipt that was not written whole has no image yet: its identity alone says it is ours.
 				if ([Ergopti.Ollama.ManagedNative]::Identity($retireReady.SafeFileHandle.DangerousGetHandle()) -cne $readyIdentity -or
-					(Get-OllamaStreamHash $retireReady) -cne $imageHash) { throw 'Runtime receipt retirement cannot delete a replaced file.' }
+					($null -ne $imageHash -and (Get-OllamaStreamHash $retireReady) -cne $imageHash)) { throw 'Runtime receipt retirement cannot delete a replaced file.' }
 				Remove-OllamaExactFile $retireReady
 			} finally { $retireReady.Dispose() }
 		}

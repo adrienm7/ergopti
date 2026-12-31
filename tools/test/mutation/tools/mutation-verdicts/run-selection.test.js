@@ -79,6 +79,7 @@ test('every option it knows is accepted', () => {
 		'--quick',
 		'--check-equivalents',
 		'--rejudge-unnamed',
+		'--prove-kept',
 		'--rejudge-doubtful=shop.py'
 	);
 });
