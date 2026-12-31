@@ -48,13 +48,14 @@ function locales(languages) {
 	);
 }
 
-/** Every row of the phones' shared pages, by id; a slot by « slot:name ». */
+/** Every row of the phones' shared pages, by id; a slot by « slot:name ». One that leads to another is no setting. */
 function phoneRows() {
 	const { pages } = readJson(touch('settings', 'pages.json'));
 	const rows = Object.values(pages).flatMap((sections) =>
 		sections.flatMap((section) => section.rows)
 	);
-	return new Map(rows.map((row) => [row.type === 'slot' ? SLOT + row.slot : row.id, row]));
+	const settings = rows.filter(({ type }) => type !== 'link');
+	return new Map(settings.map((row) => [phonePages.nameOf(row), row]));
 }
 
 /** What the iOS keyboard has of those pages, what it adds, and what it lacks. */

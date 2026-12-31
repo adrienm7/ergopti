@@ -62,7 +62,10 @@ public class SamePagesTest extends Options {
 		List<String> named = new ArrayList<String>(),
 			seen = new ArrayList<String>();
 		JSONArray rows = section.getJSONArray("rows");
-		for (int k = 0; k < rows.length(); k++) named.add(rows.getJSONObject(k).getString("label"));
+		// A link has the name of what it leads to: the search is told of that alone.
+		for (int k = 0; k < rows.length(); k++) if (rows.getJSONObject(k).has("label")) named.add(
+			rows.getJSONObject(k).getString("label")
+		);
 		for (Finder.Line l : found.all)
 			if (
 				l.page == page &&

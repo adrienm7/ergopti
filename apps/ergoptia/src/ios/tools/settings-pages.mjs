@@ -37,6 +37,8 @@ function known(all, ids) {
 function standing(row, { nameOf, own, pool, used }) {
 	const place = nameOf(row);
 	if (row.type === 'missing') return [{ ...row, id: place }];
+	// The first of the rows of a slot: the page opens there.
+	if (row.type === 'link') return [{ ...row, to: own.fills[row.to]?.[0] ?? row.to }];
 	const filled = own.fills[place] ?? [place];
 	const rows = filled.flatMap((name) => {
 		const found = pool.get(name);
@@ -144,10 +146,12 @@ export function settingsPages(given) {
 		sections: [{ id: LISTS, title: LISTS, rows: [...lists].flatMap((id) => pool.get(id)) }]
 	});
 	const rows = pages.flatMap(rowsOf);
-	const held = rows.filter((row) => row.type !== 'missing');
+	const held = rows.filter(({ type }) => type !== 'missing' && type !== 'link');
 	const ids = new Set(held.map((row) => row.id));
 	for (const row of rows)
 		row.when = known(Array.isArray(row.when) ? row.when : conditions(row.when), ids);
+	for (const { id, to } of rows.filter(({ type }) => type === 'link'))
+		if (!ids.has(to)) throw new Error(`settings.toml: ${id} leads to ${to}, which iOS lacks`);
 	for (const row of held) {
 		checkRow(row, ids);
 		checkCauses(row, rows, seen);

@@ -17,6 +17,9 @@ final class SharedPages {
 
 	interface Slots {
 		void fill(String slot);
+
+		/** Opens a page of this name, with the line of that name in sight. */
+		void open(String page, String line);
 	}
 
 	private static JSONObject pages;
@@ -101,7 +104,8 @@ final class SharedPages {
 		if (type.equals("slot")) {
 			slots.fill(r.getString("slot"));
 			missing(r.optJSONArray("lines"));
-		} else if (type.equals("missing")) ui.missing(name, r.optString("reason"));
+		} else if (type.equals("link")) link(name, help, r.getString("page"));
+		else if (type.equals("missing")) ui.missing(name, r.optString("reason"));
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
 		else if (type.equals("slider")) ui.slider(
 			name,
@@ -115,6 +119,23 @@ final class SharedPages {
 		);
 		else if (type.equals("choice")) choice(r, name, help, key, then);
 		else throw new JSONException("type " + type);
+	}
+
+	/** A line that leads to the place of a setting. The search says nothing of it: it finds the setting itself. */
+	private void link(final String name, String help, final String page) {
+		Finder.Listener lines = ui.lines;
+		ui.lines = null;
+		ui.link(
+			name,
+			help,
+			"",
+			new Act() {
+				void run() {
+					slots.open(page, name);
+				}
+			}
+		);
+		ui.lines = lines;
 	}
 
 	/** After what code draws of a slot, the lines of it that this system lacks. */

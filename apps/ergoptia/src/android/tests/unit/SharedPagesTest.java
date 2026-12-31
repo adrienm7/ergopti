@@ -37,6 +37,33 @@ public class SharedPagesTest extends Options {
 		Assert.assertTrue(s.contains(tint));
 	}
 
+	/** A line that leads to a setting opens the page that holds it, even one kept for « Plus de réglages ». */
+	@Test
+	public void links() throws Exception {
+		open(1170);
+		p.edit().remove(Reglages.ALL).commit();
+		String bumps = "Repères sous les index";
+		Assert.assertFalse("it is kept for later", said(Reglages.STYLE).contains(bumps));
+		for (String name : new String[] { "Police", bumps }) {
+			press(Reglages.ACCESS, name);
+			java.lang.reflect.Field shown = Reglages.class.getDeclaredField("page");
+			shown.setAccessible(true);
+			Assert.assertEquals(Reglages.STYLE, shown.getInt(a));
+			boolean there = false;
+			for (View w : body()) there |= words(w).startsWith(name);
+			Assert.assertTrue(name, there);
+		}
+		// The search finds the setting at its place, once.
+		java.lang.reflect.Method m = Reglages.class.getDeclaredMethod("searched");
+		m.setAccessible(true);
+		SearchBox.Host host = (SearchBox.Host) m.invoke(a);
+		Finder f = new Finder();
+		for (int i = 0; host.read(f, i); i++);
+		int police = 0;
+		for (Finder.Line l : f.all) if (l.name.equals("Police")) police++;
+		Assert.assertEquals(1, police);
+	}
+
 	/** What this system lacks stays at its place: it says so, a press says why, and it is no setting. */
 	@Test
 	public void missing() throws Exception {

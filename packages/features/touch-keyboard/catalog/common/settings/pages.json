@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row. byCode, when present, lists the systems whose code draws the row itself (Android has one row for each language): it is declared here all the same, for its id, its label and its default. link leads to the row that « to » names (its id, or « slot:name »), on the page that holds it, and takes its label and its help from there: a setting has one place, and is found from where it is looked for. stored gives the default of what is stored without a row of its own: a slot, or a page of its own, chooses it.",
 	"stored": [
 		{ "id": "layout", "default": "ergopti" },
 		{ "id": "last", "default": "ergopti,azerty,bepo,ergol,qwerty", "platforms": ["android"] },
@@ -141,11 +141,18 @@
 				},
 				{
 					"id": "aiming",
-					"title": "Précision et accessibilité",
-					"help": "Appuis à côté, zones apprises, TalkBack, batterie faible",
-					"words": "accessibilité, tremblements, malvoyant, imprécis"
+					"title": "Précision",
+					"help": "Appuis à côté, zones apprises, batterie faible",
+					"words": "tremblements, imprécis, fautes de frappe"
 				}
 			]
+		},
+		{
+			"id": "access",
+			"title": "Accessibilité",
+			"help": "Lecteur d’écran, toucher, lisibilité",
+			"words": "handicap, malvoyant, aveugle, tremblements, dyslexie, TalkBack, VoiceOver, contraste, gros caractères",
+			"pages": []
 		},
 		{
 			"id": "suggestions",
@@ -718,7 +725,9 @@
 						"default": false
 					}
 				]
-			},
+			}
+		],
+		"access": [
 			{
 				"id": "reader",
 				"platforms": ["android"],
@@ -750,6 +759,33 @@
 						"help": "Tout le monde autour peut alors les entendre",
 						"default": false
 					}
+				]
+			},
+			{
+				"id": "touch",
+				"title": "Toucher",
+				"words": "tremblements, parkinson, arthrose, appui involontaire",
+				"help": "Pour une main qui tremble ou qui appuie longtemps. Chaque ligne ouvre son réglage, à sa place.",
+				"rows": [
+					{ "type": "link", "to": "hold" },
+					{ "type": "link", "to": "vibrate" }
+				]
+			},
+			{
+				"id": "see",
+				"title": "Voir",
+				"words": "malvoyant, gros caractères, contraste, lisible, dyslexie",
+				"help": "Pour lire les touches sans effort. Chaque ligne ouvre son réglage, à sa place.",
+				"rows": [
+					{ "type": "link", "to": "slot:themes" },
+					{ "type": "link", "to": "text" },
+					{ "type": "link", "to": "font" },
+					{ "type": "link", "to": "heavy" },
+					{ "type": "link", "to": "capitals" },
+					{ "type": "link", "to": "bubble" },
+					{ "type": "link", "to": "bumps" },
+					{ "type": "link", "to": "edge" },
+					{ "type": "link", "to": "keyMotion" }
 				]
 			}
 		],

@@ -35,8 +35,14 @@ const FIELDS = Object.freeze(['platforms', 'unavailable', 'reason_key', 'pending
 /** What a system reads of a row it lacks. */
 const KEPT = Object.freeze(['id', 'slot', 'label', 'help', 'when', 'perMode']);
 
-/** The name of a row: a slot has no setting of its own. */
-const nameOf = (row) => (row.slot ? `slot:${row.slot}` : row.id);
+/** What begins the name of a link, before that of the row it leads to. */
+const LINK = 'link:';
+
+/** The name of a row: a slot has no setting of its own, nor a link. */
+const nameOf = (row) => {
+	if (row.type === 'link') return LINK + row.to;
+	return row.slot ? `slot:${row.slot}` : row.id;
+};
 
 /**
  * Refuses what the phones cannot draw.
@@ -66,6 +72,38 @@ const inherited = (item, around) =>
 
 const without = (item) =>
 	Object.fromEntries(Object.entries(item).filter(([field]) => !FIELDS.includes(field)));
+
+/**
+ * The pages with the name of each link, its help and its page, all taken from the row it leads to.
+ * @param {object} pages The pages of settings.
+ * @returns {object}
+ */
+function linked(pages) {
+	const places = new Map();
+	for (const [page, sections] of Object.entries(pages))
+		for (const section of sections)
+			for (const row of section.rows)
+				if (row.type !== 'link')
+					places.set(nameOf(row), { page, row, when: row.when ?? section.when });
+	const led = (link) => {
+		if (link.type !== 'link') return link;
+		const place = places.get(link.to);
+		if (!place) throw new Error(`settings: a link leads to ${link.to}, which no page holds`);
+		// What another setting hides has no place to lead to while it is.
+		if (place.when) throw new Error(`settings: a link leads to ${link.to}, which may be hidden`);
+		const { label, help } = place.row;
+		const lack = Object.fromEntries(
+			FIELDS.filter((field) => field in place.row).map((field) => [field, place.row[field]])
+		);
+		return { ...link, ...lack, id: nameOf(link), page: place.page, label, ...(help && { help }) };
+	};
+	return Object.fromEntries(
+		Object.entries(pages).map(([page, sections]) => [
+			page,
+			sections.map((section) => ({ ...section, rows: section.rows.map(led) }))
+		])
+	);
+}
 
 /**
  * What a system reads.
@@ -126,7 +164,7 @@ function forSystem({ menu, pages }, system, { reasons, missing }) {
 	return {
 		menu: menu.map(page),
 		pages: Object.fromEntries(
-			Object.entries(pages).map(([id, sections]) => [id, sections.map(section(id))])
+			Object.entries(linked(pages)).map(([id, sections]) => [id, sections.map(section(id))])
 		)
 	};
 }

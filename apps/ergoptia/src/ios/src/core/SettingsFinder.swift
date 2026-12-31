@@ -66,7 +66,8 @@ public struct SettingsFinder: Sendable {
 					id: page.id, page: page.id, title: page.title, name: page.title, help: page.help ?? "", section: "",
 					words: [page.words ?? ""], condition: nil, reason: page.reason)
 			] + page.sections.flatMap { section in
-				section.rows.map {
+				// The setting itself is found, not the lines that lead to it.
+				section.rows.filter { $0.type != .link }.map {
 					Line(
 						id: $0.id, page: page.id, title: page.title, name: $0.label, help: $0.help ?? "", section: section.title,
 						words: ($0.names ?? []) + ($0.alsoNames ?? []) + [section.words ?? ""], condition: $0.when, reason: $0.reason)

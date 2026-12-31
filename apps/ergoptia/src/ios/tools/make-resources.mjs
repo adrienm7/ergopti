@@ -426,7 +426,7 @@ function settings() {
 const countOf = (pages) =>
 	pages
 		.flatMap((page) => page.sections.flatMap((section) => section.rows))
-		.filter((row) => row.type !== 'missing').length;
+		.filter(({ type }) => type !== 'missing' && type !== 'link').length;
 
 /** Writes all that the keyboard carries. */
 function everything() {

@@ -116,6 +116,11 @@ final class Finder {
 		private int left;
 		View found;
 
+		/** The first line of this name. */
+		Aim(String name) {
+			this.name = name;
+		}
+
 		Aim(Line l) {
 			name = l.behind.isEmpty() ? l.name : l.behind;
 			left = l.behind.isEmpty() ? l.nth : 0;

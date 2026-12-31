@@ -23,12 +23,27 @@ final class SettingsFinderTests: XCTestCase {
 		XCTAssertLessThanOrEqual(finder.find("e").count, SettingsFinder.most)
 	}
 
+	/// A line that leads to a setting has its name and its page, and the search finds the setting alone.
+	func testALinkLeadsToItsSetting() throws {
+		let catalog = try catalog()
+		let finder = SettingsFinder(catalog)
+		let links = try XCTUnwrap(catalog.pages.first { $0.id == "access" }).rows.filter { $0.type == .link }
+		XCTAssertFalse(links.isEmpty)
+		for link in links {
+			let page = try XCTUnwrap(catalog.pages.first { $0.id == link.page }, link.id)
+			let row = try XCTUnwrap(page.rows.first { $0.id == link.to }, link.id)
+			XCTAssertEqual(row.label, link.label)
+			XCTAssertFalse(link.holdsValue)
+			XCTAssertFalse(finder.find(link.label).contains { $0.id == link.id }, link.id)
+		}
+	}
+
 	/// Every line of a page is found by its own name, and leads to a page that has it.
 	func testEverySettingIsFound() throws {
 		let catalog = try catalog()
 		let finder = SettingsFinder(catalog)
 		for page in catalog.pages where page.isHidden != true {
-			for row in page.rows {
+			for row in page.rows where row.type != .link {
 				XCTAssertFalse(row.label.isEmpty, "\(row.id) has no name")
 				// Its own words find a row iOS lacks, not those that say so.
 				let found = finder.find(row.label.replacingOccurrences(of: " — non disponible sur iOS", with: ""))

@@ -74,7 +74,8 @@ public final class Reglages
 		STATS = page("stats", Icons.CHART),
 		WORKFLOWS = page("workflows", Icons.NEXT),
 		SELECTION = page("selection", Icons.SELECT),
-		AIMING = page("aiming", Icons.PERSON),
+		AIMING = page("aiming", Icons.MOVES),
+		ACCESS = page("access", Icons.PERSON),
 		OFFERS = page("offers", Icons.ROWS),
 		FEEL = page("feel", Icons.SPEAK),
 		CHANGES = page("changes", Icons.UNDO),
@@ -606,18 +607,7 @@ public final class Reglages
 					show(l.page);
 					return;
 				}
-				if (!reached(l)) {
-					// It is one of the lines the page keeps for later.
-					whole.add(l.page);
-					reached(l);
-				}
-			}
-
-			private boolean reached(Finder.Line l) {
-				Finder.Aim to = new Finder.Aim(l);
-				aim = to;
-				show(l.page);
-				return to.found != null;
+				reach(l.page, new Finder.Aim(l), new Finder.Aim(l));
 			}
 
 			public void searching(boolean on) {
@@ -625,6 +615,21 @@ public final class Reglages
 				takeBack();
 			}
 		};
+	}
+
+	/** Opens a page on one of its lines. Two aims at the same line: the page may keep it for later, then it is asked again. */
+	private void reach(int page, Finder.Aim first, Finder.Aim again) {
+		aim = first;
+		show(page);
+		if (first.found != null) return;
+		whole.add(page);
+		aim = again;
+		show(page);
+	}
+
+	/** Opens the place of a setting from a line that leads there. */
+	public void open(String page, String line) {
+		reach(of(page), new Finder.Aim(line), new Finder.Aim(line));
 	}
 
 	/** Draws a page nobody sees, for the search to read its lines; the one in sight keeps all it holds. */

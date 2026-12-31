@@ -157,6 +157,13 @@ struct SettingsPageView: View {
 		case .row: NavigationLink { RowView(row: row) } label: { named(row) }.accessibilityIdentifier(row.id)
 		case .color: ColorRow(row: row)
 		case .slot: slot(row)
+		case .link:
+			NavigationLink {
+				if let page = model.catalog.pages.first(where: { $0.id == row.page }) { PageView(page: page, target: row.to) }
+			} label: {
+				named(row)
+			}
+			.accessibilityIdentifier(row.id)
 		case .missing: MissingRow(title: row.label, reason: row.reason ?? "").accessibilityIdentifier(row.id)
 		}
 	}

@@ -44,6 +44,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		case slot
 		/// What iOS lacks and the other phone has.
 		case missing
+		/// A line that leads to the place of another setting.
+		case link
 	}
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
@@ -88,6 +90,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let when: Condition?
 		/// Why iOS lacks it, for a row of type « missing »: it stays at its place, grayed.
 		public let reason: String?
+		/// For a link, the row it leads to and the page of that row.
+		public let to: String?
+		public let page: String?
 		/// Whether its page keeps it for who asks for more.
 		public let more: Bool?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
@@ -109,7 +114,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// Whether it is a setting, whose value is kept.
 		public var holdsValue: Bool {
 			switch type {
-			case .slot, .action, .missing: return false
+			case .slot, .action, .missing, .link: return false
 			case .switch, .choice, .slider, .text, .row, .color: return true
 			}
 		}

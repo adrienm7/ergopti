@@ -10,7 +10,7 @@ public class WritingOptionsTest extends Options {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void typing() throws Exception {
 		open(1170);
-		pages(Reglages.TYPING, Reglages.AIMING, Reglages.SELECTION, Reglages.FEEL);
+		pages(Reglages.TYPING, Reglages.AIMING, Reglages.ACCESS, Reglages.SELECTION, Reglages.FEEL);
 	}
 
 	@Test
@@ -30,6 +30,7 @@ public class WritingOptionsTest extends Options {
 			Reglages.STYLE,
 			Reglages.TYPING,
 			Reglages.AIMING,
+			Reglages.ACCESS,
 			Reglages.SELECTION,
 			Reglages.FEEL
 		);

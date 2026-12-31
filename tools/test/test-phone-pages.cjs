@@ -50,6 +50,27 @@ const silent = ({ pages }) =>
 		.filter((row) => row.type === 'missing' && !(row.label && row.reason))
 		.map(nameOf);
 
+/** A link has the name and the page of what it leads to, is gray with it, and never leads to what may not be there. */
+function selfTestOfLinks({ texts, gray, made, row }) {
+	const both = (target) => {
+		const { menu, pages } = made(target);
+		const rows = [{ type: 'link', to: 'sound' }];
+		return { menu, pages: { two: [{ id: 'part', title: 'Part', rows }], ...pages } };
+	};
+	const link = (target) => forSystem(both(target), 'ios', texts).pages.two[0].rows[0];
+	const led = { id: 'link:sound', label: 'Sound', help: 'Heard.' };
+	assert.deepEqual(link({ ...row, help: 'Heard.' }), {
+		...{ type: 'link', to: 'sound', page: 'one' },
+		...led
+	});
+	assert.deepEqual(link({ ...row, help: 'Heard.', ...gray }), {
+		...{ type: 'missing', reason: 'Because.' },
+		...{ ...led, label: 'Sound, not on iOS' }
+	});
+	assert.throws(() => link({ ...row, id: 'other' }), /leads to sound, which no page holds/);
+	assert.throws(() => link({ ...row, when: { id: 'a', in: [1] } }), /which may be hidden/);
+}
+
 /** What the shared code refuses, and what it makes of a small set of pages. */
 function selfTest() {
 	const texts = { reasons: { why: 'Because.' }, missing: '{name}, not on {system}' };
@@ -75,6 +96,7 @@ function selfTest() {
 	]);
 	assert.deepEqual(pending(made({ ...row, ...gray, pending: true })), ['ios: sound']);
 	assert.deepEqual(pending(made({ ...row, ...gray })), []);
+	selfTestOfLinks({ texts, gray, made, row });
 	for (const [wrong, said] of [
 		[{ ...gray, unavailable: 'hide' }, /hides no row/],
 		[{ ...gray, platforms: ['android', 'ios'] }, /platforms names some/],
