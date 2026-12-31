@@ -435,8 +435,11 @@
 		{
 			"id": "hotstrings-magic-key-space",
 			"files": ["{hotstrings.catalog}/common/magic_key_space.json"],
-			"version": 1,
-			"field": "schema_version"
+			"version": 2,
+			"field": "schema_version",
+			"migrations": {
+				"2": "spaced_language, the one language that leaves a space before spaced_signs, is gone: the profile of each language in typography.json says which signs it parts. A reader of a file of version 1 ignores the field."
+			}
 		},
 		{
 			"id": "hotstrings-typed-sum",
@@ -479,7 +482,7 @@
 			"id": "i18n-locale-names",
 			"files": ["{packages}/services/i18n/catalog/common/locale_names.json"],
 			"version": 1,
-			"data_keys": ["locales"]
+			"data_keys": ["locales", "variants"]
 		},
 		{
 			"id": "i18n-locale-order",

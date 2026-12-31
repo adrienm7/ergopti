@@ -1,5 +1,5 @@
 {
-	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic. Android and iOS have the spaces alone: they replay the vectors whose settings say so, and both lists.",
+	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic. Android and iOS have the spaces alone: they replay the vectors whose settings say so, in the French of France and of Canada, and both lists.",
 	"vectors": [
 		{
 			"name": "the maintainer’s example",
@@ -476,6 +476,30 @@
 			},
 			"typed": "\"안녕\"이라고 \"네\"",
 			"screen": "“안녕”이라고 “네”"
+		},
+		{
+			"name": "Canadian French leaves no space before ? ! ;",
+			"settings": {
+				"language": "fr-CA"
+			},
+			"typed": "Oui! Non? Si; et: voilà",
+			"screen": "Oui! Non? Si; et\u00a0: voilà"
+		},
+		{
+			"name": "Canadian French changes only the space before a colon",
+			"settings": {
+				"language": "fr-CA"
+			},
+			"typed": "Oui ! Non ? Si ; et : voilà",
+			"screen": "Oui ! Non ? Si ; et\u00a0: voilà"
+		},
+		{
+			"name": "Canadian French quotes, their nesting, the apostrophe and the dash",
+			"settings": {
+				"language": "fr-CA"
+			},
+			"typed": "L'été -- \"un \"mot\" là\"! Et \"oui\": bien...",
+			"screen": "L’été — «\u00a0un “mot” là\u00a0»! Et «\u00a0oui\u00a0»\u00a0: bien…"
 		},
 		{
 			"name": "no language but French spaces a sign",
@@ -962,6 +986,71 @@
 			},
 			"typed": "oui . non ,",
 			"screen": "oui . non ,"
+		},
+		{
+			"name": "spaces alone, Canada: only the colon is parted",
+			"settings": {
+				"language": "fr-CA",
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Oui! Non? Si; et: voilà",
+			"screen": "Oui! Non? Si; et\u00a0: voilà"
+		},
+		{
+			"name": "spaces alone, Canada: a typed space before ? ! ; stays as it is",
+			"settings": {
+				"language": "fr-CA",
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Oui ! Non ? Si ; et : voilà",
+			"screen": "Oui ! Non ? Si ; et\u00a0: voilà"
+		},
+		{
+			"name": "spaces alone, Canada: guillemets glued to the word or with their spaces",
+			"settings": {
+				"language": "fr-CA",
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "un «mot» et « la » fin",
+			"screen": "un «\u00a0mot\u00a0» et «\u00a0la\u00a0» fin"
+		},
+		{
+			"name": "spaces alone, Canada: a smiley, a time and an address",
+			"settings": {
+				"language": "fr-CA",
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "oui :) à 12:30 voir https://x.ca/a?b",
+			"screen": "oui :) à 12:30 voir https://x.ca/a?b"
+		},
+		{
+			"name": "spaces alone, Canada: Backspace gives the space back",
+			"settings": {
+				"language": "fr-CA",
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "Oui :⌫ Non !",
+			"screen": "Oui : Non !"
 		}
 	],
 	"neutral": [

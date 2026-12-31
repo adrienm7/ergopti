@@ -78,7 +78,8 @@ public class ApartTest extends Bench {
 				.edit()
 				.putBoolean("caps", false)
 				.putString(Clavier.CORRECT, Clavier.CORRECTS[2])
-				.putBoolean(Predictor.LANGUAGE + "fr", c.getBoolean("french"))
+				.putBoolean(Predictor.LANGUAGE + "fr", !c.getString("language").equals("en"))
+				.putString(Region.FRENCH, c.getString("language").equals("fr-CA") ? Region.CANADA : "")
 				.putBoolean(Clavier.STAR_SPACE, !star || c.getBoolean("enabled"))
 				.putBoolean(Clavier.TIP_SPACE, star || c.getBoolean("enabled"))
 				.commit();

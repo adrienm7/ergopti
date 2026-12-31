@@ -1448,7 +1448,7 @@ linux = { status = "could", reason = "The rules are shared (learned_addresses.lu
 [phone_features."text.spaced_signs"]
 title = "The space before « ? ! : ; » follows the language"
 computer_path = "hotstrings.typography.spaces"
-android = { status = "have", evidence = "android/Extras.java#The no-break space that French puts between a word and this sign" }
+android = { status = "have", evidence = "android/SignSpaces.java#The no-break spaces of French, beside its signs" }
 ios = { status = "have", evidence = "ios/core/WordService.swift#func spacing(of before: String)" }
 windows = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }
 macos = { status = "have", evidence = "computers/hotstrings/engine/dynamic/typography/rules.lua#self.settings.spaces" }

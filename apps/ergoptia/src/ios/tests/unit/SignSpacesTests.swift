@@ -41,9 +41,9 @@ final class SignSpacesTests: XCTestCase {
 		return text
 	}
 
-	/// Whether a case has the spaces of French and nothing else of the typography.
+	/// Whether a case has the spaces of French, of France or of Canada, and nothing else of the typography.
 	private func isOurs(_ settings: [String: Any]?) -> Bool {
-		guard let settings, settings["language"] == nil, settings["spaces"] as? Bool == true else { return false }
+		guard let settings, settings["spaces"] as? Bool == true else { return false }
 		return ["apostrophe", "quotes", "ellipsis", "dashes"].allSatisfy { settings[$0] as? Bool == false }
 	}
 
@@ -51,9 +51,14 @@ final class SignSpacesTests: XCTestCase {
 		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("typography.cases.json")) as? [String: Any])
 		let played = try XCTUnwrap(all["vectors"] as? [[String: Any]]).filter { isOurs($0["settings"] as? [String: Any]) }
 		XCTAssertGreaterThan(played.count, 20)
+		var canadian = 0
 		for one in played {
-			XCTAssertEqual(typed(try XCTUnwrap(one["typed"] as? String), .french), one["screen"] as? String, one["name"] as? String ?? "")
+			let isCanadian = (one["settings"] as? [String: Any])?["language"] as? String == "fr-CA"
+			canadian += isCanadian ? 1 : 0
+			let spacing: AutomaticSpace.Spacing = isCanadian ? .canadian : .french
+			XCTAssertEqual(typed(try XCTUnwrap(one["typed"] as? String), spacing), one["screen"] as? String, one["name"] as? String ?? "")
 		}
+		XCTAssertGreaterThan(canadian, 3)
 		for group in ["neutral", "correct"] {
 			let texts = try XCTUnwrap(all[group] as? [String])
 			XCTAssertFalse(texts.isEmpty)
@@ -68,7 +73,7 @@ final class SignSpacesTests: XCTestCase {
 		XCTAssertNil(signs.settles("non", "v"))
 	}
 
-	/// Only the phones know the country, and the language of each sentence.
+	/// Only the phones know the language of each sentence.
 	func testTheSignsOfTheLanguageOnly() {
 		XCTAssertEqual(typed("oui! non : « la »", .canadian), "oui! non\u{A0}: «\u{A0}la\u{A0}»")
 		XCTAssertEqual(typed("yes ! no: « so » ", .none), "yes ! no: « so » ")
