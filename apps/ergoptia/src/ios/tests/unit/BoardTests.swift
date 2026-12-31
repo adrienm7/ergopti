@@ -70,6 +70,23 @@ final class BoardTests: XCTestCase {
 		XCTAssertEqual(low.x, high.x, "too narrow to share the width")
 	}
 
+	/// Two arrows the user put on keys of their own stay where they are, however low the rows.
+	func testArrowsThatStandApartStay() throws {
+		let model = try Fixtures.model(Field(), nil) {
+			$0["split"] = .flag(true)
+			$0["split_row"] = .text("left,up:2,right,down:2,shift,star,space:2,|,space:3,back,word,enter")
+		}
+		model.setWide(true)
+		model.setWidth(860, centerMargin: 0)
+		// Those of the last row: between the hands, two others share a key.
+		func places() -> [[Float]] { model.board.keys.filter { [.up, .down].contains($0.kind) && $0.y == 4 }.map { [$0.x, $0.y, $0.width, $0.height] } }
+		model.setRow(54)
+		let usual = places()
+		XCTAssertEqual(usual.count, 2)
+		model.setRow(20)
+		XCTAssertEqual(places(), usual)
+	}
+
 	/// Every layout of the library, on every board and with every choice.
 	func testEveryLayoutFitsEveryBoard() throws {
 		let folder = Fixtures.resources.appendingPathComponent("layouts")

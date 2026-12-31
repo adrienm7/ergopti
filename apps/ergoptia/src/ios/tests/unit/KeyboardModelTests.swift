@@ -290,11 +290,23 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertGreaterThan(cases.count, 5)
 		for one in cases {
 			var steady = Steady(gap: one.gap, least: one.least)
+			XCTAssertEqual(steady.isSlow, one.least > 0, one.name)
 			for touch in one.touches {
 				let lands = steady.lands(touch.key, at: touch.down)
 				XCTAssertEqual(lands && steady.lifts(touch.key, at: touch.up, after: touch.up - touch.down), touch.writes, "\(one.name), \(touch.down)")
 			}
 		}
+	}
+
+	/// The same height told again places nothing again.
+	func testTheHeightOfARowIsToldOnce() throws {
+		let model = try model()
+		model.setRow(40)
+		let version = model.boardVersion
+		model.setRow(40)
+		XCTAssertEqual(model.boardVersion, version)
+		model.setRow(41)
+		XCTAssertGreaterThan(model.boardVersion, version)
 	}
 
 	/// What opens and what closes says nothing of a sentence, even when nothing else stands there.
