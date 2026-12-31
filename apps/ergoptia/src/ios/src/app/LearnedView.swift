@@ -150,7 +150,7 @@ private struct WordsView: View {
 		return Button { edit(word) } label: {
 			VStack(alignment: .leading) {
 				Text(word).foregroundStyle(Color.primary)
-				Text(known.used(least: model.settings.number("learnTimes"))).font(.footnote).foregroundStyle(Color.beside)
+				Text(known.used(least: model.settings.number("learnTimes"))).asNote().foregroundStyle(Color.beside)
 			}
 		}
 		.accessibilityIdentifier("word-\(word)")

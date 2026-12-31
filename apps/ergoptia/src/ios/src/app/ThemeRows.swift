@@ -24,7 +24,7 @@ struct ReadyThemes: View {
 			Text(title)
 			ForEach(model.catalog.themeGroups) { group in
 				VStack(alignment: .leading, spacing: Tile.gap) {
-					Text(group.name).font(.headline).accessibilityAddTraits(.isHeader)
+					Text(group.name).written(.headline, .headline).accessibilityAddTraits(.isHeader)
 					LazyVGrid(columns: [GridItem(.adaptive(minimum: Tile.width), spacing: Tile.gap, alignment: .top)], alignment: .leading, spacing: Tile.gap) {
 						ForEach(model.catalog.readyThemes.filter { $0.group == group.id }) { theme in tile(theme) }
 					}
@@ -58,7 +58,7 @@ struct ReadyThemes: View {
 						.strokeBorder(isWorn ? Color.accentColor : Color.beside, lineWidth: isWorn ? Tile.ring : Tile.line)
 				}
 				.accessibilityHidden(true)
-				Text(theme.name).font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.center)
+				Text(theme.name).asNote().foregroundStyle(Color.primary).multilineTextAlignment(.center)
 			}
 		}
 		.accessibilityLabel(theme.name).accessibilityAddTraits(isWorn ? .isSelected : []).accessibilityIdentifier("theme-\(theme.id)")
@@ -100,7 +100,7 @@ struct ShareTheme: View {
 	private func described(_ title: String, _ help: String) -> some View {
 		VStack(alignment: .leading) {
 			Text(title)
-			Text(help).font(.footnote).foregroundStyle(Color.beside)
+			Text(help).asNote().foregroundStyle(Color.beside)
 		}
 	}
 }

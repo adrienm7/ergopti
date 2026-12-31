@@ -64,7 +64,7 @@ struct FontsView: View {
 				VStack(alignment: .leading) {
 					Text(line.name).foregroundStyle(Color.primary)
 					keys(line.id)
-					if !line.help.isEmpty { Text(line.help).font(.footnote).foregroundStyle(Color.beside) }
+					if !line.help.isEmpty { Text(line.help).asNote().foregroundStyle(Color.beside) }
 				}
 				Spacer()
 				if isChosen { Image(systemName: "checkmark") }

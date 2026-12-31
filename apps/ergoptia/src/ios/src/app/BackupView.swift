@@ -35,7 +35,7 @@ struct BackupView: View {
 					Button { model.ask(profile) } label: {
 						VStack(alignment: .leading) {
 							Text(profile.name)
-							Text(profile.help).font(.footnote).foregroundStyle(Color.beside)
+							Text(profile.help).asNote().foregroundStyle(Color.beside)
 						}
 					}
 					.accessibilityIdentifier("profile-\(profile.id)")

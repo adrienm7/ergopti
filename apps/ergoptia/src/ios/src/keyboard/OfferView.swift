@@ -82,8 +82,7 @@ final class OfferView: UIControl {
 	private func written(_ text: String, _ ink: Tone) -> NSAttributedString {
 		let style = NSMutableParagraphStyle()
 		style.lineBreakMode = .byTruncatingTail
-		return NSAttributedString(
-			string: text, attributes: [.font: Look.text(Size.text), .foregroundColor: UIColor(ink), .paragraphStyle: style])
+		return look.written(text, Look.tall(Size.text), [.foregroundColor: UIColor(ink), .paragraphStyle: style])
 	}
 
 	private func text(_ dress: Palette.Dress) -> NSAttributedString {

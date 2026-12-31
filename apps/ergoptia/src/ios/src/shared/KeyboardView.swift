@@ -422,11 +422,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func attributed(_ text: String, _ size: CGFloat, _ ink: UIColor) -> NSAttributedString {
-		let font = look.font(size)
-		var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
-		// A font that came in one weight has no bold: its lines are thickened.
-		if KeyFonts.isThin(font, isHeavy: look.isHeavy) { attributes[.strokeWidth] = Tuning.Fonts.thickened }
-		return NSAttributedString(string: text, attributes: attributes)
+		look.written(text, size, [.foregroundColor: ink])
 	}
 
 	/// The mark of a computer keyboard under the two first fingers.

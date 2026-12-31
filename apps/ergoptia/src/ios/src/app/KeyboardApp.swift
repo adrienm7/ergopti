@@ -8,7 +8,12 @@ struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
 
 	var body: some Scene {
-		WindowGroup { HomeView().environmentObject(model) }
+		WindowGroup {
+			let font = PageFont(model.settings)
+			HomeView().written(.body, .body).environment(\.pageFont, font).environmentObject(model)
+				.onAppear { PageFont.dressTitles(font) }
+				.onChange(of: font) { PageFont.dressTitles($0) }
+		}
 	}
 }
 

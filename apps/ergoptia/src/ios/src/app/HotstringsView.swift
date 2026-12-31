@@ -69,7 +69,7 @@ struct HotstringsView: View {
 				Toggle(isOn: isOn(family)) {
 					VStack(alignment: .leading) {
 						Text(family.name)
-						Text(family.hint).font(.caption).foregroundStyle(Color.beside)
+						Text(family.hint).asCaption().foregroundStyle(Color.beside)
 					}
 				}
 			}

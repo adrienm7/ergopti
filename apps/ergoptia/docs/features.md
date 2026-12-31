@@ -1366,11 +1366,11 @@ The keyboard draws the emojis as the phone does, in one of eight other free styl
 
 ### The look of the keys
 
-Their style, corners, border, font and letter size can be chosen. The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck.
+Their style, corners, border, font and letter size can be chosen. The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck. The pages of the application can be written in the same font, with room between the letters.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Style · Rounded corners · Border · Width of the border · Font of the keys · Bold letters · Always in capitals · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr · Shape · Motion
+Settings: Style · Rounded corners · Border · Width of the border · Font of the keys · Bold letters · Always in capitals · Space between the letters · Same font in the application · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr · Shape · Motion
 
 <a id="star-key"></a>
 

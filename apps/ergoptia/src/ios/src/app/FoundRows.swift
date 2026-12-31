@@ -31,8 +31,8 @@ struct FoundRows: View {
 				} label: {
 					VStack(alignment: .leading) {
 						Text(line.name)
-						if !line.help.isEmpty { Text(line.help).font(.footnote).foregroundStyle(Color.beside) }
-						Text(behind.map { "\(line.title) › selon « \($0.name) »" } ?? line.title).font(.footnote).foregroundStyle(Color.beside)
+						if !line.help.isEmpty { Text(line.help).asNote().foregroundStyle(Color.beside) }
+						Text(behind.map { "\(line.title) › selon « \($0.name) »" } ?? line.title).asNote().foregroundStyle(Color.beside)
 					}
 				}
 				.accessibilityIdentifier("found-\(line.id)")

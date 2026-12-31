@@ -99,6 +99,14 @@
 			"label": "Always in capitals",
 			"help": "On the drawing only"
 		},
+		"letterSpace": {
+			"label": "Space between the letters",
+			"help": "In the words of the keys, of the bar and, with the next setting, of the pages"
+		},
+		"pageFont": {
+			"label": "Same font in the application",
+			"help": "With its weight and the space between its letters"
+		},
 		"text": {
 			"label": "Size of the letters"
 		},

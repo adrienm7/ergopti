@@ -1282,6 +1282,7 @@ final class KeyboardView extends View {
 		boolean heavy = s.getBoolean("heavy", Shared.Defaults.HEAVY) || Fonts.bold(getContext());
 		face = Typeface.create(family, heavy ? Typeface.BOLD : Typeface.NORMAL);
 		bold = Typeface.create(family, Typeface.BOLD);
+		p.setLetterSpacing(Fonts.space(s));
 		grown = Ui.grown(getContext());
 		tipTall = 0;
 		EmojiStyle.open(getContext());

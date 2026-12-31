@@ -167,6 +167,7 @@ final class FontPage {
 			// A drawing of a key, whose letter fills it whatever the size of the texts.
 			t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, Shared.Tuning.FONTS_TEXT);
 			t.setTypeface(face, ui.prefs.getBoolean("heavy", Shared.Defaults.HEAVY) ? Typeface.BOLD : Typeface.NORMAL);
+			t.setTag(PageFont.OWN);
 			t.setGravity(Gravity.CENTER);
 			t.setBackground(Ui.shape(look.key, ui.px(Shared.Tuning.FONTS_ROUND)));
 			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(

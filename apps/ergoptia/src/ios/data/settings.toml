@@ -165,6 +165,8 @@ rows = [
 	{ id = "font" },
 	{ id = "heavy" },
 	{ id = "capitals" },
+	{ id = "letterSpace" },
+	{ id = "pageFont", help = "Avec sa graisse et son espace entre les lettres ; les titres suivent à la prochaine ouverture" },
 	{ id = "bumps" },
 	{ id = "bubble" },
 	{ id = "keyMotion", help = "Quand le doigt quitte la touche. Arrêté en mode économie d’énergie et avec « Réduire les animations », dans les réglages d’accessibilité d’iOS" },

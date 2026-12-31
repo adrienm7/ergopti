@@ -56,6 +56,11 @@ final class Fonts {
 
 	private Fonts() {}
 
+	/** The room asked between two letters, for each unit of their size. */
+	static float space(android.content.SharedPreferences s) {
+		return s.getInt("letterSpace", Shared.Defaults.LETTER_SPACE) / 100f;
+	}
+
 	/** The font of this choice; that of the device for a font that is no longer there. */
 	static Typeface family(Context c, String id) {
 		// Asked by its name, it would be Android's own instead of the user's.

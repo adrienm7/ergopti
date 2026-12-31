@@ -77,7 +77,7 @@ struct HomeView: View {
 				Toggle(isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) })) {
 					VStack(alignment: .leading) {
 						Text(row.label)
-						if let help = row.help { Text(help).font(.caption).foregroundStyle(Color.beside) }
+						if let help = row.help { Text(help).asCaption().foregroundStyle(Color.beside) }
 					}
 				}
 			}

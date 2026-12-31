@@ -2113,6 +2113,8 @@
 					"font",
 					"heavy",
 					"capitals",
+					"letterSpace",
+					"pageFont",
 					"text",
 					"bubble",
 					"bumps",
@@ -2138,13 +2140,13 @@
 				"en": {
 					"name": "The look of the keys",
 					"summary": "Their style, corners, border, font and letter size can be chosen.",
-					"details": "The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck.",
+					"details": "The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck. The pages of the application can be written in the same font, with room between the letters.",
 					"keywords": ["keys", "font", "border", "size"]
 				},
 				"fr": {
 					"name": "L’aspect des touches",
 					"summary": "Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se choisissent.",
-					"details": "Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index. Sur Android, les touches prennent cinq formes, et peuvent bouger après l’appui.",
+					"details": "Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index. Sur Android, les touches prennent cinq formes, et peuvent bouger après l’appui. Les pages de l’application peuvent s’écrire dans la même police, avec de la place entre les lettres.",
 					"keywords": ["touches", "police", "bordure", "taille"]
 				}
 			}

@@ -17,6 +17,8 @@ struct Look {
 	let palette: Palette
 	let padShape: PadShape
 	private let face: String
+	/// The room between two letters, for each unit of their size.
+	let space: CGFloat
 	/// Whether each digit of the pad shows the letters of a telephone. Telephone fields themselves have the pad of iOS.
 	let hasPadLetters: Bool
 	let shape: KeyLook
@@ -64,6 +66,7 @@ struct Look {
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
 		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))
 		(padShape, face) = (settings.choice("padShape"), settings.text("font"))
+		space = length("letterSpace") / 100
 		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))
 		tipCorner = settings.flag("tipAsKeys") ? corner : length("tipRound")
@@ -90,6 +93,18 @@ struct Look {
 
 	/// The font of what is written on the keys.
 	@MainActor func font(_ size: CGFloat) -> UIFont { KeyFonts.font(face, size: size, isHeavy: isHeavy) }
+
+	/// Words of the keyboard, in the font of the keys and with the room asked between their letters.
+	@MainActor func written(_ text: String, _ size: CGFloat, _ attributes: [NSAttributedString.Key: Any] = [:]) -> NSMutableAttributedString {
+		let font = font(size)
+		let words = NSMutableAttributedString(string: text, attributes: attributes.merging([.font: font]) { $1 })
+		// A font that came in one weight has no bold: its lines are thickened.
+		if KeyFonts.isThin(font, isHeavy: isHeavy) { words.addAttribute(.strokeWidth, value: Tuning.Fonts.thickened, range: NSRange(location: 0, length: words.length)) }
+		// None after the last letter, which would stand off the middle of its key.
+		let spaced = NSRange(text.startIndex..<(text.index(text.endIndex, offsetBy: -1, limitedBy: text.startIndex) ?? text.startIndex), in: text)
+		if space != 0 { words.addAttribute(.kern, value: space * size, range: spaced) }
+		return words
+	}
 }
 
 /// The sign and the spoken name of the keys that write no letter.

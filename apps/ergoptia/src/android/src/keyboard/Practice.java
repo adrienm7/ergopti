@@ -50,6 +50,8 @@ public class Practice extends Activity implements KeyboardView.Paged {
 	private SharedPreferences prefs;
 	private Layout layout;
 	private KeyboardView keys;
+	/** Kept while the page lives: Android holds it weakly. */
+	private PageFont pageFont;
 	private LinearLayout head;
 	private TextView title, word, told;
 	private ProgressBar bar;
@@ -111,6 +113,7 @@ public class Practice extends Activity implements KeyboardView.Paged {
 		frame.addView(keys, new FrameLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		setContentView(root);
+		pageFont = PageFont.follow(this);
 		// The keys have a place before the first letter is shown on them.
 		int wide = View.MeasureSpec.makeMeasureSpec(
 			getResources().getDisplayMetrics().widthPixels,

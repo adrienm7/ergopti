@@ -162,6 +162,8 @@ public final class Reglages
 	private WordsPage words;
 	private SearchBox search;
 	private BackupPage backup;
+	/** Kept while the page lives: Android holds it weakly. */
+	private PageFont pageFont;
 	/** Whether every page shows all its lines from the start. */
 	static final String ALL = "allSettings";
 	/** The pages whose other lines were asked for. */
@@ -294,6 +296,7 @@ public final class Reglages
 			}
 		);
 		setContentView(root);
+		pageFont = PageFont.follow(this);
 		show(page);
 		choose(getIntent());
 		backup.tell();

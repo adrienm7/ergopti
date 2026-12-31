@@ -97,7 +97,7 @@ struct LayoutsView: View {
 			HStack {
 				VStack(alignment: .leading) {
 					Text(item.name).foregroundStyle(Color.primary)
-					Text(details(item)).font(.caption).foregroundStyle(Color.beside)
+					Text(details(item)).asCaption().foregroundStyle(Color.beside)
 				}
 				Spacer()
 				if item.id == model.settings.layout { Image(systemName: "checkmark").accessibilityLabel("Utilisée") }

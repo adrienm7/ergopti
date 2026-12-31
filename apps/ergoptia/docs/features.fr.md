@@ -1366,11 +1366,11 @@ Le clavier dessine les emojis comme le téléphone, dans un des huit autres styl
 
 ### L’aspect des touches
 
-Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se choisissent. Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index. Sur Android, les touches prennent cinq formes, et peuvent bouger après l’appui.
+Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se choisissent. Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index. Sur Android, les touches prennent cinq formes, et peuvent bouger après l’appui. Les pages de l’application peuvent s’écrire dans la même police, avec de la place entre les lettres.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Style · Arrondi · Bordure · Épaisseur de la bordure · Police des touches · Lettres grasses · Toujours en capitales · Taille des lettres · Grossir la touche appuyée · Repères sous les index · Signes avec Majuscule · Signes avec AltGr · Signes avec Majuscule et AltGr · Forme · Mouvement
+Réglages : Style · Arrondi · Bordure · Épaisseur de la bordure · Police des touches · Lettres grasses · Toujours en capitales · Espace entre les lettres · Même police dans l’application · Taille des lettres · Grossir la touche appuyée · Repères sous les index · Signes avec Majuscule · Signes avec AltGr · Signes avec Majuscule et AltGr · Forme · Mouvement
 
 <a id="star-key"></a>
 

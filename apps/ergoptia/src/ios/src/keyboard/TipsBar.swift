@@ -212,9 +212,7 @@ final class TipsBar: UIView {
 	func say(_ text: String) {
 		shown = nil
 		let label = UILabel()
-		label.text = text
-		label.textColor = UIColor(look.palette.dress(.hide).ink)
-		label.font = Look.text(TipsBar.textSize)
+		label.attributedText = look.written(text, Look.tall(TipsBar.textSize), [.foregroundColor: UIColor(look.palette.dress(.hide).ink)])
 		label.adjustsFontSizeToFitWidth = true
 		fill([label])
 	}

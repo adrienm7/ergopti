@@ -180,4 +180,52 @@ public class FontsTest extends Options {
 			Assert.assertEquals(f.getKey(), Fonts.called(k, f.getValue(), new String[0], new String[0]));
 		}
 	}
+
+	private static TextView reads(View v, String text) {
+		if (v instanceof TextView && text.contentEquals(((TextView) v).getText())) return (TextView) v;
+		if (!(v instanceof ViewGroup)) return null;
+		for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+			TextView t = reads(((ViewGroup) v).getChildAt(i), text);
+			if (t != null) return t;
+		}
+		return null;
+	}
+
+	/** The pages take the font of the keys when asked, and get theirs back. */
+	@Test
+	public void theFontOfThePages() throws Exception {
+		open(1170);
+		p.edit().putString("font", "lexend").putInt("letterSpace", 12).commit();
+		Reglages page = Robolectric.buildActivity(Reglages.class).setup().visible().get();
+		View all = page.getWindow().getDecorView();
+		page.show(Reglages.STYLE);
+		TextView title = reads(all, Reglages.PAGES[Reglages.STYLE]);
+		Assert.assertNotNull("the title of the page", title);
+		Typeface usual = title.getTypeface();
+		p.edit().putBoolean(PageFont.ON, true).commit();
+		settle();
+		Assert.assertNotEquals(usual, title.getTypeface());
+		Assert.assertEquals(.12f, title.getLetterSpacing(), .001f);
+		// What a page builds later is written so too.
+		page.show(Reglages.STYLE);
+		settle();
+		TextView line = reads(all, "Police des touches");
+		Assert.assertNotNull("the line of the font", line);
+		Assert.assertEquals(.12f, line.getLetterSpacing(), .001f);
+		p.edit().putBoolean(PageFont.ON, false).commit();
+		settle();
+		Assert.assertEquals(usual, title.getTypeface());
+		Assert.assertEquals(0, line.getLetterSpacing(), 0);
+	}
+
+	/** The room between the letters widens a word of the keyboard, and moves no letter alone on its key. */
+	@Test
+	public void theRoomBetweenLetters() throws Exception {
+		open(1170);
+		Paint paint = (Paint) g("p");
+		Assert.assertEquals(0, paint.getLetterSpacing(), 0);
+		p.edit().putInt("letterSpace", 20).commit();
+		settle();
+		Assert.assertEquals(.2f, paint.getLetterSpacing(), .001f);
+	}
 }
