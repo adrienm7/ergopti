@@ -71,6 +71,8 @@ const INPUTS = Object.freeze(
 		'{tools.lib}/repo-paths.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
+		// Its build takes the paths and the names of the application from the module itself.
+		'{ergoptia}/src/node/',
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space.cases.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
