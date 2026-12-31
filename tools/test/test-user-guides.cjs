@@ -149,6 +149,42 @@ assert.deepEqual(
 	}
 );
 
+// A row of a phone is given with its page, in the words of each system.
+const both = (words) => ({ en: words, fr: words });
+const phoneGuide = (...references) => {
+	const steps = { computers: [both(FINE)], phones: references.map((one) => both(`${one}.`)) };
+	const [{ dir }] = all.files.filter(({ data }) =>
+		data.features.some(({ id }) => id === 'phone-sums')
+	);
+	const own = [{ dir, file: 'planted', data: { schema: 1, guides: { 'phone-sums': { steps } } } }];
+	return loadGuides(all.sources, own, model);
+};
+const shownOn = (system, reference) =>
+	phoneGuide(reference).guides['phone-sums'].systems[system].steps[0];
+const { sources } = all;
+const label = sources.phone.get('sums').label;
+const { page, section } = sources.phonePlaces.get('sums');
+assert.equal(
+	shownOn('android', '{phone:sums}').fr,
+	`« ${sources.owned.panels.get(page)} > ${section} > ${label} ».`
+);
+const iosLabel = sources.ios.rows.get('sums').label ?? label;
+assert.equal(
+	shownOn('ios', '{phone:sums}').fr,
+	`« ${sources.ios.places.get('sums')} > ${iosLabel} ».`
+);
+assert.ok(shownOn('ios', '{phone:sums}').en.startsWith(`“${sources.phoneWords.sums.label}” (« `));
+assert.equal(shownOn('ios', '{panel:typing}').fr, `« ${sources.ios.panels.get('typing')} ».`);
+assert.equal(shownOn('android', '{panel:typing}').fr, `« ${sources.owned.panels.get('typing')} ».`);
+assert.match(phoneGuide('{panel:gone}').problems.join(), /android has no \{panel:gone\}/);
+// Every page of the shared data has the title its page shows; the home page is the list itself.
+const rows = [...sources.phonePlaces].filter(([, place]) => place.page !== 'home');
+const ways = phoneGuide(...rows.map(([id]) => `{phone:${id}}`)).guides['phone-sums'].systems
+	.android;
+assert.equal(ways.steps.length, rows.length);
+for (const [i, step] of ways.steps.entries())
+	assert.match(step.fr, /^« [^>]+ > /, `${rows[i][0]} has no page`);
+
 // The list of the guides to come only shrinks.
 assert.match(waitingProblems(['new'], []).join(), /the feature « new » has no guide/);
 assert.match(waitingProblems([], ['old']).join(), /« old » has its guide/);

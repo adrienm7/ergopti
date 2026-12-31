@@ -57,11 +57,34 @@ function phoneRows() {
 	return new Map(rows.map((row) => [row.type === 'slot' ? SLOT + row.slot : row.id, row]));
 }
 
+/** Where each of those rows is: the page that draws it, then its section, by the same ids. */
+function phonePlaces() {
+	const { pages } = readJson(touch('settings', 'pages.json'));
+	return new Map(
+		Object.entries(pages).flatMap(([page, sections]) =>
+			sections.flatMap(({ title, rows }) =>
+				rows.map((row) => [
+					row.type === 'slot' ? SLOT + row.slot : row.id,
+					{ page, section: title }
+				])
+			)
+		)
+	);
+}
+
 /** What the iOS keyboard has of those pages, what it adds, and why it lacks the rest. */
 function iosSettings() {
 	const { pages, skipped } = readToml(repoPaths.abs('ergoptia.ios', 'data', 'settings.toml'));
 	const rows = pages.flatMap((page) => page.rows).map((row) => [row.id ?? SLOT + row.each, row]);
-	return { rows: new Map(rows), skipped };
+	const titles = pages.flatMap((page) =>
+		page.rows.map((row) => [row.id ?? SLOT + row.each, page.title])
+	);
+	return {
+		rows: new Map(rows),
+		skipped,
+		places: new Map(titles),
+		panels: new Map(pages.map(({ id, title }) => [id, title]))
+	};
 }
 
 /** The headings of the list of actions, each with the systems of its actions. */
@@ -145,6 +168,7 @@ function readSources(languages) {
 		settings: new Map(features.map((feature) => [feature.path, feature])),
 		network: readPhoneSources(),
 		phone: phoneRows(),
+		phonePlaces: phonePlaces(),
 		phoneWords: readJson(touch('settings', 'en.json')).rows,
 		ios: iosSettings(),
 		actions: actionHeadings(),

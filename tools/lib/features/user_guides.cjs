@@ -73,19 +73,32 @@ const linesFor = (lines, system) =>
 
 const quoted = (words, language) => QUOTES[language][0] + words + QUOTES[language][1];
 
+/** The page of Android that draws the rows of a page of data, where the two names differ. */
+const PANEL_OF = Object.freeze({ clipboard: 'clips' });
+
+/** The way to a row of a phone: its page, its section on Android, then its label. */
+function phoneWay(id, system, sources) {
+	const row = system === 'ios' ? sources.ios.rows.get(id) : sources.phone.get(id);
+	if (!row) return null;
+	const label = row.label ?? row.title ?? sources.phone.get(id)?.label;
+	if (system === 'ios') return label ? [sources.ios.places.get(id), label] : null;
+	const { page, section } = sources.phonePlaces.get(id);
+	const panel = sources.owned.panels.get(PANEL_OF[page] ?? page);
+	// What only code draws has no label: its section leads to it.
+	return [panel, section, label].filter(Boolean);
+}
+
 /** What each kind of reference becomes. */
 const RESOLVERS = Object.freeze({
 	menu: (id, context) => menuWords(context.places[context.system]?.ids.get(id), context),
 	setting: (id, context) => menuWords(context.places[context.system]?.settings.get(id), context),
 	phone: (id, { system, language, sources }) => {
-		if (!PHONES.includes(system)) return null;
-		const row = system === 'ios' ? sources.ios.rows.get(id) : sources.phone.get(id);
-		const label = row?.label ?? row?.title ?? sources.phone.get(id)?.label;
-		if (!row || !label) return null;
+		const way = PHONES.includes(system) ? phoneWay(id, system, sources) : null;
+		if (!way) return null;
 		// The keyboards still speak French only: an English guide gives both.
-		const shown = quoted(label, 'fr');
+		const shown = quoted(way.join(WAY), 'fr');
 		const english = sources.phoneWords[id]?.label;
-		return language === 'fr' ? shown : `${quoted(english, language)} (${shown})`;
+		return language === 'fr' || !english ? shown : `${quoted(english, language)} (${shown})`;
 	},
 	window: (id, { system, language, sources }) => {
 		const title = PHONES.includes(system) ? undefined : sources.owned.titles[id];
@@ -93,10 +106,10 @@ const RESOLVERS = Object.freeze({
 		return words ? quoted(plainLabel(fillText(words)), language) : null;
 	},
 	// The pages of the phone speak French only, whatever the language of the guide.
-	panel: (id, { system, sources }) =>
-		system === 'android' && sources.owned.panels.has(id)
-			? quoted(sources.owned.panels.get(id), 'fr')
-			: null,
+	panel: (id, { system, sources }) => {
+		const title = { android: sources.owned.panels, ios: sources.ios.panels }[system]?.get(id);
+		return title ? quoted(title, 'fr') : null;
+	},
 	// A button or a label inside a window of the computers, by its locale key.
 	text: (key, { system, language, sources }) => {
 		const words = PHONES.includes(system) ? undefined : sources.locales[language][key];
