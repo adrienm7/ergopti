@@ -2,6 +2,7 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,10 +11,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipInputStream;
 
 /**
- * The pictures of the themes and of the styles of emojis: one small file published beside the app, which comes once a
- * page shows them or a theme with a picture is worn. Until then a theme has its colors alone.
+ * The pictures of the themes and of the styles of emojis, in one small file. The complete app holds it and asks nobody.
+ * The light one takes it from the release, once a page shows them or a theme with a picture is worn; until then a theme
+ * has its colors alone.
  */
 final class Drawings {
 
@@ -21,6 +24,23 @@ final class Drawings {
 		ENDING = ".zip";
 	/** Enough of the digest to tell the files of two versions apart. */
 	private static final int DIGITS = Shared.Tuning.SCENE_NAMED;
+
+	/** The file inside the complete app, as make-assets.mjs names it. */
+	private static final String INSIDE = "pictures.zip";
+
+	/** Opens the file inside the app. */
+	interface Within {
+		/** Throws FileNotFoundException in the light app. */
+		InputStream open(Context c) throws IOException;
+	}
+
+	private static final Within ASSET = new Within() {
+		public InputStream open(Context c) throws IOException {
+			return c.getAssets().open(INSIDE);
+		}
+	};
+	/** A test gives its own; null, that of the app. */
+	static Within within;
 
 	/** The list of the app: where the file is, then its line. A test gives its own. */
 	static String list;
@@ -34,7 +54,7 @@ final class Drawings {
 	static final Downloads FILES = new Downloads("Dessins", "pictures.part") {
 		@Override
 		List<Offer> offers(Context c) {
-			return read(list == null ? Store.asset(c, "pictures.tsv") : list);
+			return complete(c) ? new ArrayList<Offer>() : read(list == null ? Store.asset(c, "pictures.tsv") : list);
 		}
 
 		@Override
@@ -91,6 +111,20 @@ final class Drawings {
 		return i >= 0 && !Shared.Themes.READY_SCENE[i].isEmpty();
 	}
 
+	private static InputStream inside(Context c) throws IOException {
+		return (within == null ? ASSET : within).open(c);
+	}
+
+	/** Whether the app holds the pictures: it then never asks the network for them. */
+	static boolean complete(Context c) {
+		try {
+			inside(c).close();
+			return true;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	private static List<File> stored(Context c) {
 		List<File> all = new ArrayList<File>();
 		for (String n : c.fileList()) if (n.startsWith(NAMED)) all.add(new File(c.getFilesDir(), n));
@@ -106,12 +140,33 @@ final class Drawings {
 
 	/** Which file is there, for who keeps what it drew from it; nothing until one came. */
 	static String version(Context c) {
+		if (complete(c)) return INSIDE;
 		File f = file(c);
 		return f == null ? "" : f.getName();
 	}
 
 	/** A picture by its name; null while it is not on the phone. */
 	static byte[] read(Context c, String name) throws IOException {
+		return complete(c) ? found(inside(c), name) : came(c, name);
+	}
+
+	/** Reads the file of the app from its beginning: it is small, and nothing copies it on the phone. */
+	private static byte[] found(InputStream file, String name) throws IOException {
+		ZipInputStream all = new ZipInputStream(file);
+		try {
+			for (ZipEntry one = all.getNextEntry(); one != null; one = all.getNextEntry()) if (one.getName().equals(name)) {
+				ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+				byte[] part = new byte[1 << 13];
+				for (int n = all.read(part); n > 0; n = all.read(part)) bytes.write(part, 0, n);
+				return bytes.toByteArray();
+			}
+			return null;
+		} finally {
+			all.close();
+		}
+	}
+
+	private static byte[] came(Context c, String name) throws IOException {
 		File f = file(c);
 		if (f == null) return null;
 		ZipFile all = new ZipFile(f);

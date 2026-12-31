@@ -192,6 +192,7 @@ public abstract class Bench {
 		Web.net = usual;
 		Languages.list = EmojiStyle.list = Drawings.list = null;
 		Drawings.unseen();
+		Drawings.within = null;
 	}
 
 	/** What the keyboard reads aside, by the names of its threads. */

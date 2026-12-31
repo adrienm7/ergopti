@@ -108,6 +108,25 @@ public class DrawingsTest extends Bench {
 		Assert.assertTrue(Drawings.FILES.status(k, "pictures").contains("abîmés"));
 	}
 
+	/** The complete app has them from the start, reads them where they are and asks nobody, whatever a release offers. */
+	@Test
+	public void theCompleteAppAsksNobody() throws Exception {
+		published(true);
+		Drawings.within = c -> new java.io.FileInputStream(drawings());
+		open();
+		p.edit().putString("theme", "planets").commit();
+		k.onStartInputView(k.i, false);
+		lay();
+		Assert.assertNotNull(behind());
+		Drawings.show(k);
+		came();
+		Assert.assertEquals("nothing is downloaded", 0, asked);
+		Assert.assertTrue(Drawings.FILES.offers(k).isEmpty());
+		Assert.assertTrue(Drawings.read(k, SCENE).length > 100);
+		Assert.assertNull(Drawings.read(k, "scenes/none.txt"));
+		for (String f : k.fileList()) Assert.assertFalse(f, f.startsWith("pictures-"));
+	}
+
 	/** An app built by hand holds the file itself. */
 	@Test
 	public void anAppMayCarryThem() throws Exception {

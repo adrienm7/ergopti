@@ -308,8 +308,9 @@ function styles() {
 }
 
 /**
- * The pictures of the themes and of the styles of emojis, in one file published beside the APK as the words are: only who
- * looks at them needs them, and they would weigh a fifth of the app. pictures.tsv says where the file is, its size and its SHA-256.
+ * The pictures of the themes and of the styles of emojis, in one file. The complete app holds it: what stands in
+ * « complete-only » goes there and nowhere else. The light app takes the same file from the release, as it does the words:
+ * pictures.tsv says where it is, its size and its SHA-256.
  */
 function pictures() {
 	const common = feature('touch-keyboard/catalog/common');
@@ -327,6 +328,10 @@ function pictures() {
 	fs.mkdirSync(folder, { recursive: true });
 	const file = `${products.name('app', 'asset_stem')}-android-pictures.zip`;
 	fs.writeFileSync(path.join(folder, file), packed);
+	const inside = path.join(OUT, 'complete-only');
+	fs.mkdirSync(inside, { recursive: true });
+	// Under the name Drawings.java opens.
+	fs.writeFileSync(path.join(inside, 'pictures.zip'), packed);
 	const carried = wordFiles.carries();
 	if (carried) fs.writeFileSync(path.join(ASSETS, file), packed);
 	const place = carried ? wordFiles.CARRIED_ANY : wordFiles.placeOf(RELEASES);

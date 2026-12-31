@@ -272,6 +272,9 @@ const picturesFolder = box.at(APP, 'out', 'pictures');
 const PACK = 'app-asset_stem-android-pictures.zip';
 const pack = fs.readFileSync(path.join(picturesFolder, PACK));
 assert.deepEqual(fs.readdirSync(picturesFolder), [PACK]);
+// The complete app holds the same file, which the light one has nowhere.
+assert.deepEqual(fs.readFileSync(box.at(APP, 'out', 'complete-only', 'pictures.zip')), pack);
+assert.equal(fs.existsSync(box.at(APP, 'out', 'assets', 'pictures.zip')), false);
 const packDigest = crypto.createHash('sha256').update(pack).digest('hex');
 const packLine = ['pictures', PACK, pack.length, packDigest].join('\t');
 assert.equal(asset('pictures.tsv'), `none\n${packLine}\n`);
