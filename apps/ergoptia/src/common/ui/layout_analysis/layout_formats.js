@@ -2498,6 +2498,45 @@ var LAYOUT_FORMATS = (function () {
 		return custom ? { sets, layers } : null;
 	}
 
+	/** What a source's mapping types, as a cell; an action, a chord or a disabled key types nothing. */
+	function mappingCell(mapping) {
+		if (!mapping) return NONE;
+		// A magic key's own text is a context action, not a cell (contextFromSource).
+		if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number') return NONE;
+		if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
+		return typeof mapping.dead_key === 'string' ? { dead: mapping.dead_key } : NONE;
+	}
+
+	/** A source's dead keys, as the library writes them. */
+	function sourceDeadKeys(doc) {
+		const dead = {};
+		for (const entry of doc.dead_keys || []) {
+			const rules = {};
+			for (const rule of entry.rules) {
+				const typed =
+					typeof rule.input_dead_key === 'string'
+						? `${DEAD_TYPED}${rule.input_dead_key}`
+						: rule.input;
+				rules[typed] = typeof rule.next === 'string' ? { dead: rule.next } : rule.text;
+			}
+			if (entry.terminator !== '') rules[' '] = entry.terminator;
+			dead[entry.id] = rules;
+		}
+		return dead;
+	}
+
+	/** The shortcut letters of a source's keys that differ from what they type. */
+	function sourceCommands(doc, rows) {
+		const command = {};
+		const shortcuts = (doc.layers || []).find(
+			(layer) => layer.required.length === 1 && layer.required[0] === 'meta'
+		);
+		for (const [code, mapping] of Object.entries((shortcuts && shortcuts.keys) || {}))
+			if (typeof mapping.text === 'string' && rows[code] && mapping.text !== rows[code][0])
+				command[code] = mapping.text;
+		return command;
+	}
+
 	/**
 	 * Reads an Ergopti source with levels of its own (sourceHoldSets) into the
 	 * library shape, as toSource wrote it: each level from its layer (an absent
@@ -2561,42 +2600,16 @@ var LAYOUT_FORMATS = (function () {
 			if (held.has(code)) continue;
 			const row = shapes.map(({ shift, set }) => {
 				const layer = found.layers.get(`${shift ? 1 : 0}|${set.join('+')}`);
-				const mapping = layer && (layer.keys || {})[code];
-				if (!mapping) return NONE;
-				// A magic key's own text is a context action, not a cell (contextFromSource).
-				if (typeof mapping.magic === 'string' || typeof mapping.repeat === 'number') return NONE;
-				if (typeof mapping.text === 'string') return mapping.text === '' ? NONE : mapping.text;
-				if (typeof mapping.dead_key === 'string') return { dead: mapping.dead_key };
-				return NONE;
+				return mappingCell(layer && (layer.keys || {})[code]);
 			});
 			if (row.some((cell) => cell !== NONE)) rows[code] = row;
 		}
-		const dead = {};
-		for (const entry of doc.dead_keys || []) {
-			const rules = {};
-			for (const rule of entry.rules) {
-				const typed =
-					typeof rule.input_dead_key === 'string'
-						? `${DEAD_TYPED}${rule.input_dead_key}`
-						: rule.input;
-				rules[typed] = typeof rule.next === 'string' ? { dead: rule.next } : rule.text;
-			}
-			if (entry.terminator !== '') rules[' '] = entry.terminator;
-			dead[entry.id] = rules;
-		}
-		const command = {};
-		const shortcuts = (doc.layers || []).find(
-			(layer) => layer.required.length === 1 && layer.required[0] === 'meta'
-		);
-		for (const [code, mapping] of Object.entries((shortcuts && shortcuts.keys) || {}))
-			if (typeof mapping.text === 'string' && rows[code] && mapping.text !== rows[code][0])
-				command[code] = mapping.text;
 		return {
 			id: doc.layout.id,
 			name: doc.layout.name || doc.layout.id,
 			rows,
-			dead,
-			command,
+			dead: sourceDeadKeys(doc),
+			command: sourceCommands(doc, rows),
 			levels,
 			modifiers
 		};
@@ -2605,6 +2618,54 @@ var LAYOUT_FORMATS = (function () {
 	// The modifiers that select the four text levels of a source (macOS: Option is
 	// AltGr), in the analysis's level order: LayoutSource.TEXT_LEVELS.
 	const TEXT_LEVEL_SELECTORS = ['', 'shift', 'alt', 'alt+shift'];
+
+	/** The combinations a layer answers, « alt_right » as « alt »: a source for macOS says one, toSource the other. */
+	function selectorsOf(layer) {
+		const plain = (ids) => (ids || []).map((id) => (id === 'alt_right' ? 'alt' : id));
+		return [layer, ...(layer.alternatives || [])].map((selector) => ({
+			required: plain(selector.required),
+			optional: plain(selector.optional)
+		}));
+	}
+
+	/** Whether a layer is the one these held modifiers reach, whatever Caps Lock does. */
+	function answers(layer, held) {
+		return selectorsOf(layer).some(
+			({ required, optional }) =>
+				required.every((id) => held.includes(id)) &&
+				held.every((id) => required.includes(id) || optional.includes(id))
+		);
+	}
+
+	/**
+	 * Reads the four text levels of any Ergopti source into the library shape,
+	 * key by key as the source writes them: toSource's reverse for a layout
+	 * without levels of its own, and what a phone keyboard keeps of the others.
+	 * Unlike the compiled .keylayout, a level the source leaves empty stays
+	 * empty, and a key no Mac has (a thumb key) keeps its characters.
+	 * @param {object} doc - A structured source.
+	 * @returns {object} The layout: {id, name, rows, dead, command}.
+	 */
+	function fromTextLevels(doc) {
+		const rows = {};
+		TEXT_LEVEL_SELECTORS.forEach((selector, level) => {
+			const held = selector === '' ? [] : selector.split('+');
+			const layer = (doc.layers || []).find((candidate) => answers(candidate, held));
+			for (const [code, mapping] of Object.entries((layer && layer.keys) || {})) {
+				const cell = mappingCell(mapping);
+				if (cell === NONE) continue;
+				rows[code] = rows[code] || Array(LAYERS).fill(NONE);
+				rows[code][level] = cell;
+			}
+		});
+		return {
+			id: doc.layout.id,
+			name: doc.layout.name || doc.layout.id,
+			rows,
+			dead: sourceDeadKeys(doc),
+			command: sourceCommands(doc, rows)
+		};
+	}
 
 	/**
 	 * A source's repeat and magic keys as the analysis reads them
@@ -3365,6 +3426,7 @@ var LAYOUT_FORMATS = (function () {
 		toSource,
 		sourceHoldSets,
 		fromSource,
+		fromTextLevels,
 		withTapHolds,
 		contextFromSource,
 		levelLabels,

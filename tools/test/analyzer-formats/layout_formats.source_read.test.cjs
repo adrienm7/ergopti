@@ -4,8 +4,9 @@
  * ==============================================================================
  * MODULE: Ergopti Source Reading Behaviour
  * DESCRIPTION:
- * The layout fromSource reads from a source with levels of its own, and the
- * repeat and magic keys contextFromSource reads from any source.
+ * The layout fromSource reads from a source with levels of its own, the one
+ * fromTextLevels reads from any source, and the repeat and magic keys
+ * contextFromSource reads from any source.
  * ==============================================================================
  */
 
@@ -13,6 +14,7 @@
 
 const assert = require('node:assert/strict');
 const {
+	DATA,
 	formats,
 	plain,
 	NEO_LEVELS,
@@ -210,6 +212,68 @@ function readingBack() {
 	);
 }
 
+/** The rows and dead keys of a layout, each dead key named by its place in the list. */
+function placed({ rows, dead = {} }) {
+	const names = Object.keys(dead);
+	const place = (cell) =>
+		cell !== null && typeof cell === 'object' ? { dead: names.indexOf(cell.dead) } : cell;
+	const filled = Object.entries(rows).filter(([, row]) => row.some((cell) => cell !== null));
+	return {
+		rows: Object.fromEntries(filled.map(([code, row]) => [code, row.map(place)])),
+		dead: Object.values(dead).map((rules) =>
+			Object.fromEntries(
+				Object.entries(rules).map(([typed, made]) => [
+					typed.startsWith('dead:') ? `dead:${names.indexOf(typed.slice(5))}` : typed,
+					place(made)
+				])
+			)
+		)
+	};
+}
+
+/** The four text levels: a level left empty stays empty, and a dead key keeps its table. */
+function textLevels() {
+	const layout = F.fromTextLevels(sourceDocument());
+	same(Object.keys(layout), ['id', 'name', 'rows', 'dead', 'command']);
+	same([layout.id, layout.name], ['src', 'Source']);
+	// The keys that hold a level of the source's own keep what they type alone.
+	same(layout.rows, {
+		KeyA: ['a', null, null, null],
+		KeyB: [{ dead: 'acute' }, null, null, null],
+		CapsLock: ['ignored', null, null, null],
+		AltRight: ['ignored', null, null, null]
+	});
+	same(layout.dead, {
+		acute: { a: 'á', 'dead:acute': '¨', b: { dead: 'other' }, ' ': '´' },
+		other: {}
+	});
+	same(layout.command, { KeyA: 'q', KeyB: 'z' });
+
+	// AltGr by either name, Caps Lock optional, a second combination, a level that serves two.
+	const named = F.fromTextLevels({
+		layout: { id: 'n' },
+		layers: [
+			layer('base', [], { KeyA: { text: 'a' } }, { optional: ['caps_lock'] }),
+			layer('s', ['shift'], { KeyA: { text: 'A' } }, { optional: ['caps_lock'] }),
+			layer(
+				'g',
+				['mod3'],
+				{ KeyA: { text: 'g' }, KeyB: { text: '' } },
+				{ alternatives: [{ required: ['alt_right'], optional: ['shift'] }] }
+			)
+		]
+	});
+	same([named.name, named.rows], ['n', { KeyA: ['a', 'A', 'g', 'g'] }]);
+	same(F.fromTextLevels({ layout: { id: 'e' } }).rows, {});
+
+	// What toSource writes comes back whole, a key no Mac has included. A source
+	// names its dead keys by identifiers, so each is followed by its place.
+	for (const sent of DATA.layouts.filter((one) => !one.levels)) {
+		const back = F.fromTextLevels(F.toSource(sent));
+		same(placed(back), placed(sent), sent.id);
+	}
+}
+
 // ========================================
 // ======= 2/ Repeat and magic keys =======
 // ========================================
@@ -276,5 +340,6 @@ module.exports = async () => {
 	reading();
 	readingModifiers();
 	readingBack();
+	textLevels();
 	context();
 };
