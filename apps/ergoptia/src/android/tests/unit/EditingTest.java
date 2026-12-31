@@ -185,7 +185,7 @@ public class EditingTest extends Bench {
 		Assert.assertTrue(bar(), bar().contains("La lecture est coupée dans les mots de passe"));
 	}
 
-	/** Nothing selected, no field, no abbreviation or a sign that would cut it: nothing is written, nor kept. */
+	/** Nothing selected, no field or no abbreviation: nothing is written, nor kept. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void nothingToMakeAHotstringOf() throws Exception {
@@ -199,9 +199,6 @@ public class EditingTest extends Bench {
 		k.value("★");
 		k.value("★");
 		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
-		write("a = b");
-		Assert.assertEquals(":Annuler;:Sans = entre deux espaces;", bar());
-		k.value("★");
 		Assert.assertEquals(mine, Store.mine(k));
 		tip("Annuler").run();
 		select(8, 8);

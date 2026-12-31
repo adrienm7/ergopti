@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/src/core/Settings.swift
 
+import ErgoptiHotstrings
 import Foundation
 
 /// The settings as make-resources.mjs puts them together from data/settings.toml and from the data both phones share.
@@ -227,15 +228,7 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	/// A hotstring of the user's own.
-	public struct Own: Codable, Equatable, Hashable, Sendable {
-		public var trigger: String
-		public var output: String
-
-		public init(trigger: String, output: String) {
-			self.trigger = trigger
-			self.output = output
-		}
-	}
+	public typealias Own = Exchange.Entry
 
 	/// Every setting by the name it is saved under: one for each mode when each has its own.
 	private let rows: [String: SettingsCatalog.Row]

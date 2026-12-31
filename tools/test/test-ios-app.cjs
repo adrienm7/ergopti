@@ -72,6 +72,7 @@ function checkScope() {
 		app('data', 'settings.toml'),
 		dictionary('src', 'ios', 'engine', 'WordEngine.swift'),
 		dictionary('src', 'android', 'engine', 'WordEngine.java'),
+		repoPaths.rel('hotstrings', 'src', 'ios', 'engine', 'Exchange.swift'),
 		dictionary('catalog', 'languages', 'context.toml'),
 		repoPaths.expand('{packages}/features/touch-keyboard/catalog/common/settings/pages.json'),
 		repoPaths.rel('ergoptia.android', 'tools', 'make-assets.mjs')

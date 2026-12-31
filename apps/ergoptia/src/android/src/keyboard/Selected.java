@@ -3,6 +3,7 @@ package keyboard;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import ergopti.hotstrings.Exchange;
 import java.text.Normalizer;
 import java.util.List;
 
@@ -152,7 +153,6 @@ final class Selected {
 	/** The bar while the abbreviation is typed: what it will write, and the way out. */
 	void ask(List<Tip> l) {
 		final String s = input.toString().trim();
-		boolean bad = Mine.cut(s);
 		l.add(
 			new Tip("", "Annuler", null) {
 				public void run() {
@@ -162,15 +162,7 @@ final class Selected {
 			}
 		);
 		l.add(
-			new Tip(
-				"",
-				bad
-					? "Sans = entre deux espaces"
-					: s.isEmpty()
-						? "Abréviation à taper…"
-						: s + Hotstrings.MAGIC + " → " + one(text),
-				null
-			) {
+			new Tip("", s.isEmpty() ? "Abréviation à taper…" : s + Hotstrings.MAGIC + " → " + one(text), null) {
 				public void run() {
 					save();
 				}
@@ -187,11 +179,11 @@ final class Selected {
 	/** Keeps the hotstring; one of the same abbreviation gives its place. */
 	void save() {
 		String s = input.toString().trim();
-		if (s.isEmpty() || Mine.cut(s)) return;
+		if (s.isEmpty()) return;
 		String key = s + Hotstrings.MAGIC;
-		List<String[]> all = Mine.read(Store.mine(k));
-		for (int i = all.size() - 1; i >= 0; i--) if (all.get(i)[0].equals(key)) all.remove(i);
-		all.add(new String[] { key, text });
+		List<Exchange.Entry> all = Mine.read(Store.mine(k));
+		for (int i = all.size() - 1; i >= 0; i--) if (all.get(i).trigger.equals(key)) all.remove(i);
+		all.add(new Exchange.Entry(key, text));
 		Store.prefs(k).edit().putString("mine", Mine.write(all)).apply();
 		stop();
 		k.said(key + " écrit maintenant ce texte");

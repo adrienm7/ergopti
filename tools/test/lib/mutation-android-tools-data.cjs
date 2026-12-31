@@ -91,6 +91,7 @@ const REAL = [
 	['workflows', 'catalog/common/phone.json'],
 	['actions', 'catalog/common/send_keys.json'],
 	['actions', 'catalog/common/modifier_chords.json'],
+	['hotstrings.catalog', 'common/catalogue/priority.json'],
 	['actions', 'catalog/common/slot_roles.json'],
 	['i18n.package', 'locales/fr.json'],
 	['dictionary.package', 'catalog/common/constants.toml'],
@@ -108,7 +109,11 @@ const REAL = [
 function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	const json = (file, value) => plant(file, JSON.stringify(value));
 	for (const [name, value] of Object.entries(SHARED)) json(`${TOUCH}/${name}.json`, value);
-	json(`${TOUCH}/hotstrings.json`, { families });
+	json(`${TOUCH}/hotstrings.json`, {
+		families,
+		typedKeys: { enter: '\n' },
+		exchange: { file: 'a.toml' }
+	});
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);

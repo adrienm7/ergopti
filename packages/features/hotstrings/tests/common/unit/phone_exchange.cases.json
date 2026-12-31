@@ -1,0 +1,1096 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
+	"description": "What a phone takes from the personal hotstrings of a computer. The Android and iOS engines give exactly `entries` and `left`; the Lua reader of macOS and Linux gives the same hotstrings, flags and texts from the same file, so a phone never reads one another way.",
+	"field_semantics": {
+		"text": "The whole TOML file.",
+		"damaged": "The file is refused whole: nothing of it is used.",
+		"entries": "The hotstrings a phone takes, in order. flags adds 1 word start, 2 without waiting for the end, 4 output as written, 8 exact case, 16 final result.",
+		"left": "What a phone leaves, each named with its reason: action (it runs an action or a workflow), key (it presses a key that writes nothing), template (a text worked out when written, or several results), off (turned off on the computer), empty, twice (another of the same abbreviation wins), line (an unreadable line, named by its number).",
+		"written": "Hotstrings a phone exports and the exact file it writes, which gives the same ones back, to a phone and to a computer.",
+		"merges": "mine: what the phone has. theirs: what a computer brings. asked: the abbreviations both have, not alike, in order; same: how many are alike; added: how many are new. answers: keep (the one of the phone), replace (the one of the computer, in its place) or neither, for each one asked. result: what the phone has then.",
+		"changes": "What the editor of a phone keeps. from: the hotstring before, absent for a new one; trigger, output, final: what the user gives; to: what is kept, absent when a text is missing. The spaces around a text go, unless it is as it was before. A new abbreviation is a word, without waiting when it ends with ★; one that is not renamed keeps how it goes.",
+		"keys": "What a key writes on a phone, by its name in send_keys.json; the phones have the same from their own data."
+	},
+	"keys": {
+		"enter": "\n",
+		"tab": "\t",
+		"space": " "
+	},
+	"vectors": [
+		{
+			"id": "every-flag",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"b\" = { output = \"B\", auto_expand = true }\n\"c\" = { output = \"C\", is_case_sensitive = true }\n\"d\" = { output = \"D\", is_case_sensitive = true, is_case_sensitive_strict = true }\n\"e\" = { output = \"E\", is_word = true, final_result = true }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "b",
+					"output": "B",
+					"flags": 2
+				},
+				{
+					"trigger": "c",
+					"output": "C",
+					"flags": 4
+				},
+				{
+					"trigger": "d",
+					"output": "D",
+					"flags": 8
+				},
+				{
+					"trigger": "e",
+					"output": "E",
+					"flags": 17
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "the-short-form-is-a-final-word",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"bbq\" = \"barbecue\" # summer\n",
+			"entries": [
+				{
+					"trigger": "bbq",
+					"output": "barbecue",
+					"flags": 17
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "a-name-without-quotes",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\npar = { output = \"paragraph\", is_word = true }\n",
+			"entries": [
+				{
+					"trigger": "par",
+					"output": "paragraph",
+					"flags": 1
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "texts-in-every-spelling",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n'lit\\eral' = { output = 'C:\\new' }\n\"esc\" = { output = \"\\\"\\u00e9\\U0001F600\\\\\" }\n\"long\" = { output = \"\"\"\none\ntwo \\\n   three\"\"\" }\n\"raw\" = { output = '''\nfour \\ five''' }\n",
+			"entries": [
+				{
+					"trigger": "lit\\eral",
+					"output": "C:\\new",
+					"flags": 0
+				},
+				{
+					"trigger": "esc",
+					"output": "\"é😀\\",
+					"flags": 0
+				},
+				{
+					"trigger": "long",
+					"output": "one\ntwo three",
+					"flags": 0
+				},
+				{
+					"trigger": "raw",
+					"output": "four \\ five",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "keys-that-write",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"one{Enter}two{tab}three\" }\n\"b\" = { output = \"x{space 3}y\" }\n\"c\" = { output = \"{U+00A0}!\" }\n\"d\" = { output = \"{{}Left} {}} {unknown} {\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "one\ntwo\tthree",
+					"flags": 0
+				},
+				{
+					"trigger": "b",
+					"output": "x   y",
+					"flags": 0
+				},
+				{
+					"trigger": "c",
+					"output": " !",
+					"flags": 0
+				},
+				{
+					"trigger": "d",
+					"output": "{Left} } {unknown} {",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "what-a-phone-cannot-do",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"keys\" = { output = \"(){Left}\" }\n\"next\" = { output = \"\", action = \"media_next\" }\n\"flow\" = { action = \"run_workflow\", workflow = \"wf_1\" }\n\"day\" = { output = \"{date:DD/MM/YYYY}\", template = true }\n\"hi\" = { output = \"Hello\", template = true, alternatives = [\"Hi\", \"Hey\"], pick = \"random\" }\n\"off\" = { output = \"Off\", enabled = false }\n\"none\" = { output = \"\" }\n\"kept\" = { output = \"Kept\" }\n",
+			"entries": [
+				{
+					"trigger": "kept",
+					"output": "Kept",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "keys",
+					"why": "key"
+				},
+				{
+					"name": "next",
+					"why": "action"
+				},
+				{
+					"name": "flow",
+					"why": "action"
+				},
+				{
+					"name": "day",
+					"why": "template"
+				},
+				{
+					"name": "hi",
+					"why": "template"
+				},
+				{
+					"name": "off",
+					"why": "off"
+				},
+				{
+					"name": "none",
+					"why": "empty"
+				}
+			]
+		},
+		{
+			"id": "a-template-without-a-brace-is-its-text",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"plain\", template = true }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "plain",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "the-same-abbreviation-in-two-sections",
+			"text": "[_meta]\nsections_order = [\"second\", \"first\"]\n[[first]]\n\"a\" = { output = \"from first\" }\n\"b\" = { output = \"wins\", priority = 60 }\n[[second]]\n\"a\" = { output = \"from second\" }\n\"b\" = { output = \"loses\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "from second",
+					"flags": 0
+				},
+				{
+					"trigger": "b",
+					"output": "wins",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "a",
+					"why": "twice"
+				},
+				{
+					"name": "b",
+					"why": "twice"
+				}
+			]
+		},
+		{
+			"id": "priority-of-a-section-and-of-the-file",
+			"text": "[_meta]\nsections_order = [\"low\", \"file\", \"high\"]\npriority = 20\n[_meta.sections.low]\npriority = 5\n[_meta.sections.high]\npriority = 0x1E\n[[low]]\n\"a\" = { output = \"low\" }\n[[file]]\n\"a\" = { output = \"file\" }\n[[high]]\n\"a\" = { output = \"high\" }\n\"z\" = { output = \"Z\", priority = 900 }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "high",
+					"flags": 0
+				},
+				{
+					"trigger": "z",
+					"output": "Z",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "a",
+					"why": "twice"
+				},
+				{
+					"name": "a",
+					"why": "twice"
+				}
+			]
+		},
+		{
+			"id": "a-line-left-out-alone",
+			"text": "[[mine]]\n\"a\" = { output = \"A\" }\n'b = { output = 'B' }\n\"c\" = { output = \"C\" }\nnothing here\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				},
+				{
+					"trigger": "c",
+					"output": "C",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "3",
+					"why": "line"
+				},
+				{
+					"name": "5",
+					"why": "line"
+				}
+			]
+		},
+		{
+			"id": "what-nobody-reads-is-not-told",
+			"text": "[_meta]\nfuture = 12\n[other.table]\nday = 2026-12-31 11:25:00\n[[mine]]\n\"a\" = { output = \"A\", future = [ \"x\" ] }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "a-mark-and-windows-lines",
+			"text": "﻿[[mine]]\r\n\"a\" = { output = \"A\" }\r\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "an-empty-file",
+			"text": "",
+			"entries": [],
+			"left": []
+		},
+		{
+			"id": "a-text-never-closed",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n\"b\" = { output = \"B\n\"c\" = { output = \"C\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "cut-in-the-middle",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n\"b\" = { output = \"B\"",
+			"damaged": true
+		},
+		{
+			"id": "the-same-line-twice",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n\"a\" = { output = \"B\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "a-flag-twice",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\", is_word = true, is_word = false }\n",
+			"damaged": true
+		},
+		{
+			"id": "an-unknown-escape",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"C:\\new\\q\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "a-text-between-apostrophes-never-closed",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = 'A }\n\"b\" = { output = \"B\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "a-header-never-closed",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n[[next\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-name-never-closed",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n\"b = 1\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-six-quotes-after-a-long-text",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"\"\"x\"\"\"\"\"\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-unknown-escape-in-a-list",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\", alternatives = [\"\\q\"] }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-unknown-escape-in-the-order",
+			"text": "[_meta]\nsections_order = [\"\\q\"]\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-number-in-a-list",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\", alternatives = [3] }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-number-in-the-order",
+			"text": "[_meta]\nsections_order = [\"mine\", 3]\n[[other]]\n\"b\" = { output = \"B\" }\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				},
+				{
+					"trigger": "b",
+					"output": "B",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-no-comma-between-two-values",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" is_word = true }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-a-stray-sign-after-a-text",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" ? }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-stray-word-after-a-text",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" then }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-control-character",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\u0001\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-deleted-character",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-short-code",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"\\u12\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-code-of-other-letters",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"\\u12G4\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-half-of-a-character",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"\\uD83D\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-header-of-two-words",
+			"text": "[_meta x]\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-long-text-ending-with-a-quote",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"\"\"x\"\"\"\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "x\"",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-the-ends-of-lines",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"x\\r\\ny\\rz\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "x\ny\nz",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-braces-that-are-no-key",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = { output = \"{U+110000}{U+}{U+0007}{U+1234567}{enter 0}{enter 101}{enter x}{enter-2}\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "{U+110000}{U+}{U+0007}{U+1234567}{enter 0}{enter 101}{enter x}{enter-2}",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-priorities-that-are-none",
+			"text": "[[one]]\n\"a\" = { output = \"1\", priority = \"90\" }\n\"b\" = { output = \"1\", priority = 90.5 }\n\"c\" = { output = \"1\", priority = 101 }\n\"d\" = { output = \"1\" }\n[[two]]\n\"a\" = { output = \"2\" }\n\"b\" = { output = \"2\" }\n\"c\" = { output = \"2\" }\n\"d\" = { output = \"2\", priority = +60 }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "1",
+					"flags": 0
+				},
+				{
+					"trigger": "b",
+					"output": "1",
+					"flags": 0
+				},
+				{
+					"trigger": "c",
+					"output": "1",
+					"flags": 0
+				},
+				{
+					"trigger": "d",
+					"output": "2",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "a",
+					"why": "twice"
+				},
+				{
+					"name": "b",
+					"why": "twice"
+				},
+				{
+					"name": "c",
+					"why": "twice"
+				},
+				{
+					"name": "d",
+					"why": "twice"
+				}
+			]
+		},
+		{
+			"id": "odd-values-beside-the-hotstrings",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"x\" = 5\ny = -inf\nz = 1.5e+3\nt = 07:30:00\nu = true\n\"w\" = { is_word = true }\n\"a\" = { output = \"A\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": []
+		},
+		{
+			"id": "odd-a-value-written-twice",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"x\" = 5\n\"x\" = 6\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-value-of-no-kind",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"x\" = 1?\n\"y\" = what # why\n\"a\" = { output = \"A\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "5",
+					"why": "line"
+				},
+				{
+					"name": "6",
+					"why": "line"
+				}
+			]
+		},
+		{
+			"id": "odd-a-short-form-with-an-unknown-escape",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = \"\\q\"\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-short-form-followed-by-a-word",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\n\"a\" = \"A\" then\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-the-order-is-no-list",
+			"text": "[_meta]\nsections_order = \"mine\"\nhello\nmore = { b = 1, c }\n = 5\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "3",
+					"why": "line"
+				},
+				{
+					"name": "5",
+					"why": "line"
+				}
+			]
+		},
+		{
+			"id": "odd-an-apostrophe-in-what-the-file-says",
+			"text": "[_meta]\n'x = 5\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"entries": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 0
+				}
+			],
+			"left": [
+				{
+					"name": "2",
+					"why": "line"
+				}
+			]
+		},
+		{
+			"id": "odd-a-quoted-name-without-its-sign",
+			"text": "[_meta]\n\"x\" 5\n[[mine]]\n\"a\" = { output = \"A\" }\n",
+			"damaged": true
+		},
+		{
+			"id": "odd-a-sign-in-a-comment",
+			"text": "[_meta]\nsections_order = [\"mine\"]\n\n[[mine]]\nword # x = \"\"\"\n\"a\" = { output = \"A\" }\n",
+			"damaged": true
+		}
+	],
+	"written": {
+		"entries": [
+			{
+				"trigger": "mel",
+				"output": "Je te rappelle.",
+				"flags": 1
+			},
+			{
+				"trigger": "sig★",
+				"output": "Bien à toi,\nAda",
+				"flags": 3
+			},
+			{
+				"trigger": "fold",
+				"output": "ADN",
+				"flags": 4
+			},
+			{
+				"trigger": "Exact",
+				"output": "exact",
+				"flags": 24
+			},
+			{
+				"trigger": "a = b",
+				"output": "\tC:\\new \"{Left}\" {{}} {",
+				"flags": 17
+			},
+			{
+				"trigger": "é'\"\\",
+				"output": " » 😀\u0001",
+				"flags": 0
+			}
+		],
+		"file": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n\"mel\" = { output = \"Je te rappelle.\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n\"sig★\" = { output = \"Bien à toi,\\nAda\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n\"fold\" = { output = \"ADN\", is_word = false, auto_expand = false, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = false }\n\"Exact\" = { output = \"exact\", is_word = false, auto_expand = false, is_case_sensitive = true, final_result = true, is_case_sensitive_strict = true }\n\"a = b\" = { output = \"\\tC:\\\\new \\\"{{}Left}\\\" {{}{{}}} {{}\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = true, is_case_sensitive_strict = false }\n\"é'\\\"\\\\\" = { output = \" » 😀\\u0001\", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }\n"
+	},
+	"merges": [
+		{
+			"id": "new-ones-follow",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "b",
+					"output": "B",
+					"flags": 3
+				},
+				{
+					"trigger": "c",
+					"output": "C",
+					"flags": 1
+				}
+			],
+			"added": 2,
+			"same": 0,
+			"asked": [],
+			"answers": [],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "b",
+					"output": "B",
+					"flags": 3
+				},
+				{
+					"trigger": "c",
+					"output": "C",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "alike-is-not-asked",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"added": 0,
+			"same": 1,
+			"asked": [],
+			"answers": [],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "each-answer",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "b",
+					"output": "B",
+					"flags": 1
+				},
+				{
+					"trigger": "c",
+					"output": "C",
+					"flags": 1
+				},
+				{
+					"trigger": "z",
+					"output": "Z",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "c",
+					"output": "3",
+					"flags": 1
+				},
+				{
+					"trigger": "a",
+					"output": "1",
+					"flags": 1
+				},
+				{
+					"trigger": "b",
+					"output": "2",
+					"flags": 17
+				},
+				{
+					"trigger": "d",
+					"output": "D",
+					"flags": 1
+				}
+			],
+			"added": 1,
+			"same": 0,
+			"asked": ["c", "a", "b"],
+			"answers": ["neither", "keep", "replace"],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "b",
+					"output": "2",
+					"flags": 17
+				},
+				{
+					"trigger": "z",
+					"output": "Z",
+					"flags": 1
+				},
+				{
+					"trigger": "d",
+					"output": "D",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "another-way-to-go-is-asked",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 17
+				}
+			],
+			"added": 0,
+			"same": 0,
+			"asked": ["a"],
+			"answers": ["replace"],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 17
+				}
+			]
+		},
+		{
+			"id": "written-twice-on-the-phone",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "x",
+					"output": "X",
+					"flags": 1
+				},
+				{
+					"trigger": "a",
+					"output": "B",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "a",
+					"output": "C",
+					"flags": 1
+				}
+			],
+			"added": 0,
+			"same": 0,
+			"asked": ["a"],
+			"answers": ["replace"],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "C",
+					"flags": 1
+				},
+				{
+					"trigger": "x",
+					"output": "X",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "written-twice-and-kept",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "a",
+					"output": "B",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "a",
+					"output": "C",
+					"flags": 1
+				}
+			],
+			"added": 0,
+			"same": 0,
+			"asked": ["a"],
+			"answers": ["keep"],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "a",
+					"output": "B",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "the-same-letter-in-two-signs",
+			"mine": [
+				{
+					"trigger": "é",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "é",
+					"output": "B",
+					"flags": 1
+				}
+			],
+			"added": 1,
+			"same": 0,
+			"asked": [],
+			"answers": [],
+			"result": [
+				{
+					"trigger": "é",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "é",
+					"output": "B",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"id": "the-case-counts",
+			"mine": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				}
+			],
+			"theirs": [
+				{
+					"trigger": "A",
+					"output": "B",
+					"flags": 1
+				}
+			],
+			"added": 1,
+			"same": 0,
+			"asked": [],
+			"answers": [],
+			"result": [
+				{
+					"trigger": "a",
+					"output": "A",
+					"flags": 1
+				},
+				{
+					"trigger": "A",
+					"output": "B",
+					"flags": 1
+				}
+			]
+		}
+	],
+	"changes": [
+		{
+			"id": "a-new-one",
+			"trigger": "adr",
+			"output": "12 rue Haute",
+			"final": false,
+			"to": {
+				"trigger": "adr",
+				"output": "12 rue Haute",
+				"flags": 1
+			}
+		},
+		{
+			"id": "a-new-one-with-the-magic-key",
+			"trigger": "adr★",
+			"output": "x",
+			"final": false,
+			"to": {
+				"trigger": "adr★",
+				"output": "x",
+				"flags": 3
+			}
+		},
+		{
+			"id": "a-new-one-that-is-final",
+			"trigger": "adr",
+			"output": "x",
+			"final": true,
+			"to": {
+				"trigger": "adr",
+				"output": "x",
+				"flags": 17
+			}
+		},
+		{
+			"id": "another-text-keeps-how-it-goes",
+			"from": {
+				"trigger": "ab",
+				"output": "A",
+				"flags": 26
+			},
+			"trigger": "ab",
+			"output": "B",
+			"final": true,
+			"to": {
+				"trigger": "ab",
+				"output": "B",
+				"flags": 26
+			}
+		},
+		{
+			"id": "no-longer-final",
+			"from": {
+				"trigger": "ab",
+				"output": "A",
+				"flags": 26
+			},
+			"trigger": "ab",
+			"output": "A",
+			"final": false,
+			"to": {
+				"trigger": "ab",
+				"output": "A",
+				"flags": 10
+			}
+		},
+		{
+			"id": "renamed-with-the-magic-key",
+			"from": {
+				"trigger": "ab",
+				"output": "A",
+				"flags": 4
+			},
+			"trigger": "ab★",
+			"output": "A",
+			"final": false,
+			"to": {
+				"trigger": "ab★",
+				"output": "A",
+				"flags": 7
+			}
+		},
+		{
+			"id": "renamed-without-it",
+			"from": {
+				"trigger": "ab★",
+				"output": "A",
+				"flags": 7
+			},
+			"trigger": "abc",
+			"output": "A",
+			"final": true,
+			"to": {
+				"trigger": "abc",
+				"output": "A",
+				"flags": 21
+			}
+		},
+		{
+			"id": "the-spaces-around-go",
+			"trigger": " a = b ",
+			"output": "\n un deux \n",
+			"final": false,
+			"to": {
+				"trigger": "a = b",
+				"output": "un deux",
+				"flags": 1
+			}
+		},
+		{
+			"id": "the-spaces-of-before-stay",
+			"from": {
+				"trigger": " a",
+				"output": " y ",
+				"flags": 2
+			},
+			"trigger": " a",
+			"output": " y ",
+			"final": true,
+			"to": {
+				"trigger": " a",
+				"output": " y ",
+				"flags": 18
+			}
+		},
+		{
+			"id": "no-abbreviation",
+			"trigger": "  ",
+			"output": "x",
+			"final": false
+		},
+		{
+			"id": "no-text",
+			"from": {
+				"trigger": "a",
+				"output": "A",
+				"flags": 1
+			},
+			"trigger": "a",
+			"output": " ",
+			"final": true
+		}
+	]
+}

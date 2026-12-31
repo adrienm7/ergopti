@@ -96,10 +96,10 @@ function apkSandbox() {
 	plant(`${APP}/AndroidManifest.xml`, MANIFEST);
 	plant(`${APP}/res/values/colors.xml`, '<colors/>\n');
 	plant(`${APP}/src/keyboard/A.java`, '');
-	plant('dictionary.package/src/android/engine/B.java', '');
-	plant('dictionary.package/_generated/android/engine/C.java', '');
-	plant('tap_hold.package/src/android/engine/D.java', '');
-	plant('tap_hold.package/_generated/android/engine/E.java', '');
+	plant('packages/features/dictionary/src/android/engine/B.java', '');
+	plant('packages/features/dictionary/_generated/android/engine/C.java', '');
+	plant('packages/features/tap-hold/src/android/engine/D.java', '');
+	plant('packages/features/tap-hold/_generated/android/engine/E.java', '');
 	plantSharedData(plant);
 	plant(`${APP}/data/system-layouts.json`, JSON.stringify({ layouts: [SYSTEM_LAYOUT.id] }));
 	plant(

@@ -161,6 +161,7 @@ public final class Reglages
 	private WordsPage words;
 	private SearchBox search;
 	private BackupPage backup;
+	private OwnPage mine;
 	/** Whether every page shows all its lines from the start. */
 	static final String ALL = "allSettings";
 	/** The pages whose other lines were asked for. */
@@ -277,6 +278,7 @@ public final class Reglages
 			}
 		);
 		backup = new BackupPage(ui, undo, whole());
+		mine = new OwnPage(ui, again, whole());
 		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
@@ -1819,39 +1821,8 @@ public final class Reglages
 
 	// ----- Hotstrings -----
 
-	private void keep(List<String[]> l) {
-		prefs.edit().putString("mine", Mine.write(l)).apply();
-		show(page);
-	}
-
 	private void hotstrings() {
-		ui.card(
-			"Mes hotstrings",
-			"Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite."
-		);
-		List<String[]> l = Mine.read(Store.mine(this));
-		for (int i = 0; i < l.size(); i++) {
-			final int n = i;
-			ui.link(
-				l.get(i)[0],
-				l.get(i)[1].replace("\n", " ⏎ "),
-				"",
-				new Act() {
-					void run() {
-						one(n);
-					}
-				}
-			);
-		}
-		ui.button(
-			"Ajouter une hotstring",
-			true,
-			new Act() {
-				void run() {
-					one(-1);
-				}
-			}
-		);
+		mine.draw();
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
 		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
@@ -1865,57 +1836,6 @@ public final class Reglages
 				}
 			}
 		);
-	}
-
-	/** Adds a hotstring, or changes the one at `n`. */
-	private void one(final int n) {
-		final List<String[]> l = Mine.read(Store.mine(this));
-		LinearLayout v = new LinearLayout(this);
-		v.setOrientation(LinearLayout.VERTICAL);
-		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
-		ui.begin(v);
-		final EditText a = ui.field("Abréviation, par exemple adr", false),
-			t = ui.field("Texte complet", true);
-		a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-		if (n >= 0) {
-			a.setText(l.get(n)[0]);
-			t.setText(l.get(n)[1]);
-		}
-		AlertDialog.Builder d = new AlertDialog.Builder(this)
-			.setTitle(n < 0 ? "Nouvelle hotstring" : "Changer la hotstring")
-			.setView(v)
-			.setNegativeButton("Annuler", null)
-			.setPositiveButton(
-				"Enregistrer",
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface x, int w) {
-						String k = a.getText().toString().trim(),
-							s = t.getText().toString().trim();
-						if (k.isEmpty() || s.isEmpty() || Mine.cut(k)) {
-							ui.say(
-								Mine.cut(k)
-									? "Une abréviation ne peut pas contenir = entre deux espaces"
-									: "Il faut une abréviation et un texte"
-							);
-							return;
-						}
-						String[] h = { k, s };
-						if (n < 0) l.add(h);
-						else l.set(n, h);
-						keep(l);
-					}
-				}
-			);
-		if (n >= 0) d.setNeutralButton(
-			"Supprimer",
-			new DialogInterface.OnClickListener() {
-				public void onClick(DialogInterface x, int w) {
-					l.remove(n);
-					keep(l);
-				}
-			}
-		);
-		d.show();
 	}
 
 	private static final int FOUND = Shared.Tuning.LESSONS_FOUND;
@@ -2407,7 +2327,7 @@ public final class Reglages
 				} finally {
 					in.close();
 				}
-			} else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
+			} else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData()) || mine.chosen(q, d.getData())) return;
 			show(page);
 		} catch (IOException e) {
 			ui.say("Rien n’a changé : " + e.getMessage());

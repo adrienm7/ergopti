@@ -114,6 +114,9 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** What the space before a sign of French follows, which the computers own. */
 const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
+/** The keys a text of a hotstring may press, and which of two hotstrings wins, which the computers own. */
+const SEND_KEYS = repoPaths.abs('actions', 'catalog', 'common', 'send_keys.json');
+const PRIORITIES = repoPaths.abs('hotstrings.catalog', 'common', 'catalogue', 'priority.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
@@ -218,8 +221,27 @@ function tuning() {
 		...data,
 		learned: learnedWords(),
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
+		exchange: exchange(),
 		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word },
 		typography: { ...data.typography, ...signSpaces() }
+	};
+}
+
+/** How a phone reads the hotstrings of a computer, and gives it its own: the keys of a text, and the usual priority. */
+function exchange() {
+	const { exchange: file, typedKeys } = readJson(touch('hotstrings.json'));
+	const { keys, output_key_max_repeat: mostTimes } = readJson(SEND_KEYS);
+	const strange = Object.keys(typedKeys).find((id) => !keys.some((key) => key.id === id));
+	if (strange) throw new Error(`hotstrings.json: no key ${strange} in send_keys.json`);
+	const named = keys.flatMap(({ id, aliases }) =>
+		[id, ...aliases].map((name) => [name, typedKeys[id] ?? ''])
+	);
+	return {
+		...file,
+		mostTimes,
+		usualPriority: readJson(PRIORITIES).personal,
+		keyNames: named.map(([name]) => name),
+		keyTexts: named.map(([, text]) => text)
 	};
 }
 

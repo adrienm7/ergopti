@@ -5232,6 +5232,14 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
+				"ios": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": true,
 					"reason": null
@@ -5251,6 +5259,18 @@
 				{
 					"task": "Change a hotstring template placeholder",
 					"path": "src/common/template"
+				},
+				{
+					"task": "Change what an Android phone takes from the personal hotstrings of a computer",
+					"path": "src/android/engine"
+				},
+				{
+					"task": "Change the same on iOS, whose answers must stay those of Android",
+					"path": "src/ios/engine"
+				},
+				{
+					"task": "Add a case of a file both phones and the computers read",
+					"path": "tests/common/unit/phone_exchange.cases.json"
 				},
 				{
 					"task": "Add a case every hotstring engine must replay",
@@ -5275,7 +5295,7 @@
 					},
 					{
 						"heading": "Purpose",
-						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. `src/<os>/` holds each driver's side: how it loads the\nrules, watches the keys and types the output. The Windows side is an AutoHotkey\nengine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay\nthe same vectors, so the four engines hold one contract. The hotstring menus,\nthe editor and the palette are views and stay in the app.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `common/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`common/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each\ndriver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalog is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `common/hotstrings/data/`."
+						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. `src/<os>/` holds each driver's side: how it loads the\nrules, watches the keys and types the output. The Windows side is an AutoHotkey\nengine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay\nthe same vectors, so the four engines hold one contract. `src/android/engine` and\n`src/ios/engine` read and write the personal file of a computer for the phone\nkeyboards, on `phone_exchange.cases.json`, which the computers replay too; the\nphones match with an engine of their app. The hotstring menus,\nthe editor and the palette are views and stay in the app.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `common/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`common/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each\ndriver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalog is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `common/hotstrings/data/`."
 					},
 					{
 						"heading": "Public API",
@@ -5345,7 +5365,7 @@
 						},
 						{
 							"heading": "Rôle",
-							"markdown": "Un hotstring remplace une abréviation tapée par son texte développé. Les pilotes macOS et Linux\npartagent ce moteur en Lua. Il reconnaît les abréviations et règle leurs conflits, puis gère les\ncascades et les variables des modèles. Il s’occupe aussi des sources personnelles, de celles des\nextensions, des packs de langue et des niveaux de priorité. Le dossier `src/<os>/` contient ce qui\nest propre à chaque pilote : la façon de charger les règles, de surveiller les touches et de taper\nle résultat. Windows a son propre moteur, en AutoHotkey, et le navigateur utilise\n`@ergopti/hotstrings-web` ; tous deux rejouent les mêmes vecteurs, si bien que les quatre moteurs\nrespectent un seul contrat. Les menus des hotstrings, l’éditeur et la palette sont des vues et\nrestent dans l’application.\n\nLes pilotes font toujours `require(\"hotstrings.engine.…\")`, et les tests lisent encore les\nvecteurs dans l’arborescence partagée de l’application. Le dossier `common/hotstrings/engine/`\nest un montage généré à partir de `src/common/` et `_generated/engine/`, et\n`common/tests/corpus/hotstrings/`, un montage de `tests/common/unit/`. Dans chaque pilote,\n`hotstrings/engine/` et `hotstrings/adapters/` sont des montages de `src/<os>/` (`mounts` de\nmanifest/paths.json, section 9.12 du plan de restructuration). Les modifications se font ici,\njamais dans le montage : `npm run gen` et le hook de pre-commit le réécrivent. Le catalogue des\nhotstrings est un paquet imbriqué, `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), monté dans `common/hotstrings/data/`."
+							"markdown": "Un hotstring remplace une abréviation tapée par son texte développé. Les pilotes macOS et Linux\npartagent ce moteur en Lua. Il reconnaît les abréviations et règle leurs conflits, puis gère les\ncascades et les variables des modèles. Il s’occupe aussi des sources personnelles, de celles des\nextensions, des packs de langue et des niveaux de priorité. Le dossier `src/<os>/` contient ce qui\nest propre à chaque pilote : la façon de charger les règles, de surveiller les touches et de taper\nle résultat. Windows a son propre moteur, en AutoHotkey, et le navigateur utilise\n`@ergopti/hotstrings-web` ; tous deux rejouent les mêmes vecteurs, si bien que les quatre moteurs\nrespectent un seul contrat. Les dossiers `src/android/engine` et `src/ios/engine` lisent et écrivent\nle fichier personnel d’un ordinateur, pour les claviers des téléphones. Leurs cas,\n`phone_exchange.cases.json`, sont aussi rejoués par les ordinateurs. Pour reconnaître les\nabréviations, chaque téléphone a le moteur de son application. Les menus des hotstrings, l’éditeur et la palette sont des vues et\nrestent dans l’application.\n\nLes pilotes font toujours `require(\"hotstrings.engine.…\")`, et les tests lisent encore les\nvecteurs dans l’arborescence partagée de l’application. Le dossier `common/hotstrings/engine/`\nest un montage généré à partir de `src/common/` et `_generated/engine/`, et\n`common/tests/corpus/hotstrings/`, un montage de `tests/common/unit/`. Dans chaque pilote,\n`hotstrings/engine/` et `hotstrings/adapters/` sont des montages de `src/<os>/` (`mounts` de\nmanifest/paths.json, section 9.12 du plan de restructuration). Les modifications se font ici,\njamais dans le montage : `npm run gen` et le hook de pre-commit le réécrivent. Le catalogue des\nhotstrings est un paquet imbriqué, `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), monté dans `common/hotstrings/data/`."
 						},
 						{
 							"heading": "API publique",
@@ -53181,7 +53201,8 @@
 			"systems": [
 				"windows",
 				"macos",
-				"linux"
+				"linux",
+				"android"
 			],
 			"features": [
 				{
@@ -53207,9 +53228,11 @@
 				},
 				{
 					"key": "palette",
-					"support": "yes",
+					"support": "partial",
 					"missing": [],
-					"planned": [],
+					"planned": [
+						"android"
+					],
 					"limit": null
 				},
 				{

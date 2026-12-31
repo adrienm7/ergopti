@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 import ergopti.dictionary.Letters;
+import ergopti.hotstrings.Exchange;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -362,6 +363,9 @@ final class Store {
 	}
 
 	/** The user's own hotstrings, one « abréviation = texte » per line. */
+	/** The priority of what the user wrote. */
+	private static final int OWN = Shared.Tuning.EXCHANGE_USUAL_PRIORITY;
+
 	static String mine(Context c) {
 		return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n");
 	}
@@ -414,8 +418,7 @@ final class Store {
 	static Hotstrings hotstrings(Context c) {
 		Hotstrings h = new Hotstrings();
 		for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
-		for (String[] own : Mine.read(mine(c)))
-			h.add(own[0], own[1], Hotstrings.WORD | (own[0].endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
+		for (Exchange.Entry own : Mine.read(mine(c))) h.add(own.trigger, own.output, own.flags, OWN);
 		h.ready();
 		return h;
 	}

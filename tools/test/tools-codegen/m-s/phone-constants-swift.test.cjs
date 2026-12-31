@@ -35,10 +35,11 @@ test('a value is written with the type Swift reads', () => {
 	assert.ok(swift.includes('\t\tpublic static let name: String = "a \\"b\\" \\\\ c"\n'));
 	assert.ok(swift.includes('\t\tpublic static let sides: [String] = ["n", "ne"]\n'));
 	assert.ok(!swift.includes('not a part'));
+	assert.ok(render(TUNING, { walk: { reach: 'a\n\tb' } }).includes('reach: String = "a\\n\\tb"\n'));
 });
 
 test('a value or a name of another kind stops the build', () => {
-	for (const value of [null, true, [], [1], {}, Number.NaN, 'a\nb'])
+	for (const value of [null, true, [], [1], {}, Number.NaN, 'a\rb'])
 		assert.throws(() => render(TUNING, { walk: { reach: value } }), /walk\.reach is neither/);
 	assert.throws(() => render(TUNING, { walk: { REACH: 1 } }), /walk\.REACH is not written/);
 	assert.throws(() => render(TUNING, { 'big-keys': { reach: 1 } }), /is not written/);

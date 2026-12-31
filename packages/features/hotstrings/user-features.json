@@ -88,13 +88,13 @@
 				"en": {
 					"name": "Your own abbreviations",
 					"summary": "Select a text, add it, and a few letters write it from then on.",
-					"details": "They are kept in plain files that can be copied to another computer. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.",
+					"details": "They are kept in plain files that can be copied to another computer or to a phone. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.",
 					"keywords": ["custom snippets", "signature", "import", "espanso", "textexpander"]
 				},
 				"fr": {
 					"name": "Des abréviations personnelles",
 					"summary": "Un texte sélectionné puis ajouté s’écrit ensuite en quelques lettres.",
-					"details": "Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.",
+					"details": "Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur ou sur un téléphone. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.",
 					"keywords": ["modèles", "signature", "import", "espanso", "textexpander"]
 				}
 			}

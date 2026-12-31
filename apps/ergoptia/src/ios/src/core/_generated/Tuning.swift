@@ -411,4 +411,15 @@ public enum Tuning {
 		public static let fileVersion: Int = 1
 		public static let mostTimes: Int = 999999
 	}
+
+	public enum Exchange {
+		public static let header: String = "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n"
+		public static let file: String = "hotstrings-telephone.toml"
+		public static let codeDigits: Int = 6
+		public static let mostPriority: Int = 100
+		public static let mostTimes: Int = 100
+		public static let usualPriority: Int = 50
+		public static let keyNames: [String] = ["enter", "return", "tab", "escape", "esc", "backspace", "bs", "delete", "del", "insert", "ins", "space", "up", "down", "left", "right", "home", "end", "page_up", "pageup", "pgup", "page_down", "pagedown", "pgdn", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12", "f13", "f14", "f15", "f16", "f17", "f18", "f19", "f20"]
+		public static let keyTexts: [String] = ["\n", "\n", "\t", "", "", "", "", "", "", "", "", " ", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""]
+	}
 }

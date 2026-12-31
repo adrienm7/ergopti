@@ -202,8 +202,7 @@ final class SharedCasesTests: XCTestCase {
 	private struct Kept: Decodable {
 		struct Case: Decodable {
 			let from: String
-			let own: [[String]]
-			let to: String?
+			let own: [Settings.Own]
 		}
 
 		let cases: [Case]
@@ -215,8 +214,8 @@ final class SharedCasesTests: XCTestCase {
 		XCTAssertGreaterThan(all.count, 8)
 		for item in all {
 			let own = Backup.hotstrings(item.from)
-			XCTAssertEqual(own.map { [$0.trigger, $0.output] }, item.own, item.from)
-			XCTAssertEqual(Backup.lines(own), item.to ?? item.from, item.from)
+			XCTAssertEqual(own, item.own, item.from)
+			XCTAssertEqual(Backup.hotstrings(try Backup.kept(own)), own, item.from)
 		}
 	}
 

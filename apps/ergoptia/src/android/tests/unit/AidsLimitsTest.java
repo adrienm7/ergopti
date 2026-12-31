@@ -245,15 +245,16 @@ public class AidsLimitsTest extends Bench {
 		Assert.assertTrue("nothing typed yet", s.making());
 		k.value("b");
 		for (String v : new String[] { " ", "=", " ", "c" }) k.value(v);
-		Assert.assertTrue(bar(), bar().contains("Sans = entre deux espaces"));
-		s.save();
-		Assert.assertTrue("this sign parts the two", s.making());
+		Assert.assertTrue(bar(), bar().contains("b = c★ → bonne journée"));
 		for (int i = 0; i < 4; i++) k.back();
 		k.value("j");
 		Assert.assertTrue(bar(), bar().contains("bj★ → bonne journée"));
 		s.save();
 		Assert.assertFalse(s.making());
-		Assert.assertEquals("qs★ = qui sait\nbj★ = bonne journée\n", Store.mine(k));
+		List<String> kept = new ArrayList<>();
+		for (ergopti.hotstrings.Exchange.Entry e : Mine.read(Store.mine(k)))
+			kept.add(e.trigger + " " + e.output + " " + e.flags);
+		Assert.assertEquals("[qs★ qui sait 3, bj★ bonne journée 3]", kept.toString());
 		// Another page took the keys: they are not taken from it.
 		selects("autre");
 		Assert.assertTrue(s.make());

@@ -183,7 +183,6 @@ public class WindowsTest extends Options {
 		for (String[] s : new String[][] {
 			{ "", "x" },
 			{ "x", "" },
-			{ "a = b", "x" },
 			{ "  ", "x" },
 		}) {
 			press(page, "Ajouter une hotstring");

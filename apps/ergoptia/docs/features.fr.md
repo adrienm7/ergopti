@@ -314,7 +314,7 @@ Réglages : Touche magique · Délai d’expansion · Hotstrings en chaîne (une
 
 ### Des abréviations personnelles
 
-Un texte sélectionné puis ajouté s’écrit ensuite en quelques lettres. Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.
+Un texte sélectionné puis ajouté s’écrit ensuite en quelques lettres. Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur ou sur un téléphone. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.
 
 Coupée au départ.
 
@@ -322,7 +322,7 @@ Coupée au départ.
 
 ### Abréviations sur le téléphone
 
-Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant. Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Une liste d’abréviations anglaises peut être activée.
+Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant. Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Une liste d’abréviations anglaises peut être activée. Les abréviations personnelles viennent du fichier d’un ordinateur et y retournent : ce que le téléphone ne sait pas faire est nommé, et rien de ce qui s’y trouve déjà n’est remplacé sans question.
 
 Par exemple : bjr★ écrit « bonjour ».
 

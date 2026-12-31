@@ -22,7 +22,8 @@ final class BackupTests: XCTestCase {
 		 "numbers": {"heightFold": 60, "heightOpen": 44, "cHot": -9652481, "gapOpen": 20, "tips": 5, "height_flatFold": 40},
 		 "texts": {"layout": "bepo", "last": "bepo,ergopti", "lastFold": "third", "shapeOpen": "as-narrow", "theme": "custom",
 		  "rowFold": "shift,space:3,enter", "edgeFold": "keyboard", "long_bepo": "{\\"KeyA\\":\\"é ...\\"}", "standFold": "right", "standOpen": "float",
-		  "mine": "mel★ = Je te rappelle.\\\\nMerci\\nadr = 1, rue = Haute\\n"},
+		  "mine": "[{\\"flags\\":3,\\"output\\":\\"Je te rappelle.\\\\nMerci\\",\\"trigger\\":\\"mel★\\"},\
+		{\\"flags\\":1,\\"output\\":\\"1, rue = Haute\\",\\"trigger\\":\\"adr\\"}]"},
 		 "layouts": {}}
 		"""
 

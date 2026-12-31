@@ -59,6 +59,8 @@ plant(
 );
 plant(`${APP}/data/release.json`, '{"name":"1.2.3","code":45}\n');
 plant(`${APP}/tests/device/AndroidManifest.xml`, '<probe package="{application_id}"/>\n');
+// The builder of the APK, which the bundle starts from, looks for the engines of the packages.
+plant('packages/features/dictionary/src/android/engine/B.java', '');
 plant(`${APP}/tests/device/Probe.java`, '');
 plant(`${APP}/tests/device/note.txt`, '');
 

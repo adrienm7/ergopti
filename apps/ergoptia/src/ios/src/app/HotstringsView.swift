@@ -6,15 +6,13 @@ import SwiftUI
 /// The hotstrings of the user, then the shipped families.
 struct HotstringsView: View {
 	@EnvironmentObject private var model: AppModel
-	@State private var trigger = ""
-	@State private var output = ""
 	@State private var asked = ""
 	/// The active ones, read once a search begins.
 	@State private var active: Hotstrings?
+	/// The place of the hotstring the editor shows; that after the last one for a new one.
+	@State private var edited: Place?
 
-	private var isSound: Bool {
-		!trigger.isEmpty && !output.isEmpty && !trigger.contains(where: \.isWhitespace)
-	}
+	private struct Place: Identifiable { let id: Int }
 
 	var body: some View {
 		List {
@@ -22,6 +20,8 @@ struct HotstringsView: View {
 		}
 		.pageFrame()
 		.navigationTitle("Hotstrings")
+		.sheet(item: $edited) { OwnEditor(place: $0.id) }
+		.onDisappear { model.notice = nil }
 		.searchable(text: $asked, prompt: Texts.Hotstrings.find)
 		.onChange(of: asked) { asked in
 			// Adding a line or turning off a family changes what the next search finds.
@@ -47,23 +47,19 @@ struct HotstringsView: View {
 
 	@ViewBuilder
 	private var choices: some View {
+		if let notice = model.notice { Section { Text(notice) } }
 		Section {
-			ForEach(model.settings.hotstrings, id: \.self) { ValueRow(title: $0.trigger, value: $0.output) }
-				.onDelete { model.settings.hotstrings.remove(atOffsets: $0) }
-			TextField("Abréviation, par exemple adr", text: $trigger).textInputAutocapitalization(.never)
-				.autocorrectionDisabled()
-			TextField("Texte complet", text: $output, axis: .vertical)
-			Button("Ajouter") {
-				model.settings.hotstrings.removeAll { $0.trigger == trigger }
-				model.settings.hotstrings.append(.init(trigger: trigger, output: output))
-				(trigger, output) = ("", "")
+			ForEach(Array(model.settings.hotstrings.enumerated()), id: \.offset) { place, own in
+				Button { edited = Place(id: place) } label: { ValueRow(title: own.trigger, value: own.output) }
 			}
-			.disabled(!isSound)
+			.onDelete { model.settings.hotstrings.remove(atOffsets: $0) }
+			Button(Texts.Own.add) { edited = Place(id: model.settings.hotstrings.count) }.accessibilityIdentifier("own-add")
 		} header: {
-			Text("Mes hotstrings").aroundRows()
+			Text(Texts.Own.title).aroundRows()
 		} footer: {
-			Text("Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite.").aroundRows()
+			Text(Texts.Own.intro).aroundRows()
 		}
+		OwnFileRows()
 		Section {
 			ForEach(model.families) { family in
 				Toggle(isOn: isOn(family)) {

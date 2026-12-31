@@ -314,7 +314,7 @@ Settings: Magic key · Expansion delay · Chained hotstrings (an expansion can t
 
 ### Your own abbreviations
 
-Select a text, add it, and a few letters write it from then on. They are kept in plain files that can be copied to another computer. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.
+Select a text, add it, and a few letters write it from then on. They are kept in plain files that can be copied to another computer or to a phone. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.
 
 Off until it is turned on.
 
@@ -322,7 +322,7 @@ Off until it is turned on.
 
 ### Abbreviations on the phone
 
-A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on.
+A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on. Your own come from the file of a computer and go back to it: what the phone cannot do is named, and nothing you already have is replaced without asking.
 
 For example: bjr★ writes “bonjour”.
 

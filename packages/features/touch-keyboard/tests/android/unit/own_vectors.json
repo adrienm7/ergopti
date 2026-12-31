@@ -1,25 +1,143 @@
 {
-	"_comment": "The hotstrings of the user as a backup keeps them, for every phone keyboard: one « abréviation = texte » per line. The first sign with a space on both sides ends the abbreviation; without one, the first sign. from: the lines read. own: the abbreviation and the text of each. to: the lines written again, those of from when absent.",
+	"_comment": "The hotstrings of the user as a backup keeps them, for every phone keyboard: a list in JSON, each with its flags (1 word, 2 without waiting, 4 text as written, 8 exact case, 16 final). A backup of before is read too: one « abréviation = texte » per line, where the first sign with a space on both sides ends the abbreviation; without one, the first sign. from: what is read. own: the hotstrings it gives, which the keyboard writes again as a list and reads back the same.",
 	"cases": [
-		{ "from": "adr = 12 rue Haute\n", "own": [["adr", "12 rue Haute"]] },
-		{ "from": "=> = ⇒\n", "own": [["=>", "⇒"]] },
-		{ "from": "= = égal\n", "own": [["=", "égal"]] },
-		{ "from": "a=b = un = deux\n", "own": [["a=b", "un = deux"]] },
+		{
+			"from": "adr = 12 rue Haute\n",
+			"own": [
+				{
+					"trigger": "adr",
+					"output": "12 rue Haute",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "=> = ⇒\n",
+			"own": [
+				{
+					"trigger": "=>",
+					"output": "⇒",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "= = égal\n",
+			"own": [
+				{
+					"trigger": "=",
+					"output": "égal",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "a=b = un = deux\n",
+			"own": [
+				{
+					"trigger": "a=b",
+					"output": "un = deux",
+					"flags": 1
+				}
+			]
+		},
 		{
 			"from": "==★ = ≡\nmel★ = Bonjour,\\nmerci\n",
 			"own": [
-				["==★", "≡"],
-				["mel★", "Bonjour,\nmerci"]
+				{
+					"trigger": "==★",
+					"output": "≡",
+					"flags": 3
+				},
+				{
+					"trigger": "mel★",
+					"output": "Bonjour,\nmerci",
+					"flags": 3
+				}
 			]
 		},
-		{ "from": "x = = y\n", "own": [["x", "= y"]] },
-		{ "from": "adr=12 rue", "own": [["adr", "12 rue"]], "to": "adr = 12 rue\n" },
-		{ "from": "  adr   =   12 rue  \n", "own": [["adr", "12 rue"]], "to": "adr = 12 rue\n" },
+		{
+			"from": "x = = y\n",
+			"own": [
+				{
+					"trigger": "x",
+					"output": "= y",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "adr=12 rue",
+			"own": [
+				{
+					"trigger": "adr",
+					"output": "12 rue",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "  adr   =   12 rue  \n",
+			"own": [
+				{
+					"trigger": "adr",
+					"output": "12 rue",
+					"flags": 1
+				}
+			]
+		},
 		{
 			"from": "sans signe\n = rien\n= rien\nvide = \nvide =\n\nbon = oui\n",
-			"own": [["bon", "oui"]],
-			"to": "bon = oui\n"
+			"own": [
+				{
+					"trigger": "bon",
+					"output": "oui",
+					"flags": 1
+				}
+			]
 		},
-		{ "from": "", "own": [] }
+		{
+			"from": "",
+			"own": []
+		},
+		{
+			"from": "[]",
+			"own": []
+		},
+		{
+			"from": "[ = crochet\n",
+			"own": [
+				{
+					"trigger": "[",
+					"output": "crochet",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "[{ = accolade\n",
+			"own": [
+				{
+					"trigger": "[{",
+					"output": "accolade",
+					"flags": 1
+				}
+			]
+		},
+		{
+			"from": "[{\"trigger\":\"a = b\",\"output\":\" C:\\\\new \",\"flags\":28},{\"flags\":0,\"output\":\"é\\n\",\"trigger\":\"é★\"}]",
+			"own": [
+				{
+					"trigger": "a = b",
+					"output": " C:\\new ",
+					"flags": 28
+				},
+				{
+					"trigger": "é★",
+					"output": "é\n",
+					"flags": 0
+				}
+			]
+		}
 	]
 }

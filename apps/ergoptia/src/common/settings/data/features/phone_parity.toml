@@ -250,8 +250,8 @@ android = { status = "cannot", reason = "Programmable hotstrings run user code w
 ios = { status = "cannot", reason = "A keyboard extension may not run downloaded code (App Store rule 2.5.2)." }
 
 [rules."hotstrings.personal"]
-android = { status = "partial", evidence = "android/Store.java#mine", reason = "The phone has one list of the user's own hotstrings, not the computer's personal files by theme." }
-ios = { status = "partial", evidence = "ios/app/HotstringsView.swift#hotstrings of the user", reason = "The phone has one list of the user's own hotstrings, not the computer's personal files by theme." }
+android = { status = "partial", evidence = "android/OwnPage.java#file that goes to a computer", reason = "The phone has one list of the user's own hotstrings, which a computer's file fills and which gives one back, not the computer's personal files by theme." }
+ios = { status = "partial", evidence = "ios/app/OwnFileRows.swift#file of hotstrings that comes from a computer", reason = "The phone has one list of the user's own hotstrings, which a computer's file fills and which gives one back, not the computer's personal files by theme." }
 
 [rules."hotstrings.dictionary"]
 android = { status = "have", evidence = "android/Predictor.java#shared dictionary engine" }
@@ -462,11 +462,11 @@ android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "cannot", reason = "Apple lets a keyboard open no application but the settings of iOS." }
 
 [rules."shortcuts.keyboard.meta_star"]
-android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
+android = { status = "have", evidence = "android/OwnPage.java#OWN_TITLE" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }
 
 [rules."shortcuts.keyboard.secondary_star"]
-android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
+android = { status = "have", evidence = "android/OwnPage.java#OWN_TITLE" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }
 
 [rules."shortcuts.keyboard.secondary_i"]
@@ -974,11 +974,11 @@ android = { status = "have", evidence = "android/Web.java#static boolean on(Shar
 ios = { status = "could", reason = "A page of the keyboard that searches GIPHY and Klipy with the user's own key, once « Full Access » is on." }
 
 [rules."sg_actions.open_hotstrings_editor"]
-android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
+android = { status = "have", evidence = "android/OwnPage.java#OWN_TITLE" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }
 
 [rules."sg_actions.open_personal_hotstrings"]
-android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
+android = { status = "have", evidence = "android/OwnPage.java#OWN_TITLE" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }
 
 [rules."sg_actions.open_hotstrings_settings"]

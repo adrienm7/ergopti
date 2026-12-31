@@ -86,3 +86,4 @@ helpers.describe("last word typed: lock and sleep (macOS)", function()
 		package.loaded["hotstrings.engine.catalogue.typed_word_owner"] = saved
 	end)
 end)
+require("tests.lua.hotstrings.editor.phone_exchange_contract").run(require("tests.helpers"))

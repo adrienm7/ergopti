@@ -1,5 +1,6 @@
 package keyboard;
 
+import ergopti.hotstrings.Exchange;
 import java.nio.file.*;
 import java.util.*;
 import org.json.*;
@@ -19,17 +20,25 @@ public class OwnHotstringsTest {
 		JSONArray cases = new JSONObject(
 			new String(Files.readAllBytes(Paths.get(System.getProperty("ergopti.touch"), "own_vectors.json")), "UTF-8")
 		).getJSONArray("cases");
-		Assert.assertTrue(cases.length() > 8);
+		Assert.assertTrue(cases.length() > 13);
 		for (int i = 0; i < cases.length(); i++) {
 			JSONObject x = cases.getJSONObject(i);
 			String from = x.getString("from");
-			List<String[]> own = Mine.read(from);
-			JSONArray read = new JSONArray();
-			for (String[] one : own) read.put(new JSONArray(Arrays.asList(one)));
-			Assert.assertEquals(from, x.getJSONArray("own").toString(), read.toString());
-			Assert.assertEquals(from, x.optString("to", from), Mine.write(own));
-			for (String[] one : own) Assert.assertFalse(one[0], Mine.cut(one[0]));
+			List<Exchange.Entry> own = Mine.read(from);
+			List<String> told = new ArrayList<>();
+			for (int j = 0; j < x.getJSONArray("own").length(); j++) {
+				JSONObject one = x.getJSONArray("own").getJSONObject(j);
+				told.add(one.getString("trigger") + "\t" + one.getString("output") + "\t" + one.getInt("flags"));
+			}
+			Assert.assertEquals(from, told, said(own));
+			Assert.assertEquals(from, told, said(Mine.read(Mine.write(own))));
 		}
+	}
+
+	private static List<String> said(List<Exchange.Entry> all) {
+		List<String> l = new ArrayList<>();
+		for (Exchange.Entry e : all) l.add(e.trigger + "\t" + e.output + "\t" + e.flags);
+		return l;
 	}
 
 	/** Such an abbreviation is found like another once typed. */
@@ -41,12 +50,5 @@ public class OwnHotstringsTest {
 		for (Hotstrings.Entry e : Store.hotstrings(c).all) if ("⇒".equals(e.output)) found = e;
 		Assert.assertNotNull(found);
 		Assert.assertEquals("=>★", found.trigger);
-	}
-
-	/** Only a sign between two spaces would cut it when it is read again. */
-	@Test
-	public void whatWouldCutAnAbbreviation() {
-		Assert.assertTrue(Mine.cut("a = b"));
-		for (String fine : new String[] { "=", "=>", "a =", "= b", "a=b" }) Assert.assertFalse(fine, Mine.cut(fine));
 	}
 }

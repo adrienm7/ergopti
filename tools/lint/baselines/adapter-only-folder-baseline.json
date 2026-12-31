@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 1534,
-		"total": 14635,
+		"files": 1533,
+		"total": 14626,
 		"number_constant": 2015,
 		"word_list": 679,
-		"text": 10881,
+		"text": 10872,
 		"regex": 1060
 	},
 	"files": {
@@ -315,7 +315,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Reglages.java": {
 			"number_constant": 6,
-			"text": 145,
+			"text": 139,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Roles.java": {
@@ -336,7 +336,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/Selected.java": {
 			"number_constant": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sorted.java": {
 			"number_constant": 2,
@@ -530,9 +530,6 @@
 		},
 		"apps/ergoptia/src/ios/src/app/HomeView.swift": {
 			"text": 4
-		},
-		"apps/ergoptia/src/ios/src/app/HotstringsView.swift": {
-			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/app/KeysView.swift": {
 			"text": 1

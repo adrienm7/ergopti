@@ -61,7 +61,10 @@ template placeholders, the personal and extension sources, the language packs
 and the priority tiers. `src/<os>/` holds each driver's side: how it loads the
 rules, watches the keys and types the output. The Windows side is an AutoHotkey
 engine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay
-the same vectors, so the four engines hold one contract. The hotstring menus,
+the same vectors, so the four engines hold one contract. `src/android/engine` and
+`src/ios/engine` read and write the personal file of a computer for the phone
+keyboards, on `phone_exchange.cases.json`, which the computers replay too; the
+phones match with an engine of their app. The hotstring menus,
 the editor and the palette are views and stay in the app.
 
 The drivers still `require("hotstrings.engine.…")` and the tests still read

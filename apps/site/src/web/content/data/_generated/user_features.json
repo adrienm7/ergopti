@@ -2716,7 +2716,7 @@
 				"en": {
 					"name": "Your own abbreviations",
 					"summary": "Select a text, add it, and a few letters write it from then on.",
-					"details": "They are kept in plain files that can be copied to another computer. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.",
+					"details": "They are kept in plain files that can be copied to another computer or to a phone. An editor adds, sorts and tests them, and the lists of other text expanders can be imported.",
 					"keywords": [
 						"custom snippets",
 						"signature",
@@ -2728,7 +2728,7 @@
 				"fr": {
 					"name": "Des abréviations personnelles",
 					"summary": "Un texte sélectionné puis ajouté s’écrit ensuite en quelques lettres.",
-					"details": "Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.",
+					"details": "Elles sont gardées dans de simples fichiers, à copier sur un autre ordinateur ou sur un téléphone. Un éditeur les ajoute, les range et les essaie, et les listes d’autres outils du même genre s’importent.",
 					"keywords": [
 						"modèles",
 						"signature",
@@ -2855,7 +2855,7 @@
 				"en": {
 					"name": "Abbreviations on the phone",
 					"summary": "A few letters and the ★ key write the whole word, and the bar shows it first.",
-					"details": "Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on.",
+					"details": "Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on. Your own come from the file of a computer and go back to it: what the phone cannot do is named, and nothing you already have is replaced without asking.",
 					"example": "bjr★ writes “bonjour”.",
 					"keywords": [
 						"hotstring",
@@ -2868,7 +2868,7 @@
 				"fr": {
 					"name": "Abréviations sur le téléphone",
 					"summary": "Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.",
-					"details": "Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Une liste d’abréviations anglaises peut être activée.",
+					"details": "Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Une liste d’abréviations anglaises peut être activée. Les abréviations personnelles viennent du fichier d’un ordinateur et y retournent : ce que le téléphone ne sait pas faire est nommé, et rien de ce qui s’y trouve déjà n’est remplacé sans question.",
 					"example": "bjr★ écrit « bonjour ».",
 					"keywords": [
 						"abréviation",

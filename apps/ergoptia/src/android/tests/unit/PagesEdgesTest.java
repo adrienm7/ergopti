@@ -74,7 +74,7 @@ public class PagesEdgesTest extends Options {
 		}
 	}
 
-	/** A file nobody can write says so, on both pages that export; the words and the settings stay. */
+	/** A file nobody can write says so, on every page that exports; the words and the settings stay. */
 	@Test
 	public void aFileThatIsClosed() throws Exception {
 		open(1170);
@@ -87,6 +87,7 @@ public class PagesEdgesTest extends Options {
 		int[][] all = {
 			{ Reglages.WORDS, WordsPage.EXPORT },
 			{ Reglages.BACKUP, BackupPage.SAVE },
+			{ Reglages.HOTSTRINGS, OwnPage.EXPORT },
 		};
 		for (int[] one : all) {
 			a.show(one[0]);

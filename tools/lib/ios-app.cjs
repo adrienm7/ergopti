@@ -38,6 +38,8 @@ const INPUTS = Object.freeze(
 		'{dictionary.package}/_generated/common/engine/words/',
 		'{dictionary.package}/tests/common/integration/replay_context_cases.lua',
 		'{tools.test}/lib/word-replay-lua.cjs',
+		'{hotstrings}/Package.swift',
+		'{hotstrings}/src/ios/',
 		'{tools.build}/ios.cjs',
 		'{tools.lib}/ios-app.cjs',
 		'{tools.lib}/ios-names.cjs',

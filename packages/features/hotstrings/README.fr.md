@@ -21,7 +21,7 @@ Le fichier `NOTICE.txt` du paquet contient les textes, et `section_licenses.json
 
 ## Rôle
 
-<!-- translates: d00aee4d3dac -->
+<!-- translates: b3d9da23ca33 -->
 
 Un hotstring remplace une abréviation tapée par son texte développé. Les pilotes macOS et Linux
 partagent ce moteur en Lua. Il reconnaît les abréviations et règle leurs conflits, puis gère les
@@ -30,7 +30,10 @@ extensions, des packs de langue et des niveaux de priorité. Le dossier `src/<os
 est propre à chaque pilote : la façon de charger les règles, de surveiller les touches et de taper
 le résultat. Windows a son propre moteur, en AutoHotkey, et le navigateur utilise
 `@ergopti/hotstrings-web` ; tous deux rejouent les mêmes vecteurs, si bien que les quatre moteurs
-respectent un seul contrat. Les menus des hotstrings, l’éditeur et la palette sont des vues et
+respectent un seul contrat. Les dossiers `src/android/engine` et `src/ios/engine` lisent et écrivent
+le fichier personnel d’un ordinateur, pour les claviers des téléphones. Leurs cas,
+`phone_exchange.cases.json`, sont aussi rejoués par les ordinateurs. Pour reconnaître les
+abréviations, chaque téléphone a le moteur de son application. Les menus des hotstrings, l’éditeur et la palette sont des vues et
 restent dans l’application.
 
 Les pilotes font toujours `require("hotstrings.engine.…")`, et les tests lisent encore les

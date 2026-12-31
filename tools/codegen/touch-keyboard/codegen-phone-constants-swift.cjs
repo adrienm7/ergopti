@@ -63,8 +63,8 @@ const FILES = Object.freeze([
 function literal(value, where) {
 	if (typeof value === 'number' && Number.isFinite(value))
 		return { type: Number.isInteger(value) ? 'Int' : 'Double', text: String(value) };
-	// JSON writes a control character as \u0000, which Swift spells otherwise: no text needs one.
-	if (typeof value === 'string' && !/\p{Cc}/u.test(value))
+	// JSON writes a control character as \u0000, which Swift spells otherwise, but a line and a tab as Swift does.
+	if (typeof value === 'string' && !/[^\P{Cc}\n\t]/u.test(value))
 		return { type: 'String', text: JSON.stringify(value) };
 	if (Array.isArray(value) && value.length > 0 && value.every((item) => typeof item === 'string'))
 		return {

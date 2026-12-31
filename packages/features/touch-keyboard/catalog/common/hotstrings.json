@@ -1,5 +1,10 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The families of hotstrings the phones offer, in this order, and whether each is on until the user chooses. An id is a family of the hotstrings catalog, or one of its sections (family.section), which then leaves its family.",
+	"_comment": "exchange: the file a phone gives to a computer, and what the computer calls the hotstrings in it. The phone keyboards read this file: Android compiles it in, iOS reads it. The families of hotstrings the phones offer, in this order, and whether each is on until the user chooses. An id is a family of the hotstrings catalog, or one of its sections (family.section), which then leaves its family. typedKeys: what each key of a computer (send_keys.json) writes in a text; a phone cannot write a hotstring that presses another one.",
+	"typedKeys": {
+		"enter": "\n",
+		"tab": "\t",
+		"space": " "
+	},
 	"families": [
 		{
 			"id": "distances_reduction.qu",
@@ -67,5 +72,11 @@
 			"hint": "Pensés pour Ergopti",
 			"on": false
 		}
-	]
+	],
+	"exchange": {
+		"header": "[_meta]\nsections_order = [\"telephone\"]\n\n[[telephone]]\n",
+		"file": "hotstrings-telephone.toml",
+		"codeDigits": 6,
+		"mostPriority": 100
+	}
 }

@@ -94,7 +94,10 @@ const INPUTS = Object.freeze(
 		// The spaces of French, and the cases of the computers that the phones replay.
 		'{ergoptia.shared}/hotstrings/data/typography.json',
 		'{packages}/features/hotstrings/tests/common/unit/',
+		'{packages}/features/hotstrings/src/android/engine/',
 		'{packages}/features/hotstrings/src/web/',
+		'{hotstrings.catalog}/common/catalogue/priority.json',
+		'{ergoptia.shared}/tests/corpus/toml/hotstring_reader_vectors.json',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',
 		// The shortcuts struck in a row: their engine, its cases, and the words of the window of the computers.

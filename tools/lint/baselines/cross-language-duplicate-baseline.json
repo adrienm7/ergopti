@@ -365,10 +365,6 @@
 			"sample": "the signing policy requires a signature but holds no key",
 			"systems": ["linux", "windows"]
 		},
-		"text:22a296308dad91e2": {
-			"sample": "Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie p",
-			"systems": ["android", "ios"]
-		},
 		"text:2309ec4147ed6894": {
 			"sample": "Moins l’index s’écarte de sa colonne, mieux c’est",
 			"systems": ["android", "ios"]
@@ -384,10 +380,6 @@
 		"text:2581c8e9bd8e121f": {
 			"sample": "no built-in delimiter has this key",
 			"systems": ["linux", "macos"]
-		},
-		"text:2702890e77974a71": {
-			"sample": "Abréviation, par exemple adr",
-			"systems": ["android", "ios"]
 		},
 		"text:2727c78d1cd2d96e": {
 			"sample": "the published signature is malformed",
