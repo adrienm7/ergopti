@@ -63,7 +63,10 @@ if (suite === ${JSON.stringify(suites[1])} && ${JSON.stringify(mode)} !== 'healt
   if (${JSON.stringify(mode)} === 'signal') process.kill(process.pid, 'SIGTERM');
   else process.exit(7);
  });
-} else healthy(suite);
+} else {
+ healthy(suite);
+ process.stderr.write('Ran 1 test in 0.001s\n\nOK\n');
+}
 `
 	);
 	const binarySource =

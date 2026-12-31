@@ -18,6 +18,7 @@ const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
 const { computedProperty, themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
+const { requireScripts } = require('./declared_scripts.cjs');
 
 /** Runs a function once per argument: the sources do not change while a test runs. */
 function once(load) {
@@ -236,6 +237,7 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 		script.runInContext(context, { timeout: HANG_BOUND_MS });
 		if (afterScript) afterScript(scripts[scripts.length - 1], context);
 	}
+	requireScripts(scripts, ['charts.js', 'answers.js']);
 	return {
 		context,
 		scripts,

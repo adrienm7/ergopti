@@ -1238,6 +1238,7 @@
 			"args": [
 				"--test",
 				"packages/layout/layouts/tests/web/unit/mutation_*.test.js",
+				"packages/layout/layouts/tests/common/unit/*.test.cjs",
 				"packages/layout/format/tests/common/unit/*.test.cjs"
 			],
 			"repro": "npm run test:layouts-format-behaviour"
@@ -1836,7 +1837,7 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1482,
+			"ordinal": 1484,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],

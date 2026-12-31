@@ -1,88 +1,15 @@
 {
 	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
 	"totals": {
-		"files": 210,
-		"total": 1601,
-		"branches": 807,
-		"functions": 125,
-		"lines": 669
+		"files": 157,
+		"total": 910,
+		"functions": 67,
+		"branches": 545,
+		"lines": 298
 	},
 	"files": {
-		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/android/tools/build-probe.cjs": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/android/tools/lint-app.cjs": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/android/tools/measure-frames.cjs": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/android/tools/measure-opening.cjs": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/AppLauncher.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/Crypto.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/FileSystem.spec.js": {
-			"branches": 1
-		},
 		"apps/ergoptia/src/common/core/ports/GraphicsRenderer.spec.js": {
-			"branches": 1,
 			"functions": 1
-		},
-		"apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/HttpClient.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/KeyState.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/MouseControl.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/NetworkInfo.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/Notifier.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/ProcessLifecycle.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/SecureFieldDetector.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/Storage.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/TextSender.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/TimerScheduler.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/TooltipRenderer.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/TrayMenu.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/WindowInfo.spec.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/core/ports/WindowManager.spec.js": {
-			"branches": 1
 		},
 		"apps/ergoptia/src/common/core/text/data/domain/Expander.spec.js": {
 			"branches": 1
@@ -112,9 +39,6 @@
 		},
 		"apps/ergoptia/src/common/ui/healthcheck/model.js": {
 			"branches": 2
-		},
-		"apps/ergoptia/src/common/ui/home_row/model.js": {
-			"branches": 3
 		},
 		"apps/ergoptia/src/common/ui/home_row/script.js": {
 			"functions": 1
@@ -147,9 +71,6 @@
 		"apps/ergoptia/src/common/ui/hotstring_import/plan/advise_texts.js": {
 			"branches": 1
 		},
-		"apps/ergoptia/src/common/ui/hotstring_import/plan/names.js": {
-			"branches": 1
-		},
 		"apps/ergoptia/src/common/ui/hotstring_import/plan/revert.js": {
 			"branches": 1
 		},
@@ -160,19 +81,13 @@
 			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/hotstring_import/wizard/page.js": {
-			"branches": 3
+			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/hotstring_palette/page/actions.js": {
 			"branches": 1
 		},
-		"apps/ergoptia/src/common/ui/hotstring_palette/page/view.js": {
-			"branches": 1
-		},
 		"apps/ergoptia/src/common/ui/hotstring_palette/search/history.js": {
 			"branches": 2
-		},
-		"apps/ergoptia/src/common/ui/hotstring_palette/search/text.js": {
-			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/hotstring_template.js": {
 			"branches": 7
@@ -183,17 +98,10 @@
 		"apps/ergoptia/src/common/ui/hotstrings_config_window/script.js": {
 			"branches": 7
 		},
-		"apps/ergoptia/src/common/ui/keyboard_map/board.js": {
-			"branches": 1
-		},
 		"apps/ergoptia/src/common/ui/keyboard_map/model.js": {
-			"branches": 11,
-			"lines": 1
+			"branches": 2
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/script.js": {
-			"branches": 1
-		},
-		"apps/ergoptia/src/common/ui/keyboard_map/view.js": {
 			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/words.js": {
@@ -248,10 +156,6 @@
 		"apps/ergotype/src/web/page.js": {
 			"branches": 7,
 			"lines": 2
-		},
-		"apps/lab/src/common/layout_try/typing.js": {
-			"branches": 9,
-			"lines": 5
 		},
 		"apps/lab/src/web/layout_editor/editor_page.js": {
 			"branches": 38
@@ -308,9 +212,6 @@
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
 			"branches": 7
 		},
-		"packages/features/dictionary/src/node/index.js": {
-			"branches": 1
-		},
 		"packages/features/emulator/src/web/demo/demo.js": {
 			"branches": 5,
 			"functions": 1,
@@ -359,9 +260,6 @@
 			"branches": 3,
 			"lines": 1
 		},
-		"packages/services/ai/src/common/index.js": {
-			"branches": 1
-		},
 		"packages/services/ai/src/macos/adapters/source_alias_owner.py": {
 			"branches": 1,
 			"lines": 1
@@ -409,11 +307,6 @@
 		"tools/build/build-features-manifest.js": {
 			"branches": 2
 		},
-		"tools/build/build-site-islands.cjs": {
-			"branches": 1,
-			"functions": 1,
-			"lines": 4
-		},
 		"tools/build/build-word-context.cjs": {
 			"branches": 1
 		},
@@ -437,11 +330,6 @@
 		"tools/build/stage-linux-network-runtime.py": {
 			"branches": 2,
 			"lines": 2
-		},
-		"tools/build/train-next-word.py": {
-			"branches": 17,
-			"functions": 9,
-			"lines": 119
 		},
 		"tools/ci/drills/rename-drill.cjs": {
 			"branches": 1
@@ -477,7 +365,7 @@
 			"branches": 1
 		},
 		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
-			"branches": 3,
+			"branches": 2,
 			"lines": 2
 		},
 		"tools/codegen/hotstrings/codegen-unicode-names.cjs": {
@@ -511,7 +399,7 @@
 			"lines": 1
 		},
 		"tools/dev/coordinator/merge-check-scans.cjs": {
-			"branches": 2
+			"branches": 1
 		},
 		"tools/dev/site/gen-demo-metrics.cjs": {
 			"branches": 1
@@ -598,51 +486,6 @@
 		"tools/lint/format.cjs": {
 			"branches": 1
 		},
-		"tools/maintainer/check-competitor-links.cjs": {
-			"branches": 32,
-			"functions": 8,
-			"lines": 43
-		},
-		"tools/maintainer/new-action.cjs": {
-			"branches": 14,
-			"functions": 1,
-			"lines": 11
-		},
-		"tools/maintainer/new-geometry.cjs": {
-			"branches": 13,
-			"functions": 1,
-			"lines": 14
-		},
-		"tools/maintainer/new-hotstring.cjs": {
-			"branches": 12,
-			"functions": 1,
-			"lines": 11
-		},
-		"tools/maintainer/new-locale-key.cjs": {
-			"branches": 3,
-			"functions": 1,
-			"lines": 8
-		},
-		"tools/maintainer/new-module.cjs": {
-			"branches": 3,
-			"functions": 1,
-			"lines": 10
-		},
-		"tools/maintainer/rename-folder.cjs": {
-			"branches": 51,
-			"functions": 12,
-			"lines": 71
-		},
-		"tools/maintainer/scaffold-lib.cjs": {
-			"branches": 12,
-			"functions": 4,
-			"lines": 25
-		},
-		"tools/maintainer/update-nixpkgs-pin.cjs": {
-			"branches": 4,
-			"functions": 2,
-			"lines": 16
-		},
 		"tools/maintainer/windows-live-checks-list.cjs": {
 			"branches": 1
 		},
@@ -659,38 +502,6 @@
 		"tools/mutation/go-lane.cjs": {
 			"branches": 1
 		},
-		"tools/mutation/in-memory/fresh.cjs": {
-			"functions": 1,
-			"lines": 2
-		},
-		"tools/mutation/in-memory/hook.cjs": {
-			"branches": 4
-		},
-		"tools/mutation/in-memory/judge.cjs": {
-			"branches": 9,
-			"functions": 2,
-			"lines": 3
-		},
-		"tools/mutation/in-memory/measure.cjs": {
-			"branches": 7,
-			"functions": 1
-		},
-		"tools/mutation/in-memory/pool.cjs": {
-			"branches": 1,
-			"functions": 3,
-			"lines": 2
-		},
-		"tools/mutation/in-memory/rank.cjs": {
-			"branches": 4
-		},
-		"tools/mutation/in-memory/store.cjs": {
-			"branches": 1
-		},
-		"tools/mutation/in-memory/worker.cjs": {
-			"branches": 17,
-			"functions": 9,
-			"lines": 26
-		},
 		"tools/mutation/modules/svelte-site/app/page.svelte.js": {
 			"branches": 4,
 			"functions": 9,
@@ -705,9 +516,6 @@
 		},
 		"tools/mutation/node-lane.cjs": {
 			"branches": 1,
-			"functions": 1
-		},
-		"tools/mutation/shell-lane.cjs": {
 			"functions": 1
 		},
 		"tools/prototypes/shared-core/core-tap-hold/tools/gen-data.cjs": {

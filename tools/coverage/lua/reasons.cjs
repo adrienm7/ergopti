@@ -36,7 +36,7 @@ function blocksOf(found, text) {
 	const lines = text.split('\n');
 	const silent = (line) => {
 		const code = (lines[line - 1] || '').trim();
-		return code === '' || code.startsWith('--') || CLOSES_ONLY.test(code);
+		return code.startsWith('--') || CLOSES_ONLY.test(code);
 	};
 	const blocks = [];
 	// The file itself is the function of line 0; its own lines say as much.

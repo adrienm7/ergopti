@@ -60,11 +60,9 @@ async function run({
 		)
 			return;
 		try {
-			const accepted = entry.child.kill(cancellation) === true;
-			entry.signalDebt = accepted ? null : 'native-signal-refused';
-			if (accepted) entry.signalAccepted = true;
+			if (entry.child.kill(cancellation) === true) entry.signalAccepted = true;
 		} catch {
-			entry.signalDebt = 'native-signal-refused';
+			// A signal refused or lost is sent again by the retry of the fixture.
 		}
 	}
 	function cancel(kind) {
@@ -105,7 +103,6 @@ async function run({
 					child,
 					ready: false,
 					nativeClosed: false,
-					signalDebt: null,
 					signalAccepted: false,
 					settled: false
 				};

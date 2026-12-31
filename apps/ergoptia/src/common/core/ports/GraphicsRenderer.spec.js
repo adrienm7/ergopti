@@ -157,7 +157,7 @@ function contractTestVectors() {
 		{
 			id: 'draw_bitmap_zero_is_noop',
 			description: 'drawBitmap(0, fn) is a safe no-op and does not throw.',
-			input: { handle: 0, drawFn: function (ctx) {} },
+			input: { handle: 0, drawFn: 'spy' },
 			assert: { no_exception: true }
 		},
 		{

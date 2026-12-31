@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4064,
-		"total": 17412,
-		"complex_function": 2984,
-		"dead_export": 370,
-		"long_function": 4866,
+		"files": 4060,
+		"total": 17390,
+		"complex_function": 2978,
+		"dead_export": 359,
+		"long_function": 4862,
 		"duplicate_block": 3282,
-		"long_file": 5603,
+		"long_file": 5602,
 		"import_cycle": 307
 	},
 	"files": {
@@ -13419,9 +13419,6 @@
 		"tools/site-seo/lib/site-pages.js": {
 			"long_function": 1
 		},
-		"tools/test/ahk-machine-lock.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/ahk-parallel.cjs": {
 			"complex_function": 2,
 			"long_file": 1,
@@ -13580,9 +13577,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13673,9 +13670,6 @@
 		"tools/test/lib/app-window-host.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/lib/change-features.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -13725,17 +13719,11 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
 		"tools/test/lib/page-images.cjs": {
 			"complex_function": 1
-		},
-		"tools/test/lib/script-assembly.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/lib/semantic-markup.cjs": {
 			"complex_function": 2,
@@ -13765,7 +13753,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
@@ -13775,7 +13762,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13804,7 +13790,6 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {
@@ -13851,7 +13836,6 @@
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-linux-xkb-source.cjs": {
@@ -15094,11 +15078,10 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 4,
-			"dead_export": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 19,
-			"long_function": 4
+			"long_function": 3
 		}
 	}
 }
