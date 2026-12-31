@@ -31,7 +31,7 @@ final class OpeningTests: XCTestCase {
 		let typist = Typist(
 			layout: try carried.layout(settings.layout, settings), hotstrings: hotstrings, spaces: try carried.spaces(),
 			rules: try carried.rules(), words: words, wraps: try carried.wraps(), target: field)
-		return (KeyboardModel(settings: settings, typist: typist, boards: try carried.boards(), target: field), hotstrings, field)
+		return (try KeyboardModel(settings: settings, typist: typist, boards: carried.boards(), target: field), hotstrings, field)
 	}
 
 	/// Against the time to put the same hotstrings in a plain table: like ours it takes memory and hashes texts, so a
