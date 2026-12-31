@@ -1,0 +1,79 @@
+{
+	"_comment": "What the phones speak: the language taken when theirs is none of ours, the other codes a phone gives to one of ours (« nb » and « nn » are Norwegian, « iw » is the Hebrew of older Android), and how each language counts whole numbers. A rule lists its forms in order: the first whose test holds is the one, and the last has no test. A test names what must be true of the number n, or of what is left of it after a division (« mod »): « in » and « out » hold the first number and the last. test-phone-texts.cjs compares every rule with ICU. ICU gives a form of their own to the round millions of French, Spanish, Italian and Portuguese (« un million de mots »): nothing here counts so far.",
+	"fallback": "en",
+	"aliases": { "nb": "no", "nn": "no", "iw": "he" },
+	"rules": {
+		"always": [{ "form": "other" }],
+		"one": [{ "form": "one", "tests": [{ "in": [1, 1] }] }, { "form": "other" }],
+		"zeroOne": [{ "form": "one", "tests": [{ "in": [0, 1] }] }, { "form": "other" }],
+		"czech": [
+			{ "form": "one", "tests": [{ "in": [1, 1] }] },
+			{ "form": "few", "tests": [{ "in": [2, 4] }] },
+			{ "form": "other" }
+		],
+		"polish": [
+			{ "form": "one", "tests": [{ "in": [1, 1] }] },
+			{
+				"form": "few",
+				"tests": [
+					{ "mod": 10, "in": [2, 4] },
+					{ "mod": 100, "out": [12, 14] }
+				]
+			},
+			{ "form": "many" }
+		],
+		"eastSlavic": [
+			{
+				"form": "one",
+				"tests": [
+					{ "mod": 10, "in": [1, 1] },
+					{ "mod": 100, "out": [11, 11] }
+				]
+			},
+			{
+				"form": "few",
+				"tests": [
+					{ "mod": 10, "in": [2, 4] },
+					{ "mod": 100, "out": [12, 14] }
+				]
+			},
+			{ "form": "many" }
+		],
+		"hebrew": [
+			{ "form": "one", "tests": [{ "in": [1, 1] }] },
+			{ "form": "two", "tests": [{ "in": [2, 2] }] },
+			{ "form": "other" }
+		],
+		"arabic": [
+			{ "form": "zero", "tests": [{ "in": [0, 0] }] },
+			{ "form": "one", "tests": [{ "in": [1, 1] }] },
+			{ "form": "two", "tests": [{ "in": [2, 2] }] },
+			{ "form": "few", "tests": [{ "mod": 100, "in": [3, 10] }] },
+			{ "form": "many", "tests": [{ "mod": 100, "in": [11, 99] }] },
+			{ "form": "other" }
+		]
+	},
+	"languages": {
+		"ar": "arabic",
+		"cs": "czech",
+		"da": "one",
+		"de": "one",
+		"en": "one",
+		"es": "one",
+		"fr": "zeroOne",
+		"he": "hebrew",
+		"hi": "zeroOne",
+		"it": "one",
+		"ja": "always",
+		"ko": "always",
+		"nl": "one",
+		"no": "one",
+		"pl": "polish",
+		"pt": "zeroOne",
+		"ru": "eastSlavic",
+		"sv": "one",
+		"tr": "one",
+		"uk": "eastSlavic",
+		"zh": "always"
+	}
+}

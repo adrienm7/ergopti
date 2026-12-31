@@ -54,6 +54,10 @@
 			"path": "catalog/common/dictation.json"
 		},
 		{
+			"task": "Translate a text of the Android and iOS applications",
+			"path": "locales"
+		},
+		{
 			"task": "Add a setting to the phone keyboards or change its default",
 			"path": "catalog/common/settings/pages.json"
 		},

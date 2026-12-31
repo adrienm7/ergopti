@@ -1,0 +1,280 @@
+{
+	"_comment": "How both phones read their texts (Catalogue.java, Catalogue.swift). languages: the list the build packs, a language on each line before the other codes a phone gives it, the first one taken when the phone speaks none of them; choices: the languages of a phone, in its order, and the one of the app; catalogues: how the language counts, a plain text, then a text with a form for each way of counting; counts: the form each number takes.",
+	"languages": [
+		"en",
+		"da",
+		"de",
+		"es",
+		"fr",
+		"it",
+		"nl",
+		"no nb nn",
+		"pl",
+		"pt",
+		"sv",
+		"tr",
+		"cs",
+		"ru",
+		"uk",
+		"he iw",
+		"ar",
+		"hi",
+		"zh",
+		"ja",
+		"ko"
+	],
+	"choices": [
+		{
+			"phone": ["fr-FR", "en-US"],
+			"answer": "fr"
+		},
+		{
+			"phone": ["pt-BR"],
+			"answer": "pt"
+		},
+		{
+			"phone": ["nb-NO"],
+			"answer": "no"
+		},
+		{
+			"phone": ["nn"],
+			"answer": "no"
+		},
+		{
+			"phone": ["iw-IL"],
+			"answer": "he"
+		},
+		{
+			"phone": ["he"],
+			"answer": "he"
+		},
+		{
+			"phone": ["zh-Hant-TW", "en-US"],
+			"answer": "zh"
+		},
+		{
+			"phone": ["zh_CN"],
+			"answer": "zh"
+		},
+		{
+			"phone": ["ca-ES", "es-ES"],
+			"answer": "es"
+		},
+		{
+			"phone": ["EN"],
+			"answer": "en"
+		},
+		{
+			"phone": ["ca-ES"],
+			"answer": "en"
+		},
+		{
+			"phone": ["e"],
+			"answer": "en"
+		},
+		{
+			"phone": [],
+			"answer": "en"
+		}
+	],
+	"catalogues": {
+		"ja": ["", "設定", "ja other"],
+		"en": ["0=1-1;", "Settings", "en one\u001fen other"],
+		"fr": ["0=0-1;", "Réglages", "fr one\u001ffr other"],
+		"cs": ["0=1-1;0=2-4;", "Nastavení", "cs one\u001fcs few\u001fcs other"],
+		"pl": ["0=1-1;10=2-4&100!12-14;", "Ustawienia", "pl one\u001fpl few\u001fpl many"],
+		"ru": ["10=1-1&100!11-11;10=2-4&100!12-14;", "Настройки", "ru one\u001fru few\u001fru many"],
+		"he": ["0=1-1;0=2-2;", "הגדרות", "he one\u001fhe two\u001fhe other"],
+		"ar": [
+			"0=0-0;0=1-1;0=2-2;100=3-10;100=11-99;",
+			"الإعدادات",
+			"ar zero\u001far one\u001far two\u001far few\u001far many\u001far other"
+		]
+	},
+	"counts": {
+		"ja": {
+			"0": "other",
+			"1": "other",
+			"2": "other",
+			"3": "other",
+			"4": "other",
+			"5": "other",
+			"10": "other",
+			"11": "other",
+			"12": "other",
+			"14": "other",
+			"21": "other",
+			"22": "other",
+			"25": "other",
+			"99": "other",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "other",
+			"111": "other",
+			"112": "other",
+			"122": "other"
+		},
+		"en": {
+			"0": "other",
+			"1": "one",
+			"2": "other",
+			"3": "other",
+			"4": "other",
+			"5": "other",
+			"10": "other",
+			"11": "other",
+			"12": "other",
+			"14": "other",
+			"21": "other",
+			"22": "other",
+			"25": "other",
+			"99": "other",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "other",
+			"111": "other",
+			"112": "other",
+			"122": "other"
+		},
+		"fr": {
+			"0": "one",
+			"1": "one",
+			"2": "other",
+			"3": "other",
+			"4": "other",
+			"5": "other",
+			"10": "other",
+			"11": "other",
+			"12": "other",
+			"14": "other",
+			"21": "other",
+			"22": "other",
+			"25": "other",
+			"99": "other",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "other",
+			"111": "other",
+			"112": "other",
+			"122": "other"
+		},
+		"cs": {
+			"0": "other",
+			"1": "one",
+			"2": "few",
+			"3": "few",
+			"4": "few",
+			"5": "other",
+			"10": "other",
+			"11": "other",
+			"12": "other",
+			"14": "other",
+			"21": "other",
+			"22": "other",
+			"25": "other",
+			"99": "other",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "other",
+			"111": "other",
+			"112": "other",
+			"122": "other"
+		},
+		"pl": {
+			"0": "many",
+			"1": "one",
+			"2": "few",
+			"3": "few",
+			"4": "few",
+			"5": "many",
+			"10": "many",
+			"11": "many",
+			"12": "many",
+			"14": "many",
+			"21": "many",
+			"22": "few",
+			"25": "many",
+			"99": "many",
+			"100": "many",
+			"101": "many",
+			"102": "few",
+			"103": "few",
+			"111": "many",
+			"112": "many",
+			"122": "few"
+		},
+		"ru": {
+			"0": "many",
+			"1": "one",
+			"2": "few",
+			"3": "few",
+			"4": "few",
+			"5": "many",
+			"10": "many",
+			"11": "many",
+			"12": "many",
+			"14": "many",
+			"21": "one",
+			"22": "few",
+			"25": "many",
+			"99": "many",
+			"100": "many",
+			"101": "one",
+			"102": "few",
+			"103": "few",
+			"111": "many",
+			"112": "many",
+			"122": "few"
+		},
+		"he": {
+			"0": "other",
+			"1": "one",
+			"2": "two",
+			"3": "other",
+			"4": "other",
+			"5": "other",
+			"10": "other",
+			"11": "other",
+			"12": "other",
+			"14": "other",
+			"21": "other",
+			"22": "other",
+			"25": "other",
+			"99": "other",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "other",
+			"111": "other",
+			"112": "other",
+			"122": "other"
+		},
+		"ar": {
+			"0": "zero",
+			"1": "one",
+			"2": "two",
+			"3": "few",
+			"4": "few",
+			"5": "few",
+			"10": "few",
+			"11": "many",
+			"12": "many",
+			"14": "many",
+			"21": "many",
+			"22": "many",
+			"25": "many",
+			"99": "many",
+			"100": "other",
+			"101": "other",
+			"102": "other",
+			"103": "few",
+			"111": "many",
+			"112": "many",
+			"122": "many"
+		}
+	}
+}

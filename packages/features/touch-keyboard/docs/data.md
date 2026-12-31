@@ -9,6 +9,8 @@ emojis the computers. The [README](../README.md#data) describes the others.
   its name as written, then `|` and the words `words.txt` lacks. A language of `words.txt` starts with `#` and the
   place of its names there, and leaves a line empty when its name reads there as written.
 - `tuning.json`, `texts.json`: the numbers and the texts, outside of the settings, that both keyboards share.
+- `spoken.json`: the language an application takes when the phone speaks none of ours, the other codes of some of them,
+  and how each one counts.
 - `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
 - `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.
 - `boards/`: the boards of big keys, one file each, and their figures ([method](boards.md)). `build-boards.cjs`
@@ -26,3 +28,12 @@ emojis the computers. The [README](../README.md#data) describes the others.
 - `strikes.json`: what the settings of Android alone say of the shortcuts struck several times or in a row.
 - `drawn.json`: what a drawn word may be beside those of the dictionaries, such as « c’est » in one move.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
+
+## The texts in 21 languages
+
+`locales/<code>.json` holds what both applications say, flat keys in alphabetical order, `en.json` the reference. A
+counted text (`{count}`) has one form for each way its language counts, as `spoken.json` names them. A word the
+computers already say is written as they write it. `test-phone-texts.cjs` refuses a missing text, a name that is not
+filled, and a form too many or too few.
+
+The applications show the French of `texts.json` and `fresh_words.json` until every page reads these files.

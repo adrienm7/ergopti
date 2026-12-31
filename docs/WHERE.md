@@ -351,6 +351,7 @@ What the phone keyboards share: the emojis and their search words, the shapes, c
 - Change what the phones download by themselves, or how often they look for it: [`packages/features/touch-keyboard/catalog/common/language_files.json`](../packages/features/touch-keyboard/catalog/common/language_files.json)
 - Name what ends with a dot without ending a sentence: [`packages/features/touch-keyboard/catalog/common/typing.json`](../packages/features/touch-keyboard/catalog/common/typing.json)
 - Teach the dictation a sign or an order, in one of its languages: [`packages/features/touch-keyboard/catalog/common/dictation.json`](../packages/features/touch-keyboard/catalog/common/dictation.json)
+- Translate a text of the Android and iOS applications: [`packages/features/touch-keyboard/locales`](../packages/features/touch-keyboard/locales)
 - Add a setting to the phone keyboards or change its default: [`packages/features/touch-keyboard/catalog/common/settings/pages.json`](../packages/features/touch-keyboard/catalog/common/settings/pages.json)
 - Change what a ready-made profile of the phone keyboards sets: [`packages/features/touch-keyboard/catalog/common/settings/profiles.json`](../packages/features/touch-keyboard/catalog/common/settings/profiles.json)
 

@@ -707,6 +707,12 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-spoken",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/spoken.json"],
+			"version": 1,
+			"data_keys": ["aliases", "rules", "languages"]
+		},
+		{
 			"id": "touch-keyboard-caps-word",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/caps_word.json"],
 			"version": 1

@@ -6093,6 +6093,28 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-spoken": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"aliases": ["table"],
+				"aliases.*": ["string"],
+				"fallback": ["string"],
+				"languages": ["table"],
+				"languages.*": ["string"],
+				"rules": ["table"],
+				"rules.*": ["list"],
+				"rules.*[]": ["table"],
+				"rules.*[].form": ["string"],
+				"rules.*[].tests": ["list"],
+				"rules.*[].tests[]": ["table"],
+				"rules.*[].tests[].in": ["list"],
+				"rules.*[].tests[].in[]": ["number"],
+				"rules.*[].tests[].mod": ["number"],
+				"rules.*[].tests[].out": ["list"],
+				"rules.*[].tests[].out[]": ["number"]
+			}
+		},
 		"touch-keyboard-caps-word": {
 			"version": 1,
 			"shape": {

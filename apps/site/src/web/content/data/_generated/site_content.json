@@ -8464,6 +8464,10 @@
 					"path": "catalog/common/dictation.json"
 				},
 				{
+					"task": "Translate a text of the Android and iOS applications",
+					"path": "locales"
+				},
+				{
 					"task": "Add a setting to the phone keyboards or change its default",
 					"path": "catalog/common/settings/pages.json"
 				},
@@ -8552,6 +8556,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"The texts both phones share, in 21 languages (`locales/`), and how each language counts.",
 						"`searchEmoji` ranks as the phone keyboards do: whole words first, then the emojis most people write.",
 						"Contracted braille, French and English, and the English code letter by letter.",
 						"Boards of big keys, with their letters placed for one thumb or two, and the Morse and French braille codes.",
@@ -54432,7 +54437,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1506,
+			"js_checks": 1507,
 			"windows_ahk_files": 3988,
 			"macos_lua_files": 5723,
 			"linux_lua_files": 3464,
