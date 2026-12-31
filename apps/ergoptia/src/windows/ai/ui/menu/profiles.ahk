@@ -844,7 +844,7 @@ _LLM_Menu_SerializeAppProfileOverrides(Overrides) {
 		return ""
 	Rows := []
 	for AppName, ProfileId in Overrides {
-		; An unusable name normalises to "", so "" alone would pass the comparison.
+		; An unusable name normalizes to "", so "" alone would pass the comparison.
 		if AppName == "" || LLM_AppIdentity_Normalize(AppName) !== AppName
 				|| !(ProfileId is String) || ProfileId == ""
 			return false
@@ -978,7 +978,7 @@ LLM_Menu_PromptEditProfile(profile, Port := 0, OpeningSource := 0) {
  * the user can tweak it. The new profile inherits the built-in label
  * with a "(copy)" suffix and a fresh id so it never collides with the
  * source. Used by the "Cloner ce profil par défaut…" menu entry which
- * is the supported way to customise a built-in's system prompt.
+ * is the supported way to customize a built-in's system prompt.
  */
 LLM_Menu_CloneActiveBuiltinProfile() {
 	InheritedCritical := A_IsCritical
@@ -1011,7 +1011,7 @@ LLM_Menu_CloneActiveBuiltinProfile() {
 	if !Committed
 		return false
 	; Immediately open the edit dialog so the user lands directly into
-	; what they wanted: a customisable copy of the built-in prompt.
+	; what they wanted: a customizable copy of the built-in prompt.
 	LLM_Menu_PromptEditProfile(new_profile)
 	return true
 }
@@ -1058,7 +1058,7 @@ LLM_RecommendProfileForModel(model) {
 	info := LLM_GetModelInfo(model)
 	if (info["type"] == "completion")
 		return "raw"
-	; MoE models: the "active" parameter count drives runtime behaviour
+	; MoE models: the "active" parameter count drives runtime behavior
 	; much more than "total", so we gate the thresholds on the active count
 	; — falls back to total when active is missing.
 	effective := info.Has("active_b") && info["active_b"] > 0 ? info["active_b"] : info["params_b"]

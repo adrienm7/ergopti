@@ -354,7 +354,7 @@ last candidate. Limit triggers to word boundaries (item 1).
 ## 8. In-app benchmark button
 
 Built on 2026-12-07 for macOS: Debug > Tests > « Benchmark the AI runtimes »
-(`menu.debug.ai_runtime_benchmark`, `macos/ai/ui/benchmark.lua`). One click
+(`menu.debug.ai_runtime_benchmark`, `packages/services/ai/src/macos/ui/benchmark.lua`). One click
 lists the pairs of `packages/services/ai/catalog/common/benchmark.json` with what this Mac says
 about each (✓, or the reason: runtime or model not installed, not enough
 memory, not Apple silicon), asks before it starts, then for each runnable

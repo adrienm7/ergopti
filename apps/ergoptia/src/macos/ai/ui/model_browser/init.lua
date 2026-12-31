@@ -10,7 +10,7 @@
 --- instead of each maintaining its own (hs.chooser vs AHK ListView).
 ---
 --- FEATURES & RATIONALE:
---- 1. Native data proxy: the Lua backend builds the normalised model list from the
+--- 1. Native data proxy: the Lua backend builds the normalized model list from the
 ---    shared catalogue + the per-backend install scan and injects it via
 ---    evaluateJavaScript("injectModels(…)"), so the page never reads files itself.
 --- 2. Singleton window: a second M.open() while visible brings the window to front
@@ -143,7 +143,7 @@ end
 --- ==========================================
 -- =========================================
 
---- Builds the normalised catalogue payload the page expects.
+--- Builds the normalized catalogue payload the page expects.
 --- @param ctx table { presets, active_backend, active_model, models_mgr }.
 --- @return table { backend, active, models = { … } }.
 local function build_catalogue(ctx)
@@ -498,7 +498,7 @@ function M.is_open()
 	return _wv_committed == true
 end
 
--- Exposed for unit tests only — pure catalogue-normalisation helpers with no
+-- Exposed for unit tests only — pure catalogue-normalization helpers with no
 -- window/webview dependency, so the data shape the page consumes is locked down.
 M._parse_billions  = ModelCatalogue.parse_billions
 M._build_catalogue = build_catalogue

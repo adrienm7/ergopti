@@ -294,7 +294,7 @@ function M.new(ctx)
 	-- ===== 1.1) Model parameter helpers =====
 	-- =====================================================
 
-	--- Extracts and normalises the effective parameter counts from a model info table.
+	--- Extracts and normalizes the effective parameter counts from a model info table.
 	--- @param info table Model info dict (params, params_total, params_active, is_moe).
 	--- @return number effective_params  Active params (or total when not MoE).
 	--- @return boolean is_moe           True when the topology is Mixture-of-Experts.
@@ -377,7 +377,7 @@ function M.new(ctx)
 	end
 
 	--- Returns the currently active profile id, collapsing legacy aliases.
-	--- @return string Normalised profile id.
+	--- @return string Normalized profile id.
 	local function get_normalized_active_profile_id()
 		local pid = state.llm_active_profile or "basic"
 		if pid == "parallel" or pid == "parallel_simple" then return "basic" end

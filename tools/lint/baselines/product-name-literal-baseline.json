@@ -1045,10 +1045,10 @@
 		"apps/ergoptia/src/linux/vendor/fetch_vendor.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
 			"app": 2
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
@@ -1985,7 +1985,7 @@
 			"app": 7,
 			"reverse_dns": 1
 		},
-		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
+		"packages/services/ai/src/windows/ui/menu/init.ahk": {
 			"app": 2
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {

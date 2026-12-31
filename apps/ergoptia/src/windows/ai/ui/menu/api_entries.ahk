@@ -534,7 +534,7 @@ _LLM_Menu_ApiEntryTakesActive(Candidate, NewEntry, EditId) {
 
 ; Builds the async validation callback for an API save. The stable entry id and
 ; exact auxiliary owner prevent a later edit/delete/backend change from
-; relabelling or publishing this completion.
+; relabeling or publishing this completion.
 _LLM_Menu_MakeApiValidationHandler(Name, EntryId, Owner) {
 	return (reachable) => _LLM_Menu_OnApiValidationDone(
 		reachable, Name, EntryId, Owner)
@@ -2410,7 +2410,7 @@ _LLM_Menu_ShowApiManagedFailure(Owner, Info, NotifyFn := 0, PresentFn := 0) {
  * listed, or, while that listing is pending, refused or unavailable, the
  * provider's known models and a typed-id row with the reason as its hint
  * (LLM_ApiListingPlan, the port of common/ai/engine/api/model_listing.lua). An
- * entry without its key keeps one greyed row that offers the edit setting it.
+ * entry without its key keeps one grayed row that offers the edit setting it.
  * @param {Map} Rows Page rows by "<backend>`n<name>", filled.
  * @param {Array} Models Row JSON, filled.
  * @param {Map|Integer} Listings Listing state by entry id; 0 when never asked.
@@ -2431,7 +2431,7 @@ _LLM_Menu_ApiEntryPageRows(Rows, Models, Listings := 0) {
 		ProviderId := _LLM_MenuApiEntryGet(Entry, "Provider", "")
 		; The same token rule as the request path: an entry its endpoint
 		; would refuse, or whose restored key DPAPI cannot decrypt here, is
-		; greyed and offers only the edit that sets the key.
+		; grayed and offers only the edit that sets the key.
 		KeyMissing := LLM_ApiToken_Unusable(_LLM_MenuApiEntryGet(Entry, "Token", ""))
 			|| !LocalServerAuthEntryTokenAllowed(ProviderId,
 			_LLM_MenuApiEntryGet(Entry, "Token", ""), _LLM_MenuApiEntryGet(Entry, "BaseUrl", ""),
@@ -2507,7 +2507,7 @@ _LLM_Menu_ApiPageModelAction(EntryId, Model) {
 /**
  * Asks for a model id the provider serves but did not list, then makes it the
  * entry's model.
- * @returns {Boolean|Integer} The selection's result, false when cancelled or refused.
+ * @returns {Boolean|Integer} The selection's result, false when canceled or refused.
  */
 _LLM_Menu_PromptApiPageModel(EntryId, Configured, InputFn := Ui_InputBox) {
 	ib := InputFn.Call(t("menu.llm.api_prompt_model"), t("menu.llm.api_window_title"), "w420 h130", Configured)

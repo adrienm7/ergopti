@@ -7,8 +7,8 @@
 --- exposes the disabled-when-off policy to the macOS menu renderer
 --- (ai/ui/menu/init.lua). This is the SINGLE SOURCE OF TRUTH shared with
 --- the Windows renderer (windows .../menu_main.ahk), so the two menus can never
---- drift in their greying policy again — a greying mismatch between them
---- (backend/model wrongly greyed while the feature is off) is the exact bug this
+--- drift in their graying policy again — a graying mismatch between them
+--- (backend/model wrongly grayed while the feature is off) is the exact bug this
 --- file prevents.
 ---
 --- MOVED 2026-08-07: the rows used to live in a spec file of their own
@@ -46,8 +46,8 @@ local PLATFORM = "hs"
 
 --- Built-in fallback — mirrors the disabled_when_off policy the manifest declares.
 --- Pinned to the manifest by the contract test so the two cannot diverge; exists
---- only so a missing/corrupt manifest still yields a correctly-greyed menu.
---- false = stays usable while OFF; true = greyed while OFF.
+--- only so a missing/corrupt manifest still yields a correctly-grayed menu.
+--- false = stays usable while OFF; true = grayed while OFF.
 local FALLBACK_GREYS_WHEN_OFF = {
 	llm_model               = true,
 	llm_profile             = true,
@@ -89,7 +89,7 @@ local function load_policy()
 		if type(rows) == "table" then
 			policy = {}
 			for _, row in ipairs(rows) do
-				-- Only the settings rows carry a greying policy, and each declares
+				-- Only the settings rows carry a graying policy, and each declares
 				-- it: the separators, the commands and the boundary lists do not.
 				-- Reading the field rather than a row type keeps the policy when a
 				-- row changes type (the model and profile rows became `list`).
@@ -116,8 +116,8 @@ end
 
 --- Public policy queries.
 
---- Whether the given row greys out while the feature is OFF (its disabled_when_off
---- flag in the shared spec). Unknown ids default to true (grey) — the safe choice.
+--- Whether the given row grays out while the feature is OFF (its disabled_when_off
+--- flag in the shared spec). Unknown ids default to true (gray) — the safe choice.
 --- @param id string Row id from the manifest's llm_menu.
 --- @return boolean.
 function M.greys_when_off(id)

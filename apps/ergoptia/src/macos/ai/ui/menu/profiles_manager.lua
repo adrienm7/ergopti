@@ -232,7 +232,7 @@ end
 --- Activates a profile by id: prefers the injected deps.set_llm_profile path,
 --- otherwise mutates state, syncs the engine, persists and rebuilds the menu.
 --- Single source of truth for "select this profile" so the built-in rows
---- (single click) and the user-profile submenu share identical behaviour.
+--- (single click) and the user-profile submenu share identical behavior.
 --- @param deps table Global dependencies.
 --- @param state table Shared menu state.
 --- @param pid string Profile id to activate.
@@ -669,7 +669,7 @@ end
 --- Clones a built-in profile into an editable user profile and opens the editor.
 --- The built-in profiles in profiles.json ship with the driver and are read-only
 --- by design (any local edit would be overwritten on the next update), so cloning
---- into a user profile is the supported way to customise their prompt. Mirrors the
+--- into a user profile is the supported way to customize their prompt. Mirrors the
 --- AHK twin's LLM_Menu_CloneActiveBuiltinProfile helper.
 --- @param deps table Global dependencies.
 --- @param state table Shared menu state.
@@ -1060,7 +1060,7 @@ local function build_profile_menu(
 
 			-- A single click selects the profile directly — no nested "use this
 			-- profile" sub-item. Mirrors the AHK tray where clicking a built-in row
-			-- activates it (ui/menu/menu_llm/menu_profiles.ahk). Customising a built-in is
+			-- activates it (ui/menu/menu_llm/menu_profiles.ahk). Customizing a built-in is
 			-- still reachable via the "Clone active profile…" entry further down.
 			table.insert(rows, RowEntries.mark({
 				label    = display_label .. (profile.description and ("  —  " .. profile.description) or "") .. extra,

@@ -800,7 +800,7 @@ function M.build(ctx)
 	-- verdict. Unlike the add-time availability ping this proves the full
 	-- path: credentials, model id and body format. No entry state is mutated,
 	-- so no mutation lease is taken; a mid-flight entry change or delete
-	-- discards the verdict instead of relabelling it.
+	-- discards the verdict instead of relabeling it.
 	if active_entry then
 		local boundary_rows = ManifestMenu.template_rows("llm_api_active_boundary", {}, {}, {})
 		if not boundary_rows then return "", {} end

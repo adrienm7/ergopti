@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: LLM Warmup Controller
 --- DESCRIPTION:
---- Centralises all model pre-warming calls triggered on backend switches and
+--- Centralizes all model pre-warming calls triggered on backend switches and
 --- API entry changes. Wraps every warmup path with structured logging so a
 --- silent warmup failure is immediately visible in the log stream.
 ---

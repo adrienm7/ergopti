@@ -540,7 +540,7 @@ _LLM_Menu_StreamingSnapshot() {
  * Refuses an obsolete or unsupported checkbox before the canonical transaction.
  * @param {Map} Expected Exact owner captured during rendering.
  * @param {Func} Command Existing acknowledged native setting owner.
- * @returns {Integer} Boolean acknowledgement.
+ * @returns {Integer} Boolean acknowledgment.
  */
 _LLM_Menu_StreamingCommand(Expected, Command) {
 	Decision := LLM_DisplayStreamingIntent(Expected, _LLM_Menu_StreamingSnapshot())
@@ -623,7 +623,7 @@ LLM_Menu_BuildNavMenu() {
 
 /**
  * Row data for the navigation submenu.
- * Both rows are greyed below two predictions: with a single one there is
+ * Both rows are grayed below two predictions: with a single one there is
  * nothing to navigate between.
  * @returns {Array} The navigation and validation modifier rows.
  */
@@ -782,7 +782,7 @@ LLM_Menu_PromptNumeric(key, title, prompt) {
 ; Resolve the shared default for ``shared_key`` (e.g. "llm_debounce_ms") from the
 ; runtime ``LLM_Defaults`` map (populated from defaults.json — the single source).
 ; The per-call ``fallback`` is a last resort only for keys the loader does not
-; parse; the old hardcoded mirror map is gone. Centralised so every "Reset to N"
+; parse; the old hardcoded mirror map is gone. Centralized so every "Reset to N"
 ; row in the menu hits the same source (mirrors HS's llm_mod.DEFAULT_STATE reads).
 _LLM_DefaultFor(shared_key, fallback := "") {
 	global LLM_Defaults
@@ -804,7 +804,7 @@ _LLM_AssignAndRebuild(tray_key, value) {
  * Appends a "Reset to <default>" row immediately below a setting when the
  * current value differs from the shared default. Mirrors HS's pattern of
  * surfacing the reset only when it would do something — a non-default value
- * means the user has customised the setting, so the reset is now useful; an
+ * means the user has customized the setting, so the reset is now useful; an
  * at-default value means the reset would be a no-op and the row is hidden to
  * keep the menu compact. The label re-uses ``menu.llm.reset_label``.
  * @param {Array} Rows        Row array to append to.

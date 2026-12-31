@@ -11,7 +11,7 @@
 ---    delete — so init.lua never touches hotkey objects directly.
 --- 2. Profile Triggering: encapsulates the profile-swap-and-restore dance
 ---    (set active profile → fire prediction → restore previous profile).
---- 3. Shortcut Application: normalises raw mods/key pairs via shortcut_ui,
+--- 3. Shortcut Application: normalizes raw mods/key pairs via shortcut_ui,
 ---    tears down the old hotkey, and wires up the new one atomically.
 --- 4. Getter/Setter Closures: reads get_profile_hks so startup_controller can
 ---    reattach hotkeys without holding stale refs.
@@ -934,7 +934,7 @@ function M.new(ctx)
 		return result
 	end
 
-	--- Reconciles the owned shortcut set with terminal registrar acknowledgements.
+	--- Reconciles the owned shortcut set with terminal registrar acknowledgments.
 	--- Preference data is restored by the parent scope after runtime reconciliation.
 	--- @param snapshot table Native chord and delivery snapshot.
 	--- @return boolean settled No deferred shortcut publication is accepted.

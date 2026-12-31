@@ -70,7 +70,7 @@ end
 -- =============================
 
 --- Builds the trigger submenu: this panel answers what the rows ARE, and the
---- shared renderer materialises every one of them.
+--- shared renderer materializes every one of them.
 --- @param ctx table Context with fields: state, keymap, is_disabled,
 ---   save_prefs, update_menu, settings_mgr.
 --- @return table menu Populated trigger_menu table.
@@ -187,7 +187,7 @@ function M.build(ctx)
 	local disabled_label = string.format(i18n.get("menu.llm.disabled_in_label"), disabled_count, disabled_count > 1 and "s" or "")
 
 	-- AppPickerLib's rows. They are provider data since 2026-08-08, so they are
-	-- materialised by the renderer like everything else in this panel.
+	-- materialized by the renderer like everything else in this panel.
 	local exclusion_menu = AppPickerLib.build_menu(
 		state.llm_disabled_apps,
 		function(new_list)

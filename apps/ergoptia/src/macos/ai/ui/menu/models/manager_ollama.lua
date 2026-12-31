@@ -226,7 +226,7 @@ function M.new(deps, presets, ram_getter)
 			end,
 			resume = function()
 				-- A rollback may ask to reopen ACTIVE immediately after pause() retained
-				-- an ambiguous native owner. Refuse without re-signalling it; the retained
+				-- an ambiguous native owner. Refuse without re-signaling it; the retained
 				-- PAUSE step is the sole retry edge for that identical capability.
 				if maintenance_pause_settled ~= true then return false end
 				maintenance_pause_owned = false
@@ -2255,7 +2255,7 @@ function M.new(deps, presets, ram_getter)
 	--- Verifies if the target model is installed, triggering the download prompt otherwise.
 	--- @param target_model string The model to check.
 	--- @param on_success function Callback executed when ready.
-	--- @param on_cancel function Callback executed when cancelled.
+	--- @param on_cancel function Callback executed when canceled.
 	--- @param opts table|nil Options: `silent_notifications` (boolean) suppresses repair toasts.
 	function obj.create_requirement_owner(label)
 		return requirement_registry.create_owner(label)

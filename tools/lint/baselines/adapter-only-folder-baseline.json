@@ -672,24 +672,6 @@
 			"text": 1,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/parent.lua": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
 			"text": 6,
 			"word_list": 1
@@ -1237,84 +1219,6 @@
 		},
 		"apps/ergoptia/src/linux/updater/ui/update_check.lua": {
 			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
-			"number_constant": 1,
-			"text": 52
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"text": 25
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx.lua": {
-			"number_constant": 1,
-			"text": 34
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua": {
-			"number_constant": 8,
-			"text": 162
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_hf.lua": {
-			"text": 54
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_server.lua": {
-			"text": 144
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
-			"number_constant": 4,
-			"text": 108
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/selector_page.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/switcher.lua": {
-			"number_constant": 6,
-			"text": 71
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/agent_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/api_panel.lua": {
-			"text": 45
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/backend_panel.lua": {
-			"text": 26
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/local_server_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/streaming_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/trigger_panel.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/prediction_lock_registry.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/profiles_manager.lua": {
-			"text": 40
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope_runtime.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/settings_manager.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/startup_controller.lua": {
-			"text": 37
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/trigger_orchestrator.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/ui/owned_runtime_install.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/python_runtime_offer.lua": {
-			"text": 2
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"text": 3
@@ -2047,83 +1951,6 @@
 			"number_constant": 3,
 			"regex": 1,
 			"text": 57
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/_index.ahk": {
-			"number_constant": 4
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/actions.ahk": {
-			"text": 16
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/agent.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": {
-			"number_constant": 1,
-			"regex": 5,
-			"text": 46,
-			"word_list": 7
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/aux_ownership.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/backend_lifecycle.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/build_coordinator.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/enable_admission.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/hotkey_identity.ahk": {
-			"regex": 6,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
-			"number_constant": 2,
-			"text": 10
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/menu_main.ahk": {
-			"text": 5
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/models/models.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/panels/local_server_panel.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/persist.ahk": {
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/profiles.ahk": {
-			"regex": 1,
-			"text": 21
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/settings.ahk": {
-			"number_constant": 2,
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/tab_accept.ahk": {
-			"regex": 1,
-			"text": 12,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/transactions.ahk": {
-			"text": 59
-		},
-		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/prompt_editor/init.ahk": {
-			"number_constant": 3,
-			"text": 3
 		},
 		"apps/ergoptia/src/windows/apps/ui/menu/apps.ahk": {
 			"word_list": 1
@@ -4493,6 +4320,24 @@
 			"number_constant": 1,
 			"text": 1
 		},
+		"packages/services/ai/src/linux/ui/enable_refusal.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/backend_rows.lua": {
+			"number_constant": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/llm.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/parent.lua": {
+			"word_list": 2
+		},
+		"packages/services/ai/src/linux/ui/model_browser/bridge.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/linux/ui/prompt_editor/bridge.lua": {
+			"text": 1
+		},
 		"packages/services/ai/src/macos/adapters/managed_ollama_daemon.lua": {
 			"number_constant": 1,
 			"text": 3
@@ -4645,6 +4490,84 @@
 		},
 		"packages/services/ai/src/macos/engine/runtimes/mtplx.lua": {
 			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
+			"number_constant": 1,
+			"text": 52
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
+			"text": 25
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx.lua": {
+			"number_constant": 1,
+			"text": 34
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_download.lua": {
+			"number_constant": 8,
+			"text": 162
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_hf.lua": {
+			"text": 54
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_server.lua": {
+			"text": 144
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_ollama.lua": {
+			"number_constant": 4,
+			"text": 108
+		},
+		"packages/services/ai/src/macos/ui/menu/models/selector_page.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/models/switcher.lua": {
+			"number_constant": 6,
+			"text": 71
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/agent_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/api_panel.lua": {
+			"text": 45
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/backend_panel.lua": {
+			"text": 26
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/local_server_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/streaming_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/trigger_panel.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/prediction_lock_registry.lua": {
+			"text": 10
+		},
+		"packages/services/ai/src/macos/ui/menu/profiles_manager.lua": {
+			"text": 40
+		},
+		"packages/services/ai/src/macos/ui/menu/scope.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/scope_runtime.lua": {
+			"text": 4
+		},
+		"packages/services/ai/src/macos/ui/menu/settings_manager.lua": {
+			"text": 19
+		},
+		"packages/services/ai/src/macos/ui/menu/startup_controller.lua": {
+			"text": 37
+		},
+		"packages/services/ai/src/macos/ui/menu/trigger_orchestrator.lua": {
+			"text": 19
+		},
+		"packages/services/ai/src/macos/ui/owned_runtime_install.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/python_runtime_offer.lua": {
+			"text": 2
 		},
 		"packages/services/ai/src/windows/adapters/automation.ahk": {
 			"text": 1
@@ -4875,6 +4798,83 @@
 			"text": 1
 		},
 		"packages/services/ai/src/windows/off_variant.ahk": {
+			"number_constant": 3,
+			"text": 3
+		},
+		"packages/services/ai/src/windows/ui/menu/_index.ahk": {
+			"number_constant": 4
+		},
+		"packages/services/ai/src/windows/ui/menu/actions.ahk": {
+			"text": 16
+		},
+		"packages/services/ai/src/windows/ui/menu/agent.ahk": {
+			"text": 2
+		},
+		"packages/services/ai/src/windows/ui/menu/api_entries.ahk": {
+			"number_constant": 1,
+			"regex": 5,
+			"text": 46,
+			"word_list": 7
+		},
+		"packages/services/ai/src/windows/ui/menu/aux_ownership.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/backend_lifecycle.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/build_coordinator.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/enable_admission.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/hotkey_identity.ahk": {
+			"regex": 6,
+			"text": 3
+		},
+		"packages/services/ai/src/windows/ui/menu/init.ahk": {
+			"number_constant": 2,
+			"text": 10
+		},
+		"packages/services/ai/src/windows/ui/menu/menu_main.ahk": {
+			"text": 5
+		},
+		"packages/services/ai/src/windows/ui/menu/models/models.ahk": {
+			"number_constant": 1,
+			"regex": 2,
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/panels/local_server_panel.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/persist.ahk": {
+			"text": 8
+		},
+		"packages/services/ai/src/windows/ui/menu/profiles.ahk": {
+			"regex": 1,
+			"text": 21
+		},
+		"packages/services/ai/src/windows/ui/menu/settings.ahk": {
+			"number_constant": 2,
+			"text": 7,
+			"word_list": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/tab_accept.ahk": {
+			"regex": 1,
+			"text": 12,
+			"word_list": 2
+		},
+		"packages/services/ai/src/windows/ui/menu/transactions.ahk": {
+			"text": 59
+		},
+		"packages/services/ai/src/windows/ui/model_browser/init.ahk": {
+			"number_constant": 1,
+			"regex": 1,
+			"text": 4,
+			"word_list": 1
+		},
+		"packages/services/ai/src/windows/ui/prompt_editor/init.ahk": {
 			"number_constant": 3,
 			"text": 3
 		},

@@ -47,7 +47,7 @@ local ApiMlx           = require("ai.engine.api.mlx")
 local StartupCtrl      = require("ai.ui.menu.startup_controller")
 local TriggerOrch      = require("ai.ui.menu.trigger_orchestrator")
 -- Shared cross-platform layout spec (the menu manifest's llm_menu key): the
--- single source of truth for which rows grey out while the feature is OFF, consumed
+-- single source of truth for which rows gray out while the feature is OFF, consumed
 -- identically by the Windows renderer so the two menus can never drift again.
 local MenuLayout       = require("ai.ui.menu.layout")
 local ManifestMenu     = require("menu.engine.manifest_menu")
@@ -1044,14 +1044,14 @@ local function create_menu(deps)
 				Logger.debug(LOG, "Building LLM menu item (build_item)…")
 				local paused = deps.script_control and type(deps.script_control.is_paused) == "function" and deps.script_control.is_paused() or false
 				-- A pause stops typing, not configuration (EDD-1): the settings rows
-				-- grey only when the AI is off; the model, profile and switch rows
+				-- gray only when the AI is off; the model, profile and switch rows
 				-- still read the pause.
 				local is_disabled = not state.llm_enabled
 				Logger.debug(LOG, string.format("Menu state: paused=%s, llm_enabled=%s, is_disabled=%s", tostring(paused), tostring(state.llm_enabled), tostring(is_disabled)))
 				-- Rows are supplied as DATA under the `list` id the manifest declares
 				-- them with, and the SHARED renderer places and draws them. The order
 				-- was the one thing the shared spec always claimed to own and only
-				-- Windows honoured: this menu inserted its rows as it built them, so
+				-- Windows honored: this menu inserted its rows as it built them, so
 				-- the model row sat ninth here and second there, from one description.
 				local group_builders = {}
 				local list_providers = {
@@ -1422,7 +1422,7 @@ local function create_menu(deps)
 				-- drawn inside the submenu, as on Windows and Linux.
 				--
 				-- Always registered. While paused, or before the activation owner
-				-- exists, the switch cannot run its transaction: the row is greyed
+				-- exists, the switch cannot run its transaction: the row is grayed
 				-- through the declared `llm_toggle_ready` key and a click is refused
 				-- with a log line, rather than the row vanishing from the submenu.
 				local function configuration_writable()
@@ -1927,8 +1927,8 @@ local function create_menu(deps)
 												return keymap.test_prediction()
 											end,
 											[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
-												-- A retained row rechecks what greyed it when it was built.
-												-- A pause does not grey it: a pause stops typing, not
+												-- A retained row rechecks what grayed it when it was built.
+												-- A pause does not gray it: a pause stops typing, not
 												-- configuration (EDD-1, maintainer decision 2026-11-12).
 												if not configuration_writable() then
 													Logger.warn(LOG, "AI settings restore refused: the configuration is protected from writes.")
@@ -2053,7 +2053,7 @@ local function create_menu(deps)
 								if _dw and type(_dw.focus) == "function" then
 										pcall(_dw.focus)
 								elseif _dw and type(_dw.is_active) == "function" and not _dw.is_active() then
-										-- Window was closed without cancelling — download still runs in background
+										-- Window was closed without canceling — download still runs in background
 										pcall(notifications.notify, i18n.get("menu.llm.download_window_lost"), i18n.get("menu.llm.download_window_lost_body"), "info")
 								end
 						end,

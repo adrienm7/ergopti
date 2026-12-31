@@ -630,7 +630,7 @@ _PromptEdWeb_PersistProfile(EditId, Epoch, Name, Batch, Prompt, Port := 0) {
 	Source := _PromptEdWeb_OpeningSource
 
 	if IsObject(_PromptEdWeb_PersistHook) {
-		; The hook represents the durable writer in behavioural tests. Preserve
+		; The hook represents the durable writer in behavioral tests. Preserve
 		; production ordering: detached mutation -> strict durable result -> live
 		; publication. A context repointed by the writer still keeps the accepted
 		; disk mutation, but the caller's post-save fence leaves its editor open.

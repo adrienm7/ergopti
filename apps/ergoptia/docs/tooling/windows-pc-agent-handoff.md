@@ -460,7 +460,7 @@ ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
    runtime layer expects the `no_ready_driver` skip line in a fixture clone.
 
 - Branch `feat/menu-no-dynamic` (retired `dynamic` menu rows) changed
-  `windows/ai/ui/menu/menu_main.ahk` without running AutoHotkey: the
+  `packages/services/ai/src/windows/ui/menu/menu_main.ahk` without running AutoHotkey: the
   model and profile rows are now `list` rows (`LLM_Menu_BuildSubmenu` passes
   `ListProviders` bound to `_LLM_Menu_EmitCapturedRow`, and
   `_LLM_MenuLayout_Rows` keeps the rows that declare `disabled_when_off`), and

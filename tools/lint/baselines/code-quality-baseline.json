@@ -1084,43 +1084,43 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
+		"packages/services/ai/src/linux/ui/enable_refusal.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/agent_rows.lua": {
+		"packages/services/ai/src/linux/ui/menu/agent_rows.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua": {
+		"packages/services/ai/src/linux/ui/menu/backend_rows.lua": {
 			"complex_function": 3,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
+		"packages/services/ai/src/linux/ui/menu/llm.lua": {
 			"complex_function": 4,
 			"duplicate_block": 3,
 			"long_file": 8,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/local_server_rows.lua": {
+		"packages/services/ai/src/linux/ui/menu/local_server_rows.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/parent.lua": {
+		"packages/services/ai/src/linux/ui/menu/parent.lua": {
 			"complex_function": 3
 		},
-		"apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua": {
+		"packages/services/ai/src/linux/ui/model_browser/bridge.lua": {
 			"complex_function": 5,
 			"import_cycle": 1,
 			"long_file": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua": {
+		"packages/services/ai/src/linux/ui/prompt_editor/bridge.lua": {
 			"complex_function": 3
 		},
-		"apps/ergoptia/src/linux/ai/ui/vision_parameter_prompt.lua": {
+		"packages/services/ai/src/linux/ui/vision_parameter_prompt.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
@@ -3357,157 +3357,157 @@
 			"complex_function": 2,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/activation_pause_owner.lua": {
+		"packages/services/ai/src/macos/ui/menu/activation_pause_owner.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
 			"complex_function": 7,
 			"import_cycle": 1,
 			"long_file": 17,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/custom_models.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/custom_models.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
 			"complex_function": 6,
 			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx.lua": {
 			"complex_function": 4,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_download.lua": {
 			"complex_function": 17,
 			"long_file": 25,
 			"long_function": 8
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_hf.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_hf.lua": {
 			"complex_function": 8,
 			"long_file": 9,
 			"long_function": 7
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_server.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_server.lua": {
 			"complex_function": 5,
 			"duplicate_block": 1,
 			"long_file": 13,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/manager_ollama.lua": {
 			"complex_function": 11,
 			"duplicate_block": 3,
 			"import_cycle": 1,
 			"long_file": 23,
 			"long_function": 13
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/mlx_repair_offer.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/mlx_repair_offer.lua": {
 			"complex_function": 2,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/selector_page.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/selector_page.lua": {
 			"complex_function": 4,
 			"import_cycle": 1,
 			"long_file": 6,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/switcher.lua": {
+		"packages/services/ai/src/macos/ui/menu/models/switcher.lua": {
 			"complex_function": 6,
 			"long_file": 12,
 			"long_function": 7
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/agent_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/agent_panel.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/api_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/api_panel.lua": {
 			"complex_function": 4,
 			"duplicate_block": 2,
 			"long_file": 8,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/backend_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/backend_panel.lua": {
 			"complex_function": 2,
 			"import_cycle": 1,
 			"long_file": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/local_server_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/local_server_panel.lua": {
 			"complex_function": 1,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/streaming_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/streaming_panel.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/trigger_panel.lua": {
+		"packages/services/ai/src/macos/ui/menu/panels/trigger_panel.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/prediction_lock_registry.lua": {
+		"packages/services/ai/src/macos/ui/menu/prediction_lock_registry.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/profiles_manager.lua": {
+		"packages/services/ai/src/macos/ui/menu/profiles_manager.lua": {
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 9,
 			"long_function": 6
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/requirement_operation_registry.lua": {
+		"packages/services/ai/src/macos/ui/menu/requirement_operation_registry.lua": {
 			"duplicate_block": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/runtime_install_offer.lua": {
+		"packages/services/ai/src/macos/ui/menu/runtime_install_offer.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope.lua": {
+		"packages/services/ai/src/macos/ui/menu/scope.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope_runtime.lua": {
+		"packages/services/ai/src/macos/ui/menu/scope_runtime.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/settings_manager.lua": {
+		"packages/services/ai/src/macos/ui/menu/settings_manager.lua": {
 			"complex_function": 2,
 			"long_file": 4,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/startup_controller.lua": {
+		"packages/services/ai/src/macos/ui/menu/startup_controller.lua": {
 			"complex_function": 7,
 			"long_file": 8,
 			"long_function": 6
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/trigger_orchestrator.lua": {
+		"packages/services/ai/src/macos/ui/menu/trigger_orchestrator.lua": {
 			"complex_function": 5,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/unreachable_backend_offer.lua": {
+		"packages/services/ai/src/macos/ui/menu/unreachable_backend_offer.lua": {
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/warmup_controller.lua": {
+		"packages/services/ai/src/macos/ui/menu/warmup_controller.lua": {
 			"duplicate_block": 2,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/model_browser/init.lua": {
+		"packages/services/ai/src/macos/ui/model_browser/init.lua": {
 			"complex_function": 2,
 			"long_file": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/macos/ai/ui/prompt_editor/init.lua": {
+		"packages/services/ai/src/macos/ui/prompt_editor/init.lua": {
 			"complex_function": 3,
 			"long_function": 1
 		},

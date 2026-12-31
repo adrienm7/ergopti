@@ -548,7 +548,7 @@ _LLM_MBW_ListingDone(ExpectedEpoch, EntryId, Listing) {
 
 /**
  * The selector payload as a JSON object literal. Ollama is the local backend,
- * MLX is listed greyed with its reason (it needs Apple silicon), and the API
+ * MLX is listed grayed with its reason (it needs Apple silicon), and the API
  * group holds the saved entries and the local servers that answer.
  * @returns {String}
  */
@@ -601,9 +601,9 @@ _LLM_MBW_BuildPayload() {
 	_LLM_Menu_ApiEntryPageRows(Rows, Models, _LLM_MBW_Listings)
 	_LLM_MBW_LocalServerRows(Rows, Tools, Models, ApiTools)
 
-	; A config.toml that refuses writes greys every backend with that cause.
+	; A config.toml that refuses writes grays every backend with that cause.
 	; Until Ollama is installed (its owned runtime on disk, or a server that
-	; answered) its rows stay greyed and its group offers the install.
+	; answered) its rows stay grayed and its group offers the install.
 	Blocked := _LLM_Menu_ConfigBlockReason()
 	; Like LLM_Deps_HasFailed above, the bootstrap owner is optional in the
 	; page-only children that load this owner without ollama_deps_checker.ahk.
@@ -700,7 +700,7 @@ global _LLM_MBW_InstallRefusedKey := ""
 
 /**
  * The install state the payload carries: a config.toml refusal or a pause
- * greys the button with that reason, and an offered install names why the
+ * grays the button with that reason, and an offered install names why the
  * last click did not start.
  * @param {String} Blocked The config.toml refusal key, or "".
  * @param {Boolean} Installed
@@ -814,7 +814,7 @@ _LLM_MBW_LocalServerRows(Rows, Tools, Models, ApiTools) {
 _LLM_MBW_InstallOllama() {
 	global _LLM_Menu, _LLM_MBW_InstallRefusedKey
 	; The runtime install starts what serves predictions, so it waits for the
-	; resume like the bridge (EDD-1): the page greys its button with
+	; resume like the bridge (EDD-1): the page grays its button with
 	; model_browser.install_paused, as on macOS, and a click a page painted
 	; before the pause still sends is told, never run.
 	if A_IsSuspended {
@@ -951,7 +951,7 @@ _LLM_MBW_OnWebMessage(ExpectedEpoch, Handler, Args) {
 	if !IsSet(Msg)
 		return
 
-	; `ready` is a page-lifecycle signal, not a user action: it must be honoured
+	; `ready` is a page-lifecycle signal, not a user action: it must be honored
 	; even while paused. Gating it here is what made the SafetyFlush path
 	; reachable, and that fallback then left the model table permanently empty.
 	if (Msg == "ready") {
