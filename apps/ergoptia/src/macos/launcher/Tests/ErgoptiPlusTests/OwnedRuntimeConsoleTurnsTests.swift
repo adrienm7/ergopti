@@ -247,7 +247,7 @@ final class OwnedRuntimeConsoleTurnsTests: XCTestCase {
 	// ===============================
 	// ===============================
 
-	/// A stop asked before the worker begins: it looks at nothing any more.
+	/// A stop asked before the worker begins: it looks at nothing any more, and nothing failed.
 	func testAStopAskedBeforeTheWorkerBeginsLooksAtNothing() throws {
 		var console: Console?
 		// The worker waits while this thread is in a question: there the start, then the stop, are asked.
@@ -262,8 +262,22 @@ final class OwnedRuntimeConsoleTurnsTests: XCTestCase {
 		console = owner
 		XCTAssertFalse(owner.requestStart(), "the outer question was answered no")
 		until("ended") { owner.retired() }
-		XCTAssertEqual(owner.failure(), .admission)
+		XCTAssertNil(owner.failure(), "asked for, not a failure")
 		XCTAssertEqual(times("leader"), 0)
+	}
+
+	/// A stop asked while the worker reads the account: nothing is prepared any more, and nothing failed.
+	func testAStopAskedBeforeThePreparationIsNoFailure() throws {
+		var console: Console?, prepared = false
+		let account = session.account, prepare = program.prepare
+		session.account = { user in console?.requestRetirement(); return account(user) }
+		program.prepare = { image, words, streams in self.locked { prepared = true }; return prepare(image, words, streams) }
+		let owner = try acquire()
+		console = owner
+		XCTAssertTrue(owner.requestStart())
+		until("ended") { owner.retired() }
+		XCTAssertNil(owner.failure(), "asked for, not a failure")
+		XCTAssertFalse(locked { prepared })
 	}
 
 	/// A stop asked while the child is prepared is the reason of its end, whoever that child is.
