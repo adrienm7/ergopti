@@ -34,6 +34,12 @@ local XDG_VARIABLES = {
 
 local TEMPORARY_ROOTS = { "/tmp", "/private/tmp", "/var/folders", "/private/var/folders" }
 
+--- Counts a folder as temporary for the rest of the process.
+--- @param path string Absolute path.
+function M.admit_temporary_root(path)
+	TEMPORARY_ROOTS[#TEMPORARY_ROOTS + 1] = path
+end
+
 local function normalised(path)
 	local spelling = tostring(path)
 	if package.config:sub(1, 1) == "\\" then spelling = spelling:gsub("\\", "/") end
@@ -65,7 +71,9 @@ function M.is_scratch(home, getenv)
 	return false
 end
 
-local function remove_tree(path)
+--- Removes a scratch folder of this process and all it holds.
+--- @param path string Absolute path.
+function M.remove_tree(path)
 	if package.config:sub(1, 1) == "\\" then
 		os.execute('rmdir /s /q "' .. path .. '" >nul 2>nul')
 	else
@@ -167,7 +175,7 @@ function M.isolate(env)
 	end
 	local posix = package.config:sub(1, 1) == "/"
 	if env then
-		env.getenv, env.exit = wrapped_getenv, function(...) remove_tree(scratch); return previous_exit(...) end
+		env.getenv, env.exit = wrapped_getenv, function(...) M.remove_tree(scratch); return previous_exit(...) end
 		if posix and env.exports_environment ~= true and env.popen and env.execute then
 			wrap_children(env, scratch, getenv)
 		end
@@ -183,7 +191,7 @@ function M.isolate(env)
 			end
 		end
 		os.getenv = wrapped_getenv
-		os.exit = function(...) remove_tree(scratch); return previous_exit(...) end
+		os.exit = function(...) M.remove_tree(scratch); return previous_exit(...) end
 	end
 	return scratch, true
 end

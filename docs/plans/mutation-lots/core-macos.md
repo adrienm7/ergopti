@@ -17,6 +17,15 @@ Closed on `mutation/core-shared-fin`, which took this lot over from
   entry or added on this branch were read by a second reader told to refute them.
 - No survivor is left, so there is no survivor list.
 
+## Doubtful kills judged again (31 December, branch `mutation/doubtful_kills_macos`)
+
+The mutants reached by a test that could fail beside others were judged again without any kept verdict, each kill confirmed by
+a second run: 1,044 mutants, 1,031 killed, 1 out of time, 12 listed equivalents alive again. No kill fell. One kill rests on
+such a test alone, `test_toml_cache.lua`: by hand, red five times out of five with the mutant, green five out of five without.
+
+On the repaired tool, the 235 listed equivalents were judged again against every test that reaches them: all alive, and no
+numbered entry moved. The 9 mutants on lines changed since the last pass (`3f9a3d627a`) are killed.
+
 ## Last pass (30 December)
 
 Until 29 December the tool did not list the statements that share a line in Lua. Only those

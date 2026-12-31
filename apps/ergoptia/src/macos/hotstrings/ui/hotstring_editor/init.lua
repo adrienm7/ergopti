@@ -202,9 +202,8 @@ local function ensure_file()
 	_opened_content = nil
 	if type(_toml_path) ~= "string" or _toml_path == "" then return false end
 
-	local read_ok, content, read_status = pcall(FileSystem.read_with_status, _toml_path)
-	-- A read that raised is told like one that answers an error.
-	if not read_ok then read_status = "error" end
+	-- A read that raised has no status: it is told like one that answers an error.
+	local _, content, read_status = pcall(FileSystem.read_with_status, _toml_path)
 	if read_status == "ok" and type(content) == "string" then
 		_source_snapshot, _opened_content = { status = "ok", content = content }, content
 		return true

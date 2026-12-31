@@ -1143,14 +1143,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 24,
-			"reason": "Occ 24 is the repeat-feature `return true` of the typed path: there star_validated is false, and try_repeat_feature refuses any event that does not match the magic key, so this return is never reached."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
 			"source": "_context_reconcile_quiet = false",
 			"original": "_context_reconcile_quiet = false",
 			"replacement": "do end",
@@ -5546,14 +5538,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
-			"source": "_source_snapshot = nil",
-			"original": "_source_snapshot = nil",
-			"replacement": "do end",
-			"occurrence": 6,
-			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
 			"source": "open_mode        = open_mode or \"menu\",",
 			"original": "\"menu\"",
 			"replacement": "\"\"",
@@ -5628,7 +5612,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 7,
+			"occurrence": 6,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -5681,7 +5665,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 8,
+			"occurrence": 7,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -5689,7 +5673,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 9,
+			"occurrence": 8,
 			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
 		},
 		{
@@ -5751,30 +5735,6 @@
 			"original": "webview",
 			"replacement": "true",
 			"reason": "The published window is already nil during construction because any previous one was closed first (line 659), so assigning nil changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
-			"source": "return _webview ~= nil and owner_is_current(_owner)",
-			"original": "_webview ~= nil and owner_is_current(_owner)",
-			"replacement": "nil",
-			"occurrence": 1,
-			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
-			"source": "return _webview ~= nil and owner_is_current(_owner)",
-			"original": "~=",
-			"replacement": "==",
-			"occurrence": 1,
-			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
-			"source": "return _webview ~= nil and owner_is_current(_owner)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
@@ -6395,69 +6355,6 @@
 			"original": "\"autocorrect\"",
 			"replacement": "\"\"",
 			"reason": "The actions skipped here come only from end-character mappings, which are never automatic, and try_auto_expand returns a plain false at once for a mapping that is not automatic, so trying them changes nothing and the loop goes on the same way."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult",
-			"original": "*",
-			"replacement": "/",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "(star_allowed == 0 or _tc_dt <= star_allowed)\n\t\tand Expander.try_repeat_feature(chars, false)",
-			"replacement": "false",
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "==",
-			"replacement": "~=",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "<=",
-			"replacement": "<",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
-			"original": "<=",
-			"replacement": ">",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "and Expander.try_repeat_feature(chars, false) then",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
@@ -7727,20 +7624,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
-			"original": "type(rung) ~= \"table\"",
-			"replacement": "false",
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
-			"original": "\"override section entry must be a table\"",
-			"replacement": "nil",
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "if refusal then return refusal end",
 			"original": "refusal",
 			"replacement": "true",
@@ -7912,21 +7795,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "if refusal then",
-			"original": "refusal",
-			"replacement": "false",
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 10,
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "common_admitted = false,",
 			"original": "false",
 			"replacement": "true",
@@ -8095,7 +7963,7 @@
 			"source": "_state.common_admitted = false",
 			"original": "_state.common_admitted = false",
 			"replacement": "do end",
-			"occurrence": 5,
+			"occurrence": 6,
 			"reason": "reload passes scope_admits, so begin_publication_attempt of its read never returns before setting common_admitted to false, and nothing resets it before this read error branch, so the assignment is redundant."
 		},
 		{
@@ -8211,6 +8079,38 @@
 			"replacement": "2",
 			"occurrence": 7,
 			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "init: the epoch is only compared for equality with its captured value, and the two lines above install the first parsed override tree and source snapshot in place of the empty tree and of no snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "set_override: the epoch is only compared for equality with its captured value, and the two lines above install the cloned override tree and a new source snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 6,
+			"reason": "reload: the epoch is only compared for equality with its captured value, and the two lines above install the override tree and the source snapshot parsed again from the file, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "clear_override: the epoch is only compared for equality with its captured value, and the two lines above install the cloned override tree and a new source snapshot, which the same owner check compares by identity, so a capture taken before can never match again, whether the epoch goes up by one, by two or down."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",

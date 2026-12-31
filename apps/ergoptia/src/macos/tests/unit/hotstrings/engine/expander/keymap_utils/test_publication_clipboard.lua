@@ -140,6 +140,17 @@ helpers.describe("keymap publication: a second paste refused at its last check",
 		end)
 	end
 
+	helpers.it("still waits for the timer of the first paste to stop", function()
+		local utils, world, tx = refused_second(function() return nil end)
+		Fixture.complete(tx, "complete")
+		helpers.assert_eq(Fixture.armed(world, "after"), 1)
+		world.refuse.cancel = "false"
+		utils.cancel_publication_clipboard(tx)
+		helpers.assert_eq(utils.publication_clipboard_settled(tx), false)
+		world.refuse.cancel = nil
+		helpers.assert_eq(utils.cancel_publication_clipboard(tx), true)
+	end)
+
 	helpers.it("leaves what the user copied meanwhile", function()
 		local utils, world, tx = refused_second(function(w)
 			w.board.count, w.board.data = w.board.count + 1, { text = "newer" }

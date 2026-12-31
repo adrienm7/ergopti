@@ -507,6 +507,16 @@ that spawns one must pass its own HOME. A fixture that owns a config path still
 routes it explicitly (`Config._set_config_file_for_test` with
 `tests/support/hotstrings/choices.lua`): the redirect is a net, not a license.
 
+### project-lua-runners-own-their-temporary-folder
+
+Both Lua runners then call `common/tests/lua/runner/temporary_folder.lua`: the
+process, and every program it starts, gets a fresh folder inside the TMPDIR it was
+given, removed on exit. Before, hundreds of fixtures wrote a fixed or
+clock-second name straight into the shared TMPDIR, so a test went red beside
+another copy of itself and « killed » mutants nobody notices. luv's `os_setenv`
+changes the real environment, also under Lua 5.4. A path that spells `/tmp`
+itself is still shared by every process: never write there from a test.
+
 ### project-hs-suite-order-contamination
 
 Hammerspoon modules persist in `package.loaded`. Tests must restore globals and

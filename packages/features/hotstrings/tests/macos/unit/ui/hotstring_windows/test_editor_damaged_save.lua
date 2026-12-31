@@ -32,7 +32,8 @@ local DAMAGED = {
 }
 
 --- Opens the real editor on `disk.content`, shows its page, then saves one section.
---- @param disk table { content } in memory; `status` for a file that cannot be read.
+--- @param disk table { content } in memory; `status` for a file that cannot be read,
+---   `later_status` for one that can no longer be read once the page is shown again.
 --- @return table Every notice, "title|body" each.
 --- @return string The scripts the page received.
 local function save_from(disk)
@@ -77,6 +78,10 @@ local function save_from(disk)
 		editor.init(PATH, { PERSONAL_GROUP_NAME = "personal", reload_toml = function() return true end }, function() end, 50)
 		helpers.assert_true(editor.open("menu"))
 		dispatch({ body = { action = "ready" } })
+		if disk.later_status then
+			disk.status = disk.later_status
+			dispatch({ body = { action = "ready" } })
+		end
 		dispatch({ body = { action = "save", data = { sections_order = { "a" },
 			sections = { a = { description = "A", entries = {} } } } } })
 	end)
@@ -116,5 +121,11 @@ helpers.describe("hotstring editor: a save from a damaged file (editor-damaged-s
 
 	helpers.it("still says that another program may hold a file that cannot be read", function()
 		helpers.assert_eq((save_from({ status = "error" })), { "editor.hotstrings.save_error|editor.hotstrings.err_write" })
+	end)
+
+	helpers.it("forgets the damaged line of a file it can no longer read", function()
+		local content = World.source(World.row("a"), "broken line", World.row("z"))
+		helpers.assert_eq((save_from({ content = content, later_status = "error" })),
+			{ "editor.hotstrings.save_error|editor.hotstrings.err_write" })
 	end)
 end)

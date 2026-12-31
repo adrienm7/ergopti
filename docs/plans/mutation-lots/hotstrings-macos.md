@@ -5,6 +5,48 @@ Branch `mutation/hotstrings-macos-end`. Scope: `{hotstrings}/src/macos` and
 `tools/mutation/modules/hotstrings-macos.mutation.json`, which now also selects the
 package tests.
 
+## Doubtful kills judged again (31 December, branch `mutation/doubtful_kills_macos`)
+
+22 test files could fail beside others ([diagnostics-menu-lua-fin.md](diagnostics-menu-lua-fin.md), « Tests that fail
+beside themselves »), so an old kill that rests on one proved nothing. The mutants they reach were judged again without any
+kept verdict; each kill was confirmed by a second run.
+
+| Judged again                    | Mutants |
+| ------------------------------- | ------- |
+| Killed                          | 1,836   |
+| Listed equivalents, alive again | 134     |
+| Kills that fell                 | 27      |
+| of which killed by a new test   | 23      |
+| of which equivalent, now listed | 4       |
+| Total                           | 1,997   |
+
+- The survivors were judged by every test that reaches them: this configuration has one lane.
+- 37 kills still rest on `test_config.lua` alone. By hand: red three times out of three with each mutant, green three times
+  out of three without.
+- **The guards of a save** (`config.lua` 433 to 481, 19 mutants, which this page called out of reach): no file the reader
+  accepts reaches them (2.3 million generated files, 824,000 accepted). They are played with the reader replaced.
+- The 4 equivalents are steps of the epoch of `config.lua`. A second reader tried to refute them (3,000 random call sequences
+  compared with the original, none differs) and refuted a fifth proposal, which got a test.
+- **Bug fixed:** a bracket inside a bare value (`foo = 1 [`) refused every later change of the override file on macOS.
+- **Seen, not fixed (settings-windows):** `_ConfigMigrateRecordScan` of `migrate_records.ahk` counts such a bracket too. With
+  `bad = 1 [` in `config.toml`, a migration that has something to change fails (« unterminated TOML assignment ») and every
+  settings write of the session is refused. Reproduced under Wine; the Lua drivers accept the same bytes.
+
+### Listed equivalents and changed lines, on the repaired tool
+
+- **Equivalents:** an older tool could stop at a test that was red by itself, so each was judged again against every test that
+  reaches it: 1,109 mutants, 1,104 alive. The 5 others, and 8 entries that named no mutant any more, stood for code that is
+  gone or no longer dead: 13 entries removed. The 3 entries of the message handler of `hotstring_editor/init.lua` had slipped
+  one statement down; they name lines 498, 573 and 619 again. Every numbered entry was compared with the lines it was
+  written for: no other one moved.
+- **Lines changed since `ff80c2c6a9`:** 146 mutants, 123 killed, 23 survived. 20 are killed by new tests (the ports, the AI
+  context and the log of the typed sums, a sum before the expander starts, a second paste refused while the first still
+  waits for its timer, the editor that can no longer read its file). The 3 others were on a line the editor did not need,
+  removed.
+- **Whole files:** `config.lua`, `typed_sums.lua` and `hotstring_editor/init.lua` were then measured in full, 2,656 mutants.
+  One survived, in the editor (the import dialog said to be open although the window closed on its way to the front). A new
+  test kills it, seen red with the mutant.
+
 ## Last pass (30 December, branch `mutation/last-hotstrings-lua-fin`)
 
 - **The statements the tool used to miss:** 70 new mutants of `hotstrings-macos`, all killed: 65 by the tests of before,

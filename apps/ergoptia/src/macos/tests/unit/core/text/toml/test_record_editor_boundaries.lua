@@ -54,6 +54,8 @@ helpers.describe("record editor: which record", function()
 			"[t]\nf = 9\ng = 1\n" },
 		{ "reads the table after a line that assigns nothing", "junk {\n[t]\njunk # g = [\nf = 1\n", "9",
 			"junk {\n[t]\njunk # g = [\nf = 9\n" },
+		{ "reads a bracket inside a bare value as its text (bare-value-bracket)", "[u]\ng = 1 [\nh = a{\n[t]\nf = 1\n", "9",
+			"[u]\ng = 1 [\nh = a{\n[t]\nf = 9\n" },
 		{ "does not extend a field over the next multiline value", "[t]\nf = 1\ng = [\n2,\n]\n", "9",
 			"[t]\nf = 9\ng = [\n2,\n]\n" },
 	})

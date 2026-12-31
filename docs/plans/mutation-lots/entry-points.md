@@ -2,6 +2,19 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Branch `mutation/entry-points-fin`. Tests: per file. Rules: [README.md](README.md).
 
+## Doubtful kills judged again (31 December, branch `mutation/doubtful_kills_macos`)
+
+Lua files only. The mutants reached by a test that could fail beside others
+([diagnostics-menu-lua-fin.md](diagnostics-menu-lua-fin.md), « Tests that fail beside themselves », and
+`test_encryptor_handles.lua`) were judged again without any kept verdict, each kill confirmed by a second run: 599 mutants (55
+in the macOS lane, 544 in the Linux one), 580 killed, 19 listed equivalents alive again. No kill fell. Ten kills rest on such a
+test alone, five on `test_home_row_window.lua` and five on `test_encryptor_handles.lua` once repaired: by hand, red five times
+out of five with each mutant, green five out of five without.
+
+On the repaired tool, 69 of the 91 listed Lua equivalents were judged again against every test that reaches them: all alive.
+The 22 of `apps/ergoptia/src/macos/init.lua` belong to `mutation/repairs_entry_points`, which changes that file. The 8 mutants
+on lines changed since `a5048321d3` are killed.
+
 ## State (31 December)
 
 Branch `mutation/entry-points-fin`, on `dev` `acfc93334a` with the last repairs of the measuring tool. The figures, over its new list of mutants, are

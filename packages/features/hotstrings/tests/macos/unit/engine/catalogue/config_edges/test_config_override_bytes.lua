@@ -65,6 +65,14 @@ helpers.describe("hotstrings config: representations it does not own", function(
 		end)
 	end)
 
+	helpers.it("writes past a bare value that holds a bracket, and keeps it (bare-value-bracket)", function()
+		World.with('[rolls]\ncolor = "#000000"\n[other]\nfoo = 1 [\n', function(w)
+			eq(w.init(), true)
+			eq(w.config.set_override("rolls", nil, "color", "#111111"), true)
+			eq(w.bytes(), '[rolls]\ncolor = "#111111"\n[other]\nfoo = 1 [\n')
+		end)
+	end)
+
 	helpers.it("names a section spelled like a leaf of its table", function()
 		-- A section named `color` is the table rolls.color, which the string leaf already is.
 		World.with(FILE, function(w)
