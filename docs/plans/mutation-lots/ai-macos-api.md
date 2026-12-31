@@ -75,21 +75,12 @@ second reader told to refute them read the four equivalents.
 
 ## Seen, not repaired
 
-No path of the application leads to these; they were read or shown with a faked port.
+The faults of `remote.lua` and `mlx.lua` listed here until 31 December are repaired (0c8e389a7f). No path of the
+application leads to those left; they were read or shown with a faked port.
 
-- `ollama.lua`, `fetch_parallel`: if the reader of the request number raised while the
-  last candidate is handled, the caller would hear nothing.
-- `remote.lua`, `settle_token_resolutions`: a stored key edited in place, with two
-  readings pending, can leave a caller of the second one without an answer.
-- `remote.lua`: a valid answer to a warmup that is already ready is logged as an
-  « invalid models response (reason=ok) »; a pause inside the resumed warmup's own
-  dispatch loses the intent to resume.
-- `mlx.lua`: `warmup()` during a pause on a ready backend spends the pause's snapshot,
-  and `resume_warmup()` can lose its stage to an older recovery.
-- `mlx.lua`: neither the retry nor the warmup tests its generation again after it armed
-  its timer. A reset or a pause that lands inside that arming (a timer the system had
-  refused to stop) leaves a warmup marked as wanted, or a request marked as in flight,
-  which holds back the next warmups until a reset.
+- `ollama.lua`, `fetch_parallel`: if the reader of the request number raised while the last candidate is
+  handled, the caller would hear nothing. To decide: no caller's reader can raise, so either drop this note, or
+  tell the caller a failure although nobody knows whether its request is still the current one.
 - `token_crypto.lua`: a task that ends while its input is written leaves its deadline
   timer armed until it fires, without effect.
 - Code that cannot run or repeats itself: `mlx.lua` 229-232;

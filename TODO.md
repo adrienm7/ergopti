@@ -426,9 +426,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         them), and the Windows lots called finished, with `--rejudge-unnamed`.
   - [ ] **`swift` is not on `dev` before the trial on a real Mac** its page describes.
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
-        ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
-        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, an
-        offer drawn after its last answer and the retry of a model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
+        ([core-shared](docs/plans/mutation-lots/core-shared.md)). To decide on macOS: what `fetch_parallel` of `ollama.lua`
+        tells its caller when the request number cannot be read, which no caller can cause
+        ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md)).
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
         of exiting. With the lot `entry-points`.
   - [ ] **The AI menu on Windows:** with the AI off, its gray rows give no reason (`RowDisabled` of `menu_main.ahk`; Linux

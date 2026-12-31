@@ -69,18 +69,13 @@ node tools/mutation/run.cjs tools/mutation/modules/ai-linux.mutation.json --work
 - A reply that comes twice was delivered twice (a02a2915c1). The HTTP client in use calls back once.
 - Deleting a prompt erased one this build cannot read (108b43f3fd).
 - An excluded application that was not saved said nothing (94076e2d05).
+- An offer taken down, redrawn or told as refused by what no longer owns it, and a model download left
+  open when its transport took a retry back (0c971cdbcf). Linux only, seen with test doubles.
 - macOS: a web search replaced the timer another one still owed, and one that ended early made the
   next gesture cancel the search under way (97c7433bf2, a5044ddfc9). Seen with test doubles only.
 
 ## Seen, not repaired
 
-- `model_download`: `M.retry` clears `terminal` before `dispatch` checks the settlement again. A
-  transport that stops confirming its closure between the two reads would leave the download open
-  and `shutdown()` false until it is replaced. Found by reading, not reproduced.
-- `prediction/engine`: `drop_vision` clears the offer without checking whose it is; a backend that
-  streams after its final callback draws an offer nobody can accept. No shipped caller does either.
-- `prediction/engine`: with `on_dismiss` and no `on_output`, an accepted translation counts as
-  dismissed. The daemon passes both.
 - A provider reply that comes twice was not checked on Windows.
 - Dead code: `add_model` and `actions` set twice in `model_browser/bridge`, `rows` of
   `llm_display_trailing` in `menu/llm`, `constructing` in `agent/connectors`.

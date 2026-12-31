@@ -56,7 +56,6 @@ The page is one for the website, Windows, macOS and Linux. Each has its commit a
 ### Seen, not fixed
 
 - Under « Every OS » the board shows a key set for this computer's system alone, but the preview types nothing for it.
-- What is typed in a panel and not applied stays over a redraw of the same layout, but an edit applied elsewhere empties it.
 
 ### To try on a real machine
 

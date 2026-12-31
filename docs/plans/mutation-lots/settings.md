@@ -98,13 +98,6 @@ of `inflate.lua`; every mutant of the other files is open.
 
 ## Product work left
 
-- Linux `word_downloads.lua`: when the end of a download cannot be followed, nobody
-  is told, and no other language downloads before the next start.
-- A folder of words emptied but not removable keeps its former name in
-  `paths.toml` until a later start, on the three systems.
-- `record_scanner.lua` (macOS, Linux) and the TOML decoder still read two texts apart.
-  After `[["a"]]`, a quoted array header, the scanner takes a record of `[a.b]` for one it
-  can rewrite, though the decoder holds it inside the array. After `x = a[`, a bare value
-  with an open bracket, it waits for the bracket to close and files the later keys under
-  the wrong section. Once both are repaired, the two tests above lose their document:
-  judge `migrate.lua` again.
+Nothing. The lost end of a download (13a03ececc), the emptied folder that kept its name
+in `paths.toml` (98a15a2ecd) and the texts the scanner and the decoder read apart
+(c5504740d8, fca5c557da) are repaired, and `migrate.lua` was judged again after them.
