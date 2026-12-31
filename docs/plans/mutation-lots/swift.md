@@ -461,7 +461,7 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimeBuildValidationEntry.swift`          | 29     | 0        | 1             | 0          | 99.19 %     |
 | `OwnedRuntimeCoreExitObservation.swift`           | 18     | 0        | 0             | 5          | 100.00 %    |
 | `OwnedRuntimeCoreLaunchctl.swift`                 | 130    | 4        | 22            | 28         | 91.19 %     |
-| `OwnedRuntimeCorePlistCustody.swift`              | 152    | 1        | 13            | 33         | 97.07 %     |
+| `OwnedRuntimeCorePlistCustody.swift`              | 152    | 0        | 13            | 34         | 97.27 %     |
 | `OwnedRuntimeCoreProvisionOwner.swift`            | 165    | 0        | 13            | 18         | 97.09 %     |
 | `OwnedRuntimeCoreServiceOwner.swift`              | 160    | 0        | 12            | 33         | 97.92 %     |
 | `OwnedRuntimeDownloadedHelper.swift`              | 33     | 0        | 0             | 9          | 100.00 %    |
@@ -469,7 +469,7 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimeIdleServiceEntry.swift`              | 1      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedRuntimeInstallJournal.swift`                | 172    | 0        | 13            | 34         | 98.36 %     |
 | `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.46 %     |
-| `OwnedRuntimeInstallOwner.swift`                  | 42     | 8        | 4             | 9          | 96.85 %     |
+| `OwnedRuntimeInstallOwner.swift`                  | 42     | 6        | 4             | 11         | 97.36 %     |
 | `OwnedRuntimeInstallWorker.swift`                 | 234    | 7        | 41            | 22         | 93.20 %     |
 | `OwnedRuntimeInstalledPeerOwner.swift`            | 84     | 0        | 0             | 18         | 100.00 %    |
 | `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
@@ -483,9 +483,9 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 364    | 0        | 0             | 83         | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportProtocol.swift`       | 0      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
-| `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 1        | 13            | 25         | 97.06 %     |
+| `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 0        | 13            | 26         | 97.26 %     |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
-| **All**                                           | 2987   | 32       | 199           | 534        | **97.63 %** |
+| **All**                                           | 2987   | 28       | 199           | 538        | **97.67 %** |
 
 Measured again on 31 December after their repair: the two lines of `UserConsoleOwner`
 and `ReportMainOperation`. Two things that run taught:
@@ -541,14 +541,17 @@ Every line is in `swift.survivors.tsv`. None is declared equivalent.
   `InstallMainOperation` 54, `PublisherIdentity` 62, 238 and 256,
   `BuildValidationEntry` 11, `ServiceLifecycleLock` 94–97, `InstallWorker` 44): the
   Security framework itself, or a program signed as the launcher or the installer.
+  `PublisherIdentity` 256 and `InstallOwner` 22 wait for a build signed by the project;
+  `InstallOwner` 29 and 31 are asked by `OwnedRuntimeInstallOwnerSignatureTests` on a Mac.
 - **AppleScript** (`InstallMainOperation` 62, `ReportMainOperation` 22): the
   administrator prompt; a test for a Mac exists.
 - **The native configuration of the session** (`UserConsoleOwner` 19–38): needs a
   user session of macOS.
-- **An empty character in a name** (`"\0"`: `CorePlistCustody` 121, `InstallWorker`
-  135 and 297, `ReportStageOwner` 118; the `/` of `InstallWorker` 135 too): Foundation
-  on Linux cuts or refuses such a name before the line is reached.
-- **`sun_len`** (`ReportRequestChannel` 139): the field does not exist on Linux.
+- **An empty character or a slash in a name** (`InstallWorker` 135 and 297): Foundation
+  on Linux lets no such name reach the line. `OwnedRuntimeInstallNameTests` asks for it
+  where the system gives one, and is skipped, saying so, where it does not.
+- **`sun_len`** (`ReportRequestChannel` 139): the field does not exist on Linux;
+  `VHIDReportWireDefaultsTests` reads it on a Mac.
 - **Nobody can show them on demand**: the same instant read twice from the clock
   (`CoreLaunchctl` 122, 134, 150), a clock read in the very first nanosecond of a
   second (`ReportClock` 8), a start that fails yet gives a process number
