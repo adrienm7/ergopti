@@ -16,6 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
+const { manifest } = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { findProgram, quote } = require('./macos_script_host.cjs');
 
@@ -29,10 +30,7 @@ const LAUNCH_SERVICES_IN_PYTHON = LAUNCH_SERVICES.replace(
 	`"$1"\n${' '.repeat(16)}"$2"`
 );
 const IDENTITY = '6D1F0C52-9B1E-4C7E-8E55-0123456789AB';
-const { reverse_dns: domain } = JSON.parse(
-	fs.readFileSync(path.join(repoPaths.REPO_ROOT, 'manifest', 'products.json'), 'utf8')
-);
-const CLONE_ID = `${domain.current}.clone.${IDENTITY}`;
+const CLONE_ID = `${manifest.reverse_dns.current}.clone.${IDENTITY}`;
 // The colors the icons of the fixture are painted with.
 const SHADES = {
 	source: [200, 40, 40],

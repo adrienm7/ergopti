@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { ADDRESS, DIGEST, prepare } = require('./lib/macos_network_policy_host.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { quote, runScenarios } = require('./lib/macos_script_host.cjs');
 
 if (process.platform === 'win32') {
@@ -236,6 +237,23 @@ resolve_system_route_for_probe && echo "found \${HTTPS_PROXY:-none} \${NO_PROXY:
 			answer('ROUTE direct');
 			host.refusing('awk')('-F*');
 			assert.equal(ask(urls).stdout, 'none \n', 'a plan nothing computes is no plan');
+		}
+	],
+	[
+		'the address list is found from any folder, and keeps its name where it is missing',
+		(host) => {
+			const mac = prepare(host);
+			const lines =
+				'set -eu; cd "$1"; . ./network-retry.sh; cd /; route_origins_for_client uv | head -n 1; echo "$ROUTE_ORIGINS_FILE"';
+			const from = (folder) => host.run(bashExecutable(), ['-c', lines, 'relative', folder]);
+			const found = from(mac.folder);
+			assert.match(found.stdout, /^https:\/\/.*\n\/.*\/route_origins\.json\n$/, found.stderr);
+			const alone = host.folder('alone');
+			fs.copyFileSync(
+				path.join(mac.folder, 'network-retry.sh'),
+				path.join(alone, 'network-retry.sh')
+			);
+			assert.match(from(alone).stdout, /^.*\/route_origins\.json\n$/);
 		}
 	],
 	[

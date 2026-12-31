@@ -427,20 +427,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "if ROUTE_ORIGINS_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../../../common/core/network/data\" 2>/dev/null && pwd)\"; then",
-			"original": "if ",
-			"replacement": "if ! ",
-			"reason": "The two branches name the same file, one through its resolved folder; where the folder is missing neither name exists and the lookup refuses it."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
-			"source": "ROUTE_ORIGINS_FILE=\"$(dirname \"${BASH_SOURCE[0]}\")/../../../common/core/network/data/route_origins.json\"",
-			"original": "ROUTE_ORIGINS_FILE=\"$(dirname \"${BASH_SOURCE[0]}\")/../../../common/core/network/data/route_origins.json\"",
-			"replacement": ":",
-			"reason": "The name would be of a file that is not there: unset or missing, the lookup answers the same refusal."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
 			"source": "unset ROUTE_ORIGINS_DIR",
 			"original": "unset ROUTE_ORIGINS_DIR",
 			"replacement": ":",
