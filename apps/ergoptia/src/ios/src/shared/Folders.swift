@@ -14,6 +14,11 @@ enum Folders {
 	/// The settings the app writes, and the figures the keyboard gives it with full access.
 	static let settingsName = "settings.json"
 	static let statisticsName = "statistics.json"
+	/// What the widgets show of the settings, what they ask of the keyboard, what it gives them, and the note of the user.
+	static let wornName = "worn.json"
+	static let wantedName = "wanted.json"
+	static let givenName = "given.json"
+	static let noteName = "note.txt"
 
 	/// Whether this is the keyboard or the widgets, which only read the files of the app.
 	static let isExtension = Bundle.main.bundlePath.hasSuffix(".appex")

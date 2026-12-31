@@ -1095,6 +1095,7 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 | [Typing statistics](#typing-statistics) | Yes | Yes | Yes | Yes | Yes |
 | [Time in each application](#screen-time) | Yes | Yes | Yes | No | No |
 | [Private moments left out](#private-statistics) | Yes | Yes | Yes | Yes | Yes |
+| [Widgets on the home screen](#home-screen-widgets) | No | No | No | Not yet | Yes |
 | [The speed while typing](#speed-display) | Yes | Yes | Yes | Yes | Yes |
 
 <a id="typing-statistics"></a>
@@ -1120,6 +1121,16 @@ A second dashboard shows where the hours of the day go. By application, by categ
 Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
+
+<a id="home-screen-widgets"></a>
+
+### Widgets on the home screen
+
+33 widgets on iOS: the speed of the day, a goal of words, the layout, the themes, emojis to copy. Each one comes in several sizes, light or dark, and some fit the lock screen. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the pinned clips or a note say so, and iOS can hide them while the screen is locked. The numbers need the statistics and full access; without them a widget says why instead of showing a zero.
+
+For example: Hold the home screen, touch “Edit”, then “Add Widget”, and look for Ergoptia.
+
+- Windows, macOS, Linux: Made for the home screen of a phone. A computer shows its statistics in their own window.
 
 <a id="speed-display"></a>
 
@@ -1590,3 +1601,7 @@ Settings: Log level · Show a window for every error
 - **0.27.0**: [The ★ key glows when it helps](#star-key)
 - **0.16.0**: [Hundreds of layouts](#phone-layouts), [Help for touches that miss](#touch-aim), [Slides on a key](#key-slides), [Gestures of two or three fingers](#phone-gestures), [A layer while the key is held](#layer-while-held), [Vibration and sound](#key-feedback), [Abbreviations on the phone](#phone-hotstrings), [Suggested words](#word-suggestions), [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Words it learns](#learned-words), [Dictation](#dictation), [Capitals and periods](#automatic-capitals), [E-mail addresses](#email-addresses), [Reading aloud](#reading-aloud), [Words glued or cut](#glued-words), [One half for each hand](#split-keyboard), [A real keyboard too](#real-keyboard), [Eight shapes](#keyboard-shapes), [The bottom row](#bottom-row), [Size and margins](#keyboard-size), [Themes and colors](#keyboard-themes), [The look of the keys](#key-look), [The top bar](#top-bar), [Screen readers](#phone-screen-reader), [A copy of the settings](#phone-backup)
 - **0.14.0**: [Correction as you type](#phone-correction)
+
+### iOS
+
+- **0.50.0**: [Widgets on the home screen](#home-screen-widgets)

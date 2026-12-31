@@ -502,6 +502,19 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(dark.frame.minY, light.frame.minY, accuracy: 0.5)
 	}
 
+	/// Every widget is drawn in the app, for iOS lets no test put one on the home screen.
+	func testShowsTheWidgets() {
+		openSettings("stats")
+		let widgets = app.descendants(matching: .any).matching(identifier: "widgets").firstMatch
+		reach(widgets)
+		widgets.tap()
+		XCTAssertTrue(app.navigationBars["Widgets"].waitForExistence(timeout: KeyboardUITests.patience))
+		for name in ["speed_day", "keys_heat", "hours", "layout", "themes"] {
+			reach(app.descendants(matching: .any).matching(identifier: "widget-\(name)").firstMatch)
+			picture("widgets-\(name)")
+		}
+	}
+
 	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
 	func testNarrowsTheKeyboard() {
 		let page = app.descendants(matching: .any).matching(identifier: "page-size").firstMatch

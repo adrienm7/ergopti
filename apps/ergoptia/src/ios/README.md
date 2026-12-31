@@ -17,9 +17,20 @@ port, is in
   follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
   the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
-- `src/widgets/`: the widgets of the home screen and of the lock screen. They only read: `Told` in the core says what may be
-  shown of the figures, and why there are none. They compile the few files of the core that `project.yml` names, and never
-  link its package, so that they stay small.
+- `src/core/widgets/`: what each widget shows, from the catalogue both phones share (`widgets.json`): `Figures` computes,
+  `WidgetFaces` turns the numbers into a `WidgetPage` whose texts, scales and spoken sentence are all chosen, `Told` says why
+  there is nothing. A number that is not known is never a zero.
+- `src/drawing/`: how those pages are drawn, by the widgets and by the page of the app that shows them all, and what a
+  touch does (`WidgetTouch`).
+- `src/widgets/`: the extension: when iOS draws a widget again, and the buttons of the Control Center. The list of the
+  widgets and their menus are written in `out/widgets` by `tools/make-widgets.mjs`. It compiles the few files of the core
+  that `project.yml` names, and never links its package, so that it stays small.
+
+  The widgets read four small files of the shared folder: the figures, `worn.json` (the layouts and the colors, written by
+  the app and by the keyboard), `given.json` (what the keyboard gives with full access) and the note. They ask for the
+  latter in `wanted.json`: the keyboard counts the keys and the languages only while a widget shows them, and erases them
+  when none did for seven days, for iOS tells nobody that a widget was taken away.
+
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
 - `data/settings.toml`: the pages of settings. Most rows are an id of the data both
   phones share (`packages/features/touch-keyboard`), where their label, their

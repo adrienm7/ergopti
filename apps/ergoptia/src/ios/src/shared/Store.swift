@@ -315,10 +315,60 @@ enum Store {
 	}
 
 	static func forgetSharedStatistics() throws {
-		if FileManager.default.fileExists(atPath: sharedStatisticsFile.path) {
-			try FileManager.default.removeItem(at: sharedStatisticsFile)
-		}
+		// What the widgets have of the keys and of the languages goes with them; the keyboard gives them the rest again.
+		for file in [sharedStatisticsFile, givenFile] { try remove(file) }
 	}
+
+	private static func remove(_ file: URL) throws {
+		if FileManager.default.fileExists(atPath: file.path) { try FileManager.default.removeItem(at: file) }
+	}
+
+	// ======= Widgets =======
+
+	/// What the widgets show of the settings.
+	private static var wornFile: URL { shared.appendingPathComponent(Folders.wornName) }
+	/// What they ask of the keyboard, and what it gives them.
+	private static var wantedFile: URL { shared.appendingPathComponent(Folders.wantedName) }
+	private static var givenFile: URL { shared.appendingPathComponent(Folders.givenName) }
+
+	static func worn(_ settings: Settings) throws -> Worn {
+		let typed = try typed(settings)
+		return Worn(
+			settings,
+			layout: { id in
+				if id == settings.layout { return typed }
+				do { return try layout(id, settings) } catch {
+					log.error("a layout used before cannot be shown: \(error)")
+					return nil
+				}
+			}, families: try families(), catalog: try WidgetCatalog(json: data("widgets.json")))
+	}
+
+	/// Writes what changed for the widgets, so that they are not drawn again for nothing.
+	private static func save(changed content: some Codable & Equatable, _ file: URL) throws -> Bool {
+		if json(file, type(of: content), movesAside: false) == content { return false }
+		try JSONEncoder().encode(content).write(to: file, options: .atomic)
+		return true
+	}
+
+	static func save(_ worn: Worn) throws -> Bool { try save(changed: worn, wornFile) }
+
+	/// What the widgets of the phone still ask for; nil when there is no widget at all.
+	static func needs() -> Set<Wanted.Need>? {
+		let wanted = json(wantedFile, Wanted.self, movesAside: false)
+		return wanted.flatMap { $0.isOver(Date()) ? nil : $0.needs }
+	}
+
+	/// What was given last, none of it when the user asked to erase the statistics since.
+	static func given(_ settings: Settings) -> Given? {
+		forget(givenFile, asked: settings.forgottenStatistics)
+		return json(givenFile, Given.self, movesAside: false)
+	}
+
+	static func save(_ given: Given) throws -> Bool { try save(changed: given, givenFile) }
+
+	/// Erases what no widget shows any more.
+	static func forgetGiven() throws { try remove(givenFile) }
 
 	// ======= Pages =======
 

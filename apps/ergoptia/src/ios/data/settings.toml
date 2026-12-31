@@ -234,6 +234,7 @@ rows = [
 	{ id = "stats" },
 	{ id = "statsBar" },
 	{ id = "slot:stats", label = "Voir les statistiques" },
+	{ id = "slot:widgets", type = "slot", label = "Widgets" },
 	{ id = "slot:forgetStats", type = "action", forgets = "statistics", label = "Effacer les statistiques", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 

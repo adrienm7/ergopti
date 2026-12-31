@@ -25,6 +25,8 @@ struct HomeView: View {
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif
 			.sheet(item: $model.replacement) { ReplaceView(replacement: $0) }
+			.sheet(item: $model.opened) { OpenedView(place: $0.id) }
+			.alert(model.said ?? "", isPresented: .init(get: { model.said != nil }, set: { if !$0 { model.said = nil } })) {}
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")

@@ -6,9 +6,28 @@ import SwiftUI
 @main
 struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
+	@Environment(\.scenePhase) private var phase
 
 	var body: some Scene {
-		WindowGroup { HomeView().environmentObject(model) }
+		WindowGroup {
+			HomeView().environmentObject(model)
+				// iOS 16 gives an address, and iOS 17 runs what the button of the widget holds.
+				.onOpenURL { if let link = WidgetLink(address: $0.absoluteString) { model.follow(link) } }
+				// Once it is kept, and not while it is: it would come back after it was taken.
+				.onReceive(WidgetTouches.shared.$last.receive(on: DispatchQueue.main)) { _ in
+					guard let link = WidgetTouches.shared.last else { return }
+					WidgetTouches.shared.last = nil
+					model.follow(link)
+				}
+		}
+		.onChange(of: phase) { phase in
+			switch phase {
+			// A widget may have changed the theme or the layout meanwhile.
+			case .active: model.readSettings()
+			case .background: model.tellWidgets()
+			default: break
+			}
+		}
 	}
 }
 
@@ -27,9 +46,20 @@ final class AppModel: ObservableObject {
 	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
-			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			if isReading { return }
+			do {
+				try Store.save(settings)
+				settingsDate = Store.settingsDate
+			} catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
 	}
+	/// When they were read or written last: a widget may write them too.
+	private var settingsDate: Date?
+	private var isReading = false
+	/// The page a widget opened.
+	@Published var opened: Opened?
+	/// What a touch of a widget did, to say it.
+	@Published var said: String?
 	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
 	@Published var wishes: [String: Wish] {
 		didSet {
@@ -77,6 +107,7 @@ final class AppModel: ObservableObject {
 			#endif
 			previous = Store.previous(catalog)
 			self.settings = settings
+			settingsDate = Store.settingsDate
 			let size = UIScreen.main.bounds.size
 			let screen = Screen(width: size.width, height: size.height)
 			self.screen = screen
@@ -118,6 +149,22 @@ final class AppModel: ObservableObject {
 		let isOther = screen.isUnfolded != self.screen.isUnfolded
 		self.screen = screen
 		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
+	}
+
+	/// A page opened from a widget.
+	struct Opened: Identifiable {
+		let id: String
+	}
+
+	/// Reads the settings again when something else than the app wrote them.
+	func readSettings() {
+		guard let date = Store.settingsDate, date != settingsDate else { return }
+		do {
+			isReading = true
+			defer { isReading = false }
+			settings = try Store.settings(catalog)
+			settingsDate = date
+		} catch { problem = "Réglages illisibles : \(error.localizedDescription)" }
 	}
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }

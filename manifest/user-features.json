@@ -75,6 +75,11 @@
 			"en": "Only in the phone keyboard for now.",
 			"fr": "Seulement dans le clavier du téléphone pour l’instant."
 		},
+		"home_screen": {
+			"state": "absent",
+			"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+			"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+		},
 		"windows_later": {
 			"state": "planned",
 			"en": "Not on Windows yet.",

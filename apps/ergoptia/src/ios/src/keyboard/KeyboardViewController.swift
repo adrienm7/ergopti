@@ -128,7 +128,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			laps.end("layout")
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			if settings.flag("stats") {
-				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
+				let rules = try Store.statisticsRules()
+				let counter = TypingCounter(Store.statistics(settings), rules: rules)
+				// The keys and the languages are counted only for a widget that shows them, and without full access none could.
+				if hasFullAccess, let kinds = Store.needs()?.counted, !kinds.isEmpty {
+					counter.tally = Tally(kinds, before: Store.given(settings)?.tally, most: rules.widgets.keysMost)
+				}
+				typist.counter = counter
 			}
 			model = try KeyboardModel(
 				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.touches(settings))
@@ -329,6 +335,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.typist.leave()
 		model.leaveAlone(false)
 		saveStatistics()
+		giveToWidgets()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
@@ -369,6 +376,30 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			try Store.save(counter.saved(), isShared: hasFullAccess)
 			if hasFullAccess { WidgetCenter.shared.reloadAllTimelines() }
 		} catch { Store.log.error("the statistics are not kept: \(error)") }
+	}
+
+	/// Gives the widgets what they ask for now. What none shows any more is erased, with what was counted for it meanwhile.
+	private func giveToWidgets() {
+		guard hasFullAccess else { return }
+		do {
+			guard let needs = Store.needs() else { return try Store.forgetGiven() }
+			let now = try Store.settings(Store.catalog())
+			let isCounted = now.flag("stats") && now.forgottenStatistics == model.settings.forgottenStatistics
+			let shown = isCounted ? needs : needs.subtracting([.keys, .languages])
+			let rules = try Store.statisticsRules().widgets
+			var hasNews = false
+			if shown.isEmpty { try Store.forgetGiven() } else {
+				// A widget added since the keyboard opened: the count begins at its next opening, and the former one stays.
+				let tally = model.typist.counter?.tally ?? Tally(shown.counted, before: Store.given(now)?.tally, most: rules.keysMost)
+				let emojis = shown.contains(.emojis) ? allEmojis().mostUsed(Store.emojiUses(), usual: [], max: rules.clips).map(\.id) : []
+				hasNews = try Store.save(
+					Given(
+						shown, tally: tally, clips: shown.contains(.clips) ? Given.Clip.all(clips.all) : [], emojis: emojis,
+						learned: shown.contains(.learned) ? words.known.words.count : 0, most: rules.clips))
+			}
+			if try Store.save(Store.worn(model.settings)) { hasNews = true }
+			if hasNews { WidgetCenter.shared.reloadAllTimelines() }
+		} catch { Store.log.error("the widgets are not given what they show: \(error)") }
 	}
 
 	/// Whether to do less because the battery is low, when the user asked for it.

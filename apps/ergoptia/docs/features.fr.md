@@ -1095,6 +1095,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 | [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
 | [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
+| [Des widgets sur l’écran d’accueil](#home-screen-widgets) | Non | Non | Non | Pas encore | Oui |
 | [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 
 <a id="typing-statistics"></a>
@@ -1120,6 +1121,16 @@ Un second tableau montre où passent les heures de la journée. Par application,
 Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
+
+<a id="home-screen-widgets"></a>
+
+### Des widgets sur l’écran d’accueil
+
+33 widgets sur iOS : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier. Chacun existe en plusieurs tailles, en clair ou en sombre, et certains vont sur l’écran verrouillé. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les copies épinglées ou une note le disent, et iOS peut les cacher quand l’écran est verrouillé. Les nombres demandent les statistiques et l’accès complet ; sans eux, un widget dit pourquoi au lieu d’afficher un zéro.
+
+Par exemple : Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher Ergoptia.
+
+- Windows, macOS, Linux : Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre.
 
 <a id="speed-display"></a>
 
@@ -1590,3 +1601,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 - **0.27.0**: [La touche ★ luit quand elle sert](#star-key)
 - **0.16.0**: [Des centaines de dispositions](#phone-layouts), [Une aide pour les appuis à côté](#touch-aim), [Glisser sur une touche](#key-slides), [Des gestes à deux ou trois doigts](#phone-gestures), [Une couche tant que la touche est maintenue](#layer-while-held), [Vibration et son](#key-feedback), [Abréviations sur le téléphone](#phone-hotstrings), [Mots proposés](#word-suggestions), [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Des mots appris](#learned-words), [Dictée](#dictation), [Majuscules et points](#automatic-capitals), [Adresses e-mail](#email-addresses), [Lecture à voix haute](#reading-aloud), [Les mots collés ou coupés](#glued-words), [Une moitié pour chaque main](#split-keyboard), [Un vrai clavier aussi](#real-keyboard), [Huit formes](#keyboard-shapes), [La rangée du bas](#bottom-row), [Taille et marges](#keyboard-size), [Thèmes et couleurs](#keyboard-themes), [L’aspect des touches](#key-look), [La barre du haut](#top-bar), [Lecteurs d’écran](#phone-screen-reader), [Une copie des réglages](#phone-backup)
 - **0.14.0**: [Correction pendant la frappe](#phone-correction)
+
+### iOS
+
+- **0.50.0**: [Des widgets sur l’écran d’accueil](#home-screen-widgets)

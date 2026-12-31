@@ -31,6 +31,8 @@ targets:
     sources:
       - path: ${APP_ROOT}/src/app
       - path: ${APP_ROOT}/src/shared
+      # The drawings of the widgets, for the page that shows them.
+      - path: ${APP_ROOT}/src/drawing
       # The icon, drawn from the logo by make-icon.mjs.
       - path: ${APP_ROOT}/out/App.xcassets
     dependencies:
@@ -102,6 +104,9 @@ targets:
     platform: iOS
     sources:
       - path: ${APP_ROOT}/src/widgets
+      - path: ${APP_ROOT}/src/drawing
+      # Their list, their menus and their texts, written by make-widgets.mjs.
+      - path: ${APP_ROOT}/out/widgets
       # These files of the core alone, not its package: that would bring the words and the whole keyboard, for a program
       # that iOS gives little memory.
       - path: ${APP_ROOT}/src/core/Counting.swift
@@ -109,13 +114,17 @@ targets:
       - path: ${APP_ROOT}/src/core/SharedGroup.swift
       - path: ${APP_ROOT}/src/core/Statistics.swift
       - path: ${APP_ROOT}/src/core/Told.swift
+      - path: ${APP_ROOT}/src/core/Tone.swift
       - path: ${APP_ROOT}/src/core/UserFile.swift
       - path: ${APP_ROOT}/src/core/_generated
+      - path: ${APP_ROOT}/src/core/widgets
       - path: ${APP_ROOT}/src/shared/Folders.swift
       - path: ${APP_ROOT}/src/shared/PrivacyInfo.xcprivacy
     dependencies:
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
+      # Named here, so that Xcode writes the menus of the widgets for iOS.
+      - sdk: AppIntents.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}.widgets
@@ -130,6 +139,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AppGroup: ${APP_GROUP}
+        # A phone in another language than those of their texts reads English.
+        CFBundleDevelopmentRegion: en
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:

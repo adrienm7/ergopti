@@ -11340,6 +11340,98 @@
 			}
 		},
 		{
+			"id": "home-screen-widgets",
+			"module": "packages/features/touch-keyboard",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"ios": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for the home screen of a phone. A computer shows its statistics in their own window.",
+						"fr": "Fait pour l’écran d’accueil d’un téléphone. Un ordinateur montre ses statistiques dans leur propre fenêtre."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "planned",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Widgets on the home screen",
+					"summary": "33 widgets on iOS: the speed of the day, a goal of words, the layout, the themes, emojis to copy.",
+					"details": "Each one comes in several sizes, light or dark, and some fit the lock screen. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the pinned clips or a note say so, and iOS can hide them while the screen is locked. The numbers need the statistics and full access; without them a widget says why instead of showing a zero.",
+					"example": "Hold the home screen, touch “Edit”, then “Add Widget”, and look for Ergoptia.",
+					"keywords": [
+						"widget",
+						"home screen",
+						"goal",
+						"streak"
+					]
+				},
+				"fr": {
+					"name": "Des widgets sur l’écran d’accueil",
+					"summary": "33 widgets sur iOS : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier.",
+					"details": "Chacun existe en plusieurs tailles, en clair ou en sombre, et certains vont sur l’écran verrouillé. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les copies épinglées ou une note le disent, et iOS peut les cacher quand l’écran est verrouillé. Les nombres demandent les statistiques et l’accès complet ; sans eux, un widget dit pourquoi au lieu d’afficher un zéro.",
+					"example": "Maintenir l’écran d’accueil, toucher « Modifier », puis « Ajouter un widget », et chercher Ergoptia.",
+					"keywords": [
+						"widget",
+						"écran d’accueil",
+						"objectif",
+						"série"
+					]
+				}
+			}
+		},
+		{
 			"id": "speed-display",
 			"module": "packages/services/metrics",
 			"category": "statistics",
@@ -16622,7 +16714,14 @@
 		},
 		{
 			"family": "ios",
-			"versions": []
+			"versions": [
+				{
+					"version": "0.50.0",
+					"features": [
+						"home-screen-widgets"
+					]
+				}
+			]
 		}
 	]
 }

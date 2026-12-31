@@ -139,6 +139,7 @@ struct SettingsPageView: View {
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
 		case "slot:stats": StatisticsRow(title: row.label)
+		case "slot:widgets": WidgetsRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}

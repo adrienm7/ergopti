@@ -34,11 +34,11 @@ CORRECTIONS
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.
 • Private moments left out: Passwords and private fields are not measured.
+• Widgets on the home screen: 33 widgets on iOS: the speed of the day, a goal of words, the layout, the themes, emojis to copy.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window. On iOS, the floating window is that of the iPad.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.
