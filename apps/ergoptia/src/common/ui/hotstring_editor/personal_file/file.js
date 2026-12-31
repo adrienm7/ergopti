@@ -233,7 +233,8 @@ const PERSONAL_FILE = (() => {
 		const lineOfNew = (entry) => ended(lineFor(entry));
 		if (!isInOrder) return patch.after(group.headers[0], entries.map(lineOfNew).join(''));
 		const isFirstNew = stays.length > 0 && entries.indexOf(stays[0]) > 0;
-		const last = group.records.at(-1)?.record ?? group.headers.at(-1);
+		const lastOf = (list) => list[list.length - 1];
+		const last = lastOf(group.records)?.record ?? lastOf(group.headers);
 		let before = isFirstNew ? group.headers[0] : last;
 		for (const entry of entries) {
 			if (stays.includes(entry)) before = rows.get(entry).record;
@@ -280,9 +281,9 @@ const PERSONAL_FILE = (() => {
 				patch.after(records[(next < 0 ? records.length : next) - 1], line + eol);
 			} else {
 				// A new table comes after what the file already says of itself, before the hotstrings.
-				const says = records.findLastIndex(
-					(record) => record.kind === 'header' && record.path[0] === META
-				);
+				const says = records
+					.map((record) => record.kind === 'header' && record.path[0] === META)
+					.lastIndexOf(true);
 				const next = records.findIndex((record, index) => index > says && record.kind === 'header');
 				const last = says < 0 ? null : records[(next < 0 ? records.length : next) - 1];
 				const block = `[${table.map((each) => (/^[\w-]+$/.test(each) ? each : toml.spelled(each))).join('.')}]${eol}${line}${eol}`;
