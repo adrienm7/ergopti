@@ -308,6 +308,7 @@ local i18n               = require("core.i18n.engine.i18n")
 local locale_mod         = require("core.i18n.engine.locale")
 local crash_reporter     = require("diagnostics.engine.reports.crash_reporter")
 local reload_guard       = require("core.lifecycle.engine.reload.guard")
+local pause_handoff      = require("core.lifecycle.engine.reload.pause_handoff")
 local EmergencyExit      = require("core.lifecycle.engine.shutdown.emergency_exit")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local TeardownTransaction = require("core.lifecycle.engine.shutdown.teardown_transaction")
@@ -1374,12 +1375,15 @@ do
 			report_update_quit = function(reason)
 				return require("updater.engine.boot_ready").report_quit(reason)
 			end,
-			mark_reload = function()
+			capture_pause = shortcuts.is_pause_wanted,
+			mark_reload = function(paused)
+				pause_handoff.publish(paused)
 				reload_guard.mark_started(TimerScheduler.now() * 1000)
 				reload_guard.mark_reload()
 				return reload_guard.is_reloading() == true
 			end,
 			clear_reload = function()
+				pause_handoff.retract()
 				reload_guard.clear_silent()
 				return reload_guard.is_reloading() == false
 			end,
@@ -2862,6 +2866,15 @@ pcall(function()
 		karabiner.regenerate()
 	end
 end)
+-- A reload while paused starts paused. After the deploy: a pause that arrives
+-- during one is what script control and the lease already settle, and a pause
+-- that is refused leaves a driver whose remaps are deployed.
+do
+	local restored, restore_err = xpcall(pause_handoff.restore, debug.traceback, shortcuts)
+	if not restored then
+		Logger.error(LOG, "The pause before the reload could not be restored: %s", tostring(restore_err))
+	end
+end
 pcall(function()
 	local ok_l, kl = pcall(require, "keyboard.adapters.karabiner.ke_lifecycle")
 	if ok_l and kl and type(kl.flush_pending_ready_notification) == "function" then

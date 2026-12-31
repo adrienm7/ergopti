@@ -209,3 +209,30 @@ helpers.describe("restart pause: restoration", function()
 		helpers.assert_contains(detail, "could not be consumed")
 	end)
 end)
+
+helpers.describe("restart pause: the cases the three systems share", function()
+	local file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/control/reload_pause_vectors.json", "r"))
+	local cases = require("core.text.engine.json").decode(assert(file:read("*a"))).cases
+	file:close()
+	helpers.assert_true(#cases > 0, "the shared cases are listed")
+	for _, case in ipairs(cases) do
+		helpers.it(case.name, function()
+			local world = {}
+			for number, step in ipairs(case.steps) do
+				local label = case.name .. ", step " .. number
+				if step["end"] ~= "stop" then
+					local handoff = load_handoff(world)
+					local lease = assert(handoff.prepare(step.paused))
+					if step["end"] == "refused_reload" then
+						helpers.assert_eq(handoff.rollback(lease), true, label)
+					end
+				end
+				if step["end"] ~= "refused_reload" then
+					local successor = controller(false)
+					helpers.assert_eq(load_handoff(world).restore(successor), true, label)
+					helpers.assert_eq(successor.paused, step.next_paused, label)
+				end
+			end
+		end)
+	end
+end)

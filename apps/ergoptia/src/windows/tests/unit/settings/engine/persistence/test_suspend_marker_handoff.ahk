@@ -425,6 +425,38 @@ Test("AHK-15-persistence: a reload while paused is paused again "
 	. "(suspend-handoff-boot-restore)",
 	_CPT_SuspendBootRestoresThePauseOverRealFiles)
 
+; One case of the cases the three systems share, over the boot's own file functions.
+_CPT_ReloadPauseVector(Vector, Number) {
+	global _CPT_ToggleCalls
+	Path := _CPT_SuspendTempMarker("shared-" . Number)
+	_CPT_SuspendTempCleanup(Path)
+	try {
+		for Index, Step in Vector["steps"] {
+			Label := Vector["name"] . ", step " . Index
+			Intent := "intent-" . Index
+			; An awake driver writes no marker (AtomicReload).
+			if (Step["end"] != "stop" && Step["paused"]) {
+				AssertTrue(SuspendHandoffPrepare(Path, FSWriteDurable, FSRead,
+					FSAtomicMoveReplace, FSDeleteStrict, Intent), Label)
+				AssertTrue(SuspendHandoffCommit(Path, FSRead, FSAtomicMoveReplace, Intent), Label)
+			}
+			if (Step["end"] == "refused_reload") {
+				AssertTrue(SuspendHandoffRetract(Path, Intent, FSStrictExists, FSRead,
+					FSDeleteStrict), Label)
+				continue
+			}
+			_CPT_ToggleCalls := 0
+			AssertTrue(SuspendHandoffConsume(Path, false, FSStrictExists, FSMove,
+				FSDeleteStrict, _CPT_Toggle), Label)
+			AssertEqual(Step["next_paused"] ? 1 : 0, _CPT_ToggleCalls, Label)
+		}
+	} finally _CPT_SuspendTempCleanup(Path)
+}
+for _CPT_VectorNumber, _CPT_Vector in JsonParse(FileRead(_SharedDir
+	. "\tests\corpus\control\reload_pause_vectors.json", "UTF-8"))["cases"]
+	Test("AHK-15-persistence: " . _CPT_Vector["name"] . " (reload-pause-vectors)",
+		_CPT_ReloadPauseVector.Bind(_CPT_Vector, _CPT_VectorNumber))
+
 _CPT_SuspendMarkerFollowsStableLocator() {
 	PathsFile := "D:\stable-locator\paths.toml"
 	Expected := "D:\stable-locator\suspend_restore.marker"

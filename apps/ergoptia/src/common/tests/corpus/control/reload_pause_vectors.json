@@ -1,0 +1,46 @@
+{
+	"_comment": "What a pause becomes across the end of a driver, replayed by the Windows, macOS and Linux suites over each system's own hand-over (suspend_handoff.ahk, pause_handoff.lua, restart_pause.lua). Every case is one driver after another: `paused` is the state the user last asked for when the driver ends, `end` is how it ends (a reload, a reload refused after its record was written, or a stop with no reload: a quit, a crash, a restart of the computer), and `next_paused` is the state the next driver starts in. A refused reload starts no driver.",
+	"cases": [
+		{
+			"name": "a reload while paused stays paused",
+			"steps": [{ "end": "reload", "paused": true, "next_paused": true }]
+		},
+		{
+			"name": "a reload while awake stays awake",
+			"steps": [{ "end": "reload", "paused": false, "next_paused": false }]
+		},
+		{
+			"name": "a stop while paused starts awake",
+			"steps": [{ "end": "stop", "paused": true, "next_paused": false }]
+		},
+		{
+			"name": "the restored pause is used once",
+			"steps": [
+				{ "end": "reload", "paused": true, "next_paused": true },
+				{ "end": "stop", "paused": true, "next_paused": false }
+			]
+		},
+		{
+			"name": "a pause survives one reload after another, then its resume",
+			"steps": [
+				{ "end": "reload", "paused": true, "next_paused": true },
+				{ "end": "reload", "paused": true, "next_paused": true },
+				{ "end": "reload", "paused": false, "next_paused": false }
+			]
+		},
+		{
+			"name": "a refused reload leaves nothing to restore",
+			"steps": [
+				{ "end": "refused_reload", "paused": true },
+				{ "end": "stop", "paused": false, "next_paused": false }
+			]
+		},
+		{
+			"name": "a reload refused, then accepted, stays paused",
+			"steps": [
+				{ "end": "refused_reload", "paused": true },
+				{ "end": "reload", "paused": true, "next_paused": true }
+			]
+		}
+	]
+}
