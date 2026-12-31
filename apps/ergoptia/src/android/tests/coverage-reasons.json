@@ -343,6 +343,18 @@
 				"why": "android-answer"
 			}
 		],
+		"OwnKeyboards.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"keyboards\", e);",
+				"why": "checked-json"
+			}
+		],
+		"OwnList.java": [
+			{
+				"at": "return 0; void entered() {}",
+				"why": "asked-by-android"
+			}
+		],
 		"Page.java": [
 			{
 				"at": "if (!live || l == null) return;",

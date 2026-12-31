@@ -67,6 +67,10 @@ public class PracticeLimitsTest extends Bench {
 		h.move(1);
 		h.tab();
 		h.nextKeyboard();
+		assertNull(h.above(3));
+		assertTrue(h.others().isEmpty());
+		h.changes(null);
+		h.keyboards();
 		h.word();
 		h.emojis();
 		h.list();

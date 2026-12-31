@@ -980,7 +980,6 @@ final class KeyboardView extends View {
 
 	/** Says the keyboard after a change: on the space bar for a moment, and aloud. */
 	void tell() {
-		if (title == null) return;
 		telling = true;
 		hand.removeCallbacks(toldEnough);
 		hand.postDelayed(toldEnough, Shared.Keyboards.SHOWN_MS);
@@ -3523,11 +3522,9 @@ final class KeyboardView extends View {
 
 	/** Shows the other keyboards above the space bar this finger holds still. */
 	private void above(Finger f) {
-		if (f.done || f.moved) return;
 		RectF r = new RectF();
 		box(f.key, r);
 		OwnKeyboards.Above all = host.above(AboveSpace.room(r.centerY(), rowH));
-		if (all == null || all.shown.isEmpty()) return;
 		List<String> names = new ArrayList<String>();
 		for (OwnKeyboards.One k : all.shown) names.add(InUse.title(getContext(), k));
 		if (all.all) names.add(Shared.Texts.KEYBOARDS_ALL);
@@ -3553,9 +3550,8 @@ final class KeyboardView extends View {
 
 	/** Without a cursor to move, a slide along the space bar goes to the next keyboard, or back to the one before. */
 	private void aside(Finger f, float x) {
-		if (f.done || title == null || Math.abs(x - f.sx) < Shared.Keyboards.SLIDE_DP * dp) return;
-		f.done = true;
-		if (f.hold != null) hand.removeCallbacks(f.hold);
+		if (title == null || Math.abs(x - f.sx) < Shared.Keyboards.SLIDE_DP * dp) return;
+		// The change lets go of every finger (stop()): this one does nothing more.
 		buzz(HapticFeedbackConstants.LONG_PRESS);
 		host.act(x > f.sx ? NEXT : PREVIOUS);
 	}
