@@ -18,7 +18,8 @@ final class BigFingers {
 	struct Finger {
 		let key: Key
 		let start: CGPoint
-		let time = ProcessInfo.processInfo.systemUptime
+		/// When it fell, as iOS dates it: a busy phone handles it later, and a dash would be read as a dot.
+		let time: Double
 		var stroke: Stroke
 		/// The layer a long press opened for this key.
 		var level: Layout.Level?
@@ -66,7 +67,7 @@ final class BigFingers {
 		guard let big = model.big, key.kind == .character || key.kind == .space else { return false }
 		let least = CGFloat(model.settings.number("bigSlide")) / 100 * min(view.unit.width, view.unit.height)
 		let at = SIMD2(point)
-		var finger = Finger(key: key, start: point, stroke: Stroke(x: at.x, y: at.y, least: Float(least)))
+		var finger = Finger(key: key, start: point, time: touch.timestamp, stroke: Stroke(x: at.x, y: at.y, least: Float(least)))
 		let area = key.kind == .character ? big.area(model.value(key)) : nil
 		switch area {
 		case .draws: finger.line = [point]
@@ -77,6 +78,7 @@ final class BigFingers {
 		}
 		fingers[touch] = finger
 		order.append(touch)
+		model.bigKeysTouched(true)
 		view.setNeedsDisplay()
 		if case .draws = area {
 			// The letter goes on: its end must not come under the finger.
@@ -161,10 +163,16 @@ final class BigFingers {
 		guard fingers[touch] != nil else { return false }
 		follow(touch, [touch.location(in: view)])
 		timers.removeValue(forKey: touch)?.invalidate()
-		fingers[touch]?.lifted = ProcessInfo.processInfo.systemUptime
+		fingers[touch]?.lifted = touch.timestamp
 		if model.big?.board.way?.isTogether == true { together() } else { writeOut() }
+		left()
 		view.setNeedsDisplay()
 		return true
+	}
+
+	/// The silence that ends a letter begins once no finger is left, after what the last one wrote.
+	private func left() {
+		if order.isEmpty { model.bigKeysTouched(false) }
 	}
 
 	/// Writes what the fingers that lifted did, up to the first one still down.
@@ -217,6 +225,7 @@ final class BigFingers {
 			// The keys that had lifted waited for this one: they would else be part of the next letter.
 			(fingers, order) = ([:], [])
 		}
+		left()
 		view.setNeedsDisplay()
 		return true
 	}

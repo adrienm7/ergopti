@@ -200,6 +200,38 @@ async function writers() {
 		() => select((model) => model.jobs.push({ ...tested(model), id: 260 })),
 		/duplicate site test job/
 	);
+	// GitHub can list a job twice when it started it once: the record no machine
+	// took is left out when its twin of the same second ended, and only then.
+	const twin =
+		(phantom = {}, ended = {}) =>
+		(model) => {
+			const job = Object.assign(tested(model), { created_at: '2026-01-01T00:00:00Z' }, ended);
+			model.jobs.push({
+				...job,
+				id: 260,
+				status: 'queued',
+				conclusion: null,
+				completed_at: null,
+				runner_id: null,
+				steps: [],
+				...phantom
+			});
+		};
+	await select(twin());
+	// A listing shows the twin's steps on the record that never started.
+	const ran = () => [{ name: 'Set up job', conclusion: 'success' }];
+	await select(twin({ steps: ran() }, { steps: ran() }));
+	for (const phantom of [
+		{ status: 'in_progress' },
+		{ conclusion: 'cancelled' },
+		{ completed_at: '2026-01-01T00:01:00Z' },
+		{ runner_id: 4 },
+		{ steps: [{ name: 'Set up job' }] },
+		{ created_at: '2026-01-01T00:00:01Z' }
+	])
+		await refused(() => select(twin(phantom)), /duplicate site test job/, JSON.stringify(phantom));
+	await refused(() => select(twin({}, { conclusion: 'failure' })), /is not successful/);
+	await refused(() => select(twin({}, { status: 'in_progress' })), /duplicate site test job/);
 	await refused(
 		() => select((model) => (model.jobs = model.jobs.filter((job) => job.id !== 201))),
 		/missing stage job name for an authored target/

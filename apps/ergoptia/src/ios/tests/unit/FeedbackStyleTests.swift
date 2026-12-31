@@ -33,12 +33,14 @@ final class FeedbackStyleTests: XCTestCase {
 		var (mine, theirs) = (try settings(), try settings())
 		let id = try XCTUnwrap(FeedbackStyle.keep(Rhythm("20,30,90;20,0,90|Deux", limits: catalog.limits), as: nil, &mine, catalog))
 		mine.choose(felt: true, "enter", id)
+		mine.choose(felt: true, "space", "two_short")
 		mine.choose(felt: false, "group_words", "bell")
 		FeedbackStyle.keep(Rhythm("50,0,50|Un", limits: catalog.limits), as: nil, &theirs, catalog)
 		let file = try FeedbackStyle(now: mine, catalog).file(catalog)
 		try FeedbackStyle(file: file, theirs, catalog).wear(&theirs, catalog)
 		XCTAssertEqual(FeedbackStyle.own(theirs), ["own_1": "50,0,50|Un", "own_2": "20,30,90;20,0,90|Deux"])
 		XCTAssertEqual(theirs.choice(felt: true, "enter"), "own_2")
+		XCTAssertEqual(theirs.choice(felt: true, "space"), "two_short", "a ready-made one keeps its name")
 		XCTAssertEqual(theirs.choice(felt: false, "group_words"), "bell")
 		XCTAssertEqual(theirs.choice(felt: false, "enter"), FeedbackChoices.group)
 	}
@@ -87,11 +89,66 @@ final class FeedbackStyleTests: XCTestCase {
 		XCTAssertNil(refusal(file("\"vibrateKind\":\"own\"")), "one of Android alone is left out")
 		for wrong in [
 			"", "{}", file(kind: "theme"), file(format: 2), file("\"layout\":\"azerty\""), file("\"soundVolume\":900"),
-			file("\"sound\":\"yes\""), file("\"sound_events\":\"[]\""), file("", "\"own_1\":\"9999,0,50|Long\"")
+			file("\"sound\":\"yes\""), file("\"sound_events\":\"[]\""), file("\"vibrate_events\":\"[]\""), file("", "\"own_1\":\"9999,0,50|Long\"")
 		] {
 			XCTAssertEqual(refusal(wrong), .wrong, wrong)
 		}
 		let many = (0...catalog.limits.patterns).map { "\"own_\($0)\":\"\($0 + 10),0,50|N\"" }.joined(separator: ",")
 		XCTAssertEqual(refusal(file("", many)), .tooMany)
+	}
+
+	/// What the pages of settings list, and what each line lets be felt or heard.
+	func testWhatThePagesList() throws {
+		let (catalog, settings) = (try catalog(), try settings())
+		let shelf = try XCTUnwrap(catalog.shelves(.init(isForKeys: true), settings).first)
+		XCTAssertEqual(shelf.id, shelf.family.id)
+		XCTAssertEqual(catalog.rhythms.map(\.id), catalog.patterns.map(\.id))
+		XCTAssertTrue(catalog.rhythms.allSatisfy { !$0.rhythm.name.isEmpty && !$0.rhythm.strokes.isEmpty })
+		XCTAssertEqual(catalog.soundName(catalog.phoneSound.id), catalog.phoneSound.name)
+		XCTAssertEqual(catalog.soundName(catalog.ownSound.id), catalog.ownSound.name)
+		XCTAssertEqual(catalog.soundName("piano"), catalog.voices.first { $0.id == "piano" }?.name)
+		XCTAssertNil(catalog.soundName("gone"))
+		XCTAssertEqual(catalog.sample(catalog.phoneSound.id, like: "enter"), .phone)
+		XCTAssertEqual(catalog.sample(catalog.ownSound.id, like: "enter"), .own)
+		XCTAssertEqual(catalog.sample("piano", like: "enter"), .voice(id: "piano", role: "enter", take: 0))
+		XCTAssertEqual(catalog.groups.flatMap(catalog.events).count, catalog.events.count, "each event is in one group")
+	}
+
+	/// The first stroke may be kept as it is, and is felt as strong as the settings say.
+	func testAVibrationBeingMade() throws {
+		let (catalog, settings) = (try catalog(), try settings())
+		var rhythm = Rhythm(name: "Une", strokes: [catalog.firstStroke])
+		XCTAssertTrue(catalog.allows(rhythm))
+		var made = FeedbackSettings(settings, canVibrate: true, hasOwnSound: false)
+		made.force = 100
+		let strong = try XCTUnwrap(catalog.taps(rhythm, made).first)
+		made.force = 50
+		XCTAssertEqual(try XCTUnwrap(catalog.taps(rhythm, made).first).force, strong.force / 2, accuracy: 0.001)
+		rhythm.strokes[0].length = catalog.limits.mostLength + 1
+		XCTAssertFalse(catalog.allows(rhythm))
+	}
+
+	/// A text of the settings that cannot be read chooses nothing, and the next choice is written in its place.
+	func testChoicesThatCannotBeRead() throws {
+		let catalog = try catalog()
+		var settings = try settings()
+		let usual = FeedbackSettings(settings, canVibrate: true, hasOwnSound: false)
+		for id in ["vibrate_events", "sound_events", FeedbackStyle.patterns] { settings[id] = .text("[") }
+		XCTAssertEqual(FeedbackSettings(settings, canVibrate: true, hasOwnSound: false), usual)
+		XCTAssertEqual(settings.choice(felt: true, "enter"), FeedbackChoices.group)
+		XCTAssertEqual(FeedbackStyle.own(settings), [:])
+		settings.choose(felt: false, "enter", "bell")
+		XCTAssertEqual(settings.choice(felt: false, "enter"), "bell")
+	}
+
+	func testOnlySoManyVibrations() throws {
+		let catalog = try catalog()
+		var settings = try settings()
+		let rhythm = Rhythm(name: "Une", strokes: [catalog.firstStroke])
+		for _ in 0..<catalog.limits.patterns { XCTAssertNotNil(FeedbackStyle.keep(rhythm, as: nil, &settings, catalog)) }
+		XCTAssertNil(FeedbackStyle.keep(rhythm, as: nil, &settings, catalog))
+		XCTAssertEqual(FeedbackStyle.own(settings).count, catalog.limits.patterns)
+		FeedbackStyle.keep(nil, as: "own_1", &settings, catalog)
+		XCTAssertEqual(FeedbackStyle.keep(rhythm, as: nil, &settings, catalog), "own_1")
 	}
 }

@@ -54,6 +54,7 @@ final class KeyboardModelTests: XCTestCase {
 		_ = model.press(Key(kind: .star), time: 0)
 		XCTAssertEqual(model.happenings(), [.hotstringBuiltin])
 		type(" zz")
+		XCTAssertEqual(model.typist.tips().first { $0.label == "zèbre" }?.happening, .hotstringPersonal)
 		_ = model.press(Key(kind: .star), time: 0)
 		XCTAssertEqual(model.happenings(), [.hotstringPersonal])
 		type("(")
@@ -256,6 +257,14 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(field.before, "oui un été doux")
 		XCTAssertTrue(model.typist.recase(isHeld: false), "Shift goes on with the text just written")
 		XCTAssertEqual(field.before, "oui Un Été Doux")
+		// Guillemets around nothing go, and only them; without a selection by then, nothing does.
+		let (empty, bare) = try labels("« »")
+		let without = try XCTUnwrap(bare.first { $0.label == "Sans « »" })
+		empty.take(without)
+		XCTAssertNil(field.selected)
+		XCTAssertEqual(field.before, "oui ")
+		empty.take(without)
+		XCTAssertEqual(field.before, "oui ")
 	}
 	/// Nearly a second between two letters: the word is meant, for who asks for it.
 	func testAWordSpelledSlowlyIsMeant() throws {
@@ -296,6 +305,12 @@ final class KeyboardModelTests: XCTestCase {
 				XCTAssertEqual(model.shift.isOn, isOn ? item.capital ?? usual : usual, item.before)
 			}
 		}
+	}
+
+	/// What opens and what closes says nothing of a sentence, even when nothing else stands there.
+	func testASentenceStartsAcrossItsQuotes() {
+		for text in ["", "\"(", "Fini. ", "Fini.) \"", "Fini\n("] { XCTAssertTrue(KeyboardModel.startsSentence(text), text) }
+		for text in ["Fini.", "Fini) \"", "\") ", "mot("] { XCTAssertFalse(KeyboardModel.startsSentence(text), text) }
 	}
 
 	/// Near an edge the likely letter wins; at its center a key is always its own.
@@ -532,7 +547,7 @@ final class KeyboardModelTests: XCTestCase {
 		model.take(lesson)
 		XCTAssertEqual(field.before, "Bonjour ")
 		XCTAssertEqual(lessons(model), [], "a tap only makes it leave")
-		for text in ["Bonjour l", "bjr★ ", "bonjour-"] {
+		for text in ["Bonjour l", "bjr★ ", "bjr★,", "bonjour-"] {
 			field.before = ""
 			model.typist.moved()
 			write(text, model)
@@ -547,6 +562,11 @@ final class KeyboardModelTests: XCTestCase {
 		write("bonjour", model)
 		model.typist.enter()
 		XCTAssertEqual(lessons(model).count, 1, "Enter ends a word too")
+		let bare = try self.model { ($0["lessons"], $0["starSpace"]) = (.flag(true), .flag(false)) }
+		field.before = ""
+		write("bjr★,", bare)
+		XCTAssertEqual(field.before, "bonjour,")
+		XCTAssertEqual(lessons(bare), [], "a hotstring wrote it")
 	}
 
 	func testTheActionsOfGestures() throws {
@@ -594,5 +614,35 @@ final class KeyboardModelTests: XCTestCase {
 		group = fallen()!
 		XCTAssertTrue(group.join(3, x: 200, y: 0, at: 1.05, first: nil))
 		XCTAssertFalse(group.join(4, x: 300, y: 0, at: 1.06, first: nil))
+	}
+
+	/// What each kind of key is when it goes down, whatever the keyboard shows.
+	func testEveryKindOfKeyHappens() {
+		let expected: [(KeyKind, String?, Happening)] = [
+			(.enter, nil, .enter), (.star, "★", .magic), (.text, "bonjour", .sign), (.character, "é", .letter), (.character, ",", .sign),
+			(.character, nil, .letter), (.character, "", .letter), (.deleteWord, nil, .back), (.page, nil, .shift)
+		]
+		for (kind, text, happening) in expected { XCTAssertEqual(kind.happening(writing: text), happening, "\(kind) \(text ?? "nil")") }
+	}
+
+	/// Another layout is told once, instead of the page that opens with it.
+	func testAnotherLayoutHappens() throws {
+		let model = try model()
+		model.start(.text)
+		_ = model.happenings()
+		_ = model.press(Key(kind: .page), time: 0)
+		model.use(try Fixtures.layout("bepo"))
+		XCTAssertEqual(model.happenings(), [.layoutChanged])
+		XCTAssertEqual(model.happenings(), [])
+	}
+
+	/// What tapping a line of the bar is; what only leads elsewhere is nothing.
+	func testWhatATipHappensToBe() {
+		let expected: [(Tip.Kind, Happening?)] = [
+			(.keep, .correctionUndone), (.instead(after: ""), .correctionUndone), (.correction, .correctionAccepted),
+			(.hotstring(left: ""), .hotstringBuiltin), (.copied("a"), .pasted), (.saved("a"), .pasted), (.lesson, nil), (.pad, nil),
+			(.word, .completionChosen)
+		]
+		for (kind, happening) in expected { XCTAssertEqual(Tip(label: "a", kind: kind, removed: "").happening, happening, "\(kind)") }
 	}
 }

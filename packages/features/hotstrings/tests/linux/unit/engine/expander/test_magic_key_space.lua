@@ -100,7 +100,7 @@ end
 require("tests.lua.hotstrings.matcher.automatic_space_contract")(helpers, require("core.text.engine.json"),
 	require("core.fs.engine.paths").shared(""), function(options, body)
 		on_daemon({
-			off = not options.enabled, language = options.french and "fr" or "en", app = APPS[options.field],
+			off = not options.enabled, language = options.language, app = APPS[options.field],
 			repeats = options.replacement == nil,
 			mappings = options.replacement
 				and { World.mapping(options.trigger, options.replacement, { is_word = true }) } or {},

@@ -1,5 +1,5 @@
 {
-	"_comment": "What the boards of big keys answer on both phones (BoardVectorsTest.java, BoardVectorsTests.swift): each case is what is asked, its parts between « | », then the answer. strokes: the least length of a slide and where a finger went; the answer is what it did and the side it means, in eighths of a turn from the top. turns: what was learned, then the slides read (side, how far from it); the answer is what is kept, then how far each side turned. touches: the board, its width, the height of a row and the hand; the level (1 Shift, 2 AltGr); where a finger went; the answer is the key by its place, what it writes (+ before the letters of a group, * before a signal) and where it fell for the word engine. sides: where the letters of a key are drawn, the middle first. neighbors: the letters as keys of the word engine. ways: a way to write, its settings, then signals, silences (« 900 ms »), < for Backspace, ! for another key, ? for another field, and « likely » letters for the pen; the answer is what each step writes (✗ is no letter, ← erases a letter as usual), then what the bar shows. loops: where a finger went around a circle of radius 30 at 100, 100; the answer is what each loop writes (? turned too far), what coming back now would write, and whether it ends there. scans: how many keys each row has, then presses (p) and silences; the answer is what a press chose (!) and what is lit. guesses: the words known, the text before, then the keys: + before the letters of a group, = before what another key writes, < for Backspace, a number for a silence; the answer is the text after each, and the words offered. Change an answer only when both phones must change.",
+	"_comment": "What the boards of big keys answer on both phones (BoardVectorsTest.java, BoardVectorsTests.swift): each case is what is asked, its parts between « | », then the answer. strokes: the least length of a slide and where a finger went; the answer is what it did and the side it means, in eighths of a turn from the top. turns: what was learned, then the slides read (side, how far from it); the answer is what is kept, then how far each side turned. touches: the board, its width, the height of a row and the hand; the level (1 Shift, 2 AltGr); where a finger went; the answer is the key by its place, what it writes (+ before the letters of a group, * before a signal) and where it fell for the word engine. sides: where the letters of a key are drawn, the middle first. neighbors: the letters as keys of the word engine. ways: a way to write, its settings, then signals, silences (« 900 ms »), < for Backspace, ! for another key, ? for another field, v for a finger that lands and ^ once none is left (no silence runs in between), and « likely » letters for the pen; the answer is what each step writes (✗ is no letter, ← erases a letter as usual), then what the bar shows. loops: where a finger went around a circle of radius 30 at 100, 100; the answer is what each loop writes (? turned too far), what coming back now would write, and whether it ends there. scans: how many keys each row has, then presses (p) and silences; the answer is what a press chose (!) and what is lit. guesses: the words known, the text before, then the keys: + before the letters of a group, = before what another key writes, < for Backspace, a number for a silence; the answer is the text after each, and the words offered. Change an answer only when both phones must change.",
 	"strokes": [
 		["28 | 100 100, 100 90, 100 80, 100 70, 100 60", "slide 0.00"],
 		["28 | 100 100, 107.1 92.9, 114.1 85.9, 121.2 78.8, 128.3 71.7", "slide 1.00"],
@@ -632,6 +632,18 @@
 			"morse |  | - / . / . / < / 500 ms / 400 ms",
 			" [–   t] [– –   m] [– ·   n] [– · ·   d] /  [– ·   n] [– · ·   d] [– · –   k] [– · · ·   b] /  [– · ·   d] [– · · ·   b] [– · · –   x] [– · · · ·   6] /  [– ·   n] [– · ·   d] [– · –   k] [– · · ·   b] /  [– ·   n] [– · ·   d] [– · –   k] [– · · ·   b] / n"
 		],
+		[
+			"morse |  | . / 899 ms / v / 2000 ms / - / ^ / 899 ms / 1 ms",
+			" [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [· –   a] [· – ·   r] [· – –   w] [· – – –   j] /  [· –   a] [· – ·   r] [· – –   w] [· – – –   j] /  [· –   a] [· – ·   r] [· – –   w] [· – – –   j] / a"
+		],
+		[
+			"morse |  | . / v / 2000 ms / ^ / 899 ms / 1 ms",
+			" [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] / e"
+		],
+		[
+			"morse |  | v / . / 2000 ms / v / ^ / 900 ms",
+			" /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] /  [·   e] [· –   a] [· ·   i] [· – ·   r] / e"
+		],
 		["braille |  | 1 / 21 / 41 / 123456", "a / b / c / é"],
 		[
 			"braille |  | 6 / 16 / 126 / 2 / 16 / ! / 16",
@@ -695,6 +707,10 @@
 		[
 			"pen |  | ~ 75 20, 45 5, 15 20, 12 45, 35 60, 75 45 / ~ 75 10, 75 85, 50 105, 15 95 / ? / 900 ms",
 			" [c] [e] [g] /  [g] [s] [a] /  / "
+		],
+		[
+			"braille | braillePause=600 | 1 / v / 900 ms / 2 / ^ / 600 ms",
+			" [1   a] /  [1   a] /  [1   a] /  [1 2   b] /  [1 2   b] / b"
 		]
 	],
 	"loops": [

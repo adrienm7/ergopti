@@ -173,13 +173,6 @@
 				"reason": "Restore_table refuses only a target or a snapshot that is no table, and replace_profile builds the debt with two tables: this test never succeeds."
 			}
 		],
-		"{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua": [
-			{
-				"source": "local published, generation = pcall(Selftest.publish, reason)",
-				"kind": "unreachable",
-				"reason": "The wait for the classification publishes the window before it types the first key."
-			}
-		],
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": [
 			{
 				"source": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
@@ -211,13 +204,6 @@
 				"source": "Logger.error(LOG, \"Recoverable inverse has an unknown phase for '%s': %s.\",",
 				"kind": "unreachable",
 				"reason": "Conflict and original return above, and moved either returns or becomes linked."
-			}
-		],
-		"{ergoptia.macos}/onboarding/ui/init.lua": [
-			{
-				"source": "local delete_ok, delete_err = xpcall(function() webview:delete() end, debug.traceback)",
-				"kind": "unreachable",
-				"reason": "The outer branch holds a window only when it was closed, which this condition excludes."
 			}
 		],
 		"{ergoptia.macos}/platform/input/hotkey_registrar.lua": [
@@ -366,11 +352,6 @@
 				"source": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
 				"kind": "unreachable",
 				"reason": "Every caller has just checked that the request is active."
-			},
-			{
-				"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
-				"kind": "unreachable",
-				"reason": "The menu always holds the row that adds an application."
 			}
 		],
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": [

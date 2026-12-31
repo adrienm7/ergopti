@@ -466,4 +466,142 @@ public class FeelTest extends Bench {
 		View page = ((ViewGroup) s).getChildAt(0);
 		shot(page, "feel-settings");
 	}
+
+	/** What the hand or the ear has nothing for is silent when tried too, and a motor that is not there is left alone. */
+	@Test
+	@Config(shadows = { FeelTest.Ears.class, FeelTest.Skin.class })
+	public void nothingToTry() throws Exception {
+		start(1080);
+		edit()
+			.putBoolean(Feel.SOUND, true)
+			.putString(Feel.FELT, "{\"enter\":\"none\",\"space\":\"long\",\"back\":\"gone\"}")
+			.putString(Feel.HEARD, "{\"enter\":\"none\",\"correction_made\":\"main\"}")
+			.commit();
+		Ears.HEARD.clear();
+		Skin.felt = -1;
+		v.feel.tried(Shared.Happens.ENTER);
+		v.feel.at(Shared.Happens.ENTER);
+		Assert.assertEquals("[]", Ears.HEARD.toString());
+		Assert.assertEquals(-1, Skin.felt);
+		v.feel.tried(Shared.Happens.BACK);
+		Assert.assertEquals("a name that is gone leaves the usual one", HapticFeedbackConstants.CLOCK_TICK, Skin.felt);
+		Assert.assertEquals(1, Ears.HEARD.size());
+		motor().setHasVibrator(false);
+		v.feel.tried(Shared.Happens.SPACE);
+		Assert.assertNull(motor().getPattern());
+		// A sound less important, at the same instant as another one, is left out.
+		later();
+		Ears.HEARD.clear();
+		v.feel.at(Shared.Happens.CORRECTION_MADE);
+		v.feel.at(Shared.Happens.LETTER);
+		Assert.assertEquals(1, Ears.HEARD.size());
+	}
+
+	/** A phone that makes the sounds of its touches lets those of the keyboard be heard too. */
+	@Test
+	@Config(shadows = { FeelTest.Ears.class, FeelTest.Skin.class })
+	public void thePhoneIsHeard() throws Exception {
+		start(1080);
+		edit().putBoolean(Feel.SOUND, true).putBoolean(Feel.HEARD_FOLLOWS, true).commit();
+		Ears.HEARD.clear();
+		tap(Board.SPACE, null);
+		Assert.assertEquals(1, Ears.HEARD.size());
+	}
+
+	/** One voice climbs with the word; it is listened to although the keys have none, and other files stay in the cache. */
+	@Test
+	public void aVoiceThatClimbs() throws Exception {
+		start(1080);
+		java.io.File other = new java.io.File(k.getCacheDir(), "other.txt");
+		Assert.assertTrue(other.createNewFile());
+		v.feel.listen("word_scale", Shared.Happens.LETTER);
+		Assert.assertTrue(heard(loaded(), "word_scale", "letter"));
+		v.feel.listen("word_scale", Shared.Happens.LETTER);
+		v.feel.listen("piano", Shared.Happens.LETTER);
+		loaded();
+		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "word_scale").commit();
+		v.rebuild();
+		ShadowSoundPool p = loaded();
+		p.clearPlayed();
+		for (int i = 0; i < 3; i++) tap(Board.CHAR, "KeyF");
+		int notes = 0;
+		for (java.io.File f : k.getCacheDir().listFiles()) if (p.wasPathPlayed(f.getPath())) notes++;
+		Assert.assertEquals("a note for each letter of the word", 3, notes);
+		Assert.assertTrue(other.exists());
+	}
+
+	/** What cannot be read is a fault of the application, and stops at once. */
+	@Test
+	public void whatTheApplicationNeverAsks() throws Exception {
+		start(1080);
+		Assert.assertThrows(IllegalArgumentException.class, () -> Choices.read("["));
+		Assert.assertThrows(IllegalStateException.class, () -> Sounds.voice(k, "gone"));
+		Timbre wood = Sounds.voice(k, "wood");
+		Assert.assertThrows(IllegalArgumentException.class, () -> wood.made("gone", 0));
+	}
+
+	/** A physical keyboard writes before any key is on the screen: there is nothing to feel yet. */
+	@Test
+	public void beforeTheFirstKeys() {
+		K early = org.robolectric.Robolectric.buildService(K.class).create().get();
+		org.robolectric.util.ReflectionHelpers.setField(Clavier.class, early, "view", null);
+		org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			Clavier.class,
+			early,
+			"happens",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(int.class, Shared.Happens.LETTER)
+		);
+		Assert.assertNull(motor(early).getPattern());
+	}
+
+	private static ShadowVibrator motor(Context c) {
+		return Shadows.shadowOf((Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE));
+	}
+
+	/** A rhythm is cut where it asks for too much, and what follows its last stroke is no part of it. */
+	@Test
+	public void theEndOfARhythm() {
+		int most = Rhythm.MOST_STROKES;
+		long[] down = new long[most + 1],
+			up = new long[most + 1];
+		for (int i = 0; i <= most; i++) up[i] = (down[i] = 40L * i) + 20;
+		Assert.assertEquals(most, Rhythm.tapped(down, up, 50).length);
+		Assert.assertEquals(0, Rhythm.tapped(new long[0], new long[0], 50).length);
+		Rhythm r = new Rhythm("", new int[][] {
+			{ 20, 30, 100 },
+			{ 20, 50, 100 },
+		});
+		Assert.assertArrayEquals(new int[] { 20, 30, 20 }, r.graded(100)[0]);
+		Assert.assertEquals(4, r.plain(100).length);
+	}
+
+	/** What the phone does not let go stays in the cache, and a place that is taken keeps what it has. */
+	@Test
+	public void whatIsStuck() throws Exception {
+		start(1080);
+		java.io.File old = new java.io.File(k.getCacheDir(), "sound-old");
+		VaultTest.stuck(old);
+		edit().putBoolean(Feel.SOUND, true).putString(Feel.SET, "wood").commit();
+		v.rebuild();
+		ShadowSoundPool p = loaded();
+		tap(Board.CHAR, "KeyF");
+		Assert.assertTrue(heard(p, "wood", "letter"));
+		Assert.assertTrue(old.exists());
+		VaultTest.stuck(Sounds.own(k));
+		String tried = new java.io.File(k.getCacheDir(), Sounds.own(k).getName()).getPath();
+		org.robolectric.shadows.ShadowMediaMetadataRetriever.addMetadata(
+			tried,
+			android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO,
+			"yes"
+		);
+		org.robolectric.shadows.ShadowMediaMetadataRetriever.addMetadata(
+			tried,
+			android.media.MediaMetadataRetriever.METADATA_KEY_DURATION,
+			"120"
+		);
+		Assert.assertThrows(java.io.IOException.class, () ->
+			Sounds.own(k, new java.io.ByteArrayInputStream(new byte[100]))
+		);
+		Assert.assertTrue(Sounds.own(k).isDirectory());
+	}
 }

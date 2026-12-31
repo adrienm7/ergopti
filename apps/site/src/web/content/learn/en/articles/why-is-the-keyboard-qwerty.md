@@ -5,6 +5,7 @@ locale: en
 title: Was QWERTY really designed to slow typists down?
 summary: No. The first typewriters were sold to telegraph operators, who had to write as fast as Morse code came in, so slowing them down made no sense. The layout changed bit by bit from 1868 to 1882. Compared with thousands of random layouts, QWERTY does not even keep common letter pairs apart.
 description: Where the QWERTY layout comes from, why the "slow down the typist" story does not hold, and what a comparison with 4,000 random keyboards shows.
+category: layouts
 sources:
   - title: On the Prehistory of QWERTY (Koichi and Motoko Yasuoka, ZINBUN 42, 2009/2010)
     url: https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/dc434be9-80cd-499b-a984-f9fa35954c3b/content
@@ -17,10 +18,10 @@ related_terms:
   - dvorak
   - same-finger-bigram
 related:
-  - post:dvorak-claims-and-the-fable-of-the-keys
+  - article:dvorak-claims-and-the-fable-of-the-keys
   - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
-  - post:the-afnor-2019-azerty-standard
+  - article:the-afnor-2019-azerty-standard
 keywords:
   - why is the keyboard qwerty
   - was qwerty designed to slow typists down
@@ -83,7 +84,7 @@ counts pairs of letters only, where our other articles count every key, so the f
 It is better than chance and far from the best. Modern layouts bring
 [same-finger pairs](article:how-to-avoid-same-finger-bigrams) down to between one and three percent, and keep about
 twice as many presses on the home row. Whether they make you faster is another question, with a
-[less exciting answer](post:dvorak-claims-and-the-fable-of-the-keys).
+[less exciting answer](article:dvorak-claims-and-the-fable-of-the-keys).
 
 ## Why do we still use it?
 

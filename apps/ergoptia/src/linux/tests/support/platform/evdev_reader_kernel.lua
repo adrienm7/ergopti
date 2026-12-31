@@ -216,6 +216,27 @@ local function system_calls(kernel)
 		copy_out(memory, bytes)
 		return #bytes
 	end
+	-- evdev delivers a written event as the device's own: to its holder alone when
+	-- it is grabbed, else to every reader. A key already in that state is dropped.
+	function symbols.write(fd, bytes, count)
+		local file = kernel.files[fd]
+		if not file or file.flags % 4 == 0 then return -1, ERRNO.EBADF end
+		assert(#bytes == count and count % EVENT_BYTES == 0, "a write holds whole events")
+		local device = file.device
+		if device.holder then return count end
+		device.desktop = device.desktop or {}
+		for at = 1, count, EVENT_BYTES do
+			local event = require("platform.input.event").decode(bytes:sub(at, at + EVENT_BYTES - 1), EVENT_BYTES)
+			for index, code in ipairs(device.keys or {}) do
+				if event.type == 1 and event.code == code and event.value == 0 then
+					table.remove(device.keys, index)
+					device.desktop[#device.desktop + 1] = code
+					break
+				end
+			end
+		end
+		return count
+	end
 	function symbols.poll(records, count, timeout_ms)
 		local ready, asked = 0, {}
 		for index = 0, count - 1 do

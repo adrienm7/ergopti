@@ -33,7 +33,8 @@
 --- 5. Lua 5.1 syntax: LuaJIT (Linux) has no integer division operator, so
 ---    every rounding is math.floor of an exact quotient.
 ---
---- Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json and,
+--- for what it refuses, auto_click_refusal_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -176,12 +177,12 @@ local function power_of_two(factor)
 end
 
 --- A display scale in whole percent, or nil when it is not a multiple of 1 %
---- (a float written by hand or read from a system file keeps a rounding error
+--- from 1 % up: a scale that rounds to 0 % would divide the ratio by zero (a float written by hand or read from a system file keeps a rounding error
 --- below 1e-6, so the comparison is exact in integers).
 local function percent_of(scale)
 	if type(scale) ~= "number" or scale ~= scale or scale <= 0 or scale > 1000 then return nil end
 	local percent = math.floor(scale * 100 + 0.5)
-	if math.abs(scale * 100 - percent) > 1e-6 then return nil end
+	if percent < 1 or math.abs(scale * 100 - percent) > 1e-6 then return nil end
 	return percent
 end
 
@@ -358,6 +359,30 @@ end
 -- =============================================
 -- =============================================
 
+--- Why the scales of a search cannot be used: a factor that is not above zero,
+--- none at all, or a known display scale that is no whole percent.
+--- @param options table The matcher options.
+--- @return string|nil reason "invalid_request", as the macOS and Windows workers answer.
+local function scales_refusal(options)
+	local scales, known = options.scales, options.display_scales
+	if type(scales) ~= "table" or #scales == 0 then return "invalid_request" end
+	for _, factor in ipairs(scales) do
+		if not (type(factor) == "number" and factor > 0) then return "invalid_request" end
+	end
+	if known == nil then return nil end
+	if type(known) ~= "table" then return "invalid_request" end
+	for _, scale in ipairs(known) do
+		if not percent_of(scale) then return "invalid_request" end
+	end
+	return nil
+end
+
+--- Whether a template resized by a factor fits in an image, told without
+--- resizing it: a huge factor would take the memory of the resized copy first.
+local function fits(template, factor, image)
+	return template.width * factor < image.width + 1 and template.height * factor < image.height + 1
+end
+
 --- Finds the best match of one template in an image, across scales.
 --- @param image table Grayscale capture of the window.
 --- @param template table Grayscale library image.
@@ -370,18 +395,20 @@ end
 ---   coarse_candidates integer most coarse candidates refined at full size }
 --- @return table|nil match { x, y, width, height, score, scale } in image pixels,
 ---   0-based top-left corner; nil when no position reaches the threshold.
---- @return string|nil reason "template_uniform" when the template cannot match.
+--- @return string|nil reason "template_uniform" when the template cannot match,
+---   "invalid_request" when the scales of the options cannot be used.
 function M.find(image, template, options)
 	check_image(image, "the capture")
 	check_image(template, "the template")
 	assert(type(options) == "table", "the matcher needs its options")
 	local threshold = options.threshold
 	assert(type(threshold) == "number" and threshold > 0 and threshold <= 1, "the threshold is a number in ]0, 1]")
-	assert(type(options.scales) == "table" and #options.scales >= 1, "the matcher needs at least one scale")
 	assert(type(options.coarse_min_px) == "number" and options.coarse_min_px >= 2, "coarse_min_px is at least 2")
 	assert(type(options.coarse_margin) == "number" and options.coarse_margin >= 0, "coarse_margin is not negative")
 	assert(type(options.coarse_candidates) == "number" and options.coarse_candidates >= 1,
 		"coarse_candidates is at least 1")
+	local refusal = scales_refusal(options)
+	if refusal then return nil, refusal end
 
 	-- The window's sums and halvings serve every scale of the template.
 	local cache = { variants = {} }
@@ -402,6 +429,7 @@ function M.find(image, template, options)
 	end
 	for _, attempt in ipairs(attempts) do
 		local scaled_ok, scaled = pcall(function()
+			assert(fits(template, attempt.factor, image), "the resized template is larger than the capture")
 			if not attempt.p then return M.scale(template, attempt.factor, options.display_scales) end
 			if attempt.p == attempt.q then return template end
 			return M.resize(template, attempt.p, attempt.q)

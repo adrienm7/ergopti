@@ -55,6 +55,10 @@ const load = (table) =>
 		'./layout-keys.server.js': {
 			modelOfKeys: (name, keys) => ({ of: name, keys }),
 			pictureOf: (svg) => `<${svg}>`
+		},
+		'./pressed-boards.server.js': {
+			pressedBoard: (id, geometry, language, { name }) =>
+				id === 'filed' ? { svg: `${name}@${geometry}`, pressed: language } : null
 		}
 	});
 
@@ -69,6 +73,9 @@ test('a layout is drawn on the keyboard of its language, its letters row by row'
 	});
 	assert.deepEqual(seen.view.options, { single: 'base' });
 	assert.deepEqual(seen.render, { keyRole: 'img', id: 'layout' });
+	LAYOUTS.filed = LAYOUTS.mine;
+	const filed = layoutBoard({ measured: 'filed' }, 'fr');
+	assert.deepEqual([filed.svg, filed.pressed], ['layout@iso', 'fr'], 'its keys can be pressed');
 	const english = layoutBoard({ measured: 'qwerty' });
 	assert.equal(english.name, 'Qwerty');
 	assert.equal(english.geometry, 'ansi');

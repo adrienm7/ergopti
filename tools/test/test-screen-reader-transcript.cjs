@@ -23,6 +23,8 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const { abs } = require('#paths');
+const { headingsHeard } = require('./lib/fake-voiceover.cjs');
+const { readerHealth } = require('./screen-reader/reader-health.cjs');
 const {
 	FIRST_SPEECH_MS,
 	QUIET_MS,
@@ -228,6 +230,37 @@ function fakeReader() {
 		checks++;
 	}
 
+	// A reader silent from its start (VoiceOver on one Intel Mac, run 52863378620) is
+	// started again once, then ends the run at the second target, not at the eighteenth.
+	{
+		const dead = readerHealth('voiceover', 18);
+		assert.equal(dead.missed('window/a', 'silent'), 'restart');
+		assert.equal(dead.missed('window/a', 'silent'), 'next', 'one page alone may be at fault');
+		assert.throws(
+			() => dead.missed('window/b', 'silent'),
+			/reached nothing.*not working \(silent\)/
+		);
+		assert.deepEqual(dead.unreached, ['window/a: silent', 'window/b: silent']);
+
+		// The start again repaired it: a later loss is counted, never a second start.
+		const repaired = readerHealth('voiceover', 18);
+		assert.equal(repaired.missed('window/a', 'silent'), 'restart');
+		repaired.reached();
+		for (const id of ['window/b', 'window/c', 'window/d'])
+			assert.equal(
+				repaired.missed(id, 'lost'),
+				'next',
+				'three of eighteen are the timing of a reader'
+			);
+		assert.throws(() => repaired.missed('window/e', 'lost'), /4 of 18 targets/);
+
+		// A reader that works is not started again for the first page it loses.
+		const working = readerHealth('orca', 18);
+		working.reached();
+		assert.equal(working.missed('window/b', 'lost'), 'next');
+		checks += 3;
+	}
+
 	// A baseline seeded from a hosted report keeps the rows of a target that run
 	// could not reach: window/layout_manager, unreached while its fixture was
 	// stale, would otherwise come back as new problems once reached again.
@@ -265,6 +298,23 @@ function fakeReader() {
 		assert.equal(headingIsWhole(['Rolls', 'heading 2']), true);
 		checks++;
 	}
+
+	// A page that begins by its title: VoiceOver's cursor entered on that title once the
+	// walk's field was removed, and its next heading was the second one.
+	for (const onTitle of [false, true]) {
+		const walk = await headingsHeard(['Model catalog', 'Ollama', 'OpenAI'], { onTitle });
+		assert.deepEqual(
+			walk.heard,
+			['Model catalog', 'Ollama', 'OpenAI', 'No more headings'],
+			'the title of a page is heard first, wherever the cursor entered'
+		);
+		assert.equal(
+			walk.entered.at(-1),
+			'Screen reader walk start',
+			'the report keeps where the walk began'
+		);
+	}
+	checks++;
 
 	// Eight machines share a walk of seven hours: together they hear every target
 	// once, and the workflow starts each of the parts it names.

@@ -262,14 +262,43 @@
 		"ownFeature": {
 			"type": "object",
 			"additionalProperties": false,
-			"required": ["key", "support", "fact", "source"],
-			"description": "Ergopti's side of one compared feature; source is a repository path or a URL.",
+			"required": ["key", "fact", "source"],
+			"description": "Our side of one compared feature. Its answer is never typed: exactly one of user_features, project, ruled_out_by and absent says what it is read from (tools/lib/site/competitors/own-side.cjs). source is a repository path or a URL.",
 			"properties": {
 				"key": {
 					"$ref": "#/$defs/id"
 				},
-				"support": {
-					"$ref": "#/$defs/support"
+				"user_features": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/$defs/id"
+					},
+					"description": "Ids of the user-features.json files: a system has the compared feature when it has one of them."
+				},
+				"project": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/$defs/id"
+					},
+					"description": "Ids of the facts of manifest/user-features.json: the answer is yes, everywhere, while the project states them."
+				},
+				"ruled_out_by": {
+					"type": "array",
+					"minItems": 1,
+					"items": {
+						"$ref": "#/$defs/id"
+					},
+					"description": "Ids of the facts of manifest/user-features.json that say we have no such thing: the answer is no."
+				},
+				"absent": {
+					"const": true,
+					"description": "We do not have it, and fact says so: the answer is no."
+				},
+				"limit": {
+					"$ref": "#/$defs/text",
+					"description": "What ours covers when it is less than the feature compared: the answer is then partly at most, and the table shows these words."
 				},
 				"fact": {
 					"$ref": "#/$defs/text"

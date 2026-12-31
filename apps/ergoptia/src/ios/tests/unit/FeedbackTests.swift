@@ -163,4 +163,21 @@ final class FeedbackTests: XCTestCase {
 		choices["letter"] = FeedbackChoices.group
 		XCTAssertEqual(choices.text, "{\"enter\":\"none\"}")
 	}
+
+	/// A recipe that does not say how narrow its band is has the usual one, as on Android.
+	func testABandIsUsual() throws {
+		let catalog = try catalog()
+		func made(_ narrow: String) throws -> [Float] {
+			let recipe = "{\"id\":\"a\",\"name\":\"A\",\"family\":\"b\",\"parts\":[{\"fades\":9,\"level\":0.5,\"band\":900\(narrow)}]}"
+			let voice = try JSONDecoder().decode(SoundRecipe.self, from: Data(recipe.utf8))
+			return Timbre(voice: voice, rules: catalog.synthesis, roles: catalog.roles).made(catalog.roles[0].id, take: 0)
+		}
+		XCTAssertEqual(try made(""), try made(",\"narrow\":1"))
+		XCTAssertNotEqual(try made(""), try made(",\"narrow\":4"))
+	}
+
+	func testARhythmLastsWithoutItsLastPause() {
+		XCTAssertEqual(Rhythm(name: "", strokes: strokes([[20, 30, 90], [20, 50, 90]])).lasts, 70)
+		XCTAssertEqual(Rhythm(name: "", strokes: []).lasts, 0)
+	}
 }

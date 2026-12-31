@@ -11,7 +11,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeLabels } from '../../../src/common/view_model.js';
 import {
-	CLASSIC_TYPE_SCALE,
 	DRAWING,
 	TYPE_SCALE,
 	fitLegend,
@@ -162,7 +161,7 @@ test('the widths of a text add up, its combining marks taking none', () => {
 const WIDE = 10_000;
 const UNIT = 100;
 
-test('the type scales and the drawing constants are the published ones, frozen', () => {
+test('the type scale and the drawing constants are the published ones, frozen', () => {
 	assert.deepEqual(DRAWING, { unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
 	assert.deepEqual(TYPE_SCALE, {
 		single: 0.44,
@@ -172,34 +171,17 @@ test('the type scales and the drawing constants are the published ones, frozen',
 		tapHold: 0.2,
 		minimum: 0.17
 	});
-	assert.deepEqual(CLASSIC_TYPE_SCALE, {
-		single: 0.4,
-		merged: 0.4,
-		slot: 0.34,
-		word: 0.3,
-		caption: 0.28,
-		corner: 0.19,
-		stacked: 0.28,
-		tapHold: 0.2,
-		minimum: 0.15,
-		legends: { backspace: 0.34, delete: 0.34, alt_graph: 0.28, option: 0.28 }
-	});
-	for (const constants of [DRAWING, TYPE_SCALE, CLASSIC_TYPE_SCALE, CLASSIC_TYPE_SCALE.legends])
-		assert.ok(Object.isFrozen(constants));
+	for (const constants of [DRAWING, TYPE_SCALE]) assert.ok(Object.isFrozen(constants));
 });
 
 test('a legend takes the step of its place and its kind', () => {
-	const step = (entry, scale) => fitLegend({ text: 'a', ...entry }, WIDE, UNIT, scale).step;
+	const step = (entry) => fitLegend({ text: 'a', ...entry }, WIDE, UNIT).step;
 	assert.equal(step({ slot: 'tap' }), 'tapHold');
 	assert.equal(step({ slot: 'hold' }), 'tapHold');
 	assert.equal(step({ slot: 'base' }), 'slot');
 	assert.equal(step({ slot: 'base', span: 'left' }), 'merged');
-	assert.equal(step({ slot: 'option', corner: 'option' }, CLASSIC_TYPE_SCALE), 'corner');
-	assert.equal(step({ slot: 'single', stack: 'top' }, CLASSIC_TYPE_SCALE), 'stacked');
 	const caption = { slot: 'single', kind: 'caption', text: 'My layout' };
-	assert.equal(step(caption), 'single', 'the contrast scale has no step for captions');
-	assert.equal(step(caption, CLASSIC_TYPE_SCALE), 'caption');
-	assert.equal(step({ ...caption, captionSize: 'word' }, CLASSIC_TYPE_SCALE), 'word');
+	assert.equal(step(caption), 'single', 'a caption takes the main size');
 	assert.equal(step({ ...caption, captionSize: 'word' }), 'word');
 });
 
@@ -219,7 +201,7 @@ test('alone on a key a sign is large and a word small, however short a function�
 
 test('a legend shrinks to its room, down to the smallest size, then is squeezed into it', () => {
 	const slot = { slot: 'base', kind: 'text', text: '漢漢' };
-	const fit = (room, ...rest) => fitLegend(slot, room, UNIT, ...rest);
+	const fit = (room) => fitLegend(slot, room, UNIT);
 	assert.deepEqual(fit(WIDE), { size: 34, length: null, step: 'slot' });
 	assert.deepEqual(fit(50), { size: 25, length: null, step: 'slot' }, 'it fills the room');
 	assert.deepEqual(fit(30), { size: 17, length: 30, step: 'slot' }, 'too small to shrink further');
@@ -228,7 +210,6 @@ test('a legend shrinks to its room, down to the smallest size, then is squeezed 
 		{ size: 17, length: null, step: 'slot' },
 		'at the smallest size it fits'
 	);
-	assert.deepEqual(fit(20, CLASSIC_TYPE_SCALE), { size: 15, length: 20, step: 'slot' });
 });
 
 test('a measured width wins over the estimate, which stands in when there is no measure', () => {
@@ -238,23 +219,9 @@ test('a measured width wins over the estimate, which stands in when there is no 
 		seen.push(measured);
 		return 4;
 	};
-	assert.equal(fitLegend(entry, 100, UNIT, TYPE_SCALE, width).size, 25);
+	assert.equal(fitLegend(entry, 100, UNIT, width).size, 25);
 	assert.deepEqual(seen, [entry]);
-	assert.equal(fitLegend(entry, 25, UNIT, TYPE_SCALE, () => null).size, 25, 'one em, estimated');
-});
-
-test('the first site’s functional legends have a size of their own in the classic look', () => {
-	const size = (id, scale) =>
-		fitLegend({ slot: 'single', kind: 'function', text: '⌫', legend: id }, WIDE, UNIT, scale).size;
-	for (const [id, expected] of [
-		['backspace', 34],
-		['delete', 34],
-		['alt_graph', 28],
-		['option', 28],
-		['shift', 40]
-	])
-		near(size(id, CLASSIC_TYPE_SCALE), expected, id);
-	assert.equal(size('backspace'), 44, 'the contrast look sizes them as any sign');
+	assert.equal(fitLegend(entry, 25, UNIT, () => null).size, 25, 'one em, estimated');
 });
 
 // ==============================

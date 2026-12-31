@@ -423,4 +423,117 @@ public class FeelRowsTest extends Options {
 		press("Vibration");
 		shot(window(), "feel-patterns");
 	}
+
+	/** With both switches off the page says that nothing is felt nor heard, and with one of them on it does not. */
+	@Test
+	public void bothOff() throws Exception {
+		on();
+		for (boolean sound : new boolean[] { false, true }) {
+			p.edit().putBoolean(Feel.VIBRATE, false).putBoolean(Feel.SOUND, sound).commit();
+			a.show(Reglages.TYPING);
+			settle(a);
+			boolean said = false;
+			for (TextView t : texts(a.getWindow().getDecorView()))
+				said |= Shared.Texts.FEEDBACK_OFF.contentEquals(t.getText());
+			Assert.assertEquals(!sound, said);
+		}
+	}
+
+	private static java.util.List<TextView> texts(View v) {
+		java.util.List<TextView> all = new java.util.ArrayList<TextView>();
+		if (v instanceof TextView) all.add((TextView) v);
+		if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) all.addAll(
+			texts(((ViewGroup) v).getChildAt(i))
+		);
+		return all;
+	}
+
+	/** A choice whose vibration or sound is gone says that it follows its group, as it does. */
+	@Test
+	public void choicesThatAreGone() throws Exception {
+		on();
+		String name = Shared.Feedback.EVENTS_NAME[Shared.Happens.CORRECTION_MADE];
+		for (String gone : new String[] { "gone", Feel.OWN }) {
+			String text = "{\"correction_made\":\"" + gone + "\"}";
+			p.edit().putString(Feel.FELT, text).putString(Feel.HEARD, text).commit();
+			press(Reglages.TYPING, "Mots et corrections");
+			String said = words(line(a.getWindow().getDecorView(), name));
+			Assert.assertTrue(said, said.contains("Vibration : Comme le groupe. Son : Comme le groupe"));
+		}
+	}
+
+	/** The last stroke of a vibration may have a pause, which the next one then keeps. */
+	@Test
+	public void aPauseIsKept() throws Exception {
+		on();
+		p.edit().putString(Feel.PATTERNS, "{\"own_1\":\"100,150,70|Porte\"}").commit();
+		press(Reglages.TYPING, "Porte");
+		finger(says(window(), Shared.Texts.FEEDBACK_RECORD), MotionEvent.ACTION_MOVE, 1000);
+		press(Shared.Texts.FEEDBACK_ADD);
+		press(Shared.Texts.FEEDBACK_TRY_NOW);
+		Assert.assertArrayEquals(new long[] { 100, 150, 100 }, motor().getPattern());
+	}
+
+	/** The one that is chosen is never drawn again at random. */
+	@Test
+	@Config(sdk = 26)
+	public void anotherAtRandom() throws Exception {
+		on();
+		p.edit().putBoolean(Feel.SOUND, true).commit();
+		press(Reglages.TYPING, "Toutes les touches");
+		press("Son");
+		find(window(), EditText.class, Shared.Texts.FEEDBACK_SEARCH).setText("marimb");
+		press(Shared.Texts.FEEDBACK_CHANCE);
+		Assert.assertEquals("marimba", Choices.read(p.getString(Feel.HEARD, "")).get(Choices.ALL));
+		p.edit().remove(Feel.HEARD).commit();
+		press(Shared.Texts.FEEDBACK_CHANCE);
+		Assert.assertNull("it was the only one", Choices.read(p.getString(Feel.HEARD, "{}")).get(Choices.ALL));
+	}
+
+	/** A place that gives no file is said, as a wrong one. */
+	@Test
+	public void aPlaceWithoutAFile() throws Exception {
+		on();
+		Uri u = Uri.parse("content://org.test/closed");
+		org.robolectric.Robolectric.buildContentProvider(PagesEdgesTest.Closed.class).create("org.test");
+		ShadowToast.reset();
+		a.onActivityResult(FeelRows.SAVE, Activity.RESULT_OK, new Intent().setData(u));
+		settle(a);
+		Assert.assertTrue(String.valueOf(ShadowToast.getTextOfLatestToast()).contains(Shared.Texts.FEEDBACK_WRONG_FILE));
+	}
+
+	/** A style without vibration nor choice is written and read; one that brings too many is refused whole. */
+	@Test
+	public void theEdgesOfAStyle() throws Exception {
+		on();
+		p.edit().remove(Feel.PATTERNS).remove(Feel.FELT).commit();
+		String plain = FeelStyle.write(p);
+		Map<String, Object> read = FeelStyle.read(p, plain);
+		Assert.assertEquals("{}", read.get(Feel.PATTERNS));
+		Assert.assertFalse(read.containsKey(Feel.FELT));
+		Assert.assertThrows(java.io.IOException.class, () -> FeelStyle.read(p, plain.replace("keyboard-style", "other")));
+		p.edit().putString(Feel.FELT, "{\"enter\":\"tick\"}").commit();
+		Assert.assertEquals(
+			"a ready-made one keeps its name",
+			"{\"enter\":\"tick\"}",
+			FeelStyle.read(p, FeelStyle.write(p)).get(Feel.FELT)
+		);
+		Map<String, String> all = new HashMap<String, String>();
+		for (int i = 1; i <= Shared.Feedback.LIMITS_PATTERNS; i++) all.put(FeelStyle.OWN + i, "25,0,70|N" + i);
+		p.edit().putString(Feel.PATTERNS, "{\"own_1\":\"33,0,50|Le mien\"}").commit();
+		String mine = FeelStyle.write(p);
+		p.edit().putString(Feel.PATTERNS, Choices.write(all)).commit();
+		java.io.IOException e = Assert.assertThrows(java.io.IOException.class, () -> FeelStyle.read(p, mine));
+		Assert.assertTrue(e.getMessage(), e.getMessage().contains(String.valueOf(Shared.Feedback.LIMITS_PATTERNS)));
+	}
+
+	/** A film without sound lasts, but is no sound. */
+	@Test
+	public void aFilmIsNoSound() throws Exception {
+		on();
+		String tried = new java.io.File(k.getCacheDir(), Sounds.own(k).getName()).getPath();
+		ShadowMediaMetadataRetriever.reset();
+		ShadowMediaMetadataRetriever.addMetadata(tried, MediaMetadataRetriever.METADATA_KEY_DURATION, "120");
+		Assert.assertTrue(bring(FeelRows.SOUND, new byte[100]).contains(Shared.Texts.FEEDBACK_NO_SOUND));
+	}
 }

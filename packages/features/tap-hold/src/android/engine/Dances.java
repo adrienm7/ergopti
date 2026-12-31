@@ -94,8 +94,7 @@ final class Dances {
 		shape.atOnce = TapHoldData.AT_ONCE.contains(id);
 		shape.loneTapMs = bound != null && bound.loneModifier ? loneTapMaxMs : 0;
 		shape.tapMinMs = !typing && first != null && !first.get(0).startsWith(LAYER) ? TapHoldData.TAP_MIN_MS : 0;
-		TapDance machine = new TapDance(shape);
-		return machine.dances() ? new Dance(id, machine, taps, holds, bound) : null;
+		return new Dance(id, new TapDance(shape), taps, holds, bound);
 	}
 
 	/** The counts whose tap need not wait: every later one makes it as if it had not run (tap_dance_fields.lua). */

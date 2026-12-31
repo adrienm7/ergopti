@@ -6,7 +6,8 @@
 ; What the history of copies keeps, for how long, and what the user makes of
 ; it: the Windows port of common/clipboard/engine/history.lua and settings.lua,
 ; which macOS and Linux run. Pure: the watcher says what was copied and when,
-; the store writes what changed. Every number comes from clipboard.json. The
+; the store writes what changed. Every number comes from clipboard.json
+; and from the settings, which hold the only defaults. The
 ; vectors of the clipboard package (history_vectors.json) prove both.
 ;
 ; FEATURES & RATIONALE:
@@ -115,29 +116,6 @@ ClipboardHistory_WholePattern(Pattern) {
 ; ===========================
 
 /**
- * The settings the rules start from.
- * @param {Map} Rules Decoded clipboard.json.
- * @returns {Map}
- */
-ClipboardHistory_UsualSettings(Rules) {
-	global CLIPBOARD_HISTORY_MINUTE_MS
-	Pictures := Rules["pictures"]
-	return Map(
-		"days", Rules["usualDays"],
-		"longest", Rules["longest"],
-		"most", Rules["most"],
-		"heaviest", Rules["heaviest"],
-		"codeMinutes", Rules["codeMs"] // CLIPBOARD_HISTORY_MINUTE_MS,
-		"sensitiveMinutes", Rules["sensitiveMs"] // CLIPBOARD_HISTORY_MINUTE_MS,
-		"private", true,
-		"pictures", true,
-		"pictureCount", Pictures["usualCount"],
-		"pictureDays", Pictures["usualDays"],
-		"pictureSize", Pictures["heaviest"],
-		"pictureTotal", Pictures["heaviestTogether"])
-}
-
-/**
  * Reads what the user chose. One row names each setting once: what the rules
  * call it, its key, and what one unit of it weighs.
  * @param {Func} ReadFn Key => its value in the configuration, its default when unset.
@@ -205,24 +183,24 @@ ClipboardHistory_UsageText(Usage, Text) {
 class ClipboardHistory {
 	/**
 	 * @param {Map} Rules Decoded clipboard.json.
-	 * @param {Map} Settings What the user changed, or 0.
+	 * @param {Map} Settings Every setting, as ClipboardHistory_ReadSettings gives them.
 	 * @param {Func} ChangeFn Told each copy that was added, changed or removed, or 0.
 	 */
-	__New(Rules, Settings := 0, ChangeFn := 0) {
+	__New(Rules, Settings, ChangeFn := 0) {
 		if !(Rules is Map)
 			throw TypeError("The clipboard history needs its rules.")
 		this.Clips := []
 		this.LastId := 0
 		this.Meaning := Rules["meaning"], this.CodeLongest := Rules["codeLongest"]
-		this.Settings := ClipboardHistory_UsualSettings(Rules)
+		if !(Settings is Map)
+			throw TypeError("The clipboard history needs its settings.")
+		this.Settings := Settings.Clone()
 		this.ChangeFn := HasMethod(ChangeFn, "Call") ? ChangeFn : (*) => 0
 		this.Codes := [ClipboardHistory_WholePattern(Rules["kinds"]["code"]["pattern"])]
 		for Part in Rules["parts"] {
 			if Part["kind"] == "code"
 				this.Codes.Push(ClipboardHistory_WholePattern(Part["pattern"]))
 		}
-		if Settings is Map
-			this.Configure(Settings)
 	}
 
 	/**

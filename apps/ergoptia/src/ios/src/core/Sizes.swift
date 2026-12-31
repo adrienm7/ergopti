@@ -81,10 +81,11 @@ public struct Sizes: Equatable, Sendable {
 		(space, lines, side) = (number("space"), number("lines"), number("side"))
 		(text, width) = (number("text") / 100, number("width") / 100)
 		apart = max(0, number("apart") - space)
-		hand = Hand(rawValue: Int(number("hand"))) ?? .center
+		// The catalogue has no other place: settings refuse a value it does not list.
+		hand = Hand(rawValue: Int(number("hand")))!
 		(padHeight, padText) = (Double(settings.number("padHeight")), Double(settings.number("padText")) / 100)
 		padWidth = mode.isWide ? Double(settings.number("padWidth")) / 100 : 1
-		padHand = ["center": .center, "left": .left, "right": .right][settings.text("padPlace")] ?? .center
+		padHand = ["center": .center, "left": .left, "right": .right][settings.text("padPlace")]!
 	}
 
 	/// The height of a row of big keys, which follows that of the usual keys.

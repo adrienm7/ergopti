@@ -23,6 +23,7 @@ local LABELS = {
 	["menu.hotstrings.dictionary.completion"] = "Compléter",
 	["menu.hotstrings.dictionary.learn"] = "Apprendre",
 	["menu.hotstrings.dictionary.words_coming"] = "En route : {1}",
+	["menu.hotstrings.dictionary.words_failed"] = "Pas reçus : {1}",
 	["menu.hotstrings.dictionary.words_missing"] = "Sans mots : {1}",
 }
 local function t(key) return LABELS[key] or key end
@@ -190,13 +191,26 @@ end
 local function list(calls, overrides)
 	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, locales = { "en_US.UTF-8" },
 		disabled_apps = {},
-		waiting = { coming = {}, missing = {} },
+		waiting = { coming = {}, failed = {}, missing = {} },
 		label = function(code) return "[" .. code .. "]" end,
 		name = function(code) return code:upper() end,
 		set_languages = function(value) calls[#calls + 1] = { "languages", value }; return "languages saved" end,
 		set_disabled_apps = function(value) calls[#calls + 1] = { "apps", value }; return "apps saved" end }
 	for key, value in pairs(overrides or {}) do opts[key] = value end
 	return opts
+end
+
+--- The languages that wait for their words, and why.
+local function waiting_cases()
+	helpers.it("says, before the application, which languages wait for their words", function()
+		local rows = MenuRows.rows(list({}, { waiting = { coming = { "fr", "de" }, failed = { "en" }, missing = { "sv" } }, app = "app" }))
+		helpers.assert_eq(#rows, 5)
+		helpers.assert_eq(rows[2], { label = "En route : FR, DE", disabled = true })
+		helpers.assert_eq(rows[3], { label = "Pas reçus : EN", disabled = true })
+		helpers.assert_eq(rows[4], { label = "Sans mots : SV", disabled = true })
+		rows = MenuRows.rows(list({}, { waiting = { coming = {}, failed = {}, missing = { "sv" } } }))
+		helpers.assert_eq({ #rows, rows[2].label }, { 2, "Sans mots : SV" })
+	end)
 end
 
 --- The language list and the application row.
@@ -235,15 +249,6 @@ local function list_cases()
 		helpers.assert_eq(row.label, "Langues : DE")
 		row = MenuRows.rows(list({}, { languages = { "system" }, locales = { "sv_SE.UTF-8" } }))[1]
 		helpers.assert_eq({ row.label, row.items[1].label, row.items[1].checked }, { "Langues : aucune", "De l’ordinateur : aucune", true })
-	end)
-
-	helpers.it("says, before the application, which languages wait for their words", function()
-		local rows = MenuRows.rows(list({}, { waiting = { coming = { "fr", "de" }, missing = { "sv" } }, app = "app" }))
-		helpers.assert_eq(#rows, 4)
-		helpers.assert_eq(rows[2], { label = "En route : FR, DE", disabled = true })
-		helpers.assert_eq(rows[3], { label = "Sans mots : SV", disabled = true })
-		rows = MenuRows.rows(list({}, { waiting = { coming = {}, missing = { "sv" } } }))
-		helpers.assert_eq({ #rows, rows[2].label }, { 2, "Sans mots : SV" })
 	end)
 
 	helpers.it("summarises one language and none", function()
@@ -288,4 +293,5 @@ return function(driver)
 	toggled_cases()
 	switch_cases()
 	list_cases()
+	waiting_cases()
 end

@@ -60,6 +60,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { hotkeysAsDeclared } = require('../lib/drivers/created-hotkeys.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
@@ -365,7 +366,9 @@ function includeContexts() {
 			const perLine = [];
 			contexts.set(file, perLine);
 			const cursor = { dir: path.dirname(file), file };
-			for (const line of stripComments(fs.readFileSync(file, 'utf8')).split('\n')) {
+			for (const line of stripComments(hotkeysAsDeclared(fs.readFileSync(file, 'utf8'))).split(
+				'\n'
+			)) {
 				applyDirective(line, state, cursor, visit);
 				perLine.push({ ...state });
 			}
@@ -510,7 +513,9 @@ const errors = [];
 const files = driverFiles(WINDOWS);
 const decls = [];
 for (const file of files)
-	decls.push(...declarations(stripComments(fs.readFileSync(file, 'utf8')), file));
+	decls.push(
+		...declarations(stripComments(hotkeysAsDeclared(fs.readFileSync(file, 'utf8'))), file)
+	);
 const labels = decls.filter((d) => d.kind === 'label').length;
 const calls = decls.filter((d) => d.kind === 'call').length;
 const { scanCodes, named, offenders } = analyse(decls, names);

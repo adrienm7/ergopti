@@ -34,6 +34,22 @@ public class GlideTest extends Bench {
 		return Words.fold(w).replaceAll("[^a-z]", "");
 	}
 
+	/** A word of thirty-two letters is still drawn, one letter more is not. */
+	@Test
+	public void theLongestWordDrawn() {
+		String longest = new String(new char[31]).replace('\0', 'a') + "b";
+		final Glide.Keys keys = new Glide.Keys() {
+			public float[] of(char letter) {
+				return new float[] { letter == 'a' ? 0 : 3, 0 };
+			}
+		};
+		// In the order of String: the longer one comes first.
+		Glide.Tree tree = new Glide.Tree(new String[] { "a" + longest, longest }, new byte[] { 9, 1 });
+		List<Glide.Found> found = new Glide().find(new float[] { 0, 3 }, new float[] { 0, 0 }, 2, keys, 3, tree);
+		Assert.assertEquals(1, found.size());
+		Assert.assertEquals(longest, found.get(0).word);
+	}
+
 	@Test
 	public void realTracesFindTheirWord() throws Exception {
 		open();

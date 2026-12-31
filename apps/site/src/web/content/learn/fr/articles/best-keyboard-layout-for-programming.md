@@ -6,6 +6,7 @@ translates: none
 title: Quelle disposition de clavier choisir pour programmer ?
 summary: Sur du vrai code, Ergo-L a de loin le moins de suites d’un même doigt ; l’AZERTY et le QWERTY en ont le plus. Optimot demande le moins de touches Maj et AltGr, et Ergopti le plus. Reste une question que ces chiffres ne tranchent pas, celle des raccourcis.
 description: AZERTY, QWERTY, bépo, Ergo-L, Optimot et Ergopti mesurés sur du code JavaScript, Python et Rust, avec ce que ces chiffres ne disent pas.
+category: layouts
 sources:
   - title: lodash 4.17.21
     url: https://github.com/lodash/lodash/tree/4.17.21
@@ -26,8 +27,8 @@ related_terms:
   - same-finger-bigram
   - corpus
 related:
-  - post:symbol-layers-for-programmers
-  - post:keeping-shortcuts-on-the-left
+  - article:symbol-layers-for-programmers
+  - article:keeping-shortcuts-on-the-left
   - article:how-to-choose-a-keyboard-layout
   - article:is-it-worth-changing-your-keyboard-layout
 keywords:
@@ -78,7 +79,7 @@ souvent par des touches mortes. L’AZERTY s’en sort bien, car ses parenthèse
 directement. Ses accolades et ses crochets, eux, demandent AltGr.
 
 Ergopti arrive dernière : presque tous ses symboles sont en AltGr. Ce choix les rapproche de la rangée de repos, au
-prix d’une touche à maintenir. Le billet [sur les symboles du code](post:symbol-layers-for-programmers) explique les
+prix d’une touche à maintenir. L’article [sur les symboles du code](article:symbol-layers-for-programmers) explique les
 façons de les placer.
 
 ## Le QWERTY est-il meilleur que l’AZERTY pour coder ?
@@ -92,7 +93,7 @@ Pour écrire du français et du code, une disposition qui sait faire les deux é
 ## Que ne disent pas ces chiffres ?
 
 - **Les raccourcis.** Une disposition qui déplace Z, X, C et V change aussi Ctrl + Z et les autres, sauf si elle ou
-  un logiciel [les garde en place](post:keeping-shortcuts-on-the-left). Les éditeurs comme Vim en dépendent encore plus.
+  un logiciel [les garde en place](article:keeping-shortcuts-on-the-left). Les éditeurs comme Vim en dépendent encore plus.
 - **L’éditeur.** Il ferme souvent les parenthèses et complète les noms. On tape donc moins de caractères que le fichier n’en contient.
 - **La vitesse.** Moins de mouvement ne veut pas dire davantage de lignes par heure.
 - **Le style.** Trois projets ne représentent pas tous les programmes.

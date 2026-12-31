@@ -5,6 +5,7 @@ locale: en
 title: What is keyboard layout optimization?
 summary: Keyboard layout optimization means choosing where each letter goes so that typing your usual text takes less effort. You count the letter pairs and triples of a large text and give each kind of movement a cost. Then you add the costs up and search for the layout with the lowest total.
 description: How keyboard layouts are measured and optimized, from QWERTY's history and Dvorak's patent to modern analyzers, metrics and search methods.
+category: layouts
 sources:
   - title: Typewriter keyboard, US patent 2,040,248 (August Dvorak and William L. Dealey)
     url: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/2040248
@@ -101,8 +102,8 @@ related:
   - article:how-to-choose-a-keyboard-layout
   - article:how-to-learn-a-new-keyboard-layout
   - article:how-to-make-a-custom-keyboard-layout
-  - post:how-ergopti-scores-a-layout
-  - post:how-we-measure-sfb
+  - article:how-ergopti-scores-a-layout
+  - article:how-we-measure-sfb
 keywords:
   - keyboard layout optimization
   - keyboard layout optimization
@@ -233,7 +234,7 @@ layouts do not decide the ranking.
 Because raw points mean little on their own, the Lab also gives each layout a
 mark compared with QWERTY on the same corpus and settings. QWERTY always reads
 100, and a layout whose total cost is lower than QWERTY's reads more than 100.
-The post [How Ergopti scores a layout](post:how-ergopti-scores-a-layout)
+The article [How Ergopti scores a layout](article:how-ergopti-scores-a-layout)
 explains the details. You can change every weight in the
 [Comparer](page:lab-compare) and watch the ranking move, which is a good way
 to see how much a "best layout" depends on choices.
@@ -331,9 +332,9 @@ with your own hands, not only at its number.
   main shortcuts and direct access to digits.
 - **Optimot.** [Optimot](term:optimot), by Patrick Jamet, is optimized for
   French and English and designed for both traditional and ortholinear boards.
-- **Today.** Community tools such as genkey, Oxeylyzer, cmini, keycraft and the
+- **Community tools.** Programs such as genkey, Oxeylyzer, cmini, keycraft and the
   Keyboard Layout Optimizer let anyone measure and generate layouts. Hundreds of
-  layouts now exist, and [Ergopti](term:ergopti) is one of them, designed for
+  layouts exist, and [Ergopti](term:ergopti) is one of them, designed for
   French, English and code. Its measured results are on the
   [benchmarks page](page:ergopti-benchmarks).
 

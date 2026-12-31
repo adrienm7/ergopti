@@ -17,13 +17,15 @@ local A, B = "/dev/input/event3", "/dev/input/event4"
 --- @param body function Called with (reader, kernel, leases): the owners captured before.
 local function with_recovery(body)
 	local devices = {
-		[A] = { keys = { 0, 29, 0x2ff }, leds = { 0, 15 }, queue = {} },
-		[B] = { keys = { 42 }, leds = { 1 }, queue = {} },
+		[A] = { leds = { 0, 15 }, queue = {} },
+		[B] = { leds = { 1 }, queue = {} },
 	}
 	Kernel.with_reader(devices, function(reader, kernel)
 		Kernel.hold(reader, A, "a"); Kernel.hold(reader, B, "b")
 		local leases = { (reader.capture_source_owner("a")), (reader.capture_source_owner("b")) }
 		helpers.assert_eq({ reader.ungrab("a"), reader.grab("a") }, { true, true })
+		-- Pressed once the keyboards are taken: those held before are released first.
+		devices[A].keys, devices[B].keys = { 0, 29, 0x2ff }, { 42 }
 		body(reader, kernel, leases)
 	end)
 end
@@ -180,7 +182,7 @@ helpers.describe("evdev_reader reconciliation snapshots", function()
 			helpers.assert_eq(plain, { { "b", B, { [42] = true }, { [1] = true } },
 				{ "a", A, { [0] = true, [29] = true, [0x2ff] = true }, { [0] = true, [15] = true } } })
 			helpers.assert_eq(reader.pressed_keys_view(seen[2].held), { source = A, slot = "a", generation = 3, read_epoch = 0,
-				query_epoch = 1, max_code = 0x2ff, down = { 0, 29, 0x2ff }, origin = "native-evdev" })
+				query_epoch = 3, max_code = 0x2ff, down = { 0, 29, 0x2ff }, origin = "native-evdev" })
 			helpers.assert_eq(reader.pressed_keys_view(seen[1].held).down, { 42 })
 		end)
 	end)
@@ -216,7 +218,7 @@ helpers.describe("evdev_reader reconciliation snapshots", function()
 			local receipt = reader.capture_pressed_keys("b")
 			helpers.assert_eq(reader.reconcile_sources({ "a", "b" }, function() return false end), false)
 			helpers.assert_eq(reader.pressed_keys_current(receipt), false, "the keys were asked again since")
-			helpers.assert_eq(reader.pressed_keys_view(reader.capture_pressed_keys("b")).query_epoch, 3)
+			helpers.assert_eq(reader.pressed_keys_view(reader.capture_pressed_keys("b")).query_epoch, 4)
 		end)
 	end)
 

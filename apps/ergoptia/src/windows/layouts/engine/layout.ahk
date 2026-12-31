@@ -814,89 +814,12 @@ WrapTextIfSelected(Symbol, LeftSymbol, RightSymbol) {
 ; =============================
 ; =============================
 
-
-#HotIf NumberRowEffectiveMode() == "digits" && !TapHoldKanaAltGrHeld()
 ; We need to use SendEvent for symbols, otherwise it may trigger and lock AltGr. This issue happens on AZERTY at least.
 ; For digits, it is better to remap with sending the down event instead of using the RemapKey function.
 ; Otherwise, there is a problem of digit password boxes that skips to the n+2 box instead of n+2 because two down key events are sent by key
 ; One example is on the password box of https://github.com/login/device where they implemented an AutoShift in the boxes
 
 ; === Number row ===
-; All digit-row emitters route their SendEvent through Critical("On") so they
-; share the SAME atomicity contract as _RemapEmit. SendMode is "Event" (globally
-; interruptible), so a non-Critical digit handler could start its SendEvent while
-; a neighboring remapped letter's SendEvent is still draining the OS input queue,
-; re-introducing the out-of-order emission Critical was added to prevent — only
-; with the digit as the unprotected boundary (remap-emit-critical-uneven). There
-; is no Sleep on these paths, so Critical's guarantee holds.
-; Only the ten digit keys are reordered: the edge keys (left of 1, right of 0)
-; keep what the effective layout types there (number-row-effective-edges).
-SC002:: _DigitRowDown("1")
-SC002 Up:: _DigitRowUp("1")
-SC003:: _DigitRowDown("2")
-SC003 Up:: _DigitRowUp("2")
-SC004:: _DigitRowDown("3")
-SC004 Up:: _DigitRowUp("3")
-SC005:: _DigitRowDown("4")
-SC005 Up:: _DigitRowUp("4")
-SC006:: _DigitRowDown("5")
-SC006 Up:: _DigitRowUp("5")
-SC007:: _DigitRowDown("6")
-SC007 Up:: _DigitRowUp("6")
-SC008:: _DigitRowDown("7")
-SC008 Up:: _DigitRowUp("7")
-SC009:: _DigitRowDown("8")
-SC009 Up:: _DigitRowUp("8")
-SC00A:: _DigitRowDown("9")
-SC00A Up:: _DigitRowUp("9")
-SC00B:: _DigitRowDown("0")
-SC00B Up:: _DigitRowUp("0")
-#HotIf
-
-; « Symbols first » on a row no registry layout owns (the OS layout's or the
-; built-in Ergopti one): the registry emulation types its own levels swapped
-; (keylayout_emulation.ahk), so these stand down while it owns the row. Every
-; number-row hotkey also stands down under a held Kana AltGr, which AutoHotkey
-; does not count as a modifier: the layout's AltGr level must stay its own.
-#HotIf NumberRowEffectiveMode() == "symbols" && !NumberRowRegistryOwnsRow() && !TapHoldKanaAltGrHeld()
-SC002:: _NumberRowSymbolsFirstSend(0x02, false)
-+SC002:: _NumberRowSymbolsFirstSend(0x02, true)
-SC003:: _NumberRowSymbolsFirstSend(0x03, false)
-+SC003:: _NumberRowSymbolsFirstSend(0x03, true)
-SC004:: _NumberRowSymbolsFirstSend(0x04, false)
-+SC004:: _NumberRowSymbolsFirstSend(0x04, true)
-SC005:: _NumberRowSymbolsFirstSend(0x05, false)
-+SC005:: _NumberRowSymbolsFirstSend(0x05, true)
-SC006:: _NumberRowSymbolsFirstSend(0x06, false)
-+SC006:: _NumberRowSymbolsFirstSend(0x06, true)
-SC007:: _NumberRowSymbolsFirstSend(0x07, false)
-+SC007:: _NumberRowSymbolsFirstSend(0x07, true)
-SC008:: _NumberRowSymbolsFirstSend(0x08, false)
-+SC008:: _NumberRowSymbolsFirstSend(0x08, true)
-SC009:: _NumberRowSymbolsFirstSend(0x09, false)
-+SC009:: _NumberRowSymbolsFirstSend(0x09, true)
-SC00A:: _NumberRowSymbolsFirstSend(0x0A, false)
-+SC00A:: _NumberRowSymbolsFirstSend(0x0A, true)
-SC00B:: _NumberRowSymbolsFirstSend(0x0B, false)
-+SC00B:: _NumberRowSymbolsFirstSend(0x0B, true)
-#HotIf
-
-; « Also reorder the three edge keys »: the edge keys swap their own two levels,
-; read from the effective layout, while an ordering applies and each edge key
-; can be swapped (NumberRowEdgesEffective). Off by default: they then keep the
-; effective layout's levels. The tap keys' hotkeys, created earlier, keep an
-; assigned edge key. A Kana AltGr is no modifier to AutoHotkey, so under it these
-; hotkeys would replace the layout's AltGr level: they stand down there.
-; This static criterion can run during Bundle_Init, before the edge owner's
-; globals exist. The ordering's admission stays native until its sources publish.
-#HotIf NumberRowEffectiveMode() != "native" && NumberRowEdgesEffective() && !TapHoldKanaAltGrHeld()
-SC029:: _NumberRowEdgeSend(0x29, false)
-+SC029:: _NumberRowEdgeSend(0x29, true)
-SC00C:: _NumberRowEdgeSend(0x0C, false)
-+SC00C:: _NumberRowEdgeSend(0x0C, true)
-SC00D:: _NumberRowEdgeSend(0x0D, false)
-+SC00D:: _NumberRowEdgeSend(0x0D, true)
-#HotIf
 
 ; On OS layouts where digits are behind Shift (e.g. AZERTY, bépo), swap
 ; the layers: Shift+digit-key produces the OS native symbol (passthrough),
@@ -1187,37 +1110,98 @@ _RollAltGrRowLive(Name) {
 _RegisterRollsAltGrHotkeys()
 RegisterAltGrLayer()
 
-
-
-
-
-; ================================
-; ================================
-; ======= 7/ CONTROL LAYER =======
-; ================================
-; ================================
-
-; Ctrl on the QWERTY V position pastes, like Ctrl on Ergopti's own V (RemapKey).
-; Both emit through _RemapEmit: a SendEvent at this hotkey's SendLevel 2 that the
-; keystats's paste observer (level 1 and above) sees. SendInput removes the
-; script's own hook while it sends, so the paste it typed was never observed.
-; These static contexts precede the dynamic row passthrough: each must stand
-; down itself when its row belongs to the OS, including modified zoom chords.
-#HotIf IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey)
-^SC02F:: _RemapEmit("^v", "v")
-; With Shift too it pastes as plain text, as Ctrl+Shift on Ergopti's V does: a
-; keyboard macro sending Ctrl+V on this position under a held Shift.
-^+SC02F:: _RemapEmit("^+v", "v")
-
-; The first eligible context wins: leave the general zoom to non-Office hosts
-; so the Wheel variants below can handle Word, Excel and the other Office apps.
-#HotIf IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey) and !MicrosoftApps()
-*^SC00C:: SendFinalResult("^{NumpadSub}") ; Zoom out with Ctrl + %
-*^SC00D:: SendFinalResult("^{NumpadAdd}") ; Zoom in with Ctrl + $
-#HotIf
-
-; In Microsoft apps like Word or Excel, we can't use Numpad + to zoom
-#HotIf IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey) and MicrosoftApps()
-*^SC00C:: SendFinalResult("^{WheelDown}") ; Zoom out with (Shift +) Ctrl + %
-*^SC00D:: SendFinalResult("^{WheelUp}") ; Zoom in with (Shift +) Ctrl + $
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+LayoutHotkeys() {
+	Keys := CreatedHotkeys(NumberRowTypesDigits)
+	; All digit-row emitters route their SendEvent through Critical("On") so they
+	; share the SAME atomicity contract as _RemapEmit. SendMode is "Event" (globally
+	; interruptible), so a non-Critical digit handler could start its SendEvent while
+	; a neighboring remapped letter's SendEvent is still draining the OS input queue,
+	; re-introducing the out-of-order emission Critical was added to prevent — only
+	; with the digit as the unprotected boundary (remap-emit-critical-uneven). There
+	; is no Sleep on these paths, so Critical's guarantee holds.
+	; Only the ten digit keys are reordered: the edge keys (left of 1, right of 0)
+	; keep what the effective layout types there (number-row-effective-edges).
+	Keys.Create("SC002", (ThisHotkey) => _DigitRowDown("1"))
+	Keys.Create("SC002 Up", (ThisHotkey) => _DigitRowUp("1"))
+	Keys.Create("SC003", (ThisHotkey) => _DigitRowDown("2"))
+	Keys.Create("SC003 Up", (ThisHotkey) => _DigitRowUp("2"))
+	Keys.Create("SC004", (ThisHotkey) => _DigitRowDown("3"))
+	Keys.Create("SC004 Up", (ThisHotkey) => _DigitRowUp("3"))
+	Keys.Create("SC005", (ThisHotkey) => _DigitRowDown("4"))
+	Keys.Create("SC005 Up", (ThisHotkey) => _DigitRowUp("4"))
+	Keys.Create("SC006", (ThisHotkey) => _DigitRowDown("5"))
+	Keys.Create("SC006 Up", (ThisHotkey) => _DigitRowUp("5"))
+	Keys.Create("SC007", (ThisHotkey) => _DigitRowDown("6"))
+	Keys.Create("SC007 Up", (ThisHotkey) => _DigitRowUp("6"))
+	Keys.Create("SC008", (ThisHotkey) => _DigitRowDown("7"))
+	Keys.Create("SC008 Up", (ThisHotkey) => _DigitRowUp("7"))
+	Keys.Create("SC009", (ThisHotkey) => _DigitRowDown("8"))
+	Keys.Create("SC009 Up", (ThisHotkey) => _DigitRowUp("8"))
+	Keys.Create("SC00A", (ThisHotkey) => _DigitRowDown("9"))
+	Keys.Create("SC00A Up", (ThisHotkey) => _DigitRowUp("9"))
+	Keys.Create("SC00B", (ThisHotkey) => _DigitRowDown("0"))
+	Keys.Create("SC00B Up", (ThisHotkey) => _DigitRowUp("0"))
+	; « Symbols first » on a row no registry layout owns (the OS layout's or the
+	; built-in Ergopti one): the registry emulation types its own levels swapped
+	; (keylayout_emulation.ahk), so these stand down while it owns the row. Every
+	; number-row hotkey also stands down under a held Kana AltGr, which AutoHotkey
+	; does not count as a modifier: the layout's AltGr level must stay its own.
+	Keys := CreatedHotkeys((ThisHotkey) => NumberRowEffectiveMode() == "symbols" && !NumberRowRegistryOwnsRow() && !TapHoldKanaAltGrHeld())
+	Keys.Create("SC002", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x02, false))
+	Keys.Create("+SC002", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x02, true))
+	Keys.Create("SC003", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x03, false))
+	Keys.Create("+SC003", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x03, true))
+	Keys.Create("SC004", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x04, false))
+	Keys.Create("+SC004", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x04, true))
+	Keys.Create("SC005", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x05, false))
+	Keys.Create("+SC005", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x05, true))
+	Keys.Create("SC006", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x06, false))
+	Keys.Create("+SC006", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x06, true))
+	Keys.Create("SC007", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x07, false))
+	Keys.Create("+SC007", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x07, true))
+	Keys.Create("SC008", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x08, false))
+	Keys.Create("+SC008", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x08, true))
+	Keys.Create("SC009", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x09, false))
+	Keys.Create("+SC009", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x09, true))
+	Keys.Create("SC00A", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x0A, false))
+	Keys.Create("+SC00A", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x0A, true))
+	Keys.Create("SC00B", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x0B, false))
+	Keys.Create("+SC00B", (ThisHotkey) => _NumberRowSymbolsFirstSend(0x0B, true))
+	; « Also reorder the three edge keys »: the edge keys swap their own two levels,
+	; read from the effective layout, while an ordering applies and each edge key
+	; can be swapped (NumberRowEdgesEffective). Off by default: they then keep the
+	; effective layout's levels. The tap keys' hotkeys, created earlier, keep an
+	; assigned edge key. A Kana AltGr is no modifier to AutoHotkey, so under it these
+	; hotkeys would replace the layout's AltGr level: they stand down there.
+	; This static criterion can run during Bundle_Init, before the edge owner's
+	; globals exist. The ordering's admission stays native until its sources publish.
+	Keys := CreatedHotkeys((ThisHotkey) => NumberRowEffectiveMode() != "native" && NumberRowEdgesEffective() && !TapHoldKanaAltGrHeld())
+	Keys.Create("SC029", (ThisHotkey) => _NumberRowEdgeSend(0x29, false))
+	Keys.Create("+SC029", (ThisHotkey) => _NumberRowEdgeSend(0x29, true))
+	Keys.Create("SC00C", (ThisHotkey) => _NumberRowEdgeSend(0x0C, false))
+	Keys.Create("+SC00C", (ThisHotkey) => _NumberRowEdgeSend(0x0C, true))
+	Keys.Create("SC00D", (ThisHotkey) => _NumberRowEdgeSend(0x0D, false))
+	Keys.Create("+SC00D", (ThisHotkey) => _NumberRowEdgeSend(0x0D, true))
+	; Ctrl on the QWERTY V position pastes, like Ctrl on Ergopti's own V (RemapKey).
+	; Both emit through _RemapEmit: a SendEvent at this hotkey's SendLevel 2 that the
+	; keystats's paste observer (level 1 and above) sees. SendInput removes the
+	; script's own hook while it sends, so the paste it typed was never observed.
+	; These static contexts precede the dynamic row passthrough: each must stand
+	; down itself when its row belongs to the OS, including modified zoom chords.
+	Keys := CreatedHotkeys((ThisHotkey) => IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey))
+	Keys.Create("^SC02F", (ThisHotkey) => _RemapEmit("^v", "v"))
+	; With Shift too it pastes as plain text, as Ctrl+Shift on Ergopti's V does: a
+	; keyboard macro sending Ctrl+V on this position under a held Shift.
+	Keys.Create("^+SC02F", (ThisHotkey) => _RemapEmit("^+v", "v"))
+	; The first eligible context wins: leave the general zoom to non-Office hosts
+	; so the Wheel variants below can handle Word, Excel and the other Office apps.
+	Keys := CreatedHotkeys((ThisHotkey) => IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey) and !MicrosoftApps())
+	Keys.Create("*^SC00C", (ThisHotkey) => SendFinalResult("^{NumpadSub}")) ; Zoom out with Ctrl + %
+	Keys.Create("*^SC00D", (ThisHotkey) => SendFinalResult("^{NumpadAdd}")) ; Zoom in with Ctrl + $
+	; In Microsoft apps like Word or Excel, we can't use Numpad + to zoom
+	Keys := CreatedHotkeys((ThisHotkey) => IsSet(Features) and Features["layout"][ConfigLeaf.ERGOPTI_BASE] and LayoutRowIsEmulatedHotkey(A_ThisHotkey) and MicrosoftApps())
+	Keys.Create("*^SC00C", (ThisHotkey) => SendFinalResult("^{WheelDown}")) ; Zoom out with (Shift +) Ctrl + %
+	Keys.Create("*^SC00D", (ThisHotkey) => SendFinalResult("^{WheelUp}")) ; Zoom in with (Shift +) Ctrl + $
+}

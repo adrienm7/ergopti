@@ -821,7 +821,7 @@ final class FeelRows {
 				}
 				down.clear();
 				up.clear();
-				if (u.length > 0) taps.done(Rhythm.tapped(d, u, Shared.Feedback.LIMITS_FIRST[Rhythm.FORCE]));
+				taps.done(Rhythm.tapped(d, u, Shared.Feedback.LIMITS_FIRST[Rhythm.FORCE]));
 			}
 		};
 
@@ -854,6 +854,7 @@ final class FeelRows {
 				// Its click is done: the view only has to look at rest again.
 				e.setAction(MotionEvent.ACTION_CANCEL);
 			} else if (a == MotionEvent.ACTION_CANCEL) {
+				removeCallbacks(over);
 				down.clear();
 				up.clear();
 			}
@@ -934,8 +935,7 @@ final class FeelRows {
 			}
 			ui.say(Shared.Texts.FEEDBACK_EXPORTED);
 		} else if (request == OPEN || request == SOUND) {
-			InputStream in = ui.a.getContentResolver().openInputStream(u);
-			if (in == null) throw new IOException(Shared.Texts.FEEDBACK_WRONG_FILE);
+			InputStream in = Reglages.open(ui.a, u);
 			try {
 				if (request == OPEN) become(FeelStyle.read(ui.prefs, in), Shared.Texts.FEEDBACK_IMPORTED);
 				else {

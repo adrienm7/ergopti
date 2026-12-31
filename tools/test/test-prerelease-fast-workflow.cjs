@@ -120,7 +120,8 @@ check('both workflows run the same build and publication actions', () => {
 		// These prepare a runner or keep evidence; no package comes from them.
 		[
 			...Object.values(ACTIONS),
-			...['install-android-tools', 'install-wine', 'upload-artifact'].map(ACTION)
+			...['install-android-tools', 'install-wine', 'upload-artifact'].map(ACTION),
+			...['restore-ubuntu-archives', 'save-ubuntu-archives'].map(ACTION)
 		]
 			.map((action) => `${action.slice(2)}/action.yml`)
 			.sort()
@@ -146,7 +147,7 @@ check('the loader follows an action that runs another, and refuses one that runs
 		action('inner', 'run: echo inner');
 		assert.match(pipeline.open(root).job('a'), /From outer[^]*From inner[^]*echo inner/);
 		action('inner', `uses: ${ACTION('outer')}`);
-		assert.throws(() => pipeline.open(root).job('a'), /an action runs itself/);
+		assert.throws(() => pipeline.open(root).job('a'), /outer\/action\.yml runs itself/);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}

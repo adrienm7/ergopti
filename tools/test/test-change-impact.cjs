@@ -539,7 +539,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 		mode: 'scoped',
 		reason: 'fixture ' + base.slice(0, 1),
 		rows: ['modules'],
-		files: ['tests/unit/x/test_y.lua']
+		files: ['tests/unit/ai/test_y.lua']
 	});
 	const repo = {
 		changedSince: (base) => (Object.hasOwn(changes, base) ? changes[base] : null),
@@ -564,7 +564,7 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 		mode: 'scoped',
 		rows: ['modules'],
 		whole: [],
-		files: ['tests/unit/x/test_y.lua']
+		files: ['tests/unit/ai/test_y.lua']
 	});
 	assert.equal(run.values.unit_rows_linux, 'scoped:modules');
 	assert.equal(run.values.tail_linux, 'true');

@@ -1,5 +1,5 @@
 {
-	"description": "Native display name and flag emoji for every shipped locale, keyed by code. Single source for the three drivers' language menus and the site. Display ORDER lives in locale_order.json; this file carries only presentation of an individual entry. The Windows menu derives its [XX] tag from the code because flag emoji do not render in Win32 menus.",
+	"description": "Native display name and flag emoji for every shipped locale, keyed by code. Single source for the three drivers' language menus and the site. Display ORDER lives in locale_order.json; this file carries only presentation of an individual entry. `variants`: the written varieties of a language (`of`) that have rules of their own but no translation, offered where the user says how they write, right after their language. The Windows menu derives its [XX] tag from the code because flag emoji do not render in Win32 menus.",
 	"locales": {
 		"da": {
 			"name": "Dansk",
@@ -84,6 +84,13 @@
 		"ko": {
 			"name": "한국어",
 			"flag": "🇰🇷"
+		}
+	},
+	"variants": {
+		"fr-CA": {
+			"of": "fr",
+			"name": "Français (Canada)",
+			"flag": "🇨🇦"
 		}
 	}
 }

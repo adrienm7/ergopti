@@ -16,7 +16,7 @@ public struct AutomaticSpace: Decodable, Sendable {
 			}
 		}
 
-		func has(_ scalar: Unicode.Scalar?) -> Bool { scalar.map(all.contains) ?? false }
+		func has(_ scalar: Unicode.Scalar) -> Bool { all.contains(scalar) }
 	}
 
 	private enum CodingKeys: String, CodingKey {
@@ -38,8 +38,8 @@ public struct AutomaticSpace: Decodable, Sendable {
 
 	private let blanks, goesOn, sticks, noBreak, spacedSigns, quote: Signs
 	private static let newLine: Unicode.Scalar = "\n"
-	/// The signs before which Canada leaves a space.
-	private static let canadian = Set(":»".unicodeScalars)
+	/// The signs before which French leaves a space, then those before which Canada does.
+	private static let (french, canadian) = (Set("!?;:»".unicodeScalars), Set(":»".unicodeScalars))
 	/// The signs that are the eyes of a face, and those that end it.
 	private static let (eyes, faces) = (Set(":;".unicodeScalars), Set(")(-DP".unicodeScalars))
 
@@ -62,11 +62,15 @@ public struct AutomaticSpace: Decodable, Sendable {
 	func isTakenBack(by key: Unicode.Scalar, _ line: String, spacing: Spacing) -> Bool {
 		if quote.has(key) { return !line.unicodeScalars.filter(quote.has).count.isMultiple(of: 2) }
 		if key == AutomaticSpace.newLine || sticks.has(key) || noBreak.has(key) { return true }
-		guard spacedSigns.has(key) else { return false }
+		return spacedSigns.has(key) && !AutomaticSpace.isParted(key, spacing)
+	}
+
+	/// Whether a language puts a space between a word and this sign.
+	static func isParted(_ key: Unicode.Scalar, _ spacing: Spacing) -> Bool {
 		switch spacing {
-		case .none: return true
-		case .french: return false
-		case .canadian: return !AutomaticSpace.canadian.contains(key)
+		case .none: return false
+		case .french: return french.contains(key)
+		case .canadian: return canadian.contains(key)
 		}
 	}
 

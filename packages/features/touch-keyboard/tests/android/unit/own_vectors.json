@@ -1,0 +1,25 @@
+{
+	"_comment": "The hotstrings of the user as a backup keeps them, for every phone keyboard: one « abréviation = texte » per line. The first sign with a space on both sides ends the abbreviation; without one, the first sign. from: the lines read. own: the abbreviation and the text of each. to: the lines written again, those of from when absent.",
+	"cases": [
+		{ "from": "adr = 12 rue Haute\n", "own": [["adr", "12 rue Haute"]] },
+		{ "from": "=> = ⇒\n", "own": [["=>", "⇒"]] },
+		{ "from": "= = égal\n", "own": [["=", "égal"]] },
+		{ "from": "a=b = un = deux\n", "own": [["a=b", "un = deux"]] },
+		{
+			"from": "==★ = ≡\nmel★ = Bonjour,\\nmerci\n",
+			"own": [
+				["==★", "≡"],
+				["mel★", "Bonjour,\nmerci"]
+			]
+		},
+		{ "from": "x = = y\n", "own": [["x", "= y"]] },
+		{ "from": "adr=12 rue", "own": [["adr", "12 rue"]], "to": "adr = 12 rue\n" },
+		{ "from": "  adr   =   12 rue  \n", "own": [["adr", "12 rue"]], "to": "adr = 12 rue\n" },
+		{
+			"from": "sans signe\n = rien\n= rien\nvide = \nvide =\n\nbon = oui\n",
+			"own": [["bon", "oui"]],
+			"to": "bon = oui\n"
+		},
+		{ "from": "", "own": [] }
+	]
+}

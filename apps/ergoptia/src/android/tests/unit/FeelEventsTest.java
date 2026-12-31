@@ -128,4 +128,22 @@ public class FeelEventsTest extends Bench {
 		k.act("cut");
 		tells("");
 	}
+
+	/** A line of the bar that only leads elsewhere is no event of the words. */
+	@Test
+	public void aTipThatOnlyLeads() throws Exception {
+		open();
+		told();
+		final boolean[] led = new boolean[1];
+		k.takes(
+			new Tip("", "Ailleurs", null) {
+				@Override
+				public void run() {
+					led[0] = true;
+				}
+			}
+		);
+		Assert.assertTrue(led[0]);
+		tells("");
+	}
 }

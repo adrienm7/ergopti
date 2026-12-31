@@ -247,9 +247,9 @@ final class Sounds {
 	/** The recipe of a voice, read from the file that holds them all once one of them is asked for. */
 	static synchronized Timbre voice(Context c, String id) {
 		try {
-			if (recipes == null) recipes = new JSONObject(Store.asset(c, "voices.json"));
+			if (recipes == null) recipes = Store.data(c, "voices.json");
 			return new Timbre(recipes.getJSONObject(id));
-		} catch (IOException | JSONException e) {
+		} catch (JSONException e) {
 			throw new IllegalStateException("voices", e);
 		}
 	}

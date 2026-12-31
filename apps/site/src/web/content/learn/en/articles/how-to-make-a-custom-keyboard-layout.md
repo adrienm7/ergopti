@@ -5,6 +5,7 @@ locale: en
 title: How do you make a custom keyboard layout?
 summary: "Each system stores layouts in its own format. Windows uses a layout DLL, often built from a KLC file. macOS uses a .keylayout XML file, and Linux uses XKB symbols files. You can also remap keys with a program like AutoHotkey or kanata, or in the keyboard's own firmware with QMK or ZMK."
 description: 'Create a custom keyboard layout on Windows, macOS and Linux: KLC and MSKLC, .keylayout and Ukelele, XKB, remapping tools and QMK or ZMK firmware.'
+category: layouts
 sources:
   - title: Keyboard Input Overview
     url: https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input
@@ -177,7 +178,7 @@ Its main limits:
 ### Other Windows tools
 
 Commercial editors such as KbdEdit go further than MSKLC. [Ergopti's Windows
-installer](page:ergopti-installation) is currently built with KbdEdit. The Ergopti
+installer](page:ergopti-installation) is built with KbdEdit. The Ergopti
 repository also has its own compiler: it reads a KLC file and writes the layout DLL for
 32-bit, 64-bit, ARM64 and the 32-bit copy that 64-bit Windows keeps, without MSKLC, the
 Windows Driver Kit or KbdEdit. It then reads every image back to check it against the
@@ -293,11 +294,11 @@ covers these boards.
 
 Ergopti keeps one source and generates each system's files from it:
 
-| System  | What users install                                          | How it is built                                                        |
-| ------- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Windows | An installer (`Ergopti_windows.exe`) that registers the DLL | KbdEdit today; the repository's own KLC and DLL generator is ready too |
-| macOS   | A `.bundle` with ISO and ANSI `.keylayout` files            | A Python generator that writes and checks every `.keylayout`           |
-| Linux   | XKB symbols, types and XCompose files, through a script     | A converter from the `.keylayout` to XKB                               |
+| System  | What users install                                          | How it is built                                                  |
+| ------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| Windows | An installer (`Ergopti_windows.exe`) that registers the DLL | KbdEdit; the repository's own KLC and DLL generator is ready too |
+| macOS   | A `.bundle` with ISO and ANSI `.keylayout` files            | A Python generator that writes and checks every `.keylayout`     |
+| Linux   | XKB symbols, types and XCompose files, through a script     | A converter from the `.keylayout` to XKB                         |
 
 The [installation page](page:ergopti-installation) has the steps for each system.
 

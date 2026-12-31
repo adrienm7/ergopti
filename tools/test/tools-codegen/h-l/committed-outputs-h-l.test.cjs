@@ -39,6 +39,6 @@ testCommittedOutputs({
 	'network/codegen-linux-native-runtime.cjs': 7,
 	'app/codegen-linux-shell-messages.cjs': 21,
 	'ai/codegen-llm-profiles-data-ahk.cjs': 1,
-	'app/codegen-locale-tables.cjs': 3,
+	'app/codegen-locale-tables.cjs': 5,
 	'metrics/codegen-log-export.cjs': 2
 });

@@ -1090,13 +1090,6 @@
 			"reason": "_debounce.retire returns true at once for a nil or false timer, without any effect, and its result is not read here."
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/prediction/translation.lua",
-			"source": "local at = template:find(\"{1}\", 1, true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the braces and the digit are no pattern characters, so the pattern search finds the same place as the plain one"
-		},
-		{
 			"file": "{ai.package}/src/linux/engine/preferences.lua",
 			"source": "local _generation = 0",
 			"original": "0",

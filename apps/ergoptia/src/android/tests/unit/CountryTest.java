@@ -55,6 +55,28 @@ public class CountryTest extends Bench {
 		becomes("Color", () -> p.written("Color"));
 	}
 
+	/** The cases both phones answer alike (country_vectors.json, which says how each reads). */
+	@Test
+	public void eachWordTakesTheSpellingOfTheCountry() throws Exception {
+		open();
+		org.json.JSONArray cases = new org.json.JSONObject(
+			Store.text(new java.io.File(System.getProperty("ergopti.touch"), "country_vectors.json"))
+		).getJSONArray("cases");
+		Assert.assertTrue(cases.length() > 6);
+		String now = "";
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject one = cases.getJSONObject(i);
+			String country = one.getString("country");
+			if (!country.equals(now)) {
+				put(Region.ENGLISH, (now = country));
+				boolean isAmerican = country.equals("us");
+				becomes(isAmerican ? "Color" : "Colour", () -> p.written("Color"));
+			}
+			String answer = one.isNull("answer") ? null : one.getString("answer");
+			Assert.assertEquals(one.toString(), answer, p.correct(one.getString("before"), one.optString("next", null)));
+		}
+	}
+
 	@Test
 	public void theCountryOfThePhoneIsTheFirstChoice() throws Exception {
 		RuntimeEnvironment.setQualifiers("+en-rAU");
@@ -105,8 +127,6 @@ public class CountryTest extends Bench {
 		Assert.assertEquals(Apart.CANADIAN, p.apartIn("je crois "));
 		Assert.assertTrue(Apart.takes("!", "je crois ", Apart.CANADIAN));
 		Assert.assertFalse(Apart.takes(":", "je crois ", Apart.CANADIAN));
-		Assert.assertEquals(0, Extras.tie("je crois ", "!", Apart.CANADIAN));
-		Assert.assertEquals('\u00a0', Extras.tie("je crois ", ":", Apart.CANADIAN));
 	}
 
 	/** A language whose corrections are only offered keeps what is typed, and the others are still corrected. */

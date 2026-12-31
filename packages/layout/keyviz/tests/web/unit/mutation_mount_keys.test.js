@@ -271,6 +271,40 @@ test('a board whose keys the page selects changes no layer', (t) => {
 	assert.equal(status(), '');
 });
 
+test('a board that explains one layer keeps it, and shows no button', (t) => {
+	const layerState = { layer: 'shift', deadKey: null };
+	const { board, root, press, click, status } = mounted(t, { layerKeys: false, layerState });
+	const said = (id) =>
+		['role', 'aria-pressed'].map((name) => buttonOf(root, id).getAttribute(name));
+	const instructions = () => root.querySelector('desc').textContent;
+	for (const id of ['ShiftLeft', 'BracketLeft']) {
+		assert.deepEqual(said(id), ['img', null], id);
+		click(id);
+		buttonOf(root, id).focus();
+		for (const key of ['Enter', 'Escape']) press(key);
+		assert.deepEqual(board.layerState(), layerState);
+	}
+	assert.equal(status(), '');
+	assert.equal(instructions(), '', 'nothing to press is named');
+
+	// The same board, its keys given back to the reader.
+	board.update({ layerKeys: true });
+	assert.deepEqual(said('ShiftLeft'), ['button', 'true']);
+	assert.notEqual(instructions(), '');
+	click('ShiftLeft');
+	assert.notDeepEqual(board.layerState(), layerState);
+});
+
+test('a dead key a board explains has no button to leave it', (t) => {
+	const dead = Object.keys(AZERTY.deadKeys)[0];
+	const layerState = { layer: 'all', deadKey: dead };
+	const { board, root } = mounted(t, { layerKeys: false, layerState });
+	const close = root.querySelector('.keyviz-dead-panel').querySelector('button');
+	assert.equal(close.hidden, true);
+	board.update({ layerKeys: true });
+	assert.equal(close.hidden, false);
+});
+
 test('a figure, or an element of the page, activates nothing', (t) => {
 	const heard = [];
 	const { board, root, host, click } = mounted(t, {

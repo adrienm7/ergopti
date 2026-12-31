@@ -40,39 +40,12 @@ _TMPP_SealedSafe() {
 }
 Test("population: sealed rows are a private copy, sliced inclusively and written once", _TMPP_SealedSafe)
 
-_TMPP_Stamp() {
-	Callback := (*) => 0
-	Child := Menu()
-	Ticket := MenuSealedRows([Map("action", Callback, "submenu", Child)])
-	Stamp := MenuSealedRows_Stamp(Ticket)
-	AssertTrue(Stamp > 0, "intact rows have a stamp")
-	AssertEqual(Stamp, MenuSealedRows_Stamp(Ticket), "the stamp does not move by itself")
-	Other := MenuSealedRows([])
-	AssertTrue(MenuSealedRows_Stamp(Other) > Stamp, "each store takes a new serial")
-	Child.DefineProp("Add", {Call: (*) => 0})
-	AssertEqual(0, MenuSealedRows_Stamp(Ticket), "a menu with a replaced native method is not intact")
-	Child.DeleteProp("Add")
-	AssertEqual(Stamp, MenuSealedRows_Stamp(Ticket))
-	Callback.DefineProp("Call", {Call: (*) => 0})
-	AssertEqual(0, MenuSealedRows_Stamp(Ticket), "a callable with a replaced Call is not intact")
-	Callback.DeleteProp("Call")
-	AssertEqual(Stamp, MenuSealedRows_Stamp(Ticket))
+_TMPP_Dropped() {
+	Ticket := MenuSealedRows([Map("label", "a")])
 	_MenuSealedRows_Store("drop", Ticket)
-	AssertEqual(0, MenuSealedRows_Stamp(Ticket), "a dropped store has no stamp")
-	AssertThrows(() => MenuSealedRows_Count(Ticket), "and cannot be read")
+	AssertThrows(() => MenuSealedRows_Count(Ticket), "a dropped store cannot be read")
 }
-Test("population: the stamp is lost when a named callable or menu is altered", _TMPP_Stamp)
-
-class _TMPP_DerivedMenu extends Menu {
-}
-
-_TMPP_Intact() {
-	AssertTrue(_MenuSealedRows_ObjectIntact({}))
-	AssertTrue(_MenuSealedRows_ObjectIntact(Menu()))
-	Derived := _TMPP_DerivedMenu()
-	AssertFalse(_MenuSealedRows_ObjectIntact(Derived), "a swapped prototype is not a native menu")
-}
-Test("population: only native objects count as intact", _TMPP_Intact)
+Test("population: a dropped store of sealed rows is gone", _TMPP_Dropped)
 
 _TMPP_RowCount() {
 	global _MenuDeferredChildren
