@@ -38,22 +38,22 @@ the page without a script: the visitor's own only comes first.
 {/snippet}
 
 <Section kicker={t('features.guide.kicker')} title={t('features.guide.steps')}>
-	<div class="ways">
+	<ul class="ways">
 		{#each data.ways as { systems, title, steps } (title)}
-			<article data-systems={systems.join(' ')}>
+			<li data-systems={systems.join(' ')}>
 				<h3>{title}</h3>
 				<ol>
 					{#each steps as step (step)}<li>{step}</li>{/each}
 				</ol>
-			</article>
+			</li>
 		{/each}
-	</div>
-	<div class="column about">
+	</ul>
+	<section class="column about">
 		{@render notes(t('features.guide.tips'), data.tips)}
 		{@render notes(t('features.guide.limits'), data.limits)}
 		{#if data.details}<p>{data.details}</p>{/if}
 		{#if data.example}<p>{t('features.system.example')} {data.example}</p>{/if}
-	</div>
+	</section>
 	{#if data.pictures.length > 0}<PhonePictures pictures={data.pictures} />{/if}
 </Section>
 
@@ -108,7 +108,7 @@ the page without a script: the visitor's own only comes first.
 			order: -1;
 		}
 
-		article {
+		.ways > li {
 			align-content: start;
 			display: grid;
 			gap: 0.75rem;
@@ -124,7 +124,7 @@ the page without a script: the visitor's own only comes first.
 		}
 
 		ol,
-		ul:not(.chips) {
+		.about ul {
 			display: grid;
 			gap: 0.75rem;
 			padding-inline-start: 1.5rem;
@@ -134,7 +134,7 @@ the page without a script: the visitor's own only comes first.
 			list-style: decimal;
 		}
 
-		ul:not(.chips) {
+		.about ul {
 			color: var(--muted);
 			list-style: disc;
 		}

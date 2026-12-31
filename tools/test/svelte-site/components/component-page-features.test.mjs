@@ -129,11 +129,13 @@ async function guide() {
 		{ kicker: t('features.name'), title: 'Star key', lead: 'It repeats.' }
 	]);
 	assert.deepEqual(
-		elements(out, 'article').map(({ attributes, inner }) => [
-			attributes['data-systems'],
-			only(inner, 'h3').text,
-			texts(only(inner, 'ol').inner, 'li')
-		]),
+		elements(out, 'li')
+			.filter(({ attributes }) => attributes['data-systems'])
+			.map(({ attributes, inner }) => [
+				attributes['data-systems'],
+				only(inner, 'h3').text,
+				texts(only(inner, 'ol').inner, 'li')
+			]),
 		[
 			['windows linux', 'On Windows and Linux', ['Open.', 'Click.']],
 			['android', 'On Android', ['Tap.']]
