@@ -1510,6 +1510,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_foreign_purge.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_foreign_stages.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_history_receipts.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_home_lists.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_job_answers.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_job_state.ahk"] := true
@@ -1717,6 +1718,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_ledger_rewritten_in_place.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_manifest_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ngram_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_replaced_ledger.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_upgrade_failure.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_usage_edges.ahk"] := true
 		Names["unit/metrics/engine/system/test_network_transitions.ahk"] := true
@@ -3571,6 +3573,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_purge.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_stages.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_history_receipts.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_home_lists.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_state.ahk
@@ -3778,6 +3781,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_rewritten_in_place.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ngram_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_replaced_ledger.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_upgrade_failure.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_usage_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_network_transitions.ahk

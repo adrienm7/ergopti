@@ -6,6 +6,7 @@
 ; Runs a test body over a fresh journal folder: every Keystats field, the walker's
 ; context, the open dashboards and the log sink are put back afterwards, and the
 ; folder is removed. The body receives the folder and the lines logged so far.
+; It works on copies of the lists: what it adds to one would stay after it.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -19,6 +20,8 @@ JournalHome_Run(Body) {
 		if !Keystats.GetOwnPropDesc(Name).HasOwnProp("Value") || Name = "Prototype" || Name = "__Init"
 			continue
 		Saved[Name] := Keystats.%Name%
+		if Type(Saved[Name]) = "Array" || Type(Saved[Name]) = "Map"
+			Keystats.%Name% := Saved[Name].Clone()
 	}
 	; What production declares and the headless store may not hold yet.
 	for Name in ["_today_fh", "_today_fh_date", "state_json_path", "today_log_date", "rollover_in_progress"]
