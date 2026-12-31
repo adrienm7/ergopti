@@ -1,0 +1,13 @@
+{
+	"_comment": "The scenario that takes a real capture and looks for it in the bar of the keyboard. closedMs is longer than the minute after which it used to be lost; the others are what each step waits for, as its failure says it.",
+	"closedMs": 65000,
+	"taken": "The capture just taken",
+	"closed": "The capture after the keyboard was closed for more than a minute",
+	"stopped": "The capture after the keyboard was stopped",
+	"small": "The small capture",
+	"erase": "The key that erases",
+	"hidden": "The closed keyboard",
+	"refused": "The bar without the capture",
+	"back": "A refused capture came back",
+	"done": "ok  the capture stays offered until it is refused"
+}

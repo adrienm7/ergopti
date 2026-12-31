@@ -14,13 +14,51 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+
+import repoPaths from '#paths';
 
 import { scriptedPhone } from './lib/scripted-phone.js';
 
+/** What the scenario reads of the keyboard: its texts, and its own steps. */
+const SHARED = [
+	['catalog', 'common', 'texts.json'],
+	['tests', 'common', 'unit', 'capture_offered.json']
+];
 const CROSS = 'Ne plus proposer';
 const node = (name, says, app, [left, top, right, bottom]) =>
 	`<node class="${name}" content-desc="${says}" text="" package="${app}" bounds="[${left},${top}][${right},${bottom}]" />`;
+
+/** What one command of the scenario does to the bar and to the field. */
+const HAPPENS = [
+	[/^shell screencap/, (bar) => (bar.taken = true)],
+	[/^shell am force-stop/, (bar) => (bar.stopped = true)],
+	[/KEYCODE_HOME$/, (bar) => bar.closed++],
+	[/^shell input tap 905 5$/, (bar) => (bar.refused = true)],
+	[/^shell input tap 805 5$/, (_, phone) => (phone.text = '')],
+	[/^shell am start -W/, (_, phone) => Object.assign(phone, { shown: true, text: '' })]
+];
+
+/** The capture in the bar: whole with its cross, or small at the end once something is typed. */
+function offered(app, isSmall) {
+	if (isSmall) return [node('Tip', 'Copier la capture', app, [600, 0, 610, 10])];
+	return [
+		node('Tip', 'Copier la capture', app, [0, 0, 10, 10]),
+		node('Tip', CROSS, app, [900, 0, 910, 10])
+	];
+}
+
+/** The keyboard on the screen, with the capture when this phone still offers it. */
+function keyboard(app, bar, phone, { loses, moves, comesBack }) {
+	const isRefused = bar.refused && !(comesBack && bar.closed > 2);
+	const isOffered = bar.taken && !isRefused && !loses({ ...bar, slept: phone.slept });
+	return [
+		...phone.state().keys.map(({ says, place }) => node('Key', says, app, place)),
+		node('Key', 'Effacer', app, [800, 0, 810, 10]),
+		...(isOffered ? offered(app, moves && phone.text !== '') : [])
+	];
+}
 
 /** The run on one phone; `loses` tells whether the bar lost the capture, from what happened to the keyboard. */
 function offers(
@@ -32,30 +70,19 @@ function offers(
 		api,
 		fault: (line, phone) => {
 			const { APP } = world.Phone;
-			if (line.startsWith('shell screencap')) bar.taken = true;
-			if (line.startsWith('shell am force-stop')) bar.stopped = true;
-			if (line.endsWith('KEYCODE_HOME')) bar.closed++;
-			if (line === 'shell input tap 905 5') bar.refused = true;
-			if (line === 'shell input tap 805 5') phone.text = '';
-			if (line.startsWith('shell am start -W')) Object.assign(phone, { shown: true, text: '' });
+			for (const [when, then] of HAPPENS) if (when.test(line)) then(bar, phone);
 			if (line.startsWith('logcat')) return log.replace('APP', APP);
 			if (line !== 'shell cat /sdcard/views.xml') return undefined;
-			const nodes = [node('android.widget.EditText', '', 'com.other', [0, 100, 100, 150])];
-			const isRefused = bar.refused && !(comesBack && bar.closed > 2);
-			if (phone.shown) {
-				for (const { says, place } of phone.state().keys) nodes.push(node('Key', says, APP, place));
-				nodes.push(node('Key', 'Effacer', APP, [800, 0, 810, 10]));
-				if (bar.taken && !isRefused && !loses({ ...bar, slept: phone.slept })) {
-					const isSmall = moves && phone.text !== '';
-					nodes.push(
-						node('Tip', 'Copier la capture', APP, isSmall ? [600, 0, 610, 10] : [0, 0, 10, 10])
-					);
-					if (!isSmall) nodes.push(node('Tip', CROSS, APP, [900, 0, 910, 10]));
-				}
-			}
-			return `<hierarchy>${nodes.join('')}</hierarchy>`;
+			const field = node('android.widget.EditText', '', 'com.other', [0, 100, 100, 150]);
+			const keys = phone.shown ? keyboard(APP, bar, phone, { loses, moves, comesBack }) : [];
+			return `<hierarchy>${[field, ...keys].join('')}</hierarchy>`;
 		}
 	});
+	for (const file of SHARED) {
+		const copy = world.box.at('packages', 'features', 'touch-keyboard', ...file);
+		fs.mkdirSync(path.dirname(copy), { recursive: true });
+		fs.copyFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), copy);
+	}
 	const { exports } = world.run('type-in-fields.cjs', { main: false });
 	const run = () => world.run('offer-capture.cjs', { fakes: { './type-in-fields.cjs': exports } });
 	return { ...world, run, read: (name) => world.out('offered', name) };

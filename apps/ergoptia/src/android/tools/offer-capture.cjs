@@ -18,6 +18,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('#paths');
 const {
 	APP,
 	OUT,
@@ -38,11 +39,15 @@ const KEPT = path.join(OUT, 'offered');
 const FOLDER = '/sdcard/Pictures/Screenshots';
 /** What the bar says of a capture, whether the field takes a picture or not. */
 const OFFERED = /(?:Insérer|Copier) la capture$/;
-const REFUSE = 'Ne plus proposer';
-/** Longer than the minute after which it used to be lost. */
-const FORGOTTEN_MS = 65000;
+const shared = (...file) =>
+	JSON.parse(
+		fs.readFileSync(repoPaths.abs('packages', 'features', 'touch-keyboard', ...file), 'utf8')
+	);
+const REFUSE = shared('catalog', 'common', 'texts.json').clips.refuse;
+/** How long the keyboard stays closed, and what each step waits for. */
+const STEPS = shared('tests', 'common', 'unit', 'capture_offered.json');
 /** The permission that reads pictures has this name since Android 13. */
-const IMAGES_SINCE = 33;
+const IMAGES_SINCE = 33; // system-api: Build.VERSION_CODES.TIRAMISU, the first with READ_MEDIA_IMAGES
 
 const said = (name) =>
 	views().list.find((view) => view.package === APP && name.test(view['content-desc'] ?? ''));
@@ -65,36 +70,36 @@ function openField() {
 
 function close() {
 	shell('input', 'keyevent', 'KEYCODE_HOME');
-	until('The closed keyboard', () => !said(/^Espace$/));
+	until(STEPS.hidden, () => !said(/^Espace$/));
 }
 
 function follow() {
-	const offered = (when) => until(`The capture ${when}`, () => said(OFFERED));
+	const offered = (when) => until(when, () => said(OFFERED));
 	capture();
 	openField();
-	offered('just taken');
+	offered(STEPS.taken);
 	close();
-	sleep(FORGOTTEN_MS);
+	sleep(STEPS.closedMs);
 	openField();
-	offered('after the keyboard was closed for more than a minute');
+	offered(STEPS.closed);
 	close();
 	shell('am', 'force-stop', APP);
 	choose();
 	openField();
-	const whole = offered('after the keyboard was stopped');
+	const whole = offered(STEPS.stopped);
 	tap(until('A letter', () => said(/^e(?: majuscule)?$/i)));
-	const small = until('The small capture', () => {
+	const small = until(STEPS.small, () => {
 		const now = said(OFFERED);
 		return now && now.x > whole.x ? now : null;
 	});
 	console.log(`offered at ${whole.x}, small at ${small.x}`);
-	tap(until('The key that erases', () => said(/^Effacer/)));
+	tap(until(STEPS.erase, () => said(/^Effacer/)));
 	tap(until('The cross', () => said(new RegExp(`^${REFUSE}$`))));
-	until('The bar without the capture', () => !said(OFFERED));
+	until(STEPS.refused, () => !said(OFFERED));
 	close();
 	openField();
 	until('The keys', () => said(/^Espace$/));
-	if (said(OFFERED)) throw new Error('A refused capture came back');
+	if (said(OFFERED)) throw new Error(STEPS.back);
 }
 
 function main() {
@@ -114,7 +119,7 @@ function main() {
 		fs.writeFileSync(path.join(KEPT, 'last.xml'), views().xml);
 		fs.writeFileSync(path.join(KEPT, 'logcat.txt'), logged());
 	}
-	console.log('ok  the capture stays offered until it is refused');
+	console.log(STEPS.done);
 }
 
 if (require.main === module) main();
