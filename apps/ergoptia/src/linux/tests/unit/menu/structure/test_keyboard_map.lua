@@ -20,6 +20,7 @@ local LABELS = { backspace = "⌫ Backspace", caps_word = "CapsWord", copy = "Co
 local function stubs(opts)
 	return {
 		["tap_hold.engine.manager"] = {
+			is_initialized = function() return true end,
 			feature_enabled = function() return true end,
 			key_catalog = function() return { { id = "left_alt" }, { id = "caps_lock" } } end,
 			keys = function() return { left_alt = { tap_action = "backspace", hold_layer = "nav",
@@ -82,6 +83,24 @@ local function snapshot(opts)
 	local Map = helpers.load_module("keyboard.ui.keyboard_map")
 	return Map.snapshot({ is_paused = function() return opts.paused == true end })
 end
+
+helpers.describe("my keyboard without the tap-hold engine", function()
+	helpers.it("shows the rest, and nothing the engine would run", function()
+		local owners, saved = stubs({}), {}
+		-- The engine did not start: each of its other getters refuses the call.
+		owners["tap_hold.engine.manager"] = setmetatable({ is_initialized = function() return false end }, {
+			__index = function(_, name) error("tap-hold manager used before init(): " .. name) end })
+		for name, owner in pairs(owners) do saved[name], package.loaded[name] = package.loaded[name] or false, owner end
+		local ok, map = pcall(snapshot, {})
+		for name, owner in pairs(saved) do package.loaded[name] = owner or nil end
+		helpers.assert_true(ok, tostring(map))
+		helpers.assert_true(#map.rows > 0, "the shortcuts still show")
+		local drawn = require("core.text.engine.json").encode(map.rows)
+		for _, family in ipairs({ "tap_hold", "pair", "layer" }) do
+			helpers.assert_eq(drawn:find('"family":"' .. family .. '"', 1, true), nil, family)
+		end
+	end)
+end)
 
 Contract.register_window(helpers, {
 	os = "linux", stubs = stubs, snapshot = snapshot, primary = "ctrl", tap_holds = 4,

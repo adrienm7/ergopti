@@ -894,13 +894,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "WPMWidget._last_ai := is_ai",
-			"original": "WPMWidget._last_ai := is_ai",
-			"replacement": "",
-			"reason": "the field is read by tests only"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "latest   := 0",
 			"original": "0",
 			"replacement": "1",
@@ -940,27 +933,6 @@
 			"original": "Candidate := 0",
 			"replacement": "",
 			"reason": "the refused surface is dropped the same way"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ai) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ac) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
@@ -2056,6 +2028,43 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "neither can be called: the driver's own function is used"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "KL_DataSqlCutHalfBatch(Path, PieceBytes := KeystatsConst.DATA_SQL_SCAN_TAIL_BYTES, FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither can be called: the driver's own function is used"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "Quotes += _KL_CountQuotes(_KL_ReadLedgerBytes(Fh, Min(PieceBytes, Start - Fh.Pos)))",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "only the parity of the count is read, and a count and its opposite have the same"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "return StrGet(Bytes, Count, \"CP28591\")",
+			"original": "\"CP28591\"",
+			"replacement": "\"\"",
+			"reason": "the code page of the host that judges, Windows-1252, gives one character a byte too; one of several bytes, UTF-8, would not"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "End := InStr(SubStr(Last, 1, End - 1), \";\", , -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the search leaves out one place more, just before the refused end: with nothing between the two, that one is inside the same text and is refused as well"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "End := InStr(SubStr(Last, 1, End - 1), \";\", , -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the search leaves out one place more, just before the refused end: with nothing between the two, that one is inside the same text and is refused as well"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
@@ -5747,7 +5756,7 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/webview.ahk",
-			"source": "if entry.Get(\"full_build_retry_owner\", 0) = Owner {",
+			"source": "if entry && entry.Get(\"full_build_retry_owner\", 0) = Owner {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The missing owner is only compared by identity with the Map of this retry, and neither number is that Map."

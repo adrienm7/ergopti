@@ -739,9 +739,9 @@ helpers.describe("tap-hold manager: the daemon's action executor", function()
 	-- its other injections (one-shot-injected-text).
 	helpers.it("resets the typing buffer after a one-shot result the injector typed (one-shot-injected-text)", function()
 		local src = daemon_source()
-		local start = src:find("TapHold.init({", 1, true)
+		local start = src:find('require("tap_hold.engine.start").run(TapHold, {', 1, true)
 		helpers.assert_true(start ~= nil, "the daemon must initialize the tap-hold manager")
-		local block = src:sub(start, (src:find("\n\t})", start, true) or #src))
+		local block = src:sub(start, (src:find("\n\t}, function(", start, true) or #src))
 		local reset = block:match("on_text_injected%s*=%s*function%b()(.-)\n\t\tend,")
 		helpers.assert_true(reset ~= nil, "the daemon must hand the manager on_text_injected")
 		helpers.assert_true(reset:find("engine:reset(false", 1, true) ~= nil and reset:find("_undoable = nil", 1, true) ~= nil,
@@ -751,8 +751,8 @@ helpers.describe("tap-hold manager: the daemon's action executor", function()
 
 	helpers.it("preserves unknown start authority through the actual one-shot callback (one-shot-injected-text)", function()
 		local src = daemon_source()
-		local start = assert(src:find("TapHold.init({", 1, true))
-		local block = src:sub(start, assert(src:find("\n\t})", start, true)))
+		local start = assert(src:find('require("tap_hold.engine.start").run(TapHold, {', 1, true))
+		local block = src:sub(start, assert(src:find("\n\t}, function(", start, true)))
 		local body = assert(block:match("on_text_injected%s*=%s*function%b()(.-)\n\t\tend,"))
 		local compile = loadstring or load
 		local factory = assert(compile("local engine = ...; local _undoable = {}; return function() " .. body
@@ -769,9 +769,9 @@ helpers.describe("tap-hold manager: the daemon's action executor", function()
 
 	helpers.it("binds the tap-hold executor to the catalogue once, at init", function()
 		local src = daemon_source()
-		local start = src:find("TapHold.init({", 1, true)
+		local start = src:find('require("tap_hold.engine.start").run(TapHold, {', 1, true)
 		helpers.assert_true(start ~= nil, "the daemon must initialize the tap-hold manager")
-		local block = src:sub(start, (src:find("\n\t})", start, true) or #src))
+		local block = src:sub(start, (src:find("\n\t}, function(", start, true) or #src))
 		local executor = block:match("execute_action%s*=%s*function%b()(.-)\n\t\tend,")
 		helpers.assert_true(executor ~= nil and executor ~= "", "the executor's body must be found")
 		helpers.assert_nil(executor:find("[^%w_]gestures%."),

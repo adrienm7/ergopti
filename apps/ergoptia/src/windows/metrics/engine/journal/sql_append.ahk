@@ -64,6 +64,68 @@ KL_DataSqlRepairTail(Path, Receipt, FlushFn := 0) {
 	}
 }
 
+; What a crash leaves when it cuts an append and state.json is lost with it: no boundary is
+; known, and the end of the file can be half a batch. Written after it, the next batch
+; would be a part of its open text, or a transaction inside another: no reader takes the
+; history then. The journal is read again from its start in that case and holds each of its
+; rows, so the half batch goes.
+; The quotes are counted over the whole file, one piece in memory at a time: a text doubles
+; those it holds, so an odd count says that a place is inside one. Only the last batch is
+; judged. An open quote before it is older: its rows cannot be told from its text any more,
+; and nothing is cut.
+; @param PieceBytes {Integer} How much is read at a time.
+; @returns {Integer} The discarded byte count.
+KL_DataSqlCutHalfBatch(Path, PieceBytes := KeystatsConst.DATA_SQL_SCAN_TAIL_BYTES, FlushFn := 0) {
+	Fh := FSOpenStrict(Path, "rw-w")
+	try {
+		Start := Fh.Length, Last := "", Mark := 0
+		while Start && !Mark {
+			Size := Min(PieceBytes, Start), Start -= Size, Fh.Pos := Start
+			Last := _KL_ReadLedgerBytes(Fh, Size) . Last
+			Mark := InStr(Last, KeystatsConst.BATCH_MARKER, true, -1)
+		}
+		if Mark
+			Start += Mark - 1, Last := SubStr(Last, Mark)
+		Quotes := 0, Fh.Pos := 0
+		while Fh.Pos < Start
+			Quotes += _KL_CountQuotes(_KL_ReadLedgerBytes(Fh, Min(PieceBytes, Start - Fh.Pos)))
+		if Mod(Quotes, 2) {
+			LoggerWarn("Keystats", "data.sql holds an open quote older than its last batch; it is left as it is.")
+			return 0
+		}
+		End := InStr(Last, ";", , -1)
+		while End && Mod(_KL_CountQuotes(SubStr(Last, 1, End)), 2)
+			End := InStr(SubStr(Last, 1, End - 1), ";", , -1)
+		; Only its end makes a batch whole; before the first one, each statement is
+		if Mark && !(SubStr(SubStr(Last, 1, End), -7) == "COMMIT;")
+			End := 0
+		else if SubStr(Last, End + 1, 1) == "`n"
+			End += 1
+		; A file without one whole statement was not written here: it is not emptied
+		if !Start && !End || _KL_Mig_TailIsTrivia(SubStr(Last, End + 1))
+			return 0
+		if !KL_RollbackDataSqlAppend(Fh, Start + End, FlushFn)
+			throw Error("data.sql tail repair could not cut half a batch")
+		return StrLen(Last) - End
+	} finally Fh.Close()
+}
+
+; The next bytes of the ledger, one character each: the marks looked for are bytes that no
+; other letter of UTF-8 holds. A hole of zeros reads as blanks.
+; @throws {Error} When they are not all given.
+_KL_ReadLedgerBytes(Fh, Count) {
+	Bytes := Buffer(Count)
+	if Fh.RawRead(Bytes) != Count
+		throw Error("data.sql could not be read to its end")
+	_KL_BlankZeros(Bytes)
+	return StrGet(Bytes, Count, "CP28591")
+}
+
+_KL_CountQuotes(Text) {
+	StrReplace(Text, "'", , , &Count)
+	return Count
+}
+
 ; Boot admission of a ledger that already exists: it must be writable, and it
 ; must end at the boundary the loaded state acknowledged. A ledger a newer app
 ; wrote is not extended with rows of an older version.
@@ -71,7 +133,9 @@ KL_AdmitExistingDataSql() {
 	if KL_LedgerIsNewer(Keystats.data_sql_path)
 		return false
 	try {
-		Discarded := KL_DataSqlRepairTail(Keystats.data_sql_path, Keystats.data_sql_receipt)
+		Discarded := Keystats.data_sql_receipt is Map
+			? KL_DataSqlRepairTail(Keystats.data_sql_path, Keystats.data_sql_receipt)
+			: KL_DataSqlCutHalfBatch(Keystats.data_sql_path)
 		if Discarded
 			try LoggerWarn("Keystats",
 				"Discarded {1} byte(s) of an interrupted data.sql append; the journal replays them.",

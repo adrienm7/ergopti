@@ -16,7 +16,7 @@ _KLWVE_OldTimersAndBridgeCallbacksCannotReachReplacement() {
     Full := _DriverFuncBody("KLWV_DelayedFullBuild")
     Bridge := _DriverFuncBody("KLWV_OnWebMessage")
     Range := _DriverFuncBody("KLWV_OnRangeBuildTerminal")
-    Current := _DriverFuncBody("KLWV_IsCurrent")
+    Current := _DriverFuncBody("KLWV_Current")
 
     Assert(InStr(Open, "Epoch := ++KLWV.epoch") > 0,
         "each KLWV_Open must allocate a monotonic instance epoch")
@@ -24,10 +24,10 @@ _KLWVE_OldTimersAndBridgeCallbacksCannotReachReplacement() {
         "the published KLWV window entry must retain its owning epoch")
     Assert(InStr(Open, "KLWV_DelayedFirstPush.Bind(which, Epoch)") > 0,
         "the delayed first-push timer must capture the owner epoch")
-    Assert(InStr(First, "KLWV_IsCurrent(which, Epoch)") > 0
+    Assert(InStr(First, "KLWV_Current(which, Epoch)") > 0
             && InStr(First, "KLWV_DelayedFullBuild.Bind(which, Epoch, 0)") > 0,
         "first-push must validate and propagate the owner epoch to full build")
-    Assert(InStr(Full, "KLWV_IsCurrent(which, Epoch)") > 0,
+    Assert(InStr(Full, "KLWV_Current(which, Epoch)") > 0,
         "full build must reject a timer from a closed/reopened host")
     Identity := _DriverFuncBody("WebView_SameCore")
     OwnsMessage := _DriverFuncBody("_KLWV_OwnsMessage")
@@ -38,7 +38,7 @@ _KLWVE_OldTimersAndBridgeCallbacksCannotReachReplacement() {
 			&& InStr(Range, "KLWV_IsCurrent(which, Epoch)") > 0,
 		"range worker completion must capture and validate its originating dashboard epoch")
     Assert(InStr(Current, 'entry["epoch"] = Epoch') > 0,
-        "KLWV_IsCurrent must compare against the live entry epoch")
+        "KLWV_Current must compare against the live entry epoch")
 }
 
 Test("keystats WebView: old timers and messages cannot mutate a reopened dashboard",
@@ -63,7 +63,7 @@ _KLWVE_SenderIdentityContract(Bridge, Identity, OwnsMessage, Ollama) {
 	OllamaFence := InStr(Ollama, "captured_epoch != _OllamaWV_Epoch", , OllamaCheck + 1)
 	; No unconditional positive return can bypass native identity admission; the
 	; planted `return true` mutant below proves the pattern of that check can match.
-	return InStr(Bridge, "KLWV_IsCurrent(which, Epoch)") > 0
+	return InStr(Bridge, "KLWV_Current(which, Epoch)") > 0
 		&& CapturedView > 0 && SenderCheck > CapturedView
 		&& Recheck > SenderCheck && SourceRead > Recheck
 		&& !RegExMatch(IdentityCode, "\breturn[ `t]+true\b")
@@ -93,7 +93,7 @@ _KLWVE_SenderIdentityMutants() {
 	AssertTrue(_KLWVE_SenderIdentityContract(Bridge, Identity, OwnsMessage, Ollama))
 	for BrokenBridge in ["", StrReplace(Bridge, "if !WebView_SameCore(sender, View)", "if false"),
 		StrReplace(Bridge, "WebView_SameCore(sender, View)", "WebView_SameCore(sender, sender)"),
-		StrReplace(Bridge, "KLWV_IsCurrent(which, Epoch)", "true")]
+		StrReplace(Bridge, "KLWV_Current(which, Epoch)", "KLWV.windows[which]")]
 		AssertFalse(_KLWVE_SenderIdentityContract(BrokenBridge, Identity, OwnsMessage, Ollama))
 	for BrokenIdentity in ["", "return true`n" . Identity, StrReplace(Identity, "Sender is WebView2.Core", "IsObject(Sender)"),
 		StrReplace(Identity, "ComObjQuery(Sender, IUnknown)", "Sender.Ptr"),

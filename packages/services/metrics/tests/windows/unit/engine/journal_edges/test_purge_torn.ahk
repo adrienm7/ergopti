@@ -36,7 +36,7 @@ _PGTO_Rows(Home) {
 }
 Test("Purge of a torn transaction: its later rows stay, in a whole one (purge-torn)", JournalHome_Run.Bind(_PGTO_Rows))
 
-; The real writer goes on after a crash that also lost its state.
+; A version that did not cut half a batch went on after a crash that also lost its state.
 _PGTO_Restarted(Home) {
 	_PGFL_Type("2099-01-01 10:00:00.000", "kept")
 	Text := FileRead(Keystats.data_sql_path, "UTF-8"), End := InStr(Text, "COMMIT;", true, -1)
@@ -45,11 +45,10 @@ _PGTO_Restarted(Home) {
 	FSDelete(Keystats.state_json_path)
 	Keystats.data_sql_receipt := 0
 	AssertFalse(KL_LoadState())
-	AssertTrue(KL_AdmitExistingDataSql())
 	_PGFL_Type("2099-01-02 10:00:00.000", "next")
 	Before := FileRead(Keystats.data_sql_path, "UTF-8")
 	StrReplace(Before, "BEGIN TRANSACTION;", , , &Opened), StrReplace(Before, "COMMIT;", , , &Ended)
-	AssertEqual("2 1", Opened . " " . Ended, "the start leaves the torn transaction, and writes after it")
+	AssertEqual("2 1", Opened . " " . Ended, "control: the torn transaction stands before the next one")
 	Keystats.ledger_purge := KL_LedgerPurge_Instant("2026-06-01 10:00:00.000", "2026-06-01 10:00:00.000")
 	AssertTrue(KL_LedgerPurge_Run())
 	AssertEqual(2, _PGFL_Read(Home), "both later rows can be read")

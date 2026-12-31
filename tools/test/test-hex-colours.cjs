@@ -19,6 +19,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
@@ -216,6 +217,31 @@ withScratchRepository(({ root, write, remove, git }) => {
 		]
 	);
 });
+
+/** A file another program removes while the tree is read is not source any more. */
+function checkLeavingFile({ root, write, remove, git }) {
+	const leaving = `${hex.DRIVERS_REL}/common/ui/leaving.css`;
+	write(`${hex.DRIVERS_REL}/common/ui/stays.css`, 'a { b: #123456 }');
+	git('add', '-A');
+	const read = fs.readFileSync;
+	for (const scan of [hex.scanTree, hex.census]) {
+		const before = scan(root);
+		write(leaving, 'a { b: #999999 }');
+		git('add', '-A', '--', leaving);
+		fs.readFileSync = (name, ...rest) => {
+			if (name === path.join(root, leaving)) remove(leaving);
+			return read(name, ...rest);
+		};
+		try {
+			assert.deepEqual(scan(root), before);
+		} finally {
+			fs.readFileSync = read;
+		}
+		assert.ok(!fs.existsSync(path.join(root, leaving)), 'the file left during the scan');
+		git('add', '-A', '--', leaving);
+	}
+}
+withScratchRepository(checkLeavingFile);
 
 // 13. The command line.
 const command = (...args) =>

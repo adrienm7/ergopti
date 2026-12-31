@@ -1274,8 +1274,10 @@ function M.threshold_ms()
 	return value
 end
 
---- Test seam: forgets the initialisation so a test can init again.
-function M._reset_for_test()
+--- Takes an initialization back, complete or not: nothing of the engine stays in
+--- the keyboard hook, and init() may run again.
+--- @return boolean withdrawn False when the hook keeps the engine.
+function M.withdraw()
 	if _hook and _hook.set_remapper(nil) == false then return false end
 	if _home_row_installed then _hook.set_home_row(nil) end
 	_home_row_installed, _home_row_trace = false, nil
@@ -1292,6 +1294,9 @@ function M._reset_for_test()
 	_dry_run = false
 	return true
 end
+
+--- Test seam: a test takes the last initialization back before its own.
+M._reset_for_test = M.withdraw
 
 BindingPublication.register("combination", "tap_hold.engine.manager", M, M.published_binding_catalogue)
 

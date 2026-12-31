@@ -47,8 +47,15 @@ Case_ColorIsOverAtItsLimit() {
 }
 
 Case_LastSource() {
-	WPMWidget_Push(false, true, false, , , 30)
-	Same("0 1 0", WPMWidget._last_hs . " " . WPMWidget._last_ai . " " . WPMWidget._last_ac)
+	for Name in ["hs", "ai", "ac"] {
+		Reset()
+		WPMWidgetConst.COLOR_HOLD_MS := 60000
+		WPMWidget_Push(Name == "hs", Name == "ai", Name == "ac")
+		Held := WPMWidget_ActiveSources(), Text := ""
+		for Other in ["hs", "ai", "ac"]
+			Text .= Held["has_" . Other] ? Other : ""
+		Same(Name, Text, "the source of the last key alone is held")
+	}
 }
 
 Case_NothingBuilt() {

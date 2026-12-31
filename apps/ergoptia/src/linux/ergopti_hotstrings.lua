@@ -1363,7 +1363,7 @@ local function main()
 	local TapHold = require("tap_hold.engine.manager")
 	-- Every feature the menu marks `requires = ["remap_runtime"]` grays while the
 	-- capture cannot remap (tap_hold/ui/remap_capability.lua).
-	require("tap_hold.ui.remap_capability").register(keyboard_hook)
+	require("tap_hold.ui.remap_capability").register(keyboard_hook, TapHold)
 	-- When the buffer forgets the current word: after a pause and on a click.
 	-- Required here for the same upvalue budget as TapHold.
 	local WordReset = require("hotstrings.engine.word_reset")
@@ -1387,7 +1387,8 @@ local function main()
 	-- reader, whose lifecycle is its own: a reader that fails and stops must not
 	-- take the tap actions with it.
 	local action_catalogue = gestures
-	privacy_owners.tap_hold_called, privacy_owners.tap_hold_initialized = pcall(function() return TapHold.init({
+	-- An engine that cannot start costs the remapping, never the daemon (start.lua).
+	privacy_owners.tap_hold_outcome = require("tap_hold.engine.start").run(TapHold, {
 		keyboard_hook = keyboard_hook,
 		dry_run = opts.dry_run,
 		copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end,
@@ -1426,12 +1427,8 @@ local function main()
 		user_path = require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME),
 		-- The switch and the timings are config.toml rows on every OS.
 		config_path = require("settings.engine.paths").config("config.toml"),
-	})
-	end)
-	if not privacy_owners.tap_hold_called or privacy_owners.tap_hold_initialized ~= true then
-		if not privacy_owners.tap_hold_called then
-			Logger.error(LOG, "Tap-hold initialization failed: %s.", tostring(privacy_owners.tap_hold_initialized))
-		end
+	}, function(text, options) return require("platform.system.notifier").send(text, options) end)
+	if privacy_owners.tap_hold_outcome == "stuck" then
 		shutdown.request("tap-hold startup refused", "tap-hold startup refused")
 		if shutdown.is_pending() then
 			event_loop.run({ onIdle = shutdown.poll, onPeriodic = shutdown.poll, periodSec = 0.25 })
@@ -1454,8 +1451,6 @@ local function main()
 			end
 		end)
 	end
-	require("tap_hold.engine.writer_start")(TapHold)
-
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
 		local InputSourceSwitch = require("layouts.adapters.input_source_switch")
@@ -1512,7 +1507,7 @@ local function main()
 			if dyn_hotstrings then dyn_hotstrings.invalidate_user_code("script pause transition") end
 			-- A paused script remaps nothing: CapsLock is CapsLock again, and a
 			-- modifier held through the pause is released.
-			local remapper_paused = TapHold.set_paused(paused)
+			local remapper_paused = not TapHold.is_initialized() or TapHold.set_paused(paused)
 			-- A pause turns the AI's live mode off; resuming leaves it off.
 			if prediction_engine then prediction_engine.on_pause_change(paused) end
 			-- The local server discovery stops its network work and keeps its
@@ -3344,7 +3339,8 @@ local function main()
 		llm           = prediction_engine,
 		gestures      = gestures,
 		shortcuts     = shortcuts,
-		tap_holds     = TapHold,
+		-- Absent, its submenu is one gray row and the key combinations offer nothing.
+		tap_holds     = TapHold.is_initialized() and TapHold or nil,
 		updater       = updater,
 		webview       = webview_manager,
 			dry_run       = opts.dry_run,
@@ -4281,7 +4277,8 @@ local function main()
 
 	-- Tap-holds rewrite the grabbed stream, so they need the grab: without it the
 	-- physical key already reached the desktop and there is nothing to rewrite.
-	Logger.info(LOG, "Tap-holds: %s.", not TapHold.feature_enabled() and "off" or not TapHold.is_active() and "inactive"
+	Logger.info(LOG, "Tap-holds: %s.", not TapHold.is_initialized() and "unavailable, the engine did not start"
+		or not TapHold.feature_enabled() and "off" or not TapHold.is_active() and "inactive"
 		or (keyboard_hook.get_mode and keyboard_hook.get_mode() == "intercept") and "active"
 		or "configured, but inert without the keyboard grab (--no-grab)")
 

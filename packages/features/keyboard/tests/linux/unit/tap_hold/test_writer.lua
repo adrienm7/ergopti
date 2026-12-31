@@ -255,12 +255,8 @@ helpers.describe("tap-hold writer: a tray change reaches the engine", function()
 		end)
 	end)
 
-	-- The daemon is the caller that names the folder.
-	helpers.it("(hold-picker-brings-the-layer-2026-10-01) the daemon binds the writer to the configuration folder's layer file", function()
-		local fh = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
-		local source = fh:read("*a")
-		fh:close()
-		helpers.assert_contains(source, 'require("tap_hold.engine.writer_start")(TapHold)')
+	-- The start of the engine hands its manager over (test_start_refused.lua).
+	helpers.it("(hold-picker-brings-the-layer-2026-10-01) the start binds the writer to the configuration folder's layer file", function()
 		local saved, given = package.loaded["tap_hold.engine.writer"], nil
 		package.loaded["tap_hold.engine.writer"] = { init = function(options) given = options end }
 		local ok, err = pcall(require("tap_hold.engine.writer_start"), {

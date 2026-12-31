@@ -36,6 +36,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { REPO_ROOT, SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { whilePresent } = require('../lib/host/while_present.cjs');
 
 // The driver tree is the parent of the shared tree; deriving it keeps the one
 // spelling of that folder in paths.cjs.
@@ -168,6 +169,18 @@ function scannedFiles(root) {
 }
 
 /**
+ * Reads the covered files, one after the other.
+ * @param {string} root Repository root.
+ * @yields {[string, string]} A file and its text; one that is gone is left out.
+ */
+function* sourceTexts(root) {
+	for (const file of scannedFiles(root)) {
+		const text = whilePresent(() => fs.readFileSync(path.join(root, file), 'utf8'));
+		if (text !== undefined) yield [file, text];
+	}
+}
+
+/**
  * Scans every covered file.
  * @param {string} root Repository root.
  * @returns {Map<string, {value: string, line: number}[]>} Literals by file,
@@ -175,8 +188,7 @@ function scannedFiles(root) {
  */
 function scanTree(root) {
 	const byFile = new Map();
-	for (const file of scannedFiles(root)) {
-		const text = fs.readFileSync(path.join(root, file), 'utf8');
+	for (const [file, text] of sourceTexts(root)) {
 		const found = scanText(text, path.posix.extname(file));
 		if (found.length > 0) byFile.set(file, found);
 	}
@@ -200,12 +212,12 @@ function areaOf(file) {
  * @returns {object} The census.
  */
 function census(root) {
-	const files = scannedFiles(root);
+	let scanned = 0;
 	const gate = { literals: 0, files: 0, distinct: new Set(), byArea: {} };
 	const audit = { literals: 0, files: 0, distinct: new Set(), byArea: {} };
 	const accents = [];
-	for (const file of files) {
-		const text = fs.readFileSync(path.join(root, file), 'utf8');
+	for (const [file, text] of sourceTexts(root)) {
+		scanned += 1;
 		const extension = path.posix.extname(file);
 		const area = areaOf(file);
 		const found = scanText(text, extension);
@@ -228,7 +240,7 @@ function census(root) {
 			}
 		}
 	}
-	return { scannedFiles: files.length, gate, audit, accents };
+	return { scannedFiles: scanned, gate, audit, accents };
 }
 
 /**

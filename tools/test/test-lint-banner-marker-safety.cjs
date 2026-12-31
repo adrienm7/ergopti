@@ -63,6 +63,7 @@ function prepareLintFixture() {
 		Paths.rel('tools.lib', 'drivers/driver-files.cjs'),
 		Paths.rel('tools.lib', 'drivers/driver-tests.cjs'),
 		Paths.rel('tools.lib', 'host/git-paths.cjs'),
+		Paths.rel('tools.lib', 'host/while_present.cjs'),
 		// The manifest and its reader, which the lint's '#paths' import loads.
 		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
 		Paths.MANIFEST_REL

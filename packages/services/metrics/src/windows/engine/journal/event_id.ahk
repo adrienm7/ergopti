@@ -133,6 +133,21 @@ KL_ResolveStartId(persisted_next_id, max_id_in_sql) {
 	return Max(persisted_next_id, candidate)
 }
 
+; SQL replay already tolerates NUL holes between appended statements. Replace only
+; the NUL bytes of the copy to scan, so StrGet cannot hide what follows the first.
+_KL_BlankZeros(Bytes) {
+	Cursor := Bytes.Ptr
+	End := Cursor + Bytes.Size
+	while Cursor < End {
+		Hole := DllCall("msvcrt\memchr", "Ptr", Cursor, "Int", 0,
+			"UPtr", End - Cursor, "CDecl Ptr")
+		if !Hole
+			break
+		NumPut("UChar", 32, Hole)
+		Cursor := Hole + 1
+	}
+}
+
 ; Recovery must distinguish a missing source from an unreadable existing one.
 ; Preserve bounded SQL-tail reads and close the handle on every failure path.
 _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
@@ -149,18 +164,7 @@ _KL_ReadRecoveryText(Path, Offset := 0, TailBytes := 0) {
 		Bytes := Buffer(Remaining)
 		if Fh.RawRead(Bytes) != Remaining || Fh.Length != Length
 			throw Error("Event identity recovery source was not completely read")
-		; SQL replay already tolerates NUL holes between appended statements.
-		; Replace only the scan copy's NUL bytes so StrGet cannot hide later IDs.
-		Cursor := Bytes.Ptr
-		End := Cursor + Remaining
-		while Cursor < End {
-			Hole := DllCall("msvcrt\memchr", "Ptr", Cursor, "Int", 0,
-				"UPtr", End - Cursor, "CDecl Ptr")
-			if !Hole
-				break
-			NumPut("UChar", 32, Hole)
-			Cursor := Hole + 1
-		}
+		_KL_BlankZeros(Bytes)
 		return StrGet(Bytes, Remaining, "UTF-8")
 	} finally {
 		Fh.Close()

@@ -22,8 +22,7 @@
 ; =====================================
 
 _KLWAE_Owns(Entry, Epoch, Request) {
-	return !A_IsSuspended && KLWV_IsCurrent("apps", Epoch)
-		&& KLWV.windows["apps"] == Entry
+	return !A_IsSuspended && KLWV_Current("apps", Epoch) == Entry
 		&& Entry.Get("apps_editor_request", 0) == Request
 		&& Request.Get("active", false)
 		&& (!(Request.Get("receipt", 0) is Map)
@@ -129,8 +128,7 @@ KLWV_QueueAppsEditor(Entry, Epoch, Message) {
 		"ports", Ports.Clone())
 	PreviousCritical := Critical("On")
 	try {
-		if A_IsSuspended || !KLWV_IsCurrent("apps", Epoch)
-				|| KLWV.windows["apps"] != Entry
+		if A_IsSuspended || KLWV_Current("apps", Epoch) != Entry
 			return false
 		Previous := Entry.Get("apps_editor_request", 0)
 		Entry["apps_editor_request"] := Request

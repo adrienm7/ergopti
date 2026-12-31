@@ -203,7 +203,8 @@ helpers.describe("tap_hold (linux): the remap probe without a hook", function()
 			local function rebuild() rebuilds = rebuilds + 1 end
 			helpers.assert_eq(Capability.poll(rebuild), false)
 			local running = true
-			Capability.register({ isRunning = function() return running end, get_mode = function() return "intercept" end })
+			Capability.register({ isRunning = function() return running end, get_mode = function() return "intercept" end },
+				{ is_initialized = function() return true end })
 			running = false
 			Capability._reset_for_test()
 			helpers.assert_eq(Capability.poll(rebuild), false)
@@ -214,7 +215,8 @@ helpers.describe("tap_hold (linux): the remap probe without a hook", function()
 	helpers.it("notes a change while there is no tray to rebuild yet", function()
 		with_probe(function(Capability)
 			local running = true
-			Capability.register({ isRunning = function() return running end, get_mode = function() return "intercept" end })
+			Capability.register({ isRunning = function() return running end, get_mode = function() return "intercept" end },
+				{ is_initialized = function() return true end })
 			running = false
 			helpers.assert_eq(Capability.poll(nil), true)
 		end)
@@ -223,7 +225,7 @@ helpers.describe("tap_hold (linux): the remap probe without a hook", function()
 	helpers.it("blames the caller for a hook it cannot read", function()
 		with_probe(function(Capability)
 			local ok, failure = pcall(function()
-				Capability.register({})
+				Capability.register({}, { is_initialized = function() return true end })
 			end)
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(tostring(failure):find("test_tap_hold_menu_edges.lua:", 1, true) ~= nil, tostring(failure))

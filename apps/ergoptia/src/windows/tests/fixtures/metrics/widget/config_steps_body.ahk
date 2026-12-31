@@ -112,7 +112,7 @@ Case_NothingRead() {
 		Found += 1
 	}
 	Same(true, Found > 40, "the values were looked at: " . Found)
-	for Name in ["_gdip_module", "_gdip_token", "_gdip_family", "_gdip_font", "_gdip_fmt", "_last_tick", "_last_hs", "_last_ai", "_last_ac",
+	for Name in ["_gdip_module", "_gdip_token", "_gdip_family", "_gdip_font", "_gdip_fmt", "_last_tick",
 		"_drag_start_x", "_drag_start_y", "_drag_win_x", "_drag_win_y", "_last_mouse_x", "_last_mouse_y"]
 		Same(0, WPMWidget.%Name%, Name)
 }

@@ -42,7 +42,7 @@ local function facts()
 		tap_actions = {}, hold_keys = {}, reminder = {}, reminder_undo = {}, hotstrings_on = true, layout_ready = true, capture_published = true,
 		channel_opens = true, channel_reopens = true, channel_closes = true, hook_starts = true,
 		metrics_ready = true, lock_protects = true, lock_acquires = true, signals_start = true, restores = true,
-		tap_hold_starts = true, grabbed = true, found_device = "/controlled/event0", hold_token = "token",
+		tap_hold_starts = true, tap_hold_withdraws = true, grabbed = true, found_device = "/controlled/event0", hold_token = "token",
 		refreshes = false, primes = false, retire_polls = 3, pid = 41, guard_stops = true, selection = "", root = "/nonexistent-controlled-root",
 		env = {}, args = { "--device", "/controlled/event0", "--config", "/controlled/hotstrings" },
 	}

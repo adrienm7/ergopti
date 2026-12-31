@@ -26,8 +26,10 @@ import { execSync } from 'node:child_process';
 import repoPaths from '#paths';
 import hexColours from './hex-colours.cjs';
 import moduleMounts from '../build/build-module-mounts.cjs';
+import present from '../lib/host/while_present.cjs';
 const { expand: repoExpand } = repoPaths;
 const { mountList } = moduleMounts;
+const { whilePresent } = present;
 
 const { REPO_ROOT } = repoPaths;
 
@@ -637,23 +639,22 @@ export function main(argv = process.argv, { root = REPO_ROOT, trees = TREES, mou
 
 	for (const [flag, fix, what] of FIXES) {
 		if (!argv.includes(flag)) continue;
-		const fixed = [...ahk, ...lua].filter((file) => fix(file)).length;
+		const fixed = [...ahk, ...lua].filter((file) => whilePresent(() => fix(file))).length;
 		console.log(`  Fixed ${what} in ${fixed} file(s).`);
 		console.log('');
 	}
 
 	const report = reporter(root);
-	for (const file of ahk) {
-		checkFileHeader(report, file);
-		checkAhkAntiPatterns(report, file);
-		checkAhkStringEscaping(report, file);
-	}
-	for (const file of lua) checkFileHeader(report, file);
-	for (const file of toml) checkTomlKeys(report, file);
-	for (const file of [...ahk, ...lua]) {
-		checkSectionSpacing(report, file);
-		checkBannerAlignment(report, file);
-	}
+	for (const [files, checks] of [
+		[ahk, [checkFileHeader, checkAhkAntiPatterns, checkAhkStringEscaping]],
+		[lua, [checkFileHeader]],
+		[toml, [checkTomlKeys]],
+		[
+			[...ahk, ...lua],
+			[checkSectionSpacing, checkBannerAlignment]
+		]
+	])
+		for (const file of files) whilePresent(() => checks.forEach((check) => check(report, file)));
 	checkNoCoAuthor(report);
 	checkWebUiAntiPatterns(report);
 	checkHexLiteralsOutsideTheme(report, argv.includes('--update-hex-baseline'));

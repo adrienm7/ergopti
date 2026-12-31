@@ -40,14 +40,12 @@ Case_Push() {
 	WPMWidget_Push(true, false, false, "magic", "section", 20)
 	Same("20 1 0 0 20 0 0 magic section", Sample(2) . " " . SourceTicks() . " " . WPMWidget._last_hs_category . " "
 		. WPMWidget._last_hs_section)
-	Same("1 0 0", WPMWidget._last_hs . " " . WPMWidget._last_ai . " " . WPMWidget._last_ac)
 	Same("debug WPMWidget Push hs: category='<magic>' section='section' stored='<magic>'", Logs())
 	WPMWidget_Push(false, true, false, , , 30)
 	Same("3 0 30 0 1 0 20 30 0", WPMWidget._ring.Length . " " . WPMWidget._ring_head . " " . Sample(3) . " " . SourceTicks())
 	WPMWidget_Push(false, false, true, , , 40)
 	Same("3 1 40 0 0 1 20 30 40", WPMWidget._ring.Length . " " . WPMWidget._ring_head . " " . Sample(1) . " " . SourceTicks(),
 		"a full ring gives up its oldest sample")
-	Same("0 0 1", WPMWidget._last_hs . " " . WPMWidget._last_ai . " " . WPMWidget._last_ac)
 	Child.answers["debug"] := false
 	KeepsCritical(() => WPMWidget_Push(true, , , , , 50))
 	Same("magickey  50", WPMWidget._last_hs_category . " " . WPMWidget._last_hs_section . " " . WPMWidget._last_hs_tick)

@@ -120,7 +120,10 @@ TrayMenuStyle_Init(OsVersion := A_OSVersion) {
 		_TrayMenuStyle_AllowDark()
 	else
 		LoggerInfo("TrayMenuStyle", "Dark menus need Windows 10 1903 or later; the menus stay light.")
-	_TrayMenuStyle.Dark := _TrayMenuStyle_ReadDark()
+	; An unread theme costs the dark look until the next change of theme, never the start.
+	try _TrayMenuStyle.Dark := _TrayMenuStyle_ReadDark()
+	catch as Err
+		LoggerError("TrayMenuStyle", "The theme of the menus could not be read at the start: {1} {2}.", Err.Message, Err.Extra)
 	OnMessage(TRAY_MENU_STYLE_WM_SETTINGCHANGE, _TrayMenuStyle_OnSettingChange)
 	if Support.Corners
 		_TrayMenuStyle_InstallHook()

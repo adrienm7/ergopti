@@ -1,28 +1,19 @@
 # tray (macOS)
 
-STATUS: not implemented here, and deliberately so.
-
 ## Purpose
 
-The mechanism a driver uses to put an icon in the system tray and hang a menu
-off it. This folder exists on every driver because Convention P says an absence
-must be a decision rather than an oversight — and on macOS the decision is that
-there is nothing to put here.
+Everything the driver asks of macOS for its menu bar item and the look of its
+menu. The rows themselves are built elsewhere, from the shared menu manifest.
 
-## What macOS uses instead
+Hammerspoon owns the status item: `hs.menubar.new()` returns a live item and
+`setMenu()` takes a Lua table of rows. There is no protocol to host, unlike
+Linux, whose icon is a D-Bus object (see `linux/tray/adapters/`). What stands
+here is the port over that item, and what Hammerspoon does not offer.
 
-`hs.menubar`, through `tray/adapters/menu.lua`. Hammerspoon owns the status-item
-lifecycle: `hs.menubar.new()` returns a live item and `setMenu()` takes a Lua
-table of rows. There is no protocol to speak, no bus to stay on and no library
-to bind, so a `platform/` seam would be a folder containing one call.
+## Files
 
-## Why Linux needs one and this driver does not
-
-Linux has no equivalent of `hs.menubar`. A tray icon there is a
-StatusNotifierItem — a D-Bus object the process must HOST for its whole life,
-answering `GetLayout`, `GetGroupProperties`, `Event` and `AboutToShow` — and the
-practical way to host one is to bind `libayatana-appindicator` and build a
-`GtkMenu`. That is a genuine OS mechanism with a genuine choice behind it, which
-is what `platform/` is for.
-
-See `linux/tray/adapters/appindicator.lua`.
+| File              | What it does                                                  |
+| ----------------- | ------------------------------------------------------------- |
+| `menu.lua`        | The `TrayMenu` port over `hs.menubar`                         |
+| `menu_font.lua`   | Draws the titles in the reading font, when the user chose one |
+| `menu_window.lua` | Reads where the open menu stands, to center the header        |

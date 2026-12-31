@@ -12,6 +12,7 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const { syncBuiltinESMExports } = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -334,6 +335,55 @@ function walking(repo) {
 	assert.equal(lint(root).warned.length, 2, 'two missing rules, no blank-line demand');
 }
 
+/** A file another program removes between the listing and its reading is not source. */
+function vanishing(repo) {
+	const { root, write } = repo;
+	plant(repo);
+	const gone = [
+		['win/brief.ahk', 'x := 1\n', []],
+		['lua/brief.lua', 'return 1\n', []],
+		[`${SHARED}/brief.toml`, 'BadKey = 1\n', []],
+		['win/fixed.ahk', 'x := 1\n', ['--fix-banners', '--fix-unbalanced', '--fix-spacing']]
+	];
+	const read = fs.readFileSync;
+	for (const [file, text, flags] of gone) {
+		write(file, text);
+		const full = path.join(root, file);
+		let removed = 0;
+		const watched = (name, ...rest) => {
+			if (name === full && fs.existsSync(full)) {
+				fs.rmSync(full);
+				removed += 1;
+			}
+			return read(name, ...rest);
+		};
+		fs.readFileSync = watched;
+		syncBuiltinESMExports();
+		try {
+			const run = lint(root, ...flags);
+			assert.deepEqual([run.warned, run.status], [[], 0], file);
+			assert.equal(removed, 1, `${file} went away while it was read`);
+		} finally {
+			fs.readFileSync = read;
+			syncBuiltinESMExports();
+		}
+	}
+	// Any other refusal stops the lint: a file nobody could read was not checked.
+	write('win/held.ahk', '; win/held.ahk\n');
+	const held = path.join(root, 'win/held.ahk');
+	fs.readFileSync = (name, ...rest) => {
+		if (name === held) throw Object.assign(new Error('held'), { code: 'EACCES' });
+		return read(name, ...rest);
+	};
+	syncBuiltinESMExports();
+	try {
+		assert.throws(() => lint(root), /held/);
+	} finally {
+		fs.readFileSync = read;
+		syncBuiltinESMExports();
+	}
+}
+
 /** Which history a trailer is searched in. */
 function history(repo) {
 	const { root, git } = repo;
@@ -426,7 +476,7 @@ function empty(repo) {
 	});
 }
 
-for (const body of [checks, repository, history, added, walking, layout, empty])
+for (const body of [checks, repository, vanishing, history, added, walking, layout, empty])
 	withScratchRepository(body);
 committed();
 console.log('convention lint: ok');

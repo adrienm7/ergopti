@@ -67,7 +67,7 @@ class KLRRebuildConst {
 	static CHECKPOINT_FORMAT := "8"
 	; A peer rebuilding the same store is polled at this cadence.
 	static PEER_POLL_MS := 1000
-	static BATCH_MARKER := "`n-- === ingest batch "
+	static BATCH_MARKER := KeystatsConst.BATCH_MARKER
 	; Days sort as text; this sentinel sorts after every real day.
 	static NO_DAY_COMPLETE := "9999-99-99"
 	; Sources whose rows feed a date-scoped rollup or the walker replay.
