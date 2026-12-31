@@ -62,12 +62,16 @@ _EB_Restore(Saved) {
 		EnvSet(Name, Value)
 }
 
+; AutoHotkey runs a script of any extension. This one lives for a boot only, in a folder
+; whose *.ahk files other tests list and read meanwhile.
+_EB_WrapperPath() => _EB_Driver() . "\.ergopti_entry_probe.script"
+
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
 _EB_Run(Root, Scenario, Options) => TestWithEntryBootLock(_EB_RunAlone.Bind(Root, Scenario, Options))
 _EB_RunAlone(Root, Scenario, Options) {
 	Driver := _EB_Driver()
-	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
+	Wrapper := _EB_WrapperPath()
 	Stub := TestEntryStubPath()
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
@@ -96,6 +100,20 @@ _EB_RunAlone(Root, Scenario, Options) {
 		. SubStr(_EB_Logs(Root, false), -1500))
 	return Code
 }
+
+; Twenty tests list the sources of the driver, then read them: one listed the script of a
+; boot and found it gone (test_arrival_fifo.ahk, « File not found »).
+_EB_WrapperIsNoSource() {
+	Listed() {
+		_EB_Write(_EB_WrapperPath(), "; Private test script.`n")
+		try return _DriverProductionSourceCensus(_EB_Driver()).Paths
+		finally FileDelete(_EB_WrapperPath())
+	}
+	SplitPath(_EB_WrapperPath(), &Name)
+	for Path in TestWithEntryBootLock(Listed)
+		AssertFalse(InStr(Path, "\" . Name), "a script that lives for one boot is no source to read")
+}
+Test("entry boot: the script a boot adds is in no list of the driver's sources (entry-probe-listed)", _EB_WrapperIsNoSource)
 
 _EB_Logs(Root, Errors) {
 	Text := ""
