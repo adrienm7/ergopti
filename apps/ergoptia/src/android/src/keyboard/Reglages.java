@@ -480,7 +480,7 @@ public final class Reglages
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
 		if (both) states();
-		settings.whole = prefs.getBoolean(ALL, false) || whole.contains(i);
+		settings.whole = prefs.getBoolean(ALL, Shared.Defaults.ALL_SETTINGS) || whole.contains(i);
 		settings.left = 0;
 		ui.lines = aim;
 		content(i);
@@ -748,7 +748,7 @@ public final class Reglages
 				}
 			);
 		}
-		if (prefs.getBoolean("captures", true) && !Captures.allowed(this)) {
+		if (prefs.getBoolean("captures", Shared.Defaults.CAPTURES) && !Captures.allowed(this)) {
 			ui.card("À autoriser");
 			ui.link(
 				"Proposer les captures d’écran",
@@ -787,13 +787,13 @@ public final class Reglages
 		entry(HELD, "Accents et signes, touche par touche");
 		entry(
 			PHYSICAL,
-			!prefs.getBoolean(Clavier.PHYSICAL, true)
+			!prefs.getBoolean(Clavier.PHYSICAL, Shared.Defaults.PHYSICAL)
 				? "Laissé à Android"
-				: prefs.getBoolean(Roles.ON, false)
+				: prefs.getBoolean(Roles.ON, Shared.Defaults.ROLES)
 					? "Dispositions, touches à deux rôles"
 					: "Bluetooth, USB, étui"
 		);
-		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
+		entry(PAD, prefs.getBoolean(Pad.ON, Shared.Defaults.PAD) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
 		entry(WORKFLOWS, Shared.Workflows.SUMMARY);
@@ -814,7 +814,7 @@ public final class Reglages
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
 		entry(
 			STATS,
-			prefs.getBoolean(Stats.ON, true) ? "Vitesse, touches, erreurs, sur cet appareil seulement" : "Désactivées"
+			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
@@ -862,7 +862,7 @@ public final class Reglages
 			"Toujours tous les réglages",
 			"Sinon, chaque page montre les plus utiles, puis « Plus de réglages »",
 			ALL,
-			false
+			Shared.Defaults.ALL_SETTINGS
 		);
 	}
 
@@ -873,7 +873,7 @@ public final class Reglages
 	// ----- Layout -----
 
 	private void layouts() {
-		final String id = prefs.getString("layout", Store.LAYOUT);
+		final String id = prefs.getString("layout", Shared.Defaults.LAYOUT);
 		ui.card("Disposition");
 		ui.link(
 			"Disposition utilisée",
@@ -906,7 +906,7 @@ public final class Reglages
 				}
 			}
 		);
-		String[] last = prefs.getString("last", "").split(",");
+		List<String> last = Store.used(this);
 		List<Store.Item> all = Store.items(this);
 		boolean head = false;
 		for (String l : last)
@@ -1653,7 +1653,7 @@ public final class Reglages
 		ui.note(
 			seen.isEmpty()
 				? "Les applications où le clavier a servi apparaîtront ici."
-				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone."
+				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone et dans ses sauvegardes."
 		);
 		for (int i = 0; i < 2; i++) {
 			boolean first = true;
@@ -1685,9 +1685,7 @@ public final class Reglages
 		names.add("Comme partout");
 		String own = prefs.getString(PerApp.key(a, PerApp.LAYOUT), PerApp.SAME);
 		// The layouts used lately are enough: the whole list has its own page.
-		List<String> last = new ArrayList<String>(
-			Arrays.asList(prefs.getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
-		);
+		List<String> last = new ArrayList<String>(Store.recent(this));
 		if (!own.isEmpty() && !last.contains(own)) last.add(0, own);
 		for (Store.Item t : Store.items(this))
 			if (last.contains(t.id)) {
@@ -1854,18 +1852,12 @@ public final class Reglages
 				}
 			}
 		);
-		ui.toggle(
-			"Entraînement",
-			"Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
-			Lessons.ON,
-			false
-		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
 		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
 		ui.link(
-			"Chercher dans les hotstrings actives",
-			"Par abréviation ou par texte",
+			Shared.Texts.HOTSTRINGS_FIND,
+			Shared.Texts.HOTSTRINGS_FIND_HINT,
 			"",
 			new Act() {
 				void run() {
@@ -1926,7 +1918,7 @@ public final class Reglages
 		d.show();
 	}
 
-	private static final int FOUND = 100;
+	private static final int FOUND = Shared.Tuning.LESSONS_FOUND;
 
 	private void search() {
 		final List<Hotstrings.Entry> all = Store.hotstrings(this).all;
@@ -1951,13 +1943,15 @@ public final class Reglages
 					if (Words.fold(e.trigger).contains(k) || Words.fold(e.output).contains(k)) {
 						if (n++ < FOUND) b.append(e.trigger).append("  →  ").append(e.output.replace("\n", " ⏎ ")).append('\n');
 					}
-				r.setText(n == 0 ? "Aucune hotstring" : n > FOUND ? b + "… et " + (n - FOUND) + " autres" : b.toString());
+				if (n == 0) b.append(Shared.Texts.HOTSTRINGS_NONE);
+				if (n > FOUND) b.append(Shared.Texts.HOTSTRINGS_OTHERS.replace("{count}", String.valueOf(n - FOUND)));
+				r.setText(b.toString());
 			}
 		};
 		w.typed("");
 		q.addTextChangedListener(w);
 		new AlertDialog.Builder(this)
-			.setTitle(all.size() + " hotstrings actives")
+			.setTitle(Shared.Texts.HOTSTRINGS_ACTIVE.replace("{count}", String.valueOf(all.size())))
 			.setView(v)
 			.setPositiveButton("Fermer", null)
 			.show();
@@ -2109,15 +2103,18 @@ public final class Reglages
 		ui.note("Pas encore disponible sur Android. Elle aura ici son interrupteur et le choix du modèle.");
 	}
 
+	/** On only while Android lets the photos be read: a refusal leaves the wish, not a switch that says on for nothing. */
 	private void captures() {
+		final boolean on = Captures.allowed(this);
 		ui.toggle(
 			"Proposer la dernière capture",
 			"Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisir « Toujours autoriser »",
-			"captures",
-			Captures.allowed(this),
+			on,
 			new Act() {
 				void run() {
-					if (prefs.getBoolean("captures", false)) requestPermissions(Captures.asked(), PHOTOS);
+					prefs.edit().putBoolean("captures", !on).apply();
+					if (on) show(page);
+					else requestPermissions(Captures.asked(), PHOTOS);
 				}
 			}
 		);
@@ -2148,13 +2145,12 @@ public final class Reglages
 			"Noms des contacts",
 			"Android demande l’accès aux contacts. Seuls leurs noms sont lus, et aucun n’est enregistré par le clavier",
 			Names.CONTACTS,
-			false,
+			Shared.Defaults.NAME_CONTACTS,
 			new Act() {
 				void run() {
-					if (prefs.getBoolean(Names.CONTACTS, false) && !Names.contacts(Reglages.this)) requestPermissions(
-						new String[] { Names.PERMISSION },
-						CONTACTS
-					);
+					if (
+						prefs.getBoolean(Names.CONTACTS, Shared.Defaults.NAME_CONTACTS) && !Names.contacts(Reglages.this)
+					) requestPermissions(new String[] { Names.PERMISSION }, CONTACTS);
 				}
 			}
 		);
@@ -2262,7 +2258,7 @@ public final class Reglages
 	}
 
 	private void background() {
-		boolean back = !prefs.getString("back", "").isEmpty();
+		boolean back = !prefs.getString("back", Shared.Defaults.BACK).isEmpty();
 		ui.link(
 			back ? "Changer le fond" : "Choisir un fond",
 			"Image, GIF ou vidéo du téléphone",
@@ -2422,7 +2418,11 @@ public final class Reglages
 
 	@Override
 	public void onRequestPermissionsResult(int q, String[] p, int[] r) {
-		if (r.length == 0) return;
+		if (r.length == 0) {
+			// Left without an answer: the switch goes back to what is.
+			if (q == PHOTOS) show(page);
+			return;
+		}
 		boolean ok = r[0] == PackageManager.PERMISSION_GRANTED;
 		if (q == PHOTOS && !ok) {
 			ui.say("Sans l’accès à toutes les photos, la capture ne peut pas être proposée");

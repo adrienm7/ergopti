@@ -40,7 +40,7 @@ enum ClipStore {
 		guard keepsPictures, board.hasImages, let source = board.itemProviders.first,
 			let type = source.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) ?? false })
 		else { return }
-		let folder = files.folder
+		let folder = files.folder(isPrivate: isSensitive)
 		source.loadFileRepresentation(forTypeIdentifier: type) { @Sendable file, _ in
 			guard let file else { return }
 			// The file of iOS goes with this call.

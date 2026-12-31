@@ -13,34 +13,24 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
+const { adb, read, starts } = require(repoPaths.abs('tools.lib', 'adb-link.cjs'));
 
 const OUT = repoPaths.abs('ergoptia.android', 'out');
 const APP = `${manifest.reverse_dns.current}.clavier`;
 const SERVICE = `${APP}/keyboard.Clavier`;
 const WAIT_MS = 1000;
 const TRIES = 20;
-/** An emulated phone sometimes freezes; without a limit, adb then waits until the whole run is stopped. */
-const FROZEN_MS = 120000;
-
-/** Runs adb; its output, or an error that says what it said. */
-function adb(args, options = {}) {
-	const result = spawnSync('adb', args, {
-		maxBuffer: 64 << 20,
-		timeout: FROZEN_MS,
-		killSignal: 'SIGKILL',
-		...options
-	});
-	if (result.error) throw result.error;
-	if (result.status !== 0)
-		throw new Error(`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`);
-	return result.stdout;
-}
 const shell = (...args) => adb(['shell', ...args]).toString();
+/** What the phone says of itself: a question that changes nothing there, so it is asked again when the link breaks. */
+const told = (...args) => read(['shell', ...args]);
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const tap = ({ x, y }) => shell('input', 'tap', String(x), String(y));
+
+let version;
+/** The version of Android, asked once: no phone changes it during a test. */
+const api = () => (version ??= Number(told('getprop', 'ro.build.version.sdk')));
 
 /** Asks again until there is an answer. */
 function until(what, ask) {
@@ -56,8 +46,8 @@ function until(what, ask) {
 const TURNED_BY_COMMAND_SINCE = 31;
 
 /** Turns the screen. */
-function turnTo(api, { rotation }) {
-	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
+function turnTo(version, { rotation }) {
+	if (version >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
 	else shell('settings', 'put', 'system', 'user_rotation', rotation);
 }
 
@@ -67,13 +57,13 @@ const OPENED_MS = 1500;
 
 /** Opens a page of the probe, and waits until it is there. */
 function openPage(page) {
-	const says = Number(shell('getprop', 'ro.build.version.sdk')) >= OPENS_AND_SAYS_SINCE;
+	const says = api() >= OPENS_AND_SAYS_SINCE;
 	shell('am', 'start', ...(says ? ['-W'] : []), '-n', `${APP}.probe/probe.${page}`);
 	if (!says) sleep(OPENED_MS);
 }
 
 /** The keyboards Android knows. */
-const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
+const keyboards = () => told('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
 
 /** Installs a file of out/. */
 const install = (file) => adb(['install', '-r', path.join(OUT, file)]);
@@ -91,15 +81,21 @@ function choose() {
  * @returns {() => string} What the log holds since this call.
  */
 function listen() {
-	const since = shell('date', '"+%m-%d %H:%M:%S.000"').trim();
-	return () => adb(['logcat', '-d', '-T', since]).toString();
+	const started = starts();
+	const since = read(['shell', 'date', '"+%m-%d %H:%M:%S.000"']).trim();
+	return () => {
+		const log = read(['logcat', '-d', '-T', since]);
+		if (starts() !== started)
+			throw new Error('The emulated phone started again by itself: what its log held is lost');
+		return log;
+	};
 }
 
 /** Keeps what tells why the keyboard is not there: the screen, the state of the keyboards and the log. */
 function keepWhy(folder, logged) {
 	fs.writeFileSync(path.join(folder, 'red.png'), adb(['exec-out', 'screencap', '-p']));
 	for (const service of ['input_method', 'window', 'activity'])
-		fs.writeFileSync(path.join(folder, `red-${service}.txt`), shell('dumpsys', service));
+		fs.writeFileSync(path.join(folder, `red-${service}.txt`), told('dumpsys', service));
 	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
 }
 
@@ -145,6 +141,7 @@ module.exports = Object.freeze({
 	...{ APP, OUT, SERVICE, WAIT_MS },
 	...{
 		adb,
+		api,
 		choose,
 		crashes,
 		install,
@@ -156,6 +153,7 @@ module.exports = Object.freeze({
 		shell,
 		sleep,
 		tap,
+		told,
 		turnTo,
 		until
 	}

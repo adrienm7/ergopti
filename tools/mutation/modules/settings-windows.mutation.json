@@ -123,13 +123,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _Config",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
 			"original": "||",
 			"replacement": "&&",
@@ -137,31 +130,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function references cannot be rebound, so every operand of the identity guard is false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
 			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLiv",
 			"replacement": "(false)",
 			"reason": "The slow path below answers the same, only with more walks."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssue",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
@@ -248,32 +220,11 @@
 			"reason": "Either default differs from \"open\"."
 		},
 		{
-			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
-			"source": "Width := (Unit >= 0xD800 && Unit <= 0xDBFF && Position < Units) ? 2 : 1",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "A trailing lone surrogate gives the same one-unit SubStr and ends the loop either way."
-		},
-		{
-			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
-			"source": "Dictionary_Complete(Engine, Typed, Active, &Reason := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The body assigns Reason := \"\" before any read."
-		},
-		{
 			"file": "{i18n.package}/src/windows/i18n.ahk",
 			"source": "if !ReloadPreservingSuspend(_I18nReloadReady.Bind(_I18nLocale), 0,",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Neither is an object, and the request already carries callbacks, so it is never treated as plain."
-		},
-		{
-			"file": "{i18n.package}/src/windows/i18n.ahk",
-			"source": "HasFlag := false",
-			"original": "HasFlag := false",
-			"replacement": "",
-			"reason": "Both branches of the try assign HasFlag."
 		},
 		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
@@ -613,20 +564,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.request_owner == _ConfigFullSaveRequest",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "|| !ReconcileOwners.path_match.Call(Path) || !_ConfigFullSaveHasPending()",
 			"original": "||",
 			"replacement": "&&",
@@ -753,7 +690,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/dictionary/menu_rows.ahk",
-			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0) {",
+			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0,",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Neither 0 nor 1 has a Call method, so both defaults are replaced by the real list writer."

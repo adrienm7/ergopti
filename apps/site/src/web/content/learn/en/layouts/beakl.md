@@ -8,7 +8,7 @@ made_for: [en]
 summary: BEAKL is a family of English keyboard layouts begun by Xay Voong in 2016. It takes work away from the little fingers, even on their resting keys, and gives it to nine keys under the three other fingers of each hand.
 description: Where the BEAKL keyboard layouts come from, why they spare the little fingers, what they do well, and what they cost.
 related_terms: [pinky-load, effort-model, layer, same-finger-bigram]
-related: [post:finger-strength-weights, post:sfb-versus-effort]
+related: [article:finger-strength-weights, article:sfb-versus-effort]
 sources:
   - title: BEAKL
     url: https://deskthority.net/wiki/BEAKL

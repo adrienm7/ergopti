@@ -550,12 +550,12 @@ _HSE_WordBoundarySet() {
 ; =======================================
 
 ; Whether a candidate is out in the window in front: its languages are typed
-; there, or it is not the user's own where only those run.
+; there, the text is left alone, or it is not the user's own where only those run.
 ; @param Spec {Object}
 ; @returns {Boolean}
 _HSE_BlockedHere(Spec) {
 		global HSE_PersonalOnly
-		return _HSE_LanguageBlocks(Spec) or (HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec))
+		return QuietTyping_Silences(Spec) or _HSE_LanguageBlocks(Spec) or (HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec))
 }
 
 ; Whether a blocked candidate may act all the same: only its languages keep it
@@ -566,7 +566,7 @@ _HSE_BlockedHere(Spec) {
 ; @returns {Boolean}
 _HSE_SentenceReleases(Buf, Spec, MatchedLength) {
 		global HSE_PersonalOnly
-		if HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec)
+		if QuietTyping_Silences(Spec) or (HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec))
 				return false
 		return SentenceLanguage_Releases(SubStr(Buf, 1, StrLen(Buf) - MatchedLength), Spec.ConflictMask)
 }

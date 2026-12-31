@@ -697,7 +697,7 @@ function M.new(deps, presets)
 				pcall(notifications.notify, i18n.get("mlx.model_deleted"), model_name, "success")
 			else
 				Logger.error(LOG, "MLX model delete failed for %s: %s", tostring(model_name), tostring(stderr))
-				pcall(notifications.notify, i18n.get("mlx.model_deleted"), model_name, "error")
+				pcall(notifications.notify, i18n.get("mlx.delete_fail_title"), model_name, "error")
 			end
 			if type(deps.update_menu) == "function" then
 				Logger.callback(LOG, "MLX model deletion menu refresh", deps.update_menu)

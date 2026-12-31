@@ -1,0 +1,28 @@
+{
+	"language": "nl",
+	"steps": 20000,
+	"weights": 1461155,
+	"bytes": 1609740,
+	"sha256": "f2c0e94b56d107adca7c7a42383dbbdb972f29a9c97969f02f23186f9d6c39cf",
+	"context_sha256": "7253c3fe7c619f6edff5ce8a1cda4c24a943c17d16194028d83b2982e0694c8c",
+	"figures": {
+		"model": {
+			"first": 21.5,
+			"three": 34.7
+		},
+		"counts": {
+			"first": 17.8,
+			"three": 29.4
+		},
+		"mixed": {
+			"first": 21.3,
+			"three": 33.6
+		},
+		"words": 12556,
+		"step_ms": {
+			"median": 0.81,
+			"99": 1.29
+		}
+	},
+	"torch": "2.16.0+cpu"
+}

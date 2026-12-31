@@ -215,6 +215,14 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(field.before, "oui un été doux")
 		XCTAssertTrue(model.typist.recase(isHeld: false), "Shift goes on with the text just written")
 		XCTAssertEqual(field.before, "oui Un Été Doux")
+		// Guillemets around nothing go, and only them; without a selection by then, nothing does.
+		let (empty, bare) = try labels("« »")
+		let without = try XCTUnwrap(bare.first { $0.label == "Sans « »" })
+		empty.take(without)
+		XCTAssertNil(field.selected)
+		XCTAssertEqual(field.before, "oui ")
+		empty.take(without)
+		XCTAssertEqual(field.before, "oui ")
 	}
 	/// Nearly a second between two letters: the word is meant, for who asks for it.
 	func testAWordSpelledSlowlyIsMeant() throws {
@@ -255,6 +263,12 @@ final class KeyboardModelTests: XCTestCase {
 				XCTAssertEqual(model.shift.isOn, isOn ? item.capital ?? usual : usual, item.before)
 			}
 		}
+	}
+
+	/// What opens and what closes says nothing of a sentence, even when nothing else stands there.
+	func testASentenceStartsAcrossItsQuotes() {
+		for text in ["", "\"(", "Fini. ", "Fini.) \"", "Fini\n("] { XCTAssertTrue(KeyboardModel.startsSentence(text), text) }
+		for text in ["Fini.", "Fini) \"", "\") ", "mot("] { XCTAssertFalse(KeyboardModel.startsSentence(text), text) }
 	}
 
 	/// Near an edge the likely letter wins; at its center a key is always its own.
@@ -460,6 +474,57 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.shown(back), .delete)
 		_ = model.press(back, time: 13)
 		XCTAssertTrue(model.release(.shift), "the key was used, not pressed alone")
+	}
+
+	/// Off until asked for; then a word typed in full shows its hotstring until the next key, or until a tap.
+	/// How many hotstrings follow one another is a setting, and Backspace gives back what was typed before them all.
+	func testHotstringsInAChainStopWhereTheSettingSays() throws {
+		for (links, written) in [(1, "zqa "), (2, "zqb "), (3, "zqc ")] {
+			field.before = ""
+			let model = try model { $0["hotLinks"] = .number(links) }
+			for (own, text) in [("zq", "zqa"), ("zqa", "zqb"), ("zqb", "zqc")] { model.typist.hotstrings.add(own, text, [], priority: 0) }
+			for letter in "zq " { model.typist.type(String(letter)) }
+			XCTAssertEqual(field.before, written)
+			model.typist.back()
+			XCTAssertEqual(field.before, "zq ")
+		}
+	}
+
+	func testTheHotstringOfAWordTypedInFull() throws {
+		func write(_ text: String, _ model: KeyboardModel) { for letter in text { model.typist.type(String(letter)) } }
+		func lessons(_ model: KeyboardModel) -> [String] { model.tips().filter { $0.kind == .lesson }.map(\.label) }
+		let usual = try model()
+		write("bonjour ", usual)
+		XCTAssertEqual(lessons(usual), [])
+		field.before = ""
+		let model = try model { $0["lessons"] = .flag(true) }
+		write("Bonjour ", model)
+		let lesson = try XCTUnwrap(model.tips().first)
+		XCTAssertEqual(lesson.kind, .lesson, "it comes first")
+		XCTAssertTrue(lesson.label.hasSuffix("★ → bonjour  −5"), lesson.label)
+		model.take(lesson)
+		XCTAssertEqual(field.before, "Bonjour ")
+		XCTAssertEqual(lessons(model), [], "a tap only makes it leave")
+		for text in ["Bonjour l", "bjr★ ", "bjr★,", "bonjour-"] {
+			field.before = ""
+			model.typist.moved()
+			write(text, model)
+			XCTAssertEqual(lessons(model), [], text)
+		}
+		field.before = ""
+		write("bonjour,", model)
+		XCTAssertEqual(lessons(model).count, 1)
+		model.typist.back()
+		XCTAssertEqual(lessons(model), [])
+		field.before = ""
+		write("bonjour", model)
+		model.typist.enter()
+		XCTAssertEqual(lessons(model).count, 1, "Enter ends a word too")
+		let bare = try self.model { ($0["lessons"], $0["starSpace"]) = (.flag(true), .flag(false)) }
+		field.before = ""
+		write("bjr★,", bare)
+		XCTAssertEqual(field.before, "bonjour,")
+		XCTAssertEqual(lessons(bare), [], "a hotstring wrote it")
 	}
 
 	func testTheActionsOfGestures() throws {

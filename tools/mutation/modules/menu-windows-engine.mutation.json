@@ -146,86 +146,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 4
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 6
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 7
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
 			"original": "true",
 			"replacement": "false",
@@ -1606,14 +1526,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset, DeclaredFrames := unset) {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "An omitted value that is no Map finds no builder: every reader of the builders asks `GroupBuilders is Map` first or snapshots a plain text."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
 			"original": "1",
 			"replacement": "2",
@@ -2383,27 +2295,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "static Slots := Map(), Serial := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A stamp is compared with an earlier stamp and with 0 only; the first number given does not matter."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "Serial += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Stamps only have to differ from one another and from 0; the step between two does not matter."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "_MenuSealedRows_Copy(Value, Objects := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Only an Array collects the objects, which neither value is."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",

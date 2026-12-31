@@ -18,7 +18,7 @@ local MODULE = "keyboard.ui.emoji_picker"
 --- @param world table
 --- @return table<string, table> doubles by module name.
 local function doubles(world)
-	local manager = { insert_text = function(text, at) table.insert(world.typed, { text = text, publication = at }) return true end }
+	local manager = { insert_text = function(text, at) table.insert(world.typed, { text = text, publication = at }) return not world.refused end }
 	function manager.capture_text_destination() return world.destination end
 	local views = { current_epoch = function() return world.epoch end }
 	function views.show(app) world.shown, world.epoch = app, world.context.epoch return true end
@@ -30,6 +30,9 @@ local function doubles(world)
 			table.insert(world.timers, { seconds = seconds, fn = fn })
 			return {}
 		end },
+		["core.logger.engine.shim"] = setmetatable({}, { __index = function(_, level)
+			return function() table.insert(world.lines, level) end
+		end }),
 		["settings.engine.paths"] = { state = function(name) world.asked = name return world.state_file end },
 	}
 end
@@ -37,7 +40,7 @@ end
 --- Runs one case on a freshly loaded host, then gives the real modules back.
 --- @param case function (Picker, world) -> nil
 local function with_fakes(case)
-	local world = { scripts = {}, typed = {}, timers = {}, closed = 0, destination = { origin = "editor window" },
+	local world = { lines = {}, scripts = {}, typed = {}, timers = {}, closed = 0, destination = { origin = "editor window" },
 		state_file = os.tmpname() }
 	os.remove(world.state_file)
 	world.context = { epoch = 7, close_owned_window = function()
@@ -76,6 +79,19 @@ helpers.describe("emoji picker bridge (Linux)", function()
 			helpers.assert_eq(fakes.typed, { { text = "🐱", publication = fakes.destination } })
 			helpers.assert_eq(opened(Picker, fakes).recents, { "🐱" })
 		end)
+	end)
+
+	helpers.it("says in the log whether the window took the emoji", function()
+		for _, case in ipairs({ { refused = false, said = "success" }, { refused = true, said = "warn" } }) do
+			with_fakes(function(Picker, fakes)
+				fakes.refused = case.refused
+				local state = opened(Picker, fakes)
+				Picker.on_message({ action = "pick", session = state.session, emoji = "🐱", recents = {} }, nil, fakes.context)
+				fakes.lines = {}
+				fakes.timers[1].fn()
+				helpers.assert_eq(fakes.lines, { "start", case.said })
+			end)
+		end
 	end)
 
 	helpers.it("keeps the window when no text destination was retained", function()

@@ -96,6 +96,13 @@ final class BackupPage {
 				}
 			);
 		}
+		ui.card(Shared.Texts.BACKUP_SYSTEM_TITLE, Shared.Texts.BACKUP_ANDROID_UNENCRYPTED);
+		ui.toggle(
+			Shared.Texts.BACKUP_SYSTEM.replace("{system}", "Android"),
+			Shared.Texts.BACKUP_SYSTEM_HINT,
+			SystemBackup.ON,
+			Shared.Defaults.SYSTEM_BACKUP
+		);
 		ui.card("Fichier");
 		ui.link(
 			"Exporter les réglages",

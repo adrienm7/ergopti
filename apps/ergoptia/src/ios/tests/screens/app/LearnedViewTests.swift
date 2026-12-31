@@ -142,7 +142,7 @@ final class LearnedViewTests: AppPageTests {
 		model.send(model.book.bring(try model.read(file), model.learnedRules))
 		screen.settle()
 		XCTAssertTrue(words.contains("pamplemousse"))
-		XCTAssertTrue(screen.has("1 mot ajouté, 1 ligne laissée"))
+		XCTAssertTrue(screen.has("Mots ajoutés : 1\nLignes qui ne sont pas des mots : 1"))
 		try FileManager.default.removeItem(at: file)
 		XCTAssertThrowsError(try model.read(file))
 	}

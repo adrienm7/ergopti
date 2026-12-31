@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 import ergopti.dictionary.LearnedCore;
+import ergopti.dictionary.LearnedShare;
 import ergopti.dictionary.Letters;
 import java.io.File;
 import java.io.IOException;
@@ -31,14 +32,10 @@ final class Learned {
 		TIMES = "learnTimes",
 		NEXT = "learnNext",
 		TAKE = "learnTake";
-	static final int TWICE = 2;
-	/** What accepts the first suggestion besides a tap. */
-	static final String[] TAKES = Shared.Choices.LEARN_TAKE_ID,
-		TAKE_NAMES = Shared.Choices.LEARN_TAKE_NAME;
-	static final int MOST_WORDS = 3000,
-		MOST_PAIRS = 6000,
-		SHORTEST = 3,
-		LONGEST = 40;
+	static final int MOST_WORDS = Shared.Tuning.LEARNED_MOST_WORDS,
+		MOST_PAIRS = Shared.Tuning.LEARNED_MOST_PAIRS,
+		SHORTEST = Shared.Tuning.LEARNED_SHORTEST,
+		LONGEST = Shared.Tuning.LEARNED_LONGEST;
 	/** Those the engine is told, the best ones: together less than it holds (learning.max_entries), or it sorts them out while the user types. */
 	static final int TOLD_WORDS = 2000,
 		TOLD_PAIRS = 2900;
@@ -49,8 +46,6 @@ final class Learned {
 	private LearnedCore.Memory core = LearnedCore.create();
 	/** The spellings whose correction was taken back. */
 	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
-	/** The words never offered again, in small letters. */
-	private final java.util.Set<String> banned = new java.util.TreeSet<String>();
 	private boolean dirty;
 	/** Where the file is written, one version after the other: thousands of words take longer than a frame. */
 	private static final ExecutorService DISK = Executors.newSingleThreadExecutor(
@@ -79,7 +74,7 @@ final class Learned {
 	}
 
 	private LearnedCore.Limits limits() {
-		return limits(prefs().getInt(TIMES, TWICE));
+		return limits(prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES));
 	}
 
 	static File file(Context c) {
@@ -121,16 +116,23 @@ final class Learned {
 			JSONArray k = o.optJSONArray("kept");
 			for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
 			k = o.optJSONArray("banned");
-			for (int i = 0; k != null && i < k.length(); i++) banned.add(k.getString(i));
+			for (int i = 0; k != null && i < k.length(); i++) sendAway(k.getString(i));
 		} catch (IOException e) {
-			Log.w("Clavier", "learned words", e);
+			startAfresh();
 		} catch (JSONException e) {
-			// Nothing is half read, and the message of this error quotes the whole file.
-			core = LearnedCore.create();
-			kept.clear();
-			banned.clear();
-			Damaged.aside(file(c));
+			startAfresh();
 		}
+	}
+
+	/**
+	 * A file that is damaged or does not open is set aside, never written over, and the keyboard starts without it: half of
+	 * the words read from it would replace them all at the next writing. The error is not logged, its message quotes the
+	 * whole file.
+	 */
+	private void startAfresh() {
+		core = LearnedCore.create();
+		kept.clear();
+		Damaged.aside(file(c));
 	}
 
 	/** Words, or pairs « word next ». */
@@ -187,7 +189,7 @@ final class Learned {
 		final Copy words = new Copy(words()),
 			pairs = new Copy(LearnedCore.bestPairs(core));
 		final String[] k = kept.toArray(new String[0]),
-			b = banned.toArray(new String[0]);
+			b = banned().toArray(new String[0]);
 		dirty = false;
 		synchronized (DISK) {
 			writing = DISK.submit(
@@ -241,12 +243,12 @@ final class Learned {
 	/** Whether this very spelling was typed often enough to be the user's own. */
 	synchronized boolean owns(String word) {
 		LearnedCore.Entry e = core.words.get(word);
-		return e != null && e.times >= prefs().getInt(TIMES, TWICE) && offers(word);
+		return e != null && e.times >= prefs().getInt(TIMES, Shared.Defaults.LEARN_TIMES) && offers(word);
 	}
 
 	/** Whether a word may be learned: neither a code nor too long. */
 	boolean takes(String w) {
-		if (!prefs().getBoolean(ON, true) || w.length() < SHORTEST || w.length() > LONGEST) return false;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN) || w.length() < SHORTEST || w.length() > LONGEST) return false;
 		return !isCode(w);
 	}
 
@@ -261,7 +263,7 @@ final class Learned {
 	 */
 	synchronized String memory() {
 		StringBuilder b = new StringBuilder();
-		if (!prefs().getBoolean(ON, true)) return "";
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return "";
 		tell(words(), TOLD_WORDS, b);
 		tell(LearnedCore.bestPairs(core), TOLD_PAIRS, b);
 		return b.toString();
@@ -283,7 +285,7 @@ final class Learned {
 
 	/** A word has just ended: `before` is the text up to its last letter. */
 	synchronized void typed(String before) {
-		if (!prefs().getBoolean(ON, true)) return;
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return;
 		String w = last(before);
 		if (w.isEmpty() || w.length() > LONGEST || isCode(w)) return;
 		String start = before.substring(0, before.length() - w.length());
@@ -302,7 +304,7 @@ final class Learned {
 
 	/** The user parted two words again that a correction had joined: they stay two. */
 	synchronized void part(String both) {
-		if (prefs().getBoolean(ON, true) && kept.add(Hotstrings.lower(both))) dirty = true;
+		if (prefs().getBoolean(ON, Shared.Defaults.LEARN) && kept.add(Hotstrings.lower(both))) dirty = true;
 	}
 
 	synchronized boolean parts(String both) {
@@ -311,7 +313,7 @@ final class Learned {
 
 	/** Words typed often that begin with `typed`, accents aside, in its casing. */
 	synchronized List<String> suggest(String typed, int max) {
-		if (!prefs().getBoolean(ON, true)) return new ArrayList<String>();
+		if (!prefs().getBoolean(ON, Shared.Defaults.LEARN)) return new ArrayList<String>();
 		return offered(LearnedCore.starting(core, limits(), letters, typed, Integer.MAX_VALUE), max);
 	}
 
@@ -325,7 +327,11 @@ final class Learned {
 	/** Words that often follow the last word of a text that ends with a space. */
 	synchronized List<String> next(String before, int max) {
 		List<String> r = new ArrayList<String>();
-		if (!before.endsWith(" ") || !prefs().getBoolean(ON, true) || !prefs().getBoolean(NEXT, true)) return r;
+		if (
+			!before.endsWith(" ") ||
+			!prefs().getBoolean(ON, Shared.Defaults.LEARN) ||
+			!prefs().getBoolean(NEXT, Shared.Defaults.LEARN_NEXT)
+		) return r;
 		String w = last(before.trim());
 		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
@@ -334,36 +340,44 @@ final class Learned {
 	/** The words offered, the most typed first. */
 	synchronized List<String> known() {
 		List<String> r = new ArrayList<String>();
-		for (LearnedCore.Entry e : LearnedCore.known(core, limits())) if (offers(e.word)) r.add(e.word);
+		for (LearnedCore.Entry e : LearnedShare.known(core, limits(), letters)) r.add(e.word);
 		return r;
 	}
 
 	/** The same for what is drawn over the keys: none once the user turned the learning off. */
 	List<String> often() {
-		return prefs().getBoolean(ON, true) ? known() : new ArrayList<String>();
+		return prefs().getBoolean(ON, Shared.Defaults.LEARN) ? known() : new ArrayList<String>();
 	}
 
 	/** Whether a word may be offered: the user has not sent it away. */
 	synchronized boolean offers(String word) {
-		return banned.isEmpty() || !banned.contains(Hotstrings.lower(word));
+		return core.never.isEmpty() || LearnedShare.proposes(core, letters, word);
 	}
 
 	/** Forgets a word in every casing and never offers it again, in any language, until the user takes it back. */
 	synchronized void ban(String word) {
 		String w = Hotstrings.lower(word);
-		banned.add(w);
+		sendAway(word);
 		for (String k : new ArrayList<String>(core.words.keySet()))
 			if (Hotstrings.lower(k).equals(w)) LearnedCore.forget(core, letters, k);
 		forget(w);
 	}
 
 	synchronized void allow(String word) {
-		if (banned.remove(word)) dirty = true;
+		LearnedShare.allow(core, letters, word);
+		dirty = true;
 		save();
 	}
 
 	synchronized List<String> banned() {
-		return new ArrayList<String>(banned);
+		List<String> r = new ArrayList<String>();
+		for (LearnedCore.Entry e : LearnedShare.never(core)) r.add(e.word);
+		return r;
+	}
+
+	/** A suggestion too short for the file of words is sent away like any other. */
+	private void sendAway(String word) {
+		if (!LearnedShare.ban(core, limits(), letters, word)) LearnedCore.neverPropose(core, Hotstrings.lower(word));
 	}
 
 	synchronized void forget(String word) {
@@ -378,9 +392,30 @@ final class Learned {
 
 	/** Every word kept, those not offered yet too, the most typed first. */
 	synchronized List<LearnedCore.Entry> all() {
-		List<LearnedCore.Entry> r = new ArrayList<LearnedCore.Entry>();
-		for (LearnedCore.Entry e : words()) if (offers(e.word)) r.add(e);
-		return r;
+		return LearnedShare.known(core, limits(1), letters);
+	}
+
+	/** The file of words every system reads: those kept, then those never offered. */
+	synchronized String share() {
+		return LearnedShare.text(core, letters);
+	}
+
+	/** What a file of words holds; nothing is added yet. */
+	LearnedShare.Shared reads(String file) {
+		return LearnedShare.read(limits(), letters, file, Shared.Tuning.LEARNED_USUAL_TIMES);
+	}
+
+	/** Adds the words of a file to those known here: none is taken away, and the larger count stays. */
+	synchronized LearnedShare.Brought bring(LearnedShare.Shared file) {
+		LearnedShare.Brought b = LearnedShare.merge(
+			core,
+			limits(),
+			letters,
+			file,
+			(int) (System.currentTimeMillis() / DAY)
+		);
+		dirty = true;
+		return b;
 	}
 
 	/** Why a text can be no learned word, or null when it can. */
@@ -398,7 +433,7 @@ final class Learned {
 		int most = e == null ? times : Math.max(e.times, times);
 		LearnedCore.restore(core, letters, "", word, most, (int) (System.currentTimeMillis() / DAY));
 		String w = Hotstrings.lower(word);
-		banned.remove(w);
+		LearnedShare.allow(core, letters, w);
 		kept.add(w);
 		dirty = true;
 	}
@@ -427,7 +462,7 @@ final class Learned {
 			);
 		kept.remove(before);
 		kept.add(after);
-		banned.remove(after);
+		LearnedShare.allow(core, letters, after);
 		dirty = true;
 	}
 
@@ -443,7 +478,9 @@ final class Learned {
 				for (String w : k.split(" ", -1))
 					if (w.isEmpty() || w.length() > LONGEST || isCode(w)) throw new JSONException("mot appris");
 				if (k.split(" ", -1).length != (pair ? 2 : 1)) throw new JSONException("mot appris");
-				if (a.getInt(0) < 1 || a.getInt(0) > MOST_TIMES || a.getInt(1) < 0) throw new JSONException("mot appris");
+				if (
+					a.getInt(0) < 1 || a.getInt(0) > Shared.Tuning.LEARNED_MOST_TIMES || a.getInt(1) < 0
+				) throw new JSONException("mot appris");
 			}
 		}
 		for (String part : new String[] { "kept", "banned" }) {
@@ -451,9 +488,6 @@ final class Learned {
 			for (int i = 0; l != null && i < l.length(); i++) l.getString(i);
 		}
 	}
-
-	/** More than anyone types a word: a count beyond it comes from a damaged file. */
-	private static final int MOST_TIMES = 1000000;
 
 	/** Adds the words of a file to those known here; the larger count of both stays. */
 	synchronized void merge(JSONObject o) throws JSONException {
@@ -481,7 +515,7 @@ final class Learned {
 		JSONArray k = o.optJSONArray("kept"),
 			b = o.optJSONArray("banned");
 		for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
-		for (int i = 0; b != null && i < b.length(); i++) banned.add(b.getString(i));
+		for (int i = 0; b != null && i < b.length(); i++) sendAway(b.getString(i));
 		dirty = true;
 	}
 

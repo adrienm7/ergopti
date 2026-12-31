@@ -14,11 +14,11 @@
 _DMRG_NamesAndSummary() {
 	Write(Path, Value) => true
 	Rows := DictionaryMenuRows(["fr"], ["fr"], "", [], Write)
-	AssertEqual(1, Rows[1]["items"].Length, "only the dictionaries handed in are listed")
+	AssertEqual(2, Rows[1]["items"].Length, "only the languages handed in are listed, after those of the computer")
 	Rows := DictionaryMenuRows(["en", "fr"], ["en", "fr"], "", [], Write)
 	Items := Rows[1]["items"]
-	AssertEqual(HotstringsLanguageName("en"), Items[1]["label"], "each check is named after its language")
-	AssertEqual(HotstringsLanguageName("fr"), Items[2]["label"])
+	AssertEqual(HotstringsLanguageName("en"), Items[2]["label"], "each check is named after its language")
+	AssertEqual(HotstringsLanguageName("fr"), Items[3]["label"])
 	Both := HotstringsLanguageName("en") . ", " . HotstringsLanguageName("fr")
 	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), Both), Rows[1]["label"],
 		"the summary separates the selected languages with a comma")
@@ -30,7 +30,7 @@ _DMRG_SettingsInForce() {
 	Check(Dir) {
 		Click() {
 			global Features
-			Features := _DCL_Features(true, true, ["fr"], ["a.exe", "winword.exe"])
+			Features := _DCL_Features("auto", true, ["fr"], ["a.exe", "winword.exe"])
 			Rows := DictionaryMenuRows(["en", "fr"], , "winword.exe")
 			AssertTrue(Rows[2]["checked"], "the saved disabled application is shown checked")
 			Rows[2]["action"].Call()

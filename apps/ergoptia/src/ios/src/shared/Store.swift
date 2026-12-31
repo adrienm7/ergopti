@@ -51,11 +51,30 @@ enum Store {
 	static let files: KeyboardFiles = {
 		let own = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
-		return KeyboardFiles(carried: carried, shared: group ?? own, own: own, isKeyboard: Bundle.main.bundlePath.hasSuffix(".appex")) { what, why in
+		let files = KeyboardFiles(
+			carried: carried, shared: group ?? own, own: own, isKeyboard: Bundle.main.bundlePath.hasSuffix(".appex"), backups: backups
+		) { what, why in
 			// The reason may quote what the user typed: iOS hides it in the log of a phone.
 			log.error("\(what, privacy: .public): \(why ?? "")")
 		}
+		try! FileManager.default.createDirectory(at: files.apart, withIntermediateDirectories: true)
+		return files
 	}()
+
+	/// It is asked of the folders: a file loses such a value each time it is written.
+	private static let backups = SystemBackup.Phone(
+		noted: { UserDefaults.standard.object(forKey: SystemBackup.row) as? Bool },
+		note: { UserDefaults.standard.set($0, forKey: SystemBackup.row) },
+		take: { folder, place, isTaken in
+			var (place, values) = (place, URLResourceValues())
+			values.isExcludedFromBackup = !isTaken
+			do { try place.setResourceValues(values) } catch { log.error("iOS was not told what to back up: \(error)") }
+			#if DEBUG
+				let read = try? URL(fileURLWithPath: place.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+				let (taken, asked) = (read != true, isTaken)
+				log.notice("backup.\(folder.rawValue, privacy: .public).\(taken, privacy: .public).\(asked, privacy: .public)")
+			#endif
+		})
 
 	/// Neither changes while the program runs, and the keyboard asks for them at each opening and at each closing.
 	private static let readCatalog = Result { try carried.catalog() }

@@ -10,9 +10,15 @@ import XCTest
 final class KeyboardFilesTests: XCTestCase {
 	/// What was said of the files, from any thread.
 	private final class Log: @unchecked Sendable { var lines: [String] = [] }
+	/// What each program was asked of the backups, and the choice it noted.
+	private final class Backups: @unchecked Sendable {
+		var noted: Bool?
+		var taken: [String] = []
+	}
 
 	private var folder: URL!
 	private let log = Log()
+	private let backups = Backups()
 	private let own = "own-a-moi"
 
 	private var app: KeyboardFiles { files("app", isKeyboard: false) }
@@ -31,8 +37,14 @@ final class KeyboardFilesTests: XCTestCase {
 	private func files(_ name: String, isKeyboard: Bool) -> KeyboardFiles {
 		KeyboardFiles(
 			carried: Carried(folder: Fixtures.resources), shared: folder.appendingPathComponent("shared"), own: folder.appendingPathComponent(name),
-			isKeyboard: isKeyboard
+			isKeyboard: isKeyboard, backups: phone
 		) { [log] what, why in log.lines.append(why == nil ? what : "\(what): why") }
+	}
+
+	private var phone: SystemBackup.Phone {
+		.init(
+			noted: { [backups] in backups.noted }, note: { [backups] in backups.noted = $0 },
+			take: { [backups] in backups.taken.append("\($0) \($1.lastPathComponent) \($2)") })
 	}
 
 	private func damage(_ path: String) throws { try Data("{".utf8).write(to: folder.appendingPathComponent(path)) }
@@ -50,6 +62,32 @@ final class KeyboardFilesTests: XCTestCase {
 	private func importOne() throws { try app.save(layouts: [own: app.carried.data("layouts/\(Settings.usualLayout).json")]) }
 
 	// ======= Settings =======
+
+	/// The app sees to the folder it shares, which the keyboard may only read; the private copies never leave the phone.
+	func testTheBackupsTakeWhatTheUserWantsThere() throws {
+		try app.save(settings)
+		XCTAssertEqual(backups.taken, ["own app true", "apart apart false", "group shared true"])
+		XCTAssertEqual(backups.noted, true)
+		backups.taken = []
+		var none = try settings
+		none[SystemBackup.row] = .flag(false)
+		keyboard.followBackups(none)
+		XCTAssertEqual(backups.taken, ["own keyboard false", "apart apart false"])
+		XCTAssertEqual(backups.noted, false)
+		XCTAssertTrue(try keyboard.settings(catalog).flag(SystemBackup.row), "what is saved goes before what was noted")
+	}
+
+	func testWithoutASharedFolderTheAppAsksForItsOwnOnce() throws {
+		let own = folder.appendingPathComponent("app")
+		KeyboardFiles(carried: app.carried, shared: own, own: own, isKeyboard: false, backups: phone) { _, _ in }.followBackups(try settings)
+		XCTAssertEqual(backups.taken, ["own app true", "apart apart false"])
+	}
+
+	/// On a new phone nothing else came back.
+	func testTheChoiceNotedIsFoundAgainWithoutSettings() throws {
+		backups.noted = false
+		XCTAssertFalse(try app.settings(catalog).flag(SystemBackup.row))
+	}
 
 	func testTheKeyboardReadsWhatTheAppWrote() throws {
 		XCTAssertNil(keyboard.settingsDate)

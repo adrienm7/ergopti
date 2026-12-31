@@ -224,11 +224,16 @@ Input mode for that call only, since the driver's default mode is Event for the
 gestures' `Click`. The compiled script names SendInput nowhere
 (`tools/ci/security/windows-exe-av-surface.json` forbids it).
 
+One key alone is no burst, so the text sender sends it in Event mode
+(`TextSender_SendKeys`, 2026-12-30): the Input mode takes AutoHotkey's hook out, and
+Caps Lock struck again as its own tap typed its key locked the capitals.
+
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `platform/input/text_sender.ahk`               | Predictions and paste: measured 56 against 191 ms, and the burst is atomic, so a physical key cannot land inside an accepted text. SendEvent would trade that for nothing, since the order no longer decides anything.                                                 |
 | `hotstrings/engine/matcher/send.ahk`           | The HSE dispatch: measured 51 against 137 ms, one atomic erase and replacement. The terminal burst stays SendEvent, for its pacing only.                                                                                                                               |
 | `settings/engine/io.ahk`                       | One key given back when a script chord lost its action. It must stay: its hotkey is at a higher `#InputLevel` than a level-0 SendEvent, which could fire the chord again, while SendInput hides the key from this script's own hook. It is rare and outside any burst. |
+| `clipboard/ui/clipboard_history.ahk`           | One Ctrl+V for a picture of the clipboard history, after its window closed and the former one is active again: the four events stay together, so a physical key cannot fall between Ctrl and V. It is outside any burst, and nothing else is typed with it.            |
 | `diagnostics/engine/field_run/input_probe.ahk` | The measurements of items 49 and 50 themselves, in a window the check owns.                                                                                                                                                                                            |
 
 Why the order no longer decides anything:
@@ -362,7 +367,7 @@ engine with `tests/unit/hotstrings/engine/engine/test_output_is_final.ahk`
 | ellipsis and ê dead key raw callbacks            | `SendNewResult(..., Atomic)`: `SendInput` at level 0 (was `SendEvent` at the caller's level) | no                         | none                                     |
 | terminal paced burst                             | `SendEvent` per key, `SendLevel(0)` (pacing needs `SetKeyDelay`)                             | no                         | none                                     |
 | Notepad native edit                              | no key injected                                                                              | no                         | none                                     |
-| `TextSender`                                     | `SendInput`, level 0                                                                         | no                         | none by design                           |
+| `TextSender`                                     | `SendInput`, level 0; `SendEvent`, level 0, for one key alone                                | no                         | none by design                           |
 | layout and keylayout emulation (`SendNewResult`) | `SendEvent`, hotkey level 2                                                                  | yes                        | this is how a typed trigger completes    |
 
 So the 2.7 times faster primitive was already the one in use for every

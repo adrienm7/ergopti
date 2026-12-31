@@ -63,6 +63,21 @@ export function keepLines({ name, device, app, build, results, bundle }) {
 	}
 }
 
+/** Keeps the crash reports of the app and of its keyboard. */
+export function keepCrashes(name, results) {
+	const reports = path.join(os.homedir(), 'Library', 'Logs', 'DiagnosticReports');
+	if (!fs.existsSync(reports)) return;
+	for (const file of fs.readdirSync(reports).filter((report) => /^(Keyboard|App)-/.test(report)))
+		fs.copyFileSync(path.join(reports, file), path.join(results, `${name}-${file}.log`));
+}
+
+/** Refuses a run that did not pass every test it was asked: Xcode calls a name it does not know a success. */
+export function checkRan(name, results, tests) {
+	const log = fs.readFileSync(path.join(results, `${name}.log`), 'utf8');
+	const missing = tests.filter((test) => !log.includes(`${test}]' passed`));
+	if (missing.length > 0) throw new Error(`${name}: not run: ${missing.join(', ')}`);
+}
+
 /** Takes the pictures of one result out to a folder, each under the name its test gave it. */
 export function pictures(result, shots) {
 	const folder = `${result}-pictures`;

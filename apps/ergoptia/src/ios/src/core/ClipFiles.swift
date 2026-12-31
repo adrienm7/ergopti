@@ -19,18 +19,25 @@ public struct ClipFiles: Sendable {
 
 	private let files: KeyboardFiles
 	private let vault: Vault
-	/// Where the pictures are.
-	public let folder: URL
+	/// Where the pictures are, and those marked as private, which no backup takes.
+	private let folder, privateFolder: URL
 
 	public init(_ files: KeyboardFiles, _ vault: Vault) throws {
-		(self.files, self.vault, folder) = (files, vault, files.own.appendingPathComponent("pictures"))
-		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		(self.files, self.vault) = (files, vault)
+		(folder, privateFolder) = (files.own.appendingPathComponent("pictures"), files.apart.appendingPathComponent("pictures"))
+		for folder in [folder, privateFolder] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 	}
 
 	private var plainFile: URL { files.own.appendingPathComponent("clips.json") }
-	private var privateFile: URL { files.own.appendingPathComponent("private.bin") }
+	private var privateFile: URL { files.apart.appendingPathComponent("private.bin") }
 
-	public func file(_ picture: Clips.Picture) -> URL { folder.appendingPathComponent(picture.file) }
+	/// Where a picture goes.
+	public func folder(isPrivate: Bool) -> URL { isPrivate ? privateFolder : folder }
+
+	public func file(_ picture: Clips.Picture) -> URL {
+		let own = privateFolder.appendingPathComponent(picture.file)
+		return FileManager.default.fileExists(atPath: own.path) ? own : folder.appendingPathComponent(picture.file)
+	}
 
 	public func read(_ settings: Settings, now: Date) throws -> Clips {
 		// Asked in the app since they were written. The plain ones go with their dates, and the pinned ones stay.
@@ -72,8 +79,10 @@ public struct ClipFiles: Sendable {
 		// The pictures of a damaged list are not known: they stay with it.
 		if [plainFile, privateFile].contains(where: { !UserFile.aside($0).isEmpty }) { return }
 		let pictures = clips.files.union(hidden.compactMap { $0.picture?.file })
-		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !pictures.contains(file) {
-			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+		for folder in [folder, privateFolder] {
+			for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !pictures.contains(file) {
+				try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+			}
 		}
 	}
 

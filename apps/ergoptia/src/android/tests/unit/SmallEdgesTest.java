@@ -156,7 +156,7 @@ public class SmallEdgesTest extends Bench {
 	/** The signs chosen for a key while it writes nothing on this layer. */
 	@Test
 	public void ownSignsOfAnEmptyLayer() {
-		Layout l = Store.layout(c, Store.LAYOUT);
+		Layout l = Store.layout(c, Shared.Defaults.LAYOUT);
 		Held.choose(prefs(), l.id, "KeyF", "a b");
 		assertEquals("[a, b]", Held.signs(prefs(), l, "KeyF", null).toString());
 		assertEquals("[A, B]", Held.signs(prefs(), l, "KeyF", "X").subList(1, 3).toString());

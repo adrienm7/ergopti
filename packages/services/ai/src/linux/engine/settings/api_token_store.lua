@@ -51,7 +51,9 @@ local LOG = "ai.engine.settings.api_token_store"
 
 M.REFERENCE_PREFIX = "secret-service:"
 
-local TOOL = "secret-tool"
+--- The client of the secret service, which the key of the clipboard history is
+--- kept through as well.
+M.TOOL = "secret-tool"
 -- The stand-in tool a test installed, or nil.
 local _tool_override = nil
 
@@ -59,7 +61,7 @@ local _tool_override = nil
 --- PATH's first one, which would be handed the API keys.
 --- @return string path
 local function tool()
-	return _tool_override or SystemCommands.path(TOOL)
+	return _tool_override or SystemCommands.path(M.TOOL)
 end
 
 local APPLICATION_ATTRIBUTE = "application"
@@ -185,7 +187,7 @@ local SECRET_TOOL = {}
 --- Why secret-tool cannot be used, or nil when it can be tried.
 --- @return string|nil
 function SECRET_TOOL.unavailable()
-	if not ShellRunner.has_command(_tool_override or TOOL, true) then
+	if not ShellRunner.has_command(_tool_override or M.TOOL, true) then
 		return M.TOOL_MISSING
 	end
 	return nil

@@ -1,0 +1,91 @@
+{
+	"_comment": "Training on every phone keyboard: the hotstring that would have written the end of a text, as the bar shows it with the keys it saves; null when none saves two keys at least.",
+	"hotstrings": [
+		{
+			"trigger": "bjr",
+			"output": "bonjour"
+		},
+		{
+			"trigger": "jour",
+			"output": "bonjour"
+		},
+		{
+			"trigger": "bjo",
+			"output": "bonjour"
+		},
+		{
+			"trigger": "ab",
+			"output": "abc"
+		},
+		{
+			"trigger": "xy",
+			"output": "wxyz"
+		},
+		{
+			"trigger": "td",
+			"output": "tu dis"
+		},
+		{
+			"trigger": "pt",
+			"output": "!!!!!!"
+		},
+		{
+			"trigger": "adr",
+			"output": "12 rue des\nLilas, 75000 Paris"
+		},
+		{
+			"trigger": "cad",
+			"output": "c’est-à-dire"
+		}
+	],
+	"cases": [
+		{
+			"text": "Bonjour",
+			"shown": "bjr → bonjour  −4"
+		},
+		{
+			"text": "et bonjour",
+			"shown": "bjr → bonjour  −4"
+		},
+		{
+			"text": "abc",
+			"shown": null
+		},
+		{
+			"text": "wxyz",
+			"shown": "xy → wxyz  −2"
+		},
+		{
+			"text": "Tu dis",
+			"shown": "td → tu dis  −4"
+		},
+		{
+			"text": "que tu dis",
+			"shown": "td → tu dis  −4"
+		},
+		{
+			"text": "battu dis",
+			"shown": null
+		},
+		{
+			"text": "elle dis",
+			"shown": null
+		},
+		{
+			"text": "!!!!!!",
+			"shown": null
+		},
+		{
+			"text": "",
+			"shown": null
+		},
+		{
+			"text": "12 rue des\nLilas, 75000 Paris",
+			"shown": "adr → 12 rue des Lilas…  −26"
+		},
+		{
+			"text": "C’est-à-dire",
+			"shown": "cad → c’est-à-dire  −9"
+		}
+	]
+}

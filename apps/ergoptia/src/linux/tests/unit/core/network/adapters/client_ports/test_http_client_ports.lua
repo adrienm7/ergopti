@@ -353,7 +353,7 @@ helpers.describe("http client ports: the owned requests", function()
 		helpers.assert_eq(client.get_owned(URL, {}, { authorized = "yes" }, callback):settled_result().error, "owned request authorization is invalid")
 		helpers.assert_eq(client.get_owned(URL, {}, { failure_log_level = "debug" }, callback):settled_result().error, "HTTP failure log level is invalid")
 		helpers.assert_eq({ got, seen.loads }, { {}, 0 })
-		for _, level in ipairs({ "error", "warn", "info" }) do
+		for _, level in ipairs({ "error", "warn", "info", "caller" }) do
 			client.get_owned(URL, {}, { failure_log_level = level }, callback)
 			helpers.assert_eq(seen.starts[#seen.starts][4].failure_log_level, level)
 		end

@@ -22,6 +22,7 @@ import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
+import { linkOver } from './lib/phone-tools.js';
 
 const script = (name) => repoPaths.rel('ergoptia.android', 'tools', name);
 /** A wait that ends at once, and says how long it was asked. */
@@ -47,13 +48,15 @@ function phone(answers = {}) {
 		const line = args.join(' ');
 		asked.push(line);
 		const key = Object.keys(answers).find((start) => line.startsWith(start));
+		if (line === 'get-state') return { status: 0, stdout: 'device\n' };
+		if (line.endsWith('get global boot_count')) return { status: 0, stdout: '1\n' };
 		const answer = typeof answers[key] === 'function' ? answers[key](line) : (answers[key] ?? '');
 		return typeof answer === 'string'
 			? { status: 0, stdout: Buffer.from(answer), stderr: '' }
 			: { status: 1, stdout: '', stderr: '', ...answer };
 	};
 	const { exports } = load(script('phone.cjs'), {
-		fakes: { fs, child_process: { spawnSync } },
+		fakes: { fs, ...linkOver(spawnSync) },
 		globals: { Atomics: waits(slept) }
 	});
 	return { ...exports, asked, slept };
@@ -64,7 +67,7 @@ test('a phone that refuses or is not there is an error that says why', () => {
 		'shell bad': { stderr: 'not ', stdout: 'allowed' },
 		'shell gone': { error: new Error('no adb') }
 	});
-	assert.throws(() => shell('bad', 'x'), { message: 'adb shell bad x failed: not allowed' });
+	assert.throws(() => shell('bad', 'x'), { message: 'adb shell bad x failed (1): not allowed' });
 	assert.throws(() => adb(['shell', 'gone']), { message: 'no adb' });
 	tap({ x: 3, y: 4 });
 	assert.equal(asked.at(-1), 'shell input tap 3 4');
@@ -137,7 +140,7 @@ test('what tells why a run is red is kept, also when one question is refused', (
 	keepStacks(folder);
 	assert.ok(asked.includes('shell kill -3 42'));
 	assert.match(read('stacks.txt'), /\$ debuggerd -b 42\nstack\n\n/);
-	assert.match(read('stacks.txt'), /\$ cat .*\nadb shell cat .* failed: no such file/);
+	assert.match(read('stacks.txt'), /\$ cat .*\nadb shell cat .* failed \(1\): no such file/);
 	assert.match(read('stacks.txt'), /\$ dumpsys activity services /, 'the next ones are asked');
 });
 

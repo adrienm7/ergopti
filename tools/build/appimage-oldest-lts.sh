@@ -163,7 +163,7 @@ container_build() {
 
 	local tools
 	tools="$(mktemp -d)"
-	curl -fsSL --retry 3 --retry-delay 5 -o "$tools/appimagetool" \
+	curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$tools/appimagetool" \
 		"https://$ERGOPTI_HOST_GITHUB/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
 	chmod +x "$tools/appimagetool"
 	(cd "$tools" && ./appimagetool --appimage-extract >/dev/null)

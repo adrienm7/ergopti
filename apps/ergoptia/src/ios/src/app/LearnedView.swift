@@ -39,7 +39,7 @@ struct AddressesRow: View {
 private struct WordsView: View {
 	/// The rows made at once: thousands of them would hold the page still.
 	private static let shown = Tuning.Words.shown
-	private static let file = "mots-appris.txt"
+	private static let file = Tuning.Learned.exportFile
 
 	/// The file while iOS moves it.
 	private struct Document: FileDocument {
@@ -127,11 +127,11 @@ private struct WordsView: View {
 			Button("Enregistrer") { [edited] in model.send(book.write(edited ?? "", as: text, model.learnedRules)) }
 			Button("Annuler", role: .cancel) {}
 		}
-		.fileExporter(isPresented: $isExporting, document: Document(learned.file), contentType: .plainText, defaultFilename: WordsView.file) {
+		.fileExporter(isPresented: $isExporting, document: Document(learned.file(model.learnedRules)), contentType: .plainText, defaultFilename: WordsView.file) {
 			if case .failure(let error) = $0 { model.problem = "Mots non exportés : \(error.localizedDescription)" }
 		}
 		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.plainText]) { result in
-			do { model.send(model.book.bring(try model.read(try result.get()), model.learnedRules)) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
+			do { model.send(model.book.bring(try model.read(try result.get()), model.learnedRules)) } catch { model.problem = Texts.Learned.importFailed }
 		}
 		.onDisappear { model.done = nil }
 	}
@@ -205,6 +205,9 @@ extension AppModel {
 	func read(_ file: URL) throws -> Data {
 		let isLent = file.startAccessingSecurityScopedResource()
 		defer { if isLent { file.stopAccessingSecurityScopedResource() } }
-		return try Data(contentsOf: file)
+		// One byte more than a file may have tells that it is too big, without reading the rest.
+		let handle = try FileHandle(forReadingFrom: file)
+		defer { try? handle.close() }
+		return try handle.read(upToCount: Tuning.Learned.importMostBytes + 1) ?? Data()
 	}
 }

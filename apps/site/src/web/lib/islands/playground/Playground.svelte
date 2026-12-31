@@ -7,7 +7,7 @@ visitor starts it; its words come from the page.
 -->
 
 <script>
-	import { buildViewModel, getGeometry, renderSvg } from '@ergopti/keyviz';
+	import { buildViewModel, getGeometry, layerStateOptions, renderSvg } from '@ergopti/keyviz';
 	import { CATALOGUE } from '@ergopti/layouts';
 	import { OPS, applyOps, fromKeyboardEvent } from '@ergopti/emulator';
 	import { onMount, untrack } from 'svelte';
@@ -18,6 +18,8 @@ visitor starts it; its words come from the page.
 	let { words, board, layout, language } = $props();
 
 	const TICK_MS = 20;
+	/** How long a key touched stays down: a tap is shorter than an eye sees. */
+	const DOWN_MS = 120;
 	const LAYERS = ['base', 'shift', 'option', 'shift_option'];
 	const layoutFiles = import.meta.glob('#layouts-registry/*/*.keylayout', {
 		query: '?raw',
@@ -88,7 +90,12 @@ visitor starts it; its words come from the page.
 	function drawing(layer) {
 		const box = document.createElement('div');
 		box.innerHTML = renderSvg(
-			buildViewModel(model, getGeometry(SITE_GEOMETRY), { single: layer }),
+			// Its state, not only its layer: the modifiers that open it are drawn held.
+			buildViewModel(
+				model,
+				getGeometry(SITE_GEOMETRY),
+				layerStateOptions({ layer, deadKey: null })
+			),
 			{
 				keyRole: 'img'
 			}
@@ -192,6 +199,9 @@ visitor starts it; its words come from the page.
 		apply(emulator.keyup({ code, at: stamp(performance.now()) }));
 		latched.shift = latched.option = false;
 		draw('base');
+		const lowered = keyOf(code);
+		lowered.classList.add('is-down');
+		setTimeout(() => lowered.classList.remove('is-down'), DOWN_MS);
 	}
 
 	function clear() {

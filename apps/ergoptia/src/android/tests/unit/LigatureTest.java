@@ -29,4 +29,16 @@ public class LigatureTest extends Bench {
 		Assert.assertTrue(words.lists("Sœur"));
 		Assert.assertEquals("cœur", words.word("mon cœur"));
 	}
+
+	/** A word its fingers wrote keeps them once the next one begins: they still tell what was meant. */
+	@Test
+	public void theFingersOfTheWordBeforeAreKept() throws Exception {
+		start(1080);
+		ready();
+		Predictor words = (Predictor) f(k, "words");
+		k.f.e.append("Ma ");
+		chars("regle");
+		words.lift();
+		Assert.assertEquals("règle", words.correctBefore("Ma regle", "regle", "cœur", null));
+	}
 }

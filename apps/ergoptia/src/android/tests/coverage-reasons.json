@@ -446,6 +446,27 @@
 				"why": "interrupted"
 			}
 		],
+		"SystemBackup.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IOException(\"settings\", e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "if (!settings.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (!came.delete()) Log.w(\"Clavier\", \"settings of the backup not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (!e.commit()) Log.e(\"Clavier\", \"settings of the backup not kept\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
 		"SystemLayouts.java": [
 			{
 				"at": "public void onReceive(Context c, Intent i) {}",

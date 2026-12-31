@@ -10,8 +10,8 @@ description: Where the Hands Down layouts come from, how Alan Reiser placed the 
 related_terms: [home-row-mods, combo, roll, same-finger-bigram]
 related:
   [
-    post:thumbs-that-type-letters,
-    post:magic-keys-adaptive-keys-and-combos,
+    article:thumbs-that-type-letters,
+    article:magic-keys-adaptive-keys-and-combos,
     article:what-are-home-row-mods
   ]
 sources:

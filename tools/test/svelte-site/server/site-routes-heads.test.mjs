@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
+import products from '@ergopti/manifest/products.json' with { type: 'json' };
 import { test } from 'node:test';
 import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 import { loadSite, ROOT, WEB } from '../support/site-routes-loader.mjs';
@@ -48,7 +49,7 @@ test('each Lab page is that of its own tool', async () => {
 });
 
 test('the comparisons of products list them by category and feature', async () => {
-	for (const [folder, path, section, categories, features] of [
+	for (const [folder, path, section, categories, features, module] of [
 		[
 			'apps',
 			'/compare/apps',
@@ -61,10 +62,16 @@ test('the comparisons of products list them by category and feature', async () =
 				'combos_chords',
 				'per_application_rules',
 				'text_expansion',
+				'autocorrection',
 				'gui_configuration',
 				'keyboard_layout_install',
-				'ai_features'
-			]
+				'typing_statistics',
+				'clipboard_history',
+				'touchpad_gestures',
+				'ai_features',
+				'open_source'
+			],
+			products.products.app.current.folder
 		],
 		[
 			'trainers',
@@ -80,16 +87,22 @@ test('the comparisons of products list them by category and feature', async () =
 				'statistics_history',
 				'accounts_required',
 				'ads',
-				'multiplayer'
-			]
+				'multiplayer',
+				'open_source'
+			],
+			'ergotype'
 		]
 	]) {
 		const { load } = await loadRoute(`${PAGES}/compare/${folder}/+page.server.js`, {
-			'#lib/server/catalogue.server.js': { catalogueEntries: (...args) => args }
+			'#lib/server/catalogue.server.js': {
+				catalogueEntries: (...args) => args,
+				ourEntry: (...args) => args
+			}
 		});
 		assert.deepEqual(load({ params: { lang: 'fr' } }), {
 			head: headOf('fr', path, section),
 			features,
+			ours: ['fr', module, features],
 			entries: ['fr', categories, features]
 		});
 	}
@@ -220,7 +233,7 @@ test('the analyzers page offers our layout in the files of their family', async 
 		more: [
 			{ href: '/compare/optimizers', words: 'undefined:compare.analyzers.next' },
 			{
-				href: '/learn/blog/how-ergopti-scores-a-layout',
+				href: '/learn/how-ergopti-scores-a-layout',
 				words: 'undefined:compare.layouts.how'
 			}
 		]
@@ -238,8 +251,20 @@ test('a former address forwards without booting an app, written as a folder', as
 	assert.ok(files.length >= 30, `${files.length} redirect pages`);
 	for (const file of files) {
 		const page = await loadSite(file);
-		assert.deepEqual({ ...page }, { csr: false, trailingSlash: 'always' }, file);
+		// Only a page that stands for several addresses lists them.
+		const { entries, ...forward } = page;
+		assert.equal(entries !== undefined, file.includes('['), file);
+		assert.deepEqual(forward, { csr: false, trailingSlash: 'always' }, file);
 	}
+});
+
+test('the former blog keeps its list and its 34 texts, in every language', async () => {
+	const [file] = routeFiles('+page.js').filter((name) => name.includes('/learn/blog/'));
+	const entries = (await loadSite(file)).entries();
+	const paths = entries.map(({ lang, slug }) => `${lang ?? ''}/${slug ?? ''}`);
+	assert.equal(new Set(paths).size, 2 * (34 + 1));
+	for (const known of ['/', 'fr/', '/rolls-or-alternation', 'fr/how-we-measure-sfb'])
+		assert.ok(paths.includes(known), known);
 });
 
 test('every page is prerendered, and those of the site boot no app', async () => {

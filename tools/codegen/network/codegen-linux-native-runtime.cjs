@@ -13,7 +13,7 @@ const MANAGERS = ['apt', 'dnf', 'zypper', 'pacman', 'xbps', 'apk'];
 const KEYS = ['xkbcommon', 'xkbcommon_x11', 'x11', 'x11_xcb'];
 const NETWORK_KEYS = ['gio', 'gobject', 'glib'];
 // FFI libraries a feature loads when present (the Wayland clipboard owner).
-const OPTIONAL_KEYS = ['wayland_client'];
+const OPTIONAL_KEYS = ['wayland_client', 'xfixes'];
 const LUV_CMAKE_OPTIONS = [
 	'-DLUA_BUILD_TYPE=System',
 	'-DWITH_LUA_ENGINE=LuaJIT',
@@ -267,10 +267,12 @@ function flatpakModules(data) {
 				'/app/bin/krb5-config --libs gssapi'
 			],
 			// The app signs in to a proxy as a client: the servers of Kerberos, their
-			// database and the sample programs never run in it.
+			// database and the sample programs never run in it. Nor does kinit, linked to the
+			// database: the session signs in outside the app.
 			cleanup: [
 				'/sbin',
 				'/bin/kadmin',
+				'/bin/kinit',
 				'/bin/ktutil',
 				'/bin/sclient',
 				'/bin/sim_client',

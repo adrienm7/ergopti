@@ -15,6 +15,7 @@
 local Rules = require("dictionary.engine.words.data.rules")
 local Context = require("dictionary.engine.words.context")
 local Text = require("dictionary.engine.words.text")
+local Subjects = require("dictionary.engine.words.grammar.subjects")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -35,8 +36,6 @@ local EITHER = "|"
 local MOODS = " / "
 --- Which moods may stand somewhere: whether each one, the first then the second, is asked.
 local FIRST, SECOND, EITHER_MOOD = { true, false }, { false, true }, { true, true }
---- How many words back a subject is looked for.
-local REACH = 3
 
 --- How sure a form is, from what tells it: the names of the margins in context.toml.
 M.CONJUGATED, M.OPENED, M.NOUN, M.CALLED = "conjugated", "opened", "noun", "called"
@@ -49,7 +48,7 @@ local contains, ends_with, ends_with_any = U.contains, U.ends_with, U.ends_with_
 
 -- ===================================
 -- ===================================
--- ======= 1/ Endings ================
+-- ======= 1/ Reading ================
 -- ===================================
 -- ===================================
 
@@ -58,15 +57,6 @@ local function letters_of(form)
 	if form == BARE then return "" end
 	return form
 end
-
-
-
-
--- ===================================
--- ===================================
--- ======= 2/ Reading ================
--- ===================================
--- ===================================
 
 --- The forms one person may take, as a line of context.toml writes them.
 local function slot_of(text)
@@ -166,7 +156,8 @@ end
 --- @param homophones table Homophones.
 --- @return table
 function M.new(rules, vocabularies, letters, nouns, homophones)
-	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem") }, Conjugations)
+	local self = setmetatable({ languages = {}, letters = letters, nouns = nouns, homophones = homophones, stem = rules:number("correction.min_stem"),
+		reach = rules:number("correction.subject_reach") }, Conjugations)
 	for _, vocabulary in ipairs(vocabularies) do
 		local prefix = "languages." .. vocabulary.language .. ".conjugation_"
 		if #rules:texts(prefix .. "persons") > 0 then self.languages[vocabulary.language] = language_of(rules, prefix) end
@@ -179,7 +170,7 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 3/ Questions ==============
+-- ======= 2/ Questions ==============
 -- ===================================
 -- ===================================
 
@@ -264,10 +255,14 @@ function Conjugations:is_verb(language, vocabulary, word)
 	return false
 end
 
---- Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown).
-function Conjugations:is_subject(language, vocabulary, word, before)
+--- Whether a word is the subject of what follows it, after these two words (START at the start, « » when unknown):
+--- « tú » is not in « más que tú puede ».
+function Conjugations:is_subject(language, vocabulary, word, before, further)
 	if contains(language.openers, word) then return before == Context.START or contains(language.opens_after, before) end
-	return before == "" or (not contains(language.not_after, before) and not self:is_verb(language, vocabulary, before))
+	return before == ""
+		or (not contains(language.not_after, before)
+			and not contains(language.not_after, further .. Subjects.JOINED .. before)
+			and not self:is_verb(language, vocabulary, before))
 end
 
 --- « je » and « ne » stand before no vowel, « j’ » and « n’ » before nothing else.
@@ -281,10 +276,10 @@ end
 function Conjugations:subject_at(language, vocabulary, context)
 	-- « les gars en joue » holds no verb, « les gars se joue » does.
 	local is_noun_near = true
-	for at = 0, REACH - 1 do
+	for at = 0, self.reach - 1 do
 		local word = context:back(at)
 		local person = person_of(language, word)
-		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1)) then return at, person end
+		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1), context:back(at + 2)) then return at, person end
 		if contains(language.between, word) then
 			is_noun_near = is_noun_near and self.nouns:is_between(vocabulary, word)
 		else
@@ -418,6 +413,7 @@ function Conjugations:judge(vocabulary, context, typed, next_word)
 	if not state.agrees and self:is_object(language, vocabulary, asked, typed) then return false end
 	local is_heard = asked.is_opened and not state.is_held
 	if is_heard then self:heard_forms(language, vocabulary, asked.person, asked.mood, typed, state) end
+	require("dictionary.engine.words.grammar.accented_verbs").mend(self, language, vocabulary, asked, typed, state)
 	if not self:is_elided_right(language, context.second, typed) and is_cut(language, typed) then return false end
 	if state.agrees then
 		local is_second = self:is_second(language, vocabulary, asked, typed)
@@ -431,7 +427,7 @@ end
 
 -- ===================================
 -- ===================================
--- ======= 4/ Answers ================
+-- ======= 3/ Answers ================
 -- ===================================
 -- ===================================
 

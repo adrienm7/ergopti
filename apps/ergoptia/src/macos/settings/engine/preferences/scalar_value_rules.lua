@@ -114,7 +114,7 @@ return function(deps)
 	end
 	-- The pause and resume layouts are layout ids or "" (no change), by the
 	-- shared policy; a legacy `false` from the boolean declaration is outdated.
-	-- The LLM values a hand edit or another driver can store: their shared value
+	-- The LLM and dictionary values a hand edit or another driver can store: their shared value
 	-- schema declarations, the rule the three drivers apply at load. The context
 	-- length keeps its own owner, which demotes a stored value past the buffer's
 	-- limit with an explicit confirmation (menu/ui/builder/state.lua).
@@ -123,8 +123,9 @@ return function(deps)
 		llm_min_words = ConfigKeys.KEY.LLM_GENERATION_MIN_WORDS,
 		llm_max_words = ConfigKeys.KEY.LLM_GENERATION_MAX_WORDS,
 		llm_num_predictions = ConfigKeys.KEY.LLM_PROFILES_NUM_PREDICTIONS,
+		dictionary_learn_times = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
 	}) do
-		assert(SCALAR_VALUE_RULES[state_key] == nil, "a declared LLM value has one load rule")
+		assert(SCALAR_VALUE_RULES[state_key] == nil, "a declared value has one load rule")
 		SCALAR_VALUE_RULES[state_key] = function(value)
 			local ValueCheck = require("settings.engine.value_check")
 			local checked = ValueCheck.check_value(ValueCheck.declaration(schema_key), value)

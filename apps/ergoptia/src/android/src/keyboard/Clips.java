@@ -126,7 +126,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Whether this copy is hidden for now. */
 	static boolean masked(android.content.SharedPreferences p, Clip k) {
-		return k.sensitive && !k.shown && p.getBoolean(MASK, false);
+		return k.sensitive && !k.shown && p.getBoolean(MASK, Shared.Defaults.CLIP_SENSITIVE_MASK);
 	}
 
 	/** The text of a copy as it may be shown. */
@@ -149,10 +149,6 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		QUALITY = Shared.Clipboard.THUMBNAIL_JPEG_QUALITY;
 	private static final String THUMB = ".thumb";
 	static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
-	/** Days kept; 0 keeps everything, -1 keeps nothing. */
-	static final int[] DAYS = Shared.Clipboard.DAYS_COUNT;
-	static final String[] NAMES = Shared.Clipboard.DAYS_NAME;
-	static final int MONTH = Shared.Clipboard.USUAL_DAYS;
 	final List<Clip> all = new ArrayList<Clip>();
 	private long fresh = -FRESH_MS;
 	private ClipboardManager m;
@@ -206,8 +202,12 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return new File(c.getFilesDir(), "captures");
 	}
 
-	File picture(Clip k) {
+	static File picture(Context c, Clip k) {
 		return new File(pictures(c), k.picture);
+	}
+
+	File picture(Clip k) {
+		return picture(c, k);
 	}
 
 	/** Deletes the files of a picture whose line is gone, where no keyboard does it. */
@@ -217,6 +217,10 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** The small picture the page shows. */
 	File thumbnail(Clip k) {
+		return thumbnail(c, k);
+	}
+
+	static File thumbnail(Context c, Clip k) {
 		return new File(pictures(c), k.picture + THUMB);
 	}
 
@@ -310,15 +314,13 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** The setting of how many texts are kept, what it is until the user chooses, and the most characters they hold together, pinned ones aside. */
 	static final String KEEP = "clipMost";
-	static final int MOST = Shared.Clipboard.MOST,
-		HEAVIEST = Shared.Clipboard.HEAVIEST;
 	/** The setting of the last of the three. */
 	static final String WEIGHT = "clipWeight";
 
 	/** Forgets the oldest texts once there are too many: the whole list is read each time the keyboard starts. */
 	private void bound() {
-		int most = Store.prefs(c).getInt(KEEP, MOST),
-			heaviest = Store.prefs(c).getInt(WEIGHT, HEAVIEST),
+		int most = Store.prefs(c).getInt(KEEP, Shared.Defaults.CLIP_MOST),
+			heaviest = Store.prefs(c).getInt(WEIGHT, Shared.Defaults.CLIP_WEIGHT),
 			count = 0,
 			heavy = 0;
 		for (int i = 0; i < all.size(); i++) {
@@ -494,7 +496,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	/** What the key « Coller » writes in place of the clipboard: its text without the trackers of its links; null when nothing changes. */
 	String cleaned() {
 		// The copy is only looked at for who asked for it.
-		if (!Store.prefs(c).getBoolean(ClipLinks.ON, false)) return null;
+		if (!Store.prefs(c).getBoolean(ClipLinks.ON, Shared.Defaults.CLIP_CLEAN)) return null;
 		ClipData d;
 		try {
 			d = m.getPrimaryClip();
@@ -523,14 +525,14 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** Whether what is copied here has something to hide, though Android did not say so. */
 	private boolean hides() {
-		return place.password() || (place.secret() && Store.prefs(c).getBoolean(PRIVATE, true));
+		return place.password() || (place.secret() && Store.prefs(c).getBoolean(PRIVATE, Shared.Defaults.CLIP_PRIVATE));
 	}
 
 	private void add(String t, boolean marked) {
 		boolean sensitive = marked || hides();
 		if (!takes(marked)) return;
 		if (
-			days(c) < 0 || t.trim().isEmpty() || t.length() > Store.prefs(c).getInt(LONGEST, Shared.Clipboard.LONGEST)
+			days(c) < 0 || t.trim().isEmpty() || t.length() > Store.prefs(c).getInt(LONGEST, Shared.Defaults.CLIP_LONGEST)
 		) return;
 		ready();
 		Clip k = begin();

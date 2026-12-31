@@ -49,19 +49,23 @@ const {
 	checkBusiest,
 	checkEarly,
 	checkHidden,
-	checkLines,
 	checkMemory,
-	checkNames,
 	checkOpenings,
 	checkParts,
 	checkQuiet,
-	checkScreens,
-	checkTouchTimes,
 	checkTurned,
 	checkXcode
 } = require('./lib/ios-simulator-checks.cjs');
+const {
+	checkBackups,
+	checkLines,
+	checkNames,
+	checkScreens,
+	checkTouchTimes
+} = require('./lib/ios-screen-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
+const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
 
 /** What the keyboard reads runs its tests, the Android app's own files do not. */
@@ -188,7 +192,7 @@ function checkBuildNumber() {
 	const alone = build('');
 	assert.match(alone, /^[1-9]\d*$/);
 	assert.equal(build('54'), `${alone}.54`);
-	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const project = read('project.yml');
 	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
 	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
 }
@@ -404,7 +408,6 @@ function checkFigures() {
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
-	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
 	const [opening, pace, memory] = [
 		['src', 'keyboard', 'Opening.swift'],
 		['src', 'shared', 'Pace.swift'],
@@ -435,13 +438,18 @@ function checkMeasured() {
 		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
 	}
 	const diagnosed = /^function diagnose\([^]*?^}$/m.exec(read('tools', 'run-simulator.mjs'))[0];
-	for (const kept of ['crashes(name)', '`${name}-keyboard`', '`${name}-lost-${i + 1}.log`'])
+	for (const kept of [
+		'keepCrashes(name, RESULTS)',
+		'`${name}-keyboard`',
+		'`${name}-lost-${i + 1}.log`'
+	])
 		assert.ok(diagnosed.includes(kept), `${kept} is kept of a keyboard that did not come`);
 	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
 		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
 }
 
 checkFigures();
+checkBackups();
 checkMeasured();
 checkLines();
 checkOpenings();

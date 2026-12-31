@@ -119,6 +119,7 @@ return {
 	x11_xcb = "libxcb.so.1",
 	optional = {
 		wayland_client = "libwl.so.0",
+		xfixes = "libxf.so.3",
 	},
 	network_runtime = {
 		libraries = {

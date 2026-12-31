@@ -80,6 +80,7 @@ local function with_subject(store, scenario)
 	if not ok then error(err, 0) end
 	return observed
 end
+with_subject = require("tests.support.shortcuts.user_slots").only(with_subject)
 
 --- True when one of the warnings names `id`.
 --- @param warnings table

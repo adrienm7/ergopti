@@ -94,22 +94,31 @@ final class TipsBarTests: ScreenTests {
 		XCTAssertTrue(screen.has("bar-hide"))
 	}
 
-	func testForgetsAnOfferOnlyOnceTheUserSaysSo() throws {
+	func testForgetsOrLearnsAnOfferOnlyOnceTheUserSaysSo() throws {
 		try open()
-		var (forgotten, kept): ([String], Int) = ([], 0)
-		bar.canForget = { $0.label == "bonjour" }
-		bar.onForget = { forgotten.append($0.label) }
-		bar.onKeep = { kept += 1 }
+		var said: [String] = []
+		bar.answers = { tip in tip.label == "bonjour" ? [.forget("bonjour"), .keep] : tip.label == "bonsoir" ? [.learn("bonsoir"), .keep] : [] }
+		bar.onAnswer = { said.append("\($1.label): \($0)") }
 		offer(Self.words)
-		XCTAssertEqual(try screen.find("bonsoir").object.accessibilityCustomActions?.count ?? 0, 0, "it was not learned")
 		try screen.act("Oublier", on: "bonjour")
-		XCTAssertEqual(forgotten, [], "it asks first")
+		XCTAssertEqual(said, [], "it asks first")
 		XCTAssertEqual(try screen.find("tip-forget").name, "Oublier « bonjour »")
+		XCTAssertFalse(screen.has("tip-learn"))
 		try screen.tap("tip-keep")
-		XCTAssertEqual(kept, 1)
-		XCTAssertEqual(forgotten, [])
 		try screen.tap("tip-forget")
-		XCTAssertEqual(forgotten, ["bonjour"])
+		XCTAssertEqual(said, ["bonjour: keep", "bonjour: forget(\"bonjour\")"])
+		offer(Self.words)
+		try screen.act("Apprendre", on: "bonsoir")
+		XCTAssertEqual(try screen.find("tip-learn").name, "Apprendre « bonsoir »")
+		try screen.tap("tip-learn")
+		XCTAssertEqual(said.last, "bonsoir: learn(\"bonsoir\")")
+	}
+
+	func testAsksNothingOfAnOfferThatHasNoAnswer() throws {
+		try open()
+		bar.answers = { _ in [] }
+		offer(Self.words)
+		XCTAssertEqual(try screen.find("bonsoir").object.accessibilityCustomActions?.count ?? 0, 0)
 	}
 
 	func testSaysSomethingInPlaceOfTheOffers() throws {

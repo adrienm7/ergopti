@@ -98,16 +98,17 @@ final class LearnedBookTests: XCTestCase {
 			.asks(["parti": .forgotten, "partix": .known(times: 1, isKept: true)], said: "« parti » s’écrit « partix »"))
 	}
 
+	/// The rules of a file are those of LearnedFileTests: here, that the book asks what they say, or says why not.
 	func testAFileAddsItsWords() throws {
 		let (book, rules) = (try book(), try rules())
 		func brings(_ text: String) -> LearnedBook.Answer { book.bring(Data(text.utf8), rules) }
-		XCTAssertEqual(brings("nouvix\t7\n"), .asks(["nouvix": .known(times: 7, isKept: true)], said: "1 mot ajouté"))
 		XCTAssertEqual(
-			brings("zorblax\t2\nnouvix\t7\nxy\n"),
-			.asks(["zorblax": .known(times: 3, isKept: true), "nouvix": .known(times: 7, isKept: true)], said: "2 mots ajoutés, 1 ligne laissée"),
+			brings("zorblax\t2\nnouvix\t7\nx1\n"),
+			.asks(
+				["nouvix": .known(times: 7, isKept: true)],
+				said: [Texts.Learned.importedAdded, Texts.Learned.importedKnown, Texts.Learned.importedRefused].map { $0.with("count", 1) }.joined(separator: "\n")),
 			"a known word never loses its uses")
-		XCTAssertEqual(brings("nouvix\t7\nxy\nz\n"), .asks(["nouvix": .known(times: 7, isKept: true)], said: "1 mot ajouté, 2 lignes laissées"))
-		XCTAssertEqual(brings("xy\n"), .refused("Aucun mot à ajouter dans ce fichier"))
+		XCTAssertEqual(brings(""), .refused(Texts.Learned.importEmpty))
 	}
 
 	func testWhatWasAskedIsTakenBack() throws {

@@ -11,6 +11,8 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// What the build of Android prepared before this one, with the cases of the engines it shares.
+	static let prepared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/out")
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
@@ -117,7 +119,10 @@ final class Field: TextTarget {
 		selected = nil
 		before += text
 	}
-	func deleteBackward() { _ = before.popLast() }
+	func deleteBackward() {
+		if selected == nil { before.removeLast(before.isEmpty ? 0 : 1) }
+		selected = nil
+	}
 
 	func move(_ characters: Int) {
 		let text = before + after

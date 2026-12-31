@@ -333,9 +333,13 @@ class CallerPipe(ServeCase):
         self.assertIsNone(self.state._cleanup_debt)
 
     def test_attaching_happens_once(self):
+        second = selectors.DefaultSelector()
+        self.addCleanup(second.close)
         selector = self.attached()
+        second = selectors.DefaultSelector()
+        self.addCleanup(second.close)
         with self.refuses("state"):
-            self.caller.attach(selectors.DefaultSelector())
+            self.caller.attach(second)
         self.assertIs(self.caller.selector, selector)
 
     def test_a_failed_attachment_cannot_be_tried_again(self):

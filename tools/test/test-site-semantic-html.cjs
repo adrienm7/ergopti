@@ -104,7 +104,7 @@ function checkTheChecker() {
 	assert.deepEqual(
 		[
 			...sample(
-				'<p><samp class="kbd-output">pt</samp></p><figure class="image-block"><enhanced:img src="a.jpg" alt="a" /></figure><svg><path d="M0"></path></svg>'
+				'<p><samp class="kbd-output">pt</samp></p><figure class="image-block"><img src="a.jpg" alt="a" /></figure><svg><path d="M0"></path></svg>'
 			).counts
 		],
 		[]

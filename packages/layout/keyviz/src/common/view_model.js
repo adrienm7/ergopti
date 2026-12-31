@@ -16,7 +16,7 @@
  * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
  *    after that dead key, from the layout's own rules; dead keys are marked
  *    and say so in their name, and the key that starts the shown one has a
- *    class of its own (keyviz-dead-open).
+ *    class of its own (keyviz-dead-open), on a layer the view shows if any does.
  * 3. Customization without characters: `remap` makes a key show another
  *    physical key's outputs (or one layer of it), `keys` sets functional
  *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
@@ -25,8 +25,9 @@
  * ==============================================================================
  */
 
-import { LOOKS, checkLook, legendEntry } from './legends.js';
+import { legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
+import { openers } from './openers.js';
 import { deadKeyText, visibleText, wholeWords } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
 
@@ -172,8 +173,6 @@ function slotLayers(model, options) {
  *   Labels by code that replace the character legends.
  * @param {string} [options.name] - The layout's display name.
  * @param {object} [options.labels] - Words, see DEFAULT_LABELS.
- * @param {string} [options.look] - One of LOOKS (`contrast` by default); the classic
- *   look prints the classic spelling of a few functional legends.
  * @param {Function} [options.customize] - (view, {model, geometry, options}) → view.
  * @returns {object} {name, geometry: {id, name, minX, minY, width, height}, slots,
  *   deadKey, keys: [{id, code, source, x, y, w, h, bottom, r, rx, ry, hand,
@@ -184,7 +183,6 @@ function slotLayers(model, options) {
 export function buildViewModel(model, geometry, options = {}) {
 	validateGeometry(geometry);
 	const labels = mergeLabels(options.labels);
-	const look = checkLook(options.look ?? LOOKS[0]);
 	const deadKey = options.deadKey ?? null;
 	if (deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, deadKey))
 		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
@@ -198,6 +196,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 
 	const slots = slotLayers(model, options);
+	const starts = openers(model, deadKey, slots);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 	const name = options.name ?? model.name;
 	const hasCommand = geometry.keys.some((key) => key.legend === 'command');
@@ -240,11 +239,9 @@ export function buildViewModel(model, geometry, options = {}) {
 			tooltip: custom.tooltip ?? null
 		};
 		// The dead key being shown keeps its own legends, so a second press closes it.
-		const normal = source !== undefined ? model.keys[source] : undefined;
-		const opensActive =
-			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
-		if (opensActive) view.classes.push('keyviz-dead-open');
+		const opener = starts.get(source);
+		const row = opener ?? cells[source];
+		if (opener) view.classes.push('keyviz-dead-open');
 		const overlay = options.overlay?.keys?.[source];
 		if (options.overlay && overlay) {
 			view.legends.push({
@@ -282,19 +279,18 @@ export function buildViewModel(model, geometry, options = {}) {
 				view.legends.push({
 					slot: 'hold',
 					kind: 'function',
-					...legendEntry(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels)
 				});
 			if (custom.tap)
 				view.legends.push({
 					slot: 'tap',
 					kind: 'function',
-					...legendEntry(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels)
 				});
 			view.classes.push('keyviz-tap-hold');
 		} else if (view.legends.length === 0) {
 			const id = custom.legend ?? key.legend;
-			if (id)
-				view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels, look) });
+			if (id) view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels) });
 		}
 		// A key the geometry or the page names by its function (Tab, Shift, the
 		// space bar, a tap-hold key) and not by a character it types.

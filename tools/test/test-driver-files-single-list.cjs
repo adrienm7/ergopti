@@ -64,7 +64,6 @@ const EXEMPT = new Map([
 	['js-0271', COPIES],
 	['js-0280', WHOLE],
 	['js-0281', SPAWNS],
-	['js-0408', SPAWNS],
 	['js-0512', WHOLE],
 	['js-0514', WHOLE],
 	['js-0516', SPAWNS],

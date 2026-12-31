@@ -21,7 +21,6 @@ final class Pen extends Way {
 	static final String ID = "pen";
 	/** How long the next stroke of a letter is waited for. */
 	static final String PAUSE = "penPause";
-	static final int PAUSE_USUAL = Shared.Tuning.PEN_PAUSE_USUAL;
 	/** The two sets, as the board names them: letters, or digits once the key of the signs is on. */
 	private static final char LETTERS = '~',
 		DIGITS = '#';
@@ -135,7 +134,7 @@ final class Pen extends Way {
 		if (signal.length() == 1) return;
 		strokes.add(signal.substring(1));
 		read = reads();
-		silence.start(prefs.getInt(PAUSE, PAUSE_USUAL));
+		silence.start(prefs.getInt(PAUSE, Shared.Defaults.PEN_PAUSE));
 		host.waits();
 	}
 

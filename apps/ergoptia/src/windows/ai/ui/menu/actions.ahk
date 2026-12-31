@@ -74,7 +74,7 @@ _LLM_Menu_OnWarningInstallClick(ItemName := "", ItemPos := 0, MenuObj := 0) {
 ; Useful when the tray menu binding is suspect — pressing the hotkey
 ; bypasses the menu entirely. Always armed (no #HotIf) so the user
 ; can rescue an LLM in a broken state without re-toggling anything.
-^!+i:: {
+_AiMenuOnToggleBootstrapHandlers(ThisHotkey) {
 	; try-wrapped like every other call in this handler. The hotkey is
 	; deliberately always armed (no #HotIf) so a broken LLM can be rescued, which
 	; also means it is live during Bundle_Init's message-pumping RunWait — before
@@ -775,4 +775,11 @@ LLM_Menu_OnResume() {
 		if _LLM_Menu["enabled"]
 			LLM_Menu_ScheduleBackendLifecycle(false)
 	}
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+AiMenuHotkeys() {
+	Keys := CreatedHotkeys(, 0)
+	Keys.Create("^!+i", _AiMenuOnToggleBootstrapHandlers)
 }

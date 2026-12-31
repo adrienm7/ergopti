@@ -269,7 +269,7 @@ public class CoreEdgesTest extends Bench {
 	/** What the menu asks to allow, and what the page of the layouts teaches, follow the settings. */
 	@Test
 	public void whatTheSettingsOffer() throws Exception {
-		for (String id : new String[] { Store.LAYOUT, "board-thumb-fr", "board-nine", "board-pen" })
+		for (String id : new String[] { Shared.Defaults.LAYOUT, "board-thumb-fr", "board-nine", "board-pen" })
 			for (boolean captures : new boolean[] { false, true }) {
 				android.content.Context c = RuntimeEnvironment.getApplication();
 				Store.prefs(c).edit().putString("layout", id).putBoolean("captures", captures).commit();

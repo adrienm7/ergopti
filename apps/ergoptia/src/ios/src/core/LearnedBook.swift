@@ -41,6 +41,8 @@ public struct LearnedBook {
 	public let isDamaged: Bool
 	/// How many times a word added by hand counts as typed: enough to be offered, whatever the user chooses.
 	private let added: Int
+	/// How many times a word is typed before it is offered.
+	private let least: Int
 
 	/// - Parameters:
 	///   - known: What the keyboard wrote last, and when; nil when it never could.
@@ -58,7 +60,7 @@ public struct LearnedBook {
 		(isTold, isDamaged) = (known != nil, known?.known.isDamaged == true)
 		var most = 0
 		for case .number(let times) in catalog.row("learnTimes")!.values! { most = max(most, times) }
-		added = most
+		(added, least) = (most, settings.number("learnTimes"))
 	}
 
 	// ======= What the pages say =======
@@ -108,16 +110,10 @@ public struct LearnedBook {
 			said: Texts.Words.changed.with("word", word).with("now", now))
 	}
 
-	/// Adds the words of a file.
+	/// Adds the words of a file to those known, and says what it changed.
 	public func bring(_ data: Data, _ rules: LearnedRules) -> Answer {
-		let (words, left) = rules.read(String(decoding: data, as: UTF8.self), added: added)
-		if words.isEmpty { return .refused(Texts.Words.readNone) }
-		let known = Dictionary(uniqueKeysWithValues: list.words.map { ($0.word, $0.times) })
-		let brought = words.count == 1 ? Texts.Words.oneBrought : Texts.Words.brought.with("count", words.count)
-		let lines = left == 0 ? "" : left == 1 ? Texts.Words.oneLeft : Texts.Words.left.with("count", left)
-		return .asks(
-			Dictionary(uniqueKeysWithValues: words.map { ($0.key, .known(times: max(known[$0.key] ?? 0, $0.value), isKept: true)) }),
-			said: brought + lines)
+		let (states, said) = list.bring(data, rules, least: least)
+		return states.isEmpty ? .refused(said) : .asks(states, said: said)
 	}
 
 	/// What takes back what an answer asks.

@@ -29,6 +29,8 @@ public final class WordService {
 		public var coarse: [String: String] = [:]
 		/// What a dot shortens before a name, which has its capital although no sentence starts.
 		public var titles: [String] = []
+		/// The signs that open a sentence with no space before its first letter.
+		public var openings = ""
 
 		public init() {}
 
@@ -44,12 +46,13 @@ public final class WordService {
 				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
 			}
 			let typing = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8))
-			titles = typing.titles
+			(titles, openings) = (typing.titles, typing.openings)
 		}
 
 		/// What typing.json holds that this keyboard reads.
 		private struct Typing: Decodable {
 			let titles: [String]
+			let openings: String
 		}
 	}
 
@@ -124,12 +127,21 @@ public final class WordService {
 		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
-		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		capitals = Capitals(
+			shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles, openings: manners.openings)
 		try remember(learned)
 	}
 
-	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
 	public func remember(_ learned: String) throws {
+		do { try take(learned) } catch {
+			user.clear()
+			(parted, banned, days) = ([], [], [:])
+			throw error
+		}
+	}
+
+	private func take(_ learned: String) throws {
 		let lines = learned.split(separator: "\n")
 		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
 		var days: [String: Int] = [:]
@@ -143,7 +155,7 @@ public final class WordService {
 			user.clear()
 			throw error
 		}
-		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
+		(parted, banned, self.days) = (marked(WordService.partedMark), Set(marked(WordService.bannedMark).map(LearnedFile.key)), days)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -156,10 +168,10 @@ public final class WordService {
 	/// Never offers a word again, and forgets that it was learned. It may still be typed.
 	public func ban(_ word: String) {
 		forget(word)
-		banned.insert(word.lowercased())
+		banned.insert(LearnedFile.key(word))
 	}
 
-	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(word.lowercased()) }
+	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(LearnedFile.key(word)) }
 
 	/// The first words that may be offered, among more than asked: a word sent away leaves its place to the next one.
 	private func allowed(_ words: [String], _ max: Int) -> [String] { Array(words.lazy.filter(isAllowed).prefix(max)) }
@@ -184,6 +196,9 @@ public final class WordService {
 	public func language(_ before: String) -> String? { count > 1 ? engine.language(of: context(before)) : nil }
 
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
+
+	/// Whether a word offered after this text takes a capital.
+	func takesCapital(_ before: String) -> Bool { context(before).takesCapital }
 
 	// ======= Languages =======
 
@@ -420,9 +435,12 @@ public final class WordService {
 
 	/// The user took back the correction of a word.
 	public func keep(_ word: String) {
-		banned.remove(word.lowercased())
+		banned.remove(LearnedFile.key(word))
 		user.keep(WordService.units(word))
 	}
+
+	/// Whether a word may be learned: made of letters, and not too long.
+	func takes(_ word: String) -> Bool { user.takes(WordService.units(word)) }
 
 	public var words: [String] { user.all() }
 
@@ -437,7 +455,7 @@ public final class WordService {
 	/// Does what the user asked in the app, in the order it was asked.
 	public func fulfil(_ wishes: [String: Wish]) {
 		for (word, wish) in wishes.sorted(by: { ($0.value.date, $0.key) < ($1.value.date, $1.key) }) {
-			banned.remove(word)
+			banned.remove(LearnedFile.key(word))
 			switch wish.state {
 			case .known(let times, let isKept):
 				user.restore(WordService.units(word), times: times, isKept: isKept)

@@ -220,3 +220,32 @@ _OBF_RefuseUncreatableFolder(World) {
 	_OBF_AssertDialog(World, 'onboarding.error.commit_unexpected', 'a folder that cannot be created')
 }
 Test('onboarding finish: a folder that cannot be created is reported, not thrown', _OBF_WithWorld.Bind(_OBF_RefuseUncreatableFolder))
+
+; onboarding-refused-then-retried: a refused commit kept the configuration for an
+; attempt that was over. The next click was told another save was running, and no
+; setting could be saved until the driver was restarted.
+_OBF_RetryAfterLogsFolder(World) {
+	global _LogsDir
+	Good := _LogsDir, _LogsDir := 'relative\logs'
+	AssertEqual(0, _OBF_Commit(World.folder . '\moved'), 'setup: the first click is refused')
+	_LogsDir := Good, World.dialogs.Length := 0
+	AssertEqual(1, _OBF_Commit(World.folder . '\moved'), 'the next click saves')
+	AssertEqual(0, World.dialogs.Length, 'and says nothing')
+}
+Test('onboarding finish: a click after a refused one saves (onboarding-refused-then-retried)', _OBF_WithWorld.Bind(_OBF_RetryAfterLogsFolder))
+
+; onboarding-source-return-fails: a source that could not be given back, because
+; reading it failed, kept the files owned and no setting could be saved any more.
+_OBF_ReturnFails(World) {
+	global _LogsDir := 'relative\logs'
+	Broken(*) {
+		throw OSError(5)
+	}
+	ConfigTransitionRecoverOwned.DefineProp('Call', { Call: Broken })
+	try AssertEqual(0, _OBF_Commit(World.folder . '\moved'))
+	finally ConfigTransitionRecoverOwned.DeleteProp('Call')
+	AssertEqual(1, World.dialogs.Length, 'the refusal is told once')
+	AssertFalse(_ConfigWriteTerminalIsActive(), 'the files are free for the next save')
+}
+Test('onboarding finish: a source that cannot be given back frees the files all the same (onboarding-source-return-fails)',
+	_OBF_WithWorld.Bind(_OBF_ReturnFails))

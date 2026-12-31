@@ -1571,80 +1571,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if TerminateTree && !assigned {",
-			"original": "TerminateTree && !assigned",
-			"replacement": "(true)",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if TerminateTree && !assigned {",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if process_diagnostic != \"\"",
-			"original": "process_diagnostic != \"\"",
-			"replacement": "(true)",
-			"occurrence": 2,
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if process_diagnostic != \"\"",
-			"original": "process_diagnostic != \"\"",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if process_diagnostic != \"\"",
-			"original": "!=",
-			"replacement": "=",
-			"occurrence": 2,
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if process_diagnostic != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "else if !process_exited",
-			"original": "!process_exited",
-			"replacement": "(true)",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "else if !process_exited",
-			"original": "!process_exited",
-			"replacement": "(false)",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "else if !process_exited",
-			"original": "!",
-			"replacement": "",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "errors.Push(\"Process HANDLE was not signaled after accounting reached zero.\")",
-			"original": "\"Process HANDLE was not signaled after accounting reached zero.\"",
-			"replacement": "\"\"",
-			"reason": "a task that ends by itself has given its process back before, or the call is refused above: tried with both ends"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
 			"source": "local final_observed_code := 0",
 			"original": "0",
 			"replacement": "1",
@@ -1884,20 +1810,6 @@
 			"replacement": "\"\"",
 			"occurrence": 35,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "} else if A_IsSuspended {",
-			"original": "A_IsSuspended",
-			"replacement": "(false)",
-			"reason": "the check at the start of the pass and the one at each task say the same, and a pause does not come between: tried with a paused driver"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "if !IsObject(snapshot)",
-			"original": "!IsObject(snapshot)",
-			"replacement": "(false)",
-			"reason": "the pass has left already without a copy: tried with and without tasks"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
@@ -2217,13 +2129,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "only the presence of the mark is asked, never its value: tried with a child that never ran"
-		},
-		{
-			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
-			"source": "process_exited := _SR_TreeProcessHasExited(process_handle,",
-			"original": "process_exited := _SR_TreeProcessHasExited(process_handle,\n\t\t\t\t\t&process_diagnostic)",
-			"replacement": "",
-			"reason": "a natural end that still holds its process is refused at the top of the teardown, so this branch is never entered: tried with both ends"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",

@@ -41,11 +41,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import repoPaths from '#paths';
-import { keepLines, pictures, summary } from './keep-results.mjs';
+import { checkRan, keepCrashes, keepLines, pictures, summary } from './keep-results.mjs';
 import { xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { CHOOSES, backupFaults } = lib('ios-backups.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { BUNDLES, DEVICES, SCREENS, readRun, screenTestsOf, shareOf, testsOf } =
@@ -226,7 +227,7 @@ function keepState(name, device) {
  */
 function diagnose(name, device, since) {
 	keepState(name, device);
-	crashes(name);
+	keepCrashes(name, RESULTS);
 	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
 	const lost = lostOf(openings);
 	const count = `${name}: ${openings.length} openings, ${lost.length} lost`;
@@ -250,14 +251,6 @@ function diagnose(name, device, since) {
 				...['--end', at(beganAt(opening) + AROUND.after)]
 			)
 		);
-}
-
-/** Keeps the crash reports of the app and of its keyboard. */
-function crashes(name) {
-	const reports = path.join(os.homedir(), 'Library', 'Logs', 'DiagnosticReports');
-	if (!fs.existsSync(reports)) return;
-	for (const file of fs.readdirSync(reports).filter((report) => /^(Keyboard|App)-/.test(report)))
-		fs.copyFileSync(path.join(reports, file), path.join(RESULTS, `${name}-${file}.log`));
 }
 
 /**
@@ -401,13 +394,6 @@ async function onSimulator(type, work) {
 	}
 }
 
-/** Refuses a run that did not pass every test it was asked: Xcode calls a name it does not know a success. */
-function checkRan(name, tests) {
-	const log = fs.readFileSync(path.join(RESULTS, `${name}.log`), 'utf8');
-	const missing = tests.filter((test) => !log.includes(`${test}]' passed`));
-	if (missing.length > 0) throw new Error(`${name}: not run: ${missing.join(', ')}`);
-}
-
 /**
  * Has iOS start the process of the keyboard again just before the tests: it ended it while the Mac became calm, and the
  * first field then waited 4.7 s for a line of ours (run 52904877795). Nothing is excused: a keyboard that is lost here is
@@ -425,6 +411,13 @@ async function warm(name, device) {
 		endApp(device);
 		endKeyboard();
 	}
+}
+
+/** Refuses a run whose log does not prove what iOS takes in its backups; only the part that asks it both ways can tell. */
+function checkBackups(name, tests, device, since) {
+	if (!tests.includes(CHOOSES)) return;
+	const faults = backupFaults(keyboardLog(`${name}-backups`, device, since));
+	if (faults.length > 0) throw new Error(`backups of iOS:\n${faults.join('\n')}`);
 }
 
 /**
@@ -452,7 +445,8 @@ async function runPart(part, app) {
 				],
 				{ result, timeout: LIMITS.tests }
 			);
-			checkRan(name, tests.map(said));
+			checkRan(name, RESULTS, tests.map(said));
+			checkBackups(name, tests, device, since);
 		} finally {
 			const engines = measure(`${name}-tested`);
 			diagnose(name, device, since);
@@ -479,9 +473,9 @@ async function runScreens({ name }, app) {
 				],
 				{ result: path.join(RESULTS, `${name}.xcresult`), timeout: LIMITS.tests }
 			);
-			checkRan(name, screenTestsOf(repoPaths.abs('ergoptia.ios', 'tests', 'screens')));
+			checkRan(name, RESULTS, screenTestsOf(repoPaths.abs('ergoptia.ios', 'tests', 'screens')));
 		} finally {
-			crashes(name);
+			keepCrashes(name, RESULTS);
 			if (NOTED.length > 0) keepLines({ ...PLACES, name, device, app, bundle: 'KeyboardTests' });
 		}
 	});

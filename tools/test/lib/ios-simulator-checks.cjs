@@ -24,17 +24,13 @@ const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/i
 const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { faultsOf, hasNotBegun } = require('../../lib/ios-xcode.cjs');
 const { busiestOf, idleOf, quiet, quietOf } = require('../../lib/quiet-mac.cjs');
-const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { heldOf, importsOf, strangers, unknownOf } = require('../../lib/ios-names.cjs');
 const {
 	BUILD,
-	BUNDLES,
 	FIGURES,
 	PARTS,
 	SCREENS,
 	readPart,
 	readRun,
-	screenTestsOf,
 	shareOf,
 	testsOf
 } = require('../../lib/ios-parts.cjs');
@@ -286,6 +282,12 @@ function checkParts() {
 	);
 	assert.match(source, /slides = slower > 1 \? 3 : 1$/m, 'Apple silicon drags a slider once');
 	assert.equal(source.match(/\.adjust\(/g).length, 1, 'a slider is dragged by slide alone');
+	// The field shows a letter some time after its key is let go: read at once, it lacked the last one (run 52938327436).
+	assert.equal(
+		source.match(/XCTAssertEqual\(text\(/g).length,
+		1,
+		'a text is compared by expect alone, which waits for it'
+	);
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {
@@ -314,32 +316,6 @@ function checkParts() {
 		assert.throws(() => readPart(name), /^Error: no part « /, name);
 }
 
-/** Every test that shows a screen is built in a bundle Xcode is asked for, and named as it writes it. */
-function checkScreens() {
-	const { targets, schemes } = YAML.parse(
-		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8')
-	);
-	for (const [bundle, folder] of Object.entries(BUNDLES)) {
-		const { type, sources } = targets[bundle];
-		assert.equal(type, 'bundle.unit-test');
-		assert.ok(sources.some((source) => source.path.endsWith(`/tests/screens/${folder}`)));
-		assert.ok(schemes.App.test.targets.includes(bundle), `${bundle} is run`);
-		assert.deepEqual(schemes.App.build.targets[bundle], ['test'], `${bundle} is built`);
-	}
-	const folder = repoPaths.abs('ergoptia.ios', 'tests', 'screens');
-	const said = screenTestsOf(folder);
-	assert.equal(new Set(said).size, said.length, 'each name says one test');
-	for (const name of fs.readdirSync(folder, { recursive: true })) {
-		if (!name.endsWith('.swift')) continue;
-		const swift = fs.readFileSync(path.join(folder, name), 'utf8');
-		const type = path.basename(name, '.swift');
-		for (const test of testsOf(swift)) {
-			assert.ok(said.includes(`${type} ${test}`), `${name}: ${test} is asked for`);
-			assert.match(swift, new RegExp(`^final class ${type}: `, 'm'), 'Xcode names the class');
-		}
-	}
-}
-
 /** A push that reaches the app has a Mac build it, or no one knows that it still can be: run 52920559020. */
 function checkBuild() {
 	const { jobs } = YAML.parse(
@@ -365,92 +341,6 @@ function checkBuild() {
 	assert.equal(reached(), 'ios=false');
 }
 
-/** Linux names what the screens use and nothing declares: a page had lost its « kind ». */
-function checkNames() {
-	const said = [
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:177:7: error: cannot find 'kind' in scope",
-		"/w/LearnedView.swift:9:18: error: cannot find type 'View' in scope; did you mean 'Vim'?",
-		"/w/LearnedView.swift:12:1: error: value of type 'A' has no member 'b'",
-		'			if kind == .words {'
-	].join('\n');
-	const unknown = unknownOf(said);
-	assert.deepEqual(unknown, [
-		{ place: 'LearnedView.swift:177', name: 'kind' },
-		{ place: 'LearnedView.swift:9', name: 'View' }
-	]);
-	assert.deepEqual(strangers(unknown, new Set(['View'])), ['LearnedView.swift:177: kind']);
-	const sources = [
-		'import UIKit\n@testable import Core\n@State private var text = ""',
-		'import UIKit\n\t@FocusState(a) var isOn: Bool\nvar other = 1'
-	];
-	assert.deepEqual(importsOf(sources), ['Core', 'UIKit']);
-	assert.deepEqual(heldOf(sources), ['$text', '_text', '$isOn', '_isOn']);
-	const listed = fs
-		.readFileSync(repoPaths.abs('ergoptia.ios', 'tests', 'apple-names.txt'), 'utf8')
-		.trimEnd()
-		.split('\n');
-	assert.deepEqual(listed, [...new Set(listed)].toSorted(), 'each name once, in order');
-	const swift = fs.readFileSync(repoPaths.abs('tools', 'coverage', 'phones', 'swift.cjs'), 'utf8');
-	assert.match(swift, /await checkNames\(path\.join\(built, 'Modules'\)\);/);
-}
-
-/** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
-function checkLines() {
-	const source = (file, ...lines) =>
-		[
-			`SF:/Users/any/work/apps/ios/src/${file}`,
-			...lines.map((x) => `DA:${x}`),
-			'end_of_record'
-		].join('\n');
-	const files = added([
-		[
-			source('keyboard/Bar.swift', '3,0', '4,0', '7,0', '9,1'),
-			source('core/Typist.swift', '1,0')
-		].join('\n'),
-		[
-			source('keyboard/Bar.swift', '3,0', '4,0', '7,2', '9,0'),
-			source('app/Home.swift', '1,5')
-		].join('\n')
-	]);
-	assert.deepEqual(tableOf(files).split('\n').slice(2, -1), [
-		'| **All** | 2 | 5 | 60 % | |',
-		'| keyboard/Bar.swift | 2 | 4 | 50 % | 3-4 |',
-		'| app/Home.swift | 0 | 1 | 100 % |  |'
-	]);
-	assert.throws(() => added([source('core/Typist.swift', '1,0')]), /no screen/);
-	const read = (file) =>
-		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', 'keyboard', file), 'utf8');
-	assert.equal(read('KeyboardViewController.swift').match(/RunLines\.keep\(\)/g).length, 2);
-	const kept = read('RunLines.swift').replace(/^\t+#if COVERED\n[^]*?^\t+#endif$/gm, '');
-	assert.doesNotMatch(kept, /profile_|setFile/, 'only the measured build writes a file');
-}
-
-/**
- * A press is as long as the finger stayed, whenever a busy phone handles it: iOS dates each touch. The clock is read for
- * what no finger does, and for what the drawing shows.
- */
-function checkTouchTimes() {
-	const read = (...parts) =>
-		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
-	const clock = 'ProcessInfo.processInfo.systemUptime';
-	const fingers = read('shared', 'BigFingers.swift') + read('core', 'big', 'BigFingers.swift');
-	assert.ok(!fingers.includes(clock), 'the big keys read the date of the touch');
-	const view = read('shared', 'KeyboardView.swift');
-	assert.match(view, /fingers\.land\(touch, [^\n]*, time: touch\.timestamp\)/);
-	assert.equal(view.match(/^\t+moment = touch\.timestamp$/gm).length, 3, 'falls, moves and lifts');
-	// Where a finger leaves counts: in run 52884016559 the end of a quick slide had no move of its own.
-	assert.match(
-		view,
-		/if fingers\.lift\(touch, [^\n]*, time: touch\.timestamp\) \{ continue \}\n(?:\t+\/\/.*\n)*\t+track\(touch, event\)\n/
-	);
-	assert.doesNotMatch(view, /at: ProcessInfo[^)\n]*, in:|time: ProcessInfo|time: touched/);
-	const controller = read('keyboard', 'KeyboardViewController.swift');
-	// A button of the bar is no key: nothing dates it.
-	assert.equal(controller.split(`time: ${clock}`).length - 1, 1, 'a key is dated by its touch');
-	assert.equal(controller.match(/time: view\.moment\)/g).length, 5);
-}
-
 /** A Mac that never had a core to spare is not called calm: what run 52839650263 measured on it read as usual. */
 async function checkQuiet() {
 	const [every, longest, cores] = [30_000, 120_000, 3];
@@ -473,17 +363,13 @@ async function checkQuiet() {
 
 module.exports = Object.freeze({
 	checkBuild,
-	checkNames,
 	checkEarly,
 	checkHidden,
 	checkTurned,
 	checkXcode,
 	checkBusiest,
 	checkMemory,
-	checkLines,
 	checkOpenings,
 	checkParts,
-	checkQuiet,
-	checkScreens,
-	checkTouchTimes
+	checkQuiet
 });

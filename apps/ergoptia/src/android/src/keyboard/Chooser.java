@@ -138,7 +138,7 @@ final class Chooser extends Page {
 		rows = new Rows(
 			c,
 			shown,
-			prefs.getString("layout", Store.LAYOUT),
+			prefs.getString("layout", Shared.Defaults.LAYOUT),
 			colors,
 			width - 2 * gap,
 			gap,
@@ -186,7 +186,7 @@ final class Chooser extends Page {
 				}
 			}
 		);
-		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
+		clear = new Picture(Icons.CROSS, Shared.Texts.KEYBOARD_CLOSE_SEARCH, colors.key);
 		Ui.tap(
 			clear,
 			new OnClickListener() {

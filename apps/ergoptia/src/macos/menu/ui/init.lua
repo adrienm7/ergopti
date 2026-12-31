@@ -125,6 +125,7 @@ local core_mods = {
 	shortcuts_mod = safe_require("shortcuts.engine", "shortcuts engine"),
 	dyn_hot_mod   = safe_require("hotstrings.engine.dynamic", "dynamic hotstrings engine"),
 	capsword_auto_off = safe_require("keyboard.engine.capsword_auto_off", "CapsWord auto-off settings"),
+	clipboard_history = safe_require("clipboard.engine.history_owner", "clipboard history"),
 }
 
 M._active_tasks = {}
@@ -884,6 +885,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		and save_prefs() ~= true then
 		Logger.error(LOG, "Repaired preferences (%s) could not be saved.",
 			table.concat(initial_report.repairs, ", "))
+	end
+
+	-- The two saves above are the app's own; every later one is the user's, so a
+	-- refusal is told, whichever menu asked.
+	if transactional_save_prefs then
+		transactional_save_prefs = require("settings.ui.save_notice").telling(transactional_save_prefs)
 	end
 
 	-- The update channel's one owner for this session writes through the same
@@ -1878,10 +1885,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	ctx.updateMenu   = updateMenu
-	AccessibilityRows.follow(updateMenu)
+	require("menu.ui.row_followers").follow({ update_menu = updateMenu, clipboard_history = core_mods.clipboard_history,
+		refresh_shortcuts = function() _refresh_scope.within("shortcuts", updateMenu) end })
 	ctx.refresh_icon = function() pcall(update_icon) end
-	-- About's check row completes a release whose restart was refused.
-	require("updater.ui.changelog").set_pending_install_observer(updateMenu)
 
 	-- Rebuilds and caches the full menubar tree, timing the build so a slow menu
 	-- is visible in the boot/runtime log (the macOS analog of the AHK menu-build

@@ -209,7 +209,7 @@ TypographyLayer_EditOf(Char, Before) {
 _TypographyLayer_Admits(Layer) {
 	global HSE_PersonalOnly
 	; hotstrings.personal_only_apps: only the user's own hotstrings run there.
-	if HSE_PersonalOnly
+	if HSE_PersonalOnly || QuietTyping_IsOn()
 		return false
 	App := StrLower(Layer.AppFn.Call())
 	if App == "" || Layer.IsOwnExcluded.Call(App) || Layer.IsEditor.Call(App)

@@ -11,6 +11,8 @@ final class ClipFilesTests: XCTestCase {
 	/// What the vault writes before what it closed.
 	private static let seal = Data("sealed:".utf8)
 
+	private static let phone = SystemBackup.Phone(noted: { nil }, note: { _ in }, take: { _, _, _ in })
+
 	private var folder: URL!
 	private var files: KeyboardFiles!
 	private var clips: ClipFiles!
@@ -19,7 +21,7 @@ final class ClipFilesTests: XCTestCase {
 
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-		files = KeyboardFiles(carried: Carried(folder: Fixtures.resources), shared: folder, own: folder, isKeyboard: true) { _, _ in }
+		files = KeyboardFiles(carried: Carried(folder: Fixtures.resources), shared: folder, own: folder, isKeyboard: true, backups: ClipFilesTests.phone) { _, _ in }
 		clips = try with { $0.starts(with: ClipFilesTests.seal) ? $0.dropFirst(ClipFilesTests.seal.count) : nil }
 	}
 
@@ -41,9 +43,11 @@ final class ClipFilesTests: XCTestCase {
 	private func text(_ name: String) throws -> String { String(decoding: try Data(contentsOf: place(name)), as: UTF8.self) }
 
 	/// A picture as iOS leaves it, among the copies.
-	private func picture(_ name: String) throws -> Clips.Picture {
+	private func picture(_ name: String, isPrivate: Bool = false) throws -> Clips.Picture {
 		let picture = Clips.Picture(file: name, type: "public.png", bytes: 100)
-		try Data(count: 100).write(to: clips.file(picture))
+		let place = clips.folder(isPrivate: isPrivate).appendingPathComponent(name)
+		try Data(count: 100).write(to: place)
+		XCTAssertEqual(clips.file(picture), place)
 		return picture
 	}
 
@@ -52,7 +56,7 @@ final class ClipFilesTests: XCTestCase {
 		var all = try clips.read(settings(), now: now)
 		all.add("recette", now: at - 3)
 		all.add("motdepasse", isSensitive: true, now: at - 2)
-		all.add(try picture("secret.png"), isSensitive: true, now: at - 1)
+		all.add(try picture("secret.png", isPrivate: true), isSensitive: true, now: at - 1)
 		try clips.save(all)
 	}
 
@@ -62,12 +66,12 @@ final class ClipFilesTests: XCTestCase {
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["secret.png", "motdepasse", "recette"])
 		XCTAssertTrue(try text("clips.json").contains("recette"))
 		XCTAssertFalse(try text("clips.json").contains("motdepasse"), "never in clear")
-		XCTAssertFalse(try text("private.bin").contains("motdepasse"))
+		XCTAssertFalse(try text("apart/private.bin").contains("motdepasse"))
 	}
 
 	func testTheirWeightIsThatOfTheListsAndOfThePictures() throws {
 		try write()
-		let lists = try Data(contentsOf: place("clips.json")).count + Data(contentsOf: place("private.bin")).count
+		let lists = try Data(contentsOf: place("clips.json")).count + Data(contentsOf: place("apart/private.bin")).count
 		XCTAssertEqual(clips.weight(try clips.read(settings(), now: now)), lists + 100)
 	}
 
@@ -76,8 +80,8 @@ final class ClipFilesTests: XCTestCase {
 		var all = try clips.read(settings(), now: now)
 		all.clearSensitive()
 		try clips.save(all)
-		XCTAssertFalse(exists("private.bin"))
-		XCTAssertFalse(exists("pictures/secret.png"))
+		XCTAssertFalse(exists("apart/private.bin"))
+		XCTAssertFalse(exists("apart/pictures/secret.png"))
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["recette"])
 	}
 
@@ -85,7 +89,7 @@ final class ClipFilesTests: XCTestCase {
 	func testWithoutAKeyThePrivateOnesAreNotWritten() throws {
 		clips = try ClipFiles(files, .init(closed: { _ in throw NoKey() }, opened: { _ in nil }, protection: []))
 		XCTAssertThrowsError(try write())
-		XCTAssertFalse(exists("private.bin"))
+		XCTAssertFalse(exists("apart/private.bin"))
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["recette"])
 	}
 
@@ -93,25 +97,25 @@ final class ClipFilesTests: XCTestCase {
 		try write()
 		clips = try with { _ in nil }
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["recette"])
-		XCTAssertFalse(exists("private.bin.damaged"))
+		XCTAssertFalse(exists("apart/private.bin.damaged"))
 	}
 
 	/// While the phone is locked iOS opens no private file: what cannot be read is neither gone nor to be removed.
 	func testALockedPhoneLosesNoPrivateCopy() throws {
 		try XCTSkipIf(getuid() == 0, "root reads anything")
 		try write()
-		try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: place("private.bin").path)
+		try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: place("apart/private.bin").path)
 		var all = try clips.read(settings(), now: now)
 		XCTAssertEqual(all.all.map(\.id), ["recette"])
 		all.add("liste", now: at)
 		try clips.save(all)
-		try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: place("private.bin").path)
+		try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: place("apart/private.bin").path)
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id), ["liste", "secret.png", "motdepasse", "recette"])
 		// Unlocked since, the list read before is written with those it could not hold.
 		all.add("code", isSensitive: true, now: at)
 		for _ in 1...2 { try clips.save(all) }
 		XCTAssertEqual(try clips.read(settings(), now: now).all.map(\.id).sorted(), ["code", "liste", "motdepasse", "recette", "secret.png"])
-		XCTAssertTrue(exists("pictures/secret.png"))
+		XCTAssertTrue(exists("apart/pictures/secret.png"))
 	}
 
 	func testADamagedListIsSetAsideWithItsPictures() throws {
@@ -135,7 +139,7 @@ final class ClipFilesTests: XCTestCase {
 		try write()
 		let asked = try settings { $0.forgottenCopies = Date() + 60 }
 		_ = try clips.read(asked, now: now)
-		XCTAssertFalse(exists("private.bin"))
+		XCTAssertFalse(exists("apart/private.bin"))
 	}
 
 	/// A damaged list that cannot be removed: the keyboard goes on, and says it.
@@ -143,7 +147,7 @@ final class ClipFilesTests: XCTestCase {
 		try XCTSkipIf(getuid() == 0, "root removes anything")
 		final class Log: @unchecked Sendable { var lines: [String] = [] }
 		let log = Log()
-		files = KeyboardFiles(carried: Carried(folder: Fixtures.resources), shared: folder, own: folder, isKeyboard: true) { what, _ in log.lines.append(what) }
+		files = KeyboardFiles(carried: Carried(folder: Fixtures.resources), shared: folder, own: folder, isKeyboard: true, backups: ClipFilesTests.phone) { what, _ in log.lines.append(what) }
 		clips = try with { $0 }
 		try Data("{".utf8).write(to: place("clips.json.damaged"))
 		try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)

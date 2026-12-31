@@ -53,7 +53,7 @@ final class Shortcuts {
 	private Shortcuts() {}
 
 	static boolean on(SharedPreferences p) {
-		return p.getBoolean(ON, true);
+		return p.getBoolean(ON, Shared.Defaults.SHORTCUTS);
 	}
 
 	// ----- What a keyboard strikes -----

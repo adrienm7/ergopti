@@ -68,9 +68,13 @@ public final class Hotstrings {
 	/// The final entries that wait for the end of the word, once more: they may hold back one that does not wait.
 	private var finals: [String: [Int]] = [:]
 	private var entries: [Entry] = []
+	/// Each entry as a search compares it, written at the first one: its next letters read them again.
+	private var folded: [String] = []
 	/// The capital forms whose signs are shifted: matched, never suggested.
 	private var forms: [Entry] = []
 	private var longest = 0
+	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
+	public var links = 1
 	/// What adds them all, until it is done.
 	private var unread: ((Hotstrings) -> Void)?
 
@@ -92,7 +96,26 @@ public final class Hotstrings {
 		fill(self)
 	}
 
-	public var count: Int { entries.count }
+	public var count: Int {
+		read()
+		return entries.count
+	}
+	/// The most lines a search shows.
+	public static let mostFound = Tuning.Lessons.found
+
+	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
+	public func find(_ asked: String) -> [Entry] {
+		read()
+		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
+		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
+		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
+	}
+
+	/// Every active one, the first added first.
+	public var all: [Entry] {
+		read()
+		return entries
+	}
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
@@ -276,10 +299,15 @@ public final class Hotstrings {
 		return hit.typed.utf16.count >= now.typed.utf16.count
 	}
 
+	/// The entry a text completes without waiting for the end of the word; nil when a final one that waits is worth more.
+	private func immediate(_ text: String) -> Hit? {
+		best(text, in: immediate).flatMap { holds(text, $0) ? nil : $0 }
+	}
+
 	private func decide(_ whole: String, _ key: String) -> Found? {
 		read()
 		let before = String(whole[open(whole)...])
-		let now = best(before + key, in: immediate).flatMap { holds(before + key, $0) ? nil : $0 }
+		let now = immediate(before + key)
 		var ended: Hit?
 		var space = ""
 		if Hotstrings.ends.contains(key), claimed.map({ !$0.isSame(as: whole) }) ?? true {
@@ -298,15 +326,44 @@ public final class Hotstrings {
 				remove: ended.typed.utf16.count + space.utf16.count, insert: ended.output + echo,
 				restore: Hotstrings.bare(ended.typed) + echo
 			)
-			return .edit(edit, isFinal: ended.entry.flags.contains(.final))
+			return chained(before, edit, ended, echo: echo, end: space + key)
 		}
 		guard let now else { return nil }
-		let isFinal = now.entry.flags.contains(.final)
-		if now.output.isSame(as: now.typed) { return .mask(isFinal: isFinal) }
+		if now.output.isSame(as: now.typed) { return .mask(isFinal: now.entry.flags.contains(.final)) }
 		let edit = Edit(
 			remove: now.typed.utf16.count - key.utf16.count, insert: now.output, restore: Hotstrings.bare(now.typed)
 		)
-		return .edit(edit, isFinal: isFinal)
+		return chained(before, edit, now, echo: "", end: "")
+	}
+
+	/// The one edit of a first hotstring and of those its text triggers in turn, none twice nor after a final one
+	/// (cascade.lua of the computers).
+	/// - Parameters:
+	///   - echo: What the key writes after them all.
+	///   - end: What ended the first word and ends the next ones too; empty after an immediate hotstring. One that would
+	///     swallow it ends the chain.
+	private func chained(_ before: String, _ edit: Edit, _ first: Hit, echo: String, end: String) -> Found {
+		let kept = before.utf16.count - edit.remove
+		var start = kept
+		var text = String(decoding: before.utf16.prefix(kept), as: UTF16.self) + first.output
+		var used: Set<Int> = [first.entry.rank]
+		var isFinal = first.entry.flags.contains(.final)
+		while used.count < links, !isFinal {
+			let now = immediate(text + end)
+			guard let next = end.isEmpty ? now : best(text, in: ending), !next.output.isSame(as: next.typed),
+				end.isEmpty || now.map({ Hotstrings.wins(next, over: $0) }) ?? true, used.insert(next.entry.rank).inserted
+			else { break }
+			let left = text.utf16.count - next.typed.utf16.count
+			start = min(start, left)
+			text = String(decoding: text.utf16.prefix(left), as: UTF16.self) + next.output
+			isFinal = next.entry.flags.contains(.final)
+		}
+		if used.count == 1 { return .edit(edit, isFinal: isFinal) }
+		let whole = Edit(
+			remove: before.utf16.count - start, insert: String(decoding: text.utf16.dropFirst(start), as: UTF16.self) + echo,
+			restore: String(decoding: before.utf16.prefix(kept).dropFirst(start), as: UTF16.self) + edit.restore
+		)
+		return .edit(whole, isFinal: isFinal)
 	}
 
 	private static func wins(_ a: Hit, over b: Hit) -> Bool {

@@ -39,6 +39,8 @@ local OWNER = "common/core/fs/engine/native_path.lua"
 -- Genuine Windows-path parsers, which must see both separators on every host:
 -- path = { count, reason }.
 local WINDOWS_PATH_PARSERS = {
+	["common/dictionary/engine/words/service.lua"] = { 1,
+		"leaves the letters of a path the user types alone, whichever system it names" },
 	["common/settings/engine/program_parameter.lua"] = { 3, "validates a drive or UNC executable in the windows executable syntax" },
 	["common/diagnostics/engine/reports/redact.lua"] = { 5,
 		"redacts the home folder and masks the configuration directory's names in both slash spellings a log can hold" },

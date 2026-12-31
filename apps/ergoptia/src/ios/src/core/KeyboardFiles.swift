@@ -14,12 +14,17 @@ public struct KeyboardFiles: Sendable {
 	private let shared: URL
 	/// The one only this program reads.
 	public let own: URL
+	/// What no backup takes.
+	public let apart: URL
 	/// Whether this is the keyboard: without full access it only reads the files of the app.
 	private let isKeyboard: Bool
+	private let backups: SystemBackup.Phone
 	private let log: Said
 
-	public init(carried: Carried, shared: URL, own: URL, isKeyboard: Bool, said: @escaping Said) {
-		(self.carried, self.shared, self.own, self.isKeyboard, self.log) = (carried, shared, own, isKeyboard, said)
+	/// - Parameter shared: The same as `own` when iOS gives none.
+	public init(carried: Carried, shared: URL, own: URL, isKeyboard: Bool, backups: SystemBackup.Phone, said: @escaping Said) {
+		(self.carried, self.shared, self.own, self.isKeyboard, self.backups, self.log) = (carried, shared, own, isKeyboard, backups, said)
+		apart = own.appendingPathComponent("apart")
 	}
 
 	private var settingsFile: URL { shared.appendingPathComponent("settings.json") }
@@ -87,10 +92,24 @@ public struct KeyboardFiles: Sendable {
 
 	public func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) }
+			?? SystemBackup.first(catalog, noted: backups.noted())
 	}
 
-	public func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+	public func save(_ settings: Settings) throws {
+		try settings.encoded().write(to: settingsFile, options: .atomic)
+		followBackups(settings)
+	}
+
+	/// Asks iOS to take in its backups what the user wants there, and nothing else.
+	public func followBackups(_ settings: Settings) {
+		let isWanted = settings.flag(SystemBackup.row)
+		backups.note(isWanted)
+		var folders: [(SystemBackup.Folder, URL)] = [(.own, own), (.apart, apart)]
+		// Without full access the keyboard may only read the folder of the app, which sees to it.
+		if !isKeyboard, shared != own { folders.append((.group, shared)) }
+		for (folder, place) in folders { backups.take(folder, place, folder.isTaken(isWanted)) }
+	}
 
 	/// When the settings changed last, so that the keyboard reads them again only then.
 	public var settingsDate: Date? { date(settingsFile) }
@@ -230,13 +249,7 @@ public struct KeyboardFiles: Sendable {
 		return kept(touchesFile, Aims.checked)
 	}
 
-	/// Keeps where the fingers fall on this device alone: no backup takes it.
-	public func save(touches: Data) throws {
-		try touches.write(to: touchesFile, options: .atomic)
-		var (file, values) = (touchesFile, URLResourceValues())
-		values.isExcludedFromBackup = true
-		try file.setResourceValues(values)
-	}
+	public func save(touches: Data) throws { try touches.write(to: touchesFile, options: .atomic) }
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	public func thumbs(_ settings: Settings) -> Thumbs {

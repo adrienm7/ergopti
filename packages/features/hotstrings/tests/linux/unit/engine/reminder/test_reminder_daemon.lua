@@ -137,6 +137,26 @@ local function notice(kind, typed, trigger)
 	return "hotstring_reminder." .. kind .. " " .. typed .. " " .. trigger
 end
 
+helpers.describe("hotstring reminder in the daemon callbacks: the text left alone", function()
+	helpers.it("(leave-text-alone) reminds and erases nothing", function()
+		local Quiet = require("hotstrings.engine.matcher.quiet_typing")
+		Quiet.install(function() return "★" end)
+		for _, mode in ipairs({ "reminder", "strict" }) do
+			local world = daemon({ mode = mode })
+			Quiet.toggle()
+			local ok, err = pcall(world.type, "c'était ")
+			Quiet.toggle()
+			assert(ok, err)
+			world.settle()
+			helpers.assert_eq(world.state.notices, {}, mode)
+			helpers.assert_eq(world.state.field, "c'était ", mode)
+			world.type("c'était ")
+			world.settle()
+			helpers.assert_eq(#world.state.notices, 1, mode .. " is back")
+		end
+	end)
+end)
+
 helpers.describe("hotstring reminder in the daemon callbacks", function()
 	helpers.it("a text typed by hand is reminded once, and left as typed", function()
 		local world = daemon()

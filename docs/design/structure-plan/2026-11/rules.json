@@ -447,6 +447,12 @@
 			}
 		],
 		[
+			"clipboard",
+			{
+				"regex": "^clipboard_history$"
+			}
+		],
+		[
 			"updater",
 			{
 				"regex": "^(changelog|update_check|download_window|release_notes)$"

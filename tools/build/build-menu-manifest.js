@@ -39,12 +39,14 @@ import menuAvailability from '../lib/menu/menu-row-availability.cjs';
 import startupProjection from '../lib/menu/codegen-startup-tray.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
 import repoPaths from '../lib/repo-paths.cjs';
+import clipboardChoices from './clipboard-menu-choices.cjs';
 
 const { validateTiming } = await import(
 	pathToFileURL(repoPaths.abs('updater', 'data/schedule.js')).href
 );
 
 const { fillCatalogue } = products;
+const { clipboardRegistries } = clipboardChoices;
 
 const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -321,6 +323,32 @@ function cascadeMaxArrowsChoices(feature) {
 }
 
 /**
+ * Projects how many times a word is typed before it is offered: each number has its own text, since no language
+ * writes « once » and « 3 times » the same way.
+ */
+function learnTimesChoices(feature) {
+	const values = feature?.preset_values;
+	if (
+		feature?.type !== 'number' ||
+		!Array.isArray(values) ||
+		values.length < 2 ||
+		values.some(
+			(value, index) =>
+				!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])
+		) ||
+		!values.includes(feature.default) ||
+		!values.includes(feature.recommended)
+	)
+		throw new Error(
+			'hotstrings.dictionary.learn_times: presets need ascending whole numbers from 1 containing the defaults'
+		);
+	return values.map((value) => ({
+		value,
+		i18n: `menu.hotstrings.dictionary.learn_times.${value}`
+	}));
+}
+
+/**
  * Projects the Backspace undo windows (milliseconds) from their numeric
  * feature: ascending whole positive values containing the defaults, each
  * labelled with the shared millisecond unit. The free entry takes any other.
@@ -347,6 +375,9 @@ function backspaceRestoreWindowChoices(feature) {
 const { KEY } = configKeys;
 
 const CHOICE_REGISTRIES = {
+	...clipboardRegistries(() =>
+		JSON.parse(readFileSync(shared('clipboard/clipboard.json'), 'utf8'))
+	),
 	'caps_word.idle_timeout': {
 		path: KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS,
 		project: capsWordIdleTimeoutChoices
@@ -354,6 +385,10 @@ const CHOICE_REGISTRIES = {
 	[KEY.HOTSTRINGS_CASCADE_MAX_ARROWS]: {
 		path: KEY.HOTSTRINGS_CASCADE_MAX_ARROWS,
 		project: cascadeMaxArrowsChoices
+	},
+	[KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES]: {
+		path: KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
+		project: learnTimesChoices
 	},
 	'hotstrings.idle_reset': { path: KEY.HOTSTRINGS_IDLE_RESET_SECONDS, project: idleResetChoices },
 	'hotstrings.backspace_restore_window': {

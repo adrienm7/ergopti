@@ -15,9 +15,11 @@ local A, B = "/dev/input/event3", "/dev/input/event4"
 
 --- Runs a case over one held keyboard and its queued events.
 local function with_keyboard(queue, body)
-	local devices = { [A] = { queue = queue, keys = { 0, 29, 0x2ff } }, [B] = { keys = { 42 } } }
+	local devices = { [A] = { queue = queue }, [B] = {} }
 	Kernel.with_reader(devices, function(reader, kernel)
 		Kernel.hold(reader, A)
+		-- Pressed once the keyboard is taken: those held before are released first.
+		devices[A].keys, devices[B].keys = { 0, 29, 0x2ff }, { 42 }
 		body(reader, kernel, devices[A])
 	end)
 end
@@ -258,13 +260,13 @@ helpers.describe("evdev_reader held-key receipts", function()
 	helpers.it("shows the held keys in code order, up to the last one asked", function()
 		with_keyboard({}, function(reader)
 			local view = reader.pressed_keys_view(reader.capture_pressed_keys())
-			helpers.assert_eq(view, { source = A, slot = reader.KEYBOARD, generation = 1, read_epoch = 0, query_epoch = 1,
+			helpers.assert_eq(view, { source = A, slot = reader.KEYBOARD, generation = 1, read_epoch = 0, query_epoch = 2,
 				max_code = 0x2ff, down = { 0, 29, 0x2ff }, origin = "native-evdev" })
 			for _, case in ipairs({ { 0x2fe, { 0, 29 } }, { 28, { 0 } }, { 0, { 0 } } }) do
 				view = reader.pressed_keys_view(reader.capture_pressed_keys(nil, case[1]))
 				helpers.assert_eq({ view.max_code, view.down }, case)
 			end
-			helpers.assert_eq(view.query_epoch, 4, "each question has its number")
+			helpers.assert_eq(view.query_epoch, 5, "each question has its number, the grab's own first")
 		end)
 	end)
 
@@ -301,7 +303,7 @@ helpers.describe("evdev_reader held-key receipts", function()
 	helpers.it("numbers a first ordinary question like a first receipt", function()
 		with_keyboard({}, function(reader)
 			reader.pressed_keys(nil, 1)
-			helpers.assert_eq(reader.pressed_keys_view(reader.capture_pressed_keys()).query_epoch, 2)
+			helpers.assert_eq(reader.pressed_keys_view(reader.capture_pressed_keys()).query_epoch, 3)
 		end)
 	end)
 

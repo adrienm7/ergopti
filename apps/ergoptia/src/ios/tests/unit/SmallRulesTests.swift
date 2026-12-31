@@ -19,6 +19,7 @@ final class SmallRulesTests: XCTestCase {
 		XCTAssertEqual(TipWidths.most([10, 20, 90], room: 60), 30)
 		XCTAssertEqual(TipWidths.most([50, 50, 50], room: 60), 20)
 		XCTAssertNil(TipWidths.most([], room: 0))
+		XCTAssertEqual(TipWidths.all([100, 90, 300, 40], width: 320, gap: 10, fills: true), [100, 90, 110, 40])
 		XCTAssertEqual(TipWidths.all([60, 70, 270, 120], width: 230, gap: 10, fills: true), [60, 70, 80, 120])
 	}
 
@@ -86,5 +87,30 @@ final class SmallRulesTests: XCTestCase {
 		XCTAssertNil(Sum.result(of: Array(repeating: long, count: 5).joined(separator: "*") + "=", separator: ","), "too large for a number")
 		XCTAssertEqual(Sum.result(of: "3+4*2=", separator: ","), "11")
 		XCTAssertEqual(Sum.result(of: "-(1-3)/4=", separator: ","), "0,5")
+	}
+
+	/// A word is spelled when its letters come slowly; too few of them, or some that no finger typed, tell nothing.
+	func testHowAWordIsSpelled() throws {
+		let rules = try Fixtures.rules()
+		XCTAssertTrue(rules.isSpelled([0, 1, 2], letters: 3))
+		XCTAssertFalse(rules.isSpelled([0, 0.2, 0.4], letters: 3))
+		XCTAssertFalse(rules.isSpelled([0, 5], letters: 2))
+		XCTAssertFalse(rules.isSpelled([0, 5, 10], letters: 4))
+	}
+
+	/// What closes says nothing by itself: a text that holds only such signs ends no sentence.
+	func testASentenceStartsAfterItsPeriodAlone() {
+		XCTAssertTrue(KeyboardModel.startsSentence("(Oui.) "))
+		XCTAssertFalse(KeyboardModel.startsSentence("(Oui) "))
+		XCTAssertFalse(KeyboardModel.startsSentence("\") "))
+	}
+
+	/// Guillemets around nothing leave nothing.
+	func testEmptyGuillemetsAreTakenAway() throws {
+		for text in ["«»", "« »", "«\u{00A0}\u{00A0}»"] {
+			let changes = Selection.changes(text, try Fixtures.rules().selection)
+			XCTAssertEqual(changes.first?.label, "Sans « »", text)
+			XCTAssertEqual(changes.first?.text, "", text)
+		}
 	}
 }

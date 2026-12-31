@@ -139,21 +139,33 @@ final class KeyboardUITests: XCTestCase {
 
 	private func text(_ field: XCUIElement) -> String { field.value as? String ?? "" }
 
+	/// Waits for a text: a touch is over before the application shows what its key wrote, and on a busy Mac the field was read
+	/// one key too early (run 52938327436). What it holds after that time is compared, so a wrong or lost key is still seen.
+	private func expect(_ field: XCUIElement, _ wanted: String, _ why: String = "", line: UInt = #line) {
+		let isWritten = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", wanted), object: field)
+		let start = Date()
+		_ = XCTWaiter().wait(for: [isWritten], timeout: KeyboardUITests.patience)
+		// Said each time, so that a keyboard that grows slow is seen while its tests still pass.
+		let time = String(format: "%.1f s", Date().timeIntervalSince(start))
+		XCTContext.runActivity(named: "The text took \(time)") { _ in }
+		XCTAssertEqual(text(field), wanted, "\(why) (after \(time))", line: line)
+	}
+
 	func testWritesAHotstringAndTakesItBack() {
 		let field = open("try")
 		picture("letters")
 		// « bjr » on Ergopti, by the places of its keys.
 		press("KeyT")
-		XCTAssertEqual(text(field), "B", "a sentence starts with a capital")
+		expect(field, "B", "a sentence starts with a capital")
 		press("KeyC", "Semicolon")
 		picture("bar")
 		press("star")
-		XCTAssertEqual(text(field), "Bonjour ")
+		expect(field, "Bonjour ")
 		picture("hotstring")
 		press("back")
-		XCTAssertEqual(text(field), "Bonjour", "the space goes first")
+		expect(field, "Bonjour", "the space goes first")
 		press("back")
-		XCTAssertEqual(text(field), "Bjr", "the next erasing gives back what was typed")
+		expect(field, "Bjr", "the next erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
@@ -209,7 +221,7 @@ final class KeyboardUITests: XCTestCase {
 		press("enter")
 		app.buttons["page-search-close"].tap()
 		openPage("page")
-		XCTAssertEqual(text(field), "🐈")
+		expect(field, "🐈")
 	}
 
 	func testChoosesALayoutOverTheKeys() {
@@ -249,7 +261,7 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyT", "space", "KeyT", "space", "KeyT", "space")
 		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -2.5 * KeyboardUITests.eraseStep, dy: 0)))
-		XCTAssertEqual(text(field), "B ", "two words went, and the first one stays")
+		expect(field, "B ", "two words went, and the first one stays")
 	}
 
 	func testDrawsTheSizesAndTheBackup() {
@@ -300,7 +312,7 @@ final class KeyboardUITests: XCTestCase {
 	func testGivesANumberFieldItsPad() {
 		let field = open("number")
 		press("text4", "text2")
-		XCTAssertEqual(text(field), "42")
+		expect(field, "42")
 		picture("numbers")
 	}
 
@@ -322,7 +334,7 @@ final class KeyboardUITests: XCTestCase {
 		app.buttons["stand-other"].tap()
 		XCTAssertLessThan(key("back").frame.midX, right, "the keyboard went to the other side")
 		press("KeyT")
-		XCTAssertEqual(text(field), "B")
+		expect(field, "B")
 		let narrow = key("space").frame.width
 		app.buttons["stand-full"].tap()
 		XCTAssertGreaterThan(key("space").frame.width, narrow)
@@ -371,7 +383,7 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(offer.label, "bbjj")
 		picture("gray-end")
 		press("star")
-		XCTAssertEqual(text(field), "Bbjj bbjj bbjj bbjj")
+		expect(field, "Bbjj bbjj bbjj bbjj")
 	}
 
 	func testWritesWithBigKeys() {
@@ -381,12 +393,12 @@ final class KeyboardUITests: XCTestCase {
 		let sides = key("k0")
 		sides.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 			.press(forDuration: 0, thenDragTo: sides.coordinate(withNormalizedOffset: CGVector(dx: 2.5, dy: 0.5)))
-		XCTAssertEqual(text(field), "Oé", "a touch, then a slide to the right")
+		expect(field, "Oé", "a touch, then a slide to the right")
 		picture("board-honeycomb")
 		launch(layout: "board-twelve")
 		field = open("try")
 		press("k0", "k6", "k6", "k3", "k6", "k10", "k7")
-		XCTAssertEqual(text(field), "Bonjour", "the words tell which letter of each key")
+		expect(field, "Bonjour", "the words tell which letter of each key")
 		picture("board-twelve")
 	}
 
@@ -422,19 +434,19 @@ final class KeyboardUITests: XCTestCase {
 		}
 		picture("board-morse-two")
 		press("space")
-		XCTAssertEqual(text(field), "A ", "a dot and a dash")
+		expect(field, "A ", "a dot and a dash")
 		field = signal("k0", "k1") {
 			launch("\"braillePause\": 3000", layout: "board-braille")
 			return open("try")
 		}
 		picture("board-braille")
 		press("space")
-		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
+		expect(field, "B ", "the points 1 and 2, one after the other")
 		field = signal("k0", "k1", "space") {
 			launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
 			return open("try")
 		}
-		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
+		expect(field, "Bien ", "in contracted French the same points are a word")
 	}
 
 	func testDrawsTheOtherWays() {
@@ -556,6 +568,34 @@ final class KeyboardUITests: XCTestCase {
 		picture("settings-search")
 		found.tap()
 		XCTAssertTrue(app.sliders["width"].waitForExistence(timeout: KeyboardUITests.patience))
+	}
+
+	/// The page of hotstrings finds an active one by a word of its text.
+	func testFindsAHotstring() {
+		openSettings("hotstrings")
+		let search = app.searchFields.firstMatch
+		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
+		search.tap()
+		waitForTheKeys()
+		search.typeText("bonjour")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "the hotstring of the word is found")
+		picture("hotstrings-search")
+		search.typeText("zzz")
+		XCTAssertTrue(app.staticTexts["bjr★"].firstMatch.waitForNonExistence(timeout: KeyboardUITests.patience), "no hotstring holds « bonjourzzz »")
+	}
+
+	/// Who wants nothing in the backups of iOS says so among them, and the keyboard follows: the run reads in its log what iOS
+	/// was told, with and without (ios-backups.cjs).
+	func testLeavesTheBackupsOfIOS() {
+		_ = open("try")
+		launch()
+		openSettings("backup")
+		let choice = app.switches["systemBackup"].firstMatch
+		reach(choice)
+		XCTAssertEqual(choice.value as? String, "1", "the backups have it at first")
+		picture("system-backup")
+		launch("\"systemBackup\": false")
+		_ = open("try")
 	}
 
 	/// A profile says what it changes before it does, then the settings of before come back.
