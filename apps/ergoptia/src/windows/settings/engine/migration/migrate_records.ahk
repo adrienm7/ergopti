@@ -452,7 +452,14 @@ _ConfigMigrateRenderRecords(Source, Updates, DropSections, Scan := 0) {
 			Deleting := Update.HasOwnProp("Delete") && Update.Delete
 			if !Deleting {
 				RegExMatch(Scan.Lines[Record.First].Text, "^\s*", &Indent)
-				Replaced[Record.First] := Indent[0] . Record.Key . " = " . TOML_RenderValue(Update.Value)
+				; A comment beside a changed setting explains the value that leaves. The one
+				; beside the version names the key: the stamp keeps it. The version is a
+				; whole number, so the first « # » of its line opens the comment.
+				Comment := ""
+				if Section == "_meta" && Record.Key == "schema_version"
+						&& RegExMatch(Scan.Lines[Record.First].Text, "\s*#.*$", &Beside)
+					Comment := Beside[0]
+				Replaced[Record.First] := Indent[0] . Record.Key . " = " . TOML_RenderValue(Update.Value) . Comment
 					. Scan.Lines[Record.Last].Eol
 			}
 			Pending[Section].Delete(Record.Key)

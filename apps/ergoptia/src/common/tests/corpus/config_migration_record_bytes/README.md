@@ -12,7 +12,7 @@ The Windows record renderer has separate lexical and refusal regressions for
 multiline strings, table-array ownership and ambiguous quoted edited paths.
 The changed fixture has a separate expected_windows.toml: the native typed
 encoder renders a moved owned row, while Lua transports its source comment.
-Lua also keeps the comment beside the version it stamps, for it names the key;
+Both keep the comment beside the version they stamp, for it names the key;
 the comment of any other changed value leaves with the value it explained.
 All untouched bytes and logical values have identical requirements. A date
 here is an untouched opaque native literal, not native date support.
