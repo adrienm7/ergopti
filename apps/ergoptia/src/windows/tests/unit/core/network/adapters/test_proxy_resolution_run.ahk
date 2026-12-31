@@ -455,13 +455,13 @@ _ProxRun_NativeKinds() {
 	for Row in [[_ProxRun_Native("no_proxy"), "|native_direct|0"],
 			[_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"'), "http://n:8|native_proxy|0"],
 			[_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"*.example"'), "|native_bypass|0"],
-			[_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"other"'), "http://n:8|native_proxy|0"]]
+			[_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"other"'), "http://n:8|native_proxy|0"],
+			[_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"<-loopback>"'), "http://n:8|native_proxy|0"]]
 		AssertEqual(Row[2], _ProxRun_Read(Settings, Url, _ProxRun_Receipt(Row[1])), Row[1])
 	for Item in [_ProxRun_Native("no_proxy", "access_type", "3"), _ProxRun_Native("no_proxy", "proxy", '"n:8"'),
 			_ProxRun_Native("named_proxy", "access_type", "1", "proxy", '"n:8"'), _ProxRun_Native("named_proxy", "access_type", "3"),
 			_ProxRun_Native("other"), _ProxRun_Native("no_proxy", "ok", "false"),
-			_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8;m:9"'),
-			_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8"', "bypass", '"<-loopback>"')]
+			_ProxRun_Native("named_proxy", "access_type", "3", "proxy", '"n:8;m:9"')]
 		AssertEqual("ValueError|native_refused|0", _ProxRun_Read(Settings, Url, _ProxRun_Receipt(Item)), "refused: " . Item)
 	AssertEqual("ValueError|native_refused|5", _ProxRun_Read(Settings, Url,
 		_ProxRun_Receipt(_ProxRun_Native("no_proxy", "native_error", "5"))), "an error code is kept for the diagnosis")

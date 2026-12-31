@@ -25,12 +25,13 @@
 			}
 		},
 		"windows_facts": {
-			"why": "The table holds how Windows hosts, screens, scan codes or AutoHotkey itself behave.",
+			"why": "The table holds how Windows hosts, screens, scan codes, proxy settings or AutoHotkey itself behave.",
 			"tables": {
 				"hotstrings/backspace_step_vectors.json": ["macos", "linux"],
 				"keystats/composite_key_vectors.json": ["macos", "linux"],
 				"keystats/roi_lowercase_vectors.json": ["macos", "linux"],
 				"layouts/row_options_vectors.json": ["macos", "linux"],
+				"network/system_proxy_exception_vectors.json": ["macos", "linux"],
 				"tooltip/caret_monitor_vectors.json": ["macos", "linux"]
 			}
 		},
