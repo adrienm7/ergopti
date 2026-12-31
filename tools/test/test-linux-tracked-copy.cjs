@@ -41,11 +41,9 @@ try {
 			const checkout = path.join(scratch, 'checkout-with-trailing-newline\n');
 			const builder = path.join(checkout, 'tools/build/linux/build-linux-driver.sh');
 			const sentinel = path.join(checkout, 'keep');
-			fs.mkdirSync(path.dirname(builder), { recursive: true });
+			plantBuilder(builder, checkout);
 			for (const folder of ['linux/appimage', 'release'])
 				fs.mkdirSync(path.join(path.dirname(builder), '..', folder), { recursive: true });
-			fs.writeFileSync(builder, subject);
-			plantPaths(checkout);
 			fs.writeFileSync(sentinel, 'user data\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
