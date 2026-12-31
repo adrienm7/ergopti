@@ -56,8 +56,6 @@ _KMBT_Clicks() {
 	CoordMode("Mouse", "Screen")
 	MouseGetPos(&X, &Y)
 	Count := 0
-	; A timer of the driver that closes the session in between would start the count again.
-	Critical("On")
 	for Button in _KMBT_Buttons {
 		Rows := _KMBT_Press(Button)
 		AssertEqual(1, Rows.Length, Button . " writes one row")
@@ -70,12 +68,15 @@ _KMBT_Clicks() {
 		AssertEqual(Count, Keystats.session_clicks)
 	}
 }
-_KMBT_ClicksUninterrupted() {
-	try _KMBT_Clicks()
-	finally Critical("Off")
+; A release asks for a look at the window in front, which can close the session.
+_KMBT_Uninterrupted(Body) {
+	try {
+		Critical("On")
+		Body.Call()
+	} finally Critical("Off")
 }
 Test("Mouse buttons: a press and its release are one click (mouse-buttons)",
-	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_ClicksUninterrupted)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Uninterrupted.Bind(_KMBT_Clicks))))
 
 _KMBT_Drags() {
 	CoordMode("Mouse", "Screen")
@@ -98,7 +99,7 @@ _KMBT_Drags() {
 	AssertEqual("mouse_click", Rows[1]["type"], "the middle button drags nothing")
 }
 Test("Mouse buttons: a press moved far enough is a drag (mouse-buttons)",
-	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Drags)))
+	JournalHome_Run.Bind(_KMBT_Run.Bind(_KMBT_Uninterrupted.Bind(_KMBT_Drags))))
 
 _KMBT_Refused() {
 	global _Stub_AppendLogRows

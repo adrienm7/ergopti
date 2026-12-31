@@ -471,7 +471,8 @@ _LLM_Menu_SavedApiEntryCurrent(Owner, MenuOwner, Expected, Generation) {
 			return false
 		Matches := 0
 		for Entry in _LLM_Menu.Get("api_entries", []) {
-			if _LLM_MenuApiEntryGet(Entry, "Id", "") != Expected["Id"]
+			; Ids are told apart by case, as the loader does: « != » would not.
+			if _LLM_MenuApiEntryGet(Entry, "Id", "") !== Expected["Id"]
 				continue
 			Matches += 1
 			for Field in ["Id", "Name", "Provider", "BaseUrl", "Token", "Model"] {
@@ -494,7 +495,7 @@ _LLM_Menu_UpsertApiEntryCandidate(Candidate, NewEntry, EditId) {
 	if EditId != "" {
 		if (_LLM_Menu_ApiEntryIdCount(Candidate["api_entries"], EditId) != 1)
 			return false
-		if (NewEntry["Id"] != EditId
+		if (NewEntry["Id"] !== EditId
 				&& _LLM_Menu_ApiEntryIdCount(Candidate["api_entries"], NewEntry["Id"]) != 0)
 			return false
 		for Index, Entry in Candidate["api_entries"] {
@@ -2549,7 +2550,7 @@ _LLM_Menu_SetApiEntryModelCandidate(Candidate, EntryId, Model) {
 	if !_LLM_Menu_SelectApiEntryCandidate(Candidate, EntryId)
 		return false
 	for Index, Entry in Candidate["api_entries"] {
-		if _LLM_MenuApiEntryGet(Entry, "Id", "") != EntryId
+		if _LLM_MenuApiEntryGet(Entry, "Id", "") !== EntryId
 			continue
 		if !(Entry is Map)
 			return false
@@ -2570,7 +2571,7 @@ _LLM_Menu_SetApiEntryModelCandidate(Candidate, EntryId, Model) {
  */
 _LLM_Menu_ApiActiveEntryAction(EntryId, Action, *) {
 	global _LLM_Menu
-	if (_LLM_Menu.Get("api_entry_id", "") != EntryId) {
+	if (_LLM_Menu.Get("api_entry_id", "") !== EntryId) {
 		try LoggerWarn("LLM", "Refused an action on API entry '{1}': it is no longer active.", EntryId)
 		return false
 	}

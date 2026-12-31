@@ -72,8 +72,29 @@ KL_LedgerPurge_Later(One, Other) {
 	return KL_LedgerPurge_Instant(Pick(1), Pick(2))
 }
 
-; Asks for the files to be cleaned of what is not later than this instant.
+; The instant of a purge from what its row says, or "" when it tells no time. A letter
+; sorts after every date: a damaged time would remove everything there is.
+; @param Offset {Integer|String} Minutes from UTC to local time, "" for a Ts already local.
+KL_LedgerPurge_OfTimes(Ts, Offset, MetadataJson) {
+	Metadata := KL_JsonDecode(MetadataJson)
+	Utc := Metadata is Map ? Metadata.Get("utc", Ts) : Ts
+	if !KL_TimestampFields(Utc)
+		Utc := Ts
+	return _KL_LedgerPurge_Checked(KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts))
+}
+
+; An instant without the times that do not exist, or "" without a UTC one.
+_KL_LedgerPurge_Checked(Instant) {
+	Times := StrSplit(Instant . "|", "|")
+	return !KL_TimestampFields(Times[1]) ? "" : KL_LedgerPurge_Instant(Times[1], KL_TimestampFields(Times[2]) ? Times[2] : "")
+}
+
+; Asks for the files to be cleaned of what is not later than this instant. A list an
+; earlier version wrote can name a damaged one, which asks for nothing.
 KL_LedgerPurge_Ask(Instant) {
+	Instant := _KL_LedgerPurge_Checked(Instant)
+	if Instant == ""
+		return
 	Said := Keystats.ledger_purge, Asked := LTrim(Said, KLLedgerPurge.UNKNOWN)
 	Keystats.ledger_purge := (Asked == Said ? "" : KLLedgerPurge.UNKNOWN) . KL_LedgerPurge_Later(Asked, Instant)
 }
@@ -94,7 +115,10 @@ KL_LedgerPurge_AskFor(Entries) {
 ; What state.json says is left to clean.
 KL_LedgerPurge_Load(State) {
 	Asked := State.Get("ledger_purge", KLLedgerPurge.UNKNOWN)
-	return (Asked is String) && RegExMatch(Asked, "\A\??(?:[^|?]+\|[^|]+)?\z") ? Asked : KLLedgerPurge.UNKNOWN
+	if !(Asked is String) || !RegExMatch(Asked, "\A\??(?:[^|?]+\|[^|]+)?\z")
+		return KLLedgerPurge.UNKNOWN
+	Instant := LTrim(Asked, KLLedgerPurge.UNKNOWN)
+	return Instant == _KL_LedgerPurge_Checked(Instant) ? Asked : KLLedgerPurge.UNKNOWN
 }
 
 ; Cleans the files soon, on a thread of its own.
@@ -380,12 +404,8 @@ _KL_LedgerPurge_Look(Path) {
 _KL_LedgerPurge_OfRow(Row) {
 	if !IsObject(Row) || Row.table != "events_system" || !(_KL_LedgerPurge_Text(Row, "action") == KLMaintenance.TOMBSTONE_ACTION)
 		return ""
-	Ts := _KL_LedgerPurge_Text(Row, "ts"), Offset := _KL_LedgerPurge_Field(Row, "utc_offset_min")
-	Metadata := KL_JsonDecode(_KL_LedgerPurge_Text(Row, "metadata_json"))
-	Utc := Metadata is Map ? Metadata.Get("utc", Ts) : Ts
-	if !KL_TimestampFields(Utc)
-		Utc := Ts
-	return !KL_TimestampFields(Utc) ? "" : KL_LedgerPurge_Instant(Utc, IsInteger(Offset) ? KL_TimestampShift(Ts, Integer(Offset)) : Ts)
+	return KL_LedgerPurge_OfTimes(_KL_LedgerPurge_Text(Row, "ts"), _KL_LedgerPurge_Field(Row, "utc_offset_min"),
+		_KL_LedgerPurge_Text(Row, "metadata_json"))
 }
 
 ; One value of a row as the statement spells it, or "" for a column it does not name.
