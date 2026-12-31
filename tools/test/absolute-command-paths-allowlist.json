@@ -33,7 +33,7 @@
 	"pending": [
 		{
 			"file": "{ergoptia.linux}/install.sh",
-			"count": 112,
+			"count": 109,
 			"reason": "linux-installer"
 		},
 		{

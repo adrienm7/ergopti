@@ -139,6 +139,31 @@ function playPrograms(at, PATH) {
 	);
 }
 
+/** Adds what starts the installer, in the environment of its world alone. */
+function openRuns(at) {
+	const launch = (command, args, env, input) => {
+		const given = { ...at.env, ...env };
+		for (const [key, value] of Object.entries(given)) if (value === undefined) delete given[key];
+		const result = spawnSync(command, args, {
+			cwd: at.base,
+			encoding: 'utf8',
+			input,
+			env: given,
+			timeout: HANG_BOUND_MS
+		});
+		if (result.error) throw result.error;
+		return result;
+	};
+	/** Runs it from another program: no terminal. */
+	at.run = (args = [], env = {}) => launch('/bin/bash', [at.script, ...args], env, '');
+	/** Runs it in a terminal, where someone types; both outputs come together. */
+	at.typed = (args = [], env = {}, answers = '') => {
+		const command = ['/bin/bash', at.script, ...args].map(quote).join(' ');
+		const result = launch('/usr/bin/script', ['-qec', command, '/dev/null'], env, answers);
+		return { ...result, stdout: result.stdout.replaceAll('\r\n', '\n') };
+	};
+}
+
 /**
  * Plants one installer.
  * @param {{folder: Function, plant: Function}} cases The open cases.
@@ -193,27 +218,7 @@ function plantXkb({ folder, plant }, { remote = false } = {}) {
 		ERGOPTI_XKB_SYSTEM_ROOT: at.system,
 		ERGOPTI_XKB_USER_HOME: at.home
 	};
-	const launch = (command, args, env, input) => {
-		const given = { ...at.env, ...env };
-		for (const [key, value] of Object.entries(given)) if (value === undefined) delete given[key];
-		const result = spawnSync(command, args, {
-			cwd: base,
-			encoding: 'utf8',
-			input,
-			env: given,
-			timeout: HANG_BOUND_MS
-		});
-		if (result.error) throw result.error;
-		return result;
-	};
-	/** Runs it from another program: no terminal. */
-	at.run = (args = [], env = {}) => launch('/bin/bash', [at.script, ...args], env, '');
-	/** Runs it in a terminal, where someone types; both outputs come together. */
-	at.typed = (args = [], env = {}, answers = '') => {
-		const command = ['/bin/bash', at.script, ...args].map(quote).join(' ');
-		const result = launch('/usr/bin/script', ['-qec', command, '/dev/null'], env, answers);
-		return { ...result, stdout: result.stdout.replaceAll('\r\n', '\n') };
-	};
+	openRuns(at);
 	/** What the real installers were asked for: the interpreter's calls but its own checks. */
 	at.asked = () =>
 		at

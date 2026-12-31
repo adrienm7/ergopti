@@ -150,6 +150,10 @@ function receipts() {
 		assert.equal(at.run(QUICK).status, 1);
 		assert.ok(!fs.existsSync(at.command));
 	});
+}
+
+/** The steps that end before the receipt is whole. */
+function endings() {
 	const KILLED = 'kill -9 $$';
 	check('a stamp whose digest is cut short stops with the status of the installer', () => {
 		const at = plantInstaller(cases, { checkout: true });
@@ -304,6 +308,7 @@ function choices() {
 try {
 	folders();
 	receipts();
+	endings();
 	startups();
 	choices();
 } finally {
