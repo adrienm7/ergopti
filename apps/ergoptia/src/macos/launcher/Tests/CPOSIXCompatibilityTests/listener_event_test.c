@@ -145,6 +145,8 @@ static const char *mapped(const char *path)
 pid_t __real_getsid(pid_t process);
 pid_t __wrap_getsid(pid_t process)
 {
+	/* Only the caller's own session is this one: it may be process 1 of its host. */
+	if (process != 0) return -1;
 	return __real_getsid(process) + (door(CALL_GETSID) != NULL ? 1 : 0);
 }
 

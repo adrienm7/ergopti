@@ -725,12 +725,12 @@ static void nothing_kept(Owner *owner)
 	g.asked[0] = '\0';
 }
 
-/* An owner whose child is suspended, or running. */
-static Owner *owned(bool active)
+/* An owner whose child is suspended, or running, from one of the beginnings. */
+static Owner *owned_from(Kind kind, bool active)
 {
 	begin();
 	Owner *owner = NULL;
-	Request asked = request(PLAIN, &owner);
+	Request asked = request(kind, &owner);
 	CHECK(submit(&asked) == 0 && owner != NULL);
 	if (active) {
 		CHECK(ergopti_owned_program_activate(owner).active);
@@ -739,6 +739,11 @@ static Owner *owned(bool active)
 	g.asked[0] = '\0';
 	arm(SOUND, SOUND);
 	return owner;
+}
+
+static Owner *owned(bool active)
+{
+	return owned_from(PLAIN, active);
 }
 
 static void group_is(Snapshot members)
@@ -953,7 +958,8 @@ static void every_pipe_of_a_stream(void)
 	}
 }
 
-/* Two ends of one pipe would let the child talk to itself. */
+/* One pipe in two places would let the child talk to itself. Whether macOS gives both ends of a
+ * pipe one number stays a hardware check; two descriptors of one end have the same everywhere. */
 static void a_stream_has_three_pipes(void)
 {
 	static const int pairs[][2] = {{INPUT, OUTPUT}, {INPUT, ERRORS}, {OUTPUT, ERRORS}};
@@ -966,6 +972,10 @@ static void a_stream_has_three_pipes(void)
 		int *places[] = {&asked.first, &asked.second, &asked.third};
 		for (int place = 0; place < 3; ++place) if (*places[place] == pair[1]) *places[place] = pair[0];
 		refused_request(asked, EINVAL);
+		/* By its number alone: what the kernel would say of it does not matter. */
+		arm(FAILS(FCNTL, 1, FAILURE), SOUND);
+		CHECK(submit(&asked) == EINVAL);
+		nothing_kept(owner);
 		ROW("pair %zu, two descriptors of one pipe", index);
 		Descriptor *second = &g.descriptors[pair[1]];
 		second->inode = g.descriptors[pair[0]].inode;
@@ -976,7 +986,7 @@ static void a_stream_has_three_pipes(void)
 		CHECK(submit(&whole) == 0);
 		finish(owner);
 	}
-	/* One descriptor for two places is refused by its number alone, whatever its rights say. */
+	/* What the child inherits needs both its function and what it is about. */
 	begin();
 	Owner *owner = NULL;
 	Request asked = request(STREAM, &owner);
@@ -1033,6 +1043,21 @@ static void every_failing_call(void)
 				nothing_kept(owner);
 			}
 		}
+	}
+}
+
+/* The first failure is the one told: the pipes are not looked at again after it. */
+static void the_first_failure_is_told(void)
+{
+	static const Call first[] = {SETFLAGS, SETPGROUP, SETSIGDEFAULT, SETSIGMASK, ADDDUP2, INHERIT};
+	for (size_t index = 0; index < sizeof(first) / sizeof(first[0]); ++index) {
+		ROW("failure %zu", index);
+		begin();
+		Owner *owner = NULL;
+		Request asked = request(STREAM, &owner);
+		arm(FAILS(first[index], 1, FAILURE), FAILS(FSTAT, 4, EIO));
+		CHECK(submit(&asked) == FAILURE);
+		nothing_kept(owner);
 	}
 }
 
@@ -1610,6 +1635,9 @@ static const Census CENSUSES[] = {
 	{"all gone", THREE, {0}, {NONE}, 0, false},
 	{"the first replaced", THREE, {3, {651, 700, 701}}, {NONE}, 0, false},
 	{"the last replaced", THREE, {3, {650, 700, 702}}, {NONE}, 0, false},
+	/* Whether the newcomer can be looked at does not matter: the group is another one. */
+	{"the first replaced by a secret", THREE, {3, {651, 700, 701}}, {PIDINFO, 5, 0, EPERM}, 0, false},
+	{"the last replaced by a secret", THREE, {3, {650, 700, 702}}, {PIDINFO, 7, 0, EPERM}, 0, false},
 	{"process 0", {2, {700, 0}}, {2, {700, 0}}, {NONE}, EPROTO, false},
 	{"a negative process", {2, {700, -5}}, {2, {700, -5}}, {NONE}, EPROTO, false},
 	{"the same twice", {3, {650, 700, 650}}, {3, {650, 700, 650}}, {NONE}, EPROTO, false},
@@ -1684,8 +1712,9 @@ static void every_look_at_a_member(void)
 /* Four processes at most and twenty more: a list that fills the room may have been cut. */
 static void a_full_list_proves_nothing(void)
 {
-	for (int count = 23; count <= 24; ++count) {
-		Owner *owner = owned(true);
+	for (int turn = 0; turn < 2 * KINDS; ++turn) {
+		int count = 23 + turn % 2;
+		Owner *owner = owned_from((Kind)(turn / 2), true);
 		ends(3 << 8);
 		Snapshot members = {count, {CHILD}};
 		for (int index = 1; index < count; ++index) {
@@ -1844,6 +1873,14 @@ static void every_refused_session(void)
 	begin();
 	CHECK(ergopti_owned_program_create_private_session() == EPERM);
 	ASKED("setsid; ");
+	/* launchd took the process, and even shares its session: it is no parent to join. */
+	ROW("a child of launchd");
+	begin();
+	process(SELF)->parent = 1;
+	process(SELF)->session = 1;
+	add((Process){1, 0, 1, 1, RUNNING, 0, 0, 1, 1});
+	CHECK(ergopti_owned_program_create_private_session() == ESTALE);
+	ASKED("setsid; ");
 	/* Consistent answers that name nobody, or this process's own group. */
 	ROW("session 0");
 	begin();
@@ -1868,6 +1905,7 @@ static const CCase tests[] = {
 		{"every pipe of a stream", every_pipe_of_a_stream},
 		{"a stream has three pipes", a_stream_has_three_pipes},
 		{"every failing call", every_failing_call},
+		{"the first failure is told", the_first_failure_is_told},
 		{"every limit of processes", every_limit_of_processes},
 		{"only a regular file is started", only_a_regular_file_is_started},
 		{"a child born wrong is killed", a_child_born_wrong_is_killed},
