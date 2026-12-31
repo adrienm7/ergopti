@@ -231,44 +231,6 @@ helpers.describe("clipboard history on Linux: custody", function()
 		end)
 	end)
 
-	helpers.it("does not bring back what it forgot when neither its file nor its key could be deleted", function()
-		with_history(nil, function(Owner, world)
-			world.start()
-			world.copy({ text = SECRET })
-			world.pass(5)
-			local ports = Owner.service().ports
-			local delete, forget = ports.delete, ports.keys.forget
-			ports.delete = function() return false end
-			ports.keys.forget = function(done) done(false) end
-			Owner.service():forget()
-			helpers.assert_eq(#Owner.service().history.clips, 0, "they do not come back")
-			ports.delete, ports.keys.forget = delete, forget
-			world.pass(5)
-			Owner.stop()
-			world.start()
-			helpers.assert_eq(#Owner.service().history.clips, 0, "the next write took the place of the file")
-		end)
-	end)
-
-	helpers.it("writes at the stop what a refused write left", function()
-		with_history(nil, function(Owner, world)
-			world.start()
-			world.copy({ text = SECRET })
-			world.pass(5)
-			local ports = Owner.service().ports
-			local write = ports.write
-			ports.write = function() return false end
-			helpers.assert_eq(Owner.service():save(), false)
-			ports.write = write
-			Owner.service():clear()
-			Owner.service().ports.cancel(Owner.service().saving)
-			Owner.service().saving = nil
-			Owner.stop()
-			world.start()
-			helpers.assert_eq(#Owner.service().history.clips, 0, "the stop wrote what the refused write could not")
-		end)
-	end)
-
 	helpers.it("leaves nothing of what was forgotten, its key included", function()
 		with_history(nil, function(Owner, world)
 			world.start()
@@ -284,6 +246,18 @@ helpers.describe("clipboard history on Linux: custody", function()
 			end
 			helpers.assert_true(world.key ~= key, "what a recovered file was encrypted with is gone")
 			helpers.assert_eq(#Owner.service().history.clips, 0)
+		end)
+	end)
+end)
+
+helpers.describe("clipboard history on Linux: what is left behind", function()
+	require("tests.lua.clipboard_history_leftover_contract").register(helpers, function(run)
+		with_history(nil, function(Owner, world)
+			world.start()
+			world.copy({ text = SECRET })
+			world.pass(5)
+			run({ owner = function() return Owner end, settle = function() world.pass(5) end,
+				restart = function() Owner.stop(); world.start() end })
 		end)
 	end)
 end)

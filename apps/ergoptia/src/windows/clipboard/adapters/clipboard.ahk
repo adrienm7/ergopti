@@ -1247,7 +1247,7 @@ CB_TakeCopied(MostUnits, MostBytes) {
 ; @param Format {Integer}
 ; @param Bytes {Buffer}
 _CB_PutBytes(Format, Bytes) {
-	static GMEM_MOVEABLE := 2
+	static GMEM_MOVEABLE := 2 ; system-api: GlobalAlloc
 	Handle := DllCall("Kernel32\GlobalAlloc", "UInt", GMEM_MOVEABLE, "UPtr", Bytes.Size, "Ptr")
 	try {
 		Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
@@ -1271,7 +1271,7 @@ _CB_PutBytes(Format, Bytes) {
 ; @param Dib {Buffer} The same picture as a CF_DIB.
 ; @returns {Boolean}
 CB_WritePicture(Png, Dib) {
-	static CF_DIB := 8
+	static CF_DIB := 8 ; system-api: clipboard format
 	if !_CB_ResolveRestoreDebtBeforeMutation()
 		return false
 	PreviousCritical := Critical("On"), Opened := false, Changed := false, MutationId := 0
