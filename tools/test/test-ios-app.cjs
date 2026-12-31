@@ -47,10 +47,12 @@ const {
 	checkEarly,
 	checkHidden,
 	checkLines,
+	checkMemory,
 	checkOpenings,
 	checkParts,
 	checkQuiet,
-	checkTouchTimes
+	checkTouchTimes,
+	checkTurned
 } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
@@ -432,6 +434,8 @@ checkMeasured();
 checkLines();
 checkOpenings();
 checkHidden();
+checkTurned();
+checkMemory();
 checkEarly();
 checkQuiet();
 checkTouchTimes();

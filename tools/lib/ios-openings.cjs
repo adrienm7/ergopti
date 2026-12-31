@@ -18,6 +18,8 @@
  * 2. A keyboard that was hidden comes back to a field that never stopped being edited:
  *    no field asks again. In run 52839650263 iOS said that one came and none was on the
  *    screen, and the count said that nothing was lost.
+ * 3. A screen that turns has iOS say that the keyboard left and came, while ours never
+ *    goes: run 52869361115 counted four of them as lost. Ours says when it is hidden.
  * ==============================================================================
  */
 
@@ -32,10 +34,13 @@ const STEPS = Object.freeze({
 	asked: /^memory at start: /,
 	ready: /^opening (?:first|again) over /,
 	called: /^memory called: /,
-	shown: /^shown on /
+	shown: /^shown on /,
+	hidden: /^memory hidden: /
 });
 /** Those the application says, which has a process of its own. */
 const OF_THE_APP = new Set(['touched', 'came']);
+/** What tells that ours is no more on the screen: it is hidden, or another field asks for a keyboard. */
+const AWAY = new Set(['hidden', 'touched']);
 /** What the keyboard reads once it is drawn, which made it later when it came before. */
 const LATER = /^(?:\d+ emojis of \d+ read|read after the drawing) in /;
 const SECOND = 1000;
@@ -49,6 +54,17 @@ function stepsOf(log) {
 	});
 }
 
+/** The same without the hiding of ours, each with whether ours was on the screen then, as it says itself. */
+function ourSteps(log) {
+	let isOurs = false;
+	return stepsOf(log)
+		.map((said) => {
+			isOurs = said.step === 'shown' || (isOurs && !AWAY.has(said.step));
+			return { ...said, isOurs };
+		})
+		.filter(({ step }) => step !== 'hidden');
+}
+
 /** Whether a step begins an opening: a keyboard kept by iOS is shown again without being made, and only the field does. */
 function isFirst(step, last) {
 	if (step === 'touched') return true;
@@ -59,14 +75,15 @@ function isFirst(step, last) {
 /**
  * Reads the openings of a log.
  * @param {string} log Lines of « log show --style compact », in order.
- * @returns {Array<{at: string, pid?: string, touched?: number, came?: number, asked?: number, ready?: number, called?: number, shown?: number}>} Each
- *   opening: when it began as the log writes it, the process of our keyboard, and the time of each step it reached.
+ * @returns {Array<{at: string, pid?: string, touched?: number, came?: number, asked?: number, ready?: number, called?: number, shown?: number, stayed?: boolean}>} Each
+ *   opening: when it began as the log writes it, the process of our keyboard, the time of each step it reached, and
+ *   whether ours was on the screen all along.
  */
 function openingsOf(log) {
 	const openings = [];
 	/** Whether the last keyboard was hidden: whatever comes next is another opening. */
 	let isHidden = false;
-	for (const { at, pid, step } of stepsOf(log)) {
+	for (const { at, pid, step, isOurs } of ourSteps(log)) {
 		if (step === 'left') {
 			isHidden = true;
 			continue;
@@ -77,6 +94,8 @@ function openingsOf(log) {
 		if (step === 'came' && !begins) continue;
 		const opening = begins ? { at } : last;
 		if (begins) openings.push(opening);
+		// Only a keyboard that begins an opening gets here.
+		if (step === 'came') opening.stayed = isOurs;
 		isHidden = false;
 		opening[step] ??= Date.parse(`${at.replace(' ', 'T')}Z`);
 		if (!OF_THE_APP.has(step)) opening.pid = pid;
@@ -106,6 +125,8 @@ function verdictOf(opening) {
 	const from = beganAt(opening);
 	const after = (step) => `${step} after ${((opening[step] - from) / SECOND).toFixed(1)} s`;
 	const reached = ['asked', 'ready', 'shown'].filter((step) => opening[step] !== undefined);
+	if (opening.stayed && opening.shown === undefined)
+		return `opening at ${opening.at}, ours was there all along: the screen turned`;
 	const [, end] = ENDS.find(([step]) => opening[step] !== undefined) ?? [
 		null,
 		'iOS never asked for ours'
@@ -136,6 +157,6 @@ function earlyOf(log) {
 }
 
 /** The openings our keyboard was not shown for. */
-const lostOf = (openings) => openings.filter(({ shown }) => shown === undefined);
+const lostOf = (openings) => openings.filter(({ shown, stayed }) => shown === undefined && !stayed);
 
 module.exports = Object.freeze({ STEPS, beganAt, earlyOf, lostOf, openingsOf, verdictOf });

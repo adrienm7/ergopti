@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
+const { memoryOf } = require('../../lib/ios-memory.cjs');
 const { quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { FIGURES, PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
@@ -67,6 +68,7 @@ function checkOpenings() {
 function checkHidden() {
 	const app = (time, said) => line(time, said, 'App[41:c2]');
 	const came = 'a keyboard came, 339 high';
+	const hidden = 'memory hidden: 48726 KB, at most 58022 KB';
 	const back = openingsOf(
 		[
 			field('59:14.946'),
@@ -74,11 +76,13 @@ function checkHidden() {
 			line('59:15.722', start),
 			line('59:15.901', shown),
 			app('59:15.953', 'a keyboard came, 397 high'),
+			line('59:35.100', hidden),
 			app('59:35.403', 'the keyboard left'),
 			app('59:40.786', came),
 			app('59:40.793', came),
 			line('59:40.827', shown),
 			app('59:41.283', 'a keyboard came, 414 high'),
+			line('59:55.100', hidden),
 			app('59:55.283', 'the keyboard left'),
 			app('59:57.404', came),
 			app('59:57.409', came)
@@ -104,6 +108,71 @@ function checkHidden() {
 	assert.equal(beganAt(back[2]), Date.parse('2026-12-30T14:59:57.404Z'));
 }
 
+/** A screen that turns has iOS say the same while ours stays, as run 52869361115 wrote it; the next field is another. */
+function checkTurned() {
+	const app = (time, said) => line(time, said, 'App[41:c2]');
+	const turned = openingsOf(
+		[
+			field('18:31.696'),
+			line('18:32.375', start),
+			line('18:32.517', shown),
+			app('18:35.903', 'the keyboard left'),
+			app('18:36.096', 'a keyboard came, 343 high'),
+			app('18:36.436', 'a keyboard came, 343 high'),
+			field('18:40.000')
+		].join('\n')
+	);
+	assert.deepEqual(turned.map(verdictOf), [
+		`${at('18:31.696')}, asked after 0.7 s, shown after 0.8 s, it came`,
+		`${at('18:36.096')}, ours was there all along: the screen turned`,
+		`${at('18:40.000')}, iOS never asked for ours`
+	]);
+	assert.deepEqual(lostOf(turned), [turned[2]]);
+}
+
+/** More than one engine after the tests is a keyboard that was closed: what holds it is kept, or why it is not known. */
+function checkMemory() {
+	const heap = (engines) =>
+		`   1   1536  1536.0   KeyboardViewController  Swift   Keyboard\n   ${engines}    448   224.0   WordService   Swift   Keyboard`;
+	const measured = (engines, trace) => {
+		const [asked, kept, told] = [[], {}, []];
+		const answers = {
+			pgrep: '595\n',
+			footprint: 'phys_footprint: 61 MB\nother',
+			'-s': heap(engines),
+			'-addresses': '0x105c: KeyboardViewController (1536 bytes)\nnothing else'
+		};
+		const run = (...args) => {
+			asked.push(args.join(' '));
+			if (args[1] === 'leaks') return trace();
+			return answers[args.find((word) => word in answers)];
+		};
+		const count = memoryOf('tested', {
+			run,
+			keep: (name, text) => (kept[name] = text),
+			say: (text) => told.push(text)
+		});
+		return { count, kept, asked, told };
+	};
+	const one = measured(1);
+	assert.equal(one.count, 1);
+	assert.deepEqual(Object.keys(one.kept), ['memory-tested', 'heap-tested']);
+	assert.equal(one.told[0], 'memory tested: phys_footprint: 61 MB');
+	const two = measured(2, () => 'held by iOS');
+	assert.equal(two.count, 2);
+	assert.equal(two.asked.at(-1), 'sudo leaks --traceTree=0x105c 595');
+	assert.equal(two.kept['holders-tested'], 'held by iOS');
+	// It ends with 1 when it finds any leak, and has said everything.
+	const found = measured(2, () => {
+		throw Object.assign(new Error('ended with 1'), { stdout: 'held by a timer' });
+	});
+	assert.equal(found.kept['holders-tested'], 'held by a timer');
+	const silent = measured(2, () => {
+		throw new Error('no such tool');
+	});
+	assert.deepEqual([silent.count, silent.kept['holders-tested']], [2, 'not known: no such tool']);
+}
+
 /** What is read before the keys are drawn is told, and both programs write what these checks read. */
 function checkEarly() {
 	// The first one is as the run before wrote it: the emojis were read between the views and the drawing.
@@ -118,7 +187,13 @@ function checkEarly() {
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
 	const controller = read('keyboard', 'KeyboardViewController.swift');
 	assert.match(controller, /super\.viewDidAppear\(animated\)\n\t*Opening\.tell\(\)/);
-	for (const said of ['log("at start")', 'log("called")', 'notice("shown on ', 'opening.log(over:'])
+	for (const said of [
+		'log("at start")',
+		'log("called")',
+		'log("hidden")',
+		'notice("shown on ',
+		'opening.log(over:'
+	])
 		assert.ok(controller.includes(said), `the keyboard says ${said}`);
 	const watch = read('app', 'KeyboardWatch.swift');
 	for (const said of ['a field waits for a keyboard', 'the keyboard left', 'a keyboard came, '])
@@ -239,6 +314,8 @@ async function checkQuiet() {
 module.exports = Object.freeze({
 	checkEarly,
 	checkHidden,
+	checkTurned,
+	checkMemory,
 	checkLines,
 	checkOpenings,
 	checkParts,

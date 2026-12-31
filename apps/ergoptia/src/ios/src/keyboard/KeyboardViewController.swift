@@ -314,6 +314,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		Memory.log("hidden")
 		defer { RunLines.keep() }
 		Pace.log()
 		speech.stop()

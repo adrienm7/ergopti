@@ -45,6 +45,7 @@ import { keepLines, pictures, summary } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
+const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
 const { quiet, quietOf } = lib('quiet-mac.cjs');
@@ -289,28 +290,18 @@ function crashes(name) {
 }
 
 /**
- * Says what our keyboard holds in memory, as iOS counts it before it ends a keyboard that holds too much.
- * A simulator's programs are programs of the Mac, whose own tool measures them.
+ * Says what our keyboard holds in memory (ios-memory.cjs).
  * @param {string} moment What had just happened.
  * @returns {number} How many word services are alive: one for the keyboard open now, or none.
  */
 function measure(moment) {
+	const options = { encoding: 'utf8', timeout: MINUTE * MAC.slower, maxBuffer: MAX_OUTPUT };
 	try {
-		const run = (...args) =>
-			execFileSync(args[0], args.slice(1), { encoding: 'utf8', timeout: MINUTE * MAC.slower });
-		const pid = run('pgrep', '-n', '-f', 'Keyboard.appex/Keyboard').trim();
-		const report = run('sudo', 'footprint', '-p', pid);
-		fs.writeFileSync(path.join(RESULTS, `memory-${moment}.log`), report);
-		const lines = report.split('\n').filter((line) => /phys_footprint/.test(line));
-		console.log(`memory ${moment}: ${lines.map((line) => line.trim()).join(', ')}`);
-		// Which objects are alive: a keyboard closed long ago should not be.
-		const heap = run('sudo', 'heap', '-s', pid);
-		fs.writeFileSync(path.join(RESULTS, `heap-${moment}.log`), heap);
-		const ours = heap
-			.split('\n')
-			.filter((line) => /KeyboardViewController|KeyboardView|WordService/.test(line));
-		console.log(ours.join('\n'));
-		return Number(/^\s*(\d+)\s.*\sWordService\s/m.exec(heap)?.[1] ?? 0);
+		return memoryOf(moment, {
+			run: (program, ...args) => execFileSync(program, args, options),
+			keep: (name, text) => fs.writeFileSync(path.join(RESULTS, `${name}.log`), text),
+			say: console.log
+		});
 	} catch (error) {
 		console.error(`memory ${moment}: not measured, ${error.message}`);
 		return 0;

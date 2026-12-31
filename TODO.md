@@ -149,7 +149,9 @@ it only shrinks.
       Second, ready and never shown: XCTest was questioning the application, whose main thread stood still for 5 to
       17 s, and iOS stopped waiting. The tests now ask once the keyboard said it is there: close this when a run on
       Intel loses none that way, otherwise read its `*-lost-*.log`. Third, hidden by its own key, it did not come back
-      the third time: `testComesBackEachTimeItWasHidden` does it ten times. Try it on a real iPhone, twenty times.
+      the third time: `testComesBackEachTimeItWasHidden` does it ten times. Try it on a real iPhone, twenty times. It came back ten
+      times out of ten on a calm Mac (run 52869361115). Last, a keyboard made and never shown stays in memory, 0.2 to
+      0.4 MB each: read who holds it in `holders-*.log` of the next run that keeps one.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.
