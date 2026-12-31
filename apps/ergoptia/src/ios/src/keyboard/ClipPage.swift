@@ -7,11 +7,6 @@ import UIKit
 /// first, a search finds one by its words or by what it is, and the button at the end of each opens what else can be done
 /// with it. Several may be chosen and pasted together.
 final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
-	/// How the copies are shown, a setting both phones share.
-	private enum Style: String {
-		case cards, lines, days
-	}
-
 	/// The least width of a card, and the lines it shows.
 	private static let cardWidth: CGFloat = 170
 	private static let cardLines = 3
@@ -60,26 +55,15 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		@available(*, unavailable)
 		required init?(coder: NSCoder) { fatalError("no storyboard here") }
 
-		/// What a card shows.
-		struct Face {
-			let text: String
-			var kind: String?
-			var symbol: String?
-			var image: UIImage?
-			/// Its rank among those chosen to be pasted together.
-			var rank: Int?
-			var hasMore = true
-		}
-
 		/// - Parameter actions: What replaces the card once its button was pressed, or nil while it was not.
-		func show(_ face: Face, lines: Int, look: Look, actions: [UIView]?, open: @escaping () -> Void) {
+		func show(_ face: ClipShelf.Face, image: UIImage?, lines: Int, look: Look, actions: [UIView]?, open: @escaping () -> Void) {
 			self.open = open
 			let dress = look.palette.dress(face.rank == nil ? .character : .shift, isActive: face.rank != nil)
 			label.text = face.text
 			label.numberOfLines = lines
 			label.textColor = UIColor(dress.ink)
-			picture.image = face.image
-			picture.isHidden = face.image == nil
+			picture.image = image
+			picture.isHidden = image == nil
 			more.configuration?.baseForegroundColor = UIColor(dress.ink)
 			more.isHidden = !face.hasMore
 			let symbol = face.rank.map { "\($0).circle.fill" } ?? face.symbol
@@ -96,7 +80,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 			row.isHidden = actions != nil
 			isAccessibilityElement = actions == nil
 			accessibilityTraits = face.rank == nil ? .button : [.button, .selected]
-			accessibilityLabel = [face.symbol == "pin.fill" ? "Épinglé" : nil, face.kind, face.text].compactMap { $0 }.joined(separator: ", ")
+			accessibilityLabel = face.spoken
 		}
 	}
 
@@ -106,33 +90,21 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	var onChange: ((Clips) -> Void)?
 	/// What stands between the copies pasted together was chosen.
 	var onJoin: ((String) -> Void)?
-	private var clips: Clips
-	private let style: Style
-	private let cleans, masks: Bool
-	private var join: Int
+	private var shelf: ClipShelf { didSet { showChoice() } }
 	private let empty: String
-	private var sections: [(title: String, clips: [Clips.Clip])] = []
-	/// The copy whose actions are shown, the private ones shown in clear, and the text whose parts take the place of the list.
-	private var opened: String?
-	private var unmasked = Set<String>()
-	private var whole: String? { didSet { showChoice() } }
-	/// Those chosen to be pasted together, in their order; nil while none is being chosen.
-	private var chosen: [String]? { didSet { showChoice() } }
+	private var sections: [ClipShelf.Section] = []
 	private let grid: UICollectionView
 	private let choose = UIButton(type: .system)
 	private let sort = UIButton(type: .system)
 	private let bin = UIButton(type: .system)
 	private let together = UIStackView()
-	/// The pinned copies while the user puts them in order, and the copy being named.
-	private var order: ClipOrder? { didSet { showChoice() } }
-	private var named: String?
+	/// The pinned copies while the user puts them in order.
+	private var order: ClipOrder?
 
 	/// - Parameter notice: What to say when there is nothing to show, for instance that iOS asks for full access.
 	init(clips: Clips, settings: Settings, notice: String, look: Look) {
-		(self.clips, empty) = (clips, notice)
-		style = Style(rawValue: settings.text("clipStyle")) ?? .cards
-		(cleans, masks) = (settings.flag("clipClean"), settings.flag("clipSensitiveMask"))
-		join = clips.rules.joins.firstIndex { $0.id == settings.text("clipJoin") } ?? 0
+		shelf = ClipShelf(clips: clips, settings: settings)
+		empty = notice
 		let layout = UICollectionViewFlowLayout()
 		(layout.minimumInteritemSpacing, layout.minimumLineSpacing) = (PageView.gap, PageView.gap)
 		layout.sectionInset = UIEdgeInsets(top: 0, left: PageView.gap, bottom: PageView.gap, right: PageView.gap)
@@ -140,7 +112,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		super.init(look: look, hint: Texts.Clips.search, buttons: [choose, sort, bin], footer: together)
 		dress(choose, "checkmark.circle", Texts.Clips.choose, "clips-choose") { [weak self] in
 			self?.endOrder()
-			self?.chosen = self?.chosen == nil ? [] : nil
+			self?.shelf.choose()
 			self?.fill()
 		}
 		dress(sort, "arrow.up.arrow.down", Texts.Clips.order, "clips-order") { [weak self] in self?.putInOrder() }
@@ -173,52 +145,28 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	}
 
 	override func fill() {
-		let found = clips.found(asked)
-		let pinned = found.filter(\.isPinned)
-		let others = found.filter { !$0.isPinned }
-		if let whole {
-			sections = [(Texts.Clips.parts, clips.rules.parts(of: whole).map { Clips.Clip(part: $0.text) })]
-		} else if let named {
-			sections = [(Texts.Clips.named, clips.all.filter { $0.id == named })]
-		} else if style == .days {
-			sections = pinned.isEmpty ? [] : [("Épinglés", pinned)]
-			for clip in others {
-				let day = ClipPage.day(clip.at)
-				if sections.last?.title == day { sections[sections.count - 1].clips.append(clip) } else { sections.append((day, [clip])) }
-			}
-		} else {
-			sections = [("", found)]
-		}
 		if search != nil { endOrder() }
-		let isEmpty = whole == nil && found.isEmpty
-		grid.backgroundView = isEmpty ? notice(asked.isEmpty ? empty : Texts.Clips.noneWith.with("asked", asked)) : nil
-		(choose.isEnabled, bin.isEnabled) = (!clips.all.isEmpty, !clips.all.isEmpty)
-		// One alone has no order.
-		sort.isHidden = clips.pinned.count < 2
-		together.isHidden = (chosen == nil && whole == nil && order == nil) || search != nil
+		sections = shelf.sections(asked)
+		grid.backgroundView = shelf.notice(asked, empty: empty).map { notice($0) }
+		(choose.isEnabled, bin.isEnabled) = (!shelf.isEmpty, !shelf.isEmpty)
+		sort.isHidden = !shelf.hasOrder
+		together.isHidden = shelf.foot(isSearching: search != nil) == .nothing
 		grid.reloadData()
 	}
 
-	/// « Aujourd’hui », « Hier », then the date.
-	private static func day(_ at: Double) -> String {
-		let format = DateFormatter()
-		format.locale = Locale(identifier: "fr_FR")
-		(format.dateStyle, format.timeStyle, format.doesRelativeDateFormatting) = (.full, .none, true)
-		let day = format.string(from: Date(timeIntervalSinceReferenceDate: at))
-		return day.prefix(1).uppercased() + day.dropFirst()
+	/// Writes the first text found.
+	override func entered() { if let first = sections.first?.clips.first { give(shelf.take(first)) } }
+
+	private func give(_ taken: ClipShelf.Taken) {
+		switch taken {
+		case .text(let text): onText?(text)
+		case .picture(let picture): onPicture?(picture)
+		}
 	}
 
-	/// Writes the first text found.
-	override func entered() { if let first = sections.first?.clips.first { take(first) } }
-
-	private func given(_ clip: Clips.Clip) -> String { cleans && clip.isSensitive != true ? clips.rules.clean(clip.text) : clip.text }
-
-	private func take(_ clip: Clips.Clip) { if let picture = clip.picture { onPicture?(picture) } else { onText?(given(clip)) } }
-
-	private func change(_ act: (inout Clips) -> Void) {
-		act(&clips)
-		opened = nil
-		onChange?(clips)
+	private func change(_ act: (inout ClipShelf) -> Void) {
+		act(&shelf)
+		onChange?(shelf.clips)
 		fill()
 	}
 
@@ -226,69 +174,61 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 
 	private func showChoice() {
 		for view in together.arrangedSubviews { view.removeFromSuperview() }
-		if whole != nil {
-			return together.addArrangedSubview(
+		switch shelf.foot(isSearching: false) {
+		case .nothing: break
+		case .back:
+			together.addArrangedSubview(
 				button("arrow.uturn.backward", Texts.Clips.back, id: "clips-back") { [weak self] in
-					self?.whole = nil
+					self?.shelf.leaveParts()
 					self?.fill()
 				})
-		}
-		if order != nil {
-			return together.addArrangedSubview(
+		case .orderDone:
+			together.addArrangedSubview(
 				button("checkmark", Texts.Clips.orderDone, id: "clips-order-done") { [weak self] in
 					self?.endOrder()
 					self?.fill()
 				})
+		case .choice(let paste, let join):
+			together.addArrangedSubview(
+				worded(paste, "clips-paste") { [weak self] in if let pasted = self?.shelf.pasted { self?.onText?(pasted) } })
+			together.addArrangedSubview(
+				worded(join, "clips-join") { [weak self] in if let join = self?.shelf.changeJoin() { self?.onJoin?(join) } })
 		}
-		guard let chosen else { return }
-		let joins = clips.rules.joins
-		let texts = chosen.compactMap { id in clips.all.first { $0.id == id } }.map(given)
-		for (title, id, act) in [
-			(texts.isEmpty ? Texts.Clips.pick : "Coller (\(texts.count))", "clips-paste", { [weak self] in
-				if !texts.isEmpty { self?.onText?(texts.joined(separator: joins[self?.join ?? 0].text)) }
-			}),
-			(joins[join].name, "clips-join", { [weak self] in
-				guard let self else { return }
-				join = (join + 1) % joins.count
-				onJoin?(joins[join].id)
-				showChoice()
-			})
-		] as [(String, String, () -> Void)] {
-			var configuration = UIButton.Configuration.plain()
-			configuration.title = title
-			configuration.titleLineBreakMode = .byTruncatingTail
-			configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
-			let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in act() })
-			button.accessibilityIdentifier = id
-			together.addArrangedSubview(button)
-		}
+	}
+
+	private func worded(_ title: String, _ id: String, _ act: @escaping () -> Void) -> UIButton {
+		var configuration = UIButton.Configuration.plain()
+		configuration.title = title
+		configuration.titleLineBreakMode = .byTruncatingTail
+		configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
+		let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in act() })
+		button.accessibilityIdentifier = id
+		return button
 	}
 
 	// ======= Names and order =======
 
 	/// Asks how to call a copy. The list shows it alone meanwhile.
 	private func name(_ clip: Clips.Clip) {
-		opened = nil
-		ask(Texts.Clips.name, clip.name ?? "") { [weak self] name in self?.change { $0.name(clip.id, name) } }
-		named = clip.id
+		ask(Texts.Clips.name, clip.name ?? "") { [weak self] name in self?.change { $0.name(clip, name) } }
+		// Opening the question ends the one before it.
+		_ = shelf.act(.name, on: clip)
 		fill()
 	}
 
 	override func close() {
-		named = nil
+		shelf.endName()
 		super.close()
 	}
 
 	/// Shows the pinned copies as lines to move, in place of the cards until the user is done.
 	private func putInOrder() {
-		guard order == nil else { return }
-		(whole, chosen, opened) = (nil, nil, nil)
-		let list = ClipOrder(
-			clips.pinned.map { .init(id: $0.id, text: face($0).text) }, look: look)
+		guard let lines = shelf.order() else { return }
+		let list = ClipOrder(lines, look: look)
 		list.onMove = { [weak self] id, place in
 			guard let self else { return }
-			clips.move(id, to: place)
-			onChange?(clips)
+			shelf.move(id, to: place)
+			onChange?(shelf.clips)
 		}
 		order = list
 		fillBody(list)
@@ -296,9 +236,9 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	}
 
 	private func endOrder() {
-		guard let list = order else { return }
-		list.removeFromSuperview()
+		order?.removeFromSuperview()
 		order = nil
+		shelf.endOrder()
 	}
 
 	// ======= Emptying =======
@@ -313,27 +253,19 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let format = ByteCountFormatter()
 		format.countStyle = .file
 		let title = UILabel()
-		title.text = "\(clips.all.count) copies, \(format.string(fromByteCount: Int64(ClipStore.weight(clips))))"
+		title.text = "\(shelf.clips.all.count) copies, \(format.string(fromByteCount: Int64(ClipStore.weight(shelf.clips))))"
 		title.textAlignment = .center
 		title.textColor = UIColor(look.palette.inkOnBack)
 		column.addArrangedSubview(title)
 		func answer(_ text: String, _ id: String, _ act: @escaping () -> Void) {
-			var configuration = UIButton.Configuration.plain()
-			configuration.title = text
-			configuration.baseForegroundColor = UIColor(look.palette.inkOnBack)
-			let button = UIButton(
-				configuration: configuration,
-				primaryAction: UIAction { [weak column] _ in
+			column.addArrangedSubview(
+				worded(text, id) { [weak column] in
 					column?.removeFromSuperview()
 					act()
 				})
-			button.accessibilityIdentifier = id
-			column.addArrangedSubview(button)
 		}
-		if clips.all.contains(where: { $0.picture != nil && !$0.isPinned }) {
-			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in
-				self?.change { clips in for clip in clips.all where clip.picture != nil && !clip.isPinned { clips.remove(clip.id) } }
-			}
+		if shelf.hasPictures {
+			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in self?.change { $0.forgetPictures() } }
 		}
 		answer(Texts.Clips.clear, "clips-empty") { [weak self] in
 			ClipStore.forgetDamaged(Date())
@@ -346,51 +278,33 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 
 	// ======= Cards =======
 
-	private func isMasked(_ clip: Clips.Clip) -> Bool { masks && clip.isSensitive == true && !unmasked.contains(clip.id) }
-
-	private func face(_ clip: Clips.Clip) -> Cell.Face {
-		let kind = clips.kind(clip)
-		let name = kind == .text ? nil : clips.rules.name(kind)
-		let rank = chosen?.firstIndex(of: clip.id).map { $0 + 1 }
-		let symbol = clip.isPinned ? "pin.fill" : clip.isSensitive == true ? "lock.fill" : nil
-		if let picture = clip.picture {
-			let image = isMasked(clip) ? nil : ClipStore.small(picture, side: PageView.target * 1.5 * max(1, traitCollection.displayScale))
-			return .init(text: clip.name ?? clips.rules.name(.image), symbol: symbol, image: image, rank: rank, hasMore: chosen == nil)
-		}
-		let line = (clip.name.map { "\($0) → " } ?? "") + given(clip).trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
-		return .init(
-			text: isMasked(clip) ? Clips.dots : line, kind: name, symbol: symbol, rank: rank, hasMore: chosen == nil && whole == nil)
+	/// A picture as small as its card.
+	private func image(_ face: ClipShelf.Face) -> UIImage? {
+		face.picture.flatMap { ClipStore.small($0, side: PageView.target * 1.5 * max(1, traitCollection.displayScale)) }
 	}
 
-	private func actions(_ clip: Clips.Clip) -> [UIView] {
-		var all = [
-			button(clip.isPinned ? "pin.slash" : "pin", clip.isPinned ? Texts.Clips.unpin : "Épingler", id: "clip-pin") { [weak self] in
-				self?.change { $0.pin(clip.id, !clip.isPinned) }
-			}
-		]
-		if isMasked(clip) {
-			all.append(
-				button("eye", "Afficher", id: "clip-show") { [weak self] in
-					self?.unmasked.insert(clip.id)
-					self?.opened = nil
-					self?.fill()
-				})
-		} else if clip.picture == nil, !clips.rules.parts(of: given(clip)).isEmpty {
-			all.append(
-				button("text.magnifyingglass", Texts.Clips.pastePart, id: "clip-parts") { [weak self] in
-					guard let self else { return }
-					(whole, opened) = (given(clip), nil)
-					fill()
-				})
+	private func act(_ act: ClipShelf.Act, on clip: Clips.Clip) {
+		if act == .name || act == .rename { return name(clip) }
+		if shelf.act(act, on: clip) { onChange?(shelf.clips) }
+		fill()
+	}
+
+	private func button(_ act: ClipShelf.Act, of clip: Clips.Clip) -> UIView {
+		let (symbol, name, id) = ClipPage.said(act)
+		return button(symbol, name, id: id) { [weak self] in self?.act(act, on: clip) }
+	}
+
+	private static func said(_ act: ClipShelf.Act) -> (symbol: String, name: String, id: String) {
+		switch act {
+		case .pin: return ("pin", "Épingler", "clip-pin")
+		case .unpin: return ("pin.slash", Texts.Clips.unpin, "clip-pin")
+		case .show: return ("eye", "Afficher", "clip-show")
+		case .parts: return ("text.magnifyingglass", Texts.Clips.pastePart, "clip-parts")
+		case .name: return ("character.cursor.ibeam", "Nommer", "clip-name")
+		case .rename: return ("character.cursor.ibeam", Texts.Clips.rename, "clip-name")
+		case .forget: return ("trash", Texts.Clips.forget, "clip-forget")
+		case .back: return ("xmark", Texts.Clips.backToOne, "clip-back")
 		}
-		all.append(button("character.cursor.ibeam", clip.name == nil ? "Nommer" : Texts.Clips.rename, id: "clip-name") { [weak self] in self?.name(clip) })
-		return all + [
-			button("trash", Texts.Clips.forget, id: "clip-forget") { [weak self] in self?.change { $0.remove(clip.id) } },
-			button("xmark", Texts.Clips.backToOne, id: "clip-back") { [weak self] in
-				self?.opened = nil
-				self?.fill()
-			}
-		]
 	}
 
 	// ======= List =======
@@ -402,21 +316,19 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
 		let cell = collectionView.dequeueReusableCell(withReuseIdentifier: Cell.id, for: indexPath) as! Cell
 		let clip = sections[indexPath.section].clips[indexPath.item]
-		let isOpen = opened == clip.id && whole == nil && chosen == nil
-		cell.show(face(clip), lines: style == .cards ? ClipPage.cardLines : 1, look: look, actions: isOpen ? actions(clip) : nil) { [weak self] in
-			self?.opened = clip.id
+		let face = shelf.face(clip)
+		let actions = shelf.isOpen(clip) ? shelf.acts(clip).map { button($0, of: clip) } : nil
+		cell.show(face, image: image(face), lines: shelf.style == .cards ? ClipPage.cardLines : 1, look: look, actions: actions) { [weak self] in
+			self?.shelf.open(clip)
 			self?.fill()
 		}
-		cell.accessibilityCustomActions = whole != nil ? nil : [
-			UIAccessibilityCustomAction(name: clip.isPinned ? Texts.Clips.unpin : "Épingler") { [weak self] _ in
-				self?.change { $0.pin(clip.id, !clip.isPinned) }
-				return true
-			},
-			UIAccessibilityCustomAction(name: Texts.Clips.forget) { [weak self] _ in
-				self?.change { $0.remove(clip.id) }
+		let spoken: [ClipShelf.Act] = shelf.foot(isSearching: false) == .back ? [] : [clip.isPinned ? .unpin : .pin, .forget]
+		cell.accessibilityCustomActions = spoken.map { act in
+			UIAccessibilityCustomAction(name: ClipPage.said(act).name) { [weak self] _ in
+				self?.act(act, on: clip)
 				return true
 			}
-		]
+		}
 		return cell
 	}
 
@@ -436,21 +348,17 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		_ collectionView: UICollectionView, layout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath
 	) -> CGSize {
 		let room = max(PageView.target, collectionView.bounds.width - 2 * PageView.gap)
-		let columns = style == .cards ? max(1, floor((room + PageView.gap) / (ClipPage.cardWidth + PageView.gap))) : 1
+		let columns = shelf.style == .cards ? max(1, floor((room + PageView.gap) / (ClipPage.cardWidth + PageView.gap))) : 1
 		let width = floor((room - (columns - 1) * PageView.gap) / columns)
-		let isCard = style == .cards
+		let isCard = shelf.style == .cards
 		// What can be done with a copy takes the whole line: each button keeps the size a finger needs.
-		let isOpen = opened == sections[indexPath.section].clips[indexPath.item].id && chosen == nil && whole == nil
+		let isOpen = shelf.isOpen(sections[indexPath.section].clips[indexPath.item])
 		return CGSize(width: isOpen ? room : width, height: isCard ? CGFloat(ClipPage.cardLines) * ClipPage.lineHeight + 2 * PageView.gap : PageView.target)
 	}
 
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 		collectionView.deselectItem(at: indexPath, animated: false)
-		let clip = sections[indexPath.section].clips[indexPath.item]
-		guard chosen != nil else { return opened == clip.id ? () : take(clip) }
-		// A picture is pasted alone.
-		if clip.picture != nil { return }
-		if let place = chosen?.firstIndex(of: clip.id) { chosen?.remove(at: place) } else { chosen?.append(clip.id) }
+		if let taken = shelf.tap(sections[indexPath.section].clips[indexPath.item]) { return give(taken) }
 		fill()
 	}
 }

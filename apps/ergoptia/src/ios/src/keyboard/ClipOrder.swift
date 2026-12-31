@@ -7,18 +7,12 @@ import UIKit
 final class ClipOrder: UITableView, UITableViewDataSource, UITableViewDelegate {
 	private static let id = "line"
 
-	/// What a line shows: the name of the copy, or what it is.
-	struct Line {
-		let id: String
-		let text: String
-	}
-
 	/// A line took another place.
 	var onMove: ((_ id: String, _ place: Int) -> Void)?
-	private var lines: [Line]
+	private var lines: [ClipShelf.Line]
 	private let look: Look
 
-	init(_ lines: [Line], look: Look) {
+	init(_ lines: [ClipShelf.Line], look: Look) {
 		(self.lines, self.look) = (lines, look)
 		super.init(frame: .zero, style: .plain)
 		backgroundColor = UIColor(look.palette.back)
@@ -46,7 +40,7 @@ final class ClipOrder: UITableView, UITableViewDataSource, UITableViewDelegate {
 	}
 
 	/// The two arrows of a line.
-	private func arrows(_ line: Line, _ ink: UIColor) -> UIView {
+	private func arrows(_ line: ClipShelf.Line, _ ink: UIColor) -> UIView {
 		let row = UIStackView(frame: CGRect(x: 0, y: 0, width: 2 * PageView.target, height: PageView.target))
 		row.distribution = .fillEqually
 		for (symbol, name, id, step) in [("chevron.up", "Monter", "clip-up", -1), ("chevron.down", "Descendre", "clip-down", 1)] {
