@@ -397,7 +397,7 @@
 			"private": false,
 			"options": [],
 			"opens": "dictation",
-			"platforms": ["android", "ios"]
+			"platforms": ["android"]
 		},
 		{
 			"id": "keyboards",
@@ -409,7 +409,7 @@
 			"private": false,
 			"options": [],
 			"opens": "keyboards",
-			"platforms": ["android", "ios"]
+			"platforms": ["android"]
 		},
 		{
 			"id": "next_theme",
@@ -441,6 +441,16 @@
 			"id": "apps",
 			"platform": "ios",
 			"reason": "iOS does not tell a keyboard in which application it writes."
+		},
+		{
+			"id": "dictation",
+			"platform": "ios",
+			"reason": "A dictation of our own would need the permission to use the microphone; the one of iOS cannot be opened from outside its keyboard."
+		},
+		{
+			"id": "keyboards",
+			"platform": "ios",
+			"reason": "iOS lets no application open its list of keyboards."
 		}
 	],
 	"options": {
