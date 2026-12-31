@@ -77,6 +77,10 @@ _LTE_Run(Body) {
 		_LLM_TokenExchange_PostFn := (Request, OnAnswer) => Posts.Push(Map("request", Request, "answer", OnAnswer))
 		_LOGGER_INFO_ENABLED := true
 		LoggerSetTestSink((Line) => Lines.Push(Line))
+		; What an earlier test left waiting asks now, and is not counted.
+		_LTE_Pump()
+		_LLM_TokenExchange_ResetForTest()
+		Posts.Length := 0, Lines.Length := 0
 		Body(Posts, Lines)
 	} finally {
 		; An exchange still waiting for its turn is sent to the seam: past this point
@@ -121,6 +125,18 @@ _LTE_NothingOutlivesTheFixture() {
 	AssertEqual(0, Late.Length, "an exchange left waiting was sent after its test")
 }
 Test("LLM token exchange: a fixture leaves no exchange waiting for a later test", _LTE_NothingOutlivesTheFixture)
+
+; Nor does one that an earlier test left waiting reach a fixture.
+_LTE_NothingEntersTheFixture() {
+	SetTimer(() => (_LLM_TokenExchange_PostFn.Call(Map(), 0), LoggerInfo("LLM.remote", "a late line")), -1)
+	_LTE_Run(Body)
+	Body(Posts, Lines) {
+		_LTE_Pump()
+		AssertEqual(0, Posts.Length, "a request of an earlier test was counted")
+		AssertEqual(0, Lines.Length, "and so was its line")
+	}
+}
+Test("LLM token exchange: a fixture counts no exchange of an earlier test", _LTE_NothingEntersTheFixture)
 
 _LTE_AssertNoSecret(Lines) {
 	for Line in Lines {

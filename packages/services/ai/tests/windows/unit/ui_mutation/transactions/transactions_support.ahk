@@ -284,6 +284,8 @@ _TXM_Api(Options := Map()) {
 	Retained := Options.Get("retained", false)
 	Callee(Name, Default) => _TXM_Spy(Rows, Name, Options.Get(Name, Default))
 	Argument(Name, Default) => Options.Has("arg." . Name) ? Options["arg." . Name] : Default
+	; A timer of another test would be heard here as a line or a call of this one.
+	TestTimersHold(SetTimer, true)
 	try {
 		Seams.Logs(Run.lines)
 		Seams.Stub(AiOffVariant_ScheduleRefresh, _TXM_Spy([], "refresh"))
@@ -321,6 +323,7 @@ _TXM_Api(Options := Map()) {
 		_PathsFile := SavedPaths
 		_LLM_Menu_ApiPrivateAuthorityGeneration := SavedGeneration
 		_LMT_RestoreFixture(Previous)
+		TestTimersHold(SetTimer, false)
 	}
 	return Run
 }

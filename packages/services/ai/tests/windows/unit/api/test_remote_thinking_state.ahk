@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -36,7 +38,8 @@ _LRTS_Table() {
 		. ' {"models": ["*"], "controls": [{"kind": "toggle", "intent": "off"}]}]}'
 }
 
-; Runs Body(Lines) on private thinking stores, then puts the driver's back.
+; Runs Body(Lines) on private thinking stores, then puts the driver's back. No timer
+; of another test runs meanwhile: its lines would be counted here.
 _LRTS_Run(Body) {
 	global LLM_THINKING_FAMILIES, _LLM_ThinkingRefused, _LLM_RemoteCapabilities, _LLM_Remote_RetryOf, _LLM_Remote_Async
 	global LLM_REMOTE_READY_PING_DEADLINE_MS, _LLM_AuxOwners, _LOGGER_TEST_SINK, _LOGGER_INFO_ENABLED, _LOGGER_DEBUG_ENABLED
@@ -57,7 +60,7 @@ _LRTS_Run(Body) {
 		_LOGGER_INFO_ENABLED := true
 		_LOGGER_DEBUG_ENABLED := true
 		LoggerSetTestSink((Line) => Lines.Push(Line))
-		Body(Lines)
+		TestTimersHeld(() => Body(Lines))
 	} finally {
 		_LRRP_RetireOwners()
 		_LOGGER_TEST_SINK := Saved.Sink
