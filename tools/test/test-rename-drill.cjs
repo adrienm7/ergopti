@@ -42,11 +42,12 @@ const kinds = new Set(
 assert.equal(kinds.size, 2, 'the movable roots include served and unserved ones');
 
 // A module root's folder is its name, so no movable root is one, and the drill
-// refuses to move one (the corpus module once broke every drill run).
-for (const id of repoPaths.manifest.movable)
+// refuses to move one (the corpus module once broke every drill run). The application
+// alone is both: the loop above proves that its folder keeps its name.
+for (const id of repoPaths.manifest.movable.filter((movable) => movable !== repoPaths.APP_ID))
 	assert(!fs.existsSync(repoPaths.abs(id, 'module.json')), `${id} is a module root`);
-const moduleRoot = Object.keys(repoPaths.ids).find((id) =>
-	fs.existsSync(repoPaths.abs(id, 'module.json'))
+const moduleRoot = Object.keys(repoPaths.ids).find(
+	(id) => id !== repoPaths.APP_ID && fs.existsSync(repoPaths.abs(id, 'module.json'))
 );
 assert(moduleRoot, 'some manifest id names a module root');
 assert.throws(() => drillTarget(moduleRoot, '1'), /is a module root/);

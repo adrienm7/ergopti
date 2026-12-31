@@ -96,7 +96,8 @@ function fixedRoots() {
  * inside the folder that serves it, so it stays published (at a new URL) and
  * the generators that derive its URLs from the map still resolve it; any other
  * root keeps its own name in a throwaway folder, since the application's folder is
- * the application's name. A module root never moves: its folder is its name.
+ * the application's name. A module root never moves, since its folder is its name;
+ * the application is the one that does, because it keeps that name.
  * @param {string} id A movable root id.
  * @param {string} suffix The run's unique suffix.
  * @returns {string} Repository-relative target path.
@@ -106,7 +107,7 @@ function drillTarget(id, suffix) {
 	const root = repoPaths.rel(id);
 	// A module's folder is its name (the module manifest check): moving it renames
 	// the npm package, which is a module rename, not a path move.
-	if (fs.existsSync(path.join(repoPaths.REPO_ROOT, root, 'module.json')))
+	if (id !== repoPaths.APP_ID && fs.existsSync(path.join(repoPaths.REPO_ROOT, root, 'module.json')))
 		throw new Error(
 			`${id} (${root}) is a module root; remove it from the manifest's movable list.`
 		);
