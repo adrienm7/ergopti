@@ -1896,24 +1896,10 @@
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
 			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
-			"original": "type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b",
-			"replacement": "false",
-			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
-		},
-		{
-			"file": "{metrics}/src/common/privacy/vault_codec.lua",
-			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
 			"reason": "Both callers give two texts, so the type tests are never true and the lengths alone decide."
-		},
-		{
-			"file": "{metrics}/src/common/privacy/vault_codec.lua",
-			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
 		},
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
