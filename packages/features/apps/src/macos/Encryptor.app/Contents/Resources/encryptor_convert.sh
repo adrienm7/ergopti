@@ -144,14 +144,19 @@ if [ "$mode" = decrypt ]; then
 	fi
 fi
 
-stage=$(mktemp "$(dirname "$output")/.$(basename "$output").XXXXXX") || {
-	echo "encryptor_convert.sh: cannot create a stage next to the output" >&2
-	exit 73
-}
+stage=
 envelope=
 cleanup() {
 	rm -f "$stage"
 	[ -n "$envelope" ] && rm -f "$envelope"
+}
+# A stopped conversion takes its stage away: while decrypting, it is clear text.
+trap 'cleanup; exit 129' HUP
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
+stage=$(mktemp "$(dirname "$output")/.$(basename "$output").XXXXXX") || {
+	echo "encryptor_convert.sh: cannot create a stage next to the output" >&2
+	exit 73
 }
 # Refuses: removes what this run created and exits 1.
 refuse() {

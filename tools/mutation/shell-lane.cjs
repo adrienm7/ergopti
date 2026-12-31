@@ -82,6 +82,21 @@ function commandOf(file) {
 	return [process.execPath, file];
 }
 
+/** The shell a script names in its first line, bash where it names none. */
+function shellOf(text) {
+	const zsh = /^#![ \t]*(?:\S*\/env[ \t]+)?(?:\S*\/)?zsh(?:\s|$)/.test(text);
+	return zsh ? 'zsh' : bashExecutable();
+}
+
+/** Whether a script's own shell can read it: the syntax of zsh is not that of bash. */
+function parses(input) {
+	const shell = shellOf(input);
+	const { error, status } = spawnSync(shell, ['-n'], { input });
+	// A shell that is not there says nothing of the mutant: it must not pass for invalid.
+	if (error) throw new Error(`the shell lane needs ${shell} to read this script: ${error.message}`);
+	return status === 0;
+}
+
 /**
  * The `unshare` command line running another command behind the guard.
  * @param {string[]} command What to run.
@@ -174,7 +189,7 @@ class ShellLane {
 	}
 
 	loads(texts) {
-		return texts.map((input) => spawnSync(bashExecutable(), ['-n'], { input }).status === 0);
+		return texts.map((input) => parses(input));
 	}
 
 	/** Runs one check in a worker's sandbox; its whole process group ends with it. */

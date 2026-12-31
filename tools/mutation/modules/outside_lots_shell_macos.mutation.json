@@ -1,0 +1,863 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "shell",
+			"mutate": [
+				"{ergoptia.macos}/ai/engine/*.sh",
+				"{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/*.sh",
+				"!{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_shortcut.sh",
+				"{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/*.sh"
+			],
+			"tests": [
+				"{tools.test}/**/*test*.cjs",
+				"{tools.test}/**/*test*.py",
+				"{tools}/diagnostics/*test*.py"
+			]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh"],
+			"tests": ["{tools.test}/shipped_shell/apps_*.test.cjs"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
+			"source": "case \"$interpreter\" in \"$ROOT/python/\"*) ;; *) exit 78 ;; esac",
+			"original": "exit 78",
+			"replacement": "exit 0",
+			"reason": "native_bootstrap_python ends with the same test on the same path and returns 78: no other interpreter gets here."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-managed-pyobjc.sh",
+			"source": "[ ! -L \"$link_dir\" ] && [ -d \"$link_dir\" ] || exit 78",
+			"original": "[ -d \"$link_dir\" ]",
+			"replacement": "true",
+			"reason": "mkdir -p just succeeded on this path and the test before says it is no link, so it is a folder."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "set -o pipefail 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "pipefail is known to every bash since 3.0, so this never fails: the guard covers a shell that no installer runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "set -o pipefail 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "pipefail is known to every bash since 3.0, so this never fails: the guard covers a shell that no installer runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -x /usr/bin/xattr ] && [ -e \"$1\" ]; then",
+			"original": "[ -x /usr/bin/xattr ]",
+			"replacement": "true",
+			"reason": "Without the command, starting it fails with its message discarded and its status ignored, which is what skipping it does."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "OPAQUE_NETWORK_PAC_PROBE_URLS=\"\"",
+			"original": "OPAQUE_NETWORK_PAC_PROBE_URLS=\"\"",
+			"replacement": ":",
+			"reason": "route_origins_for_client prints nothing when it fails, and the assignment that failed already stored that empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "for candidate in \"$(command -v uv 2>/dev/null || true)\" \"${UV_INSTALL_DIR:+$UV_INSTALL_DIR/uv}\" \\",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The status of a substitution in the word list of a for loop is ignored: a missing uv gives the same empty word."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "for candidate in \"$(command -v uv 2>/dev/null || true)\" \"${UV_INSTALL_DIR:+$UV_INSTALL_DIR/uv}\" \\",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The status of a substitution in the word list of a for loop is ignored, and true prints nothing: the word is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "log_error \"Could not remove the owned MLX bootstrap workspace: $work\" || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "It only counts when stderr cannot be written: the cleanup then ends with 1 in place of another failure, which retry_network treats alike and could only name on that stderr."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "log_error \"Could not remove the owned MLX bootstrap workspace: $work\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A command that fails before the end of an && list never triggers errexit, so the next line runs as with ||."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "log_error \"Refusing to remove an unverified MLX bootstrap workspace: $work\" || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "It only counts when stderr cannot be written: the cleanup then ends with 1 in place of another failure, which retry_network treats alike and could only name on that stderr."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "log_error \"Refusing to remove an unverified MLX bootstrap workspace: $work\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A command that fails before the end of an && list never triggers errexit, so the next line runs as with ||."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "trap - EXIT INT TERM HUP",
+			"original": "trap - EXIT INT TERM HUP",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "A subshell starts without the traps of its parent, so there is none to take away."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "identity=\"$(/usr/bin/stat -f '%d:%i' \"$work\")\" || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "The EXIT trap finds an identity it cannot verify and turns a status of 0 into 1."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -z \"$SYSTEM_PYTHON\" ] && [ -x \"$candidate_python\" ] && ! lacks_native_slice \"$candidate_python\" \\",
+			"original": "[ -x \"$candidate_python\" ]",
+			"replacement": "true",
+			"reason": "A file that cannot be started also fails the version check that follows, its message discarded, so it is not chosen."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "trap - EXIT INT TERM HUP",
+			"original": "trap - EXIT INT TERM HUP",
+			"replacement": ":",
+			"occurrence": 3,
+			"reason": "A subshell starts without the traps of its parent, so there is none to take away."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "identity=\"$(/usr/bin/stat -f '%d:%i' \"$work\")\" || exit 1",
+			"original": "exit 1",
+			"replacement": "exit 0",
+			"reason": "The EXIT trap finds an identity it cannot verify and turns a status of 0 into 1."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if ! native_offline_bootstrap; then use_uv_route_origins; apply_system_network opaque || exit $?; fi",
+			"original": " || exit",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "What is left passes a word the function does not read; it still returns 78, on which errexit ends the script."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if ! native_offline_bootstrap; then use_uv_route_origins; apply_system_network opaque || exit $?; fi",
+			"original": " || exit",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "What is left passes a word the function does not read; it still returns 78, on which errexit ends the script."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ ! -e \"$leftover\" ] && [ ! -L \"$leftover\" ]; then",
+			"original": "[ ! -L \"$leftover\" ]",
+			"replacement": "true",
+			"reason": "venv_is_removable refused every link before this loop, so a name that does not exist here is no dangling link."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ \"$VENV_NOT_NATIVE\" = \"0\" ] && [ -x \"$VENV_DIR/bin/python\" ] && [ -f \"$SYNC_HASH_FILE\" ]; then",
+			"original": "[ -f \"$SYNC_HASH_FILE\" ]",
+			"replacement": "true",
+			"reason": "Without the marker, cat fails with its message discarded and the empty text never equals a fingerprint."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if ! native_offline_bootstrap; then use_uv_route_origins; apply_system_network opaque || exit $?; fi",
+			"original": " || exit",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "What is left passes a word the function does not read; it still returns 78, on which errexit ends the script."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "mv \"$ROLLBACK_VENV\" \"$VENV_DIR\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -e \"$STAGING_VENV\" ]; then rm -rf \"$STAGING_VENV\"; fi",
+			"original": "[ -e \"$STAGING_VENV\" ]",
+			"replacement": "true",
+			"reason": "rm -rf of a folder that is not there does nothing and succeeds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then rm -rf \"$ROLLBACK_VENV\"; fi",
+			"original": "[ -e \"$ROLLBACK_VENV\" ]",
+			"replacement": "true",
+			"reason": "rm -rf of a folder that is not there does nothing and succeeds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "trap - EXIT INT TERM HUP",
+			"original": "trap - EXIT INT TERM HUP",
+			"replacement": ":",
+			"occurrence": 5,
+			"reason": "Both candidate folders are gone by now, so the cleanup left armed finds nothing to do and keeps the status 0."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "set -o pipefail 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "pipefail is known to every bash since 3.0, so this never fails: the guard covers a shell that no installer runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "set -o pipefail 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "pipefail is known to every bash since 3.0, so this never fails: the guard covers a shell that no installer runs."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "\"$(command -v uv 2>/dev/null || true)\"; do",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The status of a substitution in the word list of a for loop is ignored: a missing uv gives the same empty word."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "\"$(command -v uv 2>/dev/null || true)\"; do",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The status of a substitution in the word list of a for loop is ignored, and true prints nothing: the word is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -x \"$VENV_DIR/bin/python\" ] && [ -f \"$SYNC_HASH_FILE\" ] && ! lacks_native_slice \"$VENV_DIR/bin/python\" \\",
+			"original": "[ -f \"$SYNC_HASH_FILE\" ]",
+			"replacement": "true",
+			"reason": "Without the marker, cat fails with its message discarded and the empty text never equals a fingerprint."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "&& [ \"$(cat \"$SYNC_HASH_FILE\" 2>/dev/null || true)\" = \"$DEPS_FINGERPRINT\" ]; then",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The status of a substitution used as a word of a test is ignored; the text is empty either way."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "&& [ \"$(cat \"$SYNC_HASH_FILE\" 2>/dev/null || true)\" = \"$DEPS_FINGERPRINT\" ]; then",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The status of a substitution used as a word of a test is ignored, and true prints nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "OPAQUE_NETWORK_PAC_PROBE_URLS=\"\"",
+			"original": "OPAQUE_NETWORK_PAC_PROBE_URLS=\"\"",
+			"replacement": ":",
+			"reason": "route_origins_for_client prints nothing when it fails, and the assignment that failed already stored that empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "apply_system_network opaque || exit $?",
+			"original": " || exit",
+			"replacement": "",
+			"reason": "What is left passes a word the function does not read; it still returns 78, on which errexit ends the script."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ \"$PYTHON_FOR_VENV\" = \"$PYTHON_REQUEST\" ] && [ -x \"$candidate_python\" ] \\",
+			"original": "[ -x \"$candidate_python\" ]",
+			"replacement": "true",
+			"reason": "A file that cannot be started also fails the version check that follows, its message discarded, so it is not chosen."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "IFS=\"$saved_ifs\"",
+			"original": "IFS=\"$saved_ifs\"",
+			"replacement": ":",
+			"reason": "Nothing after the loop expands an unquoted value holding a space or a colon: the only one is a single option."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then",
+			"original": "[ -e \"$ROLLBACK_VENV\" ]",
+			"replacement": "true",
+			"reason": "Without that folder, the move fails and is ignored, or the removal of nothing succeeds: no file changes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "mv \"$ROLLBACK_VENV\" \"$VENV_DIR\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -e \"$STAGING_VENV\" ]; then rm -rf \"$STAGING_VENV\"; fi",
+			"original": "[ -e \"$STAGING_VENV\" ]",
+			"replacement": "true",
+			"reason": "rm -rf of a folder that is not there does nothing and succeeds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -x /usr/bin/xattr ]; then /usr/bin/xattr -dr com.apple.quarantine \"$STAGING_VENV\" 2>/dev/null || true; fi",
+			"original": "[ -x /usr/bin/xattr ]",
+			"replacement": "true",
+			"reason": "Without the command, starting it fails with its message discarded and its status ignored, which is what skipping it does."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -x /usr/bin/xattr ]; then /usr/bin/xattr -dr com.apple.quarantine \"$STAGING_VENV\" 2>/dev/null || true; fi",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then rm -rf \"$ROLLBACK_VENV\"; fi",
+			"original": "[ -e \"$ROLLBACK_VENV\" ]",
+			"replacement": "true",
+			"reason": "rm -rf of a folder that is not there does nothing and succeeds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mtplx-deps.sh",
+			"source": "trap - EXIT INT TERM HUP",
+			"original": "trap - EXIT INT TERM HUP",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "Both candidate folders are gone by now, so the cleanup left armed finds nothing to do and keeps the status 0."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-ollama-deps.sh",
+			"source": "set -eu",
+			"original": "-eu",
+			"replacement": "-e",
+			"reason": "The only expansions that could be unset have a default, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-ollama-native-deps.sh",
+			"source": "if [ ! -x \"${ERGOPTI_BOOTSTRAP_PYTHON:-}\" ]; then",
+			"original": "[ ! -x \"${ERGOPTI_BOOTSTRAP_PYTHON:-}\" ]",
+			"replacement": "true",
+			"reason": "The variable was unset five lines above, so the test is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
+			"source": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
+			"original": "NATIVE_BOOTSTRAP_SAVED_TRAPS=\"\"",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "No installer sets a handler for these signals: the text stored is empty, or ignores again what was ignored already, and restoring it twice changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/native_python_bootstrap.sh",
+			"source": "[ ! -L \"$directory\" ] && [ -d \"$directory\" ] || return 78",
+			"original": "[ -d \"$directory\" ]",
+			"replacement": "true",
+			"reason": "mkdir -p just succeeded on each of these paths and the test before says none is a link, so each is a folder."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "if [ \"$code\" -lt 32 ]; then",
+			"original": "-lt",
+			"replacement": "-le",
+			"reason": "It only adds the space, written as \\u0020, which every JSON reader reads as the same space."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -n \"$stage\" ] || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "An empty stage equals none of the listed ones, so the loop ends on the same status 1."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -x /usr/sbin/scutil ] || return 1",
+			"original": "[ -x /usr/sbin/scutil ]",
+			"replacement": "true",
+			"reason": "Starting the missing command fails with its message discarded, and the caller only asks whether this failed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -x /usr/sbin/scutil ] || return 1",
+			"original": "[ -x /usr/sbin/scutil ] || return 1",
+			"replacement": ":",
+			"reason": "Starting the missing command fails with its message discarded, and the caller only asks whether this failed."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -x /usr/sbin/scutil ] || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "Called in a condition, outside errexit, the function goes on to start the missing command, which fails the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "DIAG=\"${8:-/dev/null}\"",
+			"original": "/dev/null",
+			"replacement": "",
+			"reason": "An empty name is no regular file, so the next lines replace it by /dev/null."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "trap - EXIT",
+			"original": "trap - EXIT",
+			"replacement": ":",
+			"reason": "zsh starts a subshell without the EXIT trap of its parent, so there is none to take away."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "IFS=' '",
+			"original": "IFS=' '",
+			"replacement": ":",
+			"reason": "IFS only joins several words here, and every call gives one."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or has a default before it is read, and zsh itself sets HOME when the environment lacks it."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "log_signal_status=$?",
+			"original": "log_signal_status=$?",
+			"replacement": ":",
+			"reason": "kill -l is a builtin of zsh and knows XFSZ on macOS and Linux: this branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "printf 'Error: cannot determine the log file-size signal number\\n' >&2",
+			"original": "printf 'Error: cannot determine the log file-size signal number\\n' >&2",
+			"replacement": ":",
+			"reason": "kill -l is a builtin of zsh and knows XFSZ on macOS and Linux: this branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "printf 'Error: invalid log file-size signal number: %s\\n' \"$LOG_XFSZ_SIGNAL\" >&2",
+			"original": "printf 'Error: invalid log file-size signal number: %s\\n' \"$LOG_XFSZ_SIGNAL\" >&2",
+			"replacement": ":",
+			"reason": "kill -l prints a number for a signal it knows, and it knows XFSZ: this branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "exit 1",
+			"original": "exit 1",
+			"replacement": "exit 0",
+			"reason": "kill -l prints a number for a signal it knows, and it knows XFSZ: this branch is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "iconutil -c iconset \"$ICON_PATH\" -o \"$ICONSET_TMP\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "python3 - \"$ICON_PATH\" \"$BASE_PNG\" <<'CUSTOMICONEOF' 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "iconutil -c iconset \"$SRC_ICNS\" -o \"$ICONSET_TMP\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "python3 - \"$SOURCE_APP\" \"$BASE_PNG\" <<'NSWSEOF' || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "qlmanage -t -s 1024 -o \"$TMPDIR_WORK\" \"$TMPDIR_WORK/fb.svg\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "cp \"$(ls \"$TMPDIR_WORK\"/*.png 2>/dev/null | head -1)\" \"$BASE_PNG\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "python3 - \"$BASE_PNG\" \"$TINTED_PNG\" \"$R_INT\" \"$G_INT\" \"$B_INT\" \"$ICON_MODE\" <<'TINTEOF' || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "sips -z \"$sz\" \"$sz\" \"$TINTED_PNG\" --out \"$ICONSET/${name}.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "cp \"$TINTED_PNG\" \"$ICONSET/icon_512x512@2x.png\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "if [[ \"${APPCLONER_SKIP_STUB:-0}\" != \"1\" ]]; then",
+			"original": "0",
+			"replacement": "",
+			"reason": "Neither 0 nor nothing is the 1 it is compared with."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "/usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity dict\" \"$INFO_PLIST\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "/usr/libexec/PlistBuddy -c \"Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true\" \"$INFO_PLIST\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "if [[ \"${APPCLONER_PWA_DONE:-0}\" != \"1\" ]]; then",
+			"original": "0",
+			"replacement": "",
+			"reason": "Neither 0 nor nothing is the 1 it is compared with."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "codesign --force --sign - \"$DEST\" >> \"$DIAG\" 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "\"$LSR\" -f \"$DEST\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "codesign -dv --verbose=2 \"$DEST\" 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "\"$LSR\" -dump 2>/dev/null | grep -A 3 \"$UNIQUE_ID\" | head -20 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/clone_app.sh",
+			"source": "write_bundle_receipt \"$DEST\" || exit \"$?\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "On success it exits 0 on the last line, as the script does; on failure it is the last command, and its status is the script's."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The only pipeline starts with an ls whose failure is guarded and gives the same empty name."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "qlmanage -t -s 1024 -o \"$TMPDIR_WORK\" \"$SVG\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "\"$LSR\" -u \"$BUNDLE_DIR\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "\"$LSR\" -f -r \"$BUNDLE_DIR\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "killall Dock 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/make_icon.sh",
+			"source": "killall Finder 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+			"source": "trap - EXIT",
+			"original": "trap - EXIT",
+			"replacement": ":",
+			"reason": "This runs as the EXIT trap, which neither zsh nor bash starts again on the exit that ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+			"source": "echo \"Error: reserved bundle ownership changed; refusing cleanup: $DEST\" >&2 || cleanup_failed=1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The next line sets the same flag whether the sentence could be written or not."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+			"source": "echo \"Error: cannot inspect reserved bundle ownership; refusing cleanup: $DEST\" >&2 || cleanup_failed=1",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The next line sets the same flag whether the sentence could be written or not."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+			"source": "echo \"Error: reserved bundle ownership changed; refusing cleanup: $DEST\" >&2 || cleanup_failed=1",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The next line sets the same flag whether the sentence could be written or not."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"source": "iv=${iv%%[!0-9A-Fa-f]*}",
+			"original": "iv=${iv%%[!0-9A-Fa-f]*}",
+			"replacement": ":",
+			"reason": "The iv is the last line OpenSSL prints and the substitution drops its end of line, so nothing follows the digits."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"source": "total=$((total + 0))",
+			"original": "total=$((total + 0))",
+			"replacement": ":",
+			"reason": "It only takes the spaces of the macOS wc away, and the arithmetic that reads the value ignores them."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"source": "size=$((size + 0))",
+			"original": "size=$((size + 0))",
+			"replacement": ":",
+			"reason": "It only takes the spaces of the macOS wc away, and the arithmetic that reads the value ignores them."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"source": "stage=",
+			"original": "stage=",
+			"replacement": ":",
+			"reason": "No command runs between the traps and the assignment that names the stage, and an interrupted substitution stores an empty name first: only a signal within these microseconds could tell."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+			"source": "envelope=",
+			"original": "envelope=",
+			"replacement": ":",
+			"occurrence": 2,
+			"reason": "The file it names was removed on the line before; the later rm -f of a missing file says nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/make_icon.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/make_icon.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The only pipeline starts with an ls whose failure is guarded and gives the same empty name."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/make_icon.sh",
+			"source": "qlmanage -t -s 1024 -o \"$TMPDIR_WORK\" \"$SVG\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/Encryptor.app/Contents/Resources/make_icon.sh",
+			"source": "-f \"$BUNDLE_DIR\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command fails, the last status is not zero, but a command list ending in && is outside errexit, so the script goes on as with ||; when it succeeds, true changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "UV_BIN=\"\"",
+			"original": "UV_BIN=\"\"",
+			"replacement": ":",
+			"reason": "The next line assigns it in every case, and nothing reads it in between."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/ensure-mlx-deps.sh",
+			"source": "if [ -e \"$ROLLBACK_VENV\" ]; then",
+			"original": "[ -e \"$ROLLBACK_VENV\" ]",
+			"replacement": "true",
+			"reason": "Without that folder, the move fails and is ignored, or the removal of nothing succeeds: no file changes."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/engine/network-retry.sh",
+			"source": "[ -n \"$stage\" ] || return 1",
+			"original": "[ -n \"$stage\" ] || return 1",
+			"replacement": ":",
+			"reason": "An empty stage equals none of the listed ones, so the loop ends on the same status 1."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "qlmanage -t -s 1024 -o \"$TMPDIR_WORK\" \"$SVG\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 16 16 \"$PNG\" --out \"$ICONSET/icon_16x16.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 32 32 \"$PNG\" --out \"$ICONSET/icon_16x16@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 32 32 \"$PNG\" --out \"$ICONSET/icon_32x32.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 64 64 \"$PNG\" --out \"$ICONSET/icon_32x32@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 128 128 \"$PNG\" --out \"$ICONSET/icon_128x128.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 256 256 \"$PNG\" --out \"$ICONSET/icon_128x128@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 256 256 \"$PNG\" --out \"$ICONSET/icon_256x256.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 512 512 \"$PNG\" --out \"$ICONSET/icon_256x256@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "sips -z 512 512 \"$PNG\" --out \"$ICONSET/icon_512x512.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "cp \"$PNG\" \"$ICONSET/icon_512x512@2x.png\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "iconutil -c icns \"$ICONSET\" -o \"$ICONFILE\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When the command succeeds, true changes nothing; when it fails, a list ending in && is outside errexit, so the script goes on as with ||."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "write_bundle_receipt \"$DEST\" || exit \"$?\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "It is the last line: a receipt that is written ends the script with 0 either way, and one that fails gives its own status to the list, which is that of the script."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "Each pipeline starts with the printf of the shell and its last program decides; the one that lists images ends with || true."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "raw_lc=\"$(printf '%s' \"$raw\" | tr '[:upper:]' '[:lower:]')\"",
+			"original": "raw_lc=\"$(printf '%s' \"$raw\" | tr '[:upper:]' '[:lower:]')\"",
+			"replacement": ":",
+			"reason": "Nothing reads raw_lc: the next line lowers the name again by itself."
+		},
+		{
+			"file": "{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+			"source": "san=\"$base\"",
+			"original": "san=\"$base\"",
+			"replacement": ":",
+			"reason": "The title case above turns every « .app » into « .App », so no name still ends in .app and this branch is never taken."
+		}
+	]
+}

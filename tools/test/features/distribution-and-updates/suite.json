@@ -840,6 +840,66 @@
 			"args": ["tools/test/test-prior-release-retry.cjs"],
 			"repro": "npm run test:prior-release-retry",
 			"requires": ["pwsh"]
+		},
+		{
+			"id": "app-cloner-clone-script",
+			"ordinal": 1486,
+			"name": "the clone script of App Cloner runs whole: identity, profile, icon, launcher, Dock entry, and nothing left by a failure",
+			"cmd": "node",
+			"args": ["tools/test/test_app_cloner_clone_script.cjs"],
+			"repro": "npm run test:app-cloner-clone-script",
+			"requires": ["zsh"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-app-icon-scripts",
+			"ordinal": 1487,
+			"name": "the icon builders of App Cloner and Encryptor draw every size and never replace an icon by half of one",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_app_icon_scripts.cjs"],
+			"repro": "npm run test:macos-app-icon-scripts",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "encryptor-conversion-refusals",
+			"ordinal": 1488,
+			"name": "an Encryptor conversion that fails or is stopped leaves the folder as it was",
+			"cmd": "node",
+			"args": ["tools/test/test_encryptor_conversion_refusals.cjs"],
+			"repro": "npm run test:encryptor-conversion-refusals",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "app-cloner-bundle-ownership",
+			"ordinal": 1494,
+			"name": "the cleanup of App Cloner removes only the bundle it made",
+			"cmd": "node",
+			"args": ["tools/test/test_app_cloner_bundle_ownership.cjs"],
+			"repro": "npm run test:app-cloner-bundle-ownership",
+			"requires": ["zsh"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "app-cloner-clone-icon",
+			"ordinal": 1495,
+			"name": "a clone gets the best icon there is, tinted when it can be",
+			"cmd": "node",
+			"args": ["tools/test/test_app_cloner_clone_icon.cjs"],
+			"repro": "npm run test:app-cloner-clone-icon",
+			"requires": ["zsh"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-managed-pyobjc-installer",
+			"ordinal": 1496,
+			"name": "the PyObjC installer takes only the pinned wheels, whatever route brought them",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_managed_pyobjc_installer.cjs"],
+			"repro": "npm run test:macos-managed-pyobjc-installer",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }
