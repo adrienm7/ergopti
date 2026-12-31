@@ -110,13 +110,17 @@ async function simulated(t, { argv = [], answer = () => undefined, reports, arch
 		},
 		'node:os': { default: { homedir: () => box.at(), loadavg: () => [0.5], cpus: () => [{}] } }
 	};
-	// It asks the Mac too, from a file of its own.
+	// They ask the Mac too, from files of their own.
 	const results = await runModule(t, toolOf('ios', 'keep-results.mjs'), { fakes: machine });
+	const xcode = await runModule(t, toolOf('ios', 'xcode.mjs'), {
+		fakes: { ...machine, '#paths': { default: box.paths } }
+	});
 	const said = await runModule(t, toolOf('ios', 'run-simulator.mjs'), {
 		...{ argv, env: { GITHUB_STEP_SUMMARY: '' } },
 		fakes: {
 			...machine,
 			'./keep-results.mjs': results.module,
+			'./xcode.mjs': xcode.module,
 			'node:timers/promises': { setTimeout: async (ms) => (clock.now += ms) },
 			'#paths': { default: box.paths }
 		}
@@ -235,6 +239,34 @@ test('an app that ended while the keyboard opened is red, and the next device is
 	assert.equal(read('ipad-App-2.ips.log'), 'report App-2.ips');
 	assert.throws(() => read('iphone-Other-3.ips.log'));
 	assert.ok(calls.includes('xcrun simctl delete ID-iPhone'));
+});
+
+test('the process of the keyboard is started again before the tests, and one never shown is ended', async (t) => {
+	const said = (process, text) => `2026-12-31 06:05:58.748 Df ${process} [org:keyboard] ${text}`;
+	const touched = said('App[1:a]', 'a field waits for a keyboard');
+	const lost = `${touched}\n${said('Keyboard[2:b]', 'memory at start: 1 KB')}`;
+	const came = `${touched}\n${said('Keyboard[3:c]', 'shown on 402 points, 322 high')}`;
+	for (const [logs, ends] of [
+		[[came], 0],
+		[[lost, came], 1],
+		[['', '', ''], 3]
+	]) {
+		const left = [...logs];
+		const { calls, code } = await simulated(t, {
+			argv: ['iphone'],
+			answer: (line) => (line.includes('log show') ? left.shift() : undefined)
+		});
+		const tests = calls.findIndex((line) => line.includes('test-without-building'));
+		const before = calls.slice(0, tests);
+		const count = (part) => before.filter((line) => line.includes(part)).length;
+		assert.equal(
+			count('simctl launch'),
+			1 + logs.length,
+			'opened until it is shown, three times at most'
+		);
+		assert.equal(count('pkill'), ends, 'one that was not shown leaves with its process');
+		assert.equal(code, undefined, 'the tests judge');
+	}
 });
 
 test('tests that fail are red, and their pictures and the log are kept', async (t) => {

@@ -33,19 +33,18 @@
  * ==============================================================================
  */
 
-import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { promisify } from 'node:util';
 import repoPaths from '#paths';
 import { keepLines, pictures, summary } from './keep-results.mjs';
+import { xcode } from './xcode.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
-const { faultsOf, hasNotBegun } = lib('ios-xcode.cjs');
 const { memoryOf } = lib('ios-memory.cjs');
 const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
@@ -55,8 +54,8 @@ const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
 const MAX_OUTPUT = 1 << 28;
-/** How many lines are shown: the steps named as failed come after the errors that made them fail, the busiest first. */
-const SHOWN = { failures: 60, programs: 8, lost: 4 };
+/** How many are shown: the busiest programs, and the openings that were lost. */
+const SHOWN = { programs: 8, lost: 4 };
 const MINUTE = 60_000;
 /** The Mac, as the figures name it, and how many times longer than Apple silicon it may take. */
 const MAC =
@@ -82,6 +81,8 @@ const OPENING = [15, 45, 90];
 /** The simulator that gives the figures, how often its keyboard is opened with no process yet, then with the
  * process kept, and for how long. */
 const MEASURED = { type: DEVICES.iphone, openings: 3, again: 6, seconds: 12 * MAC.slower };
+/** How often the keyboard is opened before the tests until it is shown, and how long each opening is given. */
+const WARMED = { tries: 3, seconds: 12 * MAC.slower };
 /** The test that types for the figures: it has nothing to add to a debug build. */
 const TYPING = 'testTypesForTheMeasures';
 /** The other tests, as their source has them. */
@@ -91,6 +92,11 @@ const TESTS = testsOf(
 const only = (test) => `-only-testing:KeyboardUITests/KeyboardUITests/${test}`;
 /** The identifier of the app, as make-project.mjs gave it to the project. */
 const APP_ID = fs.readFileSync(path.join(OUT, 'app-id.txt'), 'utf8').trim();
+
+const { xcodebuild, runTests } = xcode(RESULTS, {
+	SLOWER: String(MAC.slower),
+	KEYBOARD: `${APP_ID}.keyboard`
+});
 
 /** Runs a command of the simulators, and says how long it took when it was long. */
 function simctl(...args) {
@@ -103,59 +109,6 @@ function simctl(...args) {
 	} finally {
 		const seconds = Math.round((Date.now() - started) / 1000);
 		if (seconds >= 5) console.log(`simctl ${args[0]}: ${seconds} s`);
-	}
-}
-
-/**
- * Runs xcodebuild, its complete output in a file and its end on the console when it fails.
- * @param {string} name What the log is called.
- * @param {string[]} args Arguments.
- * @param {number} timeout The longest it may last, in milliseconds.
- */
-async function xcodebuild(name, args, timeout) {
-	const started = Date.now();
-	const log = path.join(RESULTS, `${name}.log`);
-	try {
-		const { stdout } = await promisify(execFile)('xcodebuild', args, {
-			maxBuffer: MAX_OUTPUT,
-			timeout,
-			// xcodebuild hands them to the UI tests without their first words.
-			env: {
-				...process.env,
-				TEST_RUNNER_SLOWER: String(MAC.slower),
-				TEST_RUNNER_KEYBOARD: `${APP_ID}.keyboard`
-			}
-		});
-		fs.writeFileSync(log, stdout);
-		console.log(`${name}: ${Math.round((Date.now() - started) / 1000)} s`);
-	} catch (error) {
-		fs.writeFileSync(log, `${error.stdout}\n${error.stderr}`);
-		console.error(faultsOf(error, SHOWN.failures));
-		throw new Error(`${name} ${error.killed ? 'was stopped' : 'failed'}, see ${log}`, {
-			cause: error.code
-		});
-	}
-}
-
-/**
- * Runs UI tests. A runner that gave up before the first test is started once more: a simulator still busy with its start
- * makes it wait too long for the accessibility of iOS. A test that failed is never run again.
- * @param {string} name What the log is called.
- * @param {string[]} args Arguments.
- * @param {string} result Where Xcode keeps the pictures of the tests.
- */
-async function runTests(name, args, result) {
-	const run = () => xcodebuild(name, [...args, '-resultBundlePath', result], LIMITS.tests);
-	try {
-		await run();
-	} catch (error) {
-		const log = path.join(RESULTS, `${name}.log`);
-		const said = fs.readFileSync(log, 'utf8');
-		if (!hasNotBegun(said)) throw error;
-		console.log(`${name}: no test began, once more`);
-		fs.renameSync(log, path.join(RESULTS, `${name}-not-begun.log`));
-		fs.rmSync(result, { recursive: true, force: true });
-		await run();
 	}
 }
 
@@ -394,7 +347,7 @@ async function measureRelease(device) {
 			...project,
 			...['-configuration', 'Release', '-destination', `id=${device}`, only(TYPING)]
 		],
-		result
+		{ result, timeout: LIMITS.tests }
 	).then(
 		() => null,
 		(error) => error
@@ -451,6 +404,25 @@ function checkRan(name, tests) {
 }
 
 /**
+ * Has iOS start the process of the keyboard again just before the tests: it ended it while the Mac became calm, and the
+ * first field then waited 4.7 s for a line of ours (run 52904877795). Nothing is excused: a keyboard that is lost here is
+ * told with the others, and ended with its process, since iOS keeps in memory the one it never showed.
+ */
+async function warm(name, device) {
+	for (let i = 0; i < WARMED.tries; i += 1) {
+		const since = Date.now();
+		endApp(device);
+		simctl('launch', device, APP_ID, '-tries');
+		await wait(WARMED.seconds * 1000);
+		const last = openingsOf(keyboardLog(`${name}-warmed`, device, since)).at(-1);
+		console.log(`${name}, before the tests: ${last ? verdictOf(last) : 'no field was touched'}`);
+		if (last?.shown !== undefined) return;
+		endApp(device);
+		endKeyboard();
+	}
+}
+
+/**
  * Types with the keyboard as the tests of a part do, on its simulator.
  * @param {object} part What readPart() gave.
  * @param {string} app The built app.
@@ -466,13 +438,14 @@ async function runPart(part, app) {
 			await open(name, device);
 			measure(`${name}-opened`);
 			await calm(device);
+			await warm(name, device);
 			await runTests(
 				name,
 				[
 					...['test-without-building', ...project, '-destination', `id=${device}`, ...NOTED],
 					...tests.map(only)
 				],
-				result
+				{ result, timeout: LIMITS.tests }
 			);
 			checkRan(name, tests);
 		} finally {

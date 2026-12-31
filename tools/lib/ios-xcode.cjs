@@ -19,6 +19,8 @@
 /** What Xcode says when its runner ended before the first test. */
 const NOT_BEGUN = ['failed to initialize for UI testing', 'operation never finished bootstrapping'];
 const TEST = 'Test Case ';
+/** How many steps named as failed are told: they come after the errors that made them fail. */
+const MOST = 60;
 
 /** Whether a run ended before any test began. A test that began has its verdict, and is never run again. */
 const hasNotBegun = (log) => NOT_BEGUN.some((said) => log.includes(said)) && !log.includes(TEST);
@@ -26,10 +28,10 @@ const hasNotBegun = (log) => NOT_BEGUN.some((said) => log.includes(said)) && !lo
 /**
  * Says why a command of Xcode failed.
  * @param {{stdout?: string, stderr?: string}} ended What it wrote.
- * @param {number} most How many lines are given besides the errors.
+ * @param {number} [most] How many lines are given besides the errors.
  * @returns {string} Every error, then what failed because of them; the last lines when it names neither.
  */
-function faultsOf({ stdout = '', stderr = '' }, most) {
+function faultsOf({ stdout = '', stderr = '' }, most = MOST) {
 	const lines = [...new Set(`${stdout}\n${stderr}`.split('\n').filter((line) => line.trim()))];
 	const isError = (line) => line.includes('error:') || line.includes('encountered an error');
 	const errors = lines.filter(isError);
