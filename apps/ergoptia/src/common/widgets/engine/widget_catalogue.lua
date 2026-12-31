@@ -14,6 +14,7 @@ local M = {}
 --- A widget the catalogue offers.
 --- @class Kind
 --- @field id string
+--- @field theme string
 --- @field form string
 --- @field needs string
 --- @field metrics list<string>
@@ -66,14 +67,14 @@ function M.kinds()
 	add_size(speed_sizes, 2, 1)
 	add_size(speed_sizes, 1, 1)
 	add_size(speed_sizes, 2, 2)
-	local speed_kind = { id = "speed", form = "figure", needs = "days", metrics = speed_metrics, sizes = speed_sizes, days = 7, hue = "blue",
+	local speed_kind = { id = "speed", theme = "statistics", form = "figure", needs = "days", metrics = speed_metrics, sizes = speed_sizes, days = 7, hue = "blue",
 		private = false } --- @type Kind
 	Host.add(out, speed_kind)
 	local live_metrics = {} --- @type list<string>
 	Host.add(live_metrics, "speed")
 	local live_sizes = {} --- @type list<Size>
 	add_size(live_sizes, 2, 2)
-	local live_kind = { id = "live", form = "dial", needs = "live", metrics = live_metrics, sizes = live_sizes, days = 1, hue = "cyan",
+	local live_kind = { id = "live", theme = "statistics", form = "dial", needs = "live", metrics = live_metrics, sizes = live_sizes, days = 1, hue = "cyan",
 		private = false } --- @type Kind
 	Host.add(out, live_kind)
 	local figure_metrics = {} --- @type list<string>
@@ -88,7 +89,7 @@ function M.kinds()
 	add_size(figure_sizes, 2, 1)
 	add_size(figure_sizes, 1, 1)
 	add_size(figure_sizes, 2, 2)
-	local figure_kind = { id = "figure", form = "figure", needs = "days", metrics = figure_metrics, sizes = figure_sizes, days = 1, hue = "teal",
+	local figure_kind = { id = "figure", theme = "statistics", form = "figure", needs = "days", metrics = figure_metrics, sizes = figure_sizes, days = 1, hue = "teal",
 		private = false } --- @type Kind
 	Host.add(out, figure_kind)
 	local goal_metrics = {} --- @type list<string>
@@ -102,7 +103,7 @@ function M.kinds()
 	add_size(goal_sizes, 1, 1)
 	add_size(goal_sizes, 4, 1)
 	add_size(goal_sizes, 4, 2)
-	local goal_kind = { id = "goal", form = "goal", needs = "days", metrics = goal_metrics, sizes = goal_sizes, days = 1, hue = "green",
+	local goal_kind = { id = "goal", theme = "statistics", form = "goal", needs = "days", metrics = goal_metrics, sizes = goal_sizes, days = 1, hue = "green",
 		private = false } --- @type Kind
 	Host.add(out, goal_kind)
 	local streak_metrics = {} --- @type list<string>
@@ -115,7 +116,7 @@ function M.kinds()
 	add_size(streak_sizes, 1, 1)
 	add_size(streak_sizes, 4, 1)
 	add_size(streak_sizes, 2, 2)
-	local streak_kind = { id = "streak", form = "run", needs = "days", metrics = streak_metrics, sizes = streak_sizes, days = 365, hue = "orange",
+	local streak_kind = { id = "streak", theme = "statistics", form = "run", needs = "days", metrics = streak_metrics, sizes = streak_sizes, days = 365, hue = "orange",
 		private = false } --- @type Kind
 	Host.add(out, streak_kind)
 	local bars_metrics = {} --- @type list<string>
@@ -129,7 +130,7 @@ function M.kinds()
 	local bars_sizes = {} --- @type list<Size>
 	add_size(bars_sizes, 4, 2)
 	add_size(bars_sizes, 2, 2)
-	local bars_kind = { id = "bars", form = "bars", needs = "days", metrics = bars_metrics, sizes = bars_sizes, days = 7, hue = "purple",
+	local bars_kind = { id = "bars", theme = "statistics", form = "bars", needs = "days", metrics = bars_metrics, sizes = bars_sizes, days = 7, hue = "purple",
 		private = false } --- @type Kind
 	Host.add(out, bars_kind)
 	local curve_metrics = {} --- @type list<string>
@@ -140,35 +141,15 @@ function M.kinds()
 	local curve_sizes = {} --- @type list<Size>
 	add_size(curve_sizes, 4, 2)
 	add_size(curve_sizes, 2, 2)
-	local curve_kind = { id = "curve", form = "curve", needs = "days", metrics = curve_metrics, sizes = curve_sizes, days = 30, hue = "blue",
+	local curve_kind = { id = "curve", theme = "statistics", form = "curve", needs = "days", metrics = curve_metrics, sizes = curve_sizes, days = 30, hue = "blue",
 		private = false } --- @type Kind
 	Host.add(out, curve_kind)
-	local calendar_metrics = {} --- @type list<string>
-	Host.add(calendar_metrics, "words")
-	Host.add(calendar_metrics, "time")
-	Host.add(calendar_metrics, "keys")
-	Host.add(calendar_metrics, "shortcuts")
-	local calendar_sizes = {} --- @type list<Size>
-	add_size(calendar_sizes, 4, 2)
-	add_size(calendar_sizes, 2, 2)
-	add_size(calendar_sizes, 6, 2)
-	local calendar_kind = { id = "calendar", form = "calendar", needs = "days", metrics = calendar_metrics, sizes = calendar_sizes, days = 365, hue = "green",
-		private = false } --- @type Kind
-	Host.add(out, calendar_kind)
-	local hours_metrics = {} --- @type list<string>
-	Host.add(hours_metrics, "keys")
-	local hours_sizes = {} --- @type list<Size>
-	add_size(hours_sizes, 4, 2)
-	add_size(hours_sizes, 2, 2)
-	local hours_kind = { id = "hours", form = "hours", needs = "hours", metrics = hours_metrics, sizes = hours_sizes, days = 30, hue = "amber",
-		private = false } --- @type Kind
-	Host.add(out, hours_kind)
 	local records_metrics = {} --- @type list<string>
 	Host.add(records_metrics, "words")
 	local records_sizes = {} --- @type list<Size>
 	add_size(records_sizes, 2, 2)
 	add_size(records_sizes, 4, 2)
-	local records_kind = { id = "records", form = "records", needs = "days", metrics = records_metrics, sizes = records_sizes, days = 365, hue = "pink",
+	local records_kind = { id = "records", theme = "statistics", form = "records", needs = "days", metrics = records_metrics, sizes = records_sizes, days = 365, hue = "pink",
 		private = false } --- @type Kind
 	Host.add(out, records_kind)
 	local best_metrics = {} --- @type list<string>
@@ -180,7 +161,7 @@ function M.kinds()
 	add_size(best_sizes, 2, 1)
 	add_size(best_sizes, 1, 1)
 	add_size(best_sizes, 2, 2)
-	local best_kind = { id = "best", form = "best", needs = "days", metrics = best_metrics, sizes = best_sizes, days = 365, hue = "pink",
+	local best_kind = { id = "best", theme = "statistics", form = "best", needs = "days", metrics = best_metrics, sizes = best_sizes, days = 365, hue = "pink",
 		private = false } --- @type Kind
 	Host.add(out, best_kind)
 	local accuracy_metrics = {} --- @type list<string>
@@ -189,7 +170,7 @@ function M.kinds()
 	add_size(accuracy_sizes, 2, 2)
 	add_size(accuracy_sizes, 1, 1)
 	add_size(accuracy_sizes, 4, 2)
-	local accuracy_kind = { id = "accuracy", form = "share", needs = "days", metrics = accuracy_metrics, sizes = accuracy_sizes, days = 7, hue = "sky",
+	local accuracy_kind = { id = "accuracy", theme = "statistics", form = "share", needs = "days", metrics = accuracy_metrics, sizes = accuracy_sizes, days = 7, hue = "sky",
 		private = false } --- @type Kind
 	Host.add(out, accuracy_kind)
 	local saved_metrics = {} --- @type list<string>
@@ -197,7 +178,7 @@ function M.kinds()
 	local saved_sizes = {} --- @type list<Size>
 	add_size(saved_sizes, 2, 2)
 	add_size(saved_sizes, 4, 2)
-	local saved_kind = { id = "saved", form = "origin", needs = "days", metrics = saved_metrics, sizes = saved_sizes, days = 7, hue = "purple",
+	local saved_kind = { id = "saved", theme = "statistics", form = "origin", needs = "days", metrics = saved_metrics, sizes = saved_sizes, days = 7, hue = "purple",
 		private = false } --- @type Kind
 	Host.add(out, saved_kind)
 	local compare_metrics = {} --- @type list<string>
@@ -205,19 +186,9 @@ function M.kinds()
 	local compare_sizes = {} --- @type list<Size>
 	add_size(compare_sizes, 2, 2)
 	add_size(compare_sizes, 4, 2)
-	local compare_kind = { id = "compare", form = "compare", needs = "days", metrics = compare_metrics, sizes = compare_sizes, days = 7, hue = "blue",
+	local compare_kind = { id = "compare", theme = "statistics", form = "compare", needs = "days", metrics = compare_metrics, sizes = compare_sizes, days = 7, hue = "blue",
 		private = false } --- @type Kind
 	Host.add(out, compare_kind)
-	local weekdays_metrics = {} --- @type list<string>
-	Host.add(weekdays_metrics, "words")
-	Host.add(weekdays_metrics, "time")
-	Host.add(weekdays_metrics, "keys")
-	local weekdays_sizes = {} --- @type list<Size>
-	add_size(weekdays_sizes, 2, 2)
-	add_size(weekdays_sizes, 4, 2)
-	local weekdays_kind = { id = "weekdays", form = "weekdays", needs = "days", metrics = weekdays_metrics, sizes = weekdays_sizes, days = 365, hue = "orange",
-		private = false } --- @type Kind
-	Host.add(out, weekdays_kind)
 	local dashboard_metrics = {} --- @type list<string>
 	Host.add(dashboard_metrics, "words")
 	Host.add(dashboard_metrics, "time")
@@ -225,7 +196,7 @@ function M.kinds()
 	local dashboard_sizes = {} --- @type list<Size>
 	add_size(dashboard_sizes, 4, 2)
 	add_size(dashboard_sizes, 4, 4)
-	local dashboard_kind = { id = "dashboard", form = "dashboard", needs = "days", metrics = dashboard_metrics, sizes = dashboard_sizes, days = 1, hue = "teal",
+	local dashboard_kind = { id = "dashboard", theme = "statistics", form = "dashboard", needs = "days", metrics = dashboard_metrics, sizes = dashboard_sizes, days = 1, hue = "teal",
 		private = false } --- @type Kind
 	Host.add(out, dashboard_kind)
 	local applications_metrics = {} --- @type list<string>
@@ -234,7 +205,7 @@ function M.kinds()
 	add_size(applications_sizes, 2, 2)
 	add_size(applications_sizes, 4, 2)
 	add_size(applications_sizes, 2, 4)
-	local applications_kind = { id = "applications", form = "ranking", needs = "applications", metrics = applications_metrics, sizes = applications_sizes, days = 7, hue = "indigo",
+	local applications_kind = { id = "applications", theme = "statistics", form = "ranking", needs = "applications", metrics = applications_metrics, sizes = applications_sizes, days = 7, hue = "indigo",
 		private = false } --- @type Kind
 	Host.add(out, applications_kind)
 	local shortcuts_metrics = {} --- @type list<string>
@@ -242,14 +213,29 @@ function M.kinds()
 	local shortcuts_sizes = {} --- @type list<Size>
 	add_size(shortcuts_sizes, 2, 2)
 	add_size(shortcuts_sizes, 2, 4)
-	local shortcuts_kind = { id = "shortcuts", form = "ranking", needs = "shortcuts", metrics = shortcuts_metrics, sizes = shortcuts_sizes, days = 7, hue = "fuchsia",
+	local shortcuts_kind = { id = "shortcuts", theme = "statistics", form = "ranking", needs = "shortcuts", metrics = shortcuts_metrics, sizes = shortcuts_sizes, days = 7, hue = "fuchsia",
 		private = false } --- @type Kind
 	Host.add(out, shortcuts_kind)
+	local words_metrics = {} --- @type list<string>
+	Host.add(words_metrics, "words")
+	local words_sizes = {} --- @type list<Size>
+	add_size(words_sizes, 2, 2)
+	add_size(words_sizes, 2, 4)
+	local words_kind = { id = "words", theme = "statistics", form = "ranking", needs = "words", metrics = words_metrics, sizes = words_sizes, days = 30, hue = "red",
+		private = true } --- @type Kind
+	Host.add(out, words_kind)
+	local layout_metrics = {} --- @type list<string>
+	Host.add(layout_metrics, "keys")
+	local layout_sizes = {} --- @type list<Size>
+	add_size(layout_sizes, 4, 2)
+	local layout_kind = { id = "layout", theme = "keyboard", form = "layout", needs = "letters", metrics = layout_metrics, sizes = layout_sizes, days = 1, hue = "indigo",
+		private = false } --- @type Kind
+	Host.add(out, layout_kind)
 	local tap_hold_metrics = {} --- @type list<string>
 	Host.add(tap_hold_metrics, "taps")
 	local tap_hold_sizes = {} --- @type list<Size>
 	add_size(tap_hold_sizes, 2, 1)
-	local tap_hold_kind = { id = "tap_hold", form = "split", needs = "days", metrics = tap_hold_metrics, sizes = tap_hold_sizes, days = 7, hue = "teal",
+	local tap_hold_kind = { id = "tap_hold", theme = "keyboard", form = "split", needs = "days", metrics = tap_hold_metrics, sizes = tap_hold_sizes, days = 7, hue = "teal",
 		private = false } --- @type Kind
 	Host.add(out, tap_hold_kind)
 	local keys_heat_metrics = {} --- @type list<string>
@@ -257,7 +243,7 @@ function M.kinds()
 	local keys_heat_sizes = {} --- @type list<Size>
 	add_size(keys_heat_sizes, 4, 2)
 	add_size(keys_heat_sizes, 4, 4)
-	local keys_heat_kind = { id = "keys_heat", form = "keyboard", needs = "strokes", metrics = keys_heat_metrics, sizes = keys_heat_sizes, days = 30, hue = "red",
+	local keys_heat_kind = { id = "keys_heat", theme = "keyboard", form = "keyboard", needs = "strokes", metrics = keys_heat_metrics, sizes = keys_heat_sizes, days = 30, hue = "red",
 		private = false } --- @type Kind
 	Host.add(out, keys_heat_kind)
 	local hands_metrics = {} --- @type list<string>
@@ -266,24 +252,39 @@ function M.kinds()
 	add_size(hands_sizes, 2, 1)
 	add_size(hands_sizes, 2, 2)
 	add_size(hands_sizes, 4, 2)
-	local hands_kind = { id = "hands", form = "hands", needs = "strokes", metrics = hands_metrics, sizes = hands_sizes, days = 30, hue = "blue",
+	local hands_kind = { id = "hands", theme = "keyboard", form = "hands", needs = "strokes", metrics = hands_metrics, sizes = hands_sizes, days = 30, hue = "blue",
 		private = false } --- @type Kind
 	Host.add(out, hands_kind)
-	local layout_metrics = {} --- @type list<string>
-	Host.add(layout_metrics, "keys")
-	local layout_sizes = {} --- @type list<Size>
-	add_size(layout_sizes, 4, 2)
-	local layout_kind = { id = "layout", form = "layout", needs = "letters", metrics = layout_metrics, sizes = layout_sizes, days = 1, hue = "indigo",
+	local calendar_metrics = {} --- @type list<string>
+	Host.add(calendar_metrics, "words")
+	Host.add(calendar_metrics, "time")
+	Host.add(calendar_metrics, "keys")
+	Host.add(calendar_metrics, "shortcuts")
+	local calendar_sizes = {} --- @type list<Size>
+	add_size(calendar_sizes, 4, 2)
+	add_size(calendar_sizes, 2, 2)
+	add_size(calendar_sizes, 6, 2)
+	local calendar_kind = { id = "calendar", theme = "time", form = "calendar", needs = "days", metrics = calendar_metrics, sizes = calendar_sizes, days = 365, hue = "green",
 		private = false } --- @type Kind
-	Host.add(out, layout_kind)
-	local words_metrics = {} --- @type list<string>
-	Host.add(words_metrics, "words")
-	local words_sizes = {} --- @type list<Size>
-	add_size(words_sizes, 2, 2)
-	add_size(words_sizes, 2, 4)
-	local words_kind = { id = "words", form = "ranking", needs = "words", metrics = words_metrics, sizes = words_sizes, days = 30, hue = "red",
-		private = true } --- @type Kind
-	Host.add(out, words_kind)
+	Host.add(out, calendar_kind)
+	local hours_metrics = {} --- @type list<string>
+	Host.add(hours_metrics, "keys")
+	local hours_sizes = {} --- @type list<Size>
+	add_size(hours_sizes, 4, 2)
+	add_size(hours_sizes, 2, 2)
+	local hours_kind = { id = "hours", theme = "time", form = "hours", needs = "hours", metrics = hours_metrics, sizes = hours_sizes, days = 30, hue = "amber",
+		private = false } --- @type Kind
+	Host.add(out, hours_kind)
+	local weekdays_metrics = {} --- @type list<string>
+	Host.add(weekdays_metrics, "words")
+	Host.add(weekdays_metrics, "time")
+	Host.add(weekdays_metrics, "keys")
+	local weekdays_sizes = {} --- @type list<Size>
+	add_size(weekdays_sizes, 2, 2)
+	add_size(weekdays_sizes, 4, 2)
+	local weekdays_kind = { id = "weekdays", theme = "time", form = "weekdays", needs = "days", metrics = weekdays_metrics, sizes = weekdays_sizes, days = 365, hue = "orange",
+		private = false } --- @type Kind
+	Host.add(out, weekdays_kind)
 	return out
 end
 

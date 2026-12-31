@@ -59,6 +59,8 @@ const FORMS =
 		' '
 	);
 const NEEDS = 'days hours applications shortcuts words strokes live letters'.split(' ');
+/** The groups of the gallery: a clock, a text or a button will have theirs. */
+const THEMES = ['statistics', 'keyboard', 'time'];
 /** Each Lua module, after those it uses, and the prefix it takes. */
 const MODULES = [
 	{
@@ -134,9 +136,13 @@ function checkCatalogue(catalogue, hues) {
 		throw new Error(`widgets.toml: ${id}: ${why}`);
 	};
 	const seen = new Set();
-	for (const { id, form, needs, metrics, sizes, days, hue } of catalogue.widget) {
+	const themes = [];
+	for (const { id, theme, form, needs, metrics, sizes, days, hue } of catalogue.widget) {
 		if (seen.has(id)) refuse(id, 'the id is taken');
 		seen.add(id);
+		if (!THEMES.includes(theme)) refuse(id, `no theme ${theme}`);
+		if (themes.at(-1) !== theme) themes.push(theme);
+		if (new Set(themes).size < themes.length) refuse(id, `the theme ${theme} is cut in two`);
 		if (!FORMS.includes(form)) refuse(id, `no form ${form}`);
 		if (!NEEDS.includes(needs)) refuse(id, `nothing is read as ${needs}`);
 		if (!hues.includes(hue)) refuse(id, `the theme has no hue ${hue}`);
@@ -149,13 +155,23 @@ function checkCatalogue(catalogue, hues) {
 }
 
 /** The Lua lines of one kind of widget. */
-function kindLines({ id, form, needs, metrics, sizes, days, hue, private: isPrivate = false }) {
+function kindLines({
+	id,
+	theme,
+	form,
+	needs,
+	metrics,
+	sizes,
+	days,
+	hue,
+	private: isPrivate = false
+}) {
 	return [
 		`\tlocal ${id}_metrics = {} --- @type list<string>`,
 		...metrics.map((metric) => `\tHost.add(${id}_metrics, "${metric}")`),
 		`\tlocal ${id}_sizes = {} --- @type list<Size>`,
 		...sizes.map(([columns, rows]) => `\tadd_size(${id}_sizes, ${columns}, ${rows})`),
-		`\tlocal ${id}_kind = { id = "${id}", form = "${form}", needs = "${needs}", metrics = ${id}_metrics, sizes = ${id}_sizes, days = ${days}, hue = "${hue}",`,
+		`\tlocal ${id}_kind = { id = "${id}", theme = "${theme}", form = "${form}", needs = "${needs}", metrics = ${id}_metrics, sizes = ${id}_sizes, days = ${days}, hue = "${hue}",`,
 		`\t\tprivate = ${isPrivate} } --- @type Kind`,
 		`\tHost.add(out, ${id}_kind)`
 	];
@@ -224,6 +240,7 @@ const headLines = () => [
 	'--- A widget the catalogue offers.',
 	'--- @class Kind',
 	'--- @field id string',
+	'--- @field theme string',
 	'--- @field form string',
 	'--- @field needs string',
 	'--- @field metrics list<string>',

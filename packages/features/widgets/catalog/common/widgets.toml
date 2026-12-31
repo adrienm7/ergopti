@@ -65,12 +65,14 @@ keys = { goal = 5000, goals = [1000, 2500, 5000, 10000, 20000, 50000] }
 # A day with at least one key: what a run counts before the user chooses a goal.
 typed = { goal = 1, goals = [1] }
 
+# theme: the group of the gallery it stands in; those of one theme follow one another.
 # form: a drawing of widget_drawing.lua. needs: what is read for it, one of days,
 # hours, applications, shortcuts, words, live, letters. private: shows what was typed, so it
 # is never added without saying so.
 
 [[widget]]
 id = "speed"
+theme = "statistics"
 form = "figure"
 needs = "days"
 metrics = ["speed"]
@@ -80,6 +82,7 @@ hue = "blue"
 
 [[widget]]
 id = "live"
+theme = "statistics"
 form = "dial"
 needs = "live"
 metrics = ["speed"]
@@ -89,6 +92,7 @@ hue = "cyan"
 
 [[widget]]
 id = "figure"
+theme = "statistics"
 form = "figure"
 needs = "days"
 metrics = ["words", "time", "clean", "saved", "expansions", "shortcuts", "keys"]
@@ -98,6 +102,7 @@ hue = "teal"
 
 [[widget]]
 id = "goal"
+theme = "statistics"
 form = "goal"
 needs = "days"
 metrics = ["words", "time", "speed", "clean", "shortcuts"]
@@ -107,6 +112,7 @@ hue = "green"
 
 [[widget]]
 id = "streak"
+theme = "statistics"
 form = "run"
 needs = "days"
 metrics = ["typed", "words", "time", "keys"]
@@ -116,6 +122,7 @@ hue = "orange"
 
 [[widget]]
 id = "bars"
+theme = "statistics"
 form = "bars"
 needs = "days"
 metrics = ["words", "time", "speed", "clean", "saved", "expansions", "shortcuts"]
@@ -125,6 +132,7 @@ hue = "purple"
 
 [[widget]]
 id = "curve"
+theme = "statistics"
 form = "curve"
 needs = "days"
 metrics = ["speed", "clean", "words", "time"]
@@ -133,25 +141,8 @@ days = 30
 hue = "blue"
 
 [[widget]]
-id = "calendar"
-form = "calendar"
-needs = "days"
-metrics = ["words", "time", "keys", "shortcuts"]
-sizes = [[4, 2], [2, 2], [6, 2]]
-days = 365
-hue = "green"
-
-[[widget]]
-id = "hours"
-form = "hours"
-needs = "hours"
-metrics = ["keys"]
-sizes = [[4, 2], [2, 2]]
-days = 30
-hue = "amber"
-
-[[widget]]
 id = "records"
+theme = "statistics"
 form = "records"
 needs = "days"
 metrics = ["words"]
@@ -161,6 +152,7 @@ hue = "pink"
 
 [[widget]]
 id = "best"
+theme = "statistics"
 form = "best"
 needs = "days"
 metrics = ["speed", "words", "time", "saved"]
@@ -170,6 +162,7 @@ hue = "pink"
 
 [[widget]]
 id = "accuracy"
+theme = "statistics"
 form = "share"
 needs = "days"
 metrics = ["clean"]
@@ -179,6 +172,7 @@ hue = "sky"
 
 [[widget]]
 id = "saved"
+theme = "statistics"
 form = "origin"
 needs = "days"
 metrics = ["saved"]
@@ -188,6 +182,7 @@ hue = "purple"
 
 [[widget]]
 id = "compare"
+theme = "statistics"
 form = "compare"
 needs = "days"
 metrics = ["speed"]
@@ -196,16 +191,8 @@ days = 7
 hue = "blue"
 
 [[widget]]
-id = "weekdays"
-form = "weekdays"
-needs = "days"
-metrics = ["words", "time", "keys"]
-sizes = [[2, 2], [4, 2]]
-days = 365
-hue = "orange"
-
-[[widget]]
 id = "dashboard"
+theme = "statistics"
 form = "dashboard"
 needs = "days"
 metrics = ["words", "time", "keys"]
@@ -217,6 +204,7 @@ hue = "teal"
 
 [[widget]]
 id = "applications"
+theme = "statistics"
 form = "ranking"
 needs = "applications"
 metrics = ["applications"]
@@ -226,6 +214,7 @@ hue = "indigo"
 
 [[widget]]
 id = "shortcuts"
+theme = "statistics"
 form = "ranking"
 needs = "shortcuts"
 metrics = ["shortcuts"]
@@ -234,7 +223,29 @@ days = 7
 hue = "fuchsia"
 
 [[widget]]
+id = "words"
+theme = "statistics"
+form = "ranking"
+needs = "words"
+metrics = ["words"]
+sizes = [[2, 2], [2, 4]]
+days = 30
+hue = "red"
+private = true
+
+[[widget]]
+id = "layout"
+theme = "keyboard"
+form = "layout"
+needs = "letters"
+metrics = ["keys"]
+sizes = [[4, 2]]
+days = 1
+hue = "indigo"
+
+[[widget]]
 id = "tap_hold"
+theme = "keyboard"
 form = "split"
 needs = "days"
 metrics = ["taps"]
@@ -244,6 +255,7 @@ hue = "teal"
 
 [[widget]]
 id = "keys_heat"
+theme = "keyboard"
 form = "keyboard"
 needs = "strokes"
 metrics = ["keys"]
@@ -253,6 +265,7 @@ hue = "red"
 
 [[widget]]
 id = "hands"
+theme = "keyboard"
 form = "hands"
 needs = "strokes"
 metrics = ["keys"]
@@ -261,23 +274,34 @@ days = 30
 hue = "blue"
 
 [[widget]]
-id = "layout"
-form = "layout"
-needs = "letters"
-metrics = ["keys"]
-sizes = [[4, 2]]
-days = 1
-hue = "indigo"
+id = "calendar"
+theme = "time"
+form = "calendar"
+needs = "days"
+metrics = ["words", "time", "keys", "shortcuts"]
+sizes = [[4, 2], [2, 2], [6, 2]]
+days = 365
+hue = "green"
 
 [[widget]]
-id = "words"
-form = "ranking"
-needs = "words"
-metrics = ["words"]
-sizes = [[2, 2], [2, 4]]
+id = "hours"
+theme = "time"
+form = "hours"
+needs = "hours"
+metrics = ["keys"]
+sizes = [[4, 2], [2, 2]]
 days = 30
-hue = "red"
-private = true
+hue = "amber"
+
+[[widget]]
+id = "weekdays"
+theme = "time"
+form = "weekdays"
+needs = "days"
+metrics = ["words", "time", "keys"]
+sizes = [[2, 2], [4, 2]]
+days = 365
+hue = "orange"
 
 # How the colors of a widget are derived from the theme of the windows
 # (web_theme_scale.toml). A share is how much of the color covers the ground.

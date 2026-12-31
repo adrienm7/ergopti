@@ -81,11 +81,11 @@ function loadPage() {
 			sandbox.receiveWidgets({ state: JSON.stringify({ ...STATE, ...extra }), ...go });
 			return page;
 		},
-		cards: (list) => byId(list).children,
-		buttons: (list, card = 0) => byId(list).children[card].querySelectorAll('button'),
+		cards: (list) => byId(list).querySelectorAll('.card'),
+		buttons: (list, card = 0) => page.cards(list)[card].querySelectorAll('button'),
 		/** The select of each setting shown, by its label. */
 		settings(card = 0) {
-			const fields = byId('mine').children[card].querySelectorAll('.field');
+			const fields = page.cards('mine')[card].querySelectorAll('.field');
 			return Object.fromEntries(
 				fields
 					.filter((field) => !field.hidden)

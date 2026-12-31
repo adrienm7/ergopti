@@ -52,6 +52,12 @@
 		hands: 'widgets.hands',
 		layout: 'widgets.layout'
 	});
+	/** The title of each group of the gallery. */
+	const THEMES = Object.freeze({
+		statistics: 'widgets.theme.statistics',
+		keyboard: 'widgets.theme.keyboard',
+		time: 'widgets.theme.time'
+	});
 	const HUES = Object.freeze({
 		red: 'hs_config.color_red',
 		orange: 'hs_config.color_orange',
@@ -82,8 +88,8 @@
 	let state = null;
 	/** The last time the host said where to go: it says it again with every state. */
 	let aimed = 0;
-	/** The cards on the page, by the id of their widget and by the kind they offer. */
-	const cards = { mine: new Map(), gallery: new Map() };
+	/** The cards by the id of their widget and by the kind they offer, the groups by theme. */
+	const cards = { mine: new Map(), gallery: new Map(), themes: new Map() };
 
 	/** A page that never received its session may still close. */
 	const send = (action, more = {}) =>
@@ -265,7 +271,7 @@
 		add.setAttribute('aria-label', `${t('learned_words.add')} : ${name}`);
 		add.addEventListener('click', () => send('add', { field: kind.id }));
 		const preview = make('figure', { className: 'preview' });
-		const words = make('header', {}, make('h3', { textContent: name }));
+		const words = make('header', {}, make('h4', { textContent: name }));
 		if (kind.private)
 			for (const key of ['widgets.private_note', 'widgets.sharing_limit'])
 				words.append(make('p', { className: 'note', textContent: t(key) }));
@@ -274,32 +280,79 @@
 		return { item, preview, add };
 	}
 
-	/** Keeps one card for each entry of a list, in its order. */
-	function keep(list, entries, idOf, create) {
-		const held = cards[list];
+	/** A group of the gallery: its title, then its cards. */
+	function themeGroup(theme) {
+		const title = make('h3', { textContent: t(THEMES[theme]), id: `theme-${theme}` });
+		const list = make('ul', { className: 'gallery' });
+		const item = make('li', { className: 'theme' }, title, list);
+		item.setAttribute('aria-labelledby', title.id);
+		return { item, list };
+	}
+
+	/** Keeps one card for each entry: those that stay are the same elements. */
+	function keep(held, entries, idOf, create) {
 		const wanted = new Set(entries.map(idOf));
 		for (const [id, card] of held) {
 			if (wanted.has(id)) continue;
 			card.item.remove();
 			held.delete(id);
 		}
-		const items = entries.map((entry) => {
-			const id = idOf(entry);
-			if (!held.has(id)) held.set(id, create(entry));
-			return held.get(id).item;
-		});
-		// A card that moves loses the focus: they are placed only when one is not in its place.
-		const there = [...$(list).children];
-		if (items.some((item, i) => item !== there[i])) $(list).append(...items);
+		for (const entry of entries) if (!held.has(idOf(entry))) held.set(idOf(entry), create(entry));
 		return held;
 	}
 
+	/** Puts the cards in a list, in order. One that moves loses the focus: only when needed. */
+	function place(list, items) {
+		const there = [...list.children];
+		if (items.some((item, i) => item !== there[i])) list.append(...items);
+	}
+
+	/** What the gallery offers, by theme. */
+	function drawGallery(isOff) {
+		// Without the statistics, what shows something at once comes first.
+		const offered = isOff
+			? [...state.kinds].sort((a, b) => a.needs_statistics - b.needs_statistics)
+			: state.kinds;
+		const gallery = keep(cards.gallery, offered, ({ id }) => id, galleryCard);
+		const themes = [...new Set(offered.map(({ theme }) => theme))];
+		const groups = keep(cards.themes, themes, (theme) => theme, themeGroup);
+		for (const theme of themes) {
+			const kinds = offered.filter((kind) => kind.theme === theme);
+			place(
+				groups.get(theme).list,
+				kinds.map(({ id }) => gallery.get(id).item)
+			);
+		}
+		place(
+			$('gallery'),
+			themes.map((theme) => groups.get(theme).item)
+		);
+		for (const kind of offered) {
+			const card = gallery.get(kind.id);
+			card.add.disabled = state.is_full;
+			paint(card, kind);
+		}
+	}
+
+	/**
+	 * The offer to turn the statistics on: above everything when a widget of the desktop
+	 * waits for them, else in the gallery, where they are only a source among others.
+	 */
+	function drawOffer(isOff, isAwaited) {
+		$('enable').hidden = !isOff;
+		const next = $(isAwaited ? 'status' : 'gallery');
+		if (next.previousElementSibling !== $('enable')) next.before($('enable'));
+	}
+
 	function draw() {
-		const problem = STATES[state.state];
+		const kinds = new Map(state.kinds.map((kind) => [kind.id, kind]));
+		const isAwaited = state.widgets.some(({ kind }) => kinds.get(kind).needs_statistics);
+		const isOff = state.state === 'off';
+		// A widget without figures has nothing to say about the statistics.
+		const problem = isOff && !isAwaited ? undefined : STATES[state.state];
 		$('state').textContent = problem ? t(problem) : '';
 		$('state').hidden = !problem;
-		const isOff = state.state === 'off';
-		$('enable').hidden = !isOff;
+		drawOffer(isOff, isAwaited);
 		const nothing = state.widgets.length === 0;
 		$('none').hidden = !nothing;
 		$('switches').hidden = nothing;
@@ -308,8 +361,11 @@
 		$('full').hidden = !state.is_full;
 		$('full').textContent = t('widgets.full', { n: state.widgets.length });
 
-		const kinds = new Map(state.kinds.map((kind) => [kind.id, kind]));
-		const mine = keep('mine', state.widgets, ({ id }) => id, mineCard);
+		const mine = keep(cards.mine, state.widgets, ({ id }) => id, mineCard);
+		place(
+			$('mine'),
+			state.widgets.map(({ id }) => mine.get(id).item)
+		);
 		for (const widget of state.widgets) {
 			const card = mine.get(widget.id);
 			for (const field of FIELDS)
@@ -317,16 +373,7 @@
 			card.above.checked = widget.above;
 			paint(card, widget);
 		}
-		// Without the statistics, what shows something at once comes first.
-		const offered = isOff
-			? [...state.kinds].sort((a, b) => a.needs_statistics - b.needs_statistics)
-			: state.kinds;
-		const gallery = keep('gallery', offered, ({ id }) => id, galleryCard);
-		for (const kind of state.kinds) {
-			const card = gallery.get(kind.id);
-			card.add.disabled = state.is_full;
-			paint(card, kind);
-		}
+		drawGallery(isOff);
 	}
 
 	/** Brings the gallery, the settings, or those of one widget under the eyes and the focus. */
@@ -392,10 +439,8 @@
 	// The names of a card are written once: another language makes the cards again.
 	document.addEventListener('i18n:applied', () => {
 		if (!state) return;
-		for (const [list, held] of Object.entries(cards)) {
-			held.clear();
-			$(list).replaceChildren();
-		}
+		for (const held of Object.values(cards)) held.clear();
+		for (const list of ['mine', 'gallery']) $(list).replaceChildren();
 		draw();
 	});
 	post('ready');

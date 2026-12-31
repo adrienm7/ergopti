@@ -164,6 +164,34 @@ test('statistics that are off, being read or unreadable are said, never a zero',
 	}
 });
 
+test('the gallery stands by theme, each under its title', () => {
+	const themes = [...new Set(STATE.kinds.map(({ theme }) => theme))];
+	const groups = openPage().byId('gallery').children;
+	assert.ok(themes.length > 1);
+	assert.deepEqual(
+		groups.map((group) => [
+			group.querySelector('h3').textContent,
+			group.querySelectorAll('.card').length
+		]),
+		themes.map((theme) => [
+			`widgets.theme.${theme}`,
+			STATE.kinds.filter((kind) => kind.theme === theme).length
+		])
+	);
+});
+
+test('a widget without figures never asks for the statistics', () => {
+	const kindOf = (needs) => STATE.kinds.find((kind) => kind.needs_statistics === needs).id;
+	const free = { ...WIDGET, kind: kindOf(false) };
+	const page = openPage({ state: 'off', widgets: [free] });
+	assert.deepEqual(page.shown('state'), [], 'the desktop misses nothing');
+	const above = () => page.byId('enable').parentNode.tag === 'header';
+	assert.ok(!above(), 'they are offered in the gallery, where some widgets show them');
+	page.receive({ state: 'off', widgets: [free, { ...WIDGET, id: 9, kind: kindOf(true) }] });
+	assert.deepEqual(page.shown('state'), ['state']);
+	assert.ok(above(), 'a widget waits for them');
+});
+
 test('a full desktop says so and adds no more', () => {
 	const page = openPage({ is_full: true });
 	assert.equal(page.byId('full').textContent, `most: ${STATE.widgets.length}`);
@@ -211,13 +239,13 @@ test('a preview pressed twice adds its widget, unless the desktop is full', () =
 });
 
 test('statistics that are off are turned on in one press, in the page', () => {
-	const order = (page) => page.cards('gallery').map((card) => card.querySelector('h3').textContent);
+	const order = (page) => page.cards('gallery').map((card) => card.querySelector('h4').textContent);
 	const usual = order(openPage());
 	const page = openPage({ state: 'off' });
 	assert.deepEqual(page.shown('enable'), ['enable']);
 	const free = usual.filter((_, i) => !STATE.kinds[i].needs_statistics);
 	assert.ok(free.length > 0);
-	assert.deepEqual(order(page).slice(0, free.length), free, 'what works at once comes first');
+	assert.equal(order(page)[0], free[0], 'what works at once comes first');
 	page.byId('enable-now').focus();
 	dispatch(page.byId('enable-now'), 'click');
 	assert.deepEqual(page.take(), [{ session: STATE.session, action: 'enable' }]);

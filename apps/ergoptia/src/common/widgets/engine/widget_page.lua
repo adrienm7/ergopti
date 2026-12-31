@@ -100,7 +100,7 @@ local function kind_text(kind, stats, mirrored)
 	for _, size in ipairs(kind.sizes) do
 		Host.add(sizes, Host.quote(Host.digits(size.columns) .. "x" .. Host.digits(size.rows)))
 	end
-	return "{" .. pair("id", Host.quote(kind.id)) .. COMMA .. pair("has_days", is_among(kind.form, OF_DAYS)) .. COMMA
+	return "{" .. pair("id", Host.quote(kind.id)) .. COMMA .. pair("theme", Host.quote(kind.theme)) .. COMMA .. pair("has_days", is_among(kind.form, OF_DAYS)) .. COMMA
 		.. pair("has_goal", is_among(kind.form, OF_GOAL)) .. COMMA
 		.. pair("metrics", texts_of(kind.metrics)) .. COMMA .. pair("sizes", array_of(sizes)) .. COMMA
 		.. pair("private", boolean_of(kind.private)) .. COMMA

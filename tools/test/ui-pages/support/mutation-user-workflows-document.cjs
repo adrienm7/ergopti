@@ -202,6 +202,20 @@ class Element {
 			this.selectedIndex = 0;
 	}
 
+	/** Puts nodes just before this element, in its own parent. */
+	before(...nodes) {
+		const { parentNode } = this;
+		for (const node of nodes) parentNode.append(node);
+		const kept = parentNode.childNodes.filter((node) => !nodes.includes(node));
+		kept.splice(kept.indexOf(this), 0, ...nodes);
+		parentNode.childNodes = kept;
+	}
+
+	get previousElementSibling() {
+		const siblings = this.parentNode?.children ?? [];
+		return siblings[siblings.indexOf(this) - 1] ?? null;
+	}
+
 	appendChild(node) {
 		if (!(node instanceof Element)) throw new TypeError('appendChild needs an element');
 		this.append(node);

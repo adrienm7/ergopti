@@ -4393,7 +4393,8 @@
 				"widget[].private": ["boolean"],
 				"widget[].sizes": ["list"],
 				"widget[].sizes[]": ["list"],
-				"widget[].sizes[][]": ["number"]
+				"widget[].sizes[][]": ["number"],
+				"widget[].theme": ["string"]
 			}
 		},
 		"metrics-wpm-widget-constants": {

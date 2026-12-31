@@ -34,13 +34,13 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(SpeedSizes, 2, 1)
 	_WidgetCatalogue_AddSize(SpeedSizes, 1, 1)
 	_WidgetCatalogue_AddSize(SpeedSizes, 2, 2)
-	SpeedKind := { Id: "speed", Form: "figure", Needs: "days", Metrics: SpeedMetrics, Sizes: SpeedSizes, Days: 7, Hue: "blue", Private: false }
+	SpeedKind := { Id: "speed", Theme: "statistics", Form: "figure", Needs: "days", Metrics: SpeedMetrics, Sizes: SpeedSizes, Days: 7, Hue: "blue", Private: false }
 	_WidgetHost_Add(Out, SpeedKind)
 	LiveMetrics := []
 	_WidgetHost_Add(LiveMetrics, "speed")
 	LiveSizes := []
 	_WidgetCatalogue_AddSize(LiveSizes, 2, 2)
-	LiveKind := { Id: "live", Form: "dial", Needs: "live", Metrics: LiveMetrics, Sizes: LiveSizes, Days: 1, Hue: "cyan", Private: false }
+	LiveKind := { Id: "live", Theme: "statistics", Form: "dial", Needs: "live", Metrics: LiveMetrics, Sizes: LiveSizes, Days: 1, Hue: "cyan", Private: false }
 	_WidgetHost_Add(Out, LiveKind)
 	FigureMetrics := []
 	_WidgetHost_Add(FigureMetrics, "words")
@@ -54,7 +54,7 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(FigureSizes, 2, 1)
 	_WidgetCatalogue_AddSize(FigureSizes, 1, 1)
 	_WidgetCatalogue_AddSize(FigureSizes, 2, 2)
-	FigureKind := { Id: "figure", Form: "figure", Needs: "days", Metrics: FigureMetrics, Sizes: FigureSizes, Days: 1, Hue: "teal", Private: false }
+	FigureKind := { Id: "figure", Theme: "statistics", Form: "figure", Needs: "days", Metrics: FigureMetrics, Sizes: FigureSizes, Days: 1, Hue: "teal", Private: false }
 	_WidgetHost_Add(Out, FigureKind)
 	GoalMetrics := []
 	_WidgetHost_Add(GoalMetrics, "words")
@@ -67,7 +67,7 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(GoalSizes, 1, 1)
 	_WidgetCatalogue_AddSize(GoalSizes, 4, 1)
 	_WidgetCatalogue_AddSize(GoalSizes, 4, 2)
-	GoalKind := { Id: "goal", Form: "goal", Needs: "days", Metrics: GoalMetrics, Sizes: GoalSizes, Days: 1, Hue: "green", Private: false }
+	GoalKind := { Id: "goal", Theme: "statistics", Form: "goal", Needs: "days", Metrics: GoalMetrics, Sizes: GoalSizes, Days: 1, Hue: "green", Private: false }
 	_WidgetHost_Add(Out, GoalKind)
 	StreakMetrics := []
 	_WidgetHost_Add(StreakMetrics, "typed")
@@ -79,7 +79,7 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(StreakSizes, 1, 1)
 	_WidgetCatalogue_AddSize(StreakSizes, 4, 1)
 	_WidgetCatalogue_AddSize(StreakSizes, 2, 2)
-	StreakKind := { Id: "streak", Form: "run", Needs: "days", Metrics: StreakMetrics, Sizes: StreakSizes, Days: 365, Hue: "orange", Private: false }
+	StreakKind := { Id: "streak", Theme: "statistics", Form: "run", Needs: "days", Metrics: StreakMetrics, Sizes: StreakSizes, Days: 365, Hue: "orange", Private: false }
 	_WidgetHost_Add(Out, StreakKind)
 	BarsMetrics := []
 	_WidgetHost_Add(BarsMetrics, "words")
@@ -92,7 +92,7 @@ WidgetCatalogue_Kinds() {
 	BarsSizes := []
 	_WidgetCatalogue_AddSize(BarsSizes, 4, 2)
 	_WidgetCatalogue_AddSize(BarsSizes, 2, 2)
-	BarsKind := { Id: "bars", Form: "bars", Needs: "days", Metrics: BarsMetrics, Sizes: BarsSizes, Days: 7, Hue: "purple", Private: false }
+	BarsKind := { Id: "bars", Theme: "statistics", Form: "bars", Needs: "days", Metrics: BarsMetrics, Sizes: BarsSizes, Days: 7, Hue: "purple", Private: false }
 	_WidgetHost_Add(Out, BarsKind)
 	CurveMetrics := []
 	_WidgetHost_Add(CurveMetrics, "speed")
@@ -102,32 +102,14 @@ WidgetCatalogue_Kinds() {
 	CurveSizes := []
 	_WidgetCatalogue_AddSize(CurveSizes, 4, 2)
 	_WidgetCatalogue_AddSize(CurveSizes, 2, 2)
-	CurveKind := { Id: "curve", Form: "curve", Needs: "days", Metrics: CurveMetrics, Sizes: CurveSizes, Days: 30, Hue: "blue", Private: false }
+	CurveKind := { Id: "curve", Theme: "statistics", Form: "curve", Needs: "days", Metrics: CurveMetrics, Sizes: CurveSizes, Days: 30, Hue: "blue", Private: false }
 	_WidgetHost_Add(Out, CurveKind)
-	CalendarMetrics := []
-	_WidgetHost_Add(CalendarMetrics, "words")
-	_WidgetHost_Add(CalendarMetrics, "time")
-	_WidgetHost_Add(CalendarMetrics, "keys")
-	_WidgetHost_Add(CalendarMetrics, "shortcuts")
-	CalendarSizes := []
-	_WidgetCatalogue_AddSize(CalendarSizes, 4, 2)
-	_WidgetCatalogue_AddSize(CalendarSizes, 2, 2)
-	_WidgetCatalogue_AddSize(CalendarSizes, 6, 2)
-	CalendarKind := { Id: "calendar", Form: "calendar", Needs: "days", Metrics: CalendarMetrics, Sizes: CalendarSizes, Days: 365, Hue: "green", Private: false }
-	_WidgetHost_Add(Out, CalendarKind)
-	HoursMetrics := []
-	_WidgetHost_Add(HoursMetrics, "keys")
-	HoursSizes := []
-	_WidgetCatalogue_AddSize(HoursSizes, 4, 2)
-	_WidgetCatalogue_AddSize(HoursSizes, 2, 2)
-	HoursKind := { Id: "hours", Form: "hours", Needs: "hours", Metrics: HoursMetrics, Sizes: HoursSizes, Days: 30, Hue: "amber", Private: false }
-	_WidgetHost_Add(Out, HoursKind)
 	RecordsMetrics := []
 	_WidgetHost_Add(RecordsMetrics, "words")
 	RecordsSizes := []
 	_WidgetCatalogue_AddSize(RecordsSizes, 2, 2)
 	_WidgetCatalogue_AddSize(RecordsSizes, 4, 2)
-	RecordsKind := { Id: "records", Form: "records", Needs: "days", Metrics: RecordsMetrics, Sizes: RecordsSizes, Days: 365, Hue: "pink", Private: false }
+	RecordsKind := { Id: "records", Theme: "statistics", Form: "records", Needs: "days", Metrics: RecordsMetrics, Sizes: RecordsSizes, Days: 365, Hue: "pink", Private: false }
 	_WidgetHost_Add(Out, RecordsKind)
 	BestMetrics := []
 	_WidgetHost_Add(BestMetrics, "speed")
@@ -138,7 +120,7 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(BestSizes, 2, 1)
 	_WidgetCatalogue_AddSize(BestSizes, 1, 1)
 	_WidgetCatalogue_AddSize(BestSizes, 2, 2)
-	BestKind := { Id: "best", Form: "best", Needs: "days", Metrics: BestMetrics, Sizes: BestSizes, Days: 365, Hue: "pink", Private: false }
+	BestKind := { Id: "best", Theme: "statistics", Form: "best", Needs: "days", Metrics: BestMetrics, Sizes: BestSizes, Days: 365, Hue: "pink", Private: false }
 	_WidgetHost_Add(Out, BestKind)
 	AccuracyMetrics := []
 	_WidgetHost_Add(AccuracyMetrics, "clean")
@@ -146,31 +128,22 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(AccuracySizes, 2, 2)
 	_WidgetCatalogue_AddSize(AccuracySizes, 1, 1)
 	_WidgetCatalogue_AddSize(AccuracySizes, 4, 2)
-	AccuracyKind := { Id: "accuracy", Form: "share", Needs: "days", Metrics: AccuracyMetrics, Sizes: AccuracySizes, Days: 7, Hue: "sky", Private: false }
+	AccuracyKind := { Id: "accuracy", Theme: "statistics", Form: "share", Needs: "days", Metrics: AccuracyMetrics, Sizes: AccuracySizes, Days: 7, Hue: "sky", Private: false }
 	_WidgetHost_Add(Out, AccuracyKind)
 	SavedMetrics := []
 	_WidgetHost_Add(SavedMetrics, "saved")
 	SavedSizes := []
 	_WidgetCatalogue_AddSize(SavedSizes, 2, 2)
 	_WidgetCatalogue_AddSize(SavedSizes, 4, 2)
-	SavedKind := { Id: "saved", Form: "origin", Needs: "days", Metrics: SavedMetrics, Sizes: SavedSizes, Days: 7, Hue: "purple", Private: false }
+	SavedKind := { Id: "saved", Theme: "statistics", Form: "origin", Needs: "days", Metrics: SavedMetrics, Sizes: SavedSizes, Days: 7, Hue: "purple", Private: false }
 	_WidgetHost_Add(Out, SavedKind)
 	CompareMetrics := []
 	_WidgetHost_Add(CompareMetrics, "speed")
 	CompareSizes := []
 	_WidgetCatalogue_AddSize(CompareSizes, 2, 2)
 	_WidgetCatalogue_AddSize(CompareSizes, 4, 2)
-	CompareKind := { Id: "compare", Form: "compare", Needs: "days", Metrics: CompareMetrics, Sizes: CompareSizes, Days: 7, Hue: "blue", Private: false }
+	CompareKind := { Id: "compare", Theme: "statistics", Form: "compare", Needs: "days", Metrics: CompareMetrics, Sizes: CompareSizes, Days: 7, Hue: "blue", Private: false }
 	_WidgetHost_Add(Out, CompareKind)
-	WeekdaysMetrics := []
-	_WidgetHost_Add(WeekdaysMetrics, "words")
-	_WidgetHost_Add(WeekdaysMetrics, "time")
-	_WidgetHost_Add(WeekdaysMetrics, "keys")
-	WeekdaysSizes := []
-	_WidgetCatalogue_AddSize(WeekdaysSizes, 2, 2)
-	_WidgetCatalogue_AddSize(WeekdaysSizes, 4, 2)
-	WeekdaysKind := { Id: "weekdays", Form: "weekdays", Needs: "days", Metrics: WeekdaysMetrics, Sizes: WeekdaysSizes, Days: 365, Hue: "orange", Private: false }
-	_WidgetHost_Add(Out, WeekdaysKind)
 	DashboardMetrics := []
 	_WidgetHost_Add(DashboardMetrics, "words")
 	_WidgetHost_Add(DashboardMetrics, "time")
@@ -178,7 +151,7 @@ WidgetCatalogue_Kinds() {
 	DashboardSizes := []
 	_WidgetCatalogue_AddSize(DashboardSizes, 4, 2)
 	_WidgetCatalogue_AddSize(DashboardSizes, 4, 4)
-	DashboardKind := { Id: "dashboard", Form: "dashboard", Needs: "days", Metrics: DashboardMetrics, Sizes: DashboardSizes, Days: 1, Hue: "teal", Private: false }
+	DashboardKind := { Id: "dashboard", Theme: "statistics", Form: "dashboard", Needs: "days", Metrics: DashboardMetrics, Sizes: DashboardSizes, Days: 1, Hue: "teal", Private: false }
 	_WidgetHost_Add(Out, DashboardKind)
 	ApplicationsMetrics := []
 	_WidgetHost_Add(ApplicationsMetrics, "applications")
@@ -186,27 +159,40 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(ApplicationsSizes, 2, 2)
 	_WidgetCatalogue_AddSize(ApplicationsSizes, 4, 2)
 	_WidgetCatalogue_AddSize(ApplicationsSizes, 2, 4)
-	ApplicationsKind := { Id: "applications", Form: "ranking", Needs: "applications", Metrics: ApplicationsMetrics, Sizes: ApplicationsSizes, Days: 7, Hue: "indigo", Private: false }
+	ApplicationsKind := { Id: "applications", Theme: "statistics", Form: "ranking", Needs: "applications", Metrics: ApplicationsMetrics, Sizes: ApplicationsSizes, Days: 7, Hue: "indigo", Private: false }
 	_WidgetHost_Add(Out, ApplicationsKind)
 	ShortcutsMetrics := []
 	_WidgetHost_Add(ShortcutsMetrics, "shortcuts")
 	ShortcutsSizes := []
 	_WidgetCatalogue_AddSize(ShortcutsSizes, 2, 2)
 	_WidgetCatalogue_AddSize(ShortcutsSizes, 2, 4)
-	ShortcutsKind := { Id: "shortcuts", Form: "ranking", Needs: "shortcuts", Metrics: ShortcutsMetrics, Sizes: ShortcutsSizes, Days: 7, Hue: "fuchsia", Private: false }
+	ShortcutsKind := { Id: "shortcuts", Theme: "statistics", Form: "ranking", Needs: "shortcuts", Metrics: ShortcutsMetrics, Sizes: ShortcutsSizes, Days: 7, Hue: "fuchsia", Private: false }
 	_WidgetHost_Add(Out, ShortcutsKind)
+	WordsMetrics := []
+	_WidgetHost_Add(WordsMetrics, "words")
+	WordsSizes := []
+	_WidgetCatalogue_AddSize(WordsSizes, 2, 2)
+	_WidgetCatalogue_AddSize(WordsSizes, 2, 4)
+	WordsKind := { Id: "words", Theme: "statistics", Form: "ranking", Needs: "words", Metrics: WordsMetrics, Sizes: WordsSizes, Days: 30, Hue: "red", Private: true }
+	_WidgetHost_Add(Out, WordsKind)
+	LayoutMetrics := []
+	_WidgetHost_Add(LayoutMetrics, "keys")
+	LayoutSizes := []
+	_WidgetCatalogue_AddSize(LayoutSizes, 4, 2)
+	LayoutKind := { Id: "layout", Theme: "keyboard", Form: "layout", Needs: "letters", Metrics: LayoutMetrics, Sizes: LayoutSizes, Days: 1, Hue: "indigo", Private: false }
+	_WidgetHost_Add(Out, LayoutKind)
 	TapHoldMetrics := []
 	_WidgetHost_Add(TapHoldMetrics, "taps")
 	TapHoldSizes := []
 	_WidgetCatalogue_AddSize(TapHoldSizes, 2, 1)
-	TapHoldKind := { Id: "tap_hold", Form: "split", Needs: "days", Metrics: TapHoldMetrics, Sizes: TapHoldSizes, Days: 7, Hue: "teal", Private: false }
+	TapHoldKind := { Id: "tap_hold", Theme: "keyboard", Form: "split", Needs: "days", Metrics: TapHoldMetrics, Sizes: TapHoldSizes, Days: 7, Hue: "teal", Private: false }
 	_WidgetHost_Add(Out, TapHoldKind)
 	KeysHeatMetrics := []
 	_WidgetHost_Add(KeysHeatMetrics, "keys")
 	KeysHeatSizes := []
 	_WidgetCatalogue_AddSize(KeysHeatSizes, 4, 2)
 	_WidgetCatalogue_AddSize(KeysHeatSizes, 4, 4)
-	KeysHeatKind := { Id: "keys_heat", Form: "keyboard", Needs: "strokes", Metrics: KeysHeatMetrics, Sizes: KeysHeatSizes, Days: 30, Hue: "red", Private: false }
+	KeysHeatKind := { Id: "keys_heat", Theme: "keyboard", Form: "keyboard", Needs: "strokes", Metrics: KeysHeatMetrics, Sizes: KeysHeatSizes, Days: 30, Hue: "red", Private: false }
 	_WidgetHost_Add(Out, KeysHeatKind)
 	HandsMetrics := []
 	_WidgetHost_Add(HandsMetrics, "keys")
@@ -214,21 +200,35 @@ WidgetCatalogue_Kinds() {
 	_WidgetCatalogue_AddSize(HandsSizes, 2, 1)
 	_WidgetCatalogue_AddSize(HandsSizes, 2, 2)
 	_WidgetCatalogue_AddSize(HandsSizes, 4, 2)
-	HandsKind := { Id: "hands", Form: "hands", Needs: "strokes", Metrics: HandsMetrics, Sizes: HandsSizes, Days: 30, Hue: "blue", Private: false }
+	HandsKind := { Id: "hands", Theme: "keyboard", Form: "hands", Needs: "strokes", Metrics: HandsMetrics, Sizes: HandsSizes, Days: 30, Hue: "blue", Private: false }
 	_WidgetHost_Add(Out, HandsKind)
-	LayoutMetrics := []
-	_WidgetHost_Add(LayoutMetrics, "keys")
-	LayoutSizes := []
-	_WidgetCatalogue_AddSize(LayoutSizes, 4, 2)
-	LayoutKind := { Id: "layout", Form: "layout", Needs: "letters", Metrics: LayoutMetrics, Sizes: LayoutSizes, Days: 1, Hue: "indigo", Private: false }
-	_WidgetHost_Add(Out, LayoutKind)
-	WordsMetrics := []
-	_WidgetHost_Add(WordsMetrics, "words")
-	WordsSizes := []
-	_WidgetCatalogue_AddSize(WordsSizes, 2, 2)
-	_WidgetCatalogue_AddSize(WordsSizes, 2, 4)
-	WordsKind := { Id: "words", Form: "ranking", Needs: "words", Metrics: WordsMetrics, Sizes: WordsSizes, Days: 30, Hue: "red", Private: true }
-	_WidgetHost_Add(Out, WordsKind)
+	CalendarMetrics := []
+	_WidgetHost_Add(CalendarMetrics, "words")
+	_WidgetHost_Add(CalendarMetrics, "time")
+	_WidgetHost_Add(CalendarMetrics, "keys")
+	_WidgetHost_Add(CalendarMetrics, "shortcuts")
+	CalendarSizes := []
+	_WidgetCatalogue_AddSize(CalendarSizes, 4, 2)
+	_WidgetCatalogue_AddSize(CalendarSizes, 2, 2)
+	_WidgetCatalogue_AddSize(CalendarSizes, 6, 2)
+	CalendarKind := { Id: "calendar", Theme: "time", Form: "calendar", Needs: "days", Metrics: CalendarMetrics, Sizes: CalendarSizes, Days: 365, Hue: "green", Private: false }
+	_WidgetHost_Add(Out, CalendarKind)
+	HoursMetrics := []
+	_WidgetHost_Add(HoursMetrics, "keys")
+	HoursSizes := []
+	_WidgetCatalogue_AddSize(HoursSizes, 4, 2)
+	_WidgetCatalogue_AddSize(HoursSizes, 2, 2)
+	HoursKind := { Id: "hours", Theme: "time", Form: "hours", Needs: "hours", Metrics: HoursMetrics, Sizes: HoursSizes, Days: 30, Hue: "amber", Private: false }
+	_WidgetHost_Add(Out, HoursKind)
+	WeekdaysMetrics := []
+	_WidgetHost_Add(WeekdaysMetrics, "words")
+	_WidgetHost_Add(WeekdaysMetrics, "time")
+	_WidgetHost_Add(WeekdaysMetrics, "keys")
+	WeekdaysSizes := []
+	_WidgetCatalogue_AddSize(WeekdaysSizes, 2, 2)
+	_WidgetCatalogue_AddSize(WeekdaysSizes, 4, 2)
+	WeekdaysKind := { Id: "weekdays", Theme: "time", Form: "weekdays", Needs: "days", Metrics: WeekdaysMetrics, Sizes: WeekdaysSizes, Days: 365, Hue: "orange", Private: false }
+	_WidgetHost_Add(Out, WeekdaysKind)
 	return Out
 }
 

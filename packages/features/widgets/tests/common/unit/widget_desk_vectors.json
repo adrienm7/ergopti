@@ -289,7 +289,7 @@
 					"act": "follow",
 					"answer": "",
 					"is_visible": false,
-					"log": ["query days:730 hours:30 applications:7 shortcuts:7 strokes:30"],
+					"log": ["query days:730 applications:7 shortcuts:7 strokes:30 hours:30"],
 					"now": 0
 				},
 				{ "act": "answer", "answer": "", "is_visible": false, "log": ["tell"], "now": 10 },
@@ -307,7 +307,7 @@
 					"is_visible": true,
 					"log": [
 						"write",
-						"query days:730 words:30 hours:30 applications:7 shortcuts:7 strokes:30",
+						"query days:730 words:30 applications:7 shortcuts:7 strokes:30 hours:30",
 						"show 2 at 1720,136,188,188 #1b2025 100"
 					]
 				},
@@ -620,7 +620,7 @@
 					"answer": "",
 					"is_visible": true,
 					"log": [
-						"query days:730 hours:30 applications:7 shortcuts:7 strokes:30",
+						"query days:730 applications:7 shortcuts:7 strokes:30 hours:30",
 						"show 1 at 1720,36,188,188 #1b2025 90"
 					],
 					"now": 0
@@ -676,7 +676,7 @@
 					"is_visible": true,
 					"log": [
 						"enable",
-						"query days:730 hours:30 applications:7 shortcuts:7 strokes:30",
+						"query days:730 applications:7 shortcuts:7 strokes:30 hours:30",
 						"show 1 at 1720,36,188,188 #1b2025 90"
 					],
 					"now": 1000

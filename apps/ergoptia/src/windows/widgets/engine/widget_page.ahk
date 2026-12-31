@@ -105,7 +105,7 @@ _WidgetPage_KindText(Kind, Stats, Mirrored) {
 	for Size in Kind.Sizes {
 		_WidgetHost_Add(Sizes, _WidgetHost_Quote(_WidgetHost_Digits(Size.Columns) . "x" . _WidgetHost_Digits(Size.Rows)))
 	}
-	return "{" . _WidgetPage_Pair("id", _WidgetHost_Quote(Kind.Id)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_days", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_DAYS)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_goal", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_GOAL)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("metrics", _WidgetPage_TextsOf(Kind.Metrics)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("sizes", _WidgetPage_ArrayOf(Sizes)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("private", _WidgetPage_BooleanOf(Kind.Private)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("needs_statistics", _WidgetPage_BooleanOf(Kind.Needs !== "letters")) . WIDGETPAGE_COMMA . _WidgetPage_Picture(WidgetChoices_Fresh(Kind, 0), Stats, Mirrored) . "}"
+	return "{" . _WidgetPage_Pair("id", _WidgetHost_Quote(Kind.Id)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("theme", _WidgetHost_Quote(Kind.Theme)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_days", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_DAYS)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("has_goal", _WidgetPage_IsAmong(Kind.Form, WIDGETPAGE_OF_GOAL)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("metrics", _WidgetPage_TextsOf(Kind.Metrics)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("sizes", _WidgetPage_ArrayOf(Sizes)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("private", _WidgetPage_BooleanOf(Kind.Private)) . WIDGETPAGE_COMMA . _WidgetPage_Pair("needs_statistics", _WidgetPage_BooleanOf(Kind.Needs !== "letters")) . WIDGETPAGE_COMMA . _WidgetPage_Picture(WidgetChoices_Fresh(Kind, 0), Stats, Mirrored) . "}"
 }
 
 /**
