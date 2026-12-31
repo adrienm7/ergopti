@@ -174,6 +174,15 @@ enum Store {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
+	// ======= Layers =======
+
+	/// What the keys do while one of them is held.
+	static func layerBook() throws -> LayerBook {
+		let rules = try NavigationRules(json: data("navigation.json"))
+		let layer = HeldLayer(try text("layers/\(rules.file).toml"), rules: rules, words: try LayerVocabulary(json: data("layer_vocabulary.json")))
+		return LayerBook(layer: layer, signs: try ActionSigns(json: data("action_icons.json")))
+	}
+
 	// ======= Layouts =======
 
 	/// The layouts the user imported, which the app writes and the keyboard reads.

@@ -353,6 +353,9 @@ public struct Settings: Sendable {
 		}
 	}
 
+	/// The name of a value, as the choice of a setting gives it.
+	public func name(of value: String, in id: String) -> String? { rows[id]?.choices.first { $0.value == .text(value) }?.name }
+
 	/// Whether there is a setting of this name.
 	func has(_ id: String) -> Bool { rows[id] != nil }
 

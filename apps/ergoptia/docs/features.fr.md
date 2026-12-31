@@ -32,7 +32,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
 | [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Oui |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
-| [La couche de navigation sous le pouce](#phone-held-space) | Non | Non | Non | Oui | Pas encore |
+| [La couche de navigation sous le pouce](#phone-held-space) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Oui |
@@ -175,6 +175,7 @@ Par exemple : Maintenir Espace et appuyer sur N : le curseur recule d’une lett
 Active au départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Les touches qui sélectionnent sont grisées : iOS ne laisse aucun clavier sélectionner.
 
 Réglages : Maintenir Espace · Navigation en miroir
 

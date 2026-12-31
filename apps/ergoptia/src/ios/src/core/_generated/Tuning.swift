@@ -29,6 +29,7 @@ public enum Tuning {
 		public static let off: Double = 0.5
 		public static let edge: Double = 1.5
 		public static let letter: Int = 12
+		public static let lock: Int = 90
 	}
 
 	public enum Dictation {

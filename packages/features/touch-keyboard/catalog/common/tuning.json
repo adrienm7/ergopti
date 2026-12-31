@@ -21,7 +21,8 @@
 		"tint": 0.35,
 		"off": 0.5,
 		"edge": 1.5,
-		"letter": 12
+		"letter": 12,
+		"lock": 90
 	},
 	"dictation": {
 		"hastyMs": 500,

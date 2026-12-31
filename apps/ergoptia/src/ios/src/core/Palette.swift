@@ -433,6 +433,12 @@ public struct Palette: Sendable {
 	public func line(on dress: Dress) -> Tone { dress.fill.mixed(with: dress.ink, Palette.edgeOffer) }
 	public func under(_ dress: Dress) -> Tone { dress.fill.mixed(with: .black, Palette.shadowOffer) }
 
+	/// The edge of a key that selects some text, seen by itself.
+	public func selection(on fill: Tone) -> Tone { accent.readable(on: fill, Palette.signContrast) }
+
+	/// The key that keeps a layer open.
+	public var opener: Dress { Dress(fill: accent, ink: accentInk.readable(on: accent, Palette.textContrast)) }
+
 	/// How to draw a key.
 	/// - Parameters:
 	///   - place: Where it stands from the left, 0, to the right, 1.
@@ -457,5 +463,34 @@ public struct Palette: Sendable {
 		case (.glow, _): return dress(on: special.mixed(with: accent, 0.04))
 		case (.plain, _): return dress(on: special)
 		}
+	}
+}
+
+/// How a key looks that does an action of a layer: the sign of what it does, and a ground of its own for one that selects
+/// some text (DeedLook.java).
+public struct DeedLook {
+	/// The sign, or nil when a text says it.
+	public let sign: SignPath?
+	public let text: String?
+	public let fill, ink: Tone
+	/// Whether it selects: an edge says so too, for who does not see the color.
+	public let selects: Bool
+
+	/// - Parameter deed: Nil for a key that does nothing.
+	public init(_ palette: Palette, _ deed: HeldLayer.Deed?, _ signs: ActionSigns, _ layer: HeldLayer) {
+		var (sign, text): (SignPath?, String?) = (nil, nil)
+		var (selects, isOff, isCount) = (false, false, false)
+		switch deed {
+		case nil, .act(KeyboardModel.nothing, _): isOff = true
+		case .refused(_, let action): (sign, isOff) = (action.flatMap { signs[layer.move($0)] }, true)
+		case .count(let count): (text, isCount) = ("×\(count)", true)
+		case .act(let action, _)?:
+			(sign, selects) = (signs[action], signs.selects(action))
+			if sign == nil { text = layer.name(.act(action, repeats: false)) }
+		}
+		(self.sign, self.text, self.selects) = (sign, text, selects)
+		fill = selects ? palette.key.mixed(with: palette.accent, Tuning.LayerHold.tint) : isCount ? palette.special : palette.key
+		let read = palette.ink.readable(on: fill, Palette.textContrast)
+		ink = isOff ? read.mixed(with: fill, Tuning.LayerHold.off) : read
 	}
 }

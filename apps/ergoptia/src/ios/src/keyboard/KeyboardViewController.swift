@@ -135,6 +135,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		if model.settings.flag("emojiTips") {
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
+		// Nor is what a held key opens.
+		DispatchQueue.main.async { [weak self] in self?.readLayers() }
 		if model.settings.flag("nameContacts") { offerNames() }
 		model.heldUses = Store.heldUses()
 		Memory.log("with its data")
@@ -152,6 +154,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			}
 		}
 	}
+
+	/// What the keys do while the space bar is held, nil until it is read.
+	private var layers: LayerBook?
+
+	private func readLayers() {
+		do { layers = try Store.layerBook() } catch { Store.log.error("the layers cannot be read: \(error)") }
+	}
+
+	func layerBook() -> LayerBook? { layers }
+
+	func keyboardView(_ view: KeyboardView, refuses why: String) {
+		saying = why
+		changed()
+	}
+
+	func keyboardViewTurned(_ view: KeyboardView) { changed() }
 
 	private func offerEmojis() {
 		let all = allEmojis()
@@ -416,6 +434,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		leaveModes()
+		keys.closeLayer()
 		Pace.log()
 		speech.stop()
 		motion.stopAccelerometerUpdates()
@@ -575,6 +594,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func start() {
 		leaveModes()
+		keys.closeLayer()
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing

@@ -2411,7 +2411,13 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "The keys that select text are grayed: iOS lets no keyboard select.",
+						"fr": "Les touches qui sélectionnent sont grisées : iOS ne laisse aucun clavier sélectionner."
+					}
+				}
 			},
 			"text": {
 				"en": {

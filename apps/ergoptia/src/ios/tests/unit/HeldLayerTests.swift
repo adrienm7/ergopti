@@ -20,7 +20,7 @@ final class HeldLayerTests: XCTestCase {
 		case nil: return "-"
 		case .act(let action, let repeats): return (repeats ? "again:" : "do:") + action
 		case .count(let times): return "count:\(times)"
-		case .refused(let why): return "why:" + why
+		case .refused(let why, _): return "why:" + why
 		}
 	}
 
@@ -41,7 +41,7 @@ final class HeldLayerTests: XCTestCase {
 			let layer = try XCTUnwrap(layers[item.layer], item.layer)
 			XCTAssertEqual(said(layer.deed(item.key, selecting: item.selecting)), item.ios, item.name)
 		}
-		for case .refused(let why)? in try XCTUnwrap(layers["advised"]).codes.map({ layers["advised"]?.deed($0) }) {
+		for case .refused(let why, _)? in try XCTUnwrap(layers["advised"]).codes.map({ layers["advised"]?.deed($0) }) {
 			XCTAssertNotNil(rules.says(why), why)
 		}
 		XCTAssertNil(HeldLayer(nil, rules: rules, words: words).deed("KeyA"))

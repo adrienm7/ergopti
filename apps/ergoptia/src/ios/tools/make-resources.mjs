@@ -413,7 +413,7 @@ function layers() {
 		JSON.stringify({
 			...makeData.navigation,
 			repeats: FILES.gestures.repeats,
-			known: FILES.gestures.actions.map(({ id }) => id)
+			known: FILES.gestures.actions.map(({ id, name }) => ({ id, name }))
 		})
 	);
 	fs.mkdirSync(path.join(RESOURCES, 'layers'), { recursive: true });

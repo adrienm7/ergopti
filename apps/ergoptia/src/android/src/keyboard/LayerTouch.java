@@ -270,6 +270,8 @@ final class LayerTouch implements LayerHold.Host {
 	public void acts(final int finger) {
 		acted = true;
 		final Board.Key k = taken.get(finger);
+		// The key of the signs leaves the layer: it would show nothing of its own under it.
+		if (k.kind == Board.PAGE) close();
 		if (!isNavigating() || !covers(k)) {
 			keys.presses(finger);
 			return;

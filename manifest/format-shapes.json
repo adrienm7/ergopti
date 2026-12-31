@@ -6733,6 +6733,7 @@
 				"layerHold": ["table"],
 				"layerHold.edge": ["number"],
 				"layerHold.letter": ["number"],
+				"layerHold.lock": ["number"],
 				"layerHold.off": ["number"],
 				"layerHold.overlap": ["number"],
 				"layerHold.tint": ["number"],

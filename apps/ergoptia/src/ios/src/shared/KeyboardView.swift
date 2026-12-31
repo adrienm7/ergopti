@@ -29,6 +29,12 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key])
 	/// The whole keyboard is one button, and was pressed.
 	func keyboardViewPressedAnywhere(_ view: KeyboardView)
+	/// What a held key opens under the other fingers, once it is read.
+	func layerBook() -> LayerBook?
+	/// A key of the layer does nothing on iOS, for this reason.
+	func keyboardView(_ view: KeyboardView, refuses why: String)
+	/// The held key turned the page of the keys.
+	func keyboardViewTurned(_ view: KeyboardView)
 }
 
 /// A preview of the keyboard has no text to change.
@@ -42,6 +48,9 @@ extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {}
 	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {}
 	func keyboardViewPressedAnywhere(_ view: KeyboardView) {}
+	func layerBook() -> LayerBook? { nil }
+	func keyboardView(_ view: KeyboardView, refuses why: String) {}
+	func keyboardViewTurned(_ view: KeyboardView) {}
 }
 
 /// Draws the keys in one picture and follows the fingers. One view and no
@@ -128,6 +137,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		var trace: [CGPoint]?
 		/// Whether it left its key: it draws a word.
 		var draws = false
+		/// Whether an open layer decides what it does.
+		var isLayered = false
 		/// When it fell.
 		let time = ProcessInfo.processInfo.systemUptime
 	}
@@ -142,10 +153,16 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var presses: [UITouch: Press] = [:]
 	private var order: [UITouch] = []
 	private var timers: [UITouch: Timer] = [:]
+	/// The layer under the thumb, and what the count of its number row multiplies.
+	private var layers = LayerTouch<UITouch>()
+	private var deeds = Deeds()
+	private var layerTimer: Timer?
 	private var keyElements: [KeyElement] = []
 	/// When the text before the cursor became one the star completes, or nil.
 	private var readied: Double?
 	private var touched = ProcessInfo.processInfo.systemUptime
+	/// Whether the open layer turned the page to that of the signs.
+	private var hasTurned = false
 	private var glow: Timer?
 	private var motion: KeyMotion
 	/// Draws the keys that move, and rests while none does.
@@ -167,6 +184,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let layout: String
 		let enter: EnterKey
 		let language: Language?
+		let layer: LayerTouch<UITouch>.Layer
+		let isLocked: Bool
+		let times: Int
 	}
 
 	private var shown: Shown?
@@ -221,9 +241,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// Draws again after the model changed.
 	func refresh() {
+		// A list hides the keys, and with them the one that closes the layer.
+		if layers.open != .none, model.page.isList || model.page == .numbers { closeLayer() }
+		if layers.open != .none { layers.follow(model.board, version: model.boardVersion) }
 		let now = Shown(
 			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
-			layout: model.typist.layout.id, enter: model.enter, language: model.language)
+			layout: model.typist.layout.id, enter: model.enter, language: model.language,
+			layer: layers.open, isLocked: layers.isLocked, times: deeds.times)
 		fingers.dry()
 		guard now != shown else { return }
 		shown = now
@@ -284,6 +308,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func draw(_ key: Key) {
 		let frame = frame(key)
+		if layers.isOpener(key) { return drawOpener(frame) }
+		if let book = delegate?.layerBook(), layers.covers(key, book.layer) {
+			return drawDeed(key, DeedLook(look.palette, layers.deed(key, book.layer), book.signs, book.layer), in: frame)
+		}
 		let isPill = isPill(key)
 		let palette = look.palette
 		let isActive = model.isActive(key)
@@ -348,6 +376,72 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			}
 		}
 	}
+
+	/// A key of the open layer: what it does, and its letter in a corner.
+	private func drawDeed(_ key: Key, _ deed: DeedLook, in frame: CGRect) {
+		let isPressed = presses.values.contains { $0.key.x == key.x && $0.key.y == key.y }
+		let fill = isPressed ? look.palette.pressed : deed.fill
+		drawShape(frame, fill, isPill: false, isStrong: isPressed || deed.selects)
+		if deed.selects {
+			let line = outline(frame, isPill: false, inset: CGFloat(Tuning.LayerHold.edge) / 2)
+			line.lineWidth = CGFloat(Tuning.LayerHold.edge)
+			UIColor(look.palette.selection(on: deed.fill)).setStroke()
+			line.stroke()
+		}
+		let ink = isPressed ? look.palette.ink : deed.ink
+		let least = CGFloat(Tuning.LayerHold.letter)
+		let letter = model.drawn(key, on: []) ?? ""
+		let lowered = letter.isEmpty ? 0 : least / 2
+		if !letter.isEmpty { drawText(letter, CGPoint(x: frame.minX + least * 0.75, y: frame.minY + least * 0.8), least, least, ink) }
+		let room = frame.width - Size.margin
+		let center = CGPoint(x: frame.midX, y: frame.midY + lowered)
+		if let sign = deed.sign {
+			drawSign(sign, center, min(room, symbolSize(frame)), ink)
+		} else if let text = deed.text {
+			drawText(text, center, Size.name, room, ink)
+		}
+	}
+
+	/// A sign of the shared data, its lines as thick as its size asks.
+	private func drawSign(_ sign: SignPath, _ center: CGPoint, _ side: CGFloat, _ ink: Tone) {
+		let unit = side / CGFloat(SignPath.side)
+		let from = CGPoint(x: center.x - side / 2, y: center.y - side / 2)
+		func point(_ at: SIMD2<Double>) -> CGPoint { CGPoint(x: from.x + CGFloat(at.x) * unit, y: from.y + CGFloat(at.y) * unit) }
+		let path = UIBezierPath()
+		for step in sign.steps {
+			switch step {
+			case .move(let to): path.move(to: point(to))
+			case .line(let to): path.addLine(to: point(to))
+			case .bend(let by, let to): path.addQuadCurve(to: point(to), controlPoint: point(by))
+			case .curve(let one, let two, let to): path.addCurve(to: point(to), controlPoint1: point(one), controlPoint2: point(two))
+			case .circle(let middle, let radius):
+				let side = CGFloat(2 * radius) * unit
+				path.append(UIBezierPath(ovalIn: CGRect(origin: point(middle - radius), size: CGSize(width: side, height: side))))
+			case .box(let start, let size, let corner):
+				let place = CGRect(origin: point(start), size: CGSize(width: CGFloat(size.x) * unit, height: CGFloat(size.y) * unit))
+				path.append(UIBezierPath(roundedRect: place, cornerRadius: CGFloat(corner) * unit))
+			case .close: path.close()
+			}
+		}
+		(path.lineWidth, path.lineCapStyle, path.lineJoinStyle) = (CGFloat(SignPath.line) * unit, .round, .round)
+		UIColor(ink).setStroke()
+		path.stroke()
+	}
+
+	/// The key that keeps a layer open: its name, the count that waits, and a lock when no finger holds it.
+	private func drawOpener(_ frame: CGRect) {
+		let dress = look.palette.opener
+		drawShape(frame, dress.fill, isPill: false, isStrong: true)
+		let side = symbolSize(frame)
+		let mark = layers.isLocked && frame.width > CGFloat(Tuning.LayerHold.lock) ? side : 0
+		if mark > 0 { drawSymbol("lock.fill", in: CGRect(x: frame.minX, y: frame.minY, width: 2 * mark, height: frame.height), dress.ink) }
+		drawText(
+			layerName + (deeds.times > 1 ? " ×\(deeds.times)" : ""), CGPoint(x: frame.midX + mark / 2, y: frame.midY), Size.name,
+			frame.width - Size.margin - 2 * mark, dress.ink)
+	}
+
+	/// The name of the open layer, as its setting gives it.
+	private var layerName: String { model.settings.name(of: layers.open.rawValue, in: "layerKey_Space") ?? "" }
 
 	/// Whether a key has two round ends, whatever the form of the others.
 	private func isPill(_ key: Key) -> Bool {
@@ -725,7 +819,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				delegate?.keyboardViewFeels(self, .key)
 				continue
 			}
-			if join(touch, key, point) { continue }
+			if layers.open == .none, join(touch, key, point) {
+				layers.forget()
+				continue
+			}
+			if isTaken(touch, key, point) { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
 			presses[touch] = Press(key: key, start: point)
@@ -745,10 +843,106 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				refresh()
 			} else if key.kind == .shift {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
+			} else if key.kind == .space, model.big == nil, let book = delegate?.layerBook() {
+				if layers.begin(touch, key, model.settings, now) { perform([], book) }
 			} else if key.kind == .page {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdPage(touch) }
 			}
 		}
+	}
+
+	// ======= The layer under the thumb =======
+
+	/// The clock of the layers, in ms.
+	private var now: Int { Int(ProcessInfo.processInfo.systemUptime * 1000) }
+
+	/// Whether an open or held layer decides what this finger does, which it may do at once.
+	private func isTaken(_ touch: UITouch, _ key: Key, _ point: CGPoint) -> Bool {
+		guard layers.isHeld || layers.open != .none, let book = delegate?.layerBook() else { return false }
+		presses[touch] = Press(key: key, start: point)
+		presses[touch]?.isSpent = true
+		presses[touch]?.isLayered = true
+		let (steps, isTaken) = layers.land(touch, key, now, book.layer)
+		perform(steps, book)
+		if !isTaken { forget(touch) } else {
+			redraw(presses[touch])
+			delegate?.keyboardViewFeels(self, .key)
+		}
+		return isTaken
+	}
+
+	/// Does what the layer asks, then waits for what comes with time.
+	private func perform(_ steps: [LayerTouch<UITouch>.Step], _ book: LayerBook) {
+		for step in steps {
+			switch step {
+			case .shows: showLayer()
+			case .taps(let touch): write(touch)
+			case .types(let touch):
+				guard let press = presses[touch], let key = key(at: press.start) else { continue }
+				delegate?.keyboardView(self, pressed: key, on: nil, touch: position(press.start))
+			case .plays(let deed, let touch): play(deed, touch)
+			case .presses(let touch): work(touch)
+			}
+		}
+		layerTimer?.invalidate()
+		layerTimer = layers.next.map { next in timer(after: Double(max(0, next - now)) / 1000) { [weak self] in self?.waited() } }
+	}
+
+	/// What the layer does because no finger moved.
+	private func waited() {
+		guard let book = delegate?.layerBook() else { return }
+		perform(layers.pass(now, book.layer), book)
+	}
+
+	/// A layer opened or closed: that of the signs is a page of the keyboard.
+	private func showLayer() {
+		if layers.open != .none {
+			deeds.forget()
+			delegate?.keyboardViewFeels(self, .opened)
+		}
+		if layers.open == .signs, model.page == .letters {
+			model.show(.signs)
+			hasTurned = true
+			delegate?.keyboardViewTurned(self)
+		} else if hasTurned {
+			hasTurned = false
+			if model.page == .signs { model.show(.letters) }
+			delegate?.keyboardViewTurned(self)
+		}
+		refresh()
+	}
+
+	/// Does what a key of the layer says, again while its finger stays for what repeats.
+	private func play(_ deed: HeldLayer.Deed?, _ touch: UITouch) {
+		if case .refused(let why, _)? = deed {
+			if let says = delegate?.layerBook()?.layer.says(why) { delegate?.keyboardView(self, refuses: says) }
+			return
+		}
+		for action in deeds.play(deed) { delegate?.keyboardView(self, acts: action) }
+		refresh()
+		if case .act(_, true)? = deed { schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.playAgain(deed, touch) } }
+	}
+
+	private func playAgain(_ deed: HeldLayer.Deed?, _ touch: UITouch) {
+		guard let press = presses[touch] else { return }
+		for action in deeds.play(deed, isAgain: true) { delegate?.keyboardView(self, acts: action) }
+		presses[touch]?.repeats += 1
+		schedule(touch, after: model.eraser.wait(.right, after: press.repeats + 1)) { [weak self] in self?.playAgain(deed, touch) }
+	}
+
+	/// The usual work of a key that the layer leaves alone.
+	private func work(_ touch: UITouch) {
+		guard let key = presses[touch]?.key else { return }
+		if key.kind == .back { model.landOnBack() }
+		write(touch)
+		guard KeyboardView.repeating.contains(key.kind) else { return }
+		schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.repeatKey(touch) }
+	}
+
+	/// Leaves the layer at once: the keyboard goes, or the field changes.
+	func closeLayer() {
+		layerTimer?.invalidate()
+		if !layers.stop().isEmpty { showLayer() }
 	}
 
 	private func key(at point: CGPoint) -> Key? {
@@ -817,9 +1011,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func schedule(_ touch: UITouch, after seconds: Double, _ action: @escaping @MainActor () -> Void) {
 		timers[touch]?.invalidate()
-		timers[touch] = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in
-			MainActor.assumeIsolated(action)
-		}
+		timers[touch] = timer(after: seconds, action)
+	}
+
+	private func timer(after seconds: Double, _ action: @escaping @MainActor () -> Void) -> Timer {
+		Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in MainActor.assumeIsolated(action) }
 	}
 
 	private func repeatKey(_ touch: UITouch) {
@@ -864,7 +1060,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
 			if fingers.move(touch, event) { continue }
-			guard let press = presses[touch] else { continue }
+			guard let press = presses[touch], !press.isLayered else { continue }
 			let point = touch.location(in: self)
 			if group.contains(touch) {
 				let fingers = group.count
@@ -912,6 +1108,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func slideCursor(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
 		let steps = Int((point.x - press.start.x) / KeyboardView.cursorStep)
 		guard steps != press.movedCursor else { return }
+		if layers.has(touch), let book = delegate?.layerBook() {
+			let (steps, moves) = layers.slide(now, book.layer)
+			perform(steps, book)
+			if !moves { return }
+		}
 		delegate?.keyboardView(self, movesCursorBy: steps - press.movedCursor)
 		presses[touch]?.movedCursor = steps
 		presses[touch]?.isSpent = true
@@ -958,9 +1159,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if touches.contains(where: group.contains) {
 			for touch in order { forget(touch) }
 			group.clear()
+			layers.forget()
 		}
 		for touch in touches {
 			if fingers.cancel(touch) { continue }
+			if layers.has(touch) { closeLayer() }
 			if let press = presses[touch], press.holdsLayer { _ = model.release(press.key.kind) }
 			forget(touch)
 		}
@@ -968,6 +1171,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func finish(_ touch: UITouch) {
+		if layers.has(touch), let book = delegate?.layerBook() {
+			perform(layers.lift(touch, now, book.layer), book)
+			return forget(touch)
+		}
 		if let press = presses[touch], !press.draws { move(press.key) }
 		if let press = presses[touch], press.holdsLayer, model.release(press.key.kind) {
 			presses[touch]?.isSpent = true
@@ -1052,6 +1259,26 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 	}
 
+	/// What a key says and does under a layer that stays open.
+	private func tell(_ element: KeyElement, _ key: Key) {
+		if layers.isOpener(key) {
+			(element.accessibilityLabel, element.accessibilityHint) = (layerName, nil)
+			element.accessibilityValue = layers.isLocked ? "Verrouillée" : nil
+			element.press = { [weak self] in self?.closeLayer() }
+			return
+		}
+		guard let book = delegate?.layerBook(), layers.covers(key, book.layer) else { return }
+		let deed = layers.deed(key, book.layer)
+		element.accessibilityLabel = deed.map(book.layer.name) ?? KeySign.empty
+		element.accessibilityCustomActions = nil
+		element.press = { [weak self] in
+			guard let self else { return }
+			if case .refused(let why, _)? = deed, let says = book.layer.says(why) { delegate?.keyboardView(self, refuses: says) }
+			for action in deeds.play(deed) { delegate?.keyboardView(self, acts: action) }
+			refresh()
+		}
+	}
+
 	private func element(_ key: Key) -> KeyElement {
 		let element = KeyElement(accessibilityContainer: self)
 		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? (key.kind == .enter ? model.enter.name : KeySign.name(model.shown(key)))
@@ -1069,6 +1296,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			guard let self else { return }
 			delegate?.keyboardView(self, pressed: key, on: nil, touch: nil)
 		}
+		if layers.open != .none { tell(element, key) }
 		return element
 	}
 }

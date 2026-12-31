@@ -149,6 +149,9 @@ enum KeySign {
 		}
 	}
 
+	/// What a screen reader says of a key that does nothing.
+	static let empty = "Touche vide"
+
 	/// The signs drawn for what cannot be seen, which a screen reader would pass over.
 	private static let unseen = ["⍽": "Espace insécable", "␣": "Espace", "◌": "Touche morte"]
 

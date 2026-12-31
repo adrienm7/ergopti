@@ -29,19 +29,24 @@ public struct NavigationRules: Decodable {
 	let actions, selecting: [Pair]
 	/// The reason of an action no phone has, and of keys sent as they are.
 	let unknown, keys: String
+	/// How a count is said, « {n} » in it.
+	let times: String
 	let chords: [Chord]
 	let borrows: [Borrow]
 	let limits: [Limit]
 	/// The actions a held key does again, those of gestures.json.
 	let repeats: [String]
-	/// Every action of the keyboard.
-	let known: [String]
+	/// Every action of the keyboard, with its name.
+	let known: [Why]
 	let whys: [Why]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(NavigationRules.self, from: json) }
 
 	/// The line that says a reason.
 	public func says(_ why: String) -> String? { whys.first { $0.id == why }?.name }
+
+	/// The name of an action, as the settings give it.
+	func name(_ action: String) -> String? { known.first { $0.id == action }?.name }
 }
 
 /// What the keys do on iOS while a layer of the computers is held: the actions of a layer file become those of the
@@ -53,8 +58,8 @@ public struct HeldLayer {
 		case act(String, repeats: Bool)
 		/// How many times the next action runs.
 		case count(Int)
-		/// Nothing: one of the reasons of navigation.json.
-		case refused(String)
+		/// Nothing: one of the reasons of navigation.json, and the action when the keyboard has one of that name.
+		case refused(String, of: String?)
 	}
 
 	private let keys: [String: LayerFile.Binding]
@@ -79,19 +84,34 @@ public struct HeldLayer {
 		if key.count > 0 { return .count(key.count) }
 		if let own = key.action, own.hasPrefix(LayerFile.phone) {
 			let action = String(own.dropFirst(LayerFile.phone.count))
-			return rules.known.contains(action) ? act(action, false, selecting) : .refused(rules.unknown)
+			return rules.name(action) == nil ? .refused(rules.unknown, of: nil) : act(action, false, selecting)
 		}
 		if let name = key.action ?? named(key.chords) {
-			guard let does = rules.actions.first(where: { $0.id == name })?.does, !does.isEmpty else { return .refused(rules.unknown) }
+			guard let does = rules.actions.first(where: { $0.id == name })?.does, !does.isEmpty else { return .refused(rules.unknown, of: nil) }
 			return act(does, words.actions[name]?.repeats == true, selecting)
 		}
 		let sent = key.chords.joined(separator: ",")
-		guard let own = rules.chords.first(where: { $0.keys == sent }) else { return .refused(rules.keys) }
+		guard let own = rules.chords.first(where: { $0.keys == sent }) else { return .refused(rules.keys, of: nil) }
 		return act(own.does, false, selecting)
 	}
 
 	/// Every key the layer gives something to.
 	public var codes: Set<String> { Set(keys.keys).union(rules.borrows.map(\.code).filter { deed($0) != nil }) }
+
+	/// What a screen reader says of a key, with the reason of one that iOS does not let do anything.
+	public func name(_ deed: Deed) -> String {
+		switch deed {
+		case .act(let action, _): return rules.name(action) ?? action
+		case .count(let count): return rules.times.replacingOccurrences(of: "{n}", with: "\(count)")
+		case .refused(let why, let action): return [action.flatMap(rules.name), rules.says(why)].compactMap { $0 }.joined(separator: ". ")
+		}
+	}
+
+	/// The move that selects when it is done with this action; the action itself for the others.
+	func move(_ action: String) -> String { rules.selecting.first { $0.does == action }?.id ?? action }
+
+	/// The line that says why a key does nothing.
+	public func says(_ why: String) -> String? { rules.says(why) }
 
 	/// The action of the computers that sends these keys.
 	private func named(_ chords: [String]) -> String? {
@@ -102,7 +122,15 @@ public struct HeldLayer {
 
 	private func act(_ action: String, _ repeats: Bool, _ selecting: Bool) -> Deed {
 		let done = selecting ? rules.selecting.first { $0.id == action }?.does ?? action : action
-		if let limit = rules.limits.first(where: { $0.actions.contains(done) }) { return .refused(limit.id) }
+		if let limit = rules.limits.first(where: { $0.actions.contains(done) }) { return .refused(limit.id, of: done) }
 		return .act(done, repeats: repeats || rules.repeats.contains(done))
 	}
+}
+
+/// The layer a held key opens, and the sign of each action.
+public struct LayerBook {
+	public let layer: HeldLayer
+	public let signs: ActionSigns
+
+	public init(layer: HeldLayer, signs: ActionSigns) { (self.layer, self.signs) = (layer, signs) }
 }

@@ -1472,10 +1472,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "The keys that select text are grayed: iOS lets no keyboard select.",
+						"fr": "Les touches qui sélectionnent sont grisées : iOS ne laisse aucun clavier sélectionner."
+					}
 				}
 			},
 			"on": {
@@ -1493,7 +1496,8 @@
 						"fr": "Maintenir Espace"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1503,7 +1507,8 @@
 						"fr": "Navigation en miroir"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],

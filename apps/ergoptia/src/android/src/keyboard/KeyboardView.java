@@ -1839,7 +1839,7 @@ final class KeyboardView extends View {
 		key(c, r, fill, true, true, false);
 		int ink = Palette.readable(colors.accentInk, fill, Palette.TEXT);
 		float room = r.width() - 4 * dp,
-			mark = layer.isLocked() && r.width() > NAMED * dp ? 18 * dp : 0;
+			mark = layer.isLocked() && r.width() > Shared.Tuning.LAYER_HOLD_LOCK * dp ? 18 * dp : 0;
 		if (mark > 0) Icons.draw(c, Icons.LOCK, r.left + mark, r.centerY(), mark, ink, false);
 		text(
 			c,

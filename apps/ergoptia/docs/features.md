@@ -32,7 +32,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
 | [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Yes |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
-| [The navigation layer under the thumb](#phone-held-space) | No | No | No | Yes | Not yet |
+| [The navigation layer under the thumb](#phone-held-space) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
 | [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | Yes |
@@ -175,6 +175,7 @@ For example: Hold Space and press N: the cursor goes back by one letter.
 On at the start.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: The keys that select text are grayed: iOS lets no keyboard select.
 
 Settings: Hold Space · Navigation as in a mirror
 
