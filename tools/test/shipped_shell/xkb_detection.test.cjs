@@ -260,6 +260,7 @@ try {
 	sessions();
 	thresholds();
 	probes();
+	impostors();
 } finally {
 	finish();
 }
