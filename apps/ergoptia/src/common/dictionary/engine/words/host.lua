@@ -11,7 +11,8 @@
 --- \t, \n and \\. An answer is « ok TAB fields », « none », or
 --- « refused TAB why » for a request it cannot answer. The files it reads are
 --- named by the request, in two folders the host is given: the data shipped
---- with the driver, and the words this computer downloaded (packed.lua).
+--- with the driver, and the words and next-word models this computer
+--- downloaded (packed.lua).
 --- Lua frees no memory during a question whose answer someone waits for: the
 --- driver asks « rest » once it has the answer, and a piece is freed then.
 --- ==============================================================================
@@ -85,13 +86,13 @@ local function made_answer(made)
 	return answer(made.text, tostring(made.erase), made.kind, made.word)
 end
 
---- The files a release offers, a field for each: its language, address, size, SHA-256 and name once here, parted by
---- tabs. None without a version, for a build that no release publishes.
-local function offers_of(listed, version)
+--- The files a release offers of one kind (Packed.WORDS or Packed.MODELS), a field for each: its language, address,
+--- size, SHA-256 and name once here, parted by tabs. None without a version, for a build that no release publishes.
+local function offers_of(kind, listed, version)
 	local out = {}
-	for _, offer in ipairs(Packed.offers(listed, version ~= "" and version or nil)) do
-		out[#out + 1] = table.concat({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
-			Packed.packed_name(offer.code, offer.sha256) }, "\t")
+	for _, offer in ipairs(kind.offers(listed, version ~= "" and version or nil)) do
+		local name = kind.packed and Packed.packed_name(offer.code, offer.sha256) or offer.name
+		out[#out + 1] = table.concat({ offer.code, offer.url, tostring(offer.bytes), offer.sha256, name }, "\t")
 	end
 	return out
 end
@@ -154,7 +155,7 @@ local function word_requests(host)
 			service():add_packed(f[2], Inflate.gunzip(host.packed(f[3]), Packed.UNPACKED_MOST))
 			return answer()
 		end,
-		offers = function(f) return answer_list(offers_of(Json.decode(must(f[3])), f[2])) end,
+		offers = function(f) return answer_list(offers_of(Packed.WORDS, Json.decode(must(f[3])), f[2])) end,
 		unload = function(f)
 			service():remove_language(f[2])
 			return answer()
@@ -162,6 +163,30 @@ local function word_requests(host)
 		languages = function(f)
 			service():set_languages(list(f[2]), list(f[3] or ""))
 			return answer()
+		end,
+	}
+end
+
+--- The requests of the next-word models (next_word.lua): a driver downloads a model as it comes, and the host reads
+--- it from the folder of the words, once the words of its language are loaded.
+local function model_requests(host)
+	local service, must = host.opened, host.must
+	return {
+		["model-offers"] = function(f) return answer_list(offers_of(Packed.MODELS, Json.decode(must(f[3])), f[2])) end,
+		-- A model the reader refuses is « refused » with its line, and the words rank by the counts alone.
+		["load-model"] = function(f)
+			local done, why = service():add_model(f[2], host.packed(f[3]))
+			if not done then return "refused\t" .. M.escape(why) end
+			return answer()
+		end,
+		["unload-model"] = function(f)
+			service():remove_model(f[2])
+			return answer()
+		end,
+		-- Reads the sentence before the cursor with the model, after a word and off the key press: « none » when it
+		-- was read already or no model weighs its words.
+		prepare = function(f)
+			return service():prepare_next(f[2]) and answer() or "none"
 		end,
 	}
 end
@@ -282,7 +307,7 @@ end
 --- The requests, by name; each answers the fields after its name.
 local function requests(read_data, read_words)
 	local host, named = host_of(read_data, read_words), {}
-	for _, group in ipairs({ word_requests, choice_requests, typing_requests, replay_requests }) do
+	for _, group in ipairs({ word_requests, model_requests, choice_requests, typing_requests, replay_requests }) do
 		for name, request in pairs(group(host)) do named[name] = request end
 	end
 	return named
