@@ -91,6 +91,7 @@ helpers.describe("launcher guard that cannot start", function()
 	for _, case in ipairs({
 		{ name = "does not load", options = { refuse = { [GUARD] = true } },
 			reason = "launcher_guard_unavailable" },
+		{ name = "is no module", options = { answers = { [GUARD] = true } }, reason = "launcher_guard_unavailable" },
 		{ name = "has no init", options = { modules = { [GUARD] = { init = World.ABSENT } } },
 			reason = "launcher_guard_unavailable" },
 		{ name = "raises", options = { modules = { [GUARD] = { init = function() error("no pid") end } } },
@@ -108,7 +109,8 @@ helpers.describe("launcher guard that cannot start", function()
 		end)
 
 		helpers.it("boots on without a launcher when the guard " .. case.name, function()
-			local options = { env = { ERGOPTI_LAUNCHER_PID = false }, modules = {}, refuse = case.options.refuse }
+			local options = { env = { ERGOPTI_LAUNCHER_PID = false }, modules = {}, refuse = case.options.refuse,
+				answers = case.options.answers }
 			for key, value in pairs(case.options.modules or {}) do options.modules[key] = value end
 			local world = World.booted(options)
 			helpers.assert_eq(world:called(FATAL .. ".report"), false)
