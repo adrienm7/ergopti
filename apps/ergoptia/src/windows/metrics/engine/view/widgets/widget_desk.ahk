@@ -25,6 +25,7 @@ class WidgetDeskOwner {
 	Page := 0
 	Appearance := "light"
 	NextWatch := 0
+	NextLook := 0
 	NextLive := 0
 	; What the widgets were drawn from the last time, and how many reads were made.
 	Drawn := ""
@@ -34,7 +35,8 @@ class WidgetDeskOwner {
 	 * @param {Map} Ports read () -> text kept, write (Text) -> Boolean, screens () -> Array of { Name, Area, Zoom },
 	 *   show (Id, Spec), close (Id), appearance () -> "light", "dark" or "contrast", is_on () -> Boolean,
 	 *   query (Needs, Today, Done), Done taking the rows, 0 when unreadable or "canceled", typed () -> a mark of the history,
-	 *   live () -> Integer, is_shared () -> Boolean, language () -> String, now_ms () -> Integer, today () -> Array of day, weekday.
+	 *   live () -> Integer,
+	 *   letters () -> Map, KeyboardEvent.code -> text or Map("dead", text), is_shared () -> Boolean, language () -> String, now_ms () -> Integer, today () -> Array of day, weekday.
 	 * @param {Map} Timings read_ms, watch_ms, live_ms.
 	 * @param {Func} OnChange Called once there are widgets to see, or none any more.
 	 */
@@ -57,6 +59,25 @@ class WidgetDeskOwner {
 			this.Timings["read_ms"])
 		if Needs.Length
 			this.Ports["query"].Call(Needs, Today[1], (Answers) => this.Took(Answers))
+	}
+
+	; Asks what the keys type, for the widget that shows it alone, no more often than the
+	; statistics are read: another layout may have been chosen since.
+	Look(Now) {
+		if Now < this.NextLook || !WidgetOwner_ShowsLetters(this.Owner)
+			return
+		this.NextLook := Now + this.Timings["read_ms"]
+		Typed := this.Ports["letters"].Call()
+		Letters := []
+		for Key in WidgetCatalogue_Keys() {
+			Code := StrSplit(Key, " ")[1]
+			Cell := Typed.Get(Code, "")
+			if Cell is Map
+				Cell := Cell["dead"]
+			if Trim(Cell) != ""
+				Letters.Push(Code . " " . Cell)
+		}
+		this.Owner.Stats.Letters := Letters
 	}
 
 	; Keeps what a read brought.
@@ -118,6 +139,8 @@ class WidgetDeskOwner {
 		Stats := this.Owner.Stats
 		Out := this.Reads . "`n" . Stats.State . "`n" . Stats.Weekday . "`n" . WidgetOwner_IsShown(this.Owner) . "`n"
 			. this.Appearance . "`n" . this.Ports["language"].Call() . "`n" . WidgetBoard_Text(this.Owner.Board)
+		for Line in Stats.Letters
+			Out .= "`n" . Line
 		for Screen in Screens {
 			Area := Screen.Area
 			Out .= "`n" . Screen.Name . "," . Screen.Zoom . "," . Area.X . "," . Area.Y . "," . Area.W . "," . Area.H
@@ -160,7 +183,7 @@ class WidgetDeskOwner {
 	IsNeeded() => WidgetOwner_IsNeeded(this.Owner)
 
 	; Whether a widget shows the speed as it is typed.
-	IsLive() => this.IsNeeded() && WidgetBoard_IsLive(this.Owner.Board)
+	IsLive() => this.IsNeeded() && WidgetBoard_Shows(this.Owner.Board, "live")
 
 	; One turn: cheap unless something is due.
 	Tick() {
@@ -169,7 +192,7 @@ class WidgetDeskOwner {
 		Now := this.Ports["now_ms"].Call()
 		if Now >= this.NextLive {
 			this.NextLive := Now + this.Timings["live_ms"]
-			if WidgetBoard_IsLive(this.Owner.Board)
+			if WidgetBoard_Shows(this.Owner.Board, "live")
 				this.DrawLive()
 		}
 		if Now < this.NextWatch
@@ -178,6 +201,7 @@ class WidgetDeskOwner {
 		this.Owner.IsShared := this.Owner.Board.Discreet && this.Ports["is_shared"].Call()
 		this.Appearance := this.Ports["appearance"].Call()
 		this.Read(Now)
+		this.Look(Now)
 		this.Draw()
 	}
 
@@ -187,7 +211,7 @@ class WidgetDeskOwner {
 		Written := this.Ports["write"].Call(WidgetBoard_Text(this.Owner.Board))
 		if !Written
 			LoggerError("Widgets", "The widgets could not be written: they are lost when the program stops.")
-		this.NextWatch := 0
+		this.NextWatch := 0, this.NextLook := 0
 		if this.IsNeeded()
 			this.Tick()
 		else
@@ -233,7 +257,7 @@ class WidgetDeskOwner {
 	Follow(Tell) {
 		this.Page := Tell
 		this.Owner.HasPage := IsObject(Tell)
-		this.NextWatch := 0
+		this.NextWatch := 0, this.NextLook := 0
 		this.Tick()
 	}
 

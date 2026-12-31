@@ -47,7 +47,7 @@ _WidgetKeyboard_StrokesOf(Facts) {
 				Count := Count + Held.Count
 			}
 		}
-		Made := { Finger: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_FINGER + 1)), Row: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_ROW + 1)), Left: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_LEFT + 1)), Wide: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_WIDTH + 1)), Count: Count }
+		Made := { Code: _WidgetHost_Item(Parts, 1), Finger: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_FINGER + 1)), Row: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_ROW + 1)), Left: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_LEFT + 1)), Wide: _WidgetHost_ToNumber(_WidgetHost_Item(Parts, Parts.Length - WIDGETKEYBOARD_FROM_WIDTH + 1)), Count: Count }
 		_WidgetHost_Add(Out, Made)
 	}
 	return Out
@@ -150,6 +150,58 @@ _WidgetKeyboard_Kept(Drawing, Ask, X, W) {
 }
 
 /**
+ * Where a key starts, the keyboard in the middle.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Stroke
+ * @param {Integer} Unit The side of a key.
+ * @returns {Integer}
+ */
+_WidgetKeyboard_LeftOf(Drawing, Ask, Stroke, Unit) {
+	Space := _WidgetHost_Divide(Unit, 8)
+	Start := Drawing.Pad + _WidgetHost_Divide(Drawing.Room + Space - _WidgetHost_Divide(WIDGETKEYBOARD_BOARD_WIDE * Unit, WIDGETKEYBOARD_KEY), 2)
+	return _WidgetKeyboard_Kept(Drawing, Ask, Start + _WidgetHost_Divide(Stroke.Left * Unit, WIDGETKEYBOARD_KEY), _WidgetHost_Divide(Stroke.Wide * Unit, WIDGETKEYBOARD_KEY) - Space)
+}
+
+/**
+ * The bar an index finger feels under it, on the two keys that have one.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Stroke
+ * @param {Integer} Y The top of the keyboard.
+ * @param {Integer} Unit The side of a key.
+ */
+_WidgetKeyboard_DrawMark(Drawing, Ask, Stroke, Y, Unit) {
+	Space := _WidgetHost_Divide(Unit, 8)
+	Wide := _WidgetHost_Divide(Unit, 3)
+	Tall := _WidgetHost_Divide(Unit, 14)
+	WidgetShapes_Box(Drawing, _WidgetKeyboard_LeftOf(Drawing, Ask, Stroke, Unit) + _WidgetHost_Divide(Unit - Space - Wide, 2), Y + Stroke.Row * Unit - Space - Tall - Tall, Wide, Tall, "series", _WidgetHost_Divide(Tall, 2))
+}
+
+/**
+ * One key and what it types, at its place on the keyboard.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Stroke
+ * @param {Integer} Y The top of the keyboard.
+ * @param {Integer} Unit The side of a key.
+ * @param {String} Color
+ * @param {String} Letter
+ */
+_WidgetKeyboard_DrawKey(Drawing, Ask, Stroke, Y, Unit, Color, Letter) {
+	Space := _WidgetHost_Divide(Unit, 8)
+	W := _WidgetHost_Divide(Stroke.Wide * Unit, WIDGETKEYBOARD_KEY) - Space
+	X := _WidgetKeyboard_LeftOf(Drawing, Ask, Stroke, Unit)
+	Top := Y + (Stroke.Row - 1) * Unit
+	WidgetShapes_Box(Drawing, X, Top, W, Unit - Space, Color, _WidgetHost_Divide(Unit, 6))
+	if Letter == WIDGETKEYBOARD_NO_TEXT {
+		return
+	}
+	Tall := _WidgetHost_Divide(Unit * 3, 5)
+	WidgetShapes_Write(Drawing, X, Top + _WidgetHost_Divide(Unit - Space - Tall, 2), W, Tall, "ink", Letter, "center", Stroke.Row == WIDGETKEYBOARD_HOME_ROW)
+}
+
+/**
  * @param {Object} Drawing
  * @param {Object} Ask
  * @param {Array} Strokes
@@ -163,8 +215,6 @@ _WidgetKeyboard_DrawBoard(Drawing, Ask, Strokes, Y, Unit) {
 			Most := Stroke.Count
 		}
 	}
-	Space := _WidgetHost_Divide(Unit, 8)
-	Start := Drawing.Pad + _WidgetHost_Divide(Drawing.Room + Space - _WidgetHost_Divide(WIDGETKEYBOARD_BOARD_WIDE * Unit, WIDGETKEYBOARD_KEY), 2)
 	for Stroke in Strokes {
 		if Stroke.Row > 0 {
 			Color := "track"
@@ -173,9 +223,7 @@ _WidgetKeyboard_DrawBoard(Drawing, Ask, Strokes, Y, Unit) {
 			} else if Stroke.Count > 0 {
 				Color := "heat" . _WidgetHost_Digits(1 + _WidgetHost_Divide((Stroke.Count - 1) * WIDGETKEYBOARD_HEAT_STEPS, Most))
 			}
-			X := Start + _WidgetHost_Divide(Stroke.Left * Unit, WIDGETKEYBOARD_KEY)
-			W := _WidgetHost_Divide(Stroke.Wide * Unit, WIDGETKEYBOARD_KEY) - Space
-			WidgetShapes_Box(Drawing, _WidgetKeyboard_Kept(Drawing, Ask, X, W), Y + (Stroke.Row - 1) * Unit, W, Unit - Space, Color, _WidgetHost_Divide(Unit, 6))
+			_WidgetKeyboard_DrawKey(Drawing, Ask, Stroke, Y, Unit, Color, WIDGETKEYBOARD_NO_TEXT)
 		}
 	}
 }
@@ -409,4 +457,62 @@ WidgetKeyboard_Hands(Drawing, Ask, Facts) {
 		}
 	}
 	Drawing.Said := Drawing.Said . " " . _WidgetHost_Join(Parts, ", ") . "."
+}
+
+/**
+ * What each key types, the row where the fingers rest in bold. The sentence reads the
+ * letters row by row.
+ * @param {Object} Drawing
+ * @param {Object} Ask
+ * @param {Object} Facts
+ */
+WidgetKeyboard_Layout(Drawing, Ask, Facts) {
+	Title := _WidgetHost_Text("widgets.layout")
+	Typed := Map()
+	for Line in Facts.Letters {
+		Parts := _WidgetHost_Split(Line, " ")
+		Typed[_WidgetHost_Item(Parts, 1)] := Parts
+	}
+	WidgetShapes_Head(Drawing, Title, WIDGETKEYBOARD_NO_TEXT)
+	Y := Drawing.Top + 60
+	Unit := _WidgetHost_Divide(Drawing.H - Drawing.Pad - Y, WIDGETKEYBOARD_BOARD_ROWS)
+	Widest := _WidgetHost_Divide(Drawing.Room * WIDGETKEYBOARD_KEY, WIDGETKEYBOARD_BOARD_WIDE)
+	if Unit > Widest {
+		Unit := Widest
+	}
+	Strokes := _WidgetKeyboard_StrokesOf(Facts)
+	for Stroke in Strokes {
+		if Stroke.Row > 0 {
+			Letter := WIDGETKEYBOARD_NO_TEXT
+			Parts := Typed.Get(Stroke.Code, 0)
+			if IsObject(Parts) {
+				Letter := _WidgetHost_Item(Parts, 2)
+			}
+			_WidgetKeyboard_DrawKey(Drawing, Ask, Stroke, Y, Unit, "track", Letter)
+			if Stroke.Code == "KeyF" || Stroke.Code == "KeyJ" {
+				_WidgetKeyboard_DrawMark(Drawing, Ask, Stroke, Y, Unit)
+			}
+		}
+	}
+	if Facts.Letters.Length == 0 {
+		Drawing.Said := WidgetWords_SaidList(Title, _WidgetHost_Text("widgets.layout_unknown"))
+		return
+	}
+	Names := _WidgetKeyboard_RowNames()
+	Said := []
+	Row := 1 - 1
+	loop WIDGETKEYBOARD_ROWS - Row {
+		Row += 1
+		Letters := []
+		for Stroke in Strokes {
+			Parts := Typed.Get(Stroke.Code, 0)
+			if Stroke.Row == Row && IsObject(Parts) {
+				_WidgetHost_Add(Letters, _WidgetHost_Item(Parts, 2))
+			}
+		}
+		if Letters.Length > 0 {
+			_WidgetHost_Add(Said, _WidgetHost_Item(Names, Row) . " " . _WidgetHost_Join(Letters, " "))
+		}
+	}
+	Drawing.Said := WidgetWords_SaidList(Title, _WidgetHost_Join(Said, ", "))
 }

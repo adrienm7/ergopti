@@ -114,13 +114,14 @@ function M.needs(board)
 	return needs
 end
 
---- Whether one of them shows the speed of the moment.
+--- Whether one of them shows something: « live » the speed of the moment, « letters » the layout.
 --- @param board Board
+--- @param what string
 --- @return boolean
-function M.is_live(board)
+function M.shows(board, what)
 	for _, widget in ipairs(board.widgets) do
 		local kind = Choices.kind(widget.kind)
-		if kind ~= nil and kind.needs == "live" then return true end
+		if kind ~= nil and kind.needs == what then return true end
 	end
 	return false
 end

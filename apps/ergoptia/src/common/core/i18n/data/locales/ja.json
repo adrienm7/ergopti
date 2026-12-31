@@ -2628,6 +2628,8 @@
 	"widgets.hands": "手",
 	"widgets.hand_left": "左手",
 	"widgets.hand_right": "右手",
+	"widgets.layout": "キーボード配列",
+	"widgets.layout_unknown": "不明な配列",
 	"widgets.average": "{name}：平均 {value}",
 	"widgets.name_dashboard": "ダッシュボード",
 	"widgets.long_weekday.1": "月曜日",

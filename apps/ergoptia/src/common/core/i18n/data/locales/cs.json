@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Ruce",
 	"widgets.hand_left": "Levá ruka",
 	"widgets.hand_right": "Pravá ruka",
+	"widgets.layout": "Rozložení klávesnice",
+	"widgets.layout_unknown": "neznámé rozložení",
 	"widgets.average": "{name}: průměrně {value}",
 	"widgets.name_dashboard": "Přehled",
 	"widgets.long_weekday.1": "Pondělí",

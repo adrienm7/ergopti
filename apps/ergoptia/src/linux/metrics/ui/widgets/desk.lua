@@ -91,7 +91,7 @@ local function ports()
 	local database = require("settings.engine.paths").metrics_path()
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
+		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _daemon.is_on() end,
 		live = function() return _daemon.live() end,
 		typed = function() return changed_at(database) + changed_at(database .. "-wal") end,

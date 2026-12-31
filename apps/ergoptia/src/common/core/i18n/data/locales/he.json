@@ -2628,6 +2628,8 @@
 	"widgets.hands": "ידיים",
 	"widgets.hand_left": "יד שמאל",
 	"widgets.hand_right": "יד ימין",
+	"widgets.layout": "פריסת המקלדת",
+	"widgets.layout_unknown": "פריסה לא ידועה",
 	"widgets.average": "{name}: {value} בממוצע",
 	"widgets.name_dashboard": "לוח מחוונים",
 	"widgets.long_weekday.1": "יום שני",

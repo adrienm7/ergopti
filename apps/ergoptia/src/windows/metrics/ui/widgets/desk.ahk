@@ -106,7 +106,7 @@ WidgetDesk_Desk() {
 		"screens", WidgetSurface_Screens, "show", WidgetSurface_Show, "close", WidgetSurface_Close,
 		"appearance", _WidgetDesk_Appearance, "is_on", () => MetricsShortcuts.enabled, "query", _WidgetDesk_Query,
 		"typed", _WidgetDesk_Typed, "live", () => WPMWidget_Calc()["wpm"], "is_shared", WidgetSurface_IsPresented,
-		"language", I18nGetLocale, "now_ms", () => A_TickCount, "today", _WidgetDesk_Today),
+		"letters", () => _KeyboardMap_Levels()["base"], "language", I18nGetLocale, "now_ms", () => A_TickCount, "today", _WidgetDesk_Today),
 		Map("read_ms", TimingsGet("ui", "widgets_worker_read_ms"), "watch_ms", TimingsGet("ui", "widgets_watch_ms"),
 			"live_ms", TimingsGet("ui", "widgets_live_ms")), (*) => _MET_RebuildWidgetMenu(0))
 	LoggerInfo("Widgets", "The desktop widgets are ready.")

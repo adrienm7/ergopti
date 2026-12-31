@@ -43,6 +43,7 @@ local FROM_WIDTH = 1
 --- A key and how often it was pressed.
 --- @class Stroke
 --- @field finger integer 1 is the leftmost little finger, 10 the rightmost.
+--- @field code string Its KeyboardEvent.code.
 --- @field row integer 1 is the row of the digits, 5 that of the space bar; 0 when it is not drawn.
 --- @field left integer Its left edge, in hundredths of a key.
 --- @field wide integer
@@ -71,7 +72,7 @@ local function strokes_of(facts)
 			local held = known[Host.item(parts, i)]
 			if held ~= nil then count = count + held.count end
 		end
-		local made = { finger = Host.to_number(Host.item(parts, #parts - FROM_FINGER + 1)),
+		local made = { code = Host.item(parts, 1), finger = Host.to_number(Host.item(parts, #parts - FROM_FINGER + 1)),
 			row = Host.to_number(Host.item(parts, #parts - FROM_ROW + 1)),
 			left = Host.to_number(Host.item(parts, #parts - FROM_LEFT + 1)),
 			wide = Host.to_number(Host.item(parts, #parts - FROM_WIDTH + 1)), count = count } --- @type Stroke
@@ -158,6 +159,51 @@ local function kept(drawing, ask, x, w)
 	return x
 end
 
+--- Where a key starts, the keyboard in the middle.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param stroke Stroke
+--- @param unit integer The side of a key.
+--- @return integer
+local function left_of(drawing, ask, stroke, unit)
+	local space = Host.divide(unit, 8)
+	local start = drawing.pad + Host.divide(drawing.room + space - Host.divide(BOARD_WIDE * unit, KEY), 2)
+	return kept(drawing, ask, start + Host.divide(stroke.left * unit, KEY), Host.divide(stroke.wide * unit, KEY) - space)
+end
+
+--- The bar an index finger feels under it, on the two keys that have one.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param stroke Stroke
+--- @param y integer The top of the keyboard.
+--- @param unit integer The side of a key.
+local function draw_mark(drawing, ask, stroke, y, unit)
+	local space = Host.divide(unit, 8)
+	local wide = Host.divide(unit, 3)
+	local tall = Host.divide(unit, 14)
+	Shapes.box(drawing, left_of(drawing, ask, stroke, unit) + Host.divide(unit - space - wide, 2),
+		y + stroke.row * unit - space - tall - tall, wide, tall, "series", Host.divide(tall, 2))
+end
+
+--- One key and what it types, at its place on the keyboard.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param stroke Stroke
+--- @param y integer The top of the keyboard.
+--- @param unit integer The side of a key.
+--- @param color string
+--- @param letter string
+local function draw_key(drawing, ask, stroke, y, unit, color, letter)
+	local space = Host.divide(unit, 8)
+	local w = Host.divide(stroke.wide * unit, KEY) - space
+	local x = left_of(drawing, ask, stroke, unit)
+	local top = y + (stroke.row - 1) * unit
+	Shapes.box(drawing, x, top, w, unit - space, color, Host.divide(unit, 6))
+	if letter == NO_TEXT then return end
+	local tall = Host.divide(unit * 3, 5)
+	Shapes.write(drawing, x, top + Host.divide(unit - space - tall, 2), w, tall, "ink", letter, "center", stroke.row == HOME_ROW)
+end
+
 --- @param drawing Drawing
 --- @param ask Ask
 --- @param strokes list<Stroke>
@@ -169,8 +215,6 @@ local function draw_board(drawing, ask, strokes, y, unit)
 	for _, stroke in ipairs(strokes) do
 		if stroke.row > 0 and stroke.row <= ROWS and stroke.count > most then most = stroke.count end
 	end
-	local space = Host.divide(unit, 8)
-	local start = drawing.pad + Host.divide(drawing.room + space - Host.divide(BOARD_WIDE * unit, KEY), 2)
 	for _, stroke in ipairs(strokes) do
 		if stroke.row > 0 then
 			local color = "track"
@@ -179,9 +223,7 @@ local function draw_board(drawing, ask, strokes, y, unit)
 			elseif stroke.count > 0 then
 				color = "heat" .. Host.digits(1 + Host.divide((stroke.count - 1) * HEAT_STEPS, most))
 			end
-			local x = start + Host.divide(stroke.left * unit, KEY)
-			local w = Host.divide(stroke.wide * unit, KEY) - space
-			Shapes.box(drawing, kept(drawing, ask, x, w), y + (stroke.row - 1) * unit, w, unit - space, color, Host.divide(unit, 6))
+			draw_key(drawing, ask, stroke, y, unit, color, NO_TEXT)
 		end
 	end
 end
@@ -393,6 +435,50 @@ function M.hands(drawing, ask, facts)
 		if Host.item(fingers, i) > 0 then Host.add(parts, Host.item(names, i) .. " " .. percent_text(percent(Host.item(fingers, i), all))) end
 	end
 	drawing.said = drawing.said .. " " .. Host.join(parts, ", ") .. "."
+end
+
+--- What each key types, the row where the fingers rest in bold. The sentence reads the
+--- letters row by row.
+--- @param drawing Drawing
+--- @param ask Ask
+--- @param facts Facts
+function M.layout(drawing, ask, facts)
+	local title = Host.text("widgets.layout")
+	local typed = {} --- @type map<string, list<string>>
+	for _, line in ipairs(facts.letters) do
+		local parts = Host.split(line, " ")
+		typed[Host.item(parts, 1)] = parts
+	end
+	Shapes.head(drawing, title, NO_TEXT)
+	local y = drawing.top + 60
+	local unit = Host.divide(drawing.h - drawing.pad - y, BOARD_ROWS)
+	local widest = Host.divide(drawing.room * KEY, BOARD_WIDE)
+	if unit > widest then unit = widest end
+	local strokes = strokes_of(facts)
+	for _, stroke in ipairs(strokes) do
+		if stroke.row > 0 then
+			local letter = NO_TEXT
+			local parts = typed[stroke.code]
+			if parts ~= nil then letter = Host.item(parts, 2) end
+			draw_key(drawing, ask, stroke, y, unit, "track", letter)
+			if stroke.code == "KeyF" or stroke.code == "KeyJ" then draw_mark(drawing, ask, stroke, y, unit) end
+		end
+	end
+	if #facts.letters == 0 then
+		drawing.said = Words.said_list(title, Host.text("widgets.layout_unknown"))
+		return
+	end
+	local names = row_names()
+	local said = {} --- @type list<string>
+	for row = 1, ROWS do
+		local letters = {} --- @type list<string>
+		for _, stroke in ipairs(strokes) do
+			local parts = typed[stroke.code]
+			if stroke.row == row and parts ~= nil then Host.add(letters, Host.item(parts, 2)) end
+		end
+		if #letters > 0 then Host.add(said, Host.item(names, row) .. " " .. Host.join(letters, " ")) end
+	end
+	drawing.said = Words.said_list(title, Host.join(said, ", "))
 end
 
 return M

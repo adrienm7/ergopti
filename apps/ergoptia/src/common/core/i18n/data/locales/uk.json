@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Руки",
 	"widgets.hand_left": "Ліва рука",
 	"widgets.hand_right": "Права рука",
+	"widgets.layout": "Розкладка клавіатури",
+	"widgets.layout_unknown": "розкладка невідома",
 	"widgets.average": "{name}: у середньому {value}",
 	"widgets.name_dashboard": "Огляд",
 	"widgets.long_weekday.1": "Понеділок",

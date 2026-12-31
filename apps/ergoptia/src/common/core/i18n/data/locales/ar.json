@@ -2628,6 +2628,8 @@
 	"widgets.hands": "اليدان",
 	"widgets.hand_left": "اليد اليسرى",
 	"widgets.hand_right": "اليد اليمنى",
+	"widgets.layout": "تخطيط لوحة المفاتيح",
+	"widgets.layout_unknown": "تخطيط غير معروف",
 	"widgets.average": "{name}: {value} في المتوسط",
 	"widgets.name_dashboard": "لوحة المعلومات",
 	"widgets.long_weekday.1": "الاثنين",

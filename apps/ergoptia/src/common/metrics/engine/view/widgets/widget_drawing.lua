@@ -270,6 +270,7 @@ function M.title(ask)
 	if ask.form == "dashboard" then return Words.period(1) end
 	if ask.form == "keyboard" then return Host.text("widgets.keyboard") end
 	if ask.form == "hands" then return Host.text("widgets.hands") end
+	if ask.form == "layout" then return Host.text("widgets.layout") end
 	return Words.name(ask.metric)
 end
 
@@ -295,6 +296,8 @@ local function draw_summary(drawing, ask, facts)
 		Keyboard.keyboard(drawing, ask, facts)
 	elseif ask.form == "hands" then
 		Keyboard.hands(drawing, ask, facts)
+	elseif ask.form == "layout" then
+		Keyboard.layout(drawing, ask, facts)
 	else
 		return false
 	end

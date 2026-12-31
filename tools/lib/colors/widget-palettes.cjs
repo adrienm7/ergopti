@@ -62,6 +62,8 @@ function palette({ ground, ink, muted, strong, vivid }, rules) {
 	for (const [role, limit] of needed)
 		if (contrast(colors[role], ground) < limit)
 			throw new Error(`widgets: ${role} is under ${limit}:1 on ${ground}`);
+	if (contrast(ink, colors.track) < rules.text_contrast)
+		throw new Error(`widgets: a letter is under ${rules.text_contrast}:1 on its key`);
 	return colors;
 }
 

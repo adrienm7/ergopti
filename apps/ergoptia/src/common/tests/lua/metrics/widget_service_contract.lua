@@ -37,6 +37,7 @@ local function computer(text)
 				query = function() end,
 				typed = function() return 1 end,
 				live = function() return 0 end,
+				letters = function() return {} end,
 				is_shared = function() return false end,
 				language = function() return "en" end,
 				text = function(key) return key end,

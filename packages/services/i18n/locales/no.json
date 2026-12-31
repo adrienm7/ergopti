@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Hender",
 	"widgets.hand_left": "Venstre hånd",
 	"widgets.hand_right": "Høyre hånd",
+	"widgets.layout": "Tastaturoppsett",
+	"widgets.layout_unknown": "ukjent oppsett",
 	"widgets.average": "{name}: {value} i snitt",
 	"widgets.name_dashboard": "Oversikt",
 	"widgets.long_weekday.1": "Mandag",

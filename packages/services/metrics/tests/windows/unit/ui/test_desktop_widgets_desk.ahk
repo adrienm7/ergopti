@@ -23,7 +23,8 @@ class _WidgetDeskTest_World {
 			"appearance", () => this.Env["appearance"], "is_on", () => this.Env["is_on"],
 			"query", (Needs, Today, Done) => (this.Note("query " . StrReplace(WidgetReading_Ask(Needs), ",", " ")),
 				this.Asked := { Count: Needs.Length, Done: Done }),
-			"typed", () => this.Env["typed"], "live", () => this.Env["live"], "is_shared", () => this.Env["is_shared"],
+			"typed", () => this.Env["typed"], "live", () => this.Env["live"],
+			"letters", () => Map("KeyA", this.Env["letter"], "KeyQ", Map("dead", "^"), "KeyZ", " "), "is_shared", () => this.Env["is_shared"],
 			"language", () => this.Env["language"], "now_ms", () => this.Now, "today", () => [this.Env["day"], 4])
 	}
 

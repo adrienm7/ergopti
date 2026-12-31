@@ -2628,6 +2628,8 @@
 	"widgets.hands": "双手",
 	"widgets.hand_left": "左手",
 	"widgets.hand_right": "右手",
+	"widgets.layout": "键盘布局",
+	"widgets.layout_unknown": "未知布局",
 	"widgets.average": "{name}：平均 {value}",
 	"widgets.name_dashboard": "仪表盘",
 	"widgets.long_weekday.1": "星期一",

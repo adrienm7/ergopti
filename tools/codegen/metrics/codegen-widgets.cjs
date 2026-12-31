@@ -55,10 +55,10 @@ const ROLES = 'ground ink muted track wash soft series vivid heat1 heat2 heat3 h
 	' '
 );
 const FORMS =
-	'figure goal run bars curve calendar hours records ranking split dial best share origin compare weekdays dashboard keyboard hands'.split(
+	'figure goal run bars curve calendar hours records ranking split dial best share origin compare weekdays dashboard keyboard hands layout'.split(
 		' '
 	);
-const NEEDS = 'days hours applications shortcuts words strokes live'.split(' ');
+const NEEDS = 'days hours applications shortcuts words strokes live letters'.split(' ');
 /** Each Lua module, after those it uses, and the prefix it takes. */
 const MODULES = [
 	{
@@ -179,7 +179,7 @@ function keyTexts() {
 		const finger = FINGER_ORDER.indexOf(fingers.get(mac)) + 1;
 		if (finger === 0) throw new Error(`azerty.json gives ${code} no finger`);
 		const { row, col, width } = isDrawn ? place : { row: 0, col: 0, width: 0 };
-		return [`k${mac} s${key.evdev} ${finger} ${row} ${col * PERCENT} ${width * PERCENT}`];
+		return [`${code} k${mac} s${key.evdev} ${finger} ${row} ${col * PERCENT} ${width * PERCENT}`];
 	});
 }
 

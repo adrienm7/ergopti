@@ -57,6 +57,7 @@ local WEEK = 7
 --- @field hours list<integer> The characters of each hour of the period, from midnight.
 --- @field ranks list<Rank> The most frequent first.
 --- @field live integer The speed of this moment, none() when nobody types.
+--- @field letters list<string> « KeyA a » for each key whose letter is known.
 
 --- A figure that does not exist, such as the speed of an empty day.
 --- @return integer

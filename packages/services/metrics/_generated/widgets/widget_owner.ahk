@@ -45,6 +45,15 @@ WidgetOwner_IsNeeded(Owner) {
 }
 
 /**
+ * Whether the letters of the keys are shown somewhere.
+ * @param {Object} Owner
+ * @returns {Boolean}
+ */
+WidgetOwner_ShowsLetters(Owner) {
+	return Owner.HasPage || WidgetBoard_Shows(Owner.Board, "letters")
+}
+
+/**
  * What has to be read now.
  * @param {Object} Owner
  * @returns {Array}
@@ -96,7 +105,9 @@ _WidgetOwner_HasAsked(Owner, Needs) {
 WidgetOwner_Due(Owner, Now, Typed, Day, IsOn, Every) {
 	None := []
 	if !IsOn {
+		Letters := Owner.Stats.Letters
 		Owner.Stats := WidgetFacts_Nothing()
+		Owner.Stats.Letters := Letters
 		Owner.Stats.State := "off"
 		Owner.IsReading := false
 		Owner.WasRead := false

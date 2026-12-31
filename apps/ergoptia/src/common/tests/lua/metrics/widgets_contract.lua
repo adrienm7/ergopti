@@ -75,6 +75,7 @@ end
 local function stats_of(document)
 	local stats = Facts.nothing()
 	stats.state, stats.weekday, stats.live = "ok", document.weekday, document.live
+	stats.letters = document.letters
 	for _, need in ipairs({ { "days", 1 }, { "hours", 30 }, { "applications", 7 }, { "shortcuts", 7 }, { "words", 30 }, { "strokes", 30 } }) do
 		Facts.take(stats, { what = need[1], days = need[2] }, document.rows[need[1]])
 	end
@@ -145,7 +146,7 @@ PLAYS["puts, moves, resizes and keeps the widgets"] = function(helpers, document
 		local needs = {}
 		for i, need in ipairs(Board.needs(board)) do needs[i] = need.what .. ":" .. need.days end
 		helpers.assert_eq(table.concat(needs, " "), desk.needs, desk.name)
-		helpers.assert_eq(Board.is_live(board), desk.is_live, desk.name)
+		helpers.assert_eq(Board.shows(board, "live"), desk.is_live, desk.name)
 	end
 end
 

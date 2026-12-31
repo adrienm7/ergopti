@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Ręce",
 	"widgets.hand_left": "Lewa ręka",
 	"widgets.hand_right": "Prawa ręka",
+	"widgets.layout": "Układ klawiatury",
+	"widgets.layout_unknown": "nieznany układ",
 	"widgets.average": "{name}: średnio {value}",
 	"widgets.name_dashboard": "Pulpit",
 	"widgets.long_weekday.1": "Poniedziałek",

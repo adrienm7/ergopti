@@ -123,6 +123,22 @@ function Desk:read(now)
 	end)
 end
 
+--- Asks what the keys type, for the widget that shows it alone, no more often than the
+--- statistics are read: another layout may have been chosen since.
+function Desk:look(now)
+	if now < self.next_look or not Owner.shows_letters(self.owner) then return end
+	self.next_look = now + self.timings.read_ms
+	local typed = self.ports.letters()
+	local letters = {}
+	for _, key in ipairs(Catalogue.keys()) do
+		local code = key:match("^%S+")
+		local cell = typed[code]
+		if type(cell) == "table" then cell = cell.dead end
+		if cell and cell:find("%S") then letters[#letters + 1] = code .. " " .. cell end
+	end
+	self.owner.stats.letters = letters
+end
+
 
 
 
@@ -174,7 +190,7 @@ end
 function Desk:source(screens)
 	local owner = self.owner
 	local parts = { self.reads, owner.stats.state, owner.stats.weekday, tostring(Owner.is_shown(owner)), self.appearance,
-		self.ports.language(), Board.text(owner.board) }
+		self.ports.language(), Board.text(owner.board), table.concat(owner.stats.letters, "\n") }
 	for _, screen in ipairs(screens) do
 		local area = screen.area
 		parts[#parts + 1] = table.concat({ screen.name, screen.zoom, area.x, area.y, area.w, area.h }, ",")
@@ -223,13 +239,14 @@ function Desk:tick()
 	local now = self.ports.now_ms()
 	if now >= self.next_live then
 		self.next_live = now + self.timings.live_ms
-		if Board.is_live(self.owner.board) then self:draw_live() end
+		if Board.shows(self.owner.board, "live") then self:draw_live() end
 	end
 	if now < self.next_watch then return end
 	self.next_watch = now + self.timings.watch_ms
 	self.owner.is_shared = self.owner.board.discreet and self.ports.is_shared() == true
 	self.appearance = self.ports.appearance()
 	self:read(now)
+	self:look(now)
 	self:draw()
 end
 
@@ -249,7 +266,7 @@ function Desk:keep()
 	local text = Board.text(self.owner.board)
 	local written = self.ports.write(text) == true
 	if not written then Logger.error(LOG, "The widgets could not be written: they are lost when the program stops.") end
-	self.next_watch = 0
+	self.next_watch, self.next_look = 0, 0
 	if self:is_needed() then self:tick() else self:draw() end
 	if self.was_visible ~= self:is_visible() then
 		self.was_visible = self:is_visible()
@@ -301,7 +318,7 @@ end
 function Desk:follow(tell)
 	self.page = tell
 	self.owner.has_page = tell ~= nil
-	self.next_watch = 0
+	self.next_watch, self.next_look = 0, 0
 	self:tick()
 end
 
@@ -351,6 +368,7 @@ end
 --- @param ports table { read() -> text|nil what the file holds, write(text) -> boolean,
 ---   screens() -> list of { name, area, zoom }, show(id, spec), close(id), appearance() -> "light"|"dark"|"contrast",
 ---   is_on() -> boolean, query(statements, done(answers|nil)), typed() -> integer, live() -> integer,
+---   letters() -> KeyboardEvent.code -> text or { dead },
 ---   is_shared() -> boolean, language() -> string, now_ms() -> number, today() -> string, weekday,
 ---   text(key) -> text of the interface, shortcut(stored) -> text, application(stored) -> text }
 --- @param timings table { read_ms, watch_ms, live_ms }
@@ -363,7 +381,7 @@ function M.new(ports, timings, on_change)
 	Host.set_texts(ports.text)
 	Host.set_system(ports.shortcut, ports.application)
 	local desk = setmetatable({ ports = ports, timings = timings, on_change = on_change, owner = Owner.fresh(ports.read() or ""),
-		shown = {}, drawn = nil, reads = 0, appearance = "light", next_watch = 0, next_live = 0 }, Desk)
+		shown = {}, drawn = nil, reads = 0, appearance = "light", next_watch = 0, next_look = 0, next_live = 0 }, Desk)
 	desk.was_visible = desk:is_visible()
 	return desk
 end

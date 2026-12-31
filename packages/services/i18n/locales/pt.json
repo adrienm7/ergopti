@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Mãos",
 	"widgets.hand_left": "Mão esquerda",
 	"widgets.hand_right": "Mão direita",
+	"widgets.layout": "Disposição do teclado",
+	"widgets.layout_unknown": "disposição desconhecida",
 	"widgets.average": "{name}: {value} em média",
 	"widgets.name_dashboard": "Painel",
 	"widgets.long_weekday.1": "Segunda-feira",

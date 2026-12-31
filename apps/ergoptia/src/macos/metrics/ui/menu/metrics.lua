@@ -305,6 +305,7 @@ function M.build(ctx)
 	require("metrics.ui.widgets.desk").start({
 		is_on = function() return state.keystats_enabled == true end,
 		on_change = updateMenu,
+		letters = function() return select(2, require("keyboard.ui.typed_layout").now()).base end,
 	})
 
 	-- =====================================================

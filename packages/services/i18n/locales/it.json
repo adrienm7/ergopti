@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Mani",
 	"widgets.hand_left": "Mano sinistra",
 	"widgets.hand_right": "Mano destra",
+	"widgets.layout": "Layout della tastiera",
+	"widgets.layout_unknown": "layout sconosciuto",
 	"widgets.average": "{name}: {value} in media",
 	"widgets.name_dashboard": "Riepilogo",
 	"widgets.long_weekday.1": "Lunedì",

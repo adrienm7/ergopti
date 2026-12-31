@@ -2623,6 +2623,8 @@
 	"widgets.hands": "Hands",
 	"widgets.hand_left": "Left hand",
 	"widgets.hand_right": "Right hand",
+	"widgets.layout": "Keyboard layout",
+	"widgets.layout_unknown": "unknown layout",
 	"widgets.average": "{name}: {value} on average",
 	"widgets.name_dashboard": "Dashboard",
 	"widgets.long_weekday.1": "Monday",

@@ -30,7 +30,7 @@ _WidgetEngineTest_Screens(List) {
 
 _WidgetEngineTest_Stats(Document) {
 	Stats := WidgetFacts_Nothing()
-	Stats.State := "ok", Stats.Weekday := Document["weekday"], Stats.Live := Document["live"]
+	Stats.State := "ok", Stats.Weekday := Document["weekday"], Stats.Live := Document["live"], Stats.Letters := Document["letters"]
 	for What, Days in Map("days", 1, "hours", 30, "applications", 7, "shortcuts", 7, "words", 30, "strokes", 30)
 		WidgetFacts_Take(Stats, { What: What, Days: Days }, Document["rows"][What])
 	return Stats
@@ -64,7 +64,7 @@ _WidgetEngineTest_Desk(Desk) {
 	for Need in WidgetBoard_Needs(Board)
 		Needs .= (A_Index == 1 ? "" : " ") . Need.What . ":" . Need.Days
 	AssertEqual(Desk["needs"], Needs, Desk["name"])
-	AssertEqual(Desk["is_live"], WidgetBoard_IsLive(Board), Desk["name"])
+	AssertEqual(Desk["is_live"], WidgetBoard_Shows(Board, "live"), Desk["name"])
 }
 
 _WidgetEngineTest_Round(Round) {

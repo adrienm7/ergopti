@@ -61,6 +61,13 @@ function M.is_needed(owner)
 	return owner.has_page or #owner.board.widgets > 0 and not owner.board.hidden
 end
 
+--- Whether the letters of the keys are shown somewhere.
+--- @param owner Owner
+--- @return boolean
+function M.shows_letters(owner)
+	return owner.has_page or Board.shows(owner.board, "letters")
+end
+
 --- What has to be read now.
 --- @param owner Owner
 --- @return list<Need>
@@ -101,7 +108,10 @@ end
 function M.due(owner, now, typed, day, is_on, every)
 	local none = {} --- @type list<Need>
 	if not is_on then
+		-- The letters of the keys are no statistics.
+		local letters = owner.stats.letters
 		owner.stats = Facts.nothing()
+		owner.stats.letters = letters
 		owner.stats.state = "off"
 		owner.is_reading = false
 		owner.was_read = false

@@ -25,7 +25,8 @@ local Timings = require("core.timing.engine.timings")
 
 local LOG = "metrics.widgets"
 
--- What the menu hands: whether the statistics are kept, and how it is drawn again.
+-- What the menu hands: whether the statistics are kept, what the keys type, and how it
+-- is drawn again.
 local _menu = nil
 local _timer = nil
 local _scan = { at = 0, is_shared = false }
@@ -86,7 +87,7 @@ local function ports()
 	})
 	return {
 		screens = Surface.screens, show = Surface.show, close = Surface.close, appearance = appearance, query = query,
-		is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
+		letters = function() return _menu.letters() end, is_shared = is_shared, language = I18n.get_locale, text = I18n.get,
 		is_on = function() return _menu.is_on() end,
 		live = function() return math.floor(require("metrics.engine").get_live_stats().wpm or 0) end,
 		typed = function() return System.changed_at(database()) end,
@@ -117,7 +118,8 @@ function M.follow()
 end
 
 --- Starts the widgets of the last time. Called at each build of the menu.
---- @param menu table { is_on() -> boolean whether the statistics are kept, on_change() draws the menu again }
+--- @param menu table { is_on() -> boolean whether the statistics are kept, on_change() draws the menu again,
+---   letters() -> KeyboardEvent.code -> what the key types }
 function M.start(menu)
 	_menu = menu
 	if not Service.is_bound() then

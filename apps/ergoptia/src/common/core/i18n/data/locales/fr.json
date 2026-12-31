@@ -2623,6 +2623,8 @@
 	"widgets.hands": "Mains",
 	"widgets.hand_left": "Main gauche",
 	"widgets.hand_right": "Main droite",
+	"widgets.layout": "Disposition du clavier",
+	"widgets.layout_unknown": "disposition inconnue",
 	"widgets.average": "{name} : {value} en moyenne",
 	"widgets.name_dashboard": "Tableau de bord",
 	"widgets.long_weekday.1": "Lundi",

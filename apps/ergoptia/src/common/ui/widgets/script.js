@@ -49,7 +49,8 @@
 		weekdays: 'widgets.weekdays',
 		dashboard: 'widgets.name_dashboard',
 		keys_heat: 'widgets.keyboard',
-		hands: 'widgets.hands'
+		hands: 'widgets.hands',
+		layout: 'widgets.layout'
 	});
 	const HUES = Object.freeze({
 		red: 'hs_config.color_red',

@@ -21,7 +21,8 @@ WidgetFacts_Nothing() {
 	Days := []
 	Hours := Map()
 	Ranks := Map()
-	Stats := { State: "loading", Weekday: 1, Live: WidgetFigures_None(), Days: Days, Hours: Hours, Ranks: Ranks }
+	Letters := []
+	Stats := { State: "loading", Weekday: 1, Live: WidgetFigures_None(), Letters: Letters, Days: Days, Hours: Hours, Ranks: Ranks }
 	return Stats
 }
 
@@ -71,7 +72,7 @@ WidgetFacts_Statement(What, Sql) {
  * @param {Integer} Days
  */
 WidgetFacts_Need(Needs, What, Days) {
-	if What == "live" {
+	if What == "live" || What == "letters" {
 		return
 	}
 	Span := Days
@@ -226,12 +227,15 @@ WidgetFacts_Facts(Stats, What, Days) {
 			State := "loading"
 		}
 	}
+	if What == "letters" {
+		State := "ok"
+	}
 	if !IsObject(Hours) {
 		Hours := []
 	}
 	if !IsObject(Ranks) {
 		Ranks := []
 	}
-	Made := { State: State, Weekday: Stats.Weekday, Days: Stats.Days, Hours: Hours, Ranks: Ranks, Live: Stats.Live }
+	Made := { State: State, Weekday: Stats.Weekday, Days: Stats.Days, Hours: Hours, Ranks: Ranks, Live: Stats.Live, Letters: Stats.Letters }
 	return Made
 }

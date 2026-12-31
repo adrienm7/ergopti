@@ -45,6 +45,7 @@ local function system(story, document)
 		end,
 		typed = function() return world.env.typed end,
 		live = function() return world.env.live end,
+		letters = function() return { KeyA = world.env.letter, KeyQ = { dead = "^" }, KeyZ = " " } end,
 		is_shared = function() return world.env.is_shared end,
 		language = function() return world.env.language end,
 		now_ms = function() return world.now end,

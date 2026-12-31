@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Eller",
 	"widgets.hand_left": "Sol el",
 	"widgets.hand_right": "Sağ el",
+	"widgets.layout": "Klavye düzeni",
+	"widgets.layout_unknown": "bilinmeyen düzen",
 	"widgets.average": "{name}: ortalama {value}",
 	"widgets.name_dashboard": "Gösterge paneli",
 	"widgets.long_weekday.1": "Pazartesi",

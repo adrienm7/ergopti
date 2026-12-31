@@ -5,6 +5,7 @@
 		"is_on": true,
 		"is_shared": false,
 		"language": "fr",
+		"letter": "a",
 		"live": 0,
 		"refused": 0,
 		"screens": ["A"],
@@ -373,6 +374,53 @@
 				{ "act": "tick", "answer": "", "is_visible": false, "log": [], "now": 9000 }
 			],
 			"text": "ergopti-widgets\t1\t0\t1\t1\n"
+		},
+		{
+			"name": "the letters are shown while the statistics are off, and follow the layout",
+			"start": "ergopti-widgets\t1\t0\t0\t1\nlayout\tkeys\t4\t2\t1\t5000\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n",
+			"steps": [
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_on": false },
+					"is_visible": true,
+					"log": ["show 1 at 1520,36,388,188 #1b2025 90"],
+					"now": 0
+				},
+				{ "act": "tick", "answer": "", "is_visible": true, "log": [], "now": 2000 },
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "letter": "q" },
+					"is_visible": true,
+					"log": [],
+					"now": 4000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"is_visible": true,
+					"log": ["show 1 at 1520,36,388,188 #1b2025 90"],
+					"now": 60000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "is_on": true },
+					"is_visible": true,
+					"log": [],
+					"now": 62000
+				},
+				{
+					"act": "tick",
+					"answer": "",
+					"env": { "letter": " " },
+					"is_visible": true,
+					"log": ["show 1 at 1520,36,388,188 #1b2025 90"],
+					"now": 120000
+				}
+			],
+			"text": "ergopti-widgets\t1\t0\t0\t1\nlayout\tkeys\t4\t2\t1\t5000\tblue\t100\t90\t0\tA\t1\t0\t12\t12\n"
 		},
 		{
 			"name": "the mouse moves a widget and resizes it, unless they are locked",

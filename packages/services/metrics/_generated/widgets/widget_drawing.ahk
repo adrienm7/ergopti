@@ -307,6 +307,9 @@ WidgetDrawing_Title(Ask) {
 	if Ask.Form == "hands" {
 		return _WidgetHost_Text("widgets.hands")
 	}
+	if Ask.Form == "layout" {
+		return _WidgetHost_Text("widgets.layout")
+	}
 	return WidgetWords_Name(Ask.Metric)
 }
 
@@ -334,6 +337,8 @@ _WidgetDrawing_DrawSummary(Drawing, Ask, Facts) {
 		WidgetKeyboard_Keyboard(Drawing, Ask, Facts)
 	} else if Ask.Form == "hands" {
 		WidgetKeyboard_Hands(Drawing, Ask, Facts)
+	} else if Ask.Form == "layout" {
+		WidgetKeyboard_Layout(Drawing, Ask, Facts)
 	} else {
 		return false
 	}

@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Handen",
 	"widgets.hand_left": "Linkerhand",
 	"widgets.hand_right": "Rechterhand",
+	"widgets.layout": "Toetsenbordindeling",
+	"widgets.layout_unknown": "onbekende indeling",
 	"widgets.average": "{name}: gemiddeld {value}",
 	"widgets.name_dashboard": "Overzicht",
 	"widgets.long_weekday.1": "Maandag",

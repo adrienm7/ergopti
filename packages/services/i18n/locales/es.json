@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Manos",
 	"widgets.hand_left": "Mano izquierda",
 	"widgets.hand_right": "Mano derecha",
+	"widgets.layout": "Distribución del teclado",
+	"widgets.layout_unknown": "distribución desconocida",
 	"widgets.average": "{name}: {value} de media",
 	"widgets.name_dashboard": "Panel",
 	"widgets.long_weekday.1": "Lunes",

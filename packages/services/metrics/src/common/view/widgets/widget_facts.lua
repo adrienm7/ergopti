@@ -34,6 +34,7 @@ local HOURS = 24
 --- @field state string "loading", "ok", "off" or "unreadable".
 --- @field weekday integer Today: 1 is Monday.
 --- @field live integer
+--- @field letters list<string> « KeyA a » for each key whose letter is known.
 --- @field days list<Day>
 --- @field hours map<string, list<integer>> By number of days.
 --- @field ranks map<string, list<Rank>> By what is read and number of days.
@@ -43,7 +44,8 @@ function M.nothing()
 	local days = {} --- @type list<Day>
 	local hours = {} --- @type map<string, list<integer>>
 	local ranks = {} --- @type map<string, list<Rank>>
-	local stats = { state = "loading", weekday = 1, live = Figures.none(), days = days, hours = hours, ranks = ranks } --- @type Stats
+	local letters = {} --- @type list<string>
+	local stats = { state = "loading", weekday = 1, live = Figures.none(), letters = letters, days = days, hours = hours, ranks = ranks } --- @type Stats
 	return stats
 end
 
@@ -82,7 +84,7 @@ end
 --- @param what string
 --- @param days integer
 function M.need(needs, what, days)
-	if what == "live" then return end
+	if what == "live" or what == "letters" then return end
 	local span = days
 	if what == "days" then span = HISTORY_DAYS end
 	for _, known in ipairs(needs) do
@@ -193,9 +195,12 @@ function M.facts(stats, what, days)
 		if what == "days" and #stats.days == 0 then state = "loading" end
 		if what ~= "hours" and what ~= "days" and what ~= "live" and ranks == nil then state = "loading" end
 	end
+	-- The letters of the keys are no statistics: they are shown while those are off.
+	if what == "letters" then state = "ok" end
 	if hours == nil then hours = {} end
 	if ranks == nil then ranks = {} end
-	local made = { state = state, weekday = stats.weekday, days = stats.days, hours = hours, ranks = ranks, live = stats.live } --- @type Facts
+	local made = { state = state, weekday = stats.weekday, days = stats.days, hours = hours, ranks = ranks, live = stats.live,
+		letters = stats.letters } --- @type Facts
 	return made
 end
 

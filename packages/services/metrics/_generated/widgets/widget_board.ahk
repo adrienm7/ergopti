@@ -101,14 +101,15 @@ WidgetBoard_Needs(Board) {
 }
 
 /**
- * Whether one of them shows the speed of the moment.
+ * Whether one of them shows something: « live » the speed of the moment, « letters » the layout.
  * @param {Object} Board
+ * @param {String} What
  * @returns {Boolean}
  */
-WidgetBoard_IsLive(Board) {
+WidgetBoard_Shows(Board, What) {
 	for Widget in Board.Widgets {
 		Kind := WidgetChoices_Kind(Widget.Kind)
-		if IsObject(Kind) && Kind.Needs == "live" {
+		if IsObject(Kind) && Kind.Needs == What {
 			return true
 		}
 	}

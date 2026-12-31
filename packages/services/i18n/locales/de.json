@@ -2628,6 +2628,8 @@
 	"widgets.hands": "Hände",
 	"widgets.hand_left": "Linke Hand",
 	"widgets.hand_right": "Rechte Hand",
+	"widgets.layout": "Tastaturbelegung",
+	"widgets.layout_unknown": "unbekannte Belegung",
 	"widgets.average": "{name}: {value} im Durchschnitt",
 	"widgets.name_dashboard": "Übersicht",
 	"widgets.long_weekday.1": "Montag",

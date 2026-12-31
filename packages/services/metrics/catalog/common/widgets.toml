@@ -41,7 +41,7 @@ record_ms = 60000
 [desk]
 ports = [
 	"read", "write", "screens", "show", "close", "appearance", "is_on", "query", "typed", "live",
-	"is_shared", "language", "now_ms", "today",
+	"is_shared", "language", "now_ms", "today", "letters",
 ]
 
 # The programs that run only while the screen is recorded or shared, as each system
@@ -66,7 +66,7 @@ keys = { goal = 5000, goals = [1000, 2500, 5000, 10000, 20000, 50000] }
 typed = { goal = 1, goals = [1] }
 
 # form: a drawing of widget_drawing.lua. needs: what is read for it, one of days,
-# hours, applications, shortcuts, words, live. private: shows what was typed, so it
+# hours, applications, shortcuts, words, live, letters. private: shows what was typed, so it
 # is never added without saying so.
 
 [[widget]]
@@ -259,6 +259,15 @@ metrics = ["keys"]
 sizes = [[2, 1], [2, 2], [4, 2]]
 days = 30
 hue = "blue"
+
+[[widget]]
+id = "layout"
+form = "layout"
+needs = "letters"
+metrics = ["keys"]
+sizes = [[4, 2]]
+days = 1
+hue = "indigo"
 
 [[widget]]
 id = "words"
