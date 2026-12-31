@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.junit.Test;
+import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
 
@@ -231,6 +232,62 @@ public class InUseTest extends Bench {
 		k.changes(third);
 		assertNull(f(k, "list"));
 		assertEquals("bepo", layout());
+	}
+
+	/** Every place that shows the keyboards, in each theme, for whoever judges the pictures. */
+	private void pictured(String theme) throws Exception {
+		three();
+		p().edit().putString("theme", theme).commit();
+		start(1080);
+		shot(fr, "keyboards-" + theme);
+		float[] s = at(Board.SPACE, null);
+		ev(0, s[0], s[1]);
+		hold();
+		ev(2, s[0], s[1] - (float) g("rowH"));
+		shot(fr, "keyboards-above-" + theme);
+		ev(1, s[0], s[1] - (float) g("rowH"));
+		settled();
+		lay();
+		assertEquals("qwerty", layout());
+		shot(fr, "keyboards-told-" + theme);
+		k.act("keyboards");
+		lay();
+		assertNotNull(f(k, "list"));
+		shot(fr, "keyboards-list-" + theme);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-480dpi")
+	public void aLightThemeShowsThem() throws Exception {
+		pictured("ergopti_day");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-480dpi")
+	public void aDarkThemeShowsThem() throws Exception {
+		pictured("petrol");
+	}
+
+	/** A key of the bottom row goes to the next one, and lists them all when it is held. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-480dpi")
+	public void aKeyOfTheBottomRowChanges() throws Exception {
+		three();
+		p().edit().putString("rowFold", "page,nextkeyboard,space,back,enter").commit();
+		start(1080);
+		float[] s = at(Board.NEXT, null);
+		ev(0, s[0], s[1]);
+		ev(1, s[0], s[1]);
+		assertEquals("qwerty", layout());
+		settled();
+		lay();
+		s = at(Board.NEXT, null);
+		ev(0, s[0], s[1]);
+		hold();
+		ev(1, s[0], s[1]);
+		assertEquals("qwerty", layout());
+		assertNotNull(f(k, "list"));
+		eq("");
 	}
 
 	@Test

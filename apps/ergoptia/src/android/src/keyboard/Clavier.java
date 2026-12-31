@@ -105,7 +105,8 @@ public class Clavier
 		Opening.begins(Opening.SETTINGS);
 		Known.mend(this);
 		Opening.ends(Opening.SETTINGS);
-		families = Store.families(this, InUse.languages(this, ""));
+		served = InUse.languages(this, "");
+		families = Store.families(this, served);
 		hotstrings = Store.reading(this, families);
 		captures = new Captures(this, this);
 		emojiUses = new EmojiUses(Store.prefs(this));
@@ -281,9 +282,13 @@ public class Clavier
 		speaks();
 		String id = physical.layout(keyboards.layout(InUse.now(p), apart(p)));
 		// Those of another language wait for a keyboard that writes it.
-		List<String> served = Store.families(this, spoken());
-		dirty |= !served.equals(families);
-		families = served;
+		List<String> languages = spoken();
+		if (dirty || !java.util.Objects.equals(languages, served)) {
+			List<String> now = Store.families(this, languages);
+			dirty |= !now.equals(families);
+			families = now;
+			served = languages;
+		}
 		if (dirty || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
@@ -314,8 +319,8 @@ public class Clavier
 	/** All of them, and the one in use here. */
 	private OwnKeyboards keyboards;
 	private OwnKeyboards.One keyboard;
-	/** The families of hotstrings read for it. */
-	private List<String> families;
+	/** The families of hotstrings read for it, and the languages they were chosen for. */
+	private List<String> families, served;
 
 	/** The languages of the keyboard in use; null for who has a single one, whose settings tell them. */
 	private List<String> spoken() {
