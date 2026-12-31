@@ -107,7 +107,7 @@
 				"**/common/core/text/engine/number_policy.lua",
 				"**/common/core/text/engine/table_util.lua",
 				"**/common/core/text/engine/utils_core.lua",
-				"**/common/core/text/engine/unicode_case/data.lua"
+				"**/common/core/text/_generated/unicode_case_data.lua"
 			],
 			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them. The word engine and what it requires ship: the word engine host (platform/script_native/lua_host.c) loads them from _SharedDir."
 		},
