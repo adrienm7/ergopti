@@ -84,7 +84,7 @@ _LPPC_Limits() {
 	Loop 4096
 		Context .= "a"
 	AssertEqual(" un", _LPPC_Typed(Context, "a", "un"), "a context at the byte bound is read")
-	AssertEqual("none", _LPPC_Typed(Context . "a", "a", "un"), "a longer one is refused")
+	AssertEqual(" un", _LPPC_Typed(Context . "a", "a", "un"), "and so is the end of a longer one")
 }
 Test("LLM parser plain: word and size limits", _LPPC_Limits)
 

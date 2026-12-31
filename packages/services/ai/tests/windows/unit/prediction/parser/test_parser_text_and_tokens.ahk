@@ -234,6 +234,30 @@ _LPTT_Repeat(Text, Count) {
 	return Out
 }
 
+; The end of a long text: as many whole letters as 4096 bytes hold.
+_LPTT_RecentText() {
+	for Row in [["", ""], ["je vais", "je vais"], [_LPTT_Repeat("a", 4096), _LPTT_Repeat("a", 4096)],
+			["b" . _LPTT_Repeat("a", 4096), _LPTT_Repeat("a", 4096)], [_LPTT_Repeat("é", 3000), _LPTT_Repeat("é", 2048)],
+			[_LPTT_Repeat("é", 3000) . "a", _LPTT_Repeat("é", 2047) . "a"], [_LPTT_Repeat("漢", 3000), _LPTT_Repeat("漢", 1365)],
+			[_LPTT_Repeat("😀", 3000), _LPTT_Repeat("😀", 1024)], [_LPTT_Repeat("😀", 3000) . "a", _LPTT_Repeat("😀", 1023) . "a"]]
+		AssertTrue(_LLM_Parser_RecentText(Row[1]) == Row[2], "the end of text " . A_Index)
+}
+Test("LLM parser text: the end of a long text keeps whole letters", _LPTT_RecentText)
+
+; The compared words are bounded, not the context they come from.
+_LPTT_LongContext() {
+	for Count in [2047, 2048, 5000] {
+		Typed := _LPTT_Repeat("b ", Count) . "je"
+		Prediction := LLM_Parser_ProcessPrediction(Typed, "je", "TAIL_CORRECTED: je`nNEXT_WORDS: fin", 1, 15)
+		AssertTrue(Prediction is Map, "a context of " . Count . " words is answered")
+		AssertEqual(" fin", Prediction["to_type"])
+	}
+	Span := _LPTT_Repeat("b ", 2100) . "x"
+	AssertFalse(LLM_Parser_ProcessPrediction(Span, Span, "REWRITE: b", 1, 15) is Map,
+		"a rewritten span too long to compare is refused whole")
+}
+Test("LLM parser text: a long context is answered as a short one", _LPTT_LongContext)
+
 ; The shipped policy: 4096 bytes for each text, 512 by 512 cells for the grid.
 _LPTT_ShippedPolicy() {
 	for Row in [["a", 4096, "", 0, true], ["a", 4097, "", 0, false], ["é", 2048, "", 0, true], ["é", 2049, "", 0, false],

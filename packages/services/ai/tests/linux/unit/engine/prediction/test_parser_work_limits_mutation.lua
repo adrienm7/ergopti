@@ -42,23 +42,36 @@ helpers.describe("parser limits: bytes of one text", function()
 			"refused | warning: Prediction refused: model text exceeds the shared parser resource limits.")
 	end)
 
-	helpers.it("accepts 4096 bytes of text before a tagged reply and refuses one more", function()
-		local typed = ("b "):rep(2047) .. "je"
-		helpers.assert_eq(outcome(typed, reply("je", "fin")), "delete 0, type [ fin], new [ fin], corrected=false, regular=false, rewrite=false, chunks {}")
-		helpers.assert_eq(outcome("b" .. typed, reply("je", "fin")), "refused | warning: Prediction refused: correction exceeds the shared diff resource limits.")
+	helpers.it("answers after a text of any size, tagged or not", function()
+		for _, size in ipairs({ 2047, 2048, 20000 }) do
+			local typed = ("b "):rep(size) .. "je"
+			helpers.assert_eq(outcome(typed, reply("je", "fin")), "delete 0, type [ fin], new [ fin], corrected=false, regular=false, rewrite=false, chunks {}")
+			helpers.assert_eq(Parser.process_prediction(typed, "je", "je fin").to_type, " fin")
+		end
+	end)
+
+	-- The end that is kept starts on a whole letter: a cut one would be no UTF-8, and
+	-- the alignment refuses that.
+	helpers.it("keeps whole letters at the end of a long text", function()
+		for _, letter in ipairs({ "é", "漢", "😀" }) do
+			for shift = 0, 3 do
+				local typed = letter:rep(4096) .. ("b"):rep(shift) .. " je vai"
+				local result = Parser.process_prediction(typed, "je vai", reply("je vais", "là"))
+				helpers.assert_eq(result.to_type, "s là", letter .. " " .. shift)
+			end
+		end
+	end)
+
+	helpers.it("compares a long rewritten span whole, or not at all", function()
+		local span = ("b "):rep(2100) .. "x"
+		helpers.assert_eq(Parser.process_prediction(span, span, "REWRITE: b"), nil)
+		helpers.assert_eq(outcome(span, "REWRITE: b", nil, span), "refused | warning: Prediction refused: correction exceeds the shared diff resource limits.")
 	end)
 
 	helpers.it("accepts 4096 bytes of untagged reply and refuses one more", function()
 		local result = Parser.process_prediction("", "", FULL_SIZE)
 		helpers.assert_eq(result.to_type, FULL_SIZE)
 		helpers.assert_eq(outcome("", FULL_SIZE .. "b"),
-			"refused | warning: Prediction refused: raw text exceeds the shared parser resource limits.")
-	end)
-
-	helpers.it("accepts 4096 bytes of text before an untagged reply and refuses one more", function()
-		local result = Parser.process_prediction(FULL_SIZE, "b", "a")
-		helpers.assert_eq(result.to_type, " a")
-		helpers.assert_eq(outcome(FULL_SIZE .. "b", "a"),
 			"refused | warning: Prediction refused: raw text exceeds the shared parser resource limits.")
 	end)
 

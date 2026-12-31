@@ -283,6 +283,15 @@ local function diff_within_limits(original, corrected)
 		and (#original + 1) * (#corrected + 1) <= DIFF_LIMITS.max_grid_cells
 end
 
+--- Keeps the end of a text, no longer than one compared text may be. An answer only
+--- meets the last words typed, so a long context is shortened and never refused.
+--- @param text string Valid UTF-8.
+--- @return string The text, or its end from a whole character on.
+local function recent_text(text)
+	if #text <= DIFF_LIMITS.max_operand_bytes then return text end
+	return (text:sub(-DIFF_LIMITS.max_operand_bytes):gsub("^[\128-\191]+", ""))
+end
+
 
 
 
@@ -329,7 +338,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 	end
 	
 	-- Strict NFD normalization and typography unification to avoid false positive diffs
-	full_text = normalize_nfd(full_text):gsub("'", "’")
+	full_text = recent_text((normalize_nfd(full_text):gsub("'", "’")))
 	tail_text = normalize_nfd(tail_text):gsub("'", "’")
 	block     = normalize_nfd(block):gsub("'", "’")
 	
@@ -375,14 +384,9 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		if tc == "" and nw ~= "" then
 			-- The typed text stands as it is: its quotes are the user's own
-			tc = utils.trim(tail_text)
+			tc = utils.trim(recent_text(tail_text))
 		end
 		if tc == "" and nw == "" then return nil end
-
-		if not diff_within_limits(full_text, tc) or not diff_within_limits("", nw) then
-			Logger.warn(LOG, "Prediction refused: correction exceeds the shared diff resource limits.")
-			return nil
-		end
 
 		local normalized_full = full_text
 		local tc_norm = tc
@@ -403,6 +407,13 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		-- guard only protects continuations
 		local orig_last = last_word(normalized_full):lower()
 		local tc_last   = last_word(tc_norm):lower()
+		-- What is compared: the whole span of a rewrite, else the last words here and
+		-- the aligned window below
+		if not diff_within_limits(is_rewrite and tail_text or orig_last, is_rewrite and tc or tc_last)
+			or not diff_within_limits("", nw) then
+			Logger.warn(LOG, "Prediction refused: correction exceeds the shared diff resource limits.")
+			return nil
+		end
 		if not is_rewrite and orig_last ~= "" and tc_last ~= "" and orig_last ~= tc_last then
 			local max_len = math.max(#orig_last, #tc_last)
 			local orig_mid, corrected_mid = Diff.differing_middles(bytes(orig_last), bytes(tc_last))
@@ -800,7 +811,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		nw = nw:gsub("^%[?[Nn][Ee][Xx][Tt]%]?%s*:?%s*", "")
 		nw = nw:gsub("^[Ss][Uu][Ii][Tt][Ee]%s*:%s*", "")
 		nw = nw:gsub("^[Ss]uite%s+[Ff]inale%s*[:%.%-]*%s*", "")
-		if not diff_within_limits("", nw) or not diff_within_limits("", full_text) then
+		if not diff_within_limits("", nw) then
 			Logger.warn(LOG, "Prediction refused: raw text exceeds the shared parser resource limits.")
 			return nil
 		end

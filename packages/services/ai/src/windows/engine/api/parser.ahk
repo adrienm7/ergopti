@@ -188,6 +188,21 @@ _LLM_Parser_DiffWithinLimits(Original, Corrected) {
 		&& (OriginalBytes + 1) * (CorrectedBytes + 1) <= Limits["max_grid_cells"]
 }
 
+/**
+ * Keeps the end of a text, no longer than one compared text may be. An answer only
+ * meets the last words typed, so a long context is shortened and never refused.
+ * @param {String} Text
+ * @returns {String} The text, or its end from a whole character on.
+ */
+_LLM_Parser_RecentText(Text) {
+	Most := _LLM_Parser_Limits()["max_operand_bytes"]
+	; A UTF-16 unit takes three bytes at most: each pass drops no more than needed.
+	while (Excess := StrPut(Text, "UTF-8") - 1 - Most) > 0
+		Text := SubStr(Text, (Excess + 2) // 3 + 1)
+	First := Text == "" ? 0 : NumGet(StrPtr(Text), 0, "UShort")
+	return First >= 0xDC00 && First <= 0xDFFF ? SubStr(Text, 2) : Text
+}
+
 _LLM_Parser_CharLev(a, b) {
 	m := StrLen(a)
 	n := StrLen(b)
@@ -650,7 +665,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words, max_wo
 	; the same word, not a mistake to erase: only what is compared is unified, the
 	; erased text is still named as it was typed.
 	typed_text := full_text
-	full_text := StrReplace(full_text, "'", Chr(0x2019))
+	full_text := _LLM_Parser_RecentText(StrReplace(full_text, "'", Chr(0x2019)))
 	tail_text := StrReplace(tail_text, "'", Chr(0x2019))
 	block := _LLM_Parser_CleanModelOutput(block)
 
@@ -696,19 +711,22 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words, max_wo
 				return ""
 		}
 		if (tc = "" and nw != "")
-			tc := _LLM_Parser_Trim(RegExReplace(tail_text, '^"', ""))
+			tc := _LLM_Parser_Trim(RegExReplace(_LLM_Parser_RecentText(tail_text), '^"', ""))
 		if (tc = "" and nw = "")
 			return ""
 
-		if !_LLM_Parser_DiffWithinLimits(full_text, tc) || !_LLM_Parser_DiffWithinLimits("", nw) {
+		orig_last := _LLM_Parser_LastWord(full_text)
+		tc_last := _LLM_Parser_LastWord(tc)
+		; What is compared: the whole span of a rewrite, else the last words here and
+		; the aligned window below.
+		if !_LLM_Parser_DiffWithinLimits(is_rewrite ? tail_text : orig_last, is_rewrite ? tc : tc_last)
+				|| !_LLM_Parser_DiffWithinLimits("", nw) {
 			try LoggerWarn("LLM.parser", "Prediction refused: correction exceeds the shared diff resource limits.")
 			return ""
 		}
 
 		; A rewrite legitimately replaces the last word ("jd" becomes "jeudi"), so
 		; the stale-snapshot guard only protects continuations.
-		orig_last := _LLM_Parser_LastWord(full_text)
-		tc_last := _LLM_Parser_LastWord(tc)
 		if (!is_rewrite and orig_last != "" and tc_last != "") {
 			max_len := Max(StrLen(orig_last), StrLen(tc_last))
 			dist := _LLM_Parser_CharLev(StrLower(orig_last), StrLower(tc_last))
@@ -1071,7 +1089,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words, max_wo
 	nw := RegExReplace(nw, "i)^\[?NEXT\]?\s*:?\s*", "")
 	nw := RegExReplace(nw, "i)^SUITE\s*:\s*", "")
 	nw := RegExReplace(nw, "i)^Suite finale\s*[:.\-]*\s*", "")
-	if !_LLM_Parser_DiffWithinLimits("", nw) || !_LLM_Parser_DiffWithinLimits("", full_text) {
+	if !_LLM_Parser_DiffWithinLimits("", nw) {
 		try LoggerWarn("LLM.parser", "Prediction refused: raw text exceeds the shared parser resource limits.")
 		return ""
 	}
