@@ -149,42 +149,72 @@ public class GapsTest extends Bench {
 		int n = 0;
 		for (int i = 0; i < list.getChildCount(); i++) {
 			View row = list.getChildAt(i);
-			if (row.getTop() >= 0 && row.getBottom() <= list.getHeight()) n += parts(row).size();
+			if (row instanceof ViewGroup && row.getTop() >= 0 && row.getBottom() <= list.getHeight()) n++;
 		}
 		return n;
 	}
 
-	/** The boards of big keys have a filter of their own, and a picture that makes no line taller. */
+	/** The names are read one under the other on every screen: whole, on a line of a comfortable width, its mark in one place. */
 	@Test
-	public void bigBoardsAreDrawnInTheList() throws Exception {
+	public void theNamesAreOneColumn() throws Exception {
+		for (Object[] screen : SCREENS) {
+			Chooser c = open(screen);
+			String said = (String) screen[2];
+			float dp = k.getResources().getDisplayMetrics().density;
+			ListView list = KeptTest.list(c);
+			Assert.assertEquals(said, Shared.Texts.LAYOUTS_RECENT, list.getAdapter().getItem(0));
+			Rect mark = null;
+			int lines = 0;
+			for (int i = 0; i < list.getChildCount(); i++) {
+				if (!(list.getChildAt(i) instanceof ViewGroup)) continue;
+				ViewGroup line = (ViewGroup) list.getChildAt(i),
+					texts = (ViewGroup) line.getChildAt(0);
+				Assert.assertTrue(said + ": " + line.getWidth(), line.getWidth() <= 560 * dp + 1);
+				Assert.assertEquals(said + ": in the middle", list.getWidth(), line.getLeft() + line.getRight(), 2);
+				for (int j = 0; j < 2; j++) {
+					android.widget.TextView text = (android.widget.TextView) texts.getChildAt(j);
+					for (int n = 0; n < text.getLineCount(); n++) Assert.assertEquals(
+						said + ": " + text.getText(),
+						0,
+						text.getLayout().getEllipsisCount(n)
+					);
+				}
+				Assert.assertTrue(
+					said + ": the language under the name",
+					texts.getChildAt(1).getTop() >= texts.getChildAt(0).getBottom()
+				);
+				Rect at = in(c, line.getChildAt(2));
+				if (mark != null) Assert.assertEquals(said + ": the place of the mark", mark.left, at.left);
+				mark = at;
+				lines++;
+			}
+			Assert.assertTrue(said, lines > 2);
+			k.close();
+			settled();
+		}
+	}
+
+	/** The ways of typing that are not a layout of letters have a filter and a title of their own, and say how they write. */
+	@Test
+	public void bigBoardsHaveTheirGroup() throws Exception {
 		Chooser c = open(SCREENS[1]);
-		int all = c.listed().size(),
-			line = KeptTest.list(c).getChildAt(0).getHeight();
-		ViewGroup first = (ViewGroup) parts(KeptTest.list(c).getChildAt(0)).get(0);
-		Assert.assertEquals("a usual layout has no picture", View.GONE, first.getChildAt(2).getVisibility());
+		int all = c.listed().size();
 		named(c, "Filtrer : Toutes").performClick();
 		settled();
 		named(c, "Grandes touches, Peu de touches, bien plus grandes, et d’autres façons d’écrire").performClick();
 		settled();
 		Assert.assertTrue(c.listed().size() > 10 && c.listed().size() < all);
 		for (Store.Item t : c.listed()) Assert.assertTrue(t.id, t.id.startsWith(Big.NAMED));
-		Assert.assertTrue(pictures(c) >= 6);
-		Assert.assertEquals(line, KeptTest.list(c).getChildAt(0).getHeight());
+		Assert.assertEquals(Shared.Texts.LAYOUTS_OTHERS, KeptTest.list(c).getAdapter().getItem(0));
+		String first = String.valueOf(KeptTest.list(c).getChildAt(1).getContentDescription());
+		Assert.assertTrue(first, first.contains(c.listed().get(0).source));
 		shot(fr, "layouts_big");
-	}
-
-	private static int pictures(Chooser c) {
-		ListView list = KeptTest.list(c);
-		int n = 0;
-		for (int i = 0; i < list.getChildCount(); i++) for (View cell : parts(list.getChildAt(i)))
-			if (((ViewGroup) cell).getChildAt(2).getVisibility() == View.VISIBLE) n++;
-		return n;
 	}
 
 	/** Enough layouts are seen at once, on a list higher than the keys that leaves the top of the screen alone. */
 	@Test
 	public void manyLayoutsAreSeen() throws Exception {
-		int[] least = { 6, 6, 4, 8 };
+		int[] least = { 5, 6, 2, 6 };
 		for (int i = 0; i < SCREENS.length; i++) {
 			Chooser c = open(SCREENS[i]);
 			String said = (String) SCREENS[i][2];

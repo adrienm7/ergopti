@@ -138,6 +138,8 @@ final class Backup {
 			}
 			Worn.put(Store.prefs(c), after);
 			for (Iterator<String> i = layouts.keys(); i.hasNext(); ) OwnLayouts.tell(Store.prefs(c).edit(), i.next());
+			// A file of a version before holds keys changed over a layout of the library.
+			Personal.move(c);
 		}
 	}
 

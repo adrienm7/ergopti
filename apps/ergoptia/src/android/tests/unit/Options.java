@@ -136,6 +136,8 @@ public abstract class Options extends Bench {
 			ShadowActivity.IntentForResult asked = Shadows.shadowOf(a).getNextStartedActivityForResult();
 			if (asked != null) a.onActivityResult(asked.requestCode, Activity.RESULT_CANCELED, null);
 			restore(before);
+			// A layout added has a line of its own.
+			for (String id : OwnLayouts.names(a).values()) Assert.assertTrue(OwnLayouts.file(a, id).delete());
 			// A key added or removed changes the lines in sight: without this, the next ones would be skipped.
 			if (again() || body().size() != count) {
 				shown(i);

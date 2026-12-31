@@ -102,6 +102,14 @@ final class AimsTests: XCTestCase {
 		later.standing = "left"
 		start(later)
 		XCTAssertFalse(later.aims!.isReady, "one hand does not touch as two do")
+		// A layout made from this one has its keys at the same places.
+		later.standing = ""
+		let usual = later.typist.layout
+		let own = try OwnLayout(copy: usual, named: "Une", from: usual.id, held: [:], least: 1)
+		later.use(try Layout(id: "own-une", json: own.json))
+		XCTAssertTrue(later.aims!.isReady)
+		later.use(try Layout(id: "own-deux", json: OwnLayout(copy: usual, named: "Deux", from: nil, held: [:], least: 1).json))
+		XCTAssertFalse(later.aims!.isReady)
 	}
 
 	/// Nothing is learned from a field of digits, nor once switched off.

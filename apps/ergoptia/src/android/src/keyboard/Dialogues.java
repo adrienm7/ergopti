@@ -25,6 +25,9 @@ import org.json.JSONObject;
 /** The windows the settings open: the layouts, one key, one color, the last row. */
 final class Dialogues {
 
+	/** The space between a window and the edges of the screen, in dp. */
+	private static final int EDGE = Shared.Tuning.LISTS_EDGE;
+
 	private final Ui ui;
 
 	Dialogues(Ui ui) {
@@ -60,6 +63,7 @@ final class Dialogues {
 	/** The list, for whoever asks; `none` names the button that chooses no layout, when there is one. */
 	static void layouts(Ui ui, String none, final Chosen then) {
 		final AlertDialog[] d = new AlertDialog[1];
+		final Palette colors = Palette.of(ui.a);
 		Chooser v = new Chooser(
 			ui.a,
 			new Chooser.Host() {
@@ -74,13 +78,12 @@ final class Dialogues {
 
 				public void typing(PageInput s) {}
 			},
-			Palette.of(ui.a),
+			colors,
 			ui.a.getResources().getDisplayMetrics().widthPixels,
 			false
 		);
 		AlertDialog.Builder b = new AlertDialog.Builder(ui.a)
-			.setTitle("Dispositions")
-			.setMessage("Mesures du Comparateur : dix doigts sur un clavier d’ordinateur.")
+			.setCustomTitle(head(ui, colors))
 			.setView(v)
 			.setNegativeButton("Fermer", null);
 		if (none != null) b.setNeutralButton(
@@ -92,7 +95,35 @@ final class Dialogues {
 			}
 		);
 		d[0] = b.create();
+		int edge = ui.px(EDGE);
+		// The list has the colors of the keyboard, which may be dark in a light window: all of the window takes them.
+		d[0]
+			.getWindow()
+			.setBackgroundDrawable(
+				new android.graphics.drawable.InsetDrawable(Ui.shape(colors.back, Page.round(ui.a)), edge)
+			);
 		d[0].show();
+		for (int button : new int[] { DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL })
+			d[0].getButton(button).setTextColor(Palette.readable(colors.accent, colors.back, Palette.TEXT));
+	}
+
+	/** The title of the list, and what its measures are, in the colors of the list. */
+	private static View head(Ui ui, Palette colors) {
+		LinearLayout l = new LinearLayout(ui.a);
+		l.setOrientation(LinearLayout.VERTICAL);
+		l.setPadding(ui.px(20), ui.px(16), ui.px(20), ui.px(8));
+		TextView title = new TextView(ui.a),
+			help = new TextView(ui.a);
+		title.setText("Dispositions");
+		title.setTextSize(20);
+		title.setTextColor(colors.contrastOnBack());
+		if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+		help.setText("Mesures du Comparateur : dix doigts sur un clavier d’ordinateur.");
+		help.setTextSize(14);
+		help.setTextColor(Palette.readable(colors.dim, colors.back, Palette.TEXT));
+		l.addView(title);
+		l.addView(help);
+		return l;
 	}
 
 	/** Only the text matters after a change. */
@@ -129,23 +160,11 @@ final class Dialogues {
 		}
 		ScrollView s = new ScrollView(ui.a);
 		s.addView(v);
-		new AlertDialog.Builder(ui.a)
+		String from = Personal.from(ui.a, id);
+		AlertDialog.Builder asks = new AlertDialog.Builder(ui.a)
 			.setTitle("Touche « " + l.show(l.at(code, 0)) + " »")
 			.setView(s)
 			.setNegativeButton("Annuler", null)
-			.setNeutralButton(
-				"D’origine",
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int w) {
-						JSONObject o = Store.own(ui.a, id);
-						o.remove(code);
-						ui.prefs
-							.edit()
-							.putString("own_" + id, o.toString())
-							.apply();
-					}
-				}
-			)
 			.setPositiveButton(
 				"Enregistrer",
 				new DialogInterface.OnClickListener() {
@@ -156,19 +175,37 @@ final class Dialogues {
 								String x = t[i].getText().toString();
 								a.put(!x.isEmpty() ? x : Layout.isDead(was[i]) ? was[i] : JSONObject.NULL);
 							}
-							JSONObject o = Store.own(ui.a, id);
-							o.put(code, a);
-							ui.prefs
-								.edit()
-								.putString("own_" + id, o.toString())
-								.apply();
+							writes(id, code, a);
 						} catch (JSONException e) {
 							throw new IllegalStateException("own key", e);
 						}
 					}
 				}
-			)
-			.show();
+			);
+		if (from != null && Personal.changed(l, Store.layout(ui.a, from)).contains(code)) asks.setNeutralButton(
+			"D’origine",
+			new DialogInterface.OnClickListener() {
+				public void onClick(DialogInterface d, int w) {
+					try {
+						writes(id, code, null);
+					} catch (JSONException e) {
+						throw new IllegalStateException("own key", e);
+					}
+				}
+			}
+		);
+		asks.show();
+	}
+
+	/** Changes a key of the layout in use, or of the one made from it; what a phone without room refuses is said. */
+	private void writes(String id, String code, JSONArray values) throws JSONException {
+		try {
+			String mine = Personal.ofUse(ui.a);
+			Personal.change(ui.a, mine, code, values);
+			Personal.tell(ui, id, mine);
+		} catch (java.io.IOException e) {
+			ui.say(Shared.Texts.APP_PAGES_FAILED.replace("{why}", String.valueOf(e.getMessage())));
+		}
 	}
 
 	void color(String name, final String key, int def, final Act then) {

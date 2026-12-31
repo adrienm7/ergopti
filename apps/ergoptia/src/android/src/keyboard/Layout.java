@@ -12,6 +12,8 @@ import org.json.JSONObject;
 final class Layout {
 
 	String id, name;
+	/** The one it was made from, for a layout of the user; or null. */
+	String from;
 	/** The language it writes, as the library names it, or nothing. */
 	String lang;
 	final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
@@ -37,6 +39,7 @@ final class Layout {
 		// The files of the versions that did not ask for the language hold none, and counted as French.
 		l.lang = o.optString("language", "fr");
 		l.ansi = o.optBoolean("ansi");
+		l.from = o.optString(Personal.FROM, null);
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);

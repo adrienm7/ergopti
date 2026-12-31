@@ -1,0 +1,314 @@
+{
+	"_comment": "The personal layouts, for every phone keyboard: a layout of the library is never changed, the first change makes one of the user's from it. names: how it is called, from the name of the original and those of the user's layouts. changed: the keys that are not those of the original. moved: what the changes of the versions before become on the first start. A layout there is « id name »; own holds the keys changed by layout, held the long presses, keyboards and apps the layout of each; made lists the new layouts « id name from », and keys what they write. back: the layout that follows a removed one, from its original and what is still there.",
+	"names": [
+		{
+			"name": "Ergopti",
+			"taken": [],
+			"gives": "Ergopti (personnalisée)"
+		},
+		{
+			"name": "Ergopti",
+			"taken": ["Ergopti (personnalisée)"],
+			"gives": "Ergopti (personnalisée 2)"
+		},
+		{
+			"name": "Ergopti",
+			"taken": ["ergopti (PERSONNALISÉE)", "Ergopti (personnalisée 2)"],
+			"gives": "Ergopti (personnalisée 3)"
+		},
+		{
+			"name": "Ergopti",
+			"taken": ["Bépo (personnalisée)", "Ergopti"],
+			"gives": "Ergopti (personnalisée)"
+		},
+		{
+			"name": "Ergopti",
+			"taken": ["Ergopti (personnalisée 2)"],
+			"gives": "Ergopti (personnalisée)"
+		}
+	],
+	"changed": [
+		{
+			"original": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", "B", null, null]
+			},
+			"now": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", "B", null, null]
+			},
+			"keys": []
+		},
+		{
+			"original": {
+				"KeyA": ["a", "A", null, null],
+				"KeyB": ["b", "B", null, null]
+			},
+			"now": {
+				"KeyA": ["a", "Æ", null, null],
+				"KeyB": ["b", "B", null, null]
+			},
+			"keys": ["KeyA"]
+		},
+		{
+			"original": {
+				"KeyA": ["a", "A", null, null]
+			},
+			"now": {
+				"KeyA": ["a", "A", null, null],
+				"KeyC": ["c", null, null, null]
+			},
+			"keys": ["KeyC"]
+		},
+		{
+			"original": {
+				"KeyA": ["a", "A", null, null],
+				"KeyC": ["c", null, null, null]
+			},
+			"now": {
+				"KeyA": ["a", "A", null, null]
+			},
+			"keys": ["KeyC"]
+		},
+		{
+			"original": {
+				"KeyA": ["a", "A", null, "Â"]
+			},
+			"now": {
+				"KeyA": ["a", "A", "Â", null]
+			},
+			"keys": ["KeyA"]
+		}
+	],
+	"moved": [
+		{
+			"why": "nothing was changed",
+			"layout": "ergopti",
+			"recent": ["ergopti", "azerty"],
+			"keyboards": [],
+			"apps": {},
+			"own": {},
+			"held": {},
+			"made": [],
+			"keys": {},
+			"then": {
+				"layout": "ergopti",
+				"recent": ["ergopti", "azerty"],
+				"keyboards": [],
+				"apps": {},
+				"held": {}
+			}
+		},
+		{
+			"why": "a changed key makes the layout in use a personal one",
+			"layout": "azerty",
+			"recent": ["azerty", "qwerty"],
+			"keyboards": [],
+			"apps": {},
+			"own": {
+				"azerty": {
+					"KeyB": ["ß", null, "€", null]
+				}
+			},
+			"held": {},
+			"made": ["own-azerty-fr-personnalisee azerty"],
+			"keys": {
+				"own-azerty-fr-personnalisee": {
+					"KeyB": ["ß", null, "€", null]
+				}
+			},
+			"then": {
+				"layout": "own-azerty-fr-personnalisee",
+				"recent": ["own-azerty-fr-personnalisee", "qwerty"],
+				"keyboards": [],
+				"apps": {},
+				"held": {}
+			}
+		},
+		{
+			"why": "so does a changed long press",
+			"layout": "azerty",
+			"recent": ["azerty"],
+			"keyboards": [],
+			"apps": {},
+			"own": {},
+			"held": {
+				"azerty": {
+					"KeyA": "à â"
+				}
+			},
+			"made": ["own-azerty-fr-personnalisee azerty"],
+			"keys": {},
+			"then": {
+				"layout": "own-azerty-fr-personnalisee",
+				"recent": ["own-azerty-fr-personnalisee"],
+				"keyboards": [],
+				"apps": {},
+				"held": {
+					"own-azerty-fr-personnalisee": {
+						"KeyA": "à â"
+					}
+				}
+			}
+		},
+		{
+			"why": "both together make one",
+			"layout": "azerty",
+			"recent": ["azerty"],
+			"keyboards": [],
+			"apps": {},
+			"own": {
+				"azerty": {
+					"KeyB": ["ß", null, null, null]
+				}
+			},
+			"held": {
+				"azerty": {
+					"KeyA": "à"
+				}
+			},
+			"made": ["own-azerty-fr-personnalisee azerty"],
+			"keys": {
+				"own-azerty-fr-personnalisee": {
+					"KeyB": ["ß", null, null, null]
+				}
+			},
+			"then": {
+				"layout": "own-azerty-fr-personnalisee",
+				"recent": ["own-azerty-fr-personnalisee"],
+				"keyboards": [],
+				"apps": {},
+				"held": {
+					"own-azerty-fr-personnalisee": {
+						"KeyA": "à"
+					}
+				}
+			}
+		},
+		{
+			"why": "every keyboard and application that typed with it keeps its keys",
+			"layout": "qwerty",
+			"recent": ["qwerty", "azerty"],
+			"keyboards": ["azerty", "qwerty", "azerty"],
+			"apps": {
+				"com.mail": "azerty",
+				"com.chat": "qwerty"
+			},
+			"own": {
+				"azerty": {
+					"KeyB": ["ß", null, null, null]
+				}
+			},
+			"held": {},
+			"made": ["own-azerty-fr-personnalisee azerty"],
+			"keys": {
+				"own-azerty-fr-personnalisee": {
+					"KeyB": ["ß", null, null, null]
+				}
+			},
+			"then": {
+				"layout": "qwerty",
+				"recent": ["qwerty", "own-azerty-fr-personnalisee"],
+				"keyboards": ["own-azerty-fr-personnalisee", "qwerty", "own-azerty-fr-personnalisee"],
+				"apps": {
+					"com.mail": "own-azerty-fr-personnalisee",
+					"com.chat": "qwerty"
+				},
+				"held": {}
+			}
+		},
+		{
+			"why": "each changed layout makes its own, used or not",
+			"layout": "bepo",
+			"recent": ["bepo"],
+			"keyboards": [],
+			"apps": {},
+			"own": {
+				"azerty": {
+					"KeyB": ["ß", null, null, null]
+				},
+				"qwerty": {
+					"KeyQ": ["é", null, null, null]
+				}
+			},
+			"held": {
+				"bepo": {
+					"KeyA": "à"
+				}
+			},
+			"made": [
+				"own-azerty-fr-personnalisee azerty",
+				"own-bepo-personnalisee bepo",
+				"own-qwerty-us-personnalisee qwerty"
+			],
+			"keys": {
+				"own-azerty-fr-personnalisee": {
+					"KeyB": ["ß", null, null, null]
+				},
+				"own-qwerty-us-personnalisee": {
+					"KeyQ": ["é", null, null, null]
+				}
+			},
+			"then": {
+				"layout": "own-bepo-personnalisee",
+				"recent": ["own-bepo-personnalisee"],
+				"keyboards": [],
+				"apps": {},
+				"held": {
+					"own-bepo-personnalisee": {
+						"KeyA": "à"
+					}
+				}
+			}
+		},
+		{
+			"why": "a layout the application no longer has makes none, and is left as it is",
+			"layout": "azerty",
+			"recent": ["azerty"],
+			"keyboards": [],
+			"apps": {},
+			"own": {
+				"gone-for-good": {
+					"KeyB": ["ß", null, null, null]
+				}
+			},
+			"held": {},
+			"made": [],
+			"keys": {},
+			"then": {
+				"layout": "azerty",
+				"recent": ["azerty"],
+				"keyboards": [],
+				"apps": {},
+				"held": {}
+			}
+		}
+	],
+	"back": [
+		{
+			"from": "azerty",
+			"there": ["azerty", "ergopti"],
+			"gives": "azerty"
+		},
+		{
+			"from": null,
+			"there": ["azerty", "ergopti"],
+			"gives": "ergopti"
+		},
+		{
+			"from": "gone-for-good",
+			"there": ["azerty", "ergopti"],
+			"gives": "ergopti"
+		},
+		{
+			"from": "own-une",
+			"there": ["azerty", "ergopti", "own-une"],
+			"gives": "own-une"
+		},
+		{
+			"from": "own-une",
+			"there": ["azerty", "ergopti"],
+			"gives": "ergopti"
+		}
+	]
+}

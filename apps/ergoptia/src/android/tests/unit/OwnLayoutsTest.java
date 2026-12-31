@@ -258,7 +258,15 @@ public class OwnLayoutsTest extends Bench {
 		JSONObject o = opened(open(LayoutPage.changes(app(), "bepo", false), null));
 		Assert.assertEquals("edit", o.getString("view"));
 		Assert.assertTrue("a layout of the list is changed in a copy", o.isNull("id"));
-		Assert.assertEquals(Store.layout(app(), "bepo").json().toString(), o.getJSONObject("layout").toString());
+		Layout bepo = Store.layout(app(), "bepo");
+		Assert.assertEquals(
+			"under the name of the one it makes",
+			bepo
+				.json()
+				.put("name", bepo.name + " (personnalisée)")
+				.toString(),
+			o.getJSONObject("layout").toString()
+		);
 		String id = keep("Une", "é");
 		o = opened(open(LayoutPage.changes(app(), id, true), null));
 		Assert.assertEquals(id, o.getString("id"));
@@ -473,6 +481,9 @@ public class OwnLayoutsTest extends Bench {
 		Assert.assertEquals("import  false", asked(a));
 		touch(a, Shared.Texts.OWN_LAYOUTS_CHANGE);
 		Assert.assertEquals("edit null false", asked(a));
+		touch(a, Shared.Texts.OWN_LAYOUTS_COPY_NOW);
+		Assert.assertEquals("[Ergopti (copie)]", OwnLayouts.names(a).keySet().toString());
+		OwnLayouts.remove(a, "own-ergopti-copie");
 		keep("Une", "é");
 		a.onActivityResult(LayoutRows.PAGE, android.app.Activity.RESULT_OK, null);
 		ShadowLooper.idleMainLooper();
@@ -497,9 +508,11 @@ public class OwnLayoutsTest extends Bench {
 		Assert.assertEquals("Deux", Store.name(a, "own-une-copie"));
 		touch(a, "Une");
 		choose(Shared.Texts.OWN_LAYOUTS_REMOVE);
-		agree();
 		Assert.assertEquals(Shared.Defaults.LAYOUT, p().getString("layout", ""));
 		Assert.assertEquals("[Deux]", OwnLayouts.names(a).keySet().toString());
+		touch(a, "Annuler");
+		Assert.assertEquals("[Deux, Une]", OwnLayouts.names(a).keySet().toString());
+		Assert.assertEquals("own-une", p().getString("layout", ""));
 	}
 
 	// ----- What is rarer -----
@@ -606,6 +619,16 @@ public class OwnLayoutsTest extends Bench {
 		Assert.assertEquals("è", ((Layout) g("layout")).at("KeyA", 0));
 	}
 
+	/** The keys of a layout made from another one stand at the same places: what the fingers taught goes on. */
+	@Test
+	public void theFingersKeepTheirHabits() throws Exception {
+		Assert.assertNotEquals(Shared.Defaults.LAYOUT, Personal.ofUse(app()));
+		start(1080);
+		java.lang.reflect.Field name = Aims.class.getDeclaredField("name");
+		name.setAccessible(true);
+		Assert.assertTrue(String.valueOf(name.get(v.aims)).startsWith(Shared.Defaults.LAYOUT + "/"));
+	}
+
 	/** Taken away, a layout that nobody used changes nothing else; the last ones used lose it. */
 	@Test
 	public void takenAwayUnused() throws Exception {
@@ -635,12 +658,12 @@ public class OwnLayoutsTest extends Bench {
 		Assert.assertEquals("Une", Store.name(a, id));
 		ShadowDialog.getLatestDialog().dismiss();
 		touch(a, "Une");
-		choose(Shared.Texts.OWN_LAYOUTS_REMOVE);
 		Assert.assertTrue(OwnLayouts.file(a, id).delete());
-		agree();
-		Assert.assertEquals(
-			Shared.Texts.APP_PAGES_FAILED.replace("{why}", id + ".json"),
-			String.valueOf(ShadowToast.getTextOfLatestToast())
+		choose(Shared.Texts.OWN_LAYOUTS_REMOVE);
+		String said = String.valueOf(ShadowToast.getTextOfLatestToast());
+		Assert.assertTrue(
+			said,
+			said.startsWith(Shared.Texts.APP_PAGES_FAILED.replace("{why}", "")) && said.contains(id + ".json")
 		);
 		Assert.assertNull(found(a.getWindow().getDecorView(), "Une"));
 	}

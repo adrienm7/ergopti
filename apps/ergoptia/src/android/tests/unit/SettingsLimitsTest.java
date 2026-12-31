@@ -365,21 +365,15 @@ public class SettingsLimitsTest extends Bench {
 	/** One key changed, or several, are put back at once. */
 	@Test
 	public void theKeysPutBack() throws Exception {
-		String id = Store.layout(c).id;
-		prefs()
-			.edit()
-			.putString("own_" + id, "{\"KeyF\":[\"x\",null,null,null]}")
-			.commit();
+		String id = Personal.ofUse(c);
+		Personal.change(c, id, "KeyF", new org.json.JSONArray("[\"x\",null,null,null]"));
 		open(Reglages.LAYOUTS);
 		Assert.assertTrue(texts(all()), texts(all()).contains("1 touche changée"));
-		prefs()
-			.edit()
-			.putString("own_" + id, "{\"KeyF\":[\"x\",null,null,null],\"KeyJ\":[\"y\",null,null,null]}")
-			.commit();
+		Personal.change(c, id, "KeyJ", new org.json.JSONArray("[\"y\",null,null,null]"));
 		a.show(Reglages.LAYOUTS);
 		Assert.assertTrue(texts(all()).contains("2 touches changées"));
 		tap(all(), "Remettre les touches d’origine");
-		Assert.assertEquals(0, Store.own(c, id).length());
+		Assert.assertTrue(Personal.changed(Store.layout(c, id), Store.layout(c, Shared.Defaults.LAYOUT)).isEmpty());
 	}
 
 	/** A gesture that writes a text: asked for, kept, and not lost by an empty answer. */

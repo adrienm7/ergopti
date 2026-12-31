@@ -37,6 +37,10 @@ struct OwnLayoutRows: View {
 					title: Texts.OwnLayouts.change, help: Store.isOwn(now.id) ? Texts.OwnLayouts.changeHelp : Texts.OwnLayouts.changeCopyHelp)
 			}
 			.accessibilityIdentifier("layout-change")
+			Button { model.copy(layout: now.id) } label: {
+				HelpedRow(title: Texts.OwnLayouts.copyNow, help: Texts.OwnLayouts.copyNowHelp)
+			}
+			.accessibilityIdentifier("layout-copy")
 		}
 	}
 }
@@ -46,12 +50,18 @@ struct OwnLayoutsSection: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var managed: LayoutItem?
 	@State private var renamed: LayoutItem?
-	@State private var removed: LayoutItem?
 	@State private var name = ""
 
 	/// Whether a dialog is open, which closes with what it is about.
 	private func isOpen(_ item: Binding<LayoutItem?>) -> Binding<Bool> {
 		.init(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+	}
+
+	/// Its language, and the layout it was made from.
+	private func about(_ item: LayoutItem) -> String {
+		let language = item.language.isEmpty ? nil : LayoutList.name(ofLanguage: item.language)
+		let origin = model.origin(of: item.id).map { Texts.OwnLayouts.origin.with("name", $0.name) }
+		return [language, origin].compactMap { $0 }.joined(separator: " · ")
 	}
 
 	var body: some View {
@@ -61,7 +71,7 @@ struct OwnLayoutsSection: View {
 				ForEach(own) { item in
 					Button { managed = item } label: {
 						HelpedRow(
-							title: item.name, help: item.language.isEmpty ? "" : LayoutList.name(ofLanguage: item.language),
+							title: item.name, help: about(item),
 							value: item.id == model.settings.layout ? Texts.OwnLayouts.now : "")
 					}
 					.accessibilityIdentifier("own-layout-\(item.id)")
@@ -77,13 +87,6 @@ struct OwnLayoutsSection: View {
 			} message: { _ in
 				Text(Texts.OwnLayouts.nameHelp)
 			}
-			.alert(Texts.OwnLayouts.remove, isPresented: isOpen($removed), presenting: removed) { item in
-				Button(Texts.OwnLayouts.cancel, role: .cancel) {}
-				Button(Texts.OwnLayouts.remove, role: .destructive) { model.remove(layout: item.id) }
-			} message: { item in
-				let other = model.layouts.first { $0.id == Settings.usualLayout }?.name ?? ""
-				Text(Texts.OwnLayouts.removeAsk.with("name", item.name).with("other", other))
-			}
 		}
 	}
 
@@ -97,7 +100,7 @@ struct OwnLayoutsSection: View {
 		}
 		Button(Texts.OwnLayouts.copy) { model.copy(layout: item.id) }
 		Button(Texts.OwnLayouts.export) { model.changeLayout(item.id, isExport: true) }
-		Button(Texts.OwnLayouts.remove, role: .destructive) { removed = item }
+		Button(Texts.OwnLayouts.remove, role: .destructive) { model.remove(layout: item.id) }
 		Button(Texts.OwnLayouts.cancel, role: .cancel) {}
 	}
 

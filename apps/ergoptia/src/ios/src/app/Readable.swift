@@ -55,6 +55,14 @@ private struct PageFrame: ViewModifier {
 }
 
 extension View {
+	/// The widest a line of a list gets: a longer one loses the eye between a name and its mark.
+	private static var readableWidth: CGFloat { CGFloat(Tuning.Lists.width) }
+
+	/// Keeps the lines of a list as wide as the eye reads well, on a wide screen too.
+	func readable() -> some View {
+		frame(maxWidth: Self.readableWidth).frame(maxWidth: .infinity).background(Color(uiColor: .systemGroupedBackground))
+	}
+
 	/// A page of the app: its accent, and the button that shows the keyboard.
 	func pageFrame() -> some View { modifier(PageFrame()) }
 }

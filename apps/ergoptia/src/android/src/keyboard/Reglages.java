@@ -899,7 +899,7 @@ public final class Reglages
 				}
 			}
 		);
-		LayoutRows own = new LayoutRows(ui, again);
+		LayoutRows own = new LayoutRows(ui, undo, again);
 		own.begin();
 		own.draw();
 		List<String> last = Store.used(this);
@@ -928,17 +928,21 @@ public final class Reglages
 		ui.note(
 			"Un appui sur une touche du dessin permet de changer ce qu’elle écrit, seule, avec Majuscule, avec AltGr et avec les deux."
 		);
-		int n = Store.own(this, id).length();
+		final String from = Personal.from(this, id);
+		int n = from == null ? 0 : Personal.changed(Store.layout(this, id), Store.layout(this, from)).size();
 		if (n > 0) ui.link(
 			"Remettre les touches d’origine",
 			n == 1 ? "1 touche changée" : n + " touches changées",
 			"",
 			new Act() {
 				void run() {
-					prefs
-						.edit()
-						.remove("own_" + id)
-						.apply();
+					try {
+						Personal.reset(Reglages.this, id);
+					} catch (java.io.IOException e) {
+						ui.say(Shared.Texts.APP_PAGES_FAILED.replace("{why}", String.valueOf(e.getMessage())));
+					} catch (org.json.JSONException e) {
+						throw new IllegalStateException("layout", e);
+					}
 					show(page);
 				}
 			}
@@ -2457,7 +2461,7 @@ public final class Reglages
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		search.forget();
-		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
+		if (key == null || key.equals("layout") || key.equals(OwnLayouts.CHANGED)) picture.setLayout(Store.layout(this));
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}

@@ -156,6 +156,7 @@ UIStackView
 UITableView
 UITableViewCell
 UITableViewDataSource
+UITableViewHeaderFooterView
 UITableViewDelegate
 UITextAutocapitalizationType
 UITextDocumentProxy

@@ -114,34 +114,31 @@ public class LastPlacesTest extends Bench {
 
 	// ----- Lists -----
 
-	/** The last row of layouts is not full: its empty places are hidden, and come back with the row that needs them. */
+	/** A title and a layout are two kinds of lines, and each serves again for its own kind alone. */
 	@Test
-	public void aRowThatIsNotFull() {
-		List<Store.Item> l = new ArrayList<>();
-		for (String s : new String[] { "un", "deux", "trois", "quatre", "cinq" }) {
+	public void theLinesOfTheLayouts() {
+		Groups.Group g = new Groups.Group("Titre");
+		for (String s : new String[] { "un", "deux" }) {
 			Store.Item t = new Store.Item();
 			t.id = t.name = s;
-			t.lang = "fr";
-			t.source = "";
-			l.add(t);
+			t.lang = s.equals("un") ? "fr" : "";
+			t.source = "Personnelle";
+			g.items.add(t);
 		}
-		Rows r = new Rows(c, l, "un", Palette.of(c), 2400, 8, null);
-		int columns = l.size() - 1;
-		while (r.getCount() == 1 && columns < 1) columns--;
-		ViewGroup last = (ViewGroup) r.getView(r.getCount() - 1, null, null);
-		int seen = 0,
-			all = 0;
-		for (int row = 0; row < r.getCount(); row++) {
-			ViewGroup g = (ViewGroup) r.getView(row, last, null);
-			assertSame("one row serves again", last, g);
-			for (int i = 0; i < g.getChildCount(); i++) {
-				all++;
-				if (g.getChildAt(i).getVisibility() == View.VISIBLE) seen++;
-			}
-			assertSame(l.get(row * g.getChildCount()), r.getItem(row));
-		}
-		assertEquals(5, seen);
-		assertTrue(all > seen);
+		Rows r = new Rows(c, "un", Palette.of(c), 8, null);
+		r.show(java.util.Collections.singletonList(g));
+		assertEquals(3, r.getCount());
+		assertEquals(2, r.getViewTypeCount());
+		assertFalse(r.areAllItemsEnabled() || r.isEnabled(1));
+		assertEquals("Titre", r.getItem(0));
+		View title = r.getView(0, null, null),
+			line = r.getView(1, null, null);
+		assertSame(title, r.getView(0, title, null));
+		assertEquals("un, Français, choisie", String.valueOf(line.getContentDescription()));
+		assertTrue(line.isSelected());
+		assertSame(line, r.getView(2, line, null));
+		assertEquals("deux, Personnelle", String.valueOf(line.getContentDescription()));
+		assertFalse(line.isSelected());
 	}
 
 	/** The title of a day opens each day once, whatever the order, and the pinned ones come under theirs. */

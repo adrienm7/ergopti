@@ -334,6 +334,13 @@
 	"braille": {
 		"joined": 2
 	},
+	"lists": {
+		"line": 56,
+		"mark": 24,
+		"air": 6,
+		"width": 560,
+		"edge": 16
+	},
 	"lessons": {
 		"least": 2,
 		"shown": 16,

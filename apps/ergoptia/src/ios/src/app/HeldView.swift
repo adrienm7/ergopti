@@ -67,7 +67,7 @@ private struct HeldKeyView: View {
 					""").aroundRows()
 			}
 			Button("Enregistrer") {
-				model.settings.hold(code, of: layout, signs)
+				model.hold(key: code, signs)
 				dismiss()
 			}
 			.accessibilityIdentifier("held-save")

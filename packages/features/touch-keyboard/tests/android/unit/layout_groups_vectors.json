@@ -1,0 +1,77 @@
+{
+	"_comment": "The titled groups of the lists of layouts, replayed by the unit tests of both phones. A layout is « id language », in the order of its name; the languages are those of the display names in French. A group is « recent », « mine », « others », or the code of its language, then its layouts. Each layout stands once.",
+	"cases": [
+		{
+			"why": "The one in use first, then the recent ones, then by language, that of the phone first",
+			"current": "ergopti",
+			"recent": ["azerty", "ergopti"],
+			"language": "fr",
+			"layouts": ["azerty fr", "bepo fr", "colemak en", "ergopti fr", "neo de", "qwerty en"],
+			"groups": ["recent ergopti azerty", "fr bepo", "de neo", "en colemak qwerty"]
+		},
+		{
+			"why": "Those of the user stand before the languages, except the recent ones",
+			"current": "own-une",
+			"recent": ["own-une", "azerty"],
+			"language": "fr",
+			"layouts": ["azerty fr", "bepo fr", "own-une fr", "own-deux de", "own-trois "],
+			"groups": ["recent own-une azerty", "mine own-deux own-trois", "fr bepo"]
+		},
+		{
+			"why": "The ways of typing that are not a layout of letters come last",
+			"current": "azerty",
+			"recent": [],
+			"language": "fr",
+			"layouts": ["azerty fr", "board-braille fr", "board-twelve fr", "qwerty en"],
+			"groups": ["recent azerty", "en qwerty", "others board-braille board-twelve"]
+		},
+		{
+			"why": "One of them in use is still the first",
+			"current": "board-twelve",
+			"recent": ["board-twelve"],
+			"language": "fr",
+			"layouts": ["azerty fr", "board-twelve fr"],
+			"groups": ["recent board-twelve", "fr azerty"]
+		},
+		{
+			"why": "A phone in a language that no layout is made for",
+			"current": "azerty",
+			"recent": ["azerty"],
+			"language": "ja",
+			"layouts": ["azerty fr", "bepo fr", "neo de"],
+			"groups": ["recent azerty", "de neo", "fr bepo"]
+		},
+		{
+			"why": "A phone in English",
+			"current": "azerty",
+			"recent": ["azerty"],
+			"language": "en",
+			"layouts": ["bepo fr", "azerty fr", "neo de", "qwerty en"],
+			"groups": ["recent azerty", "en qwerty", "de neo", "fr bepo"]
+		},
+		{
+			"why": "What the filter hides makes no empty group",
+			"current": "azerty",
+			"recent": ["azerty", "bepo"],
+			"language": "fr",
+			"layouts": ["neo de"],
+			"groups": ["de neo"]
+		},
+		{
+			"why": "One named twice, or that is gone, among the recent ones",
+			"current": "azerty",
+			"recent": ["bepo", "gone", "azerty", "bepo"],
+			"language": "fr",
+			"layouts": ["azerty fr", "bepo fr"],
+			"groups": ["recent azerty bepo"]
+		},
+		{
+			"why": "Nothing at all",
+			"current": "azerty",
+			"recent": ["azerty"],
+			"language": "fr",
+			"layouts": [],
+			"groups": []
+		}
+	]
+}

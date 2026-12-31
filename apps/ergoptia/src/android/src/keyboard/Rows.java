@@ -1,24 +1,21 @@
 package keyboard;
 
 import android.content.Context;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.TextUtils;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
+import android.graphics.Canvas;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
-/** One line for each layout, in as many columns as the width holds: its name, its language, and what sorts the list. */
+/**
+ * The layouts to read, one under the other whatever the width: the whole name, under it the language, on the right what
+ * sorts the list, then the mark of the one in use, always at the same place.
+ */
 final class Rows extends BaseAdapter {
 
 	interface Host {
@@ -28,44 +25,80 @@ final class Rows extends BaseAdapter {
 		void told(Store.Item t, View near);
 	}
 
-	/** The least width of a column, in dp. */
-	private static final int COLUMN = 280;
-	private static final float SMALL = .82f;
+	/** The least height of a layout: two lines of text and the air around them, in dp. */
+	static final int HIGH = Shared.Tuning.LISTS_LINE;
+	private static final int MARK = Shared.Tuning.LISTS_MARK,
+		AIR = Shared.Tuning.LISTS_AIR;
+	private static final int TITLE = 0,
+		LAYOUT = 1;
 
-	final int columns;
+	/** The mark of the layout in use: its place is kept on every line, so that nothing moves from one to the next. */
+	private final class Mark extends View {
+
+		private boolean on;
+		private int ink;
+
+		Mark() {
+			super(c);
+		}
+
+		@Override
+		protected void onDraw(Canvas canvas) {
+			if (on) Icons.draw(canvas, Icons.DONE, getWidth() / 2f, getHeight() / 2f, getWidth(), ink, false);
+		}
+	}
+
 	private final Context c;
-	private final List<Store.Item> items;
+	/** The titles, which are texts, and the layouts under each. */
+	private final List<Object> lines = new ArrayList<Object>();
 	private final String current;
 	private final Palette colors;
 	private final Host host;
 	private final int gap;
 	private final float dp;
-	/** The boards of big keys met so far, whose keys are drawn beside their name. */
-	private final Map<String, Big> boards = new HashMap<String, Big>();
 
-	Rows(Context c, List<Store.Item> items, String current, Palette colors, int width, int gap, Host host) {
+	Rows(Context c, String current, Palette colors, int gap, Host host) {
 		this.c = c;
-		this.items = items;
 		this.current = current;
 		this.colors = colors;
 		this.gap = gap;
 		this.host = host;
 		dp = c.getResources().getDisplayMetrics().density;
-		columns = Math.max(1, (int) ((width + gap) / (COLUMN * dp + gap)));
 	}
 
+	void show(List<Groups.Group> groups) {
+		lines.clear();
+		for (Groups.Group g : groups) {
+			if (!g.title.isEmpty()) lines.add(g.title);
+			lines.addAll(g.items);
+		}
+		notifyDataSetChanged();
+	}
+
+	/** The name of a language, with a capital: it stands alone. */
 	static String language(String code) {
-		return new Locale(code).getDisplayLanguage(Locale.FRENCH);
+		String name = new Locale(code).getDisplayLanguage(Locale.FRENCH);
+		return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(Locale.FRENCH) + name.substring(1);
+	}
+
+	/** What stands under the name: a way of typing with a language says how it writes too. */
+	private static String about(Store.Item t) {
+		String said = language(t.lang);
+		return isBig(t) ? said + " · " + t.source : said.isEmpty() ? t.source : said;
+	}
+
+	static boolean isBig(Store.Item t) {
+		return t.id.startsWith(Big.NAMED);
 	}
 
 	@Override
 	public int getCount() {
-		return (items.size() + columns - 1) / columns;
+		return lines.size();
 	}
 
 	@Override
 	public Object getItem(int i) {
-		return items.get(i * columns);
+		return lines.get(i);
 	}
 
 	@Override
@@ -74,85 +107,92 @@ final class Rows extends BaseAdapter {
 	}
 
 	@Override
+	public int getViewTypeCount() {
+		return 2;
+	}
+
+	@Override
+	public int getItemViewType(int i) {
+		return lines.get(i) instanceof String ? TITLE : LAYOUT;
+	}
+
+	@Override
 	public boolean areAllItemsEnabled() {
 		return false;
 	}
 
-	/** The layouts take the taps, not their row. */
+	/** The layouts take the taps, not their line of the list. */
 	@Override
 	public boolean isEnabled(int i) {
 		return false;
 	}
 
-	private View cell() {
-		LinearLayout l = new LinearLayout(c);
-		l.setGravity(Gravity.CENTER_VERTICAL);
-		Page.apart(l, gap);
-		l.setPadding(gap, 0, gap, 0);
-		l.setMinimumHeight((int) (Page.TOUCH * dp));
-		TextView name = new TextView(c),
-			note = new TextView(c);
-		name.setTextSize(17);
-		name.setMaxLines(2);
-		name.setEllipsize(TextUtils.TruncateAt.END);
-		note.setTextSize(14);
-		l.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-		l.addView(note);
-		l.addView(new ImageView(c));
+	@Override
+	public View getView(int i, View old, ViewGroup g) {
+		if (getItemViewType(i) == TITLE) {
+			TextView t = old == null ? title() : (TextView) old;
+			t.setText((String) lines.get(i));
+			return t;
+		}
+		LinearLayout l = old == null ? cell() : (LinearLayout) old;
+		show(l, (Store.Item) lines.get(i));
 		return l;
 	}
 
-	@Override
-	public View getView(int i, View old, ViewGroup g) {
-		LinearLayout row = (LinearLayout) old;
-		if (row == null) {
-			row = new LinearLayout(c);
-			Page.apart(row, gap);
-			for (int k = 0; k < columns; k++) row.addView(cell(), new LinearLayout.LayoutParams(0, -1, 1));
-		}
-		for (int k = 0; k < columns; k++) {
-			LinearLayout l = (LinearLayout) row.getChildAt(k);
-			int at = i * columns + k;
-			l.setVisibility(at < items.size() ? View.VISIBLE : View.INVISIBLE);
-			if (at < items.size()) show(l, items.get(at));
-		}
-		return row;
+	private TextView title() {
+		TextView t = new TextView(c);
+		t.setTextSize(15);
+		t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+		t.setTextColor(Palette.readable(colors.dim, colors.back, Palette.TEXT));
+		t.setPadding(gap, 2 * gap, gap, gap);
+		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
+		return t;
 	}
 
-	static boolean isBig(Store.Item t) {
-		return t.id.startsWith(Big.NAMED);
+	private LinearLayout cell() {
+		LinearLayout l = new LinearLayout(c),
+			texts = new LinearLayout(c);
+		int air = (int) (AIR * dp),
+			mark = (int) (MARK * dp);
+		l.setGravity(Gravity.CENTER_VERTICAL);
+		Page.apart(l, gap);
+		l.setPadding(gap, air, gap, air);
+		l.setMinimumHeight((int) (HIGH * dp));
+		texts.setOrientation(LinearLayout.VERTICAL);
+		TextView name = new TextView(c),
+			under = new TextView(c),
+			note = new TextView(c);
+		name.setTextSize(17);
+		under.setTextSize(14);
+		note.setTextSize(14);
+		texts.addView(name);
+		texts.addView(under);
+		l.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+		l.addView(note);
+		l.addView(new Mark(), new LinearLayout.LayoutParams(mark, mark));
+		return l;
 	}
 
-	private Big board(String id) {
-		Big b = boards.get(id);
-		if (b == null) boards.put(id, (b = Store.layout(c, id).big));
-		return b;
-	}
-
-	private void show(final LinearLayout l, final Store.Item t) {
+	private void show(LinearLayout l, final Store.Item t) {
 		boolean on = t.id.equals(current);
 		int fill = on ? colors.chosen(colors.back) : colors.back,
-			ink = on ? colors.chosenInk(colors.back) : Palette.readable(colors.ink, fill, Palette.TEXT),
-			soft = on ? ink : Palette.readable(colors.dim, fill, Palette.TEXT);
-		TextView name = (TextView) l.getChildAt(0),
+			ink = on ? colors.chosenInk(colors.back) : Palette.readable(colors.ink, fill, Palette.TEXT);
+		ViewGroup texts = (ViewGroup) l.getChildAt(0);
+		TextView name = (TextView) texts.getChildAt(0),
+			under = (TextView) texts.getChildAt(1),
 			note = (TextView) l.getChildAt(1);
-		String said = language(t.lang);
-		SpannableStringBuilder b = new SpannableStringBuilder((on ? "✓ " : "") + t.name + "  ");
-		int from = b.length();
-		b.append(said);
-		b.setSpan(new RelativeSizeSpan(SMALL), from, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		b.setSpan(new ForegroundColorSpan(soft), from, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-		name.setText(b);
+		String said = about(t);
+		name.setText(t.name);
 		name.setTextColor(ink);
+		under.setText(said);
+		under.setTextColor(on ? ink : Palette.readable(colors.dim, fill, Palette.TEXT));
 		note.setText(t.note);
 		note.setTextColor(ink);
 		note.setVisibility(t.note.isEmpty() ? View.GONE : View.VISIBLE);
-		ImageView picture = (ImageView) l.getChildAt(2);
-		boolean big = isBig(t);
-		picture.setVisibility(big ? View.VISIBLE : View.GONE);
-		picture.setImageDrawable(
-			big ? new BoardPicture(board(t.id), dp, soft, Palette.readable(colors.accent, fill, Palette.SIGN)) : null
-		);
+		Mark mark = (Mark) l.getChildAt(2);
+		mark.on = on;
+		mark.ink = ink;
+		mark.invalidate();
 		l.setBackground(Ui.shape(fill, Page.round(c)));
 		l.setSelected(on);
 		l.setContentDescription(t.name + ", " + said + (t.note.isEmpty() ? "" : ", " + t.note) + (on ? ", choisie" : ""));

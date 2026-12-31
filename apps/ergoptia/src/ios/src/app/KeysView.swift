@@ -8,12 +8,20 @@ private typealias Keys = KeyboardCore.Layout
 
 /// The keys of a layout, row after row, each with its four levels: a tap changes one.
 struct KeysView: View {
-	let layout: String
 	@EnvironmentObject private var model: AppModel
+
+	/// The layout in use, which the first change makes another one.
+	private var layout: String { model.settings.layout }
+
+	private func changed(_ layout: Keys?, _ origin: LayoutItem?) -> Set<String> {
+		guard let layout, let origin, let first = try? Store.layout(origin.id) else { return [] }
+		return Personal.changed(layout, from: first)
+	}
 
 	var body: some View {
 		let whole = try? Store.layout(layout, model.settings)
-		let keys = model.settings.ownKeys(layout)
+		let origin = model.origin(of: layout)
+		let keys = changed(whole, origin)
 		List {
 			if let board = whole?.big {
 				BigKeysGuide(board: board)
@@ -22,7 +30,7 @@ struct KeysView: View {
 					Section {
 						ForEach(codes.filter { whole.rows[$0] != nil }, id: \.self) { code in
 							NavigationLink {
-								KeyView(layout: layout, code: code, name: whole.drawn(whole.value(code, [])), was: whole.rows[code] ?? [])
+								KeyView(code: code, name: whole.drawn(whole.value(code, [])), was: whole.rows[code] ?? [], isChanged: keys.contains(code))
 							} label: {
 								HStack {
 									ForEach(0..<4, id: \.self) { level in
@@ -30,7 +38,7 @@ struct KeysView: View {
 										Text(sign.isEmpty ? " " : sign).frame(maxWidth: .infinity)
 											.foregroundStyle(level == 0 ? Color.primary : Color.beside)
 									}
-									if keys[code] != nil { Image(systemName: "pencil").accessibilityLabel("Changée") }
+									if keys.contains(code) { Image(systemName: "pencil").accessibilityLabel("Changée") }
 								}
 							}
 							.accessibilityIdentifier("change-\(code)")
@@ -38,7 +46,7 @@ struct KeysView: View {
 					}
 				}
 				if !keys.isEmpty {
-					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetKeys(of: layout) }
+					Button(Texts.Keys.reset, role: .destructive) { model.resetKeys(of: layout) }
 				}
 			}
 		}
@@ -67,15 +75,17 @@ private struct BigKeysGuide: View {
 private struct KeyView: View {
 	private static let levels = ["Seule", "Avec Majuscule", "Avec AltGr", Texts.Keys.altgrShift]
 
-	let layout, code, name: String
+	let code, name: String
 	/// What it writes now, level by level.
 	let was: [String?]
+	/// Whether the original writes something else.
+	let isChanged: Bool
 	@EnvironmentObject private var model: AppModel
 	@Environment(\.dismiss) private var dismiss
 	@State private var texts: [String]
 
-	init(layout: String, code: String, name: String, was: [String?]) {
-		(self.layout, self.code, self.name, self.was) = (layout, code, name, was)
+	init(code: String, name: String, was: [String?], isChanged: Bool) {
+		(self.code, self.name, self.was, self.isChanged) = (code, name, was, isChanged)
 		_texts = State(initialValue: was.map { Keys.deadKey($0) == nil ? $0 ?? "" : "" })
 	}
 
@@ -95,13 +105,13 @@ private struct KeyView: View {
 			}
 			Button("Enregistrer") {
 				let values = texts.indices.map { texts[$0].isEmpty ? (isDead($0) ? was[$0] : nil) : texts[$0] }
-				model.settings.change(code, of: layout, to: values)
+				model.change(key: code, to: values)
 				dismiss()
 			}
 			.accessibilityIdentifier("key-save")
-			if model.settings.ownKeys(layout)[code] != nil {
+			if isChanged {
 				Button(Texts.Keys.resetOne, role: .destructive) {
-					model.settings.change(code, of: layout, to: nil)
+					model.change(key: code, to: nil)
 					dismiss()
 				}
 			}

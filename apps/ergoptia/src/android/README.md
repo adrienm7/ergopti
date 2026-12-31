@@ -68,8 +68,8 @@ has none.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before
   ([method and measures](../../../../packages/features/touch-keyboard/docs/swipe-typing.md)).
 - `Big`: a board of few big keys, which comes with a layout of its own; `Stroke` reads the finger (touch, slide, slide
-  back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen and
-  `BoardPicture` the drawing in the list ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).
+  back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen
+  ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).
 - `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille` (`BrailleCode` holds its codes, `BrailleWords`
   reads the contracted ones), `Chords`, `Pen` and `Loops` (`Loop` follows the finger, `LoopFace` draws the area); `Scan`: one button for all
   ([ways to write](../../../../packages/features/touch-keyboard/docs/ways.md)).

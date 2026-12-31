@@ -125,7 +125,7 @@ final class OwnLayoutsTests: XCTestCase {
 			XCTAssertEqual(name, wanted)
 			names.insert(name)
 		}
-		let copy = try OwnLayout(copy: azerty, named: "Deux", held: ["KeyA": "à"], least: 20)
+		let copy = try OwnLayout(copy: azerty, named: "Deux", from: "azerty", held: ["KeyA": "à"], least: 20)
 		let read = try Layout(id: "own-deux", json: copy.json)
 		XCTAssertEqual(read.name, "Deux")
 		XCTAssertEqual(read.language, azerty.language)

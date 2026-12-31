@@ -1330,8 +1330,15 @@ final class KeyboardView extends View {
 			if (s.getBoolean(DIGITS_BELOW, Shared.Defaults.DIGITS_BELOW)) board.sinkDigits();
 		}
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
+		// A layout made from another one has its keys at the same places: the fingers keep their habits.
 		aims.at(
-			layout.id + "/" + mode.key + "/" + place + (size < 1 && hand > 0 && !padded ? "-" + hand : "") + Lying.end(s)
+			(layout.from == null ? layout.id : layout.from) +
+				"/" +
+				mode.key +
+				"/" +
+				place +
+				(size < 1 && hand > 0 && !padded ? "-" + hand : "") +
+				Lying.end(s)
 		);
 		shiftX = hand == LEFT_HAND ? 0 : hand == RIGHT_HAND ? all - used : (all - used) / 2;
 		side += shiftX;

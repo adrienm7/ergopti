@@ -19,18 +19,22 @@ public struct OwnLayout: Sendable {
 	/// - Parameters:
 	///   - message: What the page says: the layout, its long presses, and for « add » the rest.
 	///   - least: How many keys it needs.
-	public init(_ message: AppPages.Message, least: Int) throws {
+	///   - from: The layout it was made from, which the page does not say.
+	public init(_ message: AppPages.Message, least: Int, from: String? = nil) throws {
 		let values = try message.values()
-		guard let layout = values["layout"] as? [String: Any], let held = values["held"] as? [String: String] else {
+		guard var layout = values["layout"] as? [String: Any], let held = values["held"] as? [String: String] else {
 			throw KeyboardDataError(message.name)
 		}
+		layout[Layout.origin] = from
 		try self.init(layout, held: held, id: values["id"] as? String, isUsed: values["use"] as? Bool ?? false, least: least)
 	}
 
 	/// A layout, as it is, under another name.
-	public init(copy layout: Layout, named name: String, held: [String: String], least: Int) throws {
+	/// - Parameter from: The one it is made from.
+	public init(copy layout: Layout, named name: String, from: String?, held: [String: String], least: Int) throws {
 		var written = layout.written
 		written[OwnLayout.name] = name
+		written[Layout.origin] = from
 		try self.init(written, held: held, least: least)
 	}
 

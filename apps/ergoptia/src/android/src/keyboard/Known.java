@@ -349,10 +349,14 @@ final class Known {
 		List<String> bad = new ArrayList<String>();
 		for (Map.Entry<String, ?> e : p.getAll().entrySet())
 			if (rule(e.getKey()) != null && !takes(e.getKey(), e.getValue())) bad.add(e.getKey());
-		if (bad.isEmpty()) return;
+		if (bad.isEmpty()) {
+			Personal.move(c);
+			return;
+		}
 		Log.w("Clavier", "settings put back to their usual value: " + bad);
 		SharedPreferences.Editor e = p.edit();
 		for (String k : bad) e.remove(k);
 		e.commit();
+		Personal.move(c);
 	}
 }

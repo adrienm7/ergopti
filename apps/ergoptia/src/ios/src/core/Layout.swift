@@ -26,6 +26,7 @@ public struct Layout: Sendable {
 	private struct File: Decodable {
 		let name: String
 		let language: String?
+		let from: String?
 		let rows: [String: [String?]]
 		let dead: [String: [String: String]]
 		let board: BigBoard?
@@ -33,6 +34,8 @@ public struct Layout: Sendable {
 
 	private static let deadMark: Character = "\u{1}"
 	private static let levels = 4
+	/// What the file of a layout says of the one it was made from.
+	static let origin = "from"
 	private static let space = "Space"
 	/// The dead keys named after the one mark they add, whatever else a layout hangs on them.
 	private static let marks = [
@@ -46,6 +49,8 @@ public struct Layout: Sendable {
 	public let name: String
 	/// The code of the language it was made for, or nothing.
 	public let language: String
+	/// The one it was made from, for a layout of the user.
+	public let from: String?
 	public private(set) var rows: [String: [String?]]
 	private let dead: [String: [String: String]]
 	/// The dead keys that open a whole layer rather than add one mark, as the « 1dk » of Ergo-L and others does.
@@ -60,6 +65,7 @@ public struct Layout: Sendable {
 		self.id = id
 		name = file.name
 		language = file.language ?? ""
+		from = file.from
 		rows = file.rows.mapValues { values in (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil } }
 		dead = file.dead
 		big = file.board
@@ -69,7 +75,11 @@ public struct Layout: Sendable {
 
 	/// The layout in the shape of the library, as the page of the Lab reads it.
 	public var written: [String: Any] {
-		["name": name, "language": language, "rows": rows.mapValues { $0.map { $0 as Any? ?? NSNull() } }, "dead": dead]
+		var written: [String: Any] = [
+			"name": name, "language": language, "rows": rows.mapValues { $0.map { $0 as Any? ?? NSNull() } }, "dead": dead
+		]
+		if let from { written[Layout.origin] = from }
+		return written
 	}
 
 	/// The keys the user changed in a layout: what each gives, level by level.

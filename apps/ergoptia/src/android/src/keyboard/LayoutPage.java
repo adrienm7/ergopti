@@ -97,14 +97,19 @@ public final class LayoutPage extends WebPage {
 	 */
 	static Intent changes(Context c, String id, boolean export) {
 		try {
-			return asks(
+			Layout l = Store.layout(c, id);
+			boolean makes = !OwnLayouts.is(id) && !export;
+			JSONObject layout = l.json();
+			if (makes) layout.put("name", Personal.name(l.name, OwnLayouts.names(c).keySet()));
+			Intent asks = asks(
 				c,
 				about(c, "edit")
-					.put("layout", Store.layout(c, id).json())
+					.put("layout", layout)
 					.put("held", OwnLayouts.held(c, id))
 					.put("id", OwnLayouts.is(id) ? id : JSONObject.NULL)
 					.put("export", export)
 			);
+			return makes ? asks.putExtra(Personal.FROM, id) : asks;
 		} catch (JSONException e) {
 			throw new IllegalStateException("layout " + id, e);
 		}
@@ -145,6 +150,9 @@ public final class LayoutPage extends WebPage {
 	@Override
 	void takes(final String what, JSONObject data) throws JSONException {
 		if (!Asked.answers(what)) throw new JSONException(what);
+		// What a layout was made from stays with it: the page knows the keys alone.
+		String from = getIntent().getStringExtra(Personal.FROM);
+		if (from != null && what.equals(Asked.ADD)) data.getJSONObject("layout").put(Personal.FROM, from);
 		try {
 			sendOrderedBroadcast(
 				Asked.of(this, what, data.toString()),

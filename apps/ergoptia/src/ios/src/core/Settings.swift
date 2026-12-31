@@ -492,8 +492,9 @@ public struct Settings: Equatable, Sendable {
 	}
 
 	/// Takes a layout of the user away from everything that names it.
-	public mutating func forget(layout: String) {
-		if self.layout == layout { self.layout = Settings.usualLayout }
+	/// - Parameter back: The one that takes its place where it is in use.
+	public mutating func forget(layout: String, for back: String = Settings.usualLayout) {
+		if self.layout == layout { self.layout = back }
 		recentLayouts = recentLayouts.filter { $0 != layout }
 		forgetKeys(of: layout)
 		forgetHeld(of: layout)

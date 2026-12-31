@@ -43,7 +43,7 @@ public class WindowsTest extends Options {
 			View.MeasureSpec.makeMeasureSpec(1500, View.MeasureSpec.EXACTLY)
 		);
 		c.layout(0, 0, 1170, 1500);
-		((ViewGroup) KeptTest.list(c).getChildAt(0)).getChildAt(0).performClick();
+		KeptTest.list(c).getChildAt(0).performClick();
 		settle(a);
 		Assert.assertFalse("the list closed", d.isShowing());
 		Assert.assertEquals(wanted.id, p.getString("layout", ""));

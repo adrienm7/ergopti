@@ -295,17 +295,25 @@
 		"taken": "Une autre disposition porte déjà ce nom.",
 		"copy": "Dupliquer",
 		"copied": "{name} (copie)",
+		"copyNow": "Dupliquer la disposition utilisée",
+		"copyNowHelp": "Une copie à changer librement ; l’originale reste dans la liste",
 		"copiedAgain": "{name} (copie {number})",
 		"export": "Exporter",
 		"remove": "Supprimer",
-		"removeAsk": "« {name} » sera supprimée de ce téléphone. Les claviers qui l’utilisent passeront à « {other} ».",
 		"cancel": "Annuler",
 		"added": "« {name} » est dans les dispositions",
 		"used": "« {name} » est utilisée",
 		"few": "moins de {least} touches lues",
-		"gone": "cette disposition n’existe plus"
+		"gone": "cette disposition n’existe plus",
+		"personal": "{name} (personnalisée)",
+		"personalAgain": "{name} (personnalisée {number})",
+		"origin": "Origine : {name}",
+		"made": "« {name} » est utilisée : l’originale reste dans la liste",
+		"removed": "« {name} » est supprimée"
 	},
 	"layouts": {
+		"recent": "Récentes",
+		"others": "Autres façons de taper",
 		"wrongElement": "élément mal écrit : {text}"
 	},
 	"settings": {

@@ -339,31 +339,6 @@ public class BigLooksTest extends BigBench {
 			: null;
 	}
 
-	@Test
-	public void theDrawingOfABoardIsADrawable() throws Exception {
-		BoardPicture p = new BoardPicture(
-			Store.layout(RuntimeEnvironment.getApplication(), "board-wheel").big,
-			2,
-			android.graphics.Color.WHITE,
-			android.graphics.Color.GRAY
-		);
-		p.setAlpha(255);
-		p.setColorFilter(null);
-		assertEquals(android.graphics.PixelFormat.TRANSLUCENT, p.getOpacity());
-		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
-			p.getIntrinsicWidth(),
-			p.getIntrinsicHeight(),
-			android.graphics.Bitmap.Config.ARGB_8888
-		);
-		p.draw(new android.graphics.Canvas(b));
-		int[] all = new int[b.getWidth() * b.getHeight()];
-		b.getPixels(all, 0, b.getWidth(), 0, 0, b.getWidth(), b.getHeight());
-		int white = 0;
-		for (int x : all) if (x == android.graphics.Color.WHITE) white++;
-		assertTrue("the sectors take a good part of it: " + white, white > all.length / 5);
-		assertEquals("nothing beside them", 0, all[0]);
-	}
-
 	@Test(expected = org.json.JSONException.class)
 	public void anUnknownShapeIsRefused() throws Exception {
 		new Big(

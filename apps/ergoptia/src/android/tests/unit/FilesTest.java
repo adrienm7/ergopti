@@ -193,6 +193,8 @@ public class FilesTest extends Bench {
 		Map<String, ?> before = new HashMap<>(p.getAll());
 		// When a layout last changed tells the keyboard to read it again: each phone has its own.
 		before.remove(OwnLayouts.CHANGED);
+		// The keys changed over the layout by the version that wrote the file are in the layout from now on.
+		before.remove(Personal.KEYS + id);
 		ByteArrayOutputStream file = new ByteArrayOutputStream();
 		Uri u = Uri.parse("content://files/out");
 		Shadows.shadowOf(app().getContentResolver()).registerOutputStream(u, file);

@@ -844,9 +844,10 @@
 		{
 			"id": "touch-keyboard-texts",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/texts.json"],
-			"version": 2,
+			"version": 3,
 			"migrations": {
-				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares."
+				"2": "What a file of learned words changed left (words.readNone, words.oneLeft and words.left): a reader takes the sentences learned_words.import_* of the locales, which every system shares.",
+				"3": "The question before a layout is removed left (ownLayouts.removeAsk): a reader removes it at once, says ownLayouts.removed and offers to bring it back."
 			}
 		},
 		{

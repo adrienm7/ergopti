@@ -39,6 +39,16 @@ final class OwnLayouts {
 		return new File(folder(c), id + ".json");
 	}
 
+	/** The file of a layout as it is. */
+	static JSONObject read(Context c, String id) throws IOException, JSONException {
+		return new JSONObject(Store.text(file(c, id)));
+	}
+
+	static void write(Context c, String id, JSONObject layout) throws IOException {
+		Store.write(file(c, id), layout.toString());
+		tell(Store.prefs(c).edit(), id);
+	}
+
 	/** Each name with its layout, in the order of the names. */
 	static Map<String, String> names(Context c) {
 		Map<String, String> names = new TreeMap<String, String>(String.CASE_INSENSITIVE_ORDER);
@@ -79,11 +89,13 @@ final class OwnLayouts {
 		for (java.util.Iterator<String> i = held.keys(); i.hasNext(); ) held.getString(i.next());
 		if (id != null && !(is(id) && file(c, id).isFile())) throw new IOException(Shared.Texts.OWN_LAYOUTS_GONE);
 		String to = id == null ? free(c, name) : id;
+		// The page of the Lab gives the keys alone: the file says still what it was made from.
+		if (id != null) layout.put(Personal.FROM, read(c, id).opt(Personal.FROM));
 		Store.write(file(c, to), layout.put("name", name).toString());
 		// The keys changed one by one in the settings are in the file from now on.
 		SharedPreferences.Editor e = Store.prefs(c)
 			.edit()
-			.remove("own_" + to);
+			.remove(Personal.KEYS + to);
 		if (held.length() == 0) e.remove(Held.KEYS + to);
 		else e.putString(Held.KEYS + to, held.toString());
 		tell(e, to);
@@ -103,9 +115,7 @@ final class OwnLayouts {
 	}
 
 	static void rename(Context c, String id, String name) throws IOException, JSONException {
-		JSONObject o = new JSONObject(Store.text(file(c, id)));
-		Store.write(file(c, id), o.put("name", name.trim()).toString());
-		tell(Store.prefs(c).edit(), id);
+		write(c, id, read(c, id).put("name", name.trim()));
 	}
 
 	/** Any layout as a new one of the user's, with the keys and the long presses they changed in it. */
@@ -116,7 +126,8 @@ final class OwnLayouts {
 			"{name}",
 			l.name
 		).replace("{number}", String.valueOf(i));
-		return keep(c, l.json().put("name", name), held(c, id), null);
+		String from = OwnLayouts.is(id) ? Personal.from(c, id) : id;
+		return keep(c, l.json().put("name", name).put(Personal.FROM, from), held(c, id), null);
 	}
 
 	/** The long presses the user chose in a layout. */
@@ -124,28 +135,57 @@ final class OwnLayouts {
 		return new JSONObject(Store.prefs(c).getString(Held.KEYS + id, "{}"));
 	}
 
-	/** Takes a layout away; what used it goes back to the layout of who never chose one, and an application to the usual one. */
-	static void remove(Context c, String id) throws IOException {
+	/** Takes a layout away; what used it goes back to the one it was made from, or to that of who never chose one. */
+	static Gone remove(Context c, String id) throws IOException, JSONException {
 		SharedPreferences p = Store.prefs(c);
+		Gone gone = new Gone(c, id);
 		SharedPreferences.Editor e = p.edit();
+		String back = Personal.back(c, id);
 		if (InUse.listed(p)) {
 			OwnKeyboards all = InUse.all(c);
 			for (OwnKeyboards.One k : new ArrayList<OwnKeyboards.One>(all.all))
-				if (k.layout.equals(id)) all.change(new OwnKeyboards.One(k.id, Shared.Defaults.LAYOUT, k.languages, k.name));
+				if (k.layout.equals(id)) all.change(new OwnKeyboards.One(k.id, back, k.languages, k.name));
 			e.putString(InUse.LIST, all.text());
 		}
 		for (Map.Entry<String, ?> s : p.getAll().entrySet())
 			if (s.getKey().endsWith(PerApp.LAYOUT) && id.equals(s.getValue())) e.remove(s.getKey());
-		if (p.getString("layout", Shared.Defaults.LAYOUT).equals(id)) e.putString("layout", Shared.Defaults.LAYOUT);
+		if (p.getString("layout", Shared.Defaults.LAYOUT).equals(id)) e.putString("layout", back);
 		if (p.contains("last")) {
 			List<String> last = new ArrayList<String>(Store.recent(c));
 			last.remove(id);
 			if (last.isEmpty()) e.remove("last");
 			else e.putString("last", android.text.TextUtils.join(",", last));
 		}
-		e.remove("own_" + id).remove(Held.KEYS + id);
+		e.remove(Personal.KEYS + id).remove(Held.KEYS + id);
 		// First what names it, then the file: a keyboard drawn meanwhile finds it still.
 		tell(e, id);
 		if (!file(c, id).delete()) throw new IOException(file(c, id).getName());
+		return gone;
+	}
+
+	/** A layout that was taken away, with what named it: all of it comes back. */
+	static final class Gone {
+
+		private final String id;
+		private final JSONObject layout;
+		private final Map<String, String> named = new TreeMap<String, String>();
+
+		private Gone(Context c, String id) throws IOException, JSONException {
+			this.id = id;
+			layout = read(c, id);
+			for (Map.Entry<String, ?> s : Store.prefs(c).getAll().entrySet()) {
+				String key = s.getKey();
+				boolean lists =
+					key.equals("layout") || key.equals("last") || key.equals(InUse.LIST) || key.equals(Held.KEYS + id);
+				if (lists || (key.endsWith(PerApp.LAYOUT) && id.equals(s.getValue()))) named.put(key, (String) s.getValue());
+			}
+		}
+
+		void back(Context c) throws IOException {
+			write(c, id, layout);
+			SharedPreferences.Editor e = Store.prefs(c).edit();
+			for (Map.Entry<String, String> s : named.entrySet()) e.putString(s.getKey(), s.getValue());
+			tell(e, id);
+		}
 	}
 }

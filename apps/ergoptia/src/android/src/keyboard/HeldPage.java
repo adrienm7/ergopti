@@ -125,7 +125,15 @@ final class HeldPage {
 				"Enregistrer",
 				new DialogInterface.OnClickListener() {
 					public void onClick(DialogInterface d, int w) {
-						Held.choose(ui.prefs, l.id, code, t.getText().toString());
+						try {
+							String mine = Personal.ofUse(ui.a);
+							Held.choose(ui.prefs, mine, code, t.getText().toString());
+							Personal.tell(ui, l.id, mine);
+						} catch (java.io.IOException e) {
+							ui.say(Shared.Texts.APP_PAGES_FAILED.replace("{why}", String.valueOf(e.getMessage())));
+						} catch (org.json.JSONException e) {
+							throw new IllegalStateException("own key", e);
+						}
 						again.run();
 					}
 				}

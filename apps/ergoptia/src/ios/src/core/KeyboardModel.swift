@@ -254,9 +254,10 @@ public final class KeyboardModel {
 		return drawn(drawn(0).width * share / (1 - share))
 	}
 
-	/// The fingers have their habits for each layout, on each screen, for one hand or both.
+	/// The fingers have their habits for each layout, on each screen, for one hand or both; a layout made from another one
+	/// has its keys at the same places.
 	private func nameAims() {
-		aims?.move(to: "\(typist.layout.id)/\(mode.rawValue)/\(standing)")
+		aims?.move(to: "\(typist.layout.from ?? typist.layout.id)/\(mode.rawValue)/\(standing)")
 		follow()
 	}
 

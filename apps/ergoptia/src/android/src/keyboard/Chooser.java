@@ -43,6 +43,8 @@ final class Chooser extends Page {
 	/** The share of the screen the list may take over an application, and the results always seen above the keys. */
 	private static final float TALL = .7f;
 	private static final int FOUND = 3;
+	/** The widest the lines get, in dp: a longer one loses the eye between a name and its mark. */
+	private static final int READ = Shared.Tuning.LISTS_WIDTH;
 
 	private final Host host;
 	private final boolean inside;
@@ -130,17 +132,25 @@ final class Chooser extends Page {
 		addView(active, new LayoutParams(-1, (int) (TOUCH * dp)));
 		body = new FrameLayout(c);
 		addView(body, new LayoutParams(-1, 0, 1));
-		list = new ListView(c);
+		final int read = (int) (READ * dp);
+		list = new ListView(c) {
+			@Override
+			protected void onMeasure(int wide, int high) {
+				int side = Math.max(0, (MeasureSpec.getSize(wide) - read) / 2);
+				if (getPaddingLeft() != side) setPadding(side, 0, side, 0);
+				super.onMeasure(wide, high);
+			}
+		};
+		// The bar that scrolls fast stays at the edge of the screen, under the thumb.
+		list.setScrollBarStyle(SCROLLBARS_OUTSIDE_OVERLAY);
 		list.setFastScrollEnabled(true);
 		list.setDivider(null);
 		list.setSelector(new android.graphics.drawable.ColorDrawable(0));
 		list.setItemsCanFocus(true);
 		rows = new Rows(
 			c,
-			shown,
 			prefs.getString("layout", Shared.Defaults.LAYOUT),
 			colors,
-			width - 2 * gap,
 			gap,
 			new Rows.Host() {
 				public void chosen(Store.Item t) {
@@ -239,8 +249,7 @@ final class Chooser extends Page {
 
 	@Override
 	int height() {
-		int lines = (FOUND + rows.columns - 1) / rows.columns;
-		return gap + line(TOUCH) + line(lines * TOUCH);
+		return gap + line(TOUCH) + line(FOUND * Rows.HIGH);
 	}
 
 	@Override
@@ -331,6 +340,18 @@ final class Chooser extends Page {
 				}
 			}
 		);
+		// The results of a search, and what a sort puts in order, are one list.
+		List<Groups.Group> groups =
+			order > 0 || !words.isEmpty()
+				? Groups.whole(shown)
+				: Groups.of(
+						shown,
+						prefs.getString("layout", Shared.Defaults.LAYOUT),
+						Store.recent(getContext()),
+						java.util.Locale.getDefault().getLanguage()
+					);
+		shown.clear();
+		for (Groups.Group g : groups) shown.addAll(g.items);
 		count.setText(String.valueOf(shown.size()));
 		count.setContentDescription(shown.size() + (shown.size() > 1 ? " dispositions" : " disposition"));
 		String by = order < ORDERS.length ? ORDERS[order] : Scores.NAMES[order - ORDERS.length];
@@ -349,7 +370,7 @@ final class Chooser extends Page {
 		boolean writes = clear != null && clear.getVisibility() == VISIBLE;
 		active.setVisibility((filtered > 0 || order > 0) && !writes ? VISIBLE : GONE);
 		empty.setVisibility(shown.isEmpty() ? VISIBLE : GONE);
-		rows.notifyDataSetChanged();
+		rows.show(groups);
 	}
 
 	/** The layouts now listed, in order. */

@@ -13,10 +13,10 @@ struct LayoutsView: View {
 
 	private var order: LayoutList.Order { LayoutList.Order.all.indices.contains(orderPlace) ? LayoutList.Order.all[orderPlace] : .recent }
 
-	private var found: [LayoutItem] {
+	private var groups: [LayoutList.Group] {
 		let language = Locale.current.language.languageCode?.identifier
 		return LayoutList(model.layouts, scores: model.scores, recent: model.settings.recentLayouts, language: language)
-			.found(search, filter, order)
+			.groups(search, filter, order, current: model.settings.layout)
 	}
 
 	/// What the filter and the order chosen are, or nil when both are the usual ones.
@@ -35,10 +35,17 @@ struct LayoutsView: View {
 	}
 
 	var body: some View {
-		let found = found
+		let groups = groups
+		let count = groups.reduce(0) { $0 + $1.items.count }
 		List {
 			if let notice = model.notice { Section { Text(notice) } }
-			if let state = state(found.count) {
+			if let removed = model.removed {
+				Section {
+					Text(Texts.OwnLayouts.removed.with("name", removed.name))
+					Button(Texts.OwnLayouts.cancel) { model.bringBack() }.accessibilityIdentifier("layout-undo")
+				}
+			}
+			if let state = state(count) {
 				HStack {
 					Text(state)
 					Spacer()
@@ -52,14 +59,21 @@ struct LayoutsView: View {
 				}
 			}
 			Section {
-				NavigationLink { KeysView(layout: model.settings.layout) } label: { Text("Changer des touches de « \(model.layoutName) »") }
+				NavigationLink { KeysView() } label: { Text("Changer des touches de « \(model.layoutName) »") }
 					.accessibilityIdentifier("layout-keys")
 				OwnLayoutRows()
 			}
 			OwnLayoutsSection()
-			if found.isEmpty { Text("Aucune disposition ne correspond.") }
-			ForEach(found, content: row)
+			if groups.isEmpty { Text("Aucune disposition ne correspond.") }
+			ForEach(groups) { group in
+				Section {
+					ForEach(group.items, content: row)
+				} header: {
+					if !group.title.isEmpty { Text(group.title).aroundRows() }
+				}
+			}
 		}
+		.readable()
 		.pageFrame()
 		.toolbar {
 			ToolbarItemGroup(placement: .primaryAction) {
@@ -79,7 +93,7 @@ struct LayoutsView: View {
 			text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Chercher parmi \(model.layouts.count) dispositions"
 		)
 		.navigationTitle("Disposition")
-		.onDisappear { model.notice = nil }
+		.onDisappear { (model.notice, model.removed) = (nil, nil) }
 	}
 
 	private func row(_ item: LayoutItem) -> some View {
@@ -92,11 +106,14 @@ struct LayoutsView: View {
 					Text(details(item)).font(.caption).foregroundStyle(Color.beside)
 				}
 				Spacer()
-				if item.id == model.settings.layout { Image(systemName: "checkmark").accessibilityLabel("Utilisée") }
+				// Its place is kept, so that nothing moves from one line to the next.
+				Image(systemName: "checkmark").opacity(item.id == model.settings.layout ? 1 : 0).accessibilityHidden(true)
 			}
 		}
+		.accessibilityAddTraits(item.id == model.settings.layout ? .isSelected : [])
 		.accessibilityIdentifier("layout-\(item.id)")
 		.contextMenu {
+			if !item.isBig { Button(Texts.OwnLayouts.copy) { model.copy(layout: item.id) } }
 			// A layout held tells its measures.
 			ForEach(LayoutScores.Measure.allCases, id: \.self) { measure in
 				Text("\(measure.name) : \(model.scores.figure(item.id, measure, in: filter.language))")

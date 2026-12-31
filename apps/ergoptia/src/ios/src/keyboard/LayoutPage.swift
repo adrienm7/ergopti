@@ -10,6 +10,9 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	/// The share of the screen the list may take: it holds hundreds of layouts.
 	private static let tall: CGFloat = 0.6
 	private static let foundRows: CGFloat = 3
+	/// The least height of a layout: two lines of text and the air around them.
+	private static let line = CGFloat(Tuning.Lists.line)
+	private static let mark = UIImage(systemName: "checkmark")
 
 	/// A menu drawn in place of the list: iOS lets a keyboard draw nothing outside itself.
 	private enum Menu {
@@ -27,7 +30,8 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	private var orderPlace: Int
 	private var filter: LayoutList.Filter { LayoutList.Filter.allCases[filterPlace] }
 	private var order: LayoutList.Order { LayoutList.Order.all[orderPlace] }
-	private var items: [LayoutItem] = []
+	private var groups: [LayoutList.Group] = []
+	private var count: Int { groups.reduce(0) { $0 + $1.items.count } }
 	private var menu: Menu? { didSet { fill() } }
 	private let table = UITableView()
 	private let state = UILabel()
@@ -62,7 +66,10 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 			})
 		table.backgroundColor = .clear
 		table.separatorStyle = .none
-		table.rowHeight = PageView.target
+		table.rowHeight = UITableView.automaticDimension
+		table.estimatedRowHeight = LayoutPage.line
+		table.cellLayoutMarginsFollowReadableWidth = true
+		table.sectionHeaderTopPadding = 0
 		table.dataSource = self
 		table.delegate = self
 		table.register(UITableViewCell.self, forCellReuseIdentifier: LayoutPage.cell)
@@ -76,7 +83,7 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 		fill()
 	}
 
-	override var foundHeight: CGFloat { LayoutPage.foundRows * PageView.target }
+	override var foundHeight: CGFloat { LayoutPage.foundRows * LayoutPage.line }
 	override var leastHeight: CGFloat { screen.height * LayoutPage.tall }
 
 	private func dress(_ button: UIButton, _ symbol: String, id: String, _ menu: Menu) {
@@ -101,21 +108,21 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	}
 
 	override func fill() {
-		items = list.found(asked, filter, order)
+		groups = list.groups(asked, filter, order, current: current)
 		show(filterButton, "Filtrer : \(filter.name)", isChosen: filter != .all)
 		show(orderButton, "Trier : \(order.title)", isChosen: order != .recent)
 		state.text = [
-			filter == .all ? nil : "\(filter.name) (\(items.count))", order == .recent ? nil : "Tri : \(order.title.localizedLowercase)"
+			filter == .all ? nil : "\(filter.name) (\(count))", order == .recent ? nil : "Tri : \(order.title.localizedLowercase)"
 		].compactMap { $0 }.joined(separator: " · ")
 		// Above the keys every line is a result; the two buttons still tell that something is chosen.
 		stateRow.isHidden = (filter == .all && order == .recent) || search != nil || menu != nil
-		table.backgroundView = items.isEmpty && menu == nil ? notice("Aucune disposition ne correspond") : nil
+		table.backgroundView = groups.isEmpty && menu == nil ? notice("Aucune disposition ne correspond") : nil
 		table.reloadData()
 		table.contentOffset = .zero
 	}
 
 	/// Chooses the first layout found.
-	override func entered() { if let first = items.first { onLayout?(first.id) } }
+	override func entered() { if let first = groups.first?.items.first { onLayout?(first.id) } }
 
 	// ======= List =======
 
@@ -126,26 +133,47 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 			: LayoutList.Order.all.map { (name: $0.title, help: Optional($0.help)) }
 	}
 
-	/// What stands beside a layout: its language, then the measure that sorts the list.
+	/// What stands under a layout: its language, or what a way of typing is, then the measure that sorts the list.
 	private func details(_ item: LayoutItem) -> String {
-		let language = LayoutList.name(ofLanguage: item.language)
+		let name = item.language.isEmpty ? item.source : LayoutList.name(ofLanguage: item.language)
+		let language = item.isBig ? "\(name) · \(item.source)" : name
 		guard case .measure(let measure) = order else { return language }
-		return "\(language)  \(scores.figure(item.id, measure, in: filter.language))"
+		return "\(language) · \(scores.figure(item.id, measure, in: filter.language))"
 	}
 
-	func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { menu == nil ? items.count : choices.count }
+	func numberOfSections(in tableView: UITableView) -> Int { menu == nil ? groups.count : 1 }
+
+	func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+		menu == nil ? groups[section].items.count : choices.count
+	}
+
+	func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+		menu == nil && !groups[section].title.isEmpty ? UITableView.automaticDimension : 0
+	}
+
+	func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+		guard menu == nil, !groups[section].title.isEmpty else { return nil }
+		let view = UITableViewHeaderFooterView(reuseIdentifier: nil)
+		var content = UIListContentConfiguration.plainHeader()
+		content.text = groups[section].title
+		content.textProperties.color = UIColor(look.palette.inkOnBack)
+		view.contentConfiguration = content
+		// The names pass under it.
+		view.backgroundConfiguration = .clear()
+		view.backgroundConfiguration?.backgroundColor = UIColor(look.palette.back)
+		return view
+	}
 
 	func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 		let cell = tableView.dequeueReusableCell(withIdentifier: LayoutPage.cell, for: indexPath)
-		var content = UIListContentConfiguration.valueCell()
+		var content = UIListContentConfiguration.subtitleCell()
 		let isChosen: Bool
 		if menu != nil {
 			let choice = choices[indexPath.row]
 			isChosen = indexPath.row == (menu == .filters ? filterPlace : orderPlace)
 			(content.text, content.secondaryText) = (choice.name, choice.help)
-			content.prefersSideBySideTextAndSecondaryText = false
 		} else {
-			let item = items[indexPath.row]
+			let item = groups[indexPath.section].items[indexPath.row]
 			isChosen = item.id == current
 			content.text = item.name
 			content.secondaryText = details(item)
@@ -153,24 +181,25 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 		let dress = look.palette.dress(.shift, isActive: isChosen)
 		content.textProperties.color = UIColor(isChosen ? dress.ink : look.palette.inkOnBack)
 		content.secondaryTextProperties.color = content.textProperties.color
-		content.textProperties.adjustsFontSizeToFitWidth = true
-		if isChosen {
-			content.image = UIImage(systemName: "checkmark")
-			content.imageProperties.tintColor = content.textProperties.color
-		}
+		content.textProperties.numberOfLines = 0
+		content.secondaryTextProperties.numberOfLines = 0
+		// Its place is kept, so that nothing moves from one line to the next.
+		let mark = UIImageView(image: LayoutPage.mark)
+		mark.tintColor = isChosen ? content.textProperties.color : .clear
+		cell.accessoryView = mark
 		var background = UIBackgroundConfiguration.clear()
 		background.backgroundColor = isChosen ? UIColor(dress.fill) : .clear
 		background.cornerRadius = look.corner
 		cell.backgroundConfiguration = background
 		cell.contentConfiguration = content
 		cell.accessibilityTraits = isChosen ? [.button, .selected] : .button
-		cell.accessibilityIdentifier = menu == nil ? "pick-\(items[indexPath.row].id)" : "choice-\(indexPath.row)"
+		cell.accessibilityIdentifier = menu == nil ? "pick-\(groups[indexPath.section].items[indexPath.row].id)" : "choice-\(indexPath.row)"
 		return cell
 	}
 
 	func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
-		guard let menu else { return onLayout?(items[indexPath.row].id) ?? () }
+		guard let menu else { return onLayout?(groups[indexPath.section].items[indexPath.row].id) ?? () }
 		if menu == .filters { filterPlace = indexPath.row } else { orderPlace = indexPath.row }
 		onChoice?(menu == .filters ? "pickFilter" : "pickOrder", indexPath.row)
 		self.menu = nil

@@ -11,6 +11,8 @@ final class LayoutPage: WebPage {
 	struct Opening: Identifiable {
 		let id = UUID()
 		fileprivate let with: [String: Any]
+		/// The layout that what the page gives is made from, or nil.
+		fileprivate var from: String?
 	}
 
 	private static var tried = 0
@@ -42,7 +44,7 @@ final class LayoutPage: WebPage {
 				// iOS tells no application which keyboard is in use: the page then says how to change it.
 				send("trying", ["ours": NSNull()])
 			case "add":
-				model.notice = try model.keep(OwnLayout(message, least: rules.leastKeys))
+				model.notice = try model.keep(OwnLayout(message, least: rules.leastKeys, from: opening.from))
 				close()
 			default: try super.takes(message)
 			}
@@ -92,17 +94,21 @@ extension AppModel {
 	/// To change a layout: one of the user's in place, one of the library as a new one.
 	/// - Parameter isExport: Whether the page opens on the formats of a file to save.
 	func changeLayout(_ id: String, isExport: Bool = false) {
-		openLayoutPage {
-			let own: Any = Store.isOwn(id) ? id : NSNull()
+		let isOwn = Store.isOwn(id)
+		openLayoutPage(from: isOwn ? (try? Store.layout(id))?.from : id) {
+			let own: Any = isOwn ? id : NSNull()
+			let layout = try Store.layout(id, settings)
+			var written = layout.written
+			if !isOwn, !isExport { written["name"] = Personal.name(layout.name) { isTaken($0) } }
 			let what: [String: Any] = [
-				"layout": try Store.layout(id, settings).written, "held": settings.held(id), "id": own, "export": isExport
+				"layout": written, "held": settings.held(id), "id": own, "export": isExport
 			]
 			return try about("edit").merging(what) { $1 }
 		}
 	}
 
-	private func openLayoutPage(_ with: () throws -> [String: Any]) {
-		do { layoutPage = LayoutPage.Opening(with: try with()) } catch {
+	private func openLayoutPage(from: String? = nil, _ with: () throws -> [String: Any]) {
+		do { layoutPage = LayoutPage.Opening(with: try with(), from: from) } catch {
 			problem = Texts.AppPages.failed.with("why", error.localizedDescription)
 		}
 	}

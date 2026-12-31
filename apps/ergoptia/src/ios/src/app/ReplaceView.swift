@@ -107,6 +107,9 @@ extension AppModel {
 			try Store.save(previous: settings)
 			previous = settings
 			settings.replace(by: replacement.settings)
+			// A file of a version before holds keys changed over a layout of the library.
+			settings = AppModel.moved(settings)
+			layouts = try Store.layouts()
 			notice = replacement.done
 		} catch { problem = "Rien n’a changé : \(error.localizedDescription)" }
 	}

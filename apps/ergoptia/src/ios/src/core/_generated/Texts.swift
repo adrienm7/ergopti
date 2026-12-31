@@ -281,18 +281,26 @@ public enum Texts {
 		public static let taken: String = "Une autre disposition porte déjà ce nom."
 		public static let copy: String = "Dupliquer"
 		public static let copied: String = "{name} (copie)"
+		public static let copyNow: String = "Dupliquer la disposition utilisée"
+		public static let copyNowHelp: String = "Une copie à changer librement ; l’originale reste dans la liste"
 		public static let copiedAgain: String = "{name} (copie {number})"
 		public static let export: String = "Exporter"
 		public static let remove: String = "Supprimer"
-		public static let removeAsk: String = "« {name} » sera supprimée de ce téléphone. Les claviers qui l’utilisent passeront à « {other} »."
 		public static let cancel: String = "Annuler"
 		public static let added: String = "« {name} » est dans les dispositions"
 		public static let used: String = "« {name} » est utilisée"
 		public static let few: String = "moins de {least} touches lues"
 		public static let gone: String = "cette disposition n’existe plus"
+		public static let personal: String = "{name} (personnalisée)"
+		public static let personalAgain: String = "{name} (personnalisée {number})"
+		public static let origin: String = "Origine : {name}"
+		public static let made: String = "« {name} » est utilisée : l’originale reste dans la liste"
+		public static let removed: String = "« {name} » est supprimée"
 	}
 
 	public enum Layouts {
+		public static let recent: String = "Récentes"
+		public static let others: String = "Autres façons de taper"
 		public static let wrongElement: String = "élément mal écrit : {text}"
 	}
 

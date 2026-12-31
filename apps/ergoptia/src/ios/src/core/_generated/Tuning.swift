@@ -378,6 +378,14 @@ public enum Tuning {
 		public static let joined: Int = 2
 	}
 
+	public enum Lists {
+		public static let line: Int = 56
+		public static let mark: Int = 24
+		public static let air: Int = 6
+		public static let width: Int = 560
+		public static let edge: Int = 16
+	}
+
 	public enum Lessons {
 		public static let least: Int = 2
 		public static let shown: Int = 16

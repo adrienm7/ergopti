@@ -1000,6 +1000,10 @@
 		"la page a été fermée entre-temps": "the page was closed in the meantime",
 		"Rien n’a changé : {why}": "Nothing changed: {why}",
 		"Mes dispositions": "My layouts",
+		"Dupliquer la disposition utilisée": "Duplicate the layout in use",
+		"Une copie à changer librement ; l’originale reste dans la liste": "A copy to change freely; the original stays in the list",
+		"Récentes": "Recent",
+		"Autres façons de taper": "Other ways to type",
 		"Importer une disposition": "Import a layout",
 		"Un fichier, un texte copié ou un lien, dans tous les formats du Lab": "A file, a copied text or a link, in every format of the Lab",
 		"Modifier la disposition utilisée": "Edit the layout in use",
@@ -1017,10 +1021,14 @@
 		"{name} (copie {number})": "{name} (copy {number})",
 		"Exporter": "Export",
 		"Supprimer": "Delete",
-		"« {name} » sera supprimée de ce téléphone. Les claviers qui l’utilisent passeront à « {other} ».": "“{name}” will be deleted from this phone. The keyboards that use it will go to “{other}”.",
 		"« {name} » est dans les dispositions": "“{name}” is in the layouts",
 		"« {name} » est utilisée": "“{name}” is in use",
 		"moins de {least} touches lues": "fewer than {least} keys read",
-		"cette disposition n’existe plus": "this layout no longer exists"
+		"cette disposition n’existe plus": "this layout no longer exists",
+		"{name} (personnalisée)": "{name} (customized)",
+		"{name} (personnalisée {number})": "{name} (customized {number})",
+		"Origine : {name}": "Made from: {name}",
+		"« {name} » est utilisée : l’originale reste dans la liste": "“{name}” is in use: the original stays in the list",
+		"« {name} » est supprimée": "“{name}” is deleted"
 	}
 }

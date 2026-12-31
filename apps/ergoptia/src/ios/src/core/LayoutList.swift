@@ -10,6 +10,10 @@ public struct LayoutItem: Identifiable, Hashable, Sendable {
 	public let language: String
 	public let source: String
 
+	/// Whether it is a way of typing on big keys, rather than letters on the keys of any board.
+	public var isBig: Bool { id.hasPrefix(LayoutItem.big) }
+	private static let big = "board-"
+
 	public init(id: String, name: String, language: String, source: String) {
 		(self.id, self.name, self.language, self.source) = (id, name, language, source)
 	}
@@ -146,6 +150,37 @@ public struct LayoutList {
 		}
 	}
 
+	/// Some layouts under one title.
+	public struct Group: Identifiable {
+		public enum Kind: Hashable {
+			/// The results of a search or of a sort, which are one list without a title.
+			case whole
+			/// The one in use, then those used last.
+			case recent
+			case mine
+			case language(String)
+			/// The ways of typing that are not a layout of letters.
+			case others
+		}
+
+		public let kind: Kind
+		public let items: [LayoutItem]
+		public var id: Kind { kind }
+
+		/// Nothing for one list.
+		public var title: String {
+			switch kind {
+			case .whole: return ""
+			case .recent: return Texts.Layouts.recent
+			case .mine: return Texts.OwnLayouts.mine
+			case .language(let code): return LayoutList.name(ofLanguage: code)
+			case .others: return Texts.Layouts.others
+			}
+		}
+	}
+
+	private let recent: [String]
+	private let language: String?
 	private let all: [LayoutItem]
 	private let scores: LayoutScores
 
@@ -160,7 +195,39 @@ public struct LayoutList {
 			let (a, b) = (rank($0), rank($1))
 			return a != b ? a < b : LayoutList.isBefore($0.name, $1.name)
 		}
-		self.scores = scores
+		(self.scores, self.recent, self.language) = (scores, recent, language)
+	}
+
+	/// What found() gives, in groups with a title: the results of a search, and what a sort puts in order, stay one list.
+	/// - Parameter current: The layout in use.
+	public func groups(_ search: String, _ filter: Filter, _ order: Order, current: String) -> [Group] {
+		let items = found(search, filter, order)
+		guard order == .recent, search.trimmingCharacters(in: .whitespaces).isEmpty else {
+			return items.isEmpty ? [] : [Group(kind: .whole, items: items)]
+		}
+		return LayoutList.groups(items, current: current, recent: recent, language: language) { LayoutList.name(ofLanguage: $0) }
+	}
+
+	/// The titled groups of some layouts, by the rules of Groups.java; both replay layout_groups_vectors.json.
+	/// - Parameters:
+	///   - items: In the order that each group keeps.
+	///   - language: That of the phone, whose layouts come before the others.
+	///   - name: How a language is called.
+	static func groups(
+		_ items: [LayoutItem], current: String, recent: [String], language: String?, name: (String) -> String
+	) -> [Group] {
+		var seen = Set<String>()
+		let first = ([current] + recent).filter { seen.insert($0).inserted }.compactMap { id in items.first { $0.id == id } }
+		let rest = Dictionary(grouping: items.filter { !seen.contains($0.id) }) { item -> Group.Kind in
+			if item.id.hasPrefix(Backup.ownLayout) { return .mine }
+			return item.isBig ? .others : .language(item.language)
+		}
+		let languages = Set(items.map(\.language)).sorted { a, b in
+			a == language || (b != language && isBefore(name(a), name(b)))
+		}
+		let kinds = [.mine] + languages.map(Group.Kind.language) + [.others]
+		let groups = [Group(kind: .recent, items: first)] + kinds.map { Group(kind: $0, items: rest[$0] ?? []) }
+		return groups.filter { !$0.items.isEmpty }
 	}
 
 	private static func isBefore(_ a: String, _ b: String) -> Bool { a.localizedCaseInsensitiveCompare(b) == .orderedAscending }

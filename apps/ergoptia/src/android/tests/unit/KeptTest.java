@@ -301,7 +301,7 @@ public class KeptTest extends Bench {
 		Store.Item first = c.listed().get(0);
 		Assert.assertTrue("its name first: " + first.name, Words.fold(first.name).contains("bepo"));
 		// Held, a layout tells all that is known of it.
-		View line = ((ViewGroup) list(c).getChildAt(0)).getChildAt(0);
+		View line = list(c).getChildAt(0);
 		line.performLongClick();
 		settle();
 		Assert.assertNotNull(says(c, "Source : " + first.source));
@@ -350,8 +350,10 @@ public class KeptTest extends Bench {
 		String was = Store.prefs(k).getString("layout", "");
 		int at = c.listed().get(0).id.equals(was) ? 1 : 0;
 		Store.Item wanted = c.listed().get(at);
-		ViewGroup row = (ViewGroup) list(c).getChildAt(at);
-		row.getChildAt(0).performClick();
+		// A title stands above the first ones.
+		list(c)
+			.getChildAt(at + 1)
+			.performClick();
 		settle();
 		Assert.assertEquals(wanted.id, Store.prefs(k).getString("layout", ""));
 		Assert.assertEquals(wanted.id, ((keyboard.Layout) g("layout")).id);

@@ -13,11 +13,13 @@ final class LayoutRows {
 	static final int PAGE = 4; // system-api: the request codes of onActivityResult
 
 	private final Ui ui;
+	private final UndoBar undo;
 	private final Act again;
 
 	/** @param again Draws the page again. */
-	LayoutRows(Ui ui, Act again) {
+	LayoutRows(Ui ui, UndoBar undo, Act again) {
 		this.ui = ui;
+		this.undo = undo;
 		this.again = again;
 	}
 
@@ -41,6 +43,18 @@ final class LayoutRows {
 			"",
 			opens(l.id, false)
 		);
+		if (l.big == null) ui.link(
+			Shared.Texts.OWN_LAYOUTS_COPY_NOW,
+			Shared.Texts.OWN_LAYOUTS_COPY_NOW_HELP,
+			"",
+			does(
+				new Does() {
+					void run() throws IOException, JSONException {
+						OwnLayouts.copy(ui.a, l.id);
+					}
+				}
+			)
+		);
 	}
 
 	/** The card of the layouts of the user, for who has some. */
@@ -52,7 +66,7 @@ final class LayoutRows {
 		for (final Map.Entry<String, String> n : names.entrySet())
 			ui.link(
 				n.getKey(),
-				Rows.language(Store.layout(ui.a, n.getValue()).lang),
+				about(n.getValue()),
 				n.getValue().equals(now) ? Shared.Texts.OWN_LAYOUTS_NOW : "",
 				new Act() {
 					void run() {
@@ -60,6 +74,15 @@ final class LayoutRows {
 					}
 				}
 			);
+	}
+
+	/** Its language, and the layout it was made from. */
+	private String about(String id) {
+		String from = Personal.from(ui.a, id),
+			language = Rows.language(Store.layout(ui.a, id).lang);
+		if (from == null) return language;
+		String origin = Shared.Texts.OWN_LAYOUTS_ORIGIN.replace("{name}", Store.name(ui.a, from));
+		return language.isEmpty() ? origin : language + " · " + origin;
 	}
 
 	private Act opens(final String id, final boolean export) {
@@ -160,30 +183,24 @@ final class LayoutRows {
 		ActionPick.manage(ui, name, names.toArray(new String[0]), acts.toArray(new Act[0]));
 	}
 
-	private void remove(final String id, String name) {
-		new android.app.AlertDialog.Builder(ui.a)
-			.setTitle(Shared.Texts.OWN_LAYOUTS_REMOVE)
-			.setMessage(
-				Shared.Texts.OWN_LAYOUTS_REMOVE_ASK.replace("{name}", name).replace(
-					"{other}",
-					Store.name(ui.a, Shared.Defaults.LAYOUT)
-				)
-			)
-			.setNegativeButton(Shared.Texts.OWN_LAYOUTS_CANCEL, null)
-			.setPositiveButton(
-				Shared.Texts.OWN_LAYOUTS_REMOVE,
-				new android.content.DialogInterface.OnClickListener() {
-					public void onClick(android.content.DialogInterface d, int w) {
+	/** Takes it away at once: what is offered then brings all of it back. */
+	private void remove(final String id, final String name) {
+		does(
+			new Does() {
+				void run() throws IOException, JSONException {
+					final OwnLayouts.Gone gone = OwnLayouts.remove(ui.a, id);
+					undo.offer(
+						Shared.Texts.OWN_LAYOUTS_REMOVED.replace("{name}", name),
 						does(
 							new Does() {
 								void run() throws IOException {
-									OwnLayouts.remove(ui.a, id);
+									gone.back(ui.a);
 								}
 							}
-						).run();
-					}
+						)
+					);
 				}
-			)
-			.show();
+			}
+		).run();
 	}
 }
