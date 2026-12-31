@@ -30,6 +30,9 @@ has none.
 - `SystemBackup`: what the backups of Android take and give back, in the order that fits under the 25 MB of the cloud:
   settings and numbers, layouts, learned words, copies, then pictures. What was typed goes to the cloud only when the phone
   encrypts the backup; private copies and the keys of the sites never go. `res/xml/transfer.xml` names every file allowed.
+- `ConfigFile`: the settings in `config.toml`, in the private folder, with the names and the format of the computers and only
+  what the user changed. The file is the truth; the preferences are its copy, read again only when the file is another one.
+  The names are in `settings/config.json`. `Toml` changes one line and leaves the bytes of the others.
 - `BackupPage`: the profiles (`Profiles`), the file of the settings and the way back. `Worn` is a context with other
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.
 - `Held`: what a long press gives, the user's own signs by key; `HeldPage` is its page, and `HeldUses` may order them by use. `Tools`: the

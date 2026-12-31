@@ -102,6 +102,7 @@ public class Clavier
 		own(getWindow().getWindow());
 		Opening.ends(Opening.WINDOW);
 		Opening.begins(Opening.SETTINGS);
+		ConfigFile.open(this);
 		Known.mend(this);
 		Opening.ends(Opening.SETTINGS);
 		hotstrings = Store.reading(this);
@@ -229,6 +230,7 @@ public class Clavier
 
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+		if (ConfigFile.settling) return;
 		if (
 			!"last".equals(key) &&
 			!PerApp.SEEN.equals(key) &&

@@ -61,7 +61,16 @@ const SHARED = {
 	dictation: { languages: [{ language: 'fr' }] },
 	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
-	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
+	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] },
+	'settings/config': {
+		table: 'phone',
+		stamp: '_meta.schema_version',
+		desktop: [{ id: 'sound', path: 'keys.sound' }],
+		groups: [{ begins: 'family_', table: 'hotstrings.groups' }],
+		apart: ['mine'],
+		apartBegins: ['own_'],
+		own: ['last']
+	}
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
@@ -96,7 +105,8 @@ const REAL = [
 	['dictionary.package', 'catalog/common/constants.toml'],
 	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
-	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml']
+	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
+	[`${products.name('app', 'slug')}.shared`, 'settings/data/config_schema/migrations.toml']
 ];
 
 /**

@@ -176,6 +176,7 @@ public final class Reglages
 	@Override
 	protected void onCreate(Bundle b) {
 		super.onCreate(b);
+		ConfigFile.open(this);
 		Known.mend(this);
 		prefs = Store.prefs(this);
 		ui = new Ui(this);
@@ -2501,6 +2502,7 @@ public final class Reglages
 
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+		if (ConfigFile.settling) return;
 		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);

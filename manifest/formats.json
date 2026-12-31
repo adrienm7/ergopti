@@ -767,6 +767,11 @@
 			"data_keys": [""]
 		},
 		{
+			"id": "touch-keyboard-settings-config",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/config.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-settings-english",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/en.json"],
 			"version": 1,

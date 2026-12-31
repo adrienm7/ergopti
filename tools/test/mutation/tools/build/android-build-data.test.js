@@ -85,6 +85,28 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 	});
 });
 
+test('the settings file knows the usual value of what does not follow another setting', (t) => {
+	const row = (id, value, more = {}) => ({ id, type: 'switch', default: value, ...more });
+	const text = shared(
+		t,
+		pages(
+			row('caps', true),
+			row('last', true),
+			row('wide', true, { follows: 'caps' }),
+			row('height', 54, { type: 'slider', min: 1, max: 99, perMode: true })
+		)
+	)();
+	for (const line of [
+		'static final String[] FLAGS_ID = { "caps", "family_fam" };',
+		'static final boolean[] FLAGS_USUAL = { true, true };',
+		'static final String[] NUMBERS_ID = { "heightFold" };',
+		'static final int[] NUMBERS_USUAL = { 54 };',
+		'static final String[] DESKTOP_PATH = { "keys.sound" };'
+	])
+		assert.ok(text.includes(line), line);
+	assert.match(text, /static final int VERSION = \d+;/);
+});
+
 test('a layout may hold a dead key, and no other sign that parts its values', async () => {
 	const { DEAD, writeLayout } = await import(
 		pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href

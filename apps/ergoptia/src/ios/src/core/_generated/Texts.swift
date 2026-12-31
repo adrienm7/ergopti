@@ -105,6 +105,13 @@ public enum Texts {
 		public static let same: String = "Rien ne change : ces réglages sont déjà ceux du clavier."
 		public static let oneMore: String = "… et 1 autre"
 		public static let more: String = "… et {count} autres"
+		public static let config: String = "Exporter config.toml"
+		public static let configHint: String = "Seulement les réglages changés, dans le même fichier que sur ordinateur, à lire ou à modifier"
+		public static let readHint: String = "Une sauvegarde, ou le config.toml d’un téléphone ou d’un ordinateur ; montre d’abord ce qui changera"
+		public static let left: String = "{count} réglages du fichier n’existent pas dans cette version : {names}"
+		public static let leftOne: String = "1 réglage du fichier n’existe pas dans cette version : {names}"
+		public static let broken: String = "Lignes illisibles, laissées de côté : {lines}"
+		public static let brokenOne: String = "Ligne illisible, laissée de côté : {lines}"
 		public static let oneUnknown: String = "1 réglage n’existe pas"
 		public static let unknown: String = "{count} réglages n’existent pas"
 	}

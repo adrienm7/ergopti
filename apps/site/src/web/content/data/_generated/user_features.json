@@ -16195,21 +16195,23 @@
 				"en": {
 					"name": "A copy of the settings",
 					"summary": "The settings leave as a file, and come back on another phone.",
-					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked.",
+					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. There, the settings are kept in the same config.toml as on a computer, with only what was changed: it can be exported, edited and brought back, and that of a computer gives the phone every setting both have.",
 					"keywords": [
 						"backup",
 						"export",
-						"import"
+						"import",
+						"config.toml"
 					]
 				},
 				"fr": {
 					"name": "Une copie des réglages",
 					"summary": "Les réglages sortent dans un fichier, et reviennent sur un autre téléphone.",
-					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande.",
+					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages y sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé : il s’exporte, se modifie et se reprend, et celui d’un ordinateur donne au téléphone tous les réglages communs.",
 					"keywords": [
 						"sauvegarde",
 						"export",
-						"import"
+						"import",
+						"config.toml"
 					]
 				}
 			}

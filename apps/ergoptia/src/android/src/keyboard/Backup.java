@@ -3,6 +3,7 @@ package keyboard;
 import android.content.Context;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -15,7 +16,10 @@ import org.json.JSONObject;
  * addresses and the background picture stay out of it, and the learned words too until they are asked for. */
 final class Backup {
 
-	private static final int FORMAT = 1;
+	/** A backup holds the settings file as it is; the first ones held a list of each kind of value. */
+	private static final int FORMAT = 2,
+		BEFORE_CONFIG = 1;
+	private static final String CONFIG = "config";
 	private static final List<String> LOCAL = Arrays.asList(
 		"back",
 		"backAt",
@@ -32,7 +36,7 @@ final class Backup {
 	);
 
 	/** Whether a setting stays on this phone: no file holds it, and none changes it. The keys of the sites are secrets. */
-	private static boolean local(String name) {
+	static boolean local(String name) {
 		return (
 			LOCAL.contains(name) ||
 			name.startsWith(Web.KEY) ||
@@ -57,26 +61,20 @@ final class Backup {
 	}
 
 	static String write(Context c) throws IOException, JSONException {
-		JSONObject yes = new JSONObject(),
-			numbers = new JSONObject(),
-			texts = new JSONObject(),
+		JSONObject texts = new JSONObject(),
 			layouts = new JSONObject();
-		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet()) {
-			Object v = e.getValue();
-			// Only what is known to be a setting: a copied text or a password another part of the keyboard would keep here
-			// under a name of its own never leaves the phone.
-			if (local(e.getKey()) || !Known.takes(e.getKey(), v)) continue;
-			(v instanceof Boolean ? yes : v instanceof Integer ? numbers : texts).put(
+		// Only what is known to be a setting: a copied text or a password another part of the keyboard would keep here
+		// under a name of its own never leaves the phone.
+		for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
+			if (!local(e.getKey()) && !ConfigFile.holds(e.getKey()) && Known.takes(e.getKey(), e.getValue())) texts.put(
 				e.getKey(),
-				v instanceof Boolean || v instanceof Integer ? v : v.toString()
+				e.getValue()
 			);
-		}
 		for (File f : Store.imported(c).listFiles())
 			if (f.getName().endsWith(".json")) layouts.put(f.getName().replace(".json", ""), new JSONObject(Store.text(f)));
 		return new JSONObject()
 			.put("format", FORMAT)
-			.put("booleans", yes)
-			.put("numbers", numbers)
+			.put(CONFIG, ConfigFile.text(c))
 			.put("texts", texts)
 			.put("layouts", layouts)
 			.toString(1);
@@ -90,22 +88,31 @@ final class Backup {
 		private final JSONObject layouts;
 		/** The learned words of the file, or null. */
 		final JSONObject learned;
-		/** How many settings this version does not have, or that hold something else here. */
-		int left;
+		/** The settings this version does not have, or that hold something else here. */
+		final List<String> left = new ArrayList<String>();
+		/** The lines of the file that say nothing. */
+		final List<Integer> broken = new ArrayList<Integer>();
+		/** The settings file that came, whose comments stay; null when only its settings do. */
+		private String config;
 
 		private Plan(Context c, String file) throws JSONException {
-			JSONObject o = Store.json(file);
-			layouts = o.getJSONObject("layouts");
+			boolean config = !file.trim().startsWith("{");
+			JSONObject o = config ? new JSONObject() : Store.json(file);
+			layouts = config ? o : o.getJSONObject("layouts");
 			learned = o.optJSONObject(LEARNED);
-			if (o.getInt("format") != FORMAT) throw new JSONException("version inconnue");
 			for (Map.Entry<String, ?> e : Store.prefs(c).getAll().entrySet())
-				if (local(e.getKey())) after.put(e.getKey(), e.getValue());
+				// A settings file says what it changes; a backup says all there is.
+				if (config || local(e.getKey())) after.put(e.getKey(), e.getValue());
+			if (config) take(file);
+			else if (o.getInt("format") == FORMAT) take((this.config = o.getString(CONFIG)));
+			else if (o.getInt("format") != BEFORE_CONFIG) throw new JSONException("version inconnue");
 			for (String part : new String[] { "booleans", "numbers", "texts" }) {
-				JSONObject kind = o.getJSONObject(part);
+				JSONObject kind = o.optJSONObject(part);
+				if (kind == null) continue;
 				for (Iterator<String> i = kind.keys(); i.hasNext(); ) {
 					String k = i.next();
 					Object v = kind.get(k);
-					if (local(k) || !Known.takes(k, v)) left++;
+					if (local(k) || !Known.takes(k, v)) left.add(k);
 					else after.put(k, v);
 				}
 			}
@@ -114,11 +121,19 @@ final class Backup {
 				if (!k.matches("own-[a-z0-9-]*")) throw new JSONException("nom de disposition");
 				Layout.parse(k, layouts.getJSONObject(k).toString());
 			}
-			String now = o.getJSONObject("texts").optString("layout", Shared.Defaults.LAYOUT);
-			boolean known = layouts.has(now);
+			Object now = after.get("layout");
+			boolean known = now == null || layouts.has((String) now);
 			if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
 			if (!known) throw new JSONException("disposition absente : " + now);
 			if (learned != null) Learned.check(learned);
+		}
+
+		private void take(String file) throws JSONException {
+			ConfigFile.Said said = new ConfigFile.Said(new Toml(file));
+			if (said.isNothing()) throw new JSONException("aucun réglage");
+			after.putAll(said.settings);
+			left.addAll(said.unknown);
+			broken.addAll(said.broken);
 		}
 
 		/** Puts the settings of the file in the place of those of this phone. */
@@ -128,6 +143,7 @@ final class Backup {
 				Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString());
 			}
 			Worn.put(Store.prefs(c), after);
+			ConfigFile.write(c, config);
 		}
 	}
 
@@ -144,6 +160,6 @@ final class Backup {
 	static int read(Context c, String file) throws IOException, JSONException {
 		Plan p = new Plan(c, file);
 		p.apply(c);
-		return p.left;
+		return p.left.size();
 	}
 }

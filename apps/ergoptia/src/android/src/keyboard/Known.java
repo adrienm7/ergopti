@@ -319,6 +319,16 @@ final class Known {
 		return null;
 	}
 
+	/** The settings this version has, without those named after a language, an application… */
+	static java.util.Set<String> names() {
+		return ALL.keySet();
+	}
+
+	/** Whether this setting is a color. */
+	static boolean isColor(String name) {
+		return rule(name) == COLOR;
+	}
+
 	/** Whether this version has a setting of this name that may hold this value. */
 	static boolean takes(String name, Object value) {
 		Rule r = rule(name);

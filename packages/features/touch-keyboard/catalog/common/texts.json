@@ -105,6 +105,13 @@
 		"same": "Rien ne change : ces réglages sont déjà ceux du clavier.",
 		"oneMore": "… et 1 autre",
 		"more": "… et {count} autres",
+		"config": "Exporter config.toml",
+		"configHint": "Seulement les réglages changés, dans le même fichier que sur ordinateur, à lire ou à modifier",
+		"readHint": "Une sauvegarde, ou le config.toml d’un téléphone ou d’un ordinateur ; montre d’abord ce qui changera",
+		"left": "{count} réglages du fichier n’existent pas dans cette version : {names}",
+		"leftOne": "1 réglage du fichier n’existe pas dans cette version : {names}",
+		"broken": "Lignes illisibles, laissées de côté : {lines}",
+		"brokenOne": "Ligne illisible, laissée de côté : {lines}",
 		"oneUnknown": "1 réglage n’existe pas",
 		"unknown": "{count} réglages n’existent pas"
 	},

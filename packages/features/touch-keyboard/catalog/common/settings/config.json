@@ -1,0 +1,186 @@
+{
+	"_comment": "config.toml on the phones: the file the computers write, with the same names where they have the same setting. desktop gives the path of these settings; its values are read as they are, so a row may only stand there when both sides take the same values in the same unit. groups are the settings that come in numbers, one per hotstring family, gesture or application: how their names begin on the phone, and the table that holds them. Any other setting is in table, its name in small letters: backWords is back_words. apart lists what is no setting but something the user wrote or drew: a computer keeps it in files of its own, so a backup carries it beside config.toml. own lists the settings that say something even with their usual value.",
+	"table": "phone",
+	"stamp": "_meta.schema_version",
+	"settledMs": 400,
+	"deepest": 16,
+	"desktop": [
+		{
+			"id": "clipDays",
+			"path": "clipboard.days"
+		},
+		{
+			"id": "clipMost",
+			"path": "clipboard.most"
+		},
+		{
+			"id": "clipLongest",
+			"path": "clipboard.longest"
+		},
+		{
+			"id": "clipWeight",
+			"path": "clipboard.heaviest"
+		},
+		{
+			"id": "clipCodes",
+			"path": "clipboard.code_minutes"
+		},
+		{
+			"id": "clipSensitive",
+			"path": "clipboard.sensitive_minutes"
+		},
+		{
+			"id": "clipPrivate",
+			"path": "clipboard.private_windows"
+		},
+		{
+			"id": "clipPictures",
+			"path": "clipboard.pictures_enabled"
+		},
+		{
+			"id": "clipPicturesMost",
+			"path": "clipboard.pictures_most"
+		},
+		{
+			"id": "clipPicturesDays",
+			"path": "clipboard.pictures_days"
+		},
+		{
+			"id": "clipPicturesEach",
+			"path": "clipboard.picture_megabytes"
+		},
+		{
+			"id": "clipPicturesTotal",
+			"path": "clipboard.pictures_megabytes"
+		},
+		{
+			"id": "clipClean",
+			"path": "clipboard.clean_links"
+		},
+		{
+			"id": "correct",
+			"path": "hotstrings.dictionary.correct"
+		},
+		{
+			"id": "grammar",
+			"path": "hotstrings.dictionary.grammar"
+		},
+		{
+			"id": "correctSend",
+			"path": "hotstrings.dictionary.correct_send"
+		},
+		{
+			"id": "wordsBold",
+			"path": "hotstrings.dictionary.words_bold"
+		},
+		{
+			"id": "wordsMild",
+			"path": "hotstrings.dictionary.words_mild"
+		},
+		{
+			"id": "learn",
+			"path": "hotstrings.dictionary.learn"
+		},
+		{
+			"id": "learnTimes",
+			"path": "hotstrings.dictionary.learn_times"
+		},
+		{
+			"id": "learnNext",
+			"path": "hotstrings.dictionary.learn_next"
+		},
+		{
+			"id": "sums",
+			"path": "hotstrings.typed_sums_enabled"
+		},
+		{
+			"id": "starSpace",
+			"path": "hotstrings.magic_key_space_enabled"
+		},
+		{
+			"id": "undo",
+			"path": "hotstrings.backspace_restore_enabled"
+		},
+		{
+			"id": "hotLinks",
+			"path": "hotstrings.cascade_max_arrows"
+		},
+		{
+			"id": "family_distances_reduction.qu",
+			"path": "hotstrings.modules.distances_reduction.qu"
+		},
+		{
+			"id": "wrap",
+			"path": "shortcuts.wrap_text_if_selected"
+		},
+		{
+			"id": "shortcuts",
+			"path": "shortcuts.enabled"
+		},
+		{
+			"id": "sequencesTap",
+			"path": "shortcuts.sequence_settings.double_tap_window_ms"
+		},
+		{
+			"id": "sequencesNext",
+			"path": "shortcuts.sequence_settings.next_key_timeout_ms"
+		},
+		{
+			"id": "roles",
+			"path": "tap_holds.enabled"
+		},
+		{
+			"id": "stats",
+			"path": "metrics.enabled"
+		}
+	],
+	"groups": [
+		{
+			"begins": "family_",
+			"table": "hotstrings.groups"
+		},
+		{
+			"begins": "app.",
+			"table": "phone.apps"
+		},
+		{
+			"begins": "words_",
+			"table": "phone.languages"
+		},
+		{
+			"begins": "wordsFix_",
+			"table": "phone.corrections"
+		},
+		{
+			"begins": "gif_",
+			"table": "phone.gif_sites"
+		},
+		{
+			"begins": "gesture_",
+			"table": "phone.gestures"
+		},
+		{
+			"begins": "sequence_",
+			"table": "phone.sequences"
+		},
+		{
+			"begins": "combo_",
+			"table": "phone.shortcuts"
+		},
+		{
+			"begins": "on_",
+			"table": "phone.layers"
+		},
+		{
+			"begins": "nav_",
+			"table": "phone.navigation"
+		},
+		{
+			"begins": "role_",
+			"table": "phone.two_roles"
+		}
+	],
+	"apart": ["mine", "workflows"],
+	"apartBegins": ["own_", "long_"],
+	"own": ["last", "dictation"]
+}

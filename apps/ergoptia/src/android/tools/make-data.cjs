@@ -114,6 +114,10 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+/** The version of config.toml, and how one becomes the next. */
+const MIGRATIONS = repoPaths.abs('ergoptia.shared', 'settings/data/config_schema/migrations.toml');
+/** What ends the name of a setting of the narrow keyboard, when each mode has its own (Mode.java). */
+const NARROW = 'Fold';
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
@@ -287,6 +291,35 @@ function defaultsTable(declared) {
 	return defaults;
 }
 
+/** The names of the settings in config.toml, and the version the computers stamp on theirs. */
+function configNames({ declared }) {
+	const { own, ...names } = readJson(touch('settings', 'config.json'));
+	const { registry } = parse(fs.readFileSync(MIGRATIONS, 'utf8'));
+	// A setting that follows another one until it is chosen says something even with the value it has by itself.
+	const isUsual = ({ id, follows }) => !follows && !own.includes(id);
+	const usual = new Map();
+	for (const row of [...declared.filter(isUsual), ...families()])
+		usual.set(row.perMode ? `${row.id}${NARROW}` : row.id, row.default);
+	const listed = (kind) =>
+		[...usual]
+			.filter(([, value]) => typeof value === kind)
+			.map(([id, value]) => ({ id, usual: value }));
+	return {
+		...names,
+		version: registry.current_version,
+		flags: listed('boolean'),
+		numbers: listed('number'),
+		texts: listed('string')
+	};
+}
+
+/** The families of hotstrings, each on or off until the user chooses. */
+const families = () =>
+	readJson(touch('hotstrings.json')).families.map(({ id, on }) => ({
+		id: `family_${id}`,
+		default: on
+	}));
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -318,6 +351,7 @@ function sharedClass() {
 			Sequences: sequences(),
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
+			Config: configNames(settingsPages()),
 			Tuning: tuning(),
 			Texts: texts()
 		}

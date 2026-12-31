@@ -1516,7 +1516,7 @@ Réglages : Écrire en levant le doigt · Dire les changements · Dire les mots 
 
 ### Une copie des réglages
 
-Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande.
+Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande. Les réglages y sont tenus dans le même config.toml que sur ordinateur, avec seulement ce qui a été changé : il s’exporte, se modifie et se reprend, et celui d’un ordinateur donne au téléphone tous les réglages communs.
 
 <a id="phone-settings-search"></a>
 

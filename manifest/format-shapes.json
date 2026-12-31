@@ -6309,6 +6309,30 @@
 				"_comment": ["string"]
 			}
 		},
+		"touch-keyboard-settings-config": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"apart": ["list"],
+				"apartBegins": ["list"],
+				"apartBegins[]": ["string"],
+				"apart[]": ["string"],
+				"deepest": ["number"],
+				"desktop": ["list"],
+				"desktop[]": ["table"],
+				"desktop[].id": ["string"],
+				"desktop[].path": ["string"],
+				"groups": ["list"],
+				"groups[]": ["table"],
+				"groups[].begins": ["string"],
+				"groups[].table": ["string"],
+				"own": ["list"],
+				"own[]": ["string"],
+				"settledMs": ["number"],
+				"stamp": ["string"],
+				"table": ["string"]
+			}
+		},
 		"touch-keyboard-settings-english": {
 			"version": 1,
 			"shape": {
@@ -6757,13 +6781,20 @@
 				"backup.back": ["string"],
 				"backup.backDone": ["string"],
 				"backup.backHint": ["string"],
+				"backup.broken": ["string"],
+				"backup.brokenOne": ["string"],
+				"backup.config": ["string"],
+				"backup.configHint": ["string"],
 				"backup.fileHint": ["string"],
+				"backup.left": ["string"],
+				"backup.leftOne": ["string"],
 				"backup.more": ["string"],
 				"backup.oneMore": ["string"],
 				"backup.oneUnknown": ["string"],
 				"backup.profile": ["string"],
 				"backup.profiles": ["string"],
 				"backup.read": ["string"],
+				"backup.readHint": ["string"],
 				"backup.readTitle": ["string"],
 				"backup.reset": ["string"],
 				"backup.resetDone": ["string"],

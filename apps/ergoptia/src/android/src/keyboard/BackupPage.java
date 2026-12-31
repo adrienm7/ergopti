@@ -36,7 +36,8 @@ final class BackupPage {
 	}
 
 	static final int SAVE = 5,
-		RESTORE = 6;
+		RESTORE = 6,
+		SAVE_CONFIG = 22;
 	/** The lines of a preview before « … et n autres ». */
 	private static final int SHOWN = Shared.Tuning.BACKUP_SHOWN;
 	private final Ui ui;
@@ -110,13 +111,18 @@ final class BackupPage {
 			"",
 			new Act() {
 				void run() {
-					ui.a.startActivityForResult(
-						new Intent(Intent.ACTION_CREATE_DOCUMENT)
-							.addCategory(Intent.CATEGORY_OPENABLE)
-							.setType("application/json")
-							.putExtra(Intent.EXTRA_TITLE, "reglages-clavier.json"),
-						SAVE
-					);
+					save("application/json", "reglages-clavier.json", SAVE);
+				}
+			}
+		);
+		ui.link(
+			Shared.Texts.BACKUP_CONFIG,
+			Shared.Texts.BACKUP_CONFIG_HINT,
+			"",
+			new Act() {
+				void run() {
+					// A type Android does not know keeps the name of the file as it is.
+					save("application/octet-stream", ConfigFile.FILE, SAVE_CONFIG);
 				}
 			}
 		);
@@ -128,7 +134,7 @@ final class BackupPage {
 		);
 		ui.link(
 			"Importer des réglages",
-			"Montre d’abord ce qui changera",
+			Shared.Texts.BACKUP_READ_HINT,
 			"",
 			new Act() {
 				void run() {
@@ -152,6 +158,16 @@ final class BackupPage {
 		);
 	}
 
+	private void save(String type, String name, int request) {
+		ui.a.startActivityForResult(
+			new Intent(Intent.ACTION_CREATE_DOCUMENT)
+				.addCategory(Intent.CATEGORY_OPENABLE)
+				.setType(type)
+				.putExtra(Intent.EXTRA_TITLE, name),
+			request
+		);
+	}
+
 	/** What replaces the settings once the user agreed. */
 	private interface Change {
 		void make() throws IOException, JSONException;
@@ -163,7 +179,7 @@ final class BackupPage {
 			Shared.Texts.BACKUP_PROFILE.replace("{name}", p[1]),
 			after,
 			null,
-			0,
+			"",
 			new Change() {
 				public void make() {
 					Worn.put(ui.prefs, after);
@@ -189,7 +205,7 @@ final class BackupPage {
 			Shared.Texts.BACKUP_READ_TITLE,
 			plan.after,
 			words[0],
-			plan.left,
+			left(plan),
 			new Change() {
 				public void make() throws IOException, JSONException {
 					plan.apply(ui.a);
@@ -201,12 +217,32 @@ final class BackupPage {
 				}
 			},
 			"Réglages importés" +
-				(plan.left == 0
+				(plan.left.isEmpty()
 					? ""
-					: plan.left == 1
+					: plan.left.size() == 1
 						? ", sauf 1 que cette version ne connaît pas"
-						: ", sauf " + plan.left + " que cette version ne connaît pas")
+						: ", sauf " + plan.left.size() + " que cette version ne connaît pas")
 		);
+	}
+
+	/** What the file holds and this version leaves out, by name; nothing when it takes all. */
+	private static String left(Backup.Plan plan) {
+		StringBuilder b = new StringBuilder();
+		int n = plan.left.size();
+		if (n > 0) b.append(
+			(n == 1 ? Shared.Texts.BACKUP_LEFT_ONE : Shared.Texts.BACKUP_LEFT.replace("{count}", String.valueOf(n))).replace(
+				"{names}",
+				android.text.TextUtils.join(", ", plan.left)
+			)
+		);
+		n = plan.broken.size();
+		if (n > 0) b.append(b.length() == 0 ? "" : "\n").append(
+			(n == 1 ? Shared.Texts.BACKUP_BROKEN_ONE : Shared.Texts.BACKUP_BROKEN).replace(
+				"{lines}",
+				android.text.TextUtils.join(", ", plan.broken)
+			)
+		);
+		return b.toString();
 	}
 
 	/** Shows the keyboard as it would be and what changes, then asks. */
@@ -214,7 +250,7 @@ final class BackupPage {
 		String title,
 		Map<String, Object> after,
 		View more,
-		int left,
+		String left,
 		final Change change,
 		final String said
 	) {
@@ -235,15 +271,8 @@ final class BackupPage {
 		t.setLineSpacing(ui.px(5), 1);
 		t.setPadding(ui.px(4), ui.px(14), ui.px(4), ui.px(8));
 		l.addView(t);
-		if (left > 0) {
-			TextView u = ui.text(
-				left == 1
-					? "1 réglage du fichier n’existe pas dans cette version."
-					: left + " réglages du fichier n’existent pas dans cette version.",
-				14,
-				ui.dim,
-				false
-			);
+		if (!left.isEmpty()) {
+			TextView u = ui.text(left, 14, ui.dim, false);
 			u.setPadding(ui.px(4), 0, ui.px(4), ui.px(8));
 			l.addView(u);
 		}
@@ -338,6 +367,7 @@ final class BackupPage {
 							new Change() {
 								public void make() {
 									ui.prefs.edit().clear().apply();
+									ConfigFile.write(ui.a, "");
 									Memes.recount(ui.a);
 									Aims.forget(ui.a);
 									Fond.file(ui.a).delete();
@@ -354,11 +384,13 @@ final class BackupPage {
 	/** Writes or reads the file the user chose; whether the request was one of this page. */
 	boolean chosen(int request, Uri u) throws IOException, JSONException {
 		if (request == RESTORE) bring(new String(host.read(u), "UTF-8"));
-		else if (request == SAVE) {
+		else if (request == SAVE || request == SAVE_CONFIG) {
 			OutputStream o = ui.a.getContentResolver().openOutputStream(u);
 			if (o == null) throw new IOException("fichier inaccessible");
 			try {
-				o.write(Backup.write(ui.a, ui.prefs.getBoolean(Backup.WORDS, false)).getBytes("UTF-8"));
+				String s =
+					request == SAVE ? Backup.write(ui.a, ui.prefs.getBoolean(Backup.WORDS, false)) : ConfigFile.text(ui.a);
+				o.write(s.getBytes("UTF-8"));
 			} finally {
 				o.close();
 			}

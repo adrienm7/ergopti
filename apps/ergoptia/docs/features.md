@@ -1516,7 +1516,7 @@ Settings: Write when the finger lifts · Say the changes · Say passwords withou
 
 ### A copy of the settings
 
-The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked.
+The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked. There, the settings are kept in the same config.toml as on a computer, with only what was changed: it can be exported, edited and brought back, and that of a computer gives the phone every setting both have.
 
 <a id="phone-settings-search"></a>
 

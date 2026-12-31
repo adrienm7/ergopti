@@ -1,0 +1,172 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="widthFold" value="99" />
+    <boolean name="momentary" value="false" />
+    <int name="scanStep" value="1050" />
+    <string name="tipPlace">left</string>
+    <int name="reach" value="30" />
+    <int name="heightFold" value="55" />
+    <boolean name="glideWords" value="true" />
+    <boolean name="family_french_magickey" value="false" />
+    <boolean name="cornerAlt" value="true" />
+    <boolean name="tool2" value="false" />
+    <boolean name="morseSound" value="true" />
+    <string name="padSides">right</string>
+    <int name="tips" value="0" />
+    <boolean name="voiceNetwork" value="true" />
+    <boolean name="tool0" value="true" />
+    <string name="dictationLanguage">en-US</string>
+    <boolean name="bar" value="false" />
+    <int name="sideFold" value="5" />
+    <boolean name="barBelow" value="false" />
+    <int name="clipLongest" value="10000" />
+    <boolean name="barStay" value="false" />
+    <boolean name="emojiTips" value="false" />
+    <int name="text" value="105" />
+    <boolean name="barMore" value="true" />
+    <int name="handFold" value="1" />
+    <int name="side_flatOpen" value="5" />
+    <int name="space_flat" value="5" />
+    <boolean name="gifs" value="true" />
+    <string name="app.org.mozilla.firefox.tips">off</string>
+    <boolean name="tipInput" value="true" />
+    <int name="solid" value="99" />
+    <int name="glowForce" value="70" />
+    <int name="veil" value="26" />
+    <int name="morsePause" value="950" />
+    <string name="tipKey">part</string>
+    <boolean name="barName" value="false" />
+    <int name="height_flatOpen" value="55" />
+    <string name="starStyle">shift_edge</string>
+    <int name="morseDash" value="260" />
+    <string name="gesture_2_up">undo</string>
+    <string name="app.com.whatsapp.correct">off</string>
+    <boolean name="heavy" value="true" />
+    <boolean name="nameApps" value="true" />
+    <string name="clipJoin">line</string>
+    <boolean name="clipPictures" value="false" />
+    <boolean name="digitsFold" value="false" />
+    <int name="learnTimes" value="1" />
+    <string name="app.com.whatsapp.layout">bepo</string>
+    <string name="style">quiet</string>
+    <boolean name="clipClean" value="true" />
+    <boolean name="mailLearn" value="false" />
+    <boolean name="words_en" value="false" />
+    <int name="clipMost" value="1000" />
+    <int name="width_flatOpen" value="99" />
+    <int name="braillePause" value="50" />
+    <boolean name="correctSend" value="false" />
+    <int name="handOpen" value="1" />
+    <boolean name="digitsBelow" value="true" />
+    <int name="clipCodes" value="1" />
+    <int name="side_flatFold" value="5" />
+    <boolean name="barGear" value="false" />
+    <long name="captureSeen" value="12" />
+    <boolean name="bubble" value="false" />
+    <int name="padHeight" value="65" />
+    <string name="theme">dark</string>
+    <string name="learnTake">star</string>
+    <boolean name="sizesApart" value="false" />
+    <int name="belowOpen" value="5" />
+    <string name="mine">adr = 1 rue de la Paix&#10;bjr = bonjour&#10;    </string>
+    <string name="dictation">local</string>
+    <int name="height_flatFold" value="55" />
+    <boolean name="learn" value="false" />
+    <string name="rowFold">sym:1.5,lang:1,space:4,back:1.5,enter:1.5</string>
+    <boolean name="capitals" value="true" />
+    <boolean name="bumps" value="false" />
+    <boolean name="clipPrivate" value="false" />
+    <boolean name="words_de" value="true" />
+    <int name="text_flat" value="101" />
+    <int name="clipDays" value="-1" />
+    <boolean name="tipSpace" value="false" />
+    <int name="glowTurn" value="10" />
+    <boolean name="cornerBoth" value="true" />
+    <int name="voiceRate" value="110" />
+    <int name="below_flatFold" value="5" />
+    <int name="clipWeight" value="1000000" />
+    <int name="clipPicturesEach" value="4" />
+    <boolean name="glide" value="true" />
+    <string name="font">sans-serif-condensed</string>
+    <string name="correct">offer</string>
+    <boolean name="mail" value="false" />
+    <boolean name="starSpace" value="false" />
+    <boolean name="sound" value="true" />
+    <string name="padOrder">calculator</string>
+    <int name="padText" value="120" />
+    <int name="clipPicturesMost" value="10" />
+    <boolean name="vibrate" value="false" />
+    <boolean name="cornerShift" value="false" />
+    <int name="width_flatFold" value="99" />
+    <string name="clipStyle">lines</string>
+    <int name="space" value="4" />
+    <int name="hold" value="330" />
+    <string name="physicalPick">ctrl</string>
+    <string name="emojiTones">👍 👍🏽</string>
+    <int name="belowFold" value="5" />
+    <string name="edge">lighter</string>
+    <boolean name="pad" value="false" />
+    <int name="below_flatOpen" value="5" />
+    <boolean name="speller" value="false" />
+    <boolean name="emojiStays" value="false" />
+    <int name="clipSensitive" value="0" />
+    <boolean name="selected" value="true" />
+    <boolean name="clipSensitiveMask" value="true" />
+    <int name="commands" value="-65" />
+    <string name="gifKey_klipy">not-a-real-key</string>
+    <int name="clipPicturesDays" value="1" />
+    <int name="clipPicturesTotal" value="64" />
+    <string name="last">azerty,ergopti</string>
+    <string name="padLetters">always</string>
+    <int name="padWidth" value="65" />
+    <int name="typedSecrets" value="1" />
+    <string name="look">flat</string>
+    <int name="sideOpen" value="5" />
+    <string name="mails">nobody@example.com 3</string>
+    <int name="barHeight" value="49" />
+    <boolean name="swipe" value="true" />
+    <boolean name="tipGapAsKeys" value="false" />
+    <int name="bigSlide" value="29" />
+    <boolean name="tipAsKeys" value="false" />
+    <string name="glowWhen">always</string>
+    <boolean name="sums" value="false" />
+    <string name="enterColor">soft</string>
+    <string name="own_azerty">{&quot;KeyJ&quot;:[&quot;j&quot;,&quot;J&quot;,&quot;→&quot;,null]}</string>
+    <long name="learnedAt" value="1798000000000" />
+    <int name="heightOpen" value="55" />
+    <string name="shapeOpen">corne</string>
+    <int name="cHot" value="-9652481" />
+    <string name="gesture_2_left">word</string>
+    <string name="padPlace">center</string>
+    <boolean name="point" value="false" />
+    <boolean name="clipSensitiveTips" value="true" />
+    <int name="vivid" value="100" />
+    <boolean name="caps" value="false" />
+    <boolean name="tipsFill" value="false" />
+    <boolean name="undo" value="false" />
+    <boolean name="lowBattery" value="true" />
+    <boolean name="family_rolls" value="true" />
+    <int name="tipGap" value="4" />
+    <int name="widthOpen" value="99" />
+    <boolean name="physical" value="true" />
+    <int name="lines" value="5" />
+    <boolean name="signsBelow" value="true" />
+    <string name="wordsBold">quiet</string>
+    <int name="edgeWidth" value="2" />
+    <boolean name="gifSafe" value="false" />
+    <boolean name="aims" value="false" />
+    <boolean name="plainPaste" value="true" />
+    <boolean name="shiftCase" value="false" />
+    <boolean name="clipParts" value="false" />
+    <string name="padShape">keys</string>
+    <string name="layout">azerty</string>
+    <int name="lines_flat" value="4" />
+    <int name="round" value="7" />
+    <boolean name="physicalBar" value="false" />
+    <boolean name="learnNext" value="true" />
+    <boolean name="padMixed" value="true" />
+    <int name="barHeight_flat" value="49" />
+    <int name="penPause" value="650" />
+    <int name="tipRound" value="7" />
+    <int name="min_word_length" value="3" />
+</map>

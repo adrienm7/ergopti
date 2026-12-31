@@ -69,6 +69,9 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
 		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
+		// The settings file is written as the computers write theirs: its version, and the same cases.
+		'{ergoptia.shared}/settings/data/config_schema/migrations.toml',
+		'{ergoptia.shared}/tests/corpus/toml/',
 		// The times of the statistics, how long a workflow may wait, and what one may hold.
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{workflows}/catalog/common/steps.json',

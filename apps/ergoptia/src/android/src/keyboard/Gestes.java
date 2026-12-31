@@ -39,10 +39,12 @@ final class Gestes {
 
 	/** The action of a gesture: an identity of IDS, with what it needs when it needs something (Needs). */
 	static String action(SharedPreferences p, int fingers, String move) {
-		return p.getString(
-			key(fingers, move),
-			fingers == FEWEST ? Shared.Gestures.MOVES_TWO[Arrays.asList(MOVES).indexOf(move)] : NONE
-		);
+		return p.getString(key(fingers, move), usual(fingers, move));
+	}
+
+	/** The action of a gesture until the user chooses. */
+	static String usual(int fingers, String move) {
+		return fingers == FEWEST ? Shared.Gestures.MOVES_TWO[Arrays.asList(MOVES).indexOf(move)] : NONE;
 	}
 
 	static String name(Context c, String action) {

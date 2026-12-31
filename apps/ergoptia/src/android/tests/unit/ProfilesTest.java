@@ -152,7 +152,7 @@ public class ProfilesTest extends Options {
 		p.edit().putString("rememberedPassword", "Tr0ub4dor-secret").putInt("text", 90).commit();
 		for (boolean words : new boolean[] { false, true }) {
 			String file = Backup.write(k, words);
-			Assert.assertTrue(file.contains("\"text\": 90"));
+			Assert.assertTrue(file.contains("text = 90"));
 			Assert.assertFalse(file, file.contains("Tr0ub4dor") || file.contains("rememberedPassword"));
 		}
 	}

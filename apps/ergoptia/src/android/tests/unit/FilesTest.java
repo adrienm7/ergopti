@@ -18,6 +18,7 @@ public class FilesTest extends Bench {
 	static final int LAYOUT = 4,
 		SAVE = 5,
 		RESTORE = 6,
+		SAVE_CONFIG = 22,
 		GROUND = 1;
 
 	Context app() {
@@ -189,10 +190,10 @@ public class FilesTest extends Bench {
 			"{}",
 			"[]",
 			good.substring(0, good.length() / 2),
-			good.replace("\"format\": 1", "\"format\": 2"),
+			good.replace("\"format\": 2", "\"format\": 3"),
 			good.replace("\"layouts\": {}", "\"layouts\": {\"../evil\":" + own + "}"),
 			good.replace("\"layouts\": {}", "\"layouts\": {\"own-a\":{}}"),
-			good.replace("\"texts\": {", "\"texts\": {\"layout\":\"own-gone\","),
+			good.replace("[phone]\\n", "[phone]\\nlayout = \\\"own-gone\\\"\\n"),
 		};
 		for (String s : settings) {
 			Assert.assertNotEquals("the file is damaged", good, s);
@@ -200,6 +201,50 @@ public class FilesTest extends Bench {
 		}
 		Assert.assertEquals("", String.join("\n", wrong));
 		Assert.assertEquals(0, Store.imported(app()).list().length);
+	}
+
+	/** The file of the computers leaves by its own name; one that comes back says, before it is taken, what it cannot give. */
+	@Test
+	public void computersFile() throws Exception {
+		Reglages a = page();
+		SharedPreferences p = Store.prefs(app());
+		p.edit().putInt("round", 12).commit();
+		a.show(Reglages.BACKUP);
+		View line = says(a.getWindow().getDecorView(), Shared.Texts.BACKUP_CONFIG);
+		while (!line.isClickable()) line = (View) line.getParent();
+		line.performClick();
+		Assert.assertEquals(
+			ConfigFile.FILE,
+			Shadows.shadowOf(a).getNextStartedActivityForResult().intent.getStringExtra(Intent.EXTRA_TITLE)
+		);
+		ByteArrayOutputStream file = new ByteArrayOutputStream();
+		Uri u = Uri.parse("content://files/config");
+		Shadows.shadowOf(app().getContentResolver()).registerOutputStream(u, file);
+		a.onActivityResult(SAVE_CONFIG, Activity.RESULT_OK, new Intent().setData(u));
+		String text = file.toString("UTF-8");
+		Assert.assertTrue(text, text.contains("[phone]\nround = 12\n"));
+		String[][] files = {
+			{ "gone = 1\n", Shared.Texts.BACKUP_LEFT_ONE.replace("{names}", "phone.gone") },
+			{
+				"gone = 1\naway = 2\n",
+				Shared.Texts.BACKUP_LEFT.replace("{count}", "2").replace("{names}", "phone.gone, phone.away"),
+			},
+			{ "gone =\n", Shared.Texts.BACKUP_BROKEN_ONE.replace("{lines}", "6") },
+			{ "gone =\naway =\n", Shared.Texts.BACKUP_BROKEN.replace("{lines}", "6, 7") },
+			{
+				"gone = 1\naway =\n",
+				Shared.Texts.BACKUP_LEFT_ONE.replace("{names}", "phone.gone") +
+					"\n" +
+					Shared.Texts.BACKUP_BROKEN_ONE.replace("{lines}", "7"),
+			},
+		};
+		for (String[] f : files) {
+			p.edit().putInt("round", 3).commit();
+			bring(a, RESTORE, utf(text + f[0]));
+			Assert.assertEquals(12, p.getInt("round", 0));
+			String said = Options.words(ShadowAlertDialog.getLatestAlertDialog().getWindow().getDecorView());
+			Assert.assertTrue(said, said.contains(f[1]));
+		}
 	}
 
 	/** Everything the user set comes back on another phone, imported layouts and changed keys too. */
@@ -227,7 +272,8 @@ public class FilesTest extends Bench {
 		p.edit().clear().putInt("height", 3).commit();
 		for (File f : Store.imported(app()).listFiles()) Assert.assertTrue(f.delete());
 		Assert.assertEquals("Réglages importés", bring(a, RESTORE, file.toByteArray()));
-		Assert.assertEquals(before, p.getAll());
+		Map<String, ?> after = new HashMap<>(p.getAll());
+		Assert.assertEquals(before, after);
 		start(1170);
 		v.shift = 0;
 		tap(0, "KeyA");
@@ -301,7 +347,7 @@ public class FilesTest extends Bench {
 		SharedPreferences p = Store.prefs(app());
 		for (Object[] x : bad()) {
 			p.edit().clear().putInt("space", 9).commit();
-			JSONObject file = new JSONObject(Backup.write(app()));
+			JSONObject file = new JSONObject("{\"format\":1,\"booleans\":{},\"numbers\":{},\"texts\":{},\"layouts\":{}}");
 			file.getJSONObject("numbers").put("space", 5);
 			file.getJSONObject((String) x[0]).put((String) x[1], x[2]);
 			String said = bring(a, RESTORE, utf(file.toString()));
