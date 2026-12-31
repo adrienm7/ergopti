@@ -178,8 +178,23 @@ try {
 	const misfits = ['none.txt', 'text.txt'].map((file) => ({ file, old: 'one', new: '' }));
 	assert.throws(() => applyEdits(root, misfits), /not there\.\n.*found 0/, 'every misfit is named');
 
+	// A list a check wants in order leaves it when a move respells one of its rows.
+	const roster = (...paths) =>
+		JSON.stringify({ rows: paths.map((at) => ({ at })) }, null, 2) + '\n';
+	const inOrder = { file: 'rows.json', sort: 'rows', by: 'at' };
+	write('rows.json', roster('_new/B', 'C', 'a'));
+	applyEdits(root, [inOrder]);
+	assert.equal(read('rows.json'), roster('C', '_new/B', 'a'));
+	assert.throws(() => applyEdits(root, [inOrder]), /already in order/);
+	write('rows.json', '{"rows": [{"at": "b"}, {"at": "a"}]}');
+	assert.throws(() => applyEdits(root, [inOrder]), /layout/, 'no byte but the order changes');
+	assert.throws(() => applyEdits(root, [{ ...inOrder, file: 'no.json' }]), /not there/);
+
 	// A pin of a source whose settings are named by constant is the pin of the names written out.
-	write('keys.lua', 'local x = require("settings.engine.keys").COMMAND.PERSONAL_SECTION_TOGGLE\n');
+	write(
+		'keys.lua',
+		'local x = require("settings._generated.keys").COMMAND.PERSONAL_SECTION_TOGGLE\n'
+	);
 	const [spelled] = snapshot(
 		root,
 		['keys.lua'],
@@ -188,10 +203,10 @@ try {
 	assert.equal(spelled.pin, sha256('local x = "personal_section_toggle"\n'));
 
 	// A tool the move itself rewrote is read as it stands, not as this process loaded it.
-	write('names.cjs', "exports.name = (text) => text + 'settings.engine.keys';\n");
+	write('names.cjs', "exports.name = (text) => text + 'settings._generated.keys';\n");
 	assert.equal(
 		nodeProjection(path.join(root, 'names.cjs'), 'name', 'é '),
-		'é settings.engine.keys'
+		'é settings._generated.keys'
 	);
 	write('names.cjs', "exports.name = (text) => text + 'settings._generated.keys';\n");
 	assert.equal(

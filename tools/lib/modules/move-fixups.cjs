@@ -283,19 +283,46 @@ function applyText(root, edit) {
 }
 
 /**
+ * Puts the rows of a JSON list back in the order of a field a move respelled.
+ * @param {string} root The checkout.
+ * @param {{file: string, sort: string, by: string}} edit `sort` is the key of the list.
+ * @returns {string | null} What stops it.
+ */
+function applySort(root, edit) {
+	const text = readAt(root, edit.file);
+	if (text === null) return `${edit.file}: an edit names it, but it is not there.`;
+	const data = JSON.parse(text);
+	const indent = text.match(/^[ \t]+/m)?.[0] ?? '';
+	const written = () => JSON.stringify(data, null, indent) + (text.endsWith('\n') ? '\n' : '');
+	if (written() !== text) return `${edit.file}: its layout is not the one a rewrite would keep.`;
+	const rows = data[edit.sort];
+	rows.sort((a, b) => Number(a[edit.by] > b[edit.by]) - Number(a[edit.by] < b[edit.by]));
+	if (written() === text) return `${edit.file}: ${edit.sort} is already in order.`;
+	fs.writeFileSync(path.join(root, edit.file), written());
+	return null;
+}
+
+/** The kinds of edit, by the key that names them; an edit of one text has none of these. */
+const EDIT_KINDS = Object.freeze({ files: applyPattern, sort: applySort });
+
+/**
  * Applies the replacements no rule can derive.
  * @param {string} root The checkout.
  * @param {object[]} edits `file` is where the file stands after the move, `old` the
  *   text it holds once, or each time with `all`, and `new` what replaces it. A file
  *   another branch removes is marked `mayBeGone`. With `files`, a glob, and
  *   `pattern`, a regular expression read line by line, an edit follows every file of
- *   a kind, the late ones too, and must find one at least.
+ *   a kind, the late ones too, and must find one at least. With `sort` and `by`, the
+ *   list a JSON file keeps under that key goes back in the order of that field.
  * @param {string[]} [tracked] The files a glob is read on.
  * @throws {Error} When edits no longer fit their files: it names each, so one pass adapts the list.
  */
 function applyEdits(root, edits, tracked = []) {
 	const problems = edits
-		.map((edit) => (edit.files ? applyPattern(root, edit, tracked) : applyText(root, edit)))
+		.map((edit) => {
+			const kind = Object.keys(EDIT_KINDS).find((key) => edit[key]);
+			return (kind ? EDIT_KINDS[kind] : applyText)(root, edit, tracked);
+		})
 		.filter(Boolean);
 	if (problems.length) throw new Error(problems.join('\n'));
 }
