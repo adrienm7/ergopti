@@ -22,7 +22,7 @@ const UI = path.join(ROOT, 'apps/ergoptia/src/common/ui/hotstring_editor');
 const CASES = path.join(ROOT, 'packages/features/hotstrings/tests/common/unit');
 
 // The page loads these scripts one after the other: they share their names.
-const scripts = ['personal_toml.js', 'personal_file.js'].map((name) =>
+const scripts = ['personal_toml.js', 'personal_shown.js', 'personal_file.js'].map((name) =>
 	fs.readFileSync(path.join(UI, name), 'utf8')
 );
 const { file, toml } = new Function(

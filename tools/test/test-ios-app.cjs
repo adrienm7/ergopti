@@ -20,8 +20,7 @@
  *    for a free account would ask for none, and the settings would never reach the keyboard.
  * 6. The opening, the keys and the memory were only in the log of a debug build, many times slower
  *    than the one people receive: nobody had a figure to compare.
- * 7. « Our keyboard did not appear » was all a run said of an opening that was lost, whether iOS had not
- *    asked for ours or had not waited for it. The log says it (ios-openings.cjs).
+ * 7. « Our keyboard did not appear » was all a run said: not asked for by iOS, or not waited for (ios-openings.cjs).
  * 8. One Intel Mac took three hours for all the UI tests: they are cut in parts, which must hold each one.
  * 9. A page used a name it had lost: Linux compiles no file with a screen, and no Mac was asked before dev.
  * ==============================================================================

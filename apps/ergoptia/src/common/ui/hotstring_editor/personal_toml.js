@@ -76,6 +76,13 @@ const PERSONAL_TOML = (() => {
 		return String.fromCodePoint(code);
 	}
 
+	/** What the next sign of a text stands for: a line cut by a « \\ » stands for nothing. */
+	function piece(cursor, quote, isLong) {
+		const sign = cursor.text[cursor.at++];
+		if (sign !== '\\' || quote === "'") return sign;
+		return isLong && cursor.take(/[ \t]*\r?\n\s*/y) ? '' : escaped(cursor);
+	}
+
 	function text(cursor, isName) {
 		const quote = cursor.text[cursor.at];
 		const isLong = !isName && cursor.is(quote.repeat(3));
@@ -86,9 +93,7 @@ const PERSONAL_TOML = (() => {
 			const sign = cursor.text[cursor.at];
 			if (sign === undefined || (!isLong && sign === '\n')) refuse();
 			if (sign === quote && (!isLong || cursor.is(quote.repeat(3)))) break;
-			cursor.at++;
-			if (sign !== '\\' || quote === "'") value += sign;
-			else if (!isLong || !cursor.take(/[ \t]*\r?\n\s*/y)) value += escaped(cursor);
+			value += piece(cursor, quote, isLong);
 		}
 		if (!isLong) {
 			cursor.at++;
