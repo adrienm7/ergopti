@@ -29,7 +29,7 @@ _BrowserMutFlushOnce(Scope) {
 	PreviousCritical := Critical("Off")
 	SetTimer(Beat, 1)
 	try {
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while Beats < 20 && A_TickCount < Deadline
 			Sleep(10)
 	} finally {
