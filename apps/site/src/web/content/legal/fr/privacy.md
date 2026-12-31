@@ -88,7 +88,7 @@ Il garde ceci sur votre téléphone seulement, dans son dossier privé :
 
 Une copie qu’une application signale comme privée, telle qu’un mot de passe, reste une heure, chiffrée, sauf autre choix. Il en va de même pour ce que vous copiez dans une fenêtre privée. Les mots de passe que vous tapez ne sont pas gardés, sauf si vous activez cette option. Le clavier n’apprend rien dans un champ de mot de passe.
 
-Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
+Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est ni gardé ni envoyé, sauf dans les logs détaillés si vous les activez.
 
 Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
 
@@ -132,6 +132,10 @@ Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour le
 - **Sur un ordinateur,** la sauvegarde n’est pas chiffrée au départ : qui ouvre cet ordinateur peut la lire. Un mot de passe la chiffre. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/108353).
 
 L’option « Inclure dans les sauvegardes d’iOS », dans « Profils et sauvegarde », peut être coupée. L’application demande alors à iOS de laisser toutes ces données hors des sauvegardes suivantes.
+
+## Les logs du clavier {app} sur téléphone
+
+Le clavier note sur le téléphone ses démarrages, ses mises à jour et ses erreurs, jamais le texte tapé. Si vous activez les logs détaillés, il note aussi chaque appui (place, force, durée), le texte tapé, les mots proposés et les corrections. Les mots de passe, les champs privés, les adresses e-mail et web et les champs de chiffres n’y sont jamais ; un texte collé, dicté ou écrit par une hotstring n’y est que par sa longueur. Les logs détaillés s’arrêtent seuls après 7 jours. Ces fichiers restent dans le dossier du clavier, hors des sauvegardes, et sont effacés après 14 jours, ou tout de suite avec « Effacer les logs ». Rien ne quitte le téléphone tant que vous n’appuyez pas sur « Envoyer les logs » et ne choisissez pas à qui les donner.
 
 ## Vos droits
 
