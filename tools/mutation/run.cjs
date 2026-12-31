@@ -43,7 +43,8 @@
  *       second run confirmed that came from a time limit or from a test the file names,
  *       one repository path or check name a line; the other kept verdicts stay)
  *       [--prove-kept] (AutoHotkey lane: run the test of each kept kill nobody proved
- *       alone with its mutant, and judge again the mutants it lets live)
+ *       alone with its mutant, and judge again the mutants it lets live; stop when
+ *       none of the kept kills holds any more)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -66,6 +67,7 @@ const {
 	NOT_RERUN,
 	UNPROVEN
 } = require('./equivalents.cjs');
+const { KeptKills, sayKept } = require('./kept-kills.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { proveKept } = require('./prove-kept.cjs');
@@ -181,6 +183,7 @@ async function settle(name, lane, todo, { cache, deadline }) {
 		if (state === 'killed') {
 			const judges = killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]);
 			cache.judged(id, state, judges, named, confirms(lane));
+			judges.forEach(([file]) => lane.noteKiller?.(file));
 		}
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
@@ -194,7 +197,9 @@ async function settle(name, lane, todo, { cache, deadline }) {
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
 async function runLane(name, lane, mutants, context) {
 	const { cache, roots, each, deadline, quick, rejudge, unsteady, prove } = context;
-	const open = pending(name, lane, mutants, cache, rejudge, unsteady);
+	const kept = new KeptKills();
+	const open = pending(name, lane, mutants, cache, rejudge, unsteady, kept);
+	if (lane.statementsOf) sayKept(name, lane, mutants, kept, context);
 	if (prove && lane.proveKill)
 		open.push(...pending(name, lane, await proveKept(name, lane, mutants, context), cache));
 	const todo = await settle(name, lane, open, context);

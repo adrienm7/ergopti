@@ -37,6 +37,8 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
+const { isolated } = require('./isolate.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { stopTree } = require('./process-tree.cjs');
@@ -90,18 +92,21 @@ function outputTail() {
 }
 
 /**
- * Runs one command in its own process group and ends all it started on timeout.
+ * Runs one command in its own process group and ends all it started on timeout. It
+ * can signal what it started, and never every process of the user (isolate.cjs).
  * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
  *   bounds the addresses each process may reserve.
  */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
 		const { memoryKb = MEMORY_KB } = options;
-		const child = spawn(
-			bashExecutable(),
-			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', command, ...args],
-			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
-		);
+		const limited = [bashExecutable(), '-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited'];
+		const [program, ...rest] = isolated([...limited, command, ...args]);
+		const child = spawn(program, rest, {
+			...options,
+			detached: true,
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
 		const output = outputTail();
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', output.add);
 		let timedOut = false;
@@ -133,12 +138,13 @@ function run(command, args, options) {
 /** Whether a file is a test the runner discovers. */
 const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(runnerPath(file));
 
+const DATA = /\.(?:json|toml|tsv)$/;
+
 /** The digest of the data files: the coverage hook sees the code a test runs, not what it reads. */
 function dataDigest(files, repo) {
 	const contents = createHash('sha256');
 	for (const file of files)
-		if (/\.(?:json|toml|tsv)$/.test(file))
-			contents.update(file).update(fs.readFileSync(path.join(repo, file)));
+		if (DATA.test(file)) contents.update(file).update(fs.readFileSync(path.join(repo, file)));
 	return contents.digest('hex');
 }
 
@@ -232,6 +238,11 @@ class LuaLane {
 		this.base = path.dirname(roots[0]);
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
+		// The data ones count for every test already.
+		this.fixturesOf = fixturesNamedBy(
+			repo,
+			files.filter((file) => !DATA.test(file))
+		);
 		this.coverage = new Map();
 		this.tokens = new Map();
 		this.order = new KillOrder();
@@ -248,7 +259,8 @@ class LuaLane {
 			}
 			return this.hashes.get(file);
 		};
-		return digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		const own = digest(this.data + files.map((file) => file + one(file)).join('\n')).slice(0, 16);
+		return withFixtures(own, this.fixturesOf(files));
 	}
 
 	/**
