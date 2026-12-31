@@ -39,7 +39,7 @@ Every kill counted as « killed » names its test and was confirmed. An equivale
 ### Open
 
 - The load-time equivalents of the last column: code that runs as the script loads, so each meets the whole suite (6,112 tests, 27 minutes). None was judged to its end yet. The command below judges them.
-- Nothing else.
+- `engine/auto_click_matcher.ahk` and `shortcuts/ui/action_picker_webview.ahk` differ on `integration-23`: judge them again once this branch is joined to it.
 
 ### Resume
 

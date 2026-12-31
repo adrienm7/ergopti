@@ -33,8 +33,9 @@ Every kill counted as « killed » names its test and was confirmed. An equivale
 ### Open
 
 - The load-time equivalents of the last column: code that runs as the script loads, so each meets the whole suite (6,112 tests, 27 minutes). None was judged to its end yet. The command below judges them.
-- `engine/config.ahk` (1,763 mutants, 16 of them load-time equivalents): not measured. One of its tests, « a lost restart reservation » of `test_touchpad_restart_launch.ahk`, is red on `integration-22` and repaired in `integration-23`: merge that first.
+- `engine/config.ahk` (1,764 mutants, 16 of them load-time equivalents): not measured yet. The command below judges it.
 - `adapters/screenshots.ahk` line 802, `!Ok` to `(true)`: not judged. « screenshots region save: the clipboard is held until the copy is reported » failed with it, then not at its replay. The command judges it again.
+- `adapters/touchpad_registry.ahk`, `gestures/ui/conflicts.ahk` and `gestures/ui/menu/gestures.ahk` differ on `integration-23`: judge them again once this branch is joined to it.
 
 ### Resume
 
