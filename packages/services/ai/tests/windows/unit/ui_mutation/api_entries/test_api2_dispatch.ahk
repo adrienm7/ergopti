@@ -130,12 +130,19 @@ _AP2D_OwnerRefusal() {
 		AssertEqual(false, _LLM_Menu_TestActiveApiEntry(World.Notify))
 		AP2_AssertList(["ERROR API test owner acquisition failed: no owner."], World.Lines, "the log")
 		_AP2D_AssertUntouched(World, "a probe without owner")
+		Expected := StrReplace(t("menu.llm.api_unreachable_body"), "%s", "openai/model-prod")
+		AssertEqual(1, World.Notices.Length, "the user is told once")
+		AssertEqual(false, World.Notices[1][1], "it is no success")
+		AP2_AssertMap(Map("title", t("menu.llm.api_unreachable_title"), "body", Expected), World.Notices[1][2],
+			"the verdict")
+		AssertEqual(false, _LLM_Menu_TestActiveApiEntry())
+		AP2_AssertList([Expected, WindowTitle(t("menu.llm.api_unreachable_title")), "Icon!"], World.Boxes[1], "the box")
 	}
 	Refuse(*) {
 		throw Error("no owner")
 	}
 }
-Test("api2 dispatch: a probe that cannot own its request sends nothing", _AP2D_OwnerRefusal)
+Test("api2 dispatch: a probe that cannot own its request sends nothing and says so", _AP2D_OwnerRefusal)
 
 
 

@@ -87,6 +87,9 @@ helpers.describe("API active entry Test", function()
 				if fault == "refused" then w.test_dispatched = false else w.test_raises = true end
 				helpers.assert_eq(row(world_lib.build(w), TEST).action(), false)
 				helpers.assert_true(logged(w, "error"):find("API test dispatch failed", 1, true) ~= nil)
+				-- A refused probe answers its own failure callback; a raised one never does.
+				helpers.assert_eq(w.notices, fault == "raised" and { { title = "menu.llm.api_unreachable_title",
+					body = "openai/m-a" .. " is unreachable", level = "error" } } or {})
 			end)
 		end
 	end)
@@ -293,6 +296,9 @@ helpers.describe("API System 1-only entry rows", function()
 				if fault == "refused" then w.test_dispatched = false else w.test_raises = true end
 				helpers.assert_eq(row(world_lib.build(w), TEST .. " (").action(), false)
 				helpers.assert_true(logged(w, "error"):find("API test dispatch failed", 1, true) ~= nil)
+				-- A refused probe answers its own failure callback; a raised one never does.
+				helpers.assert_eq(w.notices, fault == "raised" and { { title = "menu.llm.api_unreachable_title",
+					body = J .. " is unreachable", level = "error" } } or {})
 			end)
 		end
 	end)
@@ -451,6 +457,9 @@ helpers.describe("API add of a System 1-only provider (2)", function()
 			helpers.assert_eq(w.warmups, { "api_add_entry_rollback" })
 			helpers.assert_eq(w.updates, 1)
 			helpers.assert_true(logged(w, "error"):find("probe raised", 1, true) ~= nil)
+			helpers.assert_eq(#w.notices, 1, "the user is told")
+			helpers.assert_eq(w.notices[1].title, "menu.llm.api_unreachable_title")
+			helpers.assert_eq(w.notices[1].level, "error")
 			helpers.assert_eq(row(world_lib.build(w), "openai/m-a").disabled, nil)
 		end)
 	end)

@@ -281,6 +281,18 @@ helpers.describe("API add verdicts", function()
 		end)
 	end)
 
+	helpers.it("says that an offered probe could not start, once, and keeps the save", function()
+		run(prior(), function(w)
+			local check = staged(w)
+			w.alert_choice, w.test_raises = "first", true
+			check.ok()
+			helpers.assert_eq(#w.entries, 2)
+			helpers.assert_eq(titles(w), { "menu.llm.api_validated_title", "menu.llm.api_unreachable_title" })
+			helpers.assert_eq(w.notices[2].body, "openai/m-new is unreachable")
+			helpers.assert_true(logged(w, "error"):find("API test dispatch failed", 1, true) ~= nil)
+		end)
+	end)
+
 	helpers.it("keeps a durable save whose cleanup failed without announcing validation", function()
 		run(prior(), function(w)
 			local check = staged(w)
