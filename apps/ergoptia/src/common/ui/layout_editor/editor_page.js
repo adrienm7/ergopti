@@ -3431,9 +3431,15 @@ var LayoutEditorPage = (function () {
 		// ============================
 
 		function mappingEditor(code) {
-			const draft = view.keyDraft([doc(), code, state.layer, state.platform]);
 			const found = currentMapping(code);
 			const mapping = found ? found.mapping : null;
+			const draft = view.keyDraft([
+				lineage(),
+				code,
+				state.layer,
+				state.platform,
+				JSON.stringify(mapping)
+			]);
 			let kind = draft.kind || (mapping ? LayoutEditorModel.kindOf(mapping) : 'none');
 			const area = el('div', { class: 'le-mapping-fields' });
 			const deadOptions = (doc().dead_keys || []).map((d) => [d.id, d.name || d.id]);
@@ -3531,11 +3537,9 @@ var LayoutEditorPage = (function () {
 							class: 'le-context-target',
 							text: tl('magic.table_add'),
 							onclick: () =>
-								draft.across(() =>
-									apply(
-										(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
-										step('edit_history.step.magic_key', { name: magicTable.value.trim() })
-									)
+								apply(
+									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
 						el('p', { class: 'le-note', text: tl('magic.note') }),
@@ -5836,7 +5840,7 @@ var LayoutEditorPage = (function () {
 				commitFocused();
 				do {
 					renderAgain = false;
-					view.redraw(root, doc(), state, renderTree);
+					view.redraw(root, lineage(), state, renderTree);
 				} while (renderAgain);
 			} finally {
 				rendering = false;

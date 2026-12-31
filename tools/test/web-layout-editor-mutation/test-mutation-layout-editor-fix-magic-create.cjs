@@ -43,7 +43,7 @@ test('the kind, the name and the text stay once the table is created', async () 
 	assert.equal(page.doc().layers[0].keys.KeyA.magic, 'star');
 });
 
-test('a refused table keeps them too, and the next edit starts again', async () => {
+test('a refused table keeps them too, and so does an undo of the created one', async () => {
 	const page = await choosing();
 	page.type('#le-magic-table', 'Not An Id');
 	page.click('#le-magic-table-add');
@@ -52,7 +52,8 @@ test('a refused table keeps them too, and the next edit starts again', async () 
 	page.type('#le-magic-table', 'star');
 	page.click('#le-magic-table-add');
 	page.click('#le-undo');
-	assert.equal(page.get('#le-kind').value, 'text');
+	assert.equal(page.doc().magic, undefined);
+	assert.deepEqual(shown(page), ['magic', 'star', '*']);
 });
 
 test('another key chosen since starts from its own mapping', async () => {

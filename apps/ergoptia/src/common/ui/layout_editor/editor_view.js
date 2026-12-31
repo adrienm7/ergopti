@@ -18,27 +18,70 @@
 const LayoutEditorView = (function () {
 	'use strict';
 
-	// The panels whose fields wait for their own button. The other fields either
-	// act as they change or are kept by the page's state.
-	const WAITING_PANELS = [
-		'#le-magic',
-		'#le-group-key',
-		'#le-group-tap_hold',
-		'#le-windows',
-		'#le-modifiers',
-		'#le-dead-keys'
+	const ofWindows = (doc) => doc.windows || {};
+	const magicTables = (doc) => doc.magic || [];
+	const deadKeys = (doc) => doc.dead_keys || [];
+	const place = (state) => [state.selected, state.layer, state.platform];
+
+	// The fields that wait for their own button, and what they are about: what is chosen
+	// on the page and the part of the document their button changes. The other fields
+	// either act as they change or are kept by the page's state.
+	const WAITING_FIELDS = [
+		[
+			'#le-magic-after, #le-magic-types',
+			(doc, state) => [place(state), magicTables(doc).map((table) => table.rules)]
+		],
+		[
+			'#le-magic-fallback',
+			(doc, state) => [place(state), magicTables(doc).map((table) => table.fallback)]
+		],
+		[
+			'#le-group-key input, #le-group-key select',
+			(doc, state) => [place(state), (doc.keys || {})[state.selected]]
+		],
+		[
+			'#le-group-tap_hold input, #le-group-tap_hold select',
+			(doc, state) => [
+				place(state),
+				(doc.tap_holds || []).find((entry) => entry.key === state.selected)
+			]
+		],
+		['#le-win-locale, #le-win-layout-id, #le-win-dll-name', (doc) => (doc.exports || {}).windows],
+		['#le-win-flags', (doc) => ofWindows(doc).flags],
+		[
+			'#le-nls-key, #le-nls-function, #le-nls-parameter, #le-windows input[type="checkbox"]',
+			(doc) => ofWindows(doc).nls
+		],
+		['#le-mod-id, #le-mod-mode, #le-mod-keys', (doc) => doc.modifiers],
+		[
+			'#le-dead-id, #le-dead-terminator',
+			(doc) => deadKeys(doc).map((entry) => [entry.id, entry.terminator])
+		],
+		[
+			'#le-rule-input, #le-rule-output, #le-rule-next',
+			(doc, state) => deadKeys(doc).find((entry) => entry.id === state.deadKey)
+		]
 	];
 
-	/** Whether two lists name the same things, in the same order. */
-	const sameParts = (before, now) => before.every((part, index) => part === now[index]);
+	/** What tells a field from the others of its panel, whatever is drawn beside it. */
+	const nameOf = (control) => control.id || control.value;
 
-	/** What a field holds. */
-	const held = (control) => (control.type === 'checkbox' ? control.checked : control.value);
+	/** What each field holds, by its name. */
+	const heldBy = (controls) =>
+		new Map(controls.map((c) => [nameOf(c), c.type === 'checkbox' ? c.checked : c.value]));
 
-	/** Gives a field back what it held. */
-	function restore(control, value) {
-		if (control.type === 'checkbox') control.checked = value;
-		else control.value = value;
+	/** Gives the fields back what they held; a choice no longer offered stays as drawn. */
+	function giveBack(controls, held) {
+		for (const control of controls) {
+			const value = held.get(nameOf(control));
+			if (value === undefined) continue;
+			if (control.type === 'checkbox') control.checked = value;
+			else if (
+				control.tagName !== 'SELECT' ||
+				[...control.options].some((option) => option.value === value)
+			)
+				control.value = value;
+		}
 	}
 
 	/**
@@ -85,34 +128,32 @@ const LayoutEditorView = (function () {
 	/**
 	 * How one mounted editor draws itself again without losing what was typed in
 	 * its panels.
-	 * @returns {function(Element, object, object, function(): void): void}
+	 * @returns {function(Element, number, object, function(): void): void}
 	 */
 	function redrawer() {
-		// What the panels last drawn edit.
-		let last = null;
+		// What the fields last drawn were about.
+		let last = [];
 
-		// A panel of the same thing draws the same fields. A file cannot be set.
-		const fields = (root, id) =>
-			[...root.querySelectorAll(`${id} input, ${id} select`)].filter((c) => c.type !== 'file');
+		const fields = (root, selector) => [...root.querySelectorAll(selector)];
 
 		/**
-		 * Draws the page again, and gives the fields of the waiting panels what
-		 * they held, unless they now edit another document, key or dead key.
+		 * Draws the page again, and gives the waiting fields what they held, unless
+		 * they are now about something else: another document, key or dead key, or
+		 * their own part of the document applied or undone.
 		 * @param {Element} root - The editor's element.
-		 * @param {object} doc - The document shown.
+		 * @param {number} lineage - Which document is shown, whatever its edits.
 		 * @param {object} state - The page's state.
-		 * @param {function(): void} draw - Draws the page from both.
+		 * @param {function(): void} draw - Draws the page from it.
 		 */
-		return function redraw(root, doc, state, draw) {
-			const of = [doc, state.selected, state.layer, state.platform, state.deadKey];
-			const same = last && sameParts(last, of);
-			last = of;
-			const typed = same ? WAITING_PANELS.map((id) => [id, fields(root, id).map(held)]) : [];
+		return function redraw(root, lineage, state, draw) {
+			const doc = state.history.current();
+			const now = WAITING_FIELDS.map(([, about]) => JSON.stringify([lineage, about(doc, state)]));
+			const typed = WAITING_FIELDS.filter((_, index) => last[index] === now[index]).map(
+				([selector]) => [selector, heldBy(fields(root, selector))]
+			);
+			last = now;
 			draw();
-			for (const [id, values] of typed)
-				fields(root, id).forEach((control, index) => {
-					if (index < values.length) restore(control, values[index]);
-				});
+			for (const [selector, held] of typed) giveBack(fields(root, selector), held);
 		};
 	}
 
@@ -123,22 +164,18 @@ const LayoutEditorView = (function () {
 	function create() {
 		// The key editor last drawn: what it edits and how to read its fields.
 		let drawn = null;
-		// Whether the edit under way leaves the key editor's own fields to apply.
-		let crossing = false;
 		const fill = { source: null, level: null };
 
 		/**
 		 * The draft of a key editor about to be drawn.
-		 * @param {Array<*>} of - Document, key, layer and platform edited: another
-		 *   one starts from its own mapping.
-		 * @returns {{kind: (string|undefined), keep: Function, across: Function}} The kind left
-		 *   chosen, keep(kindNow, area, fields), to call once the fields are
-		 *   drawn: it gives them back what they held, and across(edit), which
-		 *   makes an edit of the document that leaves the key as it is.
+		 * @param {Array<*>} of - Document, key, layer and platform edited, and the
+		 *   mapping as text: another one, or a mapping that changed, starts again.
+		 * @returns {{kind: (string|undefined), keep: Function}} The kind left chosen,
+		 *   and keep(kindNow, area, fields), to call once the fields are drawn: it
+		 *   gives them back what they held.
 		 */
 		function keyDraft(of) {
-			if (drawn && crossing) drawn.of[0] = of[0];
-			const same = drawn && sameParts(drawn.of, of);
+			const same = drawn && drawn.of.every((part, index) => part === of[index]);
 			const kept = same ? drawn.read() : null;
 			return {
 				kind: kept ? kept.kind : undefined,
@@ -150,20 +187,8 @@ const LayoutEditorView = (function () {
 						...area.querySelectorAll('#le-codepoint'),
 						...area.querySelectorAll('#le-locate')
 					];
-					if (kept)
-						controls().forEach((control, index) => {
-							restore(control, kept.values[index]);
-						});
-					const values = () => controls().map(held);
-					drawn = { of, read: () => ({ kind: kindNow(), values: values() }) };
-				},
-				across(edit) {
-					crossing = true;
-					try {
-						edit();
-					} finally {
-						crossing = false;
-					}
+					if (kept) giveBack(controls(), kept.held);
+					drawn = { of, read: () => ({ kind: kindNow(), held: heldBy(controls()) }) };
 				}
 			};
 		}
