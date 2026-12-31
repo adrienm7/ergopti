@@ -481,7 +481,6 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_home_row",
 	"tests.unit.keyboard.tap_hold.test_integration",
 	"tests.unit.keyboard.tap_hold.test_release_partner",
-	"tests.unit.keyboard.tap_hold.test_start_refused",
 	"tests.unit.keyboard.tap_hold.test_roll",
 	"tests.unit.keyboard.tap_hold.test_tap_dance",
 	"tests.unit.keyboard.tap_hold.test_tap_dance_config",

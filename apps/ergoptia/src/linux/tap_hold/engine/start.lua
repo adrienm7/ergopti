@@ -44,7 +44,7 @@ function M.run(manager, options, notify)
 		return "started"
 	end
 	Logger.error(LOG, "The tap-hold engine did not start, tap-holds and key combinations are off: %s.",
-		called and "the keyboard hook refused it" or tostring(started))
+		called and "hook refused" or tostring(started))
 	local asked, withdrawn = pcall(manager.withdraw)
 	if not asked or withdrawn ~= true then
 		Logger.error(LOG, "The keyboard hook keeps the engine that did not start: %s.", tostring(withdrawn))

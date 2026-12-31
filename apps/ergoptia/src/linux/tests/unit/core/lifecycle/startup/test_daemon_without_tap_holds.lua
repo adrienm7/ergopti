@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/daemon/test_daemon_without_tap_holds.lua
+--- tests/unit/core/lifecycle/startup/test_daemon_without_tap_holds.lua
 
 --- ==============================================================================
 --- MODULE: The Daemon Without Its Tap-Hold Engine
