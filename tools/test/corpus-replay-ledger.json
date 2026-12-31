@@ -18,6 +18,12 @@
 				"updater/release_body_vectors.json": ["windows", "macos", "linux"]
 			}
 		},
+		"no_next_word_on_windows": {
+			"why": "Windows reads no next-word model yet: its word host reads text files only and the driver downloads no language file (platform_reason.next_word_model_is_not_on_windows, TODO.md).",
+			"tables": {
+				"dictionary/next_word_vectors.json": ["windows"]
+			}
+		},
 		"phones": {
 			"why": "The rule belongs to the phone keyboards alone, whose Android and iOS suites replay the table; no computer driver has a copy of it.",
 			"tables": {

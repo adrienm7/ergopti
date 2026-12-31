@@ -29,7 +29,7 @@ Model.__index = Model
 local byte, exp, floor, huge = string.byte, math.exp, math.floor, math.huge
 
 local MAGIC = "ENW1"
-local DIGEST_BYTES = 32
+local WORDS_PIN_BYTES = 32
 local HEADER_NUMBERS = 5
 --- The format read; train-next-word.py's FORMAT_VERSION.
 M.FORMAT = 3
@@ -88,7 +88,7 @@ end
 
 --- The bytes a model of these sizes holds.
 local function size_of(count, embedding, hidden)
-	local header = #MAGIC + DIGEST_BYTES + 4 * HEADER_NUMBERS
+	local header = #MAGIC + WORDS_PIN_BYTES + 4 * HEADER_NUMBERS
 	local matrices = 0
 	for _, rows_cols in ipairs({ { count, embedding }, { 3 * hidden, embedding }, { 3 * hidden, hidden },
 		{ embedding, hidden } }) do
@@ -146,7 +146,7 @@ end
 
 --- Why the header of a model refuses it for these words, or nil and its sizes.
 local function refusal(data, words, count, step)
-	local numbers = #MAGIC + DIGEST_BYTES + 1
+	local numbers = #MAGIC + WORDS_PIN_BYTES + 1
 	if #data < numbers + 4 * HEADER_NUMBERS - 1 or data:sub(1, #MAGIC) ~= MAGIC then
 		return "not a next-word model"
 	end
