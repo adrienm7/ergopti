@@ -769,8 +769,6 @@ _HotstringsCacheReadTsv(Content) {
 HotstringsCacheEnsure() {
 	global _HS_CACHE_LOADED, _HS_CACHE_ROWS, _GENERATED_HOTSTRINGS, _SharedDir
 	static Loading := false
-	if _HS_CACHE_LOADED
-		return
 	if !IsSet(_SharedDir)
 		return
 	PreviousCritical := Critical("On")
