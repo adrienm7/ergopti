@@ -85,10 +85,10 @@ _PWM_OtherPrograms() {
 	PrivateMemory_See(_PWM_Window(10, "New Incognito Tab - Google Chrome"))
 	AssertTrue(PrivateMemory_Has(10))
 	AssertFalse(PrivateMemory_Has(9), "a closed window is forgotten: Windows gives its number again")
-	loop PRIVATE_MEMORY_MAX_TITLES + 1
+	loop PrivateWindowMaxTitles() + 1
 		PrivateMemory_See(_PWM_Window(10, "Page " . A_Index))
-	AssertTrue(PrivateMemory.titles.Count <= PRIVATE_MEMORY_MAX_TITLES)
-	AssertTrue(PrivateMemory_HasTitle("chrome.exe", "Page " . (PRIVATE_MEMORY_MAX_TITLES + 1)), "the last one is known")
+	AssertTrue(PrivateMemory.titles.Count <= PrivateWindowMaxTitles())
+	AssertTrue(PrivateMemory_HasTitle("chrome.exe", "Page " . (PrivateWindowMaxTitles() + 1)), "the last one is known")
 }
 Test("private memory: other programs, closed windows and the bound (metrics-private-memory-2026-12-31)",
 	PrivacyHome_Run.Bind(_PWM_Run.Bind(_PWM_OtherPrograms)))
