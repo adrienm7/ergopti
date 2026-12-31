@@ -403,6 +403,43 @@ public class WidgetsTest {
 		Assert.assertEquals("erased with the last widget", 0, Tally.read(c, Tally.LANGUAGES, "").size());
 	}
 
+	private static void type(Tally t) {
+		t.counts();
+		t.key("ergopti", "KeyE");
+		t.language("fr");
+		t.app("com.android.settings");
+	}
+
+	private int total(String kind) {
+		return Tally.read(c, kind, kind.equals(Tally.KEYS) ? "ergopti" : "").size();
+	}
+
+	@Test
+	public void eachTotalGoesWithTheLastWidgetThatShowsIt() {
+		String[][] all = {
+			{ "keys_heat", Tally.KEYS },
+			{ "hands", Tally.KEYS },
+			{ "languages", Tally.LANGUAGES },
+			{ "apps", Tally.APPS },
+		};
+		for (String[] of : all) {
+			Tally t = new Tally(c);
+			int first = put(of[0]),
+				last = put(of[0]);
+			type(t);
+			t.save();
+			for (String kind : new String[] { Tally.KEYS, Tally.LANGUAGES, Tally.APPS })
+				Assert.assertEquals(of[0] + " " + kind, kind.equals(of[1]) ? 1 : 0, total(kind));
+			new Widget().onDeleted(c, new int[] { first });
+			Assert.assertEquals("another still shows it", 1, total(of[1]));
+			type(t);
+			new Widget().onDeleted(c, new int[] { last });
+			Assert.assertEquals(0, total(of[1]));
+			t.save();
+			Assert.assertEquals("what waited to be saved goes too", 0, total(of[1]));
+		}
+	}
+
 	@Test
 	public void aTouchCopiesOrWears() {
 		new Widget().onReceive(c, new android.content.Intent(Widgets.COPY).putExtra(Widgets.WITH, "→"));

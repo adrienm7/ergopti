@@ -59,6 +59,10 @@ final class Tally {
 		if (languages && !code.isEmpty()) add(LANGUAGES + OF + code);
 	}
 
+	private boolean wants(String name) {
+		return name.startsWith(KEYS + OF) ? keys : name.startsWith(LANGUAGES + OF) ? languages : apps;
+	}
+
 	/** Whether anything is counted at all. */
 	boolean counts() {
 		return keys() || languages || apps;
@@ -76,10 +80,13 @@ final class Tally {
 	/** Adds what was typed to the totals, on another thread; the largest of a list is halved with its neighbors once full. */
 	void save() {
 		if (more.isEmpty()) return;
+		if (read != Widgets.changes) wanted();
 		SharedPreferences p = file(c);
 		SharedPreferences.Editor e = p.edit();
 		TreeMap<String, Integer> full = new TreeMap<String, Integer>();
 		for (Map.Entry<String, Integer> it : more.entrySet()) {
+			// Its widget went since: what it showed is erased, and what waited here goes with it.
+			if (!wants(it.getKey())) continue;
 			int n = p.getInt(it.getKey(), 0) + it.getValue();
 			e.putInt(it.getKey(), n);
 			if (n > Shared.Widgets.LIMITS_KEYS_MOST) full.put(list(it.getKey()), n);
