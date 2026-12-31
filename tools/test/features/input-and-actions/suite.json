@@ -1894,7 +1894,7 @@
 		},
 		{
 			"id": "windows-key-combination-receivers",
-			"ordinal": 1474,
+			"ordinal": 1473,
 			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],

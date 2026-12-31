@@ -68,4 +68,4 @@ function table(characters) {
 	return characters.map((text, i) => ({ text, fingers: all[i].fingers }));
 }
 
-module.exports = { table };
+module.exports = { chords, table };

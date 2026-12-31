@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2190,
-		"total": 21453,
+		"total": 21446,
 		"number_constant": 2795,
 		"word_list": 1040,
-		"text": 15970,
+		"text": 15963,
 		"regex": 1648
 	},
 	"files": {
@@ -647,8 +647,7 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
-			"number_constant": 4,
-			"text": 1
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
 			"text": 2
@@ -660,7 +659,8 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
-			"number_constant": 27
+			"number_constant": 27,
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
 			"text": 11
@@ -4586,7 +4586,7 @@
 		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 7,
+			"text": 6,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
@@ -6380,7 +6380,7 @@
 		"packages/features/keyboard/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 7,
+			"text": 6,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
