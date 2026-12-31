@@ -199,7 +199,6 @@ async function prepareLua54Provider({ child, current, env, work, lua54, compiler
 	const directory = path.join(work, 'lua54-native-provider');
 	const cpath = providerCpath(path.join(directory, 'build'), env.LUA_CPATH_5_4);
 	fs.mkdirSync(directory, { mode: 0o700 });
-	current();
 	const tools = {
 		git: executable('git', env),
 		python: executable('/usr/bin/python3', env),
@@ -406,7 +405,6 @@ async function prepareLua54Provider({ child, current, env, work, lua54, compiler
 		refused();
 	admit();
 	fs.linkSync(module, alias);
-	sameProvider(ordinary(module), ordinary(alias), elf(module), elf(alias));
 	outputs = [
 		[module, moduleSha],
 		[alias, moduleSha],

@@ -515,7 +515,7 @@ function recordGuardianMac(receiptFile, lot, output) {
 	const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
 	verifyGuardianReceipt(receipt);
 	macRoles.lotScenarios(lot);
-	assert.match(process.env.GITHUB_SHA || '', /^[a-f0-9]{40}$/, 'Invalid commit');
+	assert.ok(/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA), 'Invalid commit');
 	assert.ok(process.env.MATRIX_RUNNER, 'Missing runner');
 	fs.writeFileSync(
 		output,

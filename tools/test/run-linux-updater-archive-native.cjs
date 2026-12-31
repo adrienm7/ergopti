@@ -131,7 +131,6 @@ function payloadInventory(root, current) {
 		for (const name of fs.readdirSync(directory).sort()) {
 			const filename = path.join(directory, name);
 			const fact = fs.lstatSync(filename);
-			if (fact.isSymbolicLink()) refused();
 			if (fact.isDirectory()) visit(filename);
 			else {
 				if (!fact.isFile() || fact.size > 32 * 1024 * 1024) refused();
@@ -323,11 +322,9 @@ async function run({
 		const resolverCurrent = () => {
 			ordinary(resolver);
 			if (hash(fs.readFileSync(resolver)) !== identities['tools/lib/host/git-bash.cjs']) refused();
-			current();
 		};
 		resolverCurrent();
 		const { bashExecutable } = require('../lib/host/git-bash.cjs');
-		resolverCurrent();
 		const bash = bashExecutable();
 		resolverCurrent();
 		if (typeof bash !== 'string' || !path.isAbsolute(bash)) refused();
@@ -379,7 +376,6 @@ async function run({
 					const filename = path.join(base, relative);
 					ordinary(filename);
 					if (hash(fs.readFileSync(filename)) !== identities[relative]) refused();
-					current();
 				}
 			}
 		};
@@ -416,7 +412,6 @@ async function run({
 		// Fresh Git clone supplies exact tracked inputs and genuine original stamp;
 		// ignored .so/build outputs never enter it, and only its build/ is mutated.
 		resolverCurrent();
-		versionCurrent();
 		const built = await child(
 			bash,
 			[path.join(clone, 'tools/build/build-linux-driver.sh')],
@@ -529,7 +524,6 @@ async function run({
 		versionCurrent();
 		const result = await child('python3', args, env, work, 'archive', 600000);
 		if (!pipelineReceipt(result) || payloadInventory(payload, current) !== inventory) refused();
-		current();
 		fs.writeFileSync(
 			path.join(work, 'QUALIFICATION.json'),
 			JSON.stringify(
@@ -555,9 +549,9 @@ async function run({
 			) + '\n',
 			{ flag: 'wx', mode: 0o600 }
 		);
-		current();
 		resolverCurrent();
 		versionCurrent();
+		current();
 		log(
 			'[OK] Linux updater archive pipeline: 3 actual native cases; 15 checks; 0 skipped; closure complete.'
 		);

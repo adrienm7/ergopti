@@ -187,7 +187,8 @@ function asksForTheModules(world, { work, lua, cc, at }) {
 	const { child, current, env, ...asked } = world.asked;
 	assert.deepEqual(asked, { work, lua54: lua, compiler: cc, sourceRoot: at('repository') });
 	assert.deepEqual([typeof child, typeof current, env.KEPT], ['function', 'function', 'yes']);
-	assert.ok(world.checked > 10, 'the lent modules are held to their digest throughout');
+	// Once as they are lent, then after each of the nine proofs that follow.
+	assert.equal(world.checked, 10, 'the lent modules are held to their digest throughout');
 }
 
 /** What the run says it proved, in the order it proved it. */

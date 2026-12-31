@@ -459,7 +459,7 @@ async function run({
 	const gateDeadline = process.hrtime.bigint() + BigInt(TOTAL_GATE_MS) * 1000000n;
 	const cancel = () => {
 		gateCancelled = true;
-		for (const held of activeChildren.values()) if (held.cancel) held.cancel();
+		requestActiveCancellation();
 	};
 	process.on('SIGTERM', cancel);
 	process.on('SIGINT', cancel);

@@ -457,11 +457,9 @@ def phase_main():
                     signal.signal(signal.SIGTERM, signal.SIG_IGN)
                     signal.signal(signal.SIGINT, signal.SIG_IGN)
                     return final_status
-        except BaseException as error:
+        except BaseException:
             # No new waiter, destructive census action or guessed cleanup.
-            # Keep the first refusal even if a later read can observe closure.
-            if primary is None:
-                primary = error
+            # Keep the refusal even if a later read can observe closure.
             status = 1
         if not retained_published:
             retained_published = True

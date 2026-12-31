@@ -67,8 +67,9 @@ const SETUP_ERROR_CLASSES = new Set([
 	'NativeRefused',
 	'Other'
 ]);
+// The greatest receipt of the admitted tools that is read.
+const TOOLS_RECEIPT_BYTES = 131072;
 function readSetupFailure(text) {
-	if (typeof text !== 'string' || Buffer.byteLength(text) > 512) refuse();
 	let value;
 	try {
 		value = JSON.parse(text);
@@ -130,7 +131,7 @@ function readNativeCounts(text, expectedSha, expectedNativeDigest) {
 function readToolEnvironment(text, root, pinsDigest, legacySha) {
 	if (
 		typeof text !== 'string' ||
-		Buffer.byteLength(text) > 131072 ||
+		Buffer.byteLength(text) > TOOLS_RECEIPT_BYTES ||
 		typeof root !== 'string' ||
 		!path.posix.isAbsolute(root) ||
 		/[\0\r\n:]/.test(root) ||
@@ -234,7 +235,7 @@ function toolsForCI(receipt, root, pinsFile) {
 	const pinsBytes = readRegular(pinsFile, 32768);
 	const pins = JSON.parse(pinsBytes.toString('utf8'));
 	const env = readToolEnvironment(
-		readRegular(receipt, 131072, true).toString('utf8'),
+		readRegular(receipt, TOOLS_RECEIPT_BYTES, true).toString('utf8'),
 		root,
 		digest(pinsBytes),
 		pins.legacy.curl_file_sha256

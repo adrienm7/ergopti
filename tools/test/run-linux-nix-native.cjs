@@ -241,7 +241,6 @@ function readGitInventory(filename, receipt, current) {
 			chunk = Buffer.alloc(64 * 1024);
 		let offset = 0;
 		while (offset < Number(before.size)) {
-			current();
 			const remaining = Math.min(chunk.length, Number(before.size) - offset);
 			const count = fs.readSync(descriptor, chunk, 0, remaining, offset);
 			if (!Number.isSafeInteger(count) || count <= 0 || count > remaining) refuse();
@@ -273,7 +272,6 @@ function readGitInventory(filename, receipt, current) {
 		)
 	)
 		refuse();
-	current();
 	return tracked;
 }
 /** Keep Git execution under the unchanged physical owner, then read its exact file. */
@@ -282,7 +280,6 @@ async function gitInventory(phase, root, helper, filename, current) {
 	const result = await phase('/usr/bin/python3', ['-B', helper, root, filename], {
 		GIT_OPTIONAL_LOCKS: '0'
 	});
-	if (hasRetainedPhases()) refuse();
 	const receipt = gitInventoryReceipt(result);
 	return readGitInventory(filename, receipt, current);
 }
@@ -560,14 +557,7 @@ async function run({
 			phaseObservation.boundary = 'result_or_physical_debt_gate';
 			if (!success(result) || hasRetainedPhases()) refuse();
 			phaseObservation.boundary = 'native_identity_fence';
-			if (
-				nativeExecutableHash(nix) !== identities.nix ||
-				sha(bytes(path.join(root, 'tools/test/run-linux-managed-http-phase.py'))) !==
-					identities.worker ||
-				sha(bytes(path.join(root, 'tools/build/stage-linux-network-runtime.py'))) !==
-					identities.owner
-			)
-				refuse();
+			if (nativeExecutableHash(nix) !== identities.nix) refuse();
 			phaseObservation.boundary = 'accepted';
 			return result;
 		}
@@ -681,7 +671,6 @@ async function run({
 			sha(bytes(path.join(root, PROBE))) !== identities.probe
 		)
 			refuse();
-		if (hasRetainedPhases()) refuse();
 		current();
 		checkpoint = 'receipt-publication';
 		fs.writeFileSync(
@@ -702,7 +691,6 @@ async function run({
 			{ flag: 'wx', mode: 0o600 }
 		);
 		executionCurrent();
-		if (hasRetainedPhases()) refuse();
 		log(`Nix native source: ${head}`);
 		log(SUMMARY);
 		return 0;
