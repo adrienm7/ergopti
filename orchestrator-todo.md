@@ -14,7 +14,9 @@ mutation orchestrator on the other account), every item of `TODO.md` done, so th
 ## Order on `dev`
 
 **Changed at 23:00 (the maintainer wants the mutation work on `dev` before the quota ends):** present push (4f23e7feb8) → `round_mutation` (23, 24, `todo_today` 80f8a280a9)
-→ joiner's landing → the rest as below. `integration-25` (about twenty branches, `RESUME-MUTATION.md`): this side starts it if the mutation quota is over.
+→ LANDING A (joiner: `local_ci`, `computers-joined`, `phone_widgets_android`, `chrome_password_focus`) → LANDING B `phones_joined` (`android-actions-rest` 3d846360b1,
+`phone_keyboards` 9d497990a5, `phone_feedback` 1f1da4bfcb, `phone_modes` b0e7d3f5f6, `phone-language-files` 125810372a, `coverage-phones` d271843784; emulators and Mac once
+on the sum) → LANDING C (`common_search`, `feature_guides`) → the rest as below. `integration-25` (about twenty branches, `RESUME-MUTATION.md`): this side starts it if the mutation quota is over.
 
 - [ ] Small push of repairs on f5e46c3bfa (macOS privacy 53b6bd58ce, Orca: `gif_search`, `learned_words`), in its hook since
       about 18:45: a green run publishes v2.0.0-dev.1; then look for the seven `*-android-words-*.gz`, check the signature
