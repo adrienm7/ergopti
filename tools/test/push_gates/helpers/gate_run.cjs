@@ -93,7 +93,10 @@ function runPlanner(t, args, change = {}) {
 				...Impact,
 				LANES: [],
 				repositoryPorts: () => ({}),
-				planImpact: () => NO_LANE
+				planImpact: () => NO_LANE,
+				// Searched in the whole checkout as well: a page is known by its place alone.
+				treeClosures: () => ({ siteClosure: new Set() }),
+				siteReadPort: () => () => false
 			},
 			'./lib/gate-evidence.cjs': { ...Evidence, openEvidence: () => null },
 			'./lib/nearest-ahk-tests.cjs': { nearestAhkTests: (files) => files },

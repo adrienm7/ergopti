@@ -19,7 +19,7 @@ const { spawnSync } = require('node:child_process');
 const test = require('node:test');
 const { abs } = require('../../lib/repo-paths.cjs');
 const E2e = require('../validate-ahk-e2e-manifest.cjs');
-const { vectors } = require(abs('ergoptia.shared', 'tests/corpus/hotstrings/vectors.json'));
+const { vectors } = require(abs('ergoptia.shared', 'tests/corpus/hotstrings/matcher.cases.json'));
 
 const VECTORS = [{ id: 'a' }, { id: 'b' }];
 const TIERS = ['pure', 'native-edit'];

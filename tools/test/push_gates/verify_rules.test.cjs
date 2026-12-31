@@ -168,6 +168,15 @@ const CASES = {
 	}
 };
 CASES['ahk-e2e'] = CASES['ahk-parse'];
+CASES['rename-drill'] = {
+	yes: [
+		'manifest/products.json',
+		'{tools.maintainer}/a/b.cjs',
+		'{tools.ci}/drills/rename-drill-steps.cjs',
+		'{github.workflows}/rename-drill.yml'
+	],
+	no: ['x/manifest/a.json', '{tools.ci}/drills/a.cjs', '{github.workflows}/a.yml']
+};
 for (const [gate, driver] of [
 	['hs-e2e', '{ergoptia.macos}'],
 	['linux-e2e', '{ergoptia.linux}']
@@ -259,6 +268,8 @@ const NPM = {
 	'linux-fd-sha256-native': 'test:linux:fd-sha256-native',
 	android: 'test:android',
 	ios: 'test:ios',
+	site: 'test:site',
+	'rename-drill': 'test:rename-drill:linux',
 	'ahk-parse': 'test:ahk-parse',
 	'cross-cutting': 'test:js:always',
 	'feature-js': 'test:js'
@@ -276,7 +287,8 @@ const ON_LINUX = [
 	'linux-updater-archive-native',
 	'linux-archive-source-controls',
 	'linux-managed-http-native',
-	'linux-window-switch'
+	'linux-window-switch',
+	'rename-drill'
 ];
 const ON_WINDOWS = [
 	'windows-proxy-relay-e2e',

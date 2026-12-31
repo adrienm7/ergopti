@@ -36,7 +36,7 @@ Test-Case 'a session gives one archive that says all it did' {
 	Assert-Equal @($Results.schema_version, $Results.session_id, $Results.results) @(1, $World.Id, $Run.progress.results)
 	Assert-Equal ([System.IO.File]::Exists("$($World.Archive).partial")) $false
 	$Lines = @(for ($At = 0; $At -lt 14; $At++) { $Part = $Says[$At] -split ' '; "$(@($Run.rows.Keys)[$At]): $($Part[0]) [$($Part[1])] $($Part[2])`n" }) -join ''
-	Assert-Equal $Run.files['summary.md'] "# Ergopti Windows diagnostic`n`nSession: $($World.Id)`nEvidence origin: installed_binary`nInstalled binary evidence: True`nNo production or physical cohort qualification is granted by collection.`n`n$Lines`nNext action: attach this local ZIP manually. Review FAIL, SKIP and UNRUN with the maintainer. Isolated native input needs an exclusive owner; AI installation and model download require separate consent. macOS and Linux were not executed here.`n"
+	Assert-Equal $Run.files['summary.md'] "# The app's Windows diagnostic`n`nSession: $($World.Id)`nEvidence origin: installed_binary`nInstalled binary evidence: True`nNo production or physical cohort qualification is granted by collection.`n`n$Lines`nNext action: attach this local ZIP manually. Review FAIL, SKIP and UNRUN with the maintainer. Isolated native input needs an exclusive owner; AI installation and model download require separate consent. macOS and Linux were not executed here.`n"
 	foreach ($Name in 'manifest.json', 'progress.json', 'results.json') { Assert-Equal @($Run.files[$Name].EndsWith("}`n"), $Run.files[$Name].Contains("`r"), $Run.files[$Name].Contains($World.Folder)) @($true, $false, $false) "$Name tells no path" }
 }
 

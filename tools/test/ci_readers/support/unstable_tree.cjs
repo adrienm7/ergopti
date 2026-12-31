@@ -63,7 +63,7 @@ function plant({ files, deleted = [], baseline = null, changed = null, moved = n
 		written = text;
 	};
 	childProcess.spawnSync = (command, args, { cwd, env, encoding }) => {
-		const asked = [command, ...args].join(' ') === 'git merge-base origin/dev HEAD';
+		const asked = [command, ...args].join(' ') === 'git merge-base --all origin/dev HEAD';
 		if (changed === null || !asked || !ownGit(cwd, env)) return { status: 128, stdout: '' };
 		return { status: 0, stdout: encoding === 'utf8' ? `${BASE}\n` : Buffer.from(BASE) };
 	};

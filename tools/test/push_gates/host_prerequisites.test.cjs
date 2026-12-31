@@ -236,7 +236,9 @@ test('each native gate names what only its host can give it', () => {
 		'linux-updater-archive-native': ['zstd', 'linux-packaging-host', 'managed-curl'],
 		'linux-managed-http-native': ['managed-curl'],
 		'linux-runtime-native': ['zstd'],
-		'linux-portable-network-native': ['zstd', 'linux-packaging-host']
+		'linux-portable-network-native': ['zstd', 'linux-packaging-host'],
+		site: ['chromium'],
+		'rename-drill': ['luajit', 'lua5.4', 'makensis', 'xmllint', 'sqlite3']
 	});
 });
 

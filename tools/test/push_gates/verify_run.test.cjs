@@ -102,6 +102,8 @@ test('the CI lanes of a range are told', (t) => {
 	const Impact = {
 		LANES: ['common', 'linux', 'macos'],
 		lanesOfAppFile: () => [],
+		// No page is built from the changed file.
+		classifySiteFile: () => ({ site: false }),
 		repositoryPorts: (files) => ({ ports: files }),
 		planImpact: (...args) => {
 			asked.push(args);
