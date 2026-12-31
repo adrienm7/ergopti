@@ -95,8 +95,11 @@ function splitUnanswered(request) {
 	return [new URL(request.slice(0, end)), request.slice(end + 1)];
 }
 
-/** The name Linux keeps of WebKit's network process: its first 15 characters. */
-const NETWORK_PROCESS = 'WebKitNetworkPr';
+/**
+ * The names Linux keeps of WebKit's network process, their first 15 characters: without a
+ * window, then with one.
+ */
+const NETWORK_PROCESSES = Object.freeze(['WPENetworkProce', 'WebKitNetworkPr']);
 
 /**
  * The network processes of every WebKit running on this machine.
@@ -107,9 +110,8 @@ function networkProcesses(processes = '/proc') {
 	if (!fs.existsSync(processes)) return null;
 	return fs.readdirSync(processes).filter((entry) => {
 		try {
-			return (
-				fs.readFileSync(path.join(processes, entry, 'comm'), 'utf8').trim() === NETWORK_PROCESS
-			);
+			const name = fs.readFileSync(path.join(processes, entry, 'comm'), 'utf8').trim();
+			return NETWORK_PROCESSES.includes(name);
 		} catch {
 			// Not a process, or one that ended since the folder was read.
 			return false;
@@ -126,6 +128,7 @@ function networkProcesses(processes = '/proc') {
  */
 function networkProcessFate(before, after) {
 	if (before === null || after === null) return '';
+	if (before.length === 0) return "\nWebKit's network process was not found before the opening.";
 	const ended = before.filter((pid) => !after.includes(pid));
 	return ended.length > 0
 		? `\nWebKit's network process ended meanwhile (${ended.join(', ')}; now ${after.join(', ') || 'none'}).`

@@ -240,6 +240,9 @@ async function openFormer(context, origin, basePath, { from, target }, givenUp) 
 		const trace = landed === target ? '' : hops.report() + opening + fate();
 		assert.equal(landed, target, where + trace);
 		await fresh.locator(MENU).waitFor({ state: 'attached' });
+		// Closed while its downloads still connect, a page crashes WebKit's network process
+		// (libsoup uses the request it had canceled), and the next opening pays for it.
+		await fresh.waitForLoadState('networkidle');
 		return '';
 	} finally {
 		await fresh.close();
