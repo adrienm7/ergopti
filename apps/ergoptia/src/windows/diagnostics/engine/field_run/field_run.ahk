@@ -1013,10 +1013,13 @@ FieldRun_InterruptedRun(Results, Spec) {
 			break
 		}
 	}
-	Named := Cause.Get("step", "")
-	for Position, Id in Accepted["steps"]
-		if Id == Named
-			Index := Position, Step := Id
+	; Without a step the marker names none: an empty text would match an empty step
+	Named := Cause.Get("step", "none")
+	if (Named is String) && Named != "none" {
+		for Position, Id in Accepted["steps"]
+			if (Id is String) && Id == Named
+				Index := Position, Step := Id
+	}
 	return Map("request_id", Latest, "dir", Dir, "index", Index, "step", Step, "total", Accepted["steps"].Length,
 		"kind", Cause.Get("kind", "lost"), "reason", Cause.Get("reason", "no_teardown"), "done", Done)
 }

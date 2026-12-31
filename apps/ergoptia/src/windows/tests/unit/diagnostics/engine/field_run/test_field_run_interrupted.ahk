@@ -96,6 +96,24 @@ _FRI_DoneMarkers() {
 }
 Test("field run interrupted: only an untold interrupted run is told", _FRI_DoneMarkers)
 
+; A damaged accepted file can hold an empty step name, or a number. The answers are
+; those of the shared finder (field_run_in_app_behaviour_contract.lua, same cases).
+_FRI_DamagedSteps() {
+	Folder := _FRI_Folder()
+	try {
+		for Row in [["", 1, "a"], ['"cause":{"kind":"quit"}', 1, "a"], ['"cause":{"kind":"quit","step":3}', 1, "a"],
+				['"cause":{"kind":"quit","step":"3"}', 1, "a"], ['"cause":{"kind":"quit","step":""}', 2, ""]] {
+			Dir := _FRI_Run(Folder, "app-" . A_Index, Row[1] == "" ? "" : '{"interrupted":true,' . Row[1] . '}')
+			FileDelete(Dir . "\accepted.json")
+			FileAppend('{"steps":["a","",3]}', Dir . "\accepted.json", "UTF-8-RAW")
+			Run := _FRI_Find(Folder)
+			AssertEqual(Row[2] . "|" . Row[3], Run["index"] . "|" . Run["step"], "<" . Row[1] . ">")
+		}
+	} finally
+		DirDelete(Folder, true)
+}
+Test("field run interrupted: a marker that names no step points at none (interrupted-empty-step)", _FRI_DamagedSteps)
+
 _FRI_Reported() {
 	Spec := _FRI_Spec()
 	Old := Map("request_id", "app-1", "interrupted", 1, "verdicts", [], "counts", [], "order", Map(), "extra", "kept")

@@ -208,6 +208,18 @@ local function finding_cases()
 		local partial = find(world({ interrupted = true, cause = {} }))
 		helpers.assert_eq({ partial.kind, partial.reason }, { "lost", "no_teardown" })
 	end)
+
+	-- The Windows finder (FieldRun_InterruptedRun) replays the same cases.
+	helpers.it("a done file that names no step points at none, whatever the accepted file holds", function()
+		local cases = { { nil, 1, "a" }, { { kind = "quit" }, 1, "a" }, { { kind = "quit", step = 3 }, 1, "a" },
+			{ { kind = "quit", step = "3" }, 1, "a" }, { { kind = "quit", step = "" }, 2, "" } }
+		for position, case in ipairs(cases) do
+			local damaged = world(case[1] and { interrupted = true, cause = case[1] }, {})
+			damaged.files[DIR .. "/accepted.json"] = { steps = { "a", "", 3 } }
+			local run = find(damaged)
+			helpers.assert_eq({ run.index, run.step }, { case[2], case[3] }, "case " .. position)
+		end
+	end)
 end
 
 --- Registers cases of "in-app field run: the run a dead driver left".
