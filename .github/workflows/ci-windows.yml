@@ -755,6 +755,14 @@ jobs:
           check-latest: false
           cache: false
 
+      - name: Run the Go tests only Windows builds
+        if: matrix.lot == 'Native cohorts and contracts'
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          node tools/test/run-go-proxy-relay.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run the proxy relay end to end through the fake network
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
@@ -765,8 +773,6 @@ jobs:
           if (-not $ahk) { throw "AutoHotkey64.exe not found." }
           $env:ERGOPTI_AHK_EXE = $ahk
           node tools/test/test-windows-proxy-relay-e2e.cjs --required
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/test/run-go-proxy-relay.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/test/test-windows-proxy-override-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
