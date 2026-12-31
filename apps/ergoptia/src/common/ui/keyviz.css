@@ -62,7 +62,9 @@
 	--keyviz-glow-right-middle: #8bb543;
 	--keyviz-glow-right-ring: #14c09b;
 	--keyviz-glow-right-pinky: #19b7d7;
-	--keyviz-key-min: 46px;
+	/* The narrowest pitch of the keys: less the gap between two, their caps keep the
+	   44 px of a target (WCAG 2.5.5); a page whose keys are not touched may set less. */
+	--keyviz-key-min: 3.1rem;
 	color: var(--keyviz-text);
 	font-family: var(--keyviz-font);
 	position: relative;
