@@ -17,3 +17,4 @@ notes since the last prerelease, a stable release every note since the last stab
 - Windows: quitting or reloading Ergoptia while one of its windows was opening could crash it.
 - Linux: the command and the systemd user service are now called `ergoptia`. Your start-at-login choice is kept, and the former command `ergopti-hotstrings` still works. If you set up the service yourself, use `systemctl --user status ergoptia` from now on.
 - Linux, if you go back to a version before 2.0.0 after installing with `install.sh`: Ergoptia keeps starting at login as you chose, but that version's menu always shows "Start at login" as off, and its uninstaller refuses to run. To change the choice or to uninstall, install 2.0.0 or later again first.
+- Personal hotstrings: their window is new, with several displays to choose from in its options. The former "compact" display is not carried over: choose the one you prefer again.
