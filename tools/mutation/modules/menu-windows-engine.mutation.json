@@ -1498,6 +1498,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, GroupBuilders := \"\", ListProviders := \"\", Commands := \"\", StateGetters := \"\", TargetMenu := unset, GroupDisabled := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An omitted value that is no Map finds no provider: the one place that reads the providers asks `ListProviders is Map` first, and reports the list without a provider in the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if Pair[1] != Pair[2] || !Guard.Call(Pair[1])",
 			"original": "1",
 			"replacement": "2",
