@@ -68,7 +68,7 @@ class EmulationPickerSession {
 		if Action != "choose" || Token !== this.Token || !(this.Offered is Array)
 			return Ignored
 		Id := Message.Get("id", "")
-		; A greyed choice (a saved layout Windows cannot emulate) is shown, never chosen.
+		; A grayed choice (a saved layout Windows cannot emulate) is shown, never chosen.
 		Offered := false
 		for Choice in this.Offered
 			Offered := Offered || (Id is String && Choice["id"] == Id && !Choice.Get("disabled", false))

@@ -71,7 +71,7 @@ LLM_Menu_CancelEnableAdmission() {
 	Request["active"] := false
 	AuxOwner := Request.Get("aux", 0)
 	; A native delivery ticket can retain this inactive caller as cleanup drains.
-	; Release the caller's reverse ownership before cancelling native custody.
+	; Release the caller's reverse ownership before canceling native custody.
 	Request["aux"] := 0
 	if AuxOwner is Map
 		LLM_AuxRetirePrefix("ollama_enable_admission")

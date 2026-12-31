@@ -90,7 +90,7 @@ guest 'apt-get update -qq'
 # Only what the installer and the scenarios read from a checkout.
 tar -C "${REPO_ROOT}" -czf src.tgz "${P_ERGOPTIA_LINUX}" "${P_ERGOPTIA_SHARED}" \
 	"${P_LAYOUTS_REGISTRY}" package.json manifest "${P_TOOLS_LIB}/_generated" \
-	"${P_TOOLS_BUILD}/build-linux-native-output.sh" "${P_TOOLS}/control"
+	"${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${P_TOOLS}/control"
 scp "${SSH_OPTS[@]}" -P "${SSH_PORT}" src.tgz root@127.0.0.1:/root/src.tgz
 guest 'rm -rf /src && mkdir /src && tar -xzf /root/src.tgz -C /src'
 

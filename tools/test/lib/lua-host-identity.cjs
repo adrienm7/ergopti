@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { PIN_PATH, sourceFingerprint } = require('../../build/build-lua-export-host.cjs');
+const { PIN_PATH, sourceFingerprint } = require('../../build/linux/build-lua-export-host.cjs');
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
@@ -35,7 +35,7 @@ function checkLuaHost({ name, source, title, absent }) {
 	const vendor = repoPaths.abs('ergoptia.windows', 'vendor');
 	const identityFile = path.join(vendor, `${name}.json`);
 	const exe = path.join(vendor, `${name}.exe`);
-	const manifest = repoPaths.abs('tools.build', 'windows_bundle_manifest.json');
+	const manifest = repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json');
 	const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));
 	// The names of the bundle's required files: a listed one that is absent fails the build.
 	const required = new Set(

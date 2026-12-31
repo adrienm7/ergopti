@@ -237,7 +237,7 @@ test('the begin receipt is read under its own smaller bound', (t) => {
 
 test('the command line hands its arguments to main and exits with the verdict', () => {
 	const probe = require.resolve('./lib/git-probe.cjs');
-	const result = h.cli('item36_xctest_evidence.cjs', ['begin', r.CANDIDATE, 'never'], {
+	const result = h.cli('macos/xctest/item36_xctest_evidence.cjs', ['begin', r.CANDIDATE, 'never'], {
 		preload: [probe]
 	});
 	assert.equal(result.status, 1);

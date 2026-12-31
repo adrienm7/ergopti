@@ -4,7 +4,7 @@
 ; MODULE: Bundle Exclusion Invariants Test
 ; DESCRIPTION:
 ; Verifies that machine-specific runtime files are excluded from the static
-; bundle declared by tools/build/windows_bundle_manifest.json. Embedding these
+; bundle declared by tools/build/windows/windows_bundle_manifest.json. Embedding these
 ; files would bake a developer-machine absolute path into every distributed EXE,
 ; causing the forwarding stub (personal_shortcuts.ahk) or the config-dir
 ; override (paths.toml) to point at a non-existent path on any other install.
@@ -35,7 +35,7 @@
 ; =====================================
 
 _MetaCheckBundleExclusions() {
-	ManifestPath := RepoPaths.Abs("tools.build") . "\windows_bundle_manifest.json"
+	ManifestPath := RepoPaths.Abs("tools.build") . "\windows\windows_bundle_manifest.json"
 
 	; The suite runs from a checkout, which always has the manifest: a missing
 	; one fails here instead of passing without checking anything.

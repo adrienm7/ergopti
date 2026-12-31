@@ -15,8 +15,8 @@ import types
 from installed_target_reader import MetadataRefused, read_bundle, resolution_path
 
 DEPENDENCIES = {
-    "tools/diagnostics/macos_owned_process.py": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "tools/diagnostics/apple_shortcuts_probe/run_probe.py": "b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e",
+    "tools/diagnostics/macos/processes/macos_owned_process.py": "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b",
+    "tools/diagnostics/apple_shortcuts_probe/run_probe.py": "9ead7a28542f9ef415ea3a5b34d457e0a884cd57e3e0b931ab1b61586b0555d1",
 }
 
 
@@ -282,7 +282,9 @@ def main():
     ):
         raise MetadataRefused("resolver_source")
     root = args.source_root.absolute()
-    ownership = load_original(root, "tools/diagnostics/macos_owned_process.py", "installed_owner")
+    ownership = load_original(
+        root, "tools/diagnostics/macos/processes/macos_owned_process.py", "installed_owner"
+    )
     probe = load_original(
         root, "tools/diagnostics/apple_shortcuts_probe/run_probe.py", "installed_capture"
     )

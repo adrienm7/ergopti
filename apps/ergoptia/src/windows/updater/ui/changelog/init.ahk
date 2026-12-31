@@ -449,7 +449,7 @@ _CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {
  *
  * Flushing the queue LATCHES _CLW_Ready, and no later message re-triggers the
  * fetch — so an entry point that flushed without fetching left the window
- * permanently empty, styled and localised but with no releases in it. That is
+ * permanently empty, styled and localized but with no releases in it. That is
  * the exact defect the model browser hit and fixed by routing both of its entry
  * points through a single handler (_LLM_MBW_OnPageReady); the two paths here go
  * through this one for the same reason.

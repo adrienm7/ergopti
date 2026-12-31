@@ -314,13 +314,13 @@ async function run({
 		delete env.LUA_CPATH;
 
 		const inputs = [
-			'{tools.build}/stage-linux-network-runtime.py',
+			'{tools.build}/linux/network-runtime/stage-linux-network-runtime.py',
 			'{tools.lib}/host/git_bash.py',
 			'{tools.test}/run-linux-managed-http-phase.py',
 			'{tools}/__init__.py',
 			SNAPSHOT_HELPER,
 			'{tools.lib}/host/git-bash.cjs',
-			'{tools.build}/build-linux-native-output.sh',
+			'{tools.build}/linux/build-linux-native-output.sh',
 			'{tools.test}/run-linux-managed-http-native.cjs',
 			'{tools.test}/run-linux-updater-archive-native.cjs',
 			'{tools.test}/run-linux-updater-temp-native.cjs',
@@ -463,7 +463,7 @@ async function run({
 		await child(
 			bash,
 			[
-				path.join(clone, repoPaths.expand('{tools.build}/build-linux-native-output.sh')),
+				path.join(clone, repoPaths.expand('{tools.build}/linux/build-linux-native-output.sh')),
 				'--source-directory',
 				sourceDirectory,
 				'--output-directory',

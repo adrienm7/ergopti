@@ -47,7 +47,7 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 8a26e85e4db7 -->
+<!-- translates: 8b26b88088b1 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.
@@ -56,12 +56,12 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
 - `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La
-  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
+  commande `node tools/build/generators/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
   `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.
 - `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à
   l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.
 - `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande
-  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.
+  `node tools/build/generators/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.
   À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.
 
 Ces fichiers ne sont pas montés dans les applications d’ordinateur.
@@ -85,9 +85,9 @@ s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: e1b500b0d674 -->
+<!-- translates: 4862b165b2db -->
 
 - Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à
-  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.
+  `tools/build/generators/build-dictionaries.cjs` à la lire, puis reconstruire.
 - Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans
   `tests/common/unit/dictionary_vectors.json`.

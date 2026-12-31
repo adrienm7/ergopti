@@ -39,8 +39,8 @@ const macRole = require('./fixtures/macos-stage-source.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'));
-const { minimumOf } = require('../build/release-minimum-system.cjs');
+const Cask = require(path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs'));
+const { minimumOf } = require('../build/release/release-minimum-system.cjs');
 // The documents name the settled cask (manifest target) before the rename flip
 // reaches the generated names, and the current one after it.
 const appNames = require('#products').manifest.products.app;
@@ -49,7 +49,7 @@ const documentedToken = (entry) => entry.token.replace(Cask.TOKEN_BASE, DOCUMENT
 
 const BUILD_SCRIPT = require(
 	path.join(ROOT, 'tools', 'lib', 'product/shell-identifiers.cjs')
-).expandIdentifiers(readSpelled(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh')));
+).expandIdentifiers(readSpelled(path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh')));
 // Release (tag, feed, cask and notes) runs in ci-release.yml.
 // The release publishes through the shared publication action (c05264e217),
 // which renders the cask and writes the release notes.
@@ -131,12 +131,16 @@ check('a renamed cask maps every channel of the former token to the current one'
 });
 
 check('the release workflow writes the cask renames into the tap it publishes', () => {
-	assert.ok(WORKFLOW.includes('renames=$(node tools/build/homebrew-cask.cjs --renames "$tap")'));
+	assert.ok(
+		WORKFLOW.includes(
+			'renames=$(node tools/build/macos/release/homebrew-cask.cjs --renames "$tap")'
+		)
+	);
 	assert.ok(WORKFLOW.includes('git -C "$tap" add -- "$cask" ${renames:+"$renames"}'));
 });
 
 check('every released cask declares the minimum macOS as an unquoted symbol', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	for (const tag of ['v0.0.0-dev.142', 'v1.2.3']) {
 		for (const archive of publication.bindings()) {
 			const cask = Cask.renderCask(tag, SHA, archive.name);
@@ -233,8 +237,12 @@ check('bundle names match build_macos_app.sh', () => {
 check(
 	'the release workflow runs the generator on the published asset and the docs name its tap',
 	() => {
-		assert.ok(WORKFLOW.includes('node tools/build/homebrew-cask.cjs "$TAG" "$sha" "$tap"'));
-		assert.ok(WORKFLOW.includes('node tools/build/macos-release-publication.cjs download'));
+		assert.ok(
+			WORKFLOW.includes('node tools/build/macos/release/homebrew-cask.cjs "$TAG" "$sha" "$tap"')
+		);
+		assert.ok(
+			WORKFLOW.includes('node tools/build/macos/release/macos-release-publication.cjs download')
+		);
 		assert.ok(WORKFLOW.includes('"$tap" "$archive"'));
 		const tap = WORKFLOW.match(
 			/TAP_REPOSITORY: \$\{\{ github\.repository_owner \}\}\/(homebrew-[a-z-]+)/
@@ -256,7 +264,11 @@ check(
 );
 
 check('the release notes name the released channel cask and every channel token', () => {
-	assert.ok(WORKFLOW.includes('cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"'));
+	assert.ok(
+		WORKFLOW.includes(
+			'cask="$(node tools/build/macos/release/homebrew-cask.cjs --token "$CHANNEL")"'
+		)
+	);
 	assert.ok(WORKFLOW.includes('brew install --cask ${cask}'));
 	assert.ok(WORKFLOW.includes('brew tap ${GITHUB_REPOSITORY_OWNER}/ergopti'));
 	for (const entry of Cask.caskChannels()) {
@@ -280,7 +292,12 @@ check('the CLI writes the cask into the tap checkout', () => {
 	try {
 		const run = spawnSync(
 			process.execPath,
-			[path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'), 'v0.0.0-dev.142', SHA, tap],
+			[
+				path.join(ROOT, 'tools', 'build', 'macos/release/homebrew-cask.cjs'),
+				'v0.0.0-dev.142',
+				SHA,
+				tap
+			],
 			{ encoding: 'utf8' }
 		);
 		assert.strictEqual(run.status, 0, run.stderr);
@@ -307,7 +324,7 @@ check('Ruby parses both casks', () => {
 });
 
 check('an admitted preferred name remains coupled to its independent hash', () => {
-	const publication = require('../build/macos-release-publication.cjs');
+	const publication = require('../build/macos/release/macos-release-publication.cjs');
 	const preferred = publication.bindings()[0];
 	const crypto = require('node:crypto');
 	const tap = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-preferred-cask-'));
@@ -321,7 +338,7 @@ check('an admitted preferred name remains coupled to its independent hash', () =
 		const result = spawnSync(
 			process.execPath,
 			[
-				path.join(ROOT, 'tools/build/homebrew-cask.cjs'),
+				path.join(ROOT, 'tools/build/macos/release/homebrew-cask.cjs'),
 				'v0.0.0-dev.142',
 				actualHash,
 				tap,
@@ -338,7 +355,10 @@ check('an admitted preferred name remains coupled to its independent hash', () =
 });
 
 check('portable Brew ownership controls remain registered and mandatory', () => {
-	const controls = path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance_test.py');
+	const controls = path.join(
+		ROOT,
+		'tools/diagnostics/macos/update/tests/macos_brew_archive_acceptance_test.py'
+	);
 	const result = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [controls], {
 		cwd: ROOT,
 		encoding: 'utf8',
@@ -358,10 +378,10 @@ check(
 	'owned AppleEvent compile boundary uses declared 64-bit dispatch and actual selected tools',
 	() => {
 		const receiver = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+			path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 		);
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		assert.match(
 			receiver,
@@ -457,12 +477,12 @@ check(
 		assert.strictEqual(typeof pairRecipe, 'string');
 		assert.strictEqual(
 			require('node:crypto').createHash('sha256').update(pairRecipe).digest('hex'),
-			'31e50ced3bd9fa1012a51113b601a38da098c7fbd6bc1dba288ac6b27defbf3d',
+			'a404a443b11a547162bf2a5d682268c03fbc57aa636de8038439c38c144a48ff',
 			'the unique active pair builder must retain its exact compiler/signature/nonce recipe'
 		);
 		assert.match(
 			pairRecipe,
-			/\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(repository \/ "tools\/diagnostics\/native_appleevent_probe_pair\.m"\)/
+			/\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(repository \/ "tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m"\)/
 		);
 		assert.match(
 			boundary,
@@ -474,17 +494,17 @@ check(
 
 check('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {
 	const diagnostic = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-	const protocol = diagnostic('native_appleevent_probe_protocol.h');
+	const protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');
 	assert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \(\(AEEventClass\)0x45675062u\)/);
 	assert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \(\(AEEventID\)0x6e6f6e63u\)/);
 	for (const role of ['sender', 'receiver']) {
-		const source = diagnostic('native_appleevent_probe_' + role + '.c');
+		const source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');
 		assert.match(source, /#include "native_appleevent_probe_protocol\.h"/);
 		assert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);
 		assert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);
 		assert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);
 	}
-	const controls = diagnostic('native_appleevent_registration_test.m');
+	const controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');
 	assert.match(controls, /assert\(probe_class != kCoreEventClass\);/);
 	assert.match(controls, /AECreateAppleEvent\(probe_class, probe_event, &address,/);
 	assert.match(controls, /AEGetAttributePtr\(&event, keyEventClassAttr, typeType,/);
@@ -493,28 +513,31 @@ check('owned AppleEvent probe constructs the shared private SDK event before any
 		controls,
 		/assert_private_probe_event\(\);\s*puts\("native_appkit_registration_controls=6"\);/
 	);
-	const helper = diagnostic('macos_brew_archive_acceptance.py');
+	const helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');
 	assert.match(
 		helper,
 		/registration_controls\.stdout\s*==\s*"native_appkit_registration_controls=6\\nnative_private_appleevent_controls=1\\nnative_sender_registration_controls=6\\nnative_sender_identity_controls=7\\n"/
 	);
-	assert.match(helper, /"tools\/diagnostics\/native_appleevent_probe_protocol\.h",/);
+	assert.match(
+		helper,
+		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_protocol\.h",/
+	);
 });
 
 check('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {
 	const diagnostic = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-	const pair = diagnostic('native_appleevent_probe_pair.m');
+	const pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');
 	for (const role of ['receiver', 'sender']) {
 		assert.match(pair, new RegExp('#define main owned_' + role + '_entry'));
 		assert.match(pair, new RegExp('#include "native_appleevent_probe_' + role + '\\.c"'));
 		assert.match(pair, new RegExp('return owned_' + role + '_entry\\(argc - 1, argv \\+ 1\\);'));
 	}
-	const sender = diagnostic('native_appleevent_probe_sender.c');
+	const sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');
 	assert.match(sender, /parsed > INT_MAX \|\| parsed == getpid\(\)/);
 	assert.match(sender, /nonce_observation\.matches = read == noErr/);
 	assert.match(sender, /kAEWaitReply \| kAENeverInteract \| kAEDoNotPromptForUserConsent/);
 	assert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);
-	const helper = diagnostic('macos_brew_archive_acceptance.py');
+	const helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');
 	assert.match(
 		helper,
 		/executables = _build_appleevent_pair\(children, repository, root, compiler, nonce\)/
@@ -524,11 +547,16 @@ check('owned AppleEvent roles use one image without replacing non-self nonce adm
 		/receiver = children\.start\(\s*\[\*executables\["receiver"\], str\(ready\), str\(marker\), nonce\]\s*\)/
 	);
 	assert.match(helper, /sender = \[\*executables\["sender"\], str\(receiver\.pid\), nonce\]/);
-	assert.match(helper, /"tools\/diagnostics\/native_appleevent_probe_pair\.m",/);
+	assert.match(
+		helper,
+		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m",/
+	);
 });
 
 check('owned AppleEvent liveness refusal preserves its nonreaping numeric observation', () => {
-	const helper = readSpelled(path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py'));
+	const helper = readSpelled(
+		path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
+	);
 	const begin = helper.indexOf('    def same_live_receiver(checkpoint):');
 	assert.ok(begin >= 0);
 	const observation = helper.slice(begin, helper.indexOf('    deadline = ', begin));
@@ -553,9 +581,11 @@ check('owned AppleEvent liveness refusal preserves its nonreaping numeric observ
 });
 
 check('owned registration diagnosis projects only a closed bounded native failure fact', () => {
-	const helper = readSpelled(path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py'));
+	const helper = readSpelled(
+		path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
+	);
 	const receiver = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 	);
 	const begin = helper.indexOf('def appleevent_registration_fact(');
 	assert.ok(begin >= 0);
@@ -588,7 +618,7 @@ check('owned registration diagnosis projects only a closed bounded native failur
 
 check('owned receiver uses guarded AppKit accessory admission without front activation', () => {
 	const receiver = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 	);
 	assert.match(receiver, /admit_appkit\(application\)/);
 	assert.doesNotMatch(receiver, /kProcessTransformToUIElementApplication/);
@@ -616,10 +646,10 @@ check(
 	'owned sender reports closed reply facts without weakening nonce or refusal admission',
 	() => {
 		const sender = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_sender.c')
+			path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c')
 		);
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		assert.match(
 			sender,
@@ -658,7 +688,7 @@ check(
 	'failed AppleEvent send observes only its exact retained target and preserves primary refusal',
 	() => {
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		const begin = helper.indexOf('def run_appleevent_sender_observed(');
 		const end = helper.indexOf('def native_compiler(', begin);
@@ -689,17 +719,17 @@ check(
 
 check('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {
 	const diagnostic = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-	const protocol = diagnostic('native_appleevent_probe_protocol.h');
+	const protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');
 	assert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \(\(AEEventClass\)0x45675062u\)/);
 	assert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \(\(AEEventID\)0x6e6f6e63u\)/);
 	for (const role of ['sender', 'receiver']) {
-		const source = diagnostic('native_appleevent_probe_' + role + '.c');
+		const source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');
 		assert.match(source, /#include "native_appleevent_probe_protocol\.h"/);
 		assert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);
 		assert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);
 		assert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);
 	}
-	const controls = diagnostic('native_appleevent_registration_test.m');
+	const controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');
 	assert.match(controls, /assert\(probe_class != kCoreEventClass\);/);
 	assert.match(controls, /AECreateAppleEvent\(probe_class, probe_event, &address,/);
 	assert.match(controls, /AEGetAttributePtr\(&event, keyEventClassAttr, typeType,/);
@@ -708,23 +738,26 @@ check('owned AppleEvent probe constructs the shared private SDK event before any
 		controls,
 		/assert_private_probe_event\(\);\s*puts\("native_appkit_registration_controls=6"\);/
 	);
-	const helper = diagnostic('macos_brew_archive_acceptance.py');
+	const helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');
 	assert.match(
 		helper,
 		/registration_controls\.stdout\s*==\s*"native_appkit_registration_controls=6\\nnative_private_appleevent_controls=1\\nnative_sender_registration_controls=6\\nnative_sender_identity_controls=7\\n"/
 	);
-	assert.match(helper, /"tools\/diagnostics\/native_appleevent_probe_protocol\.h",/);
+	assert.match(
+		helper,
+		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_protocol\.h",/
+	);
 });
 
 check('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {
 	const diagnostic = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-	const pair = diagnostic('native_appleevent_probe_pair.m');
+	const pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');
 	for (const role of ['receiver', 'sender']) {
 		assert.match(pair, new RegExp('#define main owned_' + role + '_entry'));
 		assert.match(pair, new RegExp('#include "native_appleevent_probe_' + role + '\\.c"'));
 		assert.match(pair, new RegExp('return owned_' + role + '_entry\\(argc - 1, argv \\+ 1\\);'));
 	}
-	const sender = diagnostic('native_appleevent_probe_sender.c');
+	const sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');
 	assert.match(sender, /parsed > INT_MAX \|\| parsed == getpid\(\)/);
 	assert.match(
 		sender,
@@ -732,7 +765,7 @@ check('owned AppleEvent roles use one image without replacing non-self nonce adm
 	);
 	assert.match(sender, /kAEWaitReply \| kAENeverInteract \| kAEDoNotPromptForUserConsent/);
 	assert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);
-	const helper = diagnostic('macos_brew_archive_acceptance.py');
+	const helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');
 	assert.match(
 		helper,
 		/executables = _build_appleevent_pair\(children, repository, root, compiler, nonce\)/
@@ -742,7 +775,10 @@ check('owned AppleEvent roles use one image without replacing non-self nonce adm
 		/receiver = children\.start\(\s*\[\*executables\["receiver"\], str\(ready\), str\(marker\), nonce\]\s*\)/
 	);
 	assert.match(helper, /sender = \[\*executables\["sender"\], str\(receiver\.pid\), nonce\]/);
-	assert.match(helper, /"tools\/diagnostics\/native_appleevent_probe_pair\.m",/);
+	assert.match(
+		helper,
+		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m",/
+	);
 });
 
 check('native XCTest invokes actual Brew acceptance and requires its complete receipt', () => {
@@ -756,7 +792,7 @@ check('native XCTest invokes actual Brew acceptance and requires its complete re
 		fixture,
 		/func testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState\(\) throws/
 	);
-	assert.match(fixture, /tools\/diagnostics\/macos_brew_archive_acceptance\.py/);
+	assert.match(fixture, /tools\/diagnostics\/macos\/update\/macos_brew_archive_acceptance\.py/);
 	assert.match(fixture, /process\.run\(\)/);
 	assert.match(fixture, /process\.terminationStatus == 0/);
 	assert.match(fixture, /attributes: \[\.posixPermissions: 0o700\]/);
@@ -941,7 +977,7 @@ function nativeHttpClockPipeline(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
@@ -956,7 +992,7 @@ function nativeHttpClockPipeline(workflow, expected) {
 	assert.notStrictEqual(owners[0]['continue-on-error'], true);
 	const script = owners[0].run;
 	const command =
-		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py';
+		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py';
 	assert.ok(script.startsWith('set -euo pipefail\nstatus=0\n'));
 	assert.strictEqual(script.split(command).length - 1, 1);
 	for (const mandatory of [
@@ -980,7 +1016,7 @@ function nativeHttpClockPipeline(workflow, expected) {
 check('shared native process ownership controls remain registered and mandatory', () => {
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
-		[path.join(ROOT, 'tools/diagnostics/macos_owned_process_test.py')],
+		[path.join(ROOT, 'tools/diagnostics/macos/processes/tests/macos_owned_process_test.py')],
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
@@ -1002,7 +1038,7 @@ check('shared native process ownership controls remain registered and mandatory'
 	);
 	nativeHttpClockPipeline(workflow, expectedClockSteps);
 	const command =
-		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py';
+		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py';
 	for (const [job, name] of [
 		['managed-ollama-native', 'Receive actual independent managed HTTP native clients'],
 		['launcher-native', 'Receive actual managed HTTP native clients']
@@ -1013,7 +1049,7 @@ check('shared native process ownership controls remain registered and mandatory'
 		if (job === 'managed-ollama-native') {
 			// Clock evidence adds capture custody, while all three original commands remain unique.
 			for (const originalCommand of [
-				'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py',
+				'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py',
 				'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only',
 				'"$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
 			])
@@ -1141,7 +1177,7 @@ check(
 	'owned AppleEvent failed sender diagnostics preserve scalar privacy and exact receiver ownership',
 	() => {
 		const diagnostic = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-		const sender = diagnostic('native_appleevent_probe_sender.c');
+		const sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');
 		const emission = sender.slice(
 			sender.indexOf('static void emit_sender_diagnostic'),
 			sender.indexOf('\n}\n', sender.indexOf('static void emit_sender_diagnostic')) + 3
@@ -1160,7 +1196,7 @@ check(
 		);
 		assert.match(failure, /emit_sender_diagnostic\(status,/);
 		assert.match(failure, /else \{\s*printf\("native_appleevent_status=%d/);
-		const helper = diagnostic('macos_brew_archive_acceptance.py');
+		const helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');
 		assert.match(
 			helper,
 			/children\.groups\.get\(receiver\) is group\s+and group\.process is receiver/
@@ -1183,10 +1219,10 @@ check(
 	'sender-owned delivery snapshots never change consent-step admission or parent lifetime',
 	() => {
 		const sender = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_sender.c')
+			path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c')
 		);
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		const marker = sender.slice(
 			sender.indexOf('static const char *owned_delivery_marker_snapshot('),
@@ -1224,9 +1260,11 @@ check(
 // SENDER_INTERNAL_MARKER_DIAGNOSTIC_END
 
 check('owned AppKit readiness diagnosis preserves native enum and refusal authority', () => {
-	const helper = readSpelled(path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py'));
+	const helper = readSpelled(
+		path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
+	);
 	const receiver = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 	);
 	assert.match(
 		receiver,
@@ -1249,9 +1287,11 @@ check('owned AppKit readiness diagnosis preserves native enum and refusal author
 
 check('refused AppKit policy snapshots never grant readiness', () => {
 	const receiver = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 	);
-	const helper = readSpelled(path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py'));
+	const helper = readSpelled(
+		path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
+	);
 	const registration = receiver.slice(
 		receiver.indexOf('ProcessSerialNumber serial;'),
 		receiver.indexOf('const AEEventHandlerUPP handler')
@@ -1285,12 +1325,14 @@ check('refused AppKit policy snapshots never grant readiness', () => {
 
 check('existing accessory AppKit state is freshly confirmed without a modifying setter', () => {
 	const receiver = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_receiver.c')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_receiver.c')
 	);
 	const controls = readSpelled(
-		path.join(ROOT, 'tools/diagnostics/native_appleevent_registration_test.m')
+		path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_registration_test.m')
 	);
-	const helper = readSpelled(path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py'));
+	const helper = readSpelled(
+		path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
+	);
 	const portable = readSpelled(
 		path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance_test.py')
 	);
@@ -1373,10 +1415,10 @@ check(
 	'failed native AppleEvent permission observations never alter admission or ask for consent',
 	() => {
 		const sender = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/native_appleevent_probe_sender.c')
+			path.join(ROOT, 'tools/diagnostics/macos/apple-events/native_appleevent_probe_sender.c')
 		);
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		function assertNonpromptObservation(source) {
 			const executable = source.replace(
@@ -1446,8 +1488,8 @@ check(
 
 check('AppleEvent boundary proves the deny rule without consent or delivery', () => {
 	const source = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-	const helper = source('macos_brew_archive_acceptance.py');
-	const sender = source('native_appleevent_probe_sender.c');
+	const helper = source('macos/update/macos_brew_archive_acceptance.py');
+	const sender = source('macos/apple-events/native_appleevent_probe_sender.c');
 	function assertConsentFree(candidate) {
 		const begin = candidate.helper.indexOf('def _admit_appleevent_boundary(');
 		const end = candidate.helper.indexOf('def admit_brew(', begin);
@@ -1545,7 +1587,7 @@ check(
 	'composed native sender reuses one receiver observation and retains both bounded refusals',
 	() => {
 		const helper = readSpelled(
-			path.join(ROOT, 'tools/diagnostics/macos_brew_archive_acceptance.py')
+			path.join(ROOT, 'tools/diagnostics/macos/update/macos_brew_archive_acceptance.py')
 		);
 		function assertComposition(source) {
 			const start = source.indexOf('def _observe_sender_failure(');
@@ -1600,10 +1642,10 @@ check(
 	'sender AppKit experiment preserves nonce admission and closed signed identity metadata',
 	() => {
 		const read = (name) => readSpelled(path.join(ROOT, 'tools/diagnostics', name));
-		const sender = read('native_appleevent_probe_sender.c');
-		const helper = read('macos_brew_archive_acceptance.py');
-		const controls = read('native_appleevent_registration_test.m');
-		const pair = read('native_appleevent_probe_pair.m');
+		const sender = read('macos/apple-events/native_appleevent_probe_sender.c');
+		const helper = read('macos/update/macos_brew_archive_acceptance.py');
+		const controls = read('macos/apple-events/native_appleevent_registration_test.m');
+		const pair = read('macos/apple-events/native_appleevent_probe_pair.m');
 		const admission = sender.slice(
 			sender.indexOf('static int admit_sender_appkit('),
 			sender.indexOf('static int observe_sender_policy(')
@@ -1692,7 +1734,7 @@ check('the native HTTP step runs its three mandatory owners, once each', () => {
 		(step) => step.name === 'Receive actual independent managed HTTP native clients'
 	).run;
 	for (const command of [
-		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"',
+		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"',
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"',
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"'
 	])

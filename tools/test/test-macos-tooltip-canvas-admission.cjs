@@ -127,7 +127,7 @@ assert.ok(acquire.includes('codesign --verify --strict --deep'));
 assert.ok(acquire.includes('codesign --display --verbose=4'));
 assert.ok(acquire.includes('spctl --assess --type execute --verbose=4'));
 assert.ok(observe.includes('git rev-parse HEAD'));
-assert.ok(observe.includes('python3 tools/diagnostics/macos_tooltip_canvas.py'));
+assert.ok(observe.includes('python3 tools/diagnostics/macos/windows/macos_tooltip_canvas.py'));
 assert.ok(observe.includes('--repo "$PWD"'));
 assert.ok(observe.includes('--app "$RUNNER_TEMP/tooltip-hammerspoon/Hammerspoon.app"'));
 assert.doesNotMatch(canvas, /tccutil|continue-on-error:\s*true|if:\s*false|\|\|\s*true/);
@@ -213,7 +213,7 @@ assert.deepEqual(calls[0][1], [
 	'unittest',
 	'discover',
 	'-s',
-	'tools/diagnostics',
+	'tools/diagnostics/macos/windows/tests',
 	'-p',
 	'macos_tooltip_canvas_test.py',
 	'-v'
@@ -225,7 +225,7 @@ assert.deepEqual(calls[1][1], [
 	'unittest',
 	'discover',
 	'-s',
-	'tools/diagnostics',
+	'tools/diagnostics/macos/windows/tests',
 	'-p',
 	'macos_webview_binding_test.py',
 	'-v'
@@ -235,7 +235,7 @@ assert.deepEqual(calls[2][1], [
 	'unittest',
 	'discover',
 	'-s',
-	'tools/diagnostics',
+	'tools/diagnostics/macos/windows/tests',
 	'-p',
 	'macos_action_picker_pool_test.py',
 	'-v'
@@ -251,7 +251,7 @@ for (const [offset, script] of [
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		'tools/diagnostics/macos/windows/tests',
 		'-p',
 		script,
 		'-v'
@@ -260,8 +260,8 @@ for (const [offset, script] of [
 }
 assert.deepEqual(calls[6].slice(0, 2), ['luajit', ['-v']]);
 for (const [offset, script] of [
-	[7, 'macos_layout_manager_pool_observer_test.lua'],
-	[9, 'macos_permission_dialog_pool_observer_test.lua']
+	[7, 'macos/windows/tests/macos_layout_manager_pool_observer_test.lua'],
+	[9, 'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua']
 ]) {
 	for (const [index, order] of ['forward', 'reverse'].entries()) {
 		assert.equal(calls[offset + index][0], 'luajit');
@@ -324,8 +324,8 @@ for (const [script, count] of [
 		);
 }
 for (const script of [
-	'macos_layout_manager_pool_observer_test.lua',
-	'macos_permission_dialog_pool_observer_test.lua'
+	'macos/windows/tests/macos_layout_manager_pool_observer_test.lua',
+	'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua'
 ]) {
 	for (const order of ['forward', 'reverse']) {
 		for (const receipt of [
@@ -471,32 +471,32 @@ for (const receipt of [
 
 assert.equal(GATE_COMMANDS['macos-tooltip-canvas'].npm, 'test:macos-tooltip-canvas');
 for (const file of [
-	'tools/diagnostics/macos_tooltip_canvas.py',
-	'tools/diagnostics/macos_tooltip_canvas.lua',
-	'tools/diagnostics/macos_tooltip_canvas_observer.py',
-	'tools/diagnostics/macos_tooltip_canvas_test.py',
-	'tools/diagnostics/macos_webview_binding.lua',
-	'tools/diagnostics/macos_webview_binding.py',
-	'tools/diagnostics/macos_webview_binding_test.py',
-	'tools/diagnostics/macos_webview_raw_delete.lua',
-	'tools/diagnostics/macos_action_picker_pool.lua',
-	'tools/diagnostics/macos_action_picker_pool.py',
-	'tools/diagnostics/macos_action_picker_pool_observer.lua',
-	'tools/diagnostics/macos_action_picker_pool_test.py',
-	'tools/diagnostics/macos_layout_manager_pool.lua',
-	'tools/diagnostics/macos_layout_manager_pool.py',
-	'tools/diagnostics/macos_layout_manager_pool_test.py',
-	'tools/diagnostics/macos_layout_manager_pool_observer.lua',
-	'tools/diagnostics/macos_layout_manager_pool_observer_test.lua',
-	'tools/diagnostics/macos_permission_dialog_pool.lua',
-	'tools/diagnostics/macos_permission_dialog_pool.py',
-	'tools/diagnostics/macos_permission_dialog_pool_test.py',
-	'tools/diagnostics/macos_permission_dialog_pool_observer.lua',
-	'tools/diagnostics/macos_permission_dialog_pool_observer_test.lua',
-	'tools/diagnostics/macos_metrics_apps_page.lua',
-	'tools/diagnostics/macos_metrics_apps_page.py',
-	'tools/diagnostics/macos_metrics_apps_page_test.py',
-	'tools/diagnostics/macos_owned_process.py',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas.py',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas.lua',
+	'tools/diagnostics/macos/windows/macos_tooltip_canvas_observer.py',
+	'tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_test.py',
+	'tools/diagnostics/macos/windows/macos_webview_binding.lua',
+	'tools/diagnostics/macos/windows/macos_webview_binding.py',
+	'tools/diagnostics/macos/windows/tests/macos_webview_binding_test.py',
+	'tools/diagnostics/macos/windows/macos_webview_raw_delete.lua',
+	'tools/diagnostics/macos/windows/macos_action_picker_pool.lua',
+	'tools/diagnostics/macos/windows/macos_action_picker_pool.py',
+	'tools/diagnostics/macos/windows/macos_action_picker_pool_observer.lua',
+	'tools/diagnostics/macos/windows/tests/macos_action_picker_pool_test.py',
+	'tools/diagnostics/macos/windows/macos_layout_manager_pool.lua',
+	'tools/diagnostics/macos/windows/macos_layout_manager_pool.py',
+	'tools/diagnostics/macos/windows/tests/macos_layout_manager_pool_test.py',
+	'tools/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua',
+	'tools/diagnostics/macos/windows/tests/macos_layout_manager_pool_observer_test.lua',
+	'tools/diagnostics/macos/windows/macos_permission_dialog_pool.lua',
+	'tools/diagnostics/macos/windows/macos_permission_dialog_pool.py',
+	'tools/diagnostics/macos/windows/tests/macos_permission_dialog_pool_test.py',
+	'tools/diagnostics/macos/windows/macos_permission_dialog_pool_observer.lua',
+	'tools/diagnostics/macos/windows/tests/macos_permission_dialog_pool_observer_test.lua',
+	'tools/diagnostics/macos/windows/macos_metrics_apps_page.lua',
+	'tools/diagnostics/macos/windows/macos_metrics_apps_page.py',
+	'tools/diagnostics/macos/windows/tests/macos_metrics_apps_page_test.py',
+	'tools/diagnostics/macos/processes/macos_owned_process.py',
 	'tools/test/run-macos-tooltip-canvas-tests.cjs'
 ]) {
 	assert(
@@ -508,7 +508,9 @@ for (const file of [
 		`${file}: wiring and independent admission must be selected`
 	);
 }
-assert(selectGates(['tools/diagnostics/macos_action_picker_pool_observer.lua']).has('hs'));
+assert(
+	selectGates(['tools/diagnostics/macos/windows/macos_action_picker_pool_observer.lua']).has('hs')
+);
 assert(selectGates(['.github/workflows/ci-macos.yml']).has('js'));
 console.log(
 	'Mandatory macOS canvas job, inherited desktop evidence and pure Python/Lua observer registration admitted.'

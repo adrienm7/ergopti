@@ -3,7 +3,7 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Source: apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json
-// Run: node tools/build/gen-metrics-category-aliases.cjs
+// Run: node tools/build/generators/gen-metrics-category-aliases.cjs
 // ==========================================
 
 // Every localized spelling of the metrics default category, as page data.

@@ -43,7 +43,7 @@ const { compareKnownDebt, withOrdinals } = require('../../test/lib/known-debt.cj
 
 const POLICY_PATH = path.join(__dirname, 'windows-exe-av-surface.json');
 const SITES_PATH = path.join(__dirname, 'windows-exe-av-sites.json');
-const MANIFEST_PATH = repoPaths.abs('tools.build', 'windows_bundle_manifest.json');
+const MANIFEST_PATH = repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json');
 const RT_RCDATA = 10;
 const SCRIPT_RESOURCE = 1;
 const BUNDLE_RESOURCE = 'BUILD\\STATIC_BUNDLE.ZIP';

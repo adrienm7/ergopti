@@ -13,7 +13,7 @@ package-lock.json
 yarn.lock
 
 # Generated output: its generator owns the bytes and the drift gate compares
-# them (tools/build/generators.cjs lists every output; test-prettier-ignore
+# them (tools/build/generators/generators.cjs lists every output; test-prettier-ignore
 # keeps this list complete).
 **/_generated/
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
@@ -226,6 +226,43 @@ tools/data/check-scans.json
 **/common/layouts/engine/emulation/
 **/common/layouts/engine/layers/
 **/windows/layouts/native/
+**/macos/metrics/ui/
+**/linux/metrics/ui/
+**/windows/metrics/ui/
+**/common/ui/metrics_typing/
+**/common/ui/metrics_typing/_generated/
+**/common/ui/metrics_apps/
+**/common/ui/metrics_answer_parts.js
+**/common/ui/metrics_numbers.js
+**/macos/dictionary/menu_rows.lua
+**/windows/dictionary/menu_rows.ahk
+**/macos/hotstrings/ui/
+**/linux/hotstrings/ui/
+**/windows/hotstrings/ui/
+**/macos/shortcuts/ui/
+**/linux/shortcuts/ui/
+**/windows/shortcuts/ui/
+**/macos/gestures/ui/
+**/linux/gestures/ui/
+**/windows/gestures/ui/
+**/macos/tap_hold/ui/
+**/linux/tap_hold/ui/
+**/windows/tap_hold/ui/
+**/macos/keyboard/ui/
+**/linux/keyboard/ui/
+**/windows/keyboard/ui/
+**/macos/layouts/ui/
+**/linux/layouts/ui/
+**/windows/layouts/ui/
+**/macos/ai/ui/
+**/linux/ai/ui/
+**/windows/ai/ui/
+**/macos/updater/ui/
+**/linux/updater/ui/
+**/windows/updater/ui/
+**/macos/apps/ui/
+**/linux/apps/ui/
+**/windows/apps/ui/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/

@@ -18,8 +18,8 @@ import sys
 import tempfile
 import types
 
-OLD = "d1bcf5e58393f17740dcc4a397bf95a0e20f69cceb06ce8c71b8ad476187ec20"
-HELPER = "efbaa95b6570ddb8680d9bc9eeb76d532f0f8173de44ff4b2586987483a98ce7"
+OLD = "1fc4c2cbb10206f8f226d7f76a3033ea585d417e170b493dbb9f9d140dc715e0"
+HELPER = "8ffa9ac99ad4f3e1ad0424186f08b73509c997bc157163dc42084057b62186ee"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = "apps/ergoptia/src/windows/"
@@ -41,14 +41,14 @@ BUILDS = {
     ".node-version",
     "package.json",
     "package-lock.json",
-    "tools/build/build_static_bundle.py",
-    "tools/build/windows_bundle_manifest.json",
-    "tools/build/build-features-manifest.js",
+    "tools/build/release/build_static_bundle.py",
+    "tools/build/windows/windows_bundle_manifest.json",
+    "tools/build/generators/build-features-manifest.js",
     "tools/lib/paths.cjs",
     "tools/lib/features/configuration-scopes.cjs",
-    "tools/build/build_windows_nav_owner.ps1",
-    "tools/build/build_windows_network_pac.ps1",
-    "tools/build/prepare_network_pac_sources.py",
+    "tools/build/windows/build_windows_nav_owner.ps1",
+    "tools/build/windows/build_windows_network_pac.ps1",
+    "tools/build/release/prepare_network_pac_sources.py",
     S + "core/network/data/linux_native_runtime.json",
     S + "core/network/data/pac_helpers.js",
 }
@@ -442,7 +442,7 @@ def receive(
     require(receipt["generated_inputs_sha256"] == sha(current_bytes), "Wrong generated input bytes")
     rows = tree(root, commit)
     manifest_blob = git(
-        root, "cat-file", "blob", rows["tools/build/windows_bundle_manifest.json"][2]
+        root, "cat-file", "blob", rows["tools/build/windows/windows_bundle_manifest.json"][2]
     )
     require(
         (generated / "committed-windows-bundle-manifest.json").read_bytes() == manifest_blob,

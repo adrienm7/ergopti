@@ -47,7 +47,7 @@ for (const type of [...RUN, 'json.exe', 'unheard'])
 	assert.doesNotMatch(`folder/file.${type}`, trusted, `a .${type} file is hashed at every boot`);
 
 const { files } = JSON.parse(
-	execFileSync(PYTHON, [repoPaths.abs('tools.build', 'build_static_bundle.py'), '--list'], {
+	execFileSync(PYTHON, [repoPaths.abs('tools.build', 'release/build_static_bundle.py'), '--list'], {
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024
 	})

@@ -29,7 +29,7 @@ const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
 const { withScratchRepository } = require('./lib/scratch-repository.cjs');
-const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
+const { filesRead, knownPlaces, mayReadAdded, namesGoneFile, readEntries, census } = Recorder;
 
 const record = Scans.readRecord();
 const checks = loadInventory(REPO_ROOT).checks.filter((check) => check.always !== true);
@@ -180,6 +180,10 @@ assert.ok(mayReadAdded(sources, ['planted/three/*.ahk']), 'a folder added since 
 assert.ok(!mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/*.ahk']), 'held already');
 assert.ok(mayReadAdded(sources, ['planted/three/*.ahk'], ['planted/one/*.ahk']));
 assert.ok(!mayReadAdded(sources, ['planted/three/*.toml']) && !mayReadAdded(sources, []));
+// A move leaves the entry on the old path: the check is observed again.
+const present = new Set([rel('tools', 'planted.py')]);
+assert.ok(namesGoneFile(['{tools}/planted.py', '{tools}/gone.py'], present));
+assert.ok(!namesGoneFile(['{tools}/planted.py', '{tools}/*.cjs', '**/module.json'], present));
 const split = ['planted/one/a.ahk', 'planted/one/sub/b.ahk'];
 const knew = ['planted/one/*.ahk'];
 assert.deepEqual(Recorder.addedPlaces(split, knew, new Set()), ['planted/one/sub/*.ahk']);

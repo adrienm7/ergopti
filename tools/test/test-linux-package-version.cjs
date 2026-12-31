@@ -27,8 +27,8 @@ const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-version-'));
 // The test owns its build directory: packaging tests that run at the same time never share one folder.
 const BUILD = path.join(scratch, 'build');
 const shared = path.join(BUILD, '_shared');
-const writer = path.join(ROOT, 'tools/build/write_build_stamp.sh');
-const projector = path.join(ROOT, 'tools/build/linux-package-version.cjs');
+const writer = path.join(ROOT, 'tools/build/release/write_build_stamp.sh');
+const projector = path.join(ROOT, 'tools/build/linux/linux-package-version.cjs');
 const sourcePackage = path.join(ROOT, 'package.json');
 const env = { ...process.env, DPKG_DEB_COMPRESSOR_TYPE: 'none', ERGOPTI_LINUX_BUILD_DIR: BUILD };
 delete env.ERGOPTI_BUILD_VERSION;
@@ -85,7 +85,7 @@ function refusal(label, directory, json = sourcePackage, versionEnv = env) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'native DEB metadata requires Linux');
-	bash(path.join(ROOT, 'tools/build/build-linux-driver.sh'), [], {
+	bash(path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'), [], {
 		...env,
 		ERGOPTI_BUILD_VERSION: '1.0.3'
 	});
@@ -118,7 +118,7 @@ try {
 			['flatpak', ['--skip-flatpak']]
 		]) {
 			const result = bash(
-				path.join(ROOT, `tools/build/build-linux-${format}.sh`),
+				path.join(ROOT, `tools/build/linux/build-linux-${format}.sh`),
 				args,
 				versionEnv
 			);

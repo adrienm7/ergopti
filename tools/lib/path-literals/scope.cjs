@@ -14,7 +14,7 @@
 
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
-const { allOutputs } = require('../../build/generators.cjs');
+const { allOutputs } = require('../../build/generators/generators.cjs');
 const { formerFolders, makeFinder, manifestValues } = require('./hits.cjs');
 const { withoutHistory } = require('./history.cjs');
 

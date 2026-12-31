@@ -34,7 +34,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const Generator = require('../build/build-features-manifest.js');
+const Generator = require('../build/generators/build-features-manifest.js');
 const { appPath } = require('../lib/paths.cjs');
 
 const LUA = process.env.LUA || 'lua';

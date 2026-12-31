@@ -1375,7 +1375,8 @@ async function receiveSelectedReleaseCorpus() {
 			assert.equal(hash(fs.readFileSync(source.filename)), source.sha256);
 		}
 	}
-	const diagnosticRelative = 'tools/diagnostics/macos_release_stage_route_test.py';
+	const diagnosticRelative =
+		'tools/diagnostics/macos/launch/tests/macos_release_stage_route_test.py';
 	const stageRelative = 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh';
 	captureSource(diagnosticRelative);
 	captureSource(stageRelative);
@@ -1417,7 +1418,7 @@ async function receiveSelectedReleaseCorpus() {
 		if (process.platform === 'linux') {
 			plantPaths(snapshot);
 			phase = require(snapshotSource('tools/test/run-linux-managed-http-native.cjs'));
-			const ownerRelative = 'tools/build/stage-linux-network-runtime.py';
+			const ownerRelative = 'tools/build/linux/network-runtime/stage-linux-network-runtime.py';
 			const owner = snapshotSource(ownerRelative);
 			const worker = snapshotSource('tools/test/run-linux-managed-http-phase.py');
 			snapshotSource('tools/lib/host/git_bash.py');
@@ -1443,7 +1444,7 @@ async function receiveSelectedReleaseCorpus() {
 			assert.equal(received.signal, null);
 			assert.equal(phase.hasRetainedPhases(), false);
 		} else {
-			const owner = snapshotSource('tools/diagnostics/macos_owned_process.py');
+			const owner = snapshotSource('tools/diagnostics/macos/processes/macos_owned_process.py');
 			const closedPath = path.join(directory, 'native-closed.json');
 			for (const name of ['guardian.stdout', 'guardian.stderr']) {
 				descriptors.push({

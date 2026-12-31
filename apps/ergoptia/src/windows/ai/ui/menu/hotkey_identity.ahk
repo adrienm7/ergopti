@@ -185,7 +185,7 @@ _LLM_Menu_HotkeyKeyResolverSnapshot(KeyResolverFn := 0) {
 
 ; Resolves a key of the navigation plan through the layout snapshot, except
 ; that a digit names its digit-row key, VK_0 to VK_9, without the modifier the
-; layout needs to type it. The validation chord is the key labelled N, as the
+; layout needs to type it. The validation chord is the key labeled N, as the
 ; macOS keycodes and the Linux digit-row codes are. The layout's own answer
 ; bound it to the character: on an AZERTY host '1' is Shift+VK_1, while the
 ; recommended digit-row emulation (direct_access_digits) types 1 with the bare

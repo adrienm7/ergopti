@@ -11,6 +11,7 @@
 		"linux": true,
 		"web": "The site runs no language model: prediction needs the app's local server or a key stored on the user's machine."
 	},
+	"programs": ["src/common/adapters/python"],
 	"where": [
 		{ "task": "Add or change a language model", "path": "catalog/common/models.json" },
 		{

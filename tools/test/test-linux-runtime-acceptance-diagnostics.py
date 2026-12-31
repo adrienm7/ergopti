@@ -233,7 +233,7 @@ class MainDiagnosticTests(unittest.TestCase):
                 MANIFEST_REL,
                 "manifest/products.json",
                 rel("tools.lib", "_generated/repo_paths.py"),
-                "tools/build/build-linux-native-output.sh",
+                "tools/build/linux/build-linux-native-output.sh",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.c",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.h",
             ):

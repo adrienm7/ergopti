@@ -26,7 +26,7 @@ childProcess.spawnSync = (...args) => {
 	return spawnAnswer(...args);
 };
 const { EXTREME_XZ, resolveArchives, createArchives } = require(
-	source('macos-release-archives.cjs')
+	source('macos/release/macos-release-archives.cjs')
 );
 
 const defaults = (names = ['App.app.tar.xz', 'App.app.zip']) => ({

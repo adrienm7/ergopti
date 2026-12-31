@@ -313,7 +313,7 @@ function applyPlan(result, gen) {
 	Fixups.resealDerived(root, derived, deriveAll({ root, moves: moved }), result.target);
 	// Committed products that record a rewritten source; the generators copy them.
 	for (const script of result.builds) runNode(root, path.join(root, script), []);
-	if (gen) runNode(root, repoPaths.abs('tools.build', 'gen-all.cjs'), []);
+	if (gen) runNode(root, repoPaths.abs('tools.build', 'generators/gen-all.cjs'), []);
 	// Every tracked change is this move's: the tree was clean when it started.
 	git(['add', '-A', '--', '.']);
 	console.log(

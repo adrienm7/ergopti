@@ -111,7 +111,7 @@ function registry(t, layouts) {
 	return {
 		root,
 		table,
-		load: (argv) => loadBuildTool('build-layouts-index.cjs', { fs: table, argv })
+		load: (argv) => loadBuildTool('generators/build-layouts-index.cjs', { fs: table, argv })
 	};
 }
 

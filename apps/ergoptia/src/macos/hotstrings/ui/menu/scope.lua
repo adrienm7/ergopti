@@ -6,7 +6,7 @@
 --- Restores the recommended hotstring settings, or clears them to the neutral
 --- state, across both files that hold them: config.toml (the engine switch, the
 --- scalar options and the group and section choices) and hotstrings_config.toml
---- (delays, colours, previews and priorities). One menu command is one
+--- (delays, colors, previews and priorities). One menu command is one
 --- transaction with one inverse, coordinated by the scoped-preferences owner.
 ---
 --- FEATURES & RATIONALE:
@@ -304,7 +304,7 @@ function M.new(options)
 		end) == true
 	end
 
-	--- Pushes the legacy per-category delays the boot synchronisation derives.
+	--- Pushes the legacy per-category delays the boot synchronization derives.
 	--- @param delays table Legacy `state.delays` to keep.
 	--- @return boolean committed
 	local function push_delays(delays)
@@ -327,7 +327,7 @@ function M.new(options)
 				if keymap[owner.setter](value) ~= true then return false end
 				if owner.key == require("settings.engine.keys").LEAF.TRIGGER_CHAR then
 					-- The dynamic engines hold their own copy of the magic key, which
-					-- only the boot synchronisation used to give them: the scope is
+					-- only the boot synchronization used to give them: the scope is
 					-- live, so it hands them the new key itself.
 					if Dynamic.set_trigger_char(value) ~= true then return false end
 					if options.editor then options.editor.set_trigger_char(value) end

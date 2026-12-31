@@ -16,7 +16,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { loadBuildTool, tableFs } from './lib/load-build-tool.cjs';
 
-const TOOL = 'gen-layouts-web-emulation-data.cjs';
+const TOOL = 'site/gen-layouts-web-emulation-data.cjs';
 const shared = (...segments) => repoPaths.abs('ergoptia.shared', ...segments);
 const KEYCODES = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL = shared('layouts', 'data', 'keycodes', 'physical_keys.json');

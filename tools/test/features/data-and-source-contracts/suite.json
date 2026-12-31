@@ -1525,6 +1525,14 @@
 			"args": ["tools/test/test-ergopti-core.cjs"],
 			"repro": "npm run test:ergopti-core",
 			"requires": ["cargo"]
+		},
+		{
+			"id": "replay-moves",
+			"ordinal": 1355,
+			"name": "replay-moves follows bare names, hash pins and listed replacements, and its list of moves is readable",
+			"cmd": "node",
+			"args": ["tools/test/test-replay-moves.cjs"],
+			"repro": "npm run test:replay-moves"
 		}
 	]
 }

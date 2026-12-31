@@ -6,7 +6,7 @@
 ; The live typing speed in the notification area, beside the Ergoptia icon:
 ; the Windows counterpart of the macOS menu bar readout and of
 ; linux/metrics/ui/wpm/tray_readout.lua. A second notification icon appears while the
-; user types, shows the number on the source's colour, and hides when typing
+; user types, shows the number on the source's color, and hides when typing
 ; stops.
 ;
 ; FEATURES & RATIONALE:
@@ -14,14 +14,14 @@
 ;    the number is painted into the icon, as on Linux.
 ; 2. The same decisions as the other two drivers, from the same canon
 ;    (common/metrics/data/wpm_widget/constants.toml [menubar]): shown while the
-;    speed is above zero, a preview is up or a source still colours it; the
-;    source colour at the canon's background_alpha, the neutral fill otherwise.
+;    speed is above zero, a preview is up or a source still colors it; the
+;    source color at the canon's background_alpha, the neutral fill otherwise.
 ; 3. One icon, added once and then hidden or shown, so it keeps its place.
 ;    Explorer forgets it when it restarts; "TaskbarCreated" re-adds it.
 ; 4. The keystrokes are the floating widget's ring (display.ahk), which
 ;    fills while either readout is on; the readout adds no keyboard hook.
 ; 5. Windows decides whether a new icon sits in the visible area or in the
-;    overflow; the user pins it from Settings > Personalisation > Taskbar.
+;    overflow; the user pins it from Settings > Personalization > Taskbar.
 ; 6. Off the input path: Explorer can take a second to answer, so the native
 ;    worker (tray/adapters/notify_icon.ahk) makes every shell call and keeps
 ;    only the newest frame; a tick paints and hands over, never waits.
@@ -193,7 +193,7 @@ WPMTrayReadout_BootStart() {
 }
 
 ; Stops the refresh and removes the icon.
-; @returns {Boolean} True once the timer is cancelled and the icon is gone.
+; @returns {Boolean} True once the timer is canceled and the icon is gone.
 WPMTrayReadout_Stop() {
 	if WPMTrayReadout._timer {
 		if !TimerCancel(WPMTrayReadout._timer) {
@@ -286,7 +286,7 @@ WPMTrayReadout_Frame() {
 }
 
 ; The refresh: hides the icon while nothing is typed, the driver is paused or
-; metrics are off, and repaints it only when the number or colour changed.
+; metrics are off, and repaints it only when the number or color changed.
 ; Explorer's answers arrive later as worker counters: a refused frame is
 ; painted again on this tick.
 WPMTrayReadout_Tick() {

@@ -61,7 +61,10 @@ function asFunctionBody(source) {
  * @param {string} [options.dirname] The folder the script believes it sits in.
  * @returns {{module: object, names: Record<string, any>}}
  */
-export function loadScript(name, { modules, names = [], globals = {}, dirname = FAKE_BUILD }) {
+export function loadScript(
+	name,
+	{ modules, names = [], globals = {}, dirname = path.posix.dirname(`${FAKE_BUILD}/${name}`) }
+) {
 	const file = path.join(BUILD, name);
 	const module = { exports: {} };
 	const require = (specifier) => {
@@ -75,7 +78,7 @@ export function loadScript(name, { modules, names = [], globals = {}, dirname = 
 		require,
 		__default: (loaded) => loaded.default ?? loaded,
 		__dirname: dirname,
-		__metaUrl: `file://${dirname}/${name}`,
+		__metaUrl: `file://${dirname}/${path.posix.basename(name)}`,
 		...globals
 	};
 	const body = `${asFunctionBody(fs.readFileSync(file, 'utf8'))}\nreturn { ${names.join(', ')} };`;

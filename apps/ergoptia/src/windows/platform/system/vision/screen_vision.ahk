@@ -9,7 +9,7 @@
 ; the words, and import an image of any format Windows decodes. The work runs
 ; in one long-lived PowerShell worker (vendor/ergopti_screen_vision_worker.ps1)
 ; that loads the C# matcher and capture code once from vendor/ergopti_screen_vision.dll,
-; compiled at build time by tools/build/build_windows_screen_vision.ps1, and keeps
+; compiled at build time by tools/build/windows/build_windows_screen_vision.ps1, and keeps
 ; one OCR engine.
 ;
 ; FEATURES & RATIONALE:

@@ -10,7 +10,7 @@
  * turned the Linux parity check red: only CI saw it.
  *
  * FEATURES & RATIONALE:
- * 1. One list: the generators and their outputs are tools/build/generators.cjs.
+ * 1. One list: the generators and their outputs are tools/build/generators/generators.cjs.
  * 2. Only when it matters: nothing runs unless a staged path that is not itself
  *    a generated output lies under a source root (SOURCE_ROOTS) or under the
  *    precommitInputs of a generator (the module manifests live everywhere).
@@ -32,8 +32,8 @@
 
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { GENERATORS, allOutputs } = require('../build/generators.cjs');
-const { runGenerator } = require('../build/run-generator.cjs');
+const { GENERATORS, allOutputs } = require('../build/generators/generators.cjs');
+const { runGenerator } = require('../build/generators/run-generator.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

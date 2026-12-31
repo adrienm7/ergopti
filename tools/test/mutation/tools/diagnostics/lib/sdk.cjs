@@ -14,7 +14,7 @@ const h = require('./harness.cjs');
 const r = require('./repo.cjs');
 const { ROOT, BUNDLE } = require('./envelope.cjs');
 const { MODULE } = h;
-const sdk = h.fresh('sdk_permission_xctest_evidence.cjs');
+const sdk = h.fresh('macos/xctest/sdk_permission_xctest_evidence.cjs');
 
 const METHOD = 'testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata';
 const SUITE = 'OwnedAutomationQueryWorkerTests';

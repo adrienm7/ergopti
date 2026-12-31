@@ -266,7 +266,7 @@ values.
 
 Where it lives: `template/draws.lua` (categories, draws, the lines of the list) and
 `catalogue/choice_session.lua` (the page contract) for macOS and Linux,
-`packages/features/hotstrings/src/windows/engine/template/draws.ahk` and `windows/hotstrings/ui/hotstring_choice.ahk`
+`packages/features/hotstrings/src/windows/engine/template/draws.ahk` and `packages/features/hotstrings/src/windows/ui/hotstring_choice.ahk`
 for Windows. Tests: `template-draws` and `template-choices` in the three suites,
 `tools/test/test-hotstring-choice-page.cjs` for the page,
 `tools/test/test-hotstring-editor-results.cjs` for the editor.

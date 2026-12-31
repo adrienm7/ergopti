@@ -182,7 +182,7 @@ _BundledApps_LoadIcon(Path, Options) {
 ; ==================================
 
 /**
- * List provider: one row per bundled app, labelled as on macOS, with its icon.
+ * List provider: one row per bundled app, labeled as on macOS, with its icon.
  * @returns {Array}
  */
 BundledApps_Rows() {

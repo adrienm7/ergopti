@@ -48,7 +48,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 const CONVERTER_DIR = repoPaths.rel('ergopti.linux.xkb_generation');
-const BUILD = 'tools/build/build-linux-driver.sh';
+const BUILD = 'tools/build/linux/build-linux-driver.sh';
 const LUA_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/registry.lua');
 const PACKAGED_DIR = 'linux/xkb_generation';
 const INSTALLER_DIR = repoPaths.rel('ergopti.linux.xkb_installation');

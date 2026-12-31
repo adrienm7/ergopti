@@ -10,7 +10,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const reader = require('../diagnostics/native_pac_source_evidence.cjs');
+const reader = require('../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 const root = path.resolve(__dirname, '../..');
 const sourceDirectory = path.join(
@@ -337,7 +337,9 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.equal(recipe.signal, null);
 	assert.equal(recipe.error, undefined);
 	assert.equal(recipe.stdout.trim(), 'PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS');
-	const model = readSpelled(path.join(root, 'tools/diagnostics/macos_managed_ollama_receiving.py'));
+	const model = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/ollama/macos_managed_ollama_receiving.py')
+	);
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);
 	assert.match(
 		model,
@@ -757,7 +759,7 @@ if (process.platform !== 'win32') {
 // The policy admits an http PAC, but App Transport Security refuses plain http
 // from the launcher bundle unless its generated Info.plist opts out (issue #101).
 check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
-	const build = readSpelled(path.join(root, 'tools', 'build', 'build_macos_app.sh'));
+	const build = readSpelled(path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'));
 	const policy = JSON.parse(
 		fs.readFileSync(
 			path.join(

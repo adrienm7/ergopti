@@ -45,7 +45,7 @@ The resolve helpers of the canonical form (`key_map_index`, `key_entry`,
   `kbd-dll/klc.cjs` and `analyzer/src/common/layout_formats.js` read, with two
   dead-key naming rules).
 - XKB read: `layouts/src/linux/engine/xkb_keymap.lua` (runtime),
-  `tools/build/import-xkb-layouts.cjs` and `layout_formats.js` (`fromXkb`).
+  `tools/build/imports/import-xkb-layouts.cjs` and `layout_formats.js` (`fromXkb`).
 - The phones' rows and dead JSON: written by `make-assets.mjs` from the
   analyzer's data, read by `Layout.java` and `Layout.swift`. keyboard-speed
   (session_01QZ6UFHeDw6k626dApb2NSt) replaced its JSON on Android by packs that

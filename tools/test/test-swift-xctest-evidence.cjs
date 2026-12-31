@@ -15,8 +15,10 @@ const {
 	annotation,
 	cleanTranscript,
 	evaluate
-} = require('../diagnostics/swift_xctest_evidence.cjs');
-const { validate: nativeValidateTIS } = require('../diagnostics/tis_evidence_transport.cjs');
+} = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
+const {
+	validate: nativeValidateTIS
+} = require('../diagnostics/macos/xctest/tis_evidence_transport.cjs');
 const { loadValidator, verifyPort } = require('./fixtures/tis_fixture_metadata_port.cjs');
 const validateTIS = (root, session) =>
 	process.platform === 'win32'
@@ -31,7 +33,7 @@ const file = path.join(
 	repository,
 	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
 );
-const owner = path.join(repository, 'tools/diagnostics/swift_xctest_evidence.cjs');
+const owner = path.join(repository, 'tools/diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 const passed = [
 	"Test Suite 'All tests' started at 2026-10-02 01:00:00.000.",
 	"Test Case '-[ErgoptiPlusTests.CatalogUpdateUserDriverTests testNativeCaption]' started.",
@@ -378,11 +380,11 @@ function fixtureCheckpointHarness(commands, directory) {
 	assert.equal(publishers.length, 1, 'the actual workflow owns one literal checkpoint publisher');
 	fs.writeFileSync(path.join(directory, 'workflow-publisher.py'), publishers[0][1] + '\n');
 	return (
-		'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "tools/diagnostics/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n' +
+		'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n' +
 		// Only the stdin checkpoint publisher has a Windows port; the refusal receipt runs as is.
 		'python3() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "-" ]; then "$SWIFT_FIXTURE_PYTHON" "$SWIFT_FIXTURE_PYTHON_PORT" "$@"; else "$SWIFT_FIXTURE_PYTHON" "$@"; fi; }\n' +
 		// launchctl exists only on macOS; the fixture host answers with an empty agent phase.
-		'bash() { if [ "$1" = "tools/diagnostics/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
+		'bash() { if [ "$1" = "tools/diagnostics/macos/text-input/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
 	);
 }
 
@@ -805,7 +807,7 @@ console.log(
 		archiveAnnotation,
 		archiveOutcomes,
 		main
-	} = require('../diagnostics/swift_xctest_evidence.cjs');
+	} = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const brewCase =
 		'-[ErgoptiPlusTests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]';
 	const sparkleCase =

@@ -28,7 +28,7 @@ const { rel, abs, REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const TOOL = abs('tools.build', 'compile-macos-applescripts.py');
+const TOOL = abs('tools.build', 'macos/compile-macos-applescripts.py');
 const APPS = rel('ergoptia.macos', 'apps');
 
 // 1. No compiled script is committed, and no source hands openssl a password on its command line.
@@ -70,14 +70,14 @@ for (const [folder, ignored] of [
 }
 
 // 2. The build compiles, then verifies, the staged scripts before it signs the bundle.
-const build = readSpelled(abs('tools.build', 'build_macos_app.sh'));
+const build = readSpelled(abs('tools.build', 'macos/build_macos_app.sh'));
 const assemble = build.slice(
 	build.indexOf('assemble_app() {'),
 	build.indexOf('\n}\n', build.indexOf('assemble_app() {'))
 );
 const staged = assemble.indexOf('macos-bundle-payload.cjs" stage');
 const compiled = assemble.search(
-	/for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT\/tools\/build\/compile-macos-applescripts\.py" "\$action" "\$app_root\/macos" \\\n\t\t\t\|\| fail /
+	/for action in compile verify; do\n\t\tpython3 "\$REPO_ROOT\/tools\/build\/macos\/compile-macos-applescripts\.py" "\$action" "\$app_root\/macos" \\\n\t\t\t\|\| fail /
 );
 assert.ok(
 	staged > 0 && compiled > staged,

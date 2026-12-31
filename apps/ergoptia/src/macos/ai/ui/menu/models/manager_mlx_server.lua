@@ -887,7 +887,7 @@ function M.install(ctx)
 		-- démarrage" regression. A single /v1/models probe lets us adopt the live
 		-- server instead: if it already serves the target model, skip the relaunch
 		-- entirely and let the normal warmup path re-discover + prime it
-		-- (a few seconds, weights already resident). This restores the behaviour of
+		-- (a few seconds, weights already resident). This restores the behavior of
 		-- the old async pre-probe but synchronously with a hard 1 s curl timeout, so
 		-- it can never stall the boot path the way the async callback could.
 		if not (deps.active_tasks and deps.active_tasks["mlx_server"]) then
@@ -1572,7 +1572,7 @@ function M.install(ctx)
 					end
 
 					if code == 0 and not startup_confirmed then
-						-- Process exited cleanly before signalling readiness — this is unexpected
+						-- Process exited cleanly before signaling readiness — this is unexpected
 						Logger.error(LOG, "MLX server for model ‘%s’ exited before readiness (code 0).", tostring(target_model))
 						-- Release prediction lock so future predictions are not silently disabled
 						fail_server_start()

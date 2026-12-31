@@ -29,8 +29,8 @@ const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Layers = require('../lib/layouts/keymap-layers.cjs');
-const rulesGenerator = require('../build/gen-keyboard-web-rules.cjs');
-const layersGenerator = require('../build/gen-keyboard-web-layers.cjs');
+const rulesGenerator = require('../build/site/gen-keyboard-web-rules.cjs');
+const layersGenerator = require('../build/site/gen-keyboard-web-layers.cjs');
 
 // ============================
 // ======= 1/ Fixtures ========

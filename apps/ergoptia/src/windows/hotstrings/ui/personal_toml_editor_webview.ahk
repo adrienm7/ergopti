@@ -11,7 +11,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Shared UX: one editor frontend for both drivers — fixing a wording or a
-;    behaviour there updates Windows and macOS at once. The bridge mirrors the
+;    behavior there updates Windows and macOS at once. The bridge mirrors the
 ;    proven onboarding WebView2 host (infra/webview_utils + vendor/WebView2), and
 ;    carries the same four hard-won gotcha fixes (see docs/memory
 ;    project-webview2-bridge-gotchas): show-before-create, virtual-host origin,
@@ -24,7 +24,7 @@
 ;    the matching JSON over the same virtual host.
 ;
 ; Functions/globals are hoisted; #Include'd from hotstrings/ui/personal_toml_editor.ahk's
-; neighbour list in Ergoptia.ahk.
+; neighbor list in Ergoptia.ahk.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

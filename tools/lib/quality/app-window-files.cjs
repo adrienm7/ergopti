@@ -13,7 +13,7 @@
 
 'use strict';
 
-const { mountList } = require('../../build/build-module-mounts.cjs');
+const { mountList } = require('../../build/mounts/build-module-mounts.cjs');
 const repoPaths = require('../repo-paths.cjs');
 
 const PAGES = repoPaths.rel('ergoptia.shared', 'ui');

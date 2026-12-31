@@ -14,12 +14,29 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { gitPaths } = require('../host/git-paths.cjs');
+const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const repoPaths = require('../repo-paths.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../product/products.cjs');
 const { declareInternal, editText, offerModule } = require('./package-move.cjs');
 
 /** The issue form a contributor names a module in. */
 const CONTRIBUTOR_FORM = Object.freeze(['ISSUE_TEMPLATE', 'contributor_task.yml']);
+
+/**
+ * The file a prepared edit names. A glob finds a tool in whatever folder an earlier
+ * move sorted it into, and must find that one file.
+ * @param {string} name A path, or a glob, from the repository root.
+ * @returns {string}
+ */
+function editedFile(name) {
+	const file = repoPaths.expand(name);
+	if (!file.includes('*')) return file;
+	const wanted = globToRegExp(file);
+	const found = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']).filter((at) => wanted.test(at));
+	if (found.length !== 1) throw new Error(`${name}: an edit names ${found.length} files.`);
+	return found[0];
+}
 
 /**
  * The changes a prepared move makes to the files that stay: its edits, and the
@@ -41,7 +58,7 @@ function changesOf(move) {
 			change: (text) => offerModule(text, path.posix.basename(move.dir))
 		});
 	for (const { file, replace } of move.edits ?? []) {
-		const target = repoPaths.expand(file);
+		const target = editedFile(file);
 		// @{id} is the place of a path id, where the text spells it whole.
 		const texts = replace.map(([old, next]) => [spelled(old), next]);
 		changes.push({ file: target, change: (text) => editText(text, texts, target) });

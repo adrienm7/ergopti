@@ -16,7 +16,7 @@ import loader from './lib/tool-loader.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { Exit, loadTool, memoryFs } = loader;
-const TOOL = 'build-english-roll-masks.cjs';
+const TOOL = 'generators/build-english-roll-masks.cjs';
 const FILE = repoPaths.abs('layouts.registry', 'ergopti/hotstrings/rolls.toml');
 const CT = ["p'", 'ct'];
 
@@ -54,7 +54,7 @@ function load({ text = '', lists = LISTS, memory = memoryFs({ [FILE]: text }), .
 		...options,
 		stubs: {
 			'node:fs': memory,
-			'../lib/hotstrings/hotstring-word-lists.cjs': { wordList: (language) => lists[language] }
+			'../../lib/hotstrings/hotstring-word-lists.cjs': { wordList: (language) => lists[language] }
 		}
 	});
 	return { ...tool, memory };

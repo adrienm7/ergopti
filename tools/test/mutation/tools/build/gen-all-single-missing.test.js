@@ -20,7 +20,7 @@ const GENERATOR = { script: 'build/one.cjs', outputs: ['out/one.lua'] };
 test('one declared output that does not exist fails the run', () => {
 	const exits = [];
 	const console = fakeConsole();
-	loadScript('gen-all.cjs', {
+	loadScript('generators/gen-all.cjs', {
 		modules: {
 			fs: { existsSync: (target) => target.endsWith('one.cjs') },
 			path,

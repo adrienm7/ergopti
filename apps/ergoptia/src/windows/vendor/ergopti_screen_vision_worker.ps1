@@ -11,7 +11,7 @@
 # FEATURES & RATIONALE:
 # 1. One process for the whole session: the C# matcher and capture code is
 #    loaded once from ergopti_screen_vision.dll, which
-#    tools/build/build_windows_screen_vision.ps1 compiles at build time from
+#    tools/build/windows/build_windows_screen_vision.ps1 compiles at build time from
 #    native/ergopti_screen_vision_*.cs, and one OCR engine is created once, so
 #    a 700 ms tick pays neither again. Nothing is compiled at run time: a
 #    runtime compiler stage in the bundle is what antivirus engines score

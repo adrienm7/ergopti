@@ -242,7 +242,7 @@ UpdateCheck_ShowAvailable(Release, Request) {
 }
 
 ; Closes the window when it still shows a check that ended without an answer
-; (cancelled at a suspend boundary or by a channel switch).
+; (canceled at a suspend boundary or by a channel switch).
 ; @param Request {Object}
 UpdateCheck_Abandon(Request) {
 	global _UC_RequestId
@@ -538,7 +538,7 @@ _UpdateCheck_Open() {
 		Environment := WebView_SharedEnvironment(_VendorDir . "\64bit\WebView2Loader.dll")
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
-		; Even a cancelled factory's returned controller belongs to this exact
+		; Even a canceled factory's returned controller belongs to this exact
 		; host. Its HWND is retained until that controller can be closed.
 		Host.controller := WebView2.create(ContentCtl.Hwnd, , Environment)
 		if !_UpdateCheck_StartupCurrent(Host)

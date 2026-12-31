@@ -1,0 +1,32 @@
+# tools/maintainer/moves/driver-tests.tsv
+# The driver tests a branch added at the old place of a module that keeps its own (tools/lib/drivers/driver-tests.cjs).
+# The AI tests of Windows stay: a native workflow step and their own launcher run them by path.
+apps/ergoptia/src/windows/tests/unit/apps/**	packages/features/apps/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/dictionary/**	packages/features/dictionary/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/gestures/**	packages/features/gestures/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/hotstrings/**	packages/features/hotstrings/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/keyboard/**	packages/features/keyboard/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/metrics/**	packages/services/metrics/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/shortcuts/**	packages/features/shortcuts/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/updater/**	packages/services/updater/tests/windows/unit/
+apps/ergoptia/src/windows/tests/unit/layouts/**	packages/layout/layouts/tests/windows/unit/
+apps/ergoptia/src/macos/tests/unit/ai/**	packages/services/ai/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/apps/**	packages/features/apps/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/dictionary/**	packages/features/dictionary/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/gestures/**	packages/features/gestures/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/hotstrings/**	packages/features/hotstrings/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/keyboard/**	packages/features/keyboard/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/metrics/**	packages/services/metrics/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/shortcuts/**	packages/features/shortcuts/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/updater/**	packages/services/updater/tests/macos/unit/
+apps/ergoptia/src/macos/tests/unit/layouts/**	packages/layout/layouts/tests/macos/unit/
+apps/ergoptia/src/linux/tests/unit/ai/**	packages/services/ai/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/apps/**	packages/features/apps/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/dictionary/**	packages/features/dictionary/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/gestures/**	packages/features/gestures/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/hotstrings/**	packages/features/hotstrings/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/keyboard/**	packages/features/keyboard/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/metrics/**	packages/services/metrics/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/shortcuts/**	packages/features/shortcuts/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/updater/**	packages/services/updater/tests/linux/unit/
+apps/ergoptia/src/linux/tests/unit/layouts/**	packages/layout/layouts/tests/linux/unit/

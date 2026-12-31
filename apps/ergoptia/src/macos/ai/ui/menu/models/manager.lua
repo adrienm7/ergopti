@@ -37,7 +37,7 @@ local LOG = "menu_llm.models"
 local function load_models_presets()
 	local path = Paths.shared_llm_path("models.json")
 	if not path then
-		error("[menu_llm.models] common/ai/data/models.json not found")
+		error("[menu_llm.models] apps/ergoptia/src/common/ai/data/models.json not found")
 	end
 	local fh = io.open(path, "r")
 	if not fh then
@@ -298,7 +298,7 @@ function M.new(deps)
 			and opts._requirement_lifecycle or nil
 		local cancellation_sent = false
 		--- Cancels the requirement once.
-		--- @param label string Diagnostic label of the cancelling boundary.
+		--- @param label string Diagnostic label of the canceling boundary.
 		--- @param reason string|nil RequirementRegistry.CANCEL_* when the user
 		---   chose it or the disk cannot hold the model: the caller tells that
 		---   from a failure.
@@ -546,7 +546,7 @@ function M.new(deps)
 					if not owner_current_or_cancel() then return true end
 
 					if ok_c and choice == i18n.get("menu.llm.btn_download") then
-						-- Clear any stale abort flag from a previous cancelled download so
+						-- Clear any stale abort flag from a previous canceled download so
 						-- update_icon() calls in the new download are not silently no-oped.
 						if type(deps.clear_download_abort) == "function" then
 							local ok_clear, cleared = Logger.callback(LOG,
@@ -977,7 +977,7 @@ function M.new(deps)
 	--- window, whatever backend the AI menu uses for predictions.
 	--- @param model string Ollama model name.
 	--- @param on_success function|nil Called once the model is pulled.
-	--- @param on_cancel function|nil Receives the reason of a failed or cancelled pull.
+	--- @param on_cancel function|nil Receives the reason of a failed or canceled pull.
 	--- @param opts table|nil Existing pull freshness and ownership options.
 	--- @return boolean accepted
 	function obj.pull_ollama_model(model, on_success, on_cancel, opts)
@@ -1007,7 +1007,7 @@ function M.new(deps)
 	--- download completes, as selecting the model does.
 	--- @param display_name string Display name from common/ai/data/models.json.
 	--- @param on_success function|nil Called once the model is downloaded and served.
-	--- @param on_cancel function|nil Receives the reason of a failed or cancelled download.
+	--- @param on_cancel function|nil Receives the reason of a failed or canceled download.
 	--- @param opts table|nil Freshness and ownership options.
 	--- @return boolean accepted
 	function obj.pull_mlx_model(display_name, on_success, on_cancel, opts)

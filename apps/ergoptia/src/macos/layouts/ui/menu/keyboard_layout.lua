@@ -13,7 +13,7 @@
 ---    sources happen in the layout manager window, which offers them per
 ---    layout, so the tray keeps no second copy of those actions.
 --- 2. Installed versions are read from disk: an Ergopti input source is
----    labelled with the version of the bundle installed in either scope.
+---    labeled with the version of the bundle installed in either scope.
 --- 3. Resilient input-source listing: parsing macOS preferences plist is fragile,
 ---    so failure paths fall back to opening the Keyboard preferences panel and
 ---    are logged explicitly — no silent failures.
@@ -174,7 +174,7 @@ local function layout_native_choice(caption, selected, ready, callback)
 end
 
 --- The number-row rows: the stored choice, applied to the layout typing now by
---- rebuilding it live (layouts/engine/emulation/number_row_live.lua), or greyed with the
+--- rebuilding it live (layouts/engine/emulation/number_row_live.lua), or grayed with the
 --- reason while no layout of ours types. The choice is saved first, then applied.
 --- @param state table|nil Live menu state.
 --- @param save_prefs function|nil Persists the state.
@@ -281,9 +281,9 @@ function M.build(ctx)
 	-- Active layouts list — one item per enabled keyboard layout, with a
 	-- checkmark on the currently selected one. Clicking a row switches the
 	-- active layout via TISSelectInputSource (the TIS bundle id is captured
-	-- in each closure so we never have to round-trip through localised
+	-- in each closure so we never have to round-trip through localized
 	-- names, which can collide across languages). Ergopti entries get the
-	-- bundle's actual installed version appended to their localised name
+	-- bundle's actual installed version appended to their localized name
 	-- so a stable-id row no longer shows up as a bare "Ergopti+".
 	local resolved_ergopti_v = resolve_installed_ergopti_version(installed)
 	local function display_for_record(r)
@@ -293,7 +293,7 @@ function M.build(ctx)
 			if pretty:find("v%d") or not resolved_ergopti_v then return pretty end
 			return pretty .. " v" .. version_str(resolved_ergopti_v)
 		end
-		-- Non-Ergopti rows: prefer the localised name macOS published; fall
+		-- Non-Ergopti rows: prefer the localized name macOS published; fall
 		-- back to a prefix-stripped id when it isn't available.
 		if type(r.name) == "string" and r.name ~= "" and r.name ~= id then
 			return r.name
@@ -305,7 +305,7 @@ function M.build(ctx)
 	-- whatever the system has installed and no static entry can enumerate
 	-- them, and because what this returns is provider DATA — `label`,
 	-- `checked`, `action` — which only the `list` branch of the renderer knows
-	-- how to materialise. It was declared `dynamic` until 2026-08-07 and passed
+	-- how to materialize. It was declared `dynamic` until 2026-08-07 and passed
 	-- here as a list provider, so the renderer looked for a dynamic handler,
 	-- found none, and skipped the row: this menu showed no layouts at all, with
 	-- one warning in the log to say so.
@@ -327,7 +327,7 @@ function M.build(ctx)
 	else
 		for _, r in ipairs(records) do
 			local row_label = display_for_record(r)
-			-- Capture both the localised name (r.name, used by hs.keycodes.setLayout)
+			-- Capture both the localized name (r.name, used by hs.keycodes.setLayout)
 			-- and the raw KeyboardLayout Name (r.id, used to resolve the stable TIS ID
 			-- for Ergopti variants). set_input_source_async tries them in order.
 			local target_localised = r.name
@@ -365,7 +365,7 @@ function M.build(ctx)
 		end
 		local getters = {
 			layout_switch_checked = function() return feature_on end,
-			-- A pause does not grey it: a pause stops typing, not configuration (EDD-1).
+			-- A pause does not gray it: a pause stops typing, not configuration (EDD-1).
 			layout_switch_ready = function() return feature_on end,
 			layout_pause_caption = function() return target_label(cur_pause) end,
 			layout_resume_caption = function() return target_label(cur_resume) end,
@@ -461,7 +461,7 @@ function M.build(ctx)
 		if type(save_prefs) ~= "function" or save_prefs() ~= true then return false end
 		Logger.info(LOG, "Menubar icon set to %s.", tostring(variant))
 		-- refresh_icon comes from ui.menu.init through ctx: a require() round-trip
-		-- could re-enter that module while it is still initialising.
+		-- could re-enter that module while it is still initializing.
 		pcall(refresh_icon)
 		redraw()
 		return true
@@ -703,7 +703,7 @@ function M.build(ctx)
 		["layout_switching"] = function() return switching_rows end,
 	})
 
-	-- `submenu`, not `items`: these rows are already materialised. The tray
+	-- `submenu`, not `items`: these rows are already materialized. The tray
 	-- renders `items` as provider data, where every `title`/`fn` row is dropped,
 	-- which left this submenu empty on the real menu bar.
 	PhaseStats.stop("menu_keyboard_layout.rows", stage_started)
@@ -733,7 +733,7 @@ function M.prime()
 end
 
 --- Switches the active keyboard layout given a raw KeyboardLayout Name (as stored
---- in state.layout_on_pause / state.layout_on_resume). Resolves the localised name
+--- in state.layout_on_pause / state.layout_on_resume). Resolves the localized name
 --- from the live HIToolbox list so hs.keycodes.setLayout receives the correct form.
 --- Falls back to the asynchronous TIS osascript path when setLayout fails.
 --- @param kl_name string Raw KeyboardLayout Name from HIToolbox, e.g. "Ergopti_v2_2_2_plus".
@@ -744,7 +744,7 @@ function M.set_layout_by_kl_name_async(kl_name, on_done)
 		pcall(on_done, false, nil, "invalid_name") -- Nobody to answer: the call simply fails.
 		return false
 	end
-	-- Resolve the localised display name from the live record list so
+	-- Resolve the localized display name from the live record list so
 	-- hs.keycodes.setLayout gets the correct form (e.g. "French", "Ergopti+").
 	local localised = kl_name
 	local records   = list_active_keyboard_layouts()
@@ -782,14 +782,14 @@ function M.apply_quit_layout(state, on_done)
 	local target = switch_target(state, "quit")
 	if target == nil then return "none" end
 	Logger.info(LOG, "Quit: applying the pause keyboard layout.")
-	-- Looked up on M at call time so a test stub on the module is honoured.
+	-- Looked up on M at call time so a test stub on the module is honored.
 	M.set_layout_by_kl_name_async(target, on_done)
 	return "pending"
 end
 
 local pending_switches = {}
 
---- Reports automatic input-source transitions without terminal acknowledgement.
+--- Reports automatic input-source transitions without terminal acknowledgment.
 --- @return boolean pending True until every scheduled/native transition settles.
 function M.scope_pending() return next(pending_switches) ~= nil end
 
@@ -826,7 +826,7 @@ end
 --- Applies a planned layout policy without changing the current manual selection.
 --- @param state table Live menu state.
 --- @param rows table Canonical scope operations.
---- @return boolean applied Terminal policy acknowledgement.
+--- @return boolean applied Terminal policy acknowledgment.
 function M.apply_scope(state, rows)
 	if M.scope_pending() then return false end
 	local Preferences, values = require("settings.engine.preferences.preferences"), {}
@@ -849,7 +849,7 @@ end
 --- Restores a captured policy after a refused publication.
 --- @param state table Live menu state.
 --- @param snapshot table Exact policy snapshot.
---- @return boolean restored Terminal policy acknowledgement.
+--- @return boolean restored Terminal policy acknowledgment.
 function M.restore_scope(state, snapshot)
 	if M.scope_pending() then return false end
 	for _, item in ipairs(snapshot) do state[item.key] = item.value end
@@ -886,7 +886,7 @@ function M.schedule_pause_layout_switch(is_paused, state, schedule)
 			if type(ok) == "boolean" then pending_switches[token] = nil end
 		end)
 		if not called or accepted ~= true then
-			Logger.error(LOG, "Pause layout dispatch refused; terminal acknowledgement is required.")
+			Logger.error(LOG, "Pause layout dispatch refused; terminal acknowledgment is required.")
 		end
 	end
 	local called, scheduled = pcall(schedule, dispatch)

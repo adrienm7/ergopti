@@ -464,7 +464,7 @@ function compute_manifest_metrics() {
 						app_state.hourly_series[hour].c += hour_data.c || 0;
 						app_state.hourly_series[hour].es += hour_data.es || 0;
 						// Merge bucketed manual-error counts so the hourly precision
-						// chart honours the same UI threshold as the daily view.
+						// chart honors the same UI threshold as the daily view.
 						app_state.hourly_series[hour].e_buckets = app_state.hourly_series[hour].e_buckets || {};
 						const src_eb = hour_data.e_buckets || {};
 						Object.keys(src_eb).forEach((k) => {
@@ -1633,7 +1633,7 @@ function render_distance_kpi() {
 	// Build kc-bigram counts from text bigrams using the active layout map.
 	// Some chars (e.g. accented capitals) may not resolve to a kc; those bigrams
 	// are dropped — they would also be invisible to KEY_POSITIONS / KEY_FINGER
-	// downstream so excluding them is the correct behaviour.
+	// downstream so excluding them is the correct behavior.
 	const char_to_kc = _build_char_to_kc_map();
 	const kc_bigram = {}; // kc_a → kc_b → count
 	Object.entries(bg_dict).forEach(([k, item]) => {
@@ -2587,7 +2587,7 @@ function render_lexical_kpi() {
 
 	show_card_state('lexical', total_words > 0);
 
-	// Histogram of word lengths — horizontal bars normalised to the max bucket.
+	// Histogram of word lengths — horizontal bars normalized to the max bucket.
 	const container = document.getElementById('lexical_distribution_container');
 	if (!container) return;
 	if (total_words === 0) {
@@ -2625,7 +2625,7 @@ function render_lexical_kpi() {
 
 /**
  * Walks every app entry in the currently-filtered date range and feeds it to
- * the supplied callback. Centralised so each per-period KPI doesn't repeat the
+ * the supplied callback. Centralized so each per-period KPI doesn't repeat the
  * date / app / today-live filter dance.
  */
 function _foreach_filtered_app(fn) {
@@ -2753,7 +2753,7 @@ function render_rhythm_kpi() {
 
 /**
  * Surfaces session-level diagnostics: a "session" is a block of typing with no
- * inter-keydown gap > 5 min (definition fixed Lua-side). The KPI summarises
+ * inter-keydown gap > 5 min (definition fixed Lua-side). The KPI summarizes
  * total active typing time, longest session in both duration and character
  * dimensions, and average session length.
  */
@@ -2965,7 +2965,7 @@ function render_charmix_kpi() {
 	show_card_state('charmix', grand > 0);
 
 	// Stacked horizontal bar — segments proportional to each category's share,
-	// labelled inline when the segment is wide enough to fit text.
+	// labeled inline when the segment is wide enough to fit text.
 	const container = document.getElementById('charmix_bar_container');
 	if (!container) return;
 	if (grand === 0) {
@@ -3281,7 +3281,7 @@ function render_wellness_kpi() {
 
 	const active_ratio = app_time_ms > 0 ? (active_time_ms / app_time_ms) * 100 : 0;
 
-	// Headline: a colour-coded "wellness signal". Red when long sessions or
+	// Headline: a color-coded "wellness signal". Red when long sessions or
 	// extreme finger streaks dominate; green when balanced.
 	let signal_label = '—',
 		signal_color = '';
@@ -3327,7 +3327,7 @@ function render_wellness_kpi() {
 	show_card_state('wellness', has_data);
 
 	// Cumulative finger load: horizontal bar showing each finger's share of
-	// strokes, colour-coded by hand. Highlights chronic asymmetry over the
+	// strokes, color-coded by hand. Highlights chronic asymmetry over the
 	// period (e.g. r_idx doing 22% while r_pinky idles at 1%).
 	const container = document.getElementById('wellness_finger_load_container');
 	if (!container) return;
@@ -3353,7 +3353,7 @@ function render_wellness_kpi() {
 		const bar_pct = max_load > 0 ? (n / max_load) * 100 : 0;
 		const label = finger_bare_name(f);
 		const hand_color = finger_hand(f) === 'left' ? 'var(--subject-mark)' : 'var(--subject-second)';
-		// Colour cells with > 18% of total load in red — well above the ~12.5%
+		// Color cells with > 18% of total load in red — well above the ~12.5%
 		// expected for an even 8-finger distribution.
 		const text_color = pct > 18 ? 'color:var(--scale-red-ink);font-weight:600;' : '';
 		return (

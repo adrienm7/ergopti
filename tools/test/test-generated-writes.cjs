@@ -18,7 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
-const PRELOAD = path.join(__dirname, '..', 'build', 'generated-writes.cjs');
+const PRELOAD = path.join(__dirname, '..', 'build', 'generators/generated-writes.cjs');
 const LONG_AGO = new Date('2001-01-01T00:00:00Z');
 const CONTENT_BYTES = 4 * 1024 * 1024;
 const REWRITES = 60;
@@ -125,7 +125,7 @@ async function partialReads(preload) {
 	assert.deepEqual(left, [], 'no temporary file may stay behind');
 
 	for (const consumer of [
-		'build/gen-all.cjs',
+		'build/generators/gen-all.cjs',
 		'dev/regen-staged.cjs',
 		'test/test-features-manifest-no-drift.cjs'
 	]) {
@@ -133,7 +133,7 @@ async function partialReads(preload) {
 		assert.match(source, /\brunGenerator\(g\.script\)/, `${consumer} must use the launcher`);
 	}
 	// The domain build runs its generators through npm: they inherit the preload.
-	const { generatorEnvironment } = require('../build/run-generator.cjs');
+	const { generatorEnvironment } = require('../build/generators/run-generator.cjs');
 	const inherited = path.join(folder, 'inherited.txt');
 	fs.writeFileSync(inherited, 'same');
 	fs.utimesSync(inherited, LONG_AGO, LONG_AGO);
@@ -144,7 +144,10 @@ async function partialReads(preload) {
 	});
 	assert.equal(child.status, 0, child.stderr);
 	assert.equal(fs.statSync(inherited).mtimeMs, LONG_AGO.getTime());
-	const domain = fs.readFileSync(path.join(__dirname, '..', 'build', 'build-domain.cjs'), 'utf8');
+	const domain = fs.readFileSync(
+		path.join(__dirname, '..', 'build', 'generators/build-domain.cjs'),
+		'utf8'
+	);
 	assert.match(domain, /env: generatorEnvironment\(\)/, 'build-domain.cjs must pass it on');
 	console.log('[OK] generated files are replaced whole, and only when they change.');
 })().catch((error) => {

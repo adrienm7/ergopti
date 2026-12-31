@@ -642,7 +642,7 @@ Le prétexte historique « l'AHK ne peut pas lire les données partagées » est
 | `{windows,macos}/_generated/features_manifest.*`                                                                           | `manifest.toml` (3 313 l)           | **garder** — collapse en 263/714 lignes pré-résolues, résout le filtre de plateforme et l'aplatissement                                                                                                    |
 | `common/menu/data/menu_manifest.json`                                                                                      | tables `[menu.*]`                   | **garder** — 64 lignes de générateur, les deux drivers lisent déjà le JSON au runtime                                                                                                                      |
 | `packages/layout/layouts/_generated/common/engine/layers/terminators_catalogue.lua` + `windows/_generated/terminators.ahk` | `Terminators.spec.js`               | **garder le catalogue** ; sortir les 130 lignes de logique de classe du générateur vers une source AHK écrite à la main, pour que les deux côtés aient la **même forme** (donnée générée + logique écrite) |
-| `common/ui/metrics_typing/_generated/keycode_data.js`                                                                      | `azerty.json`                       | **garder** — les pages partagées se chargent en `<script src>` sans bundler                                                                                                                                |
+| `packages/services/metrics/_generated/web/metrics_typing/keycode_data.js`                                                  | `azerty.json`                       | **garder** — les pages partagées se chargent en `<script src>` sans bundler                                                                                                                                |
 | `common/core/ports/contracts.json`                                                                                         | les 20 specs                        | **garder**, et l'utiliser sur les trois drivers (Windows a des tests de surface écrits à la main, Linux une liste de 9 noms en dur)                                                                        |
 | `windows/_generated/prompt_builder.ahk`                                                                                    | _prétend_ `prompt_builder.lua`      | **supprimer le générateur** : il ne lit rien. Déplacer le fichier tel quel en source écrite à la main, le corpus devient le contrat                                                                        |
 | `windows/_generated/llm_profiles_data.ahk`                                                                                 | `legacy_ids.json` + `profiles.json` | **remplacer par une lecture runtime** : 215 lignes de générateur pour livrer une Map de 4 entrées, dans un fichier qui parse déjà le JSON voisin                                                           |
@@ -942,9 +942,9 @@ affiche des libellés **vides** dans toutes les webviews partagées.
    `makeHostBridge('<nom>_bridge')` et attend un `init(data)`.
 2. Ajouter l'entrée dans `common/ui/apps.manifest.json` (largeur, hauteur, minimums, nom de
    vhost) — c'est la source unique de la géométrie.
-3. Écrire l'hôte par driver. ⚠ Aujourd'hui : `windows/updater/ui/<nom>/init.ahk` +
+3. Écrire l'hôte par driver. ⚠ Aujourd'hui : `packages/services/updater/src/windows/ui/<nom>/init.ahk` +
    `<nom>_webview.ahk` (12 hôtes écrits à la main ; la factory `WebViewHost` construite
-   pour les unifier a **zéro appelant**), `macos/updater/ui/<nom>/init.lua` (utilise
+   pour les unifier a **zéro appelant**), `packages/services/updater/src/macos/ui/<nom>/init.lua` (utilise
    `ui_builder.get_app_geometry`, échec bruyant si l'entrée manque), et sur Linux un handler
    dans `modules/ui/bridge_handlers/<nom>_bridge.lua` **plus** un appel à
    `webview_manager.show("<nom>")` — sans quoi la fenêtre est inatteignable (c'est le cas de

@@ -46,7 +46,7 @@ local dialog       = require("core.ui.engine.dialog_util")
 local LOG = "menu.keyboard_slots"
 
 -- The picker's own sentinel for "no action". Declared once because the add-flow
--- and the edit-flow both have to recognise it, and a second spelling would make
+-- and the edit-flow both have to recognize it, and a second spelling would make
 -- one of them silently bind an action literally named "none".
 local NONE_ID = "none"
 
@@ -240,7 +240,7 @@ end
 --- module that produces one.
 --- @param group table An entry of KbShortcuts.SLOT_GROUPS.
 --- @param ctx table
---- @param disabled boolean|nil Whether the rows should render greyed out.
+--- @param disabled boolean|nil Whether the rows should render grayed out.
 --- @param fixed_rows table|nil The driver's built-in shortcuts on this modifier,
 ---     drawn first so one submenu holds every shortcut of that modifier.
 --- @return table|nil rows
@@ -265,7 +265,7 @@ local function build_group_rows(group, ctx, disabled, fixed_rows)
 		-- The {1} of the Add row's template: the group's modifiers by name.
 		keyboard_group_add_caption = function() return KbShortcuts.get_keyboard_group_modifiers_label(group) end,
 	}
-	-- The renderer refuses a greyed row's action, this one's included.
+	-- The renderer refuses a grayed row's action, this one's included.
 	local function add_action() return add_binding_to(group.prefix, ctx) end
 	-- The group's restore and clear: the Shortcuts scope narrowed to its slots.
 	local function apply_scope(mode)

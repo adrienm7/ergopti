@@ -20,7 +20,7 @@ const repoPaths = require('#paths');
 const { BUILD_DIR, load } = require('./lib/load-source.cjs');
 const { fakeFs } = require('./lib/fake-tree.cjs');
 
-const NAME = 'gen-metrics-category-aliases.cjs';
+const NAME = 'generators/gen-metrics-category-aliases.cjs';
 const ROOT = path.resolve(BUILD_DIR, '..', '..');
 const LOCALES = `${ROOT}/pkg/i18n/data/locales`;
 const OUT = `${ROOT}/pkg/metrics/_generated/metrics_general_category_aliases.json`;

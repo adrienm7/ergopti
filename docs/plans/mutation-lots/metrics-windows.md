@@ -117,7 +117,7 @@ word first (for example `zyxomatic`), then look for it in the files.
 ## Pitfalls
 
 - `engine/` and `adapters/` are mounted byte for byte into the driver: edit the
-  package, then run `node tools/build/build-module-mounts.cjs`.
+  package, then run `node tools/build/mounts/build-module-mounts.cjs`.
 - `module_tests.ahk` is generated from the git index: `git add` a new test before
   `npm run gen`. The site counts tracked files too.
 - `engine/journal` is at its limit of files; the purge of the ledger is in

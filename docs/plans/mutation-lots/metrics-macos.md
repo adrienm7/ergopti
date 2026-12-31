@@ -42,7 +42,7 @@ as equivalent with its own reason, over the list of the repaired tool (`6ff898be
 
 - `src/macos` is mounted byte for byte into
   `apps/ergoptia/src/macos/metrics`: edit the package, then
-  `node tools/build/build-module-mounts.cjs`.
+  `node tools/build/mounts/build-module-mounts.cjs`.
 - `log_manager.lua` is at its file-length ratchet: put new logic in a module.
 - OS calls belong under `adapters/` (purity ledger).
 - A run of the ledger files takes hours (their tests are slow); a background

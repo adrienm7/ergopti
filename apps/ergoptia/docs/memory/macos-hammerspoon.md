@@ -25,7 +25,7 @@ in Git). The last one was an `O_NOFOLLOW` open of the final component in the
 native log sink; Hammerspoon reports exit code 0 even after Lua `os.exit(1)`,
 so the launcher could only say "stopped unexpectedly with exit code 0".
 The `launch` job of `.github/workflows/ci-macos.yml` now runs
-`tools/diagnostics/macos_launch_gate.py` on the archive that `package-macos`
+`tools/diagnostics/macos/launch/macos_launch_gate.py` on the archive that `package-macos`
 built in the same run, installed over those user states. A run that does not
 publish uses the `ci` profile on Apple silicon; a release run uses the `release`
 profile on Apple silicon and macos-15-intel, against the archive that ships.
@@ -100,8 +100,8 @@ duration to `feature.json.progress`, so a timeout still reports how far it got.
 ### project-macos-bundle-payload-is-declared
 
 `Contents/Resources/apps` holds only what
-`tools/build/macos-bundle-manifest.json` declares, staged from tracked files by
-`tools/build/macos-bundle-payload.cjs`, whose `stage` command refuses a local
+`tools/build/macos/macos-bundle-manifest.json` declares, staged from tracked files by
+`tools/build/macos/macos-bundle-payload.cjs`, whose `stage` command refuses a local
 build while an untracked, non-ignored file the payload would ship exists (git
 add or ignore it first); `test-macos-bundle-payload.cjs` scans
 the staged Lua, shell, JavaScript and HTML for every path they read. A file
@@ -127,7 +127,7 @@ automatic relaunch of a helper goes through
 `tests/meta/lua_safety/test_helper_relaunch_bounds.lua`; a refused admission
 stays silent because its caller is often a timer. Every other bundle the build
 produces or installs declares `LSUIElement` or `LSBackgroundOnly`:
-`tools/build/macos_background_bundles.py` checks the real output of both app
+`tools/build/macos/macos_background_bundles.py` checks the real output of both app
 builds and the runtime workflow, and `test-macos-background-bundles.cjs` makes
 a new bundle name fail until it is classified. Launch Services reads the
 string "1" as true (Sparkle's `Updater.app` writes it that way). The
@@ -213,7 +213,7 @@ is logged, never the route.
 
 ### project-managed-ollama-native-hooks-follow-the-pinned-source
 
-`tools/build/build-macos-managed-ollama.py` patches exact upstream snippets,
+`tools/build/macos/managed-ollama/build-macos-managed-ollama.py` patches exact upstream snippets,
 gated by the SHA-256 preimages in `managed_ollama_runtime.json`; a release
 bump changes them all. Ollama 0.40.4 (needed for `qwen3.5`) removed
 `server/internal/client/ollama/registry.go`, moved `x/transfer` to
@@ -984,7 +984,7 @@ image also counts as a copy.
 TCC and Login Items store a grant against the signature's designated
 requirement. An ad hoc signature's requirement is the cdhash, new on every
 build, so no grant survives an update whatever `--identifier` says. A stable
-self-signed certificate (`tools/build/create_macos_signing_identity.sh`, secrets
+self-signed certificate (`tools/build/macos/release/create_macos_signing_identity.sh`, secrets
 `MACOS_SIGNING_CERTIFICATE_BASE64` / `_PASSWORD`) makes it identifier +
 certificate hash. Action: sign every object through `sign_code` in
 `build_macos_app.sh`, never replace the certificate casually (each new one
@@ -1018,7 +1018,7 @@ through Launch Services from inside its own bundle. On a first install
 not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
-(`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
+(`tools/diagnostics/hs274/accessibility/hs274_accessibility_diagnostics.py`) before narrowing it.
 Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
@@ -1039,7 +1039,7 @@ the source and never in the programs, and the rename waited for .11 for nothing.
 A new pin never replaces the installed runtime by itself: `owner.lua` compares
 its bytes with the pinned payload.
 Action: before saying what a released runtime accepts, read its programs
-(`python3 tools/build/remap_runtime_engine_folders.py --pinned`; the artifact
+(`python3 tools/build/remap-runtime/artifact/remap_runtime_engine_folders.py --pinned`; the artifact
 build and the macOS update proof run it), never the source. Keep the bundle
 identifier: TCC grants, preferences and the stale-entry reset key on it. The
 `engine_bundle` kind of `identifier-literal-baseline.json` lists every other
@@ -2046,7 +2046,7 @@ which native window sent a message.
 Launching custom Karabiner core/console paths does not isolate their IPC peers:
 both startup paths invoke installed service-manager apps, and registration can
 undo a launchctl disable. Use the owned disposable registration scope and native
-executable inventories in `tools/diagnostics/hs274-remap.py`; do not remove IPC
+executable inventories in `tools/diagnostics/hs274/session/hs274-remap.py`; do not remove IPC
 authentication or infer cleanup from sudo leader PIDs alone. Native macOS reports
 launchd state as `disabled`, while sudo may report a non-executable file as
 `command not found`; retain raw replies and use the verified exec-refusal probe.
@@ -2079,7 +2079,7 @@ Native context fixtures must use an external target process. Observing the
 consumer's own WebView returned AX `Messaging failed` despite true Accessibility
 trust and a matching foreground PID. The separate Cocoa target passed exact AX
 field/window checks and all four privacy transitions through the same consumer
-modules. Reuse `tools/diagnostics/hs274-context-target.swift` and its owned
+modules. Reuse `tools/diagnostics/hs274/target/hs274-context-target.swift` and its owned
 controller; target command acknowledgments are not substitutes for independent
 AX observations. Native acceptance and its remaining coverage limits are in the
 external target receipt (`docs/audits/hammerspoon/2026_09_09/native-hammerspoon.md, section "external-target-acceptance-on-native-macos"` at 49c62d77a1).
@@ -2739,7 +2739,7 @@ baseline` line (item 38).
   a mismatch with green unit tests means a stale or rewritten deploy.
 - No compiled AppleScript is committed: the macOS build compiles each droplet's
   `main.applescript` and proves the result comes from it
-  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  (`tools/build/macos/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
   compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
   of its source and still passed the password as an `openssl` argument.
   `test-macos-applescripts.cjs` refuses a tracked `.scpt`.

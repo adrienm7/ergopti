@@ -17,7 +17,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { loadBuildTool, plain, tableFs } from './lib/load-build-tool.cjs';
 import { NEO_FIELDS } from './lib/xkb-encoding.cjs';
 
-const TOOL = 'import-xkb-layouts.cjs';
+const TOOL = 'imports/import-xkb-layouts.cjs';
 const DIR = path.join(path.sep, 'sources');
 const LIBRARY = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const FORMATS = repoPaths.abs('analyzer', 'src', 'common', 'layout_formats.js');

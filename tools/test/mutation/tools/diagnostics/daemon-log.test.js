@@ -24,8 +24,8 @@ const {
 } = require('./lib/envelope.cjs');
 const h = require('./lib/harness.cjs');
 const { SCOPES } = require('./lib/scopes.cjs');
-const daemon = h.fresh('native_daemon_log_xctest_evidence.cjs');
-const numeric = require(h.diagnostics('native_logger_numeric_xctest_evidence.cjs'));
+const daemon = h.fresh('macos/xctest/native_daemon_log_xctest_evidence.cjs');
+const numeric = require(h.diagnostics('macos/xctest/native_logger_numeric_xctest_evidence.cjs'));
 
 for (const [key, module] of [
 	['daemon', daemon],

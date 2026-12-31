@@ -36,6 +36,7 @@ from repo_paths import expand, repo_root  # noqa: E402  (the generated path proj
 ROOT = repo_root()
 # The macOS support root of the application, from its one declaration.
 sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "diagnostics/macos/launch"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)

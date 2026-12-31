@@ -39,7 +39,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { mountList, mountFiles, writeMounts } = require('../../build/build-module-mounts.cjs');
+const {
+	mountList,
+	mountFiles,
+	writeMounts
+} = require('../../build/mounts/build-module-mounts.cjs');
 
 const DEFAULT_BASE = 'HEAD^';
 /** Why an edit of a generated file's mount is refused. */

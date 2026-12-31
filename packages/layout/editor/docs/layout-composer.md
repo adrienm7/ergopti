@@ -146,7 +146,7 @@ longest output.
 ## How each driver consumes it
 
 The composition has the reserved registry-shaped id `composed`. The registry and
-the reference layouts may not use it (`tools/build/build-layouts-index.cjs`
+the reference layouts may not use it (`tools/build/generators/build-layouts-index.cjs`
 refuses it); the id, the `layout_composer` folder of the configuration folder
 and the bounds are declared once in the `composer` table of
 `packages/layout/layouts/src/common/data/defaults.json`. A driver stores `composition.json` as
@@ -172,7 +172,7 @@ sends (bounds, schema, name, map set) and never trust it.
   (6, 7, 5) and falls back to the Command level when the layout selects none;
   every other layout still types all chords from its Command level, so Ergopti
   and Ergo-L type exactly as before. Boot never downloads `composed`. The host
-  is `windows/layouts/ui/layout_manager/composer.ahk`.
+  is `packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk`.
 - **macOS.** The file is installed as a system input source by the code that
   installs a registry layout (`packages/layout/layouts/src/macos/engine/registry/registry.lua`,
   `install_local`). Karabiner is not involved: the system types the layout. No
@@ -244,7 +244,7 @@ The check never overwrites a user's composition: when one exists it is only
 verified. It selects nothing and reloads nothing. The result is one evidence
 record (`check=composer verdict=... steps=N id=state:value ...`, values from a
 closed grammar, never a path or a name) and a window with a « Copy report »
-button. The steps live in `windows/layouts/ui/layout_manager/composer_check.ahk` on
+button. The steps live in `packages/layout/layouts/src/windows/ui/layout_manager/composer_check.ahk` on
 Windows and in `packages/layout/layouts/src/common/engine/composer/check_core.lua` on macOS and Linux
 (`common/tests/lua/layouts/composer_check_contract.lua` replays them over each
 registry).

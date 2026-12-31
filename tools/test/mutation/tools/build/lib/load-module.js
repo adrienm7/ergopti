@@ -111,7 +111,7 @@ export function load(name, options = {}) {
 			module,
 			module.exports,
 			file,
-			BUILD_DIR,
+			path.dirname(file),
 			fake,
 			{ log: (line) => out.push(line), error: (line) => err.push(line) },
 			options.math ?? Math,

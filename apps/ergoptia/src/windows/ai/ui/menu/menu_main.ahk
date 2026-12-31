@@ -188,7 +188,7 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 
 	; Enable / Disable toggle. The checked state MUST reflect
 	; ``_LLM_Menu["enabled"]`` alone — that's the user's intent. Backend
-	; readiness only colours the health dot of the AI title (LLM_Menu_TrayTitle):
+	; readiness only colors the health dot of the AI title (LLM_Menu_TrayTitle):
 	; when the checkbox itself followed readiness, clicking ON while Ollama was
 	; missing left the toggle visually OFF — the user thought the click did nothing.
 	; Probe deps ONCE, guarded: when the feature is off at boot the deps
@@ -199,7 +199,7 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 	try _deps_ready := LLM_Deps_IsReady()
 
 	; Mirror the macOS menu (ui/menu/menu_llm/init.lua is_disabled): when the
-	; feature is OFF, render the FULL menu unchanged but grey out every settings
+	; feature is OFF, render the FULL menu unchanged but gray out every settings
 	; row — only the enable toggle stays live so the user can always turn the
 	; feature back on.
 	_disabled := !_LLM_Menu["enabled"]
@@ -220,11 +220,11 @@ LLM_Menu_BuildSubmenu(Target := 0) {
 	; ── Settings rows ────────────────────────────────────────────────────────
 	; Row ORDER and the disabled-when-off POLICY come from the shared menu manifest
 	; (common/menu/data/menu_manifest.json, key llm_menu), so the Windows and
-	; macOS IA menus can never drift again (a greying mismatch between them was the
+	; macOS IA menus can never drift again (a graying mismatch between them was the
 	; bug this prevents).
 	; The per-row native label + submenu builder are dispatched by id inside
 	; _LLM_Menu_EmitRow — those must stay native because they read Win32/tray state;
-	; the spec owns only the order and the greying. Every row carries
+	; the spec owns only the order and the graying. Every row carries
 	; disabled_when_off=true (the category-off rule). Conditional/native-only rows
 	; (thinking-model info, the num-predictions reset, the inner separator) are
 	; emitted from inside _LLM_Menu_EmitRow at their anchor row.
@@ -276,9 +276,9 @@ _LLM_Menu_StateGetters() {
  * Names why the AI submenus that write config.toml (servers, API entries,
  * profiles) cannot be used: a configuration saved by a newer version, one too
  * old to migrate, or any other refusal of the session writer. The switch and
- * the restore row grey
+ * the restore row gray
  * with the same causes through the manifest; these parents are native, so they
- * name the cause here. A pause is not a cause: it greys the rows already.
+ * name the cause here. A pause is not a cause: it grays the rows already.
  * @returns {String} A locale key, or "" when the file accepts writes.
  */
 _LLM_Menu_ConfigBlockReason() {
@@ -293,10 +293,10 @@ _LLM_Menu_ConfigBlockReason() {
 }
 
 /**
- * Greys one finished parent row with the configuration cause. A parent greyed
- * for another reason (category off, pause) keeps its plain greying.
+ * Grays one finished parent row with the configuration cause. A parent grayed
+ * for another reason (category off, pause) keeps its plain graying.
  * @param {Map} Parent Row data from the shared group renderer, edited in place.
- * @param {Boolean} Disabled Whether the parent is already greyed for another reason.
+ * @param {Boolean} Disabled Whether the parent is already grayed for another reason.
  */
 _LLM_Menu_GreyParentForConfig(Parent, Disabled) {
 	if Disabled
@@ -310,12 +310,12 @@ _LLM_Menu_GreyParentForConfig(Parent, Disabled) {
 
 /**
  * Names the configuration cause on the profile parent an emitted AI row
- * returned. The model selector button is left enabled: the page it opens greys
+ * returned. The model selector button is left enabled: the page it opens grays
  * every backend with that same cause. The emitters stay pinned to their
  * declared frames; the cause is applied to what they hand back.
  * @param {String} Id Row id from the manifest's llm_menu.
  * @param {Array} Rows Row data the emitter returned.
- * @param {Boolean} Disabled Whether the row is already greyed for another reason.
+ * @param {Boolean} Disabled Whether the row is already grayed for another reason.
  * @returns {Array} The same rows.
  */
 _LLM_Menu_GreyConfigParents(Id, Rows, Disabled) {
@@ -452,7 +452,7 @@ LLM_Menu_Build() {
  * Returns the ordered settings-row list for this platform from the shared menu
  * manifest (common/menu/data/menu_manifest.json, key ``llm_menu``) — the
  * SINGLE SOURCE OF TRUTH shared with the macOS renderer so the two IA menus can
- * never drift in row order or greying policy. Cached after the first read (the
+ * never drift in row order or graying policy. Cached after the first read (the
  * manifest is static for the session).
  *
  * The rows used to live in a SECOND shared file of their own
@@ -526,7 +526,7 @@ _LLM_MenuLayout_Fallback() {
  * entry — the thinking-model info row —
  * are returned here with their anchor row to preserve menu order.
  * @param {String}  id                  Row id from the manifest's llm_menu.
- * @param {Boolean} disabled            Greying flag already resolved from the spec policy.
+ * @param {Boolean} disabled            Graying flag already resolved from the spec policy.
  * @returns {Array} Row data for MenuRenderer_Build; empty for an unknown id.
  */
 _LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
@@ -555,7 +555,7 @@ _LLM_Menu_EmitRow(TargetMenu, id, disabled, CapturedWarningRows := unset) {
 		Caption := LLM_ModelSelectorCaption(_LLM_Menu.Get("backend", "ollama"),
 			caption_text != "" ? caption_text : t("menu.llm.no_model_none"))
 		; The definitions-only test graph loads no WebView page: the button is
-		; then drawn greyed instead of calling a missing owner.
+		; then drawn grayed instead of calling a missing owner.
 		OpenPage := IsSet(LLM_ModelBrowser_Show) ? LLM_ModelBrowser_Show : 0
 		Row := MenuRenderer_CommandRow("llm_model_selector_commands", MenuCommand.LLM_MODEL_SELECTOR,
 			Map(MenuCommand.LLM_MODEL_SELECTOR, (*) => OpenPage.Call()),
@@ -631,7 +631,7 @@ _LLM_ScopeCommands(Options := unset) {
 ; keeps the reloading transaction for the cohort tests shared with the scopes.
 _LLM_ApplyScope(Mode, Options) {
 	global ConfigurationFile
-	; A retained row callback rechecks what greyed the row when it was built: a
+	; A retained row callback rechecks what grayed the row when it was built: a
 	; configuration refused for the session (a newer schema) stops it before any
 	; scope transaction. A pause does not: the whole-scope restore runs while
 	; paused (EDD-1), and what serves predictions waits for the resume.

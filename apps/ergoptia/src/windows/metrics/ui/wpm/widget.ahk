@@ -10,7 +10,7 @@
 ;
 ; Extracted from metrics/ui/wpm/init.ahk (audit F3) and #Include'd in place by it. Pure
 ; definitions only - AHK resolves these symbols across the whole compilation
-; unit, so the include position does not affect behaviour.
+; unit, so the include position does not affect behavior.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
@@ -66,7 +66,7 @@ WPMWidget_BuildCompact() {
 			g.BackColor := WPMWidgetConst.COLOR_BG_IDLE
 			g.MarginX   := 0
 			g.MarginY   := 0
-			; Large WPM number — vertically centred in the upper zone.
+			; Large WPM number — vertically centered in the upper zone.
 			g.SetFont("s" . WPMWidget_Px(WPMWidgetConst.NUMBER_FONT_SIZE) . " w700 c" . WPMWidgetConst.COLOR_TXT_IDLE, "Segoe UI")
 			lbl_wpm := g.AddText("x0 y0 w" . w . " h" . h_num . " Center BackgroundTrans +0x200", "—")
 			; Darker strip behind the unit label (drawn before the label so it appears below it).
@@ -485,7 +485,7 @@ WPMWidget_DrawGraph(pGfx, W, H, Label, AccentHex, Hist, Receipt,
 }
 
 
-; A canon colour and a 0.0-1.0 opacity as a GDI+ 0xAARRGGBB value.
+; A canon color and a 0.0-1.0 opacity as a GDI+ 0xAARRGGBB value.
 _WPMWidget_Argb(Hex, Alpha) {
 		return (Round(Alpha * 255) << 24) | WPMWidget_HexToRgbInt(Hex)
 }
@@ -514,7 +514,7 @@ WPMWidget_MakeRoundRectPath(X, Y, W, H, R, Receipt,
 
 
 ; Parses a 6-hex color string ("#rrggbb" or "rrggbb") into a 0xRRGGBB integer for
-; GDI+ ARGB construction. Falls back to the canon's manual colour on bad input.
+; GDI+ ARGB construction. Falls back to the canon's manual color on bad input.
 WPMWidget_HexToRgbInt(Hex) {
 		H := Trim(Hex)
 		if (SubStr(H, 1, 1) == "#")

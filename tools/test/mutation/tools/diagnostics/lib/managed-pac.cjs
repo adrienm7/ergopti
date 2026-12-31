@@ -11,7 +11,7 @@
 const assert = require('node:assert/strict');
 const h = require('./harness.cjs');
 const { open, close, start, pass, ROOT, BUNDLE } = require('./envelope.cjs');
-const pac = h.fresh('managed_http_pac_xctest_evidence.cjs');
+const pac = h.fresh('macos/xctest/managed_http_pac_xctest_evidence.cjs');
 
 const WORKERS = [
 	'testExactURLAndOptionalAbsoluteBudgetRemainSeparateFromReadIdleTimeout',

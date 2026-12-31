@@ -123,7 +123,7 @@ function M.build(ctx)
 	-- Sync widget visibility on every build so a reload restores the saved state.
 	-- Keystats start/stop is handled by sync_state_to_modules in ../../../menu/ui/init.lua.
 	-- Gate the WPM UIs on pause too: pause_all() never tears them down, but the
-	-- pause-change listener calls updateMenu() (this build), so honouring the pause
+	-- pause-change listener calls updateMenu() (this build), so honoring the pause
 	-- state HERE is what stops the widget's 0.2 s timer + mouse eventtap and the
 	-- menubar's 0.5 s timer while « tout est éteint », and restarts them on resume.
 	-- Without it the WPM timers kept polling get_live_stats() and re-rendering the
@@ -310,7 +310,7 @@ function M.build(ctx)
 	-- Canonical state-key getters for the disabled_when AND checked_when resolvers
 	-- — the manifest's driver-neutral keys mapped to the concrete Lua state reads
 	-- they proxy. Shared by every dynamic handler below so the dependency graph
-	-- (which item greys out on which toggle) lives once in menu_manifest.json
+	-- (which item grays out on which toggle) lives once in menu_manifest.json
 	-- instead of being re-derived per handler.
 	-- The three filter getters were missing until 2026-08-04: the manifest declared
 	-- checked_when on those rows, macOS read `state.…` inline instead, and the two
@@ -337,7 +337,7 @@ function M.build(ctx)
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
 	}
 
-	-- `command` rows since 2026-08-07: the label and the greying are the
+	-- `command` rows since 2026-08-07: the label and the graying are the
 	-- manifest's, so these supply only the click.
 	local function cmd_show_typing()
 		local Keystats = require("metrics.engine")
@@ -420,12 +420,12 @@ function M.build(ctx)
 		return {{
 			label    = label,
 			disabled = ManifestMenu.resolve_disabled_when("metrics_menu", "exclude_apps", STATE_GETTERS),
-			-- AppPickerLib's rows, which the renderer materialises like any other.
+			-- AppPickerLib's rows, which the renderer materializes like any other.
 			items    = exclusion_menu,
 		}}
 	end
 
-	-- `check` rows since 2026-08-07: the label, the tick and the greying are the
+	-- `check` rows since 2026-08-07: the label, the tick and the graying are the
 	-- manifest's, so these supply only what the click does.
 	local function cmd_wpm_menubar()
 		local WpmMenubar = require("metrics.ui.wpm.menubar")
@@ -442,7 +442,7 @@ function M.build(ctx)
 		if type(WpmMenubar.set_use_source_colors) == "function" then
 			WpmMenubar.set_use_source_colors(state.keystats_menubar_colors)
 		end
-		-- Only restart when the readout is actually shown: colouring a menubar
+		-- Only restart when the readout is actually shown: coloring a menubar
 		-- item that is not there would start it as a side effect.
 		if state.keystats_menubar_wpm and not paused_now()
 			and not call_wpm_lifecycle("WPM menubar", WpmMenubar, "start") then
@@ -672,7 +672,7 @@ function M.build(ctx)
 		return true
 	end
 
-	-- The declarative rows read their state and their behaviour off the
+	-- The declarative rows read their state and their behavior off the
 	-- context. A copy, so the caller's ctx is untouched.
 	local render_ctx = {}
 	for key, value in pairs(ctx) do render_ctx[key] = value end

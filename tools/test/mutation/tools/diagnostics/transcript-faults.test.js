@@ -33,7 +33,7 @@ const JUDGES = {
 };
 
 for (const [file, suites] of Object.entries(JUDGES)) {
-	const module = require(h.diagnostics(file));
+	const module = require(h.diagnostics(`macos/xctest/${file}`));
 	const passing = h.run(suites(module));
 	// The managed cohort also reports two argument shapes before the frames.
 	const shapes = file.startsWith('managed_') ? managed.SHAPES : [];
@@ -60,7 +60,7 @@ for (const [file, suites] of Object.entries(JUDGES)) {
 
 // The inventory is judged on its own, whatever else the frames already broke.
 test('item 36 calls a transcript with a wrong case inventory incomplete', () => {
-	const module = require(h.diagnostics('item36_xctest_evidence.cjs'));
+	const module = require(h.diagnostics('macos/xctest/item36_xctest_evidence.cjs'));
 	const broken = new Map(faults(h.run(module.METHODS)));
 	for (const fault of [
 		'a suite never opened',

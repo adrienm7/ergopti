@@ -156,7 +156,7 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 
 - [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
       them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
-- [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
+- [ ] **Train the next-word model for the seven languages** (`tools/build/generators/train-next-word.py`, about 80 minutes a
       language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
       was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
 - [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
@@ -443,7 +443,7 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       on a real Mac.
 - [ ] **3.0, everything in Rust, decided system by system on measures:** first a study of the Windows and Linux shells
       with one small prototype each. Java and Swift stay as thin entries on the phones.
-- [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
+- [ ] **Legacy Linux updater probes:** `tools/build/linux/add-linux-legacy-update-probes.sh`, its call,
       `test-linux-legacy-update-probes.cjs` and the helpers of `tools/test/fixtures/linux-pre-move-ownership` let
       v1.0.9 and older update themselves. The Linux packages keep the folder name `_shared`, which the updaters of
       v1.0.10 to v1.2.0 require; it becomes `common` there too, and the probes go, once a release after 2.0.0 has been

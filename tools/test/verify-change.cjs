@@ -527,18 +527,12 @@ const RULES = [
 		gate: 'macos-tooltip-canvas',
 		why: 'native canvas and WebView diagnostic ownership and observer controls require their complete pure Python and Lua observer suites',
 		match: (f) =>
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_tooltip_canvas')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_webview_binding')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_action_picker_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_layout_manager_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_permission_dialog_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_metrics_apps_page')) ||
+			f.startsWith(repoExpand('{tools}/diagnostics/macos/windows/')) ||
 			// macos_metrics_apps_page.py pins this page's ordered script census and
 			// its caller's readiness query; a new script tag must re-run its controls.
 			f === repoExpand('{ergoptia.shared}/ui/metrics_apps/index.html') ||
 			f === repoExpand('{ergoptia.macos}/metrics/ui/metrics_apps/init.lua') ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||
-			f === repoExpand('{tools}/diagnostics/macos_owned_process.py') ||
+			f === repoExpand('{tools}/diagnostics/macos/processes/macos_owned_process.py') ||
 			f === repoExpand('{tools}/test/run-macos-tooltip-canvas-tests.cjs')
 	},
 	{
@@ -579,7 +573,7 @@ const RULES = [
 		// break a Lua suite, and running one for a README edit trains people to
 		// ignore the tool's answer.
 		match: (f) =>
-			f === repoExpand('{tools}/diagnostics/macos_action_picker_pool_observer.lua') ||
+			f === repoExpand('{tools}/diagnostics/macos/windows/macos_action_picker_pool_observer.lua') ||
 			(f.startsWith(repoExpand('{ergoptia.macos}/')) && !f.endsWith('.md')) ||
 			isCrossDriverContract(f) ||
 			isSharedLuaSource(f)
@@ -708,8 +702,8 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/test/run-linux-managed-http-phase.py'),
 				repoExpand('{tools}/test/run-linux-updater-archive-native.cjs'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/build/build-linux-native-output.sh'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/build-linux-native-output.sh'),
 				repoExpand('{tools}/lib/host/git-bash.cjs'),
 				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
@@ -758,9 +752,9 @@ const RULES = [
 				repoExpand('{tools}/test/linux-updater-archive-evidence.cjs'),
 				repoExpand('{tools}/test/test-linux-updater-archive-receipt.cjs'),
 				repoExpand('{tools}/test/test-linux-updater-archive-registration.cjs'),
-				repoExpand('{tools}/build/build-linux-driver.sh'),
-				repoExpand('{tools}/build/build-linux-native-output.sh'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/build-linux-driver.sh'),
+				repoExpand('{tools}/build/linux/build-linux-native-output.sh'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py'),
@@ -804,7 +798,7 @@ const RULES = [
 				repoExpand('{tools}/test/test-linux-updater-archive-registration.cjs'),
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/test/run-linux-managed-http-phase.py'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
 				repoExpand('{ergoptia.linux}/install.sh'),
 				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
 				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
@@ -868,7 +862,7 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
 				repoExpand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
 				repoExpand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
@@ -884,8 +878,8 @@ const RULES = [
 				repoExpand('{tools}/build/nix/flake.nix'),
 				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/build/build-linux-native-output.sh'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/build-linux-native-output.sh'),
 				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
@@ -1037,10 +1031,10 @@ const RULES = [
 		match: (f) =>
 			[
 				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
-				repoExpand('{tools}/build/build-linux-appimage.sh'),
-				repoExpand('{tools}/build/build-linux-flatpak.sh'),
-				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/build/templates/linux-portable-runtime-env.sh'),
+				repoExpand('{tools}/build/linux/appimage/build-linux-appimage.sh'),
+				repoExpand('{tools}/build/linux/build-linux-flatpak.sh'),
+				repoExpand('{tools}/build/linux/network-runtime/stage-linux-network-runtime.py'),
+				repoExpand('{tools}/build/linux/templates/linux-portable-runtime-env.sh'),
 				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/test/test-linux-portable-network-runtime.cjs'),
 				repoExpand('{tools}/test/run-linux-portable-network-native.cjs'),

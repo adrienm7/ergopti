@@ -20,7 +20,7 @@
 --- 3. Only what works now is selectable: a backend whose runtime is missing,
 ---    failed or unsupported, and an API entry without its key, are sent
 ---    unavailable with their reason, read from the existing runtime owners.
---- 4. Each local group carries "Install <backend>" (install_state): greyed
+--- 4. Each local group carries "Install <backend>" (install_state): grayed
 ---    once the runtime runs or where it cannot (MLX on Intel); its click runs
 ---    the tray's owned-runtime install (runtime_install_offer), whose
 ---    progress the download window reports into the group header, and the
@@ -313,7 +313,7 @@ end
 --- The rows of the remote API group: one per model each entry's provider
 --- lists, or its known models and a typed-id row while that listing is
 --- pending, refused or unavailable (llm.api_model_listing), then the local
---- servers. An entry without its key keeps its configured model, greyed.
+--- servers. An entry without its key keeps its configured model, grayed.
 local function api_rows(ctx, collected)
 	local rows, named, later = {}, {}, {}
 	-- Two entries of one provider and host can share a model name: each
@@ -435,7 +435,7 @@ function M.build_payload(ctx, probes, collected)
 			end
 		end
 	end
-	-- A config.toml that refuses writes greys every backend with that cause.
+	-- A config.toml that refuses writes grays every backend with that cause.
 	local blocked = ctx.config_reason()
 	if blocked ~= nil then
 		for _, b in ipairs(backends) do b.available, b.reason_key = false, blocked end

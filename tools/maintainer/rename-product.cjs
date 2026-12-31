@@ -36,7 +36,7 @@ const { followDigests } = require('../lib/digest-follow.cjs');
 const { restampTranslations } = require('../lib/translation-prints.cjs');
 const { rewriter } = require('../lib/product-rewrite.cjs');
 
-const GENERATE = repoPaths.rel('tools.build', 'gen-all.cjs');
+const GENERATE = repoPaths.rel('tools.build', 'generators/gen-all.cjs');
 const SKILLS_SYNC = repoPaths.rel('tools', 'agents', 'sync-skills.cjs');
 const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
 

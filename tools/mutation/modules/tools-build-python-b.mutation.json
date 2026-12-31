@@ -4,33 +4,33 @@
 		{
 			"lane": "python",
 			"mutate": [
-				"{tools}/build/build-macos-managed-ollama.py",
+				"{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 				"{tools}/format_toml.py",
 				"{tools}/build/core_sdk/receive_core_sdk.py",
 				"{packages}/analysis/corpus/src/common/conversion_corpus.py",
-				"{tools}/build/automation_query_ci_publisher.py",
-				"{tools}/build/build_static_bundle.py",
+				"{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
+				"{tools}/build/release/build_static_bundle.py",
 				"{tools}/compact_data_sql.py",
-				"{tools}/build/build_changelog.py",
+				"{tools}/build/release/build_changelog.py",
 				"{tools}/build/core_sdk/generate_installed_cli_source.py",
 				"{tools}/build/core_sdk/sdk_source.py",
 				"{packages}/services/ai/catalog/common/validate_menu_persistence_contract.py",
-				"{tools}/build/prepare_network_pac_sources.py",
+				"{tools}/build/release/prepare_network_pac_sources.py",
 				"{packages}/services/ai/catalog/common/validate_api_providers.py",
-				"{tools}/build/verify-macos-managed-ollama-publication.py",
-				"{tools}/build/compile-macos-applescripts.py",
-				"{tools}/build/check_layout_extension_payload.py",
-				"{tools}/build/read-native-source-pin.py",
-				"{tools}/build/build_installed_source_module.py",
-				"{tools}/build/recompress_zip.py",
+				"{tools}/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py",
+				"{tools}/build/macos/compile-macos-applescripts.py",
+				"{tools}/build/release/check_layout_extension_payload.py",
+				"{tools}/build/macos/read-native-source-pin.py",
+				"{tools}/build/remap-runtime/publisher/build_installed_source_module.py",
+				"{tools}/build/release/recompress_zip.py",
 				"{tools}/build/core_sdk/operational_core_source.py",
 				"{tools}/build/core_sdk/run_core_sdk.py",
-				"{tools}/build/karabiner_manifest.py",
-				"{tools}/build/import-menu-fonts.py",
-				"{tools}/build/generate_vhd_daemon_report_reference.py",
-				"{tools}/build/launcher_localizations.py",
+				"{tools}/build/macos/karabiner_manifest.py",
+				"{tools}/build/imports/import-menu-fonts.py",
+				"{tools}/build/remap-runtime/virtual-device/generate_vhd_daemon_report_reference.py",
+				"{tools}/build/macos/launcher_localizations.py",
 				"{tools}/build/core_sdk/installed_cli_frontend.py",
-				"{tools}/build/generate_macos_keylayouts.py"
+				"{tools}/build/generators/generate_macos_keylayouts.py"
 			],
 			"tests": [
 				"{tools}/build/**/*_test.py",
@@ -80,9 +80,9 @@
 				"{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs_mutation_test.py",
 				"{tools}/format_toml_hotstrings_mutation_test.py",
 				"{tools}/format_toml_mutation_test.py",
-				"{tools}/diagnostics/core_sdk_entrypoint_test.py",
-				"{tools}/diagnostics/hs274_persistence_test.py",
-				"{tools}/diagnostics/run_installed_sdk_software_controls_mutation_test.py"
+				"{tools}/diagnostics/macos/processes/tests/core_sdk_entrypoint_test.py",
+				"{tools}/diagnostics/hs274/session/tests/hs274_persistence_test.py",
+				"{tools}/diagnostics/macos/processes/tests/run_installed_sdk_software_controls_mutation_test.py"
 			]
 		}
 	],
@@ -165,161 +165,161 @@
 			"reason": "The outer condition already means section or key is missing."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "sha = os.environ.get(\"GITHUB_SHA\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Any default fails the same pattern check with the same refusal."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "run_id = os.environ.get(\"GITHUB_RUN_ID\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Any default fails the same pattern check with the same refusal."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "attempt = os.environ.get(\"GITHUB_RUN_ATTEMPT\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Any default fails the same pattern check with the same refusal."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "probe = load_module(root / observer_path, \"query_probe\")",
 			"original": "\"query_probe\"",
 			"replacement": "\"\"",
 			"reason": "Nothing reads the loaded module's name."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "for directory, dirs, files in os.walk(root / LAUNCHER, followlinks=False):",
 			"original": "False",
 			"replacement": "True",
 			"reason": "Linked folders are refused before the walk could follow them."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "\"Package.swift\",",
 			"original": "\"Package.swift\"",
 			"replacement": "\"\"",
 			"reason": "Package.swift already matches by its .swift suffix."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "for directory, dirs, files in os.walk(package, followlinks=False):",
 			"original": "False",
 			"replacement": "True",
 			"reason": "Linked folders are refused before the walk could follow them."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "package.mkdir()",
 			"original": "package.mkdir()",
 			"replacement": "pass",
 			"reason": "The folder, or its parent, is created or present anyway."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "resources.mkdir(parents=True, exist_ok=True)",
 			"original": "True",
 			"replacement": "False",
 			"reason": "The folder, or its parent, is created or present anyway."
 		},
 		{
-			"file": "{tools}/build/automation_query_ci_publisher.py",
+			"file": "{tools}/build/remap-runtime/publisher/automation_query_ci_publisher.py",
 			"source": "require(sys.platform == \"darwin\" and sys.version_info >= (3, 13), \"native_ci_required\")",
 			"original": ">=",
 			"replacement": ">",
 			"reason": "The interpreter version tuple is longer than the floor, so it is never equal."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "while chunk := stream.read(1024 * 1024):",
 			"original": "1024",
 			"replacement": "1025",
 			"reason": "The read block size does not change the digest."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "return source.replace(old, new, 1)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The count was checked to be one, so one more allowed replacement changes nothing."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "if group is not None:",
 			"original": "group is not None",
 			"replacement": "True",
 			"reason": "The group cannot be None there: an unregistered group raises earlier."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "with evidence.open(\"x\", encoding=\"utf-8\", newline=\"\\n\") as stream:",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Neither value translates line endings on write."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "candidate.mkdir()",
 			"original": "candidate.mkdir()",
 			"replacement": "pass",
 			"reason": "Extraction creates the folder itself (the whole build passes without it)."
 		},
 		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"file": "{tools}/build/macos/managed-ollama/build-macos-managed-ollama.py",
 			"source": "runtime.mkdir()",
 			"original": "runtime.mkdir()",
 			"replacement": "pass",
 			"reason": "Extraction creates the folder itself (the whole build passes without it)."
 		},
 		{
-			"file": "{tools}/build/build_changelog.py",
+			"file": "{tools}/build/release/build_changelog.py",
 			"source": "sys.path.insert(0, str(_IDENTIFIERS.parent))",
 			"original": "0",
 			"replacement": "1",
 			"reason": "No identifiers module exists in the other path folder."
 		},
 		{
-			"file": "{tools}/build/build_changelog.py",
+			"file": "{tools}/build/release/build_changelog.py",
 			"source": "if not record:",
 			"original": "not record",
 			"replacement": "False",
 			"reason": "The fall-through gives the same result."
 		},
 		{
-			"file": "{tools}/build/build_changelog.py",
+			"file": "{tools}/build/release/build_changelog.py",
 			"source": "if not lines:",
 			"original": "not lines",
 			"replacement": "False",
 			"reason": "The fall-through gives the same result."
 		},
 		{
-			"file": "{tools}/build/build_changelog.py",
+			"file": "{tools}/build/release/build_changelog.py",
 			"source": "rest = rest[0].upper() + rest[1:] if rest else rest",
 			"original": "rest",
 			"replacement": "True",
 			"reason": "The captured subject is never empty."
 		},
 		{
-			"file": "{tools}/build/build_changelog.py",
+			"file": "{tools}/build/release/build_changelog.py",
 			"source": "event = os.environ.get(\"EVENT\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The default matters only if it equals push."
 		},
 		{
-			"file": "{tools}/build/build_installed_source_module.py",
+			"file": "{tools}/build/remap-runtime/publisher/build_installed_source_module.py",
 			"source": "work = work.resolve(strict=True)",
 			"original": "True",
 			"replacement": "False",
 			"reason": "The folder was just created, so a strict resolve changes nothing."
 		},
 		{
-			"file": "{tools}/build/build_static_bundle.py",
+			"file": "{tools}/build/release/build_static_bundle.py",
 			"source": "inventory, encoding=\"utf-8-sig\", newline=\"\\n\"",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
@@ -459,35 +459,35 @@
 			"reason": "The anchor was checked to occur exactly once."
 		},
 		{
-			"file": "{tools}/build/karabiner_manifest.py",
+			"file": "{tools}/build/macos/karabiner_manifest.py",
 			"source": "or url.path.rsplit(\"/\", 1)[-1] != manifest[\"file_name\"]",
 			"original": "1",
 			"replacement": "2",
 			"reason": "One or two splits from the right give the same last segment."
 		},
 		{
-			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"file": "{tools}/build/release/prepare_network_pac_sources.py",
 			"source": "\"OUTPUT_BYTES\": integer(policy[\"max_proxy_bytes\"], \"max_proxy_bytes\"),",
 			"original": "\"max_proxy_bytes\"",
 			"replacement": "\"\"",
 			"reason": "The line before reads the same value and raises first."
 		},
 		{
-			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"file": "{tools}/build/release/prepare_network_pac_sources.py",
 			"source": "(output / \"pac_generated.h\").write_text(\"\\n\".join(header), encoding=\"utf-8\", newline=\"\\n\")",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Neither value translates line endings on write."
 		},
 		{
-			"file": "{tools}/build/prepare_network_pac_sources.py",
+			"file": "{tools}/build/release/prepare_network_pac_sources.py",
 			"source": "json.dumps(receipt, indent=2) + \"\\n\", encoding=\"utf-8\", newline=\"\\n\"",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Neither value translates line endings on write."
 		},
 		{
-			"file": "{tools}/build/verify-macos-managed-ollama-publication.py",
+			"file": "{tools}/build/macos/managed-ollama/verify-macos-managed-ollama-publication.py",
 			"source": "if stream.read(len(expected) + 1) != expected:",
 			"original": "1",
 			"replacement": "2",

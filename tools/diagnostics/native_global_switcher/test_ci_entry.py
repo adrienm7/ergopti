@@ -38,7 +38,10 @@ class CIEntry(unittest.TestCase):
                         "--scratch",
                         str(output),
                         "--owner-library",
-                        str(canonical_root / "tools/diagnostics/macos_owned_process.py"),
+                        str(
+                            canonical_root
+                            / "tools/diagnostics/macos/processes/macos_owned_process.py"
+                        ),
                         "--inventory-library",
                         str(
                             canonical_root

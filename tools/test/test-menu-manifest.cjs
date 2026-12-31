@@ -147,7 +147,7 @@ function collectSectionPaths(node, parts, out) {
 	}
 }
 
-// Same pre-process as {tools.build}/build-features-manifest.js: rewrite the nested
+// Same pre-process as {tools.build}/generators/build-features-manifest.js: rewrite the nested
 // [[features.X.Y]] blocks into a flat [[entries]] AoT carrying a path_prefix so
 // the TOML parser yields independent entries instead of sub-AoTs. Returns the
 // set of all resolvable menu target paths: leaf feature paths AND section paths.
@@ -349,7 +349,7 @@ function checkChoiceProjection() {
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-menu-choice-'));
 	try {
 		for (const relativePath of [
-			repoPath('{tools.build}/build-menu-manifest.js'),
+			repoPath('{tools.build}/generators/build-menu-manifest.js'),
 			repoPath('{tools.lib}/menu/codegen-startup-tray.cjs'),
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			repoPath('{ergoptia.shared}/menu/data/startup_tray.toml'),
@@ -389,10 +389,14 @@ function checkChoiceProjection() {
 		const original = combinedCompilerSource();
 		const execute = (source) => {
 			writeCompilerSources(fixture, source);
-			return spawnSync(process.execPath, [repoPath('{tools.build}/build-menu-manifest.js')], {
-				cwd: fixture,
-				encoding: 'utf8'
-			});
+			return spawnSync(
+				process.execPath,
+				[repoPath('{tools.build}/generators/build-menu-manifest.js')],
+				{
+					cwd: fixture,
+					encoding: 'utf8'
+				}
+			);
 		};
 		let result = execute(original);
 		assert.equal(result.status, 0, result.stderr);
@@ -5758,10 +5762,10 @@ console.log(
 		fs.cpSync(SHARED, path.join(fixture, repoPath('{ergoptia.shared}')), {
 			recursive: true
 		});
-		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}')), { recursive: true });
+		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}/generators')), { recursive: true });
 		fs.copyFileSync(
-			repoPaths.abs('tools.build', 'build-menu-manifest.js'),
-			path.join(fixture, repoPath('{tools.build}/build-menu-manifest.js'))
+			repoPaths.abs('tools.build', 'generators/build-menu-manifest.js'),
+			path.join(fixture, repoPath('{tools.build}/generators/build-menu-manifest.js'))
 		);
 		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPath('{tools.lib}')), {
 			recursive: true
@@ -5796,10 +5800,14 @@ console.log(
 			.join('');
 		const compile = (text) => {
 			writeCompilerSources(fixture, text);
-			return spawnSync(process.execPath, [repoPath('{tools.build}/build-menu-manifest.js')], {
-				cwd: fixture,
-				encoding: 'utf8'
-			});
+			return spawnSync(
+				process.execPath,
+				[repoPath('{tools.build}/generators/build-menu-manifest.js')],
+				{
+					cwd: fixture,
+					encoding: 'utf8'
+				}
+			);
 		};
 		let result = compile(original + addition);
 		assert.equal(result.status, 0, result.stderr);
@@ -6245,10 +6253,10 @@ console.log(
 		fs.cpSync(SHARED, path.join(fixture, repoPath('{ergoptia.shared}')), {
 			recursive: true
 		});
-		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}')), { recursive: true });
+		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}/generators')), { recursive: true });
 		fs.copyFileSync(
-			repoPaths.abs('tools.build', 'build-menu-manifest.js'),
-			path.join(fixture, repoPath('{tools.build}/build-menu-manifest.js'))
+			repoPaths.abs('tools.build', 'generators/build-menu-manifest.js'),
+			path.join(fixture, repoPath('{tools.build}/generators/build-menu-manifest.js'))
 		);
 		fs.cpSync(repoPaths.abs('tools.lib'), path.join(fixture, repoPath('{tools.lib}')), {
 			recursive: true
@@ -6282,10 +6290,14 @@ console.log(
 				)
 				.join('');
 			writeCompilerSources(fixture, original + addition + extra);
-			return spawnSync(process.execPath, [repoPath('{tools.build}/build-menu-manifest.js')], {
-				cwd: fixture,
-				encoding: 'utf8'
-			});
+			return spawnSync(
+				process.execPath,
+				[repoPath('{tools.build}/generators/build-menu-manifest.js')],
+				{
+					cwd: fixture,
+					encoding: 'utf8'
+				}
+			);
 		};
 		let result = compile(corpus.rows);
 		assert.equal(result.status, 0, result.stderr);
@@ -6634,9 +6646,9 @@ console.log(
 	// The complete original owner is the independent physical witness. One exact
 	// edited span restores it; an unconditioned call, not an unused loan, must own execution.
 	const originalOwner =
-		'_SC_ExtensionRows() {\n\tglobal _ExtensionsDir\n\tExtShortcutsBaseDir := _ExtensionsDir . "\\"\n\tHasExtShortcuts := false\n\tif DirExist(ExtShortcutsBaseDir) {\n\t\tLoop Files ExtShortcutsBaseDir . "*", "D" {\n\t\t\tMenuAhkPath := A_LoopFileFullPath . "\\shortcuts\\menu.ahk"\n\t\t\tif FileExist(MenuAhkPath) {\n\t\t\t\tHasExtShortcuts := true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\tRows := []\n\tif !HasExtShortcuts {\n\t\treturn Rows\n\t}\n\tBoundaryRows := MenuRenderer_TemplateRows("shortcut_extension_boundary", Map(), Map(), Map())\n\tif !(BoundaryRows is Array)\n\t\treturn []\n\tfor Row in BoundaryRows\n\t\tRows.Push(Row)\n\tOwnedMenus := [], Completed := false\n\ttry {\n\t\tLoop Files ExtShortcutsBaseDir . "*", "D" {\n\t\t\tExtId       := A_LoopFileName\n\t\t\tExtDir      := A_LoopFileFullPath\n\t\t\tMenuAhkPath := ExtDir . "\\shortcuts\\menu.ahk"\n\t\t\tif !FileExist(MenuAhkPath)\n\t\t\t\tcontinue\n\t\t\tExtName      := ExtId\n\t\t\tManifestPath := ExtDir . "\\manifest.toml"\n\t\t\tif FileExist(ManifestPath) {\n\t\t\t\ttry {\n\t\t\t\t\tMC := FileRead(ManifestPath, "UTF-8")\n\t\t\t\t\tif RegExMatch(MC, \'name\\s*=\\s*"([^"]+)"\', &NM)\n\t\t\t\t\t\tExtName := NM[1]\n\t\t\t\t}\n\t\t\t}\n\t\t\tMarkerOutcome := "populated"\n\t\t\tMarkerState := Map("shortcut_extension_name", (*) => ExtId,\n\t\t\t\t"shortcut_extension_builder_failed", (*) => MarkerOutcome == "failed",\n\t\t\t\t"shortcut_extension_builder_empty", (*) => MarkerOutcome == "empty",\n\t\t\t\t"shortcut_extension_builder_missing", (*) => MarkerOutcome == "missing")\n\t\t\t; Admit both possible complete markers before native allocation or builders.\n\t\t\tErrorRows := MenuRenderer_TemplateRows("shortcut_extension_error_frame", Map(), MarkerState, Map())\n\t\t\tEmptyRows := MenuRenderer_TemplateRows("shortcut_extension_empty_frame", Map(), Map(), Map())\n\t\t\tif !(ErrorRows is Array) || ErrorRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(ErrorRows, 1, Map())\n\t\t\t\t\t|| !(EmptyRows is Array) || EmptyRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(EmptyRows, 1, Map())\n\t\t\t\treturn []\n\t\t\tResultRows := MenuRenderer_TemplateRows("shortcut_extension_result_frame", Map(), MarkerState, Map())\n\t\t\tif !(ResultRows is Array) || ResultRows.Length != 0\n\t\t\t\treturn []\n\t\t\tExtMenu := Menu()\n\t\t\tOwnedMenus.Push(ExtMenu)\n\t\t\tBuilderFn := "BuildExtMenu_" . StrReplace(ExtId, "-", "_")\n\t\t\tif IsSet(%BuilderFn%) and HasMethod(%BuilderFn%) {\n\t\t\t\tBuildFailed := false\n\t\t\t\ttry {\n\t\t\t\t\t%BuilderFn%(ExtMenu, ExtName)\n\t\t\t\t} catch as Err {\n\t\t\t\t\t; A broken bundled extension is user-actionable, so fail LOUD:\n\t\t\t\t\t; ERROR (not a Warn the user never reads) plus a visible disabled\n\t\t\t\t\t; row in the submenu so a crashed builder is not indistinguishable\n\t\t\t\t\t; from an absent one.\n\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' threw: {2}.", ExtId, Err.Message)\n\t\t\t\t\tBuildFailed := true\n\t\t\t\t}\n\t\t\t\t; Even a builder that returns without throwing may have populated\n\t\t\t\t; nothing (bad TOML, missing global) \u2014 an empty submenu is just as\n\t\t\t\t; opaque, so surface the same marker.\n\t\t\t\tif (BuildFailed or _ExtMenuItemCount(ExtMenu) == 0) {\n\t\t\t\t\tif !BuildFailed\n\t\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' added no items \u2014 extension menu is empty.", ExtId)\n\t\t\t\t\t; A label and nothing else: the renderer draws it inert and greyed,\n\t\t\t\t\t; which is exactly what a marker is.\n\t\t\t\t\tMarkerOutcome := BuildFailed ? "failed" : "empty"\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tLoggerWarn("Extensions", "No BuildExtMenu_{1} function found \u2014 menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))\n\t\t\t\tMarkerOutcome := "missing"\n\t\t\t}\n\t\t\tif MarkerOutcome != "populated" {\n\t\t\t\tif MenuRenderer_AppendTemplate(ExtMenu, "shortcut_extension_result_frame", Map(), MarkerState, Map()) == 0\n\t\t\t\t\tthrow Error(MarkerOutcome == "missing"\n\t\t\t\t\t\t? "Shortcut extension empty marker was withdrawn before publication"\n\t\t\t\t\t\t: "Shortcut extension error marker was withdrawn during its native builder")\n\t\t\t}\n\t\t\t; « <extension> (n) »: the entries its menu file added, separators and\n\t\t\t; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu\n\t\t\t; counts). A failed, empty or missing builder left only its marker row,\n\t\t\t; and the title keeps the bare name: no driver counts such an extension.\n\t\t\tExtLabel := ExtMenu.ObservedOutcome == "populated"\n\t\t\t\t? ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")" : ExtName\n\t\t\tRows.Push(Map("label", ExtLabel, "submenu", ExtMenu))\n\t\t}\n\t\tCompleted := true\n\t} finally {\n\t\tif !Completed\n\t\t\t_SC_ExtensionDisposeOwnedMenus(OwnedMenus)\n\t}\n\treturn Rows\n}\n';
+		'_SC_ExtensionRows() {\n\tglobal _ExtensionsDir\n\tExtShortcutsBaseDir := _ExtensionsDir . "\\"\n\tHasExtShortcuts := false\n\tif DirExist(ExtShortcutsBaseDir) {\n\t\tLoop Files ExtShortcutsBaseDir . "*", "D" {\n\t\t\tMenuAhkPath := A_LoopFileFullPath . "\\shortcuts\\menu.ahk"\n\t\t\tif FileExist(MenuAhkPath) {\n\t\t\t\tHasExtShortcuts := true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\tRows := []\n\tif !HasExtShortcuts {\n\t\treturn Rows\n\t}\n\tBoundaryRows := MenuRenderer_TemplateRows("shortcut_extension_boundary", Map(), Map(), Map())\n\tif !(BoundaryRows is Array)\n\t\treturn []\n\tfor Row in BoundaryRows\n\t\tRows.Push(Row)\n\tOwnedMenus := [], Completed := false\n\ttry {\n\t\tLoop Files ExtShortcutsBaseDir . "*", "D" {\n\t\t\tExtId       := A_LoopFileName\n\t\t\tExtDir      := A_LoopFileFullPath\n\t\t\tMenuAhkPath := ExtDir . "\\shortcuts\\menu.ahk"\n\t\t\tif !FileExist(MenuAhkPath)\n\t\t\t\tcontinue\n\t\t\tExtName      := ExtId\n\t\t\tManifestPath := ExtDir . "\\manifest.toml"\n\t\t\tif FileExist(ManifestPath) {\n\t\t\t\ttry {\n\t\t\t\t\tMC := FileRead(ManifestPath, "UTF-8")\n\t\t\t\t\tif RegExMatch(MC, \'name\\s*=\\s*"([^"]+)"\', &NM)\n\t\t\t\t\t\tExtName := NM[1]\n\t\t\t\t}\n\t\t\t}\n\t\t\tMarkerOutcome := "populated"\n\t\t\tMarkerState := Map("shortcut_extension_name", (*) => ExtId,\n\t\t\t\t"shortcut_extension_builder_failed", (*) => MarkerOutcome == "failed",\n\t\t\t\t"shortcut_extension_builder_empty", (*) => MarkerOutcome == "empty",\n\t\t\t\t"shortcut_extension_builder_missing", (*) => MarkerOutcome == "missing")\n\t\t\t; Admit both possible complete markers before native allocation or builders.\n\t\t\tErrorRows := MenuRenderer_TemplateRows("shortcut_extension_error_frame", Map(), MarkerState, Map())\n\t\t\tEmptyRows := MenuRenderer_TemplateRows("shortcut_extension_empty_frame", Map(), Map(), Map())\n\t\t\tif !(ErrorRows is Array) || ErrorRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(ErrorRows, 1, Map())\n\t\t\t\t\t|| !(EmptyRows is Array) || EmptyRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(EmptyRows, 1, Map())\n\t\t\t\treturn []\n\t\t\tResultRows := MenuRenderer_TemplateRows("shortcut_extension_result_frame", Map(), MarkerState, Map())\n\t\t\tif !(ResultRows is Array) || ResultRows.Length != 0\n\t\t\t\treturn []\n\t\t\tExtMenu := Menu()\n\t\t\tOwnedMenus.Push(ExtMenu)\n\t\t\tBuilderFn := "BuildExtMenu_" . StrReplace(ExtId, "-", "_")\n\t\t\tif IsSet(%BuilderFn%) and HasMethod(%BuilderFn%) {\n\t\t\t\tBuildFailed := false\n\t\t\t\ttry {\n\t\t\t\t\t%BuilderFn%(ExtMenu, ExtName)\n\t\t\t\t} catch as Err {\n\t\t\t\t\t; A broken bundled extension is user-actionable, so fail LOUD:\n\t\t\t\t\t; ERROR (not a Warn the user never reads) plus a visible disabled\n\t\t\t\t\t; row in the submenu so a crashed builder is not indistinguishable\n\t\t\t\t\t; from an absent one.\n\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' threw: {2}.", ExtId, Err.Message)\n\t\t\t\t\tBuildFailed := true\n\t\t\t\t}\n\t\t\t\t; Even a builder that returns without throwing may have populated\n\t\t\t\t; nothing (bad TOML, missing global) \u2014 an empty submenu is just as\n\t\t\t\t; opaque, so surface the same marker.\n\t\t\t\tif (BuildFailed or _ExtMenuItemCount(ExtMenu) == 0) {\n\t\t\t\t\tif !BuildFailed\n\t\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' added no items \u2014 extension menu is empty.", ExtId)\n\t\t\t\t\t; A label and nothing else: the renderer draws it inert and grayed,\n\t\t\t\t\t; which is exactly what a marker is.\n\t\t\t\t\tMarkerOutcome := BuildFailed ? "failed" : "empty"\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tLoggerWarn("Extensions", "No BuildExtMenu_{1} function found \u2014 menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))\n\t\t\t\tMarkerOutcome := "missing"\n\t\t\t}\n\t\t\tif MarkerOutcome != "populated" {\n\t\t\t\tif MenuRenderer_AppendTemplate(ExtMenu, "shortcut_extension_result_frame", Map(), MarkerState, Map()) == 0\n\t\t\t\t\tthrow Error(MarkerOutcome == "missing"\n\t\t\t\t\t\t? "Shortcut extension empty marker was withdrawn before publication"\n\t\t\t\t\t\t: "Shortcut extension error marker was withdrawn during its native builder")\n\t\t\t}\n\t\t\t; « <extension> (n) »: the entries its menu file added, separators and\n\t\t\t; grayed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu\n\t\t\t; counts). A failed, empty or missing builder left only its marker row,\n\t\t\t; and the title keeps the bare name: no driver counts such an extension.\n\t\t\tExtLabel := ExtMenu.ObservedOutcome == "populated"\n\t\t\t\t? ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")" : ExtName\n\t\t\tRows.Push(Map("label", ExtLabel, "submenu", ExtMenu))\n\t\t}\n\t\tCompleted := true\n\t} finally {\n\t\tif !Completed\n\t\t\t_SC_ExtensionDisposeOwnedMenus(OwnedMenus)\n\t}\n\treturn Rows\n}\n';
 	const oldConstruction =
-		'\t\t\tMarkerOutcome := "populated"\n\t\t\tMarkerState := Map("shortcut_extension_name", (*) => ExtId,\n\t\t\t\t"shortcut_extension_builder_failed", (*) => MarkerOutcome == "failed",\n\t\t\t\t"shortcut_extension_builder_empty", (*) => MarkerOutcome == "empty",\n\t\t\t\t"shortcut_extension_builder_missing", (*) => MarkerOutcome == "missing")\n\t\t\t; Admit both possible complete markers before native allocation or builders.\n\t\t\tErrorRows := MenuRenderer_TemplateRows("shortcut_extension_error_frame", Map(), MarkerState, Map())\n\t\t\tEmptyRows := MenuRenderer_TemplateRows("shortcut_extension_empty_frame", Map(), Map(), Map())\n\t\t\tif !(ErrorRows is Array) || ErrorRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(ErrorRows, 1, Map())\n\t\t\t\t\t|| !(EmptyRows is Array) || EmptyRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(EmptyRows, 1, Map())\n\t\t\t\treturn []\n\t\t\tResultRows := MenuRenderer_TemplateRows("shortcut_extension_result_frame", Map(), MarkerState, Map())\n\t\t\tif !(ResultRows is Array) || ResultRows.Length != 0\n\t\t\t\treturn []\n\t\t\tExtMenu := Menu()\n\t\t\tOwnedMenus.Push(ExtMenu)\n\t\t\tBuilderFn := "BuildExtMenu_" . StrReplace(ExtId, "-", "_")\n\t\t\tif IsSet(%BuilderFn%) and HasMethod(%BuilderFn%) {\n\t\t\t\tBuildFailed := false\n\t\t\t\ttry {\n\t\t\t\t\t%BuilderFn%(ExtMenu, ExtName)\n\t\t\t\t} catch as Err {\n\t\t\t\t\t; A broken bundled extension is user-actionable, so fail LOUD:\n\t\t\t\t\t; ERROR (not a Warn the user never reads) plus a visible disabled\n\t\t\t\t\t; row in the submenu so a crashed builder is not indistinguishable\n\t\t\t\t\t; from an absent one.\n\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' threw: {2}.", ExtId, Err.Message)\n\t\t\t\t\tBuildFailed := true\n\t\t\t\t}\n\t\t\t\t; Even a builder that returns without throwing may have populated\n\t\t\t\t; nothing (bad TOML, missing global) \u2014 an empty submenu is just as\n\t\t\t\t; opaque, so surface the same marker.\n\t\t\t\tif (BuildFailed or _ExtMenuItemCount(ExtMenu) == 0) {\n\t\t\t\t\tif !BuildFailed\n\t\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' added no items \u2014 extension menu is empty.", ExtId)\n\t\t\t\t\t; A label and nothing else: the renderer draws it inert and greyed,\n\t\t\t\t\t; which is exactly what a marker is.\n\t\t\t\t\tMarkerOutcome := BuildFailed ? "failed" : "empty"\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tLoggerWarn("Extensions", "No BuildExtMenu_{1} function found \u2014 menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))\n\t\t\t\tMarkerOutcome := "missing"\n\t\t\t}\n\t\t\tif MarkerOutcome != "populated" {\n\t\t\t\tif MenuRenderer_AppendTemplate(ExtMenu, "shortcut_extension_result_frame", Map(), MarkerState, Map()) == 0\n\t\t\t\t\tthrow Error(MarkerOutcome == "missing"\n\t\t\t\t\t\t? "Shortcut extension empty marker was withdrawn before publication"\n\t\t\t\t\t\t: "Shortcut extension error marker was withdrawn during its native builder")\n\t\t\t}\n';
+		'\t\t\tMarkerOutcome := "populated"\n\t\t\tMarkerState := Map("shortcut_extension_name", (*) => ExtId,\n\t\t\t\t"shortcut_extension_builder_failed", (*) => MarkerOutcome == "failed",\n\t\t\t\t"shortcut_extension_builder_empty", (*) => MarkerOutcome == "empty",\n\t\t\t\t"shortcut_extension_builder_missing", (*) => MarkerOutcome == "missing")\n\t\t\t; Admit both possible complete markers before native allocation or builders.\n\t\t\tErrorRows := MenuRenderer_TemplateRows("shortcut_extension_error_frame", Map(), MarkerState, Map())\n\t\t\tEmptyRows := MenuRenderer_TemplateRows("shortcut_extension_empty_frame", Map(), Map(), Map())\n\t\t\tif !(ErrorRows is Array) || ErrorRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(ErrorRows, 1, Map())\n\t\t\t\t\t|| !(EmptyRows is Array) || EmptyRows.Length == 0\n\t\t\t\t\t|| !_MR_AppendTemplateRowsAdmitted(EmptyRows, 1, Map())\n\t\t\t\treturn []\n\t\t\tResultRows := MenuRenderer_TemplateRows("shortcut_extension_result_frame", Map(), MarkerState, Map())\n\t\t\tif !(ResultRows is Array) || ResultRows.Length != 0\n\t\t\t\treturn []\n\t\t\tExtMenu := Menu()\n\t\t\tOwnedMenus.Push(ExtMenu)\n\t\t\tBuilderFn := "BuildExtMenu_" . StrReplace(ExtId, "-", "_")\n\t\t\tif IsSet(%BuilderFn%) and HasMethod(%BuilderFn%) {\n\t\t\t\tBuildFailed := false\n\t\t\t\ttry {\n\t\t\t\t\t%BuilderFn%(ExtMenu, ExtName)\n\t\t\t\t} catch as Err {\n\t\t\t\t\t; A broken bundled extension is user-actionable, so fail LOUD:\n\t\t\t\t\t; ERROR (not a Warn the user never reads) plus a visible disabled\n\t\t\t\t\t; row in the submenu so a crashed builder is not indistinguishable\n\t\t\t\t\t; from an absent one.\n\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' threw: {2}.", ExtId, Err.Message)\n\t\t\t\t\tBuildFailed := true\n\t\t\t\t}\n\t\t\t\t; Even a builder that returns without throwing may have populated\n\t\t\t\t; nothing (bad TOML, missing global) \u2014 an empty submenu is just as\n\t\t\t\t; opaque, so surface the same marker.\n\t\t\t\tif (BuildFailed or _ExtMenuItemCount(ExtMenu) == 0) {\n\t\t\t\t\tif !BuildFailed\n\t\t\t\t\t\tLoggerError("Extensions", "BuildExtMenu for \'{1}\' added no items \u2014 extension menu is empty.", ExtId)\n\t\t\t\t\t; A label and nothing else: the renderer draws it inert and grayed,\n\t\t\t\t\t; which is exactly what a marker is.\n\t\t\t\t\tMarkerOutcome := BuildFailed ? "failed" : "empty"\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tLoggerWarn("Extensions", "No BuildExtMenu_{1} function found \u2014 menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))\n\t\t\t\tMarkerOutcome := "missing"\n\t\t\t}\n\t\t\tif MarkerOutcome != "populated" {\n\t\t\t\tif MenuRenderer_AppendTemplate(ExtMenu, "shortcut_extension_result_frame", Map(), MarkerState, Map()) == 0\n\t\t\t\t\tthrow Error(MarkerOutcome == "missing"\n\t\t\t\t\t\t? "Shortcut extension empty marker was withdrawn before publication"\n\t\t\t\t\t\t: "Shortcut extension error marker was withdrawn during its native builder")\n\t\t\t}\n';
 	const newConstruction =
 		'\t\t\tConstructorOwner := MenuRenderer_ConstructObservedMenu, ObserverOwner := _SC_ObserveExtensionMenu\n\t\t\tif !(ConstructorOwner is Func) || !(ObserverOwner is Func)\n\t\t\t\t|| Object.Prototype.HasOwnProp.Call(ConstructorOwner, "Call")\n\t\t\t\t|| Object.Prototype.HasOwnProp.Call(ObserverOwner, "Call")\n\t\t\t\treturn []\n\t\t\tExtMenu := ConstructorOwner.Call("shortcut_extension_construction_ahk", ExtId, ExtName, ObserverOwner, OwnedMenus)\n\t\t\tif !(ExtMenu is Menu)\n\t\t\t\treturn []\n';
 	function rootOwner(source, name) {
@@ -8684,7 +8696,7 @@ console.log(
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti command prefix '));
 	try {
 		for (const rel of [
-			repoPath('{tools.build}/build-menu-manifest.js'),
+			repoPath('{tools.build}/generators/build-menu-manifest.js'),
 			repoPath('{tools.lib}/menu/codegen-startup-tray.cjs'),
 			repoPaths.rel('tools.lib', 'text/locale-set.cjs'),
 			repoPath('{ergoptia.shared}/menu/data/startup_tray.toml'),
@@ -8744,11 +8756,15 @@ console.log(
 		const canonical = combinedCompilerSource();
 		const compile = (rows) => {
 			writeCompilerSources(fixture, canonical + toml(rows));
-			return spawnSync(process.execPath, [repoPath('{tools.build}/build-menu-manifest.js')], {
-				cwd: fixture,
-				encoding: 'utf8',
-				timeout: HANG_BOUND_MS
-			});
+			return spawnSync(
+				process.execPath,
+				[repoPath('{tools.build}/generators/build-menu-manifest.js')],
+				{
+					cwd: fixture,
+					encoding: 'utf8',
+					timeout: HANG_BOUND_MS
+				}
+			);
 		};
 		let result = compile(corpus.rows);
 		assert.equal(result.status, 0, result.stderr);

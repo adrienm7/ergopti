@@ -18,7 +18,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const { validate, record } = h.fresh('tis_evidence_transport.cjs');
+const { validate, record } = h.fresh('macos/xctest/tis_evidence_transport.cjs');
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SESSION = 'a'.repeat(64);
@@ -137,7 +137,7 @@ test('a platform without O_NOFOLLOW still opens every document read only', (t) =
 	t.mock.method(Module, '_load', function (request, ...rest) {
 		return request === 'node:fs' ? bare : load.call(this, request, ...rest);
 	});
-	const portable = h.fresh('tis_evidence_transport.cjs');
+	const portable = h.fresh('macos/xctest/tis_evidence_transport.cjs');
 	assert.equal(portable.validate(session(t), SESSION).complete, true);
 	assert.deepEqual(flags, Array(5).fill(fs.constants.O_RDONLY));
 });

@@ -179,7 +179,7 @@ _HS_ParameterDelayCaptions() {
 	return Captions
 }
 
-; Dynamic handler: delays & colours sub-menu. Mirrors the Hammerspoon "delays"
+; Dynamic handler: delays & colors sub-menu. Mirrors the Hammerspoon "delays"
 ; submenu — the per-category config window, then quick-access per-delay items
 ; grouped by a separator, exactly like the HS make_delay_item rows: the base
 ; default expansion delay, then the ★ magic-key and autocorrection per-category
@@ -388,7 +388,7 @@ _HS_CommitBaseDelay(Value, SetterFn := 0, RebuildFn := 0) {
 }
 
 ; Persist first and rebuild only after a strict successful result. The injected
-; seams keep the menu's failure ordering behaviour-testable without opening an
+; seams keep the menu's failure ordering behavior-testable without opening an
 ; InputBox or registering real hotstrings.
 _HS_CommitDelayOverride(Cat, Value, SetterFn := 0, RebuildFn := 0) {
 	InheritedCritical := A_IsCritical
@@ -441,7 +441,7 @@ _HS_RebuildAfterDelayChange(What, RebuildFn := 0) {
 
 ; List provider: the word-expanders sub-menu, as ROWS.
 ;
-; Returns data rather than a Menu so the shared renderer materialises every row.
+; Returns data rather than a Menu so the shared renderer materializes every row.
 ; The three drivers each rebuilt this submenu with the same logic and their own
 ; row API; the manifest declares it `type = "list"` now and each one answers with
 ; the same {label, action, checked, items} shape.
@@ -852,7 +852,7 @@ global _HS_ExtensionsCache := []
 
 ; Hard cap on how deep the recursive ext-toml scan descends. The scanned tree is
 ; a user-writable folder, so a directory junction/symlink pointing at an ancestor
-; would make a naive recursion loop forever — AHK has no tail-call optimisation,
+; would make a naive recursion loop forever — AHK has no tail-call optimization,
 ; so that ends in a fatal stack-overflow-class error that takes down the (often
 ; deferred, Critical) menu build. 16 levels is far deeper than any real personal
 ; hotstrings layout; past it we stop descending and warn.
@@ -884,7 +884,7 @@ _HS_PreScanPersonal() {
 			try LoggerWarn("Hotstrings", "Personal ext scan hit max depth {1} at '{2}' — not descending further (directory cycle?).", _HS_SCAN_MAX_DEPTH, CurrentDir)
 			return
 		}
-		; Canonicalise so two spellings of the same directory collapse to one key;
+		; Canonicalize so two spellings of the same directory collapse to one key;
 		; a re-visit means we are inside a cycle and must stop.
 		Canonical := StrLower(RegExReplace(CurrentDir, "[/\\]+$"))
 		if Visited.Has(Canonical) {
@@ -1131,7 +1131,7 @@ _HS_PersonalRows(Options := unset) {
 		}
 		; Counted and ticked by the rule of every other category (HS_FamilyChecked):
 		; the row read checked only while every section was on, so a file with one
-		; section of two on read « Personnels (12) » unticked beside a partly ticked
+		; section of two on read « Personnels (12) » unchecked beside a partly ticked
 		; « Autocorrection » that read checked. Linux and macOS draw the shared rule
 		; (personal-family-check).
 		PersonalTotal := _HS_GatedCount(IsGated and IsCategoryGated("Personal"), PersonalActiveCount)
@@ -1632,7 +1632,7 @@ _HS_ExtensionScopeCommandRows(ExtensionId, Options) {
 ; Read intent on the click, so an older menu never inverts a masked runtime flag.
 ; An enabled source that does not run shows why on its own row (missing, or
 ; failed to load), and the repair stays one click away: creating the example
-; loads it at once, and opening a source that does not exist is greyed.
+; loads it at once, and opening a source that does not exist is grayed.
 _HS_ProgrammableHotstringRows() {
 	Commands := Map(MenuCommand.OPEN_USER_HOTSTRING_SOURCE, UserHotstringsOpenSource,
 		MenuCommand.RELOAD_USER_HOTSTRING_SOURCE, UserHotstringsReload,

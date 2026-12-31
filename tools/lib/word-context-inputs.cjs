@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const { fold, readCharset, withLigature } = require('../build/build-dictionaries.cjs');
+const { fold, readCharset, withLigature } = require('../build/generators/build-dictionaries.cjs');
 const repoPaths = require('./repo-paths.cjs');
 
 /** The records of the words: those the desktop ships, and those only Android reads. */

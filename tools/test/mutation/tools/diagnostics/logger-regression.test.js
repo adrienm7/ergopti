@@ -24,7 +24,7 @@ const {
 } = require('./lib/envelope.cjs');
 const h = require('./lib/harness.cjs');
 const { REGRESSION, INPUTS } = require('./lib/scopes.cjs');
-const logger = h.fresh('native_logger_regression_xctest_evidence.cjs');
+const logger = h.fresh('macos/xctest/native_logger_regression_xctest_evidence.cjs');
 
 const [WORKER, DIRECTORY] = Object.keys(REGRESSION);
 const NAMES = Object.entries(REGRESSION).flatMap(([s, m]) => m.map((x) => h.caseName(s, x)));

@@ -33,9 +33,9 @@ const FROZEN_SHA256 = Object.freeze({
 	'v1.0.10': '87bb1ab011db20845d1be9cefa96156eb274729dd0895860d57c2511a180e8c8',
 	'v1.2.0': '0476875d5b74bfa7047421cab5fb141d9c735388a017ae3f15392e0cb642f36c'
 });
-const BUILD = repoPaths.abs('tools.build', 'build-linux-driver.sh');
-const PROBES = repoPaths.abs('tools.build', 'add-linux-legacy-update-probes.sh');
-const STAMP_WRITER = repoPaths.abs('tools.build', 'write_build_stamp.sh');
+const BUILD = repoPaths.abs('tools.build', 'linux/build-linux-driver.sh');
+const PROBES = repoPaths.abs('tools.build', 'linux/add-linux-legacy-update-probes.sh');
+const STAMP_WRITER = repoPaths.abs('tools.build', 'release/write_build_stamp.sh');
 const VERSION = '2.0.0';
 const LOCALE = '_shared/core/i18n/data/locales/en.json';
 const ROOTS = ['linux', '_shared', 'bin', 'install.sh'];

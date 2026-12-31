@@ -53,7 +53,7 @@
             # stdenvNoCC or host-built private fixture cannot provide this ELF.
             buildPhase = ''
               runHook preBuild
-              bash tools/build/build-linux-native-output.sh
+              bash tools/build/linux/build-linux-native-output.sh
               runHook postBuild
             '';
 

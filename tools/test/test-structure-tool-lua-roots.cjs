@@ -5,7 +5,7 @@
  * MODULE: Structure Plan Lua Roots Of A Tool
  * DESCRIPTION:
  * A Lua tool outside the trees runs on the package.path its caller sets.
- * tools/diagnostics/hs_karabiner_config_native.lua names no driver, so the
+ * tools/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua names no driver, so the
  * plan read its requires against the shared tree only and left
  * require("adapters.json_codec") behind when S04 moved the macOS adapters;
  * the macOS Karabiner config fixture then failed to load the tool. A tool

@@ -236,7 +236,7 @@ local function on_event(event)
 		end
 		if type(event.retry) == "function" then offer_retry(event) end
 	elseif owned then
-		-- Cancelled or released: the next part, if any, is the user's choice.
+		-- Canceled or released: the next part, if any, is the user's choice.
 		_deps.window.hide()
 	end
 	_window_session = nil

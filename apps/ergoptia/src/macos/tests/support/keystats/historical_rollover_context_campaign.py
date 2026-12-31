@@ -24,7 +24,8 @@ def run_campaign(root, lua, output, mode):
             stream.write(json.dumps(value) + "\n")
 
     spec = importlib.util.spec_from_file_location(
-        "cold_context_sqlite_bridge", root / "tools/diagnostics/hs274_persistence_test.py"
+        "cold_context_sqlite_bridge",
+        root / "tools/diagnostics/hs274/session/tests/hs274_persistence_test.py",
     )
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)

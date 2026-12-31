@@ -7,7 +7,7 @@
 --- .git, so every diagnostic surface answered "unknown" for the commit: the
 --- healthcheck never sent one at all, the boot snapshot only read .git, and the
 --- crash dump had no commit line. Package builds now stamp the commit into the
---- shared tree (tools/build/write_build_stamp.sh); these tests drive the shared
+--- shared tree (tools/build/release/write_build_stamp.sh); these tests drive the shared
 --- resolver and every Linux consumer of it, and pin the configuration directory
 --- the healthcheck reports to the one the daemon reads its config from.
 --- ==============================================================================

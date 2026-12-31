@@ -27,7 +27,7 @@ const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflow = pipeline.text();
-const buildScript = readSpelled(path.join(root, 'tools', 'build', 'build_macos_app.sh'));
+const buildScript = readSpelled(path.join(root, 'tools', 'build', 'macos/build_macos_app.sh'));
 const launcherSource = readSpelled(
 	path.join(
 		root,
@@ -81,11 +81,11 @@ if (channelAssignments.some((value) => value !== channelExpression)) {
 // result, so the bundle, the appcast, the Windows stamp and the published feed
 // cannot disagree.
 const planMeta = pipeline.step(pipeline.job('validate'), 'Compute tag and version');
-const channelRule = 'channel="$(node tools/build/release-channel.cjs "$tag")"';
+const channelRule = 'channel="$(node tools/build/release/release-channel.cjs "$tag")"';
 if (!planMeta.includes(channelRule) || !planMeta.includes('emit channel "$channel"')) {
 	errors.push('plan must resolve the update channel through the registry and emit it');
 }
-if (workflow.split('node tools/build/release-channel.cjs "$tag"').length !== 2) {
+if (workflow.split('node tools/build/release/release-channel.cjs "$tag"').length !== 2) {
 	errors.push('the registry channel resolution must exist once in the pipeline, in plan');
 }
 
@@ -296,7 +296,7 @@ if (!/git -C "\$worktree" push origin "HEAD:refs\/heads\/\$\{branch\}"/.test(fee
 	!feedPublishStep.includes(
 		'raw.githubusercontent.com/${GITHUB_REPOSITORY}/${branch}/${target}?'
 	) ||
-	!feedPublishStep.includes('node tools/build/release-channel.cjs feeds "$TAG"')
+	!feedPublishStep.includes('node tools/build/release/release-channel.cjs feeds "$TAG"')
 ) {
 	errors.push(
 		'publication verification must read the same raw branch URL stamped into SUFeedURL, for every feed the registry names'
@@ -324,7 +324,7 @@ try {
 
 	const generated = spawnSync(
 		bashExecutable(),
-		[bashPath(path.join(root, 'tools', 'build', 'generate_appcast.sh'))],
+		[bashPath(path.join(root, 'tools', 'build', 'macos/release/generate_appcast.sh'))],
 		{
 			encoding: 'utf8',
 			env: {
@@ -374,7 +374,7 @@ try {
 {
 	const assert = require('node:assert/strict');
 	const crypto = require('node:crypto');
-	const Publication = require('../build/macos-release-publication.cjs');
+	const Publication = require('../build/macos/release/macos-release-publication.cjs');
 	const policy = Publication.bindings();
 	const archiveRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-publication-'));
 	let cases = 0;
@@ -671,7 +671,7 @@ try {
 		verifyArchiveFilesystemModel(os.tmpdir());
 		const model = new ArchiveContractFilesystem(os.tmpdir());
 		const owner = loadPublicationProducer(
-			path.resolve(__dirname, '../build/macos-release-publication.cjs'),
+			path.resolve(__dirname, '../build/macos/release/macos-release-publication.cjs'),
 			model
 		);
 		const owned = model.mkdtempSync(path.join(os.tmpdir(), 'sparkle-link-contract-'));
@@ -1040,7 +1040,7 @@ process.exit(0);
 				(process.env.NODE_OPTIONS || '') +
 				' --require ' +
 				JSON.stringify(shim.replaceAll('\\', '/'));
-		const owner = require.resolve('../build/macos-release-publication.cjs');
+		const owner = require.resolve('../build/macos/release/macos-release-publication.cjs');
 		const target = path.join(directory, 'cli-download');
 		const success = spawnSync(
 			process.execPath,
@@ -1091,7 +1091,7 @@ try {
 	const assert = require('node:assert/strict');
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
-		[path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture_test.py')],
+		[path.join(root, 'tools/diagnostics/macos/update/tests/macos_sparkle_archive_fixture_test.py')],
 		{
 			cwd: root,
 			encoding: 'utf8',
@@ -1228,14 +1228,19 @@ try {
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift')
+	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
 	assert.match(fixture, /apps\/ergoptia\/src\/common\/updater\/data\/defaults\.json/);
 	assert.match(fixture, /let github = defaults\["github"\]/);
 	assert.match(fixture, /"GH_OWNER=" \+ identity.owner, "GH_REPO=" \+ identity.name/);
 	assert.match(fixture, /"FixtureArchiveOrigin": identity.archiveOrigin/);
 	assert.match(fixture, /details\["origin"\] as\? String, identity.archiveOrigin/);
-	assert.match(fixture, /"tools\/build\/macos-release-publication\.cjs"\)\.path, "appcast"/);
+	assert.match(
+		fixture,
+		/"tools\/build\/macos\/release\/macos-release-publication\.cjs"\)\.path, "appcast"/
+	);
 	assert.match(fixture, /let refusedFeed = try generatedFeed\(foreignArchives/);
 	assert.match(fixture, /let acceptedFeed = try generatedFeed\(archives/);
 	assert.match(fixture, /"sign", foreignArchives.path, signer, foreignKeyFile.path/);
@@ -1263,7 +1268,7 @@ try {
 // Bounded server-exit facts must reuse the existing exit ACK and preserve failure.
 try {
 	const assert = require('node:assert/strict');
-	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { annotation, evaluate } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
@@ -1395,7 +1400,9 @@ try {
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py')
+	);
 	function assertPhysicalHelperInputs(source) {
 		assert.match(source, /\["python3", helper\.path, "serve", try ownedCensusPath\(www\), nonce\]/);
 		assert.doesNotMatch(source, /"serve", www\.path/);
@@ -1429,7 +1436,9 @@ try {
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py')
+	);
 	function assertStartupProjection(source, python) {
 		assert.ok(python.indexOf('startup_phase("python-entry")') < python.indexOf('import ctypes'));
 		assert.match(python, /os\.environ\.get\("ERGOPTI_SPARKLE_STARTUP_DIAGNOSTICS"\) == "1"/);
@@ -1545,7 +1554,9 @@ try {
 // Numeric loopback authority must not introduce an unrelated reverse-DNS wait.
 try {
 	const assert = require('node:assert/strict');
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py')
+	);
 	function assertNumericLoopbackBinding(python) {
 		const start = python.indexOf('    class PrivateServer(http.server.HTTPServer):');
 		assert.ok(start >= 0);
@@ -1596,7 +1607,7 @@ try {
 // Actual signer/exit diagnostics add observations while the original refusal remains mandatory.
 try {
 	const assert = require('node:assert/strict');
-	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { annotation, evaluate } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
@@ -1756,13 +1767,15 @@ try {
 // Closed child refusal facts reuse the original observed exit and cached capture.
 try {
 	const assert = require('node:assert/strict');
-	const { evaluate, annotation } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { evaluate, annotation } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const file = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift')
+	);
 	function assertClosedChildVisibility(source) {
 		const start = source.indexOf('func observedChildRefusalCode() -> String? {');
 		const end = source.indexOf('\n\t\t}', start);
@@ -1870,7 +1883,9 @@ try {
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift')
+	);
 	function assertNativeChildPaths(signed, receiver) {
 		assert.match(signed, /"FixtureRoot": try ownedCensusPath\(root\), "FixtureNonce": nonce/);
 		const start = receiver.indexOf('private func nativeDirectoryPath(_ path: String) -> String? {');
@@ -1918,7 +1933,9 @@ try {
 // NATIVE_SPARKLE_UPDATE_PROGRESS_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift')
+	);
 	const fixture = readSpelled(
 		path.join(
 			root,
@@ -1973,7 +1990,9 @@ try {
 // NATIVE_SPARKLE_STARTUP_ADMISSION_REFUSAL_IDENTITY_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift')
+	);
 	const fixture = readSpelled(
 		path.join(
 			root,
@@ -2258,7 +2277,7 @@ try {
 	const replay = buildScript
 		.replace(/^\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/\.\./m, '. "$1/tools')
 		.replace(/^REPO_ROOT=.*$/m, 'REPO_ROOT="$1"')
-		.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR="$REPO_ROOT/tools/build"')
+		.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR="$REPO_ROOT/tools/build/macos"')
 		.replace(
 			/^main "\$@"$/m,
 			'APP_PATH="$2"\nmkdir -p "$APP_PATH/Contents"\nplutil() { :; }\ngenerate_info_plist'
@@ -2274,8 +2293,8 @@ try {
 	const canonical = JSON.parse(fs.readFileSync(path.join(root, defaultsRelative), 'utf8')).github;
 	try {
 		for (const relative of [
-			'tools/build/launcher_localizations.py',
-			repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+			'tools/build/macos/launcher_localizations.py',
+			repoPaths.rel('tools.build', 'release/release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
 			'apps/ergoptia/src/common/core/text/data/identifiers.sh',
 			'apps/ergoptia/src/macos/ai/engine/network-retry.sh',
@@ -2378,8 +2397,8 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const childProcess = require('node:child_process');
-	const archivesPath = require.resolve('../build/macos-release-archives.cjs');
-	const aliasesPath = require.resolve('../build/macos-release-aliases.cjs');
+	const archivesPath = require.resolve('../build/macos/release/macos-release-archives.cjs');
+	const aliasesPath = require.resolve('../build/macos/release/macos-release-aliases.cjs');
 	const archives = require(archivesPath);
 	const realSpawn = childProcess.spawnSync;
 	const realCreate = archives.createArchives;

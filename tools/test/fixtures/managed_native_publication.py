@@ -19,7 +19,7 @@ from repo_paths import expand, rel  # noqa: E402  (the generated path projection
 
 SOURCE_COMMIT = "2476d5ead197abe04629651028f83d48dc75d2b2"
 SOURCE_FILES = (
-    "{tools.build}/build-macos-managed-ollama.py",
+    "{tools.build}/macos/managed-ollama/build-macos-managed-ollama.py",
     "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
     "{ergoptia.shared}/core/network/native/go/native_http/range_response.go",
     "{ergoptia.shared}/core/network/native/go/native_http/range_response_test.go",
@@ -40,7 +40,7 @@ SOURCE_FILES = (
     "{ai}/data/managed_ollama_bootstrap.json",
     "{ai}/data/managed_ollama_environment.json",
     "{ergoptia.shared}/core/network/data/proxy_policy.json",
-    "{tools}/diagnostics/macos_owned_process.py",
+    "{tools}/diagnostics/macos/processes/macos_owned_process.py",
     "{ergoptia.shared}/core/network/native/go/native_http/listener_event_posix.go",
     "{ergoptia.shared}/core/network/native/go/native_http/listener_event_darwin.go",
     "{ergoptia.shared}/core/network/native/go/native_http/listener_event_linux.go",

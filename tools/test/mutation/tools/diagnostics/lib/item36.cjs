@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const h = require('./harness.cjs');
 const { BUNDLE } = h;
 const { ITEM36 } = require('./repo-scoped.cjs');
-const evidence = h.fresh('item36_xctest_evidence.cjs');
+const evidence = h.fresh('macos/xctest/item36_xctest_evidence.cjs');
 
 const NAMES = Object.entries(ITEM36).flatMap(([s, m]) => m.map((x) => h.caseName(s, x)));
 const PASSING = () => h.run(ITEM36);

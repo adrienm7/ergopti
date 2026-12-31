@@ -37,7 +37,16 @@ function run({
 	]) {
 		const result = spawn(
 			python,
-			['-m', 'unittest', 'discover', '-s', 'tools/diagnostics', '-p', pattern, '-v'],
+			[
+				'-m',
+				'unittest',
+				'discover',
+				'-s',
+				'tools/diagnostics/macos/windows/tests',
+				'-p',
+				pattern,
+				'-v'
+			],
 			{ cwd: ROOT, env, encoding: 'utf8' }
 		);
 		if (result.stdout) log(result.stdout);
@@ -81,8 +90,8 @@ function run({
 		return 1;
 	}
 	for (const script of [
-		'macos_layout_manager_pool_observer_test.lua',
-		'macos_permission_dialog_pool_observer_test.lua'
+		'macos/windows/tests/macos_layout_manager_pool_observer_test.lua',
+		'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua'
 	]) {
 		for (const order of ['forward', 'reverse']) {
 			const result = spawn(

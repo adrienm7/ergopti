@@ -5,7 +5,7 @@
 			"lane": "macos",
 			"mutate": ["{hotstrings}/src/macos/**/*.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
+				"{hotstrings}/tests/macos/unit/**/*.lua",
 				"{hotstrings}/tests/macos/unit/**/*.lua",
 				"{layouts}/tests/macos/unit/engine/test_game_chat_mode.lua"
 			]
@@ -3065,7 +3065,7 @@
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
-			"source": "and type(owner.is_enabled) == \"function\", \"hotstring module acknowledgement owner is unavailable\")",
+			"source": "and type(owner.is_enabled) == \"function\", \"hotstring module acknowledgment owner is unavailable\")",
 			"original": "\"hotstring module acknowledgement owner is unavailable\"",
 			"replacement": "\"\"",
 			"reason": "Assertion message only; the refused switch answers false either way."

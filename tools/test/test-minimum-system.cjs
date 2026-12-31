@@ -25,8 +25,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const release = require('../build/release-minimum-system.cjs');
-const { MINIMUM_MACOS } = require('../build/homebrew-cask.cjs');
+const release = require('../build/release/release-minimum-system.cjs');
+const { MINIMUM_MACOS } = require('../build/macos/release/homebrew-cask.cjs');
 
 const read = (...parts) => readSpelled(path.join(...parts));
 const vectors = JSON.parse(read(shared('updater/data/minimum_system_vectors.json')));
@@ -86,7 +86,7 @@ assert.ok(
 	),
 	'the WebView2 refusal and the release line must name the same version'
 );
-const buildScript = read(repoPaths.abs('tools.build', 'build_macos_app.sh'));
+const buildScript = read(repoPaths.abs('tools.build', 'macos/build_macos_app.sh'));
 assert.match(buildScript, /<key>LSMinimumSystemVersion<\/key>\s*<string>\$MINIMUM_MACOS<\/string>/);
 assert.ok(!/macosx\d/.test(buildScript), 'a compile target repeats the macOS floor');
 

@@ -6,7 +6,7 @@ local SourceFile = require("tests.support.source_file")
 
 local NONCE = "0123456789abcdef0123456789abcdef"
 local SOURCE = "{\"foreign\":true}\n"
-local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs_karabiner_config_native.lua")
+local FIXTURE = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua")
 local STUBS = {
 	"core.fs.adapters.json_codec", "core.logger.engine.logger", "keyboard.engine.runtime.config",
 	"keyboard.engine.runtime.generator", "core.fs.adapters.file_system", "keyboard.adapters.karabiner.lease_controller",

@@ -27,7 +27,7 @@ FIXED = (
     rel("tools", "diagnostics/program_actions/run_signed_query_probe.py"),
     rel("tools", "diagnostics/program_actions/permission_observation.py"),
     rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
-    rel("tools", "diagnostics/macos_owned_process.py"),
+    rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
     rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts_native.lua"),
     rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts.lua"),
 )
@@ -291,7 +291,7 @@ class Command(Refusing):
             self.located.call_args.args,
             (
                 "signed_query_native_owner",
-                self.root / rel("tools", "diagnostics/macos_owned_process.py"),
+                self.root / rel("tools", "diagnostics/macos/processes/macos_owned_process.py"),
             ),
         )
         self.assertEqual(self.loaded.call_args.args, (self.root, SHA, self.hashes()))

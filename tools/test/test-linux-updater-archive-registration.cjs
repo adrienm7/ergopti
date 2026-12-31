@@ -56,13 +56,13 @@ const sources = {
 		'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
 		'apps/ergoptia/src/linux/updater/native/archive_publication.c',
 		'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-		'tools/build/build-linux-native-output.sh',
-		'tools/build/build-linux-driver.sh'
+		'tools/build/linux/build-linux-native-output.sh',
+		'tools/build/linux/build-linux-driver.sh'
 	],
 	'linux-archive-source-controls': [
 		'tools/test/fixtures/linux-explicit-crypto-staging.py',
 		'tools/test/fixtures/linux-native-bin-parents.py',
-		'tools/build/stage-linux-network-runtime.py',
+		'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
 		'apps/ergoptia/src/linux/install.sh',
 		'tools/test/run-linux-archive-source-controls.cjs'
 	]

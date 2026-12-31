@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import islands from '../../../../build/build-site-islands.cjs';
+import islands from '../../../../build/site/build-site-islands.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import {
 	aliased,

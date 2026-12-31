@@ -49,7 +49,7 @@ const LEFT_OUT = [
 	['**/xkb_generation/tests/**', 'run-xkb-python-tests.cjs starts it'],
 	['**/xkb_installation/**', 'run-xkb-python-tests.cjs starts it'],
 	['{tools.test}/python-network/**', 'run-python-network-tests.cjs starts it with its needs'],
-	['{tools}/diagnostics/hs274_*', 'run-hs274-diagnostics-tests.cjs starts it with its needs'],
+	['{tools}/diagnostics/**/hs274_*', 'run-hs274-diagnostics-tests.cjs starts it with its needs'],
 	['{ai.package}/src/macos/data/test_*', 'test:model-hw-calc starts the copy of the application'],
 	[
 		'{tools.test}/linux_uninstall_transaction_test.py',
@@ -65,31 +65,70 @@ const LEFT_OUT = [
 		'reads the inputs a preparation writes, which no lane starts'
 	],
 	['{ergoptia.macos}/tests/support/core/native_http_receiving_test.py', 'needs httpcore2'],
-	['{tools.build}/remap_runtime_idle_test.py', 'compiles the sources of Karabiner'],
-	['{tools.build}/remap_runtime_queue_test.py', 'compiles the sources of Karabiner'],
-	['{tools.build}/vhd_driver_resource_build_test.py', 'reads the driver sources it is given'],
-	['{tools.build}/vhd_driver_resource_callback_test.py', 'reads the driver sources it is given'],
-	['{tools.build}/vhd_driver_resource_custody_test.py', 'reads the driver sources it is given'],
-	['{tools}/diagnostics/installed_cli_frontend_test.py', 'compiles sources given on a Mac'],
-	['{tools}/diagnostics/installed_hid_startup_test.py', 'compiles sources given on a Mac'],
-	['{tools}/diagnostics/installed_hid_stop_test.py', 'compiles sources given on a Mac'],
-	['{tools}/diagnostics/macos_owned_process_native_test.py', 'reads the processes of a Mac'],
-	['{tools}/diagnostics/macos_release_stage_route_test.py', 'the macOS lane gives it a stage'],
-	['{tools}/diagnostics/macos_stream_payload_mode_test.py', 'is given a stream of a Mac, by hand'],
+	[
+		'{tools.build}/remap-runtime/tests/remap_runtime_idle_test.py',
+		'compiles the sources of Karabiner'
+	],
+	[
+		'{tools.build}/remap-runtime/tests/remap_runtime_queue_test.py',
+		'compiles the sources of Karabiner'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_build_test.py',
+		'reads the driver sources it is given'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_callback_test.py',
+		'reads the driver sources it is given'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_custody_test.py',
+		'reads the driver sources it is given'
+	],
+	[
+		'{tools}/diagnostics/macos/processes/tests/installed_cli_frontend_test.py',
+		'compiles sources given on a Mac'
+	],
+	[
+		'{tools}/diagnostics/macos/processes/tests/installed_hid_startup_test.py',
+		'compiles sources given on a Mac'
+	],
+	[
+		'{tools}/diagnostics/macos/processes/tests/installed_hid_stop_test.py',
+		'compiles sources given on a Mac'
+	],
+	[
+		'{tools}/diagnostics/macos/processes/tests/macos_owned_process_native_test.py',
+		'reads the processes of a Mac'
+	],
+	[
+		'{tools}/diagnostics/macos/launch/tests/macos_release_stage_route_test.py',
+		'the macOS lane gives it a stage'
+	],
+	[
+		'{tools}/diagnostics/macos/processes/tests/macos_stream_payload_mode_test.py',
+		'is given a stream of a Mac, by hand'
+	],
 	[
 		'{tools}/diagnostics/apple_shortcuts_installed_target/test_collector_source_binding.py',
 		'reads the copies of its owners laid beside it for a Mac'
 	],
 	[
-		'{tools}/diagnostics/test_number_row_current_network_companion.py',
+		'{tools}/diagnostics/macos/number-row/tests/test_number_row_current_network_companion.py',
 		'is given the reviewed files it receives (its README has the command)'
 	],
 	[
-		'{tools}/diagnostics/test_number_row_current_test_causal.py',
+		'{tools}/diagnostics/macos/number-row/tests/test_number_row_current_test_causal.py',
 		'test-number-row-current-test-causal.cjs starts it with its files'
 	],
-	['{tools}/diagnostics/test_number_row_native_causal.py', 'is given the files it receives'],
-	['{tools}/diagnostics/test_number_row_source_composition.py', 'is given an approved source']
+	[
+		'{tools}/diagnostics/macos/number-row/tests/test_number_row_native_causal.py',
+		'is given the files it receives'
+	],
+	[
+		'{tools}/diagnostics/macos/number-row/tests/test_number_row_source_composition.py',
+		'is given an approved source'
+	]
 ];
 /** The packages of others the tests import: the module, then its name on PyPI and in uv.lock. */
 const PACKAGES = { lxml: 'lxml', PIL: 'pillow', requests: 'requests' };

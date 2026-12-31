@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Renders the action chooser on Windows via WebView2, loading the shared frontend
 ; at common/ui/action_picker/ so the AHK and Hammerspoon drivers show an
-; identical searchable, categorised picker. It is the only UI of
+; identical searchable, categorized picker. It is the only UI of
 ; ShowActionPicker (shortcuts/ui/action_picker/init.ahk): without WebView2 the picker
 ; refuses with the shared message (maintainer decision 2026-11-21).
 ;
@@ -836,7 +836,7 @@ _ActPickWeb_HtmlUrl() {
 ; Fire-and-forget script eval. ExecuteScript().await() wedges the thread when
 ; called from inside a WebView2 callback, so never await here.
 ; The host-to-page half of the webview bridge. ExecuteScriptAsync is named async
-; but the COM marshalling to the WebView2 process is not free, and this is what
+; but the COM marshaling to the WebView2 process is not free, and this is what
 ; pushes the init payload — a picker that opens slowly is almost always this call
 ; rather than the page. It had no segment, so the cost sat between "menu clicked"
 ; and "picker visible" with nothing measuring it.

@@ -1,0 +1,38 @@
+[
+	{
+		"files": "{tools.test}/mutation/**/*.js",
+		"call": "path\\.join(?=\\(BUILD,)|load|source|cli|loadScript|loadBuildTool|loadTool|toolLoader\\.loadTool",
+		"folder": "{tools.build}"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.cjs",
+		"call": "path\\.join(?=\\(BUILD,)|load|source|cli|loadScript|loadBuildTool|loadTool",
+		"folder": "{tools.build}"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.js",
+		"call": "h\\.cli|cli|h\\.fresh|h\\.diagnostics|fresh|diagnostics",
+		"folder": "{tools}/diagnostics"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.cjs",
+		"call": "h\\.cli|cli|h\\.fresh|h\\.diagnostics|fresh|diagnostics",
+		"folder": "{tools}/diagnostics"
+	},
+	{
+		"files": "{tools}/ci/drills/rename-drill.cjs",
+		"folder": "{tools.test}"
+	},
+	{
+		"files": "{tools.test}/test-ci-rename-drill-command.cjs",
+		"folder": "{tools.test}"
+	},
+	{
+		"files": "{tools.maintainer}/move-to-package.cjs",
+		"folder": "{tools.test}"
+	},
+	{
+		"files": "{tools}/mutation/modules/*.targets.cjs",
+		"folder": "{tools.test}"
+	}
+]

@@ -11,6 +11,7 @@
 		"linux": true,
 		"web": true
 	},
+	"programs": ["src/common/conversion_corpus.py"],
 	"where": [
 		{
 			"task": "Change the text corpus",

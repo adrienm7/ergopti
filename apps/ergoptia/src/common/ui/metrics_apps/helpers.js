@@ -9,7 +9,7 @@
  * FEATURES & RATIONALE:
  * 1. A type is a stable id, never its translated label: a user who switches
  *    language keeps their own types.
- * 2. No colour here: every drawing wears the hue of its view (answer_page.css).
+ * 2. No color here: every drawing wears the hue of its view (answer_page.css).
  * ==============================================================================
  */
 
@@ -140,8 +140,8 @@ const _FRENCH_LEGACY_LABELS = {
 	Général: 'general'
 };
 
-// Every localised spelling of the default category, from the generated alias
-// data (tools/build/gen-metrics-category-aliases.cjs). app_categories.json stores
+// Every localized spelling of the default category, from the generated alias
+// data (tools/build/generators/gen-metrics-category-aliases.cjs). app_categories.json stores
 // the spelling of the language active when it was written, so a user who changed
 // language holds an older one: all fold into the canonical 'general' id instead of
 // showing as a custom category. A page without the data would orphan them, so it

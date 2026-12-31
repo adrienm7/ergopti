@@ -14,7 +14,7 @@
 const assert = require('node:assert/strict');
 const { loadBuildTool, tableFs } = require('./load-build-tool.cjs');
 
-const { encode } = loadBuildTool('import-xkb-layouts.cjs', { fs: tableFs({}) }).exports;
+const { encode } = loadBuildTool('imports/import-xkb-layouts.cjs', { fs: tableFs({}) }).exports;
 
 const DE = 'symbols/de';
 // Each hand holds Mod3 and Mod4 on one key.

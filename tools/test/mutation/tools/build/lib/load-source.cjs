@@ -102,7 +102,7 @@ function load(name, options = {}) {
 		proc,
 		log,
 		file,
-		BUILD_DIR,
+		path.dirname(file),
 		options.importer || ((id) => Promise.reject(new Error(`no import of ${id}`)))
 	);
 	return { exports: module.exports, process: proc, console: log, file };

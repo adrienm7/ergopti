@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const { scanEngineFloor, scanPage, scanSheet } = require('../lib/quality/engine-floor.cjs');
 const { isAppWindowFile } = require('../lib/quality/app-window-files.cjs');
-const { mountList } = require('../build/build-module-mounts.cjs');
+const { mountList } = require('../build/mounts/build-module-mounts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 /** What a script reports, each as « line name ». */

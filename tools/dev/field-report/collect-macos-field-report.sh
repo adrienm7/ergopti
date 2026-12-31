@@ -904,7 +904,7 @@ bstep unified_log 180 field_mac_unified_log "${run_started_epoch}"
 # (OwnedSuspendedImageGuardian); a file written into the bundle breaks it.
 # The droplets of the installed app run the script of the source beside them;
 # nothing is written into the signed app.
-step droplet_scripts sh -c 'python3 "$1" verify "/Applications/$2/Contents/Resources/$3/apps"' sh "${REPO_ROOT}/tools/build/compile-macos-applescripts.py" "${ERGOPTI_APP_BUNDLE}" "${P_ERGOPTIA_MACOS}"
+step droplet_scripts sh -c 'python3 "$1" verify "/Applications/$2/Contents/Resources/$3/apps"' sh "${REPO_ROOT}/tools/build/macos/compile-macos-applescripts.py" "${ERGOPTI_APP_BUNDLE}" "${P_ERGOPTIA_MACOS}"
 step app_signature sh -c 'app="/Applications/$1"; verdict=$(codesign --verify --deep --strict "$app" 2>&1); status=$?; printf "%s\n" "$verdict" | sed "s#$HOME#~#g"; echo "codesign exit=$status"; n=$(find "$app/Contents" -name __pycache__ 2>/dev/null | wc -l | tr -d " "); echo "pycache_folders=$n"' sh "${ERGOPTI_APP_BUNDLE}"
 step owned_runtime_files_after sh -c "${OWNED_RUNTIME_FILES}"
 FIELD_STEP_HINT="type your administrator password if sudo asks (the journal is root-only)"
@@ -993,7 +993,7 @@ step system_bash field_system_bash
 # ======= 4/ Input-source probe =============
 # ===========================================
 
-probe_src="tools/diagnostics/macos_tis_register_probe.swift"
+probe_src="tools/diagnostics/macos/text-input/macos_tis_register_probe.swift"
 # A unique binary per run: a failed build must never leave an older probe to run.
 probe_bin="/tmp/ep_tis_probe_${stamp}"
 if [ -f "${probe_src}" ]; then

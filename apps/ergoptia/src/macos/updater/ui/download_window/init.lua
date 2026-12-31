@@ -16,7 +16,7 @@
 --- 2. Space Teleportation: Window natively follows the user via the builder.
 --- 3. GB formatting support: Understands GB number payloads directly from
 ---    hardware_requirements.
---- 4. Kind-driven personalisation: callers pass an opts.kind identifier
+--- 4. Kind-driven personalization: callers pass an opts.kind identifier
 ---    (mlx_install / ollama_install / mlx_model / ollama_model). The webview
 ---    derives the title, accent color and default subtitle from a single
 ---    PRESETS table — no caller ever needs to know the styling rules.

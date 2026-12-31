@@ -8,7 +8,7 @@
  * tools/diagnostics: every hs274_*_test.py suite and the two C++ tests that
  * need no vendor headers. The owned runtime build (ADR 011, TODO item 31) pins
  * the producer patch set and headers these tests cover, so they guard inputs
- * of tools/build/remap_runtime_source.py, not a finished investigation.
+ * of tools/build/remap-runtime/source/remap_runtime_source.py, not a finished investigation.
  *
  * ROOT CAUSE ENCODED:
  * Deleting the hs274-*.yml dispatch workflows left these tests run by no
@@ -109,7 +109,14 @@ function run(label, command, args) {
 	return true;
 }
 
-const entries = fs.readdirSync(DIAGNOSTICS);
+// Each file of the diagnostics by its name, at the folder that holds it.
+const places = new Map(
+	fs
+		.readdirSync(DIAGNOSTICS, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => [entry.name, path.relative(ROOT, entry.parentPath).split(path.sep).join('/')])
+);
+const entries = [...places.keys()];
 for (const name of Object.keys(EXCLUDED)) {
 	if (!entries.includes(name))
 		failures.push({
@@ -129,7 +136,7 @@ for (const suite of suites) {
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		places.get(suite),
 		'-p',
 		suite
 	]);
@@ -145,7 +152,7 @@ try {
 			'-Wextra',
 			'-Werror',
 			'-pthread',
-			path.join('tools', 'diagnostics', source),
+			path.join(places.get(source), source),
 			'-o',
 			binary
 		]);

@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
 const { fresh, tmp, write, cli, text, patch } = require('./lib/harness.cjs');
-const swift = fresh('swift_xctest_evidence.cjs');
+const swift = fresh('macos/xctest/swift_xctest_evidence.cjs');
 
 const BREW = `-[${MODULE}Tests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]`;
 const SPARKLE = `-[${MODULE}Tests.SparkleArchiveUpdateAcceptanceTests testActualSparkleTarXZUpdateRefusesWrongKeyPreservesOldAppAndRetriesThroughRelaunch]`;
@@ -286,7 +286,12 @@ test('main defaults to the process arguments and console', (t) => {
 test('the command line judges a transcript', (t) => {
 	const directory = tmp(t);
 	const input = write(directory, 'log', PASSING());
-	const judged = cli('swift_xctest_evidence.cjs', [input, '0', '0', directory + '/v.json']);
+	const judged = cli('macos/xctest/swift_xctest_evidence.cjs', [
+		input,
+		'0',
+		'0',
+		directory + '/v.json'
+	]);
 	assert.equal(judged.status, 0);
 	assert(judged.stdout.includes('verdict=0.'));
 });

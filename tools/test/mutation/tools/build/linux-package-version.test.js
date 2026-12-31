@@ -34,7 +34,7 @@ const USAGE =
 function run(argv, { stamp = { status: 0, stdout: '', stderr: '' }, source } = {}) {
 	const spawned = [];
 	const read = [];
-	const result = load('linux-package-version.cjs', {
+	const result = load('linux/linux-package-version.cjs', {
 		argv,
 		fakes: {
 			'node:child_process': {
@@ -88,7 +88,7 @@ test('the stamp is read through the stamp writer of the build directory', () => 
 	assert.deepEqual(got.spawned, [
 		[
 			bashExecutable(),
-			[path.join(BUILD, 'write_build_stamp.sh'), 'read-version', '/copied/shared'],
+			[path.join(BUILD, 'release/write_build_stamp.sh'), 'read-version', '/copied/shared'],
 			{ encoding: 'utf8' }
 		]
 	]);

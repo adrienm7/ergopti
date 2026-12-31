@@ -45,6 +45,7 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
+const TIS_PROBE = repoPath('{tools}/diagnostics/macos/text-input/macos_tis_register_probe.swift');
 const SCRIPT = repoPath('{tools}/dev/field-report/collect-macos-field-report.sh');
 const SPEC_PATH = repoPath('{ergoptia.macos}/diagnostics/data/field_run.json');
 const CHECKS_PATH = repoPath('{ergoptia.macos}/diagnostics/engine/field_check/checks.lua');
@@ -179,14 +180,17 @@ function fixture(name, { onDev = false } = {}) {
 	const launcherSource = path.join(clone, repoPath('{ergoptia.macos}/launcher/Sources/main.swift'));
 	fs.mkdirSync(path.dirname(launcherSource), { recursive: true });
 	fs.writeFileSync(launcherSource, '// launcher\n');
-	fs.mkdirSync(path.join(clone, repoPath('{tools.build}')), { recursive: true });
-	fs.writeFileSync(path.join(clone, repoPath('{tools.build}/build_macos_app.sh')), '# recipe\n');
+	fs.mkdirSync(path.join(clone, repoPath('{tools.build}/macos')), { recursive: true });
+	fs.writeFileSync(
+		path.join(clone, repoPath('{tools.build}/macos/build_macos_app.sh')),
+		'# recipe\n'
+	);
 	const appBinary = path.join(clone, 'build/macos/Ergoptia.app/Contents/MacOS/Ergoptia');
 	fs.mkdirSync(path.dirname(appBinary), { recursive: true });
 	fs.writeFileSync(appBinary, '', { mode: 0o755 });
 	const past = new Date(Date.now() - 3600 * 1000);
 	fs.utimesSync(launcherSource, past, past);
-	fs.utimesSync(path.join(clone, repoPath('{tools.build}/build_macos_app.sh')), past, past);
+	fs.utimesSync(path.join(clone, repoPath('{tools.build}/macos/build_macos_app.sh')), past, past);
 	// The runner records how it was asked; it starts nothing.
 	const runnerLog = path.join(base, 'runner.log');
 	const runner = path.join(clone, repoPath('{tools}/dev/run-app/run-macos-dev-app.sh'));
@@ -408,10 +412,7 @@ function runCollector(paths, onStart, { push = true } = {}) {
  * @returns {string} The file the stand-in records its invocations in.
  */
 function addProbe(paths, withMarker) {
-	const source = path.join(
-		paths.clone,
-		repoPath('{tools}/diagnostics/macos_tis_register_probe.swift')
-	);
+	const source = path.join(paths.clone, TIS_PROBE);
 	fs.mkdirSync(path.dirname(source), { recursive: true });
 	fs.writeFileSync(source, '// probe\n');
 	const log = path.join(paths.home, 'probe.log');
@@ -950,9 +951,7 @@ runChecks(
 		check(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
-				const probe = readSpelled(
-					repoPaths.abs('tools', 'diagnostics/macos_tis_register_probe.swift')
-				);
+				const probe = readSpelled(path.join(ROOT, TIS_PROBE));
 				for (const question of [
 					'P0',
 					'P1',

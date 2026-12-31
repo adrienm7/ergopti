@@ -21,7 +21,7 @@ const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { scannedFiles, readText } = require('../../lib/quality/literal-ratchet.cjs');
 const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
-const { allOutputs } = require('../../build/generators.cjs');
+const { allOutputs } = require('../../build/generators/generators.cjs');
 const { withoutHistory } = require('../../lib/path-literals/history.cjs');
 
 /**

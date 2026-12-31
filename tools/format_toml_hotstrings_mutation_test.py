@@ -24,7 +24,7 @@ import format_toml as owner  # noqa: E402
 import format_toml_mutation_test as base  # noqa: E402
 
 DIRECTIVE = "# format_toml: preserve-rule-order"
-TAGGER = base.at("tools.build", "tag-hotstring-conflicts.cjs")
+TAGGER = base.at("tools.build", "generators/tag-hotstring-conflicts.cjs")
 FORMATTER = base.at("tools", "format_toml.py")
 
 

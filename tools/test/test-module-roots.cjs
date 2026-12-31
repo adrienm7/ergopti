@@ -25,8 +25,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const { mountFiles, mountList } = require('../build/build-module-mounts.cjs');
-const { moduleRoots, render, OUTPUT, ROOTS } = require('../build/build-module-roots.cjs');
+const { mountFiles, mountList } = require('../build/mounts/build-module-mounts.cjs');
+const { moduleRoots, render, OUTPUT, ROOTS } = require('../build/mounts/build-module-roots.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 

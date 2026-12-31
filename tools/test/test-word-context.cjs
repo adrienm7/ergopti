@@ -34,7 +34,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { promisify } = require('node:util');
 
-const builder = require('../build/build-word-context.cjs');
+const builder = require('../build/generators/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');

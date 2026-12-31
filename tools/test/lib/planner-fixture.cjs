@@ -84,8 +84,8 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.lib', 'modules/commit-scopes.cjs'),
 	// The mount edit check of a pushed range, and the mounts it reads.
 	repoPaths.rel('tools.lint', 'check-mount-edits.cjs'),
-	repoPaths.rel('tools.build', 'build-module-mounts.cjs'),
-	repoPaths.rel('tools.build', 'build-module-roots.cjs'),
+	repoPaths.rel('tools.build', 'mounts/build-module-mounts.cjs'),
+	repoPaths.rel('tools.build', 'mounts/build-module-roots.cjs'),
 	repoPaths.rel('tools.lib', 'modules/modules.cjs'),
 	repoPaths.rel('tools.lib', 'modules/module-structure.cjs'),
 	repoPaths.rel('tools.lib', 'host/git-paths.cjs')

@@ -93,7 +93,7 @@
 				"{ergoptia.macos}/tests/unit/core/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/**/*.lua",
 				"{ergoptia.macos}/tests/unit/diagnostics/**/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",
+				"{hotstrings}/tests/macos/unit/menu/groups/*.lua",
 				"{layouts}/tests/macos/unit/*.lua",
 				"{layouts}/tests/macos/unit/engine/*.lua",
 				"{layouts}/tests/macos/unit/engine/composer/*.lua",

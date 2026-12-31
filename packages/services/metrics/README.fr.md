@@ -85,7 +85,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Données
 
-<!-- translates: 88d4b56133a5 -->
+<!-- translates: 26a73031048b -->
 
 - `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les
   requêtes keystats nommées que tous les pilotes exécutent.
@@ -109,6 +109,9 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 - `_generated/` : `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`, `privacy/roi_policy_core.lua`,
   `view/studio_ngrams_contract.lua` et les alias de catégories d’applications (en JSON, et dans `web/` pour le script
   des tableaux de bord), écrits par `npm run gen`.
+- `_generated/web/metrics_typing/keycode_data.js` : le doigt, la main et la rangée de repos de chaque touche, écrits
+  par `npm run codegen:keycode-data:js` depuis `azerty.json` du paquet des dispositions. La page et l’agrégateur de
+  macOS lisent cette seule table : c’est là qu’une disposition se corrige.
 
 ## Tests
 
@@ -141,7 +144,7 @@ les tests de la base.
 
 ## Enregistreur web
 
-<!-- translates: f110e3a132f1 -->
+<!-- translates: 7ec03928bde7 -->
 
 L’émulation du site enregistre ce que tape un visiteur avec les mêmes mesures que celles d’un pilote. Une session
 simulée montre donc la vitesse, les corrections et l’analyse de la disposition que montrerait l’application. Elle repose
@@ -163,7 +166,7 @@ L’enregistreur réutilise ce qui existe, sans jamais le redéfinir :
   script classique, chargé après son `_generated/analysis_data.js`). L’enregistreur garde le texte de la page et lui
   confie tous les comptages.
 - `timings` : `RECORDER_TIMINGS` de `_generated/web/recorder_timings.js`, les durées de la section `[keystats]` de
-  `common/core/timing/data/constants.toml`, écrites par `node tools/build/gen-metrics-web-recorder-timings.cjs`.
+  `common/core/timing/data/constants.toml`, écrites par `node tools/build/site/gen-metrics-web-recorder-timings.cjs`.
 - `geometry` : la géométrie keyviz que dessine la page (`getGeometry('iso')`…) ; les champs `hand` et `finger` de
   chaque touche donnent les totaux par doigt.
 

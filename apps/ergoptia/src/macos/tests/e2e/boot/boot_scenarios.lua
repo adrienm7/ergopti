@@ -105,7 +105,7 @@ end
 
 --- Stages Ergoptia.app under `root` from the repository, once for every
 --- scenario (a boot must leave it as it found it), with the layout
---- tools/build/macos-bundle-manifest.json declares: the driver and the shared
+--- tools/build/macos/macos-bundle-manifest.json declares: the driver and the shared
 --- tree without tests, launcher sources or documentation (the menu logos are
 --- in its tray/data folder), the newest keyboard-layout bundle, the layout
 --- registry and a build stamp.
@@ -302,7 +302,7 @@ local function migrated_from_intel_without_native_python(ctx)
 end
 
 --- The preference keys and the tilde paths.toml of releases before the
---- namespaced settings (tools/diagnostics/macos_launch_gate.py: upgraded,
+--- namespaced settings (tools/diagnostics/macos/launch/macos_launch_gate.py: upgraded,
 --- tilde_paths).
 --- @param ctx table
 local function legacy_settings_and_tilde_paths(ctx)

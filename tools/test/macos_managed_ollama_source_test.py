@@ -39,7 +39,7 @@ RETIRED_SEAMS = (
     "http.DefaultClient.Do(req)",
 )
 SPEC = importlib.util.spec_from_file_location(
-    "producer", REPOSITORY / "tools/build/build-macos-managed-ollama.py"
+    "producer", REPOSITORY / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py"
 )
 PRODUCER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRODUCER)
@@ -141,7 +141,9 @@ class Hooks(unittest.TestCase):
         self.assertEqual(declared["serve_environment"].get("OLLAMA_NO_CLOUD"), "1")
 
     def test_producer_names_no_retired_upstream_seam(self):
-        producer = (REPOSITORY / "tools/build/build-macos-managed-ollama.py").read_text()
+        producer = (
+            REPOSITORY / "tools/build/macos/managed-ollama/build-macos-managed-ollama.py"
+        ).read_text()
         contract = PRODUCER.runtime_contract(REPOSITORY)
         for seam in RETIRED_SEAMS:
             self.assertNotIn(seam, producer)

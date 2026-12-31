@@ -16,8 +16,8 @@ under you all night.
 ## Already on `dev`, do not redo
 
 - Claude session links in release notes: fixed in 0ba0e90580
-  (`tools/build/build_changelog.py` strips the trailers and session URLs, with
-  `tools/build/build_changelog_test.py`; the convention lint rejects
+  (`tools/build/release/build_changelog.py` strips the trailers and session URLs, with
+  `tools/build/release/build_changelog_test.py`; the convention lint rejects
   `Claude-Session`). Drop that part of lot W and keep only the personal
   hotstring `sru` -> `SRU` fix.
 
@@ -136,7 +136,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 - Dev 3852b250 (1 November, 02:30 UTC), from the latest PC pushes:
   `tools/test/test-config-key-literals.cjs` now counts 18 hand-typed config
   keys in `packages/features/keyboard/src/windows/engine/keys/combinations.ahk` (0 allowed) and 25 in
-  `windows/shortcuts/ui/menu/shortcuts.ahk` (22 allowed): use the generated
+  `packages/features/shortcuts/src/windows/ui/menu/shortcuts.ahk` (22 allowed): use the generated
   `ConfigKey`/`ConfigLeaf` constants. `tools/test/test-duplicate-constant-names.cjs`:
   `WINDOW_MS` gained a copy in `packages/services/metrics/src/windows/engine/perf/hotpath_profiler.ahk`, and its
   copies (`shell_runner.ahk`, `hotpath_profiler.ahk`, `wpm_display.ahk`) now
@@ -460,7 +460,7 @@ ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
    runtime layer expects the `no_ready_driver` skip line in a fixture clone.
 
 - Branch `feat/menu-no-dynamic` (retired `dynamic` menu rows) changed
-  `windows/ai/ui/menu/menu_main.ahk` without running AutoHotkey: the
+  `packages/services/ai/src/windows/ui/menu/menu_main.ahk` without running AutoHotkey: the
   model and profile rows are now `list` rows (`LLM_Menu_BuildSubmenu` passes
   `ListProviders` bound to `_LLM_Menu_EmitCapturedRow`, and
   `_LLM_MenuLayout_Rows` keeps the rows that declare `disabled_when_off`), and
@@ -572,7 +572,7 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
 - PAR-79: the 36 AHK files (250 timer literals) of
   `tools/test/timer-literal-baseline.json`. Read `TimingsGet`/`TimingsGetSec`
   and shrink the baseline.
-- PAR-81: `windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk` and `webview.ahk` in
+- PAR-81: `packages/features/hotstrings/src/windows/ui/hotstrings_config_window/hcw_mutations.ahk` and `webview.ahk` in
   `tools/lint/baselines/hex-literal-baseline.json` (shrink with
   `node tools/lint/lint-conventions.js --update-hex-baseline`), from the
   generated `windows/_generated/native_theme.ahk`. The 24 colors of

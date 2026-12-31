@@ -15,7 +15,7 @@
  *   rooted     "$ROOT/tools/test", `${root}/tools/test`: a path after the
  *              repository's own folder, as a variable
  * and holds them to tools/lint/baselines/repo-path-literal-baseline.json, which may only
- * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
+ * shrink. Exempt: the manifest, generated outputs (tools/build/generators/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
  * skill mirror and the test suite registries (a path list by nature). Two
  * structurally required lines are not counted: a file's first-line header

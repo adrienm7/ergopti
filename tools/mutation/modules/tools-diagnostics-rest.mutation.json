@@ -4,33 +4,33 @@
 		{
 			"lane": "node",
 			"mutate": [
-				"{tools}/diagnostics/item36_xctest_evidence.cjs",
-				"{tools}/diagnostics/native_pac_source_evidence.cjs",
-				"{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
-				"{tools}/diagnostics/tis_evidence_transport.cjs",
-				"{tools}/diagnostics/swift_xctest_evidence.cjs",
-				"{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
-				"{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/item36_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
+				"{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 				"{tools}/diagnostics/apple_shortcuts_probe/discover.js",
-				"{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
-				"{tools}/diagnostics/owned_program_xctest_notice.cjs",
-				"{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
-				"{tools}/diagnostics/windows_group7_receipt.cjs",
-				"{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
-				"{tools}/diagnostics/managed_http_pac_xctest_evidence.cjs",
-				"{tools}/diagnostics/windows_group7_trace.cjs"
+				"{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
+				"{tools}/diagnostics/macos/xctest/owned_program_xctest_notice.cjs",
+				"{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
+				"{tools}/diagnostics/windows/windows_group7_receipt.cjs",
+				"{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
+				"{tools}/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs",
+				"{tools}/diagnostics/windows/windows_group7_trace.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		},
 		{
 			"lane": "macos",
 			"mutate": [
-				"{tools}/diagnostics/hs_karabiner_config_native.lua",
-				"{tools}/diagnostics/hs274-context.lua",
-				"{tools}/diagnostics/hs274-context-probe.lua",
-				"{tools}/diagnostics/macos_action_picker_pool_observer.lua",
-				"{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
-				"{tools}/diagnostics/macos_webview_binding.lua",
+				"{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
+				"{tools}/diagnostics/hs274/target/hs274-context.lua",
+				"{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
+				"{tools}/diagnostics/macos/windows/macos_action_picker_pool_observer.lua",
+				"{tools}/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua",
+				"{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 				"{tools}/diagnostics/native_hs_program_providers/fixture.lua"
 			],
 			"tests": [
@@ -115,21 +115,21 @@
 			"reason": "The items come from JSON.parse: a non-number fails the floor identity or isFinite, or throws inside the try that answers null, so every one is still rejected."
 		},
 		{
-			"file": "{tools}/diagnostics/item36_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/item36_xctest_evidence.cjs",
 			"source": "root = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/item36_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/item36_xctest_evidence.cjs",
 			"source": "bundle = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/item36_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/item36_xctest_evidence.cjs",
 			"source": ".split('\\0')",
 			"original": "'\\0'",
 			"replacement": "''",
@@ -137,14 +137,14 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
 			"original": "'win32'",
 			"replacement": "''",
 			"reason": "inputHash is reached only after sourceReceipt has required darwin, so the platform equals neither 'win32' nor the empty string and the second operand is false both ways."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
 			"original": "===",
 			"replacement": "!==",
@@ -152,70 +152,70 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "return named.dev === acquired.dev || (platform === 'win32' && Number(named.dev) === 0);",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Under darwin, the only platform sourceReceipt admits before inputHash, platform === 'win32' is false and this Number(named.dev) comparison is never evaluated."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "if (!line.trim()) continue;",
 			"original": "!line.trim()",
 			"replacement": "false",
 			"reason": "A blank line matches none of the frame, diagnostic or marker patterns below, so skipping it early changes nothing."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "const bytes = Buffer.alloc(before.size + 1);",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The spare byte only detects growth; a second spare byte reads the same stable file, and any growth still differs from the stat size."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "while (length < bytes.length) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "With length equal to the buffer size readSync is asked for zero bytes, returns 0 and the loop breaks as before."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "if (end < 0 || hash(test.slice(start, end)) !== METHOD_SHA)",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "end is an index found from the declaration, which begins with a tab and 'func', so it is -1 or well above 1: the end marker cannot sit at position 0."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "if (end < 0 || hash(test.slice(start, end)) !== METHOD_SHA)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "end is an index found from the declaration, which begins with a tab and 'func', so it is -1 or well above 1: the end marker cannot sit at position 0."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "roleEnd = worker.indexOf('\\n\\tcase ', role + 1);",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The character at role + 1 is the 'c' of 'case', never the newline that begins the searched marker."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "if (roleEnd < 0 || hash(worker.slice(role, roleEnd)) !== ROLE_SHA)",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "roleEnd is -1 or greater than role, which is itself at least 0, so it can never equal 0."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "if (roleEnd < 0 || hash(worker.slice(role, roleEnd)) !== ROLE_SHA)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "roleEnd is -1 or greater than role, which is itself at least 0, so it can never equal 0."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": ".split('\\0')",
 			"original": "'\\0'",
 			"replacement": "''",
@@ -223,7 +223,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "1048576",
 			"original": "1048576",
 			"replacement": "1048577",
@@ -231,7 +231,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "1048576",
 			"original": "1048576",
 			"replacement": "1048577",
@@ -239,28 +239,28 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "JSON.stringify(sourceReceipt(repository, context(...args.slice(1, 5))), null, 2) + '\\n',",
 			"original": "5",
 			"replacement": "6",
 			"reason": "context takes four parameters, so one more sliced argument is ignored."
 		},
 		{
-			"file": "{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs",
 			"source": "const epoch = context(...args.slice(5, 9));",
 			"original": "9",
 			"replacement": "10",
 			"reason": "context takes four parameters, so one more sliced argument is ignored."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "return bytes;",
 			"original": "bytes",
 			"replacement": "undefined",
 			"reason": "No caller reads what capture returns; every later use goes through the sources map."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "assert.equal(cancelled, false);",
 			"original": "assert.equal(cancelled, false)",
 			"replacement": "void 0",
@@ -268,98 +268,98 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "state: 'open'",
 			"original": "'open'",
 			"replacement": "''",
 			"reason": "The descriptor state is only compared with 'closed', so any other label behaves the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "descriptor.state = 'closing';",
 			"original": "'closing'",
 			"replacement": "''",
 			"reason": "The descriptor state is only compared with 'closed', so any other label behaves the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "descriptor.state = 'uncertain-close';",
 			"original": "'uncertain-close'",
 			"replacement": "''",
 			"reason": "The descriptor state is only compared with 'closed', so any other label behaves the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "const closed = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding readFileSync returns a Buffer, which JSON.parse converts with UTF-8: the parsed packet is the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "const result = JSON.parse(fs.readFileSync(corpusPath, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding readFileSync returns a Buffer, which JSON.parse converts with UTF-8: the parsed packet is the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "const ready = JSON.parse(fs.readFileSync(path.join(directory, 'ready.json'), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding readFileSync returns a Buffer, which JSON.parse converts with UTF-8: the parsed packet is the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "const sent = JSON.parse(fs.readFileSync(path.join(directory, 'sent.json'), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding readFileSync returns a Buffer, which JSON.parse converts with UTF-8: the parsed packet is the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_release_stage_native_receiving.cjs",
+			"file": "{tools}/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs",
 			"source": "assert.deepEqual(Object.keys(sent).sort(), [",
 			"original": "assert.deepEqual(Object.keys(sent).sort(), [\n\t\t\t\t\t'guardian_pid',\n\t\t\t\t\t'helper_pid',\n\t\t\t\t\t'native_kill_returned',\n\t\t\t\t\t'signal',\n\t\t\t\t\t'version'\n\t\t\t\t])",
 			"replacement": "void 0",
 			"reason": "The strict deepEqual on the next line compares the exact own keys of the same object."
 		},
 		{
-			"file": "{tools}/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs",
 			"source": "} else if (Object.hasOwn(METHODS, opening[1])) {",
 			"original": "Object.hasOwn(METHODS, opening[1])",
 			"replacement": "true",
 			"reason": "A foreign suite accepted here can never close (closing needs a METHODS name), so the bundle cannot close over it and the cohort stays invalid."
 		},
 		{
-			"file": "{tools}/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs",
 			"source": "root = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs",
 			"source": "bundle = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (!line.trim()) continue;",
 			"original": "!line.trim()",
 			"replacement": "false",
 			"reason": "A blank line matches none of the frame, diagnostic or marker patterns below, so skipping it early changes nothing."
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
 			"original": "2",
 			"replacement": "3",
 			"reason": "Past index 2 the expected suite name is undefined, so any opened name differs from it and the line is refused anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -367,7 +367,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -375,7 +375,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -383,7 +383,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "1",
 			"replacement": "2",
@@ -391,7 +391,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -399,7 +399,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
 			"original": "1",
 			"replacement": "2",
@@ -407,42 +407,42 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "starts.size === 7 &&",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "finishes.size === 7 &&",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs",
 			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (!line.trim()) continue;",
 			"original": "!line.trim()",
 			"replacement": "false",
 			"reason": "A blank line matches none of the frame, diagnostic or marker patterns below, so skipping it early changes nothing."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
 			"original": "2",
 			"replacement": "3",
 			"reason": "Past index 2 the expected suite name is undefined, so any opened name differs from it and the line is refused anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -450,7 +450,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -458,7 +458,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -466,7 +466,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
 			"original": "1",
 			"replacement": "2",
@@ -474,7 +474,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
 			"original": "||",
 			"replacement": "&&",
@@ -482,7 +482,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
 			"original": "1",
 			"replacement": "2",
@@ -490,49 +490,49 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "starts.size === 3 &&",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "finishes.size === 3 &&",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "With no invalid line and no active case every start has its own ending among the pinned names, so starts and finishes are the same set and one full size implies the whole inventory."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
 			"original": "!Object.hasOwn(sources, relative)",
 			"replacement": "false",
 			"reason": "INPUTS lists the numeric test file and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs",
 			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
 			"original": "throw new Error('Numeric logger tests unavailable.');",
 			"replacement": "{}",
 			"reason": "INPUTS lists the numeric test file and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "root !== 'before' || bundle !== 'before' || suite !== null || active !== null",
 			"replacement": "false",
 			"reason": "A duplicate root fails the shared reader's single-root count, and a bundle, suite or case before the root has already been marked invalid on its own line."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -540,7 +540,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -548,7 +548,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -556,7 +556,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'before' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -564,7 +564,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "root !== 'running' ||",
 			"original": "||",
 			"replacement": "&&",
@@ -572,14 +572,14 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
 			"original": "root !== 'running' || bundle !== 'after' || suite !== null || active !== null",
 			"replacement": "false",
 			"reason": "The weakened closing order is refused later: the pending summary consumes the next line, a suite or case closed after its parent fails the parent-state checks, and one never closed leaves the run incomplete."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -587,7 +587,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -595,7 +595,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -603,14 +603,14 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "root = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'running' || suite !== null || active !== null)",
 			"original": "||",
 			"replacement": "&&",
@@ -618,14 +618,14 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "bundle = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (root !== 'running' || bundle !== 'running' || active !== null) invalid = true;",
 			"original": "||",
 			"replacement": "&&",
@@ -633,7 +633,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "root !== 'running' ||",
 			"original": "||",
 			"replacement": "&&",
@@ -641,7 +641,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "bundle !== 'running' ||",
 			"original": "||",
 			"replacement": "&&",
@@ -649,7 +649,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "active !== null ||",
 			"original": "||",
 			"replacement": "&&",
@@ -657,21 +657,21 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "!NAMES.includes(start[1]) ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "Each alone-standing fault is caught elsewhere: a wrong parent state was refused when it happened, a lost or foreign start fails the exact inventory, and a restart ends twice or stays active."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "starts.has(start[1]) ||",
 			"original": "1",
 			"replacement": "2",
 			"reason": "starts.has(undefined) is always false, but a restarted case either ends twice (refused by finishes.has) or stays active, which leaves the run incomplete."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "root !== 'running' ||",
 			"original": "||",
 			"replacement": "&&",
@@ -679,21 +679,21 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "finish[2] !== 'passed' ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "An ending under a wrong parent needs a start or closing already refused, and a failed or skipped ending already fails the shared reader."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "terminals.has(finish[1])",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A second ending needs the case to be active again, so a restart that the start line already refuses; finish[2] is never a recorded name."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "NAMES.every((name) => starts.has(name) && terminals.has(name)) &&",
 			"original": "&&",
 			"replacement": "||",
@@ -701,119 +701,119 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
 			"original": "!Object.hasOwn(sources, relative)",
 			"replacement": "false",
 			"reason": "INPUTS lists both suite test files and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
 		},
 		{
-			"file": "{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs",
 			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
 			"original": "throw new Error('Original logger tests unavailable.');",
 			"replacement": "{}",
 			"reason": "INPUTS lists both suite test files and each INPUTS entry has just been hashed into sources, so the key is always present and this refusal is unreachable."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "const expected = summary === 'root' || summary === 'bundle' ? 10 : METHODS[summary].length;",
 			"original": "summary === 'root' || summary === 'bundle'",
 			"replacement": "true",
 			"reason": "The only suite in METHODS holds ten methods, the same number as the root and bundle summaries."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "} else if (Object.hasOwn(METHODS, opening[1])) {",
 			"original": "Object.hasOwn(METHODS, opening[1])",
 			"replacement": "true",
 			"reason": "A foreign suite accepted here can never close (closing needs a METHODS name), which leaves it open or invalid, and it adds a second entry to the one-suite count."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "root = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "bundle = 'summary';",
 			"original": "'summary'",
 			"replacement": "''",
 			"reason": "While a summary is pending the next non-blank line is consumed as that summary and overwrites the state with 'after'; nothing else reads 'summary' in between, and any other value than 'after' is equally incomplete at the end."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "const bytes = Buffer.alloc(before.size + 1);",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The spare byte only detects growth; a second spare byte reads the same stable file, and any growth still differs from the stat size."
 		},
 		{
-			"file": "{tools}/diagnostics/native_pac_source_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/native_pac_source_evidence.cjs",
 			"source": "while (length < bytes.length) {",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "With length equal to the buffer size readSync is asked for zero bytes, returns 0 and the loop breaks as before."
 		},
 		{
-			"file": "{tools}/diagnostics/owned_program_xctest_notice.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/owned_program_xctest_notice.cjs",
 			"source": "return match ? match[1] : String(name).includes('OwnedProgramWorkerTests') ? '' : null;",
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Neither the empty string nor 'mutated' is one of the fourteen expected methods, so both are counted as unexpected."
 		},
 		{
-			"file": "{tools}/diagnostics/owned_program_xctest_notice.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/owned_program_xctest_notice.cjs",
 			"source": "JSON.parse(fs.readFileSync(args[0], 'utf8')),",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding readFileSync returns a Buffer, which JSON.parse converts with UTF-8: the parsed verdict is the same."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "if (!line.trim()) continue;",
 			"original": "!line.trim()",
 			"replacement": "false",
 			"reason": "A blank line matches none of the frame, diagnostic or marker patterns below, so skipping it early changes nothing."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "const raw = line.startsWith(MARKER) ? line.slice(MARKER.length) : '';",
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Neither the empty string nor 'mutated' is a canonical integer, so a line lacking the marker is rejected either way."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "!/^-?(?:0|[1-9][0-9]*)$/.test(raw) ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "String(numeric) === raw with the int32 bounds still admits only a canonical int32 text, which the pattern accepts too."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "if (boundary < 0) throw new Error('SDK observation method boundary unavailable.');",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The boundary is searched from the declaration, which begins with 'func', so it is -1 or above 1 and never 0."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "if (boundary < 0) throw new Error('SDK observation method boundary unavailable.');",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The boundary is searched from the declaration, which begins with 'func', so it is -1 or above 1 and never 0."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "'SDK_PERMISSION_OBSERVATION caller=native-test-product',",
 			"original": "'SDK_PERMISSION_OBSERVATION caller=native-test-product'",
 			"replacement": "''",
 			"reason": "The next required string contains this one, so the same sources are refused without it."
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "if (run && (!/^[1-9][0-9]*$/.test(run.id || '') || !/^[1-9][0-9]*$/.test(run.attempt || '')))",
 			"original": "''",
 			"replacement": "'mutated'",
@@ -821,7 +821,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs",
 			"source": "if (run && (!/^[1-9][0-9]*$/.test(run.id || '') || !/^[1-9][0-9]*$/.test(run.attempt || '')))",
 			"original": "''",
 			"replacement": "'mutated'",
@@ -829,21 +829,21 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "let rootPassed = false;",
 			"original": "false",
 			"replacement": "true",
 			"reason": "complete requires exactly one root finish, and every root finish assigns rootPassed before it is read."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "if (state !== 'running' || active !== null || starts.has(start[1])) invalid = true;",
 			"original": "1",
 			"replacement": "2",
 			"reason": "starts.has(undefined) is false, but a restarted case either ends twice (refused by terminals.has) or stays active, which already invalidates the capture."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "if (state !== 'running' || active !== terminal[1] || terminals.has(terminal[1]))",
 			"original": "1",
 			"replacement": "2",
@@ -851,196 +851,196 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "state !== 'after' ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "active !== null ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "summary === null ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "summary.tests === 0 ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "starts.size !== summary.tests ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "terminals.size !== summary.tests ||",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "[...starts].some((name) => !terminals.has(name)) ||",
 			"original": "!terminals.has(name)",
 			"replacement": "undefined",
 			"reason": "On a capture not already invalid, the state, active case and summary imply one another and the started and ended sets are equal; where only the case count is zero the projection is UNAVAILABLE for both cases anyway."
 		},
 		{
-			"file": "{tools}/diagnostics/swift_xctest_evidence.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/swift_xctest_evidence.cjs",
 			"source": "for (const receipt of archiveOutcomes('', script, tee)) log(archiveAnnotation(receipt));",
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Neither an empty text nor 'mutated' holds any XCTest frame, so both project the same unavailable receipts."
 		},
 		{
-			"file": "{tools}/diagnostics/tis_evidence_transport.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
 			"source": "if (!Buffer.from(text, 'utf8').equals(data)) refuse();",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Node treats an empty encoding name as UTF-8, so the round trip compares the same bytes."
 		},
 		{
-			"file": "{tools}/diagnostics/tis_evidence_transport.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
 			"source": "else if (token.startsWith('\"') && tokens[index + 1] === ':') {",
 			"original": "'\"'",
 			"replacement": "''",
 			"reason": "The text has already parsed as JSON, where only a string token can be followed by a colon."
 		},
 		{
-			"file": "{tools}/diagnostics/tis_evidence_transport.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
 			"source": "if (typeof value.value !== 'string' || Buffer.byteLength(value.value, 'utf8') > 1024) refuse();",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Buffer.byteLength with an empty encoding name measures UTF-8, the same length."
 		},
 		{
-			"file": "{tools}/diagnostics/tis_evidence_transport.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
 			"source": "data.subarray(0, -1).includes(10)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Byte 0 was already required to be the first letter of the prefix, so it cannot be the line feed searched for."
 		},
 		{
-			"file": "{tools}/diagnostics/tis_evidence_transport.cjs",
+			"file": "{tools}/diagnostics/macos/xctest/tis_evidence_transport.cjs",
 			"source": "!integer(entry.bytes, 1, 2097152) ||",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A one-byte record cannot carry the required prefix, so it is refused with the same fixed message either way."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_receipt.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_receipt.cjs",
 			"source": "const [send, receive, queued, replayed] = fields.slice(3, 7).map(Number);",
 			"original": "7",
 			"replacement": "8",
 			"reason": "The extra sliced field is the mode word; only the first four numbers are destructured."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "const lines = stdout.replace(/\\r\\n/g, '\\n').split('\\n');",
 			"original": "/\\r\\n/g",
 			"replacement": "/(?!)/",
 			"reason": "A carriage return left before the line feed is JSON whitespace, so the same rows are parsed and the same texts refused."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(new Set(names).size, names.length, 'Duplicate trace field.');",
 			"original": "assert.equal(new Set(names).size, names.length, 'Duplicate trace field.')",
 			"replacement": "void 0",
 			"reason": "The line above has required as many names as keys, and every canonical key appears among the names, so no name can repeat."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
 			"original": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1)",
 			"replacement": "void 0",
 			"reason": "Both edges are 0x100 or 0x101 and there are exactly two, so one count of 1 implies the other; only the numbers in Node's generated assertion text could differ."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
 			"original": "===",
 			"replacement": "!==",
 			"reason": "Both edges are 0x100 or 0x101 and there are exactly two, so one count of 1 implies the other; only the numbers in Node's generated assertion text could differ."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
 			"original": "0x100",
 			"replacement": "257",
 			"reason": "Both edges are 0x100 or 0x101 and there are exactly two, so one count of 1 implies the other; only the numbers in Node's generated assertion text could differ."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
 			"original": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1)",
 			"replacement": "void 0",
 			"reason": "Both edges are 0x100 or 0x101 and there are exactly two, so one count of 1 implies the other; only the numbers in Node's generated assertion text could differ."
 		},
 		{
-			"file": "{tools}/diagnostics/windows_group7_trace.cjs",
+			"file": "{tools}/diagnostics/windows/windows_group7_trace.cjs",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
 			"original": "===",
 			"replacement": "!==",
 			"reason": "Both edges are 0x100 or 0x101 and there are exactly two, so one count of 1 implies the other; only the numbers in Node's generated assertion text could differ."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_karabiner_config_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
 			"source": "complete = false,",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Initial value of a receipt field that is always reassigned before the receipt is encoded, its only reader."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_karabiner_config_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
 			"source": "lease_initialized = false,",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Initial value of a receipt field that is always reassigned before the receipt is encoded, its only reader."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_karabiner_config_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
 			"source": "private_source_restored = false,",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Initial value of a receipt field that is always reassigned before the receipt is encoded, its only reader."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_karabiner_config_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
 			"source": "detached.left[1].options[1] = \"changed\"",
 			"original": "\"changed\"",
 			"replacement": "\"\"",
 			"reason": "Marker written into a private scratch tree; the check reads the other tree, so any string different from \"first\" (or any added row content) gives the same verdict."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_karabiner_config_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua",
 			"source": "detached.left[2] = { options = { \"added\" } }",
 			"original": "\"added\"",
 			"replacement": "\"\"",
 			"reason": "Marker written into a private scratch tree; the check reads the other tree, so any string different from \"first\" (or any added row content) gives the same verdict."
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context.lua",
 			"source": "if not ok then snapshot.error = err end",
 			"original": "not ok",
 			"replacement": "true",
 			"reason": "On success err is nil (the traced function returns nothing), so assigning snapshot.error = err leaves the snapshot unchanged."
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
 			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
 			"original": "0",
 			"replacement": "1",
@@ -1048,7 +1048,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
 			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
 			"original": "0",
 			"replacement": "1",
@@ -1056,7 +1056,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
 			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
 			"original": "0",
 			"replacement": "1",
@@ -1064,28 +1064,28 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
 			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
 			"original": "false",
 			"replacement": "true",
 			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run."
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-context-probe.lua",
 			"source": "state = \"stopped\"",
 			"original": "\"stopped\"",
 			"replacement": "\"\"",
 			"reason": "state is only compared with \"running\" and \"new\"; any other string is the stopped state."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua",
 			"source": "complete = false,",
 			"original": "false",
 			"replacement": "true",
 			"reason": "result.complete is reassigned in finish() before the only encode of the result."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1093,7 +1093,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1101,7 +1101,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1109,7 +1109,7 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1117,7 +1117,7 @@
 			"occurrence": 4
 		},
 		{
-			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_native_bootstrap.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1125,7 +1125,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_native_bootstrap.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1133,7 +1133,7 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_native_bootstrap.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
@@ -1141,119 +1141,119 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-target.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-target.lua",
 			"source": "active = false",
 			"original": "active = false",
 			"replacement": "do end",
 			"reason": "The next statement calls target:delete(), which sets stopped before anything can fail; the tick guard (not active or stopped) stays true."
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-target.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-target.lua",
 			"source": "active = false",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The next statement calls target:delete(), which sets stopped before anything can fail; the tick guard (not active or stopped) stays true."
 		},
 		{
-			"file": "{tools}/diagnostics/hs274-target.lua",
+			"file": "{tools}/diagnostics/hs274/target/hs274-target.lua",
 			"source": "if timer then assert(timer:stop() ~= false, \"Native target timer did not stop\"); timer = nil end",
 			"original": "timer = nil",
 			"replacement": "do end",
 			"reason": "delete() has set stopped: request(), delete() and the tick all return or refuse on stopped before they read timer."
 		},
 		{
-			"file": "{tools}/diagnostics/linux_update_proof.lua",
+			"file": "{tools}/diagnostics/updates/linux_update_proof.lua",
 			"source": "return answer",
 			"original": "answer",
 			"replacement": "nil",
 			"reason": "No caller reads the value wait() returns."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_cold_bootstrap.lua",
+			"file": "{tools}/diagnostics/macos/launch/macos_cold_bootstrap.lua",
 			"source": ".. shared .. \"/?.lua;\" .. shared .. \"/?/init.lua;\" .. package.path",
 			"original": "\"/?.lua;\"",
 			"replacement": "\"\"",
 			"reason": "Line 6 duplicates the two shared entries of line 5; this mutant only turns the duplicate into one bogus doubled-path entry and leaves line 5 and the inherited path intact."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "for _, key in ipairs({ \"locale\", \"locale_backend\", \"log_level\", \"error_dialog\", \"reading_font\", \"reading_spacing\", \"confirm_quit\", \"dock_icon_with_windows\" }) do",
 			"original": "\"locale\"",
 			"replacement": "\"\"",
 			"reason": "views() refuses a locale that differs from locale_backend, so comparing either one of the two compares both."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "for _, key in ipairs({ \"locale\", \"locale_backend\", \"log_level\", \"error_dialog\", \"reading_font\", \"reading_spacing\", \"confirm_quit\", \"dock_icon_with_windows\" }) do",
 			"original": "\"locale_backend\"",
 			"replacement": "\"\"",
 			"reason": "views() refuses a locale that differs from locale_backend, so comparing either one of the two compares both."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "assert(type(receipt_path) == \"string\" and receipt_path ~= \"\" and not receipt_path:find(\"\\0\", 1, true))",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A pattern holding only the NUL byte has no magic character, so plain and pattern search are the same in Lua 5.4."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "assert(type(destination) == \"string\" and destination ~= \"\" and destination ~= receipt_path and not destination:find(\"\\0\", 1, true))",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A pattern holding only the NUL byte has no magic character, so plain and pattern search are the same in Lua 5.4."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if #result.errors < 16 then result.errors[#result.errors + 1] = tostring(detail):sub(1, 4096) end",
 			"original": "#result.errors < 16",
 			"replacement": "true",
 			"reason": "At most four errors can be recorded (main block, participant cleanup, primitive cleanup, final observation), so the cap of 16 is never reached."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if #result.errors < 16 then result.errors[#result.errors + 1] = tostring(detail):sub(1, 4096) end",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "At most four errors can be recorded (main block, participant cleanup, primitive cleanup, final observation), so the cap of 16 is never reached."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if #result.errors < 16 then result.errors[#result.errors + 1] = tostring(detail):sub(1, 4096) end",
 			"original": "16",
 			"replacement": "17",
 			"reason": "At most four errors can be recorded (main block, participant cleanup, primitive cleanup, final observation), so the cap of 16 is never reached."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if not aliases then return false end",
 			"original": "not aliases",
 			"replacement": "false",
 			"reason": "Every call of aliases_absent() happens after aliases was assigned (claim published or participant created)."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if not aliases then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every call of aliases_absent() happens after aliases was assigned (claim published or participant created)."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if not primitive_attempted then return true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value primitive_cleanup() returns is read only when xpcall failed, never on success."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "if current == nil then return true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The value primitive_cleanup() returns is read only when xpcall failed, never on success."
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
@@ -1261,70 +1261,70 @@
 			"occurrence": 2
 		},
 		{
-			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
+			"file": "{tools}/diagnostics/macos/hammerspoon/hs_script_scope_native.lua",
 			"source": "assert(result.runtime_views.applied.locale == effective and result.runtime_views.applied.locale_backend == effective)",
 			"original": "and",
 			"replacement": "or",
 			"reason": "applied was produced by views(), which already refused locale ~= locale_backend, so both comparisons always agree."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua",
 			"source": "assert(info.source == source, \"native dispatcher frame source differs\")",
 			"original": "assert(info.source == source, \"native dispatcher frame source differs\")",
 			"replacement": "do end",
 			"reason": "The frame is selected by rawequal(info.func, dispatch), and dispatch's source was already required to equal the same value: this second check cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_layout_manager_pool_observer.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua",
 			"source": "assert(info.source == source, \"native dispatcher frame source differs\")",
 			"original": "\"native dispatcher frame source differs\"",
 			"replacement": "\"\"",
 			"reason": "The frame is selected by rawequal(info.func, dispatch), and dispatch's source was already required to equal the same value: this second check cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(not text:find(pattern, 1, true), \"native console reported \" .. pattern)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The three console patterns hold no Lua magic character, so plain and pattern find answer the same."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "probe.timers[timer] = true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "probe.views[view] = true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "on_close = function() guarded(function() if closed then closed() end end) end,",
 			"original": "closed",
 			"replacement": "true",
 			"reason": "Every view_for call passes a close function, so the guard is always taken."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "probe.controllers[controller] = true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "A set: only its keys are iterated or counted, false is as good a value as true."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "local callback = function() return sentinel end",
 			"original": "sentinel",
 			"replacement": "nil",
 			"reason": "The sentinel is only the callback's upvalue; Lua 5.4 makes a fresh collectable closure with or without it, and the weak table observes the closure."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "local rebound_seen, post_a_gc_requested = false, false",
 			"original": "false",
 			"replacement": "true",
@@ -1332,7 +1332,7 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "seen[\"initial-a\"] = { source_exact = true, admitted = true }",
 			"original": "true",
 			"replacement": "false",
@@ -1340,70 +1340,70 @@
 			"occurrence": 1
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
 			"original": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
 			"replacement": "do end",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(seen[\"initial-a\"].admitted, \"healthy native A message refused\")",
 			"original": "\"healthy native A message refused\"",
 			"replacement": "\"\"",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "seen[\"stale-a\"] = { source_exact = true, admitted = false }",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The source_exact field of the initial-a and stale-a entries is never read."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
 			"original": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
 			"replacement": "do end",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(not seen[\"stale-a\"].admitted, \"previous view message adopted successor authority\")",
 			"original": "\"previous view message adopted successor authority\"",
 			"replacement": "\"\"",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
 			"original": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
 			"replacement": "do end",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(seen[\"current-b\"].admitted, \"healthy native B message refused\")",
 			"original": "\"healthy native B message refused\"",
 			"replacement": "\"\"",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(rebound_seen, \"successor native callback never ran\")",
 			"original": "assert(rebound_seen, \"successor native callback never ran\")",
 			"replacement": "do end",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "assert(rebound_seen, \"successor native callback never ran\")",
 			"original": "\"successor native callback never ran\"",
 			"replacement": "\"\"",
 			"reason": "The asserted value is the literal the same callback just stored (await requires that entry), so the assert cannot fail."
 		},
 		{
-			"file": "{tools}/diagnostics/macos_webview_binding.lua",
+			"file": "{tools}/diagnostics/macos/windows/macos_webview_binding.lua",
 			"source": "probe.timers[assert(timeout)] = true",
 			"original": "true",
 			"replacement": "false",

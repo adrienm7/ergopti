@@ -32,7 +32,7 @@ childProcess.spawnSync = (...args) => {
 	return probeResult ?? realSpawn(...args);
 };
 
-const guard = require(source('macos-dev-source-guard.cjs'));
+const guard = require(source('macos/macos-dev-source-guard.cjs'));
 
 const KEY = 'ErgoptiDevSourceRoot';
 const xml = (body) =>
@@ -147,19 +147,21 @@ test('every abnormal probe answer is refused', (t) => {
 
 test('the command line accepts a release bundle and names it', (t) => {
 	const app = bundle(t, xml(''));
-	const result = cli(t, 'macos-dev-source-guard.cjs', ['App.app'], { cwd: path.dirname(app) });
+	const result = cli(t, 'macos/macos-dev-source-guard.cjs', ['App.app'], {
+		cwd: path.dirname(app)
+	});
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(result.stdout, '[OK] not a developer source build: App.app\n');
 });
 
 test('the command line fails on a developer build and on a wrong argument count', (t) => {
 	const app = bundle(t, xml(`<key>${KEY}</key><string>/x</string>`));
-	const refused = cli(t, 'macos-dev-source-guard.cjs', [app]);
+	const refused = cli(t, 'macos/macos-dev-source-guard.cjs', [app]);
 	assert.notEqual(refused.status, 0);
 	assert.equal(refused.stdout, '');
 	assert.match(refused.stderr, /is a developer source build/);
 	for (const args of [[], [app, app]]) {
-		const result = cli(t, 'macos-dev-source-guard.cjs', args);
+		const result = cli(t, 'macos/macos-dev-source-guard.cjs', args);
 		assert.notEqual(result.status, 0);
 		assert.match(result.stderr, /^Error: Expected the application bundle path\./m);
 	}

@@ -11,7 +11,7 @@ if [ -e "$stock_interpreter" ] || [ -L "$stock_interpreter" ]; then
     printf '%s\n' 'Stock Lua interpreter destination already exists.' >&2
     exit 1
 fi
-pin_reader="$source_root/tools/build/read-native-source-pin.py"
+pin_reader="$source_root/tools/build/macos/read-native-source-pin.py"
 version="$(python3 "$pin_reader" lua54 version)"
 url="$(python3 "$pin_reader" lua54 url)"
 mirror_url="$(python3 "$pin_reader" lua54 mirror_url)"

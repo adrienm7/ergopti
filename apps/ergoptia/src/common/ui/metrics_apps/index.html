@@ -927,7 +927,7 @@
 
 				function apply_prefetch(blob) {
 					if (!blob) return;
-					// A partial rebuild snapshot is labelled until a complete one lands.
+					// A partial rebuild snapshot is labeled until a complete one lands.
 					if (window.metrics_rebuild) window.metrics_rebuild.mark_snapshot(blob);
 					const manifest = blob.metrics_manifest || {};
 					apply_read_state(blob);

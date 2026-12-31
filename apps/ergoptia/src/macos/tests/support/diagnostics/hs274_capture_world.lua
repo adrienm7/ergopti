@@ -7,7 +7,7 @@ local helpers = require("tests.helpers")
 local PathTable = require("tests.support.diagnostics.path_table")
 
 local M = {}
-M.ROOT = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/")
+M.ROOT = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274/target/")
 M.DRIVER = helpers.driver_root():sub(1, -2)
 M.REPO = M.DRIVER:match("^(.*)/[^/]+/[^/]+/[^/]+/[^/]+$")
 

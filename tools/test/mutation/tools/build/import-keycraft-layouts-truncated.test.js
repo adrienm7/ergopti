@@ -17,7 +17,7 @@ const { loadTool, memoryFs } = loader;
 
 test('a file of its geometry line alone is refused for its missing first row', () => {
 	const stubs = { 'node:fs': memoryFs({ 'a.klf': '# someone\nrowstag\n' }) };
-	const { exports } = loadTool('import-keycraft-layouts.cjs', { stubs });
+	const { exports } = loadTool('imports/import-keycraft-layouts.cjs', { stubs });
 	assert.throws(() => exports.readKlf('a.klf'), {
 		message: 'a.klf: row 1 has 0 keys, expected 12'
 	});

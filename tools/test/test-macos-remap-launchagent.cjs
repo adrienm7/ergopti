@@ -50,7 +50,7 @@ const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'launc
 const SOURCE_ROOT = path.join(LAUNCHER_ROOT, 'Sources', 'ErgoptiPlus');
 const TEST_ROOT = path.join(LAUNCHER_ROOT, 'Tests', 'ErgoptiPlusTests');
 const BUILD_SCRIPT = fs.readFileSync(
-	path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'),
+	path.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'),
 	'utf8'
 );
 const RAW_PACKAGE = fs.readFileSync(path.join(LAUNCHER_ROOT, 'Package.swift'), 'utf8');
@@ -741,7 +741,7 @@ check(
 
 const artifactVerification = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/hs274_helper_environment_test.py'],
+	['tools/diagnostics/hs274/target/hs274_helper_environment_test.py'],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
@@ -751,7 +751,7 @@ check(
 
 const registrationJudge = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/macos_helper_registration_test.py'],
+	['tools/diagnostics/macos/launch/tests/macos_helper_registration_test.py'],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(

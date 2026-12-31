@@ -1,12 +1,12 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2190,
-		"total": 21591,
-		"number_constant": 2795,
-		"word_list": 1040,
-		"text": 16094,
-		"regex": 1662
+		"files": 1542,
+		"total": 14803,
+		"number_constant": 2045,
+		"word_list": 691,
+		"text": 11003,
+		"regex": 1064
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
@@ -678,208 +678,6 @@
 			"text": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/ai/engine/agent/connectors.lua": {
-			"number_constant": 4,
-			"text": 11
-		},
-		"apps/ergoptia/src/linux/ai/engine/agent/learning.lua": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/linux/ai/engine/api/api_ollama.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/linux/ai/engine/api/api_remote.lua": {
-			"number_constant": 2,
-			"text": 16,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/bridge.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/local_servers.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/model_delete.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/model_download.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/owned_timer.lua": {
-			"number_constant": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/ports.lua": {
-			"number_constant": 2,
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/runtime_composition.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/linux/ai/engine/local_servers/runtime_source.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/install_admission.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/install_files.lua": {
-			"number_constant": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/install_resolver.lua": {
-			"number_constant": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/installed_runtime.lua": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/listener_owner.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/local_model_offer.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/local_model_probe.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/managed_ollama_proxy.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/ollama/runtime_seal.lua": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/prediction/display_budget.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/prediction/engine.lua": {
-			"number_constant": 1,
-			"text": 14
-		},
-		"apps/ergoptia/src/linux/ai/engine/prediction/translation.lua": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/prediction/vision_request.lua": {
-			"text": 11
-		},
-		"apps/ergoptia/src/linux/ai/engine/preferences.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/scope.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/agent_settings.lua": {
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/api_entries.lua": {
-			"number_constant": 1,
-			"text": 37
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/api_key_migration.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/api_token_store.lua": {
-			"number_constant": 2,
-			"text": 20
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/enable_admission.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/error_log.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/profile_settings.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/profiles.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/settings.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/engine/settings/trigger_settings.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/enable_refusal.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/backend_rows.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/menu/parent.lua": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/ai/ui/prompt_editor/bridge.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/apps/adapters/desktop_opener.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/apps/adapters/desktop_opener_worker.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/apps/cloner.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/apps/cloner_core.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/linux/apps/encryptor.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/apps/encryptor_core.lua": {
-			"number_constant": 2,
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/linux/apps/ui/desktop_application_resolution.lua": {
-			"number_constant": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/clipboard.lua": {
-			"number_constant": 7,
-			"text": 16
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/owner.lua": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/owner_worker.lua": {
-			"number_constant": 6,
-			"text": 73,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/selection_transaction.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/targets.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/wayland_selection_counter.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/clipboard/adapters/x11_selection_stamp.lua": {
-			"number_constant": 5,
-			"text": 18
-		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
 			"text": 2
 		},
@@ -940,10 +738,6 @@
 		},
 		"apps/ergoptia/src/linux/core/fs/engine/user_private_group.lua": {
 			"text": 1
-		},
-		"apps/ergoptia/src/linux/core/i18n/engine/i18n.lua": {
-			"number_constant": 1,
-			"text": 4
 		},
 		"apps/ergoptia/src/linux/core/lifecycle/engine/app_identity_migration.lua": {
 			"text": 1
@@ -1204,256 +998,13 @@
 		"apps/ergoptia/src/linux/diagnostics/ui/log_openers.lua": {
 			"text": 3
 		},
-		"apps/ergoptia/src/linux/dictionary/engine/dictionary_layer.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/dictionary/engine/word_downloads.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"number_constant": 2,
 			"text": 84,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/gestures/adapters/pointer_actions.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/adapters/pointer_warp.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/gestures/adapters/touchpad_finder.lua": {
-			"number_constant": 4,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/adapters/window_placement.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/linux/gestures/adapters/workspace_switcher.lua": {
-			"number_constant": 3,
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/background_commands.lua": {
-			"number_constant": 2,
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/gestures/engine/combo_emitter.lua": {
-			"number_constant": 3,
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/gestures/engine/desktop_state_actions.lua": {
-			"text": 14
-		},
-		"apps/ergoptia/src/linux/gestures/engine/incremental_tracker.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/manager.lua": {
-			"text": 34
-		},
-		"apps/ergoptia/src/linux/gestures/engine/media_actions.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/gestures/engine/mt_decoder.lua": {
-			"number_constant": 11,
-			"text": 18
-		},
-		"apps/ergoptia/src/linux/gestures/engine/neutral_modifiers.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/scope.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/session_actions.lua": {
-			"text": 13
-		},
-		"apps/ergoptia/src/linux/gestures/engine/system_actions.lua": {
-			"number_constant": 1,
-			"text": 37
-		},
-		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/gestures/engine/user_actions.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/hotstrings/adapters/editor_selection.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua": {
-			"text": 15
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/catalogue/scope.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/device_finder.lua": {
-			"number_constant": 4,
-			"text": 9
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/dynamic/manager.lua": {
-			"number_constant": 1,
-			"text": 10
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/dynamic/prefix_rules.lua": {
-			"number_constant": 6
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/dynamic/scope.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/expander/game_chat_look.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/expander/output_keys.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/expander/reminder.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/injector.lua": {
-			"number_constant": 4,
-			"text": 22
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/input_reader.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/legacy_hotstring_storage.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/loader.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/matcher/preferences.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/matcher/terminator_settings.lua": {
-			"text": 16
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/output_transaction.lua": {
-			"number_constant": 2,
-			"text": 8
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/template/counters.lua": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/template/executor.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/template/runner.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/engine/word_reset.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstring_editor/bridge.lua": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/hotstrings_config_window/bridge.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/menu/hotstrings.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/hotstrings/ui/personal_info_editor/bridge.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/install/compile_bytecode.lua": {
 			"text": 8
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/keys/combination_engine.lua": {
-			"text": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/keys/combinations_scope.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/layers/nav_layer.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/layers/nav_layer_save.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/keyboard/engine/tap_copy.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/keyboard/ui/typed_layout.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/input_source_switch.lua": {
-			"text": 20,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/keyboard_layout.lua": {
-			"number_constant": 1,
-			"text": 16
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/x11_keymap_watch_worker.lua": {
-			"number_constant": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua": {
-			"number_constant": 14,
-			"text": 35,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua": {
-			"number_constant": 6,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/number_row_preferences.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/pause_layout_preferences.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/emulation/x11_layout_reapply.lua": {
-			"number_constant": 2,
-			"text": 10,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/game_keys_focus.lua": {
-			"number_constant": 1,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/linux/layouts/engine/hyprland_reload_watch.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/layouts/engine/kde_layout_watch.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/keyboard_layout_scope.lua": {
-			"text": 9
-		},
-		"apps/ergoptia/src/linux/layouts/engine/managed_python.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/emulation.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/registry.lua": {
-			"number_constant": 2,
-			"text": 30
-		},
-		"apps/ergoptia/src/linux/layouts/engine/registry/system_install.lua": {
-			"number_constant": 1,
-			"text": 6
-		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
-			"text": 2,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/layouts/ui/menu/active_layout_rows.lua": {
-			"text": 2
 		},
 		"apps/ergoptia/src/linux/menu/ui/builder/rebuild_owner.lua": {
 			"number_constant": 1,
@@ -1462,99 +1013,6 @@
 		"apps/ergoptia/src/linux/menu/ui/transactions/uninstall.lua": {
 			"text": 4,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/metrics/adapters/wpm_surface.lua": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/linux/metrics/engine/aggregate_walker.lua": {
-			"number_constant": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/metrics/engine/apps/category_file.lua": {
-			"number_constant": 1,
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/metrics/engine/calendar.lua": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/linux/metrics/engine/collector.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/device_ledger.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/ledger_publication.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/open_probe.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/sqlite_child.lua": {
-			"number_constant": 1,
-			"text": 6
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/sqlite_command.lua": {
-			"text": 11,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/metrics/engine/journal/sqlite_writer.lua": {
-			"text": 40,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/metrics/engine/keystats.lua": {
-			"number_constant": 2,
-			"text": 11,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/linux/metrics/engine/ledger.lua": {
-			"text": 40,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/metrics/engine/ledger_import.lua": {
-			"text": 27,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/metrics/engine/ledger_rebuild.lua": {
-			"text": 5,
-			"word_list": 6
-		},
-		"apps/ergoptia/src/linux/metrics/engine/pointer_metrics.lua": {
-			"number_constant": 2,
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/metrics/engine/privacy/vault.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/metrics/engine/reader/sqlite_reader.lua": {
-			"text": 11,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/linux/metrics/engine/scope.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/metrics/engine/system/metrics.lua": {
-			"number_constant": 1,
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/metrics/engine/system/network_metrics.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/metrics/engine/tap_click_sources.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/metrics/engine/typed_input_withheld.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/flush_bridge.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua": {
-			"number_constant": 2,
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua": {
-			"number_constant": 1
 		},
 		"apps/ergoptia/src/linux/onboarding/ui/bridge.lua": {
 			"text": 3
@@ -1733,100 +1191,6 @@
 			"text": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/adapters/window_switch.lua": {
-			"number_constant": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/adapters/window_switch_worker.lua": {
-			"number_constant": 1,
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/accented_shortcuts.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/action_handlers.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/actions/auto_click.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/caps_word_auto_off.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/key_combinations.lua": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/keyboard_shortcuts.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/manager.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/scope.lua": {
-			"text": 5,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/script_actions.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/script_chords.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/sequences.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/take_note.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/engine/tap_keys.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/menu/shortcuts.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/sequences_editor.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/catalog_check.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/dance_config.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/engine.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/key_table.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/keyboards_apart.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/loader.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/manager.lua": {
-			"number_constant": 1,
-			"text": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/scope.lua": {
-			"text": 11
-		},
-		"apps/ergoptia/src/linux/tap_hold/engine/writer.lua": {
-			"text": 18
-		},
-		"apps/ergoptia/src/linux/tap_hold/ui/dance_rows.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/tap_hold/ui/home_row.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
 			"number_constant": 5,
 			"text": 15
@@ -1840,306 +1204,6 @@
 		},
 		"apps/ergoptia/src/linux/tray/host_check.lua": {
 			"text": 1
-		},
-		"apps/ergoptia/src/linux/updater/engine/appimage_update.lua": {
-			"number_constant": 3,
-			"text": 11
-		},
-		"apps/ergoptia/src/linux/updater/engine/archive_abandoned.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/linux/updater/engine/archive_output.lua": {
-			"text": 6,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/updater/engine/archive_transfer.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/linux/updater/engine/asset_signature.lua": {
-			"number_constant": 1,
-			"text": 13,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/updater/engine/boot_ready.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/linux/updater/engine/config_backup.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/linux/updater/engine/installer.lua": {
-			"number_constant": 1,
-			"text": 31
-		},
-		"apps/ergoptia/src/linux/updater/engine/manager.lua": {
-			"number_constant": 3,
-			"text": 28,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/updater/engine/ownership_receipt.lua": {
-			"text": 15
-		},
-		"apps/ergoptia/src/linux/updater/engine/restarter.lua": {
-			"text": 65,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/updater/engine/signature_gate.lua": {
-			"text": 16
-		},
-		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
-			"text": 6,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/linux/updater/ui/download_window/bridge.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/linux/updater/ui/update_check.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/adapters/managed_ollama_daemon.lua": {
-			"number_constant": 1,
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/adapters/managed_ollama_hint.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/adapters/managed_ollama_pull.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/adapters/native_python_probe.lua": {
-			"number_constant": 1,
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/adapters/python_interpreter.lua": {
-			"number_constant": 2,
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/ai/adapters/runtime_host.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/engine/agent/connectors.lua": {
-			"text": 21
-		},
-		"apps/ergoptia/src/macos/ai/engine/agent/runner.lua": {
-			"text": 10,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/backend_detector.lua": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/common.lua": {
-			"text": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/mlx.lua": {
-			"number_constant": 7,
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/mlx_discovery.lua": {
-			"text": 15,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/mlx_inference.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/network_env.lua": {
-			"text": 42
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/ollama.lua": {
-			"number_constant": 3,
-			"text": 22
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/remote.lua": {
-			"number_constant": 2,
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/stream_payload_cleanup.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/streaming_handler.lua": {
-			"number_constant": 2,
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/ai/engine/api/token_crypto.lua": {
-			"text": 18
-		},
-		"apps/ergoptia/src/macos/ai/engine/bootstrap/boot_cleanup.lua": {
-			"text": 14
-		},
-		"apps/ergoptia/src/macos/ai/engine/bootstrap/dependency_bootstrap_pause_owner.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/ai/engine/bootstrap/exit_signal.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/bootstrap/managed_pyobjc.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/bootstrap/pty_process_group.lua": {
-			"number_constant": 3,
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/ai/engine/bridge.lua": {
-			"number_constant": 6,
-			"text": 21,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/init.lua": {
-			"number_constant": 1,
-			"text": 29
-		},
-		"apps/ergoptia/src/macos/ai/engine/local_servers/local_servers.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/ai/engine/local_servers/mlx_bootstrap_diagnosis.lua": {
-			"number_constant": 3,
-			"text": 22,
-			"word_list": 8
-		},
-		"apps/ergoptia/src/macos/ai/engine/local_servers/mlx_deps_checker.lua": {
-			"number_constant": 1,
-			"text": 35
-		},
-		"apps/ergoptia/src/macos/ai/engine/local_servers/ports.lua": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/local_servers/warmup_controller.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/ai/engine/ollama/binary.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/engine/ollama/deps_checker.lua": {
-			"number_constant": 2,
-			"text": 31
-		},
-		"apps/ergoptia/src/macos/ai/engine/ollama/endpoint.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/ollama/server_command.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/engine/prediction/app_filter.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/prediction/engine.lua": {
-			"number_constant": 1,
-			"text": 43
-		},
-		"apps/ergoptia/src/macos/ai/engine/prediction/prompt_builder.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/ai/engine/prediction/screen_answer.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/prediction/selection_translation.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/runtimes/control.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/engine/runtimes/mtplx.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
-			"number_constant": 1,
-			"text": 52
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"text": 25
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx.lua": {
-			"number_constant": 1,
-			"text": 34
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua": {
-			"number_constant": 8,
-			"text": 162
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_hf.lua": {
-			"text": 54
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_server.lua": {
-			"text": 144
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua": {
-			"number_constant": 4,
-			"text": 108
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/selector_page.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/switcher.lua": {
-			"number_constant": 6,
-			"text": 71
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/agent_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/api_panel.lua": {
-			"text": 45
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/backend_panel.lua": {
-			"text": 26
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/local_server_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/streaming_panel.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/panels/trigger_panel.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/prediction_lock_registry.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/profiles_manager.lua": {
-			"text": 40
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/scope_runtime.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/settings_manager.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/startup_controller.lua": {
-			"text": 37
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/trigger_orchestrator.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/ai/ui/owned_runtime_install.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/ai/ui/python_runtime_offer.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/apps/engine/picker.lua": {
-			"number_constant": 1,
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua": {
-			"text": 9
 		},
 		"apps/ergoptia/src/macos/core/crypto/aes_cbc.lua": {
 			"number_constant": 2,
@@ -2192,11 +1256,6 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/engine/openstep_plist.lua": {
 			"text": 20
-		},
-		"apps/ergoptia/src/macos/core/i18n/engine/i18n.lua": {
-			"number_constant": 1,
-			"text": 4,
-			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/core/lifecycle/engine/boot_guard.lua": {
 			"text": 1
@@ -2462,328 +1521,9 @@
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/report.lua": {
 			"text": 9
 		},
-		"apps/ergoptia/src/macos/dictionary/engine/word_downloads.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/gestures/adapters/search_timers.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/gestures/engine/actions.lua": {
-			"number_constant": 6,
-			"text": 35,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/gestures/engine/actions_aux_owner.lua": {
-			"number_constant": 1,
-			"text": 12
-		},
-		"apps/ergoptia/src/macos/gestures/engine/actions_click.lua": {
-			"text": 39
-		},
-		"apps/ergoptia/src/macos/gestures/engine/app_switch.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/gestures/engine/conflicts.lua": {
-			"text": 1,
-			"word_list": 6
-		},
-		"apps/ergoptia/src/macos/gestures/engine/engine.lua": {
-			"number_constant": 6,
-			"text": 14,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
-			"number_constant": 1,
-			"text": 36,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/gestures/engine/session_actions.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/gestures/engine/sticky_modifiers.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/gestures/engine/system_actions.lua": {
-			"text": 44,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/gestures/engine/user_actions.lua": {
-			"text": 5,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/gestures/engine/window_actions.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/catalogue/config.lua": {
-			"text": 21,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/catalogue/extension_live.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/catalogue/extension_packs.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/dynamic/init.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/dynamic/personal_info.lua": {
-			"number_constant": 1,
-			"text": 16,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/dynamic/rules_engine.lua": {
-			"text": 32
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/control_sentinels.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/game_chat_capture.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/game_chat_mode.lua": {
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua": {
-			"number_constant": 6,
-			"text": 28,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/language_filter.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/registry.lua": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/registry_groups.lua": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/selftest_gate.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/state.lua": {
-			"number_constant": 5
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/tap_copy.lua": {
-			"number_constant": 1,
-			"text": 12,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/terminator_replay.lua": {
-			"number_constant": 2,
-			"text": 9
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/expander/utils.lua": {
-			"number_constant": 2,
-			"text": 42
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/template/counters.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/template/executor.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/engine/template/providers.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/init.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor/save_validation.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua": {
-			"text": 10,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/hotstrings/ui/personal_info_editor/init.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"number_constant": 2,
 			"text": 77
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/capsword_keys.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/capsword_touch.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/connected_keyboards.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/event_tap_gate.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_lifecycle.lua": {
-			"number_constant": 1,
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_paths.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_variables.lua": {
-			"number_constant": 3,
-			"text": 9
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_contract.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_controller.lua": {
-			"number_constant": 20,
-			"text": 54
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_helper.lua": {
-			"number_constant": 1,
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/karabiner/lease_memory_snapshot.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/activation.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/approval_watch.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/artifact_fetch.lua": {
-			"text": 21,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/custody_diagnostic.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/deploy_pacing.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/guardian_notice.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/install.lua": {
-			"number_constant": 3,
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/launcher_identity_diagnostic.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/managed_rule_removal.lua": {
-			"number_constant": 5,
-			"text": 23
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/manifest.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/owner.lua": {
-			"text": 24
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/owner_ports.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/vhid.lua": {
-			"text": 11
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/runtime/vhid_update.lua": {
-			"number_constant": 1,
-			"text": 23
-		},
-		"apps/ergoptia/src/macos/keyboard/adapters/system_switcher_sampler.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/init.lua": {
-			"number_constant": 5,
-			"text": 174
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/nav_layer.lua": {
-			"number_constant": 2,
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/nav_layer_save.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/scope_layer.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/layers/script_chord_rules.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/network_download.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/action_catalogue.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/component_update.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/config.lua": {
-			"text": 25
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
-			"number_constant": 2,
-			"text": 112,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/install_progress.lua": {
-			"text": 2,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/install_step_log.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/legacy_release_fixtures.lua": {
-			"text": 5,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/onboarding.lua": {
-			"number_constant": 7,
-			"text": 58
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/recommended_keys.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/relayed_actions.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/runtime_variables.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/tap_dance_rules.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/engine/runtime/watchers.lua": {
-			"number_constant": 5,
-			"text": 48
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/runtime_install_progress.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/keyboard/ui/typed_layout.lua": {
-			"number_constant": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift": {
 			"text": 2,
@@ -2976,51 +1716,6 @@
 			"number_constant": 1,
 			"text": 40
 		},
-		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
-			"text": 14
-		},
-		"apps/ergoptia/src/macos/layouts/adapters/keyboard_layout_files.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/layouts/adapters/keyboard_source_probe.lua": {
-			"number_constant": 3,
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/input_sources.lua": {
-			"number_constant": 3,
-			"text": 11
-		},
-		"apps/ergoptia/src/macos/layouts/engine/layout.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/layouts/engine/pending_layout_activation.lua": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/probe_leftovers.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/emulation.lua": {
-			"number_constant": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/install.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/registry.lua": {
-			"text": 44
-		},
-		"apps/ergoptia/src/macos/layouts/engine/registry/rows_build.lua": {
-			"number_constant": 1,
-			"text": 11
-		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
-			"text": 2
-		},
 		"apps/ergoptia/src/macos/menu/engine/ui_restore.lua": {
 			"number_constant": 1,
 			"text": 7
@@ -3085,167 +1780,6 @@
 		},
 		"apps/ergoptia/src/macos/menu/ui/transactions/uninstall.lua": {
 			"text": 2
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/cache_meta.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/dock_frame.lua": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/kc_bridge.lua": {
-			"number_constant": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/network_watcher.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/private_copies.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/saved_context.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/adapters/topology_watcher.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/aggregator/physical.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/host_signature.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_accounting_mode.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_baseline.lua": {
-			"number_constant": 2,
-			"text": 7,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_capture.lua": {
-			"text": 22,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_clock.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_context.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_delivery.lua": {
-			"text": 11
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_history_session.lua": {
-			"text": 3,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_media_metrics.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_protocol.lua": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_transport.lua": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/capture/physical_wire.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/metrics/engine/context_tracker.lua": {
-			"number_constant": 1,
-			"text": 20,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/init.lua": {
-			"text": 12,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua": {
-			"number_constant": 1,
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/ledger_cursor.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/log_manager.lua": {
-			"number_constant": 10,
-			"text": 134,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/purge_ledger.lua": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/purge_rewrite.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/rotation.lua": {
-			"number_constant": 2,
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/metrics/engine/journal/sqlite_writer.lua": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/metrics/engine/privacy/network_name_cleanup.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/privacy/text_cipher.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/metrics/engine/privacy/text_migration.lua": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/macos/metrics/engine/privacy/vault.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/metrics/engine/reader/export.lua": {
-			"number_constant": 1,
-			"text": 16
-		},
-		"apps/ergoptia/src/macos/metrics/engine/reader/ledger_replay.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/metrics/engine/reader/rebuild_snapshot.lua": {
-			"number_constant": 1,
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/metrics/engine/reader/sqlite_reader.lua": {
-			"number_constant": 2,
-			"text": 16,
-			"word_list": 11
-		},
-		"apps/ergoptia/src/macos/metrics/engine/system/watchers.lua": {
-			"number_constant": 1,
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/metrics.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua": {
-			"number_constant": 8,
-			"text": 22
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua": {
-			"number_constant": 1,
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/projection.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/snapshot.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/menubar.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
-			"number_constant": 1,
-			"text": 1
 		},
 		"apps/ergoptia/src/macos/onboarding/adapters/accessibility_copies.lua": {
 			"text": 12,
@@ -3390,472 +1924,13 @@
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"text": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_cli.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua": {
-			"number_constant": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/physical_history_context.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/physical_observation_clock.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/shortcuts/adapters/physical_shortcut_hook.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/apps.lua": {
-			"number_constant": 4,
-			"text": 26,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screen_capture_flow.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/screenshot_save.lua": {
-			"text": 14
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system.lua": {
-			"number_constant": 3,
-			"text": 10,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system_mouse.lua": {
-			"number_constant": 14,
-			"text": 21
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/system_pixel.lua": {
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text.lua": {
-			"number_constant": 4,
-			"text": 47
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text_continuation.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/actions/text_dispatch.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/bindings.lua": {
-			"text": 12
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua": {
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/layer_wheel.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/personal_shortcuts.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/refusal_retry.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/script_control.lua": {
-			"text": 55,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/sequences.lua": {
-			"number_constant": 1,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/star_slot.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/script_action_picker.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/sequences_editor.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/engine/home_row_events.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/tap_hold/engine/home_row_rules.lua": {
-			"text": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/tap_hold/engine/home_row_waiting.lua": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/macos/tap_hold/engine/keyboards_apart.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/engine/one_shot_shift.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/home_row.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
-			"text": 18
-		},
 		"apps/ergoptia/src/macos/tray/adapters/menu_font.lua": {
 			"text": 5
-		},
-		"apps/ergoptia/src/macos/updater/adapters/update_launcher.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/updater/engine/auto_check.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/updater/engine/boot_ready.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/updater/engine/config_backup.lua": {
-			"text": 9
-		},
-		"apps/ergoptia/src/macos/updater/engine/release_installer.lua": {
-			"text": 94
-		},
-		"apps/ergoptia/src/macos/updater/engine/relocation_leftover.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/updater/ui/changelog/init.lua": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/init.lua": {
-			"text": 8,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/javascript.lua": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/updater/ui/download_window/pending_queue.lua": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/updater/ui/update_check.lua": {
-			"text": 1
 		},
 		"apps/ergoptia/src/windows/Ergoptia.ahk": {
 			"number_constant": 3,
 			"regex": 1,
 			"text": 57
-		},
-		"apps/ergoptia/src/windows/ai/adapters/automation.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk": {
-			"number_constant": 4,
-			"regex": 6,
-			"text": 89,
-			"word_list": 7
-		},
-		"apps/ergoptia/src/windows/ai/engine/agent/action.ahk": {
-			"number_constant": 3,
-			"regex": 2,
-			"text": 7,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/ai/engine/agent/agent.ahk": {
-			"number_constant": 3,
-			"regex": 9,
-			"text": 10
-		},
-		"apps/ergoptia/src/windows/ai/engine/agent/connectors.ahk": {
-			"number_constant": 6,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/common.ahk": {
-			"regex": 9,
-			"text": 10,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/option_validation.ahk": {
-			"number_constant": 11,
-			"regex": 3,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/parser.ahk": {
-			"regex": 54,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/parser_overlap.ahk": {
-			"regex": 5
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/remote.ahk": {
-			"number_constant": 10,
-			"regex": 19,
-			"text": 18,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/remote_formats.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/request_plan.ahk": {
-			"text": 5,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/rs256_signer.ahk": {
-			"number_constant": 7,
-			"regex": 3,
-			"text": 22,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api/token_exchange.ahk": {
-			"number_constant": 4,
-			"regex": 5,
-			"text": 28
-		},
-		"apps/ergoptia/src/windows/ai/engine/api_ollama/init.ahk": {
-			"number_constant": 6,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_http.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 13
-		},
-		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_payload.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_streaming.ahk": {
-			"regex": 4,
-			"text": 14
-		},
-		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_warmup.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/ai/engine/bridge.ahk": {
-			"number_constant": 1,
-			"text": 34,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/defaults.ahk": {
-			"regex": 6,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/local_servers/local_servers.ahk": {
-			"regex": 3,
-			"text": 2,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/local_servers/models.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/local_servers/port_scan.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/deps_checker.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/install_errors.ahk": {
-			"regex": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/install_files_port.ahk": {
-			"regex": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/local_model_offer.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk": {
-			"number_constant": 4,
-			"regex": 7,
-			"text": 10,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/runtime_owner.ahk": {
-			"regex": 12,
-			"word_list": 8
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/runtime_uninstall.ahk": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/ollama/webview.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/engine.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/exec.ahk": {
-			"number_constant": 1,
-			"regex": 6,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/live.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/ports.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/prompt_action.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 7
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/request_latency.ahk": {
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/rewrite.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/tone.ahk": {
-			"number_constant": 3,
-			"regex": 3
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/translate.ahk": {
-			"regex": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/vision.ahk": {
-			"number_constant": 1,
-			"regex": 5,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/vision_action.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/ai/engine/settings/models.ahk": {
-			"number_constant": 1,
-			"regex": 6
-		},
-		"apps/ergoptia/src/windows/ai/engine/settings/profiles.ahk": {
-			"regex": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/graph.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/off_variant.ahk": {
-			"number_constant": 3,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/_index.ahk": {
-			"number_constant": 4
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/actions.ahk": {
-			"text": 16
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/agent.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": {
-			"number_constant": 1,
-			"regex": 5,
-			"text": 46,
-			"word_list": 7
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/aux_ownership.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/backend_lifecycle.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/build_coordinator.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/enable_admission.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/hotkey_identity.ahk": {
-			"regex": 6,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
-			"number_constant": 2,
-			"text": 10
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/menu_main.ahk": {
-			"text": 5
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/models/models.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/panels/local_server_panel.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/persist.ahk": {
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/profiles.ahk": {
-			"regex": 1,
-			"text": 21
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/settings.ahk": {
-			"number_constant": 2,
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/tab_accept.ahk": {
-			"regex": 1,
-			"text": 12,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/transactions.ahk": {
-			"text": 59
-		},
-		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/prompt_editor/init.ahk": {
-			"number_constant": 3,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/apps/adapters/bundled_apps_native.ahk": {
-			"number_constant": 2,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/apps/adapters/launcher.ahk": {
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/apps/bundled_apps.ahk": {
-			"regex": 4,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/apps/cloner_core.ahk": {
-			"regex": 7
-		},
-		"apps/ergoptia/src/windows/apps/encryptor_core.ahk": {
-			"number_constant": 2,
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/apps/engine/picker.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/apps/strings.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/apps/ui/menu/apps.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/clipboard/adapters/clipboard.ahk": {
-			"number_constant": 4,
-			"regex": 1,
-			"text": 10
-		},
-		"apps/ergoptia/src/windows/clipboard/adapters/editor_replace.ahk": {
-			"number_constant": 1,
-			"text": 5,
-			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"number_constant": 3,
@@ -3881,13 +1956,6 @@
 		"apps/ergoptia/src/windows/core/fs/engine/sqlite3.ahk": {
 			"number_constant": 11,
 			"regex": 3,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/core/i18n/engine/i18n.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/core/i18n/engine/locale.ahk": {
-			"regex": 2,
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/boot.ahk": {
@@ -4246,528 +2314,11 @@
 			"text": 8,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/dictionary/engine/dictionary.ahk": {
-			"regex": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/dictionary/engine/layer.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/dictionary/engine/learned.ahk": {
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/windows/dictionary/engine/learned_addresses.ahk": {
 			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/dictionary/engine/learned_host.ahk": {
-			"number_constant": 1,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/dictionary/menu_rows.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/raw_touchpad.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/screenshots.ahk": {
-			"number_constant": 10,
-			"text": 18,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/touchpad_registry.ahk": {
-			"regex": 2,
-			"text": 7
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/window_cycle.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
-			"number_constant": 6,
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
-			"regex": 5,
-			"text": 24
-		},
-		"apps/ergoptia/src/windows/gestures/engine/constants.ahk": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/gestures/engine/init.ahk": {
-			"number_constant": 1,
-			"text": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/gestures/engine/radio_actions.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/speech_actions.ahk": {
-			"number_constant": 4
-		},
-		"apps/ergoptia/src/windows/gestures/engine/system_actions.ahk": {
-			"number_constant": 9,
-			"regex": 2,
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/gestures/engine/terminal_chords.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/window_placement.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/adapters/registry_notify.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/cache.ahk": {
-			"regex": 19
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/catalogue.ahk": {
-			"regex": 1,
-			"text": 19
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/category_glyph.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/common_autocorrection_migration.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/distances.ahk": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/extension_packs.ahk": {
-			"regex": 3,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/io.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 26
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/language_conflicts.ahk": {
-			"regex": 5
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_info_mask.ahk": {
-			"number_constant": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_info_preview.ahk": {
-			"number_constant": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_toml_io.ahk": {
-			"number_constant": 4,
-			"regex": 6,
-			"text": 70,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_toml_preservation.ahk": {
-			"regex": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/scope.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/text_expansion.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/hotstrings.ahk": {
-			"regex": 3,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/typography/layer.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/typography/typography.ahk": {
-			"number_constant": 2,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/user_code.ahk": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/caret_word.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/insertion_policy.ahk": {
-			"regex": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/magic_key_space.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/opportunity.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/reminder.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/sentence_language.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/typed_sum.ahk": {
-			"number_constant": 1,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/typed_word.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/uia_selection_worker.ahk": {
-			"number_constant": 6,
-			"regex": 3,
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/import_detection.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/action_entry.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/backspace_steps.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/buffer_effects.ahk": {
-			"regex": 5
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/builder.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk": {
-			"number_constant": 2,
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/engine.ahk": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk": {
-			"number_constant": 6,
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk": {
-			"number_constant": 2,
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/registry.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/send.ahk": {
-			"number_constant": 1,
-			"text": 13,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/terminator_records.ahk": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/api.ahk": {
-			"number_constant": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/calc.ahk": {
-			"number_constant": 4,
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/counters.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/datetime.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/executor.ahk": {
-			"text": 6,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/filters.ahk": {
-			"regex": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/functions/encodings.ahk": {
-			"regex": 12
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/functions/line_tools.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/functions/numbers.ahk": {
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/keystrokes.ahk": {
-			"regex": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/regex.ahk": {
-			"number_constant": 1,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/renderer.ahk": {
-			"regex": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/results.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/sources.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/tag_parser.ahk": {
-			"number_constant": 1,
-			"regex": 17,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/util.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/text_case.ahk": {
-			"regex": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_choice.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_editor_shortcut.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_palette.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk": {
-			"regex": 11
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk": {
-			"regex": 3,
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/webview.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/menu/hotstrings.ahk": {
-			"regex": 2,
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_info_editor/init.ahk": {
-			"number_constant": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor.ahk": {
-			"text": 5
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/capsword_state.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keyboard_map.ahk": {
-			"number_constant": 1,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/altgr_family.ahk": {
-			"number_constant": 3,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
-			"number_constant": 2,
-			"regex": 3,
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
-			"number_constant": 9,
-			"regex": 1,
-			"text": 10,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/copilot/copilot_chord.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/tab.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/chord.ahk": {
-			"text": 6,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/loader.ahk": {
-			"number_constant": 1,
-			"regex": 11,
-			"text": 20,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_helpers.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_save.ahk": {
-			"text": 10,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_table.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/layers/sticky_modifiers.ahk": {
-			"regex": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/slot_roles.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/star_slot.ahk": {
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/suppressive_inputhook_ownership.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/wrap_symbols_config.ahk": {
-			"regex": 1,
-			"text": 7
-		},
-		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/adapters/keyboard_layout_switch.ahk": {
-			"number_constant": 5
-		},
-		"apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk": {
-			"regex": 3,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/digit_row_bindings.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue.ahk": {
-			"number_constant": 1,
-			"text": 26,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue_refresh.ahk": {
-			"number_constant": 1,
-			"text": 6
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk": {
-			"regex": 6,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/extension.ahk": {
-			"regex": 6,
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat_vision.ahk": {
-			"regex": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/parser.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 1,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
-			"number_constant": 2,
-			"regex": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry_download.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/source_emulation.ahk": {
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/tables.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/layout.ahk": {
-			"number_constant": 2,
-			"regex": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/altgr.ahk": {
-			"regex": 1,
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/emulation_hotkeys.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/ergopti.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/poll_helper.ahk": {
-			"number_constant": 2,
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/shift_caps.ahk": {
-			"regex": 1,
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/registry/watch.ahk": {
-			"number_constant": 3,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/layouts/engine/shortcut_layout.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
-			"number_constant": 2,
-			"regex": 5,
-			"text": 49
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer_check.ahk": {
-			"number_constant": 1,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
-			"regex": 9,
-			"text": 22
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
-			"regex": 5,
-			"text": 14,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/source_store.ahk": {
-			"regex": 17,
-			"text": 44,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/menu/layout.ahk": {
-			"regex": 2,
-			"text": 1,
-			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
 			"number_constant": 3,
@@ -4822,248 +2373,6 @@
 		"apps/ergoptia/src/windows/menu/ui/tray_menu.ahk": {
 			"text": 1,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/adapters/left_files.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/apps/categories.ahk": {
-			"number_constant": 3,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/apps/category_store.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/av_state.ahk": {
-			"number_constant": 5,
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/clipboard.ahk": {
-			"number_constant": 5
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/device.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/hook.ahk": {
-			"number_constant": 4,
-			"regex": 1,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/mouse.ahk": {
-			"number_constant": 6
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/password.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/capture/sensors.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/constants.ahk": {
-			"number_constant": 9
-		},
-		"apps/ergoptia/src/windows/metrics/engine/ergonomics.ahk": {
-			"number_constant": 9
-		},
-		"apps/ergoptia/src/windows/metrics/engine/filters.ahk": {
-			"number_constant": 4,
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/event_id.ahk": {
-			"regex": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/hotstring_units.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/ingest.ahk": {
-			"text": 5
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/journal.ahk": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/ledger_version.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/maintenance.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk": {
-			"number_constant": 14,
-			"regex": 5,
-			"text": 55
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch_seed.ahk": {
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/purge_receipts.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/rollover.ahk": {
-			"regex": 1,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/sql.ahk": {
-			"text": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/sql_append.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/keystats.ahk": {
-			"number_constant": 2,
-			"regex": 1,
-			"text": 17
-		},
-		"apps/ergoptia/src/windows/metrics/engine/local_time.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk": {
-			"number_constant": 3,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/perf/phase_stats.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/ledger_purge.ahk": {
-			"number_constant": 1,
-			"regex": 5,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/text_cipher.ahk": {
-			"number_constant": 3,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/text_migration.ahk": {
-			"number_constant": 6,
-			"regex": 3,
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/text_migration_sql.ahk": {
-			"regex": 5
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/trigger_roi.ahk": {
-			"number_constant": 8,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/vault.ahk": {
-			"regex": 11
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/cache.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 53
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/db.ahk": {
-			"number_constant": 5,
-			"regex": 6,
-			"text": 214,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/manifest.ahk": {
-			"regex": 3,
-			"text": 33,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/manifest_json.ahk": {
-			"text": 12
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/ngrams.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"text": 60,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/partial.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/rebuild.ahk": {
-			"number_constant": 3,
-			"regex": 1,
-			"text": 45,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/system/event_owner.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/system/network.ahk": {
-			"number_constant": 6,
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/system/shutdown.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/system/watchers.ahk": {
-			"number_constant": 14,
-			"text": 6
-		},
-		"apps/ergoptia/src/windows/metrics/engine/system/window_topology.ahk": {
-			"number_constant": 7
-		},
-		"apps/ergoptia/src/windows/metrics/engine/transfer/transfer.ahk": {
-			"number_constant": 1,
-			"regex": 2,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/engine/view/webview.ahk": {
-			"number_constant": 9,
-			"regex": 4,
-			"text": 16
-		},
-		"apps/ergoptia/src/windows/metrics/engine/walker/events.ahk": {
-			"regex": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/walker/sql.ahk": {
-			"word_list": 9
-		},
-		"apps/ergoptia/src/windows/metrics/engine/walker/walker_core.ahk": {
-			"number_constant": 13,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/metrics/ui/menu/actions.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/metrics/ui/menu/vault.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/category_color.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/config.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/display.ahk": {
-			"number_constant": 43,
-			"regex": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/edit.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/gdiplus_ownership.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/widget.ahk": {
-			"regex": 1,
-			"text": 22
 		},
 		"apps/ergoptia/src/windows/onboarding/engine/start_at_login.ahk": {
 			"regex": 9,
@@ -5243,145 +2552,6 @@
 			"regex": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/shortcuts/engine/auto_click_policy.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/auto_click_session.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/capsword_auto_off.ahk": {
-			"regex": 1,
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/capsword_touch.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/keep_awake_library_window.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/keep_awake_presets.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/ocr_capture.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/open_target.ahk": {
-			"regex": 32,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/physical_delivery.ahk": {
-			"regex": 5,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/physical_slots.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/program_actions.ahk": {
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/sequences/engine.ahk": {
-			"regex": 1,
-			"text": 11
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/sequences/release_runtime.ahk": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/sequences/runtime.ahk": {
-			"regex": 2,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/take_note.ahk": {
-			"number_constant": 2,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/text_target.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/user_actions.ahk": {
-			"number_constant": 4,
-			"regex": 8,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/win.ahk": {
-			"regex": 1,
-			"text": 9,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/workflows/editor_host.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/workflows/effects.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/workflows/model.ahk": {
-			"number_constant": 3,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/workflows/runner.ahk": {
-			"number_constant": 1,
-			"regex": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/workflows/screen.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk": {
-			"regex": 1,
-			"text": 1,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/home_row.ahk": {
-			"number_constant": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/home_row_input.ahk": {
-			"regex": 2,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/home_row_settings.ahk": {
-			"text": 10
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/loader.ahk": {
-			"number_constant": 1,
-			"regex": 3,
-			"text": 12,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/migration.ahk": {
-			"text": 11,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/roll.ahk": {
-			"number_constant": 3,
-			"regex": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/tap_dance.ahk": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/engine/writer.ahk": {
-			"regex": 3,
-			"text": 32,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/tap_hold/ui/home_row_window.ahk": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/tap_hold/ui/menu_taphold.ahk": {
-			"text": 11
-		},
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
 			"number_constant": 1
 		},
@@ -5399,62 +2569,6 @@
 		},
 		"apps/ergoptia/src/windows/tray/bootstrap.ahk": {
 			"regex": 2
-		},
-		"apps/ergoptia/src/windows/updater/engine/asset_signature.ahk": {
-			"number_constant": 3,
-			"regex": 5,
-			"text": 12,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/updater/engine/changelog.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/updater/engine/channels.ahk": {
-			"regex": 4
-		},
-		"apps/ergoptia/src/windows/updater/engine/config_backup.ahk": {
-			"number_constant": 1,
-			"regex": 7
-		},
-		"apps/ergoptia/src/windows/updater/engine/core.ahk": {
-			"number_constant": 9,
-			"regex": 29,
-			"text": 41,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/updater/engine/minimum_system.ahk": {
-			"regex": 3,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/updater/engine/release_install.ahk": {
-			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/updater/engine/schedule.ahk": {
-			"number_constant": 2,
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": {
-			"number_constant": 27,
-			"regex": 7,
-			"text": 34,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
-			"number_constant": 3,
-			"regex": 3,
-			"text": 14
-		},
-		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/download_window/session.ahk": {
-			"number_constant": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/update_check.ahk": {
-			"number_constant": 1,
-			"text": 4,
-			"word_list": 2
 		},
 		"packages/features/actions/src/linux/adapters/window_switch.lua": {
 			"number_constant": 1,
@@ -5635,10 +2749,24 @@
 			"text": 2,
 			"word_list": 1
 		},
+		"packages/features/apps/src/linux/ui/bundled_apps.lua": {
+			"text": 6,
+			"word_list": 1
+		},
+		"packages/features/apps/src/linux/ui/chooser.lua": {
+			"text": 10
+		},
+		"packages/features/apps/src/linux/ui/desktop_application_resolution.lua": {
+			"number_constant": 2,
+			"text": 1
+		},
 		"packages/features/apps/src/macos/engine/picker.lua": {
 			"number_constant": 1,
 			"text": 3,
 			"word_list": 1
+		},
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
+			"text": 3
 		},
 		"packages/features/apps/src/windows/adapters/bundled_apps_native.ahk": {
 			"number_constant": 2,
@@ -5664,6 +2792,9 @@
 		},
 		"packages/features/apps/src/windows/strings.ahk": {
 			"regex": 1
+		},
+		"packages/features/apps/src/windows/ui/menu/apps.ahk": {
+			"word_list": 1
 		},
 		"packages/features/dictionary/src/android/engine/Costs.java": {
 			"number_constant": 1
@@ -5731,6 +2862,9 @@
 			"number_constant": 1,
 			"regex": 1
 		},
+		"packages/features/dictionary/src/windows/ui/menu_rows.ahk": {
+			"regex": 1
+		},
 		"packages/features/gestures/src/linux/adapters/pointer_actions.lua": {
 			"text": 1
 		},
@@ -5771,6 +2905,9 @@
 		"packages/features/gestures/src/linux/engine/tap_detector.lua": {
 			"number_constant": 1,
 			"text": 1
+		},
+		"packages/features/gestures/src/linux/ui/conflicts.lua": {
+			"text": 4
 		},
 		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"text": 1,
@@ -5818,6 +2955,10 @@
 		},
 		"packages/features/gestures/src/windows/engine/terminal_chords.ahk": {
 			"word_list": 1
+		},
+		"packages/features/gestures/src/windows/ui/menu/gestures.ahk": {
+			"regex": 1,
+			"text": 1
 		},
 		"packages/features/hotstrings/src/linux/adapters/editor_selection.lua": {
 			"word_list": 1
@@ -5886,6 +3027,19 @@
 		},
 		"packages/features/hotstrings/src/linux/engine/word_reset.lua": {
 			"text": 3
+		},
+		"packages/features/hotstrings/src/linux/ui/hotstring_editor/bridge.lua": {
+			"text": 4,
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/hotstrings_config_window/bridge.lua": {
+			"number_constant": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/menu/hotstrings.lua": {
+			"number_constant": 1
+		},
+		"packages/features/hotstrings/src/linux/ui/personal_info_editor/bridge.lua": {
+			"text": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/config.lua": {
 			"text": 21,
@@ -5965,6 +3119,28 @@
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/template/providers.lua": {
+			"text": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/init.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/hotstring_editor/save_validation.lua": {
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/custom.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/hotstrings.lua": {
+			"text": 8
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/management.lua": {
+			"text": 7
+		},
+		"packages/features/hotstrings/src/macos/ui/menu/scope.lua": {
+			"text": 10,
+			"word_list": 3
+		},
+		"packages/features/hotstrings/src/macos/ui/personal_info_editor/init.lua": {
 			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/adapters/registry_notify.ahk": {
@@ -6187,6 +3363,43 @@
 		"packages/features/hotstrings/src/windows/engine/text_case.ahk": {
 			"regex": 3
 		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_choice.ahk": {
+			"regex": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_editor_shortcut.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstring_palette.ahk": {
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/hcw_helpers.ahk": {
+			"regex": 11
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/hcw_mutations.ahk": {
+			"regex": 3,
+			"text": 9
+		},
+		"packages/features/hotstrings/src/windows/ui/hotstrings_config_window/webview.ahk": {
+			"number_constant": 3
+		},
+		"packages/features/hotstrings/src/windows/ui/menu/hotstrings.ahk": {
+			"regex": 2,
+			"text": 9
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_info_editor/init.ahk": {
+			"number_constant": 1,
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor.ahk": {
+			"text": 5
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
+			"number_constant": 1,
+			"regex": 2,
+			"text": 4
+		},
 		"packages/features/keyboard/src/linux/engine/keys/combination_engine.lua": {
 			"text": 1,
 			"word_list": 2
@@ -6212,6 +3425,9 @@
 		"packages/features/keyboard/src/linux/shortcuts/key_combinations.lua": {
 			"text": 7,
 			"word_list": 1
+		},
+		"packages/features/keyboard/src/linux/ui/typed_layout.lua": {
+			"number_constant": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/capsword_keys.lua": {
 			"text": 1
@@ -6367,6 +3583,16 @@
 			"number_constant": 5,
 			"text": 48
 		},
+		"packages/features/keyboard/src/macos/ui/legacy_rules_cleanup.lua": {
+			"number_constant": 1
+		},
+		"packages/features/keyboard/src/macos/ui/runtime_install_progress.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/features/keyboard/src/macos/ui/typed_layout.lua": {
+			"number_constant": 1
+		},
 		"packages/features/keyboard/src/windows/engine/capsword_state.ahk": {
 			"text": 1
 		},
@@ -6442,6 +3668,10 @@
 		"packages/features/keyboard/src/windows/shortcuts/capsword_touch.ahk": {
 			"number_constant": 3
 		},
+		"packages/features/keyboard/src/windows/ui/keyboard_map_window.ahk": {
+			"regex": 1,
+			"word_list": 1
+		},
 		"packages/features/shortcuts/src/linux/engine/accented_shortcuts.lua": {
 			"word_list": 1
 		},
@@ -6464,6 +3694,12 @@
 		"packages/features/shortcuts/src/linux/engine/tap_keys.lua": {
 			"text": 2,
 			"word_list": 1
+		},
+		"packages/features/shortcuts/src/linux/ui/menu/shortcuts.lua": {
+			"text": 1
+		},
+		"packages/features/shortcuts/src/linux/ui/sequences_editor.lua": {
+			"text": 1
 		},
 		"packages/features/shortcuts/src/macos/adapters/physical_history_context.lua": {
 			"text": 1
@@ -6504,6 +3740,21 @@
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"text": 2
 		},
+		"packages/features/shortcuts/src/macos/ui/action_picker/init.lua": {
+			"text": 3
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/scope.lua": {
+			"text": 5
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/utils.lua": {
+			"word_list": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/script_action_picker.lua": {
+			"text": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/sequences_editor.lua": {
+			"text": 1
+		},
 		"packages/features/shortcuts/src/windows/engine/auto_click_policy.ahk": {
 			"word_list": 1
 		},
@@ -6540,6 +3791,18 @@
 		},
 		"packages/features/shortcuts/src/windows/shared/star_slot.ahk": {
 			"word_list": 1
+		},
+		"packages/features/shortcuts/src/windows/ui/action_picker_webview.ahk": {
+			"number_constant": 3
+		},
+		"packages/features/shortcuts/src/windows/ui/menu/shortcuts.ahk": {
+			"regex": 1,
+			"text": 2
+		},
+		"packages/features/shortcuts/src/windows/ui/sequences_editor.ahk": {
+			"regex": 1,
+			"text": 1,
+			"word_list": 2
 		},
 		"packages/features/tap-hold/src/android/engine/Bound.java": {
 			"text": 1,
@@ -6583,6 +3846,12 @@
 		"packages/features/tap-hold/src/linux/engine/writer.lua": {
 			"text": 18
 		},
+		"packages/features/tap-hold/src/linux/ui/dance_rows.lua": {
+			"text": 1
+		},
+		"packages/features/tap-hold/src/linux/ui/home_row.lua": {
+			"text": 1
+		},
 		"packages/features/tap-hold/src/macos/engine/home_row_events.lua": {
 			"text": 3
 		},
@@ -6598,6 +3867,12 @@
 		},
 		"packages/features/tap-hold/src/macos/engine/one_shot_shift.lua": {
 			"text": 3
+		},
+		"packages/features/tap-hold/src/macos/ui/home_row.lua": {
+			"text": 1
+		},
+		"packages/features/tap-hold/src/macos/ui/menu_tap_holds.lua": {
+			"text": 18
 		},
 		"packages/features/tap-hold/src/windows/engine/home_row.ahk": {
 			"number_constant": 2,
@@ -6634,6 +3909,12 @@
 		},
 		"packages/features/tap-hold/src/windows/shared/buffered_data_snapshot_owner.ahk": {
 			"word_list": 2
+		},
+		"packages/features/tap-hold/src/windows/ui/home_row_window.ahk": {
+			"word_list": 2
+		},
+		"packages/features/tap-hold/src/windows/ui/menu_taphold.ahk": {
+			"text": 11
 		},
 		"packages/features/workflows/src/windows/engine/editor_host.ahk": {
 			"text": 1,
@@ -6724,6 +4005,13 @@
 			"number_constant": 1,
 			"text": 6
 		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
+			"text": 2,
+			"word_list": 2
+		},
+		"packages/layout/layouts/src/linux/ui/menu/active_layout_rows.lua": {
+			"text": 2
+		},
 		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
 			"text": 14
 		},
@@ -6762,6 +4050,12 @@
 		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
 			"number_constant": 1,
 			"text": 11
+		},
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
+			"text": 3
+		},
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
+			"text": 2
 		},
 		"packages/layout/layouts/src/windows/adapters/keyboard_layout_switch.ahk": {
 			"number_constant": 5
@@ -6854,6 +4148,39 @@
 		},
 		"packages/layout/layouts/src/windows/engine/shortcut_layout.ahk": {
 			"text": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk": {
+			"number_constant": 2,
+			"regex": 5,
+			"text": 49
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer_check.ahk": {
+			"number_constant": 1,
+			"regex": 2
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/editor_window.ahk": {
+			"regex": 9,
+			"text": 22
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/init.ahk": {
+			"number_constant": 1,
+			"regex": 1,
+			"text": 4
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register_core.ahk": {
+			"regex": 5,
+			"text": 14,
+			"word_list": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/source_store.ahk": {
+			"regex": 17,
+			"text": 44,
+			"word_list": 2
+		},
+		"packages/layout/layouts/src/windows/ui/menu/layout.ahk": {
+			"regex": 2,
+			"text": 1,
+			"word_list": 1
 		},
 		"packages/services/ai/src/linux/engine/agent/connectors.lua": {
 			"number_constant": 4,
@@ -6979,6 +4306,24 @@
 		},
 		"packages/services/ai/src/linux/engine/settings/trigger_settings.lua": {
 			"number_constant": 1,
+			"text": 1
+		},
+		"packages/services/ai/src/linux/ui/enable_refusal.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/backend_rows.lua": {
+			"number_constant": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/llm.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/linux/ui/menu/parent.lua": {
+			"word_list": 2
+		},
+		"packages/services/ai/src/linux/ui/model_browser/bridge.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/linux/ui/prompt_editor/bridge.lua": {
 			"text": 1
 		},
 		"packages/services/ai/src/macos/adapters/managed_ollama_daemon.lua": {
@@ -7133,6 +4478,84 @@
 		},
 		"packages/services/ai/src/macos/engine/runtimes/mtplx.lua": {
 			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
+			"number_constant": 1,
+			"text": 52
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
+			"text": 25
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx.lua": {
+			"number_constant": 1,
+			"text": 34
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_download.lua": {
+			"number_constant": 8,
+			"text": 162
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_hf.lua": {
+			"text": 54
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_mlx_server.lua": {
+			"text": 144
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager_ollama.lua": {
+			"number_constant": 4,
+			"text": 108
+		},
+		"packages/services/ai/src/macos/ui/menu/models/selector_page.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/models/switcher.lua": {
+			"number_constant": 6,
+			"text": 71
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/agent_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/api_panel.lua": {
+			"text": 45
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/backend_panel.lua": {
+			"text": 26
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/local_server_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/streaming_panel.lua": {
+			"word_list": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/panels/trigger_panel.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/prediction_lock_registry.lua": {
+			"text": 10
+		},
+		"packages/services/ai/src/macos/ui/menu/profiles_manager.lua": {
+			"text": 40
+		},
+		"packages/services/ai/src/macos/ui/menu/scope.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/menu/scope_runtime.lua": {
+			"text": 4
+		},
+		"packages/services/ai/src/macos/ui/menu/settings_manager.lua": {
+			"text": 19
+		},
+		"packages/services/ai/src/macos/ui/menu/startup_controller.lua": {
+			"text": 37
+		},
+		"packages/services/ai/src/macos/ui/menu/trigger_orchestrator.lua": {
+			"text": 19
+		},
+		"packages/services/ai/src/macos/ui/owned_runtime_install.lua": {
+			"text": 1
+		},
+		"packages/services/ai/src/macos/ui/python_runtime_offer.lua": {
+			"text": 2
 		},
 		"packages/services/ai/src/windows/adapters/automation.ahk": {
 			"text": 1
@@ -7366,6 +4789,83 @@
 			"number_constant": 3,
 			"text": 3
 		},
+		"packages/services/ai/src/windows/ui/menu/_index.ahk": {
+			"number_constant": 4
+		},
+		"packages/services/ai/src/windows/ui/menu/actions.ahk": {
+			"text": 16
+		},
+		"packages/services/ai/src/windows/ui/menu/agent.ahk": {
+			"text": 2
+		},
+		"packages/services/ai/src/windows/ui/menu/api_entries.ahk": {
+			"number_constant": 1,
+			"regex": 5,
+			"text": 46,
+			"word_list": 7
+		},
+		"packages/services/ai/src/windows/ui/menu/aux_ownership.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/backend_lifecycle.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/build_coordinator.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/enable_admission.ahk": {
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/hotkey_identity.ahk": {
+			"regex": 6,
+			"text": 3
+		},
+		"packages/services/ai/src/windows/ui/menu/init.ahk": {
+			"number_constant": 2,
+			"text": 10
+		},
+		"packages/services/ai/src/windows/ui/menu/menu_main.ahk": {
+			"text": 5
+		},
+		"packages/services/ai/src/windows/ui/menu/models/models.ahk": {
+			"number_constant": 1,
+			"regex": 2,
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/panels/local_server_panel.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/persist.ahk": {
+			"text": 8
+		},
+		"packages/services/ai/src/windows/ui/menu/profiles.ahk": {
+			"regex": 1,
+			"text": 21
+		},
+		"packages/services/ai/src/windows/ui/menu/settings.ahk": {
+			"number_constant": 2,
+			"text": 7,
+			"word_list": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/tab_accept.ahk": {
+			"regex": 1,
+			"text": 12,
+			"word_list": 2
+		},
+		"packages/services/ai/src/windows/ui/menu/transactions.ahk": {
+			"text": 59
+		},
+		"packages/services/ai/src/windows/ui/model_browser/init.ahk": {
+			"number_constant": 1,
+			"regex": 1,
+			"text": 4,
+			"word_list": 1
+		},
+		"packages/services/ai/src/windows/ui/prompt_editor/init.ahk": {
+			"number_constant": 3,
+			"text": 3
+		},
 		"packages/services/clipboard/src/linux/adapters/clipboard.lua": {
 			"number_constant": 7,
 			"text": 16
@@ -7504,6 +5004,17 @@
 		"packages/services/metrics/src/linux/engine/typed_input_withheld.lua": {
 			"text": 1
 		},
+		"packages/services/metrics/src/linux/ui/flush_bridge.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_typing/bridge.lua": {
+			"number_constant": 2,
+			"text": 4
+		},
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
+			"number_constant": 1
+		},
 		"packages/services/metrics/src/macos/adapters/cache_meta.lua": {
 			"text": 3
 		},
@@ -7638,6 +5149,32 @@
 		"packages/services/metrics/src/macos/engine/system/watchers.lua": {
 			"number_constant": 1,
 			"text": 8
+		},
+		"packages/services/metrics/src/macos/ui/menu/metrics.lua": {
+			"text": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_apps/init.lua": {
+			"number_constant": 8,
+			"text": 22
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
+			"number_constant": 1,
+			"text": 13
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/projection.lua": {
+			"number_constant": 1,
+			"text": 4
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/snapshot.lua": {
+			"number_constant": 1,
+			"text": 4
+		},
+		"packages/services/metrics/src/macos/ui/wpm/menubar.lua": {
+			"text": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
+			"number_constant": 1,
+			"text": 1
 		},
 		"packages/services/metrics/src/windows/adapters/left_files.ahk": {
 			"number_constant": 1
@@ -7849,6 +5386,38 @@
 			"number_constant": 13,
 			"regex": 2
 		},
+		"packages/services/metrics/src/windows/ui/menu/actions.ahk": {
+			"text": 3
+		},
+		"packages/services/metrics/src/windows/ui/menu/vault.ahk": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/category_color.ahk": {
+			"regex": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/config.ahk": {
+			"text": 4
+		},
+		"packages/services/metrics/src/windows/ui/wpm/display.ahk": {
+			"number_constant": 43,
+			"regex": 2,
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/edit.ahk": {
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/gdiplus_ownership.ahk": {
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/tray_readout.ahk": {
+			"number_constant": 1,
+			"text": 2
+		},
+		"packages/services/metrics/src/windows/ui/wpm/widget.ahk": {
+			"regex": 1,
+			"text": 22
+		},
 		"packages/services/updater/src/linux/engine/appimage_update.lua": {
 			"number_constant": 3,
 			"text": 11
@@ -7897,6 +5466,16 @@
 		"packages/services/updater/src/linux/engine/signature_gate.lua": {
 			"text": 16
 		},
+		"packages/services/updater/src/linux/ui/changelog/bridge.lua": {
+			"text": 6,
+			"word_list": 2
+		},
+		"packages/services/updater/src/linux/ui/download_window/bridge.lua": {
+			"text": 3
+		},
+		"packages/services/updater/src/linux/ui/update_check.lua": {
+			"text": 3
+		},
 		"packages/services/updater/src/macos/adapters/update_launcher.lua": {
 			"text": 5
 		},
@@ -7913,6 +5492,23 @@
 			"text": 94
 		},
 		"packages/services/updater/src/macos/engine/relocation_leftover.lua": {
+			"text": 1
+		},
+		"packages/services/updater/src/macos/ui/changelog/init.lua": {
+			"text": 8
+		},
+		"packages/services/updater/src/macos/ui/download_window/init.lua": {
+			"text": 8,
+			"word_list": 1
+		},
+		"packages/services/updater/src/macos/ui/download_window/javascript.lua": {
+			"text": 4
+		},
+		"packages/services/updater/src/macos/ui/download_window/pending_queue.lua": {
+			"number_constant": 1,
+			"text": 2
+		},
+		"packages/services/updater/src/macos/ui/update_check.lua": {
 			"text": 1
 		},
 		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
@@ -7953,6 +5549,23 @@
 			"regex": 7,
 			"text": 34,
 			"word_list": 4
+		},
+		"packages/services/updater/src/windows/ui/changelog/init.ahk": {
+			"number_constant": 3,
+			"regex": 3,
+			"text": 14
+		},
+		"packages/services/updater/src/windows/ui/download_window/init.ahk": {
+			"regex": 1,
+			"text": 1
+		},
+		"packages/services/updater/src/windows/ui/download_window/session.ahk": {
+			"number_constant": 1
+		},
+		"packages/services/updater/src/windows/ui/update_check.ahk": {
+			"number_constant": 1,
+			"text": 4,
+			"word_list": 2
 		}
 	}
 }

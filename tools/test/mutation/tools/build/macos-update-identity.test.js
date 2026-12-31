@@ -18,7 +18,7 @@ import test from 'node:test';
 
 import { cli, put, refuses, require, source, temporary } from './lib/macos-release.js';
 
-const identity = require(source('macos-update-identity.cjs'));
+const identity = require(source('macos/release/macos-update-identity.cjs'));
 const { PINNED, differences, staleBuild, verifyArchives } = identity;
 
 const KEY = 'CHbdszVmRmWUKKHzUpmNravMFhzLkUJGkOyeecuBL/s=';
@@ -154,7 +154,7 @@ function native(t, settings = {}) {
 	const preload = `
 		const fs = require('fs');
 		const childProcess = require('child_process');
-		require(${JSON.stringify(source('macos-update-identity.json'))}).signing_certificate_sha1 = ${JSON.stringify(sha1)};
+		require(${JSON.stringify(source('macos/release/macos-update-identity.json'))}).signing_certificate_sha1 = ${JSON.stringify(sha1)};
 		const options = ${JSON.stringify(options)};
 		const calls = [];
 		childProcess.spawnSync = (executable, args, spawn) => {
@@ -171,7 +171,8 @@ function native(t, settings = {}) {
 	return { preload, sha1, calls: () => JSON.parse(fs.readFileSync(log, 'utf8')) };
 }
 
-const invoke = (t, args, preload) => cli(t, 'macos-update-identity.cjs', args, { preload });
+const invoke = (t, args, preload) =>
+	cli(t, 'macos/release/macos-update-identity.cjs', args, { preload });
 const failure = (text) => `::error title=macOS update identity::${text}\n`;
 
 test('app reads the plist and the leaf certificate, then removes its scratch folder', (t) => {
@@ -235,7 +236,7 @@ test('archives verifies each directory with the pinned key', (t) => {
 	const first = signed(t, ['a.zip', 'b.zip']);
 	const second = signed(t, ['c.zip']);
 	const preload = `
-		const pinned = require(${JSON.stringify(source('macos-update-identity.json'))});
+		const pinned = require(${JSON.stringify(source('macos/release/macos-update-identity.json'))});
 		pinned.sparkle_public_key = ${JSON.stringify(first.key)};`;
 	assert.deepEqual(invoke(t, ['archives', first.directory], preload), {
 		status: 0,

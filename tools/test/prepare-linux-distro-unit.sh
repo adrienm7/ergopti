@@ -84,7 +84,7 @@ checkout_source() {
 	git -C "$target" fsck --strict
 }
 
-pin_reader="$source_root/tools/build/read-native-source-pin.py"
+pin_reader="$source_root/tools/build/macos/read-native-source-pin.py"
 checkout_source "$native_root/luv" "$(python3 "$pin_reader" luv repository)" "$(python3 "$pin_reader" luv revision)"
 checkout_source "$native_root/lfs" "$(python3 "$pin_reader" lfs repository)" "$(python3 "$pin_reader" lfs revision)"
 git -C "$native_root/luv" submodule update --init --depth=1 -- deps/lua-compat-5.3

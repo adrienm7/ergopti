@@ -61,7 +61,7 @@ for (const key of keys) {
 	check(Number.isInteger(key.linux) && key.linux > 0, `${key.id}: linux must be an evdev keycode`);
 }
 
-// Parsed as tools/build/build-features-manifest.js does: a nested
+// Parsed as tools/build/generators/build-features-manifest.js does: a nested
 // [[features.X.Y]] block is, to TOML, a sub-array of the last [[features.X]]
 // entry, so each block is rewritten into one flat [[entries]] array first.
 const manifest = toml.parse(

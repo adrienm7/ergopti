@@ -38,7 +38,7 @@ function _t(key) {
  * Reads a chart series' « r, g, b » hue from its style.css token. A missing
  * token throws: the series once fell back silently to fixed dull hues because
  * the stylesheet never declared them, so the dark theme's charts lost its
- * vivid card colours.
+ * vivid card colors.
  * @param {string} token - The custom property name, e.g. "--kpi-hs-rgb".
  * @returns {string} The token's « r, g, b » triple.
  */
@@ -571,7 +571,7 @@ function _render_hourly_charts(date_str, rgb_wpm, rgb_prc) {
 		const hd = app_state.hourly_series[h_str];
 		if (!hd || hd.c === 0) continue;
 
-		// Midpoint of the hour so the chart point sits in the centre of the slot
+		// Midpoint of the hour so the chart point sits in the center of the slot
 		const date_obj = new Date(`${date_str}T${h_str}:30:00`);
 		act_pts.push({ x: date_obj, y: hd.c });
 

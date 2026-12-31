@@ -47,7 +47,7 @@ function load(overrides = {}) {
 			return run(...args);
 		};
 	}
-	loadScript('generated-writes.cjs', {
+	loadScript('generators/generated-writes.cjs', {
 		modules: { 'node:fs': fake, 'node:path': path },
 		globals: {
 			process: { pid: PID },

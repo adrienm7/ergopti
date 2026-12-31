@@ -52,6 +52,12 @@
 				"ios": { "$ref": "#/$defs/support" }
 			}
 		},
+		"programs": {
+			"type": "array",
+			"description": "Files or folders of the module, relative to it, whose scripts someone or something starts by path, each as a process of its own. They read, write and call the system themselves, so the template's rules on common code and on index files do not apply to them.",
+			"minItems": 1,
+			"items": { "type": "string", "pattern": "^src/.+" }
+		},
 		"where": {
 			"type": "array",
 			"description": "Task-to-path recipes shown in docs/WHERE.md, paths relative to the module folder.",

@@ -92,7 +92,7 @@ function mountWorld(options = {}) {
 				path,
 				child_process: { spawnSync },
 				'../../lib/repo-paths.cjs': { REPO_ROOT: ROOT },
-				'../../build/build-module-mounts.cjs': {
+				'../../build/mounts/build-module-mounts.cjs': {
 					mountList: () => mounts,
 					// The plan asks for every mount's files, then for the generated mounts' only.
 					mountFiles: (list) =>

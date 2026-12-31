@@ -1139,12 +1139,12 @@ end
 	fs.copyFileSync(path.join(ROOT, runnerRelative), runner);
 	plantPaths(runnerFixture);
 	fs.mkdirSync(path.join(runnerFixture, 'bin'), { recursive: true });
-	fs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });
+	fs.mkdirSync(path.join(runnerFixture, 'tools/build/linux'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/linux'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/_shared'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/bin'), { recursive: true });
 	fs.writeFileSync(
-		path.join(runnerFixture, 'tools/build/build-linux-driver.sh'),
+		path.join(runnerFixture, 'tools/build/linux/build-linux-driver.sh'),
 		'#!/usr/bin/env bash\nexit "${UPDATER_TEST_BUILD_STATUS:-0}"\n'
 	);
 	fs.writeFileSync(
@@ -2134,13 +2134,13 @@ for (const [id, buildPackages] of [
 const firstInstallFixture = readSpelled(
 	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh')
 );
-assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build"$/m);
+assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build\/linux"$/m);
 assert.match(
 	firstInstallFixture,
-	/^cp "\$\{SRC\}\/tools\/build\/build-linux-native-output\.sh" "\$\{E2E_HOME\}\/ergopti\/tools\/build\/"$/m
+	/^cp "\$\{SRC\}\/tools\/build\/linux\/build-linux-native-output\.sh" "\$\{E2E_HOME\}\/ergopti\/tools\/build\/linux\/"$/m
 );
 assert.ok(
-	firstInstallFixture.indexOf('cp "${SRC}/tools/build/build-linux-native-output.sh"') <
+	firstInstallFixture.indexOf('cp "${SRC}/tools/build/linux/build-linux-native-output.sh"') <
 		firstInstallFixture.indexOf('section "Installer"')
 );
 // A checkout install stages the XKB helpers from the checkout folder named by

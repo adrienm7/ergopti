@@ -255,7 +255,7 @@ LayoutManager_PageState(LocalDir := unset, Registry := 0) {
  * declares, common/layouts/engine/manager_bridge.lua). « Install for all
  * users » registers the layout's Windows DLLs, which the page builds from the
  * layout source the driver ships beside it: it is offered for every Windows
- * layout of the shipped catalogue that has one, the others are greyed. That
+ * layout of the shipped catalogue that has one, the others are grayed. That
  * registration adds the layout to the input sources, so Windows declares no
  * separate « add to the input sources »; an emulated layout is never added
  * to the keyboard list.
@@ -491,7 +491,7 @@ LayoutManager_HandleMessage(Payload, Deps := 0, SessionEpoch := unset) {
  * (compileSystemLayout); the second carries the four DLL images the page built
  * from it, checked here against that same shipped source, then staged and
  * registered elevated (one UAC prompt), which adds the layout to the input
- * sources. The page words the result; a cancelled prompt is elevation_refused
+ * sources. The page words the result; a canceled prompt is elevation_refused
  * and nothing is retried or downloaded in its place.
  * @param {Map} Deps - "push", "system_source" (Id) -> the source text and
  *   "install_system" (Native) -> Map ok, code, detail.
@@ -562,7 +562,7 @@ _LayMgrWeb_UninstallNative(Deps, Dll, SessionEpoch) {
 	Id := "native:" . Dll
 	Confirm := Deps.Get("confirm", _LayMgrWeb_Confirm)
 	if !Confirm.Call(Format(t("layout_manager.confirm_uninstall_native"), Row["name"], Dll)) {
-		LoggerInfo("LayoutManager", "The removal of the keyboard layout {1}.dll was cancelled.", Dll)
+		LoggerInfo("LayoutManager", "The removal of the keyboard layout {1}.dll was canceled.", Dll)
 		return true
 	}
 	if !_LayMgrWeb_CommandCurrent(SessionEpoch, "uninstall")
@@ -951,7 +951,7 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 ; the driver, whose boot discovers the committed roots, even for a layout that is
 ; not selected. A changed emulated layout reloads its emulation
 ; in place and the tray follows; a boot that cannot (KeylayoutEmulation_ReloadInPlace)
-; reloads the driver. A launch acknowledgement is deliberately separate from
+; reloads the driver. A launch acknowledgment is deliberately separate from
 ; terminal completion.
 _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 	global _ConfigDir, _HotstringExtensionPacks
@@ -1136,7 +1136,7 @@ LayoutManager_Open(*) {
 	g.Show("w720 h560 Center")
 	if SessionEpoch != _LayMgrWeb_SessionEpoch || _LayMgrWeb_Gui != g {
 		try g.Destroy()
-		LoggerInfo("LayoutManager", "Layout manager opening cancelled while its window was being shown.")
+		LoggerInfo("LayoutManager", "Layout manager opening canceled while its window was being shown.")
 		return false
 	}
 	try {

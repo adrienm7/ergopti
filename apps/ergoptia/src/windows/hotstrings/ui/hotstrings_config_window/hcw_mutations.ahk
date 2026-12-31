@@ -386,7 +386,7 @@ _HCW_IsPersonalMetaTargetValid(Sec, Field) {
 _HCW_TomlValue(Field, Value) {
 	if (Field == "delay") {
 		; Single source of truth shared with the override store so the same
-		; logical delay can never serialise to two different strings.
+		; logical delay can never serialize to two different strings.
 		return HotstringsSerialiseDelay(Value)
 	}
 	if (Field == "show_tooltip") {

@@ -115,7 +115,7 @@ PyPI receives the Linux converter as `ergopti` (`pip install "ergopti[xkb]"`):
 
 The macOS generator is `src/macos/generate_keylayouts.py`: its `main()` takes
 the KbdEdit export folder and the bundle output folder. In this repository,
-`python3 tools/build/generate_macos_keylayouts.py` passes the exports of
+`python3 tools/build/generators/generate_macos_keylayouts.py` passes the exports of
 `@ergopti/layouts` and the bundle folder the site links.
 
 ## Data
@@ -143,7 +143,7 @@ repository's gates, such as `node tools/test/test-kbd-dll.cjs` and
   and `emit-c.cjs`, then run `npm run codegen:layout-editor-kbd-dll:js` so the
   editor page writes the same bytes.
 - How to change the macOS output: edit `src/macos/keylayout_generation/`, then
-  run `python3 tools/build/generate_macos_keylayouts.py`, which checks every
+  run `python3 tools/build/generators/generate_macos_keylayouts.py`, which checks every
   file it writes with `src/macos/keylayout_generation/tests/` and rewrites the
   bundle (each run draws new keyboard ids).
 - How to change the KLC output: edit `src/common/windows-keyboard-layout.cjs`,

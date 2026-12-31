@@ -18,7 +18,7 @@ import loader from './lib/tool-loader.cjs';
 import { books } from './lib/count-tables.cjs';
 
 const { loadTool } = loader;
-const TOOL = 'import-count-tables.cjs';
+const TOOL = 'imports/import-count-tables.cjs';
 
 // ===================================
 // ======= 1/ Unreadable input =======

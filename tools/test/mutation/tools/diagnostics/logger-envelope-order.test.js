@@ -51,7 +51,9 @@ function assertRefused(module, transcripts) {
 }
 
 test('the regression envelope refuses misplaced frames around passing cases', () => {
-	const module = require(h.diagnostics('native_logger_regression_xctest_evidence.cjs'));
+	const module = require(
+		h.diagnostics('macos/xctest/native_logger_regression_xctest_evidence.cjs')
+	);
 	const { blocks, flat, bundleEnd, rootEnd } = parts(REGRESSION);
 	const head = [open(ROOT), open(BUNDLE)];
 	const tail = [...bundleEnd, ...rootEnd];
@@ -105,7 +107,7 @@ for (const [key, file] of [
 	['numeric', 'native_logger_numeric_xctest_evidence.cjs']
 ]) {
 	test(`the ${key} envelope refuses misplaced frames around passing cases`, () => {
-		const module = require(h.diagnostics(file));
+		const module = require(h.diagnostics(`macos/xctest/${file}`));
 		const { cls, methods } = SCOPES[key];
 		const { blocks, flat, bundleEnd, rootEnd } = parts({ [cls]: methods });
 		const head = [open(ROOT), open(BUNDLE)];

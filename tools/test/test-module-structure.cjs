@@ -183,6 +183,10 @@ refuses(
 refuses(['scratch/x.txt'], /scratch\/: unknown folder at the repository root/);
 refuses([`${PACKAGES}/misc/x.js`], /misc\/: unknown folder; a package lives in/);
 refuses(['apps/zz-app/README.md'], /apps\/zz-app\/: every app folder is a module/);
+refuses(
+	[`${PACKAGES}/features/zz-loose/README.md`],
+	/features\/zz-loose\/: every folder of a package group is a module/
+);
 // An app moved under apps/ before its inner split passes while it is legacy,
 // keeps its pre-template folders, and must leave the list once it is a module.
 assert.deepEqual(check(['apps/zz-app/windows/x.ahk'], undefined, ['legacy_app']), []);

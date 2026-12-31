@@ -31,8 +31,8 @@ import {
 } from './lib/macos-release.js';
 
 const repoPaths = require('#paths');
-const CASK = source('homebrew-cask.cjs');
-const CASK_REL = repoPaths.rel('tools.build', 'homebrew-cask.cjs');
+const CASK = source('macos/release/homebrew-cask.cjs');
+const CASK_REL = repoPaths.rel('tools.build', 'macos/release/homebrew-cask.cjs');
 const realRead = fs.readFileSync;
 /** File suffix to replacement text, applied to reads. */
 const replaced = new Map();
@@ -224,7 +224,7 @@ test('the renames are merged into the tap file', (t) => {
 
 // ===== Command line =====
 
-const run = (t, ...args) => cli(t, 'homebrew-cask.cjs', args);
+const run = (t, ...args) => cli(t, 'macos/release/homebrew-cask.cjs', args);
 
 test('a render writes the cask into the tap and prints its path', (t) => {
 	const tap = temporary(t);
@@ -303,7 +303,7 @@ test('no rename writes no file', (t) => {
 			...products,
 			manifest: { products: { app: { ...products.manifest.products.app, former: [] } } }
 		};`;
-	assert.deepEqual(cli(t, 'homebrew-cask.cjs', ['--renames', tap], { preload }), {
+	assert.deepEqual(cli(t, 'macos/release/homebrew-cask.cjs', ['--renames', tap], { preload }), {
 		status: 0,
 		stdout: '',
 		stderr: ''

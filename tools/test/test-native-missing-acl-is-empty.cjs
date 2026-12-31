@@ -72,7 +72,7 @@ assert.deepEqual(problems, [], problems.join('\n'));
 
 for (const name of ['InstalledRuntimePublisher.hpp', 'InstalledUserConfiguration.hpp']) {
 	assert.equal(
-		fs.readFileSync(path.join(BUILD, name), 'utf8'),
+		fs.readFileSync(path.join(BUILD, 'remap-runtime', 'publisher', name), 'utf8'),
 		fs.readFileSync(path.join(BUILD, 'core_sdk', 'source', 'src', 'share', name), 'utf8'),
 		`${name} copies differ`
 	);

@@ -21,7 +21,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const require = createRequire(import.meta.url);
 const { BUILD, load, tmp } = harness;
-const signing = require(path.join(BUILD, 'update-asset-signature.cjs'));
+const signing = require(path.join(BUILD, 'release/update-asset-signature.cjs'));
 
 const PAIR = signing.generateKeyPair();
 const OTHER = signing.generateKeyPair();
@@ -240,7 +240,7 @@ test('an existing signature is not overwritten', (t) => {
 	assert.throws(() => signing.releaseSign(policy(), env, [path.join(dir, 'a.bin')], () => {}), {
 		code: 'EEXIST'
 	});
-	const loaded = load('update-asset-signature.cjs', { main: false });
+	const loaded = load('release/update-asset-signature.cjs', { main: false });
 	assert.throws(() => loaded.exports.main(['sign', path.join(dir, 'a.bin')], env, policy()), {
 		code: 'EEXIST'
 	});
@@ -248,7 +248,7 @@ test('an existing signature is not overwritten', (t) => {
 
 /** Runs main() with the output captured. */
 function main(argv, env = {}, pol = policy()) {
-	const loaded = load('update-asset-signature.cjs', { main: false });
+	const loaded = load('release/update-asset-signature.cjs', { main: false });
 	const code = loaded.exports.main(argv, env, pol);
 	return { ...loaded, code };
 }
@@ -312,7 +312,7 @@ test('verify accepts good signatures and names a bad one', (t) => {
 	fs.writeFileSync(`${b}.sig`, `${signature}\n`);
 	const good = main(['verify', PAIR.publicKeySpkiBase64, a]);
 	assert.deepEqual([good.code, good.log], [0, ['verified a.bin']]);
-	const loaded = load('update-asset-signature.cjs', { main: false });
+	const loaded = load('release/update-asset-signature.cjs', { main: false });
 	assert.throws(
 		() => loaded.exports.main(['verify', PAIR.publicKeySpkiBase64, a, b], {}, policy()),
 		{ message: 'The signature of b.bin does not verify.' }
@@ -330,17 +330,17 @@ test('an unknown command prints the usage', () => {
 });
 
 test('the entry point uses the shared policy and sets the exit code', () => {
-	const ok = load('update-asset-signature.cjs', { argv: ['expects-signatures'] });
+	const ok = load('release/update-asset-signature.cjs', { argv: ['expects-signatures'] });
 	assert.deepEqual(ok.log, [signing.signaturesExpected(signing.loadPolicy()) ? 'yes' : 'no']);
 	assert.equal(ok.proc.exitCode, 0);
-	const bad = load('update-asset-signature.cjs', { argv: ['other'] });
+	const bad = load('release/update-asset-signature.cjs', { argv: ['other'] });
 	assert.equal(bad.proc.exitCode, 1);
 	assert.deepEqual(bad.err, [`[ERROR] ${USAGE}`]);
-	const keyed = load('update-asset-signature.cjs', {
+	const keyed = load('release/update-asset-signature.cjs', {
 		argv: ['sign', 'x'],
 		env: { ...process.env, UPDATE_SIGNING_KEY: '' }
 	});
 	assert.equal(keyed.proc.exitCode, 1);
-	const idle = load('update-asset-signature.cjs', { argv: ['other'], main: false });
+	const idle = load('release/update-asset-signature.cjs', { argv: ['other'], main: false });
 	assert.equal(idle.proc.exitCode, undefined);
 });

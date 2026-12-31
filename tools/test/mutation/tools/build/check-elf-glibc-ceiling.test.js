@@ -20,7 +20,7 @@ import harness from './lib/linux-release-harness.cjs';
 const require = createRequire(import.meta.url);
 const repoPaths = require('#paths');
 const { BUILD, ROOT, load, tmp } = harness;
-const elf = require(path.join(BUILD, 'check-elf-glibc-ceiling.cjs'));
+const elf = require(path.join(BUILD, 'linux/check-elf-glibc-ceiling.cjs'));
 
 const ELF = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]);
 const LOADER = '/lib64/ld-linux-x86-64.so.2';
@@ -160,7 +160,7 @@ test('the descriptor of an inspected file is closed', (t) => {
 	const file = path.join(tmp(t, { elf: ELF }), 'elf');
 	const open = [];
 	const closed = [];
-	const got = load('check-elf-glibc-ceiling.cjs', {
+	const got = load('linux/check-elf-glibc-ceiling.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -234,7 +234,7 @@ test('a tree is checked file by file', (t) => {
  */
 function cli(argv, { versions = '', headers = '', data, main = true } = {}) {
 	const calls = [];
-	const got = load('check-elf-glibc-ceiling.cjs', {
+	const got = load('linux/check-elf-glibc-ceiling.cjs', {
 		argv,
 		main,
 		fakes: {
@@ -283,7 +283,7 @@ test('the command without a root prints the usage', () => {
 	const got = cli([]);
 	assert.equal(got.proc.exitCode, 2);
 	assert.deepEqual(got.err, [
-		`Usage: node ${repoPaths.rel('tools.build', 'check-elf-glibc-ceiling.cjs')} <file or directory>...`
+		`Usage: node ${repoPaths.rel('tools.build', 'linux/check-elf-glibc-ceiling.cjs')} <file or directory>...`
 	]);
 	assert.deepEqual(got.calls, []);
 });

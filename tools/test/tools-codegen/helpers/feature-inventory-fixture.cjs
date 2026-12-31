@@ -139,8 +139,8 @@ function inventorySandbox(onEnd) {
 		'.prettierrc'
 	]);
 	box.write(
-		`${repoPath('{tools.build}')}/build-features-manifest.js`,
-		"module.exports = { loadFeatureModel: () => require('../../model.json') };\n"
+		`${repoPath('{tools.build}')}/generators/build-features-manifest.js`,
+		"module.exports = { loadFeatureModel: () => require('../../../model.json') };\n"
 	);
 	box.write(
 		`${repoPath('{tools.lib}')}/features/behavior-capabilities.cjs`,

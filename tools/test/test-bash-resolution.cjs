@@ -155,10 +155,10 @@ function spawnsBareShell(text, pattern) {
 }
 
 const COMMAND_LINE_CASES = [
-	['bash {tools.build}/build-linux-driver.sh --skip-smoke', true],
+	['bash {tools.build}/linux/build-linux-driver.sh --skip-smoke', true],
 	["cd {ergoptia.linux} && bash -c 'luajit tests/run.lua' --", true],
 	['sh ./{tools}/dev/install.sh', true],
-	['node ./{tools.lib}/host/git-bash.cjs {tools.build}/build-linux-driver.sh --skip-smoke', false],
+	['node ./{tools.lib}/host/git-bash.cjs {tools.build}/linux/build-linux-driver.sh', false],
 	['node ./{tools.test}/run-linux-lua.cjs tests/run.lua', false],
 	['shx rm -rf build && node ./{tools}/x.cjs', false]
 ].map(([line, isBare]) => [repoPath(line), isBare]);
@@ -166,7 +166,7 @@ const JS_SPAWN_CASES = [
 	["spawnSync('bash', ['-c', 'true'])", true],
 	['spawn("sh", ["-c", "true"])', true],
 	["execFileSync('bash', [script])", true],
-	[repoPath("execSync('bash {tools.build}/build-linux-driver.sh --skip-smoke')"), true],
+	[repoPath("execSync('bash {tools.build}/linux/build-linux-driver.sh --skip-smoke')"), true],
 	['exec(`cd ${dir} && bash x.sh`, done)', true],
 	["spawnSync('sh -c true', { shell: true })", true],
 	["spawnSync(bashExecutable(), ['-c', 'true'])", false],
