@@ -595,10 +595,12 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	condition	SecStaticCodeCreateWithPathAndAttributes(place as CFURL, [], attributes as CFDictionary, &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	54	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift	62	uncovered	string	""	"mutated"
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	22	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	29	survived	string	"identifier \""	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	29	survived	string	"\""	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	31	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	31	survived	condition	SecStaticCodeCreateWithPath(path as CFURL, [], &code) == errSecSuccess	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	32	uncovered	condition	SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift	32	uncovered	condition	SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess	false

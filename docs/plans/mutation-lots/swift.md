@@ -469,7 +469,7 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedRuntimeIdleServiceEntry.swift`              | 1      | 0        | 0             | 0          | 100.00 %    |
 | `OwnedRuntimeInstallJournal.swift`                | 172    | 0        | 13            | 34         | 98.36 %     |
 | `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.46 %     |
-| `OwnedRuntimeInstallOwner.swift`                  | 42     | 6        | 4             | 11         | 97.36 %     |
+| `OwnedRuntimeInstallOwner.swift`                  | 42     | 8        | 4             | 9          | 96.85 %     |
 | `OwnedRuntimeInstallWorker.swift`                 | 234    | 7        | 41            | 22         | 93.20 %     |
 | `OwnedRuntimeInstalledPeerOwner.swift`            | 84     | 0        | 0             | 18         | 100.00 %    |
 | `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
@@ -485,7 +485,7 @@ measured again after its repair (`1cd88a8c0e`): the same mutants are left.
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 0        | 13            | 26         | 97.26 %     |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
-| **All**                                           | 2987   | 28       | 199           | 538        | **97.67 %** |
+| **All**                                           | 2987   | 30       | 199           | 536        | **97.65 %** |
 
 Measured again on 31 December after their repair: the two lines of `UserConsoleOwner`
 and `ReportMainOperation`. Two things that run taught:
@@ -543,6 +543,8 @@ Every line is in `swift.survivors.tsv`. None is declared equivalent.
   Security framework itself, or a program signed as the launcher or the installer.
   `PublisherIdentity` 256 and `InstallOwner` 22 wait for a build signed by the project;
   `InstallOwner` 29 and 31 are asked by `OwnedRuntimeInstallOwnerSignatureTests` on a Mac.
+  A condition replaced by `true` leaves out the call it holds: `InstallOwner` 22 and 31
+  would then refuse every program, a well signed one too, so they are no equivalents.
 - **AppleScript** (`InstallMainOperation` 62, `ReportMainOperation` 22): the
   administrator prompt; a test for a Mac exists.
 - **The native configuration of the session** (`UserConsoleOwner` 19–38): needs a
