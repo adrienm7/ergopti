@@ -170,13 +170,17 @@ class CLane {
 		program.hash = state.digest('hex').slice(0, 16);
 	}
 
-	/** Compiles a program whole, twice: to judge, and to tell what each case runs. */
+	/**
+	 * Compiles a program whole: to judge, to tell what each case runs, and for a
+	 * native one without the sanitizers, which make each mutant twice as long.
+	 */
 	async build(program) {
 		const { compiler, args, link, sanitizers } = compilation(program, this.tree);
-		for (const kind of ['judged', 'covered']) {
+		const started = performance.now();
+		for (const kind of ['judged', 'covered', ...(sanitizers.length > 0 ? ['plain'] : [])]) {
 			const folder = path.join(this.base, program.name, kind);
 			fs.mkdirSync(folder, { recursive: true });
-			const extra = kind === 'judged' ? sanitizers : ['--coverage'];
+			const extra = { judged: sanitizers, covered: ['--coverage'], plain: [] }[kind];
 			for (const { source, object } of program.units) {
 				// The pinned third-party code is not ours to judge: no coverage, no checks.
 				const own = source.startsWith(`${this.tree}/`) ? extra : [];
@@ -191,6 +195,7 @@ class CLane {
 			);
 			if (said) throw new Error(`${program.name} does not link:\n${said}`);
 		}
+		program.buildMs = performance.now() - started;
 	}
 
 	/** Opens one Wine desktop per worker; its server stays, or each case would wait for a new one. */
@@ -290,15 +295,16 @@ class CLane {
 	}
 
 	/** Compiles a program with the mutant written in a worker's sandbox; null when refused. */
-	async rebuild(program, worker, mutant) {
+	async rebuild(program, worker, mutant, kind) {
 		const root = this.roots[worker];
-		const { compiler, args, link, sources, sanitizers } = compilation(program, root);
-		const folder = this.place(worker, program.name);
+		const { compiler, args, link, sources, ...how } = compilation(program, root);
+		const sanitizers = kind === 'plain' ? [] : how.sanitizers;
+		const folder = this.place(worker, `${program.name}-${kind}`);
 		const file = path.join(this.tree, mutant.file);
 		const objects = [];
 		for (const [index, { needs, object }] of program.units.entries()) {
 			if (!needs.has(file)) {
-				objects.push(path.join(this.base, program.name, 'judged', object));
+				objects.push(path.join(this.base, program.name, kind, object));
 				continue;
 			}
 			objects.push(object);
@@ -345,10 +351,26 @@ class CLane {
 		return Math.max(this.minTimeoutMs, usual * TIMEOUT_FACTOR);
 	}
 
+	/**
+	 * The programs reaching a mutant and how each is compiled, the quickest to compile
+	 * first. What no program notices is asked again of those with sanitizers.
+	 */
+	turns(tests) {
+		const programs = [...Map.groupBy(tests, (id) => this.cases.get(id).program)].sort(
+			([left], [right]) => left.buildMs - right.buildMs
+		);
+		const isPlain = ([program]) => program.host === 'native';
+		return [
+			...programs.filter(isPlain).map((turn) => [...turn, 'plain']),
+			...programs.filter((turn) => !isPlain(turn)).map((turn) => [...turn, 'judged']),
+			...programs.filter(isPlain).map((turn) => [...turn, 'judged'])
+		];
+	}
+
 	/** Runs the cases reaching a mutant, already written in the sandbox, until one notices it twice. */
 	async judge(worker, tests, _expected, mutant) {
-		for (const [program, ids] of Map.groupBy(tests, (id) => this.cases.get(id).program)) {
-			const binary = await this.rebuild(program, worker, mutant);
+		for (const [program, ids, kind] of this.turns(tests)) {
+			const binary = await this.rebuild(program, worker, mutant, kind);
 			if (!binary) return { state: 'invalid', tests: [ids[0]] };
 			const red = await this.firstRed(binary, ids, worker);
 			if (red === null) continue;
