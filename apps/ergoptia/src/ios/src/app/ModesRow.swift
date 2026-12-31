@@ -17,7 +17,7 @@ struct ModesRow: View {
 	private var stand: Stand { Stand(model.settings, posture) }
 
 	var body: some View {
-		let stand = stand
+		let stand = self.stand
 		VStack(alignment: .leading, spacing: ModesRow.gap) {
 			Text(title).font(.headline).accessibilityAddTraits(.isHeader)
 			Text(posture.help).foregroundStyle(Color.beside)

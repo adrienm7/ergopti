@@ -177,7 +177,7 @@ struct PreviewView: UIViewRepresentable {
 
 	func updateUIView(_ view: Stage, context: Context) {
 		for old in view.subviews { old.removeFromSuperview() }
-		let stand = stand
+		let stand = self.stand
 		let keys = keys(context.coordinator.target, stand)
 		let panel = stand.panel(in: width)
 		view.panel = (panel.left / width, panel.width / width)
