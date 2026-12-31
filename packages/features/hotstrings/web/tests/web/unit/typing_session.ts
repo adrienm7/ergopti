@@ -31,10 +31,52 @@ export const DEFAULTS: TypographySettings = {
 const PAUSE = '⏸';
 const MOVED = '⎋';
 const BACKSPACE = '⌫';
+/** How much of the end of the screen stays at hand, well past what the engine reads. */
+const END_CHARS = 1000;
 
 /** Replaces the end of a text; a buffer emptied by a pause may be shorter than the edit. */
 function replaceTail(text: string, tail: string, by: string): string {
 	return text.slice(0, Math.max(0, text.length - tail.length)) + by;
+}
+
+/**
+ * What the application shows. Only its end can change, so what is above it is kept
+ * apart: an edit that took the whole text again made a novel cost its length squared.
+ */
+class Screen {
+	private readonly above: string[] = [];
+	private end = '';
+
+	/** Adds what was typed. */
+	add(text: string): void {
+		this.end += text;
+		if (this.end.length < 2 * END_CHARS) return;
+		this.above.push(this.end.slice(0, -END_CHARS));
+		this.end = this.end.slice(-END_CHARS);
+	}
+
+	/** @returns Whether the screen ends with this text. */
+	endsWith(tail: string): boolean {
+		this.reach(tail.length);
+		return this.end.endsWith(tail);
+	}
+
+	/** Replaces the end of the screen, of the length of `tail`. */
+	replace(tail: string, by: string): void {
+		this.reach(tail.length);
+		this.end = replaceTail(this.end, tail, by);
+	}
+
+	/** @returns The whole text. */
+	text(): string {
+		return this.above.join('') + this.end;
+	}
+
+	/** Takes back from above what an edit of this length needs. */
+	private reach(length: number): void {
+		while (this.end.length < length && this.above.length > 0)
+			this.end = this.above.pop() + this.end;
+	}
 }
 
 /**
@@ -44,7 +86,7 @@ function replaceTail(text: string, tail: string, by: string): string {
  */
 export function typeText(typed: string, changes: Partial<TypographySettings> = {}): string {
 	const engine = new TypographyEngine(DATA, { ...DEFAULTS, ...changes });
-	let screen = '';
+	const screen = new Screen();
 	let buffer = '';
 	let known = true;
 	let last: TypographyEdit | null = null;
@@ -62,16 +104,16 @@ export function typeText(typed: string, changes: Partial<TypographySettings> = {
 			last = null;
 			if (undone !== null) engine.undone(undone.erase);
 			const [tail, by] = undone === null ? [' ', ''] : [undone.insert, undone.erase];
-			screen = replaceTail(screen, tail, by);
+			screen.replace(tail, by);
 			buffer = replaceTail(buffer, tail, by);
 		} else {
 			const edit = engine.typed(char, buffer, known);
-			screen += char;
+			screen.add(char);
 			buffer += char;
 			if (edit !== null) {
 				if (!screen.endsWith(edit.erase))
 					throw new Error('an edit must take away what the screen ends with');
-				screen = replaceTail(screen, edit.erase, edit.insert);
+				screen.replace(edit.erase, edit.insert);
 				buffer = replaceTail(buffer, edit.erase, edit.insert);
 			}
 			last = edit !== null && edit.undoable ? edit : null;
@@ -81,5 +123,5 @@ export function typeText(typed: string, changes: Partial<TypographySettings> = {
 			}
 		}
 	}
-	return screen;
+	return screen.text();
 }
