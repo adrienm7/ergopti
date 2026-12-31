@@ -886,63 +886,6 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * Converts a layout composer source (LayoutComposer.parseSource or
-	 * referenceSource) to the library shape.
-	 * @param {object} source - The composer source.
-	 * @param {string[]} codes - The physical keys to keep.
-	 * @returns {object} The layout.
-	 * @throws {Error} When a dead action names no state.
-	 */
-	function layoutFromComposerSource(source, codes) {
-		const cellOf = (cell) => {
-			if (!cell) return null;
-			if (cell.text !== undefined) return cell.text;
-			const action = source.actions[cell.dead.action];
-			const state = action && action.none ? action.none.next : '';
-			if (!state) throw new Error(`layout_analysis: ${source.id} dead action has no state`);
-			return { dead: state };
-		};
-		const rows = {};
-		const command = {};
-		for (const code of codes) {
-			const cells = source.cells[code];
-			if (!cells) continue;
-			const row = LAYER_IDS.map((layer) => cellOf(cells[layer]));
-			if (row.some((cell) => cell !== null)) rows[code] = row;
-			const shortcut = cells.command ? cells.command.text : undefined;
-			if (typeof shortcut === 'string' && shortcut !== row[0]) command[code] = shortcut;
-		}
-		const dead = {};
-		// A dead key pressed in another dead state: its action's other states.
-		const chained = {};
-		for (const code of codes) {
-			const cells = source.cells[code];
-			if (!cells) continue;
-			for (const layer of LAYER_IDS) {
-				const cell = cells[layer];
-				if (!cell || cell.text !== undefined) continue;
-				const action = source.actions[cell.dead.action];
-				for (const [state, when] of Object.entries(action)) {
-					if (state === 'none') continue;
-					const rule = when.output ? when.output : when.next ? { dead: when.next } : null;
-					if (rule) (chained[state] || (chained[state] = {}))[DEAD_TYPED + action.none.next] = rule;
-				}
-			}
-		}
-		for (const state of Object.keys(source.compositions).sort()) {
-			dead[state] = {};
-			for (const [typed, result] of Object.entries(source.compositions[state])) {
-				if (result.output) dead[state][typed] = result.output;
-				else if (result.next) dead[state][typed] = { dead: result.next };
-			}
-			if (source.terminators[state]) dead[state][' '] = source.terminators[state];
-		}
-		for (const [state, rules] of Object.entries(chained))
-			dead[state] = Object.assign(dead[state] || {}, rules);
-		return layoutFromRows({ id: source.id, name: source.name, rows, command, dead });
-	}
-
-	/**
 	 * The keys that are only held, never typed on: the modifiers every board
 	 * has (Shift, AltGr: modifier_keys), then those a layout may hold as one of
 	 * its own level modifiers (held_keys: Caps Lock).
@@ -970,7 +913,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * on by a layout that holds no level there), the optional keys among them
 	 * (Tab, Enter, the right Control), the thumb keys, then the board-only keys
 	 * (board_only_keys: the ErgoDox's keys without a KeyboardEvent code,
-	 * measured on that board only). The codes layoutFromComposerSource keeps.
+	 * measured on that board only). The codes LayoutComposer.libraryLayout is asked to keep.
 	 * @param {object} [model] - analysis_model.json; the loaded data's when absent
 	 *   (the codegen passes it before the data exists).
 	 * @returns {string[]} KeyboardEvent codes, then the board-only codes.
@@ -9703,7 +9646,6 @@ var LAYOUT_ANALYSIS = (function () {
 		textRuleTable,
 		contextLabel,
 		levelsOf,
-		layoutFromComposerSource,
 		typingCodes,
 		boardExtraCodes,
 		thumbKeys: thumbKeyCodes,

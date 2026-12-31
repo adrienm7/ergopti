@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. One engine: the edited source becomes the engine's layout through the
  *    same path as the registry layouts (its ISO .keylayout, read by the
- *    layout composer, converted by layoutFromComposerSource).
+ *    layout composer, converted by its libraryLayout).
  * 2. Live: an edit is analysed after a short pause on prepared n-gram tables
  *    (a few milliseconds); the library is ranked once per corpus, keyboard,
  *    weights and ideal finger load.
@@ -169,7 +169,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			// A top-level const of composer_data.js: a page global, not a window property.
 			LAYOUT_COMPOSER_DATA
 		);
-		const layout = E.layoutFromComposerSource(source, E.typingCodes());
+		const layout = E.layoutFromRows(window.LayoutComposer.libraryLayout(source, E.typingCodes()));
 		layout.name = doc.layout.name || doc.layout.id;
 		layout.origin = 'user';
 		return window.LayoutSourceIO.isPreserved(doc) ? layout : withContext(held(layout));

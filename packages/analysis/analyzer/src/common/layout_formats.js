@@ -1938,21 +1938,21 @@ var LAYOUT_FORMATS = (function () {
 	 * @param {string} text - The .keylayout.
 	 * @param {string} id - Its id.
 	 * @param {'iso'|'ansi'} convention - Its keycode numbering.
-	 * @param {object} tools - {composer: LayoutComposer, table: LAYOUT_COMPOSER_DATA, analysis: LAYOUT_ANALYSIS}.
+	 * @param {object} tools - {composer: LayoutComposer, table: LAYOUT_COMPOSER_DATA}.
 	 * @returns {object} {format, layout, unmapped}.
 	 */
 	function fromKeylayout(text, id, convention, tools) {
-		if (!tools.composer || !tools.table || !tools.analysis) fail('format_unknown', 'keylayout');
-		let source;
+		if (!tools.composer || !tools.table) fail('format_unknown', 'keylayout');
+		const codes = Array.from(new Set(Object.values(XKB_KEYS)));
+		let layout;
 		try {
-			source = tools.composer.parseSource(slug(id), text, convention, tools.table);
+			const source = tools.composer.parseSource(slug(id), text, convention, tools.table);
+			layout = tools.composer.libraryLayout(source, codes);
 		} catch (error) {
 			// The reader's own refusal (an undefined action, an unknown state…).
 			fail('format_invalid', `${error.code || 'keylayout'} ${error.message}`);
 		}
-		const codes = Object.keys(XKB_KEYS).map((name) => XKB_KEYS[name]);
-		const layout = tools.analysis.layoutFromComposerSource(source, Array.from(new Set(codes)));
-		const result = start('keylayout', layout.id, source.name || id);
+		const result = start('keylayout', layout.id, layout.name || id);
 		Object.assign(result.layout, { rows: layout.rows, dead: layout.dead, command: layout.command });
 		return result;
 	}
@@ -2004,8 +2004,8 @@ var LAYOUT_FORMATS = (function () {
 	 * @param {string} name - The file name.
 	 * @param {string} text - Its text.
 	 * @param {object} tools - parseToml (the TOML codec), scancodes
-	 *   (LAYOUT_ANALYSIS_DATA.scancodes), and for a .keylayout composer, table,
-	 *   analysis and convention.
+	 *   (LAYOUT_ANALYSIS_DATA.scancodes), and for a .keylayout composer, table
+	 *   and convention.
 	 * @returns {object} {format, layout, unmapped}.
 	 * @throws {Error} With code format_unknown when nothing matches, format_invalid
 	 *   when the file is damaged or places no character on any key.

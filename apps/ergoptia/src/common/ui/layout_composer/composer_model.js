@@ -73,6 +73,8 @@ var LayoutComposer = (function () {
 	const ROW_FIELDS = ['order', 'edges'];
 
 	const NEUTRAL_STATE = 'none';
+	// What stands before a dead key's state where it is typed in another dead key's.
+	const DEAD_TYPED = 'dead:';
 	const MAX_OUTPUT_CODE_POINTS = 8;
 	const MAX_NAME_CODE_POINTS = 64;
 	const MAX_BASE_DEPTH = 8;
@@ -672,6 +674,63 @@ var LayoutComposer = (function () {
 			compositions,
 			ambiguous: new Set()
 		};
+	}
+
+	/**
+	 * A source as the layout library writes a layout: what each kept key types
+	 * on the four character levels, its shortcut letter where it differs from
+	 * the base, and its dead keys. The analysis, the file readers and the phone
+	 * keyboards all read a .keylayout through it.
+	 * @param {object} source - What parseSource or referenceSource returned.
+	 * @param {string[]} codes - The physical keys to keep.
+	 * @returns {{id: string, name: string, rows: object, command: object, dead: object}}
+	 *   A cell is a text, null, or {dead: state}; a dead key's table maps a
+	 *   character, or « dead:<state> » for the dead key entering that state, to
+	 *   the text made or to {dead: state}.
+	 * @throws {ComposerError} When a dead key enters no state.
+	 */
+	function libraryLayout(source, codes) {
+		const cellOf = (cell) => {
+			if (!cell) return null;
+			if (cell.text !== undefined) return cell.text;
+			const action = source.actions[cell.dead.action];
+			const state = action && action[NEUTRAL_STATE] ? action[NEUTRAL_STATE].next : '';
+			if (!state) throw new ComposerError('dead_without_state', `${source.id} ${cell.dead.action}`);
+			return { dead: state };
+		};
+		const kept = codes.filter((code) => source.cells[code]);
+		const rows = {};
+		const command = {};
+		// A dead key pressed in another dead state: its action's other states.
+		const chained = {};
+		for (const code of kept) {
+			const cells = source.cells[code];
+			const row = LAYER_IDS.map((layer) => cellOf(cells[layer]));
+			if (row.some((cell) => cell !== null)) rows[code] = row;
+			const shortcut = cells.command ? cells.command.text : undefined;
+			if (typeof shortcut === 'string' && shortcut !== row[0]) command[code] = shortcut;
+			LAYER_IDS.forEach((layer, level) => {
+				const cell = cells[layer];
+				if (!cell || cell.text !== undefined) return;
+				for (const [state, when] of Object.entries(source.actions[cell.dead.action])) {
+					if (state === NEUTRAL_STATE) continue;
+					const rule = when.output ? when.output : when.next ? { dead: when.next } : null;
+					if (rule) (chained[state] || (chained[state] = {}))[DEAD_TYPED + row[level].dead] = rule;
+				}
+			});
+		}
+		const dead = {};
+		for (const state of Object.keys(source.compositions).sort()) {
+			dead[state] = {};
+			for (const [typed, result] of Object.entries(source.compositions[state])) {
+				if (result.output) dead[state][typed] = result.output;
+				else if (result.next) dead[state][typed] = { dead: result.next };
+			}
+			if (source.terminators[state]) dead[state][' '] = source.terminators[state];
+		}
+		for (const [state, rules] of Object.entries(chained))
+			dead[state] = Object.assign(dead[state] || {}, rules);
+		return { id: source.id, name: source.name, rows, command, dead };
 	}
 
 	// ============================
@@ -1377,6 +1436,7 @@ var LayoutComposer = (function () {
 		step,
 		parseSource,
 		referenceSource,
+		libraryLayout,
 		validate,
 		compose,
 		build,

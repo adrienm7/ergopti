@@ -1522,7 +1522,6 @@ var LayoutEditorPage = (function () {
 				scancodes: LAYOUT_ANALYSIS_DATA.scancodes,
 				composer: LayoutComposer,
 				table: LAYOUT_COMPOSER_DATA,
-				analysis: LAYOUT_ANALYSIS,
 				convention: state.importConvention
 			};
 			try {

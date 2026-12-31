@@ -221,7 +221,7 @@ for (const [format, result] of Object.entries(read)) {
 
 // Kalamine's own .keylayout of that layout names an action it never defines:
 // the reader refuses it with the reason instead of guessing.
-const keylayoutTools = { composer: Composer, table: TABLE, analysis: E };
+const keylayoutTools = { composer: Composer, table: TABLE };
 const kalamineKeylayout = fs.readFileSync(path.join(BUILT, 'ergo_1dk.keylayout'), 'utf8');
 let refusal = null;
 try {

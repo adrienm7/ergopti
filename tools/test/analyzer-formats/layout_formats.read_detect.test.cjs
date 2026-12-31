@@ -50,13 +50,11 @@ const tools = (extra) => ({
 			if (text.includes('broken')) throw Object.assign(new Error('bad action'), { code: 'c_bad' });
 			if (text.includes('crash')) throw new Error('boom');
 			return { id, name: text.includes('named') ? 'Named' : '' };
-		}
-	},
-	analysis: {
-		layoutFromComposerSource(source, codes) {
+		},
+		libraryLayout(source, codes) {
 			calls[calls.length - 1].codes = codes;
 			return {
-				id: source.id,
+				...source,
 				rows: { KeyQ: ['k', null, null, null] },
 				dead: { d: {} },
 				command: { KeyQ: 'c' }
@@ -101,7 +99,7 @@ function keylayoutRoute() {
 	assert.equal(bare.format, 'keylayout');
 	assert.equal(bare.layout.name, 'My.layout');
 	assert.equal(calls[1].convention, 'ansi');
-	for (const missing of ['composer', 'table', 'analysis'])
+	for (const missing of ['composer', 'table'])
 		assert.throws(() => F.read('x.keylayout', '', tools({ [missing]: undefined })), {
 			code: 'format_unknown',
 			detail: 'keylayout'
@@ -312,8 +310,9 @@ function pasteReading() {
 	assert.equal(paste(`\n\n${GENKEY}`).format, 'genkey');
 	// Keys whose every level is empty type nothing.
 	const mute = tools({
-		analysis: {
-			layoutFromComposerSource: () => ({
+		composer: {
+			parseSource: () => ({}),
+			libraryLayout: () => ({
 				id: 'm',
 				rows: { KeyQ: [null, null, null, null] },
 				dead: {},

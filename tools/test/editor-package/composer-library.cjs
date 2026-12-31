@@ -1,11 +1,12 @@
-// packages/analysis/analyzer/tests/common/unit/keyboards/composer_source.test.cjs
+// tools/test/editor-package/composer-library.cjs
 
 /**
  * ==============================================================================
- * MODULE: Layout Analysis Composer Source Test
+ * MODULE: Layout Composer Library Shape Tests
  * DESCRIPTION:
- * layoutFromComposerSource: a layout composer's source (cells, actions,
- * compositions, terminators) turned into the library shape.
+ * Holds libraryLayout of composer_model.js: a source (cells, actions,
+ * compositions, terminators)
+ * turned into what the layout library, the file readers and the phones read.
  *
  * WHAT IS CHECKED:
  * 1. Rows of the kept codes, and command letters that differ from the base.
@@ -18,10 +19,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadAnalysis, createChecks } = require('../lib/layout_analysis_modules.cjs');
-
-const check = createChecks('keyboards: composer_source');
-const { engine: E } = loadAnalysis();
+const { Composer, refuses } = require('../lib/editor-mutation-composer.cjs');
 
 // ===========================
 // ======= 1/ Helpers ========
@@ -41,13 +39,14 @@ const source = ({ cells = {}, actions = {}, compositions = {}, terminators = {} 
 });
 
 const convert = (parts, codes) =>
-	E.layoutFromComposerSource(source(parts), codes || Object.keys(parts.cells || {}));
+	Composer.libraryLayout(source(parts), codes || Object.keys(parts.cells || {}));
 
 // ==============================
 // ======= 2/ Rows ==============
 // ==============================
 
-check('each kept code with a cell gives a row of the four levels', () => {
+// Each kept code with a cell gives a row of the four levels.
+{
 	const layout = convert(
 		{
 			cells: {
@@ -65,9 +64,10 @@ check('each kept code with a cell gives a row of the four levels', () => {
 		KeyA: ['a', 'A', 'æ', 'Æ'],
 		KeyB: ['b', null, null, null]
 	});
-});
+}
 
-check('a command letter is kept only where it differs from the base', () => {
+// A command letter is kept only where it differs from the base.
+{
 	const layout = convert({
 		cells: {
 			KeyA: { base: text('a'), command: text('q') },
@@ -80,28 +80,33 @@ check('a command letter is kept only where it differs from the base', () => {
 	assert.deepStrictEqual(layout.command, { KeyA: 'q', KeyE: 'e' });
 	// A command letter alone gives no row.
 	assert.equal(Object.hasOwn(layout.rows, 'KeyE'), false);
-});
+}
 
 // ===================================
 // ======= 3/ Dead keys ==============
 // ===================================
 
-check('a dead cell names the state its action enters from none', () => {
+// A dead cell names the state its action enters from none.
+{
 	const layout = convert({
 		cells: { KeyA: { base: dead('d1') } },
 		actions: { d1: { none: { next: 's1' } } }
 	});
 	assert.deepStrictEqual(layout.rows.KeyA, [{ dead: 's1' }, null, null, null]);
-});
+}
 
-check('a dead action without a state is refused', () => {
+// A dead action without a state is refused.
+{
 	for (const actions of [{}, { d1: {} }, { d1: { none: {} } }, { d1: { none: { next: '' } } }])
-		assert.throws(() => convert({ cells: { KeyA: { base: dead('d1') } }, actions }), {
-			message: 'layout_analysis: src dead action has no state'
-		});
-});
+		refuses(
+			() => convert({ cells: { KeyA: { base: dead('d1') } }, actions }),
+			'dead_without_state',
+			'dead_without_state: src d1'
+		);
+}
 
-check('the dead tables give outputs, next states and terminators, states sorted', () => {
+// The dead tables give outputs, next states and terminators, states sorted.
+{
 	const layout = convert({
 		cells: {},
 		compositions: {
@@ -117,13 +122,14 @@ check('the dead tables give outputs, next states and terminators, states sorted'
 		mm: {},
 		zz: { a: 'ä' }
 	});
-});
+}
 
 // ==============================================
 // ======= 4/ Dead keys in a dead state =========
 // ==============================================
 
-check('a dead key pressed in a dead state gives that state a dead: rule', () => {
+// A dead key pressed in a dead state gives that state a dead: rule.
+{
 	const layout = convert({
 		cells: {
 			KeyA: { base: text('a') },
@@ -149,12 +155,13 @@ check('a dead key pressed in a dead state gives that state a dead: rule', () => 
 		s2: { 'dead:s1': { dead: 's3' } },
 		s5: { 'dead:s2': '~' }
 	});
-});
+}
 
-check('codes without cells are skipped for the chained rules too', () => {
+// Codes without cells are skipped for the chained rules too.
+{
 	const layout = convert(
 		{ cells: { KeyA: { base: dead('d') } }, actions: { d: { none: { next: 's' } } } },
 		['KeyZ', 'KeyA']
 	);
 	assert.deepStrictEqual(layout.dead, {});
-});
+}

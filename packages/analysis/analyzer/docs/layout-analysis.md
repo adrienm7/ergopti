@@ -27,7 +27,7 @@ definition and of the default weights, is
 Key geometry comes from `packages/layout/layouts/src/common/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through
 the layout composer's reader (`tools/lib/layouts/layout-composer.cjs`), converted by
-the engine's own `layoutFromComposerSource`.
+that reader's own `libraryLayout`.
 
 The library imports four collections (`sources` in `layout_library.json`):
 Oxeylyzer's, cmini's and genkey's layouts as alphabetic blocks (`keys`, base
@@ -117,7 +117,7 @@ All functions are on `LAYOUT_ANALYSIS`. Every invalid input throws.
   `fingering` is `standard` or `angle`. A layout with more levels (Neo's Mod3
   and Mod4) declares them as `levels` and `modifiers` (« Levels » below), and
   its rows have one cell per level.
-- `layoutFromComposerSource(source, codes)` → the same shape from a layout
+- `LayoutComposer.libraryLayout(source, codes)` → the same shape from a layout
   composer source (`LayoutComposer.parseSource` of a `.keylayout`, or
   `referenceSource`): the way the Studio analyses the layout being edited (its
   compiled `.keylayout`).
@@ -2291,7 +2291,7 @@ does not load the panel's scripts gets no panel.
 
 - The edited source becomes the engine's layout through the same path as the
   registry layouts: `LayoutSourceIO.keylayoutFile(doc, 'iso')`, then
-  `LayoutComposer.parseSource`, then `layoutFromComposerSource`
+  `LayoutComposer.parseSource`, then `LayoutComposer.libraryLayout`
   (`layoutFromEditorDoc`). A document the compiler refuses shows the refusal's
   code instead of a score.
 - Each edit is analyzed 150 ms after the last change. In Chromium the

@@ -39,11 +39,9 @@ const X11_ACCENTS = path.join(
 );
 
 const F = load('layout_formats.js', 'LAYOUT_FORMATS');
-const DATA = load('_generated/analysis_data.js', 'LAYOUT_ANALYSIS_DATA');
 const tools = {
 	composer: load('../layout_composer/composer_model.js', 'LayoutComposer'),
-	table: load('../layout_composer/_generated/composer_data.js', 'LAYOUT_COMPOSER_DATA'),
-	analysis: load('analysis_engine.js', 'LAYOUT_ANALYSIS', { LAYOUT_ANALYSIS_DATA: DATA })
+	table: load('../layout_composer/_generated/composer_data.js', 'LAYOUT_COMPOSER_DATA')
 };
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));

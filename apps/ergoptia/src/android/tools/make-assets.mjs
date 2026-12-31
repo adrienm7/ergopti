@@ -15,7 +15,7 @@ import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import { packNames } from './emoji-names.mjs';
-import { DEAD, writeLayout } from './layout-pack.mjs';
+import { writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
@@ -51,6 +51,11 @@ const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matcher.ts'));
 const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
+/** What turns a layout of the library into one of the phones: the script the Lab's page loads too. */
+const phoneLayout = vm.runInThisContext(
+	`(function () {${read(feature('touch-keyboard/src/common/phone_layout.js'))}\nreturn PHONE_LAYOUT; })`
+)();
+
 /**
  * The packs of layouts, one for each first letter of their names, « id, tab, JSON » to a line. Alone they weigh 543 KB
  * once compressed, so 193 KB: neighbors by name are variants of one another. The name tells its file, without a list.
@@ -73,21 +78,11 @@ function pack(texts, usual) {
 /** The packs, and the index the lists read. */
 function layouts() {
 	const data = systemLayouts.library();
-	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
 	const texts = new Map();
 	const usual = new Set();
 	const index = data.layouts.map((layout) => {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
-		const rows = {};
-		for (const [code, levels] of Object.entries(layout.rows))
-			if (code !== 'Enter' && code !== 'Tab') rows[code] = levels.slice(0, 4).map(value);
-		const dead = {};
-		for (const [name, table] of Object.entries(layout.dead ?? {}))
-			dead[name] = Object.fromEntries(
-				Object.entries(table)
-					.filter(([, v]) => value(v) !== null)
-					.map(([k, v]) => [k.replace(/^dead:/, DEAD), value(v)])
-			);
+		const { name, language, rows, dead } = phoneLayout.from(layout);
 		const from = data.library_sources[layout.source];
 		const source = from
 			? [from.name, from.licence_id].filter(Boolean).join(' · ')
@@ -96,11 +91,8 @@ function layouts() {
 				: 'Ergopti';
 		if (!from) usual.add(layout.id);
 		const ansi = layout.geometry === 'ansi';
-		texts.set(
-			layout.id,
-			writeLayout({ name: layout.name, language: layout.language ?? '', rows, dead, ansi })
-		);
-		return [layout.id, layout.name, layout.language ?? '', source];
+		texts.set(layout.id, writeLayout({ name, language, rows, dead, ansi }));
+		return [layout.id, name, language, source];
 	});
 	// Their board is a description of its own, which only JSON holds.
 	index.unshift(...bigBoards(texts));

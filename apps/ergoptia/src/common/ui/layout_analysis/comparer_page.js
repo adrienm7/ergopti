@@ -7262,8 +7262,7 @@
 				scancodes: DATA.scancodes,
 				composer: window.LayoutComposer,
 				// A top-level const of composer_data.js: a page global, not a window property.
-				table: LAYOUT_COMPOSER_DATA,
-				analysis: E
+				table: LAYOUT_COMPOSER_DATA
 			};
 		}
 

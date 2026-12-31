@@ -339,16 +339,16 @@ function loadFormats() {
 
 /**
  * A registry or reference layout, with all its layers and dead keys, through
- * the engine's own converter.
- * @param {object} engine - LAYOUT_ANALYSIS.
+ * the composer's own converter.
+ * @param {object} Composer - LayoutComposer.
  * @param {object} source - The composer source.
  * @param {string} origin - REGISTRY_ORIGIN or REFERENCE_ORIGIN.
  * @param {string[]} codes - The measured codes.
  * @param {string} name - The display name.
  * @returns {object} The library entry.
  */
-function fromComposer(engine, source, origin, codes, name) {
-	const layout = engine.layoutFromComposerSource(source, codes);
+function fromComposer(Composer, source, origin, codes, name) {
+	const layout = Composer.libraryLayout(source, codes);
 	return {
 		id: layout.id,
 		name,
@@ -582,7 +582,7 @@ function buildLibrary(model) {
 		// library credits its own re-encoded arrangement (layout_library.json).
 		if (entry.distribution !== undefined) continue;
 		const layout = fromComposer(
-			engine,
+			composer.Composer,
 			composer.SOURCES[entry.id],
 			REGISTRY_ORIGIN,
 			codes,
@@ -596,7 +596,7 @@ function buildLibrary(model) {
 	}
 	for (const id of Object.keys(composer.REFERENCE)) {
 		const layout = fromComposer(
-			engine,
+			composer.Composer,
 			composer.SOURCES[id],
 			REFERENCE_ORIGIN,
 			codes,

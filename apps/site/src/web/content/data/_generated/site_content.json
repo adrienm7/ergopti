@@ -702,39 +702,10 @@
 						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
 					},
 					{
-						"name": "layoutFromComposerSource",
-						"kind": "function",
-						"signature": "layoutFromComposerSource(source, codes)",
-						"description": "Converts a layout composer source (LayoutComposer.parseSource or\nreferenceSource) to the library shape.",
-						"params": [
-							{
-								"name": "source",
-								"type": "object",
-								"optional": false,
-								"description": "The composer source."
-							},
-							{
-								"name": "codes",
-								"type": "string[]",
-								"optional": false,
-								"description": "The physical keys to keep."
-							}
-						],
-						"returns": {
-							"type": "object",
-							"description": "The layout."
-						},
-						"throws": [
-							"When a dead action names no state."
-						],
-						"deprecated": false,
-						"source": "packages/analysis/analyzer/src/common/analysis_engine.js"
-					},
-					{
 						"name": "typingCodes",
 						"kind": "function",
 						"signature": "typingCodes(model)",
-						"description": "The keys a layout types characters on: every finger-assigned key but the\nmodifiers every board has (Shift, AltGr; Caps Lock, a held key, is typed\non by a layout that holds no level there), the optional keys among them\n(Tab, Enter, the right Control), the thumb keys, then the board-only keys\n(board_only_keys: the ErgoDox's keys without a KeyboardEvent code,\nmeasured on that board only). The codes layoutFromComposerSource keeps.",
+						"description": "The keys a layout types characters on: every finger-assigned key but the\nmodifiers every board has (Shift, AltGr; Caps Lock, a held key, is typed\non by a layout that holds no level there), the optional keys among them\n(Tab, Enter, the right Control), the thumb keys, then the board-only keys\n(board_only_keys: the ErgoDox's keys without a KeyboardEvent code,\nmeasured on that board only). The codes LayoutComposer.libraryLayout is asked to keep.",
 						"params": [
 							{
 								"name": "model",
@@ -8418,6 +8389,10 @@
 				{
 					"task": "Change how a search ranks the emojis",
 					"path": "src/common/emoji_catalogue.js"
+				},
+				{
+					"task": "Change how a layout of the library becomes one of the phones",
+					"path": "src/common/phone_layout.js"
 				},
 				{
 					"task": "Update the emojis and their search words",
