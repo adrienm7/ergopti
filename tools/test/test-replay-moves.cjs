@@ -27,6 +27,7 @@ const {
 	followQuotes,
 	nodeProjection,
 	quotedLines,
+	resealCopied,
 	resealPins,
 	respelledLines,
 	snapshot
@@ -131,6 +132,20 @@ try {
 		/no longer fits/
 	);
 	assert.throws(() => snapshot(root, files, [{ of: 'none.txt', steps: [] }]), /0 files are named/);
+
+	// A pin that names a copy follows the text its builder writes, not the former one.
+	write('source.lua', 'old/a');
+	write('copy.lua', 'old/a');
+	write('receipt.json', sha256('old/a'));
+	const copied = ['copy.lua', 'receipt.json'];
+	const mounted = snapshot(root, copied, []);
+	write('source.lua', 'new/a');
+	const copy = () => write('copy.lua', read('source.lua'));
+	assert.equal(
+		resealCopied(root, mounted, (rel) => rel, copy),
+		1
+	);
+	assert.equal(read('receipt.json'), sha256('new/a'), 'a pin of a copy waits for its builder');
 
 	// A roster keeps the byte count after the hash, and a projection may be a Python
 	// function; a name two folders hold is told apart by its folder.

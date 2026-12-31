@@ -364,6 +364,21 @@ function carryDerivedPins(root, before, after, target) {
 }
 
 /**
+ * Renews the copies the tree keeps of moved text, then every hash pin: a pin may name
+ * a copy, which still holds the former text until its builder runs, and a generator
+ * that checks that pin would refuse the tree before it reached the last pass.
+ * @param {string} root The checkout.
+ * @param {ReturnType<typeof snapshot>} before
+ * @param {(rel: string) => string} target Where a file stands after the move.
+ * @param {() => void} copy Rebuilds the copies.
+ * @returns {number} The pins written.
+ */
+function resealCopied(root, before, target, copy) {
+	copy();
+	return resealPins(root, before, target);
+}
+
+/**
  * Points every hash pin at its file as the move left it, chains included: a file
  * that holds a pin changes with it, and so does the pin of that file.
  * @param {string} root The checkout.
@@ -455,6 +470,7 @@ module.exports = {
 	followQuotes,
 	quotedLines,
 	nodeProjection,
+	resealCopied,
 	resealPins,
 	respelledLines,
 	restampTranslations,
