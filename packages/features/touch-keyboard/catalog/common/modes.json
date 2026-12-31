@@ -83,7 +83,9 @@
 		"end": 1000,
 		"x": 500,
 		"y": 850,
-		"beside": 56
+		"beside": 56,
+		"cut": 0,
+		"hand": 0
 	},
 	"_apart": "The sizes a screen on its side or unfolded may have of its own, the same in every way to show the keyboard. The other ones are kept for each of these ways.",
 	"apart": { "everyMode": ["text", "space", "lines", "barHeight"] },
@@ -123,8 +125,8 @@
 		"reset": "Remettre",
 		"cancel": "Annuler",
 		"done": "Terminé",
-		"smallKeys": "Touches de moins de {least} de large : les fautes seront plus nombreuses",
-		"noThumbs": "Pouces : cet écran est trop étroit pour les colonnes choisies",
+		"smallKeys": "Touches de moins de {least} de large : les fautes seront plus nombreuses. Elles sont plus larges quand la « Dernière colonne à droite » est masquée.",
+		"noThumbs": "Pouces : cet écran est trop étroit pour les colonnes choisies. Les touches sont plus larges quand la « Dernière colonne à droite » est masquée.",
 		"noFloat": "iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite."
 	}
 }

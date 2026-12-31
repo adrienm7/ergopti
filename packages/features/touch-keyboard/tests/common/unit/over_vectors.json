@@ -1,0 +1,155 @@
+{
+	"_comment": "What stands over the letters when the row of digits, or the common signs, share the keys: by the place of a key, whatever the layout writes there. Then what a slide on such a key does; « shift » and « altgr » are the layers of the key. Android (OverTest.java) and iOS (OverTests.swift) replay this table. « rises » are traces of a finger while words are drawn, in keys from where it fell: one that goes straight up from the first row writes the digit, and every other one is a word.",
+	"signs": [
+		{
+			"code": "KeyQ",
+			"digits": true,
+			"marks": false,
+			"over": "1"
+		},
+		{
+			"code": "KeyT",
+			"digits": true,
+			"marks": false,
+			"over": "5"
+		},
+		{
+			"code": "KeyY",
+			"digits": true,
+			"marks": true,
+			"over": "6"
+		},
+		{
+			"code": "KeyP",
+			"digits": true,
+			"marks": false,
+			"over": "0"
+		},
+		{
+			"code": "BracketLeft",
+			"digits": true,
+			"marks": true,
+			"over": null
+		},
+		{
+			"code": "KeyQ",
+			"digits": false,
+			"marks": true,
+			"over": null
+		},
+		{
+			"code": "KeyA",
+			"digits": true,
+			"marks": false,
+			"over": null
+		},
+		{
+			"code": "KeyA",
+			"digits": false,
+			"marks": true,
+			"over": "@"
+		},
+		{
+			"code": "KeyM",
+			"digits": true,
+			"marks": true,
+			"over": "/"
+		},
+		{
+			"code": "KeyQ",
+			"digits": false,
+			"marks": false,
+			"over": null
+		}
+	],
+	"slides": [
+		{
+			"up": true,
+			"over": true,
+			"altgr": true,
+			"writes": "over"
+		},
+		{
+			"up": true,
+			"over": false,
+			"altgr": true,
+			"writes": "shift"
+		},
+		{
+			"up": false,
+			"over": true,
+			"altgr": true,
+			"writes": "altgr"
+		},
+		{
+			"up": false,
+			"over": true,
+			"altgr": false,
+			"writes": "shift"
+		},
+		{
+			"up": false,
+			"over": false,
+			"altgr": false,
+			"writes": "altgr"
+		}
+	],
+	"rises": [
+		{
+			"name": "straight up",
+			"code": "KeyE",
+			"x": [0, 0, 0.1],
+			"y": [0, -0.5, -1],
+			"rises": true
+		},
+		{
+			"name": "up, a little aside",
+			"code": "KeyP",
+			"x": [0, -0.3, -0.5],
+			"y": [0, -0.4, -0.9],
+			"rises": true
+		},
+		{
+			"name": "too short",
+			"code": "KeyE",
+			"x": [0, 0],
+			"y": [0, -0.4],
+			"rises": false
+		},
+		{
+			"name": "to the next key",
+			"code": "KeyE",
+			"x": [0, 0.5, 1],
+			"y": [0, -0.3, -0.9],
+			"rises": false
+		},
+		{
+			"name": "a word that comes back over its first key",
+			"code": "KeyE",
+			"x": [0, 2, 0],
+			"y": [0, 1, -0.9],
+			"rises": false
+		},
+		{
+			"name": "down first",
+			"code": "KeyE",
+			"x": [0, 0, 0],
+			"y": [0, 1, -0.9],
+			"rises": false
+		},
+		{
+			"name": "to the letter under it",
+			"code": "KeyE",
+			"x": [0, 0, 0],
+			"y": [0, 0.5, 1],
+			"rises": false
+		},
+		{
+			"name": "from the second row to a letter of the first",
+			"code": "KeyD",
+			"x": [0, 0, 0],
+			"y": [0, -0.5, -1],
+			"rises": false
+		}
+	]
+}

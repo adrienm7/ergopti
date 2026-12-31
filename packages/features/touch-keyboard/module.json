@@ -46,6 +46,10 @@
 			"path": "catalog/common/typing.json"
 		},
 		{
+			"task": "Change a mode of the phone keyboards, its limits or its handles",
+			"path": "catalog/common/modes.json"
+		},
+		{
 			"task": "Teach the dictation a sign or an order, in one of its languages",
 			"path": "catalog/common/dictation.json"
 		},

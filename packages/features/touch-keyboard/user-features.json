@@ -1907,6 +1907,43 @@
 			}
 		},
 		{
+			"id": "digits-on-the-letters",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"switch": ["digitsOver"],
+			"covers": {
+				"phone": ["digitsOver", "signsOver"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Digits on the letters",
+					"summary": "The first row of letters also holds the digits: a slide up writes them, and their row goes back to the screen.",
+					"details": "A long press gives them too. The most used signs can go on the two other rows in the same way.",
+					"keywords": ["digits", "numbers", "slide", "height"]
+				},
+				"fr": {
+					"name": "Les chiffres sur les lettres",
+					"summary": "La première rangée de lettres porte aussi les chiffres : un glissé vers le haut les écrit, et leur rangée rend sa place à l’écran.",
+					"details": "Un appui long les donne aussi. Les signes les plus courants peuvent aller de même sur les deux autres rangées.",
+					"keywords": ["chiffres", "nombres", "glissé", "hauteur"]
+				}
+			}
+		},
+		{
 			"id": "screen-on-its-side",
 			"category": "hands",
 			"importance": 3,

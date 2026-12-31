@@ -413,6 +413,8 @@ final class KeyboardView extends View {
 		CORNER_ALT = "cornerAlt",
 		CORNER_BOTH = "cornerBoth";
 	private boolean cornerShift, cornerAlt, cornerBoth;
+	/** Whether the digits, then the signs, stand over the letters. */
+	private boolean digitsOver, signsOver;
 	private int solid;
 
 	KeyboardView(Context c, Host h) {
@@ -1295,6 +1297,8 @@ final class KeyboardView extends View {
 		barKey = whole ? 44 * dp : unit - 2 * space;
 		scale = (padded ? s.getInt(Pad.TEXT, Shared.Defaults.PAD_TEXT) : s.getInt("text", Shared.Defaults.TEXT)) / 100f;
 		padShape = padded ? s.getString(Pad.SHAPE, Shared.Defaults.PAD_SHAPE) : "";
+		digitsOver = Over.digits(s);
+		signsOver = s.getBoolean(Over.SIGNS, Shared.Defaults.SIGNS_OVER);
 		cornerShift = s.getBoolean(CORNER_SHIFT, Shared.Defaults.CORNER_SHIFT);
 		cornerAlt = s.getBoolean(CORNER_ALT, Shared.Defaults.CORNER_ALT);
 		cornerBoth = s.getBoolean(CORNER_BOTH, Shared.Defaults.CORNER_BOTH);
@@ -1361,6 +1365,11 @@ final class KeyboardView extends View {
 			Math.round(side + (k.x + k.w) * unit) - in,
 			Math.round(keysTop + (k.y + k.h) * rowH) - over
 		);
+	}
+
+	/** What stands over a letter, or null: nothing over the big keys, nor on the layer of AltGr. */
+	private String over(Board.Key k) {
+		return k.kind == Board.CHAR && big() == null && level() < 2 ? Over.of(k.code, digitsOver, signsOver) : null;
 	}
 
 	private String value(Board.Key k, int level) {
@@ -1786,6 +1795,14 @@ final class KeyboardView extends View {
 			if (bumps && (code(k, "KeyF") || code(k, "KeyJ"))) {
 				p.setColor(colors.dim);
 				c.drawRoundRect(new RectF(x - 6 * dp, r.bottom - 6 * dp, x + 6 * dp, r.bottom - 4 * dp), dp, dp, p);
+			}
+			String over = dead == null ? over(k) : null;
+			if (over != null) {
+				float size = Math.max(Shared.Tuning.OVER_LEAST * dp, r.height() * (float) Shared.Tuning.OVER_SIZE);
+				text(c, over, x, r.top + size * .7f, size, w, ink, false);
+				y += r.height() * (float) Shared.Tuning.OVER_DOWN;
+				// The top of the key is its own: two signs side by side there would read as one.
+				both = u = "";
 			}
 			text(
 				c,
@@ -3312,6 +3329,8 @@ final class KeyboardView extends View {
 		// Held, a group gives each of its letters for certain.
 		if (group) for (String letter : Guess.letters(now)) s.add(letter);
 		s.addAll(Held.signs(prefs(), layout, k.kind == Board.CHAR ? k.code : null, group ? null : now));
+		String over = over(k);
+		if (over != null) s.add(over);
 		if (k.kind == Board.TEXT) s.addAll(FieldKeys.more(k.code, padded() ? pad : null));
 		return s;
 	}
@@ -3321,6 +3340,12 @@ final class KeyboardView extends View {
 		Set<String> s = held(f.key);
 		if (s.size() < 2) return;
 		f.pick = HeldUses.sorted(prefs(), s);
+		String over = over(f.key);
+		// What the key shows is what the finger finds first.
+		if (over != null) {
+			f.pick.remove(over);
+			f.pick.add(1, over);
+		}
 		f.at = 1;
 		float cell = 46 * dp,
 			w = cell * f.pick.size(),
@@ -3357,8 +3382,11 @@ final class KeyboardView extends View {
 		);
 		else if (f.erases) erase(f, x);
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
-		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", Shared.Defaults.SWIPE)) {
-			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
+		else if (
+			f.key.kind == Board.CHAR && !f.done && (over(f.key) != null || prefs().getBoolean("swipe", Shared.Defaults.SWIPE))
+		) {
+			boolean moved = Math.abs(y - f.y) > rowH * (float) Shared.Tuning.OVER_RISE;
+			f.swipe = moved ? Over.slide(y < f.y, over(f.key) != null, value(f.key, Over.ALTGR) != null) : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
 		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", Shared.Defaults.GLIDE)) glide(f, x, y);
 		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
@@ -3472,6 +3500,17 @@ final class KeyboardView extends View {
 		f.done = true;
 		float[] x = new float[f.tn],
 			y = new float[f.tn];
+		String over = over(f.key);
+		if (over != null) {
+			for (int i = 0; i < f.tn; i++) {
+				x[i] = (f.tx[i] - f.sx) / unit;
+				y[i] = (f.ty[i] - f.sy) / rowH;
+			}
+			if (Over.rises(f.key.code, x, y)) {
+				gives(f.key, over);
+				return;
+			}
+		}
 		for (int i = 0; i < f.tn; i++) {
 			x[i] = (f.tx[i] - side) / unit;
 			y[i] = (f.ty[i] - keysTop) / unit;
@@ -3729,6 +3768,10 @@ final class KeyboardView extends View {
 					big().learn(f.key, big().meant(layout, f.key, f.stroke, level()), level() < 2 && aims.learns());
 					big().fell(f.key, f.stroke, spot);
 					if (v != null) host.touched(v, spot[0], spot[1]);
+					break;
+				}
+				if (f.swipe == Over.SIGN) {
+					gives(f.key, over(f.key));
 					break;
 				}
 				String v = value(f.key, f.swipe > 0 ? f.swipe : level());

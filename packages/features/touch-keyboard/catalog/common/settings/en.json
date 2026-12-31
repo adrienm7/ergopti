@@ -287,6 +287,14 @@
 			"label": "Suggestions under the letters",
 			"help": "The top bar goes to the very bottom of the keyboard"
 		},
+		"digitsOver": {
+			"label": "Digits on the first row of letters",
+			"help": "Their row gives its room back to the screen. A slide up writes the digit; the capital then comes from Shift, or from a slide down on a key without an AltGr sign"
+		},
+		"signsOver": {
+			"label": "Signs on the two other rows",
+			"help": "@ # & and others, written with the same slide up, or with a long press when words are drawn"
+		},
 		"digitsBelow": {
 			"label": "Digits under the letters",
 			"help": "Their row goes under the space bar"
@@ -962,5 +970,39 @@
 			"label": "Speed in the bar",
 			"help": "Words per minute of the last seconds"
 		}
+	},
+	"texts": {
+		"Standard": "Standard",
+		"Main gauche": "Left hand",
+		"Main droite": "Right hand",
+		"Pouces": "Thumbs",
+		"Flottant": "Floating",
+		"Écran debout": "Upright screen",
+		"Écran couché": "Screen on its side",
+		"Écran déplié": "Unfolded screen",
+		"Pour l’écran tenu debout. Un bouton de la barre ouvre la même liste au-dessus des touches.": "For the screen held upright. A button of the bar opens the same list over the keys.",
+		"Pour l’écran couché. Tant que rien n’est choisi ici, il fait comme l’écran déplié, puis comme l’écran debout.": "For the screen on its side. Until something is chosen here, it follows the unfolded screen, then the upright one.",
+		"Pour l’écran déplié. Tant que rien n’est choisi ici, il fait comme l’écran debout.": "For the unfolded screen. Until something is chosen here, it follows the upright one.",
+		"Hauteur des touches": "Height of the keys",
+		"Bord gauche": "Left edge",
+		"Bord droit": "Right edge",
+		"Marge sous le clavier": "Margin under the keyboard",
+		"Mode du clavier": "Keyboard mode",
+		"{name}, choisi": "{name}, chosen",
+		"Pouces ou standard": "Thumbs or standard",
+		"Clavier standard": "Standard keyboard",
+		"Passer le clavier à gauche": "Move the keyboard to the left",
+		"Passer le clavier au centre": "Move the keyboard to the center",
+		"Passer le clavier à droite": "Move the keyboard to the right",
+		"Redimensionner": "Resize",
+		"Toutes les tailles": "All sizes",
+		"{name} : moins": "{name}: less",
+		"{name} : plus": "{name}: more",
+		"Remettre": "Reset",
+		"Annuler": "Cancel",
+		"Terminé": "Done",
+		"Touches de moins de {least} de large : les fautes seront plus nombreuses. Elles sont plus larges quand la « Dernière colonne à droite » est masquée.": "Keys less than {least} wide: more mistakes. They are wider when the “Last column on the right” is hidden.",
+		"Pouces : cet écran est trop étroit pour les colonnes choisies. Les touches sont plus larges quand la « Dernière colonne à droite » est masquée.": "Thumbs: this screen is too narrow for the chosen columns. The keys are wider when the “Last column on the right” is hidden.",
+		"iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite.": "iOS keeps the keyboard in its area: nothing can float over the app. A small keyboard replaces it, on the left, in the center or on the right."
 	}
 }

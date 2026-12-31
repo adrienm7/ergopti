@@ -60,6 +60,7 @@ const SHARED = {
 	themes: { groups: [choice('calm')], ready: [choice('night')] },
 	typing: { accents: { e: 'éè' } },
 	morse: { _comment: 'why', figures: { drawn: 1 }, codes: { a: '.-' } },
+	modes: { drawn: { faint: 50 } },
 	emoji: { usual: 'a' },
 	mail: { most: 1 },
 	'settings/pages': {
@@ -119,6 +120,8 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
+	box.plant(`${TOUCH}/tests/common/unit/modes_vectors.json`, 'modes');
+	box.plant(`${TOUCH}/tests/common/unit/over_vectors.json`, 'over');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
 		box.plant(`layouts.registry/${id}/${id}.keylayout`, `keys of ${id}`);
 	box.plant('dictionary.package/catalog/common/charset.txt', 'abc');
@@ -233,9 +236,10 @@ test('the tests get the cases of every system and the shared data', async (t) =>
 			'case.json',
 			'ergol.keylayout',
 			'ergopti.keylayout',
-			'learned_vectors.json'
+			'learned_vectors.json',
+			'live_wpm_produced_text_vectors.json'
 		],
-		...['live_wpm_produced_text_vectors.json', 'optimot.keylayout']
+		...['modes_vectors.json', 'optimot.keylayout', 'over_vectors.json']
 	]);
 	for (const name of ['cases', 'braille', 'braille-likely'])
 		assert.equal(box.read(`${OUT}/${name}.tsv`), name);

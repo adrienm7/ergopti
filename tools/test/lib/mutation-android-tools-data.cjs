@@ -45,6 +45,7 @@ const SHARED = {
 	typing: { titles: ['M'] },
 	practice: { words: ['est'] },
 	themes: { groups: [{ id: 'light', name: 'Light' }] },
+	modes: { drawn: { faint: 50 } },
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },

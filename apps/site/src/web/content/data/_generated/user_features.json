@@ -12994,6 +12994,119 @@
 			}
 		},
 		{
+			"id": "digits-on-the-letters",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Made for a touch screen: a computer has real keys.",
+						"fr": "Fait pour un écran tactile : un ordinateur a de vraies touches."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": false,
+				"ios": false
+			},
+			"settings": [
+				{
+					"id": "digitsOver",
+					"name": {
+						"en": "Digits on the first row of letters",
+						"fr": "Chiffres sur la première rangée de lettres"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "signsOver",
+					"name": {
+						"en": "Signs on the two other rows",
+						"fr": "Signes sur les deux autres rangées"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Digits on the letters",
+					"summary": "The first row of letters also holds the digits: a slide up writes them, and their row goes back to the screen.",
+					"details": "A long press gives them too. The most used signs can go on the two other rows in the same way.",
+					"keywords": [
+						"digits",
+						"numbers",
+						"slide",
+						"height"
+					]
+				},
+				"fr": {
+					"name": "Les chiffres sur les lettres",
+					"summary": "La première rangée de lettres porte aussi les chiffres : un glissé vers le haut les écrit, et leur rangée rend sa place à l’écran.",
+					"details": "Un appui long les donne aussi. Les signes les plus courants peuvent aller de même sur les deux autres rangées.",
+					"keywords": [
+						"chiffres",
+						"nombres",
+						"glissé",
+						"hauteur"
+					]
+				}
+			}
+		},
+		{
 			"id": "computer-keys",
 			"module": "packages/features/touch-keyboard",
 			"category": "hands",
@@ -16898,6 +17011,7 @@
 						"typing-statistics",
 						"private-statistics",
 						"speed-display",
+						"digits-on-the-letters",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-physical-shortcuts",

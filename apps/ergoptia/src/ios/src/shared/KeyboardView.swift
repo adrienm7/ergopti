@@ -110,6 +110,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let key: Key
 		let start: CGPoint
 		var level: Layout.Level?
+		/// What stands over the letter, once a slide up asks for it.
+		var over: String?
 		/// Whether the key was already written, by repetition or by a slide of the cursor.
 		var isSpent = false
 		var movedCursor = 0
@@ -313,8 +315,14 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			let isWaiting = !isPressed && model.isDead(key)
 			let letters = isDigit && look.hasPadLetters ? KeyboardView.padLetters[text] : nil
 			let raised = letters == nil ? 0 : size * Size.padLetters
+			let over = model.typist.deadKey == nil ? model.over(key) : nil
+			let lowered = over == nil ? 0 : frame.height * CGFloat(Tuning.Over.down)
+			if let over {
+				let size = max(CGFloat(Tuning.Over.least), frame.height * CGFloat(Tuning.Over.size))
+				drawText(over, CGPoint(x: center.x, y: frame.minY + size * 0.7), size, room, ink)
+			}
 			drawText(
-				look.isCapital && isLetter ? text.uppercased() : text, CGPoint(x: center.x, y: center.y - raised), size, room,
+				look.isCapital && isLetter ? text.uppercased() : text, CGPoint(x: center.x, y: center.y - raised + lowered), size, room,
 				isWaiting ? palette.mark : ink)
 			if let letters {
 				drawText(letters, CGPoint(x: center.x, y: center.y + size * 2 * Size.padLetters), size * Size.padLetters * 1.4, room, ink)
@@ -499,14 +507,16 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let (left, right) = (frame.minX + Size.cornerInset.width, frame.maxX - Size.cornerInset.width)
 		let (top, bottom) = (frame.minY + Size.cornerInset.height, frame.maxY - Size.cornerInset.height)
 		let isLetter = plain.count == 1 && plain.first!.isLetter
-		if look.hasShiftCorners, !model.shift.isOn, !model.altgr.isOn, !isLetter { _ = draw(.shift, x: left, y: top) }
+		// The top of the key is for what stands over the letter: two signs side by side there would read as one.
+		let isFree = model.over(key) == nil
+		if isFree, look.hasShiftCorners, !model.shift.isOn, !model.altgr.isOn, !isLetter { _ = draw(.shift, x: left, y: top) }
 		if look.hasAltgrCorners, !model.altgr.isOn { _ = draw(.altgr, x: right, y: bottom) }
-		if look.hasBothCorners, !(model.shift.isOn && model.altgr.isOn) { _ = draw([.shift, .altgr], x: right, y: top) }
+		if isFree, look.hasBothCorners, !(model.shift.isOn && model.altgr.isOn) { _ = draw([.shift, .altgr], x: right, y: top) }
 	}
 
 	/// What the finger hides, over the key and inside the keyboard: an extension draws nowhere else.
 	private func drawBubble(_ press: Press) {
-		guard press.key.kind == .character, let text = model.drawn(press.key, on: press.level) else { return }
+		guard press.key.kind == .character, let text = press.over ?? model.drawn(press.key, on: press.level) else { return }
 		let bubble = bubble(over: frame(press.key))
 		UIColor(look.palette.ink).setFill()
 		UIBezierPath(roundedRect: bubble, cornerRadius: Size.bubbleCorner).fill()
@@ -920,12 +930,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func slideLayer(_ touch: UITouch, _ press: Press, _ point: CGPoint) {
 		// What the user gave to one finger comes before the layers.
 		if !press.isSpent, let move = Move(dx: point.x - press.start.x, dy: point.y - press.start.y), act(move, 1) { return forget(touch) }
-		guard model.settings.flag("swipe") else { return }
 		let moved = (point.y - press.start.y) / unit.height
-		let level: Layout.Level? = moved < -KeyboardView.slide ? .shift : moved > KeyboardView.slide ? .altgr : nil
-		guard let level, level != press.level else { return }
+		guard abs(moved) > KeyboardView.slide, let slide = model.slide(press.key, isUp: moved < 0) else { return }
+		let over = slide == .over ? model.over(press.key) : nil
+		let level: Layout.Level? = slide == .shift ? .shift : slide == .altgr ? .altgr : nil
+		guard level != press.level || over != press.over else { return }
 		timers.removeValue(forKey: touch)?.invalidate()
-		presses[touch]?.level = level
+		(presses[touch]?.level, presses[touch]?.over) = (level, over)
 		redraw(presses[touch])
 	}
 
@@ -964,7 +975,12 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		if let press = presses[touch], !press.isSpent {
 			if press.draws, let trace = press.trace {
 				presses[touch]?.isSpent = true
-				delegate?.keyboardView(self, drew: trace.map(position), ratio: Float(unit.height / unit.width))
+				let went = trace.map(position)
+				if let over = model.rises(press.key, went) {
+					delegate?.keyboardView(self, picked: over)
+				} else {
+					delegate?.keyboardView(self, drew: went, ratio: Float(unit.height / unit.width))
+				}
 			} else {
 				write(touch)
 			}
@@ -977,6 +993,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		presses[touch]?.isSpent = true
 		if !press.signs.isEmpty {
 			Pace.measure(.key) { delegate?.keyboardView(self, picked: press.signs[press.chosen]) }
+			return
+		}
+		if let over = press.over {
+			Pace.measure(.key) { delegate?.keyboardView(self, picked: over) }
 			return
 		}
 		Pace.measure(.key) { delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start)) }

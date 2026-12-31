@@ -1181,6 +1181,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [A real keyboard too](#real-keyboard) | In another form | In another form | In another form | Yes | Not possible |
 | [Eight shapes](#keyboard-shapes) | No | No | No | Yes | Yes |
 | [Modes: one hand, thumbs, small window](#one-hand) | No | No | No | Yes | Yes |
+| [Digits on the letters](#digits-on-the-letters) | No | No | No | Yes | Yes |
 | [The keys of a computer](#computer-keys) | No | No | No | Yes | Not possible |
 | [The bottom row](#bottom-row) | No | No | No | Yes | Yes |
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
@@ -1233,6 +1234,18 @@ A list with pictures, over the keys, puts the keyboard at one side, splits it fo
 - iOS: iOS keeps a keyboard in its area: a small one stands there, at the left, in the middle or at the right.
 
 Settings: Position · Width of the keyboard · Opacity of the floating keyboard · Keyboard mode · Width of the one-hand keyboard · Width of the floating keyboard · Height of the keys of the floating keyboard · Place of the floating keyboard · Side of the keyboard, screen on its side · Side of the keyboard, open screen or tablet
+
+<a id="digits-on-the-letters"></a>
+
+### Digits on the letters
+
+The first row of letters also holds the digits: a slide up writes them, and their row goes back to the screen. A long press gives them too. The most used signs can go on the two other rows in the same way.
+
+Off until it is turned on.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+
+Settings: Digits on the first row of letters · Signs on the two other rows
 
 <a id="computer-keys"></a>
 
@@ -1577,7 +1590,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Digits on the letters](#digits-on-the-letters), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

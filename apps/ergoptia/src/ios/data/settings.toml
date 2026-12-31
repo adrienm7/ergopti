@@ -32,7 +32,7 @@ title = "Format et rangées"
 symbol = "keyboard"
 rows = [
 	{ id = "shape", perMode = true, asNarrow = true, type = "choice", choices = "shapes.keyboards", default = "compact", label = "Format" },
-	{ id = "digits", perMode = true, asNarrow = true, type = "switch", default = true, label = "Rangée des chiffres", help = "Masquée, les chiffres restent sur la touche ?123" },
+	{ id = "digits", perMode = true, asNarrow = true, type = "switch", default = true, label = "Rangée des chiffres", help = "Masquée, les chiffres restent sur la touche ?123", when = { id = "digitsOver", in = [false] } },
 	{ id = "zero", perMode = true, asNarrow = true, type = "choice", choices = "arrangements.zero", default_of = "arrangements.zero.1.keys", label = "À côté du 0" },
 	{ id = "last", perMode = true, asNarrow = true, type = "choice", choices = "shapes.last", default = "hide", label = "Dernière colonne à droite", help = "L’auriculaire droit : ^ et ¨ sur Ergopti" },
 	{ id = "middle", perMode = true, asNarrow = true, type = "choice", choices = "shapes.middle", default_of = "shapes.middle.0.id", label = "Touche du milieu", help = "Entre les deux mains, K sur Ergopti" },
@@ -66,7 +66,7 @@ rows = [
 	{ id = "standWidth", type = "slider", perPosture = true, byKeys = true, default_of = "modes.sizes.sideNarrow", wideDefault_of = "modes.sizes.sideWide", min_of = "modes.sizes.least", max_of = "modes.sizes.most", step = 4, label = "Largeur du clavier à une main" },
 	{ id = "floatWidth", type = "slider", more = true, perPosture = true, byKeys = true, default_of = "modes.sizes.floatNarrow", wideDefault_of = "modes.sizes.floatWide", min_of = "modes.sizes.least", max_of = "modes.sizes.most", step = 4, label = "Largeur du petit clavier" },
 	{ id = "floatKeys", type = "slider", more = true, perPosture = true, byKeys = true, default_of = "modes.sizes.keysUsual", min_of = "modes.sizes.keysLeast", max_of = "modes.sizes.keysMost", step = 5, unit = " %", label = "Hauteur des touches du petit clavier" },
-	{ id = "gapFold", type = "slider", more = true, default = 0, min = 0, max = 35, step = 1, unit = " %", label = "Écart entre les deux moitiés, écran étroit", help = "Dans le mode « Pouces » ; 0 pour l’écart d’origine" },
+	{ id = "gapFold", type = "slider", more = true, default_of = "modes.sizes.cut", min = 0, max = 35, step = 1, unit = " %", label = "Écart entre les deux moitiés, écran étroit", help = "Dans le mode « Pouces » ; 0 pour l’écart d’origine" },
 	{ id = "height", byKeys = true },
 	{ id = "width", byKeys = true },
 	{ id = "hand", byKeys = true },
@@ -101,6 +101,8 @@ rows = [
 	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "hand_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], label = "Comme les autres écrans", when = { id = "openApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
+	{ id = "digitsOver" },
+	{ id = "signsOver" },
 ]
 
 [[pages]]
@@ -333,8 +335,8 @@ rows = [
 	{ id = "stand", type = "choice", perPosture = true, byKeys = true, default = "", choices = "modes.modes", first = "Celui d’origine", alsoValues = ["full"], alsoNames = ["Toute la largeur"], label = "Mode du clavier", setBy = "slot:stand" },
 	{ id = "split", type = "switch", default = true, label = "Couper le clavier en deux sur un écran large", setBy = "slot:stand" },
 	{ id = "floatX", type = "slider", perPosture = true, byKeys = true, default_of = "modes.sizes.x", min = 0, max_of = "modes.sizes.end", step = 1, label = "Place du petit clavier", setBy = "slot:stand" },
-	{ id = "hand_flat", type = "choice", perMode = true, byKeys = true, default = 0, follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran couché", setBy = "sizesApart" },
-	{ id = "hand_open", type = "choice", perMode = true, byKeys = true, default = 0, follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran déplié ou tablette", setBy = "openApart" },
+	{ id = "hand_flat", type = "choice", perMode = true, byKeys = true, default_of = "modes.sizes.hand", follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran couché", setBy = "sizesApart" },
+	{ id = "hand_open", type = "choice", perMode = true, byKeys = true, default_of = "modes.sizes.hand", follows = "hand", followsMode = true, choices = "choices.hand", label = "Position, écran déplié ou tablette", setBy = "openApart" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },

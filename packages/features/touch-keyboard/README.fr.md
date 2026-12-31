@@ -32,7 +32,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 1589ed8db504 -->
+<!-- translates: d91454ebed16 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -46,6 +46,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `tuning.json` : les nombres qui règlent les deux claviers (distances, délais, limites) et quelques courtes listes.
 - `texts.json` : les textes que les deux claviers montrent hors des réglages ; le code remplit un mot entre accolades.
   Android compile ces deux fichiers, et `codegen-phone-constants-swift.cjs` en fait des constantes de Swift.
+- `modes.json` : les façons de tenir le clavier (une main, pouces, flottant), leurs images, leurs limites et leurs poignées.
 - `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».
 - `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule
   ou AltGr.

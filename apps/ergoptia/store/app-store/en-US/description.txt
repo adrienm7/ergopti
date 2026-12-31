@@ -38,13 +38,13 @@ STATISTICS
 SHAPE AND SIZE
 • One half for each hand: The keyboard splits so that the thumbs reach every letter: on a phone held upright too, when its keys stay large enough.
 • Eight shapes: From the keyboard of a computer to letters in columns.
+• Digits on the letters: The first row of letters also holds the digits: a slide up writes them, and their row goes back to the screen.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.
 
 EVERYDAY USE
 • Screen readers: Every key has a name that a screen reader says.
-• The keyboard comes back on a new phone: The backups of the phone take the settings, the learned words and the copies.
 
 PRIVATE BY DESIGN
 • Free and open source, under the MIT license.

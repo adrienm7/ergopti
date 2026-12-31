@@ -278,6 +278,15 @@ final class KeyboardUITests: XCTestCase {
 		}
 	}
 
+	/// The digits, then the signs, over the letters.
+	func testDrawsTheDigitsOverTheLetters() {
+		for theme in ["light", "dark"] {
+			launch("\"theme\": \"\(theme)\", \"digitsOver\": true, \"signsOver\": true")
+			_ = open("try")
+			picture("over-\(theme)")
+		}
+	}
+
 	/// A finger pulls the top, the two buttons do the same, and nothing is kept before the end.
 	func testSizesTheKeyboardOverTheKeys() {
 		_ = open("try")

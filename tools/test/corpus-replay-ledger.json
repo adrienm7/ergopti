@@ -66,6 +66,16 @@
 					"windows",
 					"macos",
 					"linux"
+				],
+				"packages/features/touch-keyboard/tests/common/unit/modes_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
+				"packages/features/touch-keyboard/tests/common/unit/over_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
 				]
 			}
 		},

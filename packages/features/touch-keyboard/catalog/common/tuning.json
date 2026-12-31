@@ -4,6 +4,34 @@
 		"sent": 600,
 		"opening": 1000
 	},
+	"over": {
+		"digitKeys": ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"],
+		"digits": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+		"signKeys": [
+			"KeyA",
+			"KeyS",
+			"KeyD",
+			"KeyF",
+			"KeyG",
+			"KeyH",
+			"KeyJ",
+			"KeyK",
+			"KeyL",
+			"KeyZ",
+			"KeyX",
+			"KeyC",
+			"KeyV",
+			"KeyB",
+			"KeyN",
+			"KeyM"
+		],
+		"signs": ["@", "#", "&", "*", "-", "+", "=", "(", ")", "_", "€", "\"", "'", ":", ";", "/"],
+		"size": 0.24,
+		"least": 11,
+		"down": 0.1,
+		"straight": 0.6,
+		"rise": 0.55
+	},
 	"dictation": {
 		"hastyMs": 500,
 		"hastyMost": 3,

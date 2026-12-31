@@ -8,10 +8,7 @@
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
 		{ "id": "nameContacts", "default": false },
-		{ "id": "systemBackup", "default": true },
-		{ "id": "gapFold", "default": 0 },
-		{ "id": "hand_flat", "default": 0 },
-		{ "id": "hand_open", "default": 0 }
+		{ "id": "systemBackup", "default": true }
 	],
 	"pages": {
 		"typing": [
@@ -1846,6 +1843,20 @@
 						"more": true,
 						"label": "Chiffres sous les lettres",
 						"help": "Leur rangée passe sous la barre d’espace",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "digitsOver",
+						"label": "Chiffres sur la première rangée de lettres",
+						"help": "Leur rangée rend sa place à l’écran. Un glissé vers le haut écrit le chiffre ; la majuscule se fait alors avec la touche Majuscule, ou d’un glissé vers le bas sur une touche sans signe AltGr",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "signsOver",
+						"label": "Signes sur les deux autres rangées",
+						"help": "@ # & et d’autres, écrits du même glissé vers le haut, ou d’un appui long quand les mots se dessinent",
 						"default": false
 					}
 				]

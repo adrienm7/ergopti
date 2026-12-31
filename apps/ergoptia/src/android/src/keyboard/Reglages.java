@@ -1016,7 +1016,8 @@ public final class Reglages
 			"Chaque réglage suit celui de l’écran étroit tant qu’il n’est pas changé ici ; « Comme l’écran étroit » y revient."
 		);
 		follow("Géométrie", "ISO, ANSI, colonnes, ErgoDox…", "shape", Store.SHAPES, Store.SHAPE_NAMES, mode.shape, again);
-		ui.toggle(
+		// On the letters, they have no row to show.
+		if (!Over.digits(prefs)) ui.toggle(
 			"Rangée des chiffres",
 			"Masquée, les chiffres restent sur la touche ?⁠123",
 			"digits" + e,

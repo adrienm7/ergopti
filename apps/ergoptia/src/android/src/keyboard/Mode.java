@@ -34,7 +34,11 @@ enum Mode {
 
 	/** Whether the row of digits is shown; a wide screen follows the narrow one until the user chooses. */
 	boolean digits(SharedPreferences p) {
-		return p.getBoolean("digits" + key, this == NARROW || NARROW.digits(p));
+		return !Over.digits(p) && ownDigits(p);
+	}
+
+	private boolean ownDigits(SharedPreferences p) {
+		return p.getBoolean("digits" + key, this == NARROW || NARROW.ownDigits(p));
 	}
 
 	String middle(SharedPreferences p) {

@@ -10,6 +10,18 @@ public enum Tuning {
 		public static let opening: Int = 1000
 	}
 
+	public enum Over {
+		public static let digitKeys: [String] = ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP"]
+		public static let digits: [String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+		public static let signKeys: [String] = ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM"]
+		public static let signs: [String] = ["@", "#", "&", "*", "-", "+", "=", "(", ")", "_", "€", "\"", "'", ":", ";", "/"]
+		public static let size: Double = 0.24
+		public static let least: Int = 11
+		public static let down: Double = 0.1
+		public static let straight: Double = 0.6
+		public static let rise: Double = 0.55
+	}
+
 	public enum Dictation {
 		public static let hastyMs: Int = 500
 		public static let hastyMost: Int = 3

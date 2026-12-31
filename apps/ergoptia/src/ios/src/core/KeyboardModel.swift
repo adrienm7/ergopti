@@ -219,7 +219,7 @@ public final class KeyboardModel {
 		var shape = Board.Shape()
 		/// The name of a setting that each way to show the keyboard has for itself.
 		func own(_ id: String) -> String { id + mode.rawValue }
-		shape.hasDigits = settings.flag(own("digits"))
+		shape.hasDigits = settings.flag(own("digits")) && !settings.flag(Over.digits)
 		shape.last = settings.choice(own("last"))
 		shape.middle = settings.choice(own("middle"))
 		shape.before = settings.text(own("before"))
@@ -470,6 +470,25 @@ public final class KeyboardModel {
 		return key.text ?? value.flatMap { bigKeys?.drawn($0) } ?? typist.layout.drawn(value)
 	}
 
+	/// What stands over a letter, or nil: nothing over the big keys, nor on the layer of AltGr.
+	public func over(_ key: Key) -> String? {
+		guard key.kind == .character, let code = key.code, bigKeys == nil, !level.contains(.altgr) else { return nil }
+		return Over.sign(code, digits: settings.flag(Over.digits), signs: settings.flag(Over.signs))
+	}
+
+	/// The sign a trace writes instead of a word, when the finger only went up from its key.
+	public func rises(_ key: Key, _ trace: [(x: Float, y: Float)]) -> String? {
+		guard let over = over(key), let code = key.code, Over.rises(code, trace) else { return nil }
+		return over
+	}
+
+	/// What a slide on this key writes, or nil when the user wants none.
+	public func slide(_ key: Key, isUp: Bool) -> Over.Slide? {
+		let over = over(key)
+		guard over != nil || settings.flag("swipe") else { return nil }
+		return Over.slide(isUp: isUp, hasOver: over != nil, hasAltgr: value(key, on: .altgr) != nil)
+	}
+
 	/// How often each sign of a long press was taken, which counts only once the user asks for it.
 	public var heldUses = HeldUses()
 
@@ -485,7 +504,10 @@ public final class KeyboardModel {
 		} else {
 			return []
 		}
-		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
+		let sorted = settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
+		// What the key shows is what the finger finds first.
+		guard let over = over(key), let first = sorted.first else { return sorted }
+		return [first, over] + sorted.dropFirst().filter { $0 != over }
 	}
 
 	/// How a sign a long press offers is shown.

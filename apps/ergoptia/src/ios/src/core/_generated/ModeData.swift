@@ -40,6 +40,8 @@ public enum ModeData {
 		public static let x: Int = 500
 		public static let y: Int = 850
 		public static let beside: Int = 56
+		public static let cut: Int = 0
+		public static let hand: Int = 0
 	}
 
 	public enum Apart {
@@ -81,8 +83,8 @@ public enum ModeData {
 		public static let reset: String = "Remettre"
 		public static let cancel: String = "Annuler"
 		public static let done: String = "Terminé"
-		public static let smallKeys: String = "Touches de moins de {least} de large : les fautes seront plus nombreuses"
-		public static let noThumbs: String = "Pouces : cet écran est trop étroit pour les colonnes choisies"
+		public static let smallKeys: String = "Touches de moins de {least} de large : les fautes seront plus nombreuses. Elles sont plus larges quand la « Dernière colonne à droite » est masquée."
+		public static let noThumbs: String = "Pouces : cet écran est trop étroit pour les colonnes choisies. Les touches sont plus larges quand la « Dernière colonne à droite » est masquée."
 		public static let noFloat: String = "iOS garde le clavier dans sa zone : rien ne peut flotter au-dessus de l’application. Un petit clavier le remplace, à gauche, au centre ou à droite."
 	}
 }
