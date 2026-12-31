@@ -99,7 +99,8 @@ of them may be shared, and
 - **Reading.** A description of another `schema`, or with a field nobody knows, is refused whole and the field is named: it
   may come from someone else, and half a widget would look like a mistake of its author.
 - **Order.** `parts` come in reading order and carry no place. Each system lays them out for its own screen, so nothing has
-  to be moved when a size changes.
+  to be moved when a size changes. A system may gather the parts of one kind where the first of them comes, as the phones
+  do.
 - **Room.** `rooms` gives the most of each kind a size shows, and the most of all together (`parts`). The image is not
   counted: it lies behind the others. The first ones are drawn; the others are kept, and the editor tells which.
 - **Other systems.** A part or an action this system does not have is kept too, and written back as it was.
@@ -108,4 +109,6 @@ of them may be shared, and
 - **Reading over an image.** The image is drawn as it is, and each text on an opaque tile of the theme above it. The
   contrast is then the one of every other widget, whatever the picture.
 - **Image.** The description names a file kept beside it, no larger than `image.side` on its longest side. `image.pattern`
-  leaves no way out of its folder.
+  leaves no way out of its folder, and `image.quality` is the one it is kept with.
+- **Look.** `look` holds the least height of each row and the sizes from which a figure has its whole name and a button its
+  icon, so that the phones lay one out alike.

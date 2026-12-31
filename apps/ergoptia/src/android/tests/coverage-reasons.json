@@ -192,6 +192,44 @@
 				"why": "race"
 			}
 		],
+		"Composed.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(id, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "(!part.has(ACTION) || Shared.Composed.ACTIONS_HERE[ACTIONS.indexOf(part.optString(ACTION))])",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"ComposedPage.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(page.mine, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(field, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(id, e);",
+				"why": "checked-json"
+			},
+			{
+				"at": "for (int i = 0; i < Shared.Composed.ACTIONS_ID.length; i++) if (Shared.Composed.ACTIONS_HERE[i]) {",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
 		"Dates.java": [
 			{
 				"at": "if (!tail.endsWith(t) || (best != null && best.length() >= t.length())) continue;",

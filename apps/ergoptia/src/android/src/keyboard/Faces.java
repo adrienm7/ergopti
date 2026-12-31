@@ -29,7 +29,9 @@ final class Faces {
 	private Tones t;
 	private float w, h, p;
 	private String size;
-	private int weekStart;
+	private int weekStart, columns;
+	private float[] touched;
+	private List<JSONObject> buttons;
 
 	private Faces(Context c, Say say, Choice o, JSONObject d) {
 		this.c = c;
@@ -48,6 +50,10 @@ final class Faces {
 		/** Where its texts stand, over so many of its own dp. */
 		java.util.List<android.graphics.Rect> texts;
 		float w, h;
+		/** Where the buttons of a composed widget are, and how many stand side by side; null without any. */
+		float[] touched;
+		int columns;
+		List<JSONObject> buttons;
 	}
 
 	/** Draws a widget over so many dp, at `dp` pixels each, its texts as large as the user wants them. */
@@ -72,7 +78,7 @@ final class Faces {
 		it.p = it.f.pad;
 		it.weekStart = d.optInt(WEEK_START, 1);
 		it.f.ground();
-		it.said(say.get("name." + o.widget));
+		it.said(d.has(Composed.NAME) ? d.optString(Composed.NAME) : say.get("name." + o.widget));
 		try {
 			it.draw(d.getString(Figures.STATE));
 		} catch (JSONException e) {
@@ -80,6 +86,9 @@ final class Faces {
 		}
 		s.spoken = it.spoken.toString();
 		s.texts = it.f.texts;
+		s.touched = it.touched;
+		s.columns = it.columns;
+		s.buttons = it.buttons;
 		s.w = it.w;
 		s.h = it.h;
 		return s;
@@ -246,7 +255,8 @@ final class Faces {
 
 	private void ready() throws JSONException {
 		String i = o.widget;
-		if (i.equals("speed_day")) speedDay();
+		if (i.equals(Composed.WIDGET)) composed();
+		else if (i.equals("speed_day")) speedDay();
 		else if (i.equals("speed_trend")) speedTrend();
 		else if (i.equals("goal")) goal();
 		else if (i.equals("streak")) streak();
@@ -275,6 +285,15 @@ final class Faces {
 		else if (i.equals("themes")) themes();
 		else if (d.has(Items.LABELS)) tiles();
 		else button();
+	}
+
+	private void composed() throws JSONException {
+		Mosaic m = new Mosaic(f, say, d, size);
+		m.draw(c);
+		for (String s : m.told) said(s);
+		touched = m.touched;
+		columns = m.columns;
+		buttons = m.buttons;
 	}
 
 	// ----- The typing -----
@@ -648,17 +667,18 @@ final class Faces {
 	}
 
 	/** What a number is, and its unit. */
-	private String[] metric(String id) {
-		if (id.equals("speed")) return new String[] { "text.speed", unit("wpm_long") };
-		if (id.equals("words")) return new String[] { "name.words", unit("words") };
-		if (id.equals("time")) return new String[] { "name.typing_time", unit("minutes") };
+	/** The name of a figure, and its unit; a share has none. */
+	static String[] metric(Say say, String id) {
+		if (id.equals("speed")) return new String[] { "text.speed", say.get("unit.wpm_long") };
+		if (id.equals("words")) return new String[] { "name.words", say.get("unit.words") };
+		if (id.equals("time")) return new String[] { "name.typing_time", say.get("unit.minutes") };
 		if (id.equals("accuracy")) return new String[] { "name.accuracy", "" };
-		if (id.equals("saved")) return new String[] { "name.saved", unit("keys") };
-		return new String[] { "name.streak", unit("days") };
+		if (id.equals("saved")) return new String[] { "name.saved", say.get("unit.keys") };
+		return new String[] { "name.streak", say.get("unit.days") };
 	}
 
 	private void number() throws JSONException {
-		String[] about = metric(word("metric"));
+		String[] about = metric(say, word("metric"));
 		String name = say.get(about[0]),
 			unit = about[1],
 			value = about[1].isEmpty() ? say.percent(number("value")) : n("value");

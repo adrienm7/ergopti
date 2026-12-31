@@ -209,6 +209,8 @@ public class WidgetsTest extends WidgetBench {
 		int hidden = 0;
 		Figures f = busy();
 		for (String widget : Shared.Widgets.WIDGETS_ID) {
+			// It hides its private parts alone: ComposedTest.
+			if (widget.equals(Composed.WIDGET)) continue;
 			JSONObject d = Widgets.shows(c, new Choice(widget), Say.of(c), f);
 			boolean secret = Shared.Widgets.WIDGETS_PRIVATE[Widgets.index(widget)];
 			Assert.assertEquals(widget, secret, d.getString(Figures.STATE).equals(Figures.LOCKED));
@@ -337,6 +339,8 @@ public class WidgetsTest extends WidgetBench {
 		all(page().getWindow().getDecorView(), views);
 		Say say = Say.of(c);
 		for (String widget : Shared.Widgets.WIDGETS_ID) {
+			// Its list is that of ComposedPageTest.
+			if (widget.equals(Composed.WIDGET)) continue;
 			String name = say.get("name." + widget);
 			int pictures = 0,
 				adds = 0;

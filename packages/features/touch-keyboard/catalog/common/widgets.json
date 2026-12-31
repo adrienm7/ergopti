@@ -1,8 +1,20 @@
 {
-	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells.",
+	"_comment": "The widgets of the home screen of the phones: Android compiles this file in, iOS reads it. The page widgets.md of this package says how each number is computed, and widget_vectors.json holds the cases both phones answer. sizes are in cells, width × height: on iOS 1x1 is a circular accessory, 2x1 a rectangular one, 2x2 small, 4x2 medium, 4x4 large; 4x1 is for Android alone. reads: what the widget needs, « days » and « hours » being the typing statistics. counts: what is counted only once such a widget was added. private: it shows what the user wrote or uses, says so before it is added, and hides while the phone is locked. options: the choices of this widget besides its color and its transparency. opens: what a touch opens; « composed » is the widget its user composes, whose parts composed_widget.json describes. texts begins the keys of the names and the texts in the i18n package. platforms of a tip: the phones that have what it tells.",
 	"texts": "phone_widgets.",
-	"groups": ["typing", "habits", "learn", "touch"],
+	"groups": ["own", "typing", "habits", "learn", "touch"],
 	"widgets": [
+		{
+			"id": "mine",
+			"group": "own",
+			"icon": "EDIT",
+			"sizes": ["2x2", "4x2", "4x4"],
+			"reads": ["days"],
+			"counts": "",
+			"private": true,
+			"options": [],
+			"opens": "composed",
+			"platforms": ["android", "ios"]
+		},
 		{
 			"id": "speed_day",
 			"group": "typing",

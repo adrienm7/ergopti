@@ -1117,7 +1117,7 @@ Settings: Ignore private browsing · Ignore password fields · Ignore system aut
 
 ### Widgets on the home screen
 
-36 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, emojis to copy. Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. With the statistics off, a widget says so instead of a number.
+37 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, or one put together freely. Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. “My widget” puts together figures, a text, a picture and buttons, as many times as wanted. With the statistics off, a widget says so instead of a number.
 
 For example: In the settings, open “Widgets”, choose “Goal of the day”, then “Add to the home screen”.
 

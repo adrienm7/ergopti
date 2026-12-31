@@ -68,6 +68,9 @@ has none.
   colors, for the launcher, the page of the app and the picker alike. Nothing wakes the phone: they are drawn when the
   keyboard closes, when a choice changes, and after midnight once the phone is awake. `Tally` counts the keys, the
   languages and the applications only while a widget shows them, and erases them with the last one; no backup takes them.
+- `Composed`, `Mosaic` and `ComposedPage`: the widget its user composes, from `composed_widget.json`: what is kept and
+  refused, how it is drawn, and the page that changes it. Its pictures stay in a folder of the application, made smaller,
+  and go with the last widget that shows them.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before

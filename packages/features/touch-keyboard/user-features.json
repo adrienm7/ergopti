@@ -3127,15 +3127,15 @@
 			"text": {
 				"en": {
 					"name": "Widgets on the home screen",
-					"summary": "36 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, emojis to copy.",
-					"details": "Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. With the statistics off, a widget says so instead of a number.",
+					"summary": "37 widgets for the home screen: the speed of the day, a goal of words, the layout, the themes, or one put together freely.",
+					"details": "Each one comes in several sizes and in the colors of the keyboard, of the phone, light or dark. Some show numbers, others copy a sign, change the theme, or start an exercise. Those that show the applications, the pinned clips or a note say so before they are added. “My widget” puts together figures, a text, a picture and buttons, as many times as wanted. With the statistics off, a widget says so instead of a number.",
 					"example": "In the settings, open “Widgets”, choose “Goal of the day”, then “Add to the home screen”.",
 					"keywords": ["widget", "home screen", "goal", "streak"]
 				},
 				"fr": {
 					"name": "Des widgets sur l’écran d’accueil",
-					"summary": "36 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier.",
-					"details": "Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.",
+					"summary": "37 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, les thèmes, ou un widget composé librement.",
+					"details": "Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. « Mon widget » réunit des nombres, un texte, une image et des boutons, autant de fois que voulu. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.",
 					"example": "Dans les réglages, ouvrir « Widgets », choisir « Objectif du jour », puis « Ajouter à l’écran d’accueil ».",
 					"keywords": ["widget", "écran d’accueil", "objectif", "série"]
 				}

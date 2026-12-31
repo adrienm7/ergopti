@@ -118,7 +118,9 @@ const REAL = [
 	['dictionary.package', 'src', 'common/engine/learned_share.lua'],
 	[`${products.name('app', 'slug')}.shared`, 'layouts/data/keycodes/key_names.json'],
 	[`${products.name('app', 'slug')}.shared`, 'core/timing/data/constants.toml'],
-	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json']
+	[`${products.name('app', 'slug')}.shared`, 'hotstrings/data/typography.json'],
+	[`${products.name('app', 'slug')}.shared`, 'core/ui/data/web_theme_scale.toml'],
+	['tools.lib', 'colors/oklch.cjs']
 ];
 
 /**
@@ -133,6 +135,14 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(`${TOUCH}/widgets.json`, WIDGETS);
+	// What a composed widget may hold, as it is: its colors are hues of the theme above.
+	plant(
+		`${TOUCH}/composed_widget.json`,
+		fs.readFileSync(
+			repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/composed_widget.json'),
+			'utf8'
+		)
+	);
 	for (const [language, said] of Object.entries(WIDGET_TEXTS))
 		json(
 			`i18n.package/locales/${language}.json`,

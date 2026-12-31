@@ -32,6 +32,8 @@ final class WidgetsPage {
 			}
 		}.start();
 		for (String group : Shared.Widgets.GROUPS) {
+			// Those the user composes have their own list (ComposedPage).
+			if (group.equals(Shared.Widgets.WIDGETS_GROUP[Widgets.index(Composed.WIDGET)])) continue;
 			ui.menu(say.get("group." + group));
 			for (int i = 0; i < Shared.Widgets.WIDGETS_ID.length; i++) if (Shared.Widgets.WIDGETS_GROUP[i].equals(group)) one(
 				ui,
@@ -103,6 +105,11 @@ final class WidgetsPage {
 		String[] sizes = Shared.Widgets.WIDGETS_SIZES[Widgets.index(o.widget)];
 		int[] place = Widgets.place(sizes[sizes.length - 1]);
 		for (String size : sizes) if (size.equals("4x2")) place = Widgets.place(size);
+		return picture(ui, say, o, f, room, place, into);
+	}
+
+	/** The same, over this place. */
+	static boolean picture(Ui ui, Say say, Choice o, Figures f, float room, int[] place, LinearLayout into) {
 		float w = Math.min(room, place[0]);
 		org.json.JSONObject d = Widgets.shows(ui.a, o, say, f);
 		boolean example = d.optString(Figures.STATE).equals(Figures.EMPTY) && Example.has(o.widget);
@@ -125,7 +132,7 @@ final class WidgetsPage {
 		return example;
 	}
 
-	private static String named(Say say, String option, String id) {
+	static String named(Say say, String option, String id) {
 		if (option.equals("period")) return id.equals("365")
 			? say.get("text.year")
 			: say.get("text.days", "count", say.number(Integer.parseInt(id)));

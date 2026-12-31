@@ -227,6 +227,9 @@ public class WidgetEdgesTest extends WidgetBench {
 		Figures old = typed("2026-09-01");
 		for (String widget : new String[] { "accuracy", "saved", "compare", "weekdays", "speed_day" })
 			Assert.assertEquals(widget, Figures.EMPTY, state(old, widget));
+		Choice month = widget("speed_trend");
+		month.period = 30;
+		Assert.assertEquals("nothing in the month", Figures.EMPTY, old.of("speed_trend", month).getString(Figures.STATE));
 		Assert.assertEquals("nothing the week before", Figures.EMPTY, state(typed(TODAY), "compare"));
 		Assert.assertEquals("nothing this week", Figures.EMPTY, state(typed("2026-12-05"), "compare"));
 		Assert.assertEquals(

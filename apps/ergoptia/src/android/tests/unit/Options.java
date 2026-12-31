@@ -136,8 +136,11 @@ public abstract class Options extends Bench {
 			ShadowActivity.IntentForResult asked = Shadows.shadowOf(a).getNextStartedActivityForResult();
 			if (asked != null) a.onActivityResult(asked.requestCode, Activity.RESULT_CANCELED, null);
 			restore(before);
+			// A widget made here opens its own page: ComposedPageTest presses that one.
+			boolean composed = a.mine != null;
+			if (composed) Composed.remove(a, a.mine);
 			// A key added or removed changes the lines in sight: without this, the next ones would be skipped.
-			if (again() || body().size() != count) {
+			if (again() || composed || body().size() != count) {
 				shown(i);
 				settle(a);
 			}

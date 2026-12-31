@@ -5153,6 +5153,34 @@
 		"phone_widgets.theme.amber": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
+		},
+		"phone_widgets.composed.name": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de"]
+		},
+		"phone_widgets.composed.part_text": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "de", "sv"]
+		},
+		"phone_widgets.composed.color_orange": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "sv"]
+		},
+		"phone_widgets.composed.color_amber": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"phone_widgets.composed.color_cyan": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "no", "sv"]
+		},
+		"phone_widgets.composed.color_indigo": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl", "no", "sv"]
+		},
+		"phone_widgets.composed.color_fuchsia": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr", "nl", "sv"]
 		}
 	}
 }

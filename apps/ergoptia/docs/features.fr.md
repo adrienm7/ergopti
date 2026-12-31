@@ -1117,7 +1117,7 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 
 ### Des widgets sur l’écran d’accueil
 
-36 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, la disposition, les thèmes, des emojis à copier. Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.
+37 widgets pour l’écran d’accueil : la vitesse du jour, un objectif de mots, les thèmes, ou un widget composé librement. Chacun existe en plusieurs tailles, aux couleurs du clavier ou du téléphone, claires ou sombres. Certains montrent des nombres, d’autres copient un signe, changent le thème ou lancent un exercice. Ceux qui montrent les applications, les copies épinglées ou une note le disent avant l’ajout. « Mon widget » réunit des nombres, un texte, une image et des boutons, autant de fois que voulu. Statistiques coupées, un widget le dit au lieu d’afficher un nombre.
 
 Par exemple : Dans les réglages, ouvrir « Widgets », choisir « Objectif du jour », puis « Ajouter à l’écran d’accueil ».
 

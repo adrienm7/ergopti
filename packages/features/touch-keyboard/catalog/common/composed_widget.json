@@ -1,5 +1,5 @@
 {
-	"_comment": "A widget its user composes, the same description on a phone and on a computer, so that a set of them may be shared. The page widgets.md says what each system does with it, composed_widget_vectors.json holds the cases every one answers. parts come in reading order and carry no place: each system lays them out by rooms, the most of each kind a size shows, and parts the most of all together, the image not counted since it lies behind them. A part a system or a size does not have is kept and not drawn, and the editor says so. private: what the user wrote or chose, hidden while the screen is locked and never in a picture shown before. figures come from options.metric of widgets.json. actions: what a button does; takes says which field it needs. lengths are in Unicode code points. colors are names: what each one is drawn with follows the theme, moved until it reads. An image is a file kept beside, that the description names; each system scales it.",
+	"_comment": "A widget its user composes, the same description on a phone and on a computer, so that a set of them may be shared. The page widgets.md says what each system does with it, composed_widget_vectors.json holds the cases every one answers. parts come in reading order and carry no place: each system lays them out by rooms, the most of each kind a size shows, and parts the most of all together, the image not counted since it lies behind them. A part a system or a size does not have is kept and not drawn, and the editor says so. private: what the user wrote or chose, hidden while the screen is locked and never in a picture shown before. figures come from options.metric of widgets.json. actions: what a button does; takes says which field it needs. lengths are in Unicode code points. colors are names: what each one is drawn with follows the theme, moved until it reads. An image is a file kept beside, that the description names; each system scales it. look: how the phones draw it, in dp or in points: the least height of a row of figures, of the text and of a row of buttons, the height of the title, the height from which a figure has its whole name, and the width from which a button has its icon beside its name.",
 	"schema": 1,
 	"texts": "phone_widgets.composed.",
 	"id": "^[a-z0-9]{8,32}$",
@@ -90,7 +90,8 @@
 	"transparency": [0, 50, 100],
 	"image": {
 		"pattern": "^[a-z0-9]{8,32}\\.(png|jpg|webp)$",
-		"side": 1024
+		"side": 1024,
+		"quality": 85
 	},
 	"actions": [
 		{
@@ -135,5 +136,13 @@
 			"private": false,
 			"platforms": ["android"]
 		}
-	]
+	],
+	"look": {
+		"figure": 36,
+		"text": 36,
+		"button": 44,
+		"title": 24,
+		"tall": 56,
+		"beside": 100
+	}
 }

@@ -70,6 +70,22 @@ test('a shared value no Java type holds stops the build, with its name', (t) => 
 		assert.throws(shared(t, { shapes }), { message });
 });
 
+test('a composed widget has its colors from the theme, and one nobody knows stops the build', (t) => {
+	const composed = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/composed_widget.json'),
+			'utf8'
+		)
+	);
+	const write = (colors) => shared(t, { composed_widget: JSON.stringify({ ...composed, colors }) });
+	assert.match(
+		write(['theme', 'red'])(),
+		/int\[\] HUES = \{ 0xff[0-9a-f]{6} \}/,
+		'the theme has none'
+	);
+	assert.throws(write(['theme', 'plaid']), { message: 'composed_widget.json: no hue plaid' });
+});
+
 test('a setting with a list that is gone, two defaults or two owners stops the build', (t) => {
 	const row = (id, value) => ({ id, type: 'switch', default: value });
 	for (const choices of ['look.gone', 'gone.themes'])

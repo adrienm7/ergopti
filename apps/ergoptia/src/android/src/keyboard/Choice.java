@@ -6,7 +6,8 @@ import org.json.JSONObject;
 /** What the user chose for one widget of the home screen; the defaults of widgets.json until then. */
 final class Choice {
 
-	private static final String WIDGET = "widget";
+	private static final String WIDGET = "widget",
+		MADE = "made";
 	/** The widget, « speed_day ». */
 	final String widget;
 	int period = Shared.Widgets.DEFAULTS_PERIOD,
@@ -17,6 +18,8 @@ final class Choice {
 		layer = Shared.Widgets.DEFAULTS_LAYER,
 		emojis = Shared.Widgets.DEFAULTS_EMOJIS,
 		color = Shared.Widgets.DEFAULTS_COLOR;
+	/** Which of the composed widgets it shows, for the one that shows them. */
+	String made = "";
 
 	Choice(String widget) {
 		this.widget = widget;
@@ -68,6 +71,8 @@ final class Choice {
 
 	/** Every choice of this widget: its own, then those all of them have. */
 	String[] options() {
+		// A composed one says its colors itself.
+		if (widget.equals(Composed.WIDGET)) return new String[0];
 		String[] own = Shared.Widgets.WIDGETS_OPTIONS[Widgets.index(widget)],
 			all = java.util.Arrays.copyOf(own, own.length + 2);
 		all[own.length] = "color";
@@ -77,7 +82,7 @@ final class Choice {
 
 	String write() {
 		try {
-			JSONObject o = new JSONObject().put(WIDGET, widget);
+			JSONObject o = new JSONObject().put(WIDGET, widget).put(MADE, made);
 			for (String option : options()) o.put(option, get(option));
 			return o.toString();
 		} catch (JSONException e) {
@@ -90,6 +95,7 @@ final class Choice {
 		try {
 			JSONObject o = new JSONObject(s);
 			Choice c = new Choice(o.getString(WIDGET));
+			c.made = o.optString(MADE);
 			for (String option : c.options()) {
 				String v = o.optString(option);
 				if (java.util.Arrays.asList(values(option)).contains(v)) c.set(option, v);

@@ -184,6 +184,7 @@ public final class Reglages
 		settings = new SharedPages(this, ui, again, this);
 		wide = getResources().getDisplayMetrics().widthPixels / ui.dp >= Store.WIDE;
 		page = b == null ? (wide ? LAYOUTS : MENU) : b.getInt("page");
+		mine = b == null ? null : b.getString("mine");
 		if (wide && page == MENU) page = LAYOUTS;
 		mode = b == null ? Mode.now(prefs, wide) : Mode.valueOf(b.getString("mode"));
 		int all = getResources().getDisplayMetrics().widthPixels,
@@ -377,6 +378,8 @@ public final class Reglages
 	protected void onSaveInstanceState(Bundle b) {
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
+		// Android may close the settings behind the choice of a picture.
+		b.putString("mine", mine);
 		b.putString("mode", mode.name());
 	}
 
@@ -390,7 +393,11 @@ public final class Reglages
 	/** Whether Back stays in the settings, rather than returning to the application before. */
 	private boolean inside() {
 		return (
-			looking() || (page == APPS && only != null) || (page == WORKFLOWS && suite != null) || (!wide && page != MENU)
+			looking() ||
+			(page == APPS && only != null) ||
+			(page == WORKFLOWS && suite != null) ||
+			(page == WIDGETS && mine != null) ||
+			(!wide && page != MENU)
 		);
 	}
 
@@ -406,9 +413,10 @@ public final class Reglages
 			return;
 		}
 		boolean one = page == APPS && only != null,
-			steps = page == WORKFLOWS && suite != null;
-		only = suite = null;
-		show(one ? APPS : steps ? WORKFLOWS : MENU);
+			steps = page == WORKFLOWS && suite != null,
+			composed = mine != null;
+		only = suite = mine = null;
+		show(one ? APPS : steps ? WORKFLOWS : composed ? WIDGETS : MENU);
 	}
 
 	private Back back;
@@ -466,6 +474,7 @@ public final class Reglages
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
 		if (i != WORKFLOWS) suite = null;
+		if (i != WIDGETS) mine = null;
 		if (!same) undo.clear();
 		page = i;
 		takeBack();
@@ -644,13 +653,11 @@ public final class Reglages
 				settings.draw(mode, "stats");
 				break;
 			case WIDGETS:
-				WidgetsPage.rows(
-					ui,
+				int room =
 					COLUMN_DP < getResources().getDisplayMetrics().widthPixels / ui.dp
 						? ui.px(COLUMN_DP)
-						: getResources().getDisplayMetrics().widthPixels,
-					again
-				);
+						: getResources().getDisplayMetrics().widthPixels;
+				if (!new ComposedPage(this, ui, room / ui.dp).draw()) WidgetsPage.rows(ui, room, again);
 				break;
 			case GESTURES:
 				gestures();
@@ -1650,6 +1657,14 @@ public final class Reglages
 	private String only;
 	/** The workflow whose steps are shown, or null for their list. */
 	String suite;
+	/** The composed widget that is changed, or null for their list. */
+	String mine;
+
+	/** Shows one composed widget, or all the widgets without one. */
+	void mine(String id) {
+		mine = id;
+		show(WIDGETS);
+	}
 
 	/** Shows the steps of one workflow, or their list without one. */
 	void workflow(String id) {
@@ -2405,6 +2420,10 @@ public final class Reglages
 	@Override
 	protected void onActivityResult(int q, int r, Intent d) {
 		super.onActivityResult(q, r, d);
+		if (q == ComposedPage.ASKED && page == WIDGETS && r == RESULT_OK && d != null && d.getData() != null) {
+			new ComposedPage(this, ui, 0).chosen(d.getData());
+			return;
+		}
 		if (q == MemesPage.ASKED && r == RESULT_OK && d != null) {
 			new MemesPage(this, ui, again).chosen(d);
 			return;

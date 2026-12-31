@@ -57,6 +57,7 @@ const INPUTS = Object.freeze(
 		'{tools.test}/lib/word-questions.cjs',
 		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.lib}/android-app.cjs',
+		'{tools.lib}/colors/oklch.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/app-logo.cjs',
 		'{tools.lib}/platform-stages.cjs',
@@ -78,6 +79,7 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		// The times of the statistics, how long a workflow may wait, and what one may hold.
 		'{ergoptia.shared}/core/timing/data/constants.toml',
+		'{ergoptia.shared}/core/ui/data/web_theme_scale.toml',
 		'{workflows}/catalog/common/steps.json',
 		// Which finger types each key, for the widget of the hands.
 		'{analyzer}/catalog/common/analysis_model.json',

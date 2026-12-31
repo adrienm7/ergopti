@@ -25,6 +25,7 @@ const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
 const { sequences } = require('./sequence-texts.cjs');
 const { texts: workflows } = require('./workflow-texts.cjs');
+const { oklchToHex } = require(repoPaths.abs('tools.lib', 'colors/oklch.cjs'));
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -116,6 +117,8 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 const TYPOGRAPHY = repoPaths.abs('ergoptia.shared', 'hotstrings/data/typography.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+/** The hues that every page of the project names. */
+const HUES = repoPaths.abs('ergoptia.shared', 'core/ui/data/web_theme_scale.toml');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
 const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
@@ -272,6 +275,21 @@ function widgets() {
 	return { ...rest, widgets: shown(all), tips: shown(rest.tips) };
 }
 
+/** The widget its user composes: what this system has of it, and each color it names but that of the theme. */
+function composed() {
+	const { kinds, actions, colors, ...rest } = readJson(touch('composed_widget.json'));
+	const { hue, steps } = parse(fs.readFileSync(HUES, 'utf8')).categories;
+	const here = (list) =>
+		list.map(({ platforms, ...item }) => ({ ...item, here: platforms.includes('android') }));
+	const hex = (name) => {
+		if (!(name in hue)) throw new Error(`composed_widget.json: no hue ${name}`);
+		return oklchToHex(...steps.series.dark, hue[name]);
+	};
+	// The first one, that of the theme, is read on the phone.
+	const hues = colors.slice(1).map(hex);
+	return { ...rest, kinds: here(kinds), actions: here(actions), colors, hues };
+}
+
 /** The finger of each key, for the usual typing with ten of them. */
 const fingers = () => ({
 	keys: Object.entries(readJson(FINGERS).fingerings.standard).map(([code, finger]) => ({
@@ -360,6 +378,7 @@ function sharedClass() {
 			Tuning: tuning(),
 			Texts: texts(),
 			Widgets: widgets(),
+			Composed: composed(),
 			Fingers: fingers()
 		}
 	);

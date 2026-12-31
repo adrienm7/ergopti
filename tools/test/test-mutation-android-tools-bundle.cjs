@@ -53,6 +53,8 @@ plant(
 	`module.exports = require(${JSON.stringify(toolSource('libraries.cjs'))});\n`
 );
 plant('tools.lib/app-logo.cjs', "module.exports = { LOGO: 'logo.svg' };\n");
+// Loaded with the tools, and not asked for anything here.
+plant('tools.lib/colors/oklch.cjs', 'module.exports = {};\n');
 plant(
 	'tools.lib/android-app.cjs',
 	`module.exports = require(${JSON.stringify(require.resolve('../lib/android-app.cjs'))});\n`

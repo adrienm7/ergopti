@@ -13,6 +13,8 @@ final class Example {
 
 	/** Whether the numbers of this widget come from the statistics. */
 	static boolean has(String widget) {
+		// Each figure of a composed one says itself that it is not there.
+		if (widget.equals(Composed.WIDGET)) return false;
 		for (String read : Shared.Widgets.WIDGETS_READS[Widgets.index(widget)])
 			if (Arrays.asList("days", "hours", Tally.KEYS, Tally.LANGUAGES, Tally.APPS).contains(read)) return true;
 		return false;

@@ -81,6 +81,23 @@ final class Face {
 		c.drawRoundRect(0, 0, w, h, r, r, pen);
 	}
 
+	/** A picture over the whole widget, its middle where the shapes differ. */
+	void picture(android.graphics.Bitmap b) {
+		float times = Math.max(w / b.getWidth(), h / b.getHeight());
+		android.graphics.Matrix m = new android.graphics.Matrix();
+		m.setScale(times, times);
+		m.postTranslate((w - b.getWidth() * times) / 2, (h - b.getHeight() * times) / 2);
+		android.graphics.BitmapShader s = new android.graphics.BitmapShader(
+			b,
+			Shader.TileMode.CLAMP,
+			Shader.TileMode.CLAMP
+		);
+		s.setLocalMatrix(m);
+		Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+		p.setShader(s);
+		c.drawRoundRect(0, 0, w, h, ROUND, ROUND, p);
+	}
+
 	// ----- Texts -----
 
 	private void font(float size, int weight) {
@@ -143,6 +160,19 @@ final class Face {
 			text(all.get(i) + (cut ? "…" : ""), x, y + i * lead, size, color, weight, START, max);
 		}
 		return Math.min(lines, all.size()) * lead;
+	}
+
+	/** How many lines a text takes. */
+	int count(String s, float size, int weight, float max) {
+		return lines(s, size, weight, max).size();
+	}
+
+	/** A text over at most so many lines, the last one holding all that is left. */
+	String[] split(String s, float size, int weight, float max, int lines) {
+		java.util.List<String> all = lines(s, size, weight, max);
+		String[] l = all.subList(0, lines).toArray(new String[0]);
+		for (int i = lines; i < all.size(); i++) l[lines - 1] += " " + all.get(i);
+		return l;
 	}
 
 	private java.util.List<String> lines(String text, float size, int weight, float max) {

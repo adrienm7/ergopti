@@ -110,6 +110,11 @@ final class Widgets {
 		draw(c, o.widget);
 	}
 
+	/** What the next widget of this kind begins with; those already there stay as they are. */
+	static void next(Context c, Choice o) {
+		file(c).edit().putString(o.widget, o.write()).apply();
+	}
+
 	static void added(Context c, String widget, int[] ids) {
 		SharedPreferences.Editor e = file(c).edit();
 		for (int id : ids)
@@ -176,7 +181,9 @@ final class Widgets {
 		try {
 			JSONObject d;
 			int i = index(o.widget);
-			if (Shared.Widgets.WIDGETS_PRIVATE[i] && locked(c)) d = new JSONObject().put(Figures.STATE, Figures.LOCKED);
+			// It hides its private parts alone.
+			if (o.widget.equals(Composed.WIDGET)) d = Composed.shows(c, o.made, f, locked(c));
+			else if (Shared.Widgets.WIDGETS_PRIVATE[i] && locked(c)) d = new JSONObject().put(Figures.STATE, Figures.LOCKED);
 			else if (Example.has(o.widget)) {
 				d = f.of(o.widget, o);
 				// The largest dashboard has the hours too.
@@ -197,6 +204,19 @@ final class Widgets {
 
 	/** The theme a widget wears, by day or by night. */
 	static Tones tones(Context c, Choice o) {
+		if (o.widget.equals(Composed.WIDGET)) {
+			JSONObject d = Composed.of(c, o.made);
+			Palette p = Palette.of(c, Palette.theme(c));
+			int accent = d == null ? 0 : Composed.accent(d);
+			return Tones.of(
+				p.back,
+				p.top,
+				p.key,
+				p.ink,
+				accent == 0 ? p.accent : accent,
+				d == null ? o.transparency : d.optInt(Composed.TRANSPARENCY)
+			);
+		}
 		boolean night = Palette.night(c);
 		String theme = o.color.equals("theme")
 			? Palette.theme(c)
@@ -276,7 +296,8 @@ final class Widgets {
 			R.id.widget_night,
 			Faces.draw(c, say, o, d, tones(lit(c, true, true), o), w, h, dp, text).picture
 		);
-		touch(c, v, o, d, s.size, (Shared.Widgets.LOOK_HEADER * screen.density * w) / s.w);
+		if (s.touched != null) buttons(c, v, s, (screen.density * w) / s.w);
+		else touch(c, v, o, d, s.size, (Shared.Widgets.LOOK_HEADER * screen.density * w) / s.w);
 		return v;
 	}
 
@@ -349,6 +370,34 @@ final class Widgets {
 		}
 	}
 
+	/** The buttons of a composed widget, each above its drawing; elsewhere a touch opens the page where it is changed. */
+	private static void buttons(Context c, RemoteViews v, Faces.Shown s, float dp) {
+		v.setOnClickPendingIntent(R.id.widget_root, page(c, Reglages.WIDGETS));
+		v.removeAllViews(R.id.widget_rows);
+		v.setViewPadding(
+			R.id.widget_rows,
+			Math.round(s.touched[0] * dp),
+			Math.round(s.touched[1] * dp),
+			Math.round(s.touched[2] * dp),
+			Math.round(s.touched[3] * dp)
+		);
+		List<JSONObject> all = s.buttons;
+		for (int i = 0; i < all.size(); i += s.columns) {
+			RemoteViews row = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+			for (int k = i; k < i + s.columns; k++) {
+				RemoteViews cell = new RemoteViews(c.getPackageName(), R.layout.widget_cell);
+				String act = all.get(k).optString(Composed.ACTION);
+				cell.setContentDescription(R.id.widget_cell, all.get(k).optString(Composed.LABEL));
+				cell.setOnClickPendingIntent(
+					R.id.widget_cell,
+					act.equals("copy") ? asks(c, COPY, all.get(k).optString(Composed.VALUE)) : shortcut(c, act)
+				);
+				row.addView(R.id.widget_row, cell);
+			}
+			v.addView(R.id.widget_rows, row);
+		}
+	}
+
 	/** What each touch asks has a number of its own, or Android would take it for another one. */
 	private static PendingIntent asks(Context c, String action, String with) {
 		return PendingIntent.getBroadcast(
@@ -383,6 +432,7 @@ final class Widgets {
 
 	static PendingIntent shortcut(Context c, String id) {
 		if (id.equals("dictation")) return pad(c, Notepad.DICTATE);
+		if (id.equals("stats")) return page(c, Reglages.STATS);
 		if (id.equals("clips")) return page(c, Reglages.CLIPS);
 		if (id.equals("exercise")) return practice(c);
 		if (id.equals("settings")) return page(c, Reglages.MENU);
@@ -409,6 +459,7 @@ final class Widgets {
 		if (to.equals("exercise")) return practice(c);
 		if (to.equals("note")) return pad(c, Notepad.WRITE);
 		if (to.equals("dictation")) return pad(c, Notepad.DICTATE);
+		if (to.equals("composed")) return page(c, Reglages.WIDGETS);
 		if (to.equals("keyboards")) return pad(c, Notepad.CHOOSE);
 		if (to.equals("wear")) return asks(c, THEME, "");
 		if (to.equals("tip")) {

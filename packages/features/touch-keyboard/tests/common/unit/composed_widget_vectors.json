@@ -561,6 +561,25 @@
 				]
 			},
 			"refused": "command"
+		},
+		{
+			"name": "a field of the description nobody knows",
+			"description": {
+				"schema": 1,
+				"id": "a1b2c3d4",
+				"name": "Mon widget",
+				"size": "4x2",
+				"color": "theme",
+				"transparency": 0,
+				"parts": [
+					{
+						"kind": "figure",
+						"metric": "speed"
+					}
+				],
+				"script": "rm"
+			},
+			"refused": "script"
 		}
 	],
 	"shown": [

@@ -286,7 +286,7 @@ const COUNTED = ['days', 'hours', 'keys', 'languages', 'apps'];
 const PHONES = ['android', 'ios'];
 const widgetIds = widgets.widgets.map(({ id }) => id);
 assert.equal(new Set(widgetIds).size, widgetIds.length, 'widgets.json: an id twice');
-for (const { id, group, sizes, counts, options, platforms, reads } of widgets.widgets) {
+for (const { id, group, sizes, counts, options, platforms, reads, opens } of widgets.widgets) {
 	assert.ok(widgets.groups.includes(group), `widgets.json: ${id} has no group « ${group} »`);
 	assert.ok(sizes.length > 0 && sizes.every((size) => SIZES.includes(size)), `${id}: sizes`);
 	assert.ok(counts === '' || reads.includes(counts), `${id} counts what it does not read`);
@@ -298,7 +298,8 @@ for (const { id, group, sizes, counts, options, platforms, reads } of widgets.wi
 			`widgets.json: ${id} on ${phone} needs its place or its reason, not both`
 		);
 	const states = vectors.cases.filter((it) => it.widget === id).map(({ expect }) => expect.state);
-	if (reads.some((it) => COUNTED.includes(it)))
+	// What a composed one shows is held by the cases of its parts, below.
+	if (opens !== 'composed' && reads.some((it) => COUNTED.includes(it)))
 		for (const state of ['ready', 'empty'])
 			assert.ok(states.includes(state), `widget_vectors.json: ${id} has no case ${state}`);
 }
@@ -333,6 +334,11 @@ assert.deepEqual(
 	composed.rooms.map(({ size }) => size),
 	composed.sizes,
 	'composed_widget.json: a size without its rooms'
+);
+assert.deepEqual(
+	widgets.widgets.filter(({ opens }) => opens === 'composed').map(({ sizes }) => sizes),
+	[composed.sizes],
+	'one widget shows the composed ones, in all their sizes'
 );
 for (const { id, most } of composed.kinds)
 	for (const room of composed.rooms)
