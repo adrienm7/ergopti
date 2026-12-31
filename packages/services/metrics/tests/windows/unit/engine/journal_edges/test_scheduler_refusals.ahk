@@ -25,7 +25,8 @@ _KSR_Identity(Results*) {
 
 _KSR_NoIdentity() {
 	AssertEqual("1824 CoCreateGuid failed", _KSR_Identity(1824), "a number only this computer would know is refused")
-	AssertEqual("StringFromGUID2 failed", _KSR_Identity(0, 0), "one that cannot be written is no name")
+	for Written in [0, 1, 38]
+		AssertEqual("StringFromGUID2 failed", _KSR_Identity(0, Written), "one that is not written whole is no name: " . Written)
 }
 Test("Scheduler refusals: files without a sure owner are never named (scheduler-identity)", _KSR_NoIdentity)
 
@@ -41,18 +42,18 @@ _KSR_Purges(Home) {
 }
 Test("Scheduler refusals: purges that cannot be listed are said (scheduler-purges)", PrefetchHome_Run.Bind(_KSR_Purges))
 
-; Three keys of a layout: a circumflex that waits for its letter, a dead key of
-; which Windows gives no sign, and a letter.
+; Four keys of a layout: a circumflex that waits for its letter, a dead key of which
+; Windows gives no sign, a letter, and one whose own number has the bit of a dead key.
 _KSR_DeadKeys() {
 	Layout := 0
 	; The call arrives as an address: what it asks tells the key from its sign.
 	Answer(Address, Types*) {
-		static Signs := Map(16, 0x8000805E, 17, 0x80000000, 18, 0x61)
+		static Signs := Map(16, 0x8000805E, 17, 0x80000000, 18, 0x61, 19, 0x805F)
 		Layout := Types[6]
 		return Types[4] = 3 ? (Signs.Has(Types[2]) ? Types[2] : 0) : Signs[Types[2]]
 	}
 	Labels := StandIns_Run([DllCall, Answer, KS_ResolveKeyboardLayout, (*) => 7], () => KLPF_SystemKeycodeLayout())
-	AssertEqual(_WKB_Text(Map("16", "^", "18", "a")), _WKB_Text(Labels), "the sign alone, and no key without one")
+	AssertEqual(_WKB_Text(Map("16", "^", "18", "a", "19", Chr(0x805F))), _WKB_Text(Labels), "the sign alone, and no key without one")
 	AssertEqual(7, Layout, "of the layout in use")
 }
 Test("Scheduler refusals: a dead key is named by its sign (scheduler-dead-key)", _KSR_DeadKeys)
@@ -64,5 +65,8 @@ _KSR_Forgotten(Home) {
 	KLPF_LAST_JSON["another store"] := "its words"
 	AssertEqual(1, KLPF_ForgetPurged(Home.Root))
 	AssertEqual(_WKB_Text(Map("another store", "its words")), _WKB_Text(KLPF_LAST_JSON), "nothing of the purged history stays in memory")
+	KLPF_LAST_JSON[KLPF_PrefetchPath("apps", Home.Root)] := "typed words"
+	AssertEqual(1, KLPF_ForgetPurged(Home.Root), "one page alone was read")
+	AssertEqual(_WKB_Text(Map("another store", "its words")), _WKB_Text(KLPF_LAST_JSON))
 }
 Test("Scheduler refusals: a purge empties the reads kept in memory (scheduler-forgotten)", PrefetchHome_Run.Bind(_KSR_Forgotten))

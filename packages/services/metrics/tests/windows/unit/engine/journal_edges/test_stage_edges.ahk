@@ -51,12 +51,13 @@ _PXS_NoSuchProcess(Home) {
 	Folder := Home.Root . "in", Id := "12345678-1234-1234-1234-123456789abc"
 	Mount(Pid) => Folder . "\ergopti_metrics_range_typing.stage." . Pid . "." . Id . ".1.json.mount"
 	Stage(Pid) => Folder . "\ergopti_metrics_prefetch_v3_" . Format("{:064}", 1) . "_typing.json.stage." . Pid . "." . Id . ".1"
+	Read(Pid) => Folder . "\ergopti_studio_ngrams.stage." . Pid . "." . Id . ".1.json"
 	DirCreate(Folder)
 	for Pid in [_PXS_DEAD, "4294967296", "9999999999"]
-		DirCreate(Mount(Pid)), FileAppend("x", Mount(Pid) . "\range.json"), FileAppend("x", Stage(Pid))
-	AssertEqual("1 1", KLPF_ReapOrphanRangeMounts(Folder) . " " . KLPF_ReapOrphanPrefetchStages(Folder))
-	Left(Pid) => (DirExist(Mount(Pid)) ? 1 : 0) . FSExists(Stage(Pid))
-	AssertEqual("00 11 11", Left(_PXS_DEAD) . " " . Left("4294967296") . " " . Left("9999999999"))
+		DirCreate(Mount(Pid)), FileAppend("x", Mount(Pid) . "\range.json"), FileAppend("x", Stage(Pid)), FileAppend("x", Read(Pid))
+	AssertEqual("1 1 1", KLPF_ReapOrphanRangeMounts(Folder) . " " . KLPF_ReapOrphanPrefetchStages(Folder) . " " . KLPF_ReapOrphanPrivateReads(Folder))
+	Left(Pid) => (DirExist(Mount(Pid)) ? 1 : 0) . FSExists(Stage(Pid)) . FSExists(Read(Pid))
+	AssertEqual("000 111 111", Left(_PXS_DEAD) . " " . Left("4294967296") . " " . Left("9999999999"))
 }
 Test("Stage edges: a file of no possible process is left alone (stage-edge-number)", PrefetchHome_Run.Bind(_PXS_NoSuchProcess))
 

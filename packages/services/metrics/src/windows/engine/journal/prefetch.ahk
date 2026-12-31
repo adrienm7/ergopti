@@ -66,13 +66,14 @@ KLPF_PrefetchPath(which, metrics_dir, HashFn := CryptoSha256) {
 ; The monotonic generation is the ownership fence: a cancelled/late worker can
 ; finish, but can never replace a newer dashboard result.
 KLPF_NewOwnerId() {
+	static WHOLE_LENGTH := 39 ; "{…}" and the character that ends it
 	Guid := Buffer(16, 0)
 	Result := DllCall("Ole32\CoCreateGuid", "Ptr", Guid.Ptr, "HRESULT")
 	if Result != 0
 		throw OSError(Result, "CoCreateGuid failed")
-	TextBuffer := Buffer(78, 0)
+	TextBuffer := Buffer(WHOLE_LENGTH * 2, 0)
 	if DllCall("Ole32\StringFromGUID2", "Ptr", Guid.Ptr,
-		"Ptr", TextBuffer.Ptr, "Int", 39, "Int") <= 0
+		"Ptr", TextBuffer.Ptr, "Int", WHOLE_LENGTH, "Int") != WHOLE_LENGTH
 		throw Error("StringFromGUID2 failed")
 	return StrReplace(StrReplace(StrGet(TextBuffer, "UTF-16"), "{"), "}")
 }
@@ -2054,7 +2055,7 @@ KLPF_SystemKeycodeLayout() {
 				; resting form (¨, ^), not the composed accent.
 				if (raw & 0x80000000)
 						cp := cp & 0x7FFF
-				if (cp <= 0)
+				if !cp
 						continue
 				out[String(sc)] := Chr(cp)
 		}
