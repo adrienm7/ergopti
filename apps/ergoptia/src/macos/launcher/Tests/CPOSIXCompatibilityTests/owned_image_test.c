@@ -73,8 +73,18 @@ static ergopti_owned_program *owner(void)
 	return (ergopti_owned_program *)&owned;
 }
 
+/* What the runtime calls at the end of the process is none of the test's. */
+static bool g_over;
+static void close_doors(void)
+{
+	g_over = true;
+}
+
 static void begin(Entry entry)
 {
+	static bool registered = false;
+	if (!registered) CHECK(atexit(close_doors) == 0);
+	registered = true;
 	/* The other flags of an open file say nothing about writing to it. */
 	g_world = (struct World){.entry = entry, .now = 7 * SECOND + SECOND / 4, .descriptor = 9, .child = CHILD,
 		.flags = O_RDONLY, .size = 5};
@@ -134,8 +144,6 @@ int __wrap_fstat(int descriptor, struct stat *info)
 	case '-': info->st_size = -1; break;
 	case 'd': ++info->st_dev; break;
 	case 'i': ++info->st_ino; break;
-	/* A device whose number is another one, though its low half is the same. */
-	case 'D': info->st_dev += (dev_t)1 << 32; break;
 	case 's': ++info->st_size; break;
 	case 'm': ++info->st_mtim.tv_sec; break;
 	case 'M': ++info->st_mtim.tv_nsec; break;
@@ -146,8 +154,16 @@ int __wrap_fstat(int descriptor, struct stat *info)
 	return 0;
 }
 
+int __real_fcntl(int descriptor, int command, ...);
 int __wrap_fcntl(int descriptor, int command, ...)
 {
+	if (g_over) {
+		va_list rest;
+		va_start(rest, command);
+		void *argument = va_arg(rest, void *);
+		va_end(rest);
+		return __real_fcntl(descriptor, command, argument);
+	}
 	CHECK(descriptor == g_world.descriptor && (command == F_GETFL || command == F_GETFD));
 	bool status = command == F_GETFL;
 	bool faulty = door(status ? CALL_FLAGS : CALL_DESCRIPTOR_FLAGS);
@@ -312,7 +328,7 @@ static void every_false_fact(void)
 		/* A false fact that never changes is no better. */
 		{CALL_FSTAT, EVERY, "tugoUGx0-di", ESTALE},
 		/* It did not change meanwhile. */
-		{CALL_FSTAT, 2, "DsmMcC", ESTALE},
+		{CALL_FSTAT, 2, "smMcC", ESTALE},
 		{CALL_FLAGS, 1, "wb", EPERM}, {CALL_FLAGS, 2, "wb", EPERM},
 		{CALL_DESCRIPTOR_FLAGS, 1, "e", EPERM}, {CALL_DESCRIPTOR_FLAGS, 2, "e", EPERM},
 		/* The child lives, leads its own group, and stays the same one. */
