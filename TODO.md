@@ -262,9 +262,9 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       tap-hold, clipboard, dictionary, keyboard, the statistics windows) and the tests of the drivers. Each move
       brings its gates and its locales beside the code that shows them, under a gate that refuses the same text in two
       folders.
-- [ ] **Sort `tools/build` (330 files at its root) and `tools/diagnostics` (440) into folders,** then `tools/test` (1,658) by
-      area. The branch `reorg/tools-build-diagnostics` replayed the paths; the builds on a real Mac and Windows were
-      not run.
+- [ ] **Sort `tools/test` (1,658 files at its root) by area,** with `npm run replay:moves -- --group tools-test`, once
+      the mutation campaign has ended. `test:tool-roots` refuses a new file that has no folder and no row. The build
+      tools and the diagnostics are sorted; their builds on a real Mac and Windows were not run.
 - [ ] **Runtime module roots through the module mount:** `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` stay out
       of `movable`, since the drivers reach them by module name. Add each id in the commit where its Windows and macOS
       drill gates pass.

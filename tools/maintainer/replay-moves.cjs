@@ -29,6 +29,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { parseMap, planSplit } = require('../lib/modules/path-moves.cjs');
+const { ROOTS, homelessFiles } = require('../lib/modules/tool-roots.cjs');
 const {
 	applyEdits,
 	carryDerivedPins,
@@ -106,13 +107,17 @@ const stageAll = () => git('add', '-A', '--', '.');
  * A split group: its command and where each file stands afterward.
  * @param {object} group
  * @returns {{command: string[], target: (rel: string) => string}}
+ * @throws {Error} When a file of a tool folder the group sorts has no row.
  */
 function splitOf(group) {
 	const map = path.join(MOVES, group.map);
-	const { places } = planSplit(
-		parseMap(fs.readFileSync(map, 'utf8')),
-		gitPaths(ROOT, ['ls-files', '-z'])
-	);
+	const rows = parseMap(fs.readFileSync(map, 'utf8'));
+	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
+	const sorted = ROOTS.filter((root) => rows.some(({ from }) => path.posix.dirname(from) === root));
+	const homeless = homelessFiles(tracked, rows, sorted);
+	if (homeless.length)
+		throw new Error(`No row of ${group.map} places:\n  ${homeless.join('\n  ')}`);
+	const { places } = planSplit(rows, tracked);
 	return {
 		command: [path.join(__dirname, 'split-folder.cjs'), '--map', map, '--helpers', HELPERS],
 		target: (rel) => places.get(rel) ?? rel

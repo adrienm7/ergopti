@@ -1533,6 +1533,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-replay-moves.cjs"],
 			"repro": "npm run test:replay-moves"
+		},
+		{
+			"id": "tool-roots",
+			"ordinal": 1482,
+			"name": "every tool stands in the folder of its subject, and a README says what each folder holds",
+			"cmd": "node",
+			"args": ["tools/test/structure/test-tool-roots.cjs"],
+			"repro": "npm run test:tool-roots"
 		}
 	]
 }
