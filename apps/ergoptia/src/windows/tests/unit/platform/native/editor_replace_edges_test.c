@@ -39,6 +39,10 @@ static void WINAPI slept(DWORD ms);
 static BOOL WINAPI held(DWORD flags, LPCWSTR address, HMODULE *module);
 static BOOL WINAPI let_go(HMODULE module);
 static void WINAPI ended(HMODULE module, DWORD code);
+static void WINAPI locked(PSRWLOCK lock);
+static void WINAPI unlocked(PSRWLOCK lock);
+static void WINAPI shared(PSRWLOCK lock);
+static void WINAPI unshared(PSRWLOCK lock);
 #define OpenProcess the_process
 #define CreateEventW made_event
 #define CreateThread made_thread
@@ -59,6 +63,10 @@ static void WINAPI ended(HMODULE module, DWORD code);
 #define GetModuleHandleExW held
 #define FreeLibrary let_go
 #define FreeLibraryAndExitThread ended
+#define AcquireSRWLockExclusive locked
+#define ReleaseSRWLockExclusive unlocked
+#define AcquireSRWLockShared shared
+#define ReleaseSRWLockShared unshared
 #include "editor_replace.c"
 #undef HeapAlloc
 #undef HeapFree
@@ -84,8 +92,10 @@ static struct {
 	LONG_PTR style;
 	DWORD thread, window_pid, control_pid;
 	HWND front, focus;
-	bool child, alive, no_gui;
+	bool child, alive, no_gui, control_gone;
 } g_editor;
+/* The program the editor belongs to. */
+static DWORD g_pid = PID;
 
 /* What happens to the editor, and before which message or which wait. */
 typedef enum Trouble {
@@ -96,6 +106,13 @@ typedef enum Trouble {
 static Trouble g_trouble;
 static int g_trouble_at;
 static int g_messages;
+static DWORD g_refusal = ERROR_ACCESS_DENIED;
+/* Runs before each message, or each time the worker looks who is in front, with its number. */
+static void (*g_on_message)(int number);
+static void (*g_on_look)(int number);
+static int g_looks;
+/* How many times the replacement was said to be ready. */
+static int g_ready;
 /* The number of the message that first touched the document, or 0. */
 static int g_touched;
 
@@ -122,12 +139,12 @@ static void open_editor(const wchar_t *kind, const wchar_t *text, DWORD caret)
 	g_editor.start = g_editor.end = caret;
 	g_editor.kind = kind;
 	g_editor.thread = THREAD;
-	g_editor.window_pid = g_editor.control_pid = PID;
+	g_editor.window_pid = g_editor.control_pid = g_pid;
 	g_editor.front = WINDOW;
 	g_editor.focus = CONTROL;
 	g_editor.child = g_editor.alive = true;
 	g_trouble = NOTHING;
-	g_trouble_at = g_messages = g_touched = 0;
+	g_trouble_at = g_messages = g_touched = g_looks = g_ready = 0;
 }
 
 static void trouble(void)
@@ -165,16 +182,19 @@ static LRESULT WINAPI sent(HWND window, UINT message, WPARAM word, LPARAM pointe
 	bool troubled = ++g_messages == g_trouble_at;
 	if (troubled) {
 		if (g_trouble == REFUSED_MESSAGE) {
-			SetLastError(ERROR_ACCESS_DENIED);
+			SetLastError(g_refusal);
 			return 0;
 		}
 		if (g_trouble == SILENT_MESSAGE) return 0;
 		trouble();
 	}
+	if (g_on_message != NULL) g_on_message(g_messages);
 	size_t length = wcslen(g_editor.text);
 	*result = 1;
 	switch (message) {
 	case WM_GETTEXTLENGTH:
+		/* Windows asks for two zeros. */
+		CHECK(word == 0 && pointer == 0);
 		*result = length;
 		break;
 	case WM_GETTEXT:
@@ -215,10 +235,17 @@ static LRESULT WINAPI sent(HWND window, UINT message, WPARAM word, LPARAM pointe
 static DWORD WINAPI thread_of(HWND window, LPDWORD pid)
 {
 	CHECK(window == WINDOW || window == CONTROL);
+	/* Of a window that is gone, Windows says nothing and writes nothing. */
+	if (window == CONTROL && g_editor.control_gone) return 0;
 	*pid = window == WINDOW ? g_editor.window_pid : g_editor.control_pid;
 	return g_editor.thread;
 }
-static HWND WINAPI in_front(void) { return g_editor.front; }
+static HWND WINAPI in_front(void)
+{
+	++g_looks;
+	if (g_on_look != NULL) g_on_look(g_looks);
+	return g_editor.front;
+}
 static BOOL WINAPI focus_of(DWORD thread, PGUITHREADINFO info)
 {
 	CHECK(info->cbSize == sizeof(*info) && thread == g_editor.thread);
@@ -260,7 +287,7 @@ static ULONGLONG g_now;
 
 static HANDLE WINAPI the_process(DWORD access, BOOL inherit, DWORD pid)
 {
-	CHECK(access == SYNCHRONIZE && !inherit && pid == PID);
+	CHECK(access == SYNCHRONIZE && !inherit && pid == g_pid);
 	if (g_missing == NO_PROCESS) return NULL;
 	++g_open;
 	return PROCESS;
@@ -310,33 +337,63 @@ static DWORD WINAPI waited(HANDLE handle, DWORD ms)
 		return g_running ? WAIT_TIMEOUT : WAIT_OBJECT_0;
 	}
 	CHECK(handle == DECISION && ms == 1000);
+	++g_ready;
 	if (g_when_ready != NULL) g_when_ready();
 	return g_decided ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
 }
+enum { LEAD = 32 };
 static LPVOID WINAPI allocated(HANDLE heap, DWORD flags, SIZE_T bytes)
 {
 	CHECK(flags == HEAP_ZERO_MEMORY);
 	if (++g_block == g_no_block_at) return NULL;
 	++g_blocks;
-	/* The end of each block is guarded: one unit too many is seen when it is freed. */
-	char *block = HeapAlloc(heap, flags, bytes + 24);
+	/* The end of each block is guarded: one unit too many is seen when it is freed. The guard
+	 * differs from one block to the next, so that copying one over another is seen too. */
+	static unsigned char mark = 0x20;
+	mark = mark == 0x7E ? 0x21 : (unsigned char)(mark + 1);
+	char *block = HeapAlloc(heap, flags, bytes + LEAD + 8);
 	CHECK(block != NULL);
 	*(SIZE_T *)block = bytes;
-	memset(block + 16 + bytes, 0x5A, 8);
-	return block + 16;
+	block[8] = (char)mark;
+	/* What stands before the text could pass for its beginning. */
+	wmemset((wchar_t *)(block + 16), L'b', (LEAD - 16) / sizeof(wchar_t));
+	memset(block + LEAD + bytes, mark, 8);
+	return block + LEAD;
 }
 static BOOL WINAPI released(HANDLE heap, DWORD flags, LPVOID memory)
 {
 	CHECK(flags == 0 && memory != NULL);
-	char *block = (char *)memory - 16;
+	char *block = (char *)memory - LEAD;
 	SIZE_T bytes = *(SIZE_T *)block;
-	for (int at = 0; at < 8; ++at) CHECK(block[16 + bytes + at] == 0x5A);
+	for (int at = 0; at < 8; ++at) CHECK(block[LEAD + bytes + at] == block[8]);
 	--g_blocks;
 	/* What is read after this is no text any more. */
-	memset(block, 0xDD, bytes + 24);
+	memset(block, 0xDD, bytes + LEAD + 8);
 	return HeapFree(heap, flags, block);
 }
 static ULONGLONG WINAPI now(void) { return g_now; }
+/* The lock: Windows raises an error when it is given back without being held. */
+static int g_held;
+static void WINAPI locked(PSRWLOCK lock)
+{
+	CHECK(lock == &g_editor_lock && g_held == 0);
+	g_held = 1;
+}
+static void WINAPI unlocked(PSRWLOCK lock)
+{
+	CHECK(lock == &g_editor_lock && g_held == 1);
+	g_held = 0;
+}
+static void WINAPI shared(PSRWLOCK lock)
+{
+	CHECK(lock == &g_editor_lock && g_held == 0);
+	g_held = 2;
+}
+static void WINAPI unshared(PSRWLOCK lock)
+{
+	CHECK(lock == &g_editor_lock && g_held == 2);
+	g_held = 0;
+}
 static void WINAPI slept(DWORD ms)
 {
 	CHECK(ms == 5);
@@ -369,13 +426,17 @@ static void WINAPI ended(HMODULE module, DWORD code)
 
 static int32_t begin(const wchar_t *deleted, const wchar_t *inserted)
 {
-	return ErgoptiEditor_Begin(TOKEN, (uint64_t)(uintptr_t)WINDOW, (uint64_t)(uintptr_t)CONTROL, PID,
+	return ErgoptiEditor_Begin(TOKEN, (uint64_t)(uintptr_t)WINDOW, (uint64_t)(uintptr_t)CONTROL, g_pid,
 		(const uint16_t *)deleted, (const uint16_t *)inserted);
 }
 static uint32_t phase_of(uint32_t *error)
 {
 	uint32_t phase = 0, told = 0;
 	CHECK(ErgoptiEditor_Poll(TOKEN, &phase, &told) == ERGOPTI_NAV_STATUS_OK);
+	/* Asking changes nothing: a second look sees the same. */
+	uint32_t phase_again = 0, told_again = 0;
+	CHECK(ErgoptiEditor_Poll(TOKEN, &phase_again, &told_again) == ERGOPTI_NAV_STATUS_OK);
+	CHECK(phase_again == phase && told_again == told);
 	if (error != NULL) *error = told;
 	return phase;
 }
@@ -534,8 +595,16 @@ static void not_the_editor_any_more(void)
 		g_trouble = what;
 		trouble();
 		CHECK(run(NULL) == ERGOPTI_EDITOR_REFUSED);
-		CHECK(g_messages == 0 && wcscmp(g_editor.text, L"so btw no") == 0);
+		/* Nothing was asked of it, and the caller was never told it could go on. */
+		CHECK(g_messages == 0 && g_ready == 0 && wcscmp(g_editor.text, L"so btw no") == 0);
 	}
+	/* The editor closes as it is looked at: its place is no program's, not even that of number 1. */
+	ROW("an editor that is gone");
+	g_pid = 1;
+	open_editor(L"Edit", L"so btw no", 6);
+	CHECK(begin(L"btw", L"by the way") == ERGOPTI_NAV_STATUS_OK);
+	g_editor.control_gone = true;
+	CHECK(run(NULL) == ERGOPTI_EDITOR_REFUSED && g_messages == 0);
 }
 
 /* ========================== */
@@ -584,6 +653,34 @@ static void only_with_consent(void)
 	}
 }
 
+/* Once the user leaves, the editor is asked nothing more. */
+static void agree_and_leave(void)
+{
+	agree();
+	g_editor.front = (HWND)HANDLE_OF(0x11);
+}
+/* A yes is taken once: what is said afterwards comes too late, at each step. */
+static void too_late(int message)
+{
+	if (message <= PREPARED) return;
+	bool writing = message >= SELECTED;
+	CHECK(phase_of(NULL) == (writing ? ERGOPTI_EDITOR_EMITTING : ERGOPTI_EDITOR_READY));
+	const int32_t answer = writing ? ERGOPTI_NAV_STATUS_OWNER_MISMATCH : ERGOPTI_NAV_STATUS_INVALID_STATE;
+	CHECK(ErgoptiEditor_Decide(TOKEN, 0) == answer && ErgoptiEditor_Decide(TOKEN, 1) == answer);
+}
+static void after_the_yes(void)
+{
+	g_when_ready = agree_and_leave;
+	open_editor(L"Edit", L"btw", 3);
+	CHECK(begin(L"btw", L"x") == ERGOPTI_NAV_STATUS_OK && run(NULL) == ERGOPTI_EDITOR_REFUSED);
+	CHECK(g_messages == PREPARED);
+	g_when_ready = agree;
+	g_on_message = too_late;
+	open_editor(L"Edit", L"btw", 3);
+	CHECK(begin(L"btw", L"x") == ERGOPTI_NAV_STATUS_OK && run(NULL) == ERGOPTI_EDITOR_SUCCESS);
+	CHECK(g_messages == LAST);
+}
+
 /* ============================================ */
 /* ======= 5/ A character not there yet ======= */
 /* ============================================ */
@@ -619,6 +716,7 @@ static void a_character_not_there_yet(void)
 		/* No beginning is there: nothing says the caret stands where the user typed. */
 		{"a word of one letter", L"", 0, L"b", 1, L"b", 1, ERGOPTI_EDITOR_REFUSED, L"", 0},
 		{"a word of one picture", L"", 0, L"\xD83D\xDE00", 1, L"\xD83D\xDE00", 2, ERGOPTI_EDITOR_REFUSED, L"", 0},
+		{"a word of one picture, half there", L"\xD83D", 1, L"\xD83D\xDE00", 1, L"\xD83D\xDE00", 2, ERGOPTI_EDITOR_REFUSED, L"\xD83D", 0},
 		{"two letters missing", L"so b no", 4, L"btw", 1, L"so btw no", 6, ERGOPTI_EDITOR_REFUSED, L"so b no", 0},
 		{"too near the start", L"t", 1, L"btw", 1, L"btw", 3, ERGOPTI_EDITOR_REFUSED, L"t", 0},
 		{"a caret outside", L"bt", 3, L"btw", 1, L"btw", 3, ERGOPTI_EDITOR_REFUSED, L"bt", 0},
@@ -682,6 +780,84 @@ static void leaving_while_it_waits(void)
 			}
 			CHECK(phase == ERGOPTI_EDITOR_REFUSED && g_touched == 0);
 		}
+}
+
+/* A first look that fails is not tried again when there is no character to wait for. */
+static void nothing_to_wait_for(void)
+{
+	static const wchar_t *const words[] = {L"", L"w", L"\xD83D\xDE00"};
+	g_when_ready = agree;
+	/* The number of this error is 1: asked twice, it is told twice. */
+	g_refusal = ERROR_INVALID_FUNCTION;
+	for (size_t index = 0; index < ARRAYSIZE(words); ++index) {
+		ROW("word %zu", index);
+		open_editor(L"Edit", words[index], (DWORD)wcslen(words[index]));
+		g_trouble = REFUSED_MESSAGE;
+		g_trouble_at = 1;
+		CHECK(begin(words[index], L"X") == ERGOPTI_NAV_STATUS_OK);
+		uint32_t error = 99;
+		CHECK(run(&error) == ERGOPTI_EDITOR_REFUSED && error == ERROR_INVALID_FUNCTION);
+		CHECK(g_messages == 1 && g_ready == 0 && wcscmp(g_editor.text, words[index]) == 0);
+	}
+}
+
+/* The user leaves at one look of the worker, and may be back at the next. */
+static int g_leaves_at, g_back_at, g_erases_at;
+static void leaves_and_comes_back(int look)
+{
+	if (look == g_erases_at) {
+		write_text(L"so bt no");
+		g_editor.start = g_editor.end = 5;
+	}
+	if (look == g_leaves_at) g_editor.front = (HWND)HANDLE_OF(0x11);
+	if (look == g_back_at) g_editor.front = WINDOW;
+}
+
+/* The last message of the waiting: the character is there, the user is not. */
+static void leaves_again(int message)
+{
+	if (message == 12) g_editor.front = (HWND)HANDLE_OF(0x11);
+}
+
+/* Nothing of a first look is left when the second one is made, however either ends. */
+static void two_looks(void)
+{
+	g_when_ready = agree;
+	g_while_waiting = it_shows;
+	g_shows = L"so btw no";
+	g_shows_caret = 6;
+	g_shows_at = 1;
+	for (int at = 1; at <= 3; ++at) {
+		ROW("the text could not be read at message %d", at);
+		open_editor(L"Edit", L"so bt no", 5);
+		g_naps = 0;
+		g_trouble = REFUSED_MESSAGE;
+		g_trouble_at = at;
+		CHECK(begin(L"btw", L"X") == ERGOPTI_NAV_STATUS_OK && run(NULL) == ERGOPTI_EDITOR_SUCCESS);
+		CHECK(wcscmp(g_editor.text, L"so X no") == 0);
+	}
+	/* One look before the reading and one after, one before the waiting, one at each nap. */
+	static const struct { const char *what; const wchar_t *text; DWORD caret; int erases, leaves, back; uint32_t phase; int naps; const wchar_t *becomes; } rows[] = {
+		{"gone once the character shows", L"so bt no", 5, 0, 4, 0, ERGOPTI_EDITOR_REFUSED, 1, L"so btw no"},
+		{"gone and back, the character erased and typed again", L"so btw no", 6, 2, 2, 3, ERGOPTI_EDITOR_SUCCESS, 1, L"so X no"},
+		{"the same, then gone again", L"so btw no", 6, 2, 2, 3, ERGOPTI_EDITOR_REFUSED, 1, L"so btw no"},
+		{"gone while it waits, and back at once", L"so bt no", 5, 0, 3, 4, ERGOPTI_EDITOR_REFUSED, 1, L"so bt no"}
+	};
+	g_on_look = leaves_and_comes_back;
+	for (size_t index = 0; index < ARRAYSIZE(rows); ++index) {
+		ROW("%s", rows[index].what);
+		open_editor(L"Edit", rows[index].text, rows[index].caret);
+		g_naps = 0;
+		/* The last one comes back before the character shows: it had left all the same. */
+		g_shows_at = index == 3 ? 3 : 1;
+		g_erases_at = rows[index].erases;
+		g_leaves_at = rows[index].leaves;
+		g_back_at = rows[index].back;
+		g_on_message = index == 2 ? leaves_again : NULL;
+		CHECK(begin(L"btw", L"X") == ERGOPTI_NAV_STATUS_OK);
+		CHECK(run(NULL) == rows[index].phase && g_naps == rows[index].naps);
+		CHECK(wcscmp(g_editor.text, rows[index].becomes) == 0);
+	}
 }
 
 /* ================================ */
@@ -790,6 +966,16 @@ static void the_largest_document(void)
 	open_editor(L"Edit", L"a", 1);
 	CHECK(begin(text, L"b") == ERGOPTI_NAV_STATUS_OS_ERROR);
 	CHECK(begin(L"a", text) == ERGOPTI_NAV_STATUS_OS_ERROR);
+	ROW("a word without an end");
+	/* The page after its last unit cannot be read: it is refused before that. */
+	const SIZE_T bytes = (MOST + 1) * sizeof(wchar_t), page = 4096, room = (bytes + page - 1) / page * page;
+	char *pages = VirtualAlloc(NULL, room + page, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+	DWORD before;
+	CHECK(pages != NULL && VirtualProtect(pages + room, page, PAGE_NOACCESS, &before));
+	wchar_t *endless = (wchar_t *)(pages + room - bytes);
+	wmemset(endless, L'a', MOST + 1);
+	CHECK(begin(endless, L"b") == ERGOPTI_NAV_STATUS_OS_ERROR);
+	CHECK(VirtualFree(pages, 0, MEM_RELEASE));
 	ROW("too long a document");
 	open_editor(L"Edit", text, 1);
 	CHECK(begin(L"a", L"b") == ERGOPTI_NAV_STATUS_OK && run(NULL) == ERGOPTI_EDITOR_REFUSED && g_touched == 0);
@@ -821,8 +1007,11 @@ static const CCase tests[] = {
 		{"the user goes elsewhere", the_user_goes_elsewhere},
 		{"not the editor any more", not_the_editor_any_more},
 		{"only with consent", only_with_consent},
+		{"after the yes", after_the_yes},
 		{"a character not there yet", a_character_not_there_yet},
 		{"leaving while it waits", leaving_while_it_waits},
+		{"nothing to wait for", nothing_to_wait_for},
+		{"two looks", two_looks},
 		{"a wrong call", a_wrong_call},
 		{"the system refuses", the_system_refuses},
 		{"the largest document", the_largest_document}
