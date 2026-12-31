@@ -1,0 +1,278 @@
+{
+	"_comment": "The keyboards of a user, for every phone keyboard (catalog/common/keyboards.json). A keyboard is written « id layout languages name »: languages joined by +, - for none, the name last and only when there is one. texts: what is stored, and the keyboards it holds; null when it is refused. steps: from a list, what one act gives, with the keyboard in use before and after; a null list means the act is refused. used: the keyboard and the layout a field gets, from the keyboard in use and what its application remembers. titles: what the space bar says, and what a screen reader says. above: the keyboards shown over a held space bar, the nearest to the finger first, for the rows there is room for; all: whether one more row leads to the whole list. over: which of those rows a finger is on, by how far it went up in heights of a key; null while it is still on the space bar. inputs: the ways to write that one keyboard needs, with a language to come that converts.",
+	"texts": [
+		{
+			"text": "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\",\"de\"]}]",
+			"list": ["k1 azerty fr+de"]
+		},
+		{
+			"text": "[{\"id\":\"k2\",\"layout\":\"bepo\",\"languages\":[\"fr\"],\"name\":\"Mon travail\"},{\"id\":\"k1\",\"layout\":\"bepo\",\"languages\":[\"en\"]}]",
+			"list": ["k2 bepo fr Mon travail", "k1 bepo en"]
+		},
+		{
+			"text": "[{\"id\":\"k1\",\"layout\":\"own-mine\",\"languages\":[]}]",
+			"list": ["k1 own-mine -"]
+		},
+		{
+			"text": "[{\"id\":\"k1\",\"layout\":\"qwerty\",\"languages\":[\"en\",\"ja\"]}]",
+			"list": ["k1 qwerty en+ja"]
+		},
+		{ "text": "", "list": null },
+		{ "text": "[]", "list": null },
+		{ "text": "{}", "list": null },
+		{ "text": "[1]", "list": null },
+		{ "text": "[{\"id\":\"k1\",\"layout\":\"azerty\"}]", "list": null },
+		{ "text": "[{\"id\":\"k1\",\"layout\":\"\",\"languages\":[\"fr\"]}]", "list": null },
+		{ "text": "[{\"id\":\"one\",\"layout\":\"azerty\",\"languages\":[\"fr\"]}]", "list": null },
+		{ "text": "[{\"id\":\"k0\",\"layout\":\"azerty\",\"languages\":[\"fr\"]}]", "list": null },
+		{
+			"text": "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\",\"fr\"]}]",
+			"list": null
+		},
+		{ "text": "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"Fr!\"]}]", "list": null },
+		{
+			"text": "[{\"id\":\"k1\",\"layout\":\"azerty\",\"languages\":[\"fr\"]},{\"id\":\"k1\",\"layout\":\"qwerty\",\"languages\":[\"en\"]}]",
+			"list": null
+		}
+	],
+	"steps": [
+		{ "from": ["k1 azerty fr"], "now": "k1", "act": "next", "to": ["k1 azerty fr"], "then": "k1" },
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k1",
+			"act": "next",
+			"to": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"then": "k2"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k3",
+			"act": "next",
+			"to": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"then": "k1"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k1",
+			"act": "previous",
+			"to": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"then": "k3"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k9",
+			"act": "next",
+			"to": ["k1 azerty fr", "k2 qwerty en"],
+			"then": "k2"
+		},
+		{
+			"from": ["k1 azerty fr"],
+			"now": "k1",
+			"act": "add",
+			"layout": "qwerty",
+			"languages": ["en", "it"],
+			"to": ["k1 azerty fr", "k2 qwerty en+it"],
+			"then": "k1"
+		},
+		{
+			"from": ["k4 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"act": "add",
+			"layout": "bepo",
+			"languages": ["fr"],
+			"to": ["k4 azerty fr", "k2 qwerty en", "k5 bepo fr"],
+			"then": "k2"
+		},
+		{
+			"from": ["k1 azerty fr+de Travail", "k2 qwerty en"],
+			"now": "k2",
+			"act": "copy",
+			"id": "k1",
+			"to": ["k1 azerty fr+de Travail", "k3 azerty fr+de Travail", "k2 qwerty en"],
+			"then": "k2"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k2",
+			"act": "remove",
+			"id": "k2",
+			"to": ["k1 azerty fr", "k3 bepo fr"],
+			"then": "k3"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k3",
+			"act": "remove",
+			"id": "k3",
+			"to": ["k1 azerty fr", "k2 qwerty en"],
+			"then": "k2"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"act": "remove",
+			"id": "k1",
+			"to": ["k2 qwerty en"],
+			"then": "k2"
+		},
+		{ "from": ["k1 azerty fr"], "now": "k1", "act": "remove", "id": "k1", "to": null },
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k1",
+			"act": "move",
+			"id": "k1",
+			"place": 2,
+			"to": ["k2 qwerty en", "k3 bepo fr", "k1 azerty fr"],
+			"then": "k1"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en", "k3 bepo fr"],
+			"now": "k1",
+			"act": "move",
+			"id": "k3",
+			"place": 0,
+			"to": ["k3 bepo fr", "k1 azerty fr", "k2 qwerty en"],
+			"then": "k1"
+		},
+		{
+			"from": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k1",
+			"act": "change",
+			"id": "k2",
+			"layout": "colemak",
+			"languages": ["en", "nl"],
+			"to": ["k1 azerty fr", "k2 colemak en+nl"],
+			"then": "k1"
+		},
+		{
+			"from": [
+				"k1 a fr",
+				"k2 a fr",
+				"k3 a fr",
+				"k4 a fr",
+				"k5 a fr",
+				"k6 a fr",
+				"k7 a fr",
+				"k8 a fr",
+				"k9 a fr",
+				"k10 a fr",
+				"k11 a fr",
+				"k12 a fr"
+			],
+			"now": "k1",
+			"act": "add",
+			"layout": "b",
+			"languages": ["fr"],
+			"to": null
+		}
+	],
+	"used": [
+		{
+			"list": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"app": "",
+			"id": "k2",
+			"layout": "qwerty"
+		},
+		{
+			"list": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"app": "keyboard:k1",
+			"id": "k1",
+			"layout": "azerty"
+		},
+		{
+			"list": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"app": "keyboard:k7",
+			"id": "k2",
+			"layout": "qwerty"
+		},
+		{
+			"list": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "k2",
+			"app": "bepo",
+			"id": "k2",
+			"layout": "bepo"
+		},
+		{
+			"list": ["k1 azerty fr", "k2 qwerty en"],
+			"now": "",
+			"app": "",
+			"id": "k1",
+			"layout": "azerty"
+		}
+	],
+	"titles": [
+		{
+			"keyboard": "k1 azerty fr+de",
+			"layout": "AZERTY",
+			"names": ["Français", "Allemand"],
+			"shown": "AZERTY · FR DE",
+			"said": "AZERTY, Français, Allemand"
+		},
+		{
+			"keyboard": "k1 azerty fr Mon travail",
+			"layout": "AZERTY",
+			"names": ["Français"],
+			"shown": "Mon travail · FR",
+			"said": "Mon travail, Français"
+		},
+		{ "keyboard": "k1 bepo -", "layout": "BÉPO", "names": [], "shown": "BÉPO", "said": "BÉPO" }
+	],
+	"above": [
+		{
+			"list": ["k1 a fr", "k2 b en", "k3 c de"],
+			"now": "k1",
+			"rows": 4,
+			"shown": ["k2", "k3", "k1"],
+			"all": false
+		},
+		{
+			"list": ["k1 a fr", "k2 b en", "k3 c de"],
+			"now": "k2",
+			"rows": 4,
+			"shown": ["k3", "k1", "k2"],
+			"all": false
+		},
+		{
+			"list": ["k1 a fr", "k2 b en", "k3 c de", "k4 d es"],
+			"now": "k4",
+			"rows": 4,
+			"shown": ["k1", "k2", "k3", "k4"],
+			"all": false
+		},
+		{
+			"list": ["k1 a fr", "k2 b en", "k3 c de", "k4 d es", "k5 e it"],
+			"now": "k4",
+			"rows": 4,
+			"shown": ["k5", "k1", "k2"],
+			"all": true
+		},
+		{ "list": ["k1 a fr", "k2 b en"], "now": "k1", "rows": 4, "shown": ["k2", "k1"], "all": false },
+		{ "list": ["k1 a fr"], "now": "k1", "rows": 4, "shown": [], "all": false }
+	],
+	"over": [
+		{ "up": 0, "rows": 3, "row": null },
+		{ "up": 0.59, "rows": 3, "row": null },
+		{ "up": 0.61, "rows": 3, "row": 0 },
+		{ "up": 1.49, "rows": 3, "row": 0 },
+		{ "up": 1.51, "rows": 3, "row": 1 },
+		{ "up": 2.41, "rows": 3, "row": 2 },
+		{ "up": 9, "rows": 3, "row": 2 },
+		{ "up": -1, "rows": 3, "row": null }
+	],
+	"languages": [
+		{ "id": "fr", "input": "letters" },
+		{ "id": "en", "input": "letters" },
+		{ "id": "ja", "input": "conversion" }
+	],
+	"inputs": [
+		{ "keyboard": "k1 azerty fr", "inputs": ["letters"] },
+		{ "keyboard": "k1 qwerty en+fr", "inputs": ["letters"] },
+		{ "keyboard": "k1 qwerty en+ja", "inputs": ["letters", "ja"] },
+		{ "keyboard": "k1 qwerty ja", "inputs": ["ja"] },
+		{ "keyboard": "k1 qwerty en+xx", "inputs": ["letters"] },
+		{ "keyboard": "k1 qwerty -", "inputs": ["letters"] }
+	]
+}
