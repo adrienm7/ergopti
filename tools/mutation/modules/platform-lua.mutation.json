@@ -9771,48 +9771,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Cannot terminate unconfirmed synthetic batch - %s.\",",
-			"original": "\"Cannot terminate unconfirmed synthetic batch - %s.\"",
-			"replacement": "\"\"",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Cannot terminate unconfirmed synthetic batch - %s.\",",
-			"original": "\"error\"",
-			"replacement": "\"\"",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Cannot terminate unconfirmed synthetic batch - %s.\",",
-			"original": "defer_diagnostic(\"error\", \"Cannot terminate unconfirmed synthetic batch - %s.\",\n\t\t\t\ttostring(finish_err))",
-			"replacement": "do end",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",",
-			"original": "\"Synthetic dispatch confirmation failed - %s.\"",
-			"replacement": "\"\"",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",",
-			"original": "\"error\"",
-			"replacement": "\"\"",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",",
-			"original": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",\n\t\t\t\t\ttostring(finish_err))",
-			"replacement": "do end",
-			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
 			"source": "delivery_mode = \"callback\",",
 			"original": "\"callback\"",
 			"replacement": "\"\"",
@@ -9920,13 +9878,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "for index = #_idle_callbacks, 1, -1 do",
-			"original": "-",
-			"replacement": "",
-			"reason": "A waiter left in the queue, or taken out of it early, is served by its own timer and only once: the queue saves one tick."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
 			"source": "for index = #batch.tags, ordinal, -1 do batch.tags[index] = nil end",
 			"original": "-",
 			"replacement": "",
@@ -9942,20 +9893,6 @@
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
 			"source": "for index = #batch.tags, ordinal, -1 do batch.tags[index] = nil end",
-			"original": "batch.tags[index] = nil",
-			"replacement": "do end",
-			"reason": "A tag left in the list was already discarded, and discarding it again does nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "for index = #batch.tags, tag_start + 1, -1 do batch.tags[index] = nil end",
-			"original": "-",
-			"replacement": "",
-			"reason": "A tag left in the list was already discarded, and discarding it again does nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "for index = #batch.tags, tag_start + 1, -1 do batch.tags[index] = nil end",
 			"original": "batch.tags[index] = nil",
 			"replacement": "do end",
 			"reason": "A tag left in the list was already discarded, and discarding it again does nothing."
@@ -10597,20 +10534,6 @@
 			"original": "\"key-strokes\"",
 			"replacement": "\"\"",
 			"reason": "The text only words a log line."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "if not lifecycle_is_idle() or #_idle_callbacks == 0 then return end",
-			"original": "not lifecycle_is_idle() or #_idle_callbacks == 0",
-			"replacement": "false",
-			"reason": "A waiter left in the queue, or taken out of it early, is served by its own timer and only once: the queue saves one tick."
-		},
-		{
-			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
-			"source": "if not lifecycle_is_idle() or #_idle_callbacks == 0 then return end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A waiter left in the queue, or taken out of it early, is served by its own timer and only once: the queue saves one tick."
 		},
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",

@@ -29,6 +29,24 @@ helpers.describe("synthetic input: a waiter whose timer was stopped by somebody 
 	end)
 end)
 
+helpers.describe("synthetic input: a waiter while several works are under way", function()
+	helpers.it("is told as soon as the last one ends, without waiting for its own timer", function()
+		World.run(nil, function(synthetic, fixture)
+			local calls = 0
+			local first = synthetic.begin("unit.first", "action")
+			local last = synthetic.begin("unit.last", "action")
+			assert_eq(synthetic.when_idle(function() calls = calls + 1 end), true)
+			synthetic.seal(first)
+			-- Only one-shot timers fire here: the waiter's own recurring one never does.
+			World.settle(fixture)
+			assert_eq(calls, 0, "the last work is not over")
+			synthetic.seal(last)
+			World.settle(fixture)
+			assert_eq(calls, 1)
+		end)
+	end)
+end)
+
 helpers.describe("synthetic input: several waiters served by their own timers", function()
 	helpers.it("leave none of their callbacks in memory", function()
 		World.run(nil, function(synthetic, fixture)
