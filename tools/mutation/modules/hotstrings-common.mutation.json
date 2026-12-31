@@ -691,6 +691,13 @@
 			"reason": "The counter only skips sorting a list that one source already gave in order."
 		},
 		{
+			"file": "{hotstrings}/src/common/catalogue/readable_lines.lua",
+			"source": "local NEXT_SECTION = \"ergopti_next_section\"",
+			"original": "\"ergopti_next_section\"",
+			"replacement": "\"\"",
+			"reason": "The header written last is always found in a text the reader accepts, whatever its name: a value left open before it refuses the text, and [[]] is read as a section with an empty name."
+		},
+		{
 			"file": "{hotstrings}/src/common/dynamic/core.lua",
 			"source": "local utf8_lib = (type(utf8) == \"table\" and utf8.len)",
 			"original": "\"table\"",

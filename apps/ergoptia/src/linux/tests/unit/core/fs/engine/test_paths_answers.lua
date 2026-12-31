@@ -186,6 +186,12 @@ helpers.describe("paths: the shared tree", function()
 			helpers.assert_eq({ ok, root, closes }, { true, case[2], case[3] })
 		end
 	end)
+
+	helpers.it("is looked for once beside a root when both layouts share one folder name", function()
+		local renamed = helpers.fresh_module("core.fs.engine.common_folder")
+		renamed.PACKAGE = renamed.CHECKOUT
+		helpers.assert_eq(renamed.candidates("/d"), { "/d/../" .. renamed.CHECKOUT, "/d/" .. renamed.CHECKOUT })
+	end)
 end)
 
 helpers.describe("paths: the shared tree of this driver", function()
