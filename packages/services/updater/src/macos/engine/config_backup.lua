@@ -113,7 +113,9 @@ local function file_ports()
 			return { dev = attrs.dev, ino = attrs.ino }
 		end,
 		read = function(path)
-			local content, status, detail = FileSystem.read_with_status(path)
+			-- The folder of the backups is only made with the first one: on a new Mac it is
+			-- missing at each start, which is no error
+			local content, status, detail = FileSystem.read_optional(path)
 			if status == "ok" then return content end
 			if status == "absent" then return nil, "absent" end
 			return nil, tostring(detail or status)

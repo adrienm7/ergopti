@@ -137,6 +137,16 @@ helpers.describe("macOS configuration restore failures (mac-backup-restore-failu
 		end)
 	end)
 
+	helpers.it("finds nothing to undo on a new Mac, and logs nothing (config-cut-new-mac)", function()
+		World.with({ files = {}, store = {} }, function(Backup, world)
+			for _, folder in ipairs({ false, "/cfg" }) do
+				if folder then world.mkdir(folder) end
+				Backup.recover()
+				helpers.assert_eq(world.lines, {}, "no folder of backups is no error")
+			end
+		end)
+	end)
+
 	helpers.it("leaves a file that turned unreadable after it was saved", function()
 		backed_up_then_changed(function(owner, record, world)
 			local saved = false

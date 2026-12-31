@@ -82,7 +82,16 @@ local function file_system(world)
 		local why = failure(world, "read", path)
 		if why then return nil, "error", why end
 		if world.files[path] then return world.files[path], "ok" end
+		-- As the real adapter: a missing folder is an error it logs, a missing file is not
+		if not world.dirs[parent(path)] then
+			world.lines[#world.lines + 1] = "error core.fs.adapters.file_system missing path prefix: " .. parent(path)
+			return nil, "error", "missing path prefix: " .. parent(path)
+		end
 		return nil, "absent"
+	end
+	function port.read_optional(path)
+		if not world.files[path] and not world.dirs[parent(path)] then return nil, "absent" end
+		return port.read_with_status(path)
 	end
 	function port.read(path)
 		if path == DEFAULTS_PATH then
