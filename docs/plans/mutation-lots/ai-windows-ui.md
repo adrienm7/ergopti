@@ -19,15 +19,20 @@ The final proof adds `--check-equivalents`, which runs the listed equivalents to
 
 ## State
 
-- Every file was judged again with the repaired tool. 17 of 20 have their
-  full measure: each mutant there is killed or listed as equivalent.
-- The other files have a first look only; their full measure is under way.
-- 731 equivalents are listed, each naming one mutant, and
+- Finished. Every file was judged with the repaired tool over the list that
+  holds every AutoHotkey statement: each mutant is killed, timed out, invalid
+  or listed as equivalent.
+- 758 equivalents are listed, each naming one mutant, and
   `broad-equivalents.cjs` lists nothing. A second reader told to refute them
-  read each one; four fell and became tests.
-- `--check-equivalents` has not been run yet: that no test kills a listed
-  equivalent is not proved by the tool so far.
-- `ai-windows-ui.survivors.tsv` dates from the earlier measures and is stale.
+  read each one.
+- `--prove-kept` ran each recorded kill again alone: 16,861 replayed, 13 did not
+  hold. Twelve were killed again by other runs, the last one after its unstable
+  test was repaired (`7549775d75`).
+- `--check-equivalents` ran the listed equivalents: on 19 files every one
+  survived. Eight others were killed by a test and left the list. The 24 of
+  `menu/_index.ahk` were still being run when this page was written: its
+  values are set at load, so each run is long.
+- Every result comes from Wine. See « To try on a real machine ».
 
 ## Decisions taken
 
@@ -62,34 +67,89 @@ The final proof adds `--check-equivalents`, which runs the listed equivalents to
   question must say who can pass one.
 - A stub of `FSStrictExists` also answers `ConfigFullStateCanPersist`, which asks
   first: a test meant for a later step can pass without reaching it.
+- A child script the tests start needs a folder no other run can have: one named
+  by process id alone is found again after a stopped run, and the test fails
+  without any mutant.
 
 ## Scores
 
-« Full »: every test that reaches the mutant ran, without a time limit. « First
-look »: `--quick --mutant-budget=10`, where « open » only means not judged yet.
+The last run over the whole configuration, on 31 December: no mutant is open.
 
-| File (below `ai/ui/`)                | Mutants | Killed | Timeout | Invalid | Listed equivalent | Open | Measure    |
-| ------------------------------------ | ------: | -----: | ------: | ------: | ----------------: | ---: | ---------- |
-| `menu/_index.ahk`                    |     101 |     75 |       0 |       0 |                 0 |   26 | first look |
-| `menu/actions.ahk`                   |     681 |    635 |       6 |       1 |                26 |   13 | first look |
-| `menu/agent.ahk`                     |     243 |    241 |       0 |       0 |                 2 |    0 | full       |
-| `menu/api_entries.ahk`               |    3798 |   3472 |       7 |       1 |                67 |  251 | first look |
-| `menu/aux_ownership.ahk`             |     309 |    286 |       0 |       0 |                23 |    0 | full       |
-| `menu/backend_lifecycle.ahk`         |     465 |    441 |       0 |       0 |                24 |    0 | full       |
-| `menu/build_coordinator.ahk`         |     171 |    147 |       0 |       0 |                24 |    0 | full       |
-| `menu/enable_admission.ahk`          |     371 |    358 |       0 |       0 |                13 |    0 | full       |
-| `menu/hotkey_identity.ahk`           |     458 |    441 |       0 |       0 |                17 |    0 | full       |
-| `menu/init.ahk`                      |     423 |    406 |       0 |       0 |                17 |    0 | full       |
-| `menu/menu_main.ahk`                 |     649 |    625 |       3 |       1 |                20 |    0 | full       |
-| `menu/models/models.ahk`             |     260 |    254 |       0 |       0 |                 6 |    0 | full       |
-| `menu/panels/local_server_panel.ahk` |    1705 |   1635 |       0 |       0 |                70 |    0 | full       |
-| `menu/persist.ahk`                   |     576 |    565 |       0 |       0 |                11 |    0 | full       |
-| `menu/profiles.ahk`                  |    1981 |   1883 |      20 |       0 |                78 |    0 | full       |
-| `menu/settings.ahk`                  |    1397 |   1341 |      20 |       0 |                36 |    0 | full       |
-| `menu/tab_accept.ahk`                |     834 |    780 |       3 |       0 |                51 |    0 | full       |
-| `menu/transactions.ahk`              |     841 |    823 |       0 |       0 |                18 |    0 | full       |
-| `model_browser/init.ahk`             |    1440 |   1377 |       0 |       1 |                62 |    0 | full       |
-| `prompt_editor/init.ahk`             |     886 |    836 |       4 |       0 |                46 |    0 | full       |
+| File (below `ai/ui/`)                | Mutants | Killed | Timeout | Invalid | Listed equivalent |
+| ------------------------------------ | ------: | -----: | ------: | ------: | ----------------: |
+| `menu/_index.ahk`                    |     101 |     77 |       0 |       0 |                24 |
+| `menu/actions.ahk`                   |     684 |    648 |       6 |       1 |                29 |
+| `menu/agent.ahk`                     |     244 |    242 |       0 |       0 |                 2 |
+| `menu/api_entries.ahk`               |    3805 |   3605 |      11 |       0 |               189 |
+| `menu/aux_ownership.ahk`             |     309 |    286 |       0 |       0 |                23 |
+| `menu/backend_lifecycle.ahk`         |     479 |    455 |       0 |       0 |                24 |
+| `menu/build_coordinator.ahk`         |     171 |    147 |       0 |       0 |                24 |
+| `menu/enable_admission.ahk`          |     372 |    359 |       0 |       0 |                13 |
+| `menu/hotkey_identity.ahk`           |     459 |    442 |       0 |       0 |                17 |
+| `menu/init.ahk`                      |     425 |    408 |       0 |       0 |                17 |
+| `menu/menu_main.ahk`                 |     654 |    630 |       3 |       1 |                20 |
+| `menu/models/models.ahk`             |     261 |    255 |       0 |       0 |                 6 |
+| `menu/panels/local_server_panel.ahk` |    1710 |   1640 |       0 |       0 |                70 |
+| `menu/persist.ahk`                   |     581 |    567 |       0 |       0 |                14 |
+| `menu/profiles.ahk`                  |    1989 |   1892 |      20 |       0 |                77 |
+| `menu/settings.ahk`                  |    1407 |   1351 |      20 |       0 |                36 |
+| `menu/tab_accept.ahk`                |     843 |    792 |       3 |       0 |                48 |
+| `menu/transactions.ahk`              |     841 |    823 |       0 |       0 |                18 |
+| `model_browser/init.ahk`             |    1461 |   1399 |       0 |       1 |                61 |
+| `prompt_editor/init.ahk`             |     893 |    843 |       4 |       0 |                46 |
+| **Total**                            |   17689 |  16861 |      67 |       3 |               758 |
+
+## Lines no test runs
+
+`coverage_windows_missed.tsv` (branch `coordination`, 30 December) lists 39 lines
+of the AI folders. Line numbers are those of that list.
+
+Run by new tests (8): `engine/api/remote.ahk` 1270, 1826, 1844
+(`api/remote/test_remote_default_transport.ahk`); `managed_bootstrap.ahk` 1033,
+1687 (`servers/managed/test_managed_window_owner.ahk`); `engine/bridge.ahk` 1213
+(`prediction/bridge/test_bridge_fallback_rollback.ahk`); `parser.ahk` 953, 1108
+(`prediction/parser/test_parser_bare_answers.ahk`).
+
+Already run on this branch (3): `profiles.ahk` 352, `menu/init.ahk` 199, and
+`_index.ahk` 227, which runs in a child process the measure may not see.
+
+Not run, and why (28):
+
+| Lines                                  | Why no test runs them                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api_entries.ahk` 508, 659, 2563       | The entry was just counted or selected by the same getter, so the loop above always finds it.                                                |
+| `api_entries.ahk` 1369                 | An entry with a field that is no text was refused two lines above.                                                                           |
+| `api_entries.ahk` 2175                 | The same question was answered just before, with no call to a port between.                                                                  |
+| `api_entries.ahk` 2219, 2222           | `_ConfigProjectionCanonical` already refuses a document whose `llm` or `llm.models` is no table.                                             |
+| `local_server_panel.ahk` 278           | `_PreparationCurrent`, asked just above, already requires that no write runs.                                                                |
+| `local_server_panel.ahk` 1024          | `_DropRepair` answers true or throws.                                                                                                        |
+| `profiles.ahk` 499                     | Every whole number found in the document has its row, inside an inline table too (tried).                                                    |
+| `persist.ahk` 201                      | A modifier text the normalizer accepted always splits into a list.                                                                           |
+| `nav_event_owner.ahk` 2687, 2688       | Nothing outside the owner is called between the previous same check and this one, in an uninterruptible thread.                              |
+| `nav_event_owner.ahk` 3418             | The body of the key-press port: it answers only while the native hook owner runs. To try on a real machine.                                  |
+| `nav_event_owner.ahk` 4019             | Both callers ask `IsObject` first.                                                                                                           |
+| `nav_event_owner.ahk` 4304, 4352, 4533 | The branch for a native library that is not the issued one. The step before loads or requires that library, or refuses.                      |
+| `parser.ahk` 805, 814, 1102, 1103      | The answer has already lost its leading blanks, and an answer without any word was refused. 372,724 random answers reached none of the four. |
+| `parser.ahk` 1245                      | `LLM_Parser_SplitBlocks` was given the same limit and never returns more blocks.                                                             |
+| `remote.ahk` 1462                      | The request was read from the table one line above, in the same thread.                                                                      |
+| `remote_backboard_exchange.ahk` 183    | The same ownership was required a few lines above, with no call out between.                                                                 |
+| `prediction/engine.ahk` 307            | An object, a text, a whole and a decimal number are every type AutoHotkey has.                                                               |
+| `local_server_auth.ahk` 118            | The pattern only lets digits through, and `Integer` never throws on digits.                                                                  |
+| `off_variant.ahk` 143                  | Only a compiled driver runs it; the tests run the script.                                                                                    |
+
+## To try on a real machine
+
+Nothing here was tried: this lot only ran under Wine.
+
+- Run the tests of `ui_mutation/` on Windows. Some listed equivalents rest on
+  answers of AutoHotkey probed under Wine: `Critical("")` counts as « On »,
+  `HasMethod(1, "Call")` is 0, `SubStr("", 1, -1)` is empty.
+- With two API entries whose ids differ only in case, edit, test and delete each
+  one from the menu: only the chosen one may change (`33c7c12ae6`).
+- Open the model browser and the prompt editor, close each while it loads, then
+  open it again: one window, and no answer from the closed one.
+- Accept a suggestion with its key while the native keyboard hook runs: the
+  key-press port of `nav_event_owner.ahk` (line 3418) only answers there.
 
 ## Product work left
 
