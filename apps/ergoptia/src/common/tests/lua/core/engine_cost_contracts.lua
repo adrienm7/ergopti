@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The contracts that bound what the shared code costs, registered together:
 --- a key in the hotstring matcher, a configuration text decoded again, an entry of
---- a hotstring catalogue and a page being opened. None of them reads a clock.
+--- a hotstring catalogue, a page being opened and a signature. None of them reads a clock.
 --- ==============================================================================
 
 local M = {}
@@ -15,6 +15,7 @@ local CONTRACTS = {
 	"tests.lua.core_text.toml_decode_memo_contract",
 	"tests.lua.core_text.toml_entry_reader_contract",
 	"tests.lua.core_ui.webview_page_contract",
+	"tests.lua.core.rsa_signature_cost_contract",
 }
 
 --- Registers every contract.
