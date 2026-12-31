@@ -402,7 +402,7 @@ public class LanguagesTest extends Bench {
 		start(1170);
 		Assert.assertEquals(0, phone().getNetworkCallbacks().size());
 		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, java.util.concurrent.TimeUnit.MILLISECONDS);
-		Assert.assertEquals("words and emojis", 2, phone().getNetworkCallbacks().size());
+		Assert.assertEquals("words, emojis and pictures", 3, phone().getNetworkCallbacks().size());
 	}
 
 	private static String refused(byte[] file) throws IOException {

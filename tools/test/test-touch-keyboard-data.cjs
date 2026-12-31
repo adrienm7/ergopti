@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { checkThemes } = require('./lib/touch-keyboard-themes.cjs');
 
 const data = (...parts) =>
 	fs.readFileSync(
@@ -95,30 +96,7 @@ const catalog = JSON.parse(
 for (const { id } of JSON.parse(data('hotstrings.json')).families)
 	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
 
-/** A ready-made theme reads at AAA as it is written, on both ends of its background, and shares no id with another theme. */
-const { contrast: least, themes: madeOfHues } = JSON.parse(data('look.json'));
-const light = (color) =>
-	[0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
-		const v = Number.parseInt(color.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
-		return sum + weight * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-	}, 0);
-const contrastOf = (a, b) => {
-	const [dark, bright] = [light(a), light(b)].sort((x, y) => x - y);
-	return (bright + 0.05) / (dark + 0.05);
-};
-const { groups, ready } = JSON.parse(data('themes.json'));
-assert.equal(Math.round(contrastOf('#000000', '#ffffff')), 21, 'the contrast is that of WCAG');
-for (const theme of ready) {
-	const named = `themes.json: ${theme.id}`;
-	assert.ok(!madeOfHues.some(({ id }) => id === theme.id), `${named} is in look.json`);
-	assert.ok(
-		groups.some(({ id }) => id === theme.group),
-		`${named} has no group « ${theme.group} »`
-	);
-	for (const on of ['key', 'top', 'back'])
-		assert.ok(contrastOf(theme.ink, theme[on]) >= least.text, `${named}, ink on ${on}`);
-	assert.ok(contrastOf(theme.accent, theme.key) >= least.sign, `${named}, accent`);
-}
+checkThemes(data);
 
 /** Each period of the statistics is longer than the one before, and the last one says how long a day is kept. */
 const { periods } = JSON.parse(data('statistics.json'));

@@ -116,6 +116,8 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	// Android downloads the pictures of the themes: here the keyboard, which may have no network, carries them.
+	fs.cpSync(path.join(TOUCH, 'scenes'), path.join(RESOURCES, 'scenes'), { recursive: true });
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();

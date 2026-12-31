@@ -1304,7 +1304,10 @@ final class KeyboardView extends View {
 	private void colors(SharedPreferences s) {
 		colors = appColor == 0 ? Palette.of(getContext()) : Palette.of(getContext(), Palette.theme(s), appColor);
 		plain = s.getString("back", "").isEmpty();
-		around = plain ? colors.contrastOnBack() : Palette.WHITE;
+		boolean read = plain ? !colors.scene.isEmpty() : s.getString("back", "").equals("image");
+		around = plain || read ? colors.contrastOnBack() : Palette.WHITE;
+		// A gray that just reads on a key would ask for a key that hides the whole picture.
+		if (read) colors.dim = colors.ink;
 	}
 
 	/** The color of the application the keyboard writes in, or 0 to keep that of the theme. */
@@ -1322,8 +1325,46 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
-	private int see(int c) {
-		return Palette.clear(c, ((c >>> 24) * solid) / 255);
+	/** What the picture behind the keys is there, or null while there is none that can be read. */
+	private Behind behind;
+
+	void behind(Behind picture) {
+		if (behind == picture) return;
+		behind = picture;
+		forgetDrawings();
+		invalidate();
+	}
+
+	/** This fill, as see-through as the user wants and no more than what is written on it needs to read. */
+	private int see(RectF r, int fill, int sign) {
+		int alpha = solid;
+		if (behind != null) {
+			// The picture fills what holds the keyboard, which stands at its end.
+			float x = getLeft(),
+				y = getTop();
+			// The buttons of the bar are one row: they hide the picture alike, as much as the one that needs it most.
+			boolean row = bar > 0 && r.top >= barTop && r.bottom <= barTop + bar;
+			int need = behind.opacity(
+				(row ? 0 : r.left) + x,
+				r.top + y,
+				(row ? getWidth() : r.right) + x,
+				r.bottom + y,
+				fill,
+				sign,
+				// A sign in color is made for the contrast of signs: it would never reach that of a text.
+				Palette.contrast(sign, fill) >= Palette.TEXT ? Palette.TEXT : Palette.SIGN
+			);
+			alpha = Math.max(plain ? 0 : solid, (need * 255 + 99) / 100);
+		}
+		return Palette.clear(fill, ((fill >>> 24) * alpha) / 255);
+	}
+
+	/** Over a picture, what has no key of its own gets the color of the background, as faint as reading allows. */
+	private void ground(Canvas c, RectF r, int sign) {
+		if (behind == null) return;
+		p.setColor(see(r, colors.back, sign));
+		float corner = Math.min(round, r.height() / 2);
+		c.drawRoundRect(r, corner, corner, p);
 	}
 
 	@Override
@@ -1435,8 +1476,14 @@ final class KeyboardView extends View {
 			pill = true;
 		}
 		float x = pill ? Math.min(r.width(), r.height()) / 2 : Math.min(round, r.height() / 2);
-		if ((look.equals("bare") || padShape.equals("bare")) && !on && !strong) return;
-		if (look.equals("outline") && !on && !strong) {
+		boolean loose = look.equals("bare") || padShape.equals("bare"),
+			line = look.equals("outline");
+		if ((loose || line) && !on && !strong && behind != null) {
+			p.setColor(see(r, colors.back, around));
+			body(c, r.left, r.top, r.right, r.bottom, x, pill);
+		}
+		if (loose && !on && !strong) return;
+		if (line && !on && !strong) {
 			p.setStyle(Paint.Style.STROKE);
 			p.setStrokeWidth(1.2f * dp);
 			p.setColor(Palette.clear(around, 112));
@@ -1444,13 +1491,18 @@ final class KeyboardView extends View {
 			p.setStyle(Paint.Style.FILL);
 			return;
 		}
-		if (look.equals("relief") && fill >>> 24 > 100) {
+		// Under a key one sees through, its shadow would darken it.
+		if (look.equals("relief") && fill >>> 24 > (behind == null ? 100 : 254)) {
 			p.setColor(Palette.clear(colors.shadow, fill >>> 24));
 			body(c, r.left, r.top + 1.5f * dp, r.right, r.bottom + 1.5f * dp, x, pill);
 		}
 		p.setColor(fill);
 		boolean swells = look.equals("swell") && fill >>> 24 > 100;
-		if (swells) p.setShader(swell(r, fill));
+		if (swells) {
+			// The shades carry how opaque the key is: a color as faint as they are would count it twice.
+			p.setColor(Palette.BLACK);
+			p.setShader(swell(r, fill));
+		}
 		body(c, r.left, r.top, r.right, r.bottom, x, pill);
 		if (swells) p.setShader(null);
 		edge(c, r, fill, x, !pill);
@@ -1737,13 +1789,22 @@ final class KeyboardView extends View {
 		}
 		if (big() != null && k.kind == Board.CHAR) {
 			boolean bare = look.equals("bare") || look.equals("outline");
-			bigKey(c, k, r, lv, hit ? fill : see(fill), !hit && bare ? around : ink, hit);
+			boolean plate = bare && behind != null;
+			bigKey(
+				c,
+				k,
+				r,
+				lv,
+				hit ? fill : see(r, plate ? colors.back : fill, plate ? around : ink),
+				!hit && bare ? around : ink,
+				hit
+			);
 			return;
 		}
-		if (letter || !dress.bare || hit) key(
+		if (letter || !dress.bare || hit || behind != null) key(
 			c,
 			r,
-			on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
+			on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(r, fill, ink),
 			on || hit,
 			strong,
 			!letter && dress.pill
@@ -1807,7 +1868,8 @@ final class KeyboardView extends View {
 				y,
 				13 * dp,
 				w,
-				tells ? colors.language(written) : colors.dim,
+				// Its color just reads on a whole key: over a picture, the name alone tells the language.
+				tells && behind == null ? colors.language(written) : colors.dim,
 				tells
 			);
 			else Icons.draw(c, Icons.SPACE, x, y, 20 * dp, ink, false);
@@ -1968,6 +2030,12 @@ final class KeyboardView extends View {
 		Icons.draw(c, sign, box.centerX(), box.centerY(), ICON * dp, ink, false);
 	}
 
+	/** A sign of the bar without a key around it. */
+	private void loose(Canvas c, String sign, RectF box, int ink) {
+		ground(c, box, ink);
+		icon(c, sign, box, ink);
+	}
+
 	/** Whether the bar can hide the keyboard: always, but for who keeps the arrow of Android under the keys. */
 	private boolean hides() {
 		return prefs().getBoolean("tool" + HIDE_TOOL, true) && !prefs().getBoolean(Clavier.SIGNS_BELOW, false);
@@ -2050,15 +2118,16 @@ final class KeyboardView extends View {
 			hideFirst = !first;
 		if (hides()) {
 			end(hideBox, HIDE_WIDTH * dp, top, bottom, hideFirst);
-			p.setColor(see(colors.special));
+			int seen = see(hideBox, colors.special, colors.specialInk);
+			p.setColor(seen);
 			c.drawRoundRect(hideBox, round, round, p);
-			edge(c, hideBox, see(colors.special), round);
+			edge(c, hideBox, seen, round);
 			icon(c, Icons.HIDE, hideBox, colors.specialInk);
 		}
 		keysBox.setEmpty();
 		if (alone) {
 			end(keysBox, button, top, bottom, hideFirst);
-			icon(c, Icons.KEYS, keysBox, colors.contrastOnBack());
+			loose(c, Icons.KEYS, keysBox, colors.contrastOnBack());
 		}
 		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
 		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", Shared.Defaults.BAR_STAY),
@@ -2069,6 +2138,7 @@ final class KeyboardView extends View {
 		// At the very end, before the name of the layout, which leaves while words are offered: the speed never moves.
 		if (speed != NO_SPEED && !changes) {
 			end(speedBox, SPEED_WIDTH * dp, top, bottom, first);
+			ground(c, speedBox, colors.contrastOnBack());
 			text(
 				c,
 				"" + speed,
@@ -2083,9 +2153,10 @@ final class KeyboardView extends View {
 		if (named && all) {
 			float nw = nameWidth();
 			end(nameBox, nw, top, bottom, first);
-			p.setColor(see(colors.special));
+			int seen = see(nameBox, colors.special, colors.specialInk);
+			p.setColor(seen);
 			c.drawRoundRect(nameBox, round, round, p);
-			edge(c, nameBox, see(colors.special), round);
+			edge(c, nameBox, seen, round);
 			text(c, shortName(), nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
 		}
 		float across = tipGap(true),
@@ -2108,22 +2179,23 @@ final class KeyboardView extends View {
 			if (quiet) {
 				p.setColor(colors.accent);
 				c.drawRoundRect(quietBox, round, round, p);
-			}
+			} else ground(c, quietBox, colors.contrastOnBack());
 			icon(c, Icons.QUIET, quietBox, quiet ? colors.accentInk : colors.contrastOnBack());
 		}
 		moreBox.setEmpty();
 		// Beside suggestions they keep to the end; without any, they stand in the row of the others.
 		if (geared && all && !row) {
 			end(gearBox, button, top, bottom, first);
-			icon(c, Icons.SETTINGS, gearBox, colors.ink);
+			loose(c, Icons.SETTINGS, gearBox, behind == null ? colors.ink : around);
 		}
 		if (world && !row) {
 			end(worldBox, button, top, bottom, first);
-			icon(c, Icons.WORLD, worldBox, look.equals("bare") || look.equals("outline") ? around : colors.ink);
+			boolean own = behind == null && !look.equals("bare") && !look.equals("outline");
+			loose(c, Icons.WORLD, worldBox, own ? colors.ink : around);
 		}
 		if (typing && (shownTools || !writing || prefs().getBoolean(MORE_STAYS, false))) {
 			end(moreBox, button, top, bottom, true);
-			icon(c, all ? Icons.LESS : Icons.NEXT, moreBox, colors.contrastOnBack());
+			loose(c, all ? Icons.LESS : Icons.NEXT, moreBox, colors.contrastOnBack());
 		}
 		// The emojis stay in reach while the words take the bar, unless a narrow screen would then hide one of these.
 		emojiBox.setEmpty();
@@ -2138,11 +2210,11 @@ final class KeyboardView extends View {
 			restTo - restFrom >= spared
 		) {
 			end(emojiBox, ICON * dp + 2 * across, top, bottom, false);
-			icon(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
+			loose(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
 			// Who turned the GIF on wants them near: where the emojis have room, two words stay beside both.
 			if (!writing && Web.shown(prefs())) {
 				end(gifBox, button, top, bottom, false);
-				icon(c, Icons.GIF, gifBox, colors.contrastOnBack());
+				loose(c, Icons.GIF, gifBox, colors.contrastOnBack());
 			}
 		}
 		float left = restFrom,
@@ -2190,8 +2262,7 @@ final class KeyboardView extends View {
 				int signFill = magic ? star.fill : light ? colors.enter : colors.special,
 					signInk = magic ? star.ink : Palette.readable(colors.ink, signFill, Palette.TEXT),
 					back = lit ? signFill : colors.key,
-					ink = lit ? signInk : colors.ink,
-					fill = lit ? back : see(back);
+					ink = lit ? signInk : colors.ink;
 				float side = part ? high : tall;
 				if (signed) pic = side;
 				// Once room is missing, the sign of the star says « Hotstring » alone, before any word is cut.
@@ -2238,6 +2309,7 @@ final class KeyboardView extends View {
 				RectF r = made(pillsMade, pills.size());
 				r.set(x, middle - high / 2, x + sw, middle + high / 2);
 				float pill = Math.min(corner, r.height() / 2);
+				int fill = lit ? back : see(r, back, ink);
 				p.setColor(fill);
 				c.drawRoundRect(r, pill, pill, p);
 				edge(c, r, fill, pill);
@@ -2267,7 +2339,7 @@ final class KeyboardView extends View {
 					r.centerY(),
 					TIP_TEXT * dp,
 					sw,
-					Palette.added(ink, back),
+					behind == null ? Palette.added(ink, back) : ink,
 					false
 				);
 				pills.add(r);
@@ -2298,11 +2370,12 @@ final class KeyboardView extends View {
 		// The same room between two of them and at both ends, whichever are there.
 		float room = Math.max(0, parted(limit - x, buttons.size())),
 			at = x + room;
-		int ink = look.equals("bare") || look.equals("outline") ? around : colors.ink;
+		boolean loose = behind != null || look.equals("bare") || look.equals("outline");
+		int ink = loose ? around : colors.ink;
 		for (int t : buttons) {
 			RectF r = t == GEAR ? gearBox : t == KEYBOARDS_TOOL ? worldBox : made(toolsMade, toolBoxes.size());
 			r.set(at - room / 2, top, at + ICON * dp + room / 2, bottom);
-			icon(c, t == GEAR ? Icons.SETTINGS : TOOLS[t], r, ink);
+			loose(c, t == GEAR ? Icons.SETTINGS : TOOLS[t], r, ink);
 			if (r != gearBox && r != worldBox) toolBoxes.add(r);
 			at += ICON * dp + room;
 		}
@@ -2626,8 +2699,12 @@ final class KeyboardView extends View {
 		Big big = big();
 		android.graphics.Path outline = big.outline(k, r, unit, rowH);
 		if (outline == null) key(c, r, fill, hit, false, false);
-		else if (hit || !look.equals("bare")) {
+		else if (hit || behind != null || !look.equals("bare")) {
 			boolean line = look.equals("outline") && !hit;
+			if (line && behind != null) {
+				p.setColor(fill);
+				c.drawPath(outline, p);
+			}
 			p.setStyle(line ? Paint.Style.STROKE : Paint.Style.FILL);
 			p.setStrokeWidth(1.2f * dp);
 			p.setColor(line ? Palette.clear(around, 112) : fill);

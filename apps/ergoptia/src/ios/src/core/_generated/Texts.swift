@@ -77,6 +77,11 @@ public enum Texts {
 	}
 
 	public enum Themes {
+		public static let all: String = "Tous"
+		public static let kinds: String = "Catégories de thèmes"
+		public static let search: String = "Chercher un thème"
+		public static let seeAll: String = "Tout voir ({count})"
+		public static let notFound: String = "Aucun thème de ce nom"
 		public static let copy: String = "Copier le thème"
 		public static let copyHint: String = "Couleurs et forme des touches, en une ligne"
 		public static let send: String = "Envoyer le thème"

@@ -18,6 +18,8 @@ import android.view.View;
 import android.widget.FrameLayout;
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** The picture, GIF or video behind the keys. It only moves while the keyboard is on screen. */
 final class Fond extends FrameLayout implements TextureView.SurfaceTextureListener {
@@ -33,13 +35,37 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	private String kind = "",
 		stamp = "";
 	private boolean live;
+	/** Draws the pictures and reads how dark they are, which a key pressed meanwhile never waits for. */
+	private static final ExecutorService WORK = Executors.newSingleThreadExecutor();
+	/** The last picture drawn, for the next keyboard that opens at the same size. */
+	private static Drawn last;
+	/** The keyboard over it, which learns what stands behind its keys. */
+	private final KeyboardView over;
+	/** The scene of the theme, or nothing. */
+	private String scene = "";
+	private String asked = "";
 	/** The colors of the background as it is. */
 	private int above, under;
 	private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
 	private final View veil;
 
-	Fond(Context c) {
+	/** A scene at one size, with how dark and how bright it is behind each key. */
+	private static final class Drawn {
+
+		final String key;
+		final Bitmap picture;
+		final Behind behind;
+
+		Drawn(String key, Bitmap picture, Behind behind) {
+			this.key = key;
+			this.picture = picture;
+			this.behind = behind;
+		}
+	}
+
+	Fond(Context c, KeyboardView over) {
 		super(c);
+		this.over = over;
 		setWillNotDraw(false);
 		veil = new View(c);
 		addView(veil, new LayoutParams(-1, -1));
@@ -53,7 +79,12 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	void refresh(Palette colors) {
 		SharedPreferences s = Store.prefs(getContext());
 		String k = s.getString("back", ""),
-			t = k + s.getLong("backAt", 0);
+			t =
+				k +
+				s.getLong("backAt", 0) +
+				(k.isEmpty()
+					? colors.scene + (colors.scene.isEmpty() ? "" : Drawings.version(getContext()))
+					: s.getInt("veil", Shared.Defaults.VEIL));
 		if (colors.top == colors.back) setBackgroundColor(colors.back);
 		else if (colors.top != above || colors.back != under) setBackground(
 			new android.graphics.drawable.GradientDrawable(
@@ -68,7 +99,9 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			clear();
 			stamp = t;
 			kind = k;
+			scene = k.isEmpty() ? colors.scene : "";
 			open();
+			read();
 		}
 		invalidate();
 	}
@@ -89,6 +122,9 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		gif = null;
 		frame = null;
 		kind = "";
+		scene = "";
+		asked = "";
+		over.behind(null);
 	}
 
 	private void open() {
@@ -116,6 +152,75 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		}
 	}
 
+	/** Draws the scene at this size, or reads the photo, away from the keys. */
+	private void read() {
+		final int w = getWidth(),
+			h = getHeight();
+		final Bitmap photo = kind.equals("image") ? still : null;
+		if (w * h == 0 || (scene.isEmpty() && photo == null)) return;
+		final String key = stamp + " " + w + " " + h;
+		asked = key;
+		if (last != null && last.key.equals(key)) {
+			show(last);
+			return;
+		}
+		final String name = scene;
+		final int shade = ((android.graphics.drawable.ColorDrawable) veil.getBackground()).getColor();
+		final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+		WORK.execute(
+			new Runnable() {
+				public void run() {
+					try {
+						final Drawn made = photo == null ? scene(key, name, w, h) : photo(key, photo, shade, w, h);
+						if (made == null) return;
+						main.post(
+							new Runnable() {
+								public void run() {
+									if (key.equals(asked)) show(made);
+								}
+							}
+						);
+					} catch (IOException e) {
+						Log.e("Clavier", "no scene " + name, e);
+					}
+				}
+			}
+		);
+	}
+
+	/** Null until the pictures come: the theme has its colors alone. */
+	private Drawn scene(String key, String name, int w, int h) throws IOException {
+		String text = Scene.read(getContext(), name);
+		if (text == null) return null;
+		Bitmap b = Scene.drawn(text, w, h);
+		return new Drawn(key, b, Behind.of(b));
+	}
+
+	/** The photo as it is seen, cut to this size and darkened. */
+	private static Drawn photo(String key, Bitmap photo, int shade, int w, int h) {
+		Bitmap seen = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(seen);
+		c.drawBitmap(photo, covering(photo, w, h), new Paint(Paint.FILTER_BITMAP_FLAG));
+		c.drawColor(shade);
+		return new Drawn(key, null, Behind.of(seen));
+	}
+
+	private void show(Drawn made) {
+		last = made;
+		if (made.picture != null) still = made.picture;
+		over.behind(made.behind);
+		invalidate();
+	}
+
+	/** How a picture covers this size whole, its middle in the middle. */
+	private static Matrix covering(Bitmap b, int w, int h) {
+		float s = Math.max(w / (float) b.getWidth(), h / (float) b.getHeight());
+		Matrix m = new Matrix();
+		m.setScale(s, s);
+		m.postTranslate((w - b.getWidth() * s) / 2, (h - b.getHeight() * s) / 2);
+		return m;
+	}
+
 	void live(boolean on) {
 		live = on;
 		if (on) invalidate();
@@ -140,11 +245,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			if (live) postInvalidateDelayed(50);
 		}
 		if (b == null) return;
-		float s = Math.max(getWidth() / (float) b.getWidth(), getHeight() / (float) b.getHeight());
-		Matrix m = new Matrix();
-		m.setScale(s, s);
-		m.postTranslate((getWidth() - b.getWidth() * s) / 2, (getHeight() - b.getHeight() * s) / 2);
-		c.drawBitmap(b, m, p);
+		c.drawBitmap(b, covering(b, getWidth(), getHeight()), p);
 	}
 
 	private void stopVideo() {
@@ -172,6 +273,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	protected void onSizeChanged(int w, int h, int ow, int oh) {
 		super.onSizeChanged(w, h, ow, oh);
 		fit();
+		read();
 	}
 
 	@Override

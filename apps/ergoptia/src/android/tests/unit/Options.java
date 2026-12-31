@@ -105,6 +105,10 @@ public abstract class Options extends Bench {
 		java.lang.reflect.Field f = Reglages.class.getDeclaredField("only");
 		f.setAccessible(true);
 		f.set(a, inner);
+		// A chip of the themes leaves the themes of one group in sight, and no setting tells it.
+		java.lang.reflect.Field looks = Reglages.class.getDeclaredField("looks");
+		looks.setAccessible(true);
+		((ThemePages) looks.get(a)).kind = "";
 		a.show(i);
 	}
 

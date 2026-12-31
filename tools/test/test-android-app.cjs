@@ -213,8 +213,9 @@ function checkAction() {
 	assert.deepEqual(upload.with.path.trim().split('\n'), [
 		`\${{ runner.temp }}/android-apk/*${suffix}`,
 		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
-		// The languages the app downloads: the publication attaches every file it receives.
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
+		// The languages and the pictures the app downloads: the publication attaches every file it receives.
+		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`,
+		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-pictures.zip')}`
 	]);
 }
 

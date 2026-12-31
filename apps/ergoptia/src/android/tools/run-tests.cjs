@@ -65,6 +65,8 @@ const REPLAYS = [
 ].map(([kind, name]) => path.join(DICTIONARY, 'tests', 'android', kind, `${name}.java`));
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
+/** Tells a test where the build wrote the pictures the app downloads. */
+const DOWNLOADED = `-Dergopti.pictures=${path.join(OUT, 'pictures')}`;
 /** Tells a test where the cases of typing are, which the iPhone replays too. */
 const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
 /** The same for a sign typed over a selection. */
@@ -378,6 +380,7 @@ async function runSuites(agent, engine, screens) {
 				...[
 					`-Dergopti.dictionary=${DICTIONARY}`,
 					WORDS,
+					DOWNLOADED,
 					TYPING,
 					TOUCH,
 					PACKAGES,

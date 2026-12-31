@@ -24,6 +24,7 @@ import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
 
+const { zipOf } = createRequire(import.meta.url)(repoPaths.abs('tools.lib', 'zip-file.cjs'));
 /** The packed words of each language, which the computers download too. */
 const publishedWords = createRequire(import.meta.url)(
 	repoPaths.abs('tools.lib', 'published-words.cjs')
@@ -302,8 +303,35 @@ function styles() {
 		[set.id, set.file, set.bytes, set.sha256, set.name, set.credit, set.share].join('\t')
 	);
 	fs.writeFileSync(path.join(ASSETS, 'emoji-styles.tsv'), `${[place, ...lines].join('\n')}\n`);
-	for (const file of ['styles.webp', 'styles-license.txt'])
-		fs.copyFileSync(path.join(folder, file), path.join(ASSETS, `emoji-${file}`));
+	const said = 'styles-license.txt';
+	fs.copyFileSync(path.join(folder, said), path.join(ASSETS, `emoji-${said}`));
+}
+
+/**
+ * The pictures of the themes and of the styles of emojis, in one file published beside the APK as the words are: only who
+ * looks at them needs them, and they would weigh a fifth of the app. pictures.tsv says where the file is, its size and its SHA-256.
+ */
+function pictures() {
+	const common = feature('touch-keyboard/catalog/common');
+	const scenes = path.join(common, 'scenes');
+	const packed = zipOf({
+		'emoji-styles.webp': fs.readFileSync(path.join(common, 'emoji', 'styles.webp')),
+		...Object.fromEntries(
+			fs
+				.readdirSync(scenes)
+				.map((name) => [`scenes/${name}`, fs.readFileSync(path.join(scenes, name))])
+		)
+	});
+	const folder = path.join(OUT, 'pictures');
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(folder, { recursive: true });
+	const file = `${products.name('app', 'asset_stem')}-android-pictures.zip`;
+	fs.writeFileSync(path.join(folder, file), packed);
+	const carried = wordFiles.carries();
+	if (carried) fs.writeFileSync(path.join(ASSETS, file), packed);
+	const place = carried ? wordFiles.CARRIED_ANY : wordFiles.placeOf(RELEASES);
+	const line = ['pictures', file, packed.length, publishedWords.digestOf(packed)].join('\t');
+	fs.writeFileSync(path.join(ASSETS, 'pictures.tsv'), `${place}\n${line}\n`);
 }
 
 /** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
@@ -441,6 +469,7 @@ for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
 fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
+pictures();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

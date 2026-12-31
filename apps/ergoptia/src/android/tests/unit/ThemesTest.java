@@ -167,6 +167,13 @@ public class ThemesTest extends Bench {
 		Assert.assertEquals(Shared.Themes.READY_KEY[index("paper")], v.colors.key);
 	}
 
+	/** How many themes the group of this one holds. */
+	private static int count(int theme) {
+		int all = 0;
+		for (String g : Shared.Themes.READY_GROUP) if (g.equals(Shared.Themes.READY_GROUP[theme])) all++;
+		return all;
+	}
+
 	private static int index(String id) {
 		return java.util.Arrays.asList(Palette.READY).indexOf(id);
 	}
@@ -306,7 +313,9 @@ public class ThemesTest extends Bench {
 	}
 
 	private static View titled(View in, String text) {
-		for (View t : all(in, TextView.class)) if (((TextView) t).getText().toString().equals(text)) return t;
+		// A theme may have the name of a setting.
+		for (View t : all(in, TextView.class))
+			if (!(t instanceof ThemeTile) && ((TextView) t).getText().toString().equals(text)) return t;
 		throw new AssertionError("no « " + text + " »");
 	}
 
@@ -322,15 +331,26 @@ public class ThemesTest extends Bench {
 		Reglages r = page();
 		r.show(Reglages.THEME);
 		View root = r.findViewById(android.R.id.content);
+		Assert.assertEquals("three of each group", 3 * Shared.Themes.GROUPS_ID.length, all(root, ThemeTile.class).size());
+		for (int g = 0; g < Shared.Themes.GROUPS_ID.length; g++) {
+			root.findViewWithTag(Shared.Themes.GROUPS_ID[g]).performClick();
+			int own = 0;
+			for (String of : Shared.Themes.READY_GROUP) if (of.equals(Shared.Themes.GROUPS_ID[g])) own++;
+			Assert.assertEquals(Shared.Themes.GROUPS_NAME[g], own, all(root, ThemeTile.class).size());
+		}
+		press(titled(root, "Tous"));
+		press(titled(root, "Tout voir (" + count(index("ocean")) + ")"));
 		List<View> tiles = all(root, ThemeTile.class);
-		Assert.assertEquals(Palette.READY.length, tiles.size());
+		Assert.assertEquals(count(index("ocean")), tiles.size());
 		root.measure(
 			View.MeasureSpec.makeMeasureSpec(WIDE, View.MeasureSpec.EXACTLY),
 			View.MeasureSpec.makeMeasureSpec(7000, View.MeasureSpec.EXACTLY)
 		);
 		root.layout(0, 0, WIDE, 7000);
 		shot(root, "page_themes");
-		tiles.get(index("ocean")).performClick();
+		// The tiles stand by group, which is not the order of the list.
+		for (View tile : tiles)
+			if (tile.getContentDescription().equals("Thème " + Palette.named("ocean"))) tile.performClick();
 		Assert.assertEquals("ocean", Palette.theme(p));
 		press(titled(root, "Copier le thème"));
 		ClipboardManager board = (ClipboardManager) r.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -343,9 +363,30 @@ public class ThemesTest extends Bench {
 		Assert.assertEquals("custom", Palette.theme(p));
 		Assert.assertEquals(Shared.Themes.READY_KEY[index("ocean")], p.getInt("cKey", 0));
 
-		r = page();
+		// The page made again in the new colors shows the same group.
+		android.os.Bundle kept = new android.os.Bundle();
+		r.onSaveInstanceState(kept);
+		Assert.assertEquals(Shared.Themes.READY_GROUP[index("ocean")], kept.getString("looks"));
+		android.widget.EditText field = null;
+		for (View e : all(root, android.widget.EditText.class))
+			if (Shared.Texts.THEMES_SEARCH.contentEquals(String.valueOf(((TextView) e).getHint()))) field =
+				(android.widget.EditText) e;
+		field.setText("  PLANÈ");
+		Assert.assertEquals("one found, whatever the group", 1, all(root, ThemeTile.class).size());
+		field.setText("zzz");
+		Assert.assertEquals(0, all(root, ThemeTile.class).size());
+		titled(root, Shared.Texts.THEMES_NOT_FOUND);
+		field.setText("");
+		Assert.assertEquals(count(index("ocean")), all(root, ThemeTile.class).size());
+		root.findViewWithTag("").performClick();
+		field.setText("planè");
+		Assert.assertEquals(1, all(root, ThemeTile.class).size());
+
+		r = org.robolectric.Robolectric.buildActivity(Reglages.class).setup(kept).get();
 		r.show(Reglages.THEME);
 		root = r.findViewById(android.R.id.content);
+		Assert.assertEquals(count(index("ocean")), all(root, ThemeTile.class).size());
+		ShadowLooper.idleMainLooper();
 		press(titled(root, "Touches"));
 		SeekBar hue = null;
 		for (View b : all(root, SeekBar.class)) if ("Teinte".contentEquals(b.getContentDescription())) hue = (SeekBar) b;

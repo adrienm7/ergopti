@@ -36,7 +36,7 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum, the languages it downloads and its App Bundle. */
+/** Signs the APK and puts it in a folder of its own beside its checksum, the languages and the pictures it downloads and its App Bundle. */
 function release(folder) {
 	run('build-apk.cjs', []);
 	run('build-bundle.cjs', []);
@@ -47,9 +47,9 @@ function release(folder) {
 	fs.writeFileSync(path.join(folder, APK), signed);
 	const digest = crypto.createHash('sha256').update(signed).digest('hex');
 	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
-	const languages = path.join(OUT, 'languages');
-	for (const file of fs.readdirSync(languages))
-		fs.copyFileSync(path.join(languages, file), path.join(folder, file));
+	for (const beside of ['languages', 'pictures'].map((name) => path.join(OUT, name)))
+		for (const file of fs.readdirSync(beside))
+			fs.copyFileSync(path.join(beside, file), path.join(folder, file));
 	const { BUNDLE } = require(tool('build-bundle.cjs'));
 	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
 	console.log(`${APK} ${VERSION_NAME}`);

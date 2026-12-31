@@ -133,6 +133,8 @@ final class Palette {
 
 	/** The keyboard: background, keys, special keys, and what is written on each. */
 	int vivid;
+	/** The picture behind the keys (Scene.java), or nothing. */
+	String scene = "";
 	/** The accent dark enough to hold white, and light enough to hold a dark shade of itself. */
 	int deep, pale, paleInk;
 	private static final double DEEP = 5.5;
@@ -200,6 +202,7 @@ final class Palette {
 			p.top = Shared.Themes.READY_TOP[ready];
 			p.key = Shared.Themes.READY_KEY[ready];
 			p.ink = Shared.Themes.READY_INK[ready];
+			p.scene = Shared.Themes.READY_SCENE[ready];
 		} else if (tinted) {
 			p.back = Color.HSVToColor(new float[] { HUES[hue][0], .77f, .22f });
 			p.key = Color.HSVToColor(new float[] { HUES[hue][0], .62f, .33f });

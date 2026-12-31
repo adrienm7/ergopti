@@ -271,7 +271,9 @@ public class EmojiStyleTest extends Options {
 		open(1170);
 		List<EmojiStyle.Set> sets = EmojiStyle.sets(k);
 		Assert.assertTrue(sets.size() >= 8);
-		byte[] b = Store.bytes(k, "emoji-styles.webp");
+		Assert.assertNull("not downloaded yet", Drawings.read(k, "emoji-styles.webp"));
+		pictures(k);
+		byte[] b = Drawings.read(k, "emoji-styles.webp");
 		Bitmap sheet = BitmapFactory.decodeByteArray(b, 0, b.length);
 		Assert.assertEquals(sheet.getWidth() / EmojiStyles.SHOWN.length, sheet.getHeight() / sets.size());
 		HashSet<String> ids = new HashSet<>();

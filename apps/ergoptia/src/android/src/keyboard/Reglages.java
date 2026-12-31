@@ -170,6 +170,7 @@ public final class Reglages
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
+	private ThemePages looks;
 
 	@Override
 	protected void onCreate(Bundle b) {
@@ -201,6 +202,8 @@ public final class Reglages
 		ui.put(name);
 		search = new SearchBox(ui, searched());
 		body = column(rest);
+		looks = new ThemePages(ui, Math.min(COLUMN_DP, (int) (rest / ui.dp)), dressed);
+		if (b != null) looks.kind = b.getString("looks", "");
 		scroll = new ScrollView(this);
 		scroll.addView(body);
 		header = new LinearLayout(this);
@@ -232,8 +235,8 @@ public final class Reglages
 		panes.addView(menus, new LinearLayout.LayoutParams(left, -1));
 		panes.addView(right, new LinearLayout.LayoutParams(rest, -1));
 		frame = new Clavier.Frame(this);
-		ground = new Fond(this);
 		picture = new KeyboardView(this, this);
+		ground = new Fond(this, picture);
 		picture.preview(mode);
 		picture.setLayout(Store.layout(this));
 		frame.addView(ground, new ViewGroup.LayoutParams(-1, -1));
@@ -375,6 +378,7 @@ public final class Reglages
 		super.onSaveInstanceState(b);
 		b.putInt("page", page);
 		b.putString("mode", mode.name());
+		b.putString("looks", looks.kind);
 	}
 
 	/** Before Android 13; later versions ask `Back` instead. */
@@ -1988,9 +1992,9 @@ public final class Reglages
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
-		else if (slot.equals("readyThemes")) new ThemePages(ui, dressed).ready();
-		else if (slot.equals("nightTheme")) new ThemePages(ui, dressed).night();
-		else if (slot.equals("shareTheme")) new ThemePages(ui, dressed).share();
+		else if (slot.equals("readyThemes")) looks.ready();
+		else if (slot.equals("nightTheme")) looks.night();
+		else if (slot.equals("shareTheme")) looks.share();
 		else if (slot.equals("accents")) accentColors();
 		else if (slot.equals("ownColors")) ownColors();
 		else if (slot.equals("background")) background();
@@ -2326,7 +2330,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Les statistiques de frappe, activées à l’origine, ne gardent que des nombres pour chaque jour : jamais le texte, ni l’application où il est écrit, ni rien d’un mot de passe ou d’un champ privé. Elles se désactivent et s’effacent dans « Statistiques de frappe ». Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les mots des langues choisies, le style d’emojis choisi et les images des thèmes, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2457,6 +2461,12 @@ public final class Reglages
 		prefs.registerOnSharedPreferenceChangeListener(this);
 		Languages.sync(this);
 		EmojiStyle.sync(this);
+		Drawings.changed = new Runnable() {
+			public void run() {
+				ground.refresh(picture.colors);
+			}
+		};
+		Drawings.FILES.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
@@ -2469,6 +2479,7 @@ public final class Reglages
 	protected void onPause() {
 		prefs.unregisterOnSharedPreferenceChangeListener(this);
 		ground.live(false);
+		Drawings.changed = null;
 		super.onPause();
 	}
 

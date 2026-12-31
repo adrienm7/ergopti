@@ -195,6 +195,14 @@ function plantBraille(plant, json) {
 	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
 }
 
+/** The styles of emojis with their picture, and the picture of a theme. */
+function plantPictures(plant, json) {
+	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
+	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
+	plant(`${TOUCH}/scenes/sea.txt`, 'a drawn sea');
+	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+}
+
 /**
  * A sandbox with the data make-assets.mjs reads.
  * @param {object} input Families offered, catalogue presets and family files, layout data.
@@ -269,9 +277,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 		plant(`${CATALOG}/languages/${folder}/context.txt`, `context of ${folder}\n`);
 		plant(`${CATALOG}/languages/${folder}/never_suggested.txt`, `coarse in ${folder}\n`);
 	}
-	json(`${TOUCH}/emoji/styles.json`, { release: 'fonts-1', sets: [STYLE] });
-	plant(`${TOUCH}/emoji/styles.webp`, 'pictures of the styles');
-	plant(`${TOUCH}/emoji/styles-license.txt`, 'who drew them');
+	plantPictures(plant, json);
 	plant(`${CATALOG}/common/charset.txt`, 'abc\n');
 	plant(`${CATALOG}/languages/context.toml`, 'weight = 1\n');
 

@@ -2248,7 +2248,7 @@
 			"kicker": "Vie privée",
 			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
 			"lead": "Aucun compte, aucune publicité, aucune télémétrie. {internet}",
-			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les mots des langues et le style d’emojis choisis. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
+			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les mots des langues et le style d’emojis choisis, et les images de ses thèmes. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
@@ -2272,8 +2272,8 @@
 				"shared": "Un texte partagé ou des réglages exportés vont là où ils sont envoyés."
 			},
 			"lists": {
-				"title": "Ce qu’envoie le téléchargement des mots et des emojis",
-				"file": "L’application demande à GitHub un fichier par langue choisie. La première fois, elle prend les langues du téléphone et l’anglais. Un style d’emojis est un autre fichier, demandé une fois choisi. Rien de ce qui a été tapé n’accompagne ces demandes.",
+				"title": "Ce qu’envoient les téléchargements",
+				"file": "L’application demande à GitHub un fichier par langue choisie. La première fois, elle prend les langues du téléphone et l’anglais. Un style d’emojis est un autre fichier, demandé une fois choisi. Les images des thèmes forment un seul fichier, demandé une fois leur page ouverte. Rien de ce qui a été tapé n’accompagne ces demandes.",
 				"site": "GitHub voit l’adresse de la connexion, comme pour tout téléchargement.",
 				"off": "Les mots d’une langue désactivée quittent le téléphone."
 			}

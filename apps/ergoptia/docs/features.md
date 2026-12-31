@@ -16,7 +16,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 - No subscription.
 - No tracking in the app, and no server of the project behind it.
 - iOS: The keyboard never uses the Internet.
-- Android: The keyboard uses the Internet for three things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+- Android: The keyboard uses the Internet for four things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It downloads the pictures of its themes once you look at them, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
 
 ## Typing
 

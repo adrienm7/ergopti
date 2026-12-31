@@ -4,12 +4,14 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.IOException;
 import java.util.List;
 
 /** The choice of the style of the emojis: each is seen by six of its emojis, with its weight and who drew it. */
@@ -68,6 +70,7 @@ final class EmojiStyles {
 	}
 
 	private void choose() {
+		Drawings.show(ui.a);
 		final AlertDialog[] d = new AlertDialog[1];
 		LinearLayout l = new LinearLayout(ui.a);
 		l.setOrientation(LinearLayout.VERTICAL);
@@ -86,14 +89,17 @@ final class EmojiStyles {
 		);
 		List<EmojiStyle.Set> sets = EmojiStyle.sets(ui.a);
 		Bitmap sheet = sheet();
-		int side = sheet.getHeight() / sets.size();
+		int side = sheet == null ? 0 : sheet.getHeight() / sets.size();
 		for (int i = 0; i < sets.size(); i++) {
 			EmojiStyle.Set s = sets.get(i);
-			ImageView seen = new ImageView(ui.a);
-			seen.setImageBitmap(Bitmap.createBitmap(sheet, 0, i * side, sheet.getWidth(), side));
-			seen.setScaleType(ImageView.ScaleType.FIT_START);
-			seen.setAdjustViewBounds(true);
-			seen.setMaxHeight(ui.px(DRAWN));
+			ImageView seen = null;
+			if (sheet != null) {
+				seen = new ImageView(ui.a);
+				seen.setImageBitmap(Bitmap.createBitmap(sheet, 0, i * side, sheet.getWidth(), side));
+				seen.setScaleType(ImageView.ScaleType.FIT_START);
+				seen.setAdjustViewBounds(true);
+				seen.setMaxHeight(ui.px(DRAWN));
+			}
 			String size = s.size() + ", " + s.share + " % des emojis";
 			l.addView(line(d, s.id, s.name, size + "\n" + s.credit, now, seen));
 		}
@@ -137,9 +143,15 @@ final class EmojiStyles {
 		return t;
 	}
 
+	/** The six emojis in each set; null while the pictures are not on the phone. */
 	private Bitmap sheet() {
-		byte[] b = Store.carried(ui.a, "emoji-styles.webp");
-		return BitmapFactory.decodeByteArray(b, 0, b.length);
+		try {
+			byte[] b = Drawings.read(ui.a, "emoji-styles.webp");
+			return b == null ? null : BitmapFactory.decodeByteArray(b, 0, b.length);
+		} catch (IOException e) {
+			Log.e("Clavier", "no picture of the emojis", e);
+			return null;
+		}
 	}
 
 	private View line(final AlertDialog[] d, final String id, String name, String help, String now, View seen) {

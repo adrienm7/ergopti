@@ -210,6 +210,13 @@
 				"fr": "Il télécharge le style d’emojis choisi, depuis {sites}"
 			},
 			{
+				"class": "Drawings",
+				"since": "0.50.0",
+				"sites": ["github.com"],
+				"en": "It downloads the pictures of its themes once you look at them, from {sites}",
+				"fr": "Il télécharge les images de ses thèmes une fois leur page ouverte, depuis {sites}"
+			},
+			{
 				"class": "Gifs",
 				"switch": "gifs",
 				"sites": ["klipy.com", "giphy.com", "imgflip.com"],

@@ -21,7 +21,8 @@
 'use strict';
 
 /** Where the app looks for a file it carries, as Languages.java reads it. */
-const CARRIED = 'asset:words/';
+const CARRIED_ANY = 'asset:';
+const CARRIED = `${CARRIED_ANY}words/`;
 const PACKED = /\.gz$/;
 const CARRIED_ENDING = '.packed';
 
@@ -55,4 +56,4 @@ function refuse(env = process.env) {
 		throw new Error('ANDROID_CARRY_WORDS: the app is tested and measured without it');
 }
 
-module.exports = Object.freeze({ CARRIED, carriedName, carries, placeOf, refuse });
+module.exports = Object.freeze({ CARRIED, CARRIED_ANY, carriedName, carries, placeOf, refuse });

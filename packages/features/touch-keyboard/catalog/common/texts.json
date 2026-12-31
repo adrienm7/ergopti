@@ -78,6 +78,11 @@
 		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	},
 	"themes": {
+		"all": "Tous",
+		"kinds": "Catégories de thèmes",
+		"search": "Chercher un thème",
+		"seeAll": "Tout voir ({count})",
+		"notFound": "Aucun thème de ce nom",
 		"copy": "Copier le thème",
 		"copyHint": "Couleurs et forme des touches, en une ligne",
 		"send": "Envoyer le thème",

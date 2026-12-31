@@ -146,8 +146,8 @@ it only shrinks.
       « Folding of the keyboard » in the log of the figures. On the iPhone, try with no Bluetooth keyboard, then with one.
       Last, a keyboard made and never shown stays in memory, 0.2 to 0.4 MB each: read who holds it in `holders-*.log`
       of the next run that keeps one.
-- [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
-      in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
+- [ ] **[CI] The figures of `ios-keyboard.yml`:** opening, key to letter, drawing and memory are measured since run
+      52947174878 (`figures.json` and the summary). Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.
 
 - [ ] **Try on a real foldable iPhone,** which no one has done: the keyboard open and closed, upright and on its side,

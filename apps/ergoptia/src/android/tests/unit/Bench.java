@@ -154,6 +154,20 @@ public abstract class Bench {
 			}
 	}
 
+	/** The pictures as if they had been downloaded. */
+	static void pictures(Context c) throws java.io.IOException {
+		java.nio.file.Files.copy(
+			drawings().toPath(),
+			new java.io.File(c.getFilesDir(), "pictures-test.zip").toPath(),
+			java.nio.file.StandardCopyOption.REPLACE_EXISTING
+		);
+	}
+
+	/** The file a release publishes for the pictures. */
+	static java.io.File drawings() {
+		return new java.io.File(System.getProperty("ergopti.pictures")).listFiles()[0];
+	}
+
 	/** A release to download French from, for a test that chooses it again. */
 	static void release() throws Exception {
 		final byte[] all = java.nio.file.Files.readAllBytes(published("fr").toPath());
@@ -170,13 +184,14 @@ public abstract class Bench {
 	public void noRelease() throws Exception {
 		quieted();
 		brought();
-		for (Downloads d : new Downloads[] { Languages.FILES, EmojiStyle.FILES }) {
+		for (Downloads d : new Downloads[] { Languages.FILES, EmojiStyle.FILES, Drawings.FILES }) {
 			d.running.clear();
 			d.waiting.clear();
 			d.tries = 0;
 		}
 		Web.net = usual;
-		Languages.list = EmojiStyle.list = null;
+		Languages.list = EmojiStyle.list = Drawings.list = null;
+		Drawings.unseen();
 	}
 
 	/** What the keyboard reads aside, by the names of its threads. */
@@ -358,7 +373,9 @@ public abstract class Bench {
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();
-		} while (!Languages.FILES.running.isEmpty() || !EmojiStyle.FILES.running.isEmpty());
+		} while (
+			!Languages.FILES.running.isEmpty() || !EmojiStyle.FILES.running.isEmpty() || !Drawings.FILES.running.isEmpty()
+		);
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 		ShadowLooper.idleMainLooper();
 	}

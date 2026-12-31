@@ -75,7 +75,10 @@ applications read stays here: the boards of big keys, their codes, the dictation
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
-- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
+- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written. Some name a
+  picture (`scenes/`), an effect, a theme for the night, the days they are for and settings put on with them.
+- `scenes/`: the picture of a theme as text, never as an image ([format](docs/themes.md)). `build-themes.cjs`
+  (`tools/codegen/touch-keyboard/themes/`) writes them and `themes.json` from `theme-designs.cjs`.
 - `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
   (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
 - `morse.json`, `braille*.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them

@@ -76,6 +76,8 @@ const INPUTS = Object.freeze(
 		// The words of each language it publishes, the same bytes the computers download.
 		'{tools.lib}/published-words.cjs',
 		'{tools.lib}/repo-paths.cjs',
+		// The pictures it publishes in one file.
+		'{tools.lib}/zip-file.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',

@@ -340,6 +340,13 @@ public enum Tuning {
 		public static let shortest: Int = 24
 	}
 
+	public enum Scene {
+		public static let wideFrom: Int = 2
+		public static let cells: Int = 60
+		public static let leastOpaque: Int = 30
+		public static let longest: Int = 1600
+	}
+
 	public enum Palette {
 		public static let steps: Int = 25
 		public static let gray: Double = 0.1

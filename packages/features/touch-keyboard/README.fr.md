@@ -56,6 +56,9 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 - `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.
+  Certains nomment un dessin (`scenes/`), un effet, un thème pour la nuit, leurs jours et des réglages portés avec eux.
+- `scenes/` : le dessin d’un thème sous forme de texte, jamais d’image ([format](docs/themes.md)). `build-themes.cjs`
+  (`tools/codegen/touch-keyboard/themes/`) les écrit, avec `themes.json`, à partir de `theme-designs.cjs`.
 - `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).
   `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont
   dans `board-designs.cjs`.

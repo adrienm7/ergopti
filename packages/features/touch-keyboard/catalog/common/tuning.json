@@ -287,6 +287,7 @@
 		"longest": 60,
 		"shortest": 24
 	},
+	"scene": { "wideFrom": 2, "cells": 60, "leastOpaque": 30, "longest": 1600 },
 	"palette": {
 		"steps": 25,
 		"gray": 0.1,

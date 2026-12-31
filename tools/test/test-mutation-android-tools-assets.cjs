@@ -243,7 +243,38 @@ assert.equal(
 	asset('emoji-styles.tsv'),
 	`https://example.org/fonts-1/\n${[STYLE.id, STYLE.file, STYLE.bytes, STYLE.sha256, STYLE.name, STYLE.credit, STYLE.share].join('\t')}\n`
 );
-assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
+/** The texts of a zip file, by the list at its end, which is all a reader trusts. */
+const unzipped = (zip) => {
+	const end = zip.length - 22;
+	assert.equal(zip.readUInt32LE(end), 0x06054b50, 'the file ends with its summary');
+	const texts = {};
+	let at = zip.readUInt32LE(end + 16);
+	assert.equal(at + zip.readUInt32LE(end + 12), end, 'its list lies just before');
+	for (let left = zip.readUInt16LE(end + 10); left > 0; left--) {
+		const [size, whole] = [zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 24)];
+		const name = zip.subarray(at + 46, at + 46 + zip.readUInt16LE(at + 28)).toString();
+		const entry = zip.readUInt32LE(at + 42);
+		assert.equal(zip.readUInt32LE(entry), 0x04034b50, name);
+		const from = entry + 30 + zip.readUInt16LE(entry + 26);
+		const text = zlib.inflateRawSync(zip.subarray(from, from + size));
+		assert.deepEqual([text.length, zlib.crc32(text)], [whole, zip.readUInt32LE(at + 16)], name);
+		texts[name] = text.toString();
+		at += 46 + name.length;
+	}
+	return texts;
+};
+// The pictures come in one file, which the app downloads: it holds where that is and what it must be.
+const picturesFolder = box.at(APP, 'out', 'pictures');
+const PACK = 'app-asset_stem-android-pictures.zip';
+const pack = fs.readFileSync(path.join(picturesFolder, PACK));
+assert.deepEqual(fs.readdirSync(picturesFolder), [PACK]);
+const packDigest = crypto.createHash('sha256').update(pack).digest('hex');
+const packLine = ['pictures', PACK, pack.length, packDigest].join('\t');
+assert.equal(asset('pictures.tsv'), `none\n${packLine}\n`);
+assert.deepEqual(unzipped(pack), {
+	'emoji-styles.webp': 'pictures of the styles',
+	'scenes/sea.txt': 'a drawn sea'
+});
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
 for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
@@ -337,9 +368,16 @@ assert.equal(box.make().status, 0, 'a second run replaces the first');
 fs.writeFileSync(path.join(languages, 'former.gz'), 'of the last build');
 assert.equal(box.make({ ANDROID_RELEASE_TAG: 'v1' }).status, 0);
 checkWords(languages, '.gz', 'https://example.org/v1/');
+assert.equal(asset('pictures.tsv'), `https://example.org/v1/\n${packLine}\n`);
 assert.equal(fs.existsSync(path.join(languages, 'former.gz')), false);
 assert.equal(box.make({ ANDROID_CARRY_WORDS: '1' }).status, 0);
 checkWords(box.at(APP, 'out', 'assets', 'words'), '.packed', 'asset:words/');
+assert.equal(asset('pictures.tsv'), `asset:\n${packLine}\n`);
+assert.deepEqual(
+	fs.readFileSync(box.at(APP, 'out', 'assets', PACK)),
+	pack,
+	'the same bytes each time'
+);
 
 // A build on a fresh checkout, with no out/ at all.
 fs.rmSync(box.at(APP, 'out'), { recursive: true });

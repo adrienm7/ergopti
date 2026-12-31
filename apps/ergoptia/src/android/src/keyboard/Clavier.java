@@ -132,7 +132,13 @@ public class Clavier
 				restyled();
 			}
 		};
+		Drawings.arrived = new Runnable() {
+			public void run() {
+				if (fond != null) fond.refresh(view.colors);
+			}
+		};
 		EmojiStyle.sync(this);
+		Drawings.FILES.sync(this);
 		reread();
 		battery = new Sparing(this);
 		drawing = new Drawn(this);
@@ -178,7 +184,7 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
-		Languages.arrived = EmojiStyle.arrived = null;
+		Languages.arrived = EmojiStyle.arrived = Drawings.arrived = null;
 		Speller.ends(this);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
@@ -218,6 +224,7 @@ public class Clavier
 				EmojiStyle.sync(this);
 				restyled();
 			}
+			if (key == null || key.equals("theme") || key.equals(Palette.NIGHT)) Drawings.FILES.sync(this);
 			if (key == null || key.equals(Names.CONTACTS) || key.equals(Names.APPS)) {
 				named.refresh(true);
 				drawing.disown();
@@ -618,7 +625,7 @@ public class Clavier
 				}
 			}
 		);
-		fond = new Fond(this);
+		fond = new Fond(this, view);
 		frame.addView(
 			fond,
 			new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)

@@ -2248,7 +2248,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things only. It downloads the words of the languages and the style of emojis you choose. It also searches GIFs and memes, once you turn that on.",
+			"internet": "The app uses the Internet for two things only. It downloads the words of the languages and the style of emojis you choose, and the pictures of its themes. It also searches GIFs and memes, once you turn that on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2272,8 +2272,8 @@
 				"shared": "What you share, or the settings you export, goes where you send it."
 			},
 			"lists": {
-				"title": "What the download of words and emojis sends",
-				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. A style of emojis is one more file, asked for once you choose it. Nothing you typed goes with these requests.",
+				"title": "What the downloads send",
+				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. A style of emojis is one more file, asked for once you choose it. The pictures of the themes are one file, asked for once you look at them. Nothing you typed goes with these requests.",
 				"site": "GitHub sees the address of your connection, as for any download.",
 				"off": "The words of a language you turn off leave the phone."
 			}

@@ -241,7 +241,7 @@ public class SmallEdgesTest extends Bench {
 	public void nothingToPaste() {
 		ClipboardManager b = c.getSystemService(ClipboardManager.class);
 		Activity a = Robolectric.buildActivity(Activity.class).setup().get();
-		Object page = ReflectionHelpers.callConstructor(ThemePages.class, constructor(ThemePages.class, new Ui(a)));
+		Object page = new ThemePages(new Ui(a), 0, null);
 		b.clearPrimaryClip();
 		assertEquals("", on(page, "copied"));
 		b.setPrimaryClip(ClipData.newPlainText("", "theme"));

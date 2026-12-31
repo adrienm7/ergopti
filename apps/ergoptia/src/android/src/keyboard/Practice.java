@@ -106,7 +106,7 @@ public class Practice extends Activity implements KeyboardView.Paged {
 		keys = new KeyboardView(this, this);
 		keys.barless = true;
 		keys.setLayout(layout);
-		final Fond ground = new Fond(this);
+		final Fond ground = new Fond(this, keys);
 		frame.addView(ground, new FrameLayout.LayoutParams(-1, -1));
 		frame.addView(keys, new FrameLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));

@@ -92,7 +92,7 @@ public class PartsLimitsTest extends Bench {
 		for (int lasts : new int[] { 0, 700 }) {
 			Turning.lasts = lasts;
 			Turning.shown = 0;
-			Fond f = new Fond(k);
+			Fond f = new Fond(k, v);
 			back(k, "gif", lasts + 1);
 			f.refresh(v.colors);
 			f.live(lasts > 0);
@@ -108,7 +108,7 @@ public class PartsLimitsTest extends Bench {
 		for (boolean none : new boolean[] { true, false }) {
 			Turning.none = none;
 			Turning.wide = 0;
-			Fond f = new Fond(k);
+			Fond f = new Fond(k, v);
 			back(k, "gif", none ? 11 : 12);
 			f.refresh(v.colors);
 			Assert.assertNull(part(f, "gif"));
@@ -135,7 +135,7 @@ public class PartsLimitsTest extends Bench {
 		};
 		for (int i = 0; i < all.length; i++) {
 			Files.write(Fond.file(k).toPath(), png(all[i][0], all[i][1]));
-			Fond f = new Fond(k);
+			Fond f = new Fond(k, v);
 			back(k, "image", i + 1);
 			f.refresh(v.colors);
 			Assert.assertEquals(all[i][0] + "x" + all[i][1], all[i][2], ((Bitmap) part(f, "still")).getWidth(), 1);
@@ -146,7 +146,7 @@ public class PartsLimitsTest extends Bench {
 	@Test
 	public void aGroundOfTwoColors() throws Exception {
 		start(1170);
-		Fond f = new Fond(k);
+		Fond f = new Fond(k, v);
 		Palette p = Palette.of(k);
 		p.top = 0xff102030;
 		p.back = 0xff405060;
@@ -189,7 +189,7 @@ public class PartsLimitsTest extends Bench {
 			new ShadowMediaPlayer.MediaInfo(5000, 0)
 		);
 		Store.write(Fond.file(k), "film");
-		Fond f = new Fond(k);
+		Fond f = new Fond(k, v);
 		back(k, "video", 1);
 		f.refresh(v.colors);
 		TextureView screen = (TextureView) f.getChildAt(0);

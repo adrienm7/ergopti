@@ -49,7 +49,7 @@ final class ThemeEditor {
 		prefs = ui.prefs;
 		view = new KeyboardView(ui.a, host);
 		view.preview(mode);
-		ground = new Fond(ui.a);
+		ground = new Fond(ui.a, view);
 		reads = ui.text("", 14, ui.dim, false);
 	}
 
