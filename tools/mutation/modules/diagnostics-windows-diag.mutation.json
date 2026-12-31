@@ -971,55 +971,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "ErrorType  := \"\"",
-			"original": "ErrorType  := \"\"",
-			"replacement": "",
-			"reason": "Type answers for every value, so the next assignment always happens"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "ErrorType  := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Type answers for every value, so the next assignment always happens"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "HC := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the result is only used when it is a Map, which neither text is"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "if IsSet(_HealthCheckStartMs)",
-			"original": "IsSet(_HealthCheckStartMs)",
-			"replacement": "(true)",
-			"reason": "reading the unset start raises inside the same try, which leaves the uptime at -1"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "CrashReport_Save(Report, WriterFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the writer is only used when it has a Call method, which 1 has no more than 0"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "_CrashReport_ReservedPaths()[FName] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "only the presence of the path is asked, never its value"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
 			"source": "Loop Files Dir . \"*.json\", \"F\"",
 			"original": "\"F\"",
 			"replacement": "\"\"",
@@ -1032,48 +983,6 @@
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "the last line feed then adds one empty line after every name, past the last one that can expire"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "Name := \"\", Total := 0",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the first processor replaces the name, and without one the function raises"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "_CrashReport_SysInfo(Hardware := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the section is only used when it is a Map, which 1 is no more than 0"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "Info[\"os_arch\"]  := A_Is64bitOS ? \"64 bits\" : \"32 bits\"",
-			"original": "\"32 bits\"",
-			"replacement": "\"\"",
-			"reason": "the driver is a 64-bit program, which a 32-bit Windows cannot run"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "MemStatus := Buffer(64, 0)",
-			"original": "64",
-			"replacement": "65",
-			"reason": "the call is told the size 64 by the next line, and only bytes 8 to 24 are read"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "MemStatus := Buffer(64, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the size is written before the call, and the call writes every byte read after it"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk",
-			"source": "Info[\"ahk_bitness\"] := (A_PtrSize = 8) ? \"64-bit\" : \"32-bit\"",
-			"original": "\"32-bit\"",
-			"replacement": "\"\"",
-			"reason": "no build of the driver is a 32-bit process"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk",
@@ -4718,13 +4627,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "neither text is a cause that is kept quiet"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",
-			"source": "Named := Cause.Get(\"step\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "every id the driver writes in the accepted file has at least one character, and no step it declares is named so"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk",

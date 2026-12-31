@@ -30,7 +30,7 @@ Test("redact: a NUL hides nothing from the rules (redact-nul)", _NUL_Redacted)
 
 _NUL_CrashReport() {
 	Nul := Chr(0), Passes := Redact_Prepare(_NUL_Rules(), _NUL_Context())
-	Written := _CrashReport_ToJson(Map("error_msg", "bad" . Nul . "C:\Users\nulowner\a.txt"))
+	Written := _CrashReport_ToWorkerJson(Map("error_msg", "bad" . Nul . "C:\Users\nulowner\a.txt"))
 	Exported := LogExport_RedactJson(Written, Passes)
 	AssertFalse(InStr(Exported, "nulowner"), "an escaped NUL")
 	AssertContains(Exported, '"error_msg": "bad ')

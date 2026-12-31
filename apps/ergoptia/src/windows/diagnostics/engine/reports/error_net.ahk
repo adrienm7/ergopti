@@ -281,20 +281,12 @@ ErgoptiGlobalErrorHandler(Exc, Mode) {
 		}
 		ReleaseDedup := _ErgoptiRememberErrorReport(_geh_dedup_map, Sig, Now)
 
-		; Save a crash report before surfacing the generic alert. There is no
-		; opt-in prompt — CrashReport_PromptUser saves unconditionally and then
-		; shows the path (the confirmation step was removed as friction).
-		;
-		; It is NOT guarded internally: CrashReport_Save is called unguarded there,
-		; and the only thing stopping a failure re-entering this handler is the
-		; try/catch in _ErgoptiDeferredCrashReport below. Do not remove that catch
-		; on the strength of a comment claiming protection elsewhere.
-		; Defer the heavy crash-report collection OFF the input/dispatch thread. CrashReport_Build
-		; does WMI ConnectServer + RegRead + a git subprocess Sleep-poll + a full healthcheck —
-		; ~100-500 ms of blocking work. This handler can fire mid-keystroke (OnError, or
-		; HookDispatcher's per-subscriber catch), so running it inline froze the keyboard. Schedule
-		; it on a one-shot timer so the keystroke dispatch returns immediately; the cheap modifier
-		; release + LoggerError above stay synchronous (crash-build-offthread).
+		; The report is built OFF the input/dispatch thread. This handler can fire
+		; mid-keystroke (OnError, or HookDispatcher's per-subscriber catch), so only a
+		; one-shot timer is armed here: it copies cheap in-memory state and starts an
+		; isolated worker, which does the slow reads and writes the file
+		; (crash-build-offthread). A failure there cannot re-enter this handler: do not
+		; remove the catch of _ErgoptiDeferredCrashReport.
 		; Sig travels with the report so the throttle can be RELEASED when nothing
 		; was written. Recording it above and never rolling it back meant one failed
 		; save silenced the next ERROR_NET_DEDUP_TTL_MS of identical crashes — which

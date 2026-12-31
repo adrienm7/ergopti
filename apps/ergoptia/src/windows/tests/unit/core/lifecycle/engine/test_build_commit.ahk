@@ -139,8 +139,6 @@ _TBC_CrashReportUsesStamp() {
 	Old := BUNDLE_COMMIT
 	try {
 		BUNDLE_COMMIT := _TBC_SHA
-		AssertEqual("f58d15798", _CrashReport_SysInfo()["git_hash"],
-			"the crash report's system probe names the stamped commit")
 		AssertEqual("f58d15798", _CrashReport_CheapSnapshot(Error("stamped"))["git_hash"],
 			"the worker snapshot carries the stamp so the worker never asks git")
 		BUNDLE_COMMIT := "__BUNDLE_COMMIT__"

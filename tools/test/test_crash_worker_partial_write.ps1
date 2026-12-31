@@ -4,6 +4,7 @@
 param(
 	[Parameter(Mandatory = $true)][string]$WorkerSourcePath,
 	[Parameter(Mandatory = $true)][string]$Directory,
+	[Parameter(Mandatory = $true)][string]$VectorsPath,
 	[ValidateSet('Publication', 'FileSizeLimit')][string]$Mode = 'Publication'
 )
 Set-StrictMode -Version Latest
@@ -41,6 +42,32 @@ if ((Split-Path -Leaf $First) -cne "$Stem.json") { throw "The first report must 
 $Second = Write-CrashDocument -Directory $Directory -Timestamp $Stamp -Document '{"n":2}'
 if ((Split-Path -Leaf $Second) -cne "$Stem-2.json") { throw "A same-second report must take the next suffix, got $Second" }
 if ([IO.File]::ReadAllText($First) -cne '{"n":1}') { throw 'A later report must never replace an earlier one.' }
+
+# The shared vectors of the file names, which the readers of the folder replay too.
+$Vectors = [IO.File]::ReadAllText($VectorsPath) | ConvertFrom-Json
+if (@($Vectors.names).Count -lt 2 -or @($Vectors.stems).Count -lt 2) { throw 'The shared corpus must hold its vectors.' }
+foreach ($Vector in $Vectors.stems) {
+	# PowerShell 7 reads a UTC time of a JSON text as a date; Windows PowerShell keeps the text.
+	$Time = $Vector.timestamp
+	if ($Time -is [DateTime]) { $Time = $Time.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", [Globalization.CultureInfo]::InvariantCulture) }
+	$Named = Write-CrashDocument -Directory $Directory -Timestamp $Time -Document '{}'
+	if ((Split-Path -Leaf $Named) -cne ($Vector.stem + '.json')) { throw "A report must be named after its time, got $Named" }
+	[IO.File]::Delete($Named)
+}
+foreach ($Vector in $Vectors.names) {
+	$Taken = @()
+	for ($Attempt = 1; $Attempt -lt $Vector.attempt; $Attempt += 1) {
+		$Taken += Write-CrashDocument -Directory $Directory -Timestamp ($Vector.stem -replace 'T(\d+)-(\d+)-(\d+)Z', 'T$1:$2:$3Z') -Document '{}'
+	}
+	$Named = Write-CrashDocument -Directory $Directory -Timestamp ($Vector.stem -replace 'T(\d+)-(\d+)-(\d+)Z', 'T$1:$2:$3Z') -Document '{}'
+	if ((Split-Path -Leaf $Named) -cne $Vector.name) { throw "Attempt $($Vector.attempt) must be named $($Vector.name), got $Named" }
+	foreach ($Path in @($Taken) + $Named) { [IO.File]::Delete($Path) }
+}
+foreach ($Refused in @('2026-10-25 21:04:11', '2026-10-25T21:04:11', 'yesterday', 'x2026-10-25T21:04:11Z')) {
+	$Failure = $null
+	try { Write-CrashDocument -Directory $Directory -Timestamp $Refused -Document '{}' | Out-Null } catch { $Failure = $_ }
+	if ($null -eq $Failure) { throw "'$Refused' is no UTC time of a report and must be refused." }
+}
 
 # A staging refusal after partial bytes reached disk must publish nothing.
 ${function:Write-CrashStagingFile} = {

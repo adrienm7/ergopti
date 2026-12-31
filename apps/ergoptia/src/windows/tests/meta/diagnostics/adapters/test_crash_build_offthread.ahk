@@ -26,7 +26,7 @@ _CBPI_AssertIsolatedWorkerBoundary() {
 	Assert(Handler != "", "ErgoptiGlobalErrorHandler must exist")
 	Assert(InStr(Handler, "SetTimer(_ErgoptiDeferredCrashReport") > 0,
 		"the input-path handler must schedule only the cheap parent snapshot")
-	Assert(!InStr(Handler, "CrashReport_Build("),
+	Assert(!InStr(Handler, "CrashReportWorker_Start(") && !InStr(Handler, "_CrashReport_CheapSnapshot("),
 		"the input-path handler must not build diagnostics inline")
 
 	Deferred := _DriverFuncBody("_ErgoptiDeferredCrashReport")
@@ -34,7 +34,7 @@ _CBPI_AssertIsolatedWorkerBoundary() {
 	Assert(InStr(Deferred, "CrashReportWorker_Start(") > 0,
 		"the deferred parent callback must transfer ownership to the isolated worker adapter")
 	for Forbidden in [
-		"CrashReport_Build(", "HealthCheck_Run(", "ComObject(", "RegRead(",
+		"HealthCheck_Run(", "ComObject(", "RegRead(",
 		"Sleep(", "FileOpen(", "CryptoBase64EncodeUtf8(", "ShellRunner_Spawn("
 	]
 		Assert(InStr(Deferred, Forbidden) = 0,

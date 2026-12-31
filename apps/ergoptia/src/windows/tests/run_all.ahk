@@ -1768,7 +1768,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_driver_block_comment_extraction.ahk
 #Include meta/suite/test_driver_symbol_case.ahk
 #Include meta/suite/test_driver_quoted_definitions.ahk
-#Include meta/diagnostics/adapters/test_error_handler_heavy_diagnostics.ahk
 #Include meta/hotstrings/engine/catalogue/test_ext_builder_fn_dynamic_call_swallow.ahk
 #Include meta/gestures/test_gesturepickcolor_clipboard_clobber.ahk
 #Include meta/shortcuts/engine/test_getselection_blocks_and_eats_keys.ahk
@@ -2020,7 +2019,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/text/test_toml_batchwrite_cache_coherence.ahk
 #Include meta/metrics/engine/context/test_topology_debounce_settled_geometry.ahk
 #Include meta/metrics/engine/context/test_topology_single_append.ahk
-#Include meta/diagnostics/adapters/test_crash_report_unique_filename.ahk
 #Include meta/gestures/test_paste_plain_busy_guard.ahk
 #Include meta/core/ui/windows/test_gr_drawbitmap_type_guard.ahk
 #Include unit/core/ui/windows/test_gr_drawbitmap_closure.ahk
@@ -2135,7 +2133,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/updater/test_download_resilience.ahk
 #Include meta/platform/input/test_key_state_dllcall_guards.ahk
 #Include meta/updater/test_loadchannel_try_wrap.ahk
-#Include meta/diagnostics/adapters/test_crash_report_sysinfo_dedup.ahk
 #Include meta/core/logger/test_dedup_exit_flush.ahk
 #Include meta/core/logger/test_repeat_collapsing.ahk
 #Include meta/core/process/shell_runner/test_boot_crash_and_quoting.ahk

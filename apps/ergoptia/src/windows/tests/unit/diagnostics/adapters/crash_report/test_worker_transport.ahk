@@ -97,7 +97,7 @@ _CRWT_FullDetailStaysLocal() {
 	for _, Key in Detail
 		Report[Key] := "prefix " . Canary . " " . Key
 
-	Parsed := JsonParse(_CrashReport_ToJson(Report))
+	Parsed := JsonParse(_CrashReport_ToWorkerJson(Report))
 	for _, Key in Detail
 		AssertEqual("prefix " . Canary . " " . Key, Parsed.Get(Key, ""),
 			"the local crash report keeps " . Key . " whole")
@@ -114,9 +114,12 @@ Test("crash report: the local report keeps the error, the stack and the log whol
 ; the account is collected: the shared redactor removes the name wherever it
 ; appears in text that leaves the machine (no-account-hash).
 _CRWT_NoAccountNameHash() {
-	Fields := _CrashReport_CanonicalFields()
-	AssertTrue(Fields.Length > 20, "the canonical schema must be listed")
-	for _, Key in Fields
+	Names := []
+	for _, Field in CRASH_REPORT_FIELDS
+		Names.Push(Field[1])
+	Names.Push(CRASH_REPORT_WINDOWS_FIELDS*)
+	AssertEqual(38, Names.Length, "22 shared and 16 driver fields")
+	for _, Key in Names
 		AssertFalse(InStr(Key, "user"), "the crash report must not carry " . Key)
 	Snapshot := _CrashReport_CheapSnapshot(Error("no-account-hash"))
 	AssertTrue(Snapshot.Count > 20, "the cheap snapshot must be built")
@@ -725,42 +728,34 @@ _CRWT_AssertCodeUnits(Expected, Actual, Context) {
 			Context . " differs at UTF-16 unit " . A_Index)
 }
 
-_CRWT_EncodedControlText(Encoder, Payload) {
+_CRWT_EncodedControlText(Payload) {
 	Report := Map()
 	for Key in _CRWT_RequiredKeys()
 		Report[Key] := Payload
 	Report["_transport_script_dir"] := "C:\source"
 	Report["_transport_reports_dir"] := "C:\reports"
-	Encoded := Encoder.Call(Report)
+	Encoded := _CrashReport_ToWorkerJson(Report)
 	AssertFalse(RegExMatch(Encoded, "\x00"), "encoded crash JSON must contain no raw NUL")
 	Parsed := JsonParse(Encoded)
 	for Key in _CRWT_RequiredKeys() {
 		AssertTrue(Parsed.Has(Key), "the canonical field must survive: " . Key)
 		_CRWT_AssertCodeUnits(Payload, Parsed[Key], "crash field " . Key)
 	}
-	if Encoder == _CrashReport_ToWorkerJson {
-		AssertEqual("C:\source", Parsed["_transport_script_dir"])
-		AssertEqual("C:\reports", Parsed["_transport_reports_dir"])
-	} else {
-		AssertFalse(Parsed.Has("_transport_script_dir"))
-		AssertFalse(Parsed.Has("_transport_reports_dir"))
-	}
+	AssertEqual("C:\source", Parsed["_transport_script_dir"])
+	AssertEqual("C:\reports", Parsed["_transport_reports_dir"])
 }
 
-for Encoder in [_CrashReport_ToJson, _CrashReport_ToWorkerJson] {
-	for Spec in [
-		["plain", "error é 😀 " . '"' . "\`r`n`t"],
-		["nul-head", Chr(0) . '"suffix\' . "`n"],
-		["nul-middle", "prefix" . Chr(0) . '"suffix\' . "`n"],
-		["nul-tail", "prefix" . Chr(0)],
-		["nul-repeated", Chr(0) . Chr(0) . "é" . Chr(0) . "😀" . Chr(0)]
-	]
-		Test("crash report JSON: " . Encoder.Name . " " . Spec[1] . " (crash-json-control-roundtrip)",
-			_CRWT_EncodedControlText.Bind(Encoder, Spec[2]))
-	Loop 32
-		Test("crash report JSON: " . Encoder.Name . " C0=" . (A_Index - 1) . " (crash-json-control-roundtrip)",
-			_CRWT_EncodedControlText.Bind(Encoder, "prefix" . Chr(A_Index - 1) . '"\suffix'))
-}
+for Spec in [
+	["plain", "error é 😀 " . '"' . "\`r`n`t"],
+	["nul-head", Chr(0) . '"suffix\' . "`n"],
+	["nul-middle", "prefix" . Chr(0) . '"suffix\' . "`n"],
+	["nul-tail", "prefix" . Chr(0)],
+	["nul-repeated", Chr(0) . Chr(0) . "é" . Chr(0) . "😀" . Chr(0)]
+]
+	Test("crash report JSON: " . Spec[1] . " (crash-json-control-roundtrip)", _CRWT_EncodedControlText.Bind(Spec[2]))
+Loop 32
+	Test("crash report JSON: C0=" . (A_Index - 1) . " (crash-json-control-roundtrip)",
+		_CRWT_EncodedControlText.Bind("prefix" . Chr(A_Index - 1) . '"\suffix'))
 
 
 _CRWT_ControlPayload() {
@@ -769,31 +764,6 @@ _CRWT_ControlPayload() {
 		Payload .= Chr(A_Index - 1)
 	return Payload . " final detail"
 }
-
-_CRWT_ControlTextSavedToDisk() {
-	global _LogsDir
-	SavedLogsDir := _LogsDir
-	Root := A_Temp . "\ergopti_crash_json_control_" . A_TickCount . "\"
-	try {
-		_LogsDir := Root
-		Payload := _CRWT_ControlPayload()
-		Report := Map("timestamp", "2026-10-25T16:00:00Z",
-			"error_msg", Payload, "log_tail", Payload)
-		Path := CrashReport_Save(Report)
-		AssertTrue(Path != "" && FileExist(Path), "the durable report must be published")
-		SavedJson := FileRead(Path, "UTF-8")
-		AssertFalse(RegExMatch(SavedJson, "\x00"), "the persisted report must contain no raw NUL")
-		Parsed := JsonParse(SavedJson)
-		for Key in ["error_msg", "log_tail"]
-			_CRWT_AssertCodeUnits(Payload, Parsed[Key], "persisted " . Key)
-	} finally {
-		_LogsDir := SavedLogsDir
-		if DirExist(Root)
-			DirDelete(Root, true)
-	}
-}
-Test("crash report JSON: durable disk report preserves control text (crash-json-control-disk)",
-	_CRWT_ControlTextSavedToDisk)
 
 _CRWT_ControlTextThroughNativeWorker() {
 	global _ConfigDir
@@ -825,27 +795,6 @@ _CRWT_ControlTextThroughNativeWorker() {
 }
 Test("crash report JSON: native worker preserves control text (crash-json-control-native)",
 	_CRWT_ControlTextThroughNativeWorker)
-
-_CRWT_ProcessorSockets() {
-	Cpu := _CrashReport_ProcessorInfo([
-		{Name: " first socket ", NumberOfLogicalProcessors: 8},
-		{Name: "second socket", NumberOfLogicalProcessors: 12}
-	])
-	AssertEqual("first socket", Cpu["name"], "the first model name remains the diagnostic label")
-	AssertEqual(20, Cpu["cores"], "heterogeneous socket counts are summed rather than taking or multiplying the first")
-	Single := _CrashReport_ProcessorInfo([{Name: "single", NumberOfLogicalProcessors: 6}])
-	AssertEqual(6, Single["cores"])
-	for Processors in [[], [{Name: "invalid", NumberOfLogicalProcessors: 0}],
-		[{Name: "valid", NumberOfLogicalProcessors: 8}, {Name: "invalid", NumberOfLogicalProcessors: -1}]] {
-		Rejected := false
-		try _CrashReport_ProcessorInfo(Processors)
-		catch ValueError
-			Rejected := true
-		AssertTrue(Rejected, "an incomplete CPU observation must not become a partial machine count")
-	}
-}
-Test("crash report: logical processors include every physical socket", _CRWT_ProcessorSockets)
-
 
 ; Observe the actual completion decoder's thread setting; the child does not
 ; get a replacement encoder or a simulated native receipt.

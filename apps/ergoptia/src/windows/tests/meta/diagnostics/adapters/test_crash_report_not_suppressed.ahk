@@ -40,13 +40,6 @@
 ; ==================================================
 ; ==================================================
 
-_CRNS_PromptReportsItsOutcome() {
-	Body := _DriverFuncBody("CrashReport_PromptUser")
-	Assert(Body != "", "CrashReport_PromptUser() must exist")
-	Assert(InStr(Body, "return true") > 0 and InStr(Body, "return false") > 0,
-		"CrashReport_PromptUser must report whether a file was actually written — without that its caller cannot tell a saved report from a silently failed one, and the throttle it already recorded can never be rolled back")
-}
-
 _CRNS_ThrottleIsReleasedOnFailure() {
 	Handler := _DriverFuncBody("ErgoptiGlobalErrorHandler")
 	Assert(Handler != "", "ErgoptiGlobalErrorHandler() must exist")
@@ -79,35 +72,5 @@ _CRNS_ThrottleIsReleasedOnFailure() {
 }
 
 
-
-
-; ==================================================
-; ==================================================
-; ======= 2/ The report degrades field by field ====
-; ==================================================
-; ==================================================
-
-_CRNS_BuilderToleratesADegradedHealthcheck() {
-	Body := _DriverFuncBody("CrashReport_Build")
-	Assert(Body != "", "CrashReport_Build() must exist")
-
-	; _HealthCheck_Collect substitutes an EMPTY Map when a collector throws, so
-	; the snapshot's sections are read with .Get and a default: a raw read of a
-	; degraded section would throw and take the whole report with it.
-	Assert(InStr(Body, 'Sections.Get("hardware", Map())') > 0,
-		"the snapshot's sections must be read with .Get and an empty default — _HealthCheck_Collect degrades a failed collector to Map(), and a raw read of its absent key aborts the report")
-
-	; A partially-populated Sys must degrade one field, not abort the report.
-	Assert(RegExMatch(Body, 'Sys\["(os_name|cpu_name|locale)"\]') == 0,
-		"system fields must be read with Sys.Get(key, default) — a raw Map read throws on a missing key, which aborts CrashReport_Build inside the error net's catch: logged, never reported")
-	Assert(InStr(Body, 'Sys.Get("os_name"') > 0,
-		"prerequisite: the system fields are still read")
-}
-
-
-Test("meta crash-report: the prompt reports whether anything was saved",
-	_CRNS_PromptReportsItsOutcome)
 Test("meta crash-report: a failed report releases its throttle entry",
 	_CRNS_ThrottleIsReleasedOnFailure)
-Test("meta crash-report: the builder tolerates a degraded healthcheck",
-	_CRNS_BuilderToleratesADegradedHealthcheck)

@@ -30,10 +30,7 @@ Test("crash report: the fields and the cap are the shared ones (crash-report-sha
 
 _CRSD_Names() {
 	Data := _CRSD_Corpus()
-	for Vector in Data["stems"]
-		AssertEqual(Vector["stem"], _CrashReport_Stem(Vector["timestamp"]), Vector["timestamp"])
 	for Vector in Data["names"] {
-		AssertEqual(Vector["name"], _CrashReport_FileName(Vector["stem"], Vector["attempt"]), Vector["name"])
 		Parsed := _CrashReport_ParseName(Vector["name"])
 		Assert(Parsed is Map, Vector["name"] . " is a report name")
 		AssertEqual(Vector["stem"], Parsed["stem"], Vector["name"])
@@ -41,9 +38,9 @@ _CRSD_Names() {
 	}
 	for Name in Data["not_report_names"]
 		AssertEqual(0, _CrashReport_ParseName(Name), "'" . Name . "' is not a report name")
-	AssertThrows(() => _CrashReport_Stem("2026-10-25 21:04:11"), "a local timestamp is refused")
 }
-Test("crash report: the file names are the shared ones (crash-report-shared-document)", _CRSD_Names)
+; The worker names the files: tools/test/test-crash-worker-partial-write.cjs replays the same vectors.
+Test("crash report: the shared file names are recognized (crash-report-shared-document)", _CRSD_Names)
 
 _CRSD_Retention() {
 	for Vector in _CRSD_Corpus()["retention"] {
@@ -57,12 +54,12 @@ Test("crash report: retention selects the shared oldest reports (crash-report-sh
 
 _CRSD_Documents() {
 	for Vector in _CRSD_Corpus()["documents"]
-		AssertEqual(Vector["json"], _CrashReport_ToJson(Vector["fields"]), Vector["case"])
+		AssertEqual(Vector["json"], _CrashReport_ToWorkerJson(Vector["fields"]), Vector["case"])
 }
 Test("crash report: the document is byte for byte the shared one (crash-report-shared-document)", _CRSD_Documents)
 
 _CRSD_OwnFieldsFollow() {
-	Parsed := _CrashReport_ToJson(Map("version", "1", "cpu_name", "the cpu"))
+	Parsed := _CrashReport_ToWorkerJson(Map("version", "1", "cpu_name", "the cpu"))
 	Assert(InStr(Parsed, '"log_tail"') < InStr(Parsed, '"cpu_name"'),
 		"what only this driver knows follows the shared fields")
 	AssertEqual("the cpu", JsonParse(Parsed)["cpu_name"], "the driver's own detail is kept")
@@ -85,17 +82,11 @@ _CRSD_PruneKeepsTheNewestReports() {
 		AssertFalse(FileExist(Dir . "2026-10-25T10-00-03Z.json"), "the oldest are deleted")
 		Assert(FileExist(Dir . "2026-10-25T10-00-04Z.json"), "the newest stay")
 		Assert(FileExist(Dir . "notes.json"), "a stray file is never selected")
-		Path := CrashReport_Save(Map("timestamp", "2026-10-25T11:00:00Z", "error_msg", "newest"))
-		AssertEqual(Dir . "2026-10-25T11-00-00Z.json", Path, "the shared name")
-		AssertEqual(Dir . "2026-10-25T11-00-00Z-2.json",
-			CrashReport_Save(Map("timestamp", "2026-10-25T11:00:00Z", "error_msg", "same second")),
-			"a second report within the same second takes the suffix")
-		AssertFalse(FileExist(Dir . "2026-10-25T10-00-05Z.json"), "a save enforces the cap")
 	} finally {
 		_LogsDir := Saved
 		if DirExist(Root)
 			DirDelete(Root, true)
 	}
 }
-Test("crash report: a save keeps the newest reports and never a stray file (crash-report-shared-document)",
+Test("crash report: pruning keeps the newest reports and a stray file (crash-report-shared-document)",
 	_CRSD_PruneKeepsTheNewestReports)

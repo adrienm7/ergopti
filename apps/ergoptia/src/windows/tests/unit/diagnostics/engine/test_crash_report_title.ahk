@@ -3,8 +3,7 @@
 ; ==============================================================================
 ; MODULE: Crash Report Window Title Tests
 ; DESCRIPTION:
-; A crash report names the active application and never the window's title,
-; whether the report is built in full or as the cheap snapshot.
+; A crash report names the active application and never the window's title.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -20,7 +19,7 @@ _CRTI_NoTitle() {
 		Run(Chr(34) . A_AhkPath . Chr(34) . " /ErrorStdOut " . Chr(34) . Script . Chr(34) . " "
 			. Chr(34) . Output . Chr(34), A_Temp, "Hide", &Pid)
 		AssertEqual(0, ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000), "the child ends")
-		AssertEqual("[]editor.exe|[]editor.exe", FileRead(Output, "UTF-8"), "the application, not the title")
+		AssertEqual("[]editor.exe", FileRead(Output, "UTF-8"), "the application, not the title")
 	} finally {
 		if ProcessExist(Pid)
 			ProcessClose(Pid)

@@ -118,8 +118,7 @@ Test("tickcount-wrap: healthcheck.ahk uptime division uses & 0xFFFFFFFF mask", _
 ; ================================================================
 
 _TCLW_CrashReporterWrapSafe() {
-	; Both real report paths share the full-session uptime contract.
-	for Name in ["CrashReport_Build", "_CrashReport_CheapSnapshot"] {
+	for Name in ["_CrashReport_CheapSnapshot"] {
 		Body := _DriverFuncBody(Name)
 		Assert(Body != "", "The actual crash uptime consumer must resolve: " . Name)
 		Code := _DriverMaskNonCode(&Body)
@@ -170,12 +169,6 @@ _TCLW_NoFirstPartyAbsoluteDeadlines() {
 		Assert(InStr(Body, Spec[3]) > 0,
 			Spec[1] . " must route deadline arithmetic through the wrap-safe tick primitive")
 	}
-	; The crash report no longer waits on git: the commit comes from the build
-	; stamp, so its system-info collector holds no deadline at all.
-	SysInfo := _DriverFuncBody("_CrashReport_SysInfo")
-	Assert(SysInfo != "", "_CrashReport_SysInfo must be discoverable in the driver source")
-	Assert(!InStr(SysInfo, "A_TickCount +") && !InStr(SysInfo, "RunWait"),
-		"_CrashReport_SysInfo must not wait on a child process or hold a tick deadline")
 	TakeNotePoll := _DriverFuncBody("_TakeNotePoll")
 	Assert(TakeNotePoll != "" && InStr(TakeNotePoll, "_TakeNoteAbortIfUnavailable(JobId, Job)") > 0,
 		"_TakeNotePoll must reach its wrap-safe terminal-state guard before every later side effect")

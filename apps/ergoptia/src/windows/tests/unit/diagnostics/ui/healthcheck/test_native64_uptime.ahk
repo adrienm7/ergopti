@@ -48,7 +48,7 @@ _HCUP_Program(Mode) {
 	}
 	AssertTrue(StartTick is Integer && NowTick is Integer && StartTick >= 0 && NowTick >= StartTick,
 		"The logical clock must retain its full-width ordered integer operands.")
-	Names := ["HealthCheck_Run", "CrashReport_Build", "_CrashReport_CheapSnapshot"]
+	Names := ["HealthCheck_Run", "_CrashReport_CheapSnapshot"]
 	Statements := [], Wrappers := "", Calls := "", Exports := ""
 	for Index, Name in Names {
 		Statement := _HCUP_Statement(Name), Statements.Push(Statement.Original)
@@ -61,7 +61,7 @@ _HCUP_Program(Mode) {
 	Header := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n"
 	Main := "_HCUP_Main() {`nif A_Args.Length != 1 || A_Args[1] != " . _HCUP_Quote(Mode)
 		. '`nthrow Error("The exact uptime mode is required.")`n'
-		. Calls . Exports . "FileAppend(" . _HCUP_Quote("HCUP_COMPLETE " . Mode . " 3`n") . ', "*", "UTF-8")' . "`n}`n"
+		. Calls . Exports . "FileAppend(" . _HCUP_Quote("HCUP_COMPLETE " . Mode . " 2`n") . ', "*", "UTF-8")' . "`n}`n"
 	Entry := "try {`n_HCUP_Main()`nExitApp(0)`n} catch as Err {`n"
 		. 'FileAppend("HCUP_PREREQUISITE " . Type(Err) . " " . Err.Message . " " . Err.File . ":" . Err.Line . Chr(10), "*", "UTF-8")`n'
 		. "ExitApp(95)`n}`n"
@@ -129,7 +129,7 @@ _HCUP_Case(Mode) {
 	AssertEqual(1, AtDeadline.Calls, "The child must settle exactly once before the deadline")
 	AssertEqual("", AtDeadline.ErrorText, AtDeadline.Output)
 	AssertEqual(0, AtDeadline.Code, "PREREQUISITE: native source arithmetic must evaluate without error. " . AtDeadline.Output)
-	AssertContains(AtDeadline.Output, "HCUP_COMPLETE " . Mode . " 3")
+	AssertContains(AtDeadline.Output, "HCUP_COMPLETE " . Mode . " 2")
 	Values := []
 	for Index, Name in Program.Names {
 		Pattern := "m)^HCUP_RESULT " . Name . " ([A-Za-z]+) (-?[0-9]+)`r?$"

@@ -62,19 +62,6 @@ Test("Diagnostics: the healthcheck reports the boot snapshot's OS name (win11-na
 	_TestWin11_HealthcheckUsesSnapshotProbe)
 
 
-_TestWin11_CrashReportUsesSnapshotProbe() {
-	Expected := DiagSnapshot_OsInfo()
-	Sys := _CrashReport_SysInfo()
-	AssertEqual(Expected["os"], Sys["os_name"],
-		"the crash report must report the same corrected OS name as the boot snapshot")
-	AssertEqual(Expected["os_version"], Sys["os_build"],
-		"the crash report must report the same build as the boot snapshot")
-}
-
-Test("Diagnostics: the crash report reports the boot snapshot's OS name (win11-name)",
-	_TestWin11_CrashReportUsesSnapshotProbe)
-
-
 ; The whole class, not the two sites that were found: any other raw read of
 ; ProductName would reintroduce a second, uncorrected answer.
 _TestWin11_SingleProductNameProbe() {

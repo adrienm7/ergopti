@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Crash Reporter Behaviour (Windows)
 ; DESCRIPTION:
-; Report names and retention, processor facts, the written document, saving in
-; a throwaway logs folder and the notices raised.
+; Report names and retention, the timestamp, the written document and pruning in
+; a throwaway logs folder.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -18,15 +18,6 @@
 ; ======= 1/ Names and Retention =======
 ; ======================================
 ; ======================================
-
-_CRB_Stem() {
-	AssertEqual("2026-01-02T03-04-05Z", _CrashReport_Stem("2026-01-02T03:04:05Z"))
-	for Bad in ["2026-01-02T03:04:05", "2026-01-02 03:04:05Z", "x2026-01-02T03:04:05Z", "2026-01-02T03:04:05Zx", ""]
-		AssertThrows(_CrashReport_Stem.Bind(Bad), "refused: " . Bad)
-	AssertEqual("s.json", _CrashReport_FileName("s"))
-	AssertEqual("s-2.json", _CrashReport_FileName("s", 2))
-}
-Test("crash report: the file name is the portable timestamp", _CRB_Stem)
 
 _CRB_ParseName() {
 	Stem := "2026-01-02T03-04-05Z"
@@ -73,29 +64,6 @@ Test("crash report: the oldest reports past the cap expire", _CRB_Expired)
 ; ========================
 ; ========================
 
-_CRB_Processors() {
-	Info := _CrashReport_ProcessorInfo([{Name: "  CPU one ", NumberOfLogicalProcessors: 4},
-		{Name: "CPU two", NumberOfLogicalProcessors: 1}])
-	AssertEqual("CPU one", Info["name"])
-	AssertEqual(5, Info["cores"], "every socket counts")
-	AssertThrows(_CrashReport_ProcessorInfo.Bind([]))
-	for Cores in [0, -1, "4"]
-		AssertThrows(_CrashReport_ProcessorInfo.Bind([{Name: "c", NumberOfLogicalProcessors: Cores}]), "cores " . Cores)
-}
-Test("crash report: logical processors are summed over sockets", _CRB_Processors)
-
-_CRB_SysInfoReusesHardware() {
-	Info := _CrashReport_SysInfo(Map("cpu", "Reused CPU", "cpu_cores", 64))
-	AssertEqual("Reused CPU", Info["cpu_name"])
-	AssertEqual(64, Info["cpu_cores"])
-	AssertEqual("", _CrashReport_SysInfo(Map("cpu", "c"))["cpu_cores"])
-	AssertEqual(A_AhkVersion, Info["ahk_version"])
-	AssertEqual(A_ScreenWidth . "x" . A_ScreenHeight, Info["screen_res"])
-	AssertEqual(Round(A_ScreenDPI / 96 * 100), Info["dpi_scale"])
-	AssertEqual(A_PtrSize = 8 ? "64-bit" : "32-bit", Info["ahk_bitness"])
-}
-Test("crash report: the processor of the diagnostics snapshot is reused", _CRB_SysInfoReusesHardware)
-
 _CRB_Timestamp() {
 	Before := FormatTime(A_NowUTC, "yyyy-MM-ddTHH")
 	Stamp := _CrashReport_IsoTimestamp()
@@ -119,7 +87,7 @@ Test("crash report: the timestamp is UTC", _CRB_Timestamp)
 _CRB_Json() {
 	Report := Map("version", "9", "error_type", "E", "stack_trace", 'a"b`nc', "uptime_sec", 12,
 		"_transport_script_dir", "S", "_transport_reports_dir", "R", "unknown_key", "x")
-	Text := _CrashReport_ToJson(Report)
+	Text := _CrashReport_ToWorkerJson(Report)
 	Parsed := JsonParse(Text)
 	AssertEqual("9", Parsed["version"])
 	AssertEqual("unknown", Parsed["driver"])
@@ -128,15 +96,12 @@ _CRB_Json() {
 	AssertEqual('a"b`nc', Parsed["stack_trace"])
 	AssertEqual("12", Parsed["uptime_sec"])
 	AssertEqual("E", Parsed["error_type"])
-	AssertEqual(23, Parsed.Count, "22 shared fields and the one driver field the report holds")
+	AssertEqual(25, Parsed.Count, "22 shared fields, the one driver field the report holds and the two paths of the worker")
 	AssertEqual(1, InStr(Text, '{`n  "version": "9",`n  "driver": "unknown",`n  "timestamp": ""'), Text)
 	AssertTrue(InStr(Text, '"log_tail"') < InStr(Text, '"error_type"'), "driver fields follow the shared ones")
 	AssertEqual("`n}", SubStr(Text, -2))
-	Worker := JsonParse(_CrashReport_ToWorkerJson(Report))
-	AssertEqual("S", Worker["_transport_script_dir"])
-	AssertEqual("R", Worker["_transport_reports_dir"])
-	AssertEqual(25, Worker.Count)
-	AssertEqual(38, _CrashReport_CanonicalFields().Length, "22 shared and 16 driver fields")
+	AssertEqual("S", Parsed["_transport_script_dir"])
+	AssertEqual("R", Parsed["_transport_reports_dir"])
 }
 Test("crash report: the document writes defaults, then only the known driver fields", _CRB_Json)
 
@@ -193,65 +158,3 @@ _CRB_Prune(Root, Notices) {
 	AssertEqual(0, CrashReport_PruneReports())
 }
 Test("crash report: pruning deletes only the oldest reports", _CRB_InLogs.Bind(_CRB_Prune))
-
-_CRB_Capture(Written, Path, Content) {
-	Written.Push({Path: Path, Content: Content})
-	FileAppend(Content, Path, "UTF-8-RAW")
-	return true
-}
-
-_CRB_Save(Root, Notices) {
-	Written := []
-	Writer := _CRB_Capture.Bind(Written)
-	Report := Map("timestamp", "2026-01-02T03:04:05Z", "error_msg", "m")
-	Base := Root . "\crash_reports\2026-01-02T03-04-05Z"
-	AssertEqual(Base . ".json", CrashReport_Save(Report, Writer))
-	AssertEqual(Base . "-2.json", CrashReport_Save(Report, Writer), "an existing report is never reused")
-	AssertEqual(Base . "-3.json", CrashReport_Save(Report, Writer))
-	AssertEqual("m", JsonParse(Written[1].Content)["error_msg"])
-	AssertEqual("", CrashReport_Save(Report, (Path, Content) => _CRB_Raise()))
-	AssertEqual(0, _CrashReport_ReservedPaths().Count, "every reservation is released, failed writes included")
-}
-
-_CRB_Raise() {
-	throw Error("disk full")
-}
-Test("crash report: each save takes the next free name", _CRB_InLogs.Bind(_CRB_Save))
-
-_CRB_Prompt(Root, Notices) {
-	global _LogsDir
-	AssertTrue(CrashReport_PromptUser(Map("timestamp", "2026-01-02T03:04:05Z")))
-	Saved := Root . "\crash_reports\2026-01-02T03-04-05Z.json"
-	AssertTrue(FileExist(Saved) != "")
-	AssertEqual(1, Notices.Length)
-	AssertEqual(Saved, Notices[1].Message)
-	; A logs folder that is a file cannot hold reports
-	FileAppend("x", Root . "\blocked")
-	_LogsDir := Root . "\blocked\"
-	AssertFalse(CrashReport_PromptUser(Map("timestamp", "2026-01-02T03:04:05Z")))
-	AssertEqual(2, Notices.Length)
-	AssertEqual(t("crash.report.save_failed"), Notices[2].Message)
-	AssertTrue(Notices[1].Flag != Notices[2].Flag, "a failure is announced as a warning")
-}
-Test("crash report: the user is told the saved path or the failure", _CRB_InLogs.Bind(_CRB_Prompt))
-
-_CRB_Build() {
-	global _HealthCheckStartMs, _ConfigDir
-	SavedStart := _HealthCheckStartMs
-	try {
-		_HealthCheckStartMs := A_TickCount - 60500
-		Err := TypeError("behaviour build marker")
-		Err.Extra := "x9", Err.What := "Fn9", Err.File := "C:\f9.ahk", Err.Line := 9, Err.Stack := "stack9"
-		Report := CrashReport_Build(Err)
-		for Key, Value in Map("driver", "autohotkey", "error_type", "TypeError", "error_msg", "behaviour build marker",
-				"error_extra", "x9", "error_what", "Fn9", "error_file", "C:\f9.ahk", "error_line", "9",
-				"stack_trace", "stack9", "stuck_modifiers", "none", "script_dir", A_ScriptDir, "config_dir", _ConfigDir)
-			AssertEqual(Value, Report[Key], Key)
-		AssertTrue(Report["uptime_sec"] >= 60 && Report["uptime_sec"] <= 120, Report["uptime_sec"])
-		AssertTrue(IsInteger(Report["session_errors"]), "the session counters come from the healthcheck")
-		AssertContains(Report["log_tail"], "Building crash report")
-	} finally {
-		_HealthCheckStartMs := SavedStart
-	}
-}
-Test("crash report: a built report holds the fault and the session state", _CRB_Build)

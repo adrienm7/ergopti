@@ -156,24 +156,3 @@ _ENSE_BootLocale() {
 	AssertEqual(I18nGetLocale(), DiagSnapshot_Collect(1)["locale"])
 }
 Test("diagnostic snapshot: the boot line names the active locale (snapshot-locale)", _ENSE_BootLocale)
-
-
-
-
-
-; ================================
-; ================================
-; ======= 4/ Built Reports =======
-; ================================
-; ================================
-
-; A part of an error that is no text leaves its field empty, never a stand-in.
-_ENSE_UnprintableParts() {
-	Err := ValueError("ense-parts", "Site")
-	for Name in ["Extra", "What", "Line", "File"]
-		Err.%Name% := Map()
-	Report := CrashReport_Build(Err)
-	for Field in ["error_extra", "error_what", "error_line", "error_file"]
-		AssertEqual("", Report[Field], Field)
-}
-Test("crash report: a part that is no text stays empty (crash-report-parts)", _ENSE_UnprintableParts)

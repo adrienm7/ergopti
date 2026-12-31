@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; The title of the active window can name a document or a person, so no crash
 ; report holds it. The window queries are built-ins, which only a script of its
-; own may replace: both builders run over a window with a telling title, and
-; the title and application each wrote go to the file named by the argument.
+; own may replace: the report is built over a window with a telling title, and
+; the title and application it holds go to the file named by the argument.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -27,9 +27,7 @@ OnError((Err, *) => (FileAppend(Err.Message . " " . Err.File . " " . Err.Line, "
 SetTimer(() => ExitApp(99), -30000)
 
 Snapshot := _CrashReport_CheapSnapshot(ValueError("boom"))
-Report := CrashReport_Build(ValueError("boom"))
-FileAppend("[" . Snapshot["active_title"] . "]" . Snapshot["active_app"] . "|[" . Report["active_title"] . "]"
-	. Report["active_app"], A_Args[1], "UTF-8-RAW")
+FileAppend("[" . Snapshot["active_title"] . "]" . Snapshot["active_app"], A_Args[1], "UTF-8-RAW")
 ExitApp(0)
 
 WinGetTitle(*) => "Secret letter to Zoeline"

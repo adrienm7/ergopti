@@ -34,10 +34,6 @@
 				"reason": "Suspend waits until no custom-combo prefix key is physically held, and names the held one.",
 				"sites": ["_SuspendPrefixesAreClear", "_SuspendHeldPrefixKeys"]
 			},
-			"diagnostics/engine/reports/crash_reporter.ahk": {
-				"reason": "A crash report lists the modifiers physically held when it was written.",
-				"sites": ["_CrashReport_StuckModifiers"]
-			},
 			"diagnostics/engine/reports/error_net.ahk": {
 				"reason": "The error net releases a modifier left logically down but physically up, and snapshots the held ones.",
 				"sites": [

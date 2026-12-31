@@ -2,7 +2,8 @@
 
 /**
  * Both Windows crash workers must never leave a truncated report under a
- * canonical <timestamp>.json name after a refused write (audit WDG-001).
+ * canonical <timestamp>.json name after a refused write (audit WDG-001), and
+ * name a report as the shared vectors do.
  */
 'use strict';
 
@@ -14,6 +15,11 @@ const { spawnSync } = require('node:child_process');
 const { spawnBashScript } = require('../lib/host/git-bash.cjs');
 
 const VENDOR = path.join(__dirname, '../../apps/ergoptia/src/windows/vendor');
+// The names the three systems give a report.
+const VECTORS = path.join(
+	VENDOR,
+	'../../_shared/tests/corpus/diagnostics/crash_report_vectors.json'
+);
 const SCRIPT = path.join(__dirname, 'test_crash_worker_partial_write.ps1');
 const RUNTIME =
 	process.platform === 'win32'
@@ -33,6 +39,8 @@ function run(worker, mode) {
 			path.join(VENDOR, worker),
 			'-Directory',
 			directory,
+			'-VectorsPath',
+			VECTORS,
 			'-Mode',
 			mode
 		];
