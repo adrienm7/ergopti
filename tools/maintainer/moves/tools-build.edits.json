@@ -852,5 +852,50 @@
 		"file": "tools/compact_data_sql_mutation_support.py",
 		"old": "str(HERE / \"build\")",
 		"new": "str(HERE / \"build\" / \"tests\")"
+	},
+	{
+		"file": "tools/build/core_sdk/generate_installed_cli_source_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/installed_cli_frontend_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/operational_core_source_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_mutation_support.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_receiving_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_refusals_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/run_core_sdk_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
+	},
+	{
+		"file": "tools/build/core_sdk/sdk_source_mutation_test.py",
+		"old": "sys.path.insert(0, str(Path(__file__).resolve().parents[1]))",
+		"new": "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / \"tests\"))"
 	}
 ]
