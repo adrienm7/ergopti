@@ -45,7 +45,7 @@ DEPENDENCIES = (
     ),
     (
         rel("tools.build", "remap-runtime/remap_runtime_patch.py"),
-        "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536",
+        "cdfd1ac3410f4459172e4897342b0cc34320e10de4e6b42baa22717e8be68e86",
     ),
     (
         rel("tools.build", "remap-runtime/remap_runtime_producer.py"),

@@ -36,7 +36,7 @@ function codeLines(text) {
 /** The build script and the {tools.build} scripts it starts. */
 function macosBuildScripts() {
 	const entry = readSpelled(path.join(ROOT, ENTRY));
-	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_.-]+\.sh/g)].map((m) => m[0]);
+	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_./-]+\.sh/g)].map((m) => m[0]);
 	return [...new Set([ENTRY, ...named])].sort();
 }
 

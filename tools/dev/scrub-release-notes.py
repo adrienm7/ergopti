@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated
 from repo_paths import repo_root  # noqa: E402  (the generated projection)
 
 ROOT = repo_root()
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "build" / "release"))
 from build_changelog import TOOL_ATTRIBUTION_RE
 
 REPO = "adrienm7/ergopti"

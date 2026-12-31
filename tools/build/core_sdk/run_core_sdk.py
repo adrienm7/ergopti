@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import repo_root  # noqa: E402  (the generated projection)
 
-RECEIVER_SHA = "64d9a3aa7cfb4f6bdf74ac112221323c8f5659d0ec13de2bdf3fb5d2df2c4305"
+RECEIVER_SHA = "9dc9b491838c2e6d462699d5ff7f2e6d9bc335f7fc78268955a621097303e08b"
 _path = Path(__file__).resolve().with_name("receive_core_sdk.py")
 _before = _path.lstat()
 _data = _path.read_bytes()

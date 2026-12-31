@@ -25,7 +25,7 @@ from repo_paths import rel  # noqa: E402  (the generated projection)
 
 BASE_PATH = Path(__file__).resolve().parents[2] / "diagnostics/hs274/session/hs274_native_build.py"
 BASE_SHA256 = "08ca92f0b9427a6c589eafadf92116f2c700a28a19dafb4d2ab2d72ddaaff11f"
-PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
+PROVIDER_SHA256 = "cdfd1ac3410f4459172e4897342b0cc34320e10de4e6b42baa22717e8be68e86"
 
 
 def _load(name, path, data):
@@ -2011,7 +2011,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = rel("tools.build", "remap-runtime/product/owned_runtime_product_build.py")
-PRODUCTION_SHA256 = "6277af8ac274f5297fa02c52614f784384830d1d377a849a7a3a1d9bbe559edf"
+PRODUCTION_SHA256 = "7036569130a26a8a2941f09673f0672f77b95ccef4eb5ba13284cccec46c81ae"
 
 
 @dataclass(frozen=True, slots=True)
@@ -3175,7 +3175,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "c23b5632f91d95308fc301a30e492f73d687302140a1509e774c9459ec72fe83"
+SOURCE_FACTORY_SHA256 = "4dc53df518974ffe3271665a347f661c6ffabf8aa0ede769e4490f1050fd2479"
 _SOURCE_FACTORY = None
 
 

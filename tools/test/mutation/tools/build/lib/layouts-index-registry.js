@@ -114,7 +114,7 @@ function registry(t, layouts) {
 		abs: (id, ...parts) =>
 			id === 'fixture.registry' ? path.join(root, ...parts) : repoPaths.abs(id, ...parts)
 	};
-	const modules = { '../lib/repo-paths.cjs': manifestPaths };
+	const modules = { '../../lib/repo-paths.cjs': manifestPaths };
 	return {
 		root,
 		table,

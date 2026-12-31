@@ -14,7 +14,7 @@ from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 OWNER_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_test_causal.py")
 NETWORK_PATH = rel("tools", "diagnostics/macos/number-row/number_row_current_network_causal.py")
-NETWORK_SHA = "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a"
+NETWORK_SHA = "97692178ad5e0b56cb14d93e998bfb5ffe08b27856a19f54af0d2b5af2028c13"
 TEST_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift")
 # Independently reviewed fixture v3 (maintainer review, 2026-12-30); neither a
 # transcript nor an approval may select another test image or move the

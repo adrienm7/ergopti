@@ -477,12 +477,12 @@ check(
 		assert.strictEqual(typeof pairRecipe, 'string');
 		assert.strictEqual(
 			require('node:crypto').createHash('sha256').update(pairRecipe).digest('hex'),
-			'a404a443b11a547162bf2a5d682268c03fbc57aa636de8038439c38c144a48ff',
+			'3b6f512f8d2a86627b65907e7aa0c40e36c500826b6ec89d34b7b4361b03df38',
 			'the unique active pair builder must retain its exact compiler/signature/nonce recipe'
 		);
 		assert.match(
 			pairRecipe,
-			matching`\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(repository / "{tools}/diagnostics/macos/apple-events/native_appleevent_probe_pair\.m"\)`
+			matching`\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(\s*repository\s*/ "{tools}/diagnostics/macos/apple-events/native_appleevent_probe_pair\.m"\s*\)`
 		);
 		assert.match(
 			boundary,
@@ -1348,7 +1348,7 @@ check('existing accessory AppKit state is freshly confirmed without a modifying 
 		repoAbs('tools', 'diagnostics/macos/update/macos_brew_archive_acceptance.py')
 	);
 	const portable = readSpelled(
-		repoAbs('tools', 'diagnostics/macos_brew_archive_acceptance_test.py')
+		repoAbs('tools', 'diagnostics/macos/update/tests/macos_brew_archive_acceptance_test.py')
 	);
 	const begin = receiver.indexOf('static enum AppKitAdmission admit_appkit(');
 	const end = receiver.indexOf('\n}\n', begin) + 3;

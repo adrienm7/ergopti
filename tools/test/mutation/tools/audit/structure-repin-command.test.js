@@ -59,6 +59,7 @@ function repinIn(repo, { args, derived = [], requalified = [] } = {}) {
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
 			fakes: {
 				fs,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				child_process: childProcess,
 				'./edits.cjs': { DERIVED_PINS: derived, REQUALIFIED_PINS: requalified }
 			}

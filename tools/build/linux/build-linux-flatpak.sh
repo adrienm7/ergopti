@@ -247,7 +247,7 @@ cat >> "$MANIFEST_FILE" << 'MANIFEST_EOF'
       # matching what build-linux-deb.sh installs under /usr/lib/ergopti.
       # The compiler and libc are the declared SDK's target, not the build host.
       - mkdir -p native-output
-      - bash native_build/build/linux/build-linux-native-output.sh --source-directory "$PWD/lib/ergopti/updater/native" --output-directory "$PWD/native-output"
+      - bash native_build/build/native/build-linux-native-output.sh --source-directory "$PWD/lib/ergopti/updater/native" --output-directory "$PWD/native-output"
       - cp -r lib/ergopti/. /app/lib/ergopti/
       - install -Dm755 native-output/libergopti_archive_publication.so /app/lib/ergopti/bin/libergopti_archive_publication.so
       # The relay from its Go sources, staged beside the payload and never installed, offline (standard library only),
@@ -292,8 +292,8 @@ cp -r "$BUILD_DIR/linux/." "$PAYLOAD_DIR/lib/ergopti/"
 # This SDK module receives sources and the canonical compiler owner only.
 # A host-built ELF must not enter /app before the SDK-built artifact replaces it.
 rm -f -- "$PAYLOAD_DIR/lib/ergopti/bin/libergopti_archive_publication.so" "$PAYLOAD_DIR/lib/ergopti/bin/ergopti-proxy-relay"
-mkdir -p "$PAYLOAD_DIR/native_build/build/linux" "$PAYLOAD_DIR/native_build/build/release"
-install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/native_build/build/linux/build-linux-native-output.sh"
+mkdir -p "$PAYLOAD_DIR/native_build/build/native" "$PAYLOAD_DIR/native_build/build/release"
+install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/native_build/build/native/build-linux-native-output.sh"
 install -m 755 "$SCRIPT_DIR/../release/build-proxy-relay.sh" "$PAYLOAD_DIR/native_build/build/release/build-proxy-relay.sh"
 # Both source the generated folder names from here; without them the SDK build stops.
 mkdir -p "$PAYLOAD_DIR/native_build/lib/_generated"

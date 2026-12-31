@@ -22,7 +22,7 @@ import types
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
-LEGACY_SHA = "e301cea6fb6d930f06138b53d3fde965c40c8f3742def57fdf948a39e792c5b0"
+LEGACY_SHA = "16f3deee3f762e2b4b374f2a81386ea25983a1e48f2ee2ee68d76fd9e4a99225"
 BUNDLE_BUILDER = rel("tools.build", "release/build_static_bundle.py")
 BUNDLE_MANIFEST = rel("tools.build", "windows/windows_bundle_manifest.json")
 WIN = f"{rel('ergoptia.windows')}/"

@@ -21,8 +21,8 @@ import types
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
-OLD = "e301cea6fb6d930f06138b53d3fde965c40c8f3742def57fdf948a39e792c5b0"
-HELPER = "5c9811f134cb82d5a0e992779576252f94cb7f403c873dfdebe1917d05f9cff8"
+OLD = "16f3deee3f762e2b4b374f2a81386ea25983a1e48f2ee2ee68d76fd9e4a99225"
+HELPER = "825b8b9b88e89201c79d10c2c6063700d2747a22ee3c7104068f82c6e03df436"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = f"{rel('ergoptia.windows')}/"

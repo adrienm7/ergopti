@@ -2263,7 +2263,7 @@ try {
 	// line that locates the script by it is rewritten to the copied repository.
 	// Before bash 5.3 the unset read was hidden by `cd ""` succeeding.
 	const replay = buildScript
-		.replace(/^\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/\.\./m, '. "$1/tools')
+		.replace(/^\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/\.\.\/\.\./m, '. "$1/tools')
 		.replace(/^REPO_ROOT=.*$/m, 'REPO_ROOT="$1"')
 		.replace(
 			/^BUILD_SCRIPT_DIR=.*$/m,

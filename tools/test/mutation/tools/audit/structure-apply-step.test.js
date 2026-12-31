@@ -118,6 +118,7 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
 			fakes: {
 				fs,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				child_process: child,
 				'./edits.cjs': { PLATFORM_MARKERS: markers },
 				'./plan.cjs': {

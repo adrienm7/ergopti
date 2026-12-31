@@ -57,7 +57,7 @@ function generator(options = {}) {
 		...options,
 		modules: {
 			fs,
-			'../lib/repo-paths.cjs': {
+			'../../lib/repo-paths.cjs': {
 				REPO_ROOT: ROOT,
 				expand: repoPaths.expand,
 				rel: (id) => `pkg/${id}`,

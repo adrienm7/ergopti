@@ -1327,7 +1327,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 			.trimEnd() + '\n';
 	check(
 		require('node:crypto').createHash('sha256').update(originalControls).digest('hex') ===
-			'9c81ca80ed9fd9791a1cdc817f107ffa2eb076bd4609d44914cc4e8110b5711d',
+			'fd0211bc57e6e0fd5428c26a13fcd14ebb6fff6d4ba8c7ecf40de5afe9fea2f8',
 		'all eighteen original Shortcuts control bodies remain byte-exact'
 	);
 }

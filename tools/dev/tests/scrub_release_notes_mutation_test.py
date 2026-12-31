@@ -36,7 +36,7 @@ class ScrubTests(unittest.TestCase):
 
     def test_paths_point_into_the_checkout(self) -> None:
         self.assertEqual(MODULE.ROOT, ROOT)
-        self.assertIn(str(ROOT / rel("tools.build")), MODULE.sys.path)
+        self.assertIn(str(ROOT / rel("tools.build", "release")), MODULE.sys.path)
         self.assertEqual(MODULE.BACKUP, ROOT / "build" / "release-notes-backup")
         self.assertEqual(MODULE.REPO, "adrienm7/ergopti")
 

@@ -947,7 +947,7 @@ const e2eJob =
 		/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m
 	) || [])[0] || '';
 check(
-	matching.m`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s {tools.build} -p 'karabiner_manifest_test\.py'$`.test(
+	matching.m`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s {tools.build}/macos -p 'karabiner_manifest_test\.py'$`.test(
 		e2eJob
 	),
 	repoPaths.expand(
