@@ -1474,6 +1474,14 @@
 			"to": "{lab.ui}/metrics_typing/_generated/keystats_tokens.js",
 			"from": ["{metrics}/_generated/web/metrics_typing/keystats_tokens.js"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.macos}/dictionary/menu_rows.lua",
+			"from": ["{dictionary.package}/src/macos/ui/menu_rows.lua"]
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/menu_rows.ahk",
+			"from": ["{dictionary.package}/src/windows/ui/menu_rows.ahk"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
