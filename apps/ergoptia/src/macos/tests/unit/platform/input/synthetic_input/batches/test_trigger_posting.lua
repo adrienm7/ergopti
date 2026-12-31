@@ -138,25 +138,33 @@ helpers.describe("synthetic input batches: authority before the trigger", functi
 end)
 
 
---- Loses one trigger while the pump is disabled and its warning cannot be written:
+--- Disables the pump, and makes the next readings of its state raise: the work of
+--- whoever asks for it breaks.
+--- @param world table Batches world.
+--- @param faults integer How many readings raise.
+local function break_pump_state(world, faults)
+	local tap, left = world.fixture.taps[#world.fixture.taps], faults
+	local is_enabled = tap.isEnabled
+	tap.enabled, tap.isEnabled = false, nil
+	setmetatable(tap, { __index = function(_, field)
+		if field ~= "isEnabled" then return nil end
+		if left == 0 then return is_enabled end
+		left = left - 1
+		error("state unreadable", 0)
+	end })
+end
+
+
+--- Loses one trigger while the pump is disabled and its state cannot be read:
 --- the watchdog's own work raises.
 --- @param callback function function(world, record).
---- @param faults integer How many warnings raise.
+--- @param faults integer How many readings raise.
 --- @param prepare function|nil function(world) run before the watchdog expires.
 local function with_broken_watchdog(callback, faults, prepare)
 	Batches.run(function(world)
 		local record = start_one(world)
-		local warn = world.fixture.logger.warn
 		if prepare then prepare(world) end
-		local left = faults
-		world.fixture.taps[#world.fixture.taps].enabled = false
-		world.fixture.logger.warn = function(log, format, ...)
-			if left > 0 and format:find("disabled", 1, true) then
-				left = left - 1
-				error("log unavailable", 0)
-			end
-			return warn(log, format, ...)
-		end
+		break_pump_state(world, faults)
 		world.fixture.fire_timer_matching(world.input.PUMP_DELIVERY_TIMEOUT_SEC)
 		callback(world, record)
 	end, { deliver_trigger = false })
@@ -166,7 +174,7 @@ end
 helpers.describe("synthetic input batches: a watchdog whose own work breaks", function()
 	helpers.it("posts the trigger again once the pump is back", function()
 		with_broken_watchdog(function(world, record)
-			world.assert_one_line("error", "watchdog failed - log unavailable", "the cause is reported")
+			world.assert_one_line("error", "watchdog failed - state unreadable", "the cause is reported")
 			helpers.assert_eq(world.fixture.trigger_posts, 2, "the lost trigger must still be posted again")
 			helpers.assert_eq(#world.fixture.taps, 2, "the disabled pump must be replaced")
 			world.fixture.deliver_posted_trigger()
@@ -186,7 +194,7 @@ helpers.describe("synthetic input batches: a watchdog whose own work breaks", fu
 
 	helpers.it("fails the batch when the recovery breaks too", function()
 		with_broken_watchdog(function(world, record)
-			world.assert_one_line("error", "recovery failed - log unavailable", "the second cause is reported")
+			world.assert_one_line("error", "recovery failed - state unreadable", "the second cause is reported")
 			world.assert_one_line("error", "dispatch failed - synthetic pump watchdog recovery failed", "the batch names it")
 			helpers.assert_eq(world.input.stats().pending, 0, "the batch must not wait for ever")
 			helpers.assert_eq(world.fixture.taps[1].stop_count, 1, "the suspect pump must be closed")
@@ -198,17 +206,9 @@ helpers.describe("synthetic input batches: a watchdog whose own work breaks", fu
 	helpers.it("gives up after the budget when it keeps breaking", function()
 		Batches.run(function(world)
 			local record = start_one(world)
-			local warn, broken = world.fixture.logger.warn, 0
-			world.fixture.logger.warn = function(log, format, ...)
-				if format:find("disabled", 1, true) then
-					broken = broken + 1
-					if broken % 2 == 1 then error("log unavailable", 0) end
-				end
-				return warn(log, format, ...)
-			end
 			local expiries = 0
 			while world.input.stats().pending > 0 and expiries < 20 do
-				world.fixture.taps[#world.fixture.taps].enabled = false
+				break_pump_state(world, 1)
 				helpers.assert_not_nil(world.fixture.fire_timer_matching(world.input.PUMP_DELIVERY_TIMEOUT_SEC),
 					"a waiting batch must be watched")
 				expiries = expiries + 1
