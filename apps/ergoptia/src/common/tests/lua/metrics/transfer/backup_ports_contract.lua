@@ -6,7 +6,7 @@
 --- Plays the shared backup job over scripted ports: what it remembers of the
 --- chosen folder, what it asks the copying child for, when the automatic copy
 --- runs and what it answers when the child or the disk fails. The refresh a purge
---- owes is in backup_refresh_contract.lua, and the real programs are run by
+--- owes is played over real files in backup_refresh_contract.lua, and the real programs are run by
 --- transfer_job_contract.lua.
 --- ==============================================================================
 
@@ -43,7 +43,7 @@ local function ports_of(state_text)
 			if seen.reply then on_done(seen.reply[1], seen.reply[2]) end
 		end,
 		log = function(message) seen.log[#seen.log + 1] = message end,
-		tell_stale = function() error("no purge is due here") end,
+		tell_stale = function() seen.told = assert(seen.told, "no purge is due here") + 1 end,
 	}
 	return ports, seen
 end
@@ -198,6 +198,77 @@ local function daily_cases()
 	end)
 end
 
+--- A computer whose purge of its ledger the copy has not received.
+--- @param fields table|nil Fields that replace what is remembered.
+local function owing(fields)
+	local state = { folder = "/cloud", copied_at = NOW, purge_due = DEVICE }
+	for name, value in pairs(fields or {}) do state[name] = value or nil end
+	local ports, seen = ports_of(env.json.encode(state))
+	seen.told = 0
+	return Backup.new(ports), seen, ports
+end
+
+local function refresh_cases()
+	helpers.it("(metrics-backup-purge) owes nothing to a device folder of no device, nor without a chosen folder", function()
+		for name, fields in pairs({ ["no device"] = { purge_due = "../x" }, ["no folder"] = { folder = false } }) do
+			local job, seen = owing(fields)
+			job.daily()
+			helpers.assert_eq({ job.owes_refresh(), #seen.runs, seen.told, seen.log }, { false, 0, 0, {} }, name)
+		end
+	end)
+
+	helpers.it("(metrics-backup-purge) says why the copy still holds the old history, once", function()
+		local job, seen, ports = owing()
+		ports.devices = function() return { { id = "0a1b2c3d-4e5f-4061-8a7b-9c0d1e2f3a4b", folder = "live/two", bytes = 3 } } end
+		for _ = 1, 2 do
+			job.daily()
+			seen.now = seen.now + Backup.RETRY_SECONDS
+		end
+		helpers.assert_eq({ #seen.runs, seen.told }, { 0, 1 })
+		helpers.assert_eq(seen.log, { "Statistics copy still holds the history a purge erased: copy-failed:no-ledger." })
+		local again, told_before = owing({ purge_told = true })
+		told_before.reply = { false, "!folder\n" }
+		again.daily()
+		helpers.assert_eq({ #told_before.runs, told_before.told }, { 1, 0 }, "said before the restart")
+	end)
+
+	helpers.it("(metrics-backup-purge) forgets the purge once the copy received it", function()
+		local job, seen = owing({ purge_told = true })
+		job.daily()
+		helpers.assert_eq(seen.runs[1].args, { "/cloud", "1", "live/one/data.sql",
+			"metrics/by_device/" .. DEVICE .. "/data.sql", "12" })
+		helpers.assert_eq(env.json.decode(seen.state), { folder = "/cloud", copied_at = NOW })
+	end)
+
+	helpers.it("(metrics-backup-purge) leaves the day's copy to the next call", function()
+		local job, seen = owing({ copied_at = false })
+		job.daily()
+		helpers.assert_eq(#seen.runs, 1)
+		job.daily()
+		helpers.assert_eq({ #seen.runs, seen.runs[2].args[2] }, { 2, "0" })
+	end)
+
+	helpers.it("(metrics-backup-purge) refreshes at once a folder chosen during a refresh", function()
+		local job, seen = owing()
+		seen.reply = nil
+		job.daily()
+		assert(job.set_folder("/other"))
+		seen.reply = { true, "" }
+		seen.done(true, "")
+		helpers.assert_eq(job.owes_refresh(), true)
+		job.daily()
+		helpers.assert_eq({ #seen.runs, seen.runs[2].args[1], seen.runs[2].args[2] }, { 2, "/other", "1" })
+		helpers.assert_eq(job.owes_refresh(), false)
+	end)
+
+	helpers.it("(metrics-backup-purge) refuses a purge of what is no device folder", function()
+		local job = owing()
+		local ok, failure = pcall(job.purged, "../x")
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(tostring(failure):find("a purged ledger names its device folder", 1, true) ~= nil, tostring(failure))
+	end)
+end
+
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
 --- @param test_env table { json = { encode, decode } }
@@ -208,6 +279,7 @@ function M.register(test_helpers, test_env)
 		memory_cases()
 		copy_cases()
 		daily_cases()
+		refresh_cases()
 	end)
 end
 

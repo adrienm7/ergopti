@@ -96,7 +96,7 @@ local function remembered(ports, job)
 		job.unread_told = true
 		return {}, false
 	end
-	local called, value = pcall(ports.json.decode, text or "{}")
+	local called, value = pcall(ports.json.decode, text)
 	job.state = {}
 	if called and type(value) == "table" then
 		if type(value.folder) == "string" and value.folder ~= "" then job.state.folder = value.folder end
@@ -207,9 +207,9 @@ end
 --- no failure: the refresh follows it.
 local function refresh(ports, job)
 	local state = remembered(ports, job)
-	if not state.folder or not state.purge_due or job.running then return end
+	if not state.folder or job.running then return end
 	job.refresh_at = ports.clock() + PURGE_RETRY_SECONDS
-	local purges, device_id = job.purges, state.purge_due
+	local purge, device_id = job.purge, state.purge_due
 	local function failed(reason)
 		if remembered(ports, job).purge_told then return end
 		ports.log("Statistics copy still holds the history a purge erased: " .. reason .. ".")
@@ -226,7 +226,7 @@ local function refresh(ports, job)
 	run_copy(ports, job, args, function(_, reason)
 		if reason then return failed(reason) end
 		-- What was just copied may not hold a purge made meanwhile, or went elsewhere
-		if job.purges ~= purges or remembered(ports, job).folder ~= state.folder then job.refresh_at = nil; return end
+		if job.purge ~= purge or remembered(ports, job).folder ~= state.folder then job.refresh_at = nil; return end
 		remember(ports, job, { purge_due = "none", purge_told = "none" })
 	end)
 end
@@ -266,7 +266,7 @@ function M.new(ports)
 		"hotstrings", "tool", "run", "log", "tell_stale" }) do
 		assert(type(ports[name]) == "function", "a backup job needs the port " .. name)
 	end
-	local job = { running = false, retry_at = nil, refresh_at = nil, purges = 0, state = nil }
+	local job = { running = false, retry_at = nil, refresh_at = nil, purge = nil, state = nil }
 	return {
 		--- The chosen folder, or nil.
 		--- @return string|nil
@@ -288,7 +288,8 @@ function M.new(ports)
 			local state, known = remembered(ports, job)
 			if not known then return false end
 			if not state.folder then return true end
-			job.purges, job.refresh_at = job.purges + 1, nil
+			-- A table of its own tells this purge from one a running refresh already knows
+			job.purge, job.refresh_at = {}, nil
 			if not remember(ports, job, { purge_due = device_id, purge_told = "none" }) then return false end
 			refresh(ports, job)
 			return true

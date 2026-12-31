@@ -138,6 +138,21 @@ local function writer_cases(helpers)
 			helpers.assert_eq(got, { "g", "h" })
 		end)
 
+		helpers.it("leaves its place to the subscriber that took it during the first notice", function()
+			local w = world()
+			local heir, receive, given_up = {}, w.receive, false
+			w.receive = function(record, token)
+				if given_up then return receive(record) end
+				given_up = true
+				helpers.assert_eq(w.actor.unbind(w.owner, token), true)
+				w.bind(64, nil, heir)
+				return true
+			end
+			helpers.assert_nil((w.bind()))
+			helpers.assert_eq({ w.actor.bind({}, 64, receive) }, { nil, "Lifecycle observer already owned" })
+			helpers.assert_eq(w.actor.unbind(heir, w.token), true)
+		end)
+
 		helpers.it("says the budget is spent before an initial observation", function()
 			local w = world()
 			w.bind(1, w.snapshot())
