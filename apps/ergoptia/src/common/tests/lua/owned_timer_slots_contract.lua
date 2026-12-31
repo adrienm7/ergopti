@@ -114,6 +114,15 @@ function M.register(helpers)
 			helpers.assert_true(lines[1]:find("Initial timer acquisition refused", 1, true) ~= nil, lines[1])
 		end)
 
+		helpers.it("calls a timer acquired only once its scheduler has started it", function()
+			local timers, scheduler = build()
+			local during
+			scheduler.during_after = function() during = timers.slots.hide.acquisition_valid end
+			helpers.assert_eq(timers.arm("hide", 1, function() end, "Hide"), true)
+			helpers.assert_eq(during, false, "an owner asked during the start is not told the timer runs")
+			helpers.assert_eq(timers.slots.hide.acquisition_valid, true)
+		end)
+
 		helpers.it("refuses a delivery or a cancellation that lands during acquisition", function()
 			local timers, scheduler = build()
 			local called = false
